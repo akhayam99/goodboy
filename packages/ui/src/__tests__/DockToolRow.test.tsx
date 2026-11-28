@@ -17,7 +17,7 @@ describe('the tool row of a dock panel', () => {
 
     const row = document.querySelector<HTMLElement>('[data-dock-tool-row]');
     expect(row?.className).toContain('h-9');
-    expect(within(row as HTMLElement).getAllByText(/Harborline|tabs|actions/)).toHaveLength(3);
+    expect(within(row ?? document.body).getAllByText(/Harborline|tabs|actions/)).toHaveLength(3);
   });
 
   it('puts the meta of a dock panel in its head and the toolbar in one row, never a second line', () => {
