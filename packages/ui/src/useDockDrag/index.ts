@@ -18,7 +18,7 @@ import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
 import { dockCardHonestOf } from '../dockCardHonestOf';
-import { dockCardsClipOf } from '../dockCardsClipOf';
+import { dockChipsClipOf } from '../dockChipsClipOf';
 import { dockBoxShapeOf } from '../dockBoxShapeOf';
 import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
 import { dockStatusOf } from '../dockStatusOf';
@@ -374,7 +374,7 @@ export const useDockDrag = ({
       pressRef.current = {
         ...press,
         isActive: true,
-        zones: dockCardsClipOf({
+        zones: dockChipsClipOf({
           zones: dockDropZonesOf({
             dragKey: press.key,
             unit: press.unit,
@@ -479,12 +479,8 @@ export const useDockDrag = ({
       if (grid === null) {
         return;
       }
-      event.preventDefault();
-      try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-      } catch {
-        pointRef.current = { x: event.clientX, y: event.clientY };
-      }
+      const holder = event.currentTarget;
+      pointRef.current = { x: event.clientX, y: event.clientY };
       const pointerId = typeof event.pointerId === 'number' ? event.pointerId : null;
       pressRef.current = dockPressOf({
         grid,
@@ -546,6 +542,12 @@ export const useDockDrag = ({
             if (distance < DRAG_THRESHOLD_PX) {
               return;
             }
+            try {
+              holder.setPointerCapture(move.pointerId);
+            } catch {
+              pointRef.current = { x: move.clientX, y: move.clientY };
+            }
+            window.getSelection()?.removeAllRanges();
             activate({ grid, press });
           }
           const point = { x: move.clientX, y: move.clientY, isSwap: move.altKey };

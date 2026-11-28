@@ -72,6 +72,8 @@ const NOT_A_WAY_UP: Readonly<Record<string, string>> = {
   'features/chat/components/HandoffBlock/HandoffPanel.tsx': 'a pager between handoffs',
   'features/context/components/QuestionsTab/QuestionCard/QuestionPager.tsx':
     'a pager between questions',
+  'features/home/layout/HomeWidgetSlot.tsx':
+    'the Move earlier and Move later items of a home card, which step it along its row',
   'features/integrations/slack/SlackConnectGuide.tsx': 'the previous step of a setup guide',
   'shared/components/GoneObject.tsx':
     'the empty state of a gone object; the crumbs above it are the way up',
