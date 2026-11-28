@@ -203,7 +203,7 @@ An agent's page starts with why the Lead started it: the reason for the role, wh
 
 Under the model, one line says why it runs there, in the Lead's words or by your rule. When a guard moved the Lead's pick or changed its effort, the line says why and the Lead's own words follow. When your account cannot run the model the Lead asked for, the agent runs on that provider's next model. The first such agent says so: **Opus 5.5 is not on your Claude account, so this ran on Sonnet 5.5.** An agent started before this release has no why line.
 
-**Candidates it weighed** lists every model it weighed when it started, with its place in your order, how much room was left and its agents in the last hour. The pick is checked, and a model it could not use is struck with the reason.
+**Candidates it weighed** lists every model it weighed when it started. Each shows how much room was left and its agents in the last hour. The first row of a provider also says where that provider sits in your order. A model it could not use is struck with the reason.
 
 Rest on an agent's role glyph to read its whole story. The card shows the task in full and its state with the time. Each model it ran on gets a line with the provider's mark and a small effort meter. Then come its start, its tokens and its cost.
 
@@ -336,6 +336,9 @@ Every new run from **Start a run** has a Lead, unless you named one role. There 
 - The Lead page is the page of its run, inside Runs. It shows the chat and the tree of its agents. For the agent you select it also shows the record of what it was given at launch. Under 860 pixels of width the tree opens from the **Agents** count in the header.
 - A run started from review comments opens with **From N comments**. Each comment is quoted with its source and whether it is still open. **Open comment** opens it on its branch.
 - Write to a Lead while its agents work and the note goes in at once. Its tree row reads **Not read yet**, then **Read at turn 3**, and you can still edit or remove it until it is read. The tree lists only what you wrote. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
+- A note sits quietly under the agent that was newest when you wrote it, in smaller faint text on two lines, and the agents keep the stronger weight. After two notes on one agent the rest fold into one row, **3 more messages from you**. A queued note is never folded away, so you can still edit it. A note and the fold open the Lead.
+- A permission you allowed or denied is a small icon on the agent that asked, with a count when there are several. Hover it for the tool names. It never adds a line to the list.
+- A plan reads **Plan v7 approved** under the agent that wrote it, and a report reads **Report v2**. One click opens it in Artifacts.
 - An ask to push, open a pull request, add a dependency or change a protected file appears in the action bar. It has one main answer and one quiet one.
 - With **Close the work** at Lead, a Lead that decides the work is done ends in **Finished**, once no agent is open and nothing waits. A message from you opens it again.
 - ⌘K lists one row per open Lead, and the [Board](board.md#session-card) shows which session waits for you. There is no Work page: a window left on it opens on the Board.
@@ -470,7 +473,7 @@ Let two helpers work on your history and your pull request text without the powe
 
 ### One language per session
 
-Get agents and summaries in the language of your goal.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Preferred language** under **Agents** on the **Every run** tab. **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask, and never translates your own words, your code or your commit messages.
 
 ## Under the hood
 

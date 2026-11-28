@@ -230,21 +230,28 @@ export const useWorkspaceRollup = (
   workspaceId: WorkspaceId | null,
   sessions: ReadonlyArray<Session>,
 ): WorkspaceRollup => {
-  const groups = useStageGroupedSessions(workspaceId, sessions);
+  const { filteredSessions, infos } = useStageSources({
+    workspaceId,
+    sessions,
+    isFilterIgnored: true,
+  });
   const sessionTelemetry = useTelemetryForSessions({ sessions });
   const dormant = useDormantSpend();
   return useMemo(() => {
-    const countOf = (key: string) => groups.find((g) => g.key === key)?.sessions.length ?? 0;
+    const items = filteredSessions.flatMap((session) => {
+      const info = infos[session.id];
+      return info === undefined ? [] : [{ id: session.id, info }];
+    });
     const records = spendSources({ sessions, telemetryMap: sessionTelemetry, dormant }).flatMap(
       (source) => source.records,
     );
     const figures = spendFigures({ records, nowMs: Date.now(), sinceMs: null });
     return {
-      attentionCount: countOf('attention'),
-      runningCount: countOf('running'),
+      attentionCount: attentionCountOf({ items }).count,
+      runningCount: items.filter(({ info }) => info.stage === 'running').length,
       todaySpend: figures.today.usd,
     };
-  }, [dormant, groups, sessionTelemetry, sessions]);
+  }, [dormant, filteredSessions, infos, sessionTelemetry, sessions]);
 };
 
 export type WorkspaceAttention = AttentionCount & {

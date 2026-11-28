@@ -28,6 +28,7 @@ const scout: LeadTreeItem = {
   word: 'Done',
   isSettled: true,
   spendUsd: 0.31,
+  permissions: [],
 };
 
 const implementer: LeadTreeItem = {
@@ -43,6 +44,7 @@ const implementer: LeadTreeItem = {
   word: 'Running',
   isSettled: false,
   spendUsd: 0,
+  permissions: [],
 };
 
 const fold: LeadTreeItem = {
@@ -61,11 +63,21 @@ const queuedNote: LeadTreeItem = {
   depth: 0,
   text: 'Also cover the batch endpoint',
   word: 'Queued',
+  isRead: false,
   canEdit: true,
   canRemove: true,
 };
 
-const readNote: LeadTreeItem = { ...queuedNote, id: 'n2', canEdit: false, canRemove: false };
+const readNote: LeadTreeItem = {
+  ...queuedNote,
+  id: 'n2',
+  word: 'Read at turn 3',
+  isRead: true,
+  canEdit: false,
+  canRemove: false,
+};
+
+const moreNotes: LeadTreeItem = { kind: 'more', id: 'more:d2', depth: 1, count: 3 };
 
 type HarnessProps = {
   readonly items: ReadonlyArray<LeadTreeItem>;
@@ -222,5 +234,92 @@ describe('LeadTree', () => {
     render(<Harness items={[readNote]} />);
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+  });
+
+  it('draws a read note as one quiet line with no right column, and keeps its turn for the hover', () => {
+    const { container } = render(<Harness items={[implementer, { ...readNote, depth: 1 }]} />);
+    expect(container.querySelector('[data-lead-tree-note-text]')?.textContent).toBe(
+      'Also cover the batch endpoint',
+    );
+    expect(container.querySelector('[data-lead-tree-note-word]')).toBeNull();
+    expect(screen.getByRole('treeitem', { name: /^Your note/ }).getAttribute('aria-label')).toBe(
+      'Your note, Also cover the batch endpoint, Read at turn 3',
+    );
+    expect(container.querySelector('[data-lead-tree-title]')).not.toBeNull();
+  });
+
+  it('says a queued note is not read yet', () => {
+    const { container } = render(<Harness items={[queuedNote]} />);
+    expect(container.querySelector('[data-lead-tree-note-word]')?.textContent).toBe('Queued');
+  });
+
+  it('opens the Lead from a note, a fold of notes and Enter, in arrow order', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const leadId = nextAgentId();
+    render(
+      <LeadTree
+        items={[implementer, { ...readNote, depth: 1 }, moreNotes]}
+        root={{ agentId: leadId, node: 'running', word: 'Running', title: 'Lead' }}
+        selectedAgentId={null}
+        onSelect={onSelect}
+        onEditNote={() => undefined}
+        onRemoveNote={() => undefined}
+      />,
+    );
+    await user.click(screen.getByRole('treeitem', { name: /^Your note/ }));
+    expect(onSelect).toHaveBeenLastCalledWith(leadId);
+    await user.click(screen.getByRole('treeitem', { name: '3 more messages from you' }));
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    screen.getByTestId('lead-tree').focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledTimes(3);
+    expect(onSelect).toHaveBeenLastCalledWith(leadId);
+  });
+
+  it('draws permissions as icons on the agent that asked, with the tool names in the accessible name and a count', () => {
+    const asked: LeadTreeItem = {
+      ...implementer,
+      permissions: [
+        { decision: 'allow', count: 2, tools: ['Grep', 'Bash'] },
+        { decision: 'deny', count: 1, tools: ['Read'] },
+      ],
+    };
+    const { container } = render(<Harness items={[asked]} />);
+    screen.getByRole('img', { name: 'Allowed Grep, Bash' });
+    screen.getByRole('img', { name: 'Denied Read' });
+    expect(container.querySelector('[data-lead-tree-permission="allow"]')?.textContent).toBe('2');
+    expect(container.querySelector('[data-lead-tree-permission="deny"]')?.textContent).toBe('');
+    expect(screen.getByRole('treeitem', { name: /Implementer/ }).getAttribute('aria-label')).toBe(
+      '2 Implementer, Key the guard on the event id, Running, Allowed Grep, Bash, Denied Read',
+    );
+    expect(container.textContent).not.toMatch(/Denied Read\./);
+  });
+
+  it('opens a plan or report marker with a click and with Enter', async () => {
+    const user = userEvent.setup();
+    const onOpenArtifact = vi.fn();
+    const planMark: LeadTreeItem = {
+      kind: 'mark',
+      id: 'mark:plan-1:d2',
+      depth: 1,
+      artifactId: 'plan-1',
+      label: 'Plan v7 approved',
+    };
+    render(
+      <LeadTree
+        items={[implementer, planMark]}
+        selectedAgentId={null}
+        onSelect={() => undefined}
+        onOpenArtifact={onOpenArtifact}
+        onEditNote={() => undefined}
+        onRemoveNote={() => undefined}
+      />,
+    );
+    await user.click(screen.getByRole('treeitem', { name: 'Plan v7 approved' }));
+    expect(onOpenArtifact).toHaveBeenLastCalledWith('plan-1');
+    screen.getByTestId('lead-tree').focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onOpenArtifact).toHaveBeenCalledTimes(2);
   });
 });

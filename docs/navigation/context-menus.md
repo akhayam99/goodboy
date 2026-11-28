@@ -26,8 +26,8 @@ read the same list, so a verb never lives on one surface only.
 - **Blocked verbs stay**, dimmed on one line, the reason as the tooltip and the
   row's description, doing nothing when chosen. A verb that does not apply to the
   state is not shown.
-- **Every menu renders through `AppMenuList`** (radio entries for pickers, items for
-  verbs); only `packages/ui` primitives write `role="menu"`, `menuitem`,
+- **Every menu renders through `AppMenuList`**, or `AppContextMenu` when it opens at a
+  point (radio entries for pickers, items for verbs); only `packages/ui` primitives write `role="menu"`, `menuitem`,
   `menuitemradio` or `menuitemcheckbox`.
 
 ## What each object offers

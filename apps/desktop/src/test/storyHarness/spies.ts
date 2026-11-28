@@ -150,6 +150,7 @@ const storyInvokeHandlers = {
   },
   workspaces_with_unread: [],
   workspaces_attention: [],
+  permission_audit_list: [],
   browser_session_close: { closed: 0, failed: [] },
   browser_session_tab_rows_delete: 0,
   browser_stale_tab_sessions: [],

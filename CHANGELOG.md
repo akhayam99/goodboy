@@ -12,6 +12,47 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.45.1
+
+Home cards can be hidden, moved and resized, a workspace picks the language its agents answer in, and the needs-you count reads the same everywhere.
+
+### New
+
+#### Hide, move and resize the Home cards
+<!-- gb area=app pr=2473,2480 -->
+
+Hide a Home card and bring it back from the Hidden row, drag a card to move it, or drag its corner to resize it. Home saves your layout for each workspace.
+
+#### A language for your agents
+<!-- gb area=agents pr=2483 -->
+
+A workspace can pick the language its agents answer in, under Every run, Agents. Auto follows the language you write in.
+
+### Improved
+
+#### A quieter Agents rail
+<!-- gb area=agents pr=2478,2482 -->
+
+Your messages sit under the agent they were sent to, and permissions, plans and reports show as small marks on the agent.
+
+#### Drop pills on a narrow panel
+<!-- gb area=app pr=2475,2477 -->
+
+Drop pills no longer crowd each other, and they stay readable with forced colors.
+
+#### Routing reasons name the provider
+<!-- gb area=providers pr=2486 -->
+
+A routing reason says why a model was chosen and names its provider and rank.
+
+### Fixed
+
+- The calendar keeps its connection, offers Retry or Reconnect when it drops, and reads reminder times written in plain words. <!-- gb area=app pr=2488 -->
+- Each dock head has one compact tool row. <!-- gb area=app pr=2489 -->
+- Merged tools in a dock slot switch again. <!-- gb area=app pr=2489 -->
+- The needs-you count reads the same on the rail, the Home page and the Board, and a stopped run or failure clears its card and the bell together. <!-- gb area=sessions pr=2481 -->
+- A run or Lead that was stopped no longer keeps asking once it recovered. <!-- gb area=sessions pr=2476 -->
+
 ## Goodboy v0.45.0
 
 Your calendar gets a place in Goodboy, a chip opens before each call, and reminders land in Needs you.

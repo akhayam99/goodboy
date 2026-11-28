@@ -522,6 +522,11 @@ diff-peek-more
 diff-peek-open
 diff-threads
 diff-tree-indent
+dock-chrome-merged
+dock-chrome-monitor
+dock-dropchips-below
+dock-dropchips-edge
+dock-dropchips-merge
 dock-pair
 dock-stack
 dock-three
@@ -534,6 +539,9 @@ drawer-split-plan
 drawer-split-plan-1280
 drawer-split-tasks
 drawer-wide-push
+every-run-preferred-language-auto-light
+every-run-preferred-language-italian-dark
+every-run-preferred-language-italian-light
 f58-chat-1100
 f58-chat-origin
 f58-chat-room
@@ -600,6 +608,8 @@ header-overview-overflow
 header-run
 header-scripts
 hero-diff
+home-busy
+home-busy-light
 home-place
 home-place-light
 image-lightbox

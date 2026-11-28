@@ -27,6 +27,9 @@ vi.mock('../../permissions', () => ({
   invokePermissionRuleList: mocks.list,
   invokePermissionRuleDelete: mocks.remove,
   invokePermissionRuleUpsert: mocks.upsert,
+}));
+
+vi.mock('../../../../shared/lib/permissionAuditList', () => ({
   invokePermissionAuditList: mocks.audit,
 }));
 

@@ -78,8 +78,11 @@ Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/u
 drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, a
 menu, Close in the same place, no grip icon. A head that is not a `DockPanelHead`
 fails `panel-head.test.ts`. The Browser keeps Back, Forward, Reload and the address
-as its body's first row (`BrowserAddressRow`), the Terminal its folder picker and
-worktree strip, and Monitor its Pin a port action as a pin icon in the head.
+as its body's first row (`BrowserAddressRow`), the Terminal its folder chip, shell tabs
+and Scripts menu as one row (`DockToolRow`, 36px), and Monitor its Pin a port action as
+a pin icon in the head with its summary beside the title and its search as one
+`DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
+none: its tabs are the head's.
 
 - **Tabbed cells.** The tab strip takes the title's place (focus follows the
   selected tab when the head remounts), and each tab segment is its own handle for
@@ -100,7 +103,9 @@ worktree strip, and Monitor its Pin a port action as a pin icon in the head.
   solves the rest again, and a `Merge` on its own cell is never drawn. The ghost and the
   committed move read the same layout (`dockLayoutAfterMove`), so a torn tab lands where
   its pill says (`dockFoldedTear.test.ts`).
-  1. A press becomes a drag after 4px, so a click stays a click; a press on a control
+  1. A press becomes a drag after 4px, so a click stays a click (the pointer is
+     captured only past the 4px, since an early capture sends the click of a tab
+     segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
   2. While dragging, `DockDropZones` draws one floating pill per target (`Place left` and
@@ -108,13 +113,20 @@ worktree strip, and Monitor its Pin a port action as a pin icon in the head.
      the pointer) and one soft outline of the landing slot (`dockGhostOf`). The page is not dimmed.
      A pill is drawn only when the committed layout does what its words say (`dockCardHonestOf`: a
      Place pill leaves the panel alone in that spot, a Merge pill makes it a tab there), and no two
-     hit areas overlap (`dockCardsClipOf`). A pill that would change nothing, or that the solver with
+     hit areas overlap and no two pills stand within 12px of each other (`dockChipsClipOf`, with the pill width from `dockPillRectOf`); the pill of the lower layer yields. A pill that would change nothing, or that the solver with
      the real widths refuses (`canDrop` from `useDockGrid`, `dockMoveFits`), is not drawn. A pill
      sits at the anchor of its zone (`DockDropZone.anchor`): an above pill sits under the panel head,
      never over its title, and the side pills move to 34% of the height under 440px. A pill never
      straddles the outline (`dockPillPlaceOf`). The pill under the pointer turns solid and the others
      step back; a target takes 80 ms of hover before the outline moves. The outline of a `Merge` is the target panel itself, and the merge keeps the tabs the solver had folded into that panel (`keeps` on the `tab` target), so the result matches the pill's words. The fold line sits inside the outline of the hovered target, and only when something folds. The overlay redraws from a small store at most once a
      frame (`dockDragStore`), so panels render only at drag start and end.
+     The pills are `aria-hidden`: the status line (`data-dock-status`) is the one live region and
+     keeps the words. Under forced colors a pill is a Canvas box with a CanvasText hairline, the
+     hovered one is Highlight, and the outline is a 2px Highlight border; under reduced transparency
+     the surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`). The
+     label holds 4.5:1 over a white and a black page in both themes (`token-contrast-floor.test.ts`).
+     The scenes `dock-dropchips-merge`, `dock-dropchips-below` and `dock-dropchips-edge` run a real
+     pointer drag on the window dock for a capture.
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser page hides under
      its cover.
   4. Esc cancels through the escape stack; pointer up drops through `moveDockPanel`.
