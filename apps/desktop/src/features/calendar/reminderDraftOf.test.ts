@@ -80,6 +80,9 @@ describe('reminderDraftOf', () => {
       text: 'ping Teo',
       dueAt: at({ dayOffset: 1, hour: 16, minute: 15 }),
     });
+    expect(draft({ text: 'ping Teo tomorrow at 5pm.' }).dueAt).toBe(
+      at({ dayOffset: 1, hour: 17, minute: 0 }),
+    );
     expect(draft({ text: 'ping Teo tomorrow' }).dueAt).toBe(
       at({ dayOffset: 1, hour: 9, minute: 0 }),
     );

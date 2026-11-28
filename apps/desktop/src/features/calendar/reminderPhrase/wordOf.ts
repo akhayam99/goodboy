@@ -3,7 +3,7 @@ type Params = {
   readonly index: number;
 };
 
-const TRAILING_MARKS: ReadonlySet<string> = new Set([',', ';', '!', '?']);
+const TRAILING_MARKS: ReadonlySet<string> = new Set([',', ';', '!', '?', '.']);
 
 export const wordOf = ({ tokens, index }: Params): string => {
   const word = (tokens[index] ?? '').toLowerCase();
