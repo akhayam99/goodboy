@@ -344,7 +344,10 @@ fn discard_removes_the_text_of_a_stopped_meeting() {
     let snapshot = harness.recorder.discard(KEY).expect("discards");
     assert_eq!(snapshot.state, RecorderState::Idle);
     assert_eq!(harness.store.count(KEY), Ok(0));
-    assert_eq!(harness.recorder.segments(KEY).map(|lines| lines.len()), Ok(0));
+    assert_eq!(
+        harness.recorder.segments(KEY).map(|lines| lines.len()),
+        Ok(0)
+    );
 }
 
 #[test]

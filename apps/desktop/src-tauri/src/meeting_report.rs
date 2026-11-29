@@ -183,7 +183,10 @@ mod tests {
     #[test]
     fn the_call_runs_with_no_tools() {
         let cli = claude_args();
-        let index = cli.iter().position(|arg| arg == "--tools").expect("--tools");
+        let index = cli
+            .iter()
+            .position(|arg| arg == "--tools")
+            .expect("--tools");
         assert_eq!(cli[index + 1], "");
     }
 

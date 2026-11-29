@@ -260,8 +260,7 @@ mod tests {
         assert_eq!(target, speaker("A"));
         let mic: LineTarget = serde_json::from_str(r#"{"kind":"mic"}"#).expect("mic");
         assert_eq!(mic, LineTarget::Mic);
-        let call: LineTarget =
-            serde_json::from_str(r#"{"kind":"unlabelledCall"}"#).expect("call");
+        let call: LineTarget = serde_json::from_str(r#"{"kind":"unlabelledCall"}"#).expect("call");
         assert_eq!(call, LineTarget::UnlabelledCall);
     }
 
