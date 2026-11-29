@@ -1,0 +1,26 @@
+{
+  "requests": [
+    { "kind": "load", "id": 1, "model_path": "/models/ggml-large-v3-turbo-q5_0.bin" },
+    {
+      "kind": "transcribe",
+      "id": 2,
+      "channel": "mic",
+      "start_ms": 30000,
+      "language": "auto",
+      "sample_count": 480000
+    },
+    { "kind": "ping", "id": 3 },
+    { "kind": "shutdown", "id": 4 }
+  ],
+  "responses": [
+    { "kind": "loaded", "id": 1, "model": "ggml-large-v3-turbo-q5_0.bin" },
+    {
+      "kind": "utterances",
+      "id": 2,
+      "language": "it",
+      "utterances": [{ "start_ms": 120, "end_ms": 2400, "text": "Ciao a tutti da Harborline" }]
+    },
+    { "kind": "pong", "id": 3 },
+    { "kind": "failed", "id": 5, "reason": "bad_model", "message": "the model file is truncated" }
+  ]
+}
