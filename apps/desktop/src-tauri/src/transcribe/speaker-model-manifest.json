@@ -1,0 +1,10 @@
+{
+  "model": "wespeaker-voxceleb-resnet34",
+  "fileName": "voxceleb_resnet34.onnx",
+  "url": "https://github.com/akhayam99/goodboy/releases/download/models-speaker-v1/voxceleb_resnet34.onnx",
+  "sha256": "9fea6516d7ad6bf0a76c7689f5a49b65d330fad6dde96c91bb4435ffbfe056a1",
+  "sizeBytes": 26534127,
+  "licenseFileName": "LICENSE-speaker-model.txt",
+  "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-speaker-v1/LICENSE-speaker-model.txt",
+  "isPublished": false
+}

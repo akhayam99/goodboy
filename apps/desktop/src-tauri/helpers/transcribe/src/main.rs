@@ -7,7 +7,8 @@ use goodboy_transcribe::server::{serve, PipelineBackend};
 fn run() -> std::io::Result<()> {
     use goodboy_transcribe::whisper::WhisperDecoder;
 
-    let mut backend = PipelineBackend::new(WhisperDecoder::load);
+    let mut backend = PipelineBackend::new(WhisperDecoder::load)
+        .with_speaker(Box::new(goodboy_transcribe::diarize::embed::load_embedder));
     serve(
         BufReader::new(stdin().lock()),
         BufWriter::new(stdout().lock()),

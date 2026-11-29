@@ -25,6 +25,8 @@ pub(crate) trait TranscriptionEngine: Send + Sync {
     fn is_ready(&self) -> bool;
 
     fn transcribe(&self, window: &AudioWindow) -> Result<Vec<Utterance>, EngineError>;
+
+    fn call_ended(&self, _meeting_key: &str) {}
 }
 
 pub(crate) struct UnavailableEngine;
@@ -57,6 +59,7 @@ pub(crate) mod fake {
         behavior: Mutex<Behavior>,
         is_ready: bool,
         calls: AtomicUsize,
+        ended: Mutex<Vec<String>>,
     }
 
     impl FakeEngine {
@@ -65,6 +68,7 @@ pub(crate) mod fake {
                 behavior: Mutex::new(behavior),
                 is_ready: true,
                 calls: AtomicUsize::new(0),
+                ended: Mutex::new(Vec::new()),
             }
         }
 
@@ -73,6 +77,7 @@ pub(crate) mod fake {
                 behavior: Mutex::new(Behavior::Echo),
                 is_ready: false,
                 calls: AtomicUsize::new(0),
+                ended: Mutex::new(Vec::new()),
             }
         }
 
@@ -82,6 +87,10 @@ pub(crate) mod fake {
 
         pub(crate) fn calls(&self) -> usize {
             self.calls.load(Ordering::SeqCst)
+        }
+
+        pub(crate) fn ended(&self) -> Vec<String> {
+            self.ended.lock().expect("lock").clone()
         }
     }
 
@@ -108,6 +117,13 @@ pub(crate) mod fake {
                 )),
                 Behavior::Panic => panic!("the engine crashed"),
             }
+        }
+
+        fn call_ended(&self, meeting_key: &str) {
+            self.ended
+                .lock()
+                .expect("lock")
+                .push(meeting_key.to_string());
         }
     }
 }

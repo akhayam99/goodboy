@@ -4,7 +4,8 @@ use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use super::wire::{
-    read_response, write_request, FailureReason, Request, Response, WireChannel, WireUtterance,
+    read_response, write_request, FailureReason, Request, Response, WireChannel, WireTurn,
+    WireUtterance,
 };
 use crate::meeting_recorder::capture::Channel;
 use crate::meeting_recorder::engine::AudioWindow;
@@ -28,10 +29,25 @@ pub(crate) struct Reply {
     pub utterances: Vec<WireUtterance>,
 }
 
+fn no_speakers() -> LinkError {
+    LinkError::Refused {
+        reason: FailureReason::Unsupported,
+        message: "this speech engine has no speaker model".to_string(),
+    }
+}
+
 pub(crate) trait HelperLink: Send {
     fn load(&mut self, model_path: &Path) -> Result<(), LinkError>;
 
     fn transcribe(&mut self, window: &AudioWindow, language: &str) -> Result<Reply, LinkError>;
+
+    fn load_speaker(&mut self, _model_path: &Path) -> Result<(), LinkError> {
+        Err(no_speakers())
+    }
+
+    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+        Err(no_speakers())
+    }
 }
 
 pub(crate) trait HelperLauncher: Send + Sync {
@@ -214,6 +230,35 @@ impl HelperLink for ProcessLink {
                 language,
                 utterances,
             }),
+            Response::Failed {
+                reason, message, ..
+            } => Err(LinkError::Refused { reason, message }),
+            _ => Err(LinkError::Gone(
+                "the speech engine answered out of turn".to_string(),
+            )),
+        }
+    }
+
+    fn load_speaker(&mut self, model_path: &Path) -> Result<(), LinkError> {
+        let request = Request::LoadSpeaker {
+            id: self.take_id(),
+            model_path: model_path.to_string_lossy().into_owned(),
+        };
+        match self.call(&request, &[], self.load_timeout)? {
+            Response::SpeakerLoaded { .. } => Ok(()),
+            Response::Failed {
+                reason, message, ..
+            } => Err(LinkError::Refused { reason, message }),
+            _ => Err(LinkError::Gone(
+                "the speech engine answered out of turn".to_string(),
+            )),
+        }
+    }
+
+    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+        let request = Request::Turns { id: self.take_id() };
+        match self.call(&request, &[], self.decode_timeout)? {
+            Response::Turns { turns, .. } => Ok(turns),
             Response::Failed {
                 reason, message, ..
             } => Err(LinkError::Refused { reason, message }),

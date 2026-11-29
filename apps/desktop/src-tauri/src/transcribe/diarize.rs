@@ -3,6 +3,7 @@ use super::speaker_store::{Applied, CallLine, Piece, SpeakerStore};
 const SPLIT_MIN_MS: u64 = 1_500;
 const SPLIT_MIN_WORDS: usize = 4;
 const GAP_MS: u64 = 2_000;
+const TIMELINE_SLACK_MS: u64 = 5_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SpeakerTurn {
@@ -20,14 +21,6 @@ pub(crate) enum DiarizeError {
 
 pub(crate) trait Diarizer: Send + Sync {
     fn turns(&self, capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError>;
-}
-
-pub(crate) struct UnavailableDiarizer;
-
-impl Diarizer for UnavailableDiarizer {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
-        Err(DiarizeError::Unavailable)
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -163,7 +156,10 @@ fn runs_of(line: &CallLine, turns: &[SpeakerTurn]) -> Vec<Run> {
 fn majority_of(runs: &[Run]) -> Option<u8> {
     let mut totals: Vec<(u8, u64)> = Vec::new();
     for run in runs {
-        match totals.iter_mut().find(|(speaker, _)| *speaker == run.speaker) {
+        match totals
+            .iter_mut()
+            .find(|(speaker, _)| *speaker == run.speaker)
+        {
             Some(total) => total.1 += length_of(run),
             None => totals.push((run.speaker, length_of(run))),
         }
@@ -276,6 +272,15 @@ fn speakers_in(pieces: &[Piece]) -> usize {
     keys.len()
 }
 
+fn is_shifted(lines: &[CallLine], turns: &[SpeakerTurn]) -> bool {
+    let first_line = lines.iter().map(|line| line.start_ms).min();
+    let first_turn = turns.iter().map(|turn| turn.start_ms).min();
+    match (first_line, first_turn) {
+        (Some(line), Some(turn)) => turn + TIMELINE_SLACK_MS < line,
+        _ => false,
+    }
+}
+
 pub(crate) fn match_speakers(params: MatchParams) -> Outcome {
     let MatchParams {
         capture_id,
@@ -294,6 +299,11 @@ pub(crate) fn match_speakers(params: MatchParams) -> Outcome {
         Ok(turns) => turns,
         Err(error) => return Outcome::Kept(error),
     };
+    if is_shifted(&lines, &turns) {
+        return Outcome::Kept(DiarizeError::Failed(
+            "the voice timeline does not match the transcript".to_string(),
+        ));
+    }
     let pieces = align(&lines, &turns);
     match store.apply(capture_id, &pieces) {
         Ok(Applied::Done) => Outcome::Matched {

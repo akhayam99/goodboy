@@ -26,6 +26,13 @@ pub(crate) enum Request {
         language: String,
         sample_count: u32,
     },
+    LoadSpeaker {
+        id: u64,
+        model_path: String,
+    },
+    Turns {
+        id: u64,
+    },
     #[cfg_attr(not(test), allow(dead_code))]
     Ping {
         id: u64,
@@ -53,12 +60,27 @@ pub(crate) struct WireUtterance {
     pub text: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct WireTurn {
+    pub start_ms: u64,
+    pub end_ms: u64,
+    pub speaker: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum Response {
     Loaded {
         id: u64,
         model: String,
+    },
+    SpeakerLoaded {
+        id: u64,
+        model: String,
+    },
+    Turns {
+        id: u64,
+        turns: Vec<WireTurn>,
     },
     Utterances {
         id: u64,
@@ -79,6 +101,8 @@ impl Request {
     pub(crate) fn id(&self) -> u64 {
         match self {
             Request::Load { id, .. }
+            | Request::LoadSpeaker { id, .. }
+            | Request::Turns { id }
             | Request::Transcribe { id, .. }
             | Request::Ping { id }
             | Request::Shutdown { id } => *id,
@@ -90,6 +114,8 @@ impl Response {
     pub(crate) fn id(&self) -> u64 {
         match self {
             Response::Loaded { id, .. }
+            | Response::SpeakerLoaded { id, .. }
+            | Response::Turns { id, .. }
             | Response::Utterances { id, .. }
             | Response::Pong { id }
             | Response::Failed { id, .. } => *id,

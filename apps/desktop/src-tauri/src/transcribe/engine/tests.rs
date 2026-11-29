@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 
-use super::{is_language_code, WhisperEngine};
+use super::{is_language_code, TurnsFault, WhisperEngine};
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureFault, CaptureSink, Channel,
 };
@@ -24,7 +24,7 @@ use crate::transcribe::model::{
     Pause,
 };
 use crate::transcribe::offer::Offer;
-use crate::transcribe::wire::{FailureReason, WireUtterance};
+use crate::transcribe::wire::{FailureReason, WireTurn, WireUtterance};
 
 const FILE_NAME: &str = "ggml-harborline-turbo.bin";
 
@@ -70,6 +70,23 @@ impl Drop for Scratch {
 }
 
 fn ready_model() -> (ModelManager, Scratch) {
+    let (manager, scratch) = idle_model();
+    manager.begin();
+    wait_ready(&manager);
+    (manager, scratch)
+}
+
+fn wait_ready(manager: &ModelManager) {
+    for _ in 0..4_000 {
+        if manager.is_ready() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    panic!("the model did not become ready");
+}
+
+fn idle_model() -> (ModelManager, Scratch) {
     let dir = std::env::temp_dir().join(format!("goodboy-engine-{:016x}", rand::random::<u64>()));
     std::fs::create_dir_all(&dir).expect("dir");
     let data = bytes();
@@ -93,14 +110,7 @@ fn ready_model() -> (ModelManager, Scratch) {
         disk: Arc::new(Quiet),
         pause: Arc::new(Quiet),
     });
-    manager.begin();
-    for _ in 0..4_000 {
-        if manager.is_ready() {
-            return (manager, Scratch(dir));
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    panic!("the model did not become ready");
+    (manager, Scratch(dir))
 }
 
 fn heard(text: &str) -> Reply {
@@ -127,6 +137,9 @@ fn script(answers: Vec<Result<Reply, LinkError>>) -> Script {
 }
 
 struct Seen {
+    speaker_loaded: Mutex<Vec<PathBuf>>,
+    speaker_load: Mutex<Result<(), LinkError>>,
+    turns: Mutex<Result<Vec<WireTurn>, LinkError>>,
     loaded: Mutex<Vec<PathBuf>>,
     windows: Mutex<Vec<(usize, String)>>,
     launches: AtomicUsize,
@@ -157,6 +170,19 @@ impl HelperLink for FakeLink {
             .answers
             .pop_front()
             .unwrap_or_else(|| Err(LinkError::Gone("no more answers".to_string())))
+    }
+
+    fn load_speaker(&mut self, model_path: &Path) -> Result<(), LinkError> {
+        self.seen
+            .speaker_loaded
+            .lock()
+            .expect("lock")
+            .push(model_path.to_path_buf());
+        self.seen.speaker_load.lock().expect("lock").clone()
+    }
+
+    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+        self.seen.turns.lock().expect("lock").clone()
     }
 }
 
@@ -193,8 +219,15 @@ struct Rig {
 }
 
 fn rig_with(is_present: bool, scripts: Vec<Script>) -> Rig {
+    build_rig(is_present, scripts, None)
+}
+
+fn build_rig(is_present: bool, scripts: Vec<Script>, speaker: Option<ModelManager>) -> Rig {
     let (model, scratch) = ready_model();
     let seen = Arc::new(Seen {
+        speaker_loaded: Mutex::new(Vec::new()),
+        speaker_load: Mutex::new(Ok(())),
+        turns: Mutex::new(Ok(Vec::new())),
         loaded: Mutex::new(Vec::new()),
         windows: Mutex::new(Vec::new()),
         launches: AtomicUsize::new(0),
@@ -204,8 +237,12 @@ fn rig_with(is_present: bool, scripts: Vec<Script>) -> Rig {
         scripts: Mutex::new(scripts.into()),
         seen: Arc::clone(&seen),
     });
+    let engine = WhisperEngine::new(model.clone(), launcher);
     Rig {
-        engine: WhisperEngine::new(model.clone(), launcher),
+        engine: match speaker {
+            Some(speaker) => engine.with_speaker(speaker),
+            None => engine,
+        },
         model,
         seen,
         _scratch: scratch,
@@ -484,4 +521,97 @@ fn a_language_is_auto_or_two_lowercase_letters() {
     assert!(!is_language_code("ita"));
     assert!(!is_language_code("i1"));
     assert!(!is_language_code("../"));
+}
+
+fn turn(start_ms: u64, end_ms: u64, speaker: u8) -> WireTurn {
+    WireTurn {
+        start_ms,
+        end_ms,
+        speaker,
+    }
+}
+
+fn speaker_rig(scripts: Vec<Script>) -> (Rig, Scratch) {
+    let (speaker, scratch) = ready_model();
+    (build_rig(true, scripts, Some(speaker)), scratch)
+}
+
+#[test]
+fn a_ready_speaker_model_is_loaded_into_the_helper_once() {
+    let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a")), Ok(heard("b"))])]);
+    rig.engine.transcribe(&window()).expect("first");
+    rig.engine.transcribe(&window()).expect("second");
+    let loaded = rig.seen.speaker_loaded.lock().expect("lock").clone();
+    assert_eq!(loaded.len(), 1);
+    assert!(loaded[0].ends_with(FILE_NAME));
+}
+
+#[test]
+fn a_speaker_model_that_finishes_downloading_mid_call_is_loaded_on_the_next_window() {
+    let (speaker, _speaker_scratch) = idle_model();
+    let rig = build_rig(
+        true,
+        vec![script(vec![Ok(heard("a")), Ok(heard("b"))])],
+        Some(speaker.clone()),
+    );
+    rig.engine.transcribe(&window()).expect("first");
+    assert!(rig.seen.speaker_loaded.lock().expect("lock").is_empty());
+    speaker.begin();
+    wait_ready(&speaker);
+    rig.engine.transcribe(&window()).expect("second");
+    assert_eq!(rig.seen.speaker_loaded.lock().expect("lock").len(), 1);
+}
+
+#[test]
+fn an_engine_without_a_speaker_model_never_asks_the_helper_for_voices() {
+    let rig = rig(vec![script(vec![Ok(heard("a"))])]);
+    rig.engine.transcribe(&window()).expect("window");
+    assert!(rig.seen.speaker_loaded.lock().expect("lock").is_empty());
+    assert_eq!(rig.engine.speaker_turns(), Err(TurnsFault::Unavailable));
+}
+
+#[test]
+fn a_speaker_model_the_helper_refuses_keeps_transcribing_and_is_not_retried() {
+    let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a")), Ok(heard("b"))])]);
+    *rig.seen.speaker_load.lock().expect("lock") = Err(LinkError::Refused {
+        reason: FailureReason::BadModel,
+        message: "not an onnx file".to_string(),
+    });
+    assert_eq!(texts(rig.engine.transcribe(&window())), ["a"]);
+    assert_eq!(texts(rig.engine.transcribe(&window())), ["b"]);
+    assert_eq!(rig.seen.speaker_loaded.lock().expect("lock").len(), 1);
+    assert_eq!(rig.engine.speaker_turns(), Err(TurnsFault::Unavailable));
+}
+
+#[test]
+fn turns_come_back_from_the_helper_after_the_call() {
+    let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a"))])]);
+    *rig.seen.turns.lock().expect("lock") = Ok(vec![turn(0, 30_000, 0), turn(30_000, 60_000, 1)]);
+    rig.engine.transcribe(&window()).expect("window");
+    let turns = rig.engine.speaker_turns().expect("turns");
+    assert_eq!(turns.len(), 2);
+    assert_eq!(turns[1].speaker, 1);
+}
+
+#[test]
+fn turns_before_any_window_are_unavailable() {
+    let (rig, _scratch) = speaker_rig(vec![]);
+    assert_eq!(rig.engine.speaker_turns(), Err(TurnsFault::Unavailable));
+}
+
+#[test]
+fn a_helper_that_died_before_the_turns_reports_a_failure_and_is_restarted_later() {
+    let (rig, _scratch) = speaker_rig(vec![
+        script(vec![Ok(heard("a"))]),
+        script(vec![Ok(heard("b"))]),
+    ]);
+    rig.engine.transcribe(&window()).expect("window");
+    *rig.seen.turns.lock().expect("lock") = Err(LinkError::Gone("killed".to_string()));
+    assert!(matches!(
+        rig.engine.speaker_turns(),
+        Err(TurnsFault::Failed(_))
+    ));
+    assert_eq!(rig.engine.speaker_turns(), Err(TurnsFault::Unavailable));
+    assert_eq!(texts(rig.engine.transcribe(&window())), ["b"]);
+    assert_eq!(rig.seen.launches.load(Ordering::SeqCst), 2);
 }

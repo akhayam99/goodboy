@@ -17,6 +17,11 @@ while (defined(my $h = rd(4))) {
   if ($json =~ /"kind":"load"/) {
     if ($json =~ /corrupt/) { reply(qq({"kind":"failed","id":$id,"reason":"bad_model","message":"the model is truncated"})); }
     else { reply(qq({"kind":"loaded","id":$id,"model":"ggml-fake.bin"})); }
+  } elsif ($json =~ /"kind":"load_speaker"/) {
+    if ($json =~ /corrupt/) { reply(qq({"kind":"failed","id":$id,"reason":"bad_model","message":"not an onnx file"})); }
+    else { reply(qq({"kind":"speaker_loaded","id":$id,"model":"voxceleb_fake.onnx"})); }
+  } elsif ($json =~ /"kind":"turns"/) {
+    reply(qq({"kind":"turns","id":$id,"turns":[{"start_ms":0,"end_ms":21000,"speaker":0},{"start_ms":21000,"end_ms":40000,"speaker":1}]}));
   } elsif ($json =~ /"kind":"transcribe"/) {
     my ($n) = $json =~ /"sample_count":(\d+)/;
     rd($n * 4);
@@ -76,6 +81,53 @@ fn a_damaged_model_is_refused_with_its_reason() {
             message: "the model is truncated".to_string()
         }
     );
+}
+
+#[test]
+fn a_loaded_speaker_model_gives_turns_on_request() {
+    let mut link = launcher().launch().expect("launch");
+    link.load_speaker(Path::new("/models/voxceleb_fake.onnx"))
+        .expect("load speaker");
+    let turns = link.turns().expect("turns");
+    assert_eq!(turns.len(), 2);
+    assert_eq!(turns[1].speaker, 1);
+    assert_eq!(turns[1].start_ms, 21_000);
+}
+
+#[test]
+fn a_damaged_speaker_model_is_refused_with_its_reason() {
+    let mut link = launcher().launch().expect("launch");
+    let error = link
+        .load_speaker(Path::new("/models/corrupt.onnx"))
+        .expect_err("refused");
+    assert_eq!(
+        error,
+        LinkError::Refused {
+            reason: FailureReason::BadModel,
+            message: "not an onnx file".to_string()
+        }
+    );
+}
+
+#[test]
+fn a_link_that_cannot_tell_speakers_apart_says_unsupported() {
+    struct Plain;
+    impl super::HelperLink for Plain {
+        fn load(&mut self, _: &Path) -> Result<(), LinkError> {
+            Ok(())
+        }
+        fn transcribe(&mut self, _: &AudioWindow, _: &str) -> Result<super::Reply, LinkError> {
+            Err(LinkError::Gone("none".to_string()))
+        }
+    }
+    let error = super::HelperLink::turns(&mut Plain).expect_err("unsupported");
+    assert!(matches!(
+        error,
+        LinkError::Refused {
+            reason: FailureReason::Unsupported,
+            ..
+        }
+    ));
 }
 
 #[test]

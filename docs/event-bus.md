@@ -128,6 +128,7 @@ Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compile
 | `calendar-chip-action`                                 | `{ kind }` of a click in the call chip, to the main window only              | alerts_commands.rs         | calendar/chip/callChipEvents.ts              |
 | `meeting-recorder-state`                               | the recorder snapshot after every change, to every window                    | meeting_recorder/events.rs | meeting-recorder/meetingRecorderEvents.ts    |
 | `transcribe-model`                                     | the speech model status after every change, to every window                  | transcribe/events.rs       | transcribe/transcribeEvents.ts               |
+| `transcribe-speakers`                                  | `{ captureId, speakers }` once a call's lines got their speaker labels       | transcribe/events.rs       | transcribe/transcribeEvents.ts               |
 
 ## Git and request state is not on the bus
 

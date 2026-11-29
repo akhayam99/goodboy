@@ -3,6 +3,7 @@ use serde::Deserialize;
 use crate::meeting_recorder::download::ModelSpec;
 
 const RAW: &str = include_str!("model-manifest.json");
+const SPEAKER_RAW: &str = include_str!("speaker-model-manifest.json");
 const MODEL_HOST: &str = "github.com";
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -33,6 +34,10 @@ pub(crate) fn parse(raw: &str) -> Result<Manifest, String> {
 
 pub(crate) fn current() -> Result<Manifest, String> {
     parse(RAW)
+}
+
+pub(crate) fn speaker() -> Result<Manifest, String> {
+    parse(SPEAKER_RAW)
 }
 
 impl Manifest {
@@ -100,6 +105,26 @@ mod tests {
         let manifest = current().expect("the manifest parses");
         assert!(manifest.url.contains("/releases/download/models-"));
         assert!(manifest.license_url.contains("/releases/download/models-"));
+    }
+
+    #[test]
+    fn the_speaker_manifest_parses_validates_and_pins_a_digest_and_a_size() {
+        let manifest = speaker().expect("the manifest parses");
+        assert_eq!(manifest.validate(), Ok(()));
+        assert_eq!(manifest.file_name, "voxceleb_resnet34.onnx");
+        assert_eq!(manifest.sha256.len(), 64);
+        assert!(manifest.sha256.chars().all(|c| c.is_ascii_hexdigit()));
+        assert!(manifest.size_bytes > 20_000_000 && manifest.size_bytes < 40_000_000);
+        assert!(manifest.url.contains("/releases/download/models-"));
+        assert_ne!(manifest.file_name, current().expect("whisper").file_name);
+    }
+
+    #[test]
+    fn the_speaker_manifest_becomes_a_valid_published_manifest_by_flipping_one_flag() {
+        let mut manifest = speaker().expect("the manifest parses");
+        manifest.is_published = true;
+        assert_eq!(manifest.validate(), Ok(()));
+        assert_eq!(manifest.spec().sha256, manifest.sha256);
     }
 
     #[test]
