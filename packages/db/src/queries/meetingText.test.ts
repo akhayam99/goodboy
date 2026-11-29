@@ -4,7 +4,12 @@ import type { Database } from '../client';
 import { insertRow } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { deleteMeeting, ensureMeeting } from './meeting';
-import { listMeetingTextFacts, readMeetingTranscript } from './meetingText';
+import {
+  listMeetingIdsWithReport,
+  listMeetingNoteCounts,
+  listMeetingTextFacts,
+  readMeetingTranscript,
+} from './meetingText';
 
 const STANDUP: Meeting = {
   id: brandId<MeetingId>({ value: 'mtg-standup' }),
@@ -97,6 +102,64 @@ describe('meeting text queries', () => {
 
     const live = await listMeetingTextFacts({ db });
     expect(live[0]).toMatchObject({ isLive: true, textEndAt: 1000 });
+  });
+
+  it('counts the notes of each meeting and names the meetings that hold a report', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedTranscript({ db });
+    await insertRow({
+      db,
+      table: 'workspaces',
+      row: { id: 'w1', slug: '/tmp/harborline', name: 'Harborline', created_at: 1, updated_at: 1 },
+    });
+    const reminder = {
+      workspace_id: 'w1',
+      body: '',
+      trigger_kind: 'none',
+      meeting_id: STANDUP.id,
+      created_at: 1,
+      updated_at: 1,
+    };
+    await insertRow({
+      db,
+      table: 'reminders',
+      row: { ...reminder, id: 'n1', kind: 'note', text: 'One' },
+    });
+    await insertRow({
+      db,
+      table: 'reminders',
+      row: { ...reminder, id: 'n2', kind: 'note', text: 'Two' },
+    });
+    await insertRow({
+      db,
+      table: 'reminders',
+      row: { ...reminder, id: 't1', kind: 'todo', text: 'Do' },
+    });
+    await insertRow({
+      db,
+      table: 'meeting_reports',
+      row: {
+        id: 'rep-1',
+        meeting_id: STANDUP.id,
+        provider: 'claude',
+        model: 'sonnet',
+        words_sent: 40,
+        summary: 'Shipped',
+        decisions_json: '[]',
+        actions_json: '[]',
+        created_at: 1,
+        updated_at: 1,
+      },
+    });
+
+    expect(await listMeetingNoteCounts({ db })).toEqual([{ meetingId: STANDUP.id, noteCount: 2 }]);
+    expect(await listMeetingIdsWithReport({ db })).toEqual([STANDUP.id]);
+
+    await deleteMeeting({ db, meetingId: STANDUP.id });
+
+    expect(await listMeetingNoteCounts({ db })).toEqual([]);
+    expect(await listMeetingIdsWithReport({ db })).toEqual([]);
+    expect(await db.select('SELECT id FROM reminders ORDER BY id')).toHaveLength(3);
   });
 
   it('lists nothing for a meeting that holds notes only, and nothing after a delete', async () => {

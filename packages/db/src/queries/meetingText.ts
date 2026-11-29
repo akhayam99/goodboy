@@ -42,6 +42,42 @@ export const listMeetingTextFacts = async ({
   }));
 };
 
+type NoteCountRow = {
+  readonly meeting_id: string;
+  readonly note_count: number;
+};
+
+export type MeetingNoteCount = Readonly<{
+  meetingId: MeetingId;
+  noteCount: number;
+}>;
+
+export const listMeetingNoteCounts = async ({
+  db,
+}: DatabaseParams): Promise<ReadonlyArray<MeetingNoteCount>> => {
+  const rows = await db.select<NoteCountRow>(
+    `SELECT meeting_id, COUNT(*) AS note_count
+     FROM reminders
+     WHERE meeting_id IS NOT NULL AND kind = 'note'
+     GROUP BY meeting_id`,
+  );
+  return rows.map((row) => ({
+    meetingId: brandId<MeetingId>({ value: row.meeting_id }),
+    noteCount: row.note_count,
+  }));
+};
+
+type ReportIdRow = {
+  readonly meeting_id: string;
+};
+
+export const listMeetingIdsWithReport = async ({
+  db,
+}: DatabaseParams): Promise<ReadonlyArray<MeetingId>> => {
+  const rows = await db.select<ReportIdRow>('SELECT meeting_id FROM meeting_reports');
+  return rows.map((row) => brandId<MeetingId>({ value: row.meeting_id }));
+};
+
 type LineRow = {
   readonly id: string;
   readonly channel: string;

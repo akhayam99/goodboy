@@ -1,0 +1,30 @@
+import { listMeetingTextFacts } from '@goodboy/db';
+import { tauriDatabase } from '../../../shared/lib/db';
+import {
+  commitAfterConfirm,
+  type CommitResult,
+} from '../../runtime/state-writes/commitAfterConfirm';
+import type { SliceDeps } from '../../slice-types';
+import { refreshMeetings } from './refreshMeetings';
+import { removeMeetings } from './removeMeetings';
+
+type Params = {
+  readonly now: number;
+};
+
+export const deleteAllMeetingTranscripts = ({ get }: SliceDeps) => {
+  return async ({ now }: Params): Promise<CommitResult<number>> => {
+    const result = await commitAfterConfirm({
+      get,
+      failureTitle: "Couldn't delete the transcripts",
+      target: {},
+      step: async () => {
+        const facts = await listMeetingTextFacts({ db: tauriDatabase });
+        return removeMeetings({ meetingIds: facts.map((fact) => fact.meetingId) });
+      },
+      commit: () => undefined,
+    });
+    await refreshMeetings({ get, now });
+    return result;
+  };
+};
