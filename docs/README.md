@@ -307,6 +307,7 @@ only when your task reaches the case it covers.
   [git](architecture/git.md), [Rust modules](architecture/rust-modules.md),
   [file access](architecture/file-access.md),
   [migrations](architecture/migrations.md),
+  [meeting recorder](architecture/meeting-recorder.md),
   [table writers](architecture/table-writers.md),
   [Auto tree registry](architecture/auto-tree-registry.md),
   [data layout](architecture/data-layout.md),

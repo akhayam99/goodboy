@@ -1,0 +1,37 @@
+import type {
+  MeetingRecorderSnapshot,
+  MeetingSettingsPane,
+  MeetingTranscriptSegment,
+} from '@goodboy/types';
+import { invokeCommand } from '../../shared/lib/invokeCommand';
+
+type TargetParams = {
+  readonly meetingKey: string;
+};
+
+type StartParams = TargetParams & {
+  readonly hasConsent: boolean;
+};
+
+type OpenSettingsParams = {
+  readonly pane: MeetingSettingsPane;
+};
+
+export const meetingRecorderCommands = {
+  state: (): Promise<MeetingRecorderSnapshot> =>
+    invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_state'),
+  segments: ({ meetingKey }: TargetParams): Promise<ReadonlyArray<MeetingTranscriptSegment>> =>
+    invokeCommand<ReadonlyArray<MeetingTranscriptSegment>>('meeting_recorder_segments', {
+      meetingKey,
+    }),
+  start: ({ meetingKey, hasConsent }: StartParams): Promise<MeetingRecorderSnapshot> =>
+    invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_start', { meetingKey, hasConsent }),
+  pause: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>
+    invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_pause', { meetingKey }),
+  resume: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>
+    invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_resume', { meetingKey }),
+  stop: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>
+    invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_stop', { meetingKey }),
+  openSettings: ({ pane }: OpenSettingsParams): Promise<void> =>
+    invokeCommand<void>('open_privacy_settings', { pane }),
+};
