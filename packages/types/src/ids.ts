@@ -44,3 +44,5 @@ export type AutoReservationId = string & { readonly __brand: 'AutoReservationId'
 export type AutoOutboxId = string & { readonly __brand: 'AutoOutboxId' };
 export type AutoRequestId = string & { readonly __brand: 'AutoRequestId' };
 export type AutoBatchId = string & { readonly __brand: 'AutoBatchId' };
+
+export type MeetingId = string & { readonly __brand: 'MeetingId' };

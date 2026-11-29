@@ -15,6 +15,7 @@ export type {
   FileVersionId,
   IntegrationCredentialId,
   IsoDateTime,
+  MeetingId,
   MessageId,
   MountId,
   OpenQuestionId,
@@ -635,3 +636,4 @@ export type {
   SearchQuery,
 } from './search';
 export * from './calendar';
+export * from './meetings';
