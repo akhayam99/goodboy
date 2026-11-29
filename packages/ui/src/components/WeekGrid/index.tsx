@@ -1,76 +1,132 @@
-import { cn } from '../../cn';
-import { blockLanesOf } from './blockLanesOf';
-import type { WeekGridDay } from './types';
-import { WeekGridAllDayItem } from './WeekGridAllDayItem';
-import { WeekGridBlockItem } from './WeekGridBlockItem';
+import { useLayoutEffect, useRef } from 'react';
+import { CAL_GUTTER_PX, CAL_HOUR_PX } from '../../calendarGeometry';
+import { ScrollFade } from '../ScrollFade';
+import { columnsOf } from './columnsOf';
+import type { WeekGridDay, WeekGridMoreParams, WeekGridSelectParams } from './types';
+import { WeekGridDayColumn } from './WeekGridDayColumn';
+import { WeekGridHead } from './WeekGridHead';
 
 type Props = {
   readonly days: ReadonlyArray<WeekGridDay>;
   readonly fromMinute: number;
   readonly toMinute: number;
+  readonly width: number;
+  readonly weekendShare: number;
+  readonly lanesMax: number;
   readonly ariaLabel: string;
+  readonly nowMinute?: number | null;
+  readonly nowLabel?: string | null;
+  readonly scrollToMinute: number;
+  readonly scrollKey: string;
   readonly selectedKey?: string | null;
-  readonly onSelect?: (key: string) => void;
+  readonly onSelect?: (params: WeekGridSelectParams) => void;
+  readonly onMore?: (params: WeekGridMoreParams) => void;
 };
+
+const HOUR_MINUTES = 60;
+
+type HourParams = {
+  readonly hour: number;
+};
+
+const hourLabelOf = ({ hour }: HourParams): string => `${String(hour).padStart(2, '0')}:00`;
 
 export const WeekGrid = ({
   days,
   fromMinute,
   toMinute,
+  width,
+  weekendShare,
+  lanesMax,
   ariaLabel,
+  nowMinute = null,
+  nowLabel = null,
+  scrollToMinute,
+  scrollKey,
   selectedKey = null,
   onSelect,
+  onMore,
 }: Props) => {
-  const spanMinutes = Math.max(toMinute - fromMinute, 1);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const firstHour = Math.floor(fromMinute / HOUR_MINUTES);
+  const lastHour = Math.ceil(toMinute / HOUR_MINUTES);
+  const hours = Array.from({ length: lastHour - firstHour }, (_, index) => firstHour + index);
+  const gridFrom = firstHour * HOUR_MINUTES;
+  const { shares, widths } = columnsOf({ days, width, weekendShare });
+  const template = `${CAL_GUTTER_PX}px ${shares.map((share) => `minmax(0, ${share}fr)`).join(' ')}`;
+  const nowTop = nowMinute === null ? null : ((nowMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX;
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (viewport === null) {
+      return;
+    }
+    viewport.scrollTop = Math.max(0, ((scrollToMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX);
+  }, [scrollKey, scrollToMinute, gridFrom]);
+
   return (
     <div
       role="group"
       aria-label={ariaLabel}
       data-week-grid=""
-      className="grid min-w-0 gap-2"
-      style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
+      className="flex min-h-0 min-w-0 flex-1 flex-col"
+      style={{ width, maxWidth: '100%' }}
     >
-      {days.map((day) => {
-        const lanes = blockLanesOf({ blocks: day.blocks, spanMinutes });
-        return (
-          <section
-            key={day.key}
-            aria-label={day.label}
-            data-week-day={day.key}
-            data-today={day.isToday ? '' : undefined}
-            className="flex min-w-0 flex-col gap-2"
-          >
-            <h3 className={cn('text-eyebrow', day.isToday ? 'text-info' : 'text-muted-foreground')}>
-              {day.label}
-            </h3>
-            {day.allDay === undefined || day.allDay.length === 0 ? null : (
-              <ul aria-label={`${day.label} all day`} className="flex min-w-0 flex-col gap-1">
-                {day.allDay.map((item) => (
-                  <WeekGridAllDayItem
-                    key={item.key}
-                    item={item}
-                    isSelected={selectedKey === item.key}
-                    onSelect={onSelect ?? null}
-                  />
-                ))}
-              </ul>
+      <ScrollFade
+        className="min-h-0 flex-1"
+        viewportRef={viewportRef}
+        fadeEdges="end"
+        fadeSize={16}
+        isPageScroller={false}
+      >
+        <WeekGridHead
+          days={days}
+          template={template}
+          selectedKey={selectedKey}
+          onSelect={onSelect ?? null}
+        />
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: template, height: hours.length * CAL_HOUR_PX }}
+        >
+          <div className="relative" aria-hidden="true">
+            {hours.map((hour, index) => (
+              <span
+                key={hour}
+                className="absolute right-2 text-chip tabular-nums text-faint-foreground"
+                style={{
+                  top: (hour - firstHour) * CAL_HOUR_PX,
+                  transform: index === 0 ? 'translateY(2px)' : 'translateY(-50%)',
+                }}
+              >
+                {hourLabelOf({ hour })}
+              </span>
+            ))}
+            {nowTop === null || nowLabel === null ? null : (
+              <span
+                className="absolute right-1 z-10 -translate-y-1/2 rounded-sm bg-background px-1 text-chip tabular-nums text-primary"
+                style={{ top: nowTop }}
+              >
+                {nowLabel}
+              </span>
             )}
-            <ul className="relative h-80 rounded-lg bg-subtle">
-              {day.blocks.map((block) => (
-                <WeekGridBlockItem
-                  key={block.key}
-                  block={block}
-                  place={lanes.get(block.key) ?? { lane: 0, laneCount: 1 }}
-                  fromMinute={fromMinute}
-                  spanMinutes={spanMinutes}
-                  isSelected={selectedKey === block.key}
-                  onSelect={onSelect ?? null}
-                />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+          </div>
+          {days.map((day, index) => (
+            <WeekGridDayColumn
+              key={day.key}
+              day={day}
+              hours={hours}
+              fromMinute={gridFrom}
+              columnWidth={widths[index] ?? 0}
+              lanesMax={lanesMax}
+              nowMinute={nowMinute}
+              selectedKey={selectedKey}
+              onSelect={onSelect ?? null}
+              onMore={onMore ?? null}
+            />
+          ))}
+        </div>
+      </ScrollFade>
     </div>
   );
 };

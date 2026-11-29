@@ -8,6 +8,7 @@ import {
 import { calendarFactsOf } from './calendarFactsOf';
 import { calendarRowsOf } from './calendarRowsOf';
 import { calendarWeekOf } from './calendarWeekOf';
+import { dayStartOf } from './dayStartOf';
 
 const SOURCE = brandId<CalendarSourceId>({ value: 'mac' });
 const MINUTE = 60_000;
@@ -140,11 +141,30 @@ const allDayOf = ({ id, day, title }: AllDayParams): CalendarEvent => ({
   isAllDay: true,
 });
 
+const SHOWN = dayStartOf({ at: NOW });
+
 describe('calendarWeekOf', () => {
-  it('draws Monday to Friday with today marked and every timed event as a block', () => {
-    const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW });
-    expect(week.days.map((day) => day.label)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
-    expect(week.days.find((day) => day.isToday)?.label).toBe('Thu');
+  it('draws the seven days with today marked, the weekend flagged, and every timed event as a block', () => {
+    const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: SHOWN });
+    expect(week.days.map((day) => day.weekday)).toEqual([
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+      'Sun',
+    ]);
+    expect(week.days.map((day) => day.isWeekend)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
+    expect(week.days[3]).toMatchObject({ label: 'Thu 26 Nov', date: '26', isToday: true });
     expect(week.days[3]?.blocks.map((block) => block.title)).toEqual([
       'standup',
       'northwind',
@@ -153,18 +173,34 @@ describe('calendarWeekOf', () => {
       'Busy',
     ]);
     expect(week.days[4]?.blocks.map((block) => block.key)).toEqual(['tomorrow']);
-    expect(week.fromMinute).toBe(8 * 60);
   });
 
-  it('adds the weekend when an event falls on it', () => {
+  it('fades what already ended and labels each block with its start', () => {
+    const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: SHOWN });
+    const blocks = week.days[3]?.blocks ?? [];
+    expect(blocks.some((block) => block.isPast === true)).toBe(true);
+    expect(blocks.every((block) => /^\d\d:\d\d$/.test(block.timeLabel))).toBe(true);
+  });
+
+  it('follows the shown day to another week', () => {
+    const next = dayStartOf({ at: NOW, dayOffset: 7 });
+    const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: next });
+    expect(week.days[0]?.label).toBe('Mon 30 Nov');
+    expect(week.days.some((day) => day.isToday)).toBe(false);
+  });
+
+  it('counts the events that fall on the weekend', () => {
     const saturday = eventOf({ id: 'sat', start: NOW + 2 * 24 * 60 * MINUTE, minutes: 60 });
-    const week = calendarWeekOf({ events: [saturday], roles: ROLES, now: NOW });
-    expect(week.days).toHaveLength(7);
+    const week = calendarWeekOf({ events: [saturday], roles: ROLES, now: NOW, shown: SHOWN });
+    expect(week.weekendEventCount).toBe(1);
+    expect(
+      calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: SHOWN }).weekendEventCount,
+    ).toBe(0);
   });
 
   it('puts an all-day event in the strip of its day and keeps it out of the grid', () => {
     const birthday = allDayOf({ id: 'birthday', day: 27, title: 'Ana Acme birthday' });
-    const week = calendarWeekOf({ events: [birthday], roles: ROLES, now: NOW });
+    const week = calendarWeekOf({ events: [birthday], roles: ROLES, now: NOW, shown: SHOWN });
     expect(week.isEmpty).toBe(false);
     expect(week.days[4]?.allDay?.map((item) => item.title)).toEqual(['Ana Acme birthday']);
     expect(week.days[4]?.allDay?.[0]?.ariaLabel).toBe('All day Ana Acme birthday');
@@ -177,25 +213,27 @@ describe('calendarWeekOf', () => {
       ...allDayOf({ id: 'trip', day: 24, title: 'Cascadia offsite' }),
       end: new Date(2026, 10, 26, 23, 59, 59).getTime(),
     };
-    const week = calendarWeekOf({ events: [trip], roles: ROLES, now: NOW });
-    expect(week.days.map((day) => day.allDay?.length)).toEqual([0, 1, 1, 1, 0]);
+    const week = calendarWeekOf({ events: [trip], roles: ROLES, now: NOW, shown: SHOWN });
+    expect(week.days.map((day) => day.allDay?.length)).toEqual([0, 1, 1, 1, 0, 0, 0]);
   });
 
-  it('adds the weekend for an all-day event on it, and counts it as not empty', () => {
+  it('counts an all-day event on the weekend, and counts it as not empty', () => {
     const holiday = allDayOf({ id: 'holiday', day: 28, title: 'Harborline day off' });
-    const week = calendarWeekOf({ events: [holiday], roles: ROLES, now: NOW });
-    expect(week.days).toHaveLength(7);
+    const week = calendarWeekOf({ events: [holiday], roles: ROLES, now: NOW, shown: SHOWN });
+    expect(week.weekendEventCount).toBe(1);
     expect(week.isEmpty).toBe(false);
   });
 
   it('says the week is empty only when nothing is timed or all day', () => {
-    expect(calendarWeekOf({ events: [], roles: ROLES, now: NOW }).isEmpty).toBe(true);
-    expect(calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW }).isEmpty).toBe(false);
+    expect(calendarWeekOf({ events: [], roles: ROLES, now: NOW, shown: SHOWN }).isEmpty).toBe(true);
+    expect(calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: SHOWN }).isEmpty).toBe(
+      false,
+    );
   });
 
   it('titles a busy only all-day event Busy', () => {
     const busy = { ...allDayOf({ id: 'away', day: 25, title: '' }), isBusyOnly: true };
-    const week = calendarWeekOf({ events: [busy], roles: ROLES, now: NOW });
+    const week = calendarWeekOf({ events: [busy], roles: ROLES, now: NOW, shown: SHOWN });
     expect(week.days[2]?.allDay?.[0]).toMatchObject({ title: 'Busy', isQuiet: true });
   });
 });

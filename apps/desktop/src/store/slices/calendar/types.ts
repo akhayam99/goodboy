@@ -21,6 +21,10 @@ export type LoadCalendarEventsParams = {
   readonly listEvents: ListCalendarEvents;
 };
 
+export type ShowCalendarDayParams = {
+  readonly day: number | null;
+};
+
 export type AddCalendarSourceParams = {
   readonly source: CalendarSource;
 };

@@ -399,7 +399,13 @@ export { ListGridLine } from './components/ListGrid/ListGridLine';
 export type { ListGridLineProps } from './components/ListGrid/ListGridLine';
 export type { ListGridColumn } from './components/ListGrid/listGridTemplate';
 export { WeekGrid } from './components/WeekGrid';
-export type { WeekGridAllDay, WeekGridBlock, WeekGridDay } from './components/WeekGrid/types';
+export type {
+  WeekGridAllDay,
+  WeekGridBlock,
+  WeekGridDay,
+  WeekGridMoreParams,
+  WeekGridSelectParams,
+} from './components/WeekGrid/types';
 export { Switch } from './components/Switch';
 export type { SwitchProps } from './components/Switch';
 export { Textarea } from './components/Textarea';
@@ -499,6 +505,21 @@ export type {
   FrameTitleLeft,
   FrameType,
 } from './frameGeometry';
+export {
+  CAL_CARD_PX,
+  CAL_COL_MIN_PX,
+  CAL_DAY_MAX_PX,
+  CAL_GUTTER_PX,
+  CAL_HOUR_PX,
+  CAL_LANE_MIN_PX,
+  CAL_MORE_PX,
+  CAL_RAIL_GAP_PX,
+  CAL_RAIL_PX,
+  CAL_WEEKEND_HALF,
+  calendarFitOf,
+  calendarLanesOf,
+} from './calendarGeometry';
+export type { CalendarDaysShown, CalendarFit, CalendarSpan } from './calendarGeometry';
 export { HeaderActions } from './components/HeaderActions';
 
 export { Disclosure } from './components/Disclosure';

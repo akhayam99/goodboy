@@ -1,45 +1,44 @@
-import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
-import { EmptyLine } from '@goodboy/ui';
+import type { ReactNode } from 'react';
+import { EmptyLine, type WeekGridMoreParams } from '@goodboy/ui';
+import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import type { CalendarRow } from '../../calendarRowsOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
-import { dayStartOf } from '../../dayStartOf';
+import type { CalendarViewModel } from '../../calendarViewOf';
 import { weekRangeOf } from '../../weekRangeOf';
 import { CalendarConnect } from '../../connect/CalendarConnect';
+import { CalendarGrid } from './CalendarGrid';
 import { CalendarHiddenNotice } from './CalendarHiddenNotice';
 import { CalendarProblem } from './CalendarProblem';
-import { CalendarToday } from './CalendarToday';
-import { CalendarWeek } from './CalendarWeek';
 import { FailedSourcesNotice } from './FailedSourcesNotice';
 
 type Props = {
-  readonly view: CalendarView;
+  readonly span: CalendarView;
   readonly isReady: boolean;
   readonly onRetry: () => Promise<void>;
   readonly onConnected: () => void;
   readonly onChooseCalendars: () => void;
-  readonly rows: ReadonlyArray<CalendarRow>;
   readonly events: ReadonlyArray<CalendarEvent>;
-  readonly roles: ReadonlyArray<CalendarRoleEntry>;
-  readonly now: number;
-  readonly needsYouCount: number;
+  readonly shown: number;
+  readonly model: CalendarViewModel;
+  readonly rail: ReactNode;
   readonly selectedId: string | null;
   readonly onSelect: (params: SelectEventParams) => void;
+  readonly onMore: (params: WeekGridMoreParams) => void;
 };
 
 export const CalendarBody = ({
-  view,
+  span,
   isReady,
   onRetry,
   onConnected,
   onChooseCalendars,
-  rows,
   events,
-  roles,
-  now,
-  needsYouCount,
+  shown,
+  model,
+  rail,
   selectedId,
   onSelect,
+  onMore,
 }: Props) => {
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const sourcesError = useAppStore((state) => state.calendarSourcesError);
@@ -61,14 +60,13 @@ export const CalendarBody = ({
   if (sourceCount === 0) {
     return <CalendarConnect onConnected={onConnected} />;
   }
-  const weekFrom = weekRangeOf({ now: dayStartOf({ at: now }) }).from;
-  const isLoaded = loadedFrom === weekFrom;
+  const isLoaded = loadedFrom === weekRangeOf({ now: shown }).from;
   const isReading = !isLoaded && eventsError === null;
   const isHidden = isLoaded && events.length === 0 && hiddenCount > 0;
   return (
     <section
-      aria-label={view === 'today' ? 'Today' : 'Week'}
-      className="flex min-w-0 flex-col gap-3"
+      aria-label={span === 'day' ? 'Day' : 'Week'}
+      className="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
     >
       <FailedSourcesNotice onRetry={onRetry} />
       {eventsError !== null ? (
@@ -80,22 +78,19 @@ export const CalendarBody = ({
       ) : null}
       {isHidden ? <CalendarHiddenNotice count={hiddenCount} onChoose={onChooseCalendars} /> : null}
       {isReading ? <EmptyLine>Reading your calendar</EmptyLine> : null}
-      {isLoaded && view === 'today' ? (
-        <CalendarToday
-          rows={rows}
-          needsYouCount={needsYouCount}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
-      ) : null}
-      {isLoaded && view === 'week' ? (
-        <CalendarWeek
-          events={events}
-          roles={roles}
-          now={now}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
+      {isLoaded ? (
+        <div className="flex min-h-0 min-w-0 flex-1 gap-4">
+          {rail}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <CalendarGrid
+              model={model}
+              span={span}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              onMore={onMore}
+            />
+          </div>
+        </div>
       ) : null}
     </section>
   );

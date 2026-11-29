@@ -8,6 +8,7 @@ import { loadReminders } from './loadReminders';
 import { markReminderDone } from './markReminderDone';
 import { removeCalendarSource } from './removeCalendarSource';
 import { setCalendarRole } from './setCalendarRole';
+import { showCalendarDay } from './showCalendarDay';
 import { snoozeReminder } from './snoozeReminder';
 
 export const createCalendarSlice = ({ set, get }: SliceDeps) => ({
@@ -16,6 +17,7 @@ export const createCalendarSlice = ({ set, get }: SliceDeps) => ({
   removeCalendarSource: removeCalendarSource({ set, get }),
   setCalendarRole: setCalendarRole({ set, get }),
   loadCalendarEvents: loadCalendarEvents({ set, get }),
+  showCalendarDay: showCalendarDay({ set, get }),
   loadReminders: loadReminders({ set, get }),
   addReminder: addReminder({ set, get }),
   markReminderDone: markReminderDone({ set, get }),
