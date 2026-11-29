@@ -10,6 +10,7 @@ export type ModelLine = {
   readonly tone: 'quiet' | 'problem';
   readonly action: ModelLineAction | null;
   readonly actionLabel: string | null;
+  readonly percent: number | null;
 };
 
 type Params = {
@@ -64,6 +65,7 @@ export const modelStatusLineOf = ({ status, variant }: Params): ModelLine | null
       tone: 'quiet',
       action: isSettings ? 'cancel' : null,
       actionLabel: isSettings ? 'Cancel download' : null,
+      percent: percentOf({ status }),
     };
   }
   if (status.state === 'failed') {
@@ -75,6 +77,7 @@ export const modelStatusLineOf = ({ status, variant }: Params): ModelLine | null
       tone: 'problem',
       action: 'retry',
       actionLabel: 'Retry download',
+      percent: null,
     };
   }
   if (status.state === 'idle' && status.message !== null) {
@@ -83,6 +86,7 @@ export const modelStatusLineOf = ({ status, variant }: Params): ModelLine | null
       tone: 'quiet',
       action: 'retry',
       actionLabel: 'Start download',
+      percent: null,
     };
   }
   return null;

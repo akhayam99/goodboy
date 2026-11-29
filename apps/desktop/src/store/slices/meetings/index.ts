@@ -1,6 +1,7 @@
 import type { SliceDeps } from '../../slice-types';
 import { addMeetingActionTodo } from './addMeetingActionTodo';
 import { addMeetingNote } from './addMeetingNote';
+import { askMeeting } from './askMeeting';
 import { closeMeetings } from './closeMeetings';
 import { deleteAllMeetingTranscripts } from './deleteAllMeetingTranscripts';
 import { deleteMeetingForGood } from './deleteMeetingForGood';
@@ -29,6 +30,7 @@ export const createMeetingsSlice = ({ set, get }: SliceDeps) => ({
   viewMeetingOfEvent: viewMeetingOfEvent({ set, get }),
   closeMeetings: closeMeetings({ set, get }),
   addMeetingNote: addMeetingNote({ set, get }),
+  askMeeting: askMeeting({ set, get }),
   nameMeetingSpeaker: nameMeetingSpeaker({ set, get }),
   setMeetingCanAskRead: setMeetingCanAskRead({ set, get }),
   setMeetingKept: setMeetingKept({ set, get }),

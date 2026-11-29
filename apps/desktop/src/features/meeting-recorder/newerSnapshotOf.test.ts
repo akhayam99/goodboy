@@ -13,6 +13,7 @@ const snapshotOf = (revision: number): MeetingRecorderSnapshot => ({
   notice: null,
   engine: 'ready',
   segmentCount: 0,
+  hasHeardCall: false,
   isCaptureAvailable: true,
 });
 

@@ -18,6 +18,7 @@ const SYNC: ChipCall = {
   title: 'Northwind sync',
   start: NOW + MINUTE,
   end: NOW + 31 * MINUTE,
+  key: { sourceId: null, eventUid: 'northwind-sync', occurrenceDate: NOW + MINUTE },
   link: 'https://meet.google.com/abc-defg-hij',
   isLinkTrusted: true,
   people: [],

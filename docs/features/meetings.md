@@ -34,6 +34,8 @@ The Transcript tab shows the lines in the order they were said, with the time in
 
 Ask reads a meeting only after you allow it on that meeting's page. **Allow Ask to read this** is the switch. The line under it says how many words each question sends to your provider. **Stop Ask reading this** turns it off.
 
+Above the tabs, **Ask about this meeting** takes your question and shows one answer from Claude. While it asks, the button says **Asking**. When it fails, the line says why and **Retry** sends the same question again. When Ask is off, the box says so and offers **Allow Ask to read this**.
+
 ### Keeping and deleting
 
 Transcripts and reports are deleted 90 days after the call. A check runs when Goodboy starts and once a day after, whether or not a meetings page is open. **Keep this transcript** protects one meeting. Turn it off and the date comes back.
@@ -57,6 +59,7 @@ Settings has a Meetings group for how long transcripts stay. **Keep transcripts*
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
 - Retention: `retentionOf.ts` computes the expiry as the end of the text plus `meetings.retentionDays`, the plan of a sweep and the warnings. `keep_until` set to `KEEP_FOREVER_AT` keeps a transcript. `runMeetingsSweep` deletes what is past its date. `useMeetingsSweep` runs it at launch and once a day, and `NeedsYouAnnouncementBridge` mounts it. `useMeetingsLoad` only loads the list when a surface opens and when the window gains focus. A capture that is running never expires.
 - Ask: `askAboutMeeting` in `apps/desktop/src/features/meetings/ask/` reads the flag from the row on every question. It sends the text only when the flag is on, so turning it off removes the text from the next question. The chat backend cannot turn tools off without a Rust change, so a question about a meeting never goes through `chat_turn`. It uses the one shot `meeting_report_run` call, with no tools and no chat row. `askContextOf` wraps the transcript with `untrustedBlock`. An answer is dropped when the meeting was deleted, the flag went off or a newer question replaced it. A session made from an action item gets only that line as its goal, never the title or the transcript.
+- Ask box: `MeetingAsk.tsx` draws it and calls the `askMeeting` store action, which keeps only the latest answer for a meeting and cancels an older run.
 - Layout: `isMeetingStackedOf` in `meetingLayoutOf.ts` stacks the side column under 720px of measured page width, with a test at 719 and 720.
 - Settings: `MeetingsBand.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` reads the lost count with `transcriptsLostOf` before it saves, and `MeetingsModelSlot.tsx` draws the speech model line from [transcription](transcription.md).
 - Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts` and `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` run on the real store.

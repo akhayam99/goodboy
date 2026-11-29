@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { IsoDateTime, Session, SessionId, Workspace, WorkspaceId } from '@goodboy/types';
+import type {
+  IsoDateTime,
+  MeetingRecorderSnapshot,
+  Session,
+  SessionId,
+  Workspace,
+  WorkspaceId,
+} from '@goodboy/types';
 
 type Attention = {
   count: number;
@@ -22,6 +29,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
     quietReasons: [],
     countedSessions: [],
   });
+  const noRecorder = (): MeetingRecorderSnapshot | null => null;
   const workspace = {
     id: 'ws-1' as WorkspaceId,
     name: 'Harborline',
@@ -59,6 +67,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       }>,
       rollup: { attentionCount: 0, runningCount: 0, todaySpend: 0 },
       attention: noAttention(),
+      recorder: noRecorder(),
     },
     store: {
       setCurrentSession: vi.fn(async () => undefined),
@@ -105,6 +114,13 @@ vi.mock('../../../store', () => ({
   BOARD_PLACE: { at: 'board' },
 }));
 
+vi.mock('../../../features/meeting-recorder/hooks/useMeetingRecorder', () => ({
+  useMeetingRecorder: () => ({
+    snapshot: hooks.recorder,
+    receivedAt: Number.MAX_SAFE_INTEGER,
+  }),
+}));
+
 vi.mock('../../../features/notifications/components/NotificationCenter', () => ({
   NotificationCenter: () => <span data-testid="notification-center" />,
 }));
@@ -125,6 +141,7 @@ beforeEach(() => {
   hooks.sessions = [];
   hooks.groups = [];
   hooks.attention = noAttention();
+  hooks.recorder = null;
   store.attentionFromWindows = Object.fromEntries<{ readonly count: number }>([]);
   hooks.rollup = { attentionCount: 0, runningCount: 0, todaySpend: 1.25 };
   store.setCurrentSession.mockClear();
@@ -340,6 +357,62 @@ describe('AppTopBar', () => {
     expect(screen.getByText('running').className).toContain('@min-chrome-labels/topbar:inline');
     expect(screen.getByText('today').className).toContain('@min-chrome-labels/topbar:inline');
     expect(screen.getByText('1').className).not.toContain('hidden');
+  });
+
+  it.each([1024, 1280])(
+    'shows a live call as a state of the Now chip at %i wide, with Sessions kept and no new pill',
+    (width) => {
+      Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
+      hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
+      hooks.recorder = {
+        state: 'recording',
+        revision: 4,
+        meetingKey: 'harborline-sync',
+        elapsedMs: 724_000,
+        mic: 'capturing',
+        system: 'capturing',
+        failure: null,
+        notice: null,
+        hasHeardCall: true,
+        engine: 'ready',
+        segmentCount: 0,
+        isCaptureAvailable: true,
+      };
+      const { container } = renderBar();
+      const now = screen.getByRole('button', { name: /^1 session running, Transcribing 12:04$/ });
+
+      expect(zones(container)[0]?.contains(screen.getByRole('button', { name: 'Sessions' }))).toBe(
+        true,
+      );
+      expect(zones(container)[2]?.contains(now)).toBe(true);
+      expect(now.querySelector('[data-now-transcribing]')?.textContent).toContain('12:04');
+      expect(screen.getAllByRole('button', { name: /Transcribing/ })).toHaveLength(1);
+    },
+  );
+
+  it('shows a live call alone as the Now chip, and not at all once it is over', () => {
+    hooks.recorder = {
+      state: 'paused',
+      revision: 5,
+      meetingKey: 'harborline-sync',
+      elapsedMs: 61_000,
+      mic: 'off',
+      system: 'off',
+      failure: null,
+      notice: null,
+      hasHeardCall: true,
+      engine: 'ready',
+      segmentCount: 0,
+      isCaptureAvailable: true,
+    };
+    const { container } = renderBar();
+    screen.getByRole('button', { name: 'Transcribing 01:01' });
+    expect(container.querySelector('[data-now-idle]')).toBeNull();
+    cleanup();
+    hooks.recorder = null;
+    const { container: idle } = renderBar();
+    expect(screen.queryByRole('button', { name: /Transcribing/ })).toBeNull();
+    expect(idle.querySelector('[data-now-idle]')).not.toBeNull();
   });
 
   it('closes the right zone with the bell, leaving report and setup to the rail foot', () => {

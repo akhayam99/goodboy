@@ -612,6 +612,25 @@ impl Recorder {
         Ok(shared.snapshot())
     }
 
+    pub(crate) fn discard(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
+        let shared = &self.shared;
+        let _gate = shared.gate();
+        require_key(meeting_key)?;
+        {
+            let inner = shared.lock();
+            let is_working = inner.machine.state() != RecorderState::Idle
+                && inner.machine.meeting_key() == Some(meeting_key);
+            if is_working {
+                return Err(RecorderError::Refused(
+                    "stop the recording before deleting its text".to_string(),
+                ));
+            }
+        }
+        shared.store.discard(meeting_key)?;
+        shared.publish();
+        Ok(shared.snapshot())
+    }
+
     pub(crate) fn shutdown(&self) {
         let shared = &self.shared;
         let (run, is_live) = {

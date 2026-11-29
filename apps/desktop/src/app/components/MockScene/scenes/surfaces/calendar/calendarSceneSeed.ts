@@ -1,5 +1,10 @@
 import type { InvokeArgs } from '@tauri-apps/api/core';
-import { brandId, type CalendarEvent, type CalendarSourceId } from '@goodboy/types';
+import {
+  brandId,
+  type CalendarEvent,
+  type CalendarGuest,
+  type CalendarSourceId,
+} from '@goodboy/types';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
@@ -45,7 +50,20 @@ type EventParams = {
   readonly minutes: number;
   readonly callLink?: string;
   readonly attendees?: ReadonlyArray<string>;
+  readonly guests?: ReadonlyArray<CalendarGuest>;
 };
+
+type NamesParams = {
+  readonly names: ReadonlyArray<string>;
+};
+
+const guestsNamed = ({ names }: NamesParams): ReadonlyArray<CalendarGuest> =>
+  names.map((name, index) => ({
+    name,
+    status: 'accepted',
+    isOrganizer: index === 0,
+    isYou: false,
+  }));
 
 const eventOf = ({
   id,
@@ -55,6 +73,7 @@ const eventOf = ({
   minutes,
   callLink,
   attendees = [],
+  guests,
 }: EventParams): CalendarEvent => ({
   id,
   sourceId: SOURCE_ID,
@@ -67,7 +86,7 @@ const eventOf = ({
   location: null,
   callLink: callLink ?? null,
   isCallLinkTrusted: callLink !== undefined,
-  attendees,
+  attendees: guests ?? guestsNamed({ names: attendees }),
   status: 'confirmed',
   isBusyOnly: false,
 });
@@ -93,7 +112,12 @@ const dayEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => [
     start: now + 12 * MINUTE_MS,
     minutes: 30,
     callLink: 'https://meet.google.com/xyz-abcd-efg',
-    attendees: ['Mara Ilic', 'Dov Arent'],
+    guests: [
+      { name: 'Mara Ilic', status: 'accepted', isOrganizer: true, isYou: false },
+      { name: 'Dov Arent', status: 'declined', isOrganizer: false, isYou: false },
+      { name: 'Lea Moro', status: 'tentative', isOrganizer: false, isYou: false },
+      { name: 'Nia Berg', status: 'accepted', isOrganizer: false, isYou: true },
+    ],
   }),
   eventOf({
     id: 'scene-focus',
@@ -385,6 +409,15 @@ export const installCalendarScene = ({ variant }: Params): void => {
     const params = paramsOf({ payload });
     if (command === 'calendar_list_events') {
       return { items: events, failedSources: [] };
+    }
+    if (command === 'calendar_contacts_access_state') {
+      return 'not-determined';
+    }
+    if (command === 'calendar_contacts_request_access') {
+      return 'granted';
+    }
+    if (command === 'calendar_guest_photos') {
+      return [];
     }
     if (command === 'db_select' && sql.includes('FROM workspace_values')) {
       return variant === 'day' && params[1] === 'calendar.span' ? [{ value: 'day' }] : [];

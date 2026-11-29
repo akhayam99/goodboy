@@ -40,7 +40,7 @@ const eventOf = ({
   location: null,
   callLink,
   isCallLinkTrusted: true,
-  attendees: ['Mara Acme'],
+  attendees: [{ name: 'Mara Acme', status: 'accepted', isOrganizer: false, isYou: false }],
   status,
   isBusyOnly: false,
 });
@@ -68,6 +68,7 @@ describe('callsOf', () => {
         title: 'Northwind sync',
         start: NOW + 10 * MINUTE,
         end: NOW + 40 * MINUTE,
+        key: { sourceId: 'mac', eventUid: 'sync', occurrenceDate: NOW + 10 * MINUTE },
         link: MEET,
         isLinkTrusted: true,
         people: ['Mara Acme'],

@@ -40,6 +40,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/integrations/components/LaunchSessionPanel/index.tsx': ['document'],
   'features/browser/components/BrowserPane/BrowserPickNote.tsx': ['message'],
   'features/session/ask/components/WorkspaceAskPane.tsx': ['message'],
+  'features/meetings/components/MeetingAsk.tsx': ['message'],
 };
 
 const NOT_AGENT: Readonly<Record<string, string>> = {

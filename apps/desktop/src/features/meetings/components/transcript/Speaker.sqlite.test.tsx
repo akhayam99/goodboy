@@ -43,7 +43,10 @@ const EVENT: CalendarEvent = {
   location: null,
   callLink: null,
   isCallLinkTrusted: false,
-  attendees: ['Ada Acme', 'Teo Cascadia'],
+  attendees: [
+    { name: 'Ada Acme', status: 'accepted', isOrganizer: false, isYou: false },
+    { name: 'Teo Cascadia', status: 'pending', isOrganizer: false, isYou: false },
+  ],
   status: 'confirmed',
   isBusyOnly: false,
 };

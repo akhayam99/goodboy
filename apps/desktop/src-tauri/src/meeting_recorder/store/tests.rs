@@ -261,6 +261,25 @@ fn two_captures_of_one_meeting_read_back_oldest_first() {
 }
 
 #[test]
+fn discarding_a_meeting_removes_only_its_text() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    let harborline = store.open(HARBORLINE, 10).unwrap();
+    let northwind = store.open(NORTHWIND, 10).unwrap();
+    store
+        .append(&harborline, vec![segment(Channel::Mic, 0, "first")])
+        .unwrap();
+    store
+        .append(&northwind, vec![segment(Channel::Mic, 0, "other")])
+        .unwrap();
+    store.discard(HARBORLINE).unwrap();
+    assert_eq!(store.count(HARBORLINE), Ok(0));
+    assert_eq!(texts(&store, NORTHWIND), ["other"]);
+    store.discard("mtg-acme").unwrap();
+    assert_eq!(store.count(NORTHWIND), Ok(1));
+}
+
+#[test]
 fn deleting_a_meeting_removes_its_captures_and_segments() {
     let fixture = Fixture::new();
     let store = fixture.store();

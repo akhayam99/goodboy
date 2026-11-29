@@ -15,6 +15,8 @@ export const speakerInviteesOf = ({ events, meeting }: Params): ReadonlyArray<st
   if (event === undefined) {
     return [];
   }
-  const names = event.attendees.map((attendee) => attendee.trim()).filter((name) => name !== '');
+  const names = event.attendees
+    .map((attendee) => attendee.name.trim())
+    .filter((name) => name !== '');
   return [...new Set(names)];
 };

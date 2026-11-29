@@ -63,7 +63,11 @@ const eventOf = ({ id, title, start, minutes }: EventParams): CalendarEvent => (
   location: null,
   callLink: null,
   isCallLinkTrusted: false,
-  attendees: ['Ada Brennan', 'teo.marsh@northwind.test'],
+  attendees: [
+    { name: 'Ada Brennan', status: 'accepted', isOrganizer: true, isYou: false },
+    { name: 'teo.marsh@northwind.test', status: 'declined', isOrganizer: false, isYou: false },
+    { name: 'Nia Berg', status: 'accepted', isOrganizer: false, isYou: true },
+  ],
   status: 'confirmed',
   isBusyOnly: false,
 });

@@ -1,11 +1,25 @@
 import { joinFacts } from '../../../shared/utils/joinFacts';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { formatDuration } from '../../../shared/utils/time/formatDuration';
+import { formatRecordingClock } from '../../meeting-recorder/formatRecordingClock';
+import { recordingClockMsOf } from '../../meeting-recorder/recordingClockMsOf';
+import { START_TRANSCRIBING_COPY } from '../../meetings/copy/startTranscribingCopy';
+import type { TranscribePhase } from './callChipTranscribeTypes';
 import type { ChipView } from './callChipTypes';
+import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 
 const MINUTE = 60_000;
 const SECOND = 1_000;
 const NAMED_PEOPLE = 2;
+const TRANSCRIBING_TITLE: Readonly<Record<TranscribePhase, string>> = {
+  waiting: 'Listening',
+  live: 'Transcribing',
+  paused: 'Paused',
+  'mic-only': 'Mic only',
+  'call-only': 'Call only',
+  writing: 'Writing the transcript',
+  failed: "Can't transcribe",
+};
 const NOTHING_WAITS = 'Nothing waits for you. Agents keep working during the call.';
 
 export type ChipLines = Readonly<{
@@ -129,6 +143,35 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
         ],
       }),
       clock: formatDuration({ durationMs: now - view.joinedAt }),
+    };
+  }
+  if (view.kind === 'model') {
+    return { ...NO_CLOCK, title: view.title, sub: view.text };
+  }
+  if (view.kind === 'notice') {
+    return { ...NO_CLOCK, title: START_TRANSCRIBING_COPY.title, sub: view.title };
+  }
+  if (view.kind === 'transcribing') {
+    return {
+      ...NO_CLOCK,
+      title: TRANSCRIBING_TITLE[view.phase],
+      sub: view.title,
+      clock: formatRecordingClock({
+        ms: recordingClockMsOf({
+          elapsedMs: view.elapsedMs,
+          runningSince: view.runningSince,
+          now,
+        }),
+      }),
+    };
+  }
+  if (view.kind === 'saved') {
+    return {
+      ...NO_CLOCK,
+      title: TRANSCRIBE_CHIP_COPY.savedTitle,
+      sub: joinFacts({
+        facts: [view.title, countText({ count: view.minutes, one: 'minute', many: 'minutes' })],
+      }),
     };
   }
   return {
