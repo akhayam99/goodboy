@@ -58,8 +58,8 @@ export const MeetingSide = ({ detail }: Props) => {
           <Switch
             checked={state.meeting.canAskRead}
             label={state.meeting.canAskRead ? ALLOW_ASK_COPY.stopLabel : ALLOW_ASK_COPY.allowLabel}
-            onChange={(next) =>
-              void setMeetingCanAskRead({ meetingId, canAskRead: next, now: Date.now() })
+            onChange={(isOn) =>
+              void setMeetingCanAskRead({ meetingId, canAskRead: isOn, now: Date.now() })
             }
           />
           <p className="text-meta text-muted-foreground">
@@ -73,7 +73,7 @@ export const MeetingSide = ({ detail }: Props) => {
           <Switch
             checked={state.isKept}
             label={KEEP_TRANSCRIPT_LABEL}
-            onChange={(next) => void setMeetingKept({ meetingId, isKept: next, now: Date.now() })}
+            onChange={(isOn) => void setMeetingKept({ meetingId, isKept: isOn, now: Date.now() })}
           />
           {state.expiresAt === null ? null : (
             <p className="text-meta text-muted-foreground">

@@ -109,10 +109,12 @@ type FakeObserver = {
 };
 
 const installResizeObserver = (): FakeObserver => {
-  const callbacks: Array<ResizeObserverCallback> = [];
-  class FakeResizeObserver {
+  const observers: Array<FakeResizeObserver> = [];
+  class FakeResizeObserver implements ResizeObserver {
+    readonly callback: ResizeObserverCallback;
     constructor(callback: ResizeObserverCallback) {
-      callbacks.push(callback);
+      this.callback = callback;
+      observers.push(this);
     }
     observe(): void {}
     unobserve(): void {}
@@ -121,9 +123,16 @@ const installResizeObserver = (): FakeObserver => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   return {
     fire: (width) => {
+      const entry: ResizeObserverEntry = {
+        target: document.body,
+        contentRect: new DOMRect(0, 0, width, 0),
+        borderBoxSize: [],
+        contentBoxSize: [],
+        devicePixelContentBoxSize: [],
+      };
       act(() => {
-        for (const callback of callbacks) {
-          callback([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver);
+        for (const observer of observers) {
+          observer.callback([entry], observer);
         }
       });
     },
@@ -205,7 +214,7 @@ describe('the Meetings page', () => {
       expect(stored.map((note) => note.text)).toContain('Decision: ship on Friday');
     });
     expect(await screen.findByText('Decision: ship on Friday')).toBeTruthy();
-    expect((screen.getByLabelText('New note') as HTMLTextAreaElement).value).toBe('');
+    expect(screen.getByLabelText('New note')).toHaveProperty('value', '');
   });
 
   it('shows the transcript read only with You and the call told apart', async () => {
