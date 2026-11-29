@@ -173,9 +173,10 @@ describe('the Ask box on a meeting page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
 
     expect(await screen.findByText(/Ask failed: .*provider is busy/)).toBeTruthy();
-    expect(
-      (screen.getByRole('textbox', { name: 'Your question' }) as HTMLTextAreaElement).value,
-    ).toBe('Who owns the cutover?');
+    expect(screen.getByRole('textbox', { name: 'Your question' })).toHaveProperty(
+      'value',
+      'Who owns the cutover?',
+    );
     stubStoryInvoke({
       meeting_report_run: () => ({
         stdout: envelopeOf({ text: ANSWER }),
