@@ -1,0 +1,66 @@
+use tauri::State;
+
+use super::error::RecorderError;
+use super::recorder::Recorder;
+use super::state::RecorderSnapshot;
+use super::transcript::Segment;
+
+async fn blocking<T, Work>(recorder: &Recorder, work: Work) -> Result<T, RecorderError>
+where
+    T: Send + 'static,
+    Work: FnOnce(Recorder) -> Result<T, RecorderError> + Send + 'static,
+{
+    let recorder = recorder.clone();
+    tauri::async_runtime::spawn_blocking(move || work(recorder))
+        .await
+        .map_err(|error| RecorderError::Failed(error.to_string()))?
+}
+
+#[tauri::command]
+pub(crate) fn meeting_recorder_state(recorder: State<'_, Recorder>) -> RecorderSnapshot {
+    recorder.state()
+}
+
+#[tauri::command]
+pub(crate) fn meeting_recorder_segments(
+    recorder: State<'_, Recorder>,
+    meeting_key: String,
+) -> Vec<Segment> {
+    recorder.segments(&meeting_key)
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_start(
+    recorder: State<'_, Recorder>,
+    meeting_key: String,
+    has_consent: bool,
+) -> Result<RecorderSnapshot, RecorderError> {
+    blocking(&recorder, move |recorder| {
+        recorder.start(&meeting_key, has_consent)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_pause(
+    recorder: State<'_, Recorder>,
+    meeting_key: String,
+) -> Result<RecorderSnapshot, RecorderError> {
+    blocking(&recorder, move |recorder| recorder.pause(&meeting_key)).await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_resume(
+    recorder: State<'_, Recorder>,
+    meeting_key: String,
+) -> Result<RecorderSnapshot, RecorderError> {
+    blocking(&recorder, move |recorder| recorder.resume(&meeting_key)).await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_stop(
+    recorder: State<'_, Recorder>,
+    meeting_key: String,
+) -> Result<RecorderSnapshot, RecorderError> {
+    blocking(&recorder, move |recorder| recorder.stop(&meeting_key)).await
+}
