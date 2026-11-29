@@ -94,8 +94,9 @@ describe('hide and show', () => {
       'longRunning',
       'workflowRules',
       'workspaceSetup',
+      'nextUp',
     ]);
-    expect(trayWidgetsOf({ entries: [] })).toHaveLength(10);
+    expect(trayWidgetsOf({ entries: [] })).toHaveLength(11);
   });
 
   it('picks the next card for focus, else the previous, else none', () => {

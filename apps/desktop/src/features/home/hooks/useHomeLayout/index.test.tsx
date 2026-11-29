@@ -182,6 +182,7 @@ describe('hide and the Show pills', () => {
       'Show long running',
       'Show every run',
       'Show workspace setup',
+      'Show next up',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Show workspace setup' }));
     expect(card('workspaceSetup')).not.toBeNull();
@@ -197,7 +198,7 @@ describe('hide and the Show pills', () => {
 
     await screen.findByText('Nothing on Home. Show a card from the Hidden list.');
     expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(0);
-    expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(10);
+    expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(11);
   });
 
   it('drops an id this build does not know and reads the stored order', async () => {

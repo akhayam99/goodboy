@@ -34,6 +34,7 @@ export const visibleWidgetsOf = ({
       case 'tasksInbox':
       case 'workflowRules':
       case 'workspaceSetup':
+      case 'nextUp':
         return true;
       default: {
         const exhaustive: never = id;
