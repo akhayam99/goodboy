@@ -27,7 +27,7 @@ export const callsOf = ({ events, roles, now }: Params): ReadonlyArray<ChipCall>
         key: meetingKeyOf({ event }),
         link: callLink,
         isLinkTrusted: event.isCallLinkTrusted,
-        people: event.attendees,
+        people: event.attendees.map((guest) => guest.name),
       },
     ];
   });
