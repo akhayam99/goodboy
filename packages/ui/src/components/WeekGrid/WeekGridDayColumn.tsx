@@ -49,11 +49,7 @@ export const WeekGridDayColumn = ({
       aria-label={day.label}
       data-week-day={day.key}
       data-today={day.isToday ? '' : undefined}
-      className={cn(
-        'relative min-w-0 border-l border-border-soft',
-        day.isWeekend && 'bg-subtle',
-        day.isToday && 'bg-primary-wash',
-      )}
+      className={cn('relative min-w-0 border-l border-border-soft', day.isWeekend && 'bg-subtle')}
       style={{ backgroundImage: HOUR_LINES }}
     >
       <ul className="absolute inset-0 list-none">

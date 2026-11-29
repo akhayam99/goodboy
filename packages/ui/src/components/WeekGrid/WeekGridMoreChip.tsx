@@ -26,7 +26,6 @@ export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) =>
         left: chip.left,
         width: CAL_MORE_PX,
         height: CHIP_HEIGHT_PX,
-        zIndex: chip.level + 1,
       }}
     >
       <Button
