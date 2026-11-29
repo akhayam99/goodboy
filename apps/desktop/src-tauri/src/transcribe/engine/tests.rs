@@ -15,7 +15,7 @@ use crate::meeting_recorder::download::{DownloadError, Fetched, ModelSource};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine};
 use crate::meeting_recorder::events::EventSink;
 use crate::meeting_recorder::state::{EngineStatus, RecorderSnapshot, RecorderState};
-use crate::meeting_recorder::transcript::MemoryTranscript;
+use crate::meeting_recorder::transcript::memory::MemoryTranscript;
 use crate::meeting_recorder::Recorder;
 use crate::transcribe::link::{HelperLauncher, HelperLink, LinkError, Reply};
 use crate::transcribe::manifest::Manifest;

@@ -13,6 +13,7 @@ mod recorder;
 #[cfg(any(target_os = "macos", test))]
 mod resample;
 pub(crate) mod state;
+mod store;
 #[cfg(any(target_os = "macos", test))]
 mod tap_watch;
 pub(crate) mod transcript;
@@ -36,6 +37,16 @@ fn platform_backend() -> Arc<dyn capture::CaptureBackend> {
     }
 }
 
+fn saved_transcripts() -> Arc<dyn transcript::TranscriptStore> {
+    let store = store::SqliteTranscript::new(store::open_database);
+    match store.reconcile(crate::util::now_ms()) {
+        Ok(0) => {}
+        Ok(count) => log::info!("[meeting_recorder] captures_reconciled count={count}"),
+        Err(error) => log::warn!("[meeting_recorder] captures_not_reconciled reason={error:?}"),
+    }
+    Arc::new(store)
+}
+
 pub(crate) fn start_recorder(
     app: &AppHandle,
     engine: Arc<dyn engine::TranscriptionEngine>,
@@ -43,7 +54,7 @@ pub(crate) fn start_recorder(
     let recorder = Recorder::new(
         platform_backend(),
         engine,
-        Arc::new(transcript::MemoryTranscript::default()),
+        saved_transcripts(),
         Arc::new(events::TauriEvents(app.clone())),
     );
     watchdog::spawn(app.clone(), recorder.clone());

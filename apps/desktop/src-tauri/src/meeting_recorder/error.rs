@@ -1,5 +1,7 @@
 use thiserror::Error;
 
+use super::transcript::StoreError;
+
 #[derive(Debug, Error, PartialEq, Eq)]
 pub(crate) enum RecorderError {
     #[error("{0}")]
@@ -16,6 +18,19 @@ impl RecorderError {
             RecorderError::Refused(_) => "refused",
             RecorderError::EngineNotReady => "engine_not_ready",
             RecorderError::Failed(_) => "failed",
+        }
+    }
+}
+
+impl From<StoreError> for RecorderError {
+    fn from(error: StoreError) -> Self {
+        match error {
+            StoreError::MeetingGone => {
+                RecorderError::Refused("this meeting was deleted".to_string())
+            }
+            StoreError::Failed(reason) => {
+                RecorderError::Failed(format!("the transcript store failed: {reason}"))
+            }
         }
     }
 }
