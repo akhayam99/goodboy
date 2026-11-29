@@ -19,6 +19,7 @@ import { useHomeTip } from '../hooks/useHomeTip';
 import { LongRunning } from '../widgets/LongRunning';
 import { MergedThisWeek } from '../widgets/MergedThisWeek';
 import { NeedsYou } from '../widgets/NeedsYou';
+import { NextUp } from '../widgets/NextUp';
 import { ProviderLimits } from '../widgets/ProviderLimits';
 import { RunningNow } from '../widgets/RunningNow';
 import { SessionsToFinish } from '../widgets/SessionsToFinish';
@@ -94,6 +95,8 @@ export const HomePage = ({ workspaceId }: Props) => {
                 return <WorkflowRules facts={facts} size={size} />;
               case 'workspaceSetup':
                 return <WorkspaceSetup facts={facts} size={size} />;
+              case 'nextUp':
+                return <NextUp facts={facts} size={size} />;
               default: {
                 const exhaustive: never = id;
                 return exhaustive;
