@@ -275,7 +275,21 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 [More on meetings](docs/features/meetings.md)
 
-<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="where-it-works"></a>
+<a id="prepare-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a><a id="remove-lines"></a>
+
+## Meeting report
+
+Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
+
+- **Prepare report**: Prepare report sits on the Report tab and on the card of a meeting that has a transcript.
+- **Long calls**: A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order.
+- **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
+- **Actions**: Each action in the report can become a todo linked to the meeting, or a session.
+- **Remove lines**: On the Transcript tab, Remove lines deletes the lines of one voice: a name you gave, the call that has no name, or you.
+
+[More on meeting report](docs/features/meeting-report.md)
+
+<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="where-it-works"></a>
 
 ## Transcription
 
@@ -284,6 +298,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 - **The speech model**: Goodboy downloads the speech model once, in the background, the first time it starts after the install.
 - **The speech engine**: The engine runs on this Mac, in a separate process, so a crash in it never ends a recording.
 - **What it writes**: Your microphone and the call are decoded apart, in windows of 30 seconds.
+- **Who said what**: When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on.
 - **Where it works**: Transcription works on a Mac with Apple silicon.
 
 [More on transcription](docs/features/transcription.md)

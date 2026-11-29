@@ -53,6 +53,7 @@ mod live_work;
 mod local_image;
 mod logging;
 mod meeting_recorder;
+mod meeting_report;
 mod monitor;
 mod mount_port;
 mod overlap;
@@ -103,6 +104,7 @@ mod terminal_scrollback;
 mod terminal_shell_hook;
 mod thread_git;
 mod transcribe;
+mod transcript_lines;
 mod turn;
 mod turn_backlog;
 mod turn_delivery;
@@ -160,6 +162,7 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
     turn::shutdown(&app.state::<turn::TurnRegistry>());
     chat::shutdown(&app.state::<chat::ChatRegistry>());
     summarize::shutdown(&app.state::<summarize::SummarizeRegistry>());
+    meeting_report::shutdown(&app.state::<meeting_report::MeetingReportRegistry>());
     planner::shutdown(&app.state::<planner::PlannerRegistry>());
     repo_clone::shutdown(&app.state::<repo_clone::CloneRegistry>());
     scripts::shutdown(&app.state::<scripts::ScriptRegistry>());
@@ -198,6 +201,7 @@ pub fn run() {
     turn_live::install(turn_registry.live_turns());
     let chat_registry = chat::ChatRegistry::new();
     let summarize_registry = summarize::SummarizeRegistry::new();
+    let meeting_report_registry = meeting_report::MeetingReportRegistry::new();
     let planner_registry = planner::PlannerRegistry::new();
     let script_registry = scripts::ScriptRegistry::new();
     let terminal_registry = terminal::TerminalRegistry::new();
@@ -269,6 +273,7 @@ pub fn run() {
         .manage(chat_registry)
         .manage(writer_leases)
         .manage(summarize_registry)
+        .manage(meeting_report_registry)
         .manage(planner_registry)
         .manage(repo_clone::CloneRegistry::new())
         .manage(script_registry)
@@ -642,6 +647,9 @@ pub fn run() {
             file_versions::folder_commands::file_versions_folder_forget,
             summarize::summarize_session,
             summarize::summarize_cancel,
+            meeting_report::meeting_report_run,
+            meeting_report::meeting_report_cancel,
+            transcript_lines::transcript_remove_lines,
             planner::planner_run,
             planner::planner_cancel,
             codex_rollout::codex_rollout_context,

@@ -1,7 +1,10 @@
+import { useAppStore } from '../../../store';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
+import { ReportTab } from '../report/ReportTab';
 import { MeetingNotes } from './MeetingNotes';
-import { MeetingReportTab } from './MeetingReportTab';
 import { MeetingTranscript } from './MeetingTranscript';
+import { RemoveLines } from './transcript/RemoveLines';
+import { speakerInviteesOf } from './transcript/speakerInviteesOf';
 
 export type MeetingTab = 'notes' | 'transcript' | 'report';
 
@@ -11,11 +14,35 @@ type Props = {
 };
 
 export const MeetingBody = ({ tab, detail }: Props) => {
+  const meetingId = detail.state.meeting.id;
+  const events = useAppStore((state) => state.calendarDay?.events);
   if (tab === 'transcript') {
-    return <MeetingTranscript lines={detail.lines} speakers={detail.speakers} />;
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <MeetingTranscript
+          meeting={detail.state.meeting}
+          lines={detail.lines}
+          speakers={detail.speakers}
+          invitees={speakerInviteesOf({ events: events ?? [], meeting: detail.state.meeting })}
+        />
+        <RemoveLines
+          meetingId={meetingId}
+          lines={detail.lines}
+          speakers={detail.speakers}
+          isLive={detail.state.isTranscribing}
+        />
+      </div>
+    );
   }
   if (tab === 'report') {
-    return <MeetingReportTab report={detail.report} />;
+    return (
+      <ReportTab
+        meetingId={meetingId}
+        report={detail.report}
+        lines={detail.lines}
+        speakers={detail.speakers}
+      />
+    );
   }
-  return <MeetingNotes meetingId={detail.state.meeting.id} notes={detail.notes} />;
+  return <MeetingNotes meetingId={meetingId} notes={detail.notes} />;
 };
