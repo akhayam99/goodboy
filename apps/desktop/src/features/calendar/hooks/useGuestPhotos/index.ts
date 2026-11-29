@@ -89,10 +89,12 @@ export const useGuestPhotos = ({ event, isOffered }: Params): GuestPhotos => {
     }
     const ticket = nextTicket();
     const read = async (): Promise<void> => {
-      await useAppStore
-        .getState()
-        .loadSetting(CONTACT_PHOTOS_KEY)
-        .catch(() => null);
+      let readError: string | null = null;
+      try {
+        await useAppStore.getState().loadSetting(CONTACT_PHOTOS_KEY);
+      } catch (failure) {
+        readError = formatError(failure);
+      }
       let access: CalendarAccessState;
       try {
         access = await guestPhotoCommands.accessState();
@@ -102,7 +104,7 @@ export const useGuestPhotos = ({ event, isOffered }: Params): GuestPhotos => {
       if (latest.current !== ticket) {
         return;
       }
-      setState({ eventId, access, photos: NO_PHOTOS, error: null });
+      setState({ eventId, access, photos: NO_PHOTOS, error: readError });
       if (access === 'granted' && isOnNow()) {
         await readPhotos({ ticket });
       }
