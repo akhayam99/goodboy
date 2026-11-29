@@ -16,12 +16,12 @@ where
         .map_err(|error| RecorderError::Failed(error.to_string()))?
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn meeting_recorder_state(recorder: State<'_, Recorder>) -> RecorderSnapshot {
     recorder.state()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn meeting_recorder_segments(
     recorder: State<'_, Recorder>,
     meeting_key: String,

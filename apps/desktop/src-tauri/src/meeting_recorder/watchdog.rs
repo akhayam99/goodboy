@@ -8,7 +8,7 @@ use crate::util::now_ms;
 const TICK: Duration = Duration::from_secs(5);
 
 fn is_any_window_visible(app: &AppHandle) -> bool {
-    app.webview_windows()
+    app.windows()
         .values()
         .any(|window| window.is_visible().unwrap_or(false))
 }
