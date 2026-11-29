@@ -14,13 +14,13 @@ fn denied(channel: Channel) -> Failure {
     match channel {
         Channel::Mic => Failure {
             kind: FailureKind::PermissionDenied,
-            message: "Goodboy cannot use the microphone. Allow it in System Settings, then try again."
+            message: "Microphone access is off for Goodboy. Allow it in System Settings, then try again."
                 .to_string(),
             pane: Some(SettingsPane::Microphone),
         },
         Channel::System => Failure {
             kind: FailureKind::PermissionDenied,
-            message: "Goodboy cannot hear the call. Allow System Audio Recording for Goodboy in System Settings, then start again."
+            message: "Call audio is off for Goodboy. Allow System Audio Recording for Goodboy in System Settings, then start again."
                 .to_string(),
             pane: Some(SettingsPane::ScreenRecording),
         },

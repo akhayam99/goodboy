@@ -117,7 +117,9 @@ pub(crate) struct Machine {
 }
 
 fn refuse(action: &str, state: RecorderState) -> RecorderError {
-    RecorderError::Refused(format!("cannot {action} while the recorder is {state:?}"))
+    RecorderError::Refused(format!(
+        "{action} is refused while the recorder is {state:?}"
+    ))
 }
 
 fn no_channel() -> RecorderError {
