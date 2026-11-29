@@ -50,7 +50,11 @@ impl CaptureBackend for UnavailableBackend {
         false
     }
 
-    fn start(&self, _channel: Channel, _sink: CaptureSink) -> Result<Box<dyn Capture>, CaptureFault> {
+    fn start(
+        &self,
+        _channel: Channel,
+        _sink: CaptureSink,
+    ) -> Result<Box<dyn Capture>, CaptureFault> {
         Err(CaptureFault::NotAvailable)
     }
 }

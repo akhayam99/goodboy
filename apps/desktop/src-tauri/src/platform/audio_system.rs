@@ -132,15 +132,14 @@ fn fault_of(error: *mut AnyObject) -> SystemFault {
     )
 }
 
-fn display_answer(
-    content: *mut AnyObject,
-    error: *mut AnyObject,
-) -> Result<Handoff, SystemFault> {
+fn display_answer(content: *mut AnyObject, error: *mut AnyObject) -> Result<Handoff, SystemFault> {
     if !error.is_null() {
         return Err(fault_of(error));
     }
     if content.is_null() {
-        return Err(SystemFault::Failed("no display to capture from".to_string()));
+        return Err(SystemFault::Failed(
+            "no display to capture from".to_string(),
+        ));
     }
     let displays: *mut AnyObject = unsafe { msg_send![content, displays] };
     let first: *mut AnyObject = unsafe { msg_send![displays, firstObject] };
@@ -155,9 +154,9 @@ fn first_display() -> Result<Retained<AnyObject>, SystemFault> {
     let _: () = unsafe {
         msg_send![class!(SCShareableContent), getShareableContentWithCompletionHandler: &*handler]
     };
-    let answer = receiver
-        .recv_timeout(ANSWER_WAIT)
-        .map_err(|_| SystemFault::Failed("macOS did not answer the capture request".to_string()))??;
+    let answer = receiver.recv_timeout(ANSWER_WAIT).map_err(|_| {
+        SystemFault::Failed("macOS did not answer the capture request".to_string())
+    })??;
     answer
         .0
         .ok_or_else(|| SystemFault::Failed("no display to capture from".to_string()))
@@ -244,10 +243,11 @@ pub(crate) fn start_system(
         let configuration = new_configuration();
         let stream = new_stream(&filter, &configuration);
         let output = new_output(Box::new(on_audio));
-        let queue: Retained<AnyObject> = unsafe {
-            Retained::from_raw(dispatch_queue_create(QUEUE_LABEL.as_ptr(), ptr::null()))
-        }
-        .ok_or_else(|| SystemFault::Failed("no dispatch queue for call audio".to_string()))?;
+        let queue: Retained<AnyObject> =
+            unsafe { Retained::from_raw(dispatch_queue_create(QUEUE_LABEL.as_ptr(), ptr::null())) }
+                .ok_or_else(|| {
+                    SystemFault::Failed("no dispatch queue for call audio".to_string())
+                })?;
         attach_output(&stream, &output, &queue)?;
         begin_capture(&stream)?;
         Ok(SystemStream {
@@ -264,7 +264,8 @@ impl Drop for SystemStream {
         let handler = RcBlock::new(move |_error: *mut AnyObject| {
             let _ = sender.try_send(());
         });
-        let _: () = unsafe { msg_send![&*self.stream, stopCaptureWithCompletionHandler: &*handler] };
+        let _: () =
+            unsafe { msg_send![&*self.stream, stopCaptureWithCompletionHandler: &*handler] };
         let _ = receiver.recv_timeout(STOP_WAIT);
     }
 }

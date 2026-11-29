@@ -97,9 +97,15 @@ pub(crate) mod fake {
                 Behavior::Echo => Ok(vec![Utterance {
                     start_ms: 0,
                     end_ms: 1_000,
-                    text: format!("{} words from {} samples", window.start_ms, window.samples.len()),
+                    text: format!(
+                        "{} words from {} samples",
+                        window.start_ms,
+                        window.samples.len()
+                    ),
                 }]),
-                Behavior::Fail => Err(EngineError::Failed("the model could not decode".to_string())),
+                Behavior::Fail => Err(EngineError::Failed(
+                    "the model could not decode".to_string(),
+                )),
                 Behavior::Panic => panic!("the engine crashed"),
             }
         }

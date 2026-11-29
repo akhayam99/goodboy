@@ -121,7 +121,10 @@ mod tests {
 
     #[test]
     fn a_capture_error_reports_its_own_message() {
-        let failure = failure_of(&[(Channel::Mic, CaptureFault::Failed("engine broke".to_string()))]);
+        let failure = failure_of(&[(
+            Channel::Mic,
+            CaptureFault::Failed("engine broke".to_string()),
+        )]);
         assert_eq!(failure.kind, FailureKind::CaptureFailed);
         assert_eq!(failure.message, "engine broke");
     }
@@ -146,7 +149,10 @@ mod tests {
     #[test]
     fn a_fault_maps_to_a_channel_status() {
         assert_eq!(status_of(&CaptureFault::Denied), ChannelStatus::Denied);
-        assert_eq!(status_of(&CaptureFault::NotAvailable), ChannelStatus::Unavailable);
+        assert_eq!(
+            status_of(&CaptureFault::NotAvailable),
+            ChannelStatus::Unavailable
+        );
         assert_eq!(
             status_of(&CaptureFault::DeviceLost("gone".to_string())),
             ChannelStatus::Unavailable

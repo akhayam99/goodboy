@@ -12,8 +12,8 @@ use super::error::RecorderError;
 use super::events::EventSink;
 use super::failures::{failure_of, no_window, not_available_here, notice_of, status_of};
 use super::state::{
-    ChannelStatus, Channels, EngineStatus, Failure, Live, Machine, RecorderSnapshot,
-    RecorderState, SnapshotExtras,
+    ChannelStatus, Channels, EngineStatus, Failure, Live, Machine, RecorderSnapshot, RecorderState,
+    SnapshotExtras,
 };
 use super::transcript::{Segment, TranscriptStore};
 use super::windower::{is_silent, Windower, WINDOW_SECONDS};
@@ -114,7 +114,12 @@ fn engine_status(is_ready: bool, is_failed: bool) -> EngineStatus {
     EngineStatus::Ready
 }
 
-fn unseen_since(inner: &mut Inner, is_live: bool, is_window_visible: bool, at_ms: i64) -> Option<i64> {
+fn unseen_since(
+    inner: &mut Inner,
+    is_live: bool,
+    is_window_visible: bool,
+    at_ms: i64,
+) -> Option<i64> {
     if !is_live || is_window_visible {
         inner.unseen_since_ms = None;
         return None;
@@ -268,9 +273,10 @@ impl Shared {
                 let position = run.captures.iter().position(|(own, _)| *own == channel)?;
                 Some(run.captures.swap_remove(position))
             });
-            let is_any_left = inner
-                .machine
-                .lose_channel(channel, status_of(&fault), notice.clone());
+            let is_any_left =
+                inner
+                    .machine
+                    .lose_channel(channel, status_of(&fault), notice.clone());
             if !is_any_left {
                 inner.machine.fail(notice, now_ms());
             }
@@ -373,8 +379,8 @@ impl Recorder {
         {
             let inner = shared.lock();
             let state = inner.machine.state();
-            let is_other_meeting =
-                state == RecorderState::Consenting && inner.machine.meeting_key() != Some(meeting_key);
+            let is_other_meeting = state == RecorderState::Consenting
+                && inner.machine.meeting_key() != Some(meeting_key);
             if is_other_meeting {
                 return Err(RecorderError::Refused(
                     "the recorder is working on another meeting".to_string(),
@@ -486,10 +492,7 @@ impl Recorder {
             shared.fail_with(meeting_key, failure_of(&started.faults));
             return Ok(shared.snapshot());
         }
-        let result = shared
-            .lock()
-            .machine
-            .resume(started.live, now_ms());
+        let result = shared.lock().machine.resume(started.live, now_ms());
         match result {
             Ok(()) => {
                 if let Some(run) = shared.lock().run.as_mut() {
@@ -564,7 +567,12 @@ impl Recorder {
                 .is_some_and(|since| at_ms - since >= UNSEEN_GRACE_MS)
         };
         if is_expired {
-            let meeting_key = shared.lock().machine.meeting_key().unwrap_or_default().to_string();
+            let meeting_key = shared
+                .lock()
+                .machine
+                .meeting_key()
+                .unwrap_or_default()
+                .to_string();
             shared.fail_with(&meeting_key, no_window());
         }
     }

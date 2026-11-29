@@ -197,7 +197,10 @@ fn consent_then_start_records_both_channels_and_publishes_each_step() {
         .iter()
         .map(|snapshot| snapshot.state)
         .collect();
-    assert_eq!(states, [RecorderState::Consenting, RecorderState::Recording]);
+    assert_eq!(
+        states,
+        [RecorderState::Consenting, RecorderState::Recording]
+    );
 }
 
 #[test]
@@ -299,7 +302,9 @@ fn resume_after_the_permission_was_taken_away_fails_with_the_pane_to_open() {
     let harness = recording();
     harness.recorder.pause(KEY).expect("pauses");
     harness.backend.refuse(Channel::Mic, CaptureFault::Denied);
-    harness.backend.refuse(Channel::System, CaptureFault::Denied);
+    harness
+        .backend
+        .refuse(Channel::System, CaptureFault::Denied);
     let snapshot = harness.recorder.resume(KEY).expect("answers");
     assert_eq!(snapshot.state, RecorderState::Failed);
     let failure = snapshot.failure.expect("has a failure");
@@ -396,7 +401,9 @@ fn a_denied_microphone_keeps_the_call_recording_with_a_notice() {
 fn both_channels_denied_fails_with_a_plain_line_and_the_pane() {
     let harness = harness();
     harness.backend.refuse(Channel::Mic, CaptureFault::Denied);
-    harness.backend.refuse(Channel::System, CaptureFault::Denied);
+    harness
+        .backend
+        .refuse(Channel::System, CaptureFault::Denied);
     let snapshot = harness.recorder.start(KEY, true).expect("answers");
     assert_eq!(snapshot.state, RecorderState::Failed);
     assert_eq!(snapshot.meeting_key.as_deref(), Some(KEY));
@@ -410,7 +417,9 @@ fn both_channels_denied_fails_with_a_plain_line_and_the_pane() {
 fn after_the_user_grants_access_a_failed_recorder_starts_again() {
     let harness = harness();
     harness.backend.refuse(Channel::Mic, CaptureFault::Denied);
-    harness.backend.refuse(Channel::System, CaptureFault::Denied);
+    harness
+        .backend
+        .refuse(Channel::System, CaptureFault::Denied);
     harness.recorder.start(KEY, true).expect("answers");
     harness.backend.allow(Channel::Mic);
     harness.backend.allow(Channel::System);
@@ -423,7 +432,9 @@ fn after_the_user_grants_access_a_failed_recorder_starts_again() {
 fn acknowledging_a_failure_goes_back_to_idle() {
     let harness = harness();
     harness.backend.refuse(Channel::Mic, CaptureFault::Denied);
-    harness.backend.refuse(Channel::System, CaptureFault::Denied);
+    harness
+        .backend
+        .refuse(Channel::System, CaptureFault::Denied);
     harness.recorder.start(KEY, true).expect("answers");
     let snapshot = harness.recorder.stop(KEY).expect("acknowledges");
     assert_eq!(snapshot.state, RecorderState::Idle);
@@ -505,9 +516,10 @@ fn the_revision_only_goes_up_so_a_late_event_can_be_dropped() {
 #[test]
 fn losing_one_channel_mid_call_keeps_the_other_recording() {
     let harness = recording();
-    harness
-        .backend
-        .break_channel(Channel::Mic, CaptureFault::DeviceLost("unplugged".to_string()));
+    harness.backend.break_channel(
+        Channel::Mic,
+        CaptureFault::DeviceLost("unplugged".to_string()),
+    );
     wait_until(|| harness.recorder.state().mic == ChannelStatus::Unavailable);
     let snapshot = harness.recorder.state();
     assert_eq!(snapshot.state, RecorderState::Recording);
@@ -522,12 +534,14 @@ fn losing_the_last_channel_fails_the_recorder_and_keeps_what_was_heard() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW);
     wait_until(|| harness.store.count(KEY) == 1);
-    harness
-        .backend
-        .break_channel(Channel::Mic, CaptureFault::DeviceLost("unplugged".to_string()));
-    harness
-        .backend
-        .break_channel(Channel::System, CaptureFault::DeviceLost("gone".to_string()));
+    harness.backend.break_channel(
+        Channel::Mic,
+        CaptureFault::DeviceLost("unplugged".to_string()),
+    );
+    harness.backend.break_channel(
+        Channel::System,
+        CaptureFault::DeviceLost("gone".to_string()),
+    );
     wait_until(|| harness.recorder.state().state == RecorderState::Failed);
     assert!(!harness.backend.is_live(Channel::System));
     assert_eq!(harness.recorder.segments(KEY).len(), 1);

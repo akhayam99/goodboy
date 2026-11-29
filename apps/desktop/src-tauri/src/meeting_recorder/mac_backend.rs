@@ -1,9 +1,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use super::capture::{
-    Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
-};
+use super::capture::{Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel};
 use super::resample::{mono_of, Resampler};
 use crate::platform::audio_mic::{start_mic, MicFault, MicStream};
 use crate::platform::audio_permission::{
@@ -62,7 +60,9 @@ fn start_microphone(sink: CaptureSink) -> Result<Box<dyn Capture>, CaptureFault>
         let Ok(mut guard) = resampler.lock() else {
             return;
         };
-        let is_current = guard.as_ref().is_some_and(|(own, _)| (*own - rate).abs() < 0.5);
+        let is_current = guard
+            .as_ref()
+            .is_some_and(|(own, _)| (*own - rate).abs() < 0.5);
         if !is_current {
             *guard = Some((rate, Resampler::new(rate)));
         }

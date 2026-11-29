@@ -149,7 +149,10 @@ fn a_fault_while_recording_fails_and_keeps_the_elapsed_time() {
     assert_eq!(snapshot.state, RecorderState::Failed);
     assert_eq!(snapshot.elapsed_ms, 6_000);
     assert_eq!(snapshot.mic, ChannelStatus::Off);
-    assert_eq!(snapshot.failure.expect("has a failure").kind, FailureKind::DeviceLost);
+    assert_eq!(
+        snapshot.failure.expect("has a failure").kind,
+        FailureKind::DeviceLost
+    );
 }
 
 #[test]

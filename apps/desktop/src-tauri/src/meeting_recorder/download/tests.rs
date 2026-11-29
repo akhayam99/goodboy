@@ -122,11 +122,7 @@ impl ModelSource for Fixture {
     }
 }
 
-fn run(
-    dir: &Path,
-    spec: &ModelSpec,
-    source: &dyn ModelSource,
-) -> Result<PathBuf, DownloadError> {
+fn run(dir: &Path, spec: &ModelSpec, source: &dyn ModelSource) -> Result<PathBuf, DownloadError> {
     download(dir, spec, source, &mut |_| {}, &|| false)
 }
 
