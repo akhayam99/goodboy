@@ -13,7 +13,10 @@ use crate::meeting_recorder::events::collect::Collected;
 use crate::meeting_recorder::state::{
     ChannelStatus, EngineStatus, FailureKind, RecorderState, SettingsPane,
 };
-use crate::meeting_recorder::transcript::{MemoryTranscript, TranscriptStore};
+use crate::meeting_recorder::store::tests::{Fixture, HARBORLINE};
+use crate::meeting_recorder::transcript::memory::MemoryTranscript;
+use crate::meeting_recorder::transcript::{CaptureState, TranscriptStore};
+use rusqlite::types::Value;
 
 const KEY: &str = "harborline-standup-2026-11-30";
 const OTHER_KEY: &str = "northwind-review-2026-12-01";
@@ -228,8 +231,8 @@ fn spoken_windows_become_segments_per_channel_with_their_own_times() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW * 2);
     harness.backend.speak(Channel::System, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 3);
-    let segments = harness.recorder.segments(KEY);
+    wait_until(|| harness.store.count(KEY) == Ok(3));
+    let segments = harness.recorder.segments(KEY).expect("reads");
     let mic: Vec<u64> = segments
         .iter()
         .filter(|segment| segment.channel == Channel::Mic)
@@ -251,7 +254,7 @@ fn silent_windows_never_reach_the_engine() {
     let harness = recording();
     harness.backend.stay_silent(Channel::Mic, WINDOW * 3);
     harness.backend.speak(Channel::System, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
     assert_eq!(harness.engine.calls(), 1);
 }
 
@@ -267,7 +270,7 @@ fn an_engine_error_leaves_capture_running_and_the_next_window_recovers() {
     harness.engine.behave(Behavior::Echo);
     harness.backend.speak(Channel::Mic, WINDOW);
     wait_until(|| harness.recorder.state().engine == EngineStatus::Ready);
-    assert_eq!(harness.store.count(KEY), 1);
+    assert_eq!(harness.store.count(KEY), Ok(1));
 }
 
 #[test]
@@ -279,7 +282,7 @@ fn an_engine_panic_is_contained_and_the_recorder_keeps_recording() {
     assert_eq!(harness.recorder.state().state, RecorderState::Recording);
     harness.engine.behave(Behavior::Echo);
     harness.backend.speak(Channel::System, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
 }
 
 #[test]
@@ -294,7 +297,7 @@ fn pause_releases_the_audio_and_resume_takes_it_back() {
     assert_eq!(resumed.state, RecorderState::Recording);
     assert!(harness.backend.is_live(Channel::Mic));
     harness.backend.speak(Channel::Mic, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
 }
 
 #[test]
@@ -321,7 +324,7 @@ fn stop_flushes_the_tail_releases_the_audio_and_returns_to_idle() {
     assert_eq!(snapshot.meeting_key, None);
     assert!(!harness.backend.is_live(Channel::Mic));
     assert!(!harness.backend.is_live(Channel::System));
-    assert_eq!(harness.store.count(KEY), 2);
+    assert_eq!(harness.store.count(KEY), Ok(2));
     let states: Vec<RecorderState> = harness
         .events
         .all()
@@ -337,8 +340,9 @@ fn stopping_a_live_call_tells_the_engine_once_after_the_tail_is_stored() {
     let harness = recording();
     harness.backend.speak(Channel::System, WINDOW + 600);
     harness.recorder.stop(KEY).expect("stops");
-    assert_eq!(harness.engine.ended(), vec![KEY.to_string()]);
-    assert_eq!(harness.store.count(KEY), 2);
+    assert_eq!(harness.engine.ended(), harness.store.capture_ids(KEY));
+    assert_eq!(harness.store.states(KEY), [CaptureState::Stopped]);
+    assert_eq!(harness.store.count(KEY), Ok(2));
     harness.recorder.stop(KEY).expect("answers");
     assert_eq!(harness.engine.ended().len(), 1);
 }
@@ -495,7 +499,7 @@ fn a_missing_engine_refuses_the_start_and_changes_nothing() {
 fn a_reload_reads_back_the_live_state_from_rust() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
     let published = harness.events.all().last().cloned().expect("published");
     let reloaded = harness.recorder.clone().state();
     assert_eq!(reloaded.state, RecorderState::Recording);
@@ -558,7 +562,7 @@ fn the_call_reads_as_waiting_until_the_first_audible_buffer_arrives() {
     assert!(harness.recorder.state().revision > revision);
     (harness.backend.sink(Channel::System))(CaptureEvent::Heard(Channel::System));
     harness.backend.speak(Channel::Mic, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
     assert!(harness.recorder.state().has_heard_call);
 }
 
@@ -582,7 +586,7 @@ fn a_call_channel_denied_after_start_leaves_mic_only_with_the_audio_recording_pa
 fn losing_the_last_channel_fails_the_recorder_and_keeps_what_was_heard() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
     harness.backend.break_channel(
         Channel::Mic,
         CaptureFault::DeviceLost("unplugged".to_string()),
@@ -593,7 +597,7 @@ fn losing_the_last_channel_fails_the_recorder_and_keeps_what_was_heard() {
     );
     wait_until(|| harness.recorder.state().state == RecorderState::Failed);
     assert!(!harness.backend.is_live(Channel::System));
-    assert_eq!(harness.recorder.segments(KEY).len(), 1);
+    assert_eq!(harness.recorder.segments(KEY).expect("reads").len(), 1);
     assert_eq!(
         harness.recorder.stop(KEY).expect("acknowledges").state,
         RecorderState::Idle
@@ -663,13 +667,116 @@ fn quitting_an_idle_recorder_does_nothing() {
 fn a_retry_after_a_failure_keeps_the_transcript_of_the_same_meeting() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 1);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
     harness.recorder.watch(false, 0);
     harness.recorder.watch(false, 40_000);
     assert_eq!(harness.recorder.state().state, RecorderState::Failed);
     harness.recorder.start(KEY, true).expect("retries");
     harness.backend.speak(Channel::Mic, WINDOW);
-    wait_until(|| harness.store.count(KEY) == 2);
-    assert_eq!(harness.recorder.segments(KEY).len(), 2);
+    wait_until(|| harness.store.count(KEY) == Ok(2));
+    assert_eq!(harness.recorder.segments(KEY).expect("reads").len(), 2);
     assert_eq!(harness.recorder.state().meeting_key.as_deref(), Some(KEY));
+}
+
+#[test]
+fn a_capture_follows_pause_resume_and_stop() {
+    let harness = recording();
+    assert_eq!(harness.store.states(KEY), [CaptureState::Recording]);
+    harness.recorder.pause(KEY).expect("pauses");
+    assert_eq!(harness.store.states(KEY), [CaptureState::Paused]);
+    harness.recorder.resume(KEY).expect("resumes");
+    assert_eq!(harness.store.states(KEY), [CaptureState::Recording]);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.store.states(KEY), [CaptureState::Stopped]);
+}
+
+#[test]
+fn a_failed_recording_marks_its_capture_failed_and_a_retry_opens_a_new_one() {
+    let harness = recording();
+    harness.recorder.watch(false, 0);
+    harness.recorder.watch(false, 40_000);
+    assert_eq!(harness.store.states(KEY), [CaptureState::Failed]);
+    harness.recorder.start(KEY, true).expect("retries");
+    assert_eq!(
+        harness.store.states(KEY),
+        [CaptureState::Failed, CaptureState::Recording]
+    );
+}
+
+#[test]
+fn losing_both_channels_marks_the_capture_failed() {
+    let harness = recording();
+    harness.backend.break_channel(
+        Channel::Mic,
+        CaptureFault::DeviceLost("unplugged".to_string()),
+    );
+    harness.backend.break_channel(
+        Channel::System,
+        CaptureFault::DeviceLost("gone".to_string()),
+    );
+    wait_until(|| harness.store.states(KEY) == [CaptureState::Failed]);
+}
+
+#[test]
+fn a_start_that_captures_nothing_leaves_no_empty_capture_behind() {
+    let backend = FakeBackend::new(true);
+    backend.refuse(Channel::Mic, CaptureFault::Denied);
+    backend.refuse(Channel::System, CaptureFault::Denied);
+    let harness = harness_with(backend, FakeEngine::new(Behavior::Echo));
+    harness.recorder.start(KEY, true).expect("answers");
+    assert_eq!(harness.recorder.state().state, RecorderState::Failed);
+    assert!(harness.store.capture_ids(KEY).is_empty());
+}
+
+#[test]
+fn quitting_marks_a_live_capture_stopped_and_keeps_its_text() {
+    let harness = recording();
+    harness.backend.speak(Channel::Mic, WINDOW);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
+    harness.recorder.shutdown();
+    assert_eq!(harness.store.states(KEY), [CaptureState::Stopped]);
+    assert_eq!(harness.store.count(KEY), Ok(1));
+    assert!(harness.engine.ended().is_empty());
+}
+
+#[test]
+fn a_fake_capture_is_saved_to_the_database_and_the_typescript_query_reads_it_back() {
+    let fixture = Fixture::new();
+    let backend = Arc::new(FakeBackend::new(true));
+    let engine = Arc::new(FakeEngine::new(Behavior::Echo));
+    let recorder = Recorder::with_window(
+        backend.clone(),
+        engine.clone(),
+        Arc::new(fixture.store()),
+        Arc::new(Collected::default()),
+        WINDOW,
+    );
+    recorder.start(HARBORLINE, true).expect("starts");
+    backend.speak(Channel::Mic, WINDOW * 2);
+    backend.speak(Channel::System, WINDOW);
+    wait_until(|| recorder.state().segment_count == 3);
+    recorder.stop(HARBORLINE).expect("stops");
+
+    let lines = fixture.typescript_rows("readMeetingTranscript", &[HARBORLINE]);
+    let channels: Vec<Value> = lines.iter().map(|row| row[1].clone()).collect();
+    assert_eq!(lines.len(), 3);
+    assert_eq!(
+        channels
+            .iter()
+            .filter(|channel| **channel == Value::Text("mic".to_string()))
+            .count(),
+        2
+    );
+    let facts = fixture.typescript_rows("listMeetingTextFacts", &[]);
+    assert_eq!(facts[0][0], Value::Text(HARBORLINE.to_string()));
+    assert_eq!(facts[0][1], Value::Integer(3));
+    assert_eq!(facts[0][4], Value::Integer(0));
+    let saved = fixture.rows("SELECT id FROM meeting_captures", &[]);
+    assert_eq!(
+        engine.ended(),
+        [saved[0][0].clone()].map(|id| match id {
+            Value::Text(text) => text,
+            other => panic!("capture id is text, got {other:?}"),
+        })
+    );
 }

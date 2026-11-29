@@ -1,9 +1,9 @@
-use std::collections::HashMap;
-use std::sync::Mutex;
-
 use serde::Serialize;
 
 use super::capture::Channel;
+
+#[cfg(test)]
+pub(crate) mod memory;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -14,83 +14,83 @@ pub(crate) struct Segment {
     pub text: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CaptureState {
+    Recording,
+    Paused,
+    Stopping,
+    Stopped,
+    Failed,
+}
+
+impl CaptureState {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            CaptureState::Recording => "recording",
+            CaptureState::Paused => "paused",
+            CaptureState::Stopping => "stopping",
+            CaptureState::Stopped => "stopped",
+            CaptureState::Failed => "failed",
+        }
+    }
+
+    pub(crate) fn is_over(self) -> bool {
+        matches!(self, CaptureState::Stopped | CaptureState::Failed)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum StoreError {
+    MeetingGone,
+    Failed(String),
+}
+
+impl From<rusqlite::Error> for StoreError {
+    fn from(error: rusqlite::Error) -> Self {
+        StoreError::Failed(error.to_string())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Written {
+    Done,
+    Dropped,
+}
+
 pub(crate) trait TranscriptStore: Send + Sync {
-    fn append(&self, meeting_key: &str, segments: Vec<Segment>);
+    fn open(&self, meeting_key: &str, at_ms: i64) -> Result<String, StoreError>;
 
-    fn segments(&self, meeting_key: &str) -> Vec<Segment>;
+    fn mark(
+        &self,
+        capture_id: &str,
+        state: CaptureState,
+        at_ms: i64,
+    ) -> Result<Written, StoreError>;
 
-    fn count(&self, meeting_key: &str) -> usize;
-}
+    fn append(&self, capture_id: &str, segments: Vec<Segment>) -> Result<Written, StoreError>;
 
-#[derive(Default)]
-pub(crate) struct MemoryTranscript {
-    meetings: Mutex<HashMap<String, Vec<Segment>>>,
-}
+    fn abandon(&self, capture_id: &str) -> Result<(), StoreError>;
 
-impl MemoryTranscript {
-    fn locked(&self) -> std::sync::MutexGuard<'_, HashMap<String, Vec<Segment>>> {
-        self.meetings
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-}
+    fn segments(&self, meeting_key: &str) -> Result<Vec<Segment>, StoreError>;
 
-impl TranscriptStore for MemoryTranscript {
-    fn append(&self, meeting_key: &str, segments: Vec<Segment>) {
-        let mut meetings = self.locked();
-        let list = meetings.entry(meeting_key.to_string()).or_default();
-        list.extend(segments);
-        list.sort_by_key(|segment| (segment.start_ms, segment.end_ms));
-    }
-
-    fn segments(&self, meeting_key: &str) -> Vec<Segment> {
-        self.locked().get(meeting_key).cloned().unwrap_or_default()
-    }
-
-    fn count(&self, meeting_key: &str) -> usize {
-        self.locked().get(meeting_key).map_or(0, Vec::len)
-    }
+    fn count(&self, meeting_key: &str) -> Result<usize, StoreError>;
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{MemoryTranscript, Segment, TranscriptStore};
+    use super::Segment;
     use crate::meeting_recorder::capture::Channel;
     use crate::util::wire_shape::assert_wire_value;
-
-    fn segment(channel: Channel, start_ms: u64, text: &str) -> Segment {
-        Segment {
-            channel,
-            start_ms,
-            end_ms: start_ms + 1_000,
-            text: text.to_string(),
-        }
-    }
-
-    #[test]
-    fn segments_come_back_in_time_order_per_meeting() {
-        let store = MemoryTranscript::default();
-        store.append(
-            "harborline",
-            vec![segment(Channel::System, 5_000, "second")],
-        );
-        store.append("harborline", vec![segment(Channel::Mic, 1_000, "first")]);
-        store.append("northwind", vec![segment(Channel::Mic, 0, "other")]);
-        let texts: Vec<String> = store
-            .segments("harborline")
-            .into_iter()
-            .map(|segment| segment.text)
-            .collect();
-        assert_eq!(texts, ["first", "second"]);
-        assert_eq!(store.count("harborline"), 2);
-        assert_eq!(store.count("northwind"), 1);
-        assert_eq!(store.count("acme"), 0);
-    }
 
     #[test]
     fn a_segment_wire_shape_is_camel_case() {
         assert_wire_value(
-            &segment(Channel::Mic, 2_000, "hello"),
+            &Segment {
+                channel: Channel::Mic,
+                start_ms: 2_000,
+                end_ms: 3_000,
+                text: "hello".to_string(),
+            },
             serde_json::json!({
                 "channel": "mic",
                 "startMs": 2000,

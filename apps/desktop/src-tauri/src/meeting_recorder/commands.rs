@@ -25,7 +25,7 @@ pub(crate) fn meeting_recorder_state(recorder: State<'_, Recorder>) -> RecorderS
 pub(crate) fn meeting_recorder_segments(
     recorder: State<'_, Recorder>,
     meeting_key: String,
-) -> Vec<Segment> {
+) -> Result<Vec<Segment>, RecorderError> {
     recorder.segments(&meeting_key)
 }
 

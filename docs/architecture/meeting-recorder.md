@@ -122,8 +122,31 @@ transcription is not offered at all (Intel, Linux, a build without the helper).
 [features/transcription.md](../features/transcription.md) owns the model, the
 helper, the cuts and the bundle.
 
-Segments go to a `TranscriptStore` (`transcript.rs`). The app keeps them in
-memory. The storage unit implements the trait.
+Segments go to a `TranscriptStore` (`transcript.rs`). `store.rs` implements it
+over SQLite and is the only Rust writer of `meeting_captures` and
+`meeting_segments`. `transcript/memory.rs` is the fake the tests use.
+
+- `meetingKey` is the `meetings.id`. The caller makes the meeting row first. A
+  start for a meeting that no longer exists is refused.
+- Each start opens one capture row. It follows the recorder: `recording`,
+  `paused`, back to `recording`, `stopping`, then `stopped`, or `failed` when the
+  recorder fails. A retry after a failure opens a new capture of the same
+  meeting, and a meeting reads back its captures oldest first. A start that
+  captures nothing leaves no row.
+- The segments of one window go in one transaction, in order by `seq`. The store
+  fills `created_at` and `updated_at`. A write for a capture whose meeting was
+  deleted is dropped, and deleting a meeting removes its captures and segments
+  by cascade.
+- The capture is `stopped` before the engine hears `call_ended`, so
+  `speaker_store.rs` only labels a finished capture. The engine gets the capture
+  id, not the meeting key.
+- At launch `start_recorder` turns every capture left `recording`, `paused` or
+  `stopping` by a crash into `stopped`, with `ended_at` set to its last write
+  and its text kept. A capture never resumes after a relaunch.
+- The meeting page, the report input, Remove lines, the speaker labels and the
+  retention sweep all read these tables, so they see the saved text after a
+  relaunch. A save that fails logs `segments_unsaved` and sets the engine status
+  `failed` in the snapshot.
 
 `download.rs` fetches a model into the app data folder with resume, a size
 check and a SHA-256 check. A checksum mismatch deletes the part file. An
