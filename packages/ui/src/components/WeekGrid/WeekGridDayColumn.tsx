@@ -7,7 +7,6 @@ import { WeekGridMoreChip } from './WeekGridMoreChip';
 
 type Props = {
   readonly day: WeekGridDay;
-  readonly hours: ReadonlyArray<number>;
   readonly fromMinute: number;
   readonly columnWidth: number;
   readonly lanesMax: number;
@@ -19,9 +18,13 @@ type Props = {
 
 const HOUR_MINUTES = 60;
 
+const NOW_DASHES =
+  'repeating-linear-gradient(to right, var(--color-primary-edge) 0, var(--color-primary-edge) 4px, transparent 4px, transparent 8px)';
+
+const HOUR_LINES = `repeating-linear-gradient(to bottom, var(--color-border-soft) 0, var(--color-border-soft) 1px, transparent 1px, transparent ${CAL_HOUR_PX}px)`;
+
 export const WeekGridDayColumn = ({
   day,
-  hours,
   fromMinute,
   columnWidth,
   lanesMax,
@@ -41,17 +44,10 @@ export const WeekGridDayColumn = ({
       className={cn(
         'relative min-w-0 border-l border-border-soft',
         day.isWeekend && 'bg-subtle',
-        day.isToday && 'bg-primary-subtle/30',
+        day.isToday && 'bg-primary-wash',
       )}
+      style={{ backgroundImage: HOUR_LINES }}
     >
-      {hours.map((hour) => (
-        <div
-          key={hour}
-          aria-hidden="true"
-          className="absolute inset-x-0 border-t border-border-soft"
-          style={{ top: ((hour * HOUR_MINUTES - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX }}
-        />
-      ))}
       <ul className="absolute inset-0 list-none">
         {day.blocks.map((block) => {
           const place = layout.placed.get(block.key);
@@ -86,13 +82,13 @@ export const WeekGridDayColumn = ({
           aria-hidden="true"
           data-week-now={day.isToday ? 'today' : 'other'}
           className={cn(
-            'pointer-events-none absolute inset-x-0 z-10 h-0 border-t',
-            day.isToday ? 'border-primary' : 'border-dashed border-primary/40',
+            'pointer-events-none absolute inset-x-0 z-10 h-px',
+            day.isToday && 'bg-primary',
           )}
-          style={{ top: nowTop }}
+          style={{ top: nowTop, ...(!day.isToday && { backgroundImage: NOW_DASHES }) }}
         >
           {day.isToday ? (
-            <span className="absolute -left-1 -top-[4.5px] size-[7px] rounded-full bg-primary" />
+            <span className="absolute -left-1 -top-[3px] size-[7px] rounded-full bg-primary" />
           ) : null}
         </div>
       )}

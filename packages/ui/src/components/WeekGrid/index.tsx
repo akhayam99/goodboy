@@ -115,7 +115,6 @@ export const WeekGrid = ({
             <WeekGridDayColumn
               key={day.key}
               day={day}
-              hours={hours}
               fromMinute={gridFrom}
               columnWidth={widths[index] ?? 0}
               lanesMax={lanesMax}

@@ -3,7 +3,8 @@ import { currentPlatform } from '../platform';
 import { NAMES } from '../utils/names';
 import { BROWSER_SHORTCUTS } from './browserShortcuts';
 import { codeGlyph } from './codeGlyph';
-import { LIST_SHORTCUTS } from './listShortcuts';
+import { PAGE_SHORTCUTS } from './pageShortcuts';
+import type { ShortcutScope } from './shortcutScopes';
 import { WINDOW_SHORTCUTS } from './windowShortcuts';
 import { overrideState } from './overrides/overrideState';
 
@@ -20,30 +21,6 @@ export type ShortcutGroup =
   | 'review'
   | 'diff'
   | 'window';
-
-export type ShortcutScope =
-  | 'list'
-  | 'selection'
-  | 'review'
-  | 'commits'
-  | 'pullRequest'
-  | 'diff'
-  | 'terminal'
-  | 'composer'
-  | 'ask'
-  | 'chatPage'
-  | 'terminalPage'
-  | 'workspaces'
-  | 'find'
-  | 'overview'
-  | 'row'
-  | 'activityRow'
-  | 'scripts'
-  | 'calendarPage'
-  | 'workspace'
-  | 'codeSession'
-  | 'browser'
-  | 'overlay';
 
 export type ShortcutFamily = 'workspace-digit' | 'terminal-tab-digit';
 
@@ -603,57 +580,7 @@ export const SHORTCUTS = {
     scope: 'scripts',
   },
 
-  'calendar.previous': {
-    combo: 'ArrowLeft',
-    label: 'Previous week or day',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
-  'calendar.previousKey': {
-    combo: 'KeyK',
-    label: 'Previous week or day',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
-  'calendar.next': {
-    combo: 'ArrowRight',
-    label: 'Next week or day',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
-  'calendar.nextKey': {
-    combo: 'KeyJ',
-    label: 'Next week or day',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
-  'calendar.today': {
-    combo: 'KeyT',
-    label: 'Go to today',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
-  'calendar.day': {
-    combo: 'KeyD',
-    label: 'Show the day',
-    plane: 'pane',
-    group: 'views',
-    scope: 'calendarPage',
-  },
-  'calendar.week': {
-    combo: 'KeyW',
-    label: 'Show the week',
-    plane: 'pane',
-    group: 'views',
-    scope: 'calendarPage',
-  },
-
-  ...LIST_SHORTCUTS,
+  ...PAGE_SHORTCUTS,
 
   'selection.toggle': {
     combo: 'KeyX',

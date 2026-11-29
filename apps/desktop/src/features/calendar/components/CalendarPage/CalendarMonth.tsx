@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { IconButton, cn } from '@goodboy/ui';
+import { Button, IconButton, cn } from '@goodboy/ui';
 import { ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
 import { formatIntl } from '../../../../shared/utils/time/formatIntl';
 import { dayStartOf } from '../../dayStartOf';
@@ -55,9 +55,10 @@ export const CalendarMonth = ({ shown, now, onPick }: Props) => {
       </div>
       <div role="grid" aria-label={title} className="grid grid-cols-7">
         {cells.map((cell) => (
-          <button
+          <Button
             key={cell.day}
-            type="button"
+            size="xs"
+            variant="ghost"
             role="gridcell"
             aria-label={formatIntl({
               at: cell.day,
@@ -67,14 +68,14 @@ export const CalendarMonth = ({ shown, now, onPick }: Props) => {
             data-in-shown-week={cell.isInShownWeek ? '' : undefined}
             onClick={() => onPick(cell.day)}
             className={cn(
-              'h-6 cursor-pointer rounded-md text-center text-meta tabular-nums hover:bg-hover',
-              cell.isOutside ? 'text-faint-foreground' : 'text-foreground',
+              'w-full justify-center px-0 tabular-nums',
+              cell.isOutside && 'text-faint-foreground',
               cell.isInShownWeek && 'bg-subtle',
-              cell.isToday && 'bg-primary-solid text-on-primary hover:bg-primary-solid',
+              cell.isToday && 'bg-primary-solid text-on-primary hover:bg-primary-solid-hover',
             )}
           >
             {cell.date}
-          </button>
+          </Button>
         ))}
       </div>
     </section>

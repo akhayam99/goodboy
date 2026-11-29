@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { CAL_CARD_PX, Popover } from '@goodboy/ui';
+import { CAL_CARD_PX, Popover, useEscapeLayer } from '@goodboy/ui';
 import { cardPlaceOf, type CardPlace } from '../../cardPlaceOf';
 
 type Props = {
@@ -23,6 +23,7 @@ const OPENER = '[data-week-block],[data-week-all-day],[data-week-more]';
 export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<CardPlace | null>(null);
+  useEscapeLayer(onClose);
 
   const measure = useCallback(() => {
     const bounds = boundsRef.current;
@@ -71,16 +72,6 @@ export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Pr
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Escape') {
-          event.stopPropagation();
-          onClose();
-        }
-      },
-      { capture: true, signal },
-    );
     document.addEventListener(
       'mousedown',
       (event) => {

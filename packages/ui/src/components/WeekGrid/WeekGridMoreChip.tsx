@@ -1,7 +1,6 @@
 import { useRef } from 'react';
-import { cn } from '../../cn';
 import { CAL_HOUR_PX, CAL_MORE_PX } from '../../calendarGeometry';
-import { FOCUS_RING } from '../../focusRing';
+import { Button } from '../Button';
 import type { MoreChip } from './blockLayoutOf';
 import type { WeekGridMoreParams } from './types';
 
@@ -13,7 +12,7 @@ type Props = {
 };
 
 const HOUR_MINUTES = 60;
-const CHIP_HEIGHT_PX = 22;
+const CHIP_HEIGHT_PX = 24;
 
 export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) => {
   const itemRef = useRef<HTMLLIElement>(null);
@@ -30,13 +29,11 @@ export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) =>
         zIndex: chip.level + 1,
       }}
     >
-      <button
-        type="button"
+      <Button
+        size="xs"
+        variant="secondary"
         aria-label={`${chip.keys.length} more at this time`}
-        className={cn(
-          'flex h-full w-full cursor-pointer items-center justify-center rounded-md border border-border-soft bg-elevated text-chip tabular-nums text-foreground hover:border-border',
-          FOCUS_RING,
-        )}
+        className="w-full px-0 tabular-nums"
         onClick={() => {
           if (itemRef.current !== null) {
             onMore({ dayKey, keys: chip.keys, anchor: itemRef.current });
@@ -44,7 +41,7 @@ export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) =>
         }}
       >
         {`+${chip.keys.length}`}
-      </button>
+      </Button>
     </li>
   );
 };

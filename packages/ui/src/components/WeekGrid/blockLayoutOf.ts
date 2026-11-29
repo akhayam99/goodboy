@@ -54,7 +54,7 @@ type LevelParams = {
   readonly startMinute: number;
 };
 
-const levelOf = ({ groups, startMinute }: LevelParams): number => {
+const cascadeLevelOf = ({ groups, startMinute }: LevelParams): number => {
   const overlapping = groups.filter((group) => group.endMinute > startMinute);
   if (overlapping.length === 0) {
     return 0;
@@ -62,7 +62,7 @@ const levelOf = ({ groups, startMinute }: LevelParams): number => {
   return Math.min(LEVEL_MAX, 1 + Math.max(...overlapping.map((group) => group.level)));
 };
 
-const groupsOf = ({ blocks }: SortParams): ReadonlyArray<Group> => {
+const blockClustersOf = ({ blocks }: SortParams): ReadonlyArray<Group> => {
   const groups: Array<Group> = [];
   for (const block of sortedByStart({ blocks })) {
     const latest = groups[groups.length - 1];
@@ -73,7 +73,7 @@ const groupsOf = ({ blocks }: SortParams): ReadonlyArray<Group> => {
     }
     groups.push({
       startMinute: block.startMinute,
-      level: levelOf({ groups, startMinute: block.startMinute }),
+      level: cascadeLevelOf({ groups, startMinute: block.startMinute }),
       members: [block],
       endMinute: block.endMinute,
     });
@@ -104,7 +104,7 @@ const lanesOf = ({ available, count, lanesMax }: LanesParams): Lanes => {
 export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockLayout => {
   const placed = new Map<string, PlacedBlock>();
   const more: Array<MoreChip> = [];
-  for (const group of groupsOf({ blocks })) {
+  for (const group of blockClustersOf({ blocks })) {
     const indent = Math.min(
       Math.round(group.level * CASCADE_SHARE * columnWidth),
       Math.max(0, columnWidth - 2 * PAD_PX - CAL_LANE_MIN_PX),

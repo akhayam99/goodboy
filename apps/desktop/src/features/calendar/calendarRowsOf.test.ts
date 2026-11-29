@@ -164,7 +164,7 @@ describe('calendarWeekOf', () => {
       true,
       true,
     ]);
-    expect(week.days[3]).toMatchObject({ label: 'Thu 26 Nov', date: '26', isToday: true });
+    expect(week.days[3]).toMatchObject({ label: 'Thu Nov 26', date: '26', isToday: true });
     expect(week.days[3]?.blocks.map((block) => block.title)).toEqual([
       'standup',
       'northwind',
@@ -185,7 +185,7 @@ describe('calendarWeekOf', () => {
   it('follows the shown day to another week', () => {
     const next = dayStartOf({ at: NOW, dayOffset: 7 });
     const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: next });
-    expect(week.days[0]?.label).toBe('Mon 30 Nov');
+    expect(week.days[0]?.label).toBe('Mon Nov 30');
     expect(week.days.some((day) => day.isToday)).toBe(false);
   });
 

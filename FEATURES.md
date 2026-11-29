@@ -253,8 +253,8 @@ Drive Goodboy from the keyboard, run a shell in the session's worktree, and open
 
 See your meetings next to your agents. Goodboy only reads your calendar, and never changes an event.
 
-- **Your day and your week**: Calendar in the places rail shows today's meetings as one list, with the start, the length and when each one begins.
-- **Before a call**: Click a meeting to open its panel beside the page, with the time, where it comes from and the host of its call link.
+- **Your day and your week**: Calendar in the places rail shows your meetings on an hour axis, with the date of each day and a line at the time now.
+- **Before a call**: Click a meeting to open a card next to it, with the time, where it comes from and the host of its call link.
 - **The call chip**: A small window opens at the top of your screen, over every app, five minutes before a meeting with a call link.
 - **Reminders**: Write a reminder under the day and press Enter.
 

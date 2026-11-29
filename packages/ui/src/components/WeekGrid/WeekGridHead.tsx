@@ -10,10 +10,16 @@ type Props = {
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
 };
 
+const HEAD_EDGE = 'inset 0 -1px 0 var(--color-border-soft)';
+
 export const WeekGridHead = ({ days, template, selectedKey, onSelect }: Props) => {
   const hasAllDay = days.some((day) => (day.allDay?.length ?? 0) > 0);
   return (
-    <div data-week-head="" className="sticky top-0 z-20 bg-background">
+    <div
+      data-week-head=""
+      className="sticky top-0 z-20 bg-background"
+      style={{ boxShadow: HEAD_EDGE }}
+    >
       <div className="grid" style={{ gridTemplateColumns: template }}>
         <div style={{ width: CAL_GUTTER_PX }} aria-hidden="true" />
         {days.map((day) => (
@@ -44,10 +50,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect }: Props) =
         ))}
       </div>
       {hasAllDay ? (
-        <div
-          className="grid border-b border-border-soft pb-1"
-          style={{ gridTemplateColumns: template }}
-        >
+        <div className="grid pb-1" style={{ gridTemplateColumns: template }}>
           <span className="flex items-center justify-end pr-2 text-chip text-faint-foreground">
             All day
           </span>
@@ -68,9 +71,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect }: Props) =
             </ul>
           ))}
         </div>
-      ) : (
-        <div className="border-b border-border-soft" />
-      )}
+      ) : null}
     </div>
   );
 };

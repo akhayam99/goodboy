@@ -1,4 +1,4 @@
-import type { ShortcutScope } from './registry';
+import type { ShortcutScope } from './shortcutScopes';
 
 export const SHORTCUT_SCOPE_LABEL: Readonly<Record<ShortcutScope, string>> = {
   list: 'In the Tasks and Notifications lists',

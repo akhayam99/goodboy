@@ -85,7 +85,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     useAppStore.getState().showCalendarDay({ day: saturday });
     setSpan('day');
   }, [shown, setSpan]);
-  useCalendarKeys({ onStep: step, onToday: goToday, onSpan: setSpan, isEnabled: sourceCount > 0 });
+  useCalendarKeys({ onStep: step, onToday: goToday, onSpan: setSpan, isEnabled: true });
 
   useEffect(() => {
     setOpened(null);

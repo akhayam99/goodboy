@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { cn } from '../../cn';
 import { CAL_HOUR_PX } from '../../calendarGeometry';
-import { FOCUS_RING } from '../../focusRing';
+import { SelectableRow } from '../SelectableRow';
 import { StatusDot } from '../StatusDot';
 import type { PlacedBlock } from './blockLayoutOf';
 import type { WeekGridBlock, WeekGridSelectParams } from './types';
@@ -19,7 +19,7 @@ const MIN_HEIGHT_PX = 22;
 const ONE_LINE_PX = 34;
 
 const BLOCK_CLASSES =
-  'flex h-full w-full min-w-0 gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip';
+  'h-full w-full min-w-0 gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip';
 
 export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSelect }: Props) => {
   const itemRef = useRef<HTMLLIElement>(null);
@@ -68,20 +68,20 @@ export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSele
   };
   if (onSelect === null) {
     return (
-      <li data-week-block={block.key} className="absolute" style={style}>
-        <div aria-label={block.ariaLabel} role="img" className={look}>
+      <li data-week-block={block.key} className="absolute rounded-md" style={style}>
+        <div aria-label={block.ariaLabel} role="img" className={cn('flex', look)}>
           {content}
         </div>
       </li>
     );
   }
   return (
-    <li ref={itemRef} data-week-block={block.key} className="absolute" style={style}>
-      <button
-        type="button"
-        aria-label={block.ariaLabel}
-        aria-current={isSelected ? 'true' : undefined}
-        className={cn(look, 'cursor-pointer hover:border-border', FOCUS_RING)}
+    <li ref={itemRef} data-week-block={block.key} className="absolute rounded-md" style={style}>
+      <SelectableRow
+        selected={isSelected}
+        ariaLabel={block.ariaLabel}
+        ariaCurrent={isSelected ? 'true' : undefined}
+        className={cn(look, 'hover:border-border')}
         onClick={() => {
           if (itemRef.current !== null) {
             onSelect({ key: block.key, anchor: itemRef.current });
@@ -89,7 +89,7 @@ export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSele
         }}
       >
         {content}
-      </button>
+      </SelectableRow>
     </li>
   );
 };

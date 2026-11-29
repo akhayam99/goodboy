@@ -507,7 +507,6 @@ export type {
 } from './frameGeometry';
 export {
   CAL_CARD_PX,
-  CAL_COL_MIN_PX,
   CAL_DAY_MAX_PX,
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
@@ -515,9 +514,7 @@ export {
   CAL_MORE_PX,
   CAL_RAIL_GAP_PX,
   CAL_RAIL_PX,
-  CAL_WEEKEND_HALF,
   calendarFitOf,
-  calendarLanesOf,
 } from './calendarGeometry';
 export type { CalendarDaysShown, CalendarFit, CalendarSpan } from './calendarGeometry';
 export { HeaderActions } from './components/HeaderActions';

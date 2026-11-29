@@ -2,12 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CAL_COL_MIN_PX,
   CAL_GUTTER_PX,
-  CAL_LANE_MIN_PX,
-  CAL_MORE_PX,
   CAL_RAIL_GAP_PX,
   CAL_RAIL_PX,
   calendarFitOf,
-  calendarLanesOf,
   type CalendarFit,
 } from './calendarGeometry';
 
@@ -104,21 +101,5 @@ describe('calendarFitOf', () => {
 
     expect(fit.days).toBe(1);
     expect(fit.lanesMax).toBe(4);
-  });
-});
-
-describe('calendarLanesOf', () => {
-  it('gives one lane and a chip at the floor and two lanes from 136', () => {
-    expect(calendarLanesOf({ columnWidth: CAL_COL_MIN_PX, lanesMax: 2 })).toBe(1);
-    expect(calendarLanesOf({ columnWidth: CAL_MORE_PX + 2 * CAL_LANE_MIN_PX, lanesMax: 2 })).toBe(
-      2,
-    );
-    expect(calendarLanesOf({ columnWidth: 135, lanesMax: 2 })).toBe(1);
-  });
-
-  it('never goes under one lane or over the maximum', () => {
-    expect(calendarLanesOf({ columnWidth: 10, lanesMax: 2 })).toBe(1);
-    expect(calendarLanesOf({ columnWidth: 2000, lanesMax: 2 })).toBe(2);
-    expect(calendarLanesOf({ columnWidth: 2000, lanesMax: 4 })).toBe(4);
   });
 });

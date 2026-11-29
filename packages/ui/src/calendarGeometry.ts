@@ -83,11 +83,3 @@ export const calendarFitOf = ({ contentWidth, hasWeekendEvents, span }: FitParam
     isWeekendFolded: false,
   };
 };
-
-type LanesParams = {
-  readonly columnWidth: number;
-  readonly lanesMax: number;
-};
-
-export const calendarLanesOf = ({ columnWidth, lanesMax }: LanesParams): number =>
-  Math.max(1, Math.min(lanesMax, Math.floor((columnWidth - CAL_MORE_PX) / CAL_LANE_MIN_PX)));

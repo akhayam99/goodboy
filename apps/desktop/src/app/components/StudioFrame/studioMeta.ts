@@ -140,7 +140,7 @@ export const STUDIO_META = {
     tone: CONCEPT_TONE.calendar,
     title: NAMES.calendar,
     close: 'none',
-    tier: 'column',
+    tier: 'full',
     page: 'calendar',
     skeleton: { shape: 'rows', hasRail: false },
     canHostDrawer: true,
