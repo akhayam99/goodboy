@@ -20,6 +20,7 @@ import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
 import { calendarViewOf } from '../../calendarViewOf';
 import { dayStartOf } from '../../dayStartOf';
+import { hiddenRowsOf } from '../../hiddenRowsOf';
 import { useCalendarKeys } from '../../hooks/useCalendarKeys';
 import { useCalendarLoad } from '../../hooks/useCalendarLoad';
 import { useCalendarSpan } from '../../hooks/useCalendarSpan';
@@ -103,7 +104,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
 
   const selectedEvent = events.find((event) => event.id === opened?.id) ?? null;
   const selectedRow = rows.find((row) => row.id === opened?.id) ?? null;
-  const moreRows = rows.filter((row) => opened?.keys.includes(row.id) === true);
+  const moreRows = hiddenRowsOf({ events, roles, keys: opened?.keys ?? [] });
   const rail = model.fit.hasRail ? (
     <aside aria-label="Month" className="shrink-0" style={{ width: CAL_RAIL_PX }}>
       <CalendarMonth shown={shown} now={now} onPick={pick} />

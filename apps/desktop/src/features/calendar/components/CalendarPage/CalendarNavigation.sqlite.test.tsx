@@ -144,15 +144,15 @@ describe('moving through time on the calendar page', () => {
     showPage();
     await screen.findByText('Harborline weekly sync');
 
-    act(() => pressShortcut({ id: 'calendar.nextKey' }));
+    await act(async () => pressShortcut({ id: 'calendar.nextKey' }));
     expect(await screen.findByText('Northwind planning')).toBeTruthy();
 
-    act(() => pressShortcut({ id: 'calendar.previous' }));
+    await act(async () => pressShortcut({ id: 'calendar.previous' }));
     expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
 
-    act(() => pressShortcut({ id: 'calendar.next' }));
+    await act(async () => pressShortcut({ id: 'calendar.next' }));
     await screen.findByText('Northwind planning');
-    act(() => pressShortcut({ id: 'calendar.today' }));
+    await act(async () => pressShortcut({ id: 'calendar.today' }));
     expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
   });
 
@@ -236,10 +236,10 @@ describe('moving through time on the calendar page', () => {
     showPage();
     await screen.findByText('Harborline weekly sync');
 
-    act(() => pressShortcut({ id: 'calendar.day' }));
+    await act(async () => pressShortcut({ id: 'calendar.day' }));
     expect(await screen.findByRole('group', { name: 'Day' })).toBeTruthy();
 
-    act(() => pressShortcut({ id: 'calendar.week' }));
+    await act(async () => pressShortcut({ id: 'calendar.week' }));
     expect(await screen.findByRole('group', { name: 'Week' })).toBeTruthy();
   });
 });

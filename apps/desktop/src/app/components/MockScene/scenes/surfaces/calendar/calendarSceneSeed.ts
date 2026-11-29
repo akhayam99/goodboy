@@ -3,6 +3,7 @@ import { brandId, type CalendarEvent, type CalendarSourceId } from '@goodboy/typ
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
+import { weekRangeOf } from '../../../../../../features/calendar/weekRangeOf';
 
 export type CalendarSceneVariant = 'day' | 'open' | 'week' | 'empty' | 'busy' | 'quiet';
 
@@ -114,30 +115,165 @@ const dayEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => [
   }),
 ];
 
-const weekEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => [
-  ...dayEventsOf({ now }),
-  eventOf({
-    id: 'scene-harborline',
-    calendarId: WORK,
-    title: 'Harborline planning',
-    start: now - DAY_MS - 60 * MINUTE_MS,
-    minutes: 90,
-  }),
-  eventOf({
-    id: 'scene-notify',
-    calendarId: WORK,
-    title: 'notify-relay review',
-    start: now + DAY_MS + 120 * MINUTE_MS,
-    minutes: 60,
-  }),
-  eventOf({
-    id: 'scene-focus-next',
-    calendarId: FOCUS,
-    title: 'Focus',
-    start: now + 2 * DAY_MS - 90 * MINUTE_MS,
-    minutes: 180,
-  }),
-];
+type ClockParams = {
+  readonly monday: number;
+  readonly day: number;
+  readonly hour: number;
+  readonly minute?: number;
+};
+
+const clockOf = ({ monday, day, hour, minute = 0 }: ClockParams): number => {
+  const first = new Date(monday);
+  return new Date(
+    first.getFullYear(),
+    first.getMonth(),
+    first.getDate() + day,
+    hour,
+    minute,
+  ).getTime();
+};
+
+const STANDUP_ATTENDEES = ['Mara Ilic', 'Teo Brand', 'Ines Kova'];
+const WORKDAYS = [0, 1, 2, 3, 4];
+
+const weekEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => {
+  const monday = weekRangeOf({ now }).from;
+  const at = ({ day, hour, minute }: Omit<ClockParams, 'monday'>): number =>
+    clockOf({ monday, day, hour, ...(minute !== undefined && { minute }) });
+  return [
+    ...WORKDAYS.map((day) =>
+      eventOf({
+        id: `scene-standup-${day}`,
+        calendarId: WORK,
+        title: 'ledger-core standup',
+        start: at({ day, hour: 9, minute: 30 }),
+        minutes: 15,
+        callLink: 'https://meet.google.com/abc-defg-hij',
+        attendees: STANDUP_ATTENDEES,
+      }),
+    ),
+    eventOf({
+      id: 'scene-harborline',
+      calendarId: WORK,
+      title: 'Harborline planning',
+      start: at({ day: 0, hour: 10 }),
+      minutes: 90,
+    }),
+    eventOf({
+      id: 'scene-focus-mon',
+      calendarId: FOCUS,
+      title: 'Focus',
+      start: at({ day: 0, hour: 13 }),
+      minutes: 60,
+    }),
+    eventOf({
+      id: 'scene-acme-onboarding',
+      calendarId: WORK,
+      title: 'Acme onboarding',
+      start: at({ day: 1, hour: 10 }),
+      minutes: 60,
+    }),
+    eventOf({
+      id: 'scene-design-crit',
+      calendarId: WORK,
+      title: 'Harborline design crit',
+      start: at({ day: 1, hour: 10, minute: 30 }),
+      minutes: 60,
+    }),
+    eventOf({
+      id: 'scene-one-on-one',
+      calendarId: WORK,
+      title: '1:1 with Ada',
+      start: at({ day: 1, hour: 10, minute: 45 }),
+      minutes: 30,
+    }),
+    eventOf({
+      id: 'scene-incident',
+      calendarId: WORK,
+      title: 'notify-relay incident review',
+      start: at({ day: 1, hour: 16 }),
+      minutes: 30,
+    }),
+    eventOf({
+      id: 'scene-northwind',
+      calendarId: WORK,
+      title: 'Northwind sync: payments-api rollout',
+      start: at({ day: 2, hour: 11 }),
+      minutes: 45,
+      callLink: 'https://meet.google.com/xyz-abcd-efg',
+      attendees: ['Mara Ilic', 'dov.arent@northwind.test', 'Lea Moro'],
+    }),
+    eventOf({
+      id: 'scene-lunch',
+      calendarId: PERSONAL,
+      title: 'Lunch with Mira',
+      start: at({ day: 2, hour: 12, minute: 30 }),
+      minutes: 60,
+    }),
+    eventOf({
+      id: 'scene-migration',
+      calendarId: WORK,
+      title: 'payments-api migration review',
+      start: at({ day: 2, hour: 14 }),
+      minutes: 60,
+    }),
+    eventOf({
+      id: 'scene-security',
+      calendarId: WORK,
+      title: 'Acme security questions',
+      start: at({ day: 2, hour: 14 }),
+      minutes: 30,
+    }),
+    eventOf({
+      id: 'scene-roadmap',
+      calendarId: WORK,
+      title: 'Northwind roadmap sync',
+      start: at({ day: 2, hour: 14, minute: 5 }),
+      minutes: 55,
+    }),
+    eventOf({
+      id: 'scene-cascadia-crit',
+      calendarId: WORK,
+      title: 'Cascadia design crit',
+      start: at({ day: 2, hour: 14, minute: 5 }),
+      minutes: 40,
+    }),
+    eventOf({
+      id: 'scene-focus-thu',
+      calendarId: FOCUS,
+      title: 'Focus',
+      start: at({ day: 3, hour: 10 }),
+      minutes: 180,
+    }),
+    eventOf({
+      id: 'scene-cascadia',
+      calendarId: WORK,
+      title: 'Cascadia design review',
+      start: at({ day: 3, hour: 15 }),
+      minutes: 45,
+      callLink: 'https://acme.zoom.us/j/123456789',
+      attendees: ['Lea Moro', 'Teo Brand'],
+    }),
+    {
+      ...eventOf({
+        id: 'scene-offsite',
+        calendarId: WORK,
+        title: 'Cascadia offsite',
+        start: at({ day: 4, hour: 0 }),
+        minutes: 0,
+      }),
+      end: at({ day: 4, hour: 23, minute: 59 }),
+      isAllDay: true,
+    },
+    eventOf({
+      id: 'scene-retro',
+      calendarId: WORK,
+      title: 'Harborline retro',
+      start: at({ day: 4, hour: 16 }),
+      minutes: 45,
+    }),
+  ];
+};
 
 const sourceRows = [
   { id: SOURCE_ID, kind: 'eventkit', label: 'This Mac', host: null, created_at: 1 },
@@ -215,7 +351,7 @@ const eventsOf = ({ variant, now }: VariantNowParams): ReadonlyArray<CalendarEve
   if (variant === 'quiet' || variant === 'empty') {
     return [];
   }
-  return variant === 'week' ? weekEventsOf({ now }) : dayEventsOf({ now });
+  return variant === 'day' ? dayEventsOf({ now }) : weekEventsOf({ now });
 };
 
 export const installCalendarScene = ({ variant }: Params): void => {
@@ -229,6 +365,9 @@ export const installCalendarScene = ({ variant }: Params): void => {
     const params = paramsOf({ payload });
     if (command === 'calendar_list_events') {
       return { items: events, failedSources: [] };
+    }
+    if (command === 'db_select' && sql.includes('FROM workspace_values')) {
+      return variant === 'day' && params[1] === 'calendar.span' ? [{ value: 'day' }] : [];
     }
     if (command === 'db_select' && sql.includes('FROM calendar_sources')) {
       return isEmpty ? [] : sourceRows;

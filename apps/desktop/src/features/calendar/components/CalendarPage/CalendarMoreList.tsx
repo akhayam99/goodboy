@@ -1,8 +1,8 @@
 import { SectionLabel, SelectableRow, StatusDot } from '@goodboy/ui';
-import type { CalendarRow } from '../../calendarRowsOf';
+import type { HiddenRow } from '../../hiddenRowsOf';
 
 type Props = {
-  readonly rows: ReadonlyArray<CalendarRow>;
+  readonly rows: ReadonlyArray<HiddenRow>;
   readonly onPick: (id: string) => void;
 };
 
