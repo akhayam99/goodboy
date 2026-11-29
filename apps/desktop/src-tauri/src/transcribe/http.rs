@@ -127,7 +127,7 @@ impl ModelSource for HttpSource {
             request = request.header(RANGE, format!("bytes={from}-"));
         }
         let response = tauri::async_runtime::block_on(async move { request.send().await })
-            .map_err(|error| network(format!("the model server could not be reached: {error}")))?;
+            .map_err(|error| network(format!("the model server did not answer: {error}")))?;
         let status = response.status();
         let offset = match status {
             StatusCode::PARTIAL_CONTENT => {

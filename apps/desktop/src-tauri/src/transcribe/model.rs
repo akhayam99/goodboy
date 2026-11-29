@@ -157,7 +157,8 @@ fn failure_of(error: &DownloadError) -> (FailureKind, String) {
     match error {
         DownloadError::Network(_) => (
             FailureKind::Network,
-            "Could not download the speech model. Check your connection, then retry.".to_string(),
+            "The speech model download did not finish. Check your connection, then retry."
+                .to_string(),
         ),
         DownloadError::ChecksumMismatch | DownloadError::SizeMismatch => (
             FailureKind::Checksum,
@@ -165,7 +166,7 @@ fn failure_of(error: &DownloadError) -> (FailureKind, String) {
         ),
         DownloadError::Io(detail) => (
             FailureKind::Disk,
-            format!("Could not save the speech model: {detail}"),
+            format!("The speech model was not saved: {detail}"),
         ),
         DownloadError::BadSpec(detail) => (FailureKind::Disk, detail.clone()),
         DownloadError::Cancelled => (
@@ -356,7 +357,7 @@ impl ModelManager {
         if let Err(error) = spawned {
             shared.fail(
                 FailureKind::Disk,
-                format!("Could not start the speech model download: {error}"),
+                format!("The speech model download did not start: {error}"),
             );
         }
         self.snapshot()
