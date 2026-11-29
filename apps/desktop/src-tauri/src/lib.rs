@@ -52,6 +52,7 @@ mod live_child;
 mod live_work;
 mod local_image;
 mod logging;
+mod meeting_recorder;
 mod monitor;
 mod mount_port;
 mod overlap;
@@ -305,6 +306,7 @@ pub fn run() {
             });
             browser::start_lifecycle(app.handle().clone());
             browser::start_page_keys(app.handle().clone());
+            app.manage(meeting_recorder::start_recorder(app.handle()));
             calendar::alerts_runner::start(
                 app.handle().clone(),
                 app.state::<calendar::alerts_runner::CallAlerts>()
@@ -381,6 +383,12 @@ pub fn run() {
             calendar::alerts_commands::calendar_chip_view,
             calendar::alerts_commands::calendar_chip_resize,
             calendar::alerts_commands::calendar_chip_act,
+            meeting_recorder::commands::meeting_recorder_state,
+            meeting_recorder::commands::meeting_recorder_segments,
+            meeting_recorder::commands::meeting_recorder_start,
+            meeting_recorder::commands::meeting_recorder_pause,
+            meeting_recorder::commands::meeting_recorder_resume,
+            meeting_recorder::commands::meeting_recorder_stop,
             editor::detect_editors,
             editor::detect_browsers,
             editor::open_in_editor,
@@ -876,6 +884,10 @@ pub fn run() {
                 event,
                 tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
             ) {
+                if let Some(recorder) = tauri::Manager::try_state::<meeting_recorder::Recorder>(app)
+                {
+                    recorder.shutdown();
+                }
                 drain_child_processes(app, true);
             }
         });

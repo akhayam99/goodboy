@@ -635,3 +635,4 @@ export type {
   SearchQuery,
 } from './search';
 export * from './calendar';
+export * from './meeting-recorder';

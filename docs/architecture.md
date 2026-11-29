@@ -59,6 +59,11 @@ Git and files:
   files, folder removal.
 - [mounts.md](mounts.md): how mounts are saved and recovered.
 
+Meetings:
+
+- [meeting-recorder.md](architecture/meeting-recorder.md): who owns the
+  recording, the capture, the permissions a signed build needs.
+
 Data:
 
 - [migrations.md](architecture/migrations.md): the runner, the schema gate,
