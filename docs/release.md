@@ -103,7 +103,9 @@ An rc is verified when Gatekeeper accepts the app from a normal double-click,
 the pipeline, not the file you ship. The real tag builds the dmg again, so the
 same check runs on the draft's own dmg before it is published, and the cask
 sha is compared with that checked file. What to run and when is in
-[release-command.md](release-command.md) steps 4 and 6.
+[release-command.md](release-command.md) steps 4 and 6. The machines to test
+the rc on, and what the macOS pull request check does and does not prove, are
+in [ci/macos.md](ci/macos.md).
 
 ## Signing and notarization
 
