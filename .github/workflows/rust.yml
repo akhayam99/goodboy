@@ -101,3 +101,57 @@ jobs:
         if: steps.changes.outputs.rust == 'true'
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked
+
+  helper:
+    name: speech helper fmt + clippy + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: detect helper changes
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "helper=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only HEAD^1 HEAD 2>/dev/null || echo "__ERR__")
+          if [ "$files" = "__ERR__" ]; then
+            echo "helper=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if printf '%s\n' "$files" | grep -qE '^(apps/desktop/src-tauri/helpers/transcribe/|rust-toolchain\.toml$|\.github/workflows/rust\.yml$)'; then
+            echo "helper=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "helper=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        if: steps.changes.outputs.helper == 'true'
+        with:
+          toolchain: 1.98.1
+          components: rustfmt, clippy
+
+      - name: fmt
+        if: steps.changes.outputs.helper == 'true'
+        working-directory: apps/desktop/src-tauri/helpers/transcribe
+        run: cargo fmt --check
+
+      - name: clippy without the engine
+        if: steps.changes.outputs.helper == 'true'
+        working-directory: apps/desktop/src-tauri/helpers/transcribe
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: test without the engine
+        if: steps.changes.outputs.helper == 'true'
+        working-directory: apps/desktop/src-tauri/helpers/transcribe
+        run: cargo test --locked
+
+      - name: engine compiles
+        if: steps.changes.outputs.helper == 'true'
+        working-directory: apps/desktop/src-tauri/helpers/transcribe
+        run: cargo check --locked --features whisper --all-targets

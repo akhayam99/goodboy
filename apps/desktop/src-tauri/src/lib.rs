@@ -102,6 +102,7 @@ mod terminal_foreground;
 mod terminal_scrollback;
 mod terminal_shell_hook;
 mod thread_git;
+mod transcribe;
 mod turn;
 mod turn_backlog;
 mod turn_delivery;
@@ -306,7 +307,10 @@ pub fn run() {
             });
             browser::start_lifecycle(app.handle().clone());
             browser::start_page_keys(app.handle().clone());
-            app.manage(meeting_recorder::start_recorder(app.handle()));
+            let transcribe = transcribe::start(app.handle());
+            let engine = transcribe.recorder_engine();
+            app.manage(transcribe);
+            app.manage(meeting_recorder::start_recorder(app.handle(), engine));
             calendar::alerts_runner::start(
                 app.handle().clone(),
                 app.state::<calendar::alerts_runner::CallAlerts>()
@@ -389,6 +393,11 @@ pub fn run() {
             meeting_recorder::commands::meeting_recorder_pause,
             meeting_recorder::commands::meeting_recorder_resume,
             meeting_recorder::commands::meeting_recorder_stop,
+            transcribe::commands::transcribe_model_status,
+            transcribe::commands::transcribe_model_retry,
+            transcribe::commands::transcribe_model_cancel,
+            transcribe::commands::transcribe_language,
+            transcribe::commands::transcribe_set_language,
             editor::detect_editors,
             editor::detect_browsers,
             editor::open_in_editor,
@@ -887,6 +896,9 @@ pub fn run() {
                 if let Some(recorder) = tauri::Manager::try_state::<meeting_recorder::Recorder>(app)
                 {
                     recorder.shutdown();
+                }
+                if let Some(transcribe) = tauri::Manager::try_state::<transcribe::Transcribe>(app) {
+                    transcribe.shutdown();
                 }
                 drain_child_processes(app, true);
             }

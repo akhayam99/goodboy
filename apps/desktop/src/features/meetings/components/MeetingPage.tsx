@@ -5,6 +5,7 @@ import { useAppStore } from '../../../store';
 import { useElementWidth } from '../../../shared/hooks/useElementWidth';
 import { joinFacts } from '../../../shared/utils/joinFacts';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
+import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
 import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
 import { isMeetingStackedOf, MEETING_SIDE_PX } from '../meetingLayoutOf';
 import { MeetingBody, type MeetingTab } from './MeetingBody';
@@ -64,6 +65,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
             </p>
           </>
         )}
+        <ModelStatusLine variant="meeting" />
       </header>
       {isDeleted ? <MeetingDeleted /> : null}
       {detail === null ? null : (

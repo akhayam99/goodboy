@@ -1,1 +1,3 @@
-export const MeetingsModelSlot = () => null;
+import { ModelStatusLine } from '../../../transcribe/ModelStatusLine';
+
+export const MeetingsModelSlot = () => <ModelStatusLine variant="settings" />;
