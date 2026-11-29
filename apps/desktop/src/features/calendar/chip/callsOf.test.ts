@@ -68,6 +68,7 @@ describe('callsOf', () => {
         title: 'Northwind sync',
         start: NOW + 10 * MINUTE,
         end: NOW + 40 * MINUTE,
+        key: { sourceId: 'mac', eventUid: 'sync', occurrenceDate: NOW + 10 * MINUTE },
         link: MEET,
         isLinkTrusted: true,
         people: ['Mara Acme'],

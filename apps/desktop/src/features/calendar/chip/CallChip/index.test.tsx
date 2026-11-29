@@ -69,7 +69,14 @@ describe('CallChip', () => {
 
   it('offers Return to call while in the call and never Join call', () => {
     const onAct = renderChip({
-      view: { kind: 'in-call', title: 'Northwind sync', end: END, joinedAt: START, heldCount: 2 },
+      view: {
+        kind: 'in-call',
+        title: 'Northwind sync',
+        end: END,
+        joinedAt: START,
+        heldCount: 2,
+        canTranscribe: false,
+      },
       now: START + 192_000,
     });
     screen.getByText('3m 12s');

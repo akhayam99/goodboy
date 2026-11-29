@@ -50,6 +50,16 @@ describe('every control in the top bar is 28 high with a 6px radius', () => {
     expect(sourceOf({ path: 'app/components/AppTopBar/index.tsx' })).toContain('h-9');
   });
 
+  it('shows a live call in the Now chip as a dot and time, with the word from a 1440 wide bar', () => {
+    const segment = sourceOf({
+      path: 'app/components/AppTopBar/NowChip/NowTranscribingSegment.tsx',
+    });
+    const word = segment.split('\n').find((line) => line.includes('TRANSCRIBING_WORD ='));
+
+    expect(word).toContain('hidden');
+    expect(word).toContain('@min-[1440px]/topbar:inline');
+  });
+
   it('lays the unread count beside the bell so it never covers the icon', () => {
     const bell = sourceOf({
       path: 'features/notifications/components/NotificationCenter/BellButton.tsx',

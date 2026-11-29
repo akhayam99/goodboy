@@ -24,6 +24,7 @@ type RunParams = {
 
 type MeetingRecorderControls = {
   readonly snapshot: MeetingRecorderSnapshot | null;
+  readonly receivedAt: number;
   readonly error: CommandError | null;
   readonly start: (params: StartParams) => Promise<void>;
   readonly pause: (params: TargetParams) => Promise<void>;
@@ -34,15 +35,19 @@ type MeetingRecorderControls = {
 
 export const useMeetingRecorder = (): MeetingRecorderControls => {
   const [snapshot, setSnapshot] = useState<MeetingRecorderSnapshot | null>(null);
+  const [receivedAt, setReceivedAt] = useState(0);
   const [error, setError] = useState<CommandError | null>(null);
   const latest = useRef<MeetingRecorderSnapshot | null>(null);
   const isMounted = useRef(true);
 
   const apply = useCallback((incoming: MeetingRecorderSnapshot): void => {
-    if (!isMounted.current) {
+    if (!isMounted.current || typeof incoming !== 'object') {
       return;
     }
     const next = newerSnapshotOf({ current: latest.current, incoming });
+    if (next !== latest.current) {
+      setReceivedAt(Date.now());
+    }
     latest.current = next;
     setSnapshot(next);
   }, []);
@@ -115,5 +120,5 @@ export const useMeetingRecorder = (): MeetingRecorderControls => {
     [fail],
   );
 
-  return { snapshot, error, start, pause, resume, stop, openSettings };
+  return { snapshot, receivedAt, error, start, pause, resume, stop, openSettings };
 };

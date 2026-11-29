@@ -1,5 +1,6 @@
 import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
 import { eventsWithRoles } from '../../../store/slices/calendar/eventsWithRoles';
+import { meetingKeyOf } from '../../meetings/meetingKeyOf';
 import type { ChipCall } from './callChipTypes';
 
 type Params = {
@@ -23,6 +24,7 @@ export const callsOf = ({ events, roles, now }: Params): ReadonlyArray<ChipCall>
         title: event.title,
         start: event.start,
         end: event.end,
+        key: meetingKeyOf({ event }),
         link: callLink,
         isLinkTrusted: event.isCallLinkTrusted,
         people: event.attendees,

@@ -59,7 +59,13 @@ describe('modelStatusLineOf', () => {
       status: modelStatusOf({ state: 'failed', failure, message: 'a detail from Rust' }),
       variant: 'meeting',
     });
-    expect(line).toEqual({ text, tone: 'problem', action: 'retry', actionLabel: 'Retry download' });
+    expect(line).toEqual({
+      text,
+      tone: 'problem',
+      action: 'retry',
+      actionLabel: 'Retry download',
+      percent: null,
+    });
   });
 
   it('offers a start after a cancel', () => {
