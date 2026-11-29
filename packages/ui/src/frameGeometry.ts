@@ -42,6 +42,7 @@ export const FRAME_PAGES = [
   'monitoring',
   'calendar',
   'yourList',
+  'calendarMeeting',
   'plan',
   'report',
   'wireframe',
@@ -82,6 +83,7 @@ export const PAGE_FRAME: Readonly<Record<FramePage, FrameType>> = {
   board: 'stage',
   calendar: 'stage',
   yourList: 'column',
+  calendarMeeting: 'column',
   terminal: 'stage',
   browser: 'stage',
   chat: 'split',
@@ -166,6 +168,7 @@ export const PAGE_MEASURE: Readonly<Record<FramePage, PageColumnWidth>> = {
   board: 'full',
   calendar: 'full',
   yourList: 'column',
+  calendarMeeting: 'column',
   terminal: 'full',
   browser: 'full',
 };

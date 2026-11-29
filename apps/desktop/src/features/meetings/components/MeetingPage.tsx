@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Button, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
+import { PaneShell, ScrollFade, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { useElementWidth } from '../../../shared/hooks/useElementWidth';
 import { joinFacts } from '../../../shared/utils/joinFacts';
+import { NAMES } from '../../../shared/utils/names';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
 import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
 import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
@@ -26,71 +28,62 @@ export const MeetingPage = ({ meetingId }: Props) => {
   useMeetingPageRefresh({ meetingId });
   const [tab, setTab] = useState<MeetingTab>('notes');
   const page = useAppStore((state) => state.meetingPage);
-  const showMeetingList = useAppStore((state) => state.showMeetingList);
-  const closeMeetings = useAppStore((state) => state.closeMeetings);
   const { ref, width } = useElementWidth();
   const isStacked = isMeetingStackedOf({ width });
   const detail = page?.meetingId === meetingId && page.status === 'ready' ? page.detail : null;
   const isDeleted = page?.meetingId === meetingId && page.status === 'deleted';
   const meeting = detail?.state.meeting ?? null;
+  const title = meeting === null ? NAMES.meetings : meeting.titleSnapshot;
+  const subtitle =
+    meeting === null
+      ? undefined
+      : joinFacts({
+          facts: [
+            formatDateTime({ at: meeting.startAt }),
+            detail?.state.transcriptMinutes === null
+              ? null
+              : `${detail?.state.transcriptMinutes ?? 0} min transcript`,
+          ],
+        });
 
   return (
-    <div
-      ref={ref}
-      data-meeting-page={meetingId}
-      data-layout={isStacked ? 'stacked' : 'side'}
-      className="flex min-w-0 flex-col gap-4"
-    >
-      <header className="flex min-w-0 flex-col gap-1">
-        <div className="flex items-center gap-1">
-          <Button size="xs" variant="quiet" onClick={closeMeetings}>
-            Calendar
-          </Button>
-          <Button size="xs" variant="quiet" onClick={showMeetingList}>
-            Meetings
-          </Button>
-        </div>
-        {meeting === null ? null : (
-          <>
-            <h2 className="text-heading text-foreground">{meeting.titleSnapshot}</h2>
-            <p className="text-meta text-muted-foreground">
-              {joinFacts({
-                facts: [
-                  formatDateTime({ at: meeting.startAt }),
-                  detail?.state.transcriptMinutes === null
-                    ? null
-                    : `${detail?.state.transcriptMinutes ?? 0} min transcript`,
-                ],
-              })}
-            </p>
-          </>
-        )}
-        <ModelStatusLine variant="meeting" />
-      </header>
-      {isDeleted ? <MeetingDeleted /> : null}
-      {detail === null ? null : (
-        <>
-          <SegmentedTabs
-            size="sm"
-            variant="underline"
-            ariaLabel="Meeting"
-            value={tab}
-            options={TABS}
-            onChange={setTab}
-          />
+    <StudioDetail>
+      <PaneShell page="calendarMeeting" scroll="self" title={title} meta={subtitle}>
+        <ScrollFade className="min-h-0 flex-1" fadeSize={16}>
           <div
-            className="grid min-w-0 gap-6"
-            style={{
-              gridTemplateColumns: isStacked
-                ? 'minmax(0, 1fr)'
-                : `minmax(0, 1fr) ${MEETING_SIDE_PX}px`,
-            }}
+            ref={ref}
+            data-meeting-page={meetingId}
+            data-layout={isStacked ? 'stacked' : 'side'}
+            className="flex min-w-0 flex-col gap-4 pb-6"
           >
-            <MeetingBody tab={tab} detail={detail} />
-            <MeetingSide detail={detail} />
+            <ModelStatusLine variant="meeting" />
+            {isDeleted ? <MeetingDeleted /> : null}
+            {detail === null ? null : (
+              <>
+                <SegmentedTabs
+                  size="sm"
+                  variant="underline"
+                  ariaLabel="Meeting"
+                  value={tab}
+                  options={TABS}
+                  onChange={setTab}
+                />
+                <div
+                  className="grid min-w-0 gap-6"
+                  style={{
+                    gridTemplateColumns: isStacked
+                      ? 'minmax(0, 1fr)'
+                      : `minmax(0, 1fr) ${MEETING_SIDE_PX}px`,
+                  }}
+                >
+                  <MeetingBody tab={tab} detail={detail} />
+                  <MeetingSide detail={detail} />
+                </div>
+              </>
+            )}
           </div>
-        </>
-      )}
-    </div>
+        </ScrollFade>
+      </PaneShell>
+    </StudioDetail>
   );
 };

@@ -55,6 +55,7 @@ const STUDIO_KINDS: ReadonlyArray<StudioKind> = [
   'connections',
   'calendar',
   'yourList',
+  'calendarMeeting',
 ];
 
 const pressEscape = () => fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });

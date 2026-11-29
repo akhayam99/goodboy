@@ -31,7 +31,10 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { CalendarGrid } from '../../calendar/components/CalendarPage/CalendarGrid';
+import { calendarViewOf } from '../../calendar/calendarViewOf';
 import { MeetingsBand } from '../../settings/components/SettingsStudio/MeetingsBand';
+import { useMeetingsSweep } from '../hooks/useMeetingsSweep';
 import { DAY_MS } from '../retentionOf';
 import { EventMeetingRow } from '../EventMeetingRow';
 import { MeetingsHost } from './MeetingsHost';
@@ -349,6 +352,106 @@ describe('the meeting on the calendar card', () => {
     expect(page?.status === 'ready' ? page.detail.state.meeting.titleSnapshot : null).toBe(
       'payments-api review',
     );
+  });
+});
+
+describe('the meeting route', () => {
+  it('opens the Meetings studio from the list and from Open meeting, and not twice', async () => {
+    expect(useAppStore.getState().appStudio).toBeNull();
+
+    useAppStore.getState().showMeetingList();
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+
+    const result = await useAppStore.getState().viewMeetingOfEvent({ event: REVIEW, now: NOW });
+
+    expect(result.isOk).toBe(true);
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+    expect(useAppStore.getState().meetingsView.kind).toBe('meeting');
+    useAppStore.getState().closeStudio();
+    expect(useAppStore.getState().appStudio).toBeNull();
+  });
+
+  it('opens the Meetings studio straight on a meeting from Open meeting', async () => {
+    render(<EventMeetingRow event={REVIEW} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open meeting' }));
+
+    await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('ready'));
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+  });
+});
+
+describe('the marks on the week grid', () => {
+  it('shows a quiet mark on an event that has notes and none on one that has nothing', async () => {
+    const sync = await openedId({ event: SYNC });
+    await useAppStore.getState().addMeetingNote({
+      workspaceId,
+      meetingId: sync,
+      text: 'Ask Teo',
+      now: NOW,
+    });
+    await useAppStore.getState().loadMeetings({ now: NOW });
+    const events = [SYNC, REVIEW];
+    const model = calendarViewOf({
+      events,
+      roles: [],
+      now: NOW,
+      shown: SYNC.start,
+      span: 'week',
+      contentWidth: 1400,
+    });
+
+    const { container } = render(
+      <CalendarGrid
+        model={model}
+        span="week"
+        events={events}
+        selectedId={null}
+        onSelect={() => undefined}
+        onMore={() => undefined}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(
+        container.querySelector(`[data-week-block="${SYNC.id}"] [data-meeting-mark="notes"]`),
+      ).not.toBeNull(),
+    );
+    expect(container.querySelector(`[data-week-block="${REVIEW.id}"]`)).not.toBeNull();
+    expect(
+      container.querySelector(`[data-week-block="${REVIEW.id}"] [data-meeting-marks]`),
+    ).toBeNull();
+  });
+});
+
+describe('the sweep at boot', () => {
+  const Boot = () => {
+    useMeetingsSweep();
+    return null;
+  };
+
+  it('removes an old transcript with no meetings page open and warns a week before', async () => {
+    const old = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: old, endedDaysAgo: 120 });
+    const soon = await openedId({ event: REVIEW });
+    await seedTranscript({ meetingId: soon, endedDaysAgo: 86 });
+
+    render(<Boot />);
+
+    await waitFor(async () => {
+      expect(await readMeeting({ db: storySqlite(), meetingId: old })).toBeNull();
+    });
+    await waitFor(() =>
+      expect(
+        useAppStore
+          .getState()
+          .notifications.filter(
+            (notification) => notification.kind === 'meeting-transcript-expiring',
+          ),
+      ).toHaveLength(1),
+    );
+    expect(await readMeeting({ db: storySqlite(), meetingId: soon })).not.toBeNull();
   });
 });
 

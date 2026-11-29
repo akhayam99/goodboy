@@ -32,6 +32,7 @@ export const runMeetingsSweep = ({ get }: SliceDeps) => {
       commit: () => undefined,
     });
     await refreshMeetings({ get, now });
+    await get().notifyMeetingWarnings();
     return result;
   };
 };

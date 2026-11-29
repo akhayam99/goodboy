@@ -54,6 +54,7 @@ export const notificationSource = ({
     case 'project-adopted':
     case 'orphan-worktrees':
     case 'storage-reclaimable':
+    case 'meeting-transcript-expiring':
       return 'system';
     case 'error':
       return hasSession ? 'sessions' : 'system';
