@@ -636,3 +636,5 @@ export type {
 } from './search';
 export * from './calendar';
 export * from './meeting-recorder';
+export * from './meetings';
+export * from './meetingText';
