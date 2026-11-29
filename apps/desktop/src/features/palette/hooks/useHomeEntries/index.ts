@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useAppStore } from '../../../../store';
 import { selectIsHomeShown } from '../../../../shared/navigation/selectIsHomeShown';
 import type { PaletteEntry } from '../../types';
-import { DEFAULT_HOME_ENTRIES } from '../../../home/layout/defaultHomeLayout';
+import { defaultHomeEntriesOf } from '../../../home/layout/defaultHomeLayout';
 import { homePaletteEntries } from '../../../home/layout/homePaletteEntries';
 import { HOME_LAYOUT_KEY } from '../../../home/layout/layoutTypes';
 import { parseHomeLayout } from '../../../home/layout/parseHomeLayout';
@@ -16,11 +16,14 @@ export const useHomeEntries = (): ReadonlyArray<PaletteEntry> => {
       ? null
       : (state.workspaceValues[state.currentWorkspaceId]?.[HOME_LAYOUT_KEY] ?? null),
   );
+  const hasCalendar = useAppStore((state) => state.calendarSources.length > 0);
   return useMemo(
     () =>
       isHomeShown
-        ? homePaletteEntries({ entries: parseHomeLayout({ raw }) ?? DEFAULT_HOME_ENTRIES })
+        ? homePaletteEntries({
+            entries: parseHomeLayout({ raw }) ?? defaultHomeEntriesOf({ hasCalendar }),
+          })
         : NO_ENTRIES,
-    [isHomeShown, raw],
+    [isHomeShown, raw, hasCalendar],
   );
 };

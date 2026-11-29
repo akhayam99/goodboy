@@ -29,6 +29,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
     quietReasons: [],
     countedSessions: [],
   });
+  const noRecorder = (): MeetingRecorderSnapshot | null => null;
   const workspace = {
     id: 'ws-1' as WorkspaceId,
     name: 'Harborline',
@@ -66,7 +67,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       }>,
       rollup: { attentionCount: 0, runningCount: 0, todaySpend: 0 },
       attention: noAttention(),
-      recorder: null as MeetingRecorderSnapshot | null,
+      recorder: noRecorder(),
     },
     store: {
       setCurrentSession: vi.fn(async () => undefined),

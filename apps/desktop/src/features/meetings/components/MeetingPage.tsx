@@ -10,6 +10,8 @@ import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
 import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
 import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
 import { isMeetingStackedOf, MEETING_SIDE_PX } from '../meetingLayoutOf';
+import { wordCountOf } from '../transcriptOf';
+import { MeetingAsk } from './MeetingAsk';
 import { MeetingBody, type MeetingTab } from './MeetingBody';
 import { MeetingDeleted } from './MeetingDeleted';
 import { MeetingSide } from './MeetingSide';
@@ -68,6 +70,14 @@ export const MeetingPage = ({ meetingId }: Props) => {
                   options={TABS}
                   onChange={setTab}
                 />
+                {detail.state.transcriptMinutes === null ? null : (
+                  <MeetingAsk
+                    key={meetingId}
+                    meetingId={meetingId}
+                    canAskRead={detail.state.meeting.canAskRead}
+                    words={wordCountOf({ lines: detail.lines })}
+                  />
+                )}
                 <div
                   className="grid min-w-0 gap-6"
                   style={{

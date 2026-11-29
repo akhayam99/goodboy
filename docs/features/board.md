@@ -15,7 +15,7 @@ Home is where a workspace opens. It is a short page of cards, each a count with 
 - **Spend** shows today with its change from yesterday, the week, a chart of the seven days and the sessions that cost the most. Without spend it says it fills as agents run.
 - **Tasks** counts the new tasks and splits them by the connected tracker. Without a tracker it offers **Connect**.
 - **Next up** shows the next meeting left today, when it starts and how many sessions need you. **Join call** shows when the meeting has a call link Goodboy knows. **Open day** opens that day in Calendar. Without a calendar it offers **Open Calendar**, and with no meeting left it says so.
-- Five more cards start hidden: **Merged this week**, **Long running**, **Every run**, **Workspace setup** and **Next up**. A session counts as long running after a day.
+- Four more cards start hidden: **Merged this week**, **Long running**, **Every run** and **Workspace setup**. A session counts as long running after a day. **Next up** shows by default once a calendar is connected, after **Needs you**, and stays hidden until then. A layout you saved keeps its own choice.
 
 Hover a card, or tab into it, to hide it with the eye in its corner. The grip next to it opens a menu, as a right click or Shift+F10 does. The menu has **Size**, **Move earlier**, **Move later** and **Hide**. **Undo** in the toast and **⌘Z** bring the card back where it was.
 
