@@ -1,0 +1,30 @@
+import type { SliceDeps } from '../../slice-types';
+import { addMeetingNote } from './addMeetingNote';
+import { closeMeetings } from './closeMeetings';
+import { deleteAllMeetingTranscripts } from './deleteAllMeetingTranscripts';
+import { deleteMeetingForGood } from './deleteMeetingForGood';
+import { loadMeetingPage } from './loadMeetingPage';
+import { loadMeetings } from './loadMeetings';
+import { viewMeeting } from './viewMeeting';
+import { viewMeetingOfEvent } from './viewMeetingOfEvent';
+import { showMeetingList } from './showMeetingList';
+import { runMeetingsSweep } from './runMeetingsSweep';
+import { setMeetingCanAskRead } from './setMeetingCanAskRead';
+import { setMeetingKept } from './setMeetingKept';
+import { showMeeting } from './showMeeting';
+
+export const createMeetingsSlice = ({ set, get }: SliceDeps) => ({
+  loadMeetings: loadMeetings({ set, get }),
+  loadMeetingPage: loadMeetingPage({ set, get }),
+  showMeetingList: showMeetingList({ set, get }),
+  showMeeting: showMeeting({ set, get }),
+  viewMeeting: viewMeeting({ set, get }),
+  viewMeetingOfEvent: viewMeetingOfEvent({ set, get }),
+  closeMeetings: closeMeetings({ set, get }),
+  addMeetingNote: addMeetingNote({ set, get }),
+  setMeetingCanAskRead: setMeetingCanAskRead({ set, get }),
+  setMeetingKept: setMeetingKept({ set, get }),
+  deleteMeetingForGood: deleteMeetingForGood({ set, get }),
+  deleteAllMeetingTranscripts: deleteAllMeetingTranscripts({ set, get }),
+  runMeetingsSweep: runMeetingsSweep({ set, get }),
+});

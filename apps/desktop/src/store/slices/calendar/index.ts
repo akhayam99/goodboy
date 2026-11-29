@@ -1,5 +1,6 @@
 import type { SliceDeps } from '../../slice-types';
 import { addCalendarSource } from './addCalendarSource';
+import { createMeetingsSlice } from '../meetings';
 import { addReminder } from './addReminder';
 import { fireReminder } from './fireReminder';
 import { loadCalendarEvents } from './loadCalendarEvents';
@@ -12,6 +13,7 @@ import { showCalendarDay } from './showCalendarDay';
 import { snoozeReminder } from './snoozeReminder';
 
 export const createCalendarSlice = ({ set, get }: SliceDeps) => ({
+  ...createMeetingsSlice({ set, get }),
   loadCalendarSources: loadCalendarSources({ set, get }),
   addCalendarSource: addCalendarSource({ set, get }),
   removeCalendarSource: removeCalendarSource({ set, get }),

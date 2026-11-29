@@ -7,6 +7,7 @@ import type {
   Reminder,
   WorkspaceId,
 } from '@goodboy/types';
+import { meetingsInitialState, type MeetingsState } from '../meetings/state';
 
 export type CalendarDay = Readonly<{
   range: CalendarRange;
@@ -25,7 +26,8 @@ export type CalendarState = {
   readonly calendarReminders: Readonly<Record<WorkspaceId, ReadonlyArray<Reminder>>>;
 };
 
-export const calendarInitialState: CalendarState = {
+export const calendarInitialState: CalendarState & MeetingsState = {
+  ...meetingsInitialState,
   calendarSources: [],
   calendarRoles: [],
   calendarDay: null,

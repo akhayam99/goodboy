@@ -2,6 +2,7 @@ import type { CalendarSourceId } from './calendar';
 import type { MeetingId } from './ids';
 
 export type { MeetingId } from './ids';
+export * from './meetingText';
 
 export type MeetingCaptureId = string & { readonly __brand: 'MeetingCaptureId' };
 export type MeetingSegmentId = string & { readonly __brand: 'MeetingSegmentId' };

@@ -1,0 +1,41 @@
+import { useState } from 'react';
+import { Button } from '@goodboy/ui';
+import type { CalendarEvent } from '@goodboy/types';
+import { MeetingChips } from './components/MeetingChips';
+import { useEventMeeting } from './hooks/useEventMeeting';
+import { meetingChipsOf } from './meetingChipsOf';
+import { openMeetingPage } from './openMeetingPage';
+
+type Props = {
+  readonly event: CalendarEvent;
+};
+
+export const EventMeetingRow = ({ event }: Props) => {
+  const state = useEventMeeting({ event });
+  const [isOpening, setIsOpening] = useState(false);
+
+  const open = async (): Promise<void> => {
+    setIsOpening(true);
+    try {
+      await openMeetingPage({ event });
+    } finally {
+      setIsOpening(false);
+    }
+  };
+
+  return (
+    <div data-event-meeting="" className="flex min-w-0 flex-col gap-2">
+      {state === null ? null : <MeetingChips chips={meetingChipsOf({ state })} />}
+      <Button
+        size="sm"
+        variant="secondary"
+        className="self-start"
+        isBusy={isOpening}
+        busyLabel="Opening meeting"
+        onClick={() => void open()}
+      >
+        Open meeting
+      </Button>
+    </div>
+  );
+};
