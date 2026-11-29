@@ -432,6 +432,7 @@ export const NON_SESSION_STATE_KEYS = [
   'calendarSources',
   'calendarRoles',
   'calendarDay',
+  'calendarShownDay',
   'calendarSourcesError',
   'calendarEventsError',
   'calendarReminders',

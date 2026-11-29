@@ -12,6 +12,7 @@ export const WORKSPACE_VALUE_KEYS = [
   'sessions.pinned',
   'home.layout',
   'session.language',
+  'calendar.span',
 ] as const;
 
 export type WorkspaceValueKey = (typeof WORKSPACE_VALUE_KEYS)[number];

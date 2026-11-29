@@ -229,9 +229,6 @@ describe('every way the week can look empty after a relaunch', () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();
     showPage();
-    await screen.findByText('Nothing today');
-
-    showWeek();
 
     expect(await screen.findByText('Nothing this week')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Week' })).toBeNull();

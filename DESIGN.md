@@ -236,6 +236,8 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   `text-ui`, facts in `text-meta`.
 - **A reading page stays in the column level; the wide screen is for tools.**
   The Overview reads at column width at 1920 too, because long lines read badly.
+  A grid is a tool surface: the Calendar fills the stage like the Board and
+  loses days before it loses column width.
 - **Never a raw id or an internal word.** An artifact reads by its title, an
   agent by its role and task, a worktree by its branch or folder. Failed calls
   say it in plain words with a way to retry, never the exception text.

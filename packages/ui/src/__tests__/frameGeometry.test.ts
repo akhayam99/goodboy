@@ -74,13 +74,13 @@ describe('frameGeometryOf', () => {
 });
 
 describe('PAGE_MEASURE', () => {
-  it('reads the 720 measure only on the chat room, the 880 reading column only on the agent conversation, the full width only on the stage surfaces, and the branch Changes tab on the branch column', () => {
+  it('reads the 720 measure only on the chat room, the 880 reading column only on the agent conversation, the full width only on the stage surfaces (the Calendar a grid among them), and the branch Changes tab on the branch column', () => {
     const measureOf = (width: PageColumnWidth) =>
       FRAME_PAGES.filter((page) => PAGE_MEASURE[page] === width);
 
     expect(measureOf('measure')).toEqual(['chat']);
     expect(measureOf('reading')).toEqual(['agent']);
-    expect(measureOf('full')).toEqual(['board', 'terminal', 'browser']);
+    expect(measureOf('full')).toEqual(['board', 'terminal', 'browser', 'calendar']);
     expect(PAGE_MEASURE.branchChanges).toBe(PAGE_MEASURE.branch);
     expect(PAGE_MEASURE.overview).toBe(PAGE_MEASURE.runs);
     expect(Object.keys(PAGE_MEASURE).sort()).toEqual([...FRAME_PAGES].sort());
@@ -105,8 +105,8 @@ describe('PAGE_FRAME', () => {
     expect(incomplete.board).toBeUndefined();
   });
 
-  it('keeps the stage frame to the Board, the Terminal and the Browser', () => {
-    expect(pagesOf({ type: 'stage' })).toEqual(['board', 'terminal', 'browser']);
+  it('keeps the stage frame to the Board, the Terminal, the Browser and the Calendar grid', () => {
+    expect(pagesOf({ type: 'stage' })).toEqual(['board', 'terminal', 'browser', 'calendar']);
   });
 
   it('keeps the split frame to the pages with a rail', () => {

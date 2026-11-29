@@ -409,7 +409,7 @@ A page with no entry fails typecheck. Four frame types:
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------- |
 | column | Overview, Activity, Runs, a run, Agents, an agent, an Auto run, Questions, Workflows, Impact, Connections, Scripts, Artifacts, Explore, Storage, Monitoring | 1008, centred        | column + 24                        |
 | reader | a plan, a report, a wireframe page, a release, a Guide chapter body                                                                                         | 1008, centred        | column + 24                        |
-| stage  | Board, Terminal, Browser                                                                                                                                    | fluid                | 24                                 |
+| stage  | Board, Calendar, Terminal, Browser                                                                                                                          | fluid                | 24                                 |
 | split  | Chat, Branch, Changes, Guide, What's new, Tasks, Notifications, Settings                                                                                    | `[rail 288][detail]` | the detail's column, in its detail |
 
 `frameGeometryOf({ page })` returns the type, the space above the title (the 8px
