@@ -110,3 +110,38 @@ fn a_missing_helper_program_is_gone_and_not_present() {
 fn a_present_helper_program_is_reported_present() {
     assert!(launcher().is_present());
 }
+
+fn path_from(name: &str) -> Option<PathBuf> {
+    std::env::var_os(name).map(PathBuf::from)
+}
+
+#[test]
+#[ignore = "needs GOODBOY_E2E_HELPER and GOODBOY_E2E_MODEL, a built helper and a ggml model"]
+fn the_real_helper_loads_a_real_model_and_answers_a_window() {
+    let (Some(helper), Some(model)) = (
+        path_from("GOODBOY_E2E_HELPER"),
+        path_from("GOODBOY_E2E_MODEL"),
+    ) else {
+        return;
+    };
+    let launcher = ProcessLauncher::new(HelperCommand {
+        program: helper,
+        args: Vec::new(),
+    });
+    let mut link = launcher.launch().expect("launch");
+    link.load(&model).expect("the real model loads");
+    let samples: Vec<f32> = (0..16_000 * 6)
+        .map(|index| 0.3 * (index as f32 * 2.0 * std::f32::consts::PI * 220.0 / 16_000.0).sin())
+        .collect();
+    let reply = link
+        .transcribe(
+            &AudioWindow {
+                channel: Channel::Mic,
+                start_ms: 0,
+                samples,
+            },
+            "en",
+        )
+        .expect("the real helper answers");
+    assert!(reply.utterances.len() <= 4);
+}

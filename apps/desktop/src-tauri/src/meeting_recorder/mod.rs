@@ -5,17 +5,17 @@ pub(crate) mod commands;
 pub(crate) mod download;
 pub(crate) mod engine;
 mod error;
-mod events;
+pub(crate) mod events;
 mod failures;
 #[cfg(target_os = "macos")]
 mod mac_backend;
 mod recorder;
 #[cfg(any(target_os = "macos", test))]
 mod resample;
-mod state;
+pub(crate) mod state;
 #[cfg(any(target_os = "macos", test))]
 mod tap_watch;
-mod transcript;
+pub(crate) mod transcript;
 mod watchdog;
 mod windower;
 

@@ -8,9 +8,15 @@ use std::time::Duration;
 use sha2::{Digest, Sha256};
 
 use super::{is_language_code, WhisperEngine};
-use crate::meeting_recorder::capture::Channel;
+use crate::meeting_recorder::capture::{
+    Capture, CaptureBackend, CaptureFault, CaptureSink, Channel,
+};
 use crate::meeting_recorder::download::{DownloadError, Fetched, ModelSource};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine};
+use crate::meeting_recorder::events::EventSink;
+use crate::meeting_recorder::state::{EngineStatus, RecorderSnapshot, RecorderState};
+use crate::meeting_recorder::transcript::MemoryTranscript;
+use crate::meeting_recorder::Recorder;
 use crate::transcribe::link::{HelperLauncher, HelperLink, LinkError, Reply};
 use crate::transcribe::manifest::Manifest;
 use crate::transcribe::model::{
@@ -394,6 +400,78 @@ fn a_shutdown_drops_the_helper_and_the_next_window_starts_a_new_one() {
     rig.engine.shutdown();
     assert_eq!(texts(rig.engine.transcribe(&window())), ["two"]);
     assert_eq!(rig.seen.launches.load(Ordering::SeqCst), 2);
+}
+
+struct SilentEvents;
+
+impl EventSink for SilentEvents {
+    fn publish(&self, _snapshot: &RecorderSnapshot) {}
+}
+
+struct NoCapture;
+
+impl Capture for NoCapture {
+    fn stop(self: Box<Self>) {}
+}
+
+struct AlwaysOn;
+
+impl CaptureBackend for AlwaysOn {
+    fn is_available(&self) -> bool {
+        true
+    }
+
+    fn start(
+        &self,
+        _channel: Channel,
+        _sink: CaptureSink,
+    ) -> Result<Box<dyn Capture>, CaptureFault> {
+        Ok(Box::new(NoCapture))
+    }
+}
+
+fn recorder_over(engine: Arc<dyn TranscriptionEngine>) -> Recorder {
+    Recorder::new(
+        Arc::new(AlwaysOn),
+        engine,
+        Arc::new(MemoryTranscript::default()),
+        Arc::new(SilentEvents),
+    )
+}
+
+#[test]
+fn the_recorder_starts_once_the_engine_is_ready() {
+    let rig = rig(vec![]);
+    let recorder = recorder_over(Arc::new(rig.engine));
+    let snapshot = recorder
+        .start("harborline-standup-2026-11-30", true)
+        .expect("a ready engine lets the recorder start");
+    assert_eq!(snapshot.state, RecorderState::Recording);
+    assert_eq!(snapshot.engine, EngineStatus::Ready);
+    recorder
+        .stop("harborline-standup-2026-11-30")
+        .expect("stops");
+}
+
+#[test]
+fn the_recorder_answers_engine_not_ready_while_the_model_is_missing() {
+    let rig = rig_with(false, vec![]);
+    let recorder = recorder_over(Arc::new(rig.engine));
+    let error = recorder
+        .start("harborline-standup-2026-11-30", true)
+        .expect_err("no helper, no recording");
+    assert_eq!(error.kind(), "engine_not_ready");
+}
+
+#[test]
+fn the_recorder_answers_engine_not_ready_after_the_model_was_found_damaged() {
+    let rig = rig(vec![]);
+    rig.model.report_corrupt();
+    let recorder = recorder_over(Arc::new(rig.engine));
+    let error = recorder
+        .start("harborline-standup-2026-11-30", true)
+        .expect_err("a damaged model stops the start");
+    assert_eq!(error.kind(), "engine_not_ready");
 }
 
 #[test]
