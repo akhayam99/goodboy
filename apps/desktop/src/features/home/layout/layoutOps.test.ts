@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_HOME_ENTRIES } from './defaultHomeLayout';
+import { DEFAULT_HOME_ENTRIES, defaultHomeEntriesOf } from './defaultHomeLayout';
 import { hideHomeWidget } from './hideHomeWidget';
 import { neighbourOf } from './neighbourOf';
 import { parseHomeLayout } from './parseHomeLayout';
@@ -8,6 +8,26 @@ import { showHomeWidget } from './showHomeWidget';
 import { trayWidgetsOf } from './trayWidgetsOf';
 
 const raw = (widgets: ReadonlyArray<unknown>, v = 1): string => JSON.stringify({ v, widgets });
+
+describe('defaultHomeEntriesOf', () => {
+  it('leaves Next up hidden until a calendar is connected', () => {
+    const ids = defaultHomeEntriesOf({ hasCalendar: false }).map((entry) => entry.id);
+
+    expect(ids).not.toContain('nextUp');
+    expect(trayWidgetsOf({ entries: defaultHomeEntriesOf({ hasCalendar: false }) })).toContain(
+      'nextUp',
+    );
+  });
+
+  it('shows Next up right after Needs you once a calendar is connected', () => {
+    const entries = defaultHomeEntriesOf({ hasCalendar: true });
+    const ids = entries.map((entry) => entry.id);
+
+    expect(ids.indexOf('nextUp')).toBe(ids.indexOf('needsYou') + 1);
+    expect(trayWidgetsOf({ entries })).not.toContain('nextUp');
+    expect(ids.filter((id) => id !== 'nextUp')).toEqual(DEFAULT_HOME_ENTRIES.map((e) => e.id));
+  });
+});
 
 describe('parseHomeLayout', () => {
   it('reads nothing as no layout', () => {
@@ -94,8 +114,9 @@ describe('hide and show', () => {
       'longRunning',
       'workflowRules',
       'workspaceSetup',
+      'nextUp',
     ]);
-    expect(trayWidgetsOf({ entries: [] })).toHaveLength(10);
+    expect(trayWidgetsOf({ entries: [] })).toHaveLength(11);
   });
 
   it('picks the next card for focus, else the previous, else none', () => {

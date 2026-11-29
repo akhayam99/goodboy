@@ -1,0 +1,157 @@
+# Meeting recorder
+
+> **Read this when** you touch the recording of a meeting: the state Rust owns,
+> the audio capture, the permissions a signed build needs, the transcription
+> engine trait or the model download. **Not for** the calendar itself
+> ([features/calendar.md](../features/calendar.md)) or the call chip window.
+
+Rust owns the recording. The webview only shows it and asks for changes, so a
+reload, a hidden window or a closed chip never leaves audio capturing with no
+one looking.
+
+## The state
+
+`src-tauri/src/meeting_recorder/` keeps one recorder per app. Its state is one
+of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
+(`state.rs`, a pure machine with a test for every transition).
+
+- `start` without consent only enters `consenting`. `start` with consent
+  starts the capture, and the state becomes `recording` after the capture
+  worked, never before.
+- `pause` stops the capture itself, so the microphone is released. `resume`
+  opens it again, and a refused permission at that moment fails the recorder.
+- `stop` goes through `stopping` while the last window is transcribed, then
+  returns to `idle`. A stop with nothing to stop answers `idle`, so a second
+  window stopping the same meeting is not an error.
+- `discard` removes the text of a meeting that is not being captured. It is not
+  a registered command: the chip's **Stop and delete** is the only caller
+  (`calendar_chip_act`), which stops, then discards, in one Rust call.
+- Every command names its meeting (`meetingKey`). A command for another meeting
+  is refused. One recorder serves every window.
+- A permission refused on one channel keeps the other recording and sets a
+  `notice`. Both refused, or no capture on this system, sets `failed` with a
+  plain line and the settings pane to open.
+- The snapshot carries a `revision` that only goes up. The webview keeps the
+  highest one and drops a late answer.
+- A watchdog thread checks every five seconds that a window is visible. A
+  recording nobody can see for 30 seconds stops and fails with `no-window`.
+- Quitting the app stops the capture without waiting for the engine. At most
+  one window of speech is lost.
+
+The state goes out as the `meeting-recorder-state` event and comes back from
+`meeting_recorder_state`. A webview that loads reads it back on mount
+(`useMeetingRecorder`).
+
+## Capture
+
+Two channels, never mixed: `mic` is the user, `system` is everyone else.
+`capture.rs` holds the `CaptureBackend` trait. Each channel delivers 16 kHz mono
+samples to a sink.
+
+- macOS: `platform/audio_mic.rs` reads the microphone with `AVAudioEngine`,
+  `platform/audio_system.rs` reads the whole mix of the Mac with a Core Audio
+  process tap that excludes Goodboy's own sound, `platform/audio_permission.rs`
+  reads and asks for the microphone permission. All native calls live under
+  `platform/` ([rust.md](../rust.md) R7). `meeting_recorder/mac_backend.rs`
+  turns them into the trait and resamples both channels with `resample.rs`.
+- The tap is a whole mix, not one app. A call in a browser and a song in another
+  app arrive on the `system` channel together, so the chip says so.
+- The tap needs macOS 14.2. Its class and its two functions are looked up at run
+  time (`AnyClass::get`, `dlsym`), never linked, so Goodboy starts on macOS 13
+  and the call channel reports `unavailable`.
+- `call_audio.rs` runs one supervisor thread per channel. It owns the stream and
+  holds the rules in a pure core with a fake source in its tests:
+  - A route change of the microphone, a change of the default output device or
+    of its sample rate (read once a second), and a jump of the clock between two
+    ticks (the Mac slept) close the stream and open a new one after a 400 ms
+    settle pause. Bursts of changes count once.
+  - The time with no stream is sent as silence, so both channels keep the same
+    timeline. At most two minutes are filled.
+  - A reopen that fails is tried twice more after 250 ms and 1 s, then the
+    channel ends with a `DeviceLost` fault and the other channel goes on.
+- `tap_watch.rs` tells a denied tap from a quiet call. A refused tap delivers
+  only zeros, and no API says so.
+  - Silence while nothing plays on the output device is `waiting`, with no time
+    limit.
+  - Zeros for 60 seconds while the output device runs get one test sound from
+    another process (`afplay`, Goodboy's own sound is excluded from the tap) and
+    one rebuild of the tap. Zeros 3 seconds after it end the channel with a
+    `Denied` fault: the recorder keeps the microphone, `system` is `denied` and
+    the notice points at the Screen and System Audio pane.
+  - The first non-zero buffer sends `Heard`. The snapshot field `hasHeardCall`
+    is `false` until then, which is the chip's "waiting for audio".
+- The call states for the chip come from the snapshot: both channels `capturing`
+  is ready, `system` `capturing` with `hasHeardCall` `false` is waiting for
+  audio, `system` `denied` or `unavailable` is Mic only, `mic` `denied` or
+  `unavailable` is Call only, and `isCaptureAvailable` `false` is not offered.
+- Linux and every other system: `UnavailableBackend`. A start sets `failed` with
+  `not-available-here` and `isCaptureAvailable` is `false`. No ALSA or PipeWire
+  library is linked, so the deb, the rpm and the AppImage are unchanged.
+
+## What a signed build needs
+
+- Entitlement `com.apple.security.device.audio-input` in `Entitlements.plist`.
+  Under the hardened runtime the microphone is refused without it, with no
+  prompt. An unsigned `tauri dev` build works, so a missing entitlement shows
+  first on a release build.
+- `NSMicrophoneUsageDescription` in `Info.plist`. Without it macOS ends the app
+  at the first microphone read.
+- `NSAudioCaptureUsageDescription` in `Info.plist` for the call audio. macOS asks
+  for System Audio Recording when the tap is created, and there is no entitlement
+  for it and no call that reads the answer without asking. A refused tap returns
+  silence, which `tap_watch.rs` reads. It is the only permission the call audio
+  needs: Screen Recording is not used.
+- The app is not sandboxed, so no `com.apple.security.app-sandbox` keys apply.
+- macOS grants follow the signing identity. Test with the Developer ID build,
+  because an unsigned build is asked again each time.
+- The tap needs macOS 14.2. Older systems report the call channel as
+  `unavailable` and the app still starts.
+
+When a permission is denied the recorder returns a plain line and a pane
+(`microphone` or `screenRecording`). `open_privacy_settings` opens it.
+
+## Transcription
+
+`engine.rs` holds the `TranscriptionEngine` trait and `UnavailableEngine`.
+Windows of 30 seconds per channel go to the engine on a worker thread
+(`windower.rs`). A window of silence never reaches it, and an engine error or
+panic marks the engine `failed` and leaves the capture running.
+
+`transcribe/` implements the trait with `WhisperEngine`, which talks to a helper
+process that runs whisper.cpp. `start_recorder` takes the engine it is given.
+`start` answers `engine_not_ready` until the speech model is installed and the
+helper is present, and `UnavailableEngine` stays in place where
+transcription is not offered at all (Intel, Linux, a build without the helper).
+[features/transcription.md](../features/transcription.md) owns the model, the
+helper, the cuts and the bundle.
+
+Segments go to a `TranscriptStore` (`transcript.rs`). `store.rs` implements it
+over SQLite and is the only Rust writer of `meeting_captures` and
+`meeting_segments`. `transcript/memory.rs` is the fake the tests use.
+
+- `meetingKey` is the `meetings.id`. The caller makes the meeting row first. A
+  start for a meeting that no longer exists is refused.
+- Each start opens one capture row. It follows the recorder: `recording`,
+  `paused`, back to `recording`, `stopping`, then `stopped`, or `failed` when the
+  recorder fails. A retry after a failure opens a new capture of the same
+  meeting, and a meeting reads back its captures oldest first. A start that
+  captures nothing leaves no row.
+- The segments of one window go in one transaction, in order by `seq`. The store
+  fills `created_at` and `updated_at`. A write for a capture whose meeting was
+  deleted is dropped, and deleting a meeting removes its captures and segments
+  by cascade.
+- The capture is `stopped` before the engine hears `call_ended`, so
+  `speaker_store.rs` only labels a finished capture. The engine gets the capture
+  id, not the meeting key.
+- At launch `start_recorder` turns every capture left `recording`, `paused` or
+  `stopping` by a crash into `stopped`, with `ended_at` set to its last write
+  and its text kept. A capture never resumes after a relaunch.
+- The meeting page, the report input, Remove lines, the speaker labels and the
+  retention sweep all read these tables, so they see the saved text after a
+  relaunch. A save that fails logs `segments_unsaved` and sets the engine status
+  `failed` in the snapshot.
+
+`download.rs` fetches a model into the app data folder with resume, a size
+check and a SHA-256 check. A checksum mismatch deletes the part file. An
+installed model is checked again before use. `transcribe/http.rs` is its
+network source and `transcribe/model.rs` drives it.

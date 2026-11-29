@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace, listCalendarSources } from '@goodboy/db';
 import {
   brandId,
@@ -74,7 +74,7 @@ const relaunch = (): void => {
     calendarDay: null,
     calendarSourcesError: null,
     calendarEventsError: null,
-    calendarReminders: {},
+    captureEntries: [],
   });
 };
 
@@ -197,42 +197,168 @@ describe('the calendar page after a relaunch', () => {
   });
 });
 
-describe('reminders on the calendar page', () => {
-  it('reads the day and the time in the text and keeps only the words of the reminder', async () => {
-    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+const BIRTHDAY: CalendarEvent = {
+  ...REVIEW,
+  id: 'src-this-mac:birthday:1',
+  calendarId: 'birthdays',
+  uid: 'birthday@northwind',
+  title: 'Ana Acme birthday',
+  start: todayAt({ hour: 0 }),
+  end: todayAt({ hour: 23 }) + 3_599_000,
+  isAllDay: true,
+};
+
+const showWeek = () => fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
+
+describe('every way the week can look empty after a relaunch', () => {
+  it('draws an all-day event in the strip of its day, not an empty week', async () => {
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [BIRTHDAY], failedSources: [] }) });
     relaunch();
     showPage();
+    await screen.findByText('Ana Acme birthday');
 
-    const input = await screen.findByLabelText('Add a reminder');
-    fireEvent.change(input, { target: { value: 'ask for a beer at 11pm today' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
+    showWeek();
 
-    const row = await screen.findByText('ask for a beer');
-    expect(row).toBeTruthy();
-    screen.getByText(/^Today \d/);
-    const [reminder] = useAppStore.getState().calendarReminders[workspaceId] ?? [];
-    expect(reminder?.dueAt).toBe(new Date(new Date().setHours(23, 0, 0, 0)).getTime());
+    const strip = await screen.findByRole('button', { name: 'All day Ana Acme birthday' });
+    expect(strip).toBeTruthy();
+    expect(screen.queryByText('Nothing this week')).toBeNull();
+    screen.getByRole('group', { name: 'Week' });
   });
 
-  it('keeps a ticked reminder done after a relaunch', async () => {
+  it('says Nothing this week when no calendar has a meeting', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
-    const added = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Send the Northwind notes',
-      trigger: 'time',
-      dueAt: Date.now() + 3_600_000,
-      target: null,
-    });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-    await useAppStore.getState().markReminderDone({ workspaceId, reminderId: added.value.id });
     relaunch();
     showPage();
 
-    const box = await screen.findByRole('checkbox', {
-      name: 'Mark done: Send the Northwind notes',
+    expect(await screen.findByText('Nothing this week')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Week' })).toBeNull();
+  });
+
+  it('says it is reading until the first answer lands, never Nothing today', async () => {
+    let release: (list: { items: Array<CalendarEvent>; failedSources: [] }) => void = () =>
+      undefined;
+    stubStoryInvoke({
+      calendar_list_events: () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
     });
-    expect(box).toHaveProperty('checked', true);
+    relaunch();
+    showPage();
+
+    expect(await screen.findByText('Reading your calendar')).toBeTruthy();
+    expect(screen.queryByText('Nothing today')).toBeNull();
+    release({ items: [REVIEW], failedSources: [] });
+
+    expect(await screen.findByText('payments-api review')).toBeTruthy();
+    expect(screen.queryByText('Reading your calendar')).toBeNull();
+  });
+
+  it('reads again instead of showing the days of another week', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => new Promise(() => undefined),
+    });
+    relaunch();
+    useAppStore.setState({
+      calendarDay: {
+        range: { from: 0, to: 1_000 },
+        events: [REVIEW],
+        hiddenCount: 0,
+        failedSources: [],
+      },
+    });
+    showPage();
+
+    expect(await screen.findByText('Reading your calendar')).toBeTruthy();
+    expect(screen.queryByText('payments-api review')).toBeNull();
+  });
+
+  it('names the calendars set to Hide, and Choose calendars opens them', async () => {
+    await useAppStore.getState().setCalendarRole({
+      entry: { sourceId: MAC.id, calendarId: 'harborline', role: 'hide' },
+    });
+    stubStoryInvoke({
+      calendar_list_events: () => ({ items: [REVIEW], failedSources: [] }),
+      calendar_list_calendars: () => ({
+        items: [{ id: 'harborline', sourceId: MAC.id, title: 'Harborline', account: null }],
+        failedSources: [],
+      }),
+    });
+    relaunch();
+    showPage();
+
+    expect(await screen.findByText('Your meetings are hidden')).toBeTruthy();
+    screen.getByText('1 meeting sits in a calendar set to Hide.');
+    fireEvent.click(screen.getByRole('button', { name: 'Choose calendars' }));
+
+    const panel = await screen.findByRole('region', { name: 'Calendars' });
+    const harborline = await within(panel).findByRole('tablist', { name: 'Harborline shows' });
+    expect(
+      within(harborline).getByRole('tab', { name: 'Hide' }).getAttribute('aria-selected'),
+    ).toBe('true');
+  });
+
+  it('shows the failed read, not Nothing today, when no answer ever came', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => {
+        throw new Error('the calendar service stopped');
+      },
+    });
+    relaunch();
+    showPage();
+
+    expect(await screen.findByText("Goodboy can't read your meetings")).toBeTruthy();
+    expect(screen.queryByText('Nothing today')).toBeNull();
+    expect(screen.queryByText('Reading your calendar')).toBeNull();
+  });
+});
+
+describe('Your list on the calendar page', () => {
+  it('has no reminders section any more', async () => {
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+    relaunch();
+    showPage();
+
+    await screen.findByRole('button', { name: /Your list/ });
+    expect(screen.queryByLabelText('Add a reminder')).toBeNull();
+    expect(screen.queryByText('Reminders')).toBeNull();
+  });
+
+  it('opens the Meetings page from the head, after Your list', async () => {
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+    relaunch();
+    showPage();
+
+    const yourList = await screen.findByRole('button', { name: /Your list/ });
+    const meetings = await screen.findByRole('button', { name: 'Meetings' });
+    expect(yourList.compareDocumentPosition(meetings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+    fireEvent.click(meetings);
+
+    expect(useAppStore.getState().meetingsView).toEqual({ kind: 'list' });
+  });
+
+  it('shows how many lines are due beside Your list and opens the page', async () => {
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+    relaunch();
+    await useAppStore.getState().addCaptureEntry({
+      workspaceId,
+      kind: 'reminder',
+      text: 'Send the Northwind notes',
+      trigger: 'time',
+      dueAt: Date.now() - 60_000,
+      target: null,
+      meeting: null,
+      repoPath: null,
+      isUndoable: false,
+    });
+    showPage();
+
+    const entry = await screen.findByRole('button', { name: /Your list/ });
+    within(entry).getByText('1');
+    fireEvent.click(entry);
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
   });
 });

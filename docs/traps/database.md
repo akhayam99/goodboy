@@ -23,6 +23,10 @@ SQLite drops a table a view reads and keeps the view; the next `ALTER TABLE ... 
 
 The search index (m211) is fed by triggers on fourteen source tables, listed in m211 and its test. A rebuild (`CREATE ..._new`, `DROP`, `RENAME`) drops the dropped table's triggers, so the migration recreates them; `m211-search-index.test.ts` fails on a missing one. A trigger body reads only its own row and the `search_*` tables: naming another source table breaks that table's next rebuild rename, like a view.
 
+### A calendar source delete rewrites a colliding meeting's event id
+
+`meetings.source_id` is `ON DELETE SET NULL`, and a partial unique index allows one unbound meeting per event and occurrence. Two sources that each held a row for the same occurrence would make the second disconnect fail on that index. The trigger `meetings_survive_their_source` (m248) suffixes the colliding meeting's `event_uid` with `#` and its id before the source goes, so the meeting and its transcript stay. The trigger names `meetings`, so a rebuild of `meetings` or of `calendar_sources` recreates it, as in the search trigger trap above.
+
 ### An `auto_*` rebuild turns foreign keys off
 
 m232 rebuilds `auto_delegations` inside `PRAGMA foreign_keys = OFF`, or the drop cascades into `auto_attempts`. Every later `auto_*` rebuild does the same, and its test counts the child rows before and after.

@@ -571,6 +571,12 @@ export type ReminderActionTarget = {
   readonly reminderId: ReminderId;
 };
 
+export type CaptureLineActionTarget = {
+  readonly kind: 'captureLine';
+  readonly workspaceId: WorkspaceId;
+  readonly entryId: ReminderId;
+};
+
 export type ActionCardActionTarget = {
   readonly kind: 'actionCard';
   readonly sessionId: SessionId;
@@ -627,7 +633,8 @@ export type ObjectTarget =
   | TaskActionTarget
   | SuggestionActionTarget
   | ActionCardActionTarget
-  | ReminderActionTarget;
+  | ReminderActionTarget
+  | CaptureLineActionTarget;
 
 export type ObjectMenuTrigger = {
   readonly onContextMenu: (event: MouseEvent<HTMLElement>) => void;

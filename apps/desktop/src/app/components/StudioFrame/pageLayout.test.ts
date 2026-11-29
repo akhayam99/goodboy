@@ -17,6 +17,14 @@ type PageRoot = {
 const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'board', files: ['features/workspace/components/StageBoard/SessionsHeader.tsx'] },
   { page: 'inbox', files: ['features/inbox/components/InboxStudio/index.tsx'] },
+  { page: 'yourList', files: ['features/capture/components/YourListPage/index.tsx'] },
+  {
+    page: 'calendarMeeting',
+    files: [
+      'features/meetings/components/MeetingsPage.tsx',
+      'features/meetings/components/MeetingPage.tsx',
+    ],
+  },
   { page: 'chat', files: ['features/workspace-chat/components/ChatRoom/ChatHeader.tsx'] },
   { page: 'workflows', files: ['features/workflows/components/WorkflowsPanel/index.tsx'] },
   {
@@ -128,7 +136,9 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   browser: 'full',
   settings: 'column',
   monitoring: 'column',
-  calendar: 'column',
+  calendar: 'full',
+  yourList: 'column',
+  calendarMeeting: 'column',
   connections: 'column',
   notifications: 'column',
   guide: 'column',
@@ -193,6 +203,8 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   connections: 'cards',
   monitoring: 'rows',
   calendar: 'rows',
+  yourList: 'rows',
+  calendarMeeting: 'rows',
 };
 
 const BOARD_SKELETON_PAGES: ReadonlySet<string> = new Set(['board']);

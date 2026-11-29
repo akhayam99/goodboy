@@ -1,0 +1,18 @@
+export const ASK_COPY = {
+  sectionLabel: 'Ask about this meeting',
+  questionLabel: 'Your question',
+  placeholder: 'Who owns the cutover?',
+  askLabel: 'Ask',
+  busyLabel: 'Asking',
+  retryLabel: 'Retry',
+  allowLabel: 'Allow Ask to read this',
+  offLine: 'Ask is off for this meeting. Allow it to ask questions about what was said.',
+  answerLabel: 'Answer',
+  failedLabel: 'Ask failed',
+  noClaudeLine: 'Ask about a meeting works with Claude. Connect Claude to use it.',
+  isOffLine: "Ask can't read this meeting. Allow it on the meeting page first.",
+  noTranscriptLine: 'There is no transcript to ask about.',
+  deletedLine: 'This meeting was deleted.',
+  emptyAnswerLine: 'The provider sent no answer.',
+  timedOutLine: 'The provider took too long to answer.',
+} as const;

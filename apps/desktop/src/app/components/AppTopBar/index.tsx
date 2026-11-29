@@ -14,6 +14,7 @@ import { LimitsStrip } from './LimitsStrip';
 import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
 import { NavCluster } from './NavCluster';
+import { PenButton } from './PenButton';
 import { SpendButton } from './SpendButton';
 
 type Props = {
@@ -46,6 +47,7 @@ export const AppTopBar = ({ onOpenSpend, onOpenScript, openProviderId = null }: 
         <div className="col-start-2 flex min-w-0 items-center justify-center gap-2">
           <NavCluster />
           <CommandCenter />
+          <PenButton />
         </div>
 
         <div className="col-start-3 flex items-center justify-end gap-1">

@@ -3,12 +3,15 @@ import { joinFacts } from '../../../shared/utils/joinFacts';
 import { attentionMarkOf } from '../../session/attentionMarkOf';
 import type { AwayBanner } from '../../notifications/away/awayBannersOf';
 import { linkHostOf } from '../linkHostOf';
+import type { TranscribeView } from './callChipTranscribeTypes';
 import type { ChipRow, ChipState, ChipView } from './callChipTypes';
 
 type Params = {
   readonly state: ChipState;
   readonly waiting: ReadonlyArray<ChipRow>;
   readonly heldCount: number;
+  readonly canTranscribe: boolean;
+  readonly transcribe: TranscribeView | null;
 };
 
 type HeldParams = {
@@ -25,7 +28,16 @@ const heldRowsOf = ({ held }: HeldParams): ReadonlyArray<ChipRow> =>
     canOpen: banner.sessionId !== null,
   }));
 
-export const callChipViewOf = ({ state, waiting, heldCount }: Params): ChipView | null => {
+export const callChipViewOf = ({
+  state,
+  waiting,
+  heldCount,
+  canTranscribe,
+  transcribe,
+}: Params): ChipView | null => {
+  if (transcribe !== null) {
+    return transcribe;
+  }
   if (state.kind === 'hidden') {
     return null;
   }
@@ -57,6 +69,7 @@ export const callChipViewOf = ({ state, waiting, heldCount }: Params): ChipView 
       end: call.end,
       joinedAt: state.joinedAt,
       heldCount,
+      canTranscribe,
     };
   }
   if (state.kind !== 'after') {

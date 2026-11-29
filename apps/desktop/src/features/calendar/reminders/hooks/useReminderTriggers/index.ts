@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { ReminderId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { useNow } from '../../../../../shared/hooks/useNow';
+import { captureDoneSinceOf } from '../../../../capture/captureDoneSinceOf';
 import { dayStartOf } from '../../../dayStartOf';
 import { isTriggerHeld } from '../../isTriggerHeld';
 import { useCallEndEvents } from '../useCallEndEvents';
@@ -13,6 +14,9 @@ const TRIGGER_CLOCK_MS = 30_000;
 
 export const useReminderTriggers = ({}: Params): void => {
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
+  const workspaceIds = useAppStore(
+    useShallow((state) => state.workspaces.map((workspace) => workspace.id)),
+  );
   const now = useNow(TRIGGER_CLOCK_MS);
   const today = dayStartOf({ at: now });
   const attempted = useRef(new Set<ReminderId>());
@@ -23,18 +27,22 @@ export const useReminderTriggers = ({}: Params): void => {
   }, [workspaceId]);
 
   useEffect(() => {
-    if (workspaceId === null) {
-      return;
+    const doneSince = captureDoneSinceOf({ now });
+    for (const id of workspaceIds) {
+      void useAppStore.getState().loadCaptureEntries({ workspaceId: id, doneSince });
     }
-    void useAppStore.getState().loadReminders({ workspaceId, doneSince: today });
-  }, [workspaceId, today]);
+  }, [workspaceIds, now]);
 
   const held = useAppStore(
     useShallow((state) =>
       workspaceId === null
         ? EMPTY_ARRAY
-        : (state.calendarReminders[workspaceId] ?? EMPTY_ARRAY)
-            .filter((reminder) => isTriggerHeld({ state, reminder, callEvents, now }))
+        : state.captureEntries
+            .filter(
+              (reminder) =>
+                reminder.workspaceId === workspaceId &&
+                isTriggerHeld({ state, reminder, callEvents, now }),
+            )
             .map((reminder) => reminder.id),
     ),
   );
@@ -43,12 +51,12 @@ export const useReminderTriggers = ({}: Params): void => {
     if (workspaceId === null) {
       return;
     }
-    for (const reminderId of held) {
-      if (attempted.current.has(reminderId)) {
+    for (const entryId of held) {
+      if (attempted.current.has(entryId)) {
         continue;
       }
-      attempted.current.add(reminderId);
-      void useAppStore.getState().fireReminder({ workspaceId, reminderId, firedAt: now });
+      attempted.current.add(entryId);
+      void useAppStore.getState().fireCapture({ workspaceId, entryId, firedAt: now });
     }
   }, [held, workspaceId, now]);
 };

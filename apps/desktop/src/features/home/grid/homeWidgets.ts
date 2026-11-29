@@ -10,7 +10,8 @@ export type HomeWidgetId =
   | 'mergedThisWeek'
   | 'longRunning'
   | 'workflowRules'
-  | 'workspaceSetup';
+  | 'workspaceSetup'
+  | 'nextUp';
 
 export type WidgetSize = 'S' | 'M' | 'L';
 
@@ -113,6 +114,15 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
     },
     defaultSize: 'M',
   },
+  nextUp: {
+    id: 'nextUp',
+    title: 'Next up',
+    spans: {
+      S: { cols: 1, rows: 2 },
+      M: { cols: 2, rows: 2 },
+    },
+    defaultSize: 'M',
+  },
   providerLimits: {
     id: 'providerLimits',
     title: NAMES.usage,
@@ -140,4 +150,5 @@ export const ALL_HOME_WIDGETS: ReadonlyArray<HomeWidgetId> = [
   'longRunning',
   'workflowRules',
   'workspaceSetup',
+  'nextUp',
 ];

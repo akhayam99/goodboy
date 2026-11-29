@@ -13,4 +13,5 @@ export const PAGE_KEY_IDS = [
   'browser.console',
   'browser.pick',
   'palette.open',
+  'capture.open',
 ] as const satisfies ReadonlyArray<ShortcutId>;

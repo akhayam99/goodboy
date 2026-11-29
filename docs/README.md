@@ -103,6 +103,10 @@ The recipe column links the steps for the change you are about to make: [recipes
 | context        | `apps/desktop/src/features/context/**`                                | [features/context.md](features/context.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | security       | `apps/desktop/src/features/backup/**`                                 | [features/security.md](features/security.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | calendar       | `apps/desktop/src/features/calendar/**`                               | [features/calendar.md](features/calendar.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| meetings       | `apps/desktop/src/features/meetings/**`                               | [features/meetings.md](features/meetings.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| meeting-report | `apps/desktop/src/features/meetings/report/**`                        | [features/meeting-report.md](features/meeting-report.md)           | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| transcription  | `apps/desktop/src/features/transcribe/**`                             | [features/transcription.md](features/transcription.md)             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| capture        | `apps/desktop/src/features/capture/**`                                | [features/capture.md](features/capture.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | support        | `apps/desktop/src/features/bug-report/**`                             | [features/support.md](features/support.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | keyboard       | `apps/desktop/src/features/terminal/**`                               | [features/keyboard.md](features/keyboard.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | actions        | `apps/desktop/src/features/actions/**`                                | [concepts.md](concepts.md)                                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
@@ -307,6 +311,7 @@ only when your task reaches the case it covers.
   [git](architecture/git.md), [Rust modules](architecture/rust-modules.md),
   [file access](architecture/file-access.md),
   [migrations](architecture/migrations.md),
+  [meeting recorder](architecture/meeting-recorder.md),
   [table writers](architecture/table-writers.md),
   [Auto tree registry](architecture/auto-tree-registry.md),
   [data layout](architecture/data-layout.md),
@@ -390,6 +395,9 @@ only when your task reaches the case it covers.
 - [release-command.md](release-command.md): when an agent is running a
   release and needs the steps in order, the release notes format and the
   Guide alignment.
+- [ci/macos.md](ci/macos.md): when you change macOS-only Rust, an
+  entitlement or a plist, or you tag a release candidate and need the clean
+  machine matrix.
 - [versioning.md](versioning.md): when you pick the next version number or
   wonder why a pull request with a migration waits for a minor release.
 - [styling.md](styling.md): when you write spacing, radius, scroll,
@@ -408,7 +416,7 @@ that matches its task. Whoever starts the agent points it here.
 - Changing the schema: `AGENTS.md`, `docs/architecture.md`,
   `docs/testing.md`.
 - Touching a release: `docs/release-command.md`, `docs/release.md`,
-  `docs/versioning.md`.
+  `docs/versioning.md`, `docs/ci/macos.md`.
 - Reviewing a PR: `AGENTS.md`, `CONVENTIONS.md`, `docs/testing.md`.
 - Editing docs: this map, the doc that already covers the topic, and
   `docs/tone-of-voice.md` only for text users read.

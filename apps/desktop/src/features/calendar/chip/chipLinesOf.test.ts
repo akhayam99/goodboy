@@ -75,6 +75,7 @@ describe('chipLinesOf', () => {
       end: END,
       joinedAt: START,
       heldCount: 1,
+      canTranscribe: false,
     } satisfies ChipView;
     const lines = chipLinesOf({ view, now: START + 3 * MINUTE + 12 * SECOND });
     expect(lines.title).toBe('In call · Northwind sync');

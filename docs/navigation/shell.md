@@ -134,7 +134,10 @@ sidebar toggle.
    through `useNowSessions`, so a running session that needs you does not count as
    running. Static dots; the tooltip names the unit ("2 sessions running, 1 script
    running"). At zero one muted "Idle" slot with the neutral ring keeps the chips
-   beside it still.
+   beside it still. A live transcription is a third segment of this one button,
+   never a new pill: a red dot and `mm:ss` from `useNowRecording` (the recorder
+   snapshot and its arrival time), with the word `Transcribing` only from a 1440
+   wide bar. The popover gets a Transcribing group with **Open meeting**.
 2. **Usage**: one chip per connected plan provider (Claude, Codex, Gemini,
    Cursor), in provider order, those reporting nothing last. The order never
    follows state.
@@ -353,15 +356,32 @@ its doors, the crash and freeze records and first-run setup are in
 The only window that is not a workspace window. What it says is in
 [calendar.md](../features/calendar.md#the-call-chip).
 
-- Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) only when a call
-  alert fires and the chip is on, destroyed on Hide: always on top, on every
-  Space, no decorations, no taskbar entry, never focused on open, 384 wide, top
-  centre of the screen under the pointer. It stays hidden until its first resize.
+- Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) when a call alert
+  fires and the chip is on, or while the recorder is `consenting`, `recording`,
+  `paused` or `stopping`: always on top, on every Space, no decorations, no
+  taskbar entry, never focused on open, content protected (hidden from screen
+  capture), 384 wide, top centre of the screen under the pointer. It stays hidden
+  until its first resize.
+- While the recorder needs an indicator (`is_chip_wanted`), `calendar_chip_hide`
+  does nothing and a Rust thread (`alerts_runner.rs`) recreates a destroyed window
+  every two seconds, showing the last view `ChipView` kept. If five tries in a
+  row fail while capturing, Rust stops the capture. A hide that is allowed destroys
+  the window.
 - `main.tsx` renders only `CallChipWindow` for that label: no store, no database,
   no shell. It reads its view from `calendar_chip_view` and `calendar-chip-view`,
-  and every click goes back to the main window as `calendar-chip-action`.
-- `capabilities/call-chip.json` grants it only event listening; the main window
-  owns every state change.
+  and every click goes through `calendar_chip_act`.
+- `calendar_chip_act` runs the recorder actions itself (`recorder` with `start`,
+  `pause`, `resume` or `stop`, and `stop-and-delete`, which stops and discards the
+  text in one Rust call), so a reloaded or closed main window never leaves a click
+  dead. It then sends the action to the main window as `calendar-chip-action`,
+  which handles the rest (`transcribe`, the model buttons, `open-meeting`,
+  `open-settings`, `close-saved`).
+- The main window builds every view. A recording view comes from the recorder
+  snapshot alone (`transcribeViewOf`), fed by `ChipRecorderFeed`, so a reload
+  rebuilds it; `chipExpiryOf` never expires the model, notice, transcribing or
+  saved views. The notice text comes from `meetings/copy` (`callNoticeOf`) and the
+  chip never carries transcript text.
+- `capabilities/call-chip.json` grants it only event listening.
 
 ## Auto in the shell
 

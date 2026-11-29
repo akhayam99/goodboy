@@ -7,6 +7,7 @@ mod error;
 mod event;
 pub(crate) mod eventkit;
 mod fetch;
+pub(crate) mod guest_photos;
 mod ics;
 mod ics_source;
 mod links;

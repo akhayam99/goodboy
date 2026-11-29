@@ -50,7 +50,7 @@ export const PULL_REQUEST_WITH_REMINDER_KIND: ObjectKindDefinition<
     return {
       ...facts,
       isRemindedWhenGreen: isWaitingForGreen({
-        reminders: state.calendarReminders,
+        entries: state.captureEntries,
         sessionId: facts.sessionId,
         mountId: facts.mountId,
         prNumber: facts.number,

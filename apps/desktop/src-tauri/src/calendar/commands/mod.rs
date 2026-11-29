@@ -1,13 +1,16 @@
 use std::collections::HashSet;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use super::error::CalendarError;
 use super::event::{
-    AccessState, CalendarEvent, CalendarInfo, IcsLink, Listing, SourceFailure, SourceKind,
-    SourceRef,
+    AccessState, CalendarEvent, CalendarInfo, GuestPhoto, GuestPhotosRequest, IcsLink, Listing,
+    SourceFailure, SourceKind, SourceRef,
 };
 use super::eventkit::{EventKitSource, EventStore, NativeStore};
 use super::fetch::{checked_link, fetch_body, forget_body, fresh_body, host_of, remember_body};
+use super::guest_photos::{
+    photos_of, request_contacts_access, ContactBook, NativeBook, PhotoCache,
+};
 use super::ics_source::IcsSource;
 use super::source::{dedupe, CalendarSource, Range};
 use super::vault::{key_of, new_link_id, Keychain, LinkVault};
@@ -18,10 +21,23 @@ pub(crate) struct Deps {
     pub vault: Arc<dyn LinkVault>,
 }
 
+pub(crate) struct ContactDeps {
+    pub book: Arc<dyn ContactBook + Send + Sync>,
+    pub cache: Arc<PhotoCache>,
+}
+
 fn native() -> Deps {
     Deps {
         store: Arc::new(NativeStore),
         vault: Arc::new(Keychain),
+    }
+}
+
+fn native_contacts() -> ContactDeps {
+    static CACHE: OnceLock<Arc<PhotoCache>> = OnceLock::new();
+    ContactDeps {
+        book: Arc::new(NativeBook),
+        cache: CACHE.get_or_init(Arc::default).clone(),
     }
 }
 
@@ -142,6 +158,27 @@ pub(crate) async fn request_access_with(deps: &Deps) -> Result<AccessState, Cale
     .await
 }
 
+pub(crate) async fn contacts_access_with(deps: &ContactDeps) -> Result<AccessState, CalendarError> {
+    let book = deps.book.clone();
+    blocking(move || book.access()).await
+}
+
+pub(crate) async fn request_contacts_access_with(
+    deps: &ContactDeps,
+) -> Result<AccessState, CalendarError> {
+    let book = deps.book.clone();
+    blocking(move || request_contacts_access(&*book)).await
+}
+
+pub(crate) async fn guest_photos_with(
+    request: GuestPhotosRequest,
+    deps: &ContactDeps,
+) -> Result<Vec<GuestPhoto>, CalendarError> {
+    let book = deps.book.clone();
+    let cache = deps.cache.clone();
+    blocking(move || photos_of(&request, &*book, &cache)).await?
+}
+
 pub(crate) async fn add_link_with(
     label: &str,
     link: &str,
@@ -202,6 +239,23 @@ pub async fn calendar_list_events(
 ) -> Result<Listing<CalendarEvent>, CalendarError> {
     let range = Range::checked(from, to)?;
     Ok(events_with(sources, range, &native()).await)
+}
+
+#[tauri::command]
+pub async fn calendar_contacts_access_state() -> Result<AccessState, CalendarError> {
+    contacts_access_with(&native_contacts()).await
+}
+
+#[tauri::command]
+pub async fn calendar_contacts_request_access() -> Result<AccessState, CalendarError> {
+    request_contacts_access_with(&native_contacts()).await
+}
+
+#[tauri::command]
+pub async fn calendar_guest_photos(
+    request: GuestPhotosRequest,
+) -> Result<Vec<GuestPhoto>, CalendarError> {
+    guest_photos_with(request, &native_contacts()).await
 }
 
 #[tauri::command]

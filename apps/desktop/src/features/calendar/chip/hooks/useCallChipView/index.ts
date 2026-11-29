@@ -5,6 +5,7 @@ import { useCallQuietStore } from '../../../../notifications/away/callQuietStore
 import { beforeCallRowsOf } from '../../beforeCallRowsOf';
 import { callChipCommands } from '../../callChipCommands';
 import { useCallChipStore } from '../../callChipStore';
+import type { TranscribeView } from '../../callChipTranscribeTypes';
 import type { ChipCall } from '../../callChipTypes';
 import { callChipViewOf } from '../../callChipViewOf';
 import { reportChipError } from '../../reportChipError';
@@ -18,6 +19,8 @@ type ShowFailedParams = {
 
 type Params = {
   readonly onShowFailed: (params: ShowFailedParams) => void;
+  readonly transcribe: TranscribeView | null;
+  readonly canTranscribe: boolean;
 };
 
 const hideChip = (): void => {
@@ -26,7 +29,7 @@ const hideChip = (): void => {
     .catch((error: unknown) => reportChipError({ title: "Couldn't hide the call chip", error }));
 };
 
-export const useCallChipView = ({ onShowFailed }: Params): void => {
+export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Params): void => {
   const { needsYou } = useNowSessions({});
   const chip = useCallChipStore((state) => state.state);
   const heldCount = useCallQuietStore((state) => state.held.length);
@@ -46,7 +49,7 @@ export const useCallChipView = ({ onShowFailed }: Params): void => {
 
   useEffect(() => {
     const waiting = beforeCallRowsOf({ state: useAppStore.getState(), sessions: needsYou });
-    const view = callChipViewOf({ state: chip, waiting, heldCount });
+    const view = callChipViewOf({ state: chip, waiting, heldCount, canTranscribe, transcribe });
     if (view === null) {
       if (!isShown.current) {
         return;
@@ -66,9 +69,10 @@ export const useCallChipView = ({ onShowFailed }: Params): void => {
       })
       .catch((error: unknown) => {
         if (chip.kind === 'hidden') {
+          reportChipError({ title: "Couldn't show the call chip", error });
           return;
         }
         onShowFailed({ call: chip.call, error });
       });
-  }, [chip, needsYou, heldCount, onShowFailed]);
+  }, [chip, needsYou, heldCount, canTranscribe, transcribe, onShowFailed]);
 };

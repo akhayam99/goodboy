@@ -6,7 +6,9 @@ use objc2::rc::{autoreleasepool, Retained};
 use objc2::runtime::{AnyObject, Bool};
 use objc2::{class, msg_send, sel};
 
-use crate::calendar::eventkit::{RawCalendar, RawEvent};
+use crate::calendar::eventkit::{retry_while_empty, RawCalendar, RawEvent, RawGuest};
+use crate::calendar::guest_photos::RawPhoto;
+use crate::platform::contacts::thumbnail_matching;
 use crate::platform::web_site_data::text_of;
 
 #[link(name = "EventKit", kind = "framework")]
@@ -15,6 +17,8 @@ extern "C" {}
 const ENTITY_TYPE_EVENT: usize = 0;
 const STATUS_FULL_ACCESS: isize = 3;
 const WARM_UP_WAIT: Duration = Duration::from_secs(5);
+const COLD_STORE_RETRIES: usize = 2;
+const COLD_STORE_PAUSE: Duration = Duration::from_millis(400);
 
 fn non_null(object: *mut AnyObject) -> Option<*mut AnyObject> {
     (!object.is_null()).then_some(object)
@@ -108,16 +112,40 @@ pub(crate) fn calendars() -> Vec<RawCalendar> {
     })
 }
 
-fn attendee_names(event: *mut AnyObject) -> Vec<String> {
-    objects_of(unsafe { msg_send![event, attendees] })
-        .into_iter()
-        .filter_map(|attendee| text_of(unsafe { msg_send![attendee, name] }))
-        .collect()
+fn url_text(item: *mut AnyObject) -> Option<String> {
+    let url = non_null(unsafe { msg_send![item, URL] })?;
+    text_of(unsafe { msg_send![url, absoluteString] })
 }
 
-fn url_text(event: *mut AnyObject) -> Option<String> {
-    let url = non_null(unsafe { msg_send![event, URL] })?;
-    text_of(unsafe { msg_send![url, absoluteString] })
+fn organizer_url_text(event: *mut AnyObject) -> Option<String> {
+    let organizer = non_null(unsafe { msg_send![event, organizer] })?;
+    url_text(organizer)
+}
+
+fn guest_of(attendee: *mut AnyObject, organizer_url: Option<&str>) -> Option<RawGuest> {
+    let name = text_of(unsafe { msg_send![attendee, name] })?;
+    let status: isize = unsafe { msg_send![attendee, participantStatus] };
+    let role: isize = unsafe { msg_send![attendee, participantRole] };
+    let is_current_user: bool = unsafe { msg_send![attendee, isCurrentUser] };
+    let is_organizer = match (organizer_url, url_text(attendee)) {
+        (Some(organizer), Some(own)) => organizer.eq_ignore_ascii_case(&own),
+        _ => false,
+    };
+    Some(RawGuest {
+        name,
+        status,
+        role,
+        is_current_user,
+        is_organizer,
+    })
+}
+
+fn guests_of(event: *mut AnyObject) -> Vec<RawGuest> {
+    let organizer_url = organizer_url_text(event);
+    objects_of(unsafe { msg_send![event, attendees] })
+        .into_iter()
+        .filter_map(|attendee| guest_of(attendee, organizer_url.as_deref()))
+        .collect()
 }
 
 fn event_of(event: *mut AnyObject) -> Option<RawEvent> {
@@ -140,7 +168,59 @@ fn event_of(event: *mut AnyObject) -> Option<RawEvent> {
         notes: text_of(unsafe { msg_send![event, notes] }),
         url: url_text(event),
         status,
-        attendees: attendee_names(event),
+        attendees: guests_of(event),
+    })
+}
+
+fn events_of(store: &AnyObject, from_ms: i64, to_ms: i64) -> Vec<RawEvent> {
+    let every_calendar: *mut AnyObject = std::ptr::null_mut();
+    let predicate: *mut AnyObject = unsafe {
+        msg_send![store, predicateForEventsWithStartDate: date_at(from_ms), endDate: date_at(to_ms), calendars: every_calendar]
+    };
+    let Some(predicate) = non_null(predicate) else {
+        return Vec::new();
+    };
+    let list: *mut AnyObject = unsafe { msg_send![store, eventsMatchingPredicate: predicate] };
+    objects_of(list).into_iter().filter_map(event_of).collect()
+}
+
+fn event_with(
+    store: &AnyObject,
+    identifier: &str,
+    start_ms: i64,
+    to_ms: i64,
+) -> Option<*mut AnyObject> {
+    let every_calendar: *mut AnyObject = std::ptr::null_mut();
+    let predicate: *mut AnyObject = unsafe {
+        msg_send![store, predicateForEventsWithStartDate: date_at(start_ms), endDate: date_at(to_ms), calendars: every_calendar]
+    };
+    let predicate = non_null(predicate)?;
+    let list: *mut AnyObject = unsafe { msg_send![store, eventsMatchingPredicate: predicate] };
+    objects_of(list).into_iter().find(|event| {
+        let found = text_of(unsafe { msg_send![*event, eventIdentifier] });
+        let at = seconds_of(unsafe { msg_send![*event, startDate] });
+        found.as_deref() == Some(identifier)
+            && at.is_some_and(|seconds| (seconds * 1_000.0).round() as i64 == start_ms)
+    })
+}
+
+pub(crate) fn guest_photos(identifier: &str, start_ms: i64, to_ms: i64) -> Vec<RawPhoto> {
+    autoreleasepool(|_| {
+        let Some(store) = new_ready_store() else {
+            return Vec::new();
+        };
+        let Some(event) = event_with(&store, identifier, start_ms, to_ms) else {
+            return Vec::new();
+        };
+        objects_of(unsafe { msg_send![event, attendees] })
+            .into_iter()
+            .filter_map(|attendee| {
+                let name = text_of(unsafe { msg_send![attendee, name] })?;
+                let predicate = non_null(unsafe { msg_send![attendee, contactPredicate] })?;
+                let bytes = thumbnail_matching(predicate)?;
+                Some(RawPhoto { name, bytes })
+            })
+            .collect()
     })
 }
 
@@ -149,15 +229,8 @@ pub(crate) fn events(from_ms: i64, to_ms: i64) -> Vec<RawEvent> {
         let Some(store) = new_ready_store() else {
             return Vec::new();
         };
-        let every_calendar: *mut AnyObject = std::ptr::null_mut();
-        let predicate: *mut AnyObject = unsafe {
-            msg_send![&*store, predicateForEventsWithStartDate: date_at(from_ms), endDate: date_at(to_ms), calendars: every_calendar]
-        };
-        let Some(predicate) = non_null(predicate) else {
-            return Vec::new();
-        };
-        let list: *mut AnyObject =
-            unsafe { msg_send![&*store, eventsMatchingPredicate: predicate] };
-        objects_of(list).into_iter().filter_map(event_of).collect()
+        retry_while_empty(COLD_STORE_RETRIES, COLD_STORE_PAUSE, || {
+            events_of(&store, from_ms, to_ms)
+        })
     })
 }

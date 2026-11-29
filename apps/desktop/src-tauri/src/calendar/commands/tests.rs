@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use super::*;
 use crate::calendar::eventkit::test_support::{raw_event, FakeStore};
+use crate::calendar::guest_photos::test_support::{jpeg, FakeBook};
 use crate::calendar::vault::test_support::FakeVault;
 use crate::integrations::http::test_support::{http_response, serve_sequence, within_bound};
 
@@ -239,8 +240,81 @@ fn the_commands_are_registered_and_none_reads_the_link_back() {
         "calendar::commands::calendar_list_events",
         "calendar::commands::calendar_ics_add",
         "calendar::commands::calendar_ics_remove",
+        "calendar::commands::calendar_contacts_access_state",
+        "calendar::commands::calendar_contacts_request_access",
+        "calendar::commands::calendar_guest_photos",
     ] {
         assert!(lib.contains(command), "{command}");
     }
     assert!(!lib.contains("calendar_ics_read"));
+}
+
+fn contact_deps(book: Arc<FakeBook>) -> ContactDeps {
+    ContactDeps {
+        book,
+        cache: Arc::new(PhotoCache::default()),
+    }
+}
+
+fn photos_request(event_id: &str) -> GuestPhotosRequest {
+    GuestPhotosRequest {
+        source_id: "mac".to_string(),
+        event_id: event_id.to_string(),
+        start: 1_000,
+        end: 2_000,
+    }
+}
+
+#[tokio::test]
+async fn contacts_are_asked_once_on_a_request_and_never_by_a_read() {
+    let book = Arc::new(FakeBook::with(AccessState::NotDetermined));
+    let deps = contact_deps(book.clone());
+    assert_eq!(
+        contacts_access_with(&deps).await.unwrap(),
+        AccessState::NotDetermined
+    );
+    assert_eq!(book.request_count(), 0);
+    assert!(matches!(
+        guest_photos_with(photos_request("mac:abc:1000"), &deps).await,
+        Err(CalendarError::NoAccess)
+    ));
+    assert_eq!(book.request_count(), 0);
+    assert_eq!(
+        request_contacts_access_with(&deps).await.unwrap(),
+        AccessState::Granted
+    );
+    assert_eq!(book.request_count(), 1);
+}
+
+#[tokio::test]
+async fn a_refusal_never_prompts_again_and_reads_nothing() {
+    let book = Arc::new(FakeBook::with(AccessState::Denied));
+    let deps = contact_deps(book.clone());
+    assert_eq!(
+        request_contacts_access_with(&deps).await.unwrap(),
+        AccessState::Denied
+    );
+    assert!(matches!(
+        guest_photos_with(photos_request("mac:abc:1000"), &deps).await,
+        Err(CalendarError::NoAccess)
+    ));
+    assert_eq!((book.request_count(), book.read_count()), (0, 0));
+}
+
+#[tokio::test]
+async fn granted_contacts_return_photos_for_the_event_asked_for() {
+    let mut fake = FakeBook::with(AccessState::Granted);
+    fake.photos = vec![jpeg("Ana Acme")];
+    let book = Arc::new(fake);
+    let deps = contact_deps(book.clone());
+    let found = guest_photos_with(photos_request("mac:abc:1000"), &deps)
+        .await
+        .unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].name, "Ana Acme");
+    assert!(found[0].photo.starts_with("data:image/jpeg;base64,"));
+    guest_photos_with(photos_request("mac:abc:1000"), &deps)
+        .await
+        .unwrap();
+    assert_eq!(book.read_count(), 1);
 }

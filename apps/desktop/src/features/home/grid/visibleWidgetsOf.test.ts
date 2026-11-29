@@ -67,6 +67,7 @@ describe('visibleWidgetsOf', () => {
       'longRunning',
       'workflowRules',
       'workspaceSetup',
+      'nextUp',
     ]);
     expect(quiet).toEqual([
       'providerLimits',
@@ -74,6 +75,7 @@ describe('visibleWidgetsOf', () => {
       'tasksInbox',
       'workflowRules',
       'workspaceSetup',
+      'nextUp',
     ]);
   });
 });

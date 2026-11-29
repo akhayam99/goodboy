@@ -84,6 +84,49 @@ jobs:
       - name: build workspace deps
         run: pnpm turbo run build --filter=@goodboy/desktop^...
 
+      - name: build speech engine helper (universal)
+        working-directory: apps/desktop/src-tauri/helpers/transcribe
+        env:
+          GGML_NATIVE: 'OFF'
+          CMAKE_OSX_DEPLOYMENT_TARGET: '13.0'
+          MACOSX_DEPLOYMENT_TARGET: '13.0'
+        run: |
+          set -euo pipefail
+          GGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 \
+            cargo build --release --locked --features metal --target aarch64-apple-darwin
+          GGML_AVX2=ON GGML_FMA=ON GGML_F16C=ON GGML_AVX512=OFF \
+            cargo build --release --locked --features whisper --target x86_64-apple-darwin
+          mkdir -p dist
+          lipo -create -output dist/goodboy-transcribe \
+            target/aarch64-apple-darwin/release/goodboy-transcribe \
+            target/x86_64-apple-darwin/release/goodboy-transcribe
+          lipo -info dist/goodboy-transcribe
+
+      - name: sign speech engine helper
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          set -euo pipefail
+          helper=apps/desktop/src-tauri/helpers/transcribe/dist/goodboy-transcribe
+          if [ -z "${APPLE_CERTIFICATE:-}" ]; then
+            echo "no signing certificate, the helper stays unsigned"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/helper-signing.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/helper-signing.p12"
+          security import "$RUNNER_TEMP/helper-signing.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/helper-signing.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
+          codesign --force --timestamp --options runtime --keychain "$keychain" --sign "$APPLE_SIGNING_IDENTITY" "$helper"
+          codesign --verify --strict --verbose=2 "$helper"
+          security delete-keychain "$keychain"
+
       - name: build, release (universal)
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:

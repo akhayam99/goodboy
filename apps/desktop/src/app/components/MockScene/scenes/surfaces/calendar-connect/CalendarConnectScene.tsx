@@ -1,17 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   brandId,
   type CalendarAccessState,
   type CalendarInfo,
   type CalendarSourceId,
 } from '@goodboy/types';
-import type { ConnectionsFocus } from '../../../../../../features/connections/connectionsFocus';
-import { ConnectionsFrame } from '../../audit/ConnectionsFrame';
+import { CalendarStudio } from '../../../../../../features/calendar/components/CalendarStudio';
+import { useAppStore } from '../../../../../../store';
 import { payloadString } from '../../audit/ipcPayload';
+import { useSceneClicks } from '../../audit/useSceneClicks';
+import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
+import { PageSheet } from '../../PageSheet';
 
-const CALENDAR_PAGE: ConnectionsFocus = { kind: 'calendar' };
-const DRIVE_AFTER_MS = 1_200;
+const NOOP = () => undefined;
+const CLICK_MS = 600;
 const MAC_SOURCE_ID = brandId<CalendarSourceId>({ value: 'scene-this-mac' });
 
 type CalendarSeed = {
@@ -45,64 +48,88 @@ type SeedParams = {
   readonly isConnected: boolean;
 };
 
-type ListedParams = {
-  readonly sourceId: CalendarSourceId;
+const seedCalendar = ({ access, isConnected }: SeedParams): void => {
+  seedBoardScene();
+  mockSceneIpc((command, payload) => {
+    if (command === 'calendar_access_state' || command === 'calendar_request_access') {
+      return access;
+    }
+    if (command === 'calendar_list_calendars') {
+      return {
+        items: CALENDARS.map((calendar): CalendarInfo => ({
+          ...calendar,
+          sourceId: MAC_SOURCE_ID,
+        })),
+        failedSources: [],
+      };
+    }
+    if (command === 'calendar_list_events') {
+      return { items: [], failedSources: [] };
+    }
+    if (command !== 'db_select' || !isConnected) {
+      return undefined;
+    }
+    const sql = payloadString({ payload, key: 'sql' }) ?? '';
+    if (sql.includes('FROM calendar_sources')) {
+      return [SOURCE_ROW];
+    }
+    if (sql.includes('FROM calendar_roles')) {
+      return ROLE_ROWS;
+    }
+    return undefined;
+  });
+  useAppStore.getState().openStudio({ studio: { kind: 'calendar' } });
 };
 
-const PREVIEW_SOURCE_ID = brandId<CalendarSourceId>({ value: 'scene-preview' });
+type Props = {
+  readonly access: CalendarAccessState;
+  readonly isConnected: boolean;
+  readonly labels: ReadonlyArray<string>;
+};
 
-const listedFor = ({ sourceId }: ListedParams) => ({
-  items: CALENDARS.map((calendar): CalendarInfo => ({ ...calendar, sourceId })),
-  failedSources: [],
-});
+const NO_CLICKS: ReadonlyArray<string> = [];
+const OPEN_LINK_FORM: ReadonlyArray<string> = ['Add a calendar link'];
+const OPEN_CALENDARS: ReadonlyArray<string> = ['Calendars'];
 
-const seedCalendar =
-  ({ access, isConnected }: SeedParams) =>
-  (): void => {
-    mockSceneIpc((command, payload) => {
-      if (command === 'calendar_access_state' || command === 'calendar_request_access') {
-        return access;
-      }
-      if (command === 'calendar_list_calendars') {
-        return listedFor({ sourceId: isConnected ? MAC_SOURCE_ID : PREVIEW_SOURCE_ID });
-      }
-      if (command !== 'db_select' || !isConnected) {
-        return undefined;
-      }
-      const sql = payloadString({ payload, key: 'sql' }) ?? '';
-      if (sql.includes('FROM calendar_sources')) {
-        return [SOURCE_ROW];
-      }
-      if (sql.includes('FROM calendar_roles')) {
-        return ROLE_ROWS;
-      }
-      return undefined;
-    });
-  };
+const CalendarConnectPage = ({ access, isConnected, labels }: Props) => {
+  const [isReady, setIsReady] = useState(false);
 
-const PICK = seedCalendar({ access: 'granted', isConnected: false });
-const DENIED = seedCalendar({ access: 'denied', isConnected: false });
-const CONNECTED = seedCalendar({ access: 'granted', isConnected: true });
-
-const PickLink = () => {
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-      tabs.find((tab) => (tab.textContent ?? '').startsWith('Calendar link'))?.click();
-    }, DRIVE_AFTER_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return null;
+    seedCalendar({ access, isConnected });
+    setIsReady(true);
+  }, [access, isConnected]);
+
+  useSceneClicks({
+    isReady,
+    labels,
+    selector: 'button',
+    match: 'contains',
+    intervalMs: CLICK_MS,
+  });
+
+  if (!isReady) {
+    return null;
+  }
+  return (
+    <main className="flex h-screen overflow-hidden bg-background text-foreground">
+      <PageSheet>
+        <CalendarStudio workspaceId={WORKSPACE_ID} onClose={NOOP} />
+      </PageSheet>
+    </main>
+  );
 };
 
 export const CALENDAR_CONNECT_SCENES = {
-  'calendar-connect-pick': () => <ConnectionsFrame focus={CALENDAR_PAGE} seed={PICK} />,
-  'calendar-connect-denied': () => <ConnectionsFrame focus={CALENDAR_PAGE} seed={DENIED} />,
-  'calendar-connect-link': () => (
-    <>
-      <ConnectionsFrame focus={CALENDAR_PAGE} seed={PICK} />
-      <PickLink />
-    </>
+  'calendar-connect-pick': () => (
+    <CalendarConnectPage access="granted" isConnected={false} labels={NO_CLICKS} />
   ),
-  'calendar-connect-done': () => <ConnectionsFrame focus={CALENDAR_PAGE} seed={CONNECTED} />,
+  'calendar-connect-denied': () => (
+    <CalendarConnectPage access="denied" isConnected={false} labels={NO_CLICKS} />
+  ),
+  'calendar-connect-link': () => (
+    <CalendarConnectPage access="granted" isConnected={false} labels={OPEN_LINK_FORM} />
+  ),
+  'calendar-connect-done': () => (
+    <CalendarConnectPage access="granted" isConnected labels={OPEN_CALENDARS} />
+  ),
 };

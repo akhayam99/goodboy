@@ -198,6 +198,39 @@ describe('workspace ownership across merge and delete', () => {
     expect(deleteGaps({ owned: await ownedTables({ db }) })).toEqual([]);
   });
 
+  it('keeps meetings out of workspace ownership and lets a workspace delete take only its own to dos', async () => {
+    const db = await makeMigratedTestDatabase();
+    await db.execute('PRAGMA foreign_keys = ON');
+    const owned = (await ownedTables({ db })).map((entry) => entry.table);
+    for (const table of [
+      'meetings',
+      'meeting_captures',
+      'meeting_segments',
+      'meeting_speakers',
+      'meeting_reports',
+    ]) {
+      expect(owned).not.toContain(table);
+    }
+    const reminders = (await ownedTables({ db })).find((entry) => entry.table === 'reminders');
+    expect(reminders?.foreignKeys.find((key) => key.from === 'meeting_id')?.on_delete).toBe(
+      'SET NULL',
+    );
+    await db.execute(
+      "INSERT INTO workspaces (id, slug, name, created_at, updated_at) VALUES ('w1', '/tmp/harborline', 'Harborline', 1, 1)",
+    );
+    await db.execute(
+      "INSERT INTO meetings (id, event_uid, occurrence_date, title_snapshot, start_at, end_at, created_at, updated_at) VALUES ('m1', 'standup@northwind.example', 1, 'Standup', 1, 2, 1, 1)",
+    );
+    await db.execute(
+      "INSERT INTO reminders (id, workspace_id, kind, text, trigger_kind, meeting_id, created_at, updated_at) VALUES ('t1', 'w1', 'todo', 'Send notes to Teo', 'none', 'm1', 1, 1)",
+    );
+
+    await db.execute("DELETE FROM workspaces WHERE id = 'w1'");
+
+    expect(await db.select('SELECT id FROM reminders')).toEqual([]);
+    expect(await db.select('SELECT id FROM meetings')).toEqual([{ id: 'm1' }]);
+  });
+
   it('fails a new table that carries a workspace_id and no word on merge', async () => {
     const db = await makeMigratedTestDatabase();
     await db.exec('CREATE TABLE fixture_notes (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL)');

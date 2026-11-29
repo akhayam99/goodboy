@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import type { CalendarInfo, CalendarSource, CalendarSourceRef } from '@goodboy/types';
 import { Band, Button, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 import { Unlink } from '@goodboy/ui/icons';
@@ -6,19 +6,12 @@ import { joinFacts } from '../../../shared/utils/joinFacts';
 import { useAppStore } from '../../../store';
 import { calendarRoleOf } from '../../../store/slices/calendar/calendarRoleOf';
 import { CalendarRoleList } from './CalendarRoleList';
+import { CalendarSourceRow } from './CalendarSourceRow';
 import { disconnectCalendarSource } from './disconnectCalendarSource';
 import { useCalendarList } from './hooks/useCalendarList';
 
-type CalendarAccountRowParams = {
-  readonly label: string;
-  readonly primary: string;
-  readonly secondary: string;
-  readonly action: ReactNode;
-};
-
 type Props = {
   readonly source: CalendarSource;
-  readonly renderAccount: (params: CalendarAccountRowParams) => ReactNode;
 };
 
 type CountParams = {
@@ -33,7 +26,7 @@ const countLineOf = ({ calendars, isLoading }: CountParams): string | null => {
   return calendars.length === 1 ? '1 calendar' : `${calendars.length} calendars`;
 };
 
-export const ConnectedCalendarSource = ({ source, renderAccount }: Props) => {
+export const ConnectedCalendarSource = ({ source }: Props) => {
   const roles = useAppStore((state) => state.calendarRoles);
   const setCalendarRole = useAppStore((state) => state.setCalendarRole);
   const sources = useMemo<ReadonlyArray<CalendarSourceRef>>(
@@ -67,16 +60,18 @@ export const ConnectedCalendarSource = ({ source, renderAccount }: Props) => {
     <div data-calendar-source={source.id} className="flex min-w-0 flex-col gap-6">
       <div className="flex min-w-0 flex-col gap-2">
         <Band>
-          {renderAccount({
-            label: source.kind === 'ics' ? 'Calendar link' : 'This Mac',
-            primary: source.label,
-            secondary: facts,
-            action: isConfirming ? null : (
-              <Button size="sm" variant="quiet" onClick={() => setIsConfirming(true)}>
-                Disconnect calendars
-              </Button>
-            ),
-          })}
+          <CalendarSourceRow
+            label={source.kind === 'ics' ? 'Calendar link' : 'This Mac'}
+            primary={source.label}
+            secondary={facts}
+            action={
+              isConfirming ? null : (
+                <Button size="sm" variant="quiet" onClick={() => setIsConfirming(true)}>
+                  Disconnect calendars
+                </Button>
+              )
+            }
+          />
         </Band>
         {isConfirming ? (
           <InlineConfirm

@@ -10,10 +10,37 @@ describe('the call chip scenes', () => {
   it('registers every scene for the capture', () => {
     expect(Object.keys(CALL_CHIP_SCENES).sort()).toEqual([
       'call-chip-after',
+      'call-chip-call-only',
       'call-chip-countdown',
       'call-chip-in-call',
+      'call-chip-mic-only',
+      'call-chip-model',
+      'call-chip-notice',
+      'call-chip-paused',
+      'call-chip-saved',
       'call-chip-soon',
+      'call-chip-transcribing',
+      'call-chip-waiting',
+      'call-chip-writing',
     ]);
+  });
+
+  it('draws every transcribing state with its one filled button and never any text lines', () => {
+    for (const [id, filled] of [
+      ['call-chip-notice', 'Start transcribing'],
+      ['call-chip-waiting', 'Return to call'],
+      ['call-chip-transcribing', 'Return to call'],
+      ['call-chip-paused', 'Resume'],
+      ['call-chip-mic-only', 'Open System Settings'],
+      ['call-chip-call-only', 'Open System Settings'],
+      ['call-chip-saved', 'Open meeting'],
+    ] as const) {
+      render(CALL_CHIP_SCENES[id]());
+      const button = screen.getByRole('button', { name: filled });
+      expect(button.getAttribute('data-variant')).toBe('primary');
+      expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+      cleanup();
+    }
   });
 
   it('shows who waits five minutes before and the seconds one minute before', () => {
