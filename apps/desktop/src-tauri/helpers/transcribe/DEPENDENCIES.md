@@ -67,3 +67,13 @@ through the full pipeline (voice activity, decoder). `examples/spike.rs` reprodu
 | Metal               | 0.35 to 0.40 (0.80 on the first window) | 0.012 to 0.013   | 0.22           |
 
 First load with Metal takes 5.9 seconds (shader setup). Load without Metal takes 0.03 seconds.
+
+The audio is synthetic and voiced, so the decoder produced no text. The figures are the cost of the encoder and the
+voice activity, plus the start of a decode. The cost per decoded token is not in them.
+
+The aarch64 release binary with Metal is 2.2 MB, stripped, with thin LTO. A universal binary is about twice that.
+The 40 MB helper rule is met by a wide margin, so the helper ships inside the app and not as a second download.
+
+large-v3-turbo has a 32 layer, 1280 wide encoder against 6 layers and 512 wide for base. That is 15 to 33 times the
+encoder work, so one 30 second window should take about 5 to 12 seconds on Metal and about 1.4 times real time on the
+CPU. Confirm it with `examples/spike.rs` and the real model on the rc.1 build.
