@@ -3,15 +3,13 @@ import type { SliceDeps } from '../../slice-types';
 
 type Params = {
   readonly meetingId: MeetingId;
-  readonly now: number;
 };
 
-export const openMeeting = ({ set, get }: SliceDeps) => {
-  return async ({ meetingId, now }: Params): Promise<void> => {
+export const showMeeting = ({ set }: SliceDeps) => {
+  return ({ meetingId }: Params): void => {
     set({
       meetingsView: { kind: 'meeting', meetingId },
       meetingPage: { status: 'loading', meetingId },
     });
-    await get().loadMeetingPage({ meetingId, now });
   };
 };

@@ -6,7 +6,6 @@ import { READ_FAILED } from '../../../../store/slices/notifications/errorRecover
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { deleteForGoodConfirmOf } from '../../../meetings/copy/deleteForGoodConfirmOf';
 import { retentionChangeLineOf } from '../../../meetings/copy/retentionChangeLineOf';
-import { useMeetingsLoad } from '../../../meetings/hooks/useMeetingsLoad';
 import {
   RETENTION_DAY_CHOICES,
   retentionDaysOf,
@@ -24,7 +23,6 @@ const RETENTION_HELP = 'Transcripts are deleted this long after the call. Notes 
 const DELETE_ALL_TITLE = 'Delete every transcript for good?';
 
 export const MeetingsBand = () => {
-  useMeetingsLoad();
   const raw = useAppStore((state) => state.settings[SETTING_MEETINGS_RETENTION_DAYS]);
   const list = useAppStore((state) => state.meetingsList);
   const facts = useAppStore((state) => state.meetingsFacts);
@@ -44,6 +42,12 @@ export const MeetingsBand = () => {
       ? 0
       : transcriptsLostOf({ meetings, facts, retentionDays: pendingDays, now: Date.now() });
   const confirmAll = deleteForGoodConfirmOf({ minutes: totalMinutes });
+
+  const loadMeetings = useAppStore((state) => state.loadMeetings);
+
+  useEffect(() => {
+    void loadMeetings({ now: Date.now() });
+  }, [loadMeetings]);
 
   useEffect(() => {
     if (raw !== undefined) {
@@ -94,7 +98,7 @@ export const MeetingsBand = () => {
   return (
     <Band inset="content" label="Meetings" headingLevel={2}>
       <div className="flex flex-col gap-3">
-        <SettingRow label="Keep transcripts" rowKey="meetings-retention" help={RETENTION_HELP}>
+        <SettingRow label="Keep transcripts" help={RETENTION_HELP}>
           <SegmentedTabs
             size="sm"
             ariaLabel="Keep transcripts for"

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, ICON_SIZE, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
-import { ChevronLeft } from '@goodboy/ui/icons';
+import { Button, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { useElementWidth } from '../../../shared/hooks/useElementWidth';
@@ -26,7 +25,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
   useMeetingPageRefresh({ meetingId });
   const [tab, setTab] = useState<MeetingTab>('notes');
   const page = useAppStore((state) => state.meetingPage);
-  const openMeetings = useAppStore((state) => state.openMeetings);
+  const showMeetingList = useAppStore((state) => state.showMeetingList);
   const closeMeetings = useAppStore((state) => state.closeMeetings);
   const { ref, width } = useElementWidth();
   const isStacked = isMeetingStackedOf({ width });
@@ -44,10 +43,9 @@ export const MeetingPage = ({ meetingId }: Props) => {
       <header className="flex min-w-0 flex-col gap-1">
         <div className="flex items-center gap-1">
           <Button size="xs" variant="quiet" onClick={closeMeetings}>
-            <ChevronLeft size={ICON_SIZE.control} aria-hidden />
             Calendar
           </Button>
-          <Button size="xs" variant="quiet" onClick={openMeetings}>
+          <Button size="xs" variant="quiet" onClick={showMeetingList}>
             Meetings
           </Button>
         </div>

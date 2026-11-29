@@ -1,10 +1,9 @@
-import { Button, ICON_SIZE, Notice } from '@goodboy/ui';
-import { ChevronLeft } from '@goodboy/ui/icons';
+import { Button, Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { MEETING_DELETED_LINE } from '../../../store/slices/meetings/meetingsErrors';
 
 export const MeetingDeleted = () => {
-  const openMeetings = useAppStore((state) => state.openMeetings);
+  const showMeetingList = useAppStore((state) => state.showMeetingList);
   return (
     <div data-meeting-deleted="" className="flex min-w-0 flex-col gap-3">
       <Notice
@@ -12,10 +11,9 @@ export const MeetingDeleted = () => {
         placement="inline"
         role="status"
         title={MEETING_DELETED_LINE}
-        body="Its transcript, speaker names and report are gone. Notes you typed stay in your list."
+        body="Its transcript and report are gone. Notes you typed stay."
         actions={
-          <Button size="sm" variant="secondary" onClick={openMeetings}>
-            <ChevronLeft size={ICON_SIZE.control} aria-hidden />
+          <Button size="sm" variant="secondary" onClick={showMeetingList}>
             Show meetings
           </Button>
         }

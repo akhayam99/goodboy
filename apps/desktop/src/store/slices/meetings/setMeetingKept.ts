@@ -1,4 +1,4 @@
-import { setMeetingKeepUntil } from '@goodboy/db';
+import { setMeetingKeepUntil } from '@goodboy/db/meetings';
 import type { MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { KEEP_FOREVER_AT } from '../../../features/meetings/retentionOf';

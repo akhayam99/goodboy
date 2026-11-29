@@ -1,6 +1,6 @@
 import type { SliceDeps } from '../../slice-types';
 
-export const openMeetings = ({ set }: SliceDeps) => {
+export const showMeetingList = ({ set }: SliceDeps) => {
   return (): void => {
     set({ meetingsView: { kind: 'list' }, meetingPage: null });
   };

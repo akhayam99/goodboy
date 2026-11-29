@@ -1,4 +1,4 @@
-import { listMeetingTextFacts, listMeetingsInRange } from '@goodboy/db';
+import { listMeetingTextFacts, listMeetingsInRange } from '@goodboy/db/meetings';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { sweepPlanOf } from '../../../features/meetings/retentionOf';
 import {

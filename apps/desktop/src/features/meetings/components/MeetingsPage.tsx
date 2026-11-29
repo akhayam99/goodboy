@@ -1,5 +1,4 @@
-import { Button, EmptyLine, ICON_SIZE, Notice } from '@goodboy/ui';
-import { ChevronLeft } from '@goodboy/ui/icons';
+import { Button, EmptyLine, Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { useMeetingsLoad } from '../hooks/useMeetingsLoad';
@@ -11,14 +10,14 @@ export const MeetingsPage = () => {
   useMeetingsLoad();
   const list = useAppStore((state) => state.meetingsList);
   const warningCount = useAppStore((state) => state.meetingsWarnings.length);
-  const openMeeting = useAppStore((state) => state.openMeeting);
+  const viewMeeting = useAppStore((state) => state.viewMeeting);
   const closeMeetings = useAppStore((state) => state.closeMeetings);
+  const isLoaded = list !== null;
 
   return (
     <div data-meetings-page="" className="flex min-w-0 flex-col gap-4">
       <header className="flex min-w-0 flex-col gap-1">
         <Button size="xs" variant="quiet" className="self-start" onClick={closeMeetings}>
-          <ChevronLeft size={ICON_SIZE.control} aria-hidden />
           Calendar
         </Button>
         <h2 className="text-heading text-foreground">Meetings</h2>
@@ -34,14 +33,14 @@ export const MeetingsPage = () => {
           body="Turn on Keep this transcript on a meeting to save it."
         />
       ) : null}
-      {list?.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}
-      {list !== null && list.length > 0 ? (
+      {isLoaded && list.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}
+      {isLoaded && list.length > 0 ? (
         <ul className="flex flex-col gap-1">
           {list.map((state) => (
             <li key={state.meeting.id}>
               <MeetingRow
                 state={state}
-                onOpen={() => void openMeeting({ meetingId: state.meeting.id, now: Date.now() })}
+                onOpen={() => void viewMeeting({ meetingId: state.meeting.id, now: Date.now() })}
               />
             </li>
           ))}

@@ -37,7 +37,6 @@ import { createBrowserSlice } from './slices/browser';
 import { createBrowserHostSlice } from './slices/browser-host';
 import { browserVisitsInitialState, createBrowserVisitsSlice } from './slices/browser-visits';
 import { calendarInitialState, createCalendarSlice } from './slices/calendar';
-import { createMeetingsSlice, meetingsInitialState } from './slices/meetings';
 import { createMonitoringSlice, monitoringInitialState } from './slices/monitoring';
 import { createStorageSlice } from './slices/storage';
 import { createDiffCommentsSlice } from './slices/diff-comments';
@@ -346,7 +345,6 @@ export type AppStore = AppState &
   ReturnType<typeof createBrowserHostSlice> &
   ReturnType<typeof createBrowserVisitsSlice> &
   ReturnType<typeof createCalendarSlice> &
-  ReturnType<typeof createMeetingsSlice> &
   ReturnType<typeof createMonitoringSlice> &
   ReturnType<typeof createGithubSlice> &
   ReturnType<typeof createMountRequestSlice> &
@@ -382,7 +380,6 @@ const initialState: AppState = {
   ...browserHostInitialState,
   ...browserVisitsInitialState,
   ...calendarInitialState,
-  ...meetingsInitialState,
   ...monitoringInitialState,
   ...createInitialSessionViewState({}),
   ...savedProjectModelsInitialState,
@@ -495,7 +492,6 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createBrowserHostSlice({ set, get }),
   ...createBrowserVisitsSlice({ set, get }),
   ...createCalendarSlice({ set, get }),
-  ...createMeetingsSlice({ set, get }),
   ...createMonitoringSlice({ set, get }),
   ...createStorageSlice({ set, get }),
   ...createDiffCommentsSlice({ set, get }),

@@ -10,7 +10,7 @@ import { eventKindOf } from '../../eventKindOf';
 import { eventTitleOf } from '../../eventTitleOf';
 import { linkHostOf } from '../../linkHostOf';
 import { calendarIdentity } from '../../../session/timeline/calendarIdentity';
-import { EventMeetingRow } from '../../../meetings/components/EventMeetingRow';
+import { EventMeetingRow } from '../../../meetings/EventMeetingRow';
 import { BeforeCallBlock } from './BeforeCallBlock';
 import { CallActions } from './CallActions';
 import { EventPeople } from './EventPeople';

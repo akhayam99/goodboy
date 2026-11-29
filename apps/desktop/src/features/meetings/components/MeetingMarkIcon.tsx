@@ -1,5 +1,5 @@
 import { ICON_SIZE, StatusDot } from '@goodboy/ui';
-import { ListChecks, NotebookText, ScrollText } from '@goodboy/ui/icons';
+import { ListChecks, NotebookText, TextQuote } from '@goodboy/ui/icons';
 import type { MeetingMarkKind } from '../meetingMarksOf';
 
 type Props = {
@@ -14,7 +14,7 @@ export const MeetingMarkIcon = ({ kind }: Props) => {
     return <NotebookText size={ICON_SIZE.row} aria-hidden />;
   }
   if (kind === 'transcript') {
-    return <ScrollText size={ICON_SIZE.row} aria-hidden />;
+    return <TextQuote size={ICON_SIZE.row} aria-hidden />;
   }
   return <ListChecks size={ICON_SIZE.row} aria-hidden />;
 };

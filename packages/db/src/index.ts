@@ -432,10 +432,6 @@ export {
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
 export * from './queries/reminder';
-export * from './queries/meeting';
-export * from './queries/meetingReport';
-export * from './queries/meetingSpeaker';
-export * from './queries/meetingText';
 export {
   deleteNudgeEvent,
   insertNudgeEvent,

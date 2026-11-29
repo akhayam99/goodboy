@@ -3,7 +3,7 @@ import {
   listMeetingNoteCounts,
   listMeetingTextFacts,
   listMeetingsInRange,
-} from '@goodboy/db';
+} from '@goodboy/db/meetings';
 import type { MeetingTextFact } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {

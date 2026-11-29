@@ -57,6 +57,7 @@ const NOT_AGENT: Readonly<Record<string, string>> = {
     'the reply a comment run posts on the host, read by people',
   'features/history/components/CommitsHistory/RewordEditor.tsx': 'a commit message',
   'features/scripts/components/ScriptEditor/index.tsx': 'a shell script',
+  'features/meetings/components/MeetingNoteForm.tsx': 'a note kept on a meeting, read by you',
   'features/settings/components/SettingsStudio/ReplyStyleNoteField.tsx': 'a setting',
   'features/settings/components/SettingsStudio/ReplyTemplateField.tsx': 'a setting',
   'features/artifacts/components/ArtifactShell/ArtifactDocumentShell.tsx':

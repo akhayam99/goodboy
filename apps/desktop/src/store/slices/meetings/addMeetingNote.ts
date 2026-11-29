@@ -1,4 +1,5 @@
-import { insertReminderEntry, readMeeting } from '@goodboy/db';
+import { insertReminderEntry } from '@goodboy/db';
+import { readMeeting } from '@goodboy/db/meetings';
 import {
   brandId,
   type MeetingId,

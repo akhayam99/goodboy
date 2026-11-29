@@ -1,4 +1,4 @@
-import { listMeetingTextFacts } from '@goodboy/db';
+import { listMeetingTextFacts } from '@goodboy/db/meetings';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
   commitAfterConfirm,

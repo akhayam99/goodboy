@@ -1,4 +1,4 @@
-import { deleteMeeting } from '@goodboy/db';
+import { deleteMeeting } from '@goodboy/db/meetings';
 import type { MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 

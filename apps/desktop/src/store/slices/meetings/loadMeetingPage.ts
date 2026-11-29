@@ -1,11 +1,11 @@
+import { listReminderEntriesOfMeeting } from '@goodboy/db';
 import {
   listMeetingSpeakers,
   listMeetingTextFacts,
-  listReminderEntriesOfMeeting,
   readMeeting,
   readMeetingReport,
   readMeetingTranscript,
-} from '@goodboy/db';
+} from '@goodboy/db/meetings';
 import type { MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { meetingStateOf } from '../../../features/meetings/meetingStateOf';

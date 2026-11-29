@@ -4,6 +4,7 @@ import {
   type CalendarSourceId,
   type Meeting,
   type MeetingId,
+  type MeetingSpeakerId,
   type MeetingTranscriptLine,
   type ReminderEntry,
   type ReminderId,
@@ -52,25 +53,34 @@ const EVENT: CalendarEvent = {
   isBusyOnly: false,
 };
 
-const LINES: ReadonlyArray<MeetingTranscriptLine> = [
-  {
-    id: 'a',
-    channel: 'mic',
-    startMs: 0,
-    endMs: 2000,
-    text: 'Is ledger-core ready',
-    speakerKey: null,
-  },
-  {
-    id: 'b',
-    channel: 'call',
-    startMs: 65_000,
-    endMs: 70_000,
-    text: '  Ship on Friday ',
-    speakerKey: 's1',
-  },
-  { id: 'c', channel: 'call', startMs: 80_000, endMs: 81_000, text: '', speakerKey: null },
-];
+const MIC_LINE: MeetingTranscriptLine = {
+  id: 'a',
+  channel: 'mic',
+  startMs: 0,
+  endMs: 2000,
+  text: 'Is ledger-core ready',
+  speakerKey: null,
+};
+
+const NAMED_LINE: MeetingTranscriptLine = {
+  id: 'b',
+  channel: 'call',
+  startMs: 65_000,
+  endMs: 70_000,
+  text: '  Ship on Friday ',
+  speakerKey: 's1',
+};
+
+const BLANK_LINE: MeetingTranscriptLine = {
+  id: 'c',
+  channel: 'call',
+  startMs: 80_000,
+  endMs: 81_000,
+  text: '',
+  speakerKey: null,
+};
+
+const LINES: ReadonlyArray<MeetingTranscriptLine> = [MIC_LINE, NAMED_LINE, BLANK_LINE];
 
 const NOTE: ReminderEntry = {
   id: brandId<ReminderId>({ value: 'note-1' }),
@@ -189,7 +199,7 @@ describe('the transcript helpers', () => {
     const names = speakerNamesOf({
       speakers: [
         {
-          id: 'sp' as never,
+          id: brandId<MeetingSpeakerId>({ value: 'sp-1' }),
           meetingId: MEETING.id,
           speakerKey: 's1',
           name: 'Ada',
@@ -199,9 +209,9 @@ describe('the transcript helpers', () => {
       ],
     });
 
-    expect(speakerLabelOf({ line: LINES[0] as MeetingTranscriptLine, names })).toBe('You');
-    expect(speakerLabelOf({ line: LINES[1] as MeetingTranscriptLine, names })).toBe('Ada');
-    expect(speakerLabelOf({ line: LINES[2] as MeetingTranscriptLine, names })).toBe('Call');
+    expect(speakerLabelOf({ line: MIC_LINE, names })).toBe('You');
+    expect(speakerLabelOf({ line: NAMED_LINE, names })).toBe('Ada');
+    expect(speakerLabelOf({ line: BLANK_LINE, names })).toBe('Call');
   });
 
   it('counts words once, ignoring blanks and padding', () => {

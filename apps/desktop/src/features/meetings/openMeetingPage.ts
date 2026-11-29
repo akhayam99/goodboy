@@ -6,5 +6,5 @@ type Params = {
 };
 
 export const openMeetingPage = async ({ event }: Params): Promise<void> => {
-  await useAppStore.getState().openMeetingForEvent({ event, now: Date.now() });
+  await useAppStore.getState().viewMeetingOfEvent({ event, now: Date.now() });
 };

@@ -37,7 +37,7 @@ export const MeetingSide = ({ detail }: Props) => {
   const canDelete = hasTranscript || state.hasReport;
   const confirm = deleteForGoodConfirmOf({ minutes: state.transcriptMinutes ?? 0 });
 
-  const copyMarkdown = async (): Promise<void> => {
+  const copy = async (): Promise<void> => {
     await copyToClipboard({
       text: meetingMarkdownOf({
         meeting: state.meeting,
@@ -83,7 +83,7 @@ export const MeetingSide = ({ detail }: Props) => {
         </section>
       ) : null}
       <section className="flex flex-col items-start gap-1">
-        <Button size="sm" variant="secondary" onClick={() => void copyMarkdown()}>
+        <Button size="sm" variant="secondary" onClick={() => void copy()}>
           Copy as Markdown
         </Button>
         {isCopied ? <span className="text-meta text-faint-foreground">Copied</span> : null}

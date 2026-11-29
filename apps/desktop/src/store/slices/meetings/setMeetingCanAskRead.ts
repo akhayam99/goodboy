@@ -1,4 +1,4 @@
-import { setMeetingCanAskRead as writeCanAskRead } from '@goodboy/db';
+import { setMeetingCanAskRead as writeCanAskRead } from '@goodboy/db/meetings';
 import type { MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {

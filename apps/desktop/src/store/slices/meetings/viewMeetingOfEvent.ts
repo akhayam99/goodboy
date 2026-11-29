@@ -1,4 +1,4 @@
-import { ensureMeeting } from '@goodboy/db';
+import { ensureMeeting } from '@goodboy/db/meetings';
 import { brandId, type CalendarEvent, type Meeting, type MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { meetingKeyOf } from '../../../features/meetings/meetingKeyOf';
@@ -13,7 +13,7 @@ type Params = {
   readonly now: number;
 };
 
-export const openMeetingForEvent = ({ get }: SliceDeps) => {
+export const viewMeetingOfEvent = ({ get }: SliceDeps) => {
   return async ({ event, now }: Params): Promise<CommitResult<Meeting>> => {
     const key = meetingKeyOf({ event });
     const result = await commitAfterConfirm({
@@ -38,7 +38,7 @@ export const openMeetingForEvent = ({ get }: SliceDeps) => {
       commit: () => undefined,
     });
     if (result.isOk) {
-      await get().openMeeting({ meetingId: result.value.id, now });
+      await get().viewMeeting({ meetingId: result.value.id, now });
     }
     return result;
   };

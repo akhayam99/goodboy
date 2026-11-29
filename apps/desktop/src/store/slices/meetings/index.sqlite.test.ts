@@ -9,12 +9,8 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  insertWorkspace,
-  listReminderEntriesOfMeeting,
-  readMeeting,
-  setSetting,
-} from '@goodboy/db';
+import { insertWorkspace, listReminderEntriesOfMeeting, setSetting } from '@goodboy/db';
+import { readMeeting } from '@goodboy/db/meetings';
 import {
   brandId,
   type CalendarEvent,
@@ -94,7 +90,7 @@ const seedTranscript = async ({
 };
 
 const openedMeetingId = async (): Promise<MeetingId> => {
-  const result = await useAppStore.getState().openMeetingForEvent({ event: SYNC, now: NOW });
+  const result = await useAppStore.getState().viewMeetingOfEvent({ event: SYNC, now: NOW });
   if (!result.isOk) {
     throw new Error('the meeting did not open');
   }
@@ -265,9 +261,9 @@ describe('the meetings slice', () => {
     const old = await openedMeetingId();
     await seedTranscript({ meetingId: old, endedDaysAgo: 95 });
     const soonEvent = eventOf({ uid: 'soon@northwind', start: NOW - 86 * DAY_MS });
-    const soon = await useAppStore.getState().openMeetingForEvent({ event: soonEvent, now: NOW });
+    const soon = await useAppStore.getState().viewMeetingOfEvent({ event: soonEvent, now: NOW });
     const keptEvent = eventOf({ uid: 'kept@northwind', start: NOW - 200 * DAY_MS });
-    const kept = await useAppStore.getState().openMeetingForEvent({ event: keptEvent, now: NOW });
+    const kept = await useAppStore.getState().viewMeetingOfEvent({ event: keptEvent, now: NOW });
     if (!soon.isOk || !kept.isOk) {
       throw new Error('a meeting did not open');
     }
@@ -332,7 +328,7 @@ describe('the meetings slice', () => {
     const notesEvent = eventOf({ uid: 'notes@northwind', start: NOW - DAY_MS });
     const notesOnly = await useAppStore
       .getState()
-      .openMeetingForEvent({ event: notesEvent, now: NOW });
+      .viewMeetingOfEvent({ event: notesEvent, now: NOW });
     if (!notesOnly.isOk) {
       throw new Error('the meeting did not open');
     }
@@ -358,11 +354,11 @@ describe('the meetings slice', () => {
 
   it('lists only meetings that hold something, newest first, across workspaces', async () => {
     const quiet = eventOf({ uid: 'quiet@northwind', start: NOW - 5 * DAY_MS });
-    await useAppStore.getState().openMeetingForEvent({ event: quiet, now: NOW });
+    await useAppStore.getState().viewMeetingOfEvent({ event: quiet, now: NOW });
     const older = await openedMeetingId();
     await seedTranscript({ meetingId: older, endedDaysAgo: 1 });
     const newerEvent = eventOf({ uid: 'newer@northwind', start: NOW - DAY_MS });
-    const newer = await useAppStore.getState().openMeetingForEvent({ event: newerEvent, now: NOW });
+    const newer = await useAppStore.getState().viewMeetingOfEvent({ event: newerEvent, now: NOW });
     if (!newer.isOk) {
       throw new Error('the meeting did not open');
     }
@@ -386,14 +382,14 @@ describe('the meetings slice', () => {
     const secondEvent = eventOf({ uid: 'second@northwind', start: NOW - DAY_MS });
     const second = await useAppStore
       .getState()
-      .openMeetingForEvent({ event: secondEvent, now: NOW });
+      .viewMeetingOfEvent({ event: secondEvent, now: NOW });
     if (!second.isOk) {
       throw new Error('the meeting did not open');
     }
 
-    await useAppStore.getState().openMeeting({ meetingId: first, now: NOW });
+    await useAppStore.getState().viewMeeting({ meetingId: first, now: NOW });
     const late = useAppStore.getState().loadMeetingPage({ meetingId: first, now: NOW });
-    await useAppStore.getState().openMeeting({ meetingId: second.value.id, now: NOW });
+    await useAppStore.getState().viewMeeting({ meetingId: second.value.id, now: NOW });
     await late;
 
     expect(useAppStore.getState().meetingPage?.meetingId).toBe(second.value.id);
