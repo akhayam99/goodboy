@@ -1,4 +1,6 @@
 pub(crate) mod commands;
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) mod diarize;
 mod engine;
 mod events;
 mod http;
@@ -6,6 +8,8 @@ mod link;
 mod manifest;
 mod model;
 mod offer;
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) mod speaker_store;
 mod wire;
 
 use std::path::{Path, PathBuf};

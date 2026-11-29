@@ -22,7 +22,7 @@ export const speakerLabelOf = ({ line, names }: LabelParams): string => {
   if (line.speakerKey === null) {
     return CALL_LABEL;
   }
-  return names.get(line.speakerKey) ?? CALL_LABEL;
+  return names.get(line.speakerKey) ?? `Speaker ${line.speakerKey}`;
 };
 
 type LinesParams = {

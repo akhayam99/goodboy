@@ -26,6 +26,16 @@ When the call comes out of your speakers and your microphone hears it, the echo 
 
 The language is found from the first words of the meeting and kept until the next one.
 
+### Who said what
+
+When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on. Your own microphone is always **You**. If the match fails or the call is too short, the lines stay **Call**.
+
+Every such label is marked automatic on the meeting page and in the copied Markdown, because the match can be wrong. Voices are compared in memory during one run and thrown away. Nothing about a voice is stored.
+
+A line that holds two voices is split where the speaker changes. Each part takes its words in proportion to its time.
+
+Click a label and choose **Name this speaker**. The picker lists the people invited to the event, with **Someone else** to type a name. **Undo** puts the earlier label back. A name belongs to one meeting only.
+
 ### Where it works
 
 Transcription works on a Mac with Apple silicon. Every other system does not offer it, and the line says why.
@@ -50,4 +60,8 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The language: `transcribe_set_language` takes `auto` or a two letter code. With `auto`, the first span decides. A window that starts at or before the last one of its channel begins a new meeting, and `pipeline.rs` forgets the language.
 - The bundle: `tauri.conf.json` copies `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. `release.yml` builds it per slice, joins the slices with `lipo` and signs it before `tauri-action` runs.
 - A local build: `tauri build` needs the helper built first. In a debug build `GOODBOY_TRANSCRIBE_HELPER` names the helper to use.
+- The voices: `helpers/transcribe/src/diarize/session.rs` keeps one `Voice` per span of call audio for one run and zeroes it on drop. `cluster.rs` joins voices at a cosine similarity of 0.6, allows 8 speakers, needs 4 voices and 60 seconds of call, and folds a turn under 1.5 seconds into its neighbour. The `Embedder` trait is the seam for the embedding model; none is wired yet, so the app answers `Unavailable` and every call line stays `Call`.
+- The alignment: `src-tauri/src/transcribe/diarize.rs` cuts a call line at every speaker turn edge and fills gaps from the last known speaker. It folds runs under 1.5 seconds. It then labels the line by majority, or splits it when the line has 4 words or more.
+- The writer: `speaker_store.rs` is the only writer of `speaker_key` on segments. It checks the capture is `stopped` inside the transaction, so a run that ends after the meeting was deleted writes nothing. A split rewrites the capture with unique ids and a gapless `seq`.
+- The names: `nameMeetingSpeaker` in the meetings slice writes `meeting_speakers` after checking the meeting still exists. The picker is `components/transcript/SpeakerName.tsx` and `SpeakerPicker.tsx`; the invite list comes from `speakerInviteesOf` and is empty when the event is not loaded.
 - The measures and the licences: `helpers/transcribe/DEPENDENCIES.md`.
