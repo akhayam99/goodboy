@@ -27,6 +27,7 @@ import {
 import { reportWordsOf } from '../../../features/meetings/report/reportWordsOf';
 import { speakerNamesOf } from '../../../features/meetings/transcriptOf';
 import { selectTaskModel } from '../../runtime/models/selectTaskModel';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import {
   commitAfterConfirm,
   type CommitResult,
@@ -91,7 +92,13 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
     const key = `meeting-report:${meetingId}`;
     const previousRun = activeRuns.get(meetingId);
     if (previousRun !== undefined) {
-      void reportCommands.cancel({ runId: previousRun }).catch(() => undefined);
+      void reportCommands.cancel({ runId: previousRun }).catch((error: unknown) =>
+        get().reportError({
+          recovery: CHECK_STATE,
+          title: "Couldn't stop the old report",
+          error,
+        }),
+      );
     }
     const claimed = reportWrites.claim({ key });
     const result = await commitAfterConfirm<MeetingReport | null>({

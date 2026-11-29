@@ -23,7 +23,7 @@ pub enum MeetingReportError {
     UnknownProvider(String),
     #[error("argument policy violated: {0}")]
     Policy(String),
-    #[error("{0} cannot write a report: it has no mode without tools")]
+    #[error("{0} has no mode without tools")]
     NoToolFreeMode(String),
 }
 

@@ -87,6 +87,11 @@ const AREAS = [
     ],
   ],
   [
+    'meeting-report',
+    'Meeting report',
+    ['Prepare report', 'Long calls', 'When it fails', 'Actions', 'Remove lines'],
+  ],
+  [
     'transcription',
     'Transcription',
     ['The speech model', 'The speech engine', 'What it writes', 'Where it works'],

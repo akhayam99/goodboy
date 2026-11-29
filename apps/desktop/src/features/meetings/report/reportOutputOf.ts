@@ -13,7 +13,7 @@ type ValueParams = {
   readonly value: unknown;
 };
 
-const recordOf = ({ value }: ValueParams): Record<string, unknown> | null =>
+const replyObjectOf = ({ value }: ValueParams): Record<string, unknown> | null =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))
     : null;
@@ -38,7 +38,7 @@ const actionsOf = ({ value }: ValueParams): ReadonlyArray<ReportAction> | null =
   const items: ReadonlyArray<unknown> = value;
   const actions: Array<ReportAction> = [];
   for (const item of items) {
-    const record = recordOf({ value: item });
+    const record = replyObjectOf({ value: item });
     const text = record?.['text'];
     const owner = record?.['owner'];
     if (typeof text !== 'string') {
@@ -82,7 +82,7 @@ export const reportOutputOf = ({ providerId, stdout }: Params): ReportOutput => 
   } catch {
     throw new Error(REPORT_COPY.invalidLine);
   }
-  const record = recordOf({ value: parsed });
+  const record = replyObjectOf({ value: parsed });
   const summary = record?.['summary'];
   const decisions = textsOf({ value: record?.['decisions'] ?? [] });
   const actions = actionsOf({ value: record?.['actions'] ?? [] });

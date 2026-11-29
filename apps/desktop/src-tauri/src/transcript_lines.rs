@@ -10,7 +10,7 @@ use crate::util::lock_or_recover;
 pub enum TranscriptLinesError {
     #[error("{0}")]
     Refused(String),
-    #[error("could not remove the lines: {0}")]
+    #[error("remove failed: {0}")]
     Failed(String),
 }
 
