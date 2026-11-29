@@ -6,6 +6,7 @@ import {
   type CalendarSourceId,
 } from '@goodboy/types';
 import { mockSceneIpc } from '../../mockSceneIpc';
+import type { IpcHandler } from '../../sceneIpcAnswer';
 import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { weekRangeOf } from '../../../../../../features/calendar/weekRangeOf';
@@ -398,13 +399,13 @@ const eventsOf = ({ variant, now }: VariantNowParams): ReadonlyArray<CalendarEve
   return variant === 'day' ? dayEventsOf({ now }) : weekEventsOf({ now });
 };
 
-export const installCalendarScene = ({ variant }: Params): void => {
+export const calendarSceneAnswerOf = ({ variant }: Params): IpcHandler => {
   const now = Date.now();
   const isEmpty = variant === 'empty';
   const events = eventsOf({ variant, now });
   const reminders = isEmpty ? [] : reminderRowsOf({ now });
 
-  mockSceneIpc((command, payload) => {
+  return (command, payload) => {
     const sql = (payloadString({ payload, key: 'sql' }) ?? '').replace(/\s+/g, ' ');
     const params = paramsOf({ payload });
     if (command === 'calendar_list_events') {
@@ -471,5 +472,9 @@ export const installCalendarScene = ({ variant }: Params): void => {
       return { rowsAffected: 1 };
     }
     return null;
-  });
+  };
+};
+
+export const installCalendarScene = ({ variant }: Params): void => {
+  mockSceneIpc(calendarSceneAnswerOf({ variant }));
 };
