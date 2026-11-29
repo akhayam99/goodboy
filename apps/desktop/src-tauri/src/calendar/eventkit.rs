@@ -1,10 +1,45 @@
 use super::error::CalendarError;
-use super::event::{AccessState, CalendarEvent, CalendarInfo, EventStatus};
+use super::event::{AccessState, CalendarEvent, CalendarInfo, EventStatus, Guest, GuestStatus};
 use super::links::call_link_of;
 use super::source::{CalendarSource, Range};
 
 const STATUS_TENTATIVE: isize = 2;
 const STATUS_CANCELLED: isize = 3;
+const PARTICIPANT_ACCEPTED: isize = 2;
+const PARTICIPANT_DECLINED: isize = 3;
+const PARTICIPANT_TENTATIVE: isize = 4;
+const ROLE_CHAIR: isize = 3;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct RawGuest {
+    pub name: String,
+    pub status: isize,
+    pub role: isize,
+    pub is_current_user: bool,
+    pub is_organizer: bool,
+}
+
+fn guest_status_of(status: isize) -> GuestStatus {
+    match status {
+        PARTICIPANT_ACCEPTED => GuestStatus::Accepted,
+        PARTICIPANT_DECLINED => GuestStatus::Declined,
+        PARTICIPANT_TENTATIVE => GuestStatus::Tentative,
+        _ => GuestStatus::Pending,
+    }
+}
+
+fn guest_of(raw: RawGuest) -> Option<Guest> {
+    let name = raw.name.trim();
+    if name.is_empty() {
+        return None;
+    }
+    Some(Guest {
+        name: name.to_string(),
+        status: guest_status_of(raw.status),
+        is_organizer: raw.is_organizer || raw.role == ROLE_CHAIR,
+        is_you: raw.is_current_user,
+    })
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct RawCalendar {
@@ -26,7 +61,7 @@ pub(crate) struct RawEvent {
     pub notes: Option<String>,
     pub url: Option<String>,
     pub status: isize,
-    pub attendees: Vec<String>,
+    pub attendees: Vec<RawGuest>,
 }
 
 pub(crate) trait EventStore {
@@ -105,11 +140,7 @@ impl EventKitSource<'_> {
             location: raw.location.filter(|text| !text.trim().is_empty()),
             is_call_link_trusted: call.as_ref().is_some_and(|call| call.is_trusted),
             call_link: call.map(|call| call.url),
-            attendees: raw
-                .attendees
-                .into_iter()
-                .filter(|name| !name.trim().is_empty())
-                .collect(),
+            attendees: raw.attendees.into_iter().filter_map(guest_of).collect(),
             status,
             is_busy_only: false,
         })
@@ -266,6 +297,37 @@ mod tests {
         Range::checked(0, 10_000_000).unwrap()
     }
 
+    fn raw_guest(name: &str, status: isize, role: isize, is_current_user: bool) -> RawGuest {
+        RawGuest {
+            name: name.to_string(),
+            status,
+            role,
+            is_current_user,
+            is_organizer: false,
+        }
+    }
+
+    #[test]
+    fn the_participant_codes_map_to_guest_statuses() {
+        for (code, status) in [
+            (0, GuestStatus::Pending),
+            (1, GuestStatus::Pending),
+            (2, GuestStatus::Accepted),
+            (3, GuestStatus::Declined),
+            (4, GuestStatus::Tentative),
+            (5, GuestStatus::Pending),
+        ] {
+            assert_eq!(guest_status_of(code), status);
+        }
+    }
+
+    #[test]
+    fn the_organizer_flag_marks_a_guest_who_is_not_chair() {
+        let mut raw = raw_guest("Mara Cascadia", 2, 1, false);
+        raw.is_organizer = true;
+        assert!(guest_of(raw).unwrap().is_organizer);
+    }
+
     #[test]
     fn the_app_explains_calendar_access_and_holds_the_calendar_entitlement() {
         const WHY: &str = "<string>Goodboy shows your meetings and tells you when a call starts. It never changes an event.</string>";
@@ -366,7 +428,11 @@ mod tests {
         let mut tentative = raw_event("e1", "cal-work", 1_000);
         tentative.status = STATUS_TENTATIVE;
         tentative.location = Some("https://acme.zoom.us/j/42".to_string());
-        tentative.attendees = vec!["Ana Acme".to_string(), " ".to_string()];
+        tentative.attendees = vec![
+            raw_guest("Ana Acme", PARTICIPANT_DECLINED, ROLE_CHAIR, false),
+            raw_guest(" ", 0, 0, false),
+            raw_guest("Bo Northwind", 1, 1, true),
+        ];
         let mut cancelled = raw_event("e2", "cal-work", 2_000);
         cancelled.status = STATUS_CANCELLED;
         let mut no_uid = raw_event("e3", "cal-work", 3_000);
@@ -390,7 +456,23 @@ mod tests {
             Some("https://acme.zoom.us/j/42")
         );
         assert!(events[0].is_call_link_trusted);
-        assert_eq!(events[0].attendees, vec!["Ana Acme"]);
+        assert_eq!(
+            events[0].attendees,
+            vec![
+                Guest {
+                    name: "Ana Acme".to_string(),
+                    status: GuestStatus::Declined,
+                    is_organizer: true,
+                    is_you: false,
+                },
+                Guest {
+                    name: "Bo Northwind".to_string(),
+                    status: GuestStatus::Pending,
+                    is_organizer: false,
+                    is_you: true,
+                },
+            ]
+        );
         assert_eq!(events[1].uid, "e3");
         assert_eq!(events[1].call_link, None);
         assert_eq!(store.request_count(), 0);

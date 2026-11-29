@@ -28,6 +28,28 @@ export type ReminderTargetKind = (typeof REMINDER_TARGET_KINDS)[number];
 export const CALENDAR_EVENT_STATUSES = ['confirmed', 'tentative', 'cancelled'] as const;
 export type CalendarEventStatus = (typeof CALENDAR_EVENT_STATUSES)[number];
 
+export const CALENDAR_GUEST_STATUSES = ['accepted', 'declined', 'tentative', 'pending'] as const;
+export type CalendarGuestStatus = (typeof CALENDAR_GUEST_STATUSES)[number];
+
+export type CalendarGuest = Readonly<{
+  name: string;
+  status: CalendarGuestStatus;
+  isOrganizer: boolean;
+  isYou: boolean;
+}>;
+
+export type CalendarGuestPhoto = Readonly<{
+  name: string;
+  photo: string;
+}>;
+
+export type CalendarGuestPhotosRequest = Readonly<{
+  sourceId: CalendarSourceId;
+  eventId: string;
+  start: number;
+  end: number;
+}>;
+
 export type CalendarSource = Readonly<{
   id: CalendarSourceId;
   kind: CalendarSourceKind;
@@ -88,7 +110,7 @@ export type CalendarEvent = Readonly<{
   location: string | null;
   callLink: string | null;
   isCallLinkTrusted: boolean;
-  attendees: ReadonlyArray<string>;
+  attendees: ReadonlyArray<CalendarGuest>;
   status: CalendarEventStatus;
   isBusyOnly: boolean;
 }>;

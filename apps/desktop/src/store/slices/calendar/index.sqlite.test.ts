@@ -52,7 +52,10 @@ const STANDUP: CalendarEvent = {
   location: 'Room Cascadia',
   callLink: 'https://meet.google.com/abc-defg-hij',
   isCallLinkTrusted: true,
-  attendees: ['Teo', 'Mara'],
+  attendees: [
+    { name: 'Teo', status: 'accepted', isOrganizer: false, isYou: false },
+    { name: 'Mara', status: 'pending', isOrganizer: false, isYou: false },
+  ],
   status: 'confirmed',
   isBusyOnly: false,
 };

@@ -70,9 +70,7 @@ export const CalendarEventDetail = ({ event, row, roles, needsYou, now, onClose 
       {kind === 'event' && isCallSoon && needsYou.length > 0 ? (
         <BeforeCallBlock sessions={needsYou} />
       ) : null}
-      {kind === 'event' && event.attendees.length > 0 ? (
-        <EventPeople people={event.attendees} />
-      ) : null}
+      {kind === 'event' && event.attendees.length > 0 ? <EventPeople event={event} /> : null}
       {kind === 'event' ? <EventMeetingRow event={event} /> : null}
     </div>
   );
