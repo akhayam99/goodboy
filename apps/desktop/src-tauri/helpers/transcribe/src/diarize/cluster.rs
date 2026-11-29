@@ -118,7 +118,9 @@ fn merged(spans: Vec<Turn>) -> Vec<Turn> {
     let mut turns: Vec<Turn> = Vec::new();
     for span in spans {
         match turns.last_mut() {
-            Some(last) if last.speaker == span.speaker => last.end_ms = last.end_ms.max(span.end_ms),
+            Some(last) if last.speaker == span.speaker => {
+                last.end_ms = last.end_ms.max(span.end_ms)
+            }
             _ => turns.push(span),
         }
     }
@@ -145,7 +147,9 @@ fn neighbour_of(turns: &[Turn], index: usize) -> usize {
 fn absorb_short(turns: Vec<Turn>) -> Vec<Turn> {
     let mut current = turns;
     loop {
-        let short = current.iter().position(|turn| length_of(turn) < MIN_TURN_MS);
+        let short = current
+            .iter()
+            .position(|turn| length_of(turn) < MIN_TURN_MS);
         let Some(index) = short else {
             return current;
         };
@@ -186,7 +190,11 @@ pub fn turns_of(voices: &[Voice]) -> Result<Vec<Turn>, ClusterError> {
         })
         .collect();
     let turns = absorb_short(merged(spans));
-    let speakers = turns.iter().map(|turn| turn.speaker).max().map_or(0, |top| top + 1);
+    let speakers = turns
+        .iter()
+        .map(|turn| turn.speaker)
+        .max()
+        .map_or(0, |top| top + 1);
     if speakers < 2 {
         return Err(ClusterError::OneVoice);
     }

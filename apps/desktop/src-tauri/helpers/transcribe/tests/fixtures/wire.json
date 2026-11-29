@@ -9,6 +9,8 @@
       "language": "auto",
       "sample_count": 480000
     },
+    { "kind": "load_speaker", "id": 5, "model_path": "/models/voxceleb_resnet34.onnx" },
+    { "kind": "turns", "id": 6 },
     { "kind": "ping", "id": 3 },
     { "kind": "shutdown", "id": 4 }
   ],
@@ -19,6 +21,15 @@
       "id": 2,
       "language": "it",
       "utterances": [{ "start_ms": 120, "end_ms": 2400, "text": "Ciao a tutti da Harborline" }]
+    },
+    { "kind": "speaker_loaded", "id": 5, "model": "voxceleb_resnet34.onnx" },
+    {
+      "kind": "turns",
+      "id": 6,
+      "turns": [
+        { "start_ms": 0, "end_ms": 21000, "speaker": 0 },
+        { "start_ms": 21000, "end_ms": 40000, "speaker": 1 }
+      ]
     },
     { "kind": "pong", "id": 3 },
     { "kind": "failed", "id": 5, "reason": "bad_model", "message": "the model file is truncated" }

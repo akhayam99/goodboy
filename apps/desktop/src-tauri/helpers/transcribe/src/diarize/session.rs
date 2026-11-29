@@ -10,6 +10,12 @@ pub trait Embedder {
     fn embed(&self, samples: &[f32]) -> Result<Vec<f32>, EmbedError>;
 }
 
+impl<E: Embedder + ?Sized> Embedder for std::rc::Rc<E> {
+    fn embed(&self, samples: &[f32]) -> Result<Vec<f32>, EmbedError> {
+        (**self).embed(samples)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SessionError {
     Cluster(ClusterError),
