@@ -212,6 +212,9 @@ describe('the transcript helpers', () => {
     expect(speakerLabelOf({ line: MIC_LINE, names })).toBe('You');
     expect(speakerLabelOf({ line: NAMED_LINE, names })).toBe('Ada');
     expect(speakerLabelOf({ line: BLANK_LINE, names })).toBe('Call');
+    expect(speakerLabelOf({ line: { ...NAMED_LINE, speakerKey: 'B' }, names: new Map() })).toBe(
+      'Speaker B',
+    );
   });
 
   it('counts words once, ignoring blanks and padding', () => {
@@ -235,7 +238,7 @@ describe('the transcript helpers', () => {
     expect(markdown).toContain('# Harborline weekly sync');
     expect(markdown).toContain('## Notes\n\n- Ask Teo');
     expect(markdown).toContain('[00:00] You: Is ledger-core ready');
-    expect(markdown).toContain('[01:05] Call:   Ship on Friday ');
+    expect(markdown).toContain('[01:05] Speaker s1:   Ship on Friday ');
     expect(markdown.endsWith('\n')).toBe(true);
   });
 });
