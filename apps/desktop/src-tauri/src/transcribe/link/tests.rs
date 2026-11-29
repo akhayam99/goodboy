@@ -1,0 +1,112 @@
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use super::{HelperLauncher, LinkError, ProcessLauncher};
+use crate::meeting_recorder::capture::Channel;
+use crate::meeting_recorder::engine::AudioWindow;
+use crate::proc::engine_helper::HelperCommand;
+use crate::transcribe::wire::FailureReason;
+
+const FAKE_HELPER: &str = r#"
+binmode STDIN; binmode STDOUT; $| = 1;
+sub rd { my $n = shift; my $b = ''; while (length($b) < $n) { my $r = read(STDIN, $b, $n - length($b), length($b)); return undef unless $r; } return $b; }
+sub reply { my $j = shift; print STDOUT pack('V', length($j)) . $j; }
+while (defined(my $h = rd(4))) {
+  my $json = rd(unpack('V', $h));
+  my ($id) = $json =~ /"id":(\d+)/;
+  if ($json =~ /"kind":"load"/) {
+    if ($json =~ /corrupt/) { reply(qq({"kind":"failed","id":$id,"reason":"bad_model","message":"the model is truncated"})); }
+    else { reply(qq({"kind":"loaded","id":$id,"model":"ggml-fake.bin"})); }
+  } elsif ($json =~ /"kind":"transcribe"/) {
+    my ($n) = $json =~ /"sample_count":(\d+)/;
+    rd($n * 4);
+    if ($json =~ /"language":"crash"/) { exit 3; }
+    if ($json =~ /"language":"hang"/) { sleep 30; }
+    reply(qq({"kind":"utterances","id":$id,"language":"it","utterances":[{"start_ms":0,"end_ms":500,"text":"ciao da Harborline"}]}));
+  }
+}
+"#;
+
+fn launcher() -> ProcessLauncher {
+    ProcessLauncher::new(HelperCommand {
+        program: PathBuf::from("/usr/bin/perl"),
+        args: vec!["-e".to_string(), FAKE_HELPER.to_string()],
+    })
+    .with_timeouts(Duration::from_millis(600), Duration::from_secs(10))
+}
+
+fn window() -> AudioWindow {
+    AudioWindow {
+        channel: Channel::Mic,
+        start_ms: 0,
+        samples: vec![0.1; 1_600],
+    }
+}
+
+#[test]
+fn a_loaded_helper_answers_a_window_with_its_utterances() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let reply = link.transcribe(&window(), "it").expect("transcribe");
+    assert_eq!(reply.language.as_deref(), Some("it"));
+    assert_eq!(reply.utterances.len(), 1);
+    assert_eq!(reply.utterances[0].text, "ciao da Harborline");
+}
+
+#[test]
+fn several_windows_in_a_row_keep_their_own_answers() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    for _ in 0..3 {
+        let reply = link.transcribe(&window(), "it").expect("transcribe");
+        assert_eq!(reply.utterances.len(), 1);
+    }
+}
+
+#[test]
+fn a_damaged_model_is_refused_with_its_reason() {
+    let mut link = launcher().launch().expect("launch");
+    let error = link
+        .load(Path::new("/models/corrupt.bin"))
+        .expect_err("refused");
+    assert_eq!(
+        error,
+        LinkError::Refused {
+            reason: FailureReason::BadModel,
+            message: "the model is truncated".to_string()
+        }
+    );
+}
+
+#[test]
+fn a_helper_that_dies_mid_window_reports_gone() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let error = link.transcribe(&window(), "crash").expect_err("gone");
+    assert!(matches!(error, LinkError::Gone(_)));
+}
+
+#[test]
+fn a_helper_that_stops_answering_is_stopped_and_reported_gone() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let error = link.transcribe(&window(), "hang").expect_err("gone");
+    assert!(matches!(error, LinkError::Gone(_)));
+    let later = link.transcribe(&window(), "it").expect_err("stays gone");
+    assert!(matches!(later, LinkError::Gone(_)));
+}
+
+#[test]
+fn a_missing_helper_program_is_gone_and_not_present() {
+    let missing = ProcessLauncher::new(HelperCommand {
+        program: PathBuf::from("/nonexistent/goodboy-transcribe"),
+        args: Vec::new(),
+    });
+    assert!(!missing.is_present());
+    assert!(matches!(missing.launch(), Err(LinkError::Gone(_))));
+}
+
+#[test]
+fn a_present_helper_program_is_reported_present() {
+    assert!(launcher().is_present());
+}

@@ -82,6 +82,14 @@ fn part_path(dir: &Path, spec: &ModelSpec) -> PathBuf {
     dir.join(format!("{}{PART_SUFFIX}", spec.file_name))
 }
 
+pub(crate) fn length_of_part(dir: &Path, spec: &ModelSpec) -> u64 {
+    length_of(&part_path(dir, spec))
+}
+
+pub(crate) fn discard_part(dir: &Path, spec: &ModelSpec) {
+    discard(&part_path(dir, spec));
+}
+
 fn digest_of(path: &Path) -> Result<String, DownloadError> {
     let mut file = File::open(path).map_err(io_error)?;
     let mut hasher = Sha256::new();

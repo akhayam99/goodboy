@@ -1,0 +1,10 @@
+{
+  "model": "large-v3-turbo",
+  "fileName": "ggml-large-v3-turbo-q5_0.bin",
+  "url": "https://github.com/akhayam99/goodboy/releases/download/models-whisper-v1/ggml-large-v3-turbo-q5_0.bin",
+  "sha256": "",
+  "sizeBytes": 0,
+  "licenseFileName": "LICENSE-whisper-model.txt",
+  "licenseUrl": "https://github.com/akhayam99/goodboy/releases/download/models-whisper-v1/LICENSE-whisper-model.txt",
+  "isPublished": false
+}

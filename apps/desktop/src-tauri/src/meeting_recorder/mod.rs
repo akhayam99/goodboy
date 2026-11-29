@@ -2,9 +2,8 @@
 mod call_audio;
 pub(crate) mod capture;
 pub(crate) mod commands;
-#[cfg_attr(not(test), allow(dead_code))]
-mod download;
-mod engine;
+pub(crate) mod download;
+pub(crate) mod engine;
 mod error;
 mod events;
 mod failures;
@@ -37,10 +36,13 @@ fn platform_backend() -> Arc<dyn capture::CaptureBackend> {
     }
 }
 
-pub(crate) fn start_recorder(app: &AppHandle) -> Recorder {
+pub(crate) fn start_recorder(
+    app: &AppHandle,
+    engine: Arc<dyn engine::TranscriptionEngine>,
+) -> Recorder {
     let recorder = Recorder::new(
         platform_backend(),
-        Arc::new(engine::UnavailableEngine),
+        engine,
         Arc::new(transcript::MemoryTranscript::default()),
         Arc::new(events::TauriEvents(app.clone())),
     );
