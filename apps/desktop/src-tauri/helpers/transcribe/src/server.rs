@@ -1,8 +1,13 @@
 use std::io::{self, Read, Write};
 use std::path::Path;
+use std::rc::Rc;
 
+use crate::diarize::listener::{Listener, ListenerFault};
+use crate::diarize::session::Embedder;
 use crate::pipeline::{Decoder, Output, Pipeline, Window};
-use crate::protocol::{read_request, write_response, FailureReason, Request, Response};
+use crate::protocol::{
+    read_request, write_response, Channel, FailureReason, Request, Response, SpeakerTurn,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
@@ -23,11 +28,19 @@ pub trait Backend {
     fn load(&mut self, model_path: &str) -> Result<String, Failure>;
 
     fn transcribe(&mut self, window: Window) -> Result<Output, Failure>;
+
+    fn load_speaker(&mut self, model_path: &str) -> Result<String, Failure>;
+
+    fn turns(&mut self) -> Result<Vec<SpeakerTurn>, Failure>;
 }
+
+pub type SpeakerLoader = Box<dyn Fn(&str) -> Result<Rc<dyn Embedder>, Failure>>;
 
 pub struct PipelineBackend<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> {
     load: Load,
     pipeline: Option<Pipeline<D>>,
+    load_embedder: Option<SpeakerLoader>,
+    listener: Option<Listener>,
 }
 
 impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> PipelineBackend<D, Load> {
@@ -35,8 +48,21 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> PipelineBackend<D, Load> 
         PipelineBackend {
             load,
             pipeline: None,
+            load_embedder: None,
+            listener: None,
         }
     }
+
+    pub fn with_speaker(mut self, loader: SpeakerLoader) -> Self {
+        self.load_embedder = Some(loader);
+        self
+    }
+}
+
+fn name_of(model_path: &str) -> String {
+    Path::new(model_path)
+        .file_name()
+        .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
 }
 
 impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBackend<D, Load> {
@@ -44,10 +70,7 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
         self.pipeline = None;
         let decoder = (self.load)(model_path)?;
         self.pipeline = Some(Pipeline::new(decoder));
-        let name = Path::new(model_path)
-            .file_name()
-            .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-        Ok(name)
+        Ok(name_of(model_path))
     }
 
     fn transcribe(&mut self, window: Window) -> Result<Output, Failure> {
@@ -57,9 +80,42 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
                 "no model is loaded yet",
             ));
         };
-        pipeline
+        let heard = match (&self.listener, window.channel) {
+            (Some(_), Channel::System) => Some((window.start_ms, window.samples.clone())),
+            _ => None,
+        };
+        let output = pipeline
             .run(window)
-            .map_err(|message| Failure::new(FailureReason::Decode, &message))
+            .map_err(|message| Failure::new(FailureReason::Decode, &message))?;
+        if let (Some(listener), Some((start_ms, samples))) = (self.listener.as_mut(), heard) {
+            listener.hear(start_ms, &samples, &output.utterances);
+        }
+        Ok(output)
+    }
+
+    fn load_speaker(&mut self, model_path: &str) -> Result<String, Failure> {
+        self.listener = None;
+        let Some(loader) = self.load_embedder.as_ref() else {
+            return Err(Failure::new(
+                FailureReason::Unsupported,
+                "this helper was built without the speaker model",
+            ));
+        };
+        let embedder = loader(model_path)?;
+        self.listener = Some(Listener::new(embedder));
+        Ok(name_of(model_path))
+    }
+
+    fn turns(&mut self) -> Result<Vec<SpeakerTurn>, Failure> {
+        let Some(listener) = self.listener.as_mut() else {
+            return Err(Failure::new(
+                FailureReason::NotLoaded,
+                "no speaker model is loaded yet",
+            ));
+        };
+        listener.turns().map_err(|fault| match fault {
+            ListenerFault::Embed(message) => Failure::new(FailureReason::Decode, &message),
+        })
     }
 }
 
@@ -99,6 +155,14 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
                 Err(failure) => failed(id, failure),
             }
         }
+        Request::LoadSpeaker { id, model_path } => match backend.load_speaker(&model_path) {
+            Ok(model) => Response::SpeakerLoaded { id, model },
+            Err(failure) => failed(id, failure),
+        },
+        Request::Turns { id } => match backend.turns() {
+            Ok(turns) => Response::Turns { id, turns },
+            Err(failure) => failed(id, failure),
+        },
         Request::Ping { id } | Request::Shutdown { id } => Response::Pong { id },
     }
 }
@@ -280,6 +344,189 @@ mod tests {
         );
         assert!(matches!(
             responses[2],
+            Response::Failed {
+                reason: FailureReason::NotLoaded,
+                ..
+            }
+        ));
+    }
+
+    struct ByPeak;
+
+    impl Embedder for ByPeak {
+        fn embed(&self, samples: &[f32]) -> Result<Vec<f32>, crate::diarize::session::EmbedError> {
+            let peak = samples
+                .iter()
+                .fold(0.0_f32, |top, value| top.max(value.abs()));
+            if peak > 0.2 {
+                return Ok(vec![1.0, 0.0]);
+            }
+            Ok(vec![0.0, 1.0])
+        }
+    }
+
+    struct Numbered {
+        said: usize,
+    }
+
+    impl Decoder for Numbered {
+        fn decode(&mut self, samples: &[f32], _: &str) -> Result<crate::pipeline::Decoded, String> {
+            self.said += 1;
+            Ok(crate::pipeline::Decoded {
+                language: Some("en".to_string()),
+                segments: vec![crate::pipeline::DecodedSegment {
+                    start_ms: 0,
+                    end_ms: samples.len() as u64 / 16,
+                    text: format!("line number {} from Harborline", self.said),
+                    no_speech: 0.0,
+                }],
+            })
+        }
+    }
+
+    fn speaker_backend() -> impl Backend {
+        PipelineBackend::new(|_: &str| Ok(Numbered { said: 0 }))
+            .with_speaker(Box::new(|_: &str| Ok(Rc::new(ByPeak) as Rc<dyn Embedder>)))
+    }
+
+    fn call_window(id: u64, channel: Channel, start_ms: u64, level: f32) -> (Request, Vec<f32>) {
+        let samples: Vec<f32> = [silence(1.0), tone(3.0, level), silence(1.0)]
+            .into_iter()
+            .flatten()
+            .collect();
+        let request = Request::Transcribe {
+            id,
+            channel,
+            start_ms,
+            language: "en".to_string(),
+            sample_count: samples.len() as u32,
+        };
+        (request, samples)
+    }
+
+    fn load_both() -> Vec<(Request, Vec<f32>)> {
+        vec![
+            (
+                Request::Load {
+                    id: 1,
+                    model_path: "/m/ggml.bin".to_string(),
+                },
+                Vec::new(),
+            ),
+            (
+                Request::LoadSpeaker {
+                    id: 2,
+                    model_path: "/m/voxceleb_resnet34.onnx".to_string(),
+                },
+                Vec::new(),
+            ),
+        ]
+    }
+
+    #[test]
+    fn system_windows_are_heard_and_the_turns_come_back_on_request() {
+        let mut requests = load_both();
+        for (index, level) in [0.5, 0.1, 0.5, 0.1, 0.5].into_iter().enumerate() {
+            requests.push(call_window(
+                10 + index as u64,
+                Channel::System,
+                index as u64 * 20_000,
+                level,
+            ));
+        }
+        requests.push((Request::Turns { id: 99 }, Vec::new()));
+        let responses = run(&requests, &mut speaker_backend());
+        assert_eq!(
+            responses[1],
+            Response::SpeakerLoaded {
+                id: 2,
+                model: "voxceleb_resnet34.onnx".to_string()
+            }
+        );
+        match responses.last() {
+            Some(Response::Turns { id: 99, turns }) => {
+                let speakers: Vec<u8> = turns.iter().map(|turn| turn.speaker).collect();
+                assert_eq!(speakers, [0, 1, 0, 1, 0]);
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_microphone_is_never_embedded() {
+        let mut requests = load_both();
+        for index in 0..5_u64 {
+            requests.push(call_window(10 + index, Channel::Mic, index * 20_000, 0.5));
+        }
+        requests.push((Request::Turns { id: 99 }, Vec::new()));
+        let responses = run(&requests, &mut speaker_backend());
+        assert_eq!(
+            responses.last(),
+            Some(&Response::Turns {
+                id: 99,
+                turns: Vec::new()
+            })
+        );
+    }
+
+    #[test]
+    fn turns_before_a_speaker_load_are_refused() {
+        let responses = run(
+            &[(Request::Turns { id: 1 }, Vec::new())],
+            &mut speaker_backend(),
+        );
+        assert!(matches!(
+            responses[0],
+            Response::Failed {
+                reason: FailureReason::NotLoaded,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn a_helper_without_the_speaker_model_says_unsupported() {
+        let responses = run(
+            &[(
+                Request::LoadSpeaker {
+                    id: 1,
+                    model_path: "/m/x.onnx".to_string(),
+                },
+                Vec::new(),
+            )],
+            &mut fake_backend(),
+        );
+        assert!(matches!(
+            responses[0],
+            Response::Failed {
+                reason: FailureReason::Unsupported,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn a_failed_speaker_load_leaves_the_engine_working_and_the_speakers_off() {
+        let mut backend =
+            PipelineBackend::new(|_: &str| Ok(ScriptedDecoder::saying("hello from Northwind")))
+                .with_speaker(Box::new(|_: &str| {
+                    Err(Failure::new(FailureReason::BadModel, "not an onnx file"))
+                }));
+        let samples = speech();
+        let mut requests = load_both();
+        requests.push((transcribe_request(3, &samples), samples));
+        requests.push((Request::Turns { id: 4 }, Vec::new()));
+        let responses = run(&requests, &mut backend);
+        assert!(matches!(
+            responses[1],
+            Response::Failed {
+                reason: FailureReason::BadModel,
+                ..
+            }
+        ));
+        assert!(matches!(responses[2], Response::Utterances { .. }));
+        assert!(matches!(
+            responses[3],
             Response::Failed {
                 reason: FailureReason::NotLoaded,
                 ..

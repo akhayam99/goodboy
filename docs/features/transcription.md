@@ -6,6 +6,8 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 Goodboy downloads the speech model once, in the background, the first time it starts after the install. You click nothing and nothing asks you. The model lives in your Goodboy folder and not in the app, so updates stay small.
 
+A second model, about 27 MB, comes down the same way. It tells the voices on a call apart. Without it the call stays **Call**.
+
 A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far.
 
 A download that stops picks up where it left off. After three tries the line says what went wrong and offers **Retry download**. When the disk is too full, the line says so before anything is fetched.
@@ -16,7 +18,7 @@ Goodboy checks the model against a fixed checksum after the download and again b
 
 The engine runs on this Mac, in a separate process, so a crash in it never ends a recording. If it stops, Goodboy starts it again and decodes the window of speech it was on. If it stops twice in a row, that window is skipped and the recording goes on.
 
-The call is never sent anywhere to be turned into text. The only network call is the one model download.
+The call is never sent anywhere to be turned into text. The only network calls are the two model downloads.
 
 ### What it writes
 
@@ -25,6 +27,16 @@ Your microphone and the call are decoded apart, in windows of 30 seconds. Inside
 When the call comes out of your speakers and your microphone hears it, the echo is not written a second time. Your own voice over the call is still written.
 
 The language is found from the first words of the meeting and kept until the next one.
+
+### Who said what
+
+When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on. The match runs once the call is over, so the labels show a moment after you stop. Your own microphone is always **You**. If the match fails or the call is too short, the lines stay **Call**. A call you paused and resumed stays **Call**.
+
+Every such label is marked automatic on the meeting page and in the copied Markdown, because the match can be wrong. Voices are compared in memory during one run and thrown away. Nothing about a voice is stored.
+
+A line that holds two voices is split where the speaker changes. Each part takes its words in proportion to its time.
+
+Click a label and choose **Name this speaker**. The picker lists the people invited to the event, with **Someone else** to type a name. **Undo** puts the earlier label back. A name belongs to one meeting only.
 
 ### Where it works
 
@@ -50,4 +62,13 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The language: `transcribe_set_language` takes `auto` or a two letter code. With `auto`, the first span decides. A window that starts at or before the last one of its channel begins a new meeting, and `pipeline.rs` forgets the language.
 - The bundle: `tauri.conf.json` copies `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. `release.yml` builds it per slice, joins the slices with `lipo` and signs it before `tauri-action` runs.
 - A local build: `tauri build` needs the helper built first. In a debug build `GOODBOY_TRANSCRIBE_HELPER` names the helper to use.
+- The voices: `helpers/transcribe/src/diarize/session.rs` keeps one `Voice` per span of call audio for one run and zeroes it on drop. `cluster.rs` joins voices at a cosine similarity of 0.6, allows 8 speakers, needs 4 voices and 60 seconds of call, and folds a turn under 1.5 seconds into its neighbour. The `Embedder` trait is the seam for the embedding model.
+- The voice model: `src-tauri/src/transcribe/speaker-model-manifest.json` pins WeSpeaker `voxceleb_resnet34.onnx` (26,534,127 bytes, SHA-256 from the Hugging Face file listing). A second `ModelManager` downloads it into `models/transcribe-speaker`, begins at launch next to the speech model, and only logs a failure. No window shows it. `isPublished` stays `false` until the owner mirrors the file to the `models-speaker-v1` release and confirms the licence. The model reads `unpublished` and every call line stays `Call`.
+- The embedder: `diarize/fbank.rs` computes 80 bin Kaldi style log mel features (25 ms Hamming frames every 10 ms, pre-emphasis 0.97, 20 Hz floor, then mean removal). `diarize/embed.rs` runs 200 frame chunks, up to 3 per utterance, through `tract-onnx` (pure Rust, behind the `speaker` feature that `whisper` turns on). The unit tests run a real ONNX graph; the real model is not in CI.
+- The listener: `diarize/listener.rs` embeds each call (system) utterance in memory as `server.rs` decodes it. Requests `load_speaker` and `turns` are in `protocol.rs` and `wire.rs`. `turns` clusters, answers and forgets. A clock that restarts inside one call (a resume) makes the helper answer no turns, so a shifted timeline never labels a line.
+- The hook: `TranscriptionEngine::call_ended` is called by `Recorder::stop`. `speakers.rs` wraps the engine, runs `match_speakers` on a thread after the stop and emits `transcribe-speakers` when lines were labelled; `useMeetingPageRefresh` reads the open meeting again on it. The meeting key is passed as the capture id. `match_speakers` also refuses turns that start more than 5 seconds before the first call line.
+- Spike C: `helpers/transcribe/tests/synthetic_voices.rs` clusters generated voices with a stand-in embedder. It proves the plumbing and the clustering rules, not accuracy on real speech. Measures are in `helpers/transcribe/DEPENDENCIES.md`.
+- The alignment: `src-tauri/src/transcribe/diarize.rs` cuts a call line at every speaker turn edge and fills gaps from the last known speaker. It folds runs under 1.5 seconds. It then labels the line by majority, or splits it when the line has 4 words or more.
+- The writer: `speaker_store.rs` is the only writer of `speaker_key` on segments. It checks the capture is `stopped` inside the transaction, so a run that ends after the meeting was deleted writes nothing. A split rewrites the capture with unique ids and a gapless `seq`.
+- The names: `nameMeetingSpeaker` in the meetings slice writes `meeting_speakers` after checking the meeting still exists. The picker is `components/transcript/SpeakerName.tsx` and `SpeakerPicker.tsx`; the invite list comes from `speakerInviteesOf` and is empty when the event is not loaded.
 - The measures and the licences: `helpers/transcribe/DEPENDENCIES.md`.

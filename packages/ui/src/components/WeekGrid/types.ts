@@ -39,3 +39,7 @@ export type WeekGridSelectParams = {
   readonly key: string;
   readonly anchor: HTMLElement;
 };
+
+export type WeekGridMarksParams = {
+  readonly blockKey: string;
+};

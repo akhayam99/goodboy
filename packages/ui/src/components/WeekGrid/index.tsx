@@ -1,8 +1,13 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CAL_GUTTER_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { ScrollFade } from '../ScrollFade';
 import { columnsOf } from './columnsOf';
-import type { WeekGridDay, WeekGridMoreParams, WeekGridSelectParams } from './types';
+import type {
+  WeekGridDay,
+  WeekGridMarksParams,
+  WeekGridMoreParams,
+  WeekGridSelectParams,
+} from './types';
 import { WeekGridDayColumn } from './WeekGridDayColumn';
 import { WeekGridHead } from './WeekGridHead';
 
@@ -21,6 +26,7 @@ type Props = {
   readonly selectedKey?: string | null;
   readonly onSelect?: (params: WeekGridSelectParams) => void;
   readonly onMore?: (params: WeekGridMoreParams) => void;
+  readonly renderMarks?: (params: WeekGridMarksParams) => ReactNode;
 };
 
 const HOUR_MINUTES = 60;
@@ -46,6 +52,7 @@ export const WeekGrid = ({
   selectedKey = null,
   onSelect,
   onMore,
+  renderMarks,
 }: Props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const firstHour = Math.floor(fromMinute / HOUR_MINUTES);
@@ -122,6 +129,7 @@ export const WeekGrid = ({
               selectedKey={selectedKey}
               onSelect={onSelect ?? null}
               onMore={onMore ?? null}
+              renderMarks={renderMarks ?? null}
             />
           ))}
         </div>

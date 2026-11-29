@@ -175,6 +175,40 @@ describe('WeekGrid', () => {
     expect(screen.getByRole('img', { name: '09:00 Harborline planning' })).toBeTruthy();
   });
 
+  it('draws the marks a caller gives for a block, on a one line and a two line block', () => {
+    const { container } = render(
+      <WeekGrid
+        {...PROPS}
+        renderMarks={({ blockKey }) =>
+          blockKey === 'planning' || blockKey === 'busy' ? (
+            <span data-test-mark={blockKey}>mark</span>
+          ) : null
+        }
+      />,
+    );
+
+    const planning = container.querySelector('[data-week-block="planning"]');
+    const busy = container.querySelector('[data-week-block="busy"]');
+    const other = container.querySelector('[data-week-block="sync-a"]');
+    expect(
+      planning?.querySelector('[data-week-block-marks] [data-test-mark="planning"]'),
+    ).not.toBeNull();
+    expect(busy?.querySelector('[data-week-block-marks] [data-test-mark="busy"]')).not.toBeNull();
+    expect(other?.querySelector('[data-week-block-marks]')).toBeNull();
+  });
+
+  it('lets a block drop its marks when it is under 60 pixels wide', () => {
+    const { container } = render(
+      <WeekGrid {...PROPS} renderMarks={({ blockKey }) => <span>{blockKey}</span>} />,
+    );
+
+    const marks = container.querySelector('[data-week-block="planning"] [data-week-block-marks]');
+    expect(marks?.className).toContain('@max-[60px]:hidden');
+    expect(container.querySelector('[data-week-block="planning"]')?.className).toContain(
+      '@container',
+    );
+  });
+
   it('scrolls the viewport to the minute it is given, again when the key changes', () => {
     const { container, rerender } = render(<WeekGrid {...PROPS} scrollToMinute={540} />);
     const viewport = container.querySelector<HTMLElement>('.overflow-y-auto');

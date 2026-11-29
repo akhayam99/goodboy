@@ -2,6 +2,7 @@ import {
   brandId,
   type AgentId,
   type IsoDateTime,
+  type MeetingId,
   type MountId,
   type ProviderId,
   type SessionAttentionReason,
@@ -32,6 +33,7 @@ export type NotificationKind =
   | 'provider-cli-updated'
   | 'orphan-worktrees'
   | 'storage-reclaimable'
+  | 'meeting-transcript-expiring'
   | 'error';
 
 type NotificationPlaceReason = SessionAttentionReason | 'pr-opened' | 'history-stopped';
@@ -65,6 +67,7 @@ export type NotificationAction =
       readonly filter?: 'review' | 'in-use' | 'kept';
       readonly workspaceId?: WorkspaceId;
     }
+  | { readonly kind: 'open-meeting'; readonly meetingId: MeetingId }
   | { readonly kind: 'retry-publication'; readonly sessionId: SessionId }
   | { readonly kind: 'retry-update' }
   | { readonly kind: 'retry-notification-scope'; readonly scope: 'workspace' | 'all' }
@@ -131,6 +134,7 @@ const NOTIFICATION_ACTION_KINDS = {
   'open-budget': true,
   'open-orphan-worktrees': true,
   'open-storage': true,
+  'open-meeting': true,
   'retry-publication': true,
   'retry-update': true,
   'retry-notification-scope': true,

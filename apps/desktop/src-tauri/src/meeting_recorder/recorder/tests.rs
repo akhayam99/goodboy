@@ -367,6 +367,25 @@ fn discard_of_another_meeting_leaves_the_live_one_alone() {
 }
 
 #[test]
+fn stopping_a_live_call_tells_the_engine_once_after_the_tail_is_stored() {
+    let harness = recording();
+    harness.backend.speak(Channel::System, WINDOW + 600);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.engine.ended(), vec![KEY.to_string()]);
+    assert_eq!(harness.store.count(KEY), 2);
+    harness.recorder.stop(KEY).expect("answers");
+    assert_eq!(harness.engine.ended().len(), 1);
+}
+
+#[test]
+fn cancelling_the_consent_step_does_not_tell_the_engine() {
+    let harness = harness();
+    harness.recorder.start(KEY, false).expect("asks");
+    harness.recorder.stop(KEY).expect("cancels");
+    assert!(harness.engine.ended().is_empty());
+}
+
+#[test]
 fn stopping_an_idle_recorder_is_not_an_error() {
     let harness = harness();
     let snapshot = harness.recorder.stop(KEY).expect("answers");

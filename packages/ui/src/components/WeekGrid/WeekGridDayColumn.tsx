@@ -1,7 +1,13 @@
 import { cn } from '../../cn';
 import { CAL_HOUR_PX } from '../../calendarGeometry';
 import { blockLayoutOf } from './blockLayoutOf';
-import type { WeekGridDay, WeekGridMoreParams, WeekGridSelectParams } from './types';
+import type { ReactNode } from 'react';
+import type {
+  WeekGridDay,
+  WeekGridMarksParams,
+  WeekGridMoreParams,
+  WeekGridSelectParams,
+} from './types';
 import { WeekGridBlockItem } from './WeekGridBlockItem';
 import { WeekGridMoreChip } from './WeekGridMoreChip';
 
@@ -14,6 +20,7 @@ type Props = {
   readonly selectedKey: string | null;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
   readonly onMore: ((params: WeekGridMoreParams) => void) | null;
+  readonly renderMarks: ((params: WeekGridMarksParams) => ReactNode) | null;
 };
 
 const HOUR_MINUTES = 60;
@@ -32,6 +39,7 @@ export const WeekGridDayColumn = ({
   selectedKey,
   onSelect,
   onMore,
+  renderMarks,
 }: Props) => {
   const layout = blockLayoutOf({ blocks: day.blocks, columnWidth, lanesMax });
   const nowTop =
@@ -62,6 +70,7 @@ export const WeekGridDayColumn = ({
               fromMinute={fromMinute}
               isSelected={selectedKey === block.key}
               onSelect={onSelect}
+              marks={renderMarks === null ? null : renderMarks({ blockKey: block.key })}
             />
           );
         })}

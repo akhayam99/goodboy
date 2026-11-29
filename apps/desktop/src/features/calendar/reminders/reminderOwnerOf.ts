@@ -1,4 +1,4 @@
-import type { Reminder } from '@goodboy/types';
+import type { ReminderEntry } from '@goodboy/types';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import type { Place } from '../../../store/slices/navigation/types';
 import type { AppState } from '../../../store/types';
@@ -9,14 +9,14 @@ import { eventTitleOf } from '../eventTitleOf';
 import { pullRequestOfReminderId } from './pullRequestOfReminderId';
 
 export type ReminderOwner = Readonly<{
-  reminder: Reminder;
+  reminder: ReminderEntry;
   context: string | null;
   place: Place | null;
 }>;
 
 type Params = {
   readonly state: Pick<AppState, 'sessions' | 'archivedSessions' | 'calendarDay' | 'calendarRoles'>;
-  readonly reminder: Reminder;
+  readonly reminder: ReminderEntry;
 };
 
 type SessionParams = Params & {

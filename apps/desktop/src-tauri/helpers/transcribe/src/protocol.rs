@@ -27,6 +27,13 @@ pub enum Request {
         language: String,
         sample_count: u32,
     },
+    LoadSpeaker {
+        id: u64,
+        model_path: String,
+    },
+    Turns {
+        id: u64,
+    },
     Ping {
         id: u64,
     },
@@ -52,12 +59,27 @@ pub struct Utterance {
     pub text: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpeakerTurn {
+    pub start_ms: u64,
+    pub end_ms: u64,
+    pub speaker: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Response {
     Loaded {
         id: u64,
         model: String,
+    },
+    SpeakerLoaded {
+        id: u64,
+        model: String,
+    },
+    Turns {
+        id: u64,
+        turns: Vec<SpeakerTurn>,
     },
     Utterances {
         id: u64,

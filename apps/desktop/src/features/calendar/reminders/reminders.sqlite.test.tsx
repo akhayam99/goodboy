@@ -12,14 +12,15 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
-import { insertWorkspace, listReminders } from '@goodboy/db';
+import { insertWorkspace, listReminderEntries } from '@goodboy/db';
 import {
   brandId,
+  REMINDER_KINDS,
   type CalendarEvent,
   type CalendarSourceId,
   type IsoDateTime,
   type PullRequestState,
-  type Reminder,
+  type ReminderEntry,
   type ReminderTarget,
   type ReminderTrigger,
   type SessionId,
@@ -122,9 +123,17 @@ type AddParams = {
 };
 
 const add = async ({ text, trigger, dueAt = null, target = null }: AddParams) => {
-  const added = await useAppStore
-    .getState()
-    .addReminder({ workspaceId, text, trigger, dueAt, target });
+  const added = await useAppStore.getState().addCaptureEntry({
+    workspaceId,
+    kind: 'reminder',
+    text,
+    trigger,
+    dueAt,
+    target,
+    meeting: null,
+    repoPath: null,
+    isUndoable: false,
+  });
   if (!added.isOk) {
     throw new Error('reminder not added');
   }
@@ -136,8 +145,8 @@ const PR_TARGET: ReminderTarget = {
   id: pullRequestReminderIdOf({ sessionId: SESSION, mountId: null, prNumber: PR_NUMBER }),
 };
 
-const stored = async (): Promise<ReadonlyArray<Reminder>> =>
-  listReminders({ db: storySqlite(), workspaceId, doneSince: 0 });
+const stored = async (): Promise<ReadonlyArray<ReminderEntry>> =>
+  listReminderEntries({ db: storySqlite(), workspaceId, kinds: REMINDER_KINDS, doneSince: 0 });
 
 const countFires = () => {
   const db = storySqlite();
@@ -153,7 +162,7 @@ const countFires = () => {
 };
 
 const dueTexts = () => {
-  const { result } = renderHook(() => useDueReminders({ workspaceId }));
+  const { result } = renderHook(() => useDueReminders({}));
   return result.current.map((reminder) => reminder.text);
 };
 
@@ -166,7 +175,7 @@ const envOf = (): ActionEnv => ({
   viewing: null,
 });
 
-const reminderTarget = ({ reminder }: { readonly reminder: Reminder }): ObjectTarget => ({
+const reminderTarget = ({ reminder }: { readonly reminder: ReminderEntry }): ObjectTarget => ({
   kind: 'reminder',
   workspaceId,
   reminderId: reminder.id,
@@ -347,7 +356,7 @@ describe('reminders that land in needs you', () => {
       trigger: 'time',
       dueAt: Date.now() - 1000,
     });
-    await useAppStore.getState().markReminderDone({ workspaceId, reminderId: reminder.id });
+    await useAppStore.getState().markCaptureDone({ workspaceId, entryId: reminder.id });
     const db = storySqlite();
     const original = db.select.bind(db);
     let answer: () => void = () => undefined;
@@ -361,7 +370,7 @@ describe('reminders that land in needs you', () => {
       await held;
       return rows;
     });
-    const late = useAppStore.getState().loadReminders({ workspaceId, doneSince: 0 });
+    const late = useAppStore.getState().loadCaptureEntries({ workspaceId, doneSince: 0 });
     await vi.waitFor(() => expect(hasRead).toBe(true));
 
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
@@ -436,7 +445,7 @@ describe('reminders that land in needs you', () => {
     });
     const navigate = vi.spyOn(useAppStore.getState(), 'navigate');
 
-    render(<ReminderNeedsYouCards workspaceId={workspaceId} reminders={[reminder]} />);
+    render(<ReminderNeedsYouCards reminders={[reminder]} />);
     screen.getByText('Settle the duplicate credit');
     screen.getByRole('button', { name: 'Open CI is green on #412, reminder' }).click();
 
@@ -448,7 +457,7 @@ describe('reminders that land in needs you', () => {
     });
   });
 
-  it('falls back to plain text and opens Calendar when the target is gone', async () => {
+  it('falls back to plain text and opens Your list when the target is gone', async () => {
     const reminder = await add({
       text: 'Read the ledger-core plan',
       trigger: 'agent_done',
@@ -456,12 +465,12 @@ describe('reminders that land in needs you', () => {
       target: { kind: 'session', id: 'session-gone' },
     });
 
-    render(<ReminderNeedsYouCards workspaceId={workspaceId} reminders={[reminder]} />);
+    render(<ReminderNeedsYouCards reminders={[reminder]} />);
     expect(document.querySelector('[data-slot="card-context"]')).toBeNull();
     screen.getByRole('button', { name: 'Open Read the ledger-core plan, reminder' }).click();
 
     await vi.waitFor(() =>
-      expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'calendar' }),
+      expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'yourList' }),
     );
   });
 
@@ -480,5 +489,43 @@ describe('reminders that land in needs you', () => {
       (await stored()).map((reminder) => [reminder.text, reminder.trigger, reminder.target]),
     ).toEqual([['CI is green on #412', 'ci_green', PR_TARGET]]);
     expect(entryIds()).not.toContain('pullRequest.remindWhenGreen');
+  });
+});
+
+describe('reminders of every workspace', () => {
+  it('brings a reminder of workspace B to Needs you while only workspace A has a window', async () => {
+    const other = nextWorkspaceId();
+    await insertWorkspace({
+      db: storySqlite(),
+      workspace: buildStoryWorkspace({ id: other, name: 'Northwind', slug: 'northwind' }),
+    });
+    await useAppStore.getState().addCaptureEntry({
+      workspaceId: other,
+      kind: 'reminder',
+      text: 'Send the Northwind notes',
+      trigger: 'time',
+      dueAt: Date.now() - 1000,
+      target: null,
+      meeting: null,
+      repoPath: null,
+      isUndoable: false,
+    });
+    useAppStore.setState({
+      captureEntries: [],
+      workspaces: [
+        buildStoryWorkspace({ id: workspaceId }),
+        buildStoryWorkspace({ id: other, name: 'Northwind', slug: 'northwind' }),
+      ],
+    });
+
+    renderHook(() => useReminderTriggers({}));
+
+    await vi.waitFor(() => expect(dueTexts()).toEqual(['Send the Northwind notes']));
+  });
+
+  it('still lists a due reminder when the system refuses banners', async () => {
+    await add({ text: 'Ping Teo about notify-relay', trigger: 'time', dueAt: Date.now() - 1000 });
+
+    expect(dueTexts()).toEqual(['Ping Teo about notify-relay']);
   });
 });

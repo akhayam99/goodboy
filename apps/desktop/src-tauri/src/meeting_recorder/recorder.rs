@@ -544,6 +544,7 @@ impl Recorder {
         if was_live {
             shared.lock().machine.finish_stop()?;
             shared.publish();
+            shared.engine.call_ended(meeting_key);
         }
         Ok(shared.snapshot())
     }
