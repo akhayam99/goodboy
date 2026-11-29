@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Goodboy listens to the sound of a call only while you record a meeting, so it can write down what the others say on this Mac. It never keeps the audio.</string>
   <key>NSCalendarsFullAccessUsageDescription</key>
   <string>Goodboy shows your meetings and tells you when a call starts. It never changes an event.</string>
   <key>NSCalendarsUsageDescription</key>
