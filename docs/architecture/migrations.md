@@ -67,7 +67,10 @@ migration runs. An empty file (no version, no table) gets no copy.
   runner also reads the older `data.db.pre-m<current>-<timestamp>.bak`
   (`downgradeGuard.ts`).
 - **Retention.** Found by the `data.db.pre-m` prefix and aged by the trailing
-  timestamp; the two newest are kept.
+  timestamp; the two newest are kept. A copy made once meetings are recorded
+  (after m248) holds their transcripts, so a copy outlives a deleted meeting
+  until a newer copy replaces it or `db_remove_migration_snapshot` removes it.
+  `db_wipe` empties the live file only.
 
 These copies are how you roll back a migration that cannot be undone. From m117
 on, 0.1.x builds cannot read the schema
@@ -91,7 +94,9 @@ database was upgraded by a newer Goodboy." It cannot name that version, because
 **Settings › Backup and reset › Danger zone › Delete all data** stops every
 running turn, summary, planner, script and terminal. Then `db_wipe` empties the
 file in one atomic step (`SQLITE_DBCONFIG_RESET_DATABASE` plus `VACUUM`), and
-the chain replays from m001. It never drops tables one by one: that leaves
+the chain replays from m001. Meetings, recordings, transcripts, notes and
+reports (m248) live in that file, so they go with it. The size shown under
+Backup and reset is the size of the file, so it counts them. It never drops tables one by one: that leaves
 views like `live_agents` behind, and the replay's first `ALTER TABLE ... RENAME`
 fails on them ([traps](../traps.md#traps-in-the-toolchain)).
 

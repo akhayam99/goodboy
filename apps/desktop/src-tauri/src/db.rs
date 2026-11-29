@@ -1266,6 +1266,44 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    #[test]
+    fn a_reset_takes_every_meeting_table_and_its_rows_with_it() {
+        let dir = scratch_dir("reset-meetings");
+        let conn = open_connection(&dir.join("data.db")).unwrap();
+        crate::test_support::apply_migrated_schema(&conn);
+        conn.execute_batch(
+            "INSERT INTO meetings
+               (id, event_uid, occurrence_date, title_snapshot, start_at, end_at, created_at, updated_at)
+             VALUES ('mtg-1', 'standup@northwind.example', 1, 'Standup', 1, 2, 1, 1);
+             INSERT INTO meeting_captures (id, meeting_id, state, started_at, created_at, updated_at)
+             VALUES ('cap-1', 'mtg-1', 'stopped', 1, 1, 1);
+             INSERT INTO meeting_segments
+               (id, capture_id, seq, channel, start_ms, end_ms, text, created_at, updated_at)
+             VALUES ('seg-1', 'cap-1', 0, 'call', 0, 900, 'Ship payments-api on Friday', 1, 1);",
+        )
+        .unwrap();
+
+        reset_database(&conn).unwrap();
+
+        assert_eq!(schema_objects(&conn), 0);
+        crate::test_support::apply_migrated_schema(&conn);
+        for table in [
+            "meetings",
+            "meeting_captures",
+            "meeting_segments",
+            "meeting_speakers",
+            "meeting_reports",
+        ] {
+            let rows: i64 = conn
+                .query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                    row.get(0)
+                })
+                .unwrap();
+            assert_eq!(rows, 0, "{table} kept rows after a reset");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     const PARTIAL_REPLAY: &str = "
         CREATE TABLE schema_version (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL);
         CREATE TABLE workspaces (id TEXT PRIMARY KEY, name TEXT NOT NULL);

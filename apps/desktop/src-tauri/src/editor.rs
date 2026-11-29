@@ -491,11 +491,19 @@ const FOLDER_PRIVACY_PANE: &str =
 const CALENDAR_PRIVACY_PANE: &str =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars";
 
+const MICROPHONE_PRIVACY_PANE: &str =
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone";
+
+const SCREEN_RECORDING_PRIVACY_PANE: &str =
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum PrivacyPane {
     FilesAndFolders,
     Calendars,
+    Microphone,
+    ScreenRecording,
 }
 
 #[tauri::command]
@@ -519,6 +527,8 @@ fn privacy_pane(pane: PrivacyPane) -> Result<&'static str, MessageError> {
     match pane {
         PrivacyPane::FilesAndFolders => Ok(FOLDER_PRIVACY_PANE),
         PrivacyPane::Calendars => Ok(CALENDAR_PRIVACY_PANE),
+        PrivacyPane::Microphone => Ok(MICROPHONE_PRIVACY_PANE),
+        PrivacyPane::ScreenRecording => Ok(SCREEN_RECORDING_PRIVACY_PANE),
     }
 }
 
@@ -527,7 +537,8 @@ mod tests {
     use super::{
         chosen_launch, file_args, is_openable_url, privacy_pane, resolve_editor, setting_value,
         BrowserLaunch, KnownBrowser, Platform, PrivacyPane, CALENDAR_PRIVACY_PANE,
-        FOLDER_PRIVACY_PANE, KNOWN_BROWSERS, MAX_URL_LEN, SETTING_BROWSER_APP,
+        FOLDER_PRIVACY_PANE, KNOWN_BROWSERS, MAX_URL_LEN, MICROPHONE_PRIVACY_PANE,
+        SCREEN_RECORDING_PRIVACY_PANE, SETTING_BROWSER_APP,
     };
     use std::path::PathBuf;
 
@@ -708,6 +719,25 @@ mod tests {
         assert_eq!(opened.is_ok(), cfg!(target_os = "macos"));
         if cfg!(target_os = "macos") {
             assert_eq!(opened.ok(), Some(CALENDAR_PRIVACY_PANE));
+        }
+    }
+
+    #[test]
+    fn the_recording_privacy_doors_open_the_microphone_and_screen_recording_panes() {
+        assert!(MICROPHONE_PRIVACY_PANE.ends_with("Privacy_Microphone"));
+        assert!(SCREEN_RECORDING_PRIVACY_PANE.ends_with("Privacy_ScreenCapture"));
+        assert!(!is_openable_url(MICROPHONE_PRIVACY_PANE));
+        assert!(!is_openable_url(SCREEN_RECORDING_PRIVACY_PANE));
+        let microphone: PrivacyPane = serde_json::from_str(r#""microphone""#).unwrap();
+        let screen: PrivacyPane = serde_json::from_str(r#""screenRecording""#).unwrap();
+        assert_eq!(microphone, PrivacyPane::Microphone);
+        assert_eq!(screen, PrivacyPane::ScreenRecording);
+        if cfg!(target_os = "macos") {
+            assert_eq!(privacy_pane(microphone).ok(), Some(MICROPHONE_PRIVACY_PANE));
+            assert_eq!(
+                privacy_pane(screen).ok(),
+                Some(SCREEN_RECORDING_PRIVACY_PANE)
+            );
         }
     }
 

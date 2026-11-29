@@ -6,5 +6,7 @@
   <string>Goodboy shows your meetings and tells you when a call starts. It never changes an event.</string>
   <key>NSCalendarsUsageDescription</key>
   <string>Goodboy shows your meetings and tells you when a call starts. It never changes an event.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Goodboy listens to your microphone only while you record a meeting, so it can write down what you say on this Mac.</string>
 </dict>
 </plist>
