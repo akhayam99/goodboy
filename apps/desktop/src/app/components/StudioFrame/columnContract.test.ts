@@ -197,7 +197,7 @@ const FORM_AND_DETAIL_ROOTS: PlaceRoots = {
   'Add workspace': ['features/workspace/components/WorkspaceLinkStudio/index.tsx'],
 };
 
-const COLUMN_ROOT = /<(PaneShell|PageColumn|PageSkeleton|FormPage)\b/;
+const COLUMN_ROOT = /<(PaneShell|PageColumn|PageSkeleton)\b/;
 
 const PAGELESS_STUDIOS: ReadonlySet<string> = new Set(['addWorkspace']);
 
@@ -355,14 +355,7 @@ describe('content column contract', () => {
     expect(unrooted).toEqual([]);
   });
 
-  it('centres the form page and the studio skeleton through PageColumn', () => {
-    const formPage = readFileSync(
-      join(SRC, '..', '..', '..', 'packages/ui/src/components/FormPage.tsx'),
-      'utf8',
-    );
-
-    expect(formPage).toMatch(/<PageColumn>/);
-    expect(formPage).not.toMatch(/PANE_RHYTHM|max-w-/);
+  it('centres the studio skeleton through PageColumn', () => {
     expect(read('app/components/StudioFrame/StudioSkeleton.tsx')).toMatch(/<PageSkeleton\b/);
   });
 

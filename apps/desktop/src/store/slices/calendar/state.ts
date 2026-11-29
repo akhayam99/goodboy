@@ -11,6 +11,7 @@ import type {
 export type CalendarDay = Readonly<{
   range: CalendarRange;
   events: ReadonlyArray<CalendarEvent>;
+  hiddenCount: number;
   failedSources: ReadonlyArray<CalendarSourceFailure>;
 }>;
 

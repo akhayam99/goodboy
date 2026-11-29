@@ -1,8 +1,12 @@
 import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
+import { EmptyLine } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import type { CalendarRow } from '../../calendarRowsOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
-import { CalendarEmpty } from './CalendarEmpty';
+import { dayStartOf } from '../../dayStartOf';
+import { weekRangeOf } from '../../weekRangeOf';
+import { CalendarConnect } from '../../connect/CalendarConnect';
+import { CalendarHiddenNotice } from './CalendarHiddenNotice';
 import { CalendarProblem } from './CalendarProblem';
 import { CalendarToday } from './CalendarToday';
 import { CalendarWeek } from './CalendarWeek';
@@ -12,6 +16,8 @@ type Props = {
   readonly view: CalendarView;
   readonly isReady: boolean;
   readonly onRetry: () => Promise<void>;
+  readonly onConnected: () => void;
+  readonly onChooseCalendars: () => void;
   readonly rows: ReadonlyArray<CalendarRow>;
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
@@ -25,6 +31,8 @@ export const CalendarBody = ({
   view,
   isReady,
   onRetry,
+  onConnected,
+  onChooseCalendars,
   rows,
   events,
   roles,
@@ -36,6 +44,8 @@ export const CalendarBody = ({
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const sourcesError = useAppStore((state) => state.calendarSourcesError);
   const eventsError = useAppStore((state) => state.calendarEventsError);
+  const loadedFrom = useAppStore((state) => state.calendarDay?.range.from ?? null);
+  const hiddenCount = useAppStore((state) => state.calendarDay?.hiddenCount ?? 0);
   if (!isReady) {
     return null;
   }
@@ -49,8 +59,12 @@ export const CalendarBody = ({
     );
   }
   if (sourceCount === 0) {
-    return <CalendarEmpty />;
+    return <CalendarConnect onConnected={onConnected} />;
   }
+  const weekFrom = weekRangeOf({ now: dayStartOf({ at: now }) }).from;
+  const isLoaded = loadedFrom === weekFrom;
+  const isReading = !isLoaded && eventsError === null;
+  const isHidden = isLoaded && events.length === 0 && hiddenCount > 0;
   return (
     <section
       aria-label={view === 'today' ? 'Today' : 'Week'}
@@ -64,14 +78,17 @@ export const CalendarBody = ({
           onRetry={onRetry}
         />
       ) : null}
-      {view === 'today' ? (
+      {isHidden ? <CalendarHiddenNotice count={hiddenCount} onChoose={onChooseCalendars} /> : null}
+      {isReading ? <EmptyLine>Reading your calendar</EmptyLine> : null}
+      {isLoaded && view === 'today' ? (
         <CalendarToday
           rows={rows}
           needsYouCount={needsYouCount}
           selectedId={selectedId}
           onSelect={onSelect}
         />
-      ) : (
+      ) : null}
+      {isLoaded && view === 'week' ? (
         <CalendarWeek
           events={events}
           roles={roles}
@@ -79,7 +96,7 @@ export const CalendarBody = ({
           selectedId={selectedId}
           onSelect={onSelect}
         />
-      )}
+      ) : null}
     </section>
   );
 };

@@ -44,16 +44,13 @@ describe('the calendar connect scenes', () => {
     );
   });
 
-  it('calendar-connect-pick shows both sources and a role per calendar', async () => {
+  it('calendar-connect-pick offers the Mac and the link on the calendar page', async () => {
     const Scene = CALENDAR_CONNECT_SCENES['calendar-connect-pick'];
     render(<Scene />);
 
-    const source = await screen.findByRole('tablist', { name: 'Source' }, WAIT);
-    expect(within(source).getAllByRole('tab')).toHaveLength(2);
-    await screen.findByRole('tablist', { name: 'Personal shows' }, WAIT);
-    expect(screen.getByRole('button', { name: 'Connect calendars' }).getAttribute('type')).toBe(
-      'submit',
-    );
+    await screen.findByRole('button', { name: "Use this Mac's calendars" }, WAIT);
+    screen.getByRole('button', { name: 'Add a calendar link' });
+    expect(screen.queryByRole('form', { name: 'Add a calendar link' })).toBeNull();
   });
 
   it('calendar-connect-denied shows the way to System Settings', async () => {
@@ -62,6 +59,13 @@ describe('the calendar connect scenes', () => {
 
     await screen.findByText('macOS kept calendar access off.', undefined, WAIT);
     expect(screen.getAllByRole('button', { name: 'Open System Settings' })).toHaveLength(1);
+  });
+
+  it('calendar-connect-link opens the link form', async () => {
+    const Scene = CALENDAR_CONNECT_SCENES['calendar-connect-link'];
+    render(<Scene />);
+
+    await screen.findByRole('form', { name: 'Add a calendar link' }, WAIT);
   });
 
   it('calendar-connect-done shows the connected Mac with the stored roles', async () => {

@@ -46,6 +46,23 @@ pub(crate) fn access_state_of(status: isize) -> AccessState {
     }
 }
 
+#[cfg(any(target_os = "macos", test))]
+pub(crate) fn retry_while_empty<T>(
+    retries: usize,
+    pause: std::time::Duration,
+    mut fetch: impl FnMut() -> Vec<T>,
+) -> Vec<T> {
+    let mut found = fetch();
+    for _ in 0..retries {
+        if !found.is_empty() {
+            break;
+        }
+        std::thread::sleep(pause);
+        found = fetch();
+    }
+    found
+}
+
 pub(crate) struct EventKitSource<'a> {
     pub source_id: &'a str,
     pub store: &'a dyn EventStore,
@@ -271,6 +288,38 @@ mod tests {
             conf["bundle"]["macOS"]["entitlements"],
             "./Entitlements.plist"
         );
+    }
+
+    #[test]
+    fn a_cold_store_that_answers_empty_is_asked_again_until_it_answers() {
+        let mut calls = 0;
+        let found = retry_while_empty(3, std::time::Duration::ZERO, || {
+            calls += 1;
+            if calls < 3 {
+                return Vec::new();
+            }
+            vec![calls]
+        });
+        assert_eq!(found, vec![3]);
+        assert_eq!(calls, 3);
+    }
+
+    #[test]
+    fn a_store_that_answers_at_once_is_asked_once_and_a_quiet_week_gives_up() {
+        let mut calls = 0;
+        let found = retry_while_empty(3, std::time::Duration::ZERO, || {
+            calls += 1;
+            vec![calls]
+        });
+        assert_eq!((found, calls), (vec![1], 1));
+
+        let mut empty_calls = 0;
+        let none: Vec<i32> = retry_while_empty(2, std::time::Duration::ZERO, || {
+            empty_calls += 1;
+            Vec::new()
+        });
+        assert!(none.is_empty());
+        assert_eq!(empty_calls, 3);
     }
 
     #[test]

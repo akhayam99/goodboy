@@ -178,20 +178,14 @@ describe('the Calendar place scenes', () => {
     within(panel).getByText('Agents keep working through this focus block.');
   });
 
-  it('calendar-empty asks to connect a calendar and opens Connections', async () => {
+  it('calendar-empty connects a calendar on its own page and never opens Connections', async () => {
     mount({ id: 'calendar-empty' });
 
     await screen.findByRole('heading', { name: 'Connect a calendar' }, WAIT);
-    fireEvent.click(screen.getByRole('button', { name: 'Connect calendars' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a calendar link' }));
 
-    await waitFor(
-      () =>
-        expect(useAppStore.getState().appStudio).toEqual({
-          kind: 'connections',
-          focus: { kind: 'calendar' },
-        }),
-      WAIT,
-    );
+    await screen.findByRole('form', { name: 'Add a calendar link' }, WAIT);
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
   });
 
   it('calendar-quiet says nothing today in one line', async () => {

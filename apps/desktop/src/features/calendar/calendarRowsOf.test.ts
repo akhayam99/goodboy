@@ -128,6 +128,18 @@ describe('calendarFactsOf', () => {
   });
 });
 
+type AllDayParams = {
+  readonly id: string;
+  readonly day: number;
+  readonly title: string;
+};
+
+const allDayOf = ({ id, day, title }: AllDayParams): CalendarEvent => ({
+  ...eventOf({ id, title, start: new Date(2026, 10, day).getTime(), minutes: 0 }),
+  end: new Date(2026, 10, day, 23, 59, 59).getTime(),
+  isAllDay: true,
+});
+
 describe('calendarWeekOf', () => {
   it('draws Monday to Friday with today marked and every timed event as a block', () => {
     const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW });
@@ -148,5 +160,42 @@ describe('calendarWeekOf', () => {
     const saturday = eventOf({ id: 'sat', start: NOW + 2 * 24 * 60 * MINUTE, minutes: 60 });
     const week = calendarWeekOf({ events: [saturday], roles: ROLES, now: NOW });
     expect(week.days).toHaveLength(7);
+  });
+
+  it('puts an all-day event in the strip of its day and keeps it out of the grid', () => {
+    const birthday = allDayOf({ id: 'birthday', day: 27, title: 'Ana Acme birthday' });
+    const week = calendarWeekOf({ events: [birthday], roles: ROLES, now: NOW });
+    expect(week.isEmpty).toBe(false);
+    expect(week.days[4]?.allDay?.map((item) => item.title)).toEqual(['Ana Acme birthday']);
+    expect(week.days[4]?.allDay?.[0]?.ariaLabel).toBe('All day Ana Acme birthday');
+    expect(week.days[4]?.blocks).toEqual([]);
+    expect(week.days[3]?.allDay).toEqual([]);
+  });
+
+  it('spreads a multi-day all-day event over each day it covers', () => {
+    const trip = {
+      ...allDayOf({ id: 'trip', day: 24, title: 'Cascadia offsite' }),
+      end: new Date(2026, 10, 26, 23, 59, 59).getTime(),
+    };
+    const week = calendarWeekOf({ events: [trip], roles: ROLES, now: NOW });
+    expect(week.days.map((day) => day.allDay?.length)).toEqual([0, 1, 1, 1, 0]);
+  });
+
+  it('adds the weekend for an all-day event on it, and counts it as not empty', () => {
+    const holiday = allDayOf({ id: 'holiday', day: 28, title: 'Harborline day off' });
+    const week = calendarWeekOf({ events: [holiday], roles: ROLES, now: NOW });
+    expect(week.days).toHaveLength(7);
+    expect(week.isEmpty).toBe(false);
+  });
+
+  it('says the week is empty only when nothing is timed or all day', () => {
+    expect(calendarWeekOf({ events: [], roles: ROLES, now: NOW }).isEmpty).toBe(true);
+    expect(calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW }).isEmpty).toBe(false);
+  });
+
+  it('titles a busy only all-day event Busy', () => {
+    const busy = { ...allDayOf({ id: 'away', day: 25, title: '' }), isBusyOnly: true };
+    const week = calendarWeekOf({ events: [busy], roles: ROLES, now: NOW });
+    expect(week.days[2]?.allDay?.[0]).toMatchObject({ title: 'Busy', isQuiet: true });
   });
 });

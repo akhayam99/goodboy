@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { CalendarConnectForm } from './CalendarConnectForm';
+import { CalendarConnectActions } from './CalendarConnectActions';
 import { calendarCommands } from './calendarCommands';
 
 afterEach(() => {
@@ -14,11 +14,10 @@ describe('connecting a calendar where the Mac calendars do not exist', () => {
   it('offers only the calendar link and never asks the system for access', () => {
     const accessState = vi.spyOn(calendarCommands, 'accessState');
 
-    render(<CalendarConnectForm isMacOffered={false} />);
+    render(<CalendarConnectActions isMacOffered={false} />);
 
-    expect(screen.getAllByText('Calendar link').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Calendars on this Mac')).toBeNull();
-    expect(screen.getAllByRole('textbox').length).toBeGreaterThan(0);
+    screen.getByRole('button', { name: 'Add a calendar link' });
+    expect(screen.queryByRole('button', { name: "Use this Mac's calendars" })).toBeNull();
     expect(accessState).not.toHaveBeenCalled();
   });
 });

@@ -444,7 +444,7 @@ Five rules:
 Centring lives in `PageColumn` alone (`mx-auto` on `column` and `measure`, none
 on `full`). No view centres itself. Sub-pages follow the same tiers as their
 parent: Runs > Create, a run, a form, a studio's detail and its loading state
-all sit on a `PageColumn` (`FormPage` is one), and `columnContract.test.ts`
+all sit on a `PageColumn`, and `columnContract.test.ts`
 walks every studio so a new place cannot sit on the left.
 
 Four width tiers, one rule each:
@@ -453,7 +453,7 @@ Four width tiers, one rule each:
 | ------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | measure | `--measure`, 720px    | prose: plan prose, comment and note bodies, a Brief, the chat room (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
 | reading | `--reading`, 880px    | an agent conversation, centred: session head, transcript and composer (`PageColumn width="reading"`)                   |
-| column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`, `FormPage`)                                         |
+| column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                     |
 | full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)             |
 
 The agent page claims the reading column in the session head (`claim({ part: 'reading' })` from

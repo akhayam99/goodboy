@@ -2,7 +2,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { FormPage } from '@goodboy/ui';
 
 const {
   state,
@@ -131,16 +130,14 @@ const renderPane = ({
   readonly note?: string | null;
 } = {}) =>
   render(
-    <FormPage>
-      <ArtifactCreationPane
-        sessionId={SESSION_ID}
-        session={session(runs)}
-        kind={kind}
-        note={note}
-        onClose={onClose}
-        onStarted={onStarted}
-      />
-    </FormPage>,
+    <ArtifactCreationPane
+      sessionId={SESSION_ID}
+      session={session(runs)}
+      kind={kind}
+      note={note}
+      onClose={onClose}
+      onStarted={onStarted}
+    />,
   );
 
 const settle = async () => {
@@ -242,16 +239,14 @@ describe('ArtifactCreationPane', () => {
       release();
     });
     view.rerender(
-      <FormPage>
-        <ArtifactCreationPane
-          sessionId={SESSION_ID}
-          session={session()}
-          kind="report"
-          note={null}
-          onClose={onClose}
-          onStarted={onStarted}
-        />
-      </FormPage>,
+      <ArtifactCreationPane
+        sessionId={SESSION_ID}
+        session={session()}
+        kind="report"
+        note={null}
+        onClose={onClose}
+        onStarted={onStarted}
+      />,
     );
 
     const ready = screen.getByRole('button', { name: 'Use the session goal' });
@@ -460,7 +455,6 @@ describe('ArtifactCreationPane', () => {
   it('ends the form with its actions inline, never in a footer bar', () => {
     renderPane();
     const generate = screen.getByTestId('artifact-generate');
-    expect(generate.closest('[data-slot="form-page"]')).not.toBeNull();
     expect(generate.closest('[data-slot="form-actions"]')).not.toBeNull();
     expect(generate.closest('footer')).toBeNull();
   });
