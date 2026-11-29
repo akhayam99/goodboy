@@ -46,6 +46,10 @@ Every process starts and stops through `src-tauri/src/proc/`.
   only OS open (`open_target`, `open_path`, refused for an executable, and
   `reveal`). Their children are detached and reaped. Editor detection uses
   `path_env::which`, with no `which` process.
+- **The speech engine.** `proc/engine_helper.rs` starts the signed helper next
+  to the app binary with a probe tag, so a leftover one is swept at the next
+  launch. It records the child in the ledger, drains stderr, and stops it when
+  the handle drops. The helper also ends when its stdin closes.
 - **Windows.** Each CLI spawn gets its own Job Object with kill-on-close
   (`process_group::Job`), so a cancel or the app dying ends the whole tree. The
   assignment happens right after the spawn, so a grandchild started in that

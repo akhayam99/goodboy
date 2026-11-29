@@ -47,7 +47,10 @@
       "debugApplicationIdSuffix": ".debug"
     },
     "macOS": {
-      "entitlements": "./Entitlements.plist"
+      "entitlements": "./Entitlements.plist",
+      "files": {
+        "MacOS/goodboy-transcribe": "helpers/transcribe/dist/goodboy-transcribe"
+      }
     },
     "linux": {
       "deb": {

@@ -112,13 +112,20 @@ When a permission is denied the recorder returns a plain line and a pane
 `engine.rs` holds the `TranscriptionEngine` trait and `UnavailableEngine`.
 Windows of 30 seconds per channel go to the engine on a worker thread
 (`windower.rs`). A window of silence never reaches it, and an engine error or
-panic marks the engine `failed` and leaves the capture running. Today the app
-ships `UnavailableEngine`, so `start` answers `engine_not_ready` and nothing
-records.
+panic marks the engine `failed` and leaves the capture running.
+
+`transcribe/` implements the trait with `WhisperEngine`, which talks to a helper
+process that runs whisper.cpp. `start_recorder` takes the engine it is given.
+`start` answers `engine_not_ready` until the speech model is installed and the
+helper is present, and `UnavailableEngine` stays in place where
+transcription is not offered at all (Intel, Linux, a build without the helper).
+[features/transcription.md](../features/transcription.md) owns the model, the
+helper, the cuts and the bundle.
 
 Segments go to a `TranscriptStore` (`transcript.rs`). The app keeps them in
 memory. The storage unit implements the trait.
 
 `download.rs` fetches a model into the app data folder with resume, a size
 check and a SHA-256 check. A checksum mismatch deletes the part file. An
-installed model is checked again before use. It has no network source yet.
+installed model is checked again before use. `transcribe/http.rs` is its
+network source and `transcribe/model.rs` drives it.

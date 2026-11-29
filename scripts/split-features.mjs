@@ -86,6 +86,11 @@ const AREAS = [
       'Settings',
     ],
   ],
+  [
+    'transcription',
+    'Transcription',
+    ['The speech model', 'The speech engine', 'What it writes', 'Where it works'],
+  ],
   ['support', 'Support Goodboy', ['Report a bug']],
   [
     'keyboard',

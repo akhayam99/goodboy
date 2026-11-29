@@ -276,6 +276,19 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 [More on meetings](docs/features/meetings.md)
 
+<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="where-it-works"></a>
+
+## Transcription
+
+Turn a call into text on your own Mac, with a speech model that downloads once.
+
+- **The speech model**: Goodboy downloads the speech model once, in the background, the first time it starts after the install.
+- **The speech engine**: The engine runs on this Mac, in a separate process, so a crash in it never ends a recording.
+- **What it writes**: Your microphone and the call are decoded apart, in windows of 30 seconds.
+- **Where it works**: Transcription works on a Mac with Apple silicon.
+
+[More on transcription](docs/features/transcription.md)
+
 <a id="report-a-bug"></a>
 
 ## Support Goodboy
