@@ -1,32 +1,44 @@
-use std::sync::{Arc, Mutex};
+use std::process::Command;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use super::capture::{Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel};
-use super::resample::{mono_of, Resampler};
+use super::call_audio::{self, Feed, Handle, LiveStream, Params, Source, SystemClock};
+use super::capture::{Capture, CaptureBackend, CaptureFault, CaptureSink, Channel};
+use super::resample::{mono_of_buffers, Resampler};
 use crate::platform::audio_mic::{start_mic, MicFault, MicStream};
-use crate::platform::audio_permission::{
-    microphone_access, request_microphone, request_screen, screen_access, Access,
+use crate::platform::audio_permission::{microphone_access, request_microphone, Access};
+use crate::platform::audio_system::{
+    is_available, is_output_running, output_signature, start_system, OutputSignature, SystemFault,
+    SystemStream,
 };
-use crate::platform::audio_system::{is_available, start_system, SystemFault, SystemStream};
+use crate::proc::detach::detach;
+use crate::proc::spawn::{spawn_command, StdinMode};
 
 const PROMPT_WAIT: Duration = Duration::from_secs(120);
+const PROBE_PLAYER: &str = "/usr/bin/afplay";
+const PROBE_SOUND: &str = "/System/Library/Sounds/Tink.aiff";
+const PROBE_VOLUME: &str = "0.3";
 
 pub(crate) struct MacBackend;
 
-struct MicCapture {
+struct MicLive {
     _stream: MicStream,
 }
 
-struct SystemCapture {
+impl LiveStream for MicLive {}
+
+struct CallLive {
     _stream: SystemStream,
 }
 
-impl Capture for MicCapture {
-    fn stop(self: Box<Self>) {}
+impl LiveStream for CallLive {}
+
+struct MicSource {
+    route: Arc<OnceLock<Handle>>,
 }
 
-impl Capture for SystemCapture {
-    fn stop(self: Box<Self>) {}
+struct CallSource {
+    opened_on: Mutex<Option<OutputSignature>>,
 }
 
 fn mic_permission() -> Result<(), CaptureFault> {
@@ -40,23 +52,10 @@ fn mic_permission() -> Result<(), CaptureFault> {
     }
 }
 
-fn screen_permission() -> Result<(), CaptureFault> {
-    let access = match screen_access() {
-        Access::Granted => Access::Granted,
-        _ => request_screen(),
-    };
-    match access {
-        Access::Granted => Ok(()),
-        Access::Denied | Access::Undetermined => Err(CaptureFault::Denied),
-    }
-}
-
-fn start_microphone(sink: CaptureSink) -> Result<Box<dyn Capture>, CaptureFault> {
-    mic_permission()?;
+fn pushing(feed: Feed) -> impl Fn(&[(usize, &[f32])], f64) + Send + Sync + 'static {
     let resampler: Mutex<Option<(f64, Resampler)>> = Mutex::new(None);
-    let samples_sink = Arc::clone(&sink);
-    let on_audio = move |planes: &[&[f32]], rate: f64| {
-        let mono = mono_of(planes);
+    move |buffers, rate| {
+        let mono = mono_of_buffers(buffers);
         let Ok(mut guard) = resampler.lock() else {
             return;
         };
@@ -69,37 +68,72 @@ fn start_microphone(sink: CaptureSink) -> Result<Box<dyn Capture>, CaptureFault>
         let Some((_, active)) = guard.as_mut() else {
             return;
         };
-        let samples = active.process(&mono);
-        if !samples.is_empty() {
-            samples_sink(CaptureEvent::Samples(Channel::Mic, samples));
-        }
-    };
-    let on_change = move || {
-        sink(CaptureEvent::Fault(
-            Channel::Mic,
-            CaptureFault::DeviceLost("The microphone changed. Start recording again.".to_string()),
-        ));
-    };
-    match start_mic(on_audio, on_change) {
-        Ok(stream) => Ok(Box::new(MicCapture { _stream: stream })),
-        Err(MicFault::NoInputDevice) => Err(CaptureFault::NotAvailable),
-        Err(MicFault::Failed(message)) => Err(CaptureFault::Failed(message)),
+        feed.push(active.process(&mono));
     }
 }
 
-fn start_call_audio(sink: CaptureSink) -> Result<Box<dyn Capture>, CaptureFault> {
-    if !is_available() {
-        return Err(CaptureFault::NotAvailable);
+impl Source for MicSource {
+    fn open(&self, feed: Feed) -> Result<Box<dyn LiveStream>, CaptureFault> {
+        mic_permission()?;
+        let push = pushing(feed);
+        let on_audio = move |planes: &[&[f32]], rate: f64| {
+            let buffers: Vec<(usize, &[f32])> = planes.iter().map(|plane| (1, *plane)).collect();
+            push(&buffers, rate);
+        };
+        let route = Arc::clone(&self.route);
+        let on_change = move || {
+            if let Some(handle) = route.get() {
+                handle.send(call_audio::Command::RouteChanged);
+            }
+        };
+        match start_mic(on_audio, on_change) {
+            Ok(stream) => Ok(Box::new(MicLive { _stream: stream })),
+            Err(MicFault::NoInputDevice) => Err(CaptureFault::NotAvailable),
+            Err(MicFault::Failed(message)) => Err(CaptureFault::Failed(message)),
+        }
     }
-    screen_permission()?;
-    let on_audio = move |samples: &[f32]| {
-        sink(CaptureEvent::Samples(Channel::System, samples.to_vec()));
-    };
-    match start_system(on_audio) {
-        Ok(stream) => Ok(Box::new(SystemCapture { _stream: stream })),
-        Err(SystemFault::NotAvailable) => Err(CaptureFault::NotAvailable),
-        Err(SystemFault::Denied) => Err(CaptureFault::Denied),
-        Err(SystemFault::Failed(message)) => Err(CaptureFault::Failed(message)),
+}
+
+fn play_probe_sound() {
+    let mut command = Command::new(PROBE_PLAYER);
+    command.args(["-v", PROBE_VOLUME, PROBE_SOUND]);
+    match spawn_command(&mut command, StdinMode::Null) {
+        Ok(child) => detach(child),
+        Err(error) => log::warn!("the call audio test sound did not play: {error}"),
+    }
+}
+
+impl Source for CallSource {
+    fn open(&self, feed: Feed) -> Result<Box<dyn LiveStream>, CaptureFault> {
+        if !is_available() {
+            return Err(CaptureFault::NotAvailable);
+        }
+        if let Ok(mut guard) = self.opened_on.lock() {
+            *guard = output_signature();
+        }
+        match start_system(pushing(feed)) {
+            Ok(stream) => Ok(Box::new(CallLive { _stream: stream })),
+            Err(SystemFault::NotAvailable) => Err(CaptureFault::NotAvailable),
+            Err(SystemFault::Failed(message)) => Err(CaptureFault::Failed(message)),
+        }
+    }
+
+    fn is_output_running(&self) -> bool {
+        is_output_running()
+    }
+
+    fn is_stale(&self) -> bool {
+        let Ok(guard) = self.opened_on.lock() else {
+            return false;
+        };
+        match (*guard, output_signature()) {
+            (Some(opened), Some(now)) => opened != now,
+            _ => false,
+        }
+    }
+
+    fn play_probe(&self) {
+        play_probe_sound();
     }
 }
 
@@ -109,9 +143,29 @@ impl CaptureBackend for MacBackend {
     }
 
     fn start(&self, channel: Channel, sink: CaptureSink) -> Result<Box<dyn Capture>, CaptureFault> {
-        match channel {
-            Channel::Mic => start_microphone(sink),
-            Channel::System => start_call_audio(sink),
-        }
+        let route = Arc::new(OnceLock::new());
+        let (source, is_watching_tap): (Arc<dyn Source>, bool) = match channel {
+            Channel::Mic => (
+                Arc::new(MicSource {
+                    route: Arc::clone(&route),
+                }),
+                false,
+            ),
+            Channel::System => (
+                Arc::new(CallSource {
+                    opened_on: Mutex::new(None),
+                }),
+                true,
+            ),
+        };
+        let supervised = call_audio::start(Params {
+            channel,
+            source,
+            sink,
+            clock: Arc::new(SystemClock),
+            is_watching_tap,
+        })?;
+        let _ = route.set(supervised.handle());
+        Ok(Box::new(supervised))
     }
 }

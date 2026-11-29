@@ -20,7 +20,7 @@ fn denied(channel: Channel) -> Failure {
         },
         Channel::System => Failure {
             kind: FailureKind::PermissionDenied,
-            message: "Goodboy cannot hear the call. Allow Screen Recording in System Settings, then reopen Goodboy."
+            message: "Goodboy cannot hear the call. Allow System Audio Recording for Goodboy in System Settings, then start again."
                 .to_string(),
             pane: Some(SettingsPane::ScreenRecording),
         },
@@ -107,7 +107,7 @@ mod tests {
             (Channel::System, CaptureFault::Denied),
         ]);
         assert_eq!(failure.pane, Some(SettingsPane::ScreenRecording));
-        assert!(failure.message.contains("reopen Goodboy"));
+        assert!(failure.message.contains("System Audio Recording"));
     }
 
     #[test]

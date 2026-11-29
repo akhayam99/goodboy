@@ -46,15 +46,41 @@ Two channels, never mixed: `mic` is the user, `system` is everyone else.
 samples to a sink.
 
 - macOS: `platform/audio_mic.rs` reads the microphone with `AVAudioEngine`,
-  `platform/audio_system.rs` reads the call with ScreenCaptureKit and excludes
-  Goodboy's own sound, `platform/audio_permission.rs` reads and asks for the two
-  permissions. All native calls live under `platform/`
-  ([rust.md](../rust.md) R7). `meeting_recorder/mac_backend.rs` turns them into
-  the trait and resamples the microphone with `resample.rs`.
-- ScreenCaptureKit is loaded with `dlopen` at the first start, so a Mac without
-  it still launches and the call channel reports `unavailable`.
-- A route change on the microphone (`AVAudioEngineConfigurationChangeNotification`)
-  ends that channel with a notice. The other channel goes on.
+  `platform/audio_system.rs` reads the whole mix of the Mac with a Core Audio
+  process tap that excludes Goodboy's own sound, `platform/audio_permission.rs`
+  reads and asks for the microphone permission. All native calls live under
+  `platform/` ([rust.md](../rust.md) R7). `meeting_recorder/mac_backend.rs`
+  turns them into the trait and resamples both channels with `resample.rs`.
+- The tap is a whole mix, not one app. A call in a browser and a song in another
+  app arrive on the `system` channel together, so the chip says so.
+- The tap needs macOS 14.2. Its class and its two functions are looked up at run
+  time (`AnyClass::get`, `dlsym`), never linked, so Goodboy starts on macOS 13
+  and the call channel reports `unavailable`.
+- `call_audio.rs` runs one supervisor thread per channel. It owns the stream and
+  holds the rules in a pure core with a fake source in its tests:
+  - A route change of the microphone, a change of the default output device or
+    of its sample rate (read once a second), and a jump of the clock between two
+    ticks (the Mac slept) close the stream and open a new one after a 400 ms
+    settle pause. Bursts of changes count once.
+  - The time with no stream is sent as silence, so both channels keep the same
+    timeline. At most two minutes are filled.
+  - A reopen that fails is tried twice more after 250 ms and 1 s, then the
+    channel ends with a `DeviceLost` fault and the other channel goes on.
+- `tap_watch.rs` tells a denied tap from a quiet call. A refused tap delivers
+  only zeros, and no API says so.
+  - Silence while nothing plays on the output device is `waiting`, with no time
+    limit.
+  - Zeros for 60 seconds while the output device runs get one test sound from
+    another process (`afplay`, Goodboy's own sound is excluded from the tap) and
+    one rebuild of the tap. Zeros 3 seconds after it end the channel with a
+    `Denied` fault: the recorder keeps the microphone, `system` is `denied` and
+    the notice points at the Screen and System Audio pane.
+  - The first non-zero buffer sends `Heard`. The snapshot field `hasHeardCall`
+    is `false` until then, which is the chip's "waiting for audio".
+- The call states for the chip come from the snapshot: both channels `capturing`
+  is ready, `system` `capturing` with `hasHeardCall` `false` is waiting for
+  audio, `system` `denied` or `unavailable` is Mic only, `mic` `denied` or
+  `unavailable` is Call only, and `isCaptureAvailable` `false` is not offered.
 - Linux and every other system: `UnavailableBackend`. A start sets `failed` with
   `not-available-here` and `isCaptureAvailable` is `false`. No ALSA or PipeWire
   library is linked, so the deb, the rpm and the AppImage are unchanged.
@@ -67,15 +93,16 @@ samples to a sink.
   first on a release build.
 - `NSMicrophoneUsageDescription` in `Info.plist`. Without it macOS ends the app
   at the first microphone read.
-- Screen Recording permission for the call audio. macOS has no entitlement and
-  no `Info.plist` key for it. The user allows it in System Settings and the app
-  usually needs a relaunch before ScreenCaptureKit answers, which the plain line
-  says.
+- `NSAudioCaptureUsageDescription` in `Info.plist` for the call audio. macOS asks
+  for System Audio Recording when the tap is created, and there is no entitlement
+  for it and no call that reads the answer without asking. A refused tap returns
+  silence, which `tap_watch.rs` reads. It is the only permission the call audio
+  needs: Screen Recording is not used.
 - The app is not sandboxed, so no `com.apple.security.app-sandbox` keys apply.
 - macOS grants follow the signing identity. Test with the Developer ID build,
   because an unsigned build is asked again each time.
-- ScreenCaptureKit audio needs macOS 13. Older systems report the call channel
-  as `unavailable`.
+- The tap needs macOS 14.2. Older systems report the call channel as
+  `unavailable` and the app still starts.
 
 When a permission is denied the recorder returns a plain line and a pane
 (`microphone` or `screenRecording`). `open_privacy_settings` opens it.

@@ -67,6 +67,7 @@ pub(crate) struct RecorderSnapshot {
     pub system: ChannelStatus,
     pub failure: Option<Failure>,
     pub notice: Option<Failure>,
+    pub has_heard_call: bool,
     pub engine: EngineStatus,
     pub segment_count: usize,
     pub is_capture_available: bool,
@@ -112,6 +113,7 @@ pub(crate) struct Machine {
     channels: Channels,
     failure: Option<Failure>,
     notice: Option<Failure>,
+    has_heard_call: bool,
 }
 
 fn refuse(action: &str, state: RecorderState) -> RecorderError {
@@ -140,6 +142,7 @@ impl Machine {
             channels: Channels::OFF,
             failure: None,
             notice: None,
+            has_heard_call: false,
         }
     }
 
@@ -169,6 +172,7 @@ impl Machine {
         self.channels = Channels::OFF;
         self.failure = None;
         self.notice = None;
+        self.has_heard_call = false;
         self.changed(RecorderState::Idle);
     }
 
@@ -207,6 +211,7 @@ impl Machine {
         self.channels = live.channels;
         self.notice = live.notice;
         self.failure = None;
+        self.has_heard_call = false;
         self.changed(RecorderState::Recording);
         Ok(())
     }
@@ -245,6 +250,7 @@ impl Machine {
                 self.elapsed_before_ms += since(self.running_since_ms, now_ms);
                 self.running_since_ms = None;
                 self.channels = Channels::OFF;
+                self.has_heard_call = false;
                 self.changed(RecorderState::Stopping);
                 Ok(())
             }
@@ -271,6 +277,7 @@ impl Machine {
         self.running_since_ms = None;
         self.channels = Channels::OFF;
         self.notice = None;
+        self.has_heard_call = false;
         self.failure = Some(failure);
         self.changed(RecorderState::Failed);
     }
@@ -301,6 +308,15 @@ impl Machine {
         self.revision += 1;
     }
 
+    pub(crate) fn note_call_heard(&mut self) -> bool {
+        if self.state != RecorderState::Recording || self.has_heard_call {
+            return false;
+        }
+        self.has_heard_call = true;
+        self.revision += 1;
+        true
+    }
+
     pub(crate) fn snapshot(&self, now_ms: i64, extras: SnapshotExtras) -> RecorderSnapshot {
         RecorderSnapshot {
             state: self.state,
@@ -311,6 +327,7 @@ impl Machine {
             system: self.channels.system,
             failure: self.failure.clone(),
             notice: self.notice.clone(),
+            has_heard_call: self.has_heard_call,
             engine: extras.engine,
             segment_count: extras.segment_count,
             is_capture_available: extras.is_capture_available,

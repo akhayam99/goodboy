@@ -530,6 +530,36 @@ fn losing_one_channel_mid_call_keeps_the_other_recording() {
 }
 
 #[test]
+fn the_call_reads_as_waiting_until_the_first_audible_buffer_arrives() {
+    let harness = recording();
+    assert!(!harness.recorder.state().has_heard_call);
+    let revision = harness.recorder.state().revision;
+    (harness.backend.sink(Channel::System))(CaptureEvent::Heard(Channel::System));
+    wait_until(|| harness.recorder.state().has_heard_call);
+    assert!(harness.recorder.state().revision > revision);
+    (harness.backend.sink(Channel::System))(CaptureEvent::Heard(Channel::System));
+    harness.backend.speak(Channel::Mic, WINDOW);
+    wait_until(|| harness.store.count(KEY) == 1);
+    assert!(harness.recorder.state().has_heard_call);
+}
+
+#[test]
+fn a_call_channel_denied_after_start_leaves_mic_only_with_the_audio_recording_pane() {
+    let harness = recording();
+    harness
+        .backend
+        .break_channel(Channel::System, CaptureFault::Denied);
+    wait_until(|| harness.recorder.state().system == ChannelStatus::Denied);
+    let snapshot = harness.recorder.state();
+    assert_eq!(snapshot.state, RecorderState::Recording);
+    assert_eq!(snapshot.mic, ChannelStatus::Capturing);
+    let notice = snapshot.notice.expect("a notice explains it");
+    assert_eq!(notice.kind, FailureKind::PermissionDenied);
+    assert_eq!(notice.pane, Some(SettingsPane::ScreenRecording));
+    assert!(notice.message.contains("System Audio Recording"));
+}
+
+#[test]
 fn losing_the_last_channel_fails_the_recorder_and_keeps_what_was_heard() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW);
