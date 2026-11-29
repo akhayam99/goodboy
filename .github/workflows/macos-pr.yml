@@ -2,6 +2,7 @@ name: macos pr
 
 on:
   pull_request:
+    branches: [main]
     paths:
       - 'apps/desktop/src-tauri/**'
       - 'rust-toolchain.toml'
