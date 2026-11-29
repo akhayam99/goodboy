@@ -276,6 +276,20 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
+    name: 'calendar head: Meetings opens the Meetings page',
+    covers: ['studio:calendarMeeting'],
+    door: 'visible',
+    open: async () => {
+      await click(doorIn('calendar'));
+      await clickButton(/^Meetings$/);
+    },
+    lands: both(
+      () => studio('Meetings'),
+      () => heading('Meetings'),
+      async () => expect(doorIn('calendar').getAttribute('aria-current')).toBe('page'),
+    ),
+  },
+  {
     name: 'top bar: the pen opens Your list',
     covers: ['openYourList', 'studio:yourList'],
     door: 'visible',

@@ -250,6 +250,7 @@ export const NAMES = {
   chat: 'Chat',
   calendar: 'Calendar',
   yourList: 'Your list',
+  meetings: 'Meetings',
   connections: 'Connections',
   impact: 'Impact',
   monitoring: 'Monitoring',

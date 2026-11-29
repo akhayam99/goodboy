@@ -27,6 +27,7 @@ export type StudioPlace =
   | { readonly kind: 'chat'; readonly chatId: ChatId | null }
   | { readonly kind: 'calendar' }
   | { readonly kind: 'yourList' }
+  | { readonly kind: 'calendarMeeting' }
   | {
       readonly kind: 'browser';
       readonly sessionId: SessionId | null;
@@ -85,6 +86,7 @@ export const studioKey = ({ studio }: KeyParams): string => {
     case 'notifications':
     case 'calendar':
     case 'yourList':
+    case 'calendarMeeting':
       return studio.kind;
     default: {
       const unreachable: never = studio;

@@ -154,6 +154,15 @@ export const STUDIO_META = {
     page: 'yourList',
     skeleton: { shape: 'rows', hasRail: false },
   },
+  calendarMeeting: {
+    icon: CONCEPT_ICONS.meetings,
+    tone: CONCEPT_TONE.meetings,
+    title: NAMES.meetings,
+    close: 'none',
+    tier: 'column',
+    page: 'calendarMeeting',
+    skeleton: { shape: 'rows', hasRail: false },
+  },
   connections: {
     icon: CONCEPT_ICONS.connections,
     tone: CONCEPT_TONE.connections,
