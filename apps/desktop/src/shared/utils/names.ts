@@ -249,6 +249,7 @@ export const NAMES = {
   workflows: 'Workflows',
   chat: 'Chat',
   calendar: 'Calendar',
+  yourList: 'Your list',
   connections: 'Connections',
   impact: 'Impact',
   monitoring: 'Monitoring',

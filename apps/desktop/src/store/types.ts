@@ -42,6 +42,7 @@ import type { BrowserHostState } from './slices/browser-host/state';
 import type { BrowserVisitsState } from './slices/browser-visits/state';
 import type { CalendarState } from './slices/calendar/state';
 import type { MeetingsState } from './slices/meetings/state';
+import type { CaptureState } from './slices/capture/state';
 import type { MonitoringSliceState } from './slices/monitoring/state';
 import type { BugReportDraftState } from './slices/bugReportDraft/state';
 import type { OrchestratorHintDraftsState } from './slices/orchestratorHintDrafts/state';
@@ -155,6 +156,7 @@ type AppSliceState = ArtifactsState &
   BrowserVisitsState &
   CalendarState &
   MeetingsState &
+  CaptureState &
   MonitoringSliceState &
   ResolveState &
   ReviewNavigationState &

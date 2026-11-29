@@ -34,6 +34,18 @@ describe('isTerminalAppChord', () => {
     expect(isTerminalAppChord({ event: keydown({ code: 'Digit1', ctrlKey: true }) })).toBe(true);
   });
 
+  it('lets the pen chord out of the terminal on macOS and off it', () => {
+    expect(
+      isTerminalAppChord({ event: keydown({ code: 'KeyK', metaKey: true, shiftKey: true }) }),
+    ).toBe(true);
+
+    platform.current = 'linux';
+
+    expect(
+      isTerminalAppChord({ event: keydown({ code: 'KeyK', ctrlKey: true, shiftKey: true }) }),
+    ).toBe(true);
+  });
+
   it('leaves a plain key to the shell', () => {
     expect(isTerminalAppChord({ event: keydown({ code: 'KeyW', ctrlKey: true }) })).toBe(false);
   });

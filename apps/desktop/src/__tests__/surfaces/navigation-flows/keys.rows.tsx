@@ -264,6 +264,10 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     lands: () => tab(/^Commands/),
   }),
   pressRow({
+    id: 'capture.open',
+    lands: () => visible('dialog', /^Jot a todo, note or reminder/),
+  }),
+  pressRow({
     id: 'search.open',
     lands: () => tab(/^Search/),
   }),

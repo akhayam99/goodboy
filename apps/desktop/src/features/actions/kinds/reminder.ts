@@ -18,9 +18,9 @@ type SnoozeParams = {
 };
 
 const snooze = async ({ facts, env, until }: SnoozeParams): Promise<'unchanged' | undefined> => {
-  const result = await env.getState().snoozeReminder({
+  const result = await env.getState().snoozeCapture({
     workspaceId: facts.workspaceId,
-    reminderId: facts.reminder.id,
+    entryId: facts.reminder.id,
     snoozedUntil: until,
   });
   return result.isOk ? undefined : 'unchanged';
@@ -29,8 +29,9 @@ const snooze = async ({ facts, env, until }: SnoozeParams): Promise<'unchanged' 
 export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderFacts> = {
   noun: 'reminder',
   facts: ({ state, target }) => {
-    const reminder = (state.calendarReminders[target.workspaceId] ?? []).find(
-      (candidate) => candidate.id === target.reminderId,
+    const reminder = state.captureEntries.find(
+      (candidate) =>
+        candidate.id === target.reminderId && candidate.workspaceId === target.workspaceId,
     );
     if (reminder === undefined || reminder.doneAt !== null) {
       return null;
@@ -75,9 +76,9 @@ export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderF
       isUndoable: true,
       when: () => true,
       run: async ({ facts, env }) => {
-        const result = await env.getState().markReminderDone({
+        const result = await env.getState().markCaptureDone({
           workspaceId: facts.workspaceId,
-          reminderId: facts.reminder.id,
+          entryId: facts.reminder.id,
         });
         return result.isOk ? undefined : 'unchanged';
       },

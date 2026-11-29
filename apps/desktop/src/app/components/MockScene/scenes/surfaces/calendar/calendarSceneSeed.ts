@@ -10,11 +10,16 @@ export type CalendarSceneVariant = 'day' | 'open' | 'week' | 'empty' | 'busy' | 
 type ReminderRow = {
   readonly id: string;
   readonly workspace_id: string;
+  readonly kind: string;
   readonly text: string;
+  readonly body: string;
   readonly trigger_kind: string;
   readonly due_at: number | null;
+  readonly offset_ms: number | null;
   readonly target_kind: string | null;
   readonly target_id: string | null;
+  readonly meeting_id: string | null;
+  readonly repo_path: string | null;
   readonly snoozed_until: number | null;
   readonly done_at: number | null;
   readonly created_at: number;
@@ -293,11 +298,16 @@ const reminderRowsOf = ({ now }: NowParams): Array<ReminderRow> => [
   {
     id: 'scene-reminder-merge',
     workspace_id: WORKSPACE_ID,
+    kind: 'reminder',
+    body: '',
     text: 'Merge payments-api #412',
     trigger_kind: 'time',
     due_at: now + 2 * HOUR_MS,
+    offset_ms: null,
     target_kind: null,
     target_id: null,
+    meeting_id: null,
+    repo_path: null,
     snoozed_until: null,
     done_at: null,
     created_at: now - DAY_MS,
@@ -305,11 +315,16 @@ const reminderRowsOf = ({ now }: NowParams): Array<ReminderRow> => [
   {
     id: 'scene-reminder-reply',
     workspace_id: WORKSPACE_ID,
+    kind: 'reminder',
+    body: '',
     text: 'Reply to Mara about the rollout',
     trigger_kind: 'time',
     due_at: now + 4 * HOUR_MS,
+    offset_ms: null,
     target_kind: null,
     target_id: null,
+    meeting_id: null,
+    repo_path: null,
     snoozed_until: null,
     done_at: null,
     created_at: now - DAY_MS,
@@ -317,11 +332,16 @@ const reminderRowsOf = ({ now }: NowParams): Array<ReminderRow> => [
   {
     id: 'scene-reminder-plan',
     workspace_id: WORKSPACE_ID,
+    kind: 'reminder',
+    body: '',
     text: 'Review the notify-relay plan',
     trigger_kind: 'time',
     due_at: now + DAY_MS,
+    offset_ms: null,
     target_kind: null,
     target_id: null,
+    meeting_id: null,
+    repo_path: null,
     snoozed_until: null,
     done_at: null,
     created_at: now - DAY_MS,
@@ -385,11 +405,16 @@ export const installCalendarScene = ({ variant }: Params): void => {
       reminders.push({
         id: String(params[0]),
         workspace_id: String(params[1]),
-        text: String(params[2]),
-        trigger_kind: String(params[3]),
-        due_at: typeof params[4] === 'number' ? params[4] : null,
+        kind: String(params[2]),
+        text: String(params[3]),
+        body: String(params[4]),
+        trigger_kind: String(params[5]),
+        due_at: typeof params[6] === 'number' ? params[6] : null,
+        offset_ms: null,
         target_kind: null,
         target_id: null,
+        meeting_id: null,
+        repo_path: null,
         snoozed_until: null,
         done_at: null,
         created_at: now,

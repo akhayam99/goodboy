@@ -1,5 +1,6 @@
 import type { Meeting, MeetingReport, MeetingTranscriptLine, ReminderEntry } from '@goodboy/types';
 import { formatDateTime } from '../../shared/utils/time/formatDateTime';
+import { SPEAKER_COPY } from './components/transcript/speakerCopy';
 import { offsetLabelOf, speakerLabelOf } from './transcriptOf';
 
 type Params = {
@@ -22,8 +23,10 @@ export const meetingMarkdownOf = ({ meeting, notes, lines, names, report }: Para
     parts.push('## Notes', notes.map((note) => `- ${note.text}`).join('\n'));
   }
   if (lines.length > 0) {
+    const isMatched = lines.some((line) => line.channel === 'call' && line.speakerKey !== null);
     parts.push(
       '## Transcript',
+      ...(isMatched ? [`_${SPEAKER_COPY.autoNote}_`] : []),
       lines
         .map(
           (line) =>
