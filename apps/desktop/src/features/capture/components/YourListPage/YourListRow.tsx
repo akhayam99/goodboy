@@ -1,13 +1,14 @@
 import { useState, type KeyboardEvent } from 'react';
-import { Checkbox, ICON_SIZE, Input, OverflowMenu, useEscapeLayer } from '@goodboy/ui';
+import { Checkbox, ICON_SIZE, Input, useEscapeLayer } from '@goodboy/ui';
 import { NotebookText } from '@goodboy/ui/icons';
 import type { ReminderEntry } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { captureKindWordOf } from '../../captureKindWordOf';
 import { isCaptureOverdue } from '../../isCaptureOverdue';
-import { startSessionFromCapture } from '../../startSessionFromCapture';
 import { reminderWhenOf } from '../../../calendar/reminderWhenOf';
-import { yourListRowEntriesOf } from './yourListRowEntriesOf';
+import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
+import { captureLineObjectKey } from '../../../actions/kinds/captureLineObjectKey';
+import { useRenameRequest } from '../../../../shared/hooks/useRenameRequest';
 
 type KeyParams = {
   readonly event: KeyboardEvent<HTMLInputElement>;
@@ -17,10 +18,9 @@ type Props = {
   readonly entry: ReminderEntry;
   readonly now: number;
   readonly workspaceName: string | null;
-  readonly isCurrentWorkspace: boolean;
 };
 
-export const YourListRow = ({ entry, now, workspaceName, isCurrentWorkspace }: Props) => {
+export const YourListRow = ({ entry, now, workspaceName }: Props) => {
   const [draft, setDraft] = useState<string | null>(null);
   const isDone = entry.doneAt !== null;
   const isOverdue = isCaptureOverdue({ entry, now });
@@ -38,6 +38,11 @@ export const YourListRow = ({ entry, now, workspaceName, isCurrentWorkspace }: P
   };
 
   useEscapeLayer(() => setDraft(null), draft !== null);
+  useRenameRequest({
+    objectKey: captureLineObjectKey({ entryId: entry.id }),
+    anchorKeys: [entry.id],
+    onRename: () => setDraft(entry.text),
+  });
 
   const handleKey = ({ event }: KeyParams): void => {
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -98,18 +103,10 @@ export const YourListRow = ({ entry, now, workspaceName, isCurrentWorkspace }: P
           {when}
         </span>
       )}
-      <OverflowMenu
+      <ObjectOverflowMenu
+        target={{ kind: 'captureLine', ...target }}
         label={`Actions for ${entry.text}`}
-        entries={yourListRowEntriesOf({
-          entry,
-          now,
-          canStartSession: isCurrentWorkspace && entry.kind !== 'note',
-          onSnooze: ({ until }) =>
-            void useAppStore.getState().snoozeCapture({ ...target, snoozedUntil: until }),
-          onEdit: () => setDraft(entry.text),
-          onStartSession: () => startSessionFromCapture({ entry }),
-          onDelete: () => void useAppStore.getState().deleteCapture(target),
-        })}
+        anchorKey={entry.id}
       />
     </li>
   );

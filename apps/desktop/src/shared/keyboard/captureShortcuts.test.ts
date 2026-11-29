@@ -10,7 +10,7 @@ const { platform } = vi.hoisted(() => {
 vi.mock('../platform', () => ({ currentPlatform: () => platform.current }));
 
 import { PAGE_KEY_IDS } from '../../features/browser/pageKeyIds';
-import { SHORTCUTS, platformCombo, shortcutGlyphs } from './registry';
+import { SHORTCUTS, platformCombo, shortcutGlyphs, type ShortcutEntry } from './registry';
 
 afterEach(() => {
   platform.current = 'darwin';
@@ -28,7 +28,8 @@ describe('the pen shortcut', () => {
   });
 
   it('is free: no other entry reads the same combo on either platform', () => {
-    const others = Object.entries(SHORTCUTS).filter(([id]) => id !== 'capture.open');
+    const all: ReadonlyArray<[string, ShortcutEntry]> = Object.entries(SHORTCUTS);
+    const others = all.filter(([id]) => id !== 'capture.open');
 
     expect(others.filter(([, entry]) => entry.combo === 'cmd+shift+KeyK')).toEqual([]);
     expect(others.filter(([, entry]) => entry.offMacCombo === 'ctrl+shift+KeyK')).toEqual([]);

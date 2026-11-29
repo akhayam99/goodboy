@@ -12,7 +12,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 const { isMainWindowMock, showBannerMock } = vi.hoisted(() => ({
   isMainWindowMock: vi.fn(() => true),
-  showBannerMock: vi.fn(async () => 'shown' as const),
+  showBannerMock: vi.fn(async (): Promise<'shown' | 'denied'> => 'shown'),
 }));
 
 vi.mock('../../../../workspace/window', () => ({ isMainWindow: isMainWindowMock }));
@@ -27,6 +27,7 @@ import { dueCapturesOf } from '../../../../capture/dueCapturesOf';
 import { useReminderBanners } from './index';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
+const T0 = new Date(2026, 11, 2, 11, 20).getTime();
 
 let useAppStore: StoryStore;
 
@@ -47,17 +48,13 @@ const dueEntry = (): ReminderEntry => ({
   createdAt: 1,
 });
 
-const waitUntilDue = async (): Promise<void> => {
-  await vi.waitFor(() =>
-    expect(dueCapturesOf({ entries: [dueEntry()], now: Date.now() + 2_000 })).toHaveLength(1),
-  );
-};
-
 beforeAll(async () => {
   useAppStore = await importStore();
 }, 60_000);
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(T0);
   await resetStoryStore();
   isMainWindowMock.mockReturnValue(true);
   showBannerMock.mockClear();
@@ -75,7 +72,7 @@ describe('reminder banners', () => {
     await act(async () => {
       useAppStore.setState({ captureEntries: [{ ...dueEntry(), dueAt: Date.now() + 1 }] });
     });
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    vi.setSystemTime(T0 + 1_000);
     await act(async () => {
       useAppStore.setState({ captureEntries: [{ ...dueEntry(), dueAt: Date.now() - 1 }] });
     });
@@ -86,7 +83,7 @@ describe('reminder banners', () => {
   it('shows none in another window, so two windows give one banner', async () => {
     isMainWindowMock.mockReturnValue(false);
     renderHook(() => useReminderBanners({}));
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    vi.setSystemTime(T0 + 1_000);
     await act(async () => {
       useAppStore.setState({ captureEntries: [{ ...dueEntry(), dueAt: Date.now() - 1 }] });
     });
@@ -97,7 +94,7 @@ describe('reminder banners', () => {
   it('holds the banner while a call runs and shows it when the call ends', async () => {
     useCallQuietStore.setState({ quiet: { eventId: 'call-1', until: Date.now() + 3_600_000 } });
     renderHook(() => useReminderBanners({}));
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    vi.setSystemTime(T0 + 1_000);
     await act(async () => {
       useAppStore.setState({ captureEntries: [{ ...dueEntry(), dueAt: Date.now() - 1 }] });
     });
@@ -111,9 +108,9 @@ describe('reminder banners', () => {
   });
 
   it('keeps the reminder in Needs you when the system refuses the banner', async () => {
-    showBannerMock.mockResolvedValueOnce('denied' as never);
+    showBannerMock.mockResolvedValueOnce('denied');
     renderHook(() => useReminderBanners({}));
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    vi.setSystemTime(T0 + 1_000);
     const entry = { ...dueEntry(), dueAt: Date.now() - 1 };
     await act(async () => {
       useAppStore.setState({ captureEntries: [entry] });
@@ -123,6 +120,5 @@ describe('reminder banners', () => {
     expect(
       dueCapturesOf({ entries: useAppStore.getState().captureEntries, now: Date.now() }),
     ).toHaveLength(1);
-    await waitUntilDue();
   });
 });

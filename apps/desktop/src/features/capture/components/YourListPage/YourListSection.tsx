@@ -6,11 +6,10 @@ import { YourListRow } from './YourListRow';
 type Props = {
   readonly section: SectionModel;
   readonly now: number;
-  readonly currentWorkspaceId: WorkspaceId;
   readonly workspaceNames: ReadonlyMap<WorkspaceId, string> | null;
 };
 
-export const YourListSection = ({ section, now, currentWorkspaceId, workspaceNames }: Props) => (
+export const YourListSection = ({ section, now, workspaceNames }: Props) => (
   <section
     aria-label={section.label}
     data-your-list-section={section.id}
@@ -24,7 +23,6 @@ export const YourListSection = ({ section, now, currentWorkspaceId, workspaceNam
           entry={entry}
           now={now}
           workspaceName={workspaceNames?.get(entry.workspaceId) ?? null}
-          isCurrentWorkspace={entry.workspaceId === currentWorkspaceId}
         />
       ))}
     </ul>

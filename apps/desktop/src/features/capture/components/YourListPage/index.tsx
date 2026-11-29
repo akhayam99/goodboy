@@ -89,7 +89,6 @@ export const YourListPage = ({ workspaceId }: Props) => {
                 key={section.id}
                 section={section}
                 now={now}
-                currentWorkspaceId={workspaceId}
                 workspaceNames={workspaceNames}
               />
             ))}
