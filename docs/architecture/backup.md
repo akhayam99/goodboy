@@ -19,7 +19,8 @@ preferences. Folder paths and orchestrator-written workflows are off by
 default; every other group is on.
 
 Never included, in any bundle: API keys and tokens, sign-ins, sessions and
-transcripts, artifacts, worktree folders, usage history, notifications.
+transcripts, meetings with their recordings, transcripts, notes and reports
+(m248), artifacts, worktree folders, usage history, notifications.
 
 - A workspace's JSON-shaped overrides (provider bindings, task models, role
   models, provider pool) carry as nested JSON values, not string-encoded text.

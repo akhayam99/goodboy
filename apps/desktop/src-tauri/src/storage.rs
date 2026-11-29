@@ -515,6 +515,37 @@ mod tests {
     }
 
     #[test]
+    fn app_data_usage_counts_the_meeting_rows_in_the_database_file() {
+        let root = temp_root("app-data-meetings");
+        let db = root.join("goodboy.db");
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        crate::test_support::apply_migrated_schema(&conn);
+        conn.execute_batch(
+            "INSERT INTO meetings
+               (id, event_uid, occurrence_date, title_snapshot, start_at, end_at, created_at, updated_at)
+             VALUES ('mtg-1', 'standup@northwind.example', 1, 'Standup', 1, 2, 1, 1);
+             INSERT INTO meeting_captures (id, meeting_id, state, started_at, created_at, updated_at)
+             VALUES ('cap-1', 'mtg-1', 'stopped', 1, 1, 1);",
+        )
+        .unwrap();
+        let before = app_data_usage_blocking(&db).database_bytes;
+
+        let line = "ledger-core is green and payments-api ships on Friday. ".repeat(40);
+        for seq in 0..400 {
+            conn.execute(
+                "INSERT INTO meeting_segments
+                   (id, capture_id, seq, channel, start_ms, end_ms, text, created_at, updated_at)
+                 VALUES (?1, 'cap-1', ?2, 'call', 0, 900, ?3, 1, 1)",
+                rusqlite::params![format!("seg-{seq}"), seq, line],
+            )
+            .unwrap();
+        }
+        let after = app_data_usage_blocking(&db).database_bytes;
+
+        assert!(after >= before + 400 * 2000, "{before} then {after}");
+    }
+
+    #[test]
     fn app_data_usage_counts_saved_versions_of_sessions_and_folders() {
         let root = temp_root("saved-versions");
         let db = root.join("goodboy.db");
