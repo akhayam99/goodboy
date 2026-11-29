@@ -152,6 +152,50 @@ The website draws the same glyphs: `website/scripts/sync-icons.mjs` copies the
 generated drawings it imports, under the names `@goodboy/ui/icons` exports,
 into the site mocks, so the site has no icon dependency of its own.
 
+## Speech engine helper
+
+The helper in `apps/desktop/src-tauri/helpers/transcribe` is a separate crate
+with its own `Cargo.toml` and `Cargo.lock`, outside the app build. The release
+workflow builds it per slice, signs it with the app's Team ID and ships it next
+to the app binary. Its features, build flags and measurements are in its
+[DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/transcribe/DEPENDENCIES.md).
+
+| Crate            | Version                       | Licence           | Why                                       | Feature   |
+| ---------------- | ----------------------------- | ----------------- | ----------------------------------------- | --------- |
+| `serde`          | 1.0                           | MIT OR Apache-2.0 | frame headers                             | always    |
+| `serde_json`     | 1.0                           | MIT OR Apache-2.0 | frame headers                             | always    |
+| `whisper-rs`     | 0.16.0 (pinned with `=`)      | Unlicense         | Rust binding of whisper.cpp               | `whisper` |
+| `whisper-rs-sys` | 0.15.0 (through `whisper-rs`) | Unlicense         | builds the bundled whisper.cpp with CMake | `whisper` |
+| `tract-onnx`     | 0.23.11 (pinned with `=`)     | MIT OR Apache-2.0 | pure Rust ONNX runtime, speaker model     | `speaker` |
+
+`tract-onnx` brings about 110 crates (`tract-*`, `ndarray`, `rayon`, `prost`,
+`rustfft`, `half` and their dependencies). Every licence in the lockfile is
+MIT, Apache-2.0, Unlicense, Zlib, BSD-2-Clause or BlueOak-1.0.0, alone or in an
+`OR` choice with MIT or Apache-2.0. tract has no native library, no C++ and no
+build script that needs CMake. The `whisper` feature turns `speaker` on, so
+each engine build carries it. `bindgen`, `cmake`, `cc`, `clang-sys`, `regex`,
+`syn` and their dependencies are build tools of `whisper-rs-sys`, never linked
+into the binary.
+
+The rules above allow only MIT, Apache 2.0, BSD and ISC. `whisper-rs` and
+`whisper-rs-sys` are Unlicense (public domain): the owner approved this one
+exception for the helper (G-DEPS), and it covers those two crates only.
+
+The helper also uses two models that the app downloads after install and never
+bundles: the Whisper weights (MIT) and the WeSpeaker ResNet34 speaker model.
+Each model's file is pinned by its SHA-256 and carries its licence file next to
+the weights. [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) holds the
+notices of the helper's code and models, with the attribution the speaker
+model's licence asks for.
+
+The speaker model's licence is stated two ways, Apache-2.0 on its repository
+and CC BY 4.0 on WeSpeaker's pretrained models page, which says a model
+follows the licence of its training data. Both allow commercial use with
+attribution. Its manifest keeps `isPublished` at `false` until the owner has
+confirmed the licence and mirrored the exact file, with its licence text, to
+the `models-speaker-v1` release. The Whisper manifest does the same for
+`models-whisper-v1`.
+
 The rules for internal workspace deps (the `workspace:*` protocol, no phantom deps) live in [CONVENTIONS.md](../CONVENTIONS.md) → pnpm.
 
 ## Upgrades: stable over newest

@@ -261,6 +261,8 @@ The recipe column links the steps for the change you are about to make: [recipes
   you add a rule that counts something.
 - [dependencies.md](dependencies.md): when you add a new package, or check
   whether one is worth it.
+- [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md): the notices of code
+  and models Goodboy carries that are not ours.
 - [traps.md](traps.md): when something in the code or the tools looks like
   a bug and you are about to fix it. It indexes one page per area:
   [rust](traps/rust.md), [providers](traps/providers.md),

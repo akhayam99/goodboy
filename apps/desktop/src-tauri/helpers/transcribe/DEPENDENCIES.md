@@ -6,48 +6,13 @@
 
 The helper is a separate crate with its own `Cargo.toml` and `Cargo.lock`. It
 is not part of the app build. The release workflow builds it per slice, signs
-it with the app's Team ID and ships it next to the app binary. U-REL merges
-this table into `docs/dependencies.md`.
+it with the app's Team ID and ships it next to the app binary. The crate
+table, the licence exception and the notices are in
+[docs/dependencies.md](../../../../../docs/dependencies.md) and
+[THIRD_PARTY_NOTICES.md](../../../../../THIRD_PARTY_NOTICES.md). This file keeps
+the licence reading, features, build flags and measurements.
 
-## Crates
-
-| Crate            | Version                       | Licence           | Why                                       | Feature   |
-| ---------------- | ----------------------------- | ----------------- | ----------------------------------------- | --------- |
-| `serde`          | 1.0                           | MIT OR Apache-2.0 | frame headers                             | always    |
-| `serde_json`     | 1.0                           | MIT OR Apache-2.0 | frame headers                             | always    |
-| `whisper-rs`     | 0.16.0 (pinned with `=`)      | Unlicense         | Rust binding of whisper.cpp               | `whisper` |
-| `whisper-rs-sys` | 0.15.0 (through `whisper-rs`) | Unlicense         | builds the bundled whisper.cpp with CMake | `whisper` |
-
-| `tract-onnx` | 0.23.11 (pinned with `=`) | MIT OR Apache-2.0 | pure Rust ONNX runtime for the speaker model | `speaker` |
-
-`tract-onnx` brings about 110 crates (`tract-*`, `ndarray`, `rayon`, `prost`, `rustfft`, `half` and their
-dependencies). Every licence in the lockfile is MIT, Apache-2.0, Unlicense, Zlib, BSD-2-Clause or BlueOak-1.0.0, alone
-or in an `OR` choice with MIT or Apache-2.0. The `whisper` feature turns `speaker` on, so each engine build carries it.
-tract has no native library, no C++ and no build script that needs CMake.
-
-Build tools used by `whisper-rs-sys` only, never linked into the binary: `bindgen`, `cmake`, `cc`, `clang-sys`,
-`regex`, `syn` and their dependencies.
-
-## Licence exception
-
-`docs/dependencies.md` allows only the licences of its list. `whisper-rs` is
-Unlicense (public domain). The owner approved this exception for the helper
-(G-DEPS). It applies to `whisper-rs` and `whisper-rs-sys` only.
-
-## Third party notices
-
-The signed helper carries code and data that is not ours. The notices ship in
-the app's third party notices file.
-
-| Component                                                                         | Licence                                                                   | Where it comes from                     |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------- |
-| whisper.cpp and ggml                                                              | MIT                                                                       | bundled by `whisper-rs-sys`             |
-| OpenAI Whisper model weights, converted to ggml (large-v3-turbo, quantized q5_0)  | MIT                                                                       | downloaded after install, never bundled |
-| WeSpeaker ResNet34 speaker embedding, `voxceleb_resnet34.onnx` (26,534,127 bytes) | Apache-2.0 as tagged on its Hugging Face repo; see the licence note below | downloaded after install, never bundled |
-
-The model download carries its licence file next to the weights.
-
-### Speaker model licence
+## Speaker model licence
 
 The model is `Wespeaker/wespeaker-voxceleb-resnet34` on Hugging Face. Read from the repository, not downloaded:
 
