@@ -324,6 +324,21 @@ describe('Your list on the calendar page', () => {
     expect(screen.queryByText('Reminders')).toBeNull();
   });
 
+  it('opens the Meetings page from the head, after Your list', async () => {
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+    relaunch();
+    showPage();
+
+    const yourList = await screen.findByRole('button', { name: /Your list/ });
+    const meetings = await screen.findByRole('button', { name: 'Meetings' });
+    expect(yourList.compareDocumentPosition(meetings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+    fireEvent.click(meetings);
+
+    expect(useAppStore.getState().meetingsView).toEqual({ kind: 'list' });
+  });
+
   it('shows how many lines are due beside Your list and opens the page', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();

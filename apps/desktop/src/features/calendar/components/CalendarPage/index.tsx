@@ -7,6 +7,7 @@ import { useNow } from '../../../../shared/hooks/useNow';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { openDestination } from '../../../../shared/navigation/openDestination';
+import { openMeetingsPage } from '../../../meetings/openMeetingsPage';
 import { useDueReminders } from '../../reminders/ReminderNeedsYouCards/useDueReminders';
 import { NAMES } from '../../../../shared/utils/names';
 import { calendarFactsOf } from '../../calendarFactsOf';
@@ -127,6 +128,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           onOpenWeekend={openWeekend}
           yourListCount={dueReminders.length}
           onOpenYourList={openYourList}
+          onOpenMeetings={openMeetingsPage}
           sources={
             isReady && sourceCount > 0 ? (
               <CalendarSourcesButton isOpen={isManaging} onToggle={toggleManaging} />

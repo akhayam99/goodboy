@@ -50,7 +50,7 @@ Joining from the chip or the card, from five minutes before the start, holds ban
 
 Turn the chip off with **Show the call chip** in Settings, under Notifications. A banner then opens Goodboy on the calendar instead. The chip does not yet know when you share your screen.
 
-The Calendar page has no reminders section. The pen in the top bar jots a todo, a note or a reminder. **Your list** in the Calendar head opens the page that holds them, with the number of reminders that are due. [Capture](capture.md) says how.
+The Calendar page has no reminders section. The pen in the top bar jots a todo, a note or a reminder. **Your list** in the Calendar head opens the page that holds them, with the number of reminders that are due. **Meetings** opens the page of your meeting notes. [Capture](capture.md) says how.
 
 ## Under the hood
 

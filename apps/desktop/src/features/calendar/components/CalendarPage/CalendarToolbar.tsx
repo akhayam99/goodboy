@@ -28,6 +28,7 @@ type Props = {
   readonly onOpenWeekend: () => void;
   readonly yourListCount: number;
   readonly onOpenYourList: () => void;
+  readonly onOpenMeetings: () => void;
   readonly sources: ReactNode;
 };
 
@@ -50,6 +51,7 @@ export const CalendarToolbar = ({
   onOpenWeekend,
   yourListCount,
   onOpenYourList,
+  onOpenMeetings,
   sources,
 }: Props) => {
   const month = useDropdown({
@@ -75,6 +77,9 @@ export const CalendarToolbar = ({
               {yourListCount}
             </span>
           ) : null}
+        </Button>
+        <Button size="xs" variant="quiet" onClick={onOpenMeetings}>
+          Meetings
         </Button>
         <div className="flex items-center gap-1">
           <IconButton
