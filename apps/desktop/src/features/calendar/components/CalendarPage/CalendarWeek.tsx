@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { WeekGrid } from '@goodboy/ui';
+import { EmptyLine, WeekGrid } from '@goodboy/ui';
 import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
 import { calendarWeekOf } from '../../calendarWeekOf';
 import type { SelectEventParams } from '../../calendarView';
@@ -14,6 +14,9 @@ type Props = {
 
 export const CalendarWeek = ({ events, roles, now, selectedId, onSelect }: Props) => {
   const week = useMemo(() => calendarWeekOf({ events, roles, now }), [events, roles, now]);
+  if (week.isEmpty) {
+    return <EmptyLine>Nothing this week</EmptyLine>;
+  }
   return (
     <WeekGrid
       ariaLabel="Week"

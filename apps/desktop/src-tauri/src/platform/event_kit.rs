@@ -6,7 +6,7 @@ use objc2::rc::{autoreleasepool, Retained};
 use objc2::runtime::{AnyObject, Bool};
 use objc2::{class, msg_send, sel};
 
-use crate::calendar::eventkit::{RawCalendar, RawEvent};
+use crate::calendar::eventkit::{retry_while_empty, RawCalendar, RawEvent};
 use crate::platform::web_site_data::text_of;
 
 #[link(name = "EventKit", kind = "framework")]
@@ -15,6 +15,8 @@ extern "C" {}
 const ENTITY_TYPE_EVENT: usize = 0;
 const STATUS_FULL_ACCESS: isize = 3;
 const WARM_UP_WAIT: Duration = Duration::from_secs(5);
+const COLD_STORE_RETRIES: usize = 2;
+const COLD_STORE_PAUSE: Duration = Duration::from_millis(400);
 
 fn non_null(object: *mut AnyObject) -> Option<*mut AnyObject> {
     (!object.is_null()).then_some(object)
@@ -144,20 +146,25 @@ fn event_of(event: *mut AnyObject) -> Option<RawEvent> {
     })
 }
 
+fn events_of(store: &AnyObject, from_ms: i64, to_ms: i64) -> Vec<RawEvent> {
+    let every_calendar: *mut AnyObject = std::ptr::null_mut();
+    let predicate: *mut AnyObject = unsafe {
+        msg_send![store, predicateForEventsWithStartDate: date_at(from_ms), endDate: date_at(to_ms), calendars: every_calendar]
+    };
+    let Some(predicate) = non_null(predicate) else {
+        return Vec::new();
+    };
+    let list: *mut AnyObject = unsafe { msg_send![store, eventsMatchingPredicate: predicate] };
+    objects_of(list).into_iter().filter_map(event_of).collect()
+}
+
 pub(crate) fn events(from_ms: i64, to_ms: i64) -> Vec<RawEvent> {
     autoreleasepool(|_| {
         let Some(store) = new_ready_store() else {
             return Vec::new();
         };
-        let every_calendar: *mut AnyObject = std::ptr::null_mut();
-        let predicate: *mut AnyObject = unsafe {
-            msg_send![&*store, predicateForEventsWithStartDate: date_at(from_ms), endDate: date_at(to_ms), calendars: every_calendar]
-        };
-        let Some(predicate) = non_null(predicate) else {
-            return Vec::new();
-        };
-        let list: *mut AnyObject =
-            unsafe { msg_send![&*store, eventsMatchingPredicate: predicate] };
-        objects_of(list).into_iter().filter_map(event_of).collect()
+        retry_while_empty(COLD_STORE_RETRIES, COLD_STORE_PAUSE, || {
+            events_of(&store, from_ms, to_ms)
+        })
     })
 }

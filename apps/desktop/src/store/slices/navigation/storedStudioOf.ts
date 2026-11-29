@@ -21,7 +21,7 @@ export const storedStudioOf = ({ studio }: Params): StoredStudio | null => {
     return studio;
   }
   const focus = studio.focus ?? null;
-  if (focus === null || focus.kind === 'calendar') {
+  if (focus === null) {
     return { kind: 'settings', focus: { scope: 'tools' } };
   }
   if (focus.kind === 'tool') {

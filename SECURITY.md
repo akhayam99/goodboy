@@ -55,7 +55,7 @@ A page in a browser tab is not a Goodboy request. It talks to its own site, like
 
 Goodboy only reads your calendar. It never creates, moves or deletes an event.
 
-- **Calendars on this Mac**: macOS asks once, when you press Connect calendars, and the app explains why. Nothing else shows that prompt. Goodboy reads the title, time, place, call link, status and the names of the people invited. It never reads their email addresses
+- **Calendars on this Mac**: macOS asks once, when you press Use this Mac's calendars on the Calendar page, and the app explains why. Nothing else shows that prompt. Goodboy reads the title, time, place, call link, status and the names of the people invited. It never reads their email addresses
 - **Calendar link**: anyone with the link can read that calendar, so Goodboy keeps it in your system's password store and shows only its host. It accepts https links only, follows a redirect only on the same host, and refuses an answer larger than 8 MB. An error or a log line names the host, never the rest of the link
 - Events stay on this machine. No event title, place or name of a person reaches an agent, a prompt, a handoff or a log line
 

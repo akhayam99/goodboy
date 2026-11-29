@@ -101,6 +101,46 @@ describe('WeekGrid', () => {
     expect(placeOf('lunch')[1]).not.toBe(placeOf('review')[1]);
   });
 
+  it('draws an all-day strip above the grid of its day only, and opens an item from it', () => {
+    const onSelect = vi.fn();
+    const days: ReadonlyArray<WeekGridDay> = [
+      {
+        ...DAYS[0]!,
+        allDay: [
+          {
+            key: 'holiday',
+            title: 'Harborline day off',
+            color: 'var(--color-identity-3)',
+            ariaLabel: 'All day Harborline day off',
+          },
+        ],
+      },
+      { ...DAYS[1]!, allDay: [] },
+    ];
+    render(
+      <WeekGrid
+        days={days}
+        fromMinute={480}
+        toMinute={1080}
+        ariaLabel="Week"
+        selectedKey="holiday"
+        onSelect={onSelect}
+      />,
+    );
+
+    const monday = screen.getByRole('region', { name: 'Mon' });
+    const strip = within(monday).getByRole('list', { name: 'Mon all day' });
+    const item = within(strip).getByRole('button', { name: 'All day Harborline day off' });
+    expect(item.getAttribute('aria-current')).toBe('true');
+    fireEvent.click(item);
+    expect(onSelect).toHaveBeenCalledWith('holiday');
+    expect(
+      within(screen.getByRole('region', { name: 'Tue' })).queryByRole('list', {
+        name: 'Tue all day',
+      }),
+    ).toBeNull();
+  });
+
   it('draws plain blocks with no button when nothing opens them', () => {
     render(<WeekGrid days={DAYS} fromMinute={480} toMinute={1080} ariaLabel="Week" />);
 

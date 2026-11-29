@@ -12,8 +12,10 @@ import { calendarRowsOf } from '../../calendarRowsOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
 import { useCalendarLoad } from '../../hooks/useCalendarLoad';
 import { CalendarEventDetail } from '../CalendarEventDetail';
+import { CalendarSources } from '../../connect/CalendarSources';
 import { CalendarBody } from './CalendarBody';
 import { CalendarReminders } from './CalendarReminders';
+import { CalendarSourcesButton } from './CalendarSourcesButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -34,6 +36,11 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const { isReady, reload } = useCalendarLoad({ workspaceId, now });
   const [view, setView] = useState<CalendarView>('today');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isManaging, setIsManaging] = useState(false);
+  const sourceCount = useAppStore((state) => state.calendarSources.length);
+  const openManaging = useCallback(() => setIsManaging(true), []);
+  const closeManaging = useCallback(() => setIsManaging(false), []);
+  const toggleManaging = useCallback(() => setIsManaging((wasManaging) => !wasManaging), []);
   const roles = useAppStore((state) => state.calendarRoles);
   const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
   const { needsYou, attention } = useNowSessions({});
@@ -72,20 +79,28 @@ export const CalendarPage = ({ workspaceId }: Props) => {
       badge={<Chip tone="neutral" kind="state" label="Experimental" title={EXPERIMENTAL_TIP} />}
       meta={calendarFactsOf({ rows, now })}
       toolbar={
-        <SegmentedTabs
-          size="xs"
-          ariaLabel="Today or week"
-          options={VIEWS}
-          value={view}
-          onChange={setView}
-        />
+        <div className="flex min-w-0 items-center gap-3">
+          <SegmentedTabs
+            size="xs"
+            ariaLabel="Today or week"
+            options={VIEWS}
+            value={view}
+            onChange={setView}
+          />
+          {isReady && sourceCount > 0 ? (
+            <CalendarSourcesButton isOpen={isManaging} onToggle={toggleManaging} />
+          ) : null}
+        </div>
       }
     >
       <div data-calendar-page="" className="flex min-w-0 flex-col gap-8">
+        {isManaging && sourceCount > 0 ? <CalendarSources onClose={closeManaging} /> : null}
         <CalendarBody
           view={view}
           isReady={isReady}
           onRetry={reload}
+          onConnected={openManaging}
+          onChooseCalendars={openManaging}
           rows={rows}
           events={events}
           roles={roles}

@@ -190,6 +190,20 @@ describe('the calendar slice', () => {
     });
   });
 
+  it('counts the meetings that sit in a hidden calendar instead of losing them', async () => {
+    await useAppStore.getState().addCalendarSource({ source: LINK });
+    await useAppStore.getState().setCalendarRole({
+      entry: { sourceId: LINK.id, calendarId: 'team', role: 'hide' },
+    });
+
+    await useAppStore.getState().loadCalendarEvents({
+      range: TODAY,
+      listEvents: async () => listed({ items: [STANDUP, REVIEW] }),
+    });
+
+    expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 2 });
+  });
+
   it('sends the stored sources and drops a late answer for an older range', async () => {
     await useAppStore.getState().addCalendarSource({ source: LINK });
     const requests: CalendarEventsRequest[] = [];
@@ -212,6 +226,7 @@ describe('the calendar slice', () => {
     expect(useAppStore.getState().calendarDay).toEqual({
       range: TOMORROW,
       events: [REVIEW],
+      hiddenCount: 0,
       failedSources: [],
     });
     expect(requests[0]?.sources).toEqual([{ id: LINK.id, kind: 'ics' }]);
@@ -273,22 +288,29 @@ describe('the calendar slice', () => {
     expect(useAppStore.getState().calendarDay).toBeNull();
   });
 
-  it('takes the Mac calendar back off when a chosen role is not saved, and retries', async () => {
+  it('keeps no Mac source when the write fails, and connects on the retry', async () => {
     stubStoryInvoke({ calendar_request_access: () => 'granted' });
-    const execute = failNextWrite({ table: 'INTO calendar_roles' });
+    const execute = failNextWrite({ table: 'INTO calendar_sources' });
 
-    const failed = await connectMacCalendars({ roles: { team: 'hide' }, nowMs: 10 });
+    const failed = await connectMacCalendars({ nowMs: 10 });
     execute.mockRestore();
 
     expect(failed.kind).toBe('failed');
     expect(useAppStore.getState().calendarSources).toEqual([]);
 
-    const retried = await connectMacCalendars({ roles: { team: 'hide' }, nowMs: 20 });
+    const retried = await connectMacCalendars({ nowMs: 20 });
 
     expect(retried.kind).toBe('connected');
-    expect(useAppStore.getState().calendarRoles).toMatchObject([
-      { calendarId: 'team', role: 'hide' },
-    ]);
+    expect(useAppStore.getState().calendarSources).toHaveLength(1);
+  });
+
+  it('adds no source when macOS refuses, and says why', async () => {
+    stubStoryInvoke({ calendar_request_access: () => 'denied' });
+
+    const refused = await connectMacCalendars({ nowMs: 10 });
+
+    expect(refused).toEqual({ kind: 'refused', access: 'denied' });
+    expect(useAppStore.getState().calendarSources).toEqual([]);
   });
 
   it('adds a reminder to the workspace it names and refuses empty text', async () => {

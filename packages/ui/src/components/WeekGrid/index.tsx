@@ -1,6 +1,7 @@
 import { cn } from '../../cn';
 import { blockLanesOf } from './blockLanesOf';
 import type { WeekGridDay } from './types';
+import { WeekGridAllDayItem } from './WeekGridAllDayItem';
 import { WeekGridBlockItem } from './WeekGridBlockItem';
 
 type Props = {
@@ -42,6 +43,18 @@ export const WeekGrid = ({
             <h3 className={cn('text-eyebrow', day.isToday ? 'text-info' : 'text-muted-foreground')}>
               {day.label}
             </h3>
+            {day.allDay === undefined || day.allDay.length === 0 ? null : (
+              <ul aria-label={`${day.label} all day`} className="flex min-w-0 flex-col gap-1">
+                {day.allDay.map((item) => (
+                  <WeekGridAllDayItem
+                    key={item.key}
+                    item={item}
+                    isSelected={selectedKey === item.key}
+                    onSelect={onSelect ?? null}
+                  />
+                ))}
+              </ul>
+            )}
             <ul className="relative h-80 rounded-lg bg-subtle">
               {day.blocks.map((block) => (
                 <WeekGridBlockItem
