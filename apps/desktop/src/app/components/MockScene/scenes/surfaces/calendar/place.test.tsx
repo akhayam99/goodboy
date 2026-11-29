@@ -112,7 +112,7 @@ describe('the Calendar place scenes', () => {
     mount({ id: 'calendar-day' });
 
     await screen.findByRole('heading', { name: 'Calendar' }, WAIT);
-    expect(screen.getByText('Experimental').textContent).toBe('Experimental');
+    expect(screen.queryByText('Experimental')).toBeNull();
     await screen.findByText(/3 calls · 1h 30m focus/, {}, WAIT);
     const day = await grid({ name: 'Day' });
     within(day).getByText('07:00');

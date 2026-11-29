@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CAL_RAIL_PX,
-  Chip,
   PageColumn,
   PaneShell,
   ScrollFade,
@@ -45,7 +44,6 @@ type Opened = {
   readonly anchor: HTMLElement;
 };
 
-const EXPERIMENTAL_TIP = 'Calendar is new. Tell us what breaks.';
 const CLOCK_MS = 30_000;
 const UNMEASURED_WIDTH_PX = 1200;
 
@@ -116,7 +114,6 @@ export const CalendarPage = ({ workspaceId }: Props) => {
       page="calendar"
       scroll="self"
       title={NAMES.calendar}
-      badge={<Chip tone="neutral" kind="state" label="Experimental" title={EXPERIMENTAL_TIP} />}
       meta={calendarFactsOf({ rows, now })}
       toolbar={
         <CalendarToolbar

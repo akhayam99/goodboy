@@ -17,16 +17,16 @@ describe('the week grid scenes', () => {
   });
 
   it.each(['week-grid-dark', 'week-grid-light'] as const)(
-    '%s draws five days with today marked and the busy blocks quiet',
+    '%s draws seven days with today marked and the busy blocks quiet',
     async (id) => {
       const Scene = WEEK_GRID_PRIMITIVE_SCENES[id];
       render(<Scene />);
 
       const week = await screen.findByRole('group', { name: 'Week' });
-      expect(within(week).getAllByRole('region')).toHaveLength(5);
-      expect(within(week).getByRole('region', { name: 'Thu' }).hasAttribute('data-today')).toBe(
-        true,
-      );
+      expect(within(week).getAllByRole('region')).toHaveLength(7);
+      expect(
+        within(week).getByRole('region', { name: 'Wed 2 Dec' }).hasAttribute('data-today'),
+      ).toBe(true);
       expect(within(week).getAllByRole('button', { name: /Busy/ })).toHaveLength(2);
     },
   );
