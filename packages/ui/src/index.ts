@@ -403,6 +403,7 @@ export type {
   WeekGridAllDay,
   WeekGridBlock,
   WeekGridDay,
+  WeekGridMarksParams,
   WeekGridMoreParams,
   WeekGridSelectParams,
 } from './components/WeekGrid/types';

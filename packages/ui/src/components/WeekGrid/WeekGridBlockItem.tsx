@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { CAL_HOUR_PX } from '../../calendarGeometry';
 import { SelectableRow } from '../SelectableRow';
@@ -12,7 +12,10 @@ type Props = {
   readonly fromMinute: number;
   readonly isSelected: boolean;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
+  readonly marks: ReactNode;
 };
+
+const MARKS_CLASSES = 'flex shrink-0 items-center @max-[60px]:hidden';
 
 const HOUR_MINUTES = 60;
 const MIN_HEIGHT_PX = 22;
@@ -21,7 +24,14 @@ const ONE_LINE_PX = 34;
 const BLOCK_CLASSES =
   'h-full w-full min-w-0 gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip';
 
-export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSelect }: Props) => {
+export const WeekGridBlockItem = ({
+  block,
+  place,
+  fromMinute,
+  isSelected,
+  onSelect,
+  marks,
+}: Props) => {
   const itemRef = useRef<HTMLLIElement>(null);
   const top = ((block.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
   const height = Math.max(
@@ -44,6 +54,11 @@ export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSele
       <StatusDot tone="neutral" color={block.color} size="sm" />
       <span className="min-w-0 flex-1 truncate">{block.title}</span>
       <span className="shrink-0 tabular-nums text-faint-foreground">{block.timeLabel}</span>
+      {marks === null ? null : (
+        <span data-week-block-marks="" className={MARKS_CLASSES}>
+          {marks}
+        </span>
+      )}
     </>
   ) : (
     <>
@@ -53,7 +68,14 @@ export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSele
         </span>
         <span className="line-clamp-2 min-w-0">{block.title}</span>
       </span>
-      <span className="truncate tabular-nums text-faint-foreground">{block.timeLabel}</span>
+      <span className="flex min-w-0 items-center justify-between gap-1">
+        <span className="truncate tabular-nums text-faint-foreground">{block.timeLabel}</span>
+        {marks === null ? null : (
+          <span data-week-block-marks="" className={MARKS_CLASSES}>
+            {marks}
+          </span>
+        )}
+      </span>
     </>
   );
   const style = {
@@ -68,7 +90,7 @@ export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSele
   };
   if (onSelect === null) {
     return (
-      <li data-week-block={block.key} className="absolute rounded-md" style={style}>
+      <li data-week-block={block.key} className="@container absolute rounded-md" style={style}>
         <div aria-label={block.ariaLabel} role="img" className={cn('flex', look)}>
           {content}
         </div>
@@ -76,7 +98,12 @@ export const WeekGridBlockItem = ({ block, place, fromMinute, isSelected, onSele
     );
   }
   return (
-    <li ref={itemRef} data-week-block={block.key} className="absolute rounded-md" style={style}>
+    <li
+      ref={itemRef}
+      data-week-block={block.key}
+      className="@container absolute rounded-md"
+      style={style}
+    >
       <SelectableRow
         selected={isSelected}
         ariaLabel={block.ariaLabel}

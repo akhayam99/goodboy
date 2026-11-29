@@ -85,6 +85,7 @@ export const CalendarBody = ({
             <CalendarGrid
               model={model}
               span={span}
+              events={events}
               selectedId={selectedId}
               onSelect={onSelect}
               onMore={onMore}
