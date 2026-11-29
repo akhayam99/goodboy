@@ -1,5 +1,4 @@
 pub(crate) mod commands;
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) mod diarize;
 mod engine;
 mod events;
@@ -8,8 +7,8 @@ mod link;
 mod manifest;
 mod model;
 mod offer;
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) mod speaker_store;
+mod speakers;
 mod wire;
 
 use std::path::{Path, PathBuf};
@@ -23,15 +22,17 @@ use crate::meeting_recorder::engine::{TranscriptionEngine, UnavailableEngine};
 use crate::proc::engine_helper::HelperCommand;
 use link::{HelperLauncher, ProcessLauncher};
 use model::{DiskProbe, ModelManager, ModelParams, ModelState, Pause};
-use offer::{offer_of, OfferParams};
+use offer::{offer_of, Offer, OfferParams};
 
 const HELPER_NAME: &str = "goodboy-transcribe";
 const MODELS_DIR: &str = "models";
 const MODEL_DIR: &str = "transcribe";
+const SPEAKER_MODEL_DIR: &str = "transcribe-speaker";
 
 pub(crate) struct Transcribe {
     model: ModelManager,
     engine: Arc<engine::WhisperEngine>,
+    calls: Arc<speakers::CallTurns>,
 }
 
 struct StorageDisk;
@@ -70,10 +71,16 @@ fn helper_path() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(HELPER_NAME))
 }
 
-fn model_dir() -> Result<PathBuf, String> {
+fn model_dir(name: &str) -> Result<PathBuf, String> {
     crate::app_paths::data_dir()
-        .map(|dir| dir.join(MODELS_DIR).join(MODEL_DIR))
+        .map(|dir| dir.join(MODELS_DIR).join(name))
         .map_err(|error| error.to_string())
+}
+
+fn open_store_connection() -> Result<rusqlite::Connection, speaker_store::StoreError> {
+    let path = crate::db::resolve_db_path()
+        .map_err(|error| speaker_store::StoreError(error.to_string()))?;
+    crate::db::open_connection(&path).map_err(|error| speaker_store::StoreError(error.to_string()))
 }
 
 struct NoSource;
@@ -92,15 +99,15 @@ struct Setup {
     manifest: Result<manifest::Manifest, String>,
 }
 
-fn setup() -> Setup {
-    let ready = model_dir().and_then(|dir| {
+fn setup(name: &str, manifest: Result<manifest::Manifest, String>) -> Setup {
+    let ready = model_dir(name).and_then(|dir| {
         http::HttpSource::new().map(|source| (dir, Arc::new(source) as Arc<dyn ModelSource>))
     });
     match ready {
         Ok((dir, source)) => Setup {
             dir,
             source,
-            manifest: manifest::current(),
+            manifest,
         },
         Err(message) => {
             log::warn!("[transcribe] speech_model_unavailable reason={message}");
@@ -126,7 +133,7 @@ impl Transcribe {
         if self.model.snapshot().state == ModelState::NotOffered {
             return Arc::new(UnavailableEngine);
         }
-        self.engine.clone()
+        self.calls.clone()
     }
 
     pub(crate) fn shutdown(&self) {
@@ -144,21 +151,54 @@ pub(crate) fn start(app: &AppHandle) -> Transcribe {
         arch: std::env::consts::ARCH,
         is_helper_present: launcher.is_present(),
     });
+    let model = manager_of(ManagerParams {
+        setup: setup(MODEL_DIR, manifest::current()),
+        offer,
+        events: Arc::new(events::TauriEvents(app.clone())),
+    });
+    let speaker = manager_of(ManagerParams {
+        setup: setup(SPEAKER_MODEL_DIR, manifest::speaker()),
+        offer,
+        events: Arc::new(events::LoggedSpeakerModelEvents),
+    });
+    let engine =
+        Arc::new(engine::WhisperEngine::new(model.clone(), launcher).with_speaker(speaker.clone()));
+    let calls = Arc::new(speakers::CallTurns::new(speakers::CallTurnsParams {
+        engine: engine.clone(),
+        diarizer: Arc::new(speakers::HelperDiarizer::new(engine.clone())),
+        store: Arc::new(speaker_store::SqliteSpeakerStore::new(
+            open_store_connection,
+        )),
+        events: Arc::new(events::TauriSpeakers(app.clone())),
+    }));
+    model.begin();
+    speaker.begin();
+    Transcribe {
+        model,
+        engine,
+        calls,
+    }
+}
+
+struct ManagerParams {
+    setup: Setup,
+    offer: Offer,
+    events: Arc<dyn model::ModelEvents>,
+}
+
+fn manager_of(params: ManagerParams) -> ModelManager {
     let Setup {
         dir,
         source,
         manifest,
-    } = setup();
-    let model = ModelManager::new(ModelParams {
+    } = params.setup;
+    ModelManager::new(ModelParams {
         dir,
         manifest,
-        offer,
+        offer: params.offer,
         source,
-        events: Arc::new(events::TauriEvents(app.clone())),
+        events: params.events,
         disk: Arc::new(StorageDisk),
         pause: Arc::new(Sleep),
-    });
-    let engine = Arc::new(engine::WhisperEngine::new(model.clone(), launcher));
-    model.begin();
-    Transcribe { model, engine }
+    })
 }

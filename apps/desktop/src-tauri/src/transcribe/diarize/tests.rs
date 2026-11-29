@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use super::{
     align, match_speakers, speaker_key_of, DiarizeError, Diarizer, MatchParams, Outcome,
-    SpeakerTurn, UnavailableDiarizer,
+    SpeakerTurn,
 };
 use crate::transcribe::speaker_store::tests::{Fixture, CAPTURE};
 use crate::transcribe::speaker_store::CallLine;
@@ -110,6 +110,14 @@ impl Diarizer for Fixed {
     }
 }
 
+struct UnavailableDiarizer;
+
+impl Diarizer for UnavailableDiarizer {
+    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+        Err(DiarizeError::Unavailable)
+    }
+}
+
 struct Failing;
 
 impl Diarizer for Failing {
@@ -134,9 +142,27 @@ impl Diarizer for DeletesMeeting<'_> {
 fn seeded() -> Fixture {
     let fixture = Fixture::new();
     fixture.add(0, "m0", "mic", (1_000, 3_000), "Is ledger-core ready");
-    fixture.add(1, "l0", "call", (0, 4_000), "Let us start with the migration");
-    fixture.add(2, "l1", "call", (31_000, 38_000), "Northwind can take the cutover");
-    fixture.add(3, "l2", "call", (58_000, 64_000), "fine then I will write it up");
+    fixture.add(
+        1,
+        "l0",
+        "call",
+        (0, 4_000),
+        "Let us start with the migration",
+    );
+    fixture.add(
+        2,
+        "l1",
+        "call",
+        (31_000, 38_000),
+        "Northwind can take the cutover",
+    );
+    fixture.add(
+        3,
+        "l2",
+        "call",
+        (58_000, 64_000),
+        "fine then I will write it up",
+    );
     fixture
 }
 
@@ -206,6 +232,54 @@ fn a_capture_that_is_still_recording_is_not_matched() {
     fixture.set_state("recording");
     assert_eq!(run(&fixture, &Fixed(two_speaker_turns())), Outcome::Dropped);
     assert!(keys_in(&fixture).iter().all(Option::is_none));
+}
+
+#[test]
+fn turns_on_another_clock_than_the_transcript_are_not_applied() {
+    let fixture = Fixture::new();
+    fixture.add(
+        0,
+        "l0",
+        "call",
+        (120_000, 124_000),
+        "Let us start with the migration",
+    );
+    fixture.add(
+        1,
+        "l1",
+        "call",
+        (151_000, 158_000),
+        "Northwind can take the cutover",
+    );
+    let before = fixture.rows();
+    let outcome = run(&fixture, &Fixed(two_speaker_turns()));
+    assert!(matches!(outcome, Outcome::Kept(DiarizeError::Failed(_))));
+    assert_eq!(fixture.rows(), before);
+}
+
+#[test]
+fn turns_that_start_after_the_first_line_are_applied_to_the_lines_they_cover() {
+    let fixture = Fixture::new();
+    fixture.add(
+        0,
+        "l0",
+        "call",
+        (0, 4_000),
+        "Let us start with the migration",
+    );
+    fixture.add(
+        1,
+        "l1",
+        "call",
+        (31_000, 38_000),
+        "Northwind can take the cutover",
+    );
+    let turns = vec![turn((30_000, 60_000), 0), turn((60_000, 90_000), 1)];
+    let outcome = run(&fixture, &Fixed(turns));
+    assert!(matches!(outcome, Outcome::Matched { .. }));
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0], None);
+    assert_eq!(keys[1].as_deref(), Some("A"));
 }
 
 #[test]

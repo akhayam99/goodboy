@@ -1,6 +1,6 @@
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
+
+use crate::util::now_ms;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CallLine {
@@ -55,12 +55,6 @@ where
 }
 
 const STOPPED: &str = "stopped";
-
-fn now_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_millis() as i64)
-}
 
 fn is_stopped(conn: &Connection, capture_id: &str) -> Result<bool, StoreError> {
     let state: Option<String> = conn

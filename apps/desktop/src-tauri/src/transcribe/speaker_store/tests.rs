@@ -116,8 +116,20 @@ fn piece(line_id: &str, id: &str, key: Option<&str>, text: &str) -> Piece {
 fn seeded() -> Fixture {
     let fixture = Fixture::new();
     fixture.add(0, "s0", "mic", (0, 2_000), "Is ledger-core ready");
-    fixture.add(1, "s1", "call", (2_000, 6_000), "Northwind can take the cutover");
-    fixture.add(2, "s2", "call", (6_000, 9_000), "notify-relay needs the webhook");
+    fixture.add(
+        1,
+        "s1",
+        "call",
+        (2_000, 6_000),
+        "Northwind can take the cutover",
+    );
+    fixture.add(
+        2,
+        "s2",
+        "call",
+        (6_000, 9_000),
+        "notify-relay needs the webhook",
+    );
     fixture
 }
 
@@ -176,7 +188,10 @@ fn applying_after_the_meeting_was_deleted_writes_nothing() {
     let fixture = seeded();
     fixture.delete_meeting();
     let pieces = [piece("s1", "s1", Some("A"), "x")];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Dropped));
+    assert_eq!(
+        fixture.store().apply(CAPTURE, &pieces),
+        Ok(Applied::Dropped)
+    );
     assert_eq!(fixture.rows().len(), 0);
 }
 
@@ -185,7 +200,10 @@ fn applying_to_a_capture_that_is_not_stopped_is_dropped() {
     let fixture = seeded();
     fixture.set_state("stopping");
     let pieces = [piece("s1", "s1", Some("A"), "x")];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Dropped));
+    assert_eq!(
+        fixture.store().apply(CAPTURE, &pieces),
+        Ok(Applied::Dropped)
+    );
     assert_eq!(fixture.rows()[1].2, None);
 }
 

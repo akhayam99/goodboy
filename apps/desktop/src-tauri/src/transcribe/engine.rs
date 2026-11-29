@@ -2,18 +2,37 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::link::{HelperLauncher, HelperLink, LinkError};
 use super::model::ModelManager;
-use super::wire::{FailureReason, WireUtterance};
+use super::wire::{FailureReason, WireTurn, WireUtterance};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
 
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
 const STOPPED: &str = "Speech engine stopped";
 const MAX_ATTEMPTS: usize = 2;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SpeakerState {
+    Waiting,
+    Loaded,
+    Off,
+}
+
+struct Running {
+    link: Box<dyn HelperLink>,
+    speaker: SpeakerState,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum TurnsFault {
+    Unavailable,
+    Failed(String),
+}
+
 pub(crate) struct WhisperEngine {
     model: ModelManager,
+    speaker: Option<ModelManager>,
     launcher: Arc<dyn HelperLauncher>,
     language: Mutex<String>,
-    helper: Mutex<Option<Box<dyn HelperLink>>>,
+    helper: Mutex<Option<Running>>,
 }
 
 pub(crate) fn is_language_code(value: &str) -> bool {
@@ -44,9 +63,71 @@ impl WhisperEngine {
     pub(crate) fn new(model: ModelManager, launcher: Arc<dyn HelperLauncher>) -> Self {
         WhisperEngine {
             model,
+            speaker: None,
             launcher,
             language: Mutex::new(AUTO_LANGUAGE.to_string()),
             helper: Mutex::new(None),
+        }
+    }
+
+    pub(crate) fn with_speaker(mut self, speaker: ModelManager) -> Self {
+        self.speaker = Some(speaker);
+        self
+    }
+
+    fn sync_speaker(&self, running: &mut Running) {
+        if running.speaker != SpeakerState::Waiting {
+            return;
+        }
+        let Some(speaker) = self.speaker.as_ref() else {
+            running.speaker = SpeakerState::Off;
+            return;
+        };
+        if !speaker.is_ready() {
+            return;
+        }
+        let path = match speaker.verified_path() {
+            Ok(path) => path,
+            Err(fault) => {
+                log::warn!(
+                    "[transcribe] speaker_model_unusable reason={}",
+                    fault.message
+                );
+                running.speaker = SpeakerState::Off;
+                return;
+            }
+        };
+        running.speaker = match running.link.load_speaker(&path) {
+            Ok(()) => SpeakerState::Loaded,
+            Err(error) => {
+                log::warn!(
+                    "[transcribe] speaker_model_refused reason={}",
+                    describe(&error)
+                );
+                SpeakerState::Off
+            }
+        };
+    }
+
+    pub(crate) fn speaker_turns(&self) -> Result<Vec<WireTurn>, TurnsFault> {
+        let mut slot = lock(&self.helper);
+        let Some(running) = slot.as_mut() else {
+            return Err(TurnsFault::Unavailable);
+        };
+        if running.speaker != SpeakerState::Loaded {
+            return Err(TurnsFault::Unavailable);
+        }
+        match running.link.turns() {
+            Ok(turns) => Ok(turns),
+            Err(LinkError::Gone(message)) => {
+                *slot = None;
+                Err(TurnsFault::Failed(format!("{STOPPED}: {message}")))
+            }
+            Err(LinkError::Refused {
+                reason: FailureReason::NotLoaded | FailureReason::Unsupported,
+                ..
+            }) => Err(TurnsFault::Unavailable),
+            Err(LinkError::Refused { message, .. }) => Err(TurnsFault::Failed(message)),
         }
     }
 
@@ -62,7 +143,7 @@ impl WhisperEngine {
         *lock(&self.helper) = None;
     }
 
-    fn started(&self) -> Result<Box<dyn HelperLink>, EngineError> {
+    fn started(&self) -> Result<Running, EngineError> {
         let path = self
             .model
             .verified_path()
@@ -72,7 +153,10 @@ impl WhisperEngine {
             .launch()
             .map_err(|error| EngineError::Failed(describe(&error)))?;
         match link.load(&path) {
-            Ok(()) => Ok(link),
+            Ok(()) => Ok(Running {
+                link,
+                speaker: SpeakerState::Waiting,
+            }),
             Err(LinkError::Refused {
                 reason: FailureReason::BadModel,
                 ..
@@ -105,10 +189,11 @@ impl TranscriptionEngine for WhisperEngine {
             if slot.is_none() {
                 *slot = Some(self.started()?);
             }
-            let Some(link) = slot.as_mut() else {
+            let Some(running) = slot.as_mut() else {
                 return Err(last);
             };
-            match link.transcribe(window, &language) {
+            self.sync_speaker(running);
+            match running.link.transcribe(window, &language) {
                 Ok(reply) => return Ok(utterances_of(reply.utterances)),
                 Err(LinkError::Gone(message)) => {
                     *slot = None;
