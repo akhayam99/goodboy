@@ -145,6 +145,15 @@ export const STUDIO_META = {
     skeleton: { shape: 'rows', hasRail: false },
     canHostDrawer: true,
   },
+  yourList: {
+    icon: CONCEPT_ICONS.yourList,
+    tone: CONCEPT_TONE.yourList,
+    title: NAMES.yourList,
+    close: 'none',
+    tier: 'column',
+    page: 'yourList',
+    skeleton: { shape: 'rows', hasRail: false },
+  },
   connections: {
     icon: CONCEPT_ICONS.connections,
     tone: CONCEPT_TONE.connections,

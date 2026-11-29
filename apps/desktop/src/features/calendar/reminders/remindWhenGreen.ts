@@ -24,12 +24,16 @@ export const remindWhenGreen = async ({
   if (session === null) {
     throw new Error(NO_SESSION);
   }
-  const result = await state.addReminder({
+  const result = await state.addCaptureEntry({
     workspaceId: session.workspaceId,
+    kind: 'reminder',
     text: `CI is green on ${numberLabel}`,
     trigger: 'ci_green',
     dueAt: null,
     target: { kind: 'pull_request', id: pullRequestReminderIdOf({ sessionId, mountId, prNumber }) },
+    meeting: null,
+    repoPath: null,
+    isUndoable: false,
   });
   return result.isOk ? undefined : 'unchanged';
 };

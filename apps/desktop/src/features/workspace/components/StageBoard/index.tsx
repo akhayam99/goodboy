@@ -76,7 +76,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
 
   const { byStage, infos } = useBoardByStage({ workspaceId, groups, sessions });
   const { cards: needsYouCards } = useNeedsYou({ sessions, infos });
-  const dueReminders = useDueReminders({ workspaceId });
+  const dueReminders = useDueReminders({});
   const stripIds = useMemo(
     () => new Set<string>(needsYouCards.map((card) => card.sessionId)),
     [needsYouCards],
@@ -207,7 +207,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
                       sessions={sessions}
                       cards={needsYouCards}
                     />
-                    <ReminderNeedsYouCards workspaceId={workspaceId} reminders={dueReminders} />
+                    <ReminderNeedsYouCards reminders={dueReminders} />
                   </>
                 }
                 needsYouCount={needsYouCards.length + dueReminders.length}

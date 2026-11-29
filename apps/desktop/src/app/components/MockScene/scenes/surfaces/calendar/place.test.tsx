@@ -18,6 +18,9 @@ import {
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { MOCK_SCENES } from '../../..';
+import { YourListStudio } from '../../../../../../features/capture/components/YourListStudio';
+import { WORKSPACE_ID } from '../../BoardScene';
+import { PageSheet } from '../../PageSheet';
 import { CALENDAR_PLACE_SCENES } from './place';
 
 const WAIT = { timeout: 5_000 };
@@ -62,6 +65,20 @@ const mount = ({ id }: MountParams): void => {
   );
 };
 
+const mountYourList = async (): Promise<void> => {
+  mount({ id: 'calendar-day' });
+  await screen.findByRole('button', { name: /Your list/ }, WAIT);
+  cleanup();
+  render(
+    <ToastProvider>
+      <UndoToastBridge />
+      <PageSheet>
+        <YourListStudio workspaceId={WORKSPACE_ID} onClose={() => undefined} />
+      </PageSheet>
+    </ToastProvider>,
+  );
+};
+
 type GridParams = {
   readonly name: 'Week' | 'Day';
 };
@@ -78,6 +95,7 @@ const block = async ({ name, view }: BlockParams): Promise<HTMLElement> =>
   within(await grid({ name: view })).findByRole('button', { name }, WAIT);
 
 const MERGE = 'Mark done: Merge payments-api #412';
+const DONE = 'Done: Merge payments-api #412';
 
 type CheckParams = {
   readonly name: string;
@@ -241,28 +259,26 @@ describe('the Calendar place scenes', () => {
     await screen.findByRole('dialog', { name: 'Event' }, WAIT);
   });
 
-  it('marks a reminder done and brings it back from the undo toast', async () => {
+  it('has no reminders section, and Your list opens from the head', async () => {
     mount({ id: 'calendar-day' });
+
+    const entry = await screen.findByRole('button', { name: /Your list/ }, WAIT);
+    expect(screen.queryByRole('textbox', { name: 'Add a reminder' })).toBeNull();
+    fireEvent.click(entry);
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
+  });
+
+  it('marks a line done on Your list and brings it back from the undo toast', async () => {
+    await mountYourList();
 
     const box = await screen.findByRole('checkbox', { name: MERGE }, WAIT);
     fireEvent.click(box);
 
-    await waitFor(() => expect(isChecked({ name: MERGE })).toBe(true), WAIT);
+    await waitFor(() => expect(isChecked({ name: DONE })).toBe(true), WAIT);
     const undo = await screen.findByRole('button', { name: /Undo/ }, WAIT);
     fireEvent.click(undo);
 
     await waitFor(() => expect(isChecked({ name: MERGE })).toBe(false), WAIT);
-  });
-
-  it('adds a reminder with the time it reads from the text', async () => {
-    mount({ id: 'calendar-day' });
-
-    const input = await screen.findByRole('textbox', { name: 'Add a reminder' }, WAIT);
-    fireEvent.change(input, { target: { value: 'Ping Teo about notify-relay at 17:00' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-
-    const added = await screen.findByText('Ping Teo about notify-relay', {}, WAIT);
-    const reminderRow = added.closest('li');
-    expect(reminderRow?.textContent).toMatch(/(Today|Tomorrow) 17:00/);
   });
 });

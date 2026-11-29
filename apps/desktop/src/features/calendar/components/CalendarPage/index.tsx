@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CAL_RAIL_PX,
-  PageColumn,
-  PaneShell,
-  ScrollFade,
-  type WeekGridMoreParams,
-} from '@goodboy/ui';
+import { CAL_RAIL_PX, PageColumn, PaneShell, type WeekGridMoreParams } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
+import { openDestination } from '../../../../shared/navigation/openDestination';
+import { openMeetingsPage } from '../../../meetings/openMeetingsPage';
+import { useDueReminders } from '../../reminders/ReminderNeedsYouCards/useDueReminders';
 import { NAMES } from '../../../../shared/utils/names';
 import { calendarFactsOf } from '../../calendarFactsOf';
 import { calendarRowsOf } from '../../calendarRowsOf';
@@ -30,7 +27,6 @@ import { CalendarBody } from './CalendarBody';
 import { CalendarCard } from './CalendarCard';
 import { CalendarMonth } from './CalendarMonth';
 import { CalendarMoreList } from './CalendarMoreList';
-import { CalendarReminders } from './CalendarReminders';
 import { CalendarSourcesButton } from './CalendarSourcesButton';
 import { CalendarToolbar } from './CalendarToolbar';
 
@@ -53,7 +49,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const shownDay = useAppStore((state) => state.calendarShownDay);
   const shown = shownDay ?? today;
   const { span, setSpan } = useCalendarSpan({ workspaceId });
-  const { isReady, reload } = useCalendarLoad({ workspaceId, now, shown });
+  const { isReady, reload } = useCalendarLoad({ now, shown });
   const [opened, setOpened] = useState<Opened | null>(null);
   const [isManaging, setIsManaging] = useState(false);
   const boundsRef = useRef<HTMLDivElement>(null);
@@ -72,6 +68,8 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const closeManaging = useCallback(() => setIsManaging(false), []);
   const toggleManaging = useCallback(() => setIsManaging((wasManaging) => !wasManaging), []);
   const closeCard = useCallback(() => setOpened(null), []);
+  const dueReminders = useDueReminders({});
+  const openYourList = useCallback(() => openDestination({ id: 'yourList' }), []);
 
   const step = useCallback(
     (direction: StepDirection) => stepShownDay({ span, days: model.fit.days, direction, now }),
@@ -128,6 +126,9 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           onPick={pick}
           weekendNote={model.weekendNote}
           onOpenWeekend={openWeekend}
+          yourListCount={dueReminders.length}
+          onOpenYourList={openYourList}
+          onOpenMeetings={openMeetingsPage}
           sources={
             isReady && sourceCount > 0 ? (
               <CalendarSourcesButton isOpen={isManaging} onToggle={toggleManaging} />
@@ -158,9 +159,6 @@ export const CalendarPage = ({ workspaceId }: Props) => {
               onSelect={select}
               onMore={more}
             />
-            <ScrollFade className="max-h-48 shrink-0" fadeSize={16}>
-              <CalendarReminders workspaceId={workspaceId} now={now} />
-            </ScrollFade>
           </div>
         </PageColumn>
         {opened !== null && selectedEvent !== null ? (

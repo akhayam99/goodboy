@@ -6,7 +6,11 @@ type Params = {
   readonly event: KeyboardEvent;
 };
 
-const APP_CHORD_IDS: ReadonlyArray<ShortcutId> = [...TERMINAL_TAB_IDS, 'slot.close'];
+const APP_CHORD_IDS: ReadonlyArray<ShortcutId> = [
+  ...TERMINAL_TAB_IDS,
+  'slot.close',
+  'capture.open',
+];
 
 export const isTerminalAppChord = ({ event }: Params): boolean =>
   event.type === 'keydown' &&
