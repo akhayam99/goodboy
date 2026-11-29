@@ -6,11 +6,11 @@ use std::collections::{HashMap, HashSet};
 
 use chrono::{Days, NaiveDateTime};
 
-use self::lines::{parse_components, Component};
+use self::lines::{parse_components, Component, Property};
 use self::rrule::{expand, parse_rule, Expansion};
 use self::time::{parse_duration_secs, parse_stamp, parse_stamps, Stamp, Zones};
 use super::error::CalendarError;
-use super::event::{CalendarEvent, EventStatus};
+use super::event::{CalendarEvent, EventStatus, Guest, GuestStatus};
 use super::links::call_link_of;
 
 const CONFERENCE_FIELDS: [&str; 3] = [
@@ -60,13 +60,47 @@ fn status_of(event: &Component) -> EventStatus {
     }
 }
 
-fn attendees_of(event: &Component) -> Vec<String> {
+fn guest_status_of(attendee: &Property) -> GuestStatus {
+    match attendee
+        .param("PARTSTAT")
+        .map(|status| status.to_ascii_uppercase())
+        .as_deref()
+    {
+        Some("ACCEPTED") => GuestStatus::Accepted,
+        Some("DECLINED") => GuestStatus::Declined,
+        Some("TENTATIVE") => GuestStatus::Tentative,
+        _ => GuestStatus::Pending,
+    }
+}
+
+fn is_chair(attendee: &Property, organizer: Option<&str>) -> bool {
+    let has_chair_role = attendee
+        .param("ROLE")
+        .is_some_and(|role| role.eq_ignore_ascii_case("CHAIR"));
+    let is_organizer_address =
+        organizer.is_some_and(|address| address.eq_ignore_ascii_case(attendee.value.trim()));
+    has_chair_role || is_organizer_address
+}
+
+fn attendees_of(event: &Component) -> Vec<Guest> {
     let mut seen = HashSet::new();
+    let organizer = event
+        .first("ORGANIZER")
+        .map(|property| property.value.trim());
     event
         .all("ATTENDEE")
-        .filter_map(|attendee| attendee.param("CN"))
-        .map(|name| name.trim().to_string())
-        .filter(|name| !name.is_empty() && seen.insert(name.clone()))
+        .filter_map(|attendee| {
+            let name = attendee.param("CN")?.trim().to_string();
+            if name.is_empty() || !seen.insert(name.clone()) {
+                return None;
+            }
+            Some(Guest {
+                name,
+                status: guest_status_of(attendee),
+                is_organizer: is_chair(attendee, organizer),
+                is_you: false,
+            })
+        })
         .collect()
 }
 
