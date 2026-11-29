@@ -10,12 +10,6 @@ extern "C" {
     static AVMediaTypeAudio: *mut AnyObject;
 }
 
-#[link(name = "CoreGraphics", kind = "framework")]
-extern "C" {
-    fn CGPreflightScreenCaptureAccess() -> bool;
-    fn CGRequestScreenCaptureAccess() -> bool;
-}
-
 const STATUS_NOT_DETERMINED: isize = 0;
 const STATUS_AUTHORIZED: isize = 3;
 
@@ -52,21 +46,9 @@ pub(crate) fn request_microphone(wait: Duration) -> Access {
     }
 }
 
-pub(crate) fn screen_access() -> Access {
-    if unsafe { CGPreflightScreenCaptureAccess() } {
-        return Access::Granted;
-    }
-    Access::Denied
-}
-
-pub(crate) fn request_screen() -> Access {
-    let _ = unsafe { CGRequestScreenCaptureAccess() };
-    screen_access()
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{microphone_access, screen_access, Access};
+    use super::{microphone_access, Access};
 
     #[test]
     fn reading_the_permission_state_never_prompts_and_answers() {
@@ -74,6 +56,5 @@ mod tests {
             microphone_access(),
             Access::Granted | Access::Denied | Access::Undetermined
         ));
-        assert!(matches!(screen_access(), Access::Granted | Access::Denied));
     }
 }

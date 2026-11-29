@@ -24,6 +24,7 @@ const UNSEEN_GRACE_MS: i64 = 30_000;
 
 enum Message {
     Samples(Channel, Vec<f32>),
+    Heard,
     Fault(Channel, CaptureFault),
     Finish { is_flushing: bool },
 }
@@ -84,6 +85,9 @@ fn sink_for(tx: &SyncSender<Message>) -> CaptureSink {
     Arc::new(move |event| match event {
         CaptureEvent::Samples(channel, samples) => {
             let _ = tx.try_send(Message::Samples(channel, samples));
+        }
+        CaptureEvent::Heard(_) => {
+            let _ = tx.send(Message::Heard);
         }
         CaptureEvent::Fault(channel, fault) => {
             let _ = tx.send(Message::Fault(channel, fault));
@@ -262,6 +266,13 @@ impl Shared {
         self.publish();
     }
 
+    fn on_heard(&self) {
+        let is_new = self.lock().machine.note_call_heard();
+        if is_new {
+            self.publish();
+        }
+    }
+
     fn on_fault(&self, channel: Channel, fault: CaptureFault) {
         let notice = notice_of(channel, &fault);
         let stopped = {
@@ -297,6 +308,7 @@ impl Shared {
                         self.transcribe(&meeting_key, base_ms, window);
                     }
                 }
+                Message::Heard => self.on_heard(),
                 Message::Fault(channel, fault) => self.on_fault(channel, fault),
                 Message::Finish { is_flushing } => {
                     if is_flushing {

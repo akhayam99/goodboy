@@ -317,11 +317,42 @@ fn the_snapshot_wire_shape_is_camel_case_with_kebab_states() {
             "system": "denied",
             "failure": null,
             "notice": null,
+            "hasHeardCall": false,
             "engine": "ready",
             "segmentCount": 0,
             "isCaptureAvailable": true,
         }),
     );
+}
+
+#[test]
+fn the_call_is_heard_once_while_recording_and_forgotten_after_a_stop() {
+    let mut machine = Machine::new();
+    assert!(!machine.note_call_heard());
+    machine.start(KEY, live(BOTH), 0).expect("starts");
+    assert!(!machine.snapshot(0, EXTRAS).has_heard_call);
+    assert!(machine.note_call_heard());
+    assert!(!machine.note_call_heard());
+    assert!(machine.snapshot(0, EXTRAS).has_heard_call);
+    machine.pause(1_000).expect("pauses");
+    machine.begin_stop(2_000).expect("stops");
+    assert!(!machine.snapshot(2_000, EXTRAS).has_heard_call);
+}
+
+#[test]
+fn a_failure_forgets_that_the_call_was_heard() {
+    let mut machine = Machine::new();
+    machine.start(KEY, live(BOTH), 0).expect("starts");
+    assert!(machine.note_call_heard());
+    machine.fail(
+        Failure {
+            kind: FailureKind::CaptureFailed,
+            message: "gone".to_string(),
+            pane: None,
+        },
+        1_000,
+    );
+    assert!(!machine.snapshot(1_000, EXTRAS).has_heard_call);
 }
 
 #[test]

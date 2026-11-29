@@ -7,18 +7,32 @@ pub(crate) struct Resampler {
     sum: f64,
 }
 
-pub(crate) fn mono_of(planes: &[&[f32]]) -> Vec<f32> {
-    let Some(first) = planes.first() else {
+pub(crate) fn mono_of_buffers(buffers: &[(usize, &[f32])]) -> Vec<f32> {
+    let usable: Vec<(usize, &[f32])> = buffers
+        .iter()
+        .filter(|(channels, _)| *channels > 0)
+        .copied()
+        .collect();
+    let total: usize = usable.iter().map(|(channels, _)| *channels).sum();
+    let frames = usable
+        .iter()
+        .map(|(channels, samples)| samples.len() / channels)
+        .min()
+        .unwrap_or(0);
+    if total == 0 {
         return Vec::new();
-    };
-    let count = planes.len() as f32;
-    (0..first.len())
-        .map(|index| {
-            planes
+    }
+    (0..frames)
+        .map(|frame| {
+            let sum: f32 = usable
                 .iter()
-                .map(|plane| plane.get(index).copied().unwrap_or(0.0))
-                .sum::<f32>()
-                / count
+                .map(|(channels, samples)| {
+                    samples[frame * channels..(frame + 1) * channels]
+                        .iter()
+                        .sum::<f32>()
+                })
+                .sum();
+            sum / total as f32
         })
         .collect()
 }
@@ -55,7 +69,7 @@ impl Resampler {
 
 #[cfg(test)]
 mod tests {
-    use super::{mono_of, Resampler};
+    use super::{mono_of_buffers, Resampler};
 
     #[test]
     fn a_constant_signal_keeps_its_level_when_downsampled() {
@@ -100,10 +114,29 @@ mod tests {
     }
 
     #[test]
-    fn channels_are_averaged_into_one() {
+    fn separate_channel_buffers_are_averaged_into_one() {
         let left = [1.0, 0.0, 0.5];
         let right = [0.0, 1.0, 0.5];
-        assert_eq!(mono_of(&[&left, &right]), [0.5, 0.5, 0.5]);
-        assert!(mono_of(&[]).is_empty());
+        assert_eq!(mono_of_buffers(&[(1, &left), (1, &right)]), [0.5, 0.5, 0.5]);
+        assert!(mono_of_buffers(&[]).is_empty());
+    }
+
+    #[test]
+    fn an_interleaved_buffer_is_averaged_frame_by_frame() {
+        let stereo = [1.0, 0.0, 0.0, 1.0, 0.5, 0.5];
+        assert_eq!(mono_of_buffers(&[(2, &stereo)]), [0.5, 0.5, 0.5]);
+    }
+
+    #[test]
+    fn a_mono_buffer_passes_through_and_an_empty_channel_count_is_ignored() {
+        let mono = [0.25, -0.25];
+        assert_eq!(mono_of_buffers(&[(1, &mono), (0, &[9.0])]), [0.25, -0.25]);
+        assert!(mono_of_buffers(&[(0, &mono)]).is_empty());
+    }
+
+    #[test]
+    fn a_short_trailing_frame_is_dropped_not_read_past() {
+        let ragged = [1.0, 1.0, 1.0];
+        assert_eq!(mono_of_buffers(&[(2, &ragged)]), [1.0]);
     }
 }

@@ -26,6 +26,7 @@ pub(crate) enum CaptureFault {
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) enum CaptureEvent {
     Samples(Channel, Vec<f32>),
+    Heard(Channel),
     Fault(Channel, CaptureFault),
 }
 

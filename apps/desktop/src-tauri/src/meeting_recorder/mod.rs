@@ -1,3 +1,5 @@
+#[cfg(any(target_os = "macos", test))]
+mod call_audio;
 pub(crate) mod capture;
 pub(crate) mod commands;
 #[cfg_attr(not(test), allow(dead_code))]
@@ -12,6 +14,8 @@ mod recorder;
 #[cfg(any(target_os = "macos", test))]
 mod resample;
 mod state;
+#[cfg(any(target_os = "macos", test))]
+mod tap_watch;
 mod transcript;
 mod watchdog;
 mod windower;
