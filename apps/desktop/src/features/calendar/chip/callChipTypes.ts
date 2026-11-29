@@ -1,5 +1,7 @@
+import type { MeetingKey } from '@goodboy/types';
 import type { StatusMarkSpec } from '@goodboy/ui';
 import type { AwayBanner } from '../../notifications/away/awayBannersOf';
+import type { TranscribeAction, TranscribeView } from './callChipTranscribeTypes';
 
 export type CallMoment = 'five-minutes' | 'one-minute' | 'snoozed' | 'ended';
 
@@ -19,6 +21,7 @@ export type ChipCall = Readonly<{
   title: string;
   start: number;
   end: number;
+  key: MeetingKey;
   link: string;
   isLinkTrusted: boolean;
   people: ReadonlyArray<string>;
@@ -36,10 +39,12 @@ export type ChipState =
       held: ReadonlyArray<AwayBanner>;
     }>;
 
-export type ChipAction =
+export type ReducerAction =
   | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' }>
   | Readonly<{ kind: 'joined'; call: ChipCall }>
   | Readonly<{ kind: 'open'; rowKey: string }>;
+
+export type ChipAction = ReducerAction | TranscribeAction;
 
 export type ChipInput =
   | Readonly<{ kind: 'alert'; moment: CallMoment; call: ChipCall }>
@@ -61,6 +66,7 @@ export type ChipRow = Readonly<{
 }>;
 
 export type ChipView =
+  | TranscribeView
   | Readonly<{
       kind: 'soon';
       title: string;
@@ -84,6 +90,7 @@ export type ChipView =
       end: number;
       joinedAt: number;
       heldCount: number;
+      canTranscribe: boolean;
     }>
   | Readonly<{
       kind: 'after';

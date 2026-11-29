@@ -333,6 +333,40 @@ fn stop_flushes_the_tail_releases_the_audio_and_returns_to_idle() {
 }
 
 #[test]
+fn discard_removes_the_text_of_a_stopped_meeting() {
+    let harness = recording();
+    harness.backend.speak(Channel::Mic, WINDOW + 600);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.store.count(KEY), 2);
+    let snapshot = harness.recorder.discard(KEY).expect("discards");
+    assert_eq!(snapshot.state, RecorderState::Idle);
+    assert_eq!(harness.store.count(KEY), 0);
+    assert_eq!(harness.recorder.segments(KEY).len(), 0);
+}
+
+#[test]
+fn discard_refuses_while_the_meeting_is_still_being_captured() {
+    let harness = recording();
+    harness.backend.speak(Channel::Mic, WINDOW + 600);
+    assert!(matches!(
+        harness.recorder.discard(KEY),
+        Err(RecorderError::Refused(_))
+    ));
+    harness.recorder.pause(KEY).expect("pauses");
+    assert!(matches!(
+        harness.recorder.discard(KEY),
+        Err(RecorderError::Refused(_))
+    ));
+}
+
+#[test]
+fn discard_of_another_meeting_leaves_the_live_one_alone() {
+    let harness = recording();
+    harness.recorder.discard(OTHER_KEY).expect("answers");
+    assert_eq!(harness.recorder.state().state, RecorderState::Recording);
+}
+
+#[test]
 fn stopping_a_live_call_tells_the_engine_once_after_the_tail_is_stored() {
     let harness = recording();
     harness.backend.speak(Channel::System, WINDOW + 600);

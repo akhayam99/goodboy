@@ -26,8 +26,10 @@ import { applyChipInput } from '../../applyChipInput';
 import { callChipCommands } from '../../callChipCommands';
 import { callChipEvents } from '../../callChipEvents';
 import { useCallChipStore } from '../../callChipStore';
+import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { CallAlert, ChipAction, ChipCall } from '../../callChipTypes';
 import { callsOf } from '../../callsOf';
+import { reducerActionOf } from '../../reducerActionOf';
 import { reportChipError } from '../../reportChipError';
 
 const LOAD_EVERY_MS = 5 * 60_000;
@@ -225,6 +227,7 @@ export const useCallChipBridge = (): CallChipBridge => {
       }
       const found = callsOf({ events: listed, roles, now });
       calls.current = new Map(found.map((call) => [call.id, call]));
+      useCallChipTranscribeStore.setState({ upcoming: found });
       await callChipCommands.arm({
         calls: found.map((call) => ({ eventId: call.id, start: call.start, end: call.end })),
       });
@@ -267,13 +270,17 @@ export const useCallChipBridge = (): CallChipBridge => {
       applyChipInput({ input: { kind: 'alert', moment: payload.moment, call }, now });
     };
     const onAction = ({ payload }: ActionParams): void => {
-      if (payload.kind === 'open') {
-        openRow({ rowKey: payload.rowKey }).catch((error: unknown) =>
+      const action = reducerActionOf({ action: payload });
+      if (action === null) {
+        return;
+      }
+      if (action.kind === 'open') {
+        openRow({ rowKey: action.rowKey }).catch((error: unknown) =>
           reportChipError({ title: "Couldn't open this from the call chip", error }),
         );
         return;
       }
-      applyChipInput({ input: payload, now: Date.now() });
+      applyChipInput({ input: action, now: Date.now() });
     };
     const stops = [
       listenChipEvent({ start: () => callChipEvents.alerts({ onEvent: onAlert }) }),

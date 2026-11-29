@@ -20,6 +20,8 @@ pub(crate) trait TranscriptStore: Send + Sync {
     fn segments(&self, meeting_key: &str) -> Vec<Segment>;
 
     fn count(&self, meeting_key: &str) -> usize;
+
+    fn discard(&self, meeting_key: &str);
 }
 
 #[derive(Default)]
@@ -49,6 +51,10 @@ impl TranscriptStore for MemoryTranscript {
 
     fn count(&self, meeting_key: &str) -> usize {
         self.locked().get(meeting_key).map_or(0, Vec::len)
+    }
+
+    fn discard(&self, meeting_key: &str) {
+        self.locked().remove(meeting_key);
     }
 }
 
@@ -85,6 +91,19 @@ mod tests {
         assert_eq!(store.count("harborline"), 2);
         assert_eq!(store.count("northwind"), 1);
         assert_eq!(store.count("acme"), 0);
+    }
+
+    #[test]
+    fn discarding_a_meeting_removes_only_its_text() {
+        let store = MemoryTranscript::default();
+        store.append("harborline", vec![segment(Channel::Mic, 1_000, "first")]);
+        store.append("northwind", vec![segment(Channel::Mic, 0, "other")]);
+        store.discard("harborline");
+        assert_eq!(store.count("harborline"), 0);
+        assert!(store.segments("harborline").is_empty());
+        assert_eq!(store.count("northwind"), 1);
+        store.discard("acme");
+        assert_eq!(store.count("northwind"), 1);
     }
 
     #[test]

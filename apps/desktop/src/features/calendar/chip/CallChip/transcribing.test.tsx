@@ -1,0 +1,222 @@
+// @vitest-environment happy-dom
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { CallChip } from '.';
+import { callNoticeOf } from '../../../meetings/copy/callNoticeOf';
+import type { TranscribePhase } from '../callChipTranscribeTypes';
+import type { ChipView } from '../callChipTypes';
+
+afterEach(cleanup);
+
+const KEY = 'harborline-sync';
+const NOW = 1_000_000;
+
+const liveOf = (
+  phase: TranscribePhase,
+  line: string | null = null,
+  autoStopAt: number | null = null,
+): ChipView => ({
+  kind: 'transcribing',
+  title: 'Harborline weekly sync',
+  meetingKey: KEY,
+  phase,
+  elapsedMs: 724_000,
+  runningSince: phase === 'live' || phase === 'waiting' ? NOW : null,
+  autoStopAt,
+  line,
+  pane: phase === 'mic-only' ? 'screenRecording' : null,
+});
+
+const renderChip = (view: ChipView, now = NOW) => {
+  const onAct = vi.fn();
+  render(<CallChip view={view} now={now} hasFailed={false} onAct={onAct} />);
+  return onAct;
+};
+
+describe('the call chip while transcribing', () => {
+  it('offers Transcribe this call only when the recorder can start', () => {
+    const onAct = renderChip({
+      kind: 'in-call',
+      title: 'Harborline weekly sync',
+      end: NOW + 60_000,
+      joinedAt: NOW,
+      heldCount: 0,
+      canTranscribe: true,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Transcribe this call' }));
+    expect(onAct).toHaveBeenCalledWith({ action: { kind: 'transcribe' } });
+    cleanup();
+    renderChip({
+      kind: 'in-call',
+      title: 'Harborline weekly sync',
+      end: NOW + 60_000,
+      joinedAt: NOW,
+      heldCount: 0,
+      canTranscribe: false,
+    });
+    expect(screen.queryByRole('button', { name: 'Transcribe this call' })).toBeNull();
+  });
+
+  it('shows the notice from the copy deck, copies it, and starts or cancels in one click', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const noticeText = callNoticeOf({ providerLabel: 'Claude' });
+    const onAct = renderChip({
+      kind: 'notice',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      noticeText,
+    });
+    screen.getByText('Tell the others first');
+    screen.getByText(noticeText);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy notice' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(noticeText));
+    await screen.findByRole('button', { name: 'Copied' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start transcribing' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'start', meetingKey: KEY },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'stop', meetingKey: KEY },
+    });
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
+  });
+
+  it('tells the person when the notice could not be copied', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      configurable: true,
+    });
+    renderChip({
+      kind: 'notice',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      noticeText: 'Heads up',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Copy notice' }));
+    await screen.findByRole('alert');
+  });
+
+  it('counts the recording clock from the time the state arrived and never offers Hide', () => {
+    renderChip(liveOf('live'), NOW + 5_000);
+    screen.getByText('12:09');
+    screen.getByText('Transcribing');
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
+  });
+
+  it('warns a minute before the call is stopped for being over, and not earlier', () => {
+    const stopAt = NOW + 10 * 60_000;
+    renderChip(liveOf('live', null, stopAt), stopAt - 90_000);
+    expect(screen.queryByText(/The call is over/)).toBeNull();
+    cleanup();
+    renderChip(liveOf('live', null, stopAt), stopAt - 30_000);
+    screen.getByText(/Stopping at .*\. The call is over\./);
+  });
+
+  it('pauses, stops quietly and returns to the call from the live state', () => {
+    const onAct = renderChip(liveOf('live'));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'pause', meetingKey: KEY },
+    });
+    const stop = screen.getByRole('button', { name: 'Stop' });
+    expect(stop.getAttribute('data-variant')).toBe('quiet');
+    fireEvent.click(stop);
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'stop', meetingKey: KEY },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Return to call' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'return' } });
+  });
+
+  it('resumes from a pause and stands the clock still', () => {
+    const onAct = renderChip(liveOf('paused', 'Nothing is heard while paused.'), NOW + 90_000);
+    screen.getByText('12:04');
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'resume', meetingKey: KEY },
+    });
+  });
+
+  it('confirms before Stop and delete, and Cancel deletes nothing', () => {
+    const onAct = renderChip(liveOf('live'));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
+    screen.getByText('Stop and delete this transcript?');
+    screen.getByText(/Deletes the 12 minutes of text captured so far/);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onAct).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'Pause' });
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
+    expect(onAct).toHaveBeenCalledWith({ action: { kind: 'stop-and-delete', meetingKey: KEY } });
+  });
+
+  it('opens System Settings from Mic only on the pane the recorder named', () => {
+    const onAct = renderChip(liveOf('mic-only', 'Goodboy hears your mic but not the call.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Open System Settings' }));
+    expect(onAct).toHaveBeenCalledWith({
+      action: { kind: 'open-settings', pane: 'screenRecording' },
+    });
+  });
+
+  it('keeps writing the transcript with no buttons and no Hide', () => {
+    renderChip(liveOf('writing', 'Capture stopped.'));
+    screen.getByText('Writing the transcript');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('retries a failed start and lets the person close it', () => {
+    const onAct = renderChip(liveOf('failed', 'The microphone went away.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'start', meetingKey: KEY },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'stop', meetingKey: KEY },
+    });
+  });
+
+  it('shows the download with a bar, cancels it, and retries a failed one', () => {
+    const onAct = renderChip({
+      kind: 'model',
+      title: 'Harborline weekly sync',
+      text: 'Downloading the speech model, 38% of 574 MB',
+      percent: 38,
+      action: 'cancel',
+      actionLabel: 'Cancel download',
+    });
+    expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBe('38');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'model-cancel' } });
+    cleanup();
+    const retry = renderChip({
+      kind: 'model',
+      title: 'Harborline weekly sync',
+      text: "Couldn't download the speech model.",
+      percent: null,
+      action: 'retry',
+      actionLabel: 'Retry download',
+    });
+    expect(screen.queryByRole('meter')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry download' }));
+    expect(retry).toHaveBeenLastCalledWith({ action: { kind: 'model-retry' } });
+  });
+
+  it('says the transcript is saved and opens the meeting', () => {
+    const onAct = renderChip({
+      kind: 'saved',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      minutes: 41,
+    });
+    screen.getByText('Transcript saved');
+    screen.getByText('Harborline weekly sync · 41 minutes');
+    fireEvent.click(screen.getByRole('button', { name: 'Open meeting' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'open-meeting', meetingKey: KEY } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'close-saved' } });
+  });
+});
