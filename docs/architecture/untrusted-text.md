@@ -19,6 +19,12 @@ The issue brief and the check analysis builders use it, with a test per
 builder that fails when a host word lands outside a block. A new builder that
 puts host text in a prompt calls it too.
 
+A meeting transcript is stranger text too. The meeting report quotes it with
+`untrustedBlock` and sends it on stdin to a call that has no tools, no read
+roots and no saved session (`meeting_report.rs`), so a line in a call cannot
+start an action. Only the `anthropic` provider is accepted; every other id is
+refused because it has no mode without tools.
+
 ## In the renderer
 
 - **Callouts.** `parseMarkdown` opens at most six nested `<<tag>>` callouts

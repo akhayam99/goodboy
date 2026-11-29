@@ -5,6 +5,7 @@ import { MeetingChips } from './components/MeetingChips';
 import { useEventMeeting } from './hooks/useEventMeeting';
 import { meetingChipsOf } from './meetingChipsOf';
 import { openMeetingPage } from './openMeetingPage';
+import { EventPrepareReport } from './report/EventPrepareReport';
 
 type Props = {
   readonly event: CalendarEvent;
@@ -13,6 +14,7 @@ type Props = {
 export const EventMeetingRow = ({ event }: Props) => {
   const state = useEventMeeting({ event });
   const [isOpening, setIsOpening] = useState(false);
+  const canPrepare = state !== null && state.transcriptMinutes !== null && !state.isTranscribing;
 
   const open = async (): Promise<void> => {
     setIsOpening(true);
@@ -26,6 +28,7 @@ export const EventMeetingRow = ({ event }: Props) => {
   return (
     <div data-event-meeting="" className="flex min-w-0 flex-col gap-2">
       {state === null ? null : <MeetingChips chips={meetingChipsOf({ state })} />}
+      {canPrepare ? <EventPrepareReport meetingId={state.meeting.id} /> : null}
       <Button
         size="sm"
         variant="secondary"
