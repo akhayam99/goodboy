@@ -44,6 +44,7 @@ export type MeetingRecorderSnapshot = Readonly<{
   system: MeetingChannelStatus;
   failure: MeetingRecorderFailure | null;
   notice: MeetingRecorderFailure | null;
+  hasHeardCall: boolean;
   engine: MeetingEngineStatus;
   segmentCount: number;
   isCaptureAvailable: boolean;
