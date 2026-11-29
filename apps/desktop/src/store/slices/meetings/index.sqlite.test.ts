@@ -284,6 +284,63 @@ describe('the meetings slice', () => {
     ]);
   });
 
+  describe('the week before delete', () => {
+    const soonMeetingId = async (): Promise<MeetingId> => {
+      const soonEvent = eventOf({ uid: 'soon@northwind', start: NOW - 86 * DAY_MS });
+      const soon = await useAppStore.getState().viewMeetingOfEvent({ event: soonEvent, now: NOW });
+      if (!soon.isOk) {
+        throw new Error('the meeting did not open');
+      }
+      await seedTranscript({ meetingId: soon.value.id, endedDaysAgo: 86 });
+      return soon.value.id;
+    };
+
+    const rowsOf = () =>
+      useAppStore
+        .getState()
+        .notifications.filter(
+          (notification) => notification.kind === 'meeting-transcript-expiring',
+        );
+
+    it('raises one Needs you row that opens the meeting, however many sweeps run', async () => {
+      const meetingId = await soonMeetingId();
+
+      await useAppStore.getState().runMeetingsSweep({ now: NOW });
+      await useAppStore.getState().runMeetingsSweep({ now: NOW + DAY_MS });
+
+      expect(rowsOf()).toHaveLength(1);
+      expect(rowsOf()[0]?.action).toEqual({ kind: 'open-meeting', meetingId });
+      expect(rowsOf()[0]?.severity).toBe('warning');
+      expect(rowsOf()[0]?.title).toContain('Harborline weekly sync');
+      expect(rowsOf()[0]?.body).toContain('Deleted on');
+    });
+
+    it('does not raise the row again after the person dismissed it', async () => {
+      await soonMeetingId();
+      await useAppStore.getState().runMeetingsSweep({ now: NOW });
+      const first = rowsOf()[0];
+      if (first === undefined) {
+        throw new Error('the row was not raised');
+      }
+      await useAppStore.getState().dismissNotification(first.id);
+
+      await useAppStore.getState().runMeetingsSweep({ now: NOW + DAY_MS });
+
+      expect(rowsOf()).toEqual([]);
+    });
+
+    it('takes the row away when the person keeps the transcript', async () => {
+      const meetingId = await soonMeetingId();
+      await useAppStore.getState().runMeetingsSweep({ now: NOW });
+      expect(rowsOf()).toHaveLength(1);
+
+      await useAppStore.getState().setMeetingKept({ meetingId, isKept: true, now: NOW });
+      await useAppStore.getState().runMeetingsSweep({ now: NOW });
+
+      expect(rowsOf()).toEqual([]);
+    });
+  });
+
   it('shows the open page as deleted when the sweep removes it', async () => {
     const meetingId = await openedMeetingId();
     await seedTranscript({ meetingId, endedDaysAgo: 120 });

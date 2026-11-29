@@ -21,6 +21,7 @@ export const notificationActionIcon = ({ kind }: ActionIconParams): IconGlyph =>
     case 'open-budget':
     case 'open-orphan-worktrees':
     case 'open-storage':
+    case 'open-meeting':
     case 'open-lens':
     case 'open-activity':
     case 'open-place':

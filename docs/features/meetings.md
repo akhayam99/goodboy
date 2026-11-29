@@ -8,11 +8,13 @@ Meetings lists every meeting that holds notes, a transcript or a report, newest 
 
 Each row shows the title, the day and up to three marks. The marks say what exists: notes, a transcript, a report. They always come in that order. While a call is being transcribed a red dot comes first. It is the only colour. Each mark has a tooltip.
 
-A row also says when its transcript goes, for example Deleted on 2 Mar. One week before, the page says how many transcripts will go.
+A row also says when its transcript goes, for example Deleted on 2 Mar. One week before, a row appears in Notifications and in the bell, and names the meeting and the date. It opens the meeting. It goes away when you keep the transcript or the transcript is deleted, and a dismissed row does not come back.
+
+The same marks sit on the event in the calendar grid. A block with notes or a transcript shows them after its time. A block narrower than 110px keeps one mark, and under 60px it keeps none.
 
 ### The meeting page
 
-Open meeting on a calendar card opens the page of that meeting. It has three tabs: **Notes**, **Transcript** and **Report**. **Calendar** and **Meetings** sit above the title and lead back.
+Open meeting on a calendar card opens the page of that meeting. Meetings is a page of its own, one level under Calendar, and the Calendar door stays lit on it. The meeting has three tabs: **Notes**, **Transcript** and **Report**. **Calendar** and **Meetings** are the first crumbs and lead back.
 
 A meeting is the same one every time you open it from the same event. A meeting can hold notes before any call. Reconnecting the calendar finds it again.
 
@@ -34,7 +36,7 @@ Ask reads a meeting only after you allow it on that meeting's page. **Allow Ask 
 
 ### Keeping and deleting
 
-Transcripts and reports are deleted 90 days after the call. **Keep this transcript** protects one meeting. Turn it off and the date comes back.
+Transcripts and reports are deleted 90 days after the call. A check runs when Goodboy starts and once a day after, whether or not a meetings page is open. **Keep this transcript** protects one meeting. Turn it off and the date comes back.
 
 **Delete transcript** asks first. It says what stays: your notes, the todos and sessions made from action items, a copy a provider may keep, and the database backups made before an update. Delete removes the transcript, the speaker names and the report. Another window that has the page open then says This meeting was deleted.
 
@@ -48,9 +50,12 @@ Settings has a Meetings group for how long transcripts stay. **Keep transcripts*
 
 - The key: `meetingKeyOf` in `apps/desktop/src/features/meetings/meetingKeyOf.ts` reads the source, the event uid and the start of the occurrence. `viewMeetingOfEvent` in `apps/desktop/src/store/slices/meetings/` stores it once through `ensureMeeting`. The calendar event has no original occurrence date yet, so a moved occurrence starts a new meeting.
 - Marks and chips: `meetingMarksOf` returns at most three marks in a fixed order, and `meetingChipsOf` builds the numbers of the card. `meetingStateOf` is the one view model of a row, the card and the page. `EventMeetingRow` draws the card part inside `CalendarEventDetail`.
+- The route: the studio kind is `calendarMeeting` (`FramePage` `calendarMeeting`, a `column` page) and it renders `MeetingsStudio`, which hosts `MeetingsHost`. `showMeetingList` and `showMeeting` call `enterMeetingsStudio`, so every opener lands on the page once. `railPlaceOf` keeps the Calendar door lit.
+- Grid marks: `WeekGrid` takes `renderMarks` and draws what it returns after the time of a block, inside a container query that hides it under 60px. `EventMarks` in `apps/desktop/src/features/meetings/EventMarks.tsx` loads the list and maps `eventMarksOf` onto the blocks. `MeetingGridMarks` keeps the first mark and hides the others under 110px.
+- The warning row: `notifyMeetingWarnings` emits a `meeting-transcript-expiring` notification with the action `open-meeting` for each warning from the plan. The keys it has warned about live in the `meetings.retentionWarned` setting, so a sweep never raises one twice, and a key that left the window resolves its row.
 - The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts`, `meetingsWarnings` and `meetingPage`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. A write names its meeting, applies state only after it succeeded, and reloads the page after.
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
-- Retention: `retentionOf.ts` computes the expiry as the end of the text plus `meetings.retentionDays`, the plan of a sweep and the warnings. `keep_until` set to `KEEP_FOREVER_AT` keeps a transcript. `runMeetingsSweep` deletes what is past its date and `useMeetingsLoad` runs it when a meetings surface opens and once a day while it stays open. A capture that is running never expires.
+- Retention: `retentionOf.ts` computes the expiry as the end of the text plus `meetings.retentionDays`, the plan of a sweep and the warnings. `keep_until` set to `KEEP_FOREVER_AT` keeps a transcript. `runMeetingsSweep` deletes what is past its date. `useMeetingsSweep` runs it at launch and once a day, and `NeedsYouAnnouncementBridge` mounts it. `useMeetingsLoad` only loads the list when a surface opens and when the window gains focus. A capture that is running never expires.
 - Layout: `isMeetingStackedOf` in `meetingLayoutOf.ts` stacks the side column under 720px of measured page width, with a test at 719 and 720.
 - Settings: `MeetingsBand.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` reads the lost count with `transcriptsLostOf` before it saves, and `MeetingsModelSlot.tsx` draws the speech model line from [transcription](transcription.md).
 - Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts` and `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` run on the real store.

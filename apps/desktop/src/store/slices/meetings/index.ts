@@ -7,6 +7,7 @@ import { loadMeetingPage } from './loadMeetingPage';
 import { loadMeetings } from './loadMeetings';
 import { viewMeeting } from './viewMeeting';
 import { viewMeetingOfEvent } from './viewMeetingOfEvent';
+import { notifyMeetingWarnings } from './notifyMeetingWarnings';
 import { showMeetingList } from './showMeetingList';
 import { runMeetingsSweep } from './runMeetingsSweep';
 import { setMeetingCanAskRead } from './setMeetingCanAskRead';
@@ -27,4 +28,5 @@ export const createMeetingsSlice = ({ set, get }: SliceDeps) => ({
   deleteMeetingForGood: deleteMeetingForGood({ set, get }),
   deleteAllMeetingTranscripts: deleteAllMeetingTranscripts({ set, get }),
   runMeetingsSweep: runMeetingsSweep({ set, get }),
+  notifyMeetingWarnings: notifyMeetingWarnings({ set, get }),
 });
