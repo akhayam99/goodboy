@@ -21,9 +21,12 @@ export const useCallEndEvents = ({ workspaceId, today }: Params): ReadonlyArray<
     if (workspaceId === null) {
       return null;
     }
-    const waiting = (state.calendarReminders[workspaceId] ?? EMPTY_ARRAY).filter(
+    const waiting = state.captureEntries.filter(
       (reminder) =>
-        reminder.trigger === 'call_end' && reminder.doneAt === null && reminder.dueAt === null,
+        reminder.workspaceId === workspaceId &&
+        reminder.trigger === 'call_end' &&
+        reminder.doneAt === null &&
+        reminder.dueAt === null,
     );
     return waiting.length === 0 ? null : Math.min(...waiting.map((reminder) => reminder.createdAt));
   });

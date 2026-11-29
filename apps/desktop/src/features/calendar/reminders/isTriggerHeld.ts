@@ -1,4 +1,4 @@
-import { brandId, type CalendarEvent, type Reminder, type SessionId } from '@goodboy/types';
+import { brandId, type CalendarEvent, type ReminderEntry, type SessionId } from '@goodboy/types';
 import { liveAgentsOf } from '../../../store/runtime/live-work/liveAgentsOf';
 import { sessionPullRequestOf } from '../../../store/slices/review-source/sessionPullRequestOf';
 import type { AppState } from '../../../store/types';
@@ -6,7 +6,7 @@ import { pullRequestOfReminderId } from './pullRequestOfReminderId';
 
 type Params = {
   readonly state: AppState;
-  readonly reminder: Reminder;
+  readonly reminder: ReminderEntry;
   readonly callEvents: ReadonlyArray<CalendarEvent>;
   readonly now: number;
 };
@@ -65,6 +65,7 @@ export const isTriggerHeld = ({ state, reminder, callEvents, now }: Params): boo
   }
   switch (reminder.trigger) {
     case 'time':
+    case 'none':
       return false;
     case 'ci_green':
       return target.kind === 'pull_request' && isPullRequestGreen({ state, id: target.id });

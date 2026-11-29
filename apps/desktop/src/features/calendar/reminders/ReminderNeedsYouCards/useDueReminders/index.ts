@@ -1,17 +1,15 @@
 import { useMemo } from 'react';
-import type { Reminder, WorkspaceId } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
+import type { ReminderEntry } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
 import { useNow } from '../../../../../shared/hooks/useNow';
-import { dueRemindersOf } from '../../dueRemindersOf';
+import { dueCapturesOf } from '../../../../capture/dueCapturesOf';
 
-type Params = {
-  readonly workspaceId: WorkspaceId;
-};
+type Params = Record<never, never>;
 
 const DUE_CLOCK_MS = 30_000;
 
-export const useDueReminders = ({ workspaceId }: Params): ReadonlyArray<Reminder> => {
-  const reminders = useAppStore((state) => state.calendarReminders[workspaceId] ?? EMPTY_ARRAY);
+export const useDueReminders = ({}: Params): ReadonlyArray<ReminderEntry> => {
+  const entries = useAppStore((state) => state.captureEntries);
   const now = useNow(DUE_CLOCK_MS);
-  return useMemo(() => dueRemindersOf({ reminders, now }), [reminders, now]);
+  return useMemo(() => dueCapturesOf({ entries, now }), [entries, now]);
 };

@@ -435,12 +435,12 @@ export const NON_SESSION_STATE_KEYS = [
   'calendarShownDay',
   'calendarSourcesError',
   'calendarEventsError',
-  'calendarReminders',
   'meetingsView',
   'meetingsList',
   'meetingsFacts',
   'meetingsWarnings',
   'meetingPage',
+  'captureEntries',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 
 type RegisteredKey =

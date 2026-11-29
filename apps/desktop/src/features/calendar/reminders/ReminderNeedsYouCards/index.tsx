@@ -1,59 +1,69 @@
 import { useMemo } from 'react';
-import type { Reminder, WorkspaceId } from '@goodboy/types';
+import type { ReminderEntry } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import type { ReminderActionTarget } from '../../../actions/types';
+import { dueSinceOf } from '../../../capture/dueSinceOf';
 import { openReminderOwner } from '../openReminderOwner';
 import { reminderOwnerOf } from '../reminderOwnerOf';
 import { ReminderNeedsYouCard } from './ReminderNeedsYouCard';
 
 type Props = {
-  readonly workspaceId: WorkspaceId;
-  readonly reminders: ReadonlyArray<Reminder>;
+  readonly reminders: ReadonlyArray<ReminderEntry>;
 };
 
 type WaitParams = {
-  readonly reminder: Reminder;
+  readonly reminder: ReminderEntry;
   readonly now: number;
 };
 
 const AGE_MS = 30_000;
 
 const waitLineOf = ({ reminder, now }: WaitParams): string => {
-  const since = Math.max(reminder.dueAt ?? 0, reminder.snoozedUntil ?? 0);
-  const age = formatSpan({ from: since, to: now });
+  const age = formatSpan({ from: dueSinceOf({ entry: reminder }), to: now });
   return joinFacts({ facts: ['Reminder', age === '' ? null : `Waiting ${age}`] });
 };
 
-export const ReminderNeedsYouCards = ({ workspaceId, reminders }: Props) => {
+export const ReminderNeedsYouCards = ({ reminders }: Props) => {
   const now = useNow(AGE_MS);
   const sessions = useAppStore((state) => state.sessions);
-  const archived = useAppStore((state) => state.archivedSessions[workspaceId] ?? EMPTY_ARRAY);
+  const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
+  const archived = useAppStore((state) =>
+    currentWorkspaceId === null
+      ? EMPTY_ARRAY
+      : (state.archivedSessions[currentWorkspaceId] ?? EMPTY_ARRAY),
+  );
+  const workspaces = useAppStore((state) => state.workspaces);
   const calendarDay = useAppStore((state) => state.calendarDay);
   const calendarRoles = useAppStore((state) => state.calendarRoles);
   const owners = useMemo(
     () =>
-      reminders.map((reminder) =>
-        reminderOwnerOf({
+      reminders.map((reminder) => {
+        const owner = reminderOwnerOf({
           state: {
             sessions,
-            archivedSessions: { [workspaceId]: archived },
+            archivedSessions: currentWorkspaceId === null ? {} : { [currentWorkspaceId]: archived },
             calendarDay,
             calendarRoles,
           },
           reminder,
-        }),
-      ),
-    [reminders, sessions, archived, workspaceId, calendarDay, calendarRoles],
+        });
+        if (owner.context !== null || reminder.workspaceId === currentWorkspaceId) {
+          return owner;
+        }
+        const workspace = workspaces.find((candidate) => candidate.id === reminder.workspaceId);
+        return { ...owner, context: workspace?.name ?? null };
+      }),
+    [reminders, sessions, archived, currentWorkspaceId, workspaces, calendarDay, calendarRoles],
   );
 
   return owners.map((owner) => {
     const target: ReminderActionTarget = {
       kind: 'reminder',
-      workspaceId,
+      workspaceId: owner.reminder.workspaceId,
       reminderId: owner.reminder.id,
     };
     return (

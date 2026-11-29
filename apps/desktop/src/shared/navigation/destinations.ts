@@ -12,6 +12,7 @@ export type DestinationId =
   | 'workflows'
   | 'chat'
   | 'calendar'
+  | 'yourList'
   | 'connections'
   | 'impact'
   | 'terminal'
@@ -96,7 +97,15 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     menuId: 'menu.calendar',
     home: 'column',
     scope: 'workspace',
-    aliases: ['Meetings', 'Reminders'],
+    aliases: ['Meetings'],
+  },
+  {
+    id: 'yourList',
+    label: NAMES.yourList,
+    icon: CONCEPT_ICONS.yourList,
+    home: 'topBar',
+    scope: 'workspace',
+    aliases: ['Todos', 'Notes', 'Reminders'],
   },
   {
     id: 'connections',

@@ -276,6 +276,25 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
+    name: 'top bar: the pen opens Your list',
+    covers: ['openYourList', 'studio:yourList'],
+    door: 'visible',
+    open: async () => {
+      await clickButton(/^Jot a todo, note or reminder/);
+      await clickButton('Open your list');
+    },
+    lands: both(
+      () => studio('Your list'),
+      () => heading('Your list'),
+    ),
+  },
+  {
+    name: 'palette: Go to Your list',
+    covers: ['palette:Your list'],
+    open: () => openPalette(/^Your list/, 'Your list'),
+    lands: () => studio('Your list'),
+  },
+  {
     name: 'palette: Go to Calendar',
     covers: ['palette:Calendar'],
     open: () => openPalette(/^Calendar/, 'Calendar'),

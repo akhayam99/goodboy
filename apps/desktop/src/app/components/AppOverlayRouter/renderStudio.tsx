@@ -50,6 +50,10 @@ const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
   pick: ({ CalendarStudio }) => CalendarStudio,
 });
+const YourListStudio = lazyNamed({
+  load: () => import('../../../features/capture/components/YourListStudio'),
+  pick: ({ YourListStudio }) => YourListStudio,
+});
 const MonitoringStudio = lazyNamed({
   load: () => import('../../../features/monitoring/components/MonitoringStudio'),
   pick: ({ MonitoringStudio }) => MonitoringStudio,
@@ -132,6 +136,10 @@ export const renderStudio = ({
     case 'calendar':
       return currentWorkspace === null ? null : (
         <CalendarStudio workspaceId={currentWorkspace.id} onClose={close} />
+      );
+    case 'yourList':
+      return currentWorkspace === null ? null : (
+        <YourListStudio workspaceId={currentWorkspace.id} onClose={close} />
       );
     case 'connections':
       return (

@@ -74,7 +74,7 @@ const relaunch = (): void => {
     calendarDay: null,
     calendarSourcesError: null,
     calendarEventsError: null,
-    calendarReminders: {},
+    captureEntries: [],
   });
 };
 
@@ -313,42 +313,37 @@ describe('every way the week can look empty after a relaunch', () => {
   });
 });
 
-describe('reminders on the calendar page', () => {
-  it('reads the day and the time in the text and keeps only the words of the reminder', async () => {
+describe('Your list on the calendar page', () => {
+  it('has no reminders section any more', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();
     showPage();
 
-    const input = await screen.findByLabelText('Add a reminder');
-    fireEvent.change(input, { target: { value: 'ask for a beer at 11pm today' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-
-    const row = await screen.findByText('ask for a beer');
-    expect(row).toBeTruthy();
-    screen.getByText(/^Today \d/);
-    const [reminder] = useAppStore.getState().calendarReminders[workspaceId] ?? [];
-    expect(reminder?.dueAt).toBe(new Date(new Date().setHours(23, 0, 0, 0)).getTime());
+    await screen.findByRole('button', { name: /Your list/ });
+    expect(screen.queryByLabelText('Add a reminder')).toBeNull();
+    expect(screen.queryByText('Reminders')).toBeNull();
   });
 
-  it('keeps a ticked reminder done after a relaunch', async () => {
+  it('shows how many lines are due beside Your list and opens the page', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
-    const added = await useAppStore.getState().addReminder({
+    relaunch();
+    await useAppStore.getState().addCaptureEntry({
       workspaceId,
+      kind: 'reminder',
       text: 'Send the Northwind notes',
       trigger: 'time',
-      dueAt: Date.now() + 3_600_000,
+      dueAt: Date.now() - 60_000,
       target: null,
+      meeting: null,
+      repoPath: null,
+      isUndoable: false,
     });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-    await useAppStore.getState().markReminderDone({ workspaceId, reminderId: added.value.id });
-    relaunch();
     showPage();
 
-    const box = await screen.findByRole('checkbox', {
-      name: 'Mark done: Send the Northwind notes',
-    });
-    expect(box).toHaveProperty('checked', true);
+    const entry = await screen.findByRole('button', { name: /Your list/ });
+    within(entry).getByText('1');
+    fireEvent.click(entry);
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
   });
 });

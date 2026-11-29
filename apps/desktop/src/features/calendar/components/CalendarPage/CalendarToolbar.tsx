@@ -9,6 +9,7 @@ import {
 } from '@goodboy/ui';
 import { Calendar, ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { NAMES } from '../../../../shared/utils/names';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
 import { CalendarMonth } from './CalendarMonth';
@@ -25,6 +26,8 @@ type Props = {
   readonly onPick: (day: number) => void;
   readonly weekendNote: string | null;
   readonly onOpenWeekend: () => void;
+  readonly yourListCount: number;
+  readonly onOpenYourList: () => void;
   readonly sources: ReactNode;
 };
 
@@ -45,6 +48,8 @@ export const CalendarToolbar = ({
   onPick,
   weekendNote,
   onOpenWeekend,
+  yourListCount,
+  onOpenYourList,
   sources,
 }: Props) => {
   const month = useDropdown({
@@ -63,6 +68,14 @@ export const CalendarToolbar = ({
           value={span}
           onChange={onSpan}
         />
+        <Button size="xs" variant="quiet" onClick={onOpenYourList}>
+          {NAMES.yourList}
+          {yourListCount > 0 ? (
+            <span data-your-list-count="" className="tabular-nums text-warning">
+              {yourListCount}
+            </span>
+          ) : null}
+        </Button>
         <div className="flex items-center gap-1">
           <IconButton
             icon={ChevronLeft}
