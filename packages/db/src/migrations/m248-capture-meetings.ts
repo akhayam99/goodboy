@@ -22,6 +22,18 @@ CREATE UNIQUE INDEX idx_meetings_unbound
   ON meetings(event_uid, occurrence_date) WHERE source_id IS NULL;
 CREATE INDEX idx_meetings_start ON meetings(start_at);
 
+CREATE TRIGGER meetings_survive_their_source BEFORE DELETE ON calendar_sources
+BEGIN
+  UPDATE meetings SET event_uid = event_uid || '#' || id
+  WHERE source_id = old.id
+    AND EXISTS (
+      SELECT 1 FROM meetings AS unbound
+      WHERE unbound.source_id IS NULL
+        AND unbound.event_uid = meetings.event_uid
+        AND unbound.occurrence_date = meetings.occurrence_date
+    );
+END;
+
 CREATE TABLE meeting_captures (
   id TEXT PRIMARY KEY,
   meeting_id TEXT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,

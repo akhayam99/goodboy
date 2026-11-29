@@ -624,6 +624,33 @@ describe('m248 capture and meetings', () => {
     expect(await countOf({ db, table: 'meeting_reports' })).toBe(1);
   });
 
+  it('keeps both meetings when two sources that hold the same occurrence are disconnected', async () => {
+    const db = await makeMigratedTestDatabase();
+    await db.execute('PRAGMA foreign_keys = ON');
+    await insertRow({ db, table: 'calendar_sources', row: sourceRow({ overrides: {} }) });
+    await insertRow({
+      db,
+      table: 'calendar_sources',
+      row: sourceRow({ overrides: { id: 'src-2', label: 'Acme team' } }),
+    });
+    await insertRow({ db, table: 'meetings', row: meetingRow({ overrides: {} }) });
+    await insertRow({
+      db,
+      table: 'meetings',
+      row: meetingRow({ overrides: { id: 'mtg-2', source_id: 'src-2' } }),
+    });
+    await insertRow({ db, table: 'meeting_captures', row: captureRow({ overrides: {} }) });
+
+    await db.execute("DELETE FROM calendar_sources WHERE id = 'src-1'");
+    await db.execute("DELETE FROM calendar_sources WHERE id = 'src-2'");
+
+    expect(await db.select('SELECT id, source_id, event_uid FROM meetings ORDER BY id')).toEqual([
+      { id: 'mtg-1', source_id: null, event_uid: 'standup@northwind.example' },
+      { id: 'mtg-2', source_id: null, event_uid: 'standup@northwind.example#mtg-2' },
+    ]);
+    expect(await countOf({ db, table: 'meeting_captures' })).toBe(1);
+  });
+
   it('rolls the whole rebuild back when a table it adds already exists', async () => {
     const db = await makeMigratedTestDatabase({ throughVersion: 247 });
     await seedWorkspace({ db });

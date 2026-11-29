@@ -232,7 +232,7 @@ type EntryRow = ReminderRow & {
 const ENTRY_COLUMNS = `id, workspace_id, kind, text, body, trigger_kind, due_at, offset_ms,
        target_kind, target_id, meeting_id, repo_path, snoozed_until, done_at, created_at`;
 
-const kindOf = ({ value }: ValueParams): ReminderKind | null =>
+const reminderKindOf = ({ value }: ValueParams): ReminderKind | null =>
   REMINDER_KINDS.find((kind) => kind === value) ?? null;
 
 const storedTriggerOf = ({ value }: ValueParams): ReminderStoredTrigger | null =>
@@ -242,8 +242,8 @@ type EntryRowParams = {
   readonly row: EntryRow;
 };
 
-const entryOf = ({ row }: EntryRowParams): ReminderEntry | null => {
-  const kind = kindOf({ value: row.kind });
+const reminderEntryOf = ({ row }: EntryRowParams): ReminderEntry | null => {
+  const kind = reminderKindOf({ value: row.kind });
   const trigger = storedTriggerOf({ value: row.trigger_kind });
   if (kind === null || trigger === null) {
     return null;
@@ -291,7 +291,7 @@ export const listReminderEntries = async ({
     [workspaceId, ...kinds, doneSince],
   );
   return rows.flatMap((row) => {
-    const entry = entryOf({ row });
+    const entry = reminderEntryOf({ row });
     return entry === null ? [] : [entry];
   });
 };
@@ -313,7 +313,7 @@ export const listReminderEntriesOfMeeting = async ({
     [meetingId],
   );
   return rows.flatMap((row) => {
-    const entry = entryOf({ row });
+    const entry = reminderEntryOf({ row });
     return entry === null ? [] : [entry];
   });
 };
@@ -335,7 +335,7 @@ export const readReminderEntry = async ({
      WHERE id = ? AND workspace_id = ?`,
     [reminderId, workspaceId],
   );
-  return rows[0] === undefined ? null : entryOf({ row: rows[0] });
+  return rows[0] === undefined ? null : reminderEntryOf({ row: rows[0] });
 };
 
 type InsertEntryParams = {

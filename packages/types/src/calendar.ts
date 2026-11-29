@@ -1,5 +1,7 @@
 import type { MeetingId, WorkspaceId } from './ids';
 
+export * from './meetings';
+
 export type CalendarSourceId = string & { readonly __brand: 'CalendarSourceId' };
 export type ReminderId = string & { readonly __brand: 'ReminderId' };
 
