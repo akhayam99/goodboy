@@ -1,0 +1,41 @@
+# Capture and Your list
+
+Jot a todo, a note or a reminder from the top bar, and find it again on one page.
+
+### The pen
+
+The pen sits right of the search in the top bar. Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS), and a box opens under it. Type one line and press Enter. The box clears and a toast offers **Undo**.
+
+The line under the box shows what will be saved before you save it. It names the kind, the due time, the meeting after **@** and the repo after **#**. The date words are struck out of the text. A reminder says **Fires while Goodboy is open.** A bare hour such as "alle 5" says whether it read 05:00 or 17:00. A time that has passed moves to the next day, and the line says so.
+
+- A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind.
+- Dates and times work in English and Italian: today, tomorrow, tonight, a weekday, "at 9:30", "in 2 hours", "domani alle 9", "venerdì", "tra due ore", "fine giornata". A reminder with no time is due tomorrow at 09:00.
+- Examples sit under the box until you type. Click one to try it.
+- **Recent** lists the five latest lines of the workspace. **Open your list** opens the page.
+- While you are in a call you joined from Goodboy, new lines link to that meeting and say so. A switch turns that off.
+- If the save fails, the box keeps your text and shows why.
+
+### Your list
+
+**Your list** opens from the Calendar head, beside the day and week choice, with the number of reminders that are due. The pen's **Open your list** and the search (**Todos**, **Notes**, **Reminders**) open it too. The page starts with a link back to Calendar, and says that Tasks stays for what your tools send.
+
+- **Today** holds what is due today and anything overdue, which shows in amber. **Later** holds what is due after today. **No date** holds todos and the reminders that wait for CI, an agent or a call, with the trigger written out, for example "When CI is green on #412".
+- **Notes** and **Done** come last. The page shows this workspace, or **All workspaces**.
+- Tick a line to mark it done. Each line has one menu: **Snooze 1 hour**, **Snooze to tomorrow 09:00**, **Edit**, **Start a session** and **Delete**. Done, snooze, edit and delete each show **Undo** in the toast.
+
+### Reminders
+
+A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that is not the one you are in. Its menu snoozes it for an hour or until tomorrow at 09:00, or marks it done.
+
+Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed shows in Needs you at the next launch, with no banner. If macOS blocks banners, the reminder still lands in Needs you. A reminder cannot fire while Goodboy is closed.
+
+## Under the hood
+
+This part is for contributors and agents who change the feature.
+
+- Storage: a todo, a note and a reminder are rows of `reminders` with a `kind`, written by TypeScript only. The slice is `apps/desktop/src/store/slices/capture/`, mounted by `createCalendarSlice` so `store.ts` stays under its ceiling. `captureEntries` is one flat list across workspaces. Every action names its workspace and applies state after the write. Each action has an undo. `addCaptureEntry` deletes the row. `markCaptureDone` reopens only the same `done_at`. `snoozeCapture` restores the earlier time, and a stored `0` means not snoozed. `editCapture` restores the text. `deleteCapture` inserts the row again. A line linked to a meeting goes through `ensureMeeting` (`@goodboy/db/meeting`) in the same step.
+- The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the line with one captured `now`. `useCaptureComposer` keeps that result, so the preview and the save agree. `captureDraftOf` applies the kind the user chose, `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos, and `captureSaveOf` builds the write.
+- The pen: `PenButton` in `apps/desktop/src/app/components/AppTopBar/` is an `IconButton` of `TOP_BAR_CONTROL.square` inside the middle column. It loads `CapturePopover` on first open. `topBarWidth.test.tsx` pins the pen at 28 px and the search at `w-50` or more at 1024 and 1280. The shortcut is `capture.open`, see [Keyboard](keyboard.md).
+- Your list: a `column` page named `yourList` in `packages/ui/src/frameGeometry.ts`, opened as the `yourList` studio. `railPlaceOf` keeps the Calendar door lit on it. `storedStudioOf` does not save it. `yourListSectionsOf` makes the sections. `YourListRow` holds the row menu.
+- One count: `dueCapturesOf` is the only list of due reminders. `useDueReminders` feeds the Needs you cards, the Board lane count and the number beside **Your list**.
+- One owner: `useReminderTriggers` loads every workspace's lines every 30 seconds in each window, and fires the held triggers of its own workspace. `useReminderBanners` shows banners in the main window only. It holds them while `callQuietStore` has a call running, skips what was due before launch, and dedupes by `reminderBannerKeyOf`, the id and the due time. `reminderBannersOf` is the pure part. Tested in `reminderBannersOf.test.ts`, `useReminderBanners/index.test.tsx` and `reminders.sqlite.test.tsx`.

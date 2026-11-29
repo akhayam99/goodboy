@@ -182,7 +182,8 @@
         "Switch between tasks",
         "Search and navigation",
         "The board",
-        "Calendar and reminders"
+        "Calendar and reminders",
+        "Capture and Your list"
       ],
       "mocks": ["board"],
       "guides": [
@@ -205,6 +206,10 @@
         {
           "area": "calendar",
           "label": "Calendar and reminders"
+        },
+        {
+          "area": "capture",
+          "label": "Capture and Your list"
         }
       ],
       "items": [
@@ -381,9 +386,21 @@
           "also": "call chip"
         },
         {
+          "title": "The pen",
+          "text": "Click the pen next to search to jot a todo, a note or a reminder, and see what will be saved before you press Enter.",
+          "group": "Capture and Your list",
+          "also": "pen"
+        },
+        {
+          "title": "Your list",
+          "text": "Your list holds the todos, notes and reminders you jotted, apart from Tasks.",
+          "group": "Capture and Your list",
+          "also": "your list"
+        },
+        {
           "title": "Reminders",
-          "text": "Write a reminder under the day and press Enter.",
-          "group": "Calendar and reminders",
+          "text": "A reminder comes due in any workspace and moves into Needs you.",
+          "group": "Capture and Your list",
           "also": "reminders"
         }
       ]
