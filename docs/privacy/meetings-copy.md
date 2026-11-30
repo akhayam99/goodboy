@@ -32,24 +32,31 @@ The one first person string. It is text the user pastes in the call chat, so
 it speaks as the user. `callNoticeOf` is the only exception to the no "I" rule,
 and `meetingsCopy.test.ts` proves every other string stays clear of it.
 
-> Heads up: I am transcribing this call on my laptop for my own notes. The
-> text stays on my machine unless I choose to send it to Claude, my coding
-> agent's provider, for a summary. This is a notice, not a request for your
-> consent. Tell me if you would rather I did not, and I will stop and delete
-> it.
+> Heads up: I am transcribing this call on my laptop for my own notes. I am not
+> keeping the audio, and the text stays on my machine unless I choose to send it
+> to Claude, my coding agent's provider, for a summary or an answer. If you
+> would rather I did not, tell me and I will stop and delete it.
 
-`Claude` is the user's chosen provider label. It is never "AI".
+`Claude` is the provider label of the one provider Report and Ask support. It
+is never "AI". The notice offers the others a way to object and says what
+happens to the text. It does not say that it is not a request for consent: that
+line is for the user, below, and a notice that denies asking for consent works
+against the user where the law needs it.
 
 ## Start transcribing step
 
 `START_TRANSCRIBING_COPY`.
 
-| Part              | String                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| Title             | Tell the others first                                                                                         |
-| Line              | Goodboy turns your mic and the call audio into text on this Mac. The audio is deleted once the text is saved. |
-| Under the buttons | Start transcribing records that you told them. It isn't their consent. If someone objects, press Cancel.      |
-| Buttons           | Copy notice, Cancel, Start transcribing                                                                       |
+| Part              | String                                                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title             | Tell the others first                                                                                                                                                                                                                 |
+| Line              | Goodboy turns your mic and the call audio into text on this Mac. It keeps the text, never the audio.                                                                                                                                  |
+| Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel, or Stop and delete once it runs. |
+| Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                               |
+
+After the start, the call chip says `No audio is kept.` once the text is saved
+(`TRANSCRIBE_CHIP_COPY.savedLine`). The audio is never written to a file, so the
+copy never says it was deleted.
 
 ## Confirms
 
@@ -84,11 +91,11 @@ What stays after Delete for good is named on purpose. A confirm that says
 
 ## Session, model and Contacts
 
-| String                                                                                                                                                                                          | Where                                       |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| The session gets this action line and nothing else. The transcript and the meeting title stay out. The line stays in the session's history after you delete the meeting. (`SESSION_BRIEF_LINE`) | Before a session starts from an action item |
-| Whisper large-v3-turbo is 574 MB, downloaded once from a Goodboy release. The download sends no data about you. Nothing is captured while it downloads. (`modelDownloadLineOf`)                 | Model download state                        |
-| Goodboy reads only a guest's thumbnail from Contacts. No name, number or address leaves Contacts, and nothing is sent anywhere. (`CONTACTS_LINE`)                                               | Before the Contacts photos switch turns on  |
+| String                                                                                                                                                                                                    | Where                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| The session gets this action line and nothing else. The transcript and the meeting title stay out. The line stays in the session's history after you delete the meeting. (`SESSION_BRIEF_LINE`)           | Before a session starts from an action item |
+| Whisper large-v3-turbo is 574 MB, downloaded once from a Goodboy release on GitHub. The request carries nothing from your calls or notes. Nothing is captured while it downloads. (`modelDownloadLineOf`) | Model download state                        |
+| Goodboy reads only a guest's thumbnail from Contacts. No name, number or address leaves Contacts, and nothing is sent anywhere. (`CONTACTS_LINE`)                                                         | Before the Contacts photos switch turns on  |
 
 ## Not in the deck
 

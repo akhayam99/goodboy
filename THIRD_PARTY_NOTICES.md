@@ -5,9 +5,10 @@
 > rules, which live in [docs/dependencies.md](docs/dependencies.md).
 
 Goodboy's speech engine helper (`apps/desktop/src-tauri/helpers/transcribe`)
-carries the components below. The app ships this file with its licences. The
-models are never bundled: the app downloads each one after install and stores
-its licence file next to the weights.
+carries the components below. The app ships this file inside its bundle, with
+the licence texts. The models are never bundled: the app downloads each one
+after install from Goodboy's own release tags, which carry the licence text of
+each model beside its file.
 
 ## whisper.cpp and ggml
 

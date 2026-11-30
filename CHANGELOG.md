@@ -38,7 +38,7 @@ Open a meeting from the calendar or from Meetings to write notes and read its tr
 #### Transcribe a call from the chip
 <!-- gb area=app -->
 
-Start transcribing on the call chip, read the notice and Goodboy writes the call down on your Mac as it runs. Stop to keep it, or Stop and delete to drop it. The speech model downloads once, from Settings, Meetings.
+Start transcribing on the call chip, read the notice and Goodboy writes the call down on your Mac as it runs. Stop to keep it, or Stop and delete to drop it. The speech model downloads once in the background, and Settings, Meetings shows its progress.
 
 #### Who said what
 <!-- gb area=app -->

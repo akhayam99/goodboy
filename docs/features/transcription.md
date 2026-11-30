@@ -8,7 +8,7 @@ Goodboy downloads the speech model once, in the background, the first time it st
 
 A second model, about 27 MB, comes down the same way. It tells the voices on a call apart. Without it the call stays **Call**.
 
-A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far.
+A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far. Goodboy tries again the next time it starts.
 
 A download that stops picks up where it left off. After three tries the line says what went wrong and offers **Retry download**. When the disk is too full, the line says so before anything is fetched.
 
