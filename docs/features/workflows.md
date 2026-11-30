@@ -167,6 +167,8 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 
 Cap what a run or a session can spend, and choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
 
+A workspace that never set a limit starts every new run on $5 and pauses there. Clear the amount to choose No limit.
+
 ### Workflow run
 
 Follow a run step by step, with its sub-agents under their agent and one button that moves it on.

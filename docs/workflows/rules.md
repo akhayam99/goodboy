@@ -60,8 +60,9 @@ data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`).
 Each run can have a limit in dollars and a choice of **Pause runs** or **Warn
 only** at it, in the same editor as the session's (`SpendLimitFields`).
 
-- The run limit starts at the **Limit** of Every run, and at no limit when that
-  is blank (`runLimitOf`). You change it on the run or in Start a run.
+- The run limit starts at the **Limit** of Every run. A workspace that never saved
+  rules reads $5 (`DEFAULT_RUN_LIMIT_USD`), shown in the field too; saved rules with
+  a blank amount are No limit (`runLimitOf`). You change it on the run or in Start a run.
 - The orchestrator decides how many steps to plan based on the goal.
 - **Limit** on Every run (`DefaultLimitSetting`) applies on Enter or when the
   field loses focus (`useLimitAmountDraft` in `shared/hooks`).
