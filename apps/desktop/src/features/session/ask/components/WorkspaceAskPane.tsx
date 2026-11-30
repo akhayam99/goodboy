@@ -4,6 +4,8 @@ import type { ChatId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { useAppStore } from '../../../../store';
+import { NAMES } from '../../../../shared/utils/names';
+import { useToolScope } from '../../components/SessionTools/useToolScope';
 import { askInWorkspaceChat } from '../askInWorkspaceChat';
 
 type Props = {
@@ -16,6 +18,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
   const [isBusy, setIsBusy] = useState(false);
   const [started, setStarted] = useState<ChatId | null>(null);
   const openStudio = useAppStore((state) => state.openStudio);
+  const scope = useToolScope({ sessionId: null });
 
   const send = async (): Promise<void> => {
     setIsBusy(true);
@@ -28,7 +31,18 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
   };
 
   return (
-    <DrawerFrame isDock title="Ask" icon={CONCEPT_ICONS.ask} onClose={onClose}>
+    <DrawerFrame
+      isDock
+      title="Ask"
+      icon={CONCEPT_ICONS.ask}
+      count={scope}
+      page={{
+        label: NAMES.openFullPage,
+        tooltip: 'Open this conversation in Chat',
+        onOpen: () => openStudio({ studio: { kind: 'chat', chatId: started } }),
+      }}
+      onClose={onClose}
+    >
       <div className="flex flex-col gap-3 px-2">
         <PromptField
           kind="message"

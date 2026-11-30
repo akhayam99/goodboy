@@ -23,6 +23,7 @@ import { AskTurn } from '../AskDrawer/AskTurn';
 import { AskEarlierMenu } from './AskEarlierMenu';
 import { AskFoldedTurn } from './AskFoldedTurn';
 import { AskStarters } from './AskStarters';
+import { useToolScope } from '../../../components/SessionTools/useToolScope';
 
 type Props = {
   readonly session: Session;
@@ -49,6 +50,8 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
   const stopAskReply = useAppStore((state) => state.stopAskReply);
   const createSession = useAppStore((state) => state.createSession);
   const reportError = useAppStore((state) => state.reportError);
+  const openStudio = useAppStore((state) => state.openStudio);
+  const scope = useToolScope({ sessionId });
   const rightNow = useAskRightNow({ session });
   const facts = useAskActionFacts({ sessionId });
   const [shownIds, setShownIds] = useState<ReadonlySet<ChatMessageId>>(() => new Set());
@@ -171,7 +174,19 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
   );
 
   return (
-    <DrawerFrame isDock title="Ask" onClose={onClose} action={actions} dock={composer}>
+    <DrawerFrame
+      isDock
+      title="Ask"
+      count={scope}
+      onClose={onClose}
+      action={actions}
+      page={{
+        label: NAMES.openFullPage,
+        tooltip: 'Open this conversation in Chat',
+        onOpen: () => openStudio({ studio: { kind: 'chat', chatId: threadId } }),
+      }}
+      dock={composer}
+    >
       <div data-testid="ask-thread" className="flex min-w-0 flex-col gap-4">
         {turns.map((turn, index) => {
           const isLast = index === turns.length - 1;

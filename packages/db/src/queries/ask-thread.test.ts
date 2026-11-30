@@ -114,11 +114,54 @@ describe('ask threads', () => {
     expect(threads.map((entry) => entry.id)).toEqual(['ask-1', 'ask-2']);
   });
 
-  it('keeps session threads out of the Chat list', async () => {
+  it('lists every Ask thread in the Chat list with all its messages, the same on every read', async () => {
     const db = await seed();
     await insertChat({ db, chat: workspaceChat });
-    await insertAskThread({ db, thread: thread({}) });
-    const chats = await listChats({ db, workspaceId: WORKSPACE, includeArchived: true });
-    expect(chats.map((entry) => entry.id)).toEqual(['chat-consent']);
+    await insertAskThread({
+      db,
+      thread: thread({ lastActivityAt: TUESDAY, createdAt: TUESDAY }),
+    });
+    const asked = {
+      id: 'm-1' as ChatMessageId,
+      chatId: 'ask-1' as ChatId,
+      role: 'user' as const,
+      content: 'What needs me?',
+      status: 'done' as const,
+      reads: [],
+      error: null,
+      provider: null,
+      model: null,
+      effort: null,
+      attachments: [],
+      createdAt: TUESDAY,
+      updatedAt: TUESDAY,
+    };
+    await insertChatMessage({ db, message: asked });
+    await insertChatMessage({
+      db,
+      message: {
+        ...asked,
+        id: 'm-2' as ChatMessageId,
+        role: 'assistant',
+        content: 'The webhook retry review waits for you.',
+        provider: 'anthropic',
+        model: 'claude-sonnet-5-5',
+      },
+    });
+
+    const first = await listChats({ db, workspaceId: WORKSPACE });
+    const second = await listChats({ db, workspaceId: WORKSPACE });
+
+    expect(first.map((entry) => [entry.id, entry.messageCount])).toEqual([
+      ['ask-1', 2],
+      ['chat-consent', 0],
+    ]);
+    expect(second).toEqual(first);
+    expect(
+      (await listChatMessages({ db, chatId: 'ask-1' as ChatId })).map((entry) => entry.content),
+    ).toEqual(['What needs me?', 'The webhook retry review waits for you.']);
+    expect((await listAskThreads({ db, sessionId: SESSION })).map((entry) => entry.id)).toEqual([
+      'ask-1',
+    ]);
   });
 });
