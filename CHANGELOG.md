@@ -12,6 +12,59 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.47.0
+
+A calmer map: the left rail in three groups with a sentence per place, one Now pill on top, and tools, Help and Impact each in one place.
+
+### New
+
+#### A left rail in three groups
+<!-- gb area=app -->
+
+Home, Board, Tasks, Chat and Calendar sit on top, Workflows and Impact in the middle, then Accounts, Settings and Help. Hover a place to read what it is for. Connections is now Accounts.
+
+#### Ctrl+1 to 9 for places
+<!-- gb area=app -->
+
+Press Ctrl and a number to open a place, in the order of the rail. Cmd and a number still switch workspaces. Each place shows its shortcut on hover.
+
+#### One Now pill
+<!-- gb area=app -->
+
+The top bar has one pill with what is running and the limit closest to its cap. Open it to see running sessions, scripts, usage, ports and your iPhone. Today's spend now lives in Impact.
+
+#### Help in one menu
+<!-- gb area=app -->
+
+The dog at the bottom of the rail opens Guide, What's new, Keyboard shortcuts and Report a bug.
+
+### Improved
+
+#### Tools in one order
+<!-- gb area=app -->
+
+Terminal, Browser, Scripts, Ports and Ask, in that order. Monitor is now Ports, and each tool opens as a page and says what it looks at.
+
+#### Ask joins Chat
+<!-- gb area=app -->
+
+Ask in the side panel is a Chat conversation, so every question you asked sits in one list.
+
+#### Four session tabs
+<!-- gb area=sessions -->
+
+A session has Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview, and answered ones are in the Activity. The first crumb takes you back.
+
+#### Impact in three tabs
+<!-- gb area=app -->
+
+Overview, Spend and Agents. Shipped and Flow are now sections of Overview, with the same numbers.
+
+#### The Guide follows the rail
+<!-- gb area=app -->
+
+Each place has its chapter, in rail order, and the chapter opens with what the place is for.
+
 ## Goodboy v0.46.0
 
 The calendar becomes a week you can work in, the pen captures a thought from anywhere, and every meeting keeps your notes and a transcript you can ask about.
