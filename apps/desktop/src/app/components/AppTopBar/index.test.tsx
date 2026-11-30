@@ -65,7 +65,6 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
         readonly key: string;
         readonly sessions: ReadonlyArray<Session>;
       }>,
-      rollup: { attentionCount: 0, runningCount: 0, todaySpend: 0 },
       attention: noAttention(),
       recorder: noRecorder(),
     },
@@ -104,7 +103,6 @@ vi.mock('../../../store', () => ({
   useHasUnreadElsewhere: () => false,
   useAttentionElsewhere: () => ({ count: 0, tone: null }),
   useSessions: () => hooks.sessions,
-  useWorkspaceRollup: () => hooks.rollup,
   useStageGroupedSessions: () => hooks.groups,
   useWorkspaceAttention: () => hooks.attention,
   useSessionStageInfo: () => ({ stage: 'attention', reason: 'Needs attention', attention: null }),
@@ -142,7 +140,6 @@ beforeEach(() => {
   hooks.groups = [];
   hooks.attention = noAttention();
   hooks.recorder = null;
-  hooks.rollup = { attentionCount: 0, runningCount: 0, todaySpend: 1.25 };
   store.setCurrentSession.mockClear();
 });
 
@@ -217,7 +214,6 @@ describe('AppTopBar', () => {
 
   it('seats Now and the bell on the right, with no limits, spend or iPhone beside them', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
-    hooks.rollup = { attentionCount: 0, runningCount: 1, todaySpend: 5.04 };
     const { container } = renderBar();
     const right = zones(container)[2] as HTMLElement;
     const now = screen.getByRole('button', { name: /running/ });
@@ -241,7 +237,6 @@ describe('AppTopBar', () => {
 
   it('keeps needs you out of the Now chip, which counts only what runs', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
-    hooks.rollup = { attentionCount: 2, runningCount: 1, todaySpend: 5.04 };
     const { container, rerender } = renderBar();
     expect(container.querySelector('[data-now-needs-you]')).toBeNull();
 
