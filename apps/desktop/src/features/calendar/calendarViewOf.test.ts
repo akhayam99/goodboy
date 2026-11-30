@@ -89,7 +89,7 @@ describe('visibleDaysOf', () => {
 });
 
 describe('calendarWindowOf', () => {
-  it('opens 07:00 to 21:00 and scrolls to an hour before now on today', () => {
+  it('opens 07:00 to 21:00 and scrolls to an hour before the first timed event', () => {
     const days = visibleDaysOf({ week: week(), count: 7, shown: SHOWN });
     const window = calendarWindowOf({ days, now: NOW });
 
@@ -97,7 +97,7 @@ describe('calendarWindowOf', () => {
       fromMinute: 420,
       toMinute: 1260,
       nowMinute: 11 * 60 + 20,
-      scrollToMinute: 10 * 60,
+      scrollToMinute: 9 * 60,
     });
   });
 

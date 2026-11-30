@@ -1,6 +1,7 @@
 import type { WeekGridDay } from '@goodboy/ui';
 import { formatClock } from '../../shared/utils/time/formatClock';
 import { dayStartOf } from './dayStartOf';
+import { scrollMinuteOf } from './scrollMinuteOf';
 
 export type CalendarWindow = {
   readonly fromMinute: number;
@@ -20,7 +21,6 @@ const HOUR_MINUTES = 60;
 const DAY_MINUTES = 24 * HOUR_MINUTES;
 const FIRST_MINUTE = 7 * HOUR_MINUTES;
 const LAST_MINUTE = 21 * HOUR_MINUTES;
-const WORKDAY_START_MINUTE = 8 * HOUR_MINUTES;
 
 type MinuteParams = {
   readonly minute: number;
@@ -48,11 +48,10 @@ export const calendarWindowOf = ({ days, now }: Params): CalendarWindow => {
     hourCeilOf({ minute: Math.max(LAST_MINUTE, ...ends, ...nowEdges.map((minute) => minute + 1)) }),
   );
   const firstStart = starts.length === 0 ? null : Math.min(...starts);
-  const anchor = nowMinute ?? firstStart ?? WORKDAY_START_MINUTE + HOUR_MINUTES;
   return {
     fromMinute,
     toMinute,
-    scrollToMinute: Math.max(fromMinute, hourFloorOf({ minute: anchor }) - HOUR_MINUTES),
+    scrollToMinute: scrollMinuteOf({ firstStartMinute: firstStart, nowMinute, fromMinute }),
     nowMinute,
     nowLabel: nowMinute === null ? null : formatClock({ at: now }),
   };
