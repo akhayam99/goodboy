@@ -56,15 +56,15 @@ const footOf = async ({ name }: SceneParams): Promise<ReadonlyArray<string>> => 
   const rail = await screen.findByRole('navigation', { name: 'Places' });
   within(rail).getByRole('button', { name: 'Settings' });
   return Array.from(
-    rail.querySelectorAll('[data-shell-rail-item], [data-rail-signature]'),
-    (item) => item.getAttribute('data-shell-rail-item') ?? 'signature',
+    rail.querySelectorAll('[data-shell-rail-item]'),
+    (item) => item.getAttribute('data-shell-rail-item') ?? '',
   ).slice(-4);
 };
 
 const signatureOf = async ({ name }: SceneParams): Promise<HTMLElement> => {
   await footOf({ name });
   const rail = screen.getByRole('navigation', { name: 'Places' });
-  const signature = rail.querySelector<HTMLElement>('[data-rail-signature]');
+  const signature = rail.querySelector<HTMLElement>('[data-shell-rail-item="help"]');
   if (signature === null) {
     throw new Error(`No signature in ${name}`);
   }
@@ -84,15 +84,14 @@ describe('the u50 logo foot scenes', () => {
   });
 
   it.each(['u50-logo-foot-light', 'u50-logo-foot-dark'])(
-    "%s lifts the signature above the content sheet bottom and names it What's new",
+    '%s lifts Help above the content sheet bottom and names it Help',
     async (name) => {
       const signature = await signatureOf({ name });
       const rail = screen.getByRole('navigation', { name: 'Places' });
 
-      expect(rail.lastElementChild).toBe(signature);
+      expect(rail.lastElementChild?.contains(signature)).toBe(true);
       expect(rail.style.paddingBottom).toBe(`${SHELL_RAIL_FOOT_PX}px`);
-      expect(signature.getAttribute('aria-label')).toBe("What's new");
-      expect(signature.className.split(' ')).toContain('items-end');
+      expect(signature.getAttribute('aria-label')).toBe('Help');
       expect(signature.querySelector('[data-unseen-release]')).toBeNull();
     },
   );
@@ -118,22 +117,22 @@ describe('the u50 logo foot scenes', () => {
     async (name) => {
       const signature = await signatureOf({ name });
 
-      expect(signature.getAttribute('aria-label')).toBe("What's new, new release notes");
+      expect(signature.getAttribute('aria-label')).toBe('Help, new release notes');
       expect(signature.querySelector('[data-unseen-release]')).not.toBeNull();
     },
   );
 
   it.each(['u50-logo-foot-light', 'u50-logo-foot-dark'])(
-    '%s closes the rail with Settings, Report and the signature',
+    '%s closes the rail with Accounts, Settings and Help',
     async (name) => {
-      expect(await footOf({ name })).toEqual(['impact', 'settings', 'report', 'signature']);
+      expect(await footOf({ name })).toEqual(['impact', 'connections', 'settings', 'help']);
     },
   );
 
   it.each(['u50-logo-foot-update-light', 'u50-logo-foot-update-dark'])(
-    '%s puts Update above the signature and keeps it',
+    '%s puts Update above Help and keeps it',
     async (name) => {
-      expect(await footOf({ name })).toEqual(['settings', 'report', 'update', 'signature']);
+      expect(await footOf({ name })).toEqual(['connections', 'settings', 'update', 'help']);
     },
   );
 });

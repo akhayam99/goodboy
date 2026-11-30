@@ -1,6 +1,6 @@
 # Help: the Guide and What's new
 
-> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the signature that opens What's new ([shell.md](shell.md#the-rail-foot)) or release notes themselves ([release.md](../release.md)).
+> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the Help item that holds the Guide and What's new ([shell.md](shell.md#the-rail-foot)) or release notes themselves ([release.md](../release.md)).
 
 **Help** is one page (`app/components/HelpStudio`) with two tabs, Guide and
 What's new, and one search (`RailSearch`, "Search help") over both: a result

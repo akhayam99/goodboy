@@ -43,10 +43,10 @@ const createIn = (name: string): HTMLElement => {
 const DOOR_ORDER: ReadonlyArray<string> = [
   'board',
   'inbox',
-  'workflows',
   'chat',
-  'connections',
+  'workflows',
   'impact',
+  'connections',
 ];
 
 const railTool = (name: 'terminal' | 'browser' | 'monitoring'): HTMLElement => {
@@ -429,15 +429,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: "rail: the Goodboy mark at the foot opens What's new",
+    name: "rail: Help at the foot opens a menu with What's new",
     covers: ['openChangelog', 'studio:changelog'],
     door: 'visible',
     open: async () => {
-      const mark = document.querySelector<HTMLElement>('[data-shell-rail] [data-rail-signature]');
-      if (mark === null) {
-        throw new Error('The rail has no Goodboy mark');
-      }
-      await click(mark);
+      await click(doorIn('help'));
+      await click(await screen.findByRole('menuitem', { name: /^What's new/ }));
     },
     lands: both(
       () => studio('Help'),
@@ -458,16 +455,29 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'palette: the Guide opens from the palette, no mark in the rail opens it',
+    name: 'palette: the Guide opens from the palette',
     covers: ['openGuide', 'studio:guide'],
     door: 'palette',
     open: () => openPalette(/^Guide/),
     lands: () => studio('Help'),
   },
   {
-    name: 'column: Report in the rail foot opens the sheet',
+    name: 'rail: Help at the foot opens a menu with the Guide',
+    covers: ['openGuide', 'studio:guide'],
+    door: 'visible',
+    open: async () => {
+      await click(doorIn('help'));
+      await click(await screen.findByRole('menuitem', { name: /^Guide/ }));
+    },
+    lands: () => studio('Help'),
+  },
+  {
+    name: 'column: Report a bug in the Help menu opens the sheet',
     covers: ['column:report'],
-    open: () => clickButton(/^Report a bug/),
+    open: async () => {
+      await click(doorIn('help'));
+      await click(await screen.findByRole('menuitem', { name: /^Report a bug/ }));
+    },
     lands: () => visible('dialog', 'Report a bug'),
   },
   {

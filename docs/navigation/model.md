@@ -104,9 +104,9 @@ B gets no second copy.
 - **Hidden is not gone.** Anything put away comes back without a hunt. The places
   rail never folds; page lists keep their own folds ([studios.md](studios.md)).
 - **Navigation chrome is neutral at rest.** Selection is a muted fill, never an
-  inversion. New session is the only emphasised column control. The rail signature
-  is a quiet door to What's new whose only signal is a dot for unread notes; a
-  pending update adds an Update mark above it.
+  inversion. New session is the only emphasised column control. Help, the rail
+  signature, is a quiet door to a small menu whose only signal is a dot for unread
+  notes; a pending update adds an Update mark above it.
 - **Settings match the scope they edit.** Application settings are a full-page
   studio, workspace settings a scoped pane. Changes save instantly: no Save or
   Cancel footer, no settings surface stacked on another.

@@ -4,14 +4,16 @@ Find any session, message, plan or action, and reach it from the keyboard. The p
 
 ### Places rail
 
-Move between Board, Tasks, Workflows, Chat, Calendar, Connect and Impact from the places rail on the left.
+Move between your places from the rail on the left, in three groups: every day, reference and set up. Hover a place to read what it is for.
 
 #### The rail
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
-- **Board**, **Tasks**, **Workflows**, **Chat**, **Accounts** and **Impact** follow. **Impact** is quieter and last.
+- Every day: **Home**, **Board**, **Tasks**, **Chat** and **Calendar**. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
+- After a space, the places you open when you set up or check: **Workflows** and **Impact**. They are quieter.
+- At the foot, after another space, sit **Accounts**, **Settings** and **Help**. With an update waiting, an **Update** mark sits above **Help**.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
-- At the foot sit **Settings**, then **Report**, then the **Goodboy** mark. With an update waiting, the mark becomes an **Update** mark.
+- **Help**, the Goodboy dog, opens a small menu: **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog says there are unread release notes.
 
 The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the Go menu or **⌘K**.
 
