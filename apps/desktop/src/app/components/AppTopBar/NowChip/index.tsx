@@ -250,7 +250,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
       </div>
       <PopoverPin edge="end" className="flex px-1 py-1">
         <Button size="sm" variant="ghost" onClick={openMonitoring}>
-          Open Monitoring
+          Open Ports
         </Button>
       </PopoverPin>
       <SessionHoverCard

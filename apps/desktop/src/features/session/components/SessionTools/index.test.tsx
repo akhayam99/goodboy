@@ -65,7 +65,7 @@ type ToolName = 'terminal' | 'browser' | 'scripts' | 'ask' | 'monitoring';
 
 const toggle = (name: ToolName) => screen.getByTestId(`pane-toggle-${name}`);
 
-const RAIL_TEXT = 'TerminalBrowserScriptsAskMonitor';
+const RAIL_TEXT = 'TerminalBrowserScriptsAskPorts';
 
 const drawerKind = () => useAppStore.getState().drawer?.kind ?? null;
 
@@ -91,7 +91,7 @@ describe('SessionTools', () => {
       'Browser',
       'Scripts',
       'Ask',
-      'Monitoring',
+      'Ports',
     ]);
     expect(buttons.every((button) => button.querySelector('svg') !== null)).toBe(true);
     expect(within(toolbar).queryByRole('separator')).toBeNull();
@@ -201,7 +201,7 @@ describe('SessionTools', () => {
     expect(badge?.textContent).toBe('1');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Monitoring, 1 in use, pinned port :5173 is down',
+      'Ports, 1 in use, pinned port :5173 is down',
     );
     expect(screen.queryAllByTestId('tool-count')).toHaveLength(1);
   });
@@ -219,7 +219,7 @@ describe('SessionTools', () => {
       'warning',
     );
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Monitoring, pinned port :5173 is down',
+      'Ports, pinned port :5173 is down',
     );
     expect(screen.queryAllByTestId('tool-warning')).toHaveLength(1);
   });
@@ -228,7 +228,7 @@ describe('SessionTools', () => {
     render(<SessionTools sessionId={null} />);
 
     expect(screen.queryByTestId('tool-count')).toBeNull();
-    expect(toggle('monitoring').getAttribute('aria-label')).toBe('Monitoring');
+    expect(toggle('monitoring').getAttribute('aria-label')).toBe('Ports');
   });
 
   it('lays every tool on one grid: icon row over label row, centred on one column', () => {
@@ -309,7 +309,7 @@ describe('SessionTools', () => {
     expect(toolbar.textContent).toBe('');
     for (const tool of RAIL_TOOLS) {
       const text = tooltipTextOf({ element: screen.getByTestId(`pane-toggle-${tool.pane}`) });
-      expect(text).toContain(tool.fullLabel ?? tool.label);
+      expect(text).toContain(tool.label);
     }
   });
 

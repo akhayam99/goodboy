@@ -147,6 +147,6 @@ describe('the Monitor panel columns', () => {
 
     expect(headerNames()).toEqual([...HEADER_NAMES]);
     expectOneCellPerTrack();
-    screen.getByRole('region', { name: 'Monitoring' });
+    screen.getByRole('region', { name: 'Ports' });
   });
 });

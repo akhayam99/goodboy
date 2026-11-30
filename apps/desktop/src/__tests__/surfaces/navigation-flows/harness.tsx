@@ -642,7 +642,7 @@ export const searchSettingsForConnections = async (): Promise<void> => {
   fireEvent.change(field, { target: { value: 'Providers' } });
   await settle();
   const results = await screen.findByRole('listbox', { name: 'Matching settings' });
-  await click(within(results).getByRole('option', { name: 'Go to Connections' }));
+  await click(within(results).getByRole('option', { name: 'Go to Accounts' }));
 };
 
 export const lens = (lensName: string | null) => async (ctx: Ctx) => {
@@ -671,7 +671,7 @@ type BranchTabName = 'pr' | 'comments' | 'files' | 'commits' | 'checks';
 
 const BRANCH_TAB_LABEL: Readonly<Record<BranchTabName, RegExp>> = {
   pr: /^Conversation/,
-  comments: /^Comments/,
+  comments: /^Review/,
   files: /^Changes/,
   commits: /^Commits/,
   checks: /^Checks/,
@@ -771,7 +771,7 @@ export const LENS_ROWS: ReadonlyArray<LensRow> = [
   { label: 'Runs', lens: 'workflows', lands: tabSelected('Runs') },
   { label: 'Questions', lens: 'questions', lands: tabSelected('Questions') },
   { label: 'Artifacts', lens: 'plans', lands: tabSelected('Artifacts') },
-  { label: 'Comments', lens: 'branch', lands: branchTab('comments') },
+  { label: 'Review', lens: 'branch', lands: branchTab('comments') },
   { label: 'Changes', lens: 'branch', lands: changesTab },
   {
     label: 'Pull request',

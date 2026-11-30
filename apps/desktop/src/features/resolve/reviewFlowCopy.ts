@@ -4,7 +4,7 @@ import { ITEM_WORK_WORDS } from '../live-state/itemWork/itemWorkWords';
 import type { ReviewComposeMode } from '../review/reviewRequest';
 
 export const REVIEW_FLOW_LABEL = {
-  list: 'Comments',
+  list: NAMES.review,
   comment: 'Comment',
   proposedChange: 'Proposed change',
   resolver: 'Resolver',
@@ -193,7 +193,7 @@ export const FIX_RUN_COPY = {
     const comments = count === 1 ? '1 comment' : `${count} comments`;
     return prNumber === null ? comments : `${comments} from #${prNumber}`;
   },
-  openBatch: 'Open them in Comments',
+  openBatch: `Open them in ${NAMES.review}`,
   openBatchNotes: 'Open them in Notes',
   noCommit: 'No commits yet',
   statusWorking: ITEM_WORK_WORDS.state.fixing.word,

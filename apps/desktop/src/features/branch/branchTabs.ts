@@ -28,7 +28,7 @@ export const BRANCH_TAB_REGISTRY: BranchTabRegistry = {
   },
   comments: {
     id: 'comments',
-    label: NAMES.comments,
+    label: NAMES.review,
     address: 'comments',
     shortcut: 'lens.review',
     isAvailable: true,
@@ -42,14 +42,14 @@ export const BRANCH_TAB_REGISTRY: BranchTabRegistry = {
   },
   commits: {
     id: 'commits',
-    label: 'Commits',
+    label: NAMES.commits,
     address: 'commits',
     shortcut: null,
     isAvailable: true,
   },
   checks: {
     id: 'checks',
-    label: 'Checks',
+    label: NAMES.checks,
     address: 'checks',
     shortcut: null,
     isAvailable: true,
@@ -66,10 +66,10 @@ export const BRANCH_TAB_REGISTRY: BranchTabRegistry = {
 const BRANCH_TAB_ORDER: ReadonlyArray<BranchTab> = [
   'pr',
   'files',
-  'commits',
-  'checks',
-  'work',
   'comments',
+  'checks',
+  'commits',
+  'work',
 ];
 
 type ShownParams = {

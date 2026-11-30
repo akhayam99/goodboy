@@ -917,7 +917,7 @@ describe('moving across every place keeps one frame', () => {
       }
 
       await openPage('Branch');
-      for (const tab of ['Changes', 'Comments'] as const) {
+      for (const tab of ['Changes', 'Review'] as const) {
         await click(getSection(new RegExp(`^${tab}`)));
         expect(useAppStore.getState().branchTab[sessionId]).toBe(
           tab === 'Changes' ? 'files' : 'comments',
@@ -938,7 +938,7 @@ describe('moving across every place keeps one frame', () => {
       expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
       await escape();
       await openPage('Branch');
-      await click(getSection(/^Comments/));
+      await click(getSection(/^Review/));
       expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
 
       const edge = leftEdge();

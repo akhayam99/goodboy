@@ -2,6 +2,7 @@ import { Eyebrow, ShellRail, ShellRailItem, type ShellRailMark } from '@goodboy/
 import { Plus, type IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
 import { navEntryToneOf } from '../../../../../../shared/components/navEntryToneOf';
+import { NAMES } from '../../../../../../shared/utils/names';
 import { SHELL_RAIL_SCENE_HEIGHT_PX } from './shellRailSceneHeight';
 
 type Place = {
@@ -33,7 +34,7 @@ const PLACES: ReadonlyArray<Place> = [
   },
   { id: 'workflows', label: 'Workflows', icon: CONCEPT_ICONS.workflows },
   { id: 'chat', label: 'Chat', icon: CONCEPT_ICONS.chat },
-  { id: 'connections', label: 'Connect', icon: CONCEPT_ICONS.connections },
+  { id: 'connections', label: NAMES.accounts, icon: CONCEPT_ICONS.connections },
   { id: 'impact', label: 'Impact', icon: CONCEPT_ICONS.impact },
 ];
 

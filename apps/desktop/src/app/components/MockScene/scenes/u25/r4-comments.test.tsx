@@ -78,7 +78,7 @@ describe('the r4 comments scenes', () => {
   it('shows one list with no drawer, no detail bar and the next step in the header', async () => {
     await renderScene({ name: 'r4-comments-list' });
 
-    screen.getByRole('navigation', { name: 'Comments' });
+    screen.getByRole('navigation', { name: 'Review' });
     expect(drawer()).toBeNull();
     expect(screen.queryByRole('toolbar', { name: 'Comment actions' })).toBeNull();
     await waitFor(() =>

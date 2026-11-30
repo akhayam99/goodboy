@@ -78,14 +78,14 @@ describe('the facts on the branch tabs', () => {
   it('draws the open comment count in faint ink when nothing needs you', () => {
     draw({});
 
-    expect(countOf(/^Comments/)?.textContent).toBe('4');
-    expect(countOf(/^Comments/)?.className).toContain('text-faint-foreground');
+    expect(countOf(/^Review/)?.textContent).toBe('4');
+    expect(countOf(/^Review/)?.className).toContain('text-faint-foreground');
   });
 
   it('tints the comment count only when something needs you', () => {
     draw({ commentsNeedYou: 2 });
 
-    expect(countOf(/^Comments/)?.className).not.toContain('text-faint-foreground');
+    expect(countOf(/^Review/)?.className).not.toContain('text-faint-foreground');
   });
 
   it('draws the passed checks faint', () => {

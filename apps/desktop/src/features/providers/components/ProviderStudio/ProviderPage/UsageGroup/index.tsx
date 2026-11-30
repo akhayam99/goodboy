@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../../../shared/utils/names';
 import { PROVIDERS_REPORTING_LIMITS, sortLimitWindows } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import {
@@ -66,8 +67,8 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
   return (
     <div id={USAGE_SECTION_ID} className="flex scroll-mt-4 flex-col gap-2">
       <Band
-        label="Usage"
-        ariaLabel="Usage"
+        label={NAMES.usage}
+        ariaLabel={NAMES.usage}
         action={
           billing === 'token' || !reports ? undefined : (
             <div className="flex items-center gap-1">

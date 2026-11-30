@@ -67,7 +67,6 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
               id={door.id}
               icon={door.icon}
               label={door.label}
-              {...(door.word !== undefined && { word: door.word })}
               {...(door.shortcutId !== undefined && { shortcut: door.shortcutId })}
               tone={navEntryToneOf({ icon: door.icon })}
               mark={railMarkOf({ id: door.id, signal: signals[door.id] })}

@@ -92,7 +92,7 @@ describe('the right click list of a session', () => {
 
     expect(childrenOf({ entries, label: 'Open' })).toEqual([
       'Overview',
-      'Comments',
+      'Review',
       'Changes',
       'Activity',
       'Editor',

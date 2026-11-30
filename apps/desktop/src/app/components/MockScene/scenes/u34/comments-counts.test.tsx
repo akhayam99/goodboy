@@ -62,7 +62,7 @@ describe('the comments and counts scenes', () => {
   it('draws one header primary and the three groups with Question and Fix ready', async () => {
     mount({ name: 'u34-u39-header' });
 
-    const list = await screen.findByRole('navigation', { name: 'Comments' });
+    const list = await screen.findByRole('navigation', { name: 'Review' });
     const titles = within(list)
       .getAllByRole('region')
       .map((region) => region.getAttribute('aria-label'));
@@ -73,7 +73,7 @@ describe('the comments and counts scenes', () => {
   it('points the header Answer at the question waiting in Needs you', async () => {
     mount({ name: 'u34-u39-header' });
 
-    const list = await screen.findByRole('navigation', { name: 'Comments' });
+    const list = await screen.findByRole('navigation', { name: 'Review' });
     await waitFor(() =>
       expect(document.querySelector('[data-branch-primary]')?.textContent).toBe('Answer'),
     );

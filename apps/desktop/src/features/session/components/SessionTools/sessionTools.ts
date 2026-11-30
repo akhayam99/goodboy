@@ -10,7 +10,6 @@ export type SessionTool = {
   readonly pane: RailToolId;
   readonly icon: IconGlyph;
   readonly label: string;
-  readonly fullLabel?: string;
   readonly shortcut?: ShortcutId;
 };
 
@@ -35,13 +34,12 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
   {
     pane: 'ask',
     icon: CONCEPT_ICONS.ask,
-    label: 'Ask',
+    label: NAMES.askAgent,
     shortcut: 'ask.open',
   },
   {
     pane: 'monitoring',
     icon: CONCEPT_ICONS.monitoring,
-    label: NAMES.monitor,
-    fullLabel: NAMES.monitoring,
+    label: NAMES.ports,
   },
 ];

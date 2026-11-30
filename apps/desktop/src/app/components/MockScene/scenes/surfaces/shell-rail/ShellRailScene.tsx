@@ -3,6 +3,7 @@ import { Eyebrow, ShellRail, ShellRailItem } from '@goodboy/ui';
 import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
 import { navEntryToneOf } from '../../../../../../shared/components/navEntryToneOf';
+import { NAMES } from '../../../../../../shared/utils/names';
 import { ShellRailPlaces } from './ShellRailPlaces';
 import { SHELL_RAIL_SCENE_HEIGHT_PX } from './shellRailSceneHeight';
 
@@ -15,7 +16,7 @@ type Tool = {
 const TOOLS: ReadonlyArray<Tool> = [
   { id: 'terminal', label: 'Terminal', icon: CONCEPT_ICONS.terminal },
   { id: 'browser', label: 'Browser', icon: CONCEPT_ICONS.browser },
-  { id: 'monitoring', label: 'Monitor', icon: CONCEPT_ICONS.monitoring },
+  { id: 'monitoring', label: NAMES.ports, icon: CONCEPT_ICONS.monitoring },
 ];
 
 export const ShellRailScene = () => {

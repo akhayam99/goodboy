@@ -7,7 +7,7 @@ export const LENS_LABEL: Record<LensKind, string> = {
   questions: NAMES.questions,
   workflows: NAMES.runs,
   orchestrated: NAMES.orchestrated,
-  review: NAMES.comments,
+  review: NAMES.review,
   plans: NAMES.artifacts,
   pr: NAMES.pullRequest,
   branch: NAMES.branch,

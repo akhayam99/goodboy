@@ -16,6 +16,7 @@ import {
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useProvidersConnection } from '../../../hooks/useProvidersConnection';
 import { lazyNamed } from '../../../../shared/lib/lazyNamed';
+import { NAMES } from '../../../../shared/utils/names';
 import {
   PROVIDERS_PANEL_HEIGHT,
   PROVIDERS_PANEL_WIDTH,
@@ -44,13 +45,13 @@ export const LimitsProvidersMenu = ({ workspaceId, chips, nowMs }: Props) => {
   if (chips.length === 0 && !isKnown) {
     return null;
   }
-  const label = hasNoProvider ? 'Connect a provider' : 'Providers';
+  const label = hasNoProvider ? 'Connect a provider' : NAMES.accounts;
 
   return (
     <AnchoredPopover
       dropdown={dropdown}
       role="dialog"
-      ariaLabel="Providers"
+      ariaLabel={NAMES.accounts}
       className="flex flex-col gap-1 py-2"
       anchorClassName="shrink-0"
       hasBackdrop
@@ -64,7 +65,7 @@ export const LimitsProvidersMenu = ({ workspaceId, chips, nowMs }: Props) => {
           />
         ) : (
           <Tooltip
-            content={hasNoProvider ? 'Connect a provider to start' : 'Providers'}
+            content={hasNoProvider ? 'Connect a provider to start' : NAMES.accounts}
             isSuppressed={dropdown.open}
           >
             <button

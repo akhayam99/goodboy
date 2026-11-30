@@ -1,5 +1,5 @@
 export const DISCARD_FIX_ERROR = {
-  missing: 'This comment is no longer in Comments',
+  missing: 'This comment is no longer in Review',
   decided: 'Undo the decision on this comment first',
   noFix: 'This comment has no proposed fix to discard',
   onBranch:

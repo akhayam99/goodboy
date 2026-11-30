@@ -273,7 +273,7 @@ const aNote = (): DiffComment => ({
 const NARROW_PAGE_PX = 624;
 
 describe('Branch page header and sections', () => {
-  it('names the pull request and lists Conversation, Changes, Commits, Checks, Work and Comments in the rail', async () => {
+  it('names the pull request and lists Conversation, Changes, Review, Checks, Commits and Runs in the rail', async () => {
     await mount();
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
@@ -282,12 +282,12 @@ describe('Branch page header and sections', () => {
     expect(sectionNames()).toEqual([
       'Conversation',
       'Changes',
-      'Commits',
+      'Review',
       'Checks',
+      'Commits',
       'Runs',
-      'Comments',
     ]);
-    expect(railRow(/^Comments/).getAttribute('aria-selected')).toBe('true');
+    expect(railRow(/^Review/).getAttribute('aria-selected')).toBe('true');
   });
 
   it('draws the six sections as a tab strip under the title, each count the one the rail row reads', async () => {
@@ -298,17 +298,17 @@ describe('Branch page header and sections', () => {
     expect(tabs.map((tab) => (tab.textContent ?? '').replace(/[^A-Za-z ]/g, '').trim())).toEqual([
       'Conversation',
       'Changes',
-      'Commits',
+      'Review',
       'Checks',
+      'Commits',
       'Runs',
-      'Comments',
     ]);
     expect(
       within(strip)
-        .getByRole('tab', { name: /^Comments/ })
+        .getByRole('tab', { name: /^Review/ })
         .getAttribute('aria-selected'),
     ).toBe('true');
-    for (const name of [/^Comments/, /^Changes/, /^Commits/, /^Checks/]) {
+    for (const name of [/^Review/, /^Changes/, /^Commits/, /^Checks/]) {
       const count = (text: string | null): string => (text ?? '').replace(/^[A-Za-z ]+/, '').trim();
       expect(count(within(strip).getByRole('tab', { name }).textContent)).toBe(
         count(railRow(name).textContent),
@@ -336,7 +336,7 @@ describe('Branch page header and sections', () => {
     expect(useAppStore.getState().branchTab[SESSION.id]).toBe('checks');
     expect(depthOf()).toBe(depth);
     expect(railRow(/^Checks/).getAttribute('aria-selected')).toBe('true');
-    expect(railRow(/^Comments/).getAttribute('aria-current')).toBeNull();
+    expect(railRow(/^Review/).getAttribute('aria-current')).toBeNull();
   });
 });
 
@@ -349,7 +349,7 @@ describe('Branch page sections by state', () => {
     expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Commits', 'Runs']);
   });
 
-  it('adds Comments to a branch with no pull request once one local note exists', async () => {
+  it('adds Review to a branch with no pull request once one local note exists', async () => {
     await mount();
     dropRequest();
     act(() => {
@@ -357,8 +357,8 @@ describe('Branch page sections by state', () => {
     });
     await settle();
 
-    expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Commits', 'Runs', 'Comments']);
-    expect(railRow(/^Comments/).textContent).toBe('Comments');
+    expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Review', 'Commits', 'Runs']);
+    expect(railRow(/^Review/).textContent).toBe('Review');
   });
 
   it.each(['draft', 'open', 'merged', 'closed', 'queued'] as const)(
@@ -371,10 +371,10 @@ describe('Branch page sections by state', () => {
       expect(sectionNames()).toEqual([
         'Conversation',
         'Changes',
-        'Commits',
+        'Review',
         'Checks',
+        'Commits',
         'Runs',
-        'Comments',
       ]);
     },
   );
@@ -476,7 +476,7 @@ describe('Branch page column', () => {
   it('keeps the header and the body of every section on the column while there is no branch', async () => {
     await mount();
 
-    for (const name of [/^Comments/, /^Changes/, /^Commits/]) {
+    for (const name of [/^Review/, /^Changes/, /^Commits/]) {
       await visit(name);
 
       expect(headerColumn()).toBe('column');
@@ -496,7 +496,7 @@ describe('Branch page column', () => {
     );
     await settle();
 
-    for (const name of [/^Comments/, /^Changes/, /^Commits/]) {
+    for (const name of [/^Review/, /^Changes/, /^Commits/]) {
       await visit(name);
 
       expect(headerColumn()).toBe('column');
@@ -517,7 +517,7 @@ describe('Branch page column', () => {
 
     for (const name of [
       /^Conversation/,
-      /^Comments/,
+      /^Review/,
       /^Changes/,
       /^Commits/,
       /^Checks/,
@@ -579,7 +579,7 @@ describe('Branch page counts', () => {
 
     expect(Number(countOf(/^Changes/).split(/\s/)[0])).toBeGreaterThan(0);
     expect(countOf(/^Commits/)).not.toBe('');
-    expect(Number(countOf(/^Comments/))).toBeGreaterThan(0);
+    expect(Number(countOf(/^Review/))).toBeGreaterThan(0);
   });
 });
 
@@ -603,10 +603,10 @@ describe('Branch page counts before any visit', () => {
 
     expect(loadHistoryDraft).toHaveBeenCalledTimes(1);
     expect(loadHistoryDraft).toHaveBeenCalledWith({ sessionId: SESSION.id, mountId: MOUNT_ID });
-    expect(railRow(/^Comments/).getAttribute('aria-selected')).toBe('true');
+    expect(railRow(/^Review/).getAttribute('aria-selected')).toBe('true');
     expect(Number(countOf(/^Changes/).split(/\s/)[0])).toBeGreaterThan(0);
     expect(countOf(/^Commits/)).not.toBe('');
-    expect(Number(countOf(/^Comments/))).toBeGreaterThan(0);
+    expect(Number(countOf(/^Review/))).toBeGreaterThan(0);
   });
 
   it('does not load the history again when the draft is already there', async () => {
@@ -633,7 +633,7 @@ describe('Branch page Comments', () => {
 
     fireEvent.click(
       screen
-        .getByRole('navigation', { name: 'Comments' })
+        .getByRole('navigation', { name: 'Review' })
         .querySelector('[data-thread-id]') as HTMLElement,
     );
     await settle();
@@ -650,7 +650,7 @@ describe('Branch page Comments', () => {
 
   it('keeps the selected thread on the list after the list is shown again', async () => {
     await mountAt({ width: 1100 });
-    const rows = within(screen.getByRole('navigation', { name: 'Comments' }))
+    const rows = within(screen.getByRole('navigation', { name: 'Review' }))
       .getAllByRole('button')
       .filter((button) => button.hasAttribute('data-thread-id'));
     const picked = rows[rows.length - 1] as HTMLElement;
@@ -665,7 +665,7 @@ describe('Branch page Comments', () => {
     });
     await settle();
 
-    const list = within(screen.getByRole('navigation', { name: 'Comments' }));
+    const list = within(screen.getByRole('navigation', { name: 'Review' }));
     const current = list
       .getAllByRole('button')
       .map((row) => row.closest('[data-thread-id]'))
@@ -676,7 +676,7 @@ describe('Branch page Comments', () => {
   it('keeps the list on a pane under 900px and opens the thread in the drawer, with no back link', async () => {
     await mountAt({ width: 384, threadId: EXPANDED_THREAD_ID });
 
-    screen.getByRole('navigation', { name: 'Comments' });
+    screen.getByRole('navigation', { name: 'Review' });
     expect(
       screen.queryByRole('button', {
         name: (name) => name.endsWith('comments') && !name.startsWith('Stop fixing'),
@@ -689,8 +689,8 @@ describe('Branch page Comments', () => {
   it('shows the list and the thread on a base pane, with no property that only repeats the host', async () => {
     await mountAt({ width: 950, threadId: EXPANDED_THREAD_ID });
 
-    screen.getByRole('navigation', { name: 'Comments' });
-    expect(screen.queryByRole('button', { name: /^Comments$/ })).toBeNull();
+    screen.getByRole('navigation', { name: 'Review' });
+    expect(screen.queryByRole('button', { name: /^Review$/ })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Comment properties' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Thread details' })).toBeNull();
   });
@@ -705,7 +705,7 @@ describe('Branch page Comments', () => {
     for (const width of [1280, 1920]) {
       await mountAt({ width, threadId: EXPANDED_THREAD_ID });
 
-      screen.getByRole('navigation', { name: 'Comments' });
+      screen.getByRole('navigation', { name: 'Review' });
       expect(screen.queryByRole('complementary', { name: 'Thread details' })).toBeNull();
       expect(screen.queryByText('Origin')).toBeNull();
       cleanup();
@@ -724,7 +724,7 @@ describe('Branch page Comments', () => {
     });
     await settle();
 
-    screen.getByRole('navigation', { name: 'Comments' });
+    screen.getByRole('navigation', { name: 'Review' });
     expect(document.querySelector(`[data-review-drawer="${EXPANDED_THREAD_ID}"]`)).not.toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Thread details' })).toBeNull();
   });
@@ -845,7 +845,7 @@ describe('Branch page entries in the sidebar', () => {
     within(rail).getByRole('searchbox', { name: 'Search files' });
     screen.getByRole('button', { name: /^Next unviewed/ });
 
-    for (const name of [/^Comments/, /^Commits/, /^Checks/]) {
+    for (const name of [/^Review/, /^Commits/, /^Checks/]) {
       await visit(name);
       expect(fileRail()).toBeNull();
       expect(screen.queryByRole('navigation', { name: 'Changed files' })).toBeNull();
@@ -942,18 +942,18 @@ describe('Branch page Comments count', () => {
     seedOpenNotes({ isKeepingThreads: false });
     await settle();
 
-    expect(stripCount(/^Comments/)).toBe('3');
+    expect(stripCount(/^Review/)).toBe('3');
   });
 
   it('counts host threads and local notes together', async () => {
     await mount();
-    const hostOnly = Number(stripCount(/^Comments/));
+    const hostOnly = Number(stripCount(/^Review/));
     seedWorktree({ isDiffLoaded: false });
     seedOpenNotes({ isKeepingThreads: true });
     await settle();
 
     expect(hostOnly).toBeGreaterThan(0);
-    expect(Number(stripCount(/^Comments/))).toBe(hostOnly + 3);
+    expect(Number(stripCount(/^Review/))).toBe(hostOnly + 3);
   });
 });
 

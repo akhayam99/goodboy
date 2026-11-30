@@ -4,10 +4,10 @@ import { CLONE_HOSTS } from './cloneHosts';
 import type { CloneFailure } from './cloneFailureTypes';
 
 const LOGIN_STEPS = {
-  github: 'Run gh auth login, or connect GitHub in Connections.',
-  gitlab: 'Run glab auth login, or connect GitLab in Connections.',
+  github: 'Run gh auth login, or connect GitHub in Accounts.',
+  gitlab: 'Run glab auth login, or connect GitLab in Accounts.',
   bitbucket:
-    'Sign in with git so it can read your Bitbucket login, or connect Bitbucket in Connections.',
+    'Sign in with git so it can read your Bitbucket login, or connect Bitbucket in Accounts.',
 } as const satisfies Record<CloneHostKey, string>;
 
 type Params = {

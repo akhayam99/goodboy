@@ -57,7 +57,7 @@ describe('the unread threads scenes', () => {
     expect(line.textContent).toContain('7 open threads');
     expect(line.textContent).toContain('4 threads need you');
     expect(line.textContent).toContain('2 unread');
-    expect(screen.getByRole('tab', { name: /^Comments/ }).textContent).toBe('Comments7');
+    expect(screen.getByRole('tab', { name: /^Review/ }).textContent).toBe('Review7');
   });
 
   it('marks the two unread threads in the Comments tab and keeps the marks for the visit', async () => {
@@ -139,10 +139,10 @@ describe('the unread threads scenes', () => {
     expect(await screen.findAllByRole('img', { name: 'Unread' })).toHaveLength(2);
 
     await showTab('files');
-    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Comments' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Review' })).toBeNull());
     await showTab('comments');
 
-    await screen.findByRole('navigation', { name: 'Comments' });
+    await screen.findByRole('navigation', { name: 'Review' });
     expect(screen.queryAllByRole('img', { name: 'Unread' })).toHaveLength(0);
   });
 });

@@ -141,13 +141,13 @@ describe('NowChip', () => {
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
   });
 
-  it('ends on Open Monitoring, the home of the numbers it counts, and closes', async () => {
+  it('ends on Open Ports, the home of the numbers it counts, and closes', async () => {
     seed([RUNNING]);
     render(<NowChip onOpenScript={vi.fn()} />);
 
     const panel = await open();
     await act(async () => {
-      fireEvent.click(within(panel).getByRole('button', { name: 'Open Monitoring' }));
+      fireEvent.click(within(panel).getByRole('button', { name: 'Open Ports' }));
     });
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });

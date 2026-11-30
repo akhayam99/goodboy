@@ -82,7 +82,7 @@ describe('ConnectionsStudio', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Claude' });
     expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Connections' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
 
     expect(useAppStore.getState().refreshProviders).toHaveBeenCalledOnce();
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
@@ -123,7 +123,7 @@ describe('ConnectionsStudio', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'GitLab' });
     expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Connections' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });

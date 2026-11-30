@@ -170,8 +170,8 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('terminal.newTab')).toBe('Ctrl+Shift+T');
   });
 
-  it('names the Branch tab chords Comments, Changes and Pull request, and the page Overview', () => {
-    expect(SHORTCUTS['lens.review'].label).toBe('Comments');
+  it('names the Branch tab chords Review, Changes and Pull request, and the page Overview', () => {
+    expect(SHORTCUTS['lens.review'].label).toBe('Review');
     expect(SHORTCUTS['lens.files'].label).toBe('Changes');
     expect(SHORTCUTS['lens.pr'].label).toBe('Pull request');
     expect(SHORTCUTS['lens.overview'].label).toBe('Overview');
@@ -179,15 +179,15 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('lens.files')).toBe('⌘⌥F');
   });
 
-  it('scopes the review and diff keys to the Comments and Changes tabs', () => {
-    expect(SHORTCUT_SCOPE_LABEL.review).toBe('On the Comments tab');
+  it('scopes the review and diff keys to the Review and Changes tabs', () => {
+    expect(SHORTCUT_SCOPE_LABEL.review).toBe('On the Review tab');
     expect(SHORTCUT_SCOPE_LABEL.diff).toBe('On the Changes tab');
     expect(SHORTCUT_SCOPE_LABEL.pullRequest).toBe('On the Pull request tab');
   });
 
-  it('retires no label that still names Review or Diff as a page', () => {
+  it('retires no label that still names Diff as a page', () => {
     const labels = entries.map(([, entry]) => entry.label);
-    expect(labels.filter((label) => /^(Review|Diff)$/.test(label))).toEqual([]);
+    expect(labels.filter((label) => /^Diff$/.test(label))).toEqual([]);
     expect(
       Object.values(SHORTCUT_SCOPE_LABEL).filter((label) => /Review view|Diff view/.test(label)),
     ).toEqual([]);
@@ -196,7 +196,7 @@ describe('shortcut registry', () => {
   it('gives the comments tab exactly one chord', () => {
     const reviewLensIds = entries
       .filter(([id, entry]) => entry.plane === 'lens' && id.startsWith('lens.'))
-      .filter(([, entry]) => entry.label === 'Comments')
+      .filter(([, entry]) => entry.label === 'Review')
       .map(([id]) => id);
 
     expect(reviewLensIds).toEqual(['lens.review']);

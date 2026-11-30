@@ -56,9 +56,9 @@ export const REGISTRY_ROWS: ReadonlyArray<Row> = [
     lands: both(lens('branch'), branchTab('pr')),
   },
   {
-    name: 'palette: Open comments finds the Comments tab',
-    covers: ['navigate', 'palette:Open comments'],
-    open: () => openPalette(/^Open comments/, 'Open comments'),
+    name: 'palette: Open review finds the Comments tab',
+    covers: ['navigate', 'palette:Open review'],
+    open: () => openPalette(/^Open review/, 'Open review'),
     lands: branchTab('comments'),
   },
   {
@@ -75,8 +75,8 @@ export const REGISTRY_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: the former names still find the tabs',
-    covers: ['navigate', 'palette:Open comments'],
-    open: () => openPalette(/^Open comments/, 'Review'),
+    covers: ['navigate', 'palette:Open review'],
+    open: () => openPalette(/^Open review/, 'Review'),
     lands: branchTab('comments'),
   },
   {

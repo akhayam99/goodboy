@@ -121,11 +121,11 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
     <PaneShell
       page="connections"
       scroll="body"
-      title={NAMES.connections}
+      title={NAMES.accounts}
       meta={connectionsSubtitle({ groups, workspaceName: workspace?.name ?? null })}
       actions={
         <RefreshIconButton
-          label="Refresh connections"
+          label={`Refresh ${NAMES.accounts.toLowerCase()}`}
           onClick={refresh}
           isLoading={isRefreshing}
           error={error ?? checkError}
@@ -153,7 +153,7 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
         />
         <ConnectionsSection
           id="tools"
-          label="Integrations"
+          label={NAMES.integrations}
           place={workspace === null ? 'No workspace open' : `${workspace.name} workspace`}
           tiles={toolTiles}
           setup={toolSetup}

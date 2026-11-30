@@ -361,7 +361,7 @@ describe('LimitsStrip opening the Providers menu', () => {
 
     fireEvent.click(chipButtons()[0] as HTMLElement);
 
-    const menu = screen.getByRole('dialog', { name: 'Providers' });
+    const menu = screen.getByRole('dialog', { name: 'Accounts' });
     expect((await within(menu).findByTestId('providers-panel')).textContent).toBe('workspace-1');
     expect(listener).not.toHaveBeenCalled();
     window.removeEventListener('goodboy:open-settings', listener);
@@ -379,7 +379,7 @@ describe('LimitsStrip opening the Providers menu', () => {
     );
     fireEvent.click(hidden[0] as HTMLElement);
 
-    expect(screen.getByRole('dialog', { name: 'Providers' })).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'Accounts' })).toBeDefined();
   });
 
   it('keeps one Connect a provider chip that opens the menu when none is connected', () => {
@@ -391,7 +391,7 @@ describe('LimitsStrip opening the Providers menu', () => {
     fireEvent.click(connect);
 
     expect(connect.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('dialog', { name: 'Providers' })).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'Accounts' })).toBeDefined();
   });
 
   it('still draws nothing while providers are being detected', () => {
@@ -408,7 +408,7 @@ describe('LimitsStrip opening the Providers menu', () => {
 
     fireEvent.click(chipButtons()[0] as HTMLElement);
 
-    expect(screen.queryByRole('dialog', { name: 'Providers' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Accounts' })).toBeNull();
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'provider', provider: 'anthropic', section: 'usage' },
