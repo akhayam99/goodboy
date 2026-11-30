@@ -37,7 +37,7 @@ export const SessionToolButton = ({
   onFocus,
   onToggle,
 }: Props) => {
-  const name = tool.fullLabel ?? tool.label;
+  const name = tool.label;
   const state = toolStateOf({ isOpen, isCurrent });
   const named = fact === null ? name : `${name}, ${fact}`;
   const label = signal === null ? named : `${named}, ${signal.note}`;
