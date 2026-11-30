@@ -72,6 +72,9 @@ const eventOf = ({ id, title, start, minutes }: EventParams): CalendarEvent => (
   isBusyOnly: false,
 });
 
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date(2026, 5, 10, 9, 0, 0));
+
 const TODAY = dayStartOf({ at: Date.now() });
 const THIS_WEEK = weekRangeOf({ now: TODAY });
 const NEXT_WEEK = weekRangeOf({ now: dayStartOf({ at: TODAY, dayOffset: 7 }) });

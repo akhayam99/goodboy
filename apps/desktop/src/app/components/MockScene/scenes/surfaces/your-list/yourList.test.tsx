@@ -63,8 +63,8 @@ describe('the Your list scenes', () => {
     await screen.findByText('Reply to Mara about the payments-api rollout', {}, WAIT);
     screen.getByText('Merge notify-relay #412');
     screen.getByText('Dov wants the rollback steps posted in the channel');
-    expect(screen.getByRole('region', { name: 'Notes' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Today' })).toBeTruthy();
+    screen.getByRole('region', { name: 'Notes' });
+    screen.getByRole('region', { name: 'Today' });
     expect(screen.queryByRole('dialog', { name: /Jot a todo/ })).toBeNull();
   });
 
