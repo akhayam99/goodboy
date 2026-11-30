@@ -102,11 +102,10 @@ its foot ([shell.md](shell.md#the-rail-foot)).
    inside the window); ⌘1 to ⌘9 switch without it.
 2. **New** (⌘N, an outlined tile; a dot and `New session, draft in progress` while a
    draft waits).
-3. **Board** (⌘⇧H), Tasks, Workflows, Chat, Calendar, Connect and Impact, Impact quiet and last.
+3. **Board** (⌘⇧H), Tasks, Workflows, Chat, Calendar, Accounts and Impact, Impact quiet and last.
 4. At the foot Settings (⌘,), the bug and the Goodboy signature.
 
-Each item is an 18px icon with one word under it. Connections reads Connect, its
-full name kept as accessible name and tooltip. Monitoring has no item (`home:
+Each item is an 18px icon with its name under it. Ports has no item (`home:
 'menu'` in `destinations.ts`).
 
 - **The mark's count** is the number of sessions that need you in other

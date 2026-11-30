@@ -15,7 +15,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 - **Your agents**: Setup opens on your agents, step one of three from install to a first agent reading your code.
 - **Your first workspace**: A workspace is what you work on: one repository, or a folder that holds several.
 - **Workspaces**: A window with no workspace open shows Workspaces, which lists your workspaces with their folder count and where their folders live.
-- **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Connections, and see the account behind each.
+- **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Accounts, and see the account behind each.
 
 [More on set up](docs/features/setup.md)
 
@@ -93,7 +93,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 The Branch page holds one branch: its pull request, review comments, changed files, commits and checks. Use it to read your own diff, let an agent turn review comments into commits and send everything back with one push. It works the same on GitHub, GitLab and Bitbucket.
 
 - **Resolve**: Turn review comments into commits without writing the fixes yourself.
-- **Review sources**: Read pull request comments and your own notes in one list in the Comments section.
+- **Review sources**: Read pull request comments and your own notes in one list in the Review section.
 - **Run from a comment**: A comment that asks for a rework starts a run instead of a quick fix.
 - **Push fixes and replies**: Finish a review with Push N commits in the Branch header.
 - **Read the code**: Read the branch against its base in Changes, unified or split.
@@ -181,7 +181,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 [More on providers, limits and cost](docs/features/providers.md)
 
-<a id="start-from-scratch"></a><a id="start-a-project-from-nothing"></a><a id="track-a-folder-with-git-later"></a><a id="workspace-with-several-folders"></a><a id="workspace-with-several-projects"></a><a id="starred-folders-descriptions-and-base-branch"></a><a id="starred-projects-descriptions-and-base-branch"></a><a id="worktrees"></a><a id="several-branches-per-repo"></a><a id="several-branches-per-project"></a><a id="workspace-switcher-and-reconnect"></a><a id="sessions-in-the-bar"></a><a id="overview-and-desk"></a><a id="tools-beside-the-page"></a><a id="repo-status-across-folders"></a><a id="repo-status-across-projects"></a><a id="repository-status"></a><a id="locate-moved-folders"></a><a id="locate-moved-projects"></a><a id="keep-goodboy-out-of-git"></a><a id="branch-names"></a><a id="new-runs-start-as"></a><a id="copy-settings-from-another-workspace"></a><a id="monitoring"></a><a id="workspace-and-projects"></a><a id="new-worktrees-start-usable"></a><a id="auto-asks-you"></a><a id="lead-asks-you"></a><a id="stops-for-your-ok"></a>
+<a id="start-from-scratch"></a><a id="start-a-project-from-nothing"></a><a id="track-a-folder-with-git-later"></a><a id="workspace-with-several-folders"></a><a id="workspace-with-several-projects"></a><a id="starred-folders-descriptions-and-base-branch"></a><a id="starred-projects-descriptions-and-base-branch"></a><a id="worktrees"></a><a id="several-branches-per-repo"></a><a id="several-branches-per-project"></a><a id="workspace-switcher-and-reconnect"></a><a id="sessions-in-the-bar"></a><a id="overview-and-desk"></a><a id="tools-beside-the-page"></a><a id="repo-status-across-folders"></a><a id="repo-status-across-projects"></a><a id="repository-status"></a><a id="locate-moved-folders"></a><a id="locate-moved-projects"></a><a id="keep-goodboy-out-of-git"></a><a id="branch-names"></a><a id="new-runs-start-as"></a><a id="copy-settings-from-another-workspace"></a><a id="monitoring"></a><a id="ports"></a><a id="workspace-and-projects"></a><a id="new-worktrees-start-usable"></a><a id="auto-asks-you"></a><a id="lead-asks-you"></a><a id="stops-for-your-ok"></a>
 
 ## Workspaces and folders
 
@@ -191,7 +191,7 @@ A workspace keeps your folders together, and one session can work across several
 - **Worktrees**: Let agents edit in parallel without touching your checkout.
 - **New worktrees start usable**: A new worktree is a clean checkout, so the folder settings carry what it lacks.
 - **Repo status across folders**: See which repos have something to pull, right next to the workspace switcher.
-- **Monitoring**: See which ports are taken and by whom.
+- **Ports**: See which ports are taken and by whom.
 
 [More on workspaces and folders](docs/features/workspace.md)
 

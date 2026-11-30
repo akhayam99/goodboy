@@ -8,7 +8,7 @@ Turn review comments into commits without writing the fixes yourself. Check the 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Comments tab of the Branch page for PR #318 with Open 8 and Resolved 1, the Fixing 4 of 4 chip and the Answer button, and the comments grouped as Needs you 5, Working and Done, each with its state at the right">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Review tab of the Branch page for PR #318 with Open 8 and Resolved 1, the Fixing 4 of 4 chip and the Answer button, and the comments grouped as Needs you 5, Working and Done, each with its state at the right">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -23,9 +23,9 @@ Handle many comments at once.
 
 ### Review sources
 
-Read pull request comments and your own notes in one list in the Comments section. Each row is the button: author and age, then `path:line`, then the comment. A **Draft** chip and the source switch show only while the list mixes notes and host threads.
+Read pull request comments and your own notes in one list in the Review section. Each row is the button: author and age, then `path:line`, then the comment. A **Draft** chip and the source switch show only while the list mixes notes and host threads.
 
-The Open and Resolved switch carries a count on each side, and its Open count is the one the Comments tab carries. A bot comment reads as its first plain line, without headings, HTML comments, severity badges or boilerplate.
+The Open and Resolved switch carries a count on each side, and its Open count is the one the Review tab carries. A bot comment reads as its first plain line, without headings, HTML comments, severity badges or boilerplate.
 
 One header button follows the state: **Fix N threads**, **Apply N fixes**, **Push N commits** or **Request review**. A line at the list end counts unpushed commits.
 
@@ -114,7 +114,7 @@ A comment a fix run covers shows the work on its own row. While the fix works on
 
 Point at the row for **Stop** and **Open transcript**. One agent fixes a batch, so Stop ends all of it. Its tooltip names the batch, **Stop fixing 3 comments**, and Stop acts at once: the toast offers **Continue** and the comments stay open.
 
-A batch shows one count above the list, **Fixing · 2 of 3**, with **Stop all** and **Open transcript** in its menu. Off the tab, a dot on Comments says a fix works.
+A batch shows one count above the list, **Fixing · 2 of 3**, with **Stop all** and **Open transcript** in its menu. Off the tab, a dot on Review says a fix works.
 
 Point at an open comment for **Fix** to fix that comment alone. The result lands on the same row.
 
@@ -186,7 +186,7 @@ The page says so before you push if the worktree has no dependencies installed o
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Comments tab of the Branch page with the Push confirm open above its header: Push 2 commits to hl/fix-duplicate-credit?, 1 fix in 1 new commit, 1 reply, 1 thread resolved on GitHub, the two commits, 1 comment needs you first, with Cancel and Push buttons, next to the comment the fix answers">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Review tab of the Branch page with the Push confirm open above its header: Push 2 commits to hl/fix-duplicate-credit?, 1 fix in 1 new commit, 1 reply, 1 thread resolved on GitHub, the two commits, 1 comment needs you first, with Cancel and Push buttons, next to the comment the fix answers">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -228,16 +228,16 @@ Click a branch under **Projects** in a session and the Branch page opens on **Co
 
 #### Tabs
 
-The tabs under the title are **Conversation**, **Changes**, **Commits**, **Checks**, **Runs** and **Comments**. Each tab carries its count in gray, and color only for what wants you, such as the comments that need you and the checks that fail.
+The tabs under the title are **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**. Each tab carries its count in gray, and color only for what wants you, such as the comments that need you and the checks that fail.
 
 A branch row on the Overview opens the tab its state names:
 
 - A failing or running check opens **Checks**.
-- Requested changes open **Comments**.
+- Requested changes open **Review**.
 - A conflict, a rebase or commits not pushed open **Commits**.
 - Anything else opens **Conversation**, and so do Search, Activity and Tasks.
 
-A comment opens on its own branch. This holds from a notification, Needs you, Next, the session and the Comments tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
+A comment opens on its own branch. This holds from a notification, Needs you, Next, the session and the Review tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
 
 #### Checks tab
 
@@ -255,7 +255,7 @@ A merge box comes first and answers whether it can merge:
 - **Draft**
 - **Merged into main**
 
-Under it each thing that holds the merge gets one row, the worst first. Examples are **1 check failing** with the check's name, **Changes requested by omar-t** and **3 commits behind main**. A click opens where you fix it: Checks, Comments, Changes or Commits. Everything that passes folds into one line you can open. The box never holds the merge button: the header keeps it.
+Under it each thing that holds the merge gets one row, the worst first. Examples are **1 check failing** with the check's name, **Changes requested by omar-t** and **3 commits behind main**. A click opens where you fix it: Checks, Review, Changes or Commits. Everything that passes folds into one line you can open. The box never holds the merge button: the header keeps it.
 
 Under the box the description is a card with its author and age. A long one folds behind **Show the full description**. It also folds after five lines behind **Show all**, in a column of comfortable width beside the reviewers, linked issues and author. You can rename the pull request, edit the description and ask for reviewers there.
 
@@ -272,13 +272,13 @@ The tabs carry the rest: **Changes** and **Commits** show their count on the tab
 
 #### Unread threads
 
-When review threads are open, a row of the merge box such as **2 threads need you** with **6 open threads · 2 unread** opens Comments. A thread is unread when you never saw it in Comments, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
+When review threads are open, a row of the merge box such as **2 threads need you** with **6 open threads · 2 unread** opens Review. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
 
-Opening Comments marks the unread threads with a small dot in the left margin of the row. The dots stay while Comments is open, also when you switch between Open and Resolved or a reply arrives. They are gone on your next visit.
+Opening Review marks the unread threads with a small dot in the left margin of the row. The dots stay while Review is open, also when you switch between Open and Resolved or a reply arrives. They are gone on your next visit.
 
 To tell your replies, Goodboy needs your login on the host. It reads it from the host when you connect and when the app starts. Only that login counts, never a display name.
 
-When the host refuses, the integration page starts with "Unread needs your username." and a **Reconnect** button. Comments shows one quiet line until the name is known, and the row shows no unread part until then.
+When the host refuses, the integration page starts with "Unread needs your username." and a **Reconnect** button. Review shows one quiet line until the name is known, and the row shows no unread part until then.
 
 #### The header step
 
@@ -319,7 +319,7 @@ A branch with no pull request gets its own page. It shows the branch name, wheth
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit under the session Stop retried webhooks posting a second credit, between the tabs Conversation, Changes, Commits, Checks 1, Runs and Comments 9, with #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing, Changes requested by omar-t and 3 commits behind main, the reviewers, the checks, the author, the linked issue, the description with its Edit button and the start of the activity">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit under the session Stop retried webhooks posting a second credit, between the tabs Conversation, Changes, Review 9, Checks 1, Commits and Runs, with #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing, Changes requested by omar-t and 3 commits behind main, the reviewers, the checks, the author, the linked issue, the description with its Edit button and the start of the activity">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -355,7 +355,7 @@ Read the branch against its base in **Changes**, unified or split. The changed f
 
 - Drag the list's edge to widen it or hide it. **Show files** brings it back.
 - Quote lines into a note, or choose **Ask agent** to send them to an agent with your question.
-- Your notes and the reviewers' threads sit under their line, with their state, the same one Comments shows. An open thread is open, a resolved one is a single line. A thread whose line left the diff sits at the top of its file as **Outdated**. A file in the list carries the count of its open threads. **Reply**, **Resolve** and **Fix** work from the thread.
+- Your notes and the reviewers' threads sit under their line, with their state, the same one Review shows. An open thread is open, a resolved one is a single line. A thread whose line left the diff sits at the top of its file as **Outdated**. A file in the list carries the count of its open threads. **Reply**, **Resolve** and **Fix** work from the thread.
 - The Branch header refreshes after a local commit edit. **Force push** waits in **⋯** behind its confirm.
 
 <picture>
@@ -399,11 +399,11 @@ This part is for contributors and agents who change the feature.
 
 - Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `ThreadFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`.
 - Comment door: `threadMountIdOf` is the one owner of the mount a thread sits on. A note matches the mount of its project and branch. A host thread matches the mount that carries its request in `reviewSourceEntriesOf`. A project with a single mount is the last resort. `commentBranchPlaceOf` turns that into the place of every door (`openReviewComment`, `attentionPlace`, `requestReview`, `openReviewTarget`). With no owner it keeps the branch on screen (`commentOpensItsBranch.test.ts`).
-- Comments list: `ReviewList`, `ReviewListRow` and `commentsCountOf` draw the list and the count on **Fix N threads**.
+- Review list: `ReviewList`, `ReviewListRow` and `commentsCountOf` draw the list and the count on **Fix N threads**.
 - Unread threads: `unreadThreadsOf` is the one function. It joins the threads to the comments of the selected source, keeps the threads `rowBelongsToSource` lists, and returns null while the reads or the viewer identity are not loaded. `useUnreadThreads` feeds it to `usePullRequestReadiness` (the line) and to `useThreadVisit` (the dots). `ReviewFlowVisit` mounts `useThreadVisit` above `ReviewFlow` and gives the visit snapshot to `ReviewList` through `ThreadVisitContext`, so it survives the Resolved switch and an empty list. A write is deduped only while it is in flight.
 - Read record: the `thread_reads` table (m239), keyed by session and host thread id, behind the `store/slices/thread-reads` slice. m239 backfills one row per existing `resolve_threads` row at the migration time. `read_at` is the latest time of a comment by someone else among the shown ones, falling back to the fetch time, and the upsert keeps the `MAX`. Memory changes only after the write succeeds and only inside an entry that a load created. A load merges with `max` per thread, so a late load never undoes a mark, and a late `loadThreadReads` answer is dropped.
 - Viewer identity: `viewerIdentityOf` reads the connection that serves the selected source. That is the GitHub status of the session workspace, with the default status only when the workspace has no scoped token. It is the GitLab `username` of the binding for that workspace, project and host. It is the Bitbucket `nickname` of the binding for that workspace and project. Only that canonical id counts, never a display name. It returns null when that connection has none, even if another connection has one, and the unread logic waits.
-- Identity health: `viewerBindingOf` picks the binding. `identityHealthOf` turns a missing name into the one line and the Reconnect action. `IdentityHealthLine` shows it on the integration page. `IdentityQuietLine` shows the quiet line in Comments. `refreshViewerIdentity` re-reads the name from the host, with no token sent, whenever `loadIntegrations` runs. `useThreadVisit` takes `isVisible`, the Branch page `isActive`, false while the agent overlay covers it. It takes no snapshot and sends no write while that is false.
+- Identity health: `viewerBindingOf` picks the binding. `identityHealthOf` turns a missing name into the one line and the Reconnect action. `IdentityHealthLine` shows it on the integration page. `IdentityQuietLine` shows the quiet line in Review. `refreshViewerIdentity` re-reads the name from the host, with no token sent, whenever `loadIntegrations` runs. `useThreadVisit` takes `isVisible`, the Branch page `isActive`, false while the agent overlay covers it. It takes no snapshot and sends no write while that is false.
 - Comment drawer: `ReviewCommentDrawer` and `CommentDrawerActions`.
 - Write review target: `mountReviewOf` gives the request of the branch on screen, its `mountSelectedPr` pick before its canonical one, never a request of another branch. A branch without one gets the linked requests of its repository. With no branch on screen it gives every choice, and on Bitbucket the link. `ReviewTargetChooser` draws the choice in the form and above the diff while it loads or fails (`WriteReview/index.test.tsx`). `addReviewDraft` takes the target and stamps it on the draft, and `publishPrReview` sends only the drafts stamped with the target it is given (`index.test.ts`, `mountReviewOf.test.ts`).
 - Reply style: `useGithubProjectRoots` reads each project remote and returns null until the answer matches the workspace and projects on screen. `learnWorkspaceReplyStyle` reads only those on GitHub and turns every failed read into a line that says your note is unchanged (`learnWorkspaceReplyStyle.test.ts`, `WorkspaceReviewRepliesSection.test.tsx`).
@@ -417,7 +417,7 @@ This part is for contributors and agents who change the feature.
 - Needs a run: the fixer ends a thread with `<<comment-needs-run threadId="..." reason="...">>`, parsed in `packages/core/src/context/marker-parsing.ts`. `resolveTurnPatchOf` fails only that thread with a `needs_run:` reason, `persistResolveTurn` records the cause `needs_a_run`, and `reconcileResolveAttempts` never files it as `app_closed`. `failureSentence` reads the thread reason first, `isFixableThread` keeps it out of the bulk counts, `NeedsRunNote` draws the line and `runGoalOf` ends the goal with the finding.
 - Activity marks: `activityRowOf` gives a person's item a face and every other item a `WorkNode` state. `ActivityLeadMark` draws it with `look="quiet"`. `PullRequestActivity` puts the age in the `ActivityMeta` time column, on a 1px `border-soft` spine.
 - Verdict steps: the merge box names the first two entries of `branchStepsOf`, the list whose first entry is the header step.
-- Next step: `branchStepOf` picks the Branch header step on every tab, from the comment facts of `useBranchReview` and the check chain of `useBranchCheckStep`. `checkChainActionOf` runs Fix checks, Apply fix and Push fix for the header and the Overview row alike. `AnalyzedCheckWork` draws a check agent on its row with `ItemWorkLine`, `checkTabLiveOf` names the dot on Checks. `commentWorkOf` gives a comment Fixing or Queued with its place, and `CommentWorkLine` draws it on the row. `FixRunCount` counts a batch in the comments bar and `commentTabLiveOf` names the dot on Comments. `useHeldReviewGroups` keeps each comment in its group while the tab stays open.
+- Next step: `branchStepOf` picks the Branch header step on every tab, from the comment facts of `useBranchReview` and the check chain of `useBranchCheckStep`. `checkChainActionOf` runs Fix checks, Apply fix and Push fix for the header and the Overview row alike. `AnalyzedCheckWork` draws a check agent on its row with `ItemWorkLine`, `checkTabLiveOf` names the dot on Checks. `commentWorkOf` gives a comment Fixing or Queued with its place, and `CommentWorkLine` draws it on the row. `FixRunCount` counts a batch in the comments bar and `commentTabLiveOf` names the dot on Review. `useHeldReviewGroups` keeps each comment in its group while the tab stays open.
 - Fix run state: `rowFixOf` gives a row its Fixed in sha or failed fact. `commentRowResultOf` turns it into the row's word, sentence and action (`CommentRowWork`, `CommentResultAction`, `CommentFixReview`). `useCommentRow` runs Fix, Retry, Apply and Discard per row through `usePendingAction`. `discardProposedFix` drops the candidate and puts every thread it answers back to `new` in one transaction (`discardResolveFix`; `discardFix/discardProposedFix.sqlite.test.ts`, `resolve-discard.test.ts`, `rowResult.test.tsx`). `fixRunReadyOf` picks the fixes `FixRunReadyCount` counts in the bar. `dropLaunchedSelection` runs in `startBatch`. `checksSkippedOf` reads the skipped checks and `isMissingDepsReason` tells when the reason is about dependencies.
 - Add a hint: `apps/desktop/src/features/resolve/components/FixCommentsDrawer/index.tsx` (Fix comments), `apps/desktop/src/features/branch/components/CheckAnalysisDrawer/ProposedFix.tsx` (**Apply fix**, in the drawer and under the row) and `apps/desktop/src/features/branch/components/CheckAnalysisHint.tsx` (**Analyze again**).
 - Fix menus: `FixRunCount` and the Retry menu of `CommentResultAction` take their verbs from the `fixRun` kind of the action registry.
