@@ -1,14 +1,9 @@
 import type { MountId, SessionProjectMount } from '@goodboy/types';
 
-export type MountChangeSnapshot = ReadonlyMap<MountId, string>;
-
 type TouchedParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly workingDir: string;
   readonly editedPaths: ReadonlyArray<string>;
-  readonly before: MountChangeSnapshot;
-  readonly after: MountChangeSnapshot;
-  readonly isShared: boolean;
 };
 
 type PathParams = {
@@ -55,23 +50,12 @@ export const touchedMountIds = ({
   mounts,
   workingDir,
   editedPaths,
-  before,
-  after,
-  isShared,
 }: TouchedParams): ReadonlyArray<MountId> => {
   const touched = new Set<MountId>();
   for (const editedPath of editedPaths) {
     const mount = mountForPath({ mounts, path: normalizePath({ path: editedPath, workingDir }) });
     if (mount !== null) {
       touched.add(mount.mountId);
-    }
-  }
-  if (!isShared) {
-    for (const [mountId, fingerprint] of before) {
-      const next = after.get(mountId);
-      if (next !== undefined && next !== fingerprint) {
-        touched.add(mountId);
-      }
     }
   }
   return mounts.filter((mount) => touched.has(mount.mountId)).map((mount) => mount.mountId);

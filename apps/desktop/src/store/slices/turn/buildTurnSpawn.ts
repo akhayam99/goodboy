@@ -25,11 +25,11 @@ import { selectWritableMounts } from '../project-mounts/selectors';
 import { isTurnWritableMount } from './turnWritableRoots';
 import { createResolveCandidateWriter } from './createResolveCandidateWriter';
 import { readFolderPurposes } from './readFolderPurposes';
-import { collectTouchedMounts, isTurnShared } from './collectTouchedMounts';
+import { isTurnShared } from './isTurnShared';
+import { touchedMountIds } from './touchedMountIds';
 import { beginTurnFileSets, recordTurnFileSets } from './turnFileSets';
 import { composeAgentHandoff } from './composeAgentHandoff';
 import { resumeSessionIdOf } from './leadDelivery/resumeSessionIdOf';
-import { snapshotMountChanges } from './snapshotMountChanges';
 import type { GetFn, SetFn, TurnLease, TurnProgress, WithInput } from './types';
 import { projectById } from '../projects/projectIndex';
 import { accountIdOf } from '../providers/accountIdOf';
@@ -346,20 +346,11 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     startedAt: now(),
   };
   const turnMounts = scopeMounts.filter(isTurnWritableMount);
-  const mountChangesBefore = snapshotMountChanges({
-    mounts: turnMounts,
-    projects: get().projects,
-  });
   const touchedMountsForTurn = () =>
-    collectTouchedMounts({
-      get,
-      sessionId,
-      agentId: activeAgentId,
+    touchedMountIds({
       mounts: turnMounts,
       workingDir,
       editedPaths: Array.from(progress.editedPathsThisTurn),
-      before: mountChangesBefore,
-      startedAt: turnSpanBase.startedAt,
     });
   const turnFilesBefore = beginTurnFileSets({ mounts: turnMounts });
   const recordTurnFiles = () =>

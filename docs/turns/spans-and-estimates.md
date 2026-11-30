@@ -43,18 +43,11 @@ After a span is written:
 
 ### Touched mounts
 
-`collectTouchedMounts` joins two signals:
-
-1. Every `file_edit` path the CLI reported, mapped to the innermost mount that
-   holds it.
-2. Each writable mount's numstat (`worktreeChangedFiles`), read by
-   `snapshotMountChanges` right before the CLI starts and at the end. A mount
-   whose numstat moved counts, which catches shell edits.
-
-The numstat signal is dropped when another agent of the session ran at the end
-of the turn or closed a turn during it (`hasOtherSessionTurnSince`). Gemini
-reports no `file_edit`, so it relies on numstat alone. A failure never fails
-the turn; it falls back to the reported edits.
+`touchedMountIds` reads one signal: every `file_edit` path the CLI reported,
+mapped to the innermost mount that holds it. A run counts on a mount only when
+it reported an edit there. A change made outside the run during its turn, from
+the editor or by another agent, is not attributed to it. Gemini reports no
+`file_edit`, so its turns record no touched mount.
 
 The activity feed shows these mounts on an agent row
 (`useAgentTouchedWorktrees`, union over its spans) only when the session has
