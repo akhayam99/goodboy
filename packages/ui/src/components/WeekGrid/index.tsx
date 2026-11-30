@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { CAL_GUTTER_PX, CAL_HOUR_PX } from '../../calendarGeometry';
+import { useRestingScroll } from '../../useRestingScroll';
 import { ScrollFade } from '../ScrollFade';
 import { columnsOf } from './columnsOf';
 import { isHourLabelCoveredOf } from './isHourLabelCoveredOf';
@@ -31,6 +32,7 @@ type Props = {
 };
 
 const HOUR_MINUTES = 60;
+const LABEL_PEEK_PX = 8;
 
 type HourParams = {
   readonly hour: number;
@@ -64,13 +66,11 @@ export const WeekGrid = ({
   const template = `${CAL_GUTTER_PX}px ${shares.map((share) => `minmax(0, ${share}fr)`).join(' ')}`;
   const nowTop = nowMinute === null ? null : ((nowMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX;
 
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    if (viewport === null) {
-      return;
-    }
-    viewport.scrollTop = Math.max(0, ((scrollToMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX);
-  }, [scrollKey, scrollToMinute, gridFrom]);
+  useRestingScroll({
+    viewportRef,
+    top: ((scrollToMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX - LABEL_PEEK_PX,
+    resetKey: scrollKey,
+  });
 
   return (
     <div

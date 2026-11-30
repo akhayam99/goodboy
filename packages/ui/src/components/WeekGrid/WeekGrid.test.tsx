@@ -370,10 +370,10 @@ describe('WeekGrid', () => {
     const { container, rerender } = render(<WeekGrid {...PROPS} scrollToMinute={540} />);
     const viewport = container.querySelector<HTMLElement>('.overflow-y-auto');
 
-    expect(viewport?.scrollTop).toBe(104);
+    expect(viewport?.scrollTop).toBe(96);
 
     rerender(<WeekGrid {...PROPS} scrollToMinute={660} scrollKey="w2" />);
 
-    expect(viewport?.scrollTop).toBe(208);
+    expect(viewport?.scrollTop).toBe(200);
   });
 });
