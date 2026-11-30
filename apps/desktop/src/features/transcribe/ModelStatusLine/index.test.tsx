@@ -78,7 +78,7 @@ describe('ModelStatusLine', () => {
     render(<ModelStatusLine variant="settings" />);
     await settle();
 
-    expect(statusText()).toContain('The download sends no data about you');
+    expect(statusText()).toContain('The request carries nothing from your calls or notes');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
     });

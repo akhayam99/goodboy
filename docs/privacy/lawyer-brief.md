@@ -20,16 +20,25 @@ report or the release candidate merge:
 ## What the feature does
 
 - The user presses Start transcribing for one call. Goodboy turns the mic and
-  the call audio into text on the user's Mac. The audio is a temporary file
-  that goes away once the text is saved.
+  the call audio into text on the user's Mac. The audio is held in memory for
+  a few seconds at a time and is never written to a file.
 - The user is offered a notice to paste in the call chat. Pressing the button
-  records that the user told the others. It records no one's agreement.
+  records that the user told the others. It records no one's agreement. The
+  user line under the button says that the notice is not consent and that
+  getting consent where it is required is up to the user.
+- While it captures, a red dot and the time show in the call chip and the top
+  bar. The chip is hidden from screen sharing, so the others see it only
+  through the notice. Capture stops if the chip cannot be shown.
+- The two models (about 600 MB) download in the background from Goodboy's own
+  GitHub release tags. GitHub sees the IP address and the app version.
 - No voiceprint is stored. Speakers are told apart in memory for one run.
 - The transcript stays 90 days by default, then is deleted. The user can keep
   one meeting or delete it.
-- Text leaves the Mac in three cases, each on a click, to the provider the user
-  chose: a report, an Ask on an allowed meeting, and one action line for a
-  session. The provider can keep its own copy.
+- Text leaves the Mac in three cases, each on a click: a report and an Ask on
+  an allowed meeting, both to the user's Claude connection (the only provider
+  they support), and one action line for a session, to that session's
+  provider. The provider can keep its own copy. A report carries the speaker
+  names the user typed.
 
 ## Open points for the lawyer
 
@@ -58,8 +67,11 @@ report or the release candidate merge:
 
 ## Facts to verify with the owner
 
-- The provider labels the notice can name come from the user's connected
-  providers. The lawyer reads the sentence with `Claude` in it.
+- The notice names `Claude`, because Report and Ask run only through Claude.
+  A second provider needs its own read of the notice and the disclosure.
+- The models stay `isPublished: false` until the owner has uploaded each
+  model's licence text to its release tag and filled the Whisper checksum.
+  Nothing downloads before that.
 - Voiceprints and remembered voices are out of 0.46.0. A later release that
   brings them back needs its own read, and explicit consent that can be shown.
 - No Gravatar, no remote photo lookup, no telemetry.
