@@ -6,10 +6,9 @@ import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene } from '../../BoardScene';
 import { StudioFrame as AppStudioFrame } from '../../../../StudioFrame';
 import { StudioFrame as ShellStudioFrame } from '../../StudioFrame';
-import { installMeetingsScene, SCENE_ANSWER, SYNC_ID } from './meetingsSceneSeed';
-import { useSceneAsk } from './useSceneAsk';
+import { installMeetingsScene, SYNC_ID } from './meetingsSceneSeed';
 
-export type MeetingsSceneVariant = 'list' | 'notes' | 'transcript' | 'report' | 'ask';
+export type MeetingsSceneVariant = 'list' | 'notes' | 'transcript' | 'report';
 
 type Props = {
   readonly variant: MeetingsSceneVariant;
@@ -18,15 +17,12 @@ type Props = {
 const NOOP = () => undefined;
 
 const CLICK_MS = 300;
-const QUESTION = 'Who owns the cutover?';
-const ANSWERED_WORDS = 14;
 
 const TAB_LABELS: Readonly<Record<MeetingsSceneVariant, ReadonlyArray<string>>> = {
   list: [],
   notes: [],
   transcript: ['Transcript'],
   report: ['Report'],
-  ask: [],
 };
 
 export const MeetingsScene = ({ variant }: Props) => {
@@ -35,20 +31,12 @@ export const MeetingsScene = ({ variant }: Props) => {
   useEffect(() => {
     installMeetingsScene();
     seedBoardScene();
-    useAppStore.setState({
-      askMeeting: async () => ({
-        isOk: true,
-        value: { kind: 'answered', answer: SCENE_ANSWER, words: ANSWERED_WORDS },
-      }),
-    });
     setIsReady(true);
     if (variant === 'list') {
       useAppStore.getState().showMeetingList();
       return;
     }
-    void useAppStore
-      .getState()
-      .viewMeeting({ meetingId: brandId<MeetingId>({ value: SYNC_ID }), now: Date.now() });
+    void useAppStore.getState().viewMeeting({ meetingId: brandId<MeetingId>({ value: SYNC_ID }) });
   }, [variant]);
 
   useSceneClicks({
@@ -58,7 +46,6 @@ export const MeetingsScene = ({ variant }: Props) => {
     match: 'prefix',
     intervalMs: CLICK_MS,
   });
-  useSceneAsk({ isReady, isOn: variant === 'ask', question: QUESTION });
 
   if (!isReady) {
     return null;

@@ -2,7 +2,7 @@
 
 > **Read this when** you write or change a string a person reads while a call
 > is transcribed, or after it: the notice, the consent step, a delete confirm,
-> a retention line, a disclosure. **Not for** how the feature works (see
+> a disclosure. **Not for** how the feature works (see
 > [docs/features/](../features/)) or the promises about data (see
 > [SECURITY.md](../../SECURITY.md) → Meetings you transcribe).
 
@@ -15,13 +15,13 @@ string changes its file, this page and the lawyer read
 
 ## Rules for every label
 
-- A label is a verb and an object. `Start transcribing`, `Remove lines`,
-  `Keep this transcript`.
+- A label is a verb and an object. `Start transcribing`, `Delete transcript`,
+  `Prepare report`.
 - No "I", "me" or "my" in an option, and no "AI". Name the provider or say
   "coding agent".
 - `Show` and `Hide`, never `See`. `Cancel`, never `Not now`. `Stop` stays
   quiet: it is a stop verb, never filled.
-- A bare `Keep`, `Remove` or `Delete` is not a label. The object comes with it.
+- A bare `Remove` or `Delete` is not a label. The object comes with it.
 - Contractions in every string the reader sees. No em dash, no en dash.
 - A number comes from one function: `formatInteger` for words, `countNoun`
   for a count with its noun, `formatBytes` for a size.
@@ -59,28 +59,18 @@ stays, a verb and object button and `Cancel`.
 | Confirm                  | Title                            | Button          | Line                                                                                                                                                                                                                                                                                                                               |
 | ------------------------ | -------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stopAndDeleteConfirmOf` | Stop and delete this transcript? | Stop and delete | Deletes the 12 minutes of text captured so far. Nothing else is kept. This can't be undone.                                                                                                                                                                                                                                        |
-| `removeLinesConfirmOf`   | Remove Teo's lines?              | Remove lines    | Deletes 41 lines from this transcript and from the next report you prepare. A report already prepared keeps its text until you prepare it again. This can't be undone.                                                                                                                                                             |
 | `deleteForGoodConfirmOf` | Delete this transcript for good? | Delete for good | Removes 41 minutes of text, the speaker names and the report. Your notes stay. Todos and sessions made from action items keep their one line. A provider may keep a copy of the text you sent for a report. The two newest database backups made before an update may hold the text until they are replaced. This can't be undone. |
 
 What stays after Delete for good is named on purpose. A confirm that says
 "for good" and leaves a copy unmentioned is false.
 
-## Retention
+## Report
 
-| String                                                                                                     | Where                                  |
-| ---------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Deleted on 2 Mar (`retentionLineOf`)                                                                       | Event card chip and meeting page       |
-| Keep this transcript (`KEEP_TRANSCRIPT_LABEL`)                                                             | Meeting page, per meeting              |
-| Keeping transcripts for 30 days deletes 4 transcripts now. Notes you typed stay. (`retentionChangeLineOf`) | Settings, before a lower value applies |
-
-## Report and Ask
-
-| String                                                                                                       | Where                            |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| Prepare report, Preparing report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`)               | Meeting page, After the call     |
-| Sends 6,420 words to Claude. A copy may remain in your provider's own history. (`prepareReportDisclosureOf`) | Under the button, always visible |
-| Allow Ask to read this, Stop Ask reading this (`ALLOW_ASK_COPY`)                                             | Meeting page                     |
-| Each question sends about 6,420 words to Claude. Turn it off any time. (`allowAskLineOf`)                    | Next to the switch               |
+| String                                                                                                       | Where                                   |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Prepare report, Preparing report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`)               | Meeting page head, Report tab           |
+| Sends 6,420 words to Claude. A copy may remain in your provider's own history. (`prepareReportDisclosureOf`) | Report tab, always visible              |
+| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                          | Under the page head, when a click fails |
 
 ## Session, model and Contacts
 

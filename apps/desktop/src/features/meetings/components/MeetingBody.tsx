@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
 import { useAppStore } from '../../../store';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
 import { ReportTab } from '../report/ReportTab';
+import type { PrepareReportView } from '../hooks/usePrepareReport';
 import { MeetingNotes } from './MeetingNotes';
 import { MeetingTranscript } from './MeetingTranscript';
-import { RemoveLines } from './transcript/RemoveLines';
 import { speakerInviteesOf } from './transcript/speakerInviteesOf';
 
 export type MeetingTab = 'notes' | 'transcript' | 'report';
@@ -12,10 +11,10 @@ export type MeetingTab = 'notes' | 'transcript' | 'report';
 type Props = {
   readonly tab: MeetingTab;
   readonly detail: MeetingPageDetail;
-  readonly ask: ReactNode;
+  readonly prepare: PrepareReportView;
 };
 
-export const MeetingBody = ({ tab, detail, ask }: Props) => {
+export const MeetingBody = ({ tab, detail, prepare }: Props) => {
   const meetingId = detail.state.meeting.id;
   const events = useAppStore((state) => state.calendarDay?.events);
   if (tab === 'transcript') {
@@ -27,13 +26,6 @@ export const MeetingBody = ({ tab, detail, ask }: Props) => {
           speakers={detail.speakers}
           invitees={speakerInviteesOf({ events: events ?? [], meeting: detail.state.meeting })}
         />
-        {ask}
-        <RemoveLines
-          meetingId={meetingId}
-          lines={detail.lines}
-          speakers={detail.speakers}
-          isLive={detail.state.isTranscribing}
-        />
       </div>
     );
   }
@@ -43,13 +35,13 @@ export const MeetingBody = ({ tab, detail, ask }: Props) => {
         <ReportTab
           meetingId={meetingId}
           report={detail.report}
+          prepare={prepare}
           lines={detail.lines}
           speakers={detail.speakers}
         />
       ) : (
         <MeetingNotes meetingId={meetingId} notes={detail.notes} />
       )}
-      {ask}
     </div>
   );
 };

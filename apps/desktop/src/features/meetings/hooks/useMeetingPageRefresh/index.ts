@@ -10,7 +10,7 @@ type Params = {
 export const useMeetingPageRefresh = ({ meetingId }: Params): void => {
   const loadMeetingPage = useAppStore((state) => state.loadMeetingPage);
   useEffect(() => {
-    const reload = (): void => void loadMeetingPage({ meetingId, now: Date.now() });
+    const reload = (): void => void loadMeetingPage({ meetingId });
     window.addEventListener('focus', reload);
     return () => window.removeEventListener('focus', reload);
   }, [loadMeetingPage, meetingId]);
@@ -18,7 +18,7 @@ export const useMeetingPageRefresh = ({ meetingId }: Params): void => {
     let isStopped = false;
     let unlisten: (() => void) | null = null;
     void transcribeEvents
-      .speakers({ onMatched: () => void loadMeetingPage({ meetingId, now: Date.now() }) })
+      .speakers({ onMatched: () => void loadMeetingPage({ meetingId }) })
       .then((stop) => {
         if (isStopped) {
           stop();

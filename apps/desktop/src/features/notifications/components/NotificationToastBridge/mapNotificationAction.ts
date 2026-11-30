@@ -129,13 +129,6 @@ export const mapNotificationAction = ({
         }),
     };
   }
-  if (action.kind === 'open-meeting') {
-    const { meetingId } = action;
-    return {
-      label: 'Open meeting',
-      onClick: () => void store.viewMeeting({ meetingId, now: Date.now() }),
-    };
-  }
   if (action.kind === 'retry-update') {
     return {
       label: 'Retry',

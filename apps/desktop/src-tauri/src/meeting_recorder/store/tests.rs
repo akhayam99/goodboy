@@ -12,7 +12,6 @@ use crate::meeting_recorder::transcript::{
 use crate::transcribe::speaker_store::{
     Applied, Piece, SpeakerStore, SqliteSpeakerStore, StoreError as SpeakerStoreError,
 };
-use crate::transcript_lines::{remove_lines, LineTarget};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -478,35 +477,13 @@ fn saved_segments_survive_a_relaunch_and_every_reader_sees_them() {
         speaker_key: Some("A".to_string()),
     };
     assert_eq!(speakers.apply(&id, &[labelled]), Ok(Applied::Done));
-    let removed = remove_lines(
-        &fixture.conn(),
-        HARBORLINE,
-        &LineTarget::Speaker {
-            speaker_key: "A".to_string(),
-        },
-    )
-    .unwrap();
-    assert_eq!(removed, 1);
     assert_eq!(
         texts(&relaunched, HARBORLINE),
-        ["Ship payments-api on Friday", "Fine with me"]
-    );
-}
-
-#[test]
-fn a_live_capture_refuses_remove_lines_until_it_is_stopped() {
-    let fixture = Fixture::new();
-    let store = fixture.store();
-    let id = store.open(HARBORLINE, 1).unwrap();
-    store
-        .append(&id, vec![segment(Channel::Mic, 0, "still talking")])
-        .unwrap();
-    let refused = remove_lines(&fixture.conn(), HARBORLINE, &LineTarget::Mic);
-    assert!(refused.is_err());
-    store.mark(&id, CaptureState::Stopped, 9).unwrap();
-    assert_eq!(
-        remove_lines(&fixture.conn(), HARBORLINE, &LineTarget::Mic).unwrap(),
-        1
+        [
+            "Ship payments-api on Friday",
+            "I can take notify-relay",
+            "Fine with me"
+        ]
     );
 }
 
@@ -556,7 +533,6 @@ fn the_typescript_queries_read_what_the_store_wrote() {
         vec![vec![
             Value::Text(HARBORLINE.to_string()),
             Value::Integer(2),
-            Value::Integer(5_000),
             Value::Integer(5_000),
             Value::Integer(0)
         ]]

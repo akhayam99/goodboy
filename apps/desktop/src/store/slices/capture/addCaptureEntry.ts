@@ -66,8 +66,6 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
             titleSnapshot: meeting.title,
             startAt: meeting.startAt,
             endAt: meeting.endAt,
-            canAskRead: false,
-            keepUntil: null,
             createdAt,
             updatedAt: createdAt,
           },

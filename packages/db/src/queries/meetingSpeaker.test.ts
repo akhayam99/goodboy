@@ -21,8 +21,6 @@ const MEETING: Meeting = {
   titleSnapshot: 'Sync with Acme',
   startAt: 1000,
   endAt: 2000,
-  canAskRead: false,
-  keepUntil: null,
   createdAt: 1,
   updatedAt: 1,
 };

@@ -17,12 +17,7 @@ export type MeetingListRead = Readonly<{
   facts: ReadonlyArray<MeetingTextFact>;
 }>;
 
-type Params = {
-  readonly retentionDays: number;
-  readonly now: number;
-};
-
-export const readMeetingList = async ({ retentionDays, now }: Params): Promise<MeetingListRead> => {
+export const readMeetingList = async (): Promise<MeetingListRead> => {
   const db = tauriDatabase;
   const [stored, facts, counts, reportIds] = await Promise.all([
     listMeetingsInRange({ db, from: 0, to: Number.MAX_SAFE_INTEGER }),
@@ -40,8 +35,6 @@ export const readMeetingList = async ({ retentionDays, now }: Params): Promise<M
         noteCount: countOf.get(meeting.id) ?? 0,
         fact: factOf.get(meeting.id) ?? null,
         hasReport: reported.has(meeting.id),
-        retentionDays,
-        now,
       }),
     )
     .filter((state) => holdsAnythingOf({ state }))

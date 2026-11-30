@@ -21,8 +21,6 @@ export type MeetingCaptureState = (typeof MEETING_CAPTURE_STATES)[number];
 export const MEETING_SEGMENT_CHANNELS = ['mic', 'call'] as const;
 export type MeetingSegmentChannel = (typeof MEETING_SEGMENT_CHANNELS)[number];
 
-export const DEFAULT_MEETING_RETENTION_DAYS = 90;
-
 export type Meeting = Readonly<{
   id: MeetingId;
   sourceId: CalendarSourceId | null;
@@ -31,8 +29,6 @@ export type Meeting = Readonly<{
   titleSnapshot: string;
   startAt: number;
   endAt: number;
-  canAskRead: boolean;
-  keepUntil: number | null;
   createdAt: number;
   updatedAt: number;
 }>;

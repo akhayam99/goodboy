@@ -12,7 +12,6 @@ type FactRow = {
   readonly meeting_id: string;
   readonly segment_count: number;
   readonly span_ms: number;
-  readonly text_end_at: number;
   readonly is_live: number;
 };
 
@@ -27,7 +26,6 @@ export const listMeetingTextFacts = async ({
     `SELECT c.meeting_id AS meeting_id,
             COUNT(s.id) AS segment_count,
             COALESCE(MAX(s.end_ms), 0) AS span_ms,
-            MAX(COALESCE(c.ended_at, c.started_at)) AS text_end_at,
             MAX(CASE WHEN c.state IN ('recording', 'paused', 'stopping') THEN 1 ELSE 0 END) AS is_live
      FROM meeting_captures c
      LEFT JOIN meeting_segments s ON s.capture_id = c.id
@@ -37,7 +35,6 @@ export const listMeetingTextFacts = async ({
     meetingId: brandId<MeetingId>({ value: row.meeting_id }),
     segmentCount: row.segment_count,
     spanMs: row.span_ms,
-    textEndAt: row.text_end_at,
     isLive: row.is_live === 1,
   }));
 };
@@ -148,32 +145,6 @@ export const deleteMeetingIfIdle = async ({ db, meetingId }: IdleParams): Promis
   const result = await db.execute(
     `DELETE FROM meetings WHERE id = ? AND ${NO_LIVE_CAPTURE} AND ${HAS_TEXT}`,
     [meetingId],
-  );
-  return result.rowsAffected > 0;
-};
-
-type ExpiredParams = IdleParams & {
-  readonly now: number;
-  readonly retentionMs: number;
-};
-
-export const deleteMeetingIfExpired = async ({
-  db,
-  meetingId,
-  now,
-  retentionMs,
-}: ExpiredParams): Promise<boolean> => {
-  const result = await db.execute(
-    `DELETE FROM meetings
-     WHERE id = ?
-       AND (keep_until IS NULL OR keep_until <= ?)
-       AND ${NO_LIVE_CAPTURE}
-       AND ${HAS_TEXT}
-       AND (
-         SELECT MAX(COALESCE(c.ended_at, c.started_at)) FROM meeting_captures c
-         WHERE c.meeting_id = meetings.id
-       ) + ? <= ?`,
-    [meetingId, now, retentionMs, now],
   );
   return result.rowsAffected > 0;
 };

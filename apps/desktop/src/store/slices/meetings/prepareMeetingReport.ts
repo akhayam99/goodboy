@@ -1,4 +1,4 @@
-import { getCheapModel, getDefaultBinary } from '@goodboy/core/providers';
+import { getDefaultBinary } from '@goodboy/core/providers';
 import {
   listMeetingSpeakers,
   readMeeting,
@@ -7,10 +7,12 @@ import {
 } from '@goodboy/db/meetings';
 import {
   brandId,
+  type EffortLevel,
   type MeetingId,
   type MeetingReport,
   type MeetingReportId,
   type MeetingTranscriptLine,
+  type ProviderId,
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { autoRoutableProviders } from '../../../features/providers/autoRoutableProviders';
@@ -26,7 +28,6 @@ import {
 } from '../../../features/meetings/report/reportPromptOf';
 import { reportWordsOf } from '../../../features/meetings/report/reportWordsOf';
 import { speakerNamesOf } from '../../../features/meetings/transcriptOf';
-import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import {
   commitAfterConfirm,
@@ -36,20 +37,23 @@ import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import type { SliceDeps } from '../../slice-types';
 import { MEETING_DELETED_LINE } from './meetingsErrors';
 
-const REPORT_PROVIDER = 'anthropic';
-
 const reportWrites = createLatestOnly();
 const activeRuns = new Map<MeetingId, string>();
 
 type Params = {
   readonly meetingId: MeetingId;
   readonly now: number;
+  readonly provider: ProviderId;
+  readonly model: string;
+  readonly effort: EffortLevel;
 };
 
 type RunPartParams = {
   readonly lines: ReadonlyArray<MeetingTranscriptLine>;
   readonly names: ReadonlyMap<string, string>;
+  readonly provider: ProviderId;
   readonly model: string;
+  readonly effort: EffortLevel;
   readonly meetingId: MeetingId;
   readonly isCurrent: () => boolean;
 };
@@ -57,18 +61,21 @@ type RunPartParams = {
 const runPart = async ({
   lines,
   names,
+  provider,
   model,
+  effort,
   meetingId,
   isCurrent,
 }: RunPartParams): Promise<ReportPart | null> => {
   const runId = crypto.randomUUID();
   activeRuns.set(meetingId, runId);
   const result = await reportCommands.run({
-    providerId: REPORT_PROVIDER,
+    providerId: provider,
     model,
-    binary: getDefaultBinary(REPORT_PROVIDER),
+    binary: getDefaultBinary(provider),
     userMessage: reportUserMessageOf({ payload: reportPayloadOf({ lines, names }) }),
     systemPrompt: REPORT_SYSTEM_PROMPT,
+    effort,
     runId,
   });
   if (!isCurrent()) {
@@ -83,12 +90,18 @@ const runPart = async ({
   const first = lines[0];
   return {
     startMs: first?.startMs ?? 0,
-    output: reportOutputOf({ providerId: REPORT_PROVIDER, stdout: result.stdout }),
+    output: reportOutputOf({ providerId: provider, stdout: result.stdout }),
   };
 };
 
 export const prepareMeetingReport = ({ get }: SliceDeps) => {
-  return async ({ meetingId, now }: Params): Promise<CommitResult<MeetingReport | null>> => {
+  return async ({
+    meetingId,
+    now,
+    provider,
+    model,
+    effort,
+  }: Params): Promise<CommitResult<MeetingReport | null>> => {
     const key = `meeting-report:${meetingId}`;
     const previousRun = activeRuns.get(meetingId);
     if (previousRun !== undefined) {
@@ -119,23 +132,20 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
         }
         const state = get();
         const isConnected = autoRoutableProviders({ providers: state.providers }).includes(
-          REPORT_PROVIDER,
+          provider,
         );
         if (!isConnected) {
-          throw new Error(REPORT_COPY.noClaudeLine);
+          throw new Error(REPORT_COPY.noAgentLine);
         }
-        const preferred = selectTaskModel({ state, task: 'summarizer' });
-        const model =
-          preferred.providerId === REPORT_PROVIDER
-            ? preferred.model
-            : getCheapModel(REPORT_PROVIDER);
         const names = speakerNamesOf({ speakers });
         const parts: Array<ReportPart> = [];
         for (const part of reportPartsOf({ lines })) {
           const done = await runPart({
             lines: part,
             names,
+            provider,
             model,
+            effort,
             meetingId,
             isCurrent: claimed.isCurrent,
           });
@@ -151,7 +161,7 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
         const report: MeetingReport = {
           id: brandId<MeetingReportId>({ value: crypto.randomUUID() }),
           meetingId,
-          provider: REPORT_PROVIDER,
+          provider,
           model,
           wordsSent: reportWordsOf({ lines }),
           summary: merged.summary,
@@ -167,7 +177,7 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
     });
     if (claimed.isCurrent()) {
       activeRuns.delete(meetingId);
-      await get().loadMeetingPage({ meetingId, now });
+      await get().loadMeetingPage({ meetingId });
     }
     return result;
   };

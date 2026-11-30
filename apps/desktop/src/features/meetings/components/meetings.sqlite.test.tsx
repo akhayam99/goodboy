@@ -34,13 +34,12 @@ import {
 import { CalendarGrid } from '../../calendar/components/CalendarPage/CalendarGrid';
 import { calendarViewOf } from '../../calendar/calendarViewOf';
 import { MeetingsBand } from '../../settings/components/SettingsStudio/MeetingsBand';
-import { useMeetingsSweep } from '../hooks/useMeetingsSweep';
-import { DAY_MS } from '../retentionOf';
 import { EventMeetingRow } from '../EventMeetingRow';
 import { MeetingsHost } from './MeetingsHost';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });
 const NOW = Date.now();
+const DAY_MS = 86_400_000;
 
 type EventParams = {
   readonly uid: string;
@@ -107,41 +106,6 @@ const openedId = async ({ event }: { readonly event: CalendarEvent }): Promise<M
   return result.value.id;
 };
 
-type FakeObserver = {
-  readonly fire: (width: number) => void;
-};
-
-const installResizeObserver = (): FakeObserver => {
-  const observers: Array<FakeResizeObserver> = [];
-  class FakeResizeObserver implements ResizeObserver {
-    readonly callback: ResizeObserverCallback;
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-      observers.push(this);
-    }
-    observe(): void {}
-    unobserve(): void {}
-    disconnect(): void {}
-  }
-  vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-  return {
-    fire: (width) => {
-      const entry: ResizeObserverEntry = {
-        target: document.body,
-        contentRect: new DOMRect(0, 0, width, 0),
-        borderBoxSize: [],
-        contentBoxSize: [],
-        devicePixelContentBoxSize: [],
-      };
-      act(() => {
-        for (const observer of observers) {
-          observer.callback([entry], observer);
-        }
-      });
-    },
-  };
-};
-
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -182,7 +146,6 @@ describe('the Meetings page', () => {
     expect(screen.queryByRole('button', { name: /payments-api review/ })).toBeNull();
     expect(row.querySelector('[data-meeting-mark="notes"]')).not.toBeNull();
     expect(row.querySelector('[data-meeting-mark="transcript"]')).not.toBeNull();
-    expect(row.textContent).toContain('Deleted on');
   });
 
   it('says nothing is there yet when no meeting holds anything', async () => {
@@ -223,7 +186,7 @@ describe('the Meetings page', () => {
   it('shows the transcript read only with You and the call told apart', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
-    await useAppStore.getState().viewMeeting({ meetingId: sync, now: NOW });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
@@ -233,43 +196,29 @@ describe('the Meetings page', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('turns Allow Ask on and off from the side column and writes the choice', async () => {
+  it('keeps Copy, Prepare report and Delete in the page head and nothing else beside the text', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
-    await useAppStore.getState().viewMeeting({ meetingId: sync, now: NOW });
-    render(<MeetingsHost />);
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    const { container } = render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
 
-    fireEvent.click(await screen.findByRole('switch', { name: 'Allow Ask to read this' }));
-    await waitFor(async () => {
-      expect((await readMeeting({ db: storySqlite(), meetingId: sync }))?.canAskRead).toBe(true);
-    });
-    screen.getByText(/Each question sends about 4 words/);
-
-    fireEvent.click(await screen.findByRole('switch', { name: 'Stop Ask reading this' }));
-    await waitFor(async () => {
-      expect((await readMeeting({ db: storySqlite(), meetingId: sync }))?.canAskRead).toBe(false);
-    });
-  });
-
-  it('keeps a transcript on Keep this transcript and gives the date back when it is turned off', async () => {
-    const sync = await openedId({ event: SYNC });
-    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
-    await useAppStore.getState().viewMeeting({ meetingId: sync, now: NOW });
-    render(<MeetingsHost />);
-
-    expect(await screen.findByText(/^Deleted on /)).toBeTruthy();
-    fireEvent.click(screen.getByRole('switch', { name: 'Keep this transcript' }));
-    await waitFor(() => expect(screen.queryByText(/^Deleted on /)).toBeNull());
-
-    fireEvent.click(screen.getByRole('switch', { name: 'Keep this transcript' }));
-    expect(await screen.findByText(/^Deleted on /)).toBeTruthy();
-    expect((await readMeeting({ db: storySqlite(), meetingId: sync }))?.keepUntil).toBeNull();
+    const actions = container.querySelector<HTMLElement>('[data-meeting-actions]');
+    expect(actions).not.toBeNull();
+    screen.getByRole('button', { name: 'Copy as Markdown' });
+    screen.getByRole('button', { name: 'Prepare report' });
+    screen.getByRole('button', { name: 'Delete transcript' });
+    expect(container.querySelector('[data-meeting-side]')).toBeNull();
+    expect(screen.queryByText('Ask about this meeting')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByText('Retention')).toBeNull();
+    expect(screen.queryByText(/^Deleted on /)).toBeNull();
   });
 
   it('asks before it deletes, says what stays, then shows the page as deleted', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
-    await useAppStore.getState().viewMeeting({ meetingId: sync, now: NOW });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
@@ -287,7 +236,7 @@ describe('the Meetings page', () => {
   it('shows This meeting was deleted when another window deleted it and the window gets focus', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
-    await useAppStore.getState().viewMeeting({ meetingId: sync, now: NOW });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
     await screen.findByRole('tab', { name: 'Notes' });
 
@@ -297,22 +246,6 @@ describe('the Meetings page', () => {
     });
 
     expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
-  });
-
-  it('stacks the side column under the text below 720 and puts it beside from 720', async () => {
-    const sync = await openedId({ event: SYNC });
-    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
-    const observer = installResizeObserver();
-    await useAppStore.getState().viewMeeting({ meetingId: sync, now: NOW });
-    const { container } = render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
-    const page = container.querySelector('[data-meeting-page]');
-
-    observer.fire(719);
-    expect(page?.getAttribute('data-layout')).toBe('stacked');
-
-    observer.fire(720);
-    expect(page?.getAttribute('data-layout')).toBe('side');
   });
 });
 
@@ -337,7 +270,6 @@ describe('the meeting on the calendar card', () => {
 
     expect(await screen.findByText('2 notes')).toBeTruthy();
     screen.getByText('Transcript 40 min');
-    screen.getByText(/^Deleted on /);
   });
 
   it('opens the meeting page for the event from Open meeting', async () => {
@@ -391,7 +323,7 @@ describe('the marks on the week grid', () => {
       text: 'Ask Teo',
       now: NOW,
     });
-    await useAppStore.getState().loadMeetings({ now: NOW });
+    await useAppStore.getState().loadMeetings();
     const events = [SYNC, REVIEW];
     const model = calendarViewOf({
       events,
@@ -425,74 +357,7 @@ describe('the marks on the week grid', () => {
   });
 });
 
-describe('the sweep at boot', () => {
-  const Boot = () => {
-    useMeetingsSweep();
-    return null;
-  };
-
-  it('removes an old transcript with no meetings page open and warns a week before', async () => {
-    const old = await openedId({ event: SYNC });
-    await seedTranscript({ meetingId: old, endedDaysAgo: 120 });
-    const soon = await openedId({ event: REVIEW });
-    await seedTranscript({ meetingId: soon, endedDaysAgo: 86 });
-
-    render(<Boot />);
-
-    await waitFor(async () => {
-      expect(await readMeeting({ db: storySqlite(), meetingId: old })).toBeNull();
-    });
-    await waitFor(() =>
-      expect(
-        useAppStore
-          .getState()
-          .notifications.filter(
-            (notification) => notification.kind === 'meeting-transcript-expiring',
-          ),
-      ).toHaveLength(1),
-    );
-    expect(await readMeeting({ db: storySqlite(), meetingId: soon })).not.toBeNull();
-  });
-});
-
 describe('the Meetings group in Settings', () => {
-  it('says how many transcripts a lower retention removes before it applies, and only then deletes', async () => {
-    const old = await openedId({ event: SYNC });
-    await seedTranscript({ meetingId: old, endedDaysAgo: 40 });
-    const fresh = await openedId({ event: REVIEW });
-    await seedTranscript({ meetingId: fresh, endedDaysAgo: 3 });
-    render(<MeetingsBand />);
-    await waitFor(() => expect(useAppStore.getState().meetingsList?.length).toBe(2));
-
-    fireEvent.click(screen.getByRole('tab', { name: '30 days' }));
-
-    expect(
-      await screen.findByText(/Keeping transcripts for 30 days deletes 1 transcript now/),
-    ).toBeTruthy();
-    expect(await readMeeting({ db: storySqlite(), meetingId: old })).not.toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Delete transcripts' }));
-
-    await waitFor(async () => {
-      expect(await readMeeting({ db: storySqlite(), meetingId: old })).toBeNull();
-    });
-    expect(await readMeeting({ db: storySqlite(), meetingId: fresh })).not.toBeNull();
-  });
-
-  it('applies a lower retention at once when it removes nothing', async () => {
-    const fresh = await openedId({ event: REVIEW });
-    await seedTranscript({ meetingId: fresh, endedDaysAgo: 3 });
-    render(<MeetingsBand />);
-    await waitFor(() => expect(useAppStore.getState().meetingsList?.length).toBe(1));
-
-    fireEvent.click(screen.getByRole('tab', { name: '30 days' }));
-
-    await waitFor(() =>
-      expect(useAppStore.getState().settings['meetings.retentionDays']).toBe('30'),
-    );
-    expect(screen.queryByText(/deletes \d+ transcript/)).toBeNull();
-  });
-
   it('deletes every transcript after a confirm that names what stays', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 1 });

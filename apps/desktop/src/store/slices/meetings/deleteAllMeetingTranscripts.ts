@@ -6,28 +6,26 @@ import {
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 import { refreshMeetings } from './refreshMeetings';
-import { removeMeetings } from './removeMeetings';
-
-type Params = {
-  readonly now: number;
-};
 
 export const deleteAllMeetingTranscripts = ({ get }: SliceDeps) => {
-  return async ({ now }: Params): Promise<CommitResult<number>> => {
+  return async (): Promise<CommitResult<number>> => {
     const result = await commitAfterConfirm({
       get,
       failureTitle: "Couldn't delete the transcripts",
       target: {},
       step: async () => {
         const facts = await listMeetingTextFacts({ db: tauriDatabase });
-        return removeMeetings({
-          meetingIds: facts.filter((fact) => !fact.isLive).map((fact) => fact.meetingId),
-          remove: ({ meetingId }) => deleteMeetingIfIdle({ db: tauriDatabase, meetingId }),
-        });
+        let removed = 0;
+        for (const fact of facts.filter((entry) => !entry.isLive)) {
+          if (await deleteMeetingIfIdle({ db: tauriDatabase, meetingId: fact.meetingId })) {
+            removed += 1;
+          }
+        }
+        return removed;
       },
       commit: () => undefined,
     });
-    await refreshMeetings({ get, now });
+    await refreshMeetings({ get });
     return result;
   };
 };

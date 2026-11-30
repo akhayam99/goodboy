@@ -189,7 +189,7 @@ describe('runTranscribeAction', () => {
 
   it('opens the meeting page and the settings pane the chip named', async () => {
     await run({ action: { kind: 'open-meeting', meetingKey: 'meeting-1' } });
-    expect(mocks.open).toHaveBeenCalledWith({ meetingKey: 'meeting-1', now: 5_000 });
+    expect(mocks.open).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
     await run({ action: { kind: 'open-settings', pane: 'screenRecording' } });
     expect(mocks.openSettings).toHaveBeenCalledWith({ pane: 'screenRecording' });
   });

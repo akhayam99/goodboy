@@ -313,8 +313,6 @@ describe('m248 capture and meetings', () => {
       'title_snapshot',
       'start_at',
       'end_at',
-      'ask_can_read',
-      'keep_until',
       'created_at',
       'updated_at',
     ]);
@@ -512,13 +510,6 @@ describe('m248 capture and meetings', () => {
         db,
         table: 'meetings',
         row: meetingRow({ overrides: { id: 'mtg-bad', event_uid: '' } }),
-      }),
-    ).rejects.toThrow();
-    await expect(
-      insertRow({
-        db,
-        table: 'meetings',
-        row: meetingRow({ overrides: { id: 'mtg-flag', event_uid: 'x', ask_can_read: 2 } }),
       }),
     ).rejects.toThrow();
   });

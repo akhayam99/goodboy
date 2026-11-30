@@ -807,7 +807,7 @@ fn a_fake_capture_is_saved_to_the_database_and_the_typescript_query_reads_it_bac
     let facts = fixture.typescript_rows("listMeetingTextFacts", &[]);
     assert_eq!(facts[0][0], Value::Text(HARBORLINE.to_string()));
     assert_eq!(facts[0][1], Value::Integer(3));
-    assert_eq!(facts[0][4], Value::Integer(0));
+    assert_eq!(facts[0][3], Value::Integer(0));
     let saved = fixture.rows("SELECT id FROM meeting_captures", &[]);
     assert_eq!(
         engine.ended(),

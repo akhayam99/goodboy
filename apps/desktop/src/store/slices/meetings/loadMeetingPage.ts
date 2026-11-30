@@ -12,15 +12,13 @@ import { meetingStateOf } from '../../../features/meetings/meetingStateOf';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
 import { meetingsWrites } from './meetingsWrites';
-import { readRetentionDays } from './readRetentionDays';
 
 type Params = {
   readonly meetingId: MeetingId;
-  readonly now: number;
 };
 
 export const loadMeetingPage = ({ set, get }: SliceDeps) => {
-  return async ({ meetingId, now }: Params): Promise<void> => {
+  return async ({ meetingId }: Params): Promise<void> => {
     const claimed = meetingsWrites.loads.claim({ key: meetingsWrites.pageKey({ meetingId }) });
     const isShown = (): boolean => {
       const view = get().meetingsView;
@@ -28,7 +26,6 @@ export const loadMeetingPage = ({ set, get }: SliceDeps) => {
     };
     try {
       const db = tauriDatabase;
-      const retentionDays = await readRetentionDays({ get });
       const meeting = await readMeeting({ db, meetingId });
       if (meeting === null) {
         if (isShown()) {
@@ -52,8 +49,6 @@ export const loadMeetingPage = ({ set, get }: SliceDeps) => {
         noteCount: notes.length,
         fact: facts.find((fact) => fact.meetingId === meetingId) ?? null,
         hasReport: report !== null,
-        retentionDays,
-        now,
       });
       set({
         meetingPage: {

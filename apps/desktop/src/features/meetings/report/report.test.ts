@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  brandId,
-  type MeetingId,
-  type MeetingSpeaker,
-  type MeetingSpeakerId,
-  type MeetingTranscriptLine,
-} from '@goodboy/types';
-import { removeLineTargetsOf } from '../components/transcript/removeLineTargetsOf';
+import type { MeetingTranscriptLine } from '@goodboy/types';
 import { reportMergeOf } from './reportMergeOf';
 import { reportOutputOf } from './reportOutputOf';
 import { reportPartsOf } from './reportPartsOf';
@@ -167,35 +160,5 @@ describe('the prompt', () => {
   it('uses a fence longer than any backtick run in the transcript', () => {
     const message = reportUserMessageOf({ payload: 'close it ``` now' });
     expect(message).toContain('````text');
-  });
-});
-
-describe('removeLineTargetsOf', () => {
-  const speakers: ReadonlyArray<MeetingSpeaker> = [
-    {
-      id: brandId<MeetingSpeakerId>({ value: 'sp-1' }),
-      meetingId: brandId<MeetingId>({ value: 'm-1' }),
-      speakerKey: 'a',
-      name: 'Teo',
-      createdAt: 1,
-      updatedAt: 1,
-    },
-  ];
-
-  it('lists each speaker, the unlabelled call and the microphone with their line counts', () => {
-    const targets = removeLineTargetsOf({
-      speakers,
-      lines: [
-        lineOf({ index: 0, text: 'x', speakerKey: 'a' }),
-        lineOf({ index: 1, text: 'y', speakerKey: 'a' }),
-        lineOf({ index: 2, text: 'z' }),
-        lineOf({ index: 3, text: 'w', channel: 'mic' }),
-      ],
-    });
-    expect(targets.map((entry) => [entry.name, entry.lineCount, entry.target.kind])).toEqual([
-      ['Teo', 2, 'speaker'],
-      ['Call', 1, 'unlabelledCall'],
-      ['You', 1, 'mic'],
-    ]);
   });
 });
