@@ -10,7 +10,9 @@ fn clang_runtime_dir() -> Option<PathBuf> {
         return None;
     }
     let resource_dir = String::from_utf8(output.stdout).ok()?;
-    let dir = PathBuf::from(resource_dir.trim()).join("lib").join("darwin");
+    let dir = PathBuf::from(resource_dir.trim())
+        .join("lib")
+        .join("darwin");
     if !dir.join("libclang_rt.osx.a").is_file() {
         return None;
     }
