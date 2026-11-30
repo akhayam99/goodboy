@@ -628,8 +628,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   pressRow({
     id: 'lens.scripts',
     lands: async () => {
-      await terminalDocked();
-      expect(useAppStore.getState().drawer?.kind).toBe('terminal');
+      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('scripts'), WAIT);
     },
   }),
   pressRow({

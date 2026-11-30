@@ -1,7 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { leaveStudio } from '../../../store/slices/navigation/leaveStudio';
-import { openBranchTerminal } from '../../terminal/openBranchTerminal';
 import { toggleBrowserDock } from '../../browser/toggleBrowserDock';
 import { toggleTerminalDock } from '../../terminal/toggleTerminalDock';
 import type { ClusterPane } from './clusterPane';
@@ -23,10 +22,12 @@ export const togglePane = ({ sessionId, pane }: Params): void => {
       useAppStore.getState().toggleDrawer({ kind: 'monitoring', sessionId: null, payload: null });
       return;
     case 'scripts': {
-      if (useAppStore.getState().appStudio !== null) {
-        leaveStudio({ get: useAppStore.getState });
+      if (useAppStore.getState().appStudio === null) {
+        useAppStore.getState().toggleDrawer({ kind: 'scripts', sessionId, payload: null });
+        return;
       }
-      openBranchTerminal({ sessionId, mountPath: null });
+      leaveStudio({ get: useAppStore.getState });
+      useAppStore.getState().openDrawer({ kind: 'scripts', sessionId, payload: null });
       return;
     }
     default: {

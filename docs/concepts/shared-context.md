@@ -43,8 +43,10 @@ foot of the Overview keeps a field that opens it.
 - It reads the session record, the agents' reports, questions, runs, review
   comments, branch, pull request and the session worktrees, read only, and
   answers with chips that open what it names.
-- It keeps one thread per session (`chats.session_id`, m227), never shown in the
-  Chat list. Its spend is in [spend.md](spend.md#what-is-measured).
+- Its threads are Chat conversations tied to the session (`chats.session_id`,
+  m227), and the Chat list shows them with the workspace ones. Its spend is in
+  [spend.md](spend.md#what-is-measured).
 
-Three surfaces stay apart: **Chat** asks about the workspace code, **Ask** about
-one session, and an agent's chat gives that agent work.
+**Chat** and **Ask** share one conversation list: Ask in the panel asks about
+where you are (the session, or the workspace), Chat at full page about the
+workspace. An agent's chat gives that agent work.

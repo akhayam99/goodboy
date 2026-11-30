@@ -701,7 +701,7 @@ describe('moving across every place keeps one frame', () => {
 
     expect(studio()).toBeNull();
     expect(useAppStore.getState().currentSessionId).toBe(sessionId);
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expectHealthy();
   });
@@ -716,7 +716,7 @@ describe('moving across every place keeps one frame', () => {
     await press('lens.scripts');
 
     expect(studio()).toBeNull();
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expectHealthy();
   });

@@ -16,7 +16,7 @@ find the same text.
 - **Three surfaces, three jobs.** The top bar is now (what happens, where you are,
   what it costs); the places rail is access (New, Board, Tasks, Workflows, Chat,
   Connect, Impact, and Settings at the foot); the ⌘K palette is transit. The right
-  rail holds the tools (Terminal, Browser, Scripts, Ask, Monitor), which open in a
+  rail holds the tools (Terminal, Browser, Scripts, Ports, Ask), which open in a
   dock beside the page.
 - **One main slot.** The Board, a session, the New session draft and every studio
   are pages in it, one at a time. A studio draws over the page it replaces, and the

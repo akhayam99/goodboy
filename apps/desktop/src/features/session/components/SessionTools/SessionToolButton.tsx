@@ -54,6 +54,7 @@ export const SessionToolButton = ({
         <IconButton
           icon={tool.icon}
           label={label}
+          tooltip={`${label}. ${tool.meaning}`}
           shortcut={tool.shortcut}
           tooltipSide="left"
           size="md"
