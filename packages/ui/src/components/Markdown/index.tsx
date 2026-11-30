@@ -222,7 +222,7 @@ type RenderParams = {
 
 const listClass = (variant: MarkdownVariant, depth: number): string => {
   if (variant === 'preview') {
-    return 'flex flex-col gap-0.5 pl-4 marker:text-muted-foreground';
+    return 'flex flex-col gap-0.5 pl-5 marker:text-muted-foreground';
   }
   if (depth > 0) {
     return 'flex flex-col gap-1 pl-5 marker:text-faint-foreground';

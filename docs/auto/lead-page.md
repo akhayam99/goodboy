@@ -33,8 +33,15 @@ agent stream. The Lead is the header row, then a hairline, then each agent on on
   working, warning Needs you, danger Failed, faint Stopped and Queued);
 - the brief as title, cut at a word edge (`briefFitOf`, `useBriefFit`), whole on
   hover;
-- the state word unless done, then the clock while working or the agent's own
-  spend once settled, in tabular figures.
+- the state word unless done, then the clock while working, in tabular figures.
+  A settled row shows no cost: the total sits in the head
+  (`RunAgentsRailHead`).
+
+One row is one task. A task the Lead retried or handed to another agent is one
+row with the latest attempt's state: a settled failure that a later delegation
+replaced is left out (`leadTreeDelegationsOf`, `isAutoDelegationReplaced`), and a
+completed task is always kept. There are no rows for artifacts and none for notes
+the Lead has read.
 
 A child is indented under its parent with a faint 1px guide per level
 (`LeadTreeGuides`). A failed or stopped row is faint except its state word. State

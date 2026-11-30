@@ -48,9 +48,14 @@ draws the optional `OutcomeLine`, the text, then the chips with **+N** past 4.
 - `AssistantText` reads `parseOutcomeLine` from the raw text, before the
   markers are stripped, and passes a neutral `outcome` once the message is
   complete and revealed.
-- `AutoResultCard` and `DelegationResult` use the same pieces without the
-  message renderer: `OutcomeLine`, chips (`DelegationResultChips`, same budget)
-  and `ReadingNotes`, never a stack of rows.
+- `DelegationResult` uses the same pieces without the message renderer:
+  `OutcomeLine`, chips (`DelegationResultChips`, same budget) and `ReadingNotes`,
+  never a stack of rows.
+- A Lead message (`LeadVoiceContext`, set by `AgentDetailPane` for an Auto root)
+  draws as plain `text-ui` at the card's left edge with no outcome heading.
+- A bare `https://` address on a line of its own is a link when it is not an
+  attachment of the tool host, and an address inside a sentence is a link too,
+  without its trailing `.,;:)!?` (`parseInline`, `AttachmentMedia`).
 
 `TranscriptRows` groups its rows into one `<li data-turn>` per turn
 (`splitTurns`). The parent list owns the 32px turn gap and each turn list the

@@ -66,6 +66,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
                 delegations={batch.delegations}
                 agents={agents}
                 onOpenChild={openChild}
+                onOpenArtifact={openArtifact}
               />
             </AutoTurnCard>
           </AutoWorkTime>
@@ -94,7 +95,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
             },
           ];
     return [...lines, ...mountedLine, tail];
-  }, [view, agents, openChild, session]);
+  }, [view, agents, openChild, openArtifact, session]);
 
   const stop =
     view === null

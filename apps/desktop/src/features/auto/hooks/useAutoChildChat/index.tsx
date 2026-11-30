@@ -11,8 +11,7 @@ import { useExecutedRoutingOf } from '../../useExecutedRoutingOf';
 import { AutoChildBrief } from '../../child/AutoChildBrief';
 import { AutoChildEnd } from '../../child/AutoChildEnd';
 import { briefImagesOf } from '../../child/briefImagesOf';
-import { childWentInOf } from '../../child/childWentInOf';
-import { delegationAttemptsOf } from '../../tree/delegationAttemptsOf';
+import { childGivenOf } from '../../child/childGivenOf';
 
 type Params = {
   readonly session: Session;
@@ -50,7 +49,6 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
     }
     const isReplaced = isAutoDelegationReplaced({ delegation, delegations });
     const card = delegationCardOf({ delegation, childAgent: agent, isReplaced });
-    const record = delegationAttemptsOf({ agentId: agent.id, delegations });
     return {
       insertions: [
         {
@@ -60,9 +58,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
             <AutoChildBrief
               card={card}
               images={images}
-              wentIn={childWentInOf({ agentId: agent.id, delegations, launchSnapshots })}
-              attempts={record.attempts}
-              attemptsNote={record.lastNote}
+              given={childGivenOf({ agentId: agent.id, delegations, launchSnapshots })}
               routing={executedRoutingOf({
                 executed,
                 fallback: { provider: card.provider, model: card.model, effort: card.effort },

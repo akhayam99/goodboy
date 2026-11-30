@@ -35,7 +35,7 @@ const TREE: LeadTree = {
 };
 
 describe('leadTreeItemsOf', () => {
-  it('puts the permissions on the agent and its plan marker under it, before its notes', () => {
+  it('puts the permissions on the agent and draws no artifact row under it, before its notes', () => {
     const items = leadTreeItemsOf({
       tree: TREE,
       agentsById: new Map([[AGENT_ID, FACT]]),
@@ -55,15 +55,13 @@ describe('leadTreeItemsOf', () => {
           AGENT_ID,
           {
             permissions: [{ decision: 'allow', count: 1, tools: ['Grep'] }],
-            labelled: [{ id: 'mark:plan-1', artifactId: 'plan-1', label: 'Plan v7 approved' }],
           },
         ],
       ]),
     });
-    expect(items.map((item) => item.kind)).toEqual(['agent', 'mark', 'note']);
-    const [agent, mark] = items;
+    expect(items.map((item) => item.kind)).toEqual(['agent', 'note']);
+    const [agent] = items;
     expect(agent?.kind === 'agent' ? agent.permissions : []).toHaveLength(1);
-    expect(mark).toMatchObject({ kind: 'mark', depth: 1, label: 'Plan v7 approved' });
   });
 
   it('gives an agent with no marks no extra row', () => {

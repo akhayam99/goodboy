@@ -7,13 +7,8 @@ import { autoChildWordOf } from '../autoChildWordOf';
 import { routingWhyOf, type RoutingWhyModel } from '../child/routingWhyOf';
 import { autoSettledStateOf } from '../autoSettledStateOf';
 import { delegationResultOf, type DelegationResultView } from './delegationResultOf';
-import { recordField, textField } from './readJson';
+import { textField } from './readJson';
 import { settledStatusOf, type DelegationStatus } from './settledStatusOf';
-
-export type RoleKept = Readonly<{
-  fitLabel: string;
-  reason: string;
-}>;
 
 export type DelegationCardModel = Readonly<{
   delegationId: string;
@@ -27,10 +22,8 @@ export type DelegationCardModel = Readonly<{
   task: string | null;
   reason: string | null;
   roleReason: string | null;
-  roleKept: RoleKept | null;
   doneWhen: string | null;
   modelReason: string | null;
-  routingNote: string | null;
   routingWhy: RoutingWhyModel | null;
   stepWord: string | null;
   status: DelegationStatus;
@@ -111,31 +104,6 @@ const delegationStatusOf = ({ delegation, isReplaced }: StatusParams): Delegatio
   }
 };
 
-type NoteParams = {
-  readonly routing: unknown;
-  readonly modelLine: ModelLine | null;
-};
-
-const routingNoteOf = ({ routing, modelLine }: NoteParams): string | null => {
-  const proposal = textField({ source: routing, key: 'proposal' });
-  if (proposal !== 'adjusted' && proposal !== 'replaced') {
-    return null;
-  }
-  const requestedRouting = recordField({ source: routing, key: 'requested' });
-  const requested = modelLineOf({
-    provider: textField({ source: requestedRouting, key: 'provider' }),
-    model: textField({ source: requestedRouting, key: 'model' }),
-    effort: null,
-  });
-  const why = textField({ source: routing, key: 'reason' });
-  const asked =
-    requested === null
-      ? 'The Lead asked for another model'
-      : `The Lead asked for ${requested.name}`;
-  const used = modelLine === null ? 'the app chose' : `used ${modelLine.name}`;
-  return why === null ? `${asked}, ${used}.` : `${asked}, ${used}: ${why}`;
-};
-
 const STEP_WORDS: ReadonlyMap<string, string> = new Map([
   ['light', 'Light step'],
   ['standard', 'Standard step'],
@@ -148,19 +116,6 @@ type StepParams = {
 
 const stepWordOf = ({ request }: StepParams): string | null =>
   STEP_WORDS.get(textField({ source: request, key: 'difficulty' }) ?? '') ?? null;
-
-type RoleKeptParams = {
-  readonly request: unknown;
-};
-
-const roleKeptOf = ({ request }: RoleKeptParams): RoleKept | null => {
-  const fit = parseAutoDelegationRole({ role: textField({ source: request, key: 'roleFit' }) });
-  const reason = textField({ source: request, key: 'roleReason' });
-  if (fit === null || reason === null) {
-    return null;
-  }
-  return { fitLabel: AGENT_KIND_META[kindForRole({ role: fit })].noun, reason };
-};
 
 type Params = {
   readonly delegation: AutoDelegation;
@@ -192,10 +147,8 @@ export const delegationCardOf = ({
     task: textField({ source: delegation.request, key: 'task' }),
     reason: textField({ source: delegation.request, key: 'reason' }),
     roleReason: textField({ source: delegation.request, key: 'roleReason' }),
-    roleKept: roleKeptOf({ request: delegation.request }),
     doneWhen: textField({ source: delegation.request, key: 'doneWhen' }),
     modelReason: textField({ source: delegation.routing, key: 'reason' }),
-    routingNote: routingNoteOf({ routing: delegation.routing, modelLine }),
     routingWhy: routingWhyOf({ routing: delegation.routing }),
     stepWord: stepWordOf({ request: delegation.request }),
     status,

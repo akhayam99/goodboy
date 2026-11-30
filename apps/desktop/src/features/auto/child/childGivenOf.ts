@@ -1,5 +1,5 @@
 import type { AutoDelegation } from '@goodboy/db';
-import { launchSnapshotOf, type LaunchSnapshotItem } from '../chat/launchSnapshotOf';
+import { launchSnapshotOf, type GivenSnapshotItem } from '../chat/launchSnapshotOf';
 
 type Params = {
   readonly agentId: string;
@@ -7,11 +7,11 @@ type Params = {
   readonly launchSnapshots: Readonly<Record<string, unknown>>;
 };
 
-export const childWentInOf = ({
+export const childGivenOf = ({
   agentId,
   delegations,
   launchSnapshots,
-}: Params): ReadonlyArray<LaunchSnapshotItem> | null => {
+}: Params): ReadonlyArray<GivenSnapshotItem> | null => {
   const head = delegations
     .filter((candidate) => candidate.childAgentId === agentId)
     .reduce<AutoDelegation | null>(
