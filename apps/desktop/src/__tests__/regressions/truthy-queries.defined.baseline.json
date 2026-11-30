@@ -12,7 +12,6 @@
   "apps/desktop/src/__tests__/surfaces/tasks-issue-preservation.test.tsx": 15,
   "apps/desktop/src/__tests__/surfaces/worktree-preservation.test.tsx": 14,
   "apps/desktop/src/app/components/AppTopBar/index.test.tsx": 2,
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsTooltip.test.tsx": 8,
   "apps/desktop/src/app/components/AppTopBar/NowChip/counts.test.tsx": 1,
   "apps/desktop/src/app/components/AppTopBar/NowChip/index.test.tsx": 2,
   "apps/desktop/src/app/components/ArtifactReadingDrawer/index.test.tsx": 2,
