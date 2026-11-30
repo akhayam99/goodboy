@@ -12,16 +12,14 @@ describe('top bar cards scene', () => {
     expect(MOCK_SCENES['top-bar-cards']).toBe(U27_TOP_BAR_CARDS_SCENES['top-bar-cards']);
   });
 
-  it('opens the limits, usage and repository cards at once', () => {
+  it('opens the usage and repository cards at once', () => {
     const Scene = U27_TOP_BAR_CARDS_SCENES['top-bar-cards'];
     render(<Scene />);
 
     const cards = screen.getAllByTestId('fact-card');
-    expect(cards).toHaveLength(3);
-    expect(cards[0]?.textContent).toContain('Codex');
-    expect(cards[0]?.textContent).toContain('Weekly');
-    expect(cards[1]?.textContent).toContain('Spent');
-    expect(cards[2]?.textContent).toContain('payments-api');
-    expect(cards[2]?.textContent).toContain('3 behind');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.textContent).toContain('Spent');
+    expect(cards[1]?.textContent).toContain('payments-api');
+    expect(cards[1]?.textContent).toContain('3 behind');
   });
 });

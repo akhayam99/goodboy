@@ -8,14 +8,10 @@ import type {
   SessionViewPrefs,
   WorkspaceId,
 } from '@goodboy/types';
-import { spendFigures } from '../../../features/budget/spendFigures';
 import { attentionWordsOf } from '../../../features/session/session-stage';
 import { useAppStore } from '../../store';
 import { useProjectFilteredSessions } from '../sessionFilters/selectors';
 import { useProjectMountsForSessions } from '../project-mounts/useProjectMountsForSessions';
-import { useTelemetryForSessions } from '../sessions/selectors';
-import { useDormantSpend } from '../dormant-spend/selectors';
-import { spendSources } from '../../../shared/utils/spendSources';
 import { usePinnedSessionIds } from '../session-pins/selectors';
 import { withExemptSessions } from './filterSessionList';
 import { sortAndGroupSessions, type AttentionSinceBySession } from './sortAndGroupSessions';
@@ -218,40 +214,6 @@ export const useStageGroupedSessions = (
   }
   previousRef.current = grouped;
   return grouped;
-};
-
-export type WorkspaceRollup = {
-  readonly attentionCount: number;
-  readonly runningCount: number;
-  readonly todaySpend: number;
-};
-
-export const useWorkspaceRollup = (
-  workspaceId: WorkspaceId | null,
-  sessions: ReadonlyArray<Session>,
-): WorkspaceRollup => {
-  const { filteredSessions, infos } = useStageSources({
-    workspaceId,
-    sessions,
-    isFilterIgnored: true,
-  });
-  const sessionTelemetry = useTelemetryForSessions({ sessions });
-  const dormant = useDormantSpend();
-  return useMemo(() => {
-    const items = filteredSessions.flatMap((session) => {
-      const info = infos[session.id];
-      return info === undefined ? [] : [{ id: session.id, info }];
-    });
-    const records = spendSources({ sessions, telemetryMap: sessionTelemetry, dormant }).flatMap(
-      (source) => source.records,
-    );
-    const figures = spendFigures({ records, nowMs: Date.now(), sinceMs: null });
-    return {
-      attentionCount: attentionCountOf({ items }).count,
-      runningCount: items.filter(({ info }) => info.stage === 'running').length,
-      todaySpend: figures.today.usd,
-    };
-  }, [dormant, filteredSessions, infos, sessionTelemetry, sessions]);
 };
 
 export type WorkspaceAttention = AttentionCount & {

@@ -13,8 +13,6 @@ const HAND_BUILT_MENU_ROLE =
   /\srole=(?:["']|\{[^}\n]*?[?:]\s*["'])(?:menu|menuitem|menuitemradio|menuitemcheckbox)["']/;
 
 const ALLOWED: Readonly<Record<string, string>> = {
-  'app/components/ShellLeft/HelpMenu.tsx':
-    'help door menu: Guide, What is new, Keyboard shortcuts, Report a bug, rail chrome with no object',
   'features/branch/components/BranchHeader/BranchOverflow.tsx':
     'branch header menu: its entries come from the pull request and diff kinds of the registry',
   'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx':
