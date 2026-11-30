@@ -48,7 +48,8 @@ first. `hold` is the last block of its turn.
 
 - `retryOf` continues an agent that ended. With a `task` it is the same agent,
   role and worktree, the task briefed as **New instructions** (`prepareRetry`,
-  `resolveDelegateChild`). A role, title or mount on a retry is `spec_invalid`.
+  `resolveDelegateChild`). A title or mount on a retry is `spec_invalid`; a
+  role, a `publish` and `facts` on a retry are dropped, not refused.
 - `revises` asks the role that made an artifact for its next version (leave
   `role` out). `parseDelegateSpec` reads `{"artifactId","expectedRevision"}`, a
   bare id, the `revision` or `version` keys and a version as text ("v1"); none
@@ -120,7 +121,8 @@ stops `by: 'auto'`. A stop on an ended child answers `alreadyEnded`.
 - The same verb twice, or for a child already gone, is a no-op. An agent waiting
   to start or for an answer is `not_running`.
 
-An artifact can only be discarded. While Approve the plan is Ask and the plan
+An artifact can only be discarded, so a close of an artifact discards it whatever
+its `as` says. While Approve the plan is Ask and the plan
 waits for you, the ask is stored on the planner delegation
 (`request_json.planDiscardAsk`) and the dock reads **The Lead wants to drop plan
 vN** with **Drop plan vN** (`planDiscardAskOf`, `drop` on
@@ -181,8 +183,10 @@ that does not parse.
   streak is at its limit and the next row is a refusal, the tree blocks with
   that refusal's reason (`autoRefusedBlockText`), not the generic line, with
   **Retry** on the tail.
-- Every child refusal names the field or phrase to change ("facts" on a
-  reviewer, the matched command), so Auto fixes the spec in one try.
+- Every child refusal names the field or phrase to change (the matched
+  command), so Auto fixes the spec in one try. A combination that changes
+  nothing that runs is fixed by the app instead: `facts` on any role but a
+  scout, and a role, `publish` or `facts` on a retry, are dropped.
 - A row keeps the action, the code and the refused roles. While pending for the
   current generation it is `pendingRefusal`, said in the user voice on the tail
   (`refusalNoticeOf`, `AUTO_REFUSAL_USER_REASON`).
@@ -210,38 +214,29 @@ and age, questions waiting, the budget
 mounts as `id (project, branch)` (`buildMountsLine`). With no mount it says none
 is attached yet and that a writer is still delegated.
 
-### Only what changed
+### Every turn is whole
 
-`buildDeliveryParts` cuts a delivery into named parts, and the turn adds its
-own: the reply length, the models, the shared context, the notes and the marker
-protocol. One function decides what a Claude Lead turn carries
-(`leadDeliveryModeOf`, used by `planLeadTurn`):
+The Lead keeps no chat memory. No Lead turn resumes a provider session
+(`buildTurnSpawn` leaves the resume id out for the Lead), so each turn is a new
+session and carries everything it needs: the system prompt, the digest, the
+ledger, the budget, the mounts, the last
+`AUTO_LEAD_EXCHANGES` (3) exchanges and the delivery. `buildDeliveryParts` cuts
+the delivery into named parts and `joinDeliveryParts` joins them.
 
-| Turn                                                              | Carries                                                                                                                 |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| First turn of a session, or no delivery taken in this session yet | Everything                                                                                                              |
-| Resumed, the last delivery taken                                  | **ONLY WHAT CHANGED SINCE YOUR LAST MESSAGE**, the new results, questions, refusals and messages, and each changed part |
-| Over 55 minutes since the Lead's last turn, or another model      | A new session: **NEW SESSION**, then everything                                                                         |
-
-- A part comes again only when its text changed. In the ledger and the digest
-  only the changed lines come, each replacing the line with the same id; when a
-  line leaves the list, the whole list comes, marked **THE WHOLE LIST NOW**. A
-  part that became empty comes once, marked **NOW EMPTY**
-  (`leadDeliveryDeltaOf`, `LEAD_DELIVERY_MARK`).
-- A delivery counts as taken only when its turn ended with an answer and no
-  stream error (`settleLeadTurn`). A fallback retry carries the same delivery.
-  The model and the age come from the Lead's last turn that ended well
-  (`readAgentLastCleanTurn`). A failed turn keeps the last taken one, so the next
-  delivery carries again what the failed one did; the end of an older turn
-  changes nothing (`leadDeliveryMemory`).
-- A new session's id is written only once its first turn succeeded; a failure
-  keeps the old session.
-- What a session took lives in memory: after a restart, on another provider, or
-  for a stored delivery sent again, the turn carries everything.
+- An exchange is a message the user wrote and what the Lead answered to it,
+  read from the outbox and the Lead's stored replies (`leadExchangesOf`), each
+  cut at `AUTO_LEAD_EXCHANGE_CHARS`, `<<auto>>` blocks left out
+  (`leadExchangesBlockOf`). The messages of the delivery itself are not
+  repeated there.
+- A result line says what an agent reported cut at
+  `AUTO_DELIVERY_REPORT_CHARS` (400) and carries no cost. The report is whole
+  in the agent's own page.
+- A turn that failed changes nothing for the next one: there is no taken
+  delivery to keep.
 
 Undecided returns are listed under **WAITING FOR YOUR DECISION**
 ([returns.md](returns.md#auto-must-decide)). Each result carries its artifact
-text, cut when long, so a provider that does not resume still has its memory.
+text, cut when long.
 Each result line starts with the name on its card ("- Reviewer 2 (reviewer
 <agent id>, <delegation id>): completed"). The prompt tells Auto the user sees
 each result as a card, so it never repeats what an agent said and writes only

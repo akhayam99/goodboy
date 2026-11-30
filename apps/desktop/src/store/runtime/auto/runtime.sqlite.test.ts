@@ -176,16 +176,18 @@ describe('the whole round trip of a delegation', () => {
       index: 0,
       text: `Cannot build.\n<<step-done id="${first.childAgentId}" status="blocked">>`,
     });
-    expect(world.state.ports.autoTurns[1]?.text).toContain(': blocked, needs_user');
+    expect(world.state.ports.autoTurns).toHaveLength(1);
     await childTurnEnds({ world, index: 1, text: 'I think that is done, trust me.' });
-    await autoTurnEnds({ world });
+    expect(world.state.ports.autoTurns).toHaveLength(1);
     await childTurnEnds({ world, index: 2, text: 'It really is done.' });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
     await autoTurnEnds({ world });
 
     const text = world.state.ports.autoTurns
-      .slice(2)
+      .slice(1)
       .map((turn) => turn.text)
       .join('\n');
+    expect(text).toContain(': blocked, needs_user');
     expect(text).toContain('WAITING FOR YOUR DECISION');
     expect(text).toContain(': failed, no_closing_envelope');
     expect(text).toContain('it did not close its work with the closing line');

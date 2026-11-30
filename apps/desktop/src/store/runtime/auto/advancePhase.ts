@@ -7,6 +7,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
 import { queuedStartableOf } from './slots/queuedStartableOf';
 import { readFreeSlots } from './slots/readFreeSlots';
 import { readLiveDelegationIds } from './slots/readLiveDelegationIds';
@@ -116,9 +117,12 @@ export const advancePhase = async ({ ctx, treeId }: AdvancePhaseParams): Promise
   }
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId });
   const all = await listAutoDelegations({ db: ctx.db, treeId });
-  const pending = (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
-    (row) => row.generation === tree.generation,
-  );
+  const pending = rowsOfSettledStep({
+    pending: (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
+      (row) => row.generation === tree.generation,
+    ),
+    isRunning: isStepRunning({ open }),
+  });
   const target = targetPhaseOf({
     tree,
     openCount: open.length,

@@ -21,13 +21,12 @@ describe('the delegate rules and the model', () => {
 
     expect(prompt).toContain('a difficulty and a done-when line');
     expect(prompt).toContain('light, standard or heavy');
-    expect(prompt).toContain("Pick each child's model from the models list");
-    expect(prompt).toContain('"modelReason"');
-    expect(prompt).toContain('Goodboy checks every pick');
-    expect(prompt).not.toContain('never name a model or an effort');
+    expect(prompt).toContain('never write a provider, a model, an effort or a model reason');
+    expect(prompt).not.toContain("Pick each child's model from the models list");
+    expect(prompt).not.toContain('copy "provider"');
   });
 
-  it('shows the picked model on the delegate example', () => {
+  it('gives a difficulty and no model on the delegate example', () => {
     const delegate = parseAutoBlock({ text: AUTO_DELEGATE_EXAMPLE });
     if (delegate.kind !== 'block' || delegate.block.action !== 'delegate') {
       throw new Error('expected a delegate block');
@@ -37,10 +36,30 @@ describe('the delegate rules and the model', () => {
     expect(spec.kind).toBe('ok');
     if (spec.kind === 'ok') {
       expect(spec.children[0]).toMatchObject({ difficulty: 'light' });
-      expect(spec.children[0]?.provider).not.toBeNull();
-      expect(spec.children[0]?.model).not.toBeNull();
+      expect(spec.children[0]?.provider).toBeNull();
+      expect(spec.children[0]?.model).toBeNull();
+      expect(spec.children[0]?.effort).toBeNull();
     }
-    expect(AUTO_DELEGATE_EXAMPLE).toContain('"modelReason":');
+    expect(AUTO_DELEGATE_EXAMPLE).not.toContain('"modelReason":');
+  });
+
+  it('carries the flow rules of the orchestrator and the one line of a decide turn', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('FLOW RULES');
+    expect(prompt).toContain('soft cap');
+    expect(prompt).toContain('A located fix skips the search');
+    expect(prompt).toContain('Never reopen work a finished agent already covers');
+    expect(prompt).toContain('One review or test pass per implementation');
+    expect(prompt).toContain('You hear back once per step');
+    expect(prompt).toContain('is one line of at most 120 characters');
+  });
+
+  it('says every message is whole and keeps no earlier turn', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('the last three exchanges with the user');
+    expect(prompt).toContain('you keep no earlier turn');
   });
 });
 

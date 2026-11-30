@@ -363,7 +363,6 @@ export const deliverNext = async ({
       deliveryId: primary.id,
       rowIds: rows.map((row) => String(row.id)),
       text,
-      ...(parts !== null && { parts }),
       images: userImagesOf({ rows }),
       permissionOnceAllows: userOnceAllowsOf({ rows }),
       onEnded,

@@ -244,11 +244,7 @@ describe('parsing the spec of an agent delegate call', () => {
   });
 
   it('refuses a retry that also sets what the earlier work already fixed', () => {
-    for (const extra of [
-      { role: 'scout' },
-      { mount: 'mount-harborline' },
-      { replaces: 'delegation-acme-1' },
-    ]) {
+    for (const extra of [{ mount: 'mount-harborline' }, { replaces: 'delegation-acme-1' }]) {
       const outcome = parseDelegateSpec({
         text: spec([{ retryOf: 'delegation-scout-1', reason: 'again', ...extra }]),
       });
@@ -270,10 +266,33 @@ describe('parsing the spec of an agent delegate call', () => {
       children: [{ retryOf: 'delegation-scout-1', role: null, task: 'Also read notify-relay.' }],
     });
     expect(plain.kind === 'ok' && told.kind === 'ok' && plain.hash !== told.hash).toBe(true);
-    const withRole = parseDelegateSpec({
-      text: spec([{ retryOf: 'delegation-scout-1', reason: 'go on', task: 'x', role: 'scout' }]),
+    const withMount = parseDelegateSpec({
+      text: spec([{ retryOf: 'delegation-scout-1', reason: 'go on', task: 'x', mount: 'm1' }]),
     });
-    expect(withRole).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    expect(withMount).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+  });
+
+  it('drops a role, a publish and facts on a retry instead of refusing it', () => {
+    const plain = parseDelegateSpec({
+      text: spec([{ retryOf: 'delegation-a', reason: 'again', task: 'x' }]),
+    });
+    const extras = parseDelegateSpec({
+      text: spec([
+        {
+          retryOf: 'delegation-a',
+          reason: 'again',
+          task: 'x',
+          role: 'implementer',
+          publish: 'push',
+          facts: ['m1'],
+        },
+      ]),
+    });
+    expect(extras).toMatchObject({
+      kind: 'ok',
+      children: [{ retryOf: 'delegation-a', role: null, publish: null, facts: [] }],
+    });
+    expect(plain.kind === 'ok' && extras.kind === 'ok' && plain.hash === extras.hash).toBe(true);
   });
 
   it('needs a reason on a retry and hashes it apart from the work it repeats', () => {
@@ -316,16 +335,12 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(word.kind === 'ok' && none.kind === 'ok' && word.hash !== none.hash).toBe(true);
   });
 
-  it('refuses a publish that is not push or force, and a retry that sets one', () => {
+  it('refuses a publish that is not push or force', () => {
     const base = { role: 'implementer', task: 'fix ledger-core', reason: 'a code change' };
     for (const publish of ['merge', { mode: 'delete' }, 7]) {
       const outcome = parseDelegateSpec({ text: spec([{ ...base, publish }]) });
       expect(outcome).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
     }
-    const retry = parseDelegateSpec({
-      text: spec([{ retryOf: 'delegation-a', reason: 'again', publish: 'push' }]),
-    });
-    expect(retry).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
   });
 
   it('reads the decisions a child needs and leaves the hash of a spec without them alone', () => {

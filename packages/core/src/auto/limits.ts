@@ -8,8 +8,6 @@ export const AUTO_CHILD_IDLE_MINUTES = 30;
 
 export const AUTO_STALE_DECIDE_MS = 10 * 60 * 1000;
 
-export const AUTO_BATCH_MIN_CHILDREN = 1;
-
 export const AUTO_TREE_DEPTH = 2;
 
 export const AUTO_SUBSTEPS_PER_PARENT = 2;
@@ -48,7 +46,13 @@ export const AUTO_DIGEST_SETTLED_MAX = 12;
 
 export const AUTO_DIGEST_TASK_CHARS = 160;
 
-export const AUTO_LEAD_FRESH_GAP_MS = 55 * 60_000;
+export const AUTO_DELIVERY_REPORT_CHARS = 400;
+
+export const AUTO_DELIVERY_REPORT_TAIL_CHARS = 120;
+
+export const AUTO_LEAD_EXCHANGES = 3;
+
+export const AUTO_LEAD_EXCHANGE_CHARS = 1_500;
 
 export const AUTO_REVISE_ASK_CHARS = 240;
 

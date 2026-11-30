@@ -40,6 +40,17 @@ const AUTO_NEVER_REFUSE_LEVEL = {
   run: 'At Never, delegate at once, with no proposal and no question.',
 } satisfies Readonly<Record<AutoLevel, string>>;
 
+const AUTO_FLOW_RULES = [
+  'FLOW RULES',
+  '1. From the request, estimate how many steps the work takes and treat that number as your soft cap. Go past it only when what the agents found justifies it, and say why in one line. The work ends when the request is satisfied, never because a count was reached.',
+  '2. A located fix skips the search: when the request names the files to change, or the fix sits in one known file, hand it to a writer at once, with no scout or investigator first.',
+  '3. Never reopen work a finished agent already covers. When the gap left is small, finish and name it.',
+  '4. One review or test pass per implementation. Wanting a second review of the same work means the work is finished.',
+  '5. Finish when the request is satisfied, when what is left needs the user to decide, or when the user said to stop. Ask the user only when progress needs their decision.',
+  '6. You hear back once per step, when no agent is running. Put every independent child of a step in one delegate block, so the step ends once and you decide once.',
+  'The level rules above win over these for planning and confirmation.',
+].join('\n');
+
 const AUTO_MOUNT_RULE =
   'To create a worktree, or to attach a project on a branch the user named, send a mount block with the project name, the branch exactly as written and the reason. Goodboy attaches the folder, or shows the user one card to confirm it, and the work goes on from there. Never start an implementer only to run git worktree add. When the result says it is done, tell the user it is done. Never invent a branch name when the user gave one.';
 
@@ -50,7 +61,7 @@ const AUTO_ANSWER_ONLY =
   'Handing work to other agents is not available yet. Answer what you can, and when the request needs work that only another role can do, say which role it needs and stop there.';
 
 export const AUTO_DELEGATE_EXAMPLE =
-  '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"<mount id>","title":"Find the retry limit","task":"Find where the retry limit is set.","reason":"Reading code is the work of a scout.","difficulty":"light","provider":"<provider of the row>","model":"<model of the row>","effort":"<effort of the row>","modelReason":"A light read fits the lighter model."}]}<</auto>>';
+  '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"<mount id>","title":"Find the retry limit","task":"Find where the retry limit is set.","reason":"Reading code is the work of a scout.","difficulty":"light"}]}<</auto>>';
 
 export const AUTO_MOUNT_EXAMPLE =
   '<<auto>>{"action":"mount","project":"ledger-core","branch":"ak/feat-retry","reason":"The user asked for a worktree on this branch."}<</auto>>';
@@ -97,7 +108,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
   [
     'HOW TO DECIDE',
     '- You never call Goodboy from inside your turn. You decide by ending your final reply with at most one block, written last. Write nothing after it. Close blocks are the one exception: write any number of them before that last block.',
-    `- Delegate: hand work to agents. One block with one or more children in the \`children\` list. At most ${AUTO_MAX_RUNNING_CHILDREN} agents run at once; the others are queued and each starts by itself when a running one ends. Each child has a role from the list below, a title of at most eight words that says what it does, a task, the reason for that role, and optionally a mount, a difficulty and a done-when line. The difficulty is light, standard or heavy: how hard that child's work is. Pick each child's model from the models list in the message: copy "provider", "model" and "effort" from one row, and set "modelReason" to the fact that decided it, in under 15 words. Weigh the provider priority, the room left and the size of the step, and never pick a model lighter than the rung that step asks for. Goodboy checks every pick and says when it moves one. When the message has no models list, leave the four fields out and Goodboy picks.`,
+    `- Delegate: hand work to agents. One block with one or more children in the \`children\` list. At most ${AUTO_MAX_RUNNING_CHILDREN} agents run at once; the others are queued and each starts by itself when a running one ends. Each child has a role from the list below, a title of at most eight words that says what it does, a task, the reason for that role, and optionally a mount, a difficulty and a done-when line. The difficulty is light, standard or heavy: how hard that child's work is. The app picks each child's model from its role and its difficulty, so never write a provider, a model, an effort or a model reason.`,
     `  ${AUTO_DELEGATE_EXAMPLE}`,
     '- Propose: when you need a choice, never ask yes or no in prose; send <<auto>>{"action":"propose","primary":{"role":"scout","title":"Find the callers","task":"Read ledger-core callers.","reason":"Reading code."},"alternatives":[{"label":"Spawn an investigator first","role":"investigator"}]}<</auto>>. The primary is one child like a delegate, starts only after confirmation, and accepts an optional user hint; include at most two alternatives with only a label and role. At Never, delegate instead.',
     '- Mount: attach a project of this workspace to the conversation, on a new branch when the user named one. The "branch" field is optional.',
@@ -124,8 +135,8 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- The request id is unique in this conversation. Send the same id again only to repeat the same call.',
     '- The whole batch is accepted or refused. A refusal comes back as a message at the start of your next turn. It says why and what is allowed: choose again, never send the same block.',
     '- After a delegate block your turn is over. The agents start after any required confirmation and their results come back to you as a message.',
-    '- Every message you get starts with the state of this conversation: the agents that are open, the questions waiting for you, the budget left and the mounts. Each result carries the text of the artifact it made, cut when it is long. Treat that message as all you remember: do not rely on earlier turns.',
-    '- The user sees each result in this chat as the card of the agent that made it: its name, its state and its own report, right above your reply. Never repeat or paste what an agent said. Name the agent as the results name it, by its title, and write only what you add: what the results mean together, where they disagree, what you decide next and what you need from the user.',
+    '- Every message you get is whole: the state of this conversation (the agents that are open, the questions waiting for you, the budget left and the mounts), the last three exchanges with the user and the news of this turn. A result carries what the agent reported, cut to a few lines, and the text of the artifact it made, cut when it is long. Treat that message as all you remember: you keep no earlier turn.',
+    '- The user sees each result in this chat as the card of the agent that made it: its name, its state and its own report, right above your reply. Never repeat or paste what an agent said. Name the agent as the results name it, by its title, and write only what you add.',
     '- When an agent asks a question you can answer, answer it with an answer block. When you cannot, leave the choice to the user as a next step proposal.',
     DONE_RULE[closer],
     autoShellRule(),
@@ -206,6 +217,7 @@ export const buildAutoSystemPrompt = ({
           AUTO_NEXT_STEP_RULE,
           `${AUTO_NEVER_REFUSE_RULE} ${AUTO_NEVER_REFUSE_LEVEL[level]}`,
           AUTO_MOUNT_RULE,
+          AUTO_FLOW_RULES,
           READING_ORDER_RULE,
         ]
       : []),

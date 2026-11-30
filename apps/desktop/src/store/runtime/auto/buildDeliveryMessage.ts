@@ -1,4 +1,5 @@
 import {
+  AUTO_LEAD_EXCHANGES,
   AUTO_TURN_CEILING_USD,
   buildArtifactBodiesBlock,
   buildArtifactLedgerBlock,
@@ -7,6 +8,7 @@ import {
   buildStateDigest,
   isResultsPayload,
   isUserPayload,
+  leadExchangesBlockOf,
   parseSubstepNeeds,
   storedResultOf,
   substepLinkOf,
@@ -15,17 +17,20 @@ import {
   type DeliveryArtifactBody,
   type DigestDelegation,
   type LeadDeliveryPart,
+  type LeadExchange,
   type PickableMount,
 } from '@goodboy/core/auto';
 import {
   listAutoArtifactLedger,
   listAutoAttemptsOfDelegation,
   listAutoDelegations,
+  listAutoOutbox,
   type AutoDelegation,
   type AutoOutboxRow,
   type AutoTree,
   type Database,
 } from '@goodboy/db';
+import type { AgentId } from '@goodboy/types';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
@@ -164,6 +169,78 @@ const artifactBodies = async ({
   });
 };
 
+type RunTextRow = {
+  readonly run_id: string;
+  readonly delta: string | null;
+};
+
+type RepliesParams = {
+  readonly db: Database;
+  readonly agentId: AgentId;
+  readonly runIds: ReadonlyArray<string>;
+};
+
+const repliesOfRuns = async ({
+  db,
+  agentId,
+  runIds,
+}: RepliesParams): Promise<ReadonlyMap<string, string>> => {
+  const texts = new Map<string, string>();
+  if (runIds.length === 0) {
+    return texts;
+  }
+  const rows = await db.select<RunTextRow>(
+    `SELECT json_extract(payload, '$.runId') AS run_id, json_extract(payload, '$.delta') AS delta
+     FROM turn_events
+     WHERE agent_id = ? AND json_extract(payload, '$.kind') = 'assistant_text'
+       AND json_extract(payload, '$.runId') IN (${runIds.map(() => '?').join(', ')})
+     ORDER BY created_at ASC, rowid ASC`,
+    [agentId, ...runIds],
+  );
+  for (const row of rows) {
+    texts.set(row.run_id, `${texts.get(row.run_id) ?? ''}${row.delta ?? ''}`);
+  }
+  return texts;
+};
+
+type ExchangesParams = {
+  readonly db: Database;
+  readonly tree: AutoTree;
+  readonly rows: ReadonlyArray<AutoOutboxRow>;
+};
+
+const leadExchangesOf = async ({
+  db,
+  tree,
+  rows,
+}: ExchangesParams): Promise<ReadonlyArray<LeadExchange>> => {
+  const current = new Set(rows.map((row) => String(row.id)));
+  const earlier = await listAutoOutbox({
+    db,
+    treeId: tree.id,
+    states: ['accepted'],
+    kinds: ['user'],
+  });
+  const asked = earlier
+    .filter((row) => !current.has(String(row.id)) && isUserPayload(row.payload))
+    .slice(-AUTO_LEAD_EXCHANGES);
+  const replies = await repliesOfRuns({
+    db,
+    agentId: tree.rootAgentId,
+    runIds: asked.flatMap((row) => (row.acceptedRunId === null ? [] : [row.acceptedRunId])),
+  });
+  return asked.flatMap((row): ReadonlyArray<LeadExchange> =>
+    isUserPayload(row.payload)
+      ? [
+          {
+            user: row.payload.text,
+            reply: row.acceptedRunId === null ? null : (replies.get(row.acceptedRunId) ?? null),
+          },
+        ]
+      : [],
+  );
+};
+
 type CurrentChangeParams = {
   readonly payload: unknown;
   readonly entries: ReadonlyArray<AutoLedgerEntry>;
@@ -198,8 +275,10 @@ export const buildDeliveryMessage = async ({
   const digest = await digestDelegations({ db, delegations, nowMs });
   const bodies = await artifactBodies({ db, tree, rows });
   const waiting = await waitingReturnsOf({ db, tree });
+  const exchanges = await leadExchangesOf({ db, tree, rows });
   return buildDeliveryParts({
     waiting,
+    exchangesBlock: leadExchangesBlockOf({ exchanges }),
     ledgerBlock: buildArtifactLedgerBlock({ entries, nowMs, generation: tree.generation }),
     budgetLine: budget === null ? '' : budget.promptLine,
     mountsLine: buildMountsLine({ mounts }),

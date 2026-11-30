@@ -339,12 +339,21 @@ describe('refusing a retry that cannot repeat the work', () => {
     expect(outcome).toMatchObject({ kind: 'refused', refusal: { code: 'retry_unavailable' } });
   });
 
-  it('refuses a retry that also names a role or a task of its own', async () => {
+  it('refuses a retry that also names a mount of its own', async () => {
+    const world = await failedChild();
+
+    const outcome = await retry(world, { mount: 'mount-other', task: 'something else' });
+
+    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
+  });
+
+  it('keeps the role of the earlier attempt when a retry names another one', async () => {
     const world = await failedChild();
 
     const outcome = await retry(world, { role: 'tester', task: 'something else' });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(await retryDelegation(world)).toMatchObject({ role: 'implementer' });
   });
 
   it('refuses when the mount of the earlier attempt moved or is gone', async () => {

@@ -169,7 +169,7 @@ request number).
   `limits.ts`. A read slower than `AUTO_FACTS_FETCH_MS` (30 s) is cut and
   marked, and a late answer is dropped.
 - An unknown mount id refuses `mount_missing`; `facts` on any role but a scout is
-  `spec_invalid`.
+  dropped.
 - The ids live in `request_json.facts`, so a retry reads the facts again. They
   are the state at that moment, never a live view. The scout argv does not
   change.

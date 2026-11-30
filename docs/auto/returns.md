@@ -53,13 +53,17 @@ request (the first line after the closing, else the last line before it).
 - A return is not a question: a reply that returns drops its blocking question,
   so the attempt settles instead of pausing.
 
-## Auto is woken at once
+## Auto is woken once a step
 
-A return never waits for its batch. `joinReady` settles it and writes its own
-`results` row (`return:<generation>:<delegation>`, `returnOf` in the payload) in
-one transaction with the owner and generation guard; the batch row later leaves
-it out. A pending results row moves a waiting tree to merging, so Auto hears it
-while siblings run. Returns landing during Auto's turn reach it together next.
+A return never waits for its batch to be written. `joinReady` settles it and
+writes its own `results` row (`return:<generation>:<delegation>`, `returnOf` in
+the payload) in one transaction with the owner and generation guard; the batch
+row later leaves it out. The card of the agent shows the return at once, but the
+Lead is not woken while a sibling is starting or running: a `results` row waits
+(`rowsOfSettledStep`, read by `advancePhase` and `settleAutoTurn`) and the whole
+step reaches the Lead in one turn when the last sibling ends. A question, a
+user message and a failure still wake it at once, and the turn then carries the
+waiting results. Returns landing during Auto's turn reach it together next.
 
 - A return for an old generation is dropped.
 - A return while the tree is stopped, paused or finished stays pending and is
