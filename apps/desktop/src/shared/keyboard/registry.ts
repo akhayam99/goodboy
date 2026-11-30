@@ -4,6 +4,7 @@ import { NAMES } from '../utils/names';
 import { BROWSER_SHORTCUTS } from './browserShortcuts';
 import { codeGlyph } from './codeGlyph';
 import { PAGE_SHORTCUTS } from './pageShortcuts';
+import { PLACE_SHORTCUTS } from './placeShortcuts';
 import type { ShortcutScope } from './shortcutScopes';
 import { WINDOW_SHORTCUTS } from './windowShortcuts';
 import { overrideState } from './overrides/overrideState';
@@ -22,7 +23,7 @@ export type ShortcutGroup =
   | 'diff'
   | 'window';
 
-export type ShortcutFamily = 'workspace-digit' | 'terminal-tab-digit';
+export type ShortcutFamily = 'workspace-digit' | 'terminal-tab-digit' | 'place-digit';
 
 export type ShortcutEntry = {
   readonly combo: string;
@@ -157,6 +158,7 @@ export const SHORTCUTS = {
 
   'nav.back': { combo: 'cmd+BracketLeft', label: 'Back', plane: 'app', group: 'navigate' },
   'nav.forward': { combo: 'cmd+BracketRight', label: 'Forward', plane: 'app', group: 'navigate' },
+  ...PLACE_SHORTCUTS,
   'nav.up': {
     combo: 'cmd+ArrowUp',
     label: 'Up one level',
@@ -816,11 +818,6 @@ export const TERMINAL_TAB_IDS = [
   'terminal.tab8',
   'terminal.tab9',
 ] as const satisfies ReadonlyArray<ShortcutId>;
-
-export const SHORTCUT_FAMILY_LABEL: Readonly<Record<ShortcutFamily, string>> = {
-  'workspace-digit': 'Go to workspace 1 to 9',
-  'terminal-tab-digit': 'Go to terminal tab 1 to 9',
-};
 
 const PUNCTUATION: Record<string, string> = {
   Comma: ',',
