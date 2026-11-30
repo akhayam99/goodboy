@@ -98,11 +98,11 @@ describe('the secondary Guide scenes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Commits' })).toBeDefined();
   });
 
-  it('u26s-guide-monitoring opens the new Monitoring chapter', async () => {
+  it('u26s-guide-monitoring opens the new Ports chapter', async () => {
     await mount({ id: 'u26s-guide-monitoring' });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Monitoring' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Open Monitoring' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ports' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Open Ports' })).toBeDefined();
   });
 
   it.each(SCENE_IDS)('%s has no accessibility violation once drawn', async (id) => {

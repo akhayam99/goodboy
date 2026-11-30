@@ -340,7 +340,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'monitoring',
-    region: 'Monitoring',
+    region: 'Ports',
     seed: seedSession,
     drawer: { kind: 'monitoring', sessionId: null, payload: null },
   },

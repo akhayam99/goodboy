@@ -165,16 +165,13 @@ describe('SettingsSearchResults', () => {
     expect(settingsFocus()).toEqual({ scope: 'workspace', section: 'models' });
   });
 
-  it.each(['Providers', 'integrations'])(
-    'finds Go to Connections under the old name %s',
-    (query) => {
-      mount({ query });
+  it.each(['Providers', 'integrations'])('finds Go to Accounts under the old name %s', (query) => {
+    mount({ query });
 
-      fireEvent.click(within(results()).getByRole('option', { name: 'Go to Connections' }));
+    fireEvent.click(within(results()).getByRole('option', { name: 'Go to Accounts' }));
 
-      expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
-    },
-  );
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
+  });
 
   it('says so when nothing matches and points to the palette for actions', () => {
     mount({ query: 'zzz' });

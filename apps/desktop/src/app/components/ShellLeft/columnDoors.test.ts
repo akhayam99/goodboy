@@ -23,7 +23,7 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the seven places, no tool, no Monitoring and no Work door', () => {
+  it('lists the seven places, no tool, no Ports and no Work door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
       'Home',
       'Board',
@@ -31,7 +31,7 @@ describe('the column doors', () => {
       'Workflows',
       'Chat',
       'Calendar',
-      'Connections',
+      'Accounts',
       'Impact',
     ]);
   });
@@ -43,17 +43,8 @@ describe('the column doors', () => {
     expect(COLUMN_DOORS.at(-1)?.id).toBe('impact');
   });
 
-  it('gives Connections the short rail word Connect and keeps every other word the label', () => {
-    expect(COLUMN_DOORS.map((entry) => entry.word ?? entry.label)).toEqual([
-      'Home',
-      'Board',
-      'Tasks',
-      'Workflows',
-      'Chat',
-      'Calendar',
-      'Connect',
-      'Impact',
-    ]);
+  it('draws the full name on every door, with no short rail word', () => {
+    expect(COLUMN_DOORS.every((entry) => !('word' in entry))).toBe(true);
   });
 
   it('puts Calendar between Chat and Connections with its own glyph and no mark', () => {

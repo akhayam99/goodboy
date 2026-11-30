@@ -61,7 +61,7 @@ type MountParams = {
 const mountThread = async ({ threadId, replyOnly }: MountParams): Promise<void> => {
   seedResolveScene({ expandedThreadId: threadId, replyOnly });
   render(page());
-  await screen.findByRole('navigation', { name: 'Comments' });
+  await screen.findByRole('navigation', { name: 'Review' });
   if (threadId !== null) {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="review-comment-drawer"]')).not.toBeNull(),
@@ -73,7 +73,7 @@ const threadIds = async (): Promise<ReadonlyArray<string>> => {
   await mountThread({ threadId: null });
   const ids = Array.from(
     screen
-      .getByRole('navigation', { name: 'Comments' })
+      .getByRole('navigation', { name: 'Review' })
       .querySelectorAll<HTMLElement>('button[data-thread-id]'),
   ).flatMap((row) => (row.dataset.threadId === undefined ? [] : [row.dataset.threadId]));
   cleanup();

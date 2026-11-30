@@ -171,18 +171,18 @@ describe('HelpStudio on the Guide', () => {
     fireEvent.click(chapterButton('Providers and limits'));
     fireEvent.click(
       within(page('Providers and limits')).getByRole('button', {
-        name: 'Open Connections',
+        name: 'Open Accounts',
       }),
     );
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });
 
-  it('opens Monitoring and Impact, Spend from their chapters', () => {
+  it('opens Ports and Impact, Spend from their chapters', () => {
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
-    fireEvent.click(chapterButton('Monitoring'));
-    fireEvent.click(within(page('Monitoring')).getByRole('button', { name: 'Open Monitoring' }));
+    fireEvent.click(chapterButton('Ports'));
+    fireEvent.click(within(page('Ports')).getByRole('button', { name: 'Open Ports' }));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
 
     fireEvent.click(chapterButton('Providers and limits'));
@@ -294,7 +294,7 @@ describe('HelpStudio on the Guide', () => {
     unmount();
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Monitoring' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ports' })).toBeDefined();
   });
 
   it('puts Back to app in the band of the chapter detail beside the rail, and no Close', () => {

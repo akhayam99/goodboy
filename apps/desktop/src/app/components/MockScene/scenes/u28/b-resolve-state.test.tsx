@@ -53,8 +53,7 @@ const show = ({ name }: Params) => {
   );
 };
 
-const list = async (): Promise<HTMLElement> =>
-  screen.findByRole('navigation', { name: 'Comments' });
+const list = async (): Promise<HTMLElement> => screen.findByRole('navigation', { name: 'Review' });
 
 const rowLines = (container: HTMLElement): ReadonlyArray<string> =>
   Array.from(container.querySelectorAll('[data-row-fix]')).map((line) => line.textContent ?? '');

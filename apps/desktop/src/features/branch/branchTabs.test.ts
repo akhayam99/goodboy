@@ -61,7 +61,7 @@ const PR_STATES: ReadonlyArray<PullRequestStateKind> = [
   'closed',
 ];
 
-const ALL_SIX: ReadonlyArray<BranchTab> = ['pr', 'files', 'commits', 'checks', 'work', 'comments'];
+const ALL_SIX: ReadonlyArray<BranchTab> = ['pr', 'files', 'comments', 'checks', 'commits', 'work'];
 
 const tabIds = (state: PullRequestPresentationState, hasComments: boolean) =>
   branchTabsOf({ state, hasComments }).map((tab) => tab.id);
@@ -132,8 +132,8 @@ describe('the Branch sections by state', () => {
     expect(tabIds('none', false)).toEqual(['pr', 'files', 'commits', 'work']);
   });
 
-  it('adds Comments with no pull request once one local note exists', () => {
-    expect(tabIds('none', true)).toEqual(['pr', 'files', 'commits', 'work', 'comments']);
+  it('adds Review with no pull request once one local note exists', () => {
+    expect(tabIds('none', true)).toEqual(['pr', 'files', 'comments', 'commits', 'work']);
   });
 
   it.each(PR_STATES)('gives all six sections in the %s state', (state) => {
@@ -164,7 +164,7 @@ describe('the Branch sections by state', () => {
   it('leaves the pull request section out of a registry that holds it back', () => {
     expect(
       branchTabsOf({ state: 'open', hasComments: false }, withoutPr).map((tab) => tab.id),
-    ).toEqual(['files', 'commits', 'checks', 'work', 'comments']);
+    ).toEqual(['files', 'comments', 'checks', 'commits', 'work']);
   });
 
   it('names each section by the label of its shortcut, Conversation aside', () => {

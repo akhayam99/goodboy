@@ -129,13 +129,13 @@ describe('the places rail', () => {
       'Workflows',
       'Chat',
       'Calendar',
-      'Connect',
+      'Accounts',
       'Impact',
       'Settings',
       'Report',
     ]);
-    expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
-    within(rail()).getByRole('button', { name: 'Connections' });
+    expect(within(rail()).queryByRole('button', { name: /Ports/ })).toBeNull();
+    within(rail()).getByRole('button', { name: 'Accounts' });
   });
 
   it('opens the workspace popover from the mark at the top of the rail and from its chord', () => {
@@ -162,7 +162,7 @@ describe('the places rail', () => {
 
     expect(rail().style.width).toBe('44px');
     expect(wordsOf()).toEqual([]);
-    within(rail()).getByRole('button', { name: 'Connections' });
+    within(rail()).getByRole('button', { name: 'Accounts' });
     within(rail()).getByRole('button', { name: 'Impact' });
   });
 
@@ -174,7 +174,7 @@ describe('the places rail', () => {
       ['Workflows', 'openWorkflows'],
       ['Chat', 'openChat'],
       ['Calendar', 'openCalendar'],
-      ['Connections', 'openConnections'],
+      ['Accounts', 'openConnections'],
       ['Impact', 'openImpact'],
     ];
 
