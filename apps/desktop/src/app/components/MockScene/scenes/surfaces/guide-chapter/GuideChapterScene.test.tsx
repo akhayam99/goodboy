@@ -93,7 +93,6 @@ describe('the secondary Guide scenes', () => {
     await mount({ id: 'u26s-guide-search' });
 
     const results = within(screen.getByRole('list', { name: 'Help results' }));
-    expect(results.getByRole('button', { name: 'Providers and limits, Guide' })).toBeDefined();
     expect(results.getAllByRole('button').length).toBeGreaterThan(3);
     expect(screen.getByRole('heading', { level: 1, name: 'Commits' })).toBeDefined();
   });

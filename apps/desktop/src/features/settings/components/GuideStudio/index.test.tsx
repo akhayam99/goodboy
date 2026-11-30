@@ -168,9 +168,9 @@ describe('HelpStudio on the Guide', () => {
   it('opens the screen a chapter links to', () => {
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
-    fireEvent.click(chapterButton('Providers and limits'));
+    fireEvent.click(chapterButton('Accounts'));
     fireEvent.click(
-      within(page('Providers and limits')).getByRole('button', {
+      within(page('Accounts')).getByRole('button', {
         name: 'Open Accounts',
       }),
     );
@@ -185,10 +185,8 @@ describe('HelpStudio on the Guide', () => {
     fireEvent.click(within(page('Ports')).getByRole('button', { name: 'Open Ports' }));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
 
-    fireEvent.click(chapterButton('Providers and limits'));
-    fireEvent.click(
-      within(page('Providers and limits')).getByRole('button', { name: 'Open Impact, Spend' }),
-    );
+    fireEvent.click(chapterButton('Accounts'));
+    fireEvent.click(within(page('Accounts')).getByRole('button', { name: 'Open Impact, Spend' }));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'impact', scope: { kind: 'spend' } });
   });
 
