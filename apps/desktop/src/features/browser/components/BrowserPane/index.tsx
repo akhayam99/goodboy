@@ -19,6 +19,7 @@ import { BrowserAddressRow } from './BrowserAddressRow';
 import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from './BrowserNotice';
 import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
+import { BrowserSignInNotice } from './BrowserSignInNotice';
 import { BrowserPickNote } from './BrowserPickNote';
 import { BrowserSendLine } from './BrowserSendLine';
 import { BrowserView } from './BrowserView';
@@ -107,6 +108,7 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         <BrowserNotice notice={model.notice} />
         <BrowserSendLine pageSend={model.pageSend} />
         <BrowserPasskeyNotice model={model} />
+        <BrowserSignInNotice model={model} entries={consoleLog.entries} />
         <BrowserToolsDock
           surface="pane"
           tools={tools}
