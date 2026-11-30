@@ -201,6 +201,40 @@ describe('the calendar slice', () => {
     expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 2 });
   });
 
+  it('counts no meeting as hidden when a week holds only cancelled ones', async () => {
+    await useAppStore.getState().addCalendarSource({ source: LINK });
+
+    await useAppStore.getState().loadCalendarEvents({
+      range: TODAY,
+      listEvents: async () =>
+        listed({
+          items: [
+            { ...STANDUP, status: 'cancelled' },
+            { ...REVIEW, status: 'cancelled' },
+          ],
+        }),
+    });
+
+    expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 0 });
+  });
+
+  it('counts only the meetings of a hidden calendar next to cancelled ones', async () => {
+    await useAppStore.getState().addCalendarSource({ source: LINK });
+    await useAppStore.getState().setCalendarRole({
+      entry: { sourceId: LINK.id, calendarId: 'team', role: 'hide' },
+    });
+
+    await useAppStore.getState().loadCalendarEvents({
+      range: TODAY,
+      listEvents: async () =>
+        listed({
+          items: [STANDUP, { ...REVIEW, status: 'cancelled' }],
+        }),
+    });
+
+    expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 1 });
+  });
+
   it('sends the stored sources and drops a late answer for an older range', async () => {
     await useAppStore.getState().addCalendarSource({ source: LINK });
     const requests: CalendarEventsRequest[] = [];

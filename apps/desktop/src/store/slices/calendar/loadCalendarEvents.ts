@@ -4,6 +4,7 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
 import { calendarWrites } from './calendarWrites';
 import { eventsWithRoles } from './eventsWithRoles';
+import { hiddenCountOf } from './hiddenCountOf';
 import type { LoadCalendarEventsParams } from './types';
 
 const NOTHING_LISTED: CalendarList<CalendarEvent> = { items: [], failedSources: [] };
@@ -26,7 +27,7 @@ export const loadCalendarEvents = ({ set, get }: SliceDeps) => {
           calendarDay: {
             range,
             events,
-            hiddenCount: listed.items.length - events.length,
+            hiddenCount: hiddenCountOf({ events: listed.items, roles: state.calendarRoles }),
             failedSources: listed.failedSources,
           },
           calendarEventsError: null,
