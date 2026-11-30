@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { PageHeader, RevealRegion } from '@goodboy/ui';
 import type { Session, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
+import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../../settings/openPlaceChapter';
 import { SessionFilterPopover } from './SessionFilterPopover';
 import { HiddenByFilters } from './HiddenByFilters';
 
@@ -31,6 +33,7 @@ export const SessionsHeader = ({
           isOnColumn
           rhythm="section"
           title={NAMES.board}
+          description={<PlaceMeaning place="board" onOpenGuide={openPlaceChapter} />}
           toolbar={
             <>
               <SessionFilterPopover workspaceId={workspaceId} sessions={filterSessions} />

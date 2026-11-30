@@ -68,8 +68,8 @@ describe('rail order and badge scenes', () => {
       within(toolbar)
         .getAllByRole('button')
         .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['Terminal', 'Browser', 'Scripts', 'Ask', 'Ports']);
-    expect(toolbar.textContent).toBe('TerminalBrowserScriptsAskPorts');
+    ).toEqual(['Terminal', 'Browser', 'Scripts', 'Ports', 'Ask']);
+    expect(toolbar.textContent).toBe('TerminalBrowserScriptsPortsAsk');
     expect(within(toolbar).queryByRole('separator')).toBeNull();
   });
 
@@ -77,7 +77,7 @@ describe('rail order and badge scenes', () => {
     mount({ name: 'session-tools-quiet' });
 
     const toolbar = await screen.findByRole('toolbar', { name: 'Tools' });
-    expect(toolbar.textContent).toBe('TerminalBrowserScriptsAskPorts');
+    expect(toolbar.textContent).toBe('TerminalBrowserScriptsPortsAsk');
     expect(toolbar.querySelector('[data-signal]')).toBeNull();
     expect(
       within(toolbar)
@@ -98,7 +98,7 @@ describe('rail order and badge scenes', () => {
     expect(screen.getByTestId('pane-toggle-terminal').getAttribute('aria-label')).toBe(
       'Terminal, 1 running, pnpm test retry finished after 42s',
     );
-    expect(toolbar.textContent).toBe('TerminalBrowserScriptsAskPorts');
+    expect(toolbar.textContent).toBe('TerminalBrowserScriptsPortsAsk');
   });
 
   it.each(Object.keys(U28_RAIL_ORDER_BADGE_SCENES))(

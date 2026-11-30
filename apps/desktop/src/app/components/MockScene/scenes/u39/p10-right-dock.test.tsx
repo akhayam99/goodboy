@@ -80,8 +80,8 @@ describe('the ux39 right dock scenes', () => {
         'pane-toggle-terminal',
         'pane-toggle-browser',
         'pane-toggle-scripts',
-        'pane-toggle-ask',
         'pane-toggle-monitoring',
+        'pane-toggle-ask',
       ]);
     },
   );
@@ -101,8 +101,8 @@ describe('the ux39 right dock scenes', () => {
       'pane-toggle-terminal',
       'pane-toggle-browser',
       'pane-toggle-scripts',
-      'pane-toggle-ask',
       'pane-toggle-monitoring',
+      'pane-toggle-ask',
     ]);
   });
 

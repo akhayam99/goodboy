@@ -252,12 +252,13 @@ describe('ImpactStudio on the real database', () => {
     renderStudio();
     fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
 
-    const row = await screen.findByText('Reconcile the ledger export');
-    const list = row.closest('li');
+    const rows = await screen.findAllByText('Reconcile the ledger export');
+    const list = rows.map((row) => row.closest('li')).find((item) => item !== null) ?? null;
 
     expect(list).not.toBeNull();
     within(list as HTMLElement).getByText('Deleted');
     expect(within(list as HTMLElement).queryByRole('button')).toBeNull();
+    expect(rows.filter((row) => row.closest('button') !== null)).toEqual([]);
   });
 
   it('links the Spend tab, and only it, to how cost is counted', async () => {
@@ -273,14 +274,36 @@ describe('ImpactStudio on the real database', () => {
     expect(peekGuideChapter()).toBe('tokens');
   });
 
+  it('has three tabs, with Shipped and Flow as sections of Overview', async () => {
+    renderStudio();
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(
+      expect.arrayContaining(['Overview', 'Spend', 'Agents']),
+    );
+    expect(screen.queryByRole('tab', { name: 'Shipped' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Flow' })).toBeNull();
+    await screen.findByRole('region', { name: 'Shipped' });
+    screen.getByRole('region', { name: 'Flow' });
+  });
+
+  it('says what Impact is for and opens its Guide chapter', () => {
+    renderStudio();
+
+    screen.getByText('What got done, and what it cost.');
+    fireEvent.click(screen.getByRole('button', { name: 'Read the guide' }));
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'guide' });
+    expect(peekGuideChapter()).toBe('impact');
+  });
+
   it('opens a live session from its row and closes the studio', async () => {
     const onClose = vi.fn();
     renderStudio(onClose);
-    fireEvent.click(screen.getByRole('tab', { name: 'Flow' }));
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Warn merchants before a payout hold/ }),
-    );
+    const rows = await screen.findAllByRole('button', {
+      name: /Warn merchants before a payout hold/,
+    });
+    fireEvent.click(rows[0] as HTMLElement);
 
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
@@ -292,9 +315,9 @@ describe('ImpactStudio on the real database', () => {
       <ImpactStudio workspaceId={WORKSPACE_ID} onClose={vi.fn()} onScopeChange={onScopeChange} />,
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Flow' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
 
-    expect(onScopeChange).toHaveBeenCalledWith({ kind: 'flow' });
+    expect(onScopeChange).toHaveBeenCalledWith({ kind: 'agents' });
   });
 
   it('counts comments sent to an agent apart from the resolved ones', async () => {
@@ -306,8 +329,6 @@ describe('ImpactStudio on the real database', () => {
       [LIVE, TODAY, TODAY + 60_000, LIVE, TODAY, TODAY + 60_000],
     );
     renderStudio();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Shipped' }));
 
     await screen.findByText('Sent to agent: 1');
     screen.getByText('Pushed resolutions: 0');

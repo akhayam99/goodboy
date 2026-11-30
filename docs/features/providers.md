@@ -81,7 +81,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 ### Impact
 
-See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, and **Shipped**, **Flow**, **Spend** and **Agents** go deeper. The top bar does not show the cost: **Spend** is here. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
+See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below; a tile jumps to the section it counts. The top bar does not show the cost: **Spend** is here. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
 
 **Agents** shows which roles did the work, on which models, at which effort and for what cost; open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 

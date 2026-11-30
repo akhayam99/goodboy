@@ -167,9 +167,7 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   browser: ['features/browser/components/BrowserStudio/BrowserStudioBody.tsx'],
   impact: [
     'features/impact/components/ImpactStudio/OverviewPanel.tsx',
-    'features/impact/components/ImpactStudio/FlowPanel.tsx',
     'features/impact/components/ImpactStudio/SpendPanel.tsx',
-    'features/impact/components/ImpactStudio/ShippedPanel.tsx',
   ],
   changelog: [
     'features/changelog/components/ChangelogStudio/ReleaseReader.tsx',

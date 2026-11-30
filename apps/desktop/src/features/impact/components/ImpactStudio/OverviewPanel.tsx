@@ -1,30 +1,37 @@
-import type { ImpactOverview, PullRequestOutcomes, ReviewOutcomes } from '@goodboy/db';
+import { useRef, type RefObject } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { ErrorStrip, StatCardsSkeleton, SectionHeader, PaneShell } from '@goodboy/ui';
 import { loadStateOf } from '../../../../shared/lib/loadStateOf';
-import type { QueryResult } from '../../../../shared/types/queryResult';
-import type { ImpactTab } from '../../lib';
+import type { ImpactMetrics } from '../../hooks/useImpactMetrics';
 import { formatHours } from '../../utils/formatHours';
 import { impactDelta } from '../../utils/impactDelta';
 import { shippedSessions } from '../../utils/shippedSessions';
+import { FlowPanel } from './FlowPanel';
 import { KpiTile } from './KpiTile';
 import { OverviewEmpty } from './OverviewEmpty';
+import { ShippedPanel } from './ShippedPanel';
 import { ShippedSessionRows } from './ShippedSessionRows';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
 import { valueOrUnknown } from '../../../../shared/utils/valueOrUnknown';
 import { failedReadsOf } from '../../../../shared/utils/failedReadsOf';
 
+type OverviewMetrics = Pick<
+  ImpactMetrics,
+  | 'overview'
+  | 'pullRequests'
+  | 'reviews'
+  | 'externalTasks'
+  | 'agentDurations'
+  | 'flowHealth'
+  | 'loading'
+  | 'retry'
+>;
+
 type Props = {
   readonly frame: PaneFrame;
   readonly requestNoun: string;
-  readonly overview: QueryResult<ImpactOverview>;
-  readonly pullRequests: QueryResult<PullRequestOutcomes>;
-  readonly reviews: QueryResult<ReviewOutcomes>;
-  readonly isLoading: boolean;
-  readonly onRetryOverview: () => void;
-  readonly onRetryShipped: () => void;
-  readonly onSelectTab: (tab: ImpactTab) => void;
+  readonly metrics: OverviewMetrics;
   readonly onOpenSession: (sessionId: SessionId) => void;
   readonly onStartSession: () => void;
 };
@@ -32,6 +39,10 @@ type Props = {
 type ShareParams = {
   readonly sessions: number | null;
   readonly orchestrated: number | null;
+};
+
+type ShowParams = {
+  readonly section: RefObject<HTMLElement | null>;
 };
 
 const WORKFLOW_DEFINITION =
@@ -42,23 +53,28 @@ const SHIPPED_LIMIT = 5;
 const shareOf = ({ sessions, orchestrated }: ShareParams): number | null =>
   sessions === null || sessions === 0 ? null : (orchestrated ?? 0) / sessions;
 
+const showSection = ({ section }: ShowParams): void => {
+  const node = section.current;
+  if (node === null || typeof node.scrollIntoView !== 'function') {
+    return;
+  }
+  node.scrollIntoView({ block: 'start', behavior: 'smooth' });
+};
+
 export const OverviewPanel = ({
   frame,
   requestNoun,
-  overview,
-  pullRequests,
-  reviews,
-  isLoading,
-  onRetryOverview,
-  onRetryShipped,
-  onSelectTab,
+  metrics,
   onOpenSession,
   onStartSession,
 }: Props) => {
+  const shippedRef = useRef<HTMLElement>(null);
+  const flowRef = useRef<HTMLElement>(null);
+  const { overview, pullRequests, reviews, externalTasks, agentDurations, flowHealth } = metrics;
   const data = overview.data;
   const loadState = loadStateOf({
     hasLoaded: data !== null,
-    isLoading,
+    isLoading: metrics.loading.overview || metrics.loading.shipped,
     error: overview.error,
     count: data?.sessionCount ?? 0,
   });
@@ -78,22 +94,29 @@ export const OverviewPanel = ({
   const failed = failedReadsOf({
     reads: [
       { label: 'impact metrics', error: overview.error },
-      { label: 'pull request outcomes', error: pullRequests.error },
-      { label: 'review outcomes', error: reviews.error },
+      { label: 'pull requests', error: pullRequests.error },
+      { label: 'review throughput', error: reviews.error },
+      { label: 'linked issues', error: externalTasks.error },
+      { label: 'agent duration', error: agentDurations.error },
+      { label: 'flow health', error: flowHealth.error },
     ],
   });
   const retryFailed = () => {
     if (overview.error !== null) {
-      onRetryOverview();
+      metrics.retry('overview');
     }
-    if (pullRequests.error !== null || reviews.error !== null) {
-      onRetryShipped();
+    if (pullRequests.error !== null || reviews.error !== null || externalTasks.error !== null) {
+      metrics.retry('shipped');
+    }
+    if (agentDurations.error !== null || flowHealth.error !== null) {
+      metrics.retry('flow');
     }
   };
   const shipped =
     prs === null || data === null
       ? []
       : shippedSessions({ entries: prs.entries, durations: data.sessions, limit: SHIPPED_LIMIT });
+  const hasSections = loadState !== 'empty' && loadState !== 'loading';
 
   return (
     <PaneShell scroll="body" page="impact" {...frame}>
@@ -110,7 +133,7 @@ export const OverviewPanel = ({
                 data.deletedSessionCount > 0 ? `${data.deletedSessionCount} deleted` : undefined
               }
               delta={null}
-              onSelect={() => onSelectTab('flow')}
+              onSelect={() => showSection({ section: flowRef })}
             />
             <KpiTile
               label={`Merged ${requestNoun}`}
@@ -125,7 +148,7 @@ export const OverviewPanel = ({
                       unit: 'count',
                     })
               }
-              onSelect={() => onSelectTab('shipped')}
+              onSelect={() => showSection({ section: shippedRef })}
             />
             <KpiTile
               label="Reviews resolved"
@@ -140,7 +163,7 @@ export const OverviewPanel = ({
                       unit: 'count',
                     })
               }
-              onSelect={() => onSelectTab('shipped')}
+              onSelect={() => showSection({ section: shippedRef })}
             />
             <KpiTile
               label="Run by workflows"
@@ -155,7 +178,7 @@ export const OverviewPanel = ({
                       unit: 'points',
                     })
               }
-              onSelect={() => onSelectTab('flow')}
+              onSelect={() => showSection({ section: flowRef })}
             />
             <KpiTile
               label="Median session"
@@ -170,7 +193,7 @@ export const OverviewPanel = ({
                       isLowerBetter: true,
                     })
               }
-              onSelect={() => onSelectTab('flow')}
+              onSelect={() => showSection({ section: flowRef })}
             />
           </div>
           {shipped.length > 0 ? (
@@ -179,6 +202,26 @@ export const OverviewPanel = ({
               <ShippedSessionRows sessions={shipped} onOpenSession={onOpenSession} />
             </section>
           ) : null}
+        </>
+      ) : null}
+      {hasSections ? (
+        <>
+          <ShippedPanel
+            sectionRef={shippedRef}
+            requestNoun={requestNoun}
+            pullRequests={pullRequests}
+            reviews={reviews}
+            externalTasks={externalTasks}
+            isLoading={metrics.loading.shipped}
+            onOpenSession={onOpenSession}
+          />
+          <FlowPanel
+            sectionRef={flowRef}
+            agentDurations={agentDurations}
+            flowHealth={flowHealth}
+            isLoading={metrics.loading.flow}
+            onOpenSession={onOpenSession}
+          />
         </>
       ) : null}
     </PaneShell>

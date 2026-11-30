@@ -103,7 +103,7 @@ describe('the side column signal scenes', () => {
       const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
       const tool = within(toolbar).getByTestId('pane-toggle-terminal');
       expect(tool.getAttribute('aria-label')).toBe('Terminal, 2 running');
-      expect(toolbar.textContent).toBe('TerminalBrowserScriptsAsk3Ports');
+      expect(toolbar.textContent).toBe('TerminalBrowserScripts3PortsAsk');
     },
   );
 

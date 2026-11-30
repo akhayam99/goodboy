@@ -113,9 +113,12 @@ their own row under the meta line, at the column's left. A glyph never indents t
 title: `PaneShell` has no `icon`, `glyph` or `tone`, the concept lives in the crumb. The
 crumb names the structure and the `h1` the object, and a report's document title is an
 `h2`.
-There is no description line and no divider under the header: the text that
-teaches goes in the empty state, and the `ScrollFade` edge marks the seam. A
-session tab has no intro line either, Runs included.
+A place page (a door of the left rail) has one description line under its
+title, the `description` slot of `PaneShell` and `PageHeader`: the place's
+meaning from `destinations.ts` with Read the guide (`PlaceMeaning`). No other
+page has one, and there is no divider under the header: the text that teaches
+goes in the empty state, and the `ScrollFade` edge marks the seam. A session tab
+has no intro line either, Runs included.
 
 **Two rows at the head of a list page.** The title row holds the title (a word
 from `NAMES`), the meta on one line, at most one primary action and the `⋯`.

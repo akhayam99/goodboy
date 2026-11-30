@@ -1,14 +1,8 @@
 import { useRef } from 'react';
-import { ArrowRight } from '@goodboy/ui/icons';
 import type { Workspace } from '@goodboy/types';
-import {
-  Button,
-  ICON_SIZE,
-  PaneShell,
-  RefreshIconButton,
-  ScrollFade,
-  useScrollMemory,
-} from '@goodboy/ui';
+import { PageTabs, PaneShell, RefreshIconButton, ScrollFade, useScrollMemory } from '@goodboy/ui';
+import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
+import { SeeAlsoLine } from '../../../../shared/components/SeeAlsoLine';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
@@ -16,6 +10,10 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { TOOL_CATALOG } from '../../../integrations/toolCatalog';
 import { openModelsSettings } from '../../../settings/openModelsSettings';
+import { openPlaceChapter } from '../../../settings/openPlaceChapter';
+import type { AccountsTab } from '../../accountsTabs';
+import { ACCOUNTS_TABS } from '../../accountsTabs';
+import { CalendarAccounts } from './CalendarAccounts';
 import { useConnectionGroups } from '../../hooks/useConnectionGroups';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
@@ -31,6 +29,8 @@ import { ToolGlyph } from './ToolGlyph';
 
 type Props = {
   readonly workspace: Workspace | null;
+  readonly tab: AccountsTab;
+  readonly onTabChange: (tab: AccountsTab) => void;
 };
 
 const CLOCK_MS = 60_000;
@@ -39,9 +39,9 @@ const PROVIDERS_PLACE = 'This Mac, every workspace';
 
 const NO_WORKSPACE = 'Open a workspace to connect its tools';
 
-const MODELS_LINK = 'Which model each role uses';
+const MODELS_LINE = `Which model each role uses is in ${NAMES.settings}, ${NAMES.models}.`;
 
-export const ConnectionsIndex = ({ workspace }: Props) => {
+export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
   const workspaceId = workspace?.id ?? null;
   const nowMs = useNow(CLOCK_MS);
   const providers = useAppStore((state) => state.providers);
@@ -50,7 +50,7 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
   const checkError = useToolChecks({ workspaceId });
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const onScroll = useScrollMemory({
-    memoryKey: `connections:${workspaceId ?? 'none'}`,
+    memoryKey: `connections:${workspaceId ?? 'none'}:${tab}`,
     isLoaded: providers.length > 0,
     viewportRef,
   });
@@ -122,6 +122,7 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
       page="connections"
       scroll="body"
       title={NAMES.accounts}
+      description={<PlaceMeaning place="connections" onOpenGuide={openPlaceChapter} />}
       meta={connectionsSubtitle({ groups, workspaceName: workspace?.name ?? null })}
       actions={
         <RefreshIconButton
@@ -131,34 +132,48 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
           error={error ?? checkError}
         />
       }
+      tabs={
+        <PageTabs
+          ariaLabel={`${NAMES.accounts} sections`}
+          options={ACCOUNTS_TABS}
+          value={tab}
+          onChange={onTabChange}
+        />
+      }
     >
       <ScrollFade
         viewportClassName="flex flex-col gap-8 pb-6"
         viewportRef={viewportRef}
         onViewportScroll={onScroll}
       >
-        <ConnectionsSection
-          id="providers"
-          label={NAMES.providers}
-          place={PROVIDERS_PLACE}
-          action={
-            <Button variant="ghost" size="sm" onClick={() => openModelsSettings()}>
-              {MODELS_LINK}
-              <ArrowRight size={ICON_SIZE.row} aria-hidden />
-            </Button>
-          }
-          tiles={providerTiles}
-          setup={providerSetup}
-          empty={null}
-        />
-        <ConnectionsSection
-          id="tools"
-          label={NAMES.integrations}
-          place={workspace === null ? 'No workspace open' : `${workspace.name} workspace`}
-          tiles={toolTiles}
-          setup={toolSetup}
-          empty={workspace === null ? NO_WORKSPACE : null}
-        />
+        {tab === 'providers' ? (
+          <>
+            <SeeAlsoLine
+              text={MODELS_LINE}
+              actionLabel={`Open ${NAMES.models}`}
+              onAction={() => openModelsSettings()}
+            />
+            <ConnectionsSection
+              id="providers"
+              label={NAMES.providers}
+              place={PROVIDERS_PLACE}
+              tiles={providerTiles}
+              setup={providerSetup}
+              empty={null}
+            />
+          </>
+        ) : null}
+        {tab === 'calendar' ? <CalendarAccounts /> : null}
+        {tab === 'integrations' ? (
+          <ConnectionsSection
+            id="tools"
+            label={NAMES.integrations}
+            place={workspace === null ? 'No workspace open' : `${workspace.name} workspace`}
+            tiles={toolTiles}
+            setup={toolSetup}
+            empty={workspace === null ? NO_WORKSPACE : null}
+          />
+        ) : null}
       </ScrollFade>
     </PaneShell>
   );

@@ -6,6 +6,7 @@ type Props = {
   readonly title?: ReactNode;
   readonly badge?: ReactNode;
   readonly meta?: ReactNode;
+  readonly description?: ReactNode;
   readonly actions?: ReactNode;
   readonly rowTestId?: string;
   readonly titleTestId?: string;
@@ -44,6 +45,7 @@ export const PaneTitleRow = ({
   title,
   badge,
   meta,
+  description,
   actions,
   rowTestId,
   titleTestId,
@@ -84,6 +86,11 @@ export const PaneTitleRow = ({
         <div className="flex shrink-0 items-center justify-end gap-2">{actions}</div>
       ) : null}
     </div>
+    {description != null ? (
+      <div data-slot="pane-description" className="flex min-h-4 min-w-0 items-center">
+        {description}
+      </div>
+    ) : null}
     {meta != null && meta !== '' ? (
       <div
         data-slot="pane-meta"

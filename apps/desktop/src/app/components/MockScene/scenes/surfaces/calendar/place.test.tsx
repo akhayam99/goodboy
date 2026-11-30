@@ -224,6 +224,7 @@ describe('the Calendar place scenes', () => {
     expect(
       within(week).queryByRole('button', { name: /payments-api migration review/ }),
     ).not.toBeNull();
+    screen.getByText('Your time: meetings, notes and your own list.');
   });
 
   it('lists what the plus chip folds, and opens one of them', async () => {
