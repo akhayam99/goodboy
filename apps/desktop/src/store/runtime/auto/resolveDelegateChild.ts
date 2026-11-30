@@ -570,6 +570,7 @@ export const resolveDelegateChild = async ({
             roleReason: retry.request['roleReason'],
           }),
         ...(child.shouldConfirm && { confirm: true }),
+        ...(child.isSolo && { solo: true }),
         doneWhen: child.doneWhen,
         expected: child.expected,
         kickoff,

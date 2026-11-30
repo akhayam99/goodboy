@@ -168,6 +168,8 @@ export { autoRefusedBlockText, isAutoGateBlock } from './isAutoGateBlock';
 
 export { isAutoBudgetBlock } from './isAutoBudgetBlock';
 
+export { isSoloFinish, type SoloDelegation } from './isSoloFinish';
+
 export { autoBlockShownText } from './autoBlockShownText';
 
 export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
