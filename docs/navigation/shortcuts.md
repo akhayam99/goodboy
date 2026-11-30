@@ -67,8 +67,9 @@ Reload Goodboy (`app.reload`, ⌘⇧R) is the only window reload.
 - A scope lets two surfaces use the same plain key: J, K, R, S and E mean other
   things in a list than on the Comments tab. The registry test asks combos to be
   unique inside one scope and never to shadow a global one.
-- **Family.** Entries that share a `family` (only the nine workspace digits
-  today) render as one row, "Go to workspace 1 to 9" with ⌘1-9, while the
+- **Family.** Entries that share a `family` (the nine workspace digits, the nine
+  terminal tab digits and the nine place digits) render as one row, "Go to workspace
+  1 to 9" with ⌘1-9 for the first, while the
   registry keeps one entry per chord. A family is only for chords that do the
   same thing to a different index: the integration digits (⌘⌥1 to ⌘⌥6) open
   different lenses and keep a row each.

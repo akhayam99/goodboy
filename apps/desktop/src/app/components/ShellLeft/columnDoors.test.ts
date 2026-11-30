@@ -97,6 +97,19 @@ describe('the column doors', () => {
     expect(COLUMN_DOORS.at(-1)?.id).toBe('connections');
     expect(door?.icon).toBe(CONCEPT_ICONS.connections);
     expect(door?.group).toBe('setup');
-    expect(door?.shortcutId).toBeUndefined();
+    expect(door?.shortcutId).toBe('place.8');
+  });
+
+  it('gives each door the place chord of its position in the rail', () => {
+    expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
+      'place.1',
+      'place.2',
+      'place.3',
+      'place.4',
+      'place.5',
+      'place.6',
+      'place.7',
+      'place.8',
+    ]);
   });
 });

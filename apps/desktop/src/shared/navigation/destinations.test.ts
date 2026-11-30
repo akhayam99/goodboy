@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import { SHORTCUTS } from '../keyboard/registry';
@@ -8,6 +10,9 @@ import { LENS_ICON } from '../../features/session/lens-labels';
 import { shortcutRows } from '../../features/settings/components/SettingsStudio/shortcutRows';
 import { DESTINATIONS, HELP_PLACE, RAIL_ORDER } from './destinations';
 import { destinationOf } from './destinationOf';
+import { placeShortcutOf } from './placeShortcutOf';
+
+const MENU_SOURCE = join(__dirname, '..', '..', '..', 'src-tauri', 'src', 'app_menu.rs');
 
 describe('the destination list', () => {
   it('names every destination once, in the order every channel shows', () => {
@@ -117,11 +122,60 @@ describe('the destination list', () => {
     expect(yourList.home).toBe('topBar');
   });
 
-  it('takes Monitoring off the places rail and keeps it in the menu bar and the palette', () => {
-    const menu = DESTINATIONS.filter((destination) => destination.home === 'menu');
+  it('takes Monitoring off the places rail and the Go menu and keeps it in the palette', () => {
+    const palette = DESTINATIONS.filter((destination) => destination.home === 'palette');
 
-    expect(menu.map((destination) => destination.id)).toEqual(['monitoring']);
-    expect(menu.map((destination) => destination.menuId)).toEqual(['menu.monitoring']);
+    expect(palette.map((destination) => destination.id)).toEqual(['monitoring']);
+    expect(palette.map((destination) => destination.menuId)).toEqual([undefined]);
+  });
+
+  it('gives every place of the rail a door, a menu bar entry and a shortcut', () => {
+    const menuIds = new Set(
+      [...readFileSync(MENU_SOURCE, 'utf8').matchAll(/\bcommand\(\s*"([^"]+)"/g)].map(
+        ([, id = '']) => id,
+      ),
+    );
+    const places = RAIL_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
+
+    expect(places).toHaveLength(9);
+    places.forEach((destination) => {
+      const hasDoor =
+        COLUMN_DOORS.some((door) => door.id === destination.id) ||
+        (destination.home === 'foot' && destination.id === 'settings');
+      expect(hasDoor, `${destination.id} has no door`).toBe(true);
+      expect(menuIds.has(destination.menuId ?? ''), `${destination.id} has no menu entry`).toBe(
+        true,
+      );
+      expect(
+        destination.shortcutId !== undefined ||
+          placeShortcutOf({ id: destination.id }) !== undefined,
+        `${destination.id} has no shortcut`,
+      ).toBe(true);
+    });
+  });
+
+  it('numbers the place chords in rail order and leaves Help without one', () => {
+    expect(RAIL_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
+      'place.1',
+      'place.2',
+      'place.3',
+      'place.4',
+      'place.5',
+      'place.6',
+      'place.7',
+      'place.8',
+      'place.9',
+      undefined,
+    ]);
+    expect(SHORTCUTS['place.1'].combo).toBe('ctrl+Digit1');
+    expect(SHORTCUTS['place.9'].combo).toBe('ctrl+Digit9');
+  });
+
+  it('opens Home first in the Go menu', () => {
+    expect(destinationOf({ id: 'home' }).menuId).toBe('menu.home');
+    expect(
+      DESTINATIONS.filter(({ home, menuId }) => home !== 'foot' && menuId !== undefined)[0]?.id,
+    ).toBe('home');
   });
 
   it('lists the keyed destinations of the Navigate group in the order of the list', () => {

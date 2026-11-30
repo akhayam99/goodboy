@@ -7,6 +7,7 @@ import {
   type PlacedDestination,
 } from '../../../shared/navigation/destinations';
 import type { ColumnDoorId } from '../../../shared/navigation/columnPlace';
+import { placeShortcutOf } from '../../../shared/navigation/placeShortcutOf';
 
 export type ColumnDoor = {
   readonly id: ColumnDoorId;
@@ -23,14 +24,17 @@ type DoorParams = {
   readonly destination: DoorDestination;
 };
 
-const doorOf = ({ destination }: DoorParams): ColumnDoor => ({
-  id: destination.id,
-  label: destination.label,
-  icon: destination.icon,
-  group: destination.group,
-  meaning: destination.meaning,
-  ...(destination.shortcutId !== undefined && { shortcutId: destination.shortcutId }),
-});
+const doorOf = ({ destination }: DoorParams): ColumnDoor => {
+  const shortcutId = placeShortcutOf({ id: destination.id });
+  return {
+    id: destination.id,
+    label: destination.label,
+    icon: destination.icon,
+    group: destination.group,
+    meaning: destination.meaning,
+    ...(shortcutId !== undefined && { shortcutId }),
+  };
+};
 
 const DOOR_DESTINATIONS = DESTINATIONS.filter(
   (destination): destination is DoorDestination => destination.home === 'column',

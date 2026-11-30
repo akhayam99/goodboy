@@ -15,7 +15,7 @@ Move between your places from the rail on the left, in three groups: every day, 
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu: **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog says there are unread release notes.
 
-The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the Go menu or **⌘K**.
+The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Each place has a number on hover, **⌃1** to **⌃9** in rail order.
 
 #### Find a session
 
