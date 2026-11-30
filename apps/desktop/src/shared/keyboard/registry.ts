@@ -255,7 +255,7 @@ export const SHORTCUTS = {
   },
   'composer.submit': {
     combo: 'cmd+Enter',
-    label: 'Submit, or push from Comments',
+    label: 'Submit, or push from Review',
     plane: 'app',
     group: 'session',
   },
@@ -489,7 +489,7 @@ export const SHORTCUTS = {
   'lens.review': {
     combo: 'cmd+alt+KeyR',
     offMacCombo: 'ctrl+shift+alt+KeyR',
-    label: NAMES.comments,
+    label: NAMES.review,
     plane: 'lens',
     group: 'views',
   },

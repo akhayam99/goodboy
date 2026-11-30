@@ -322,7 +322,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     door: 'palette',
     open: () => openPalette(/^What's new/),
     lands: both(
-      () => studio("What's new"),
+      () => studio('Help'),
       () => heading(/^Goodboy \d/),
     ),
   },
@@ -464,7 +464,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     covers: ['openStudio', 'studio:connections', 'palette:Connect a provider'],
     door: 'palette',
     open: () => openPalette(/^Connect a provider/),
-    lands: () => studio('Connections'),
+    lands: () => studio('Accounts'),
   },
   {
     name: 'palette: Pair an iPhone',
@@ -493,7 +493,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     covers: ['openStudio', 'studio:guide', 'palette:Guide'],
     door: 'palette',
     open: () => openPalette(/^Guide/),
-    lands: () => studio('Guide'),
+    lands: () => studio('Help'),
   },
   {
     name: 'palette verb: Rename',

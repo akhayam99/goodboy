@@ -143,7 +143,7 @@ describe('ConnectionsIndex', () => {
     seed({ hasKey: true });
     render(<ConnectionsIndex workspace={WORKSPACE} />);
 
-    await screen.findByRole('heading', { name: 'Connections' });
+    await screen.findByRole('heading', { name: 'Accounts' });
     screen.getByText('1 of 2 providers ready · 2 of 7 integrations in Harborline');
     const providers = screen.getByRole('region', { name: 'Providers' });
     within(providers).getByText('This Mac, every workspace');
@@ -207,7 +207,7 @@ describe('ConnectionsIndex', () => {
       ([command]) => command === 'integration_credential_has_secret',
     ).length;
 
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh connections' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh accounts' }));
 
     await waitFor(() =>
       expect(
@@ -276,7 +276,7 @@ describe('ConnectionsIndex', () => {
     expect(result.current).toBeNull();
   });
 
-  it('opens the provider page inside Connections from its tile and the role models in Settings', async () => {
+  it('opens the provider page inside Accounts from its tile and the role models in Settings', async () => {
     seed({ hasKey: true });
     const onOpen = vi.fn();
     window.addEventListener('goodboy:open-settings', onOpen);
@@ -297,7 +297,7 @@ describe('ConnectionsIndex', () => {
     window.removeEventListener('goodboy:open-settings', onOpen);
   });
 
-  it('opens the setup of a provider that is not set up on its page inside Connections', async () => {
+  it('opens the setup of a provider that is not set up on its page inside Accounts', async () => {
     seed({ hasKey: true });
     const onOpen = vi.fn();
     window.addEventListener('goodboy:open-settings', onOpen);
@@ -313,7 +313,7 @@ describe('ConnectionsIndex', () => {
     window.removeEventListener('goodboy:open-settings', onOpen);
   });
 
-  it('opens an integration page inside Connections from its tile', async () => {
+  it('opens an integration page inside Accounts from its tile', async () => {
     seed({ hasKey: true });
     const onOpen = vi.fn();
     window.addEventListener('goodboy:open-settings', onOpen);
@@ -329,7 +329,7 @@ describe('ConnectionsIndex', () => {
     window.removeEventListener('goodboy:open-settings', onOpen);
   });
 
-  it('opens the page of an integration that is not set up inside Connections', async () => {
+  it('opens the page of an integration that is not set up inside Accounts', async () => {
     seed({ hasKey: true });
     render(<ConnectionsIndex workspace={WORKSPACE} />);
 

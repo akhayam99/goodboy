@@ -62,6 +62,6 @@ it.each(Object.entries(U34_LAYOUT_FLOW_SCENES))('mounts %s', async (id, Scene) =
       [...rail.querySelectorAll('[data-slot="tool-caption"]')].map(
         (caption) => caption.textContent,
       ),
-    ).toEqual(['Terminal', 'Browser', 'Scripts', 'Ask', 'Monitor']);
+    ).toEqual(['Terminal', 'Browser', 'Scripts', 'Ask', 'Ports']);
   }
 });

@@ -66,10 +66,10 @@ const mount = async ({ name }: MountParams): Promise<HTMLElement> => {
       <Scene />
     </ToastProvider>,
   );
-  return screen.findByRole('navigation', { name: 'Comments' }, { timeout: 5000 });
+  return screen.findByRole('navigation', { name: 'Review' }, { timeout: 5000 });
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const rowAt = ({ index }: RowParams): HTMLElement => {
   const items = list().querySelectorAll<HTMLElement>('li');

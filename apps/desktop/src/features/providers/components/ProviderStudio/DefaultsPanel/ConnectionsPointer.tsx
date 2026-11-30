@@ -5,10 +5,10 @@ import { NAMES } from '../../../../../shared/utils/names';
 export const ConnectionsPointer = () => (
   <div className="flex min-w-0 items-center justify-between gap-3">
     <p className="min-w-0 text-meta text-muted-foreground">
-      {`Accounts, usage and which models show in the picker live in ${NAMES.connections}.`}
+      {`Accounts, usage and which models show in the picker live in ${NAMES.accounts}.`}
     </p>
     <Button variant="ghost" size="sm" onClick={() => openConnection({ focus: null })}>
-      {`Open ${NAMES.connections}`}
+      {`Open ${NAMES.accounts}`}
     </Button>
   </div>
 );

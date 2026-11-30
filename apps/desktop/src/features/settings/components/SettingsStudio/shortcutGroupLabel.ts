@@ -9,7 +9,7 @@ export const SHORTCUT_GROUP_LABEL: Readonly<Record<ShortcutGroup, string>> = {
   views: 'Views',
   lists: 'Lists',
   selection: 'Selection',
-  review: NAMES.comments,
+  review: NAMES.review,
   diff: NAMES.changes,
   window: 'Window',
 };

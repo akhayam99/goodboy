@@ -1,16 +1,17 @@
 import { useCallback } from 'react';
+import { Button } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { isAskStreaming } from '../../../../../store/slices/ask/isAskStreaming';
+import { requestAskFocus } from '../../askFocusEvent';
 import { useAskRightNow } from '../../hooks/useAskRightNow';
-import { AskComposer } from '../AskDrawer/AskComposer';
 import { AskStarters } from '../AskPane/AskStarters';
 
 type Props = {
   readonly session: Session;
 };
 
-const FOOT_HINT = 'Ask about this session';
+const FOOT_LABEL = 'Ask about this session';
 
 export const AskFootBody = ({ session }: Props) => {
   const sessionId = session.id;
@@ -25,6 +26,10 @@ export const AskFootBody = ({ session }: Props) => {
     },
     [openAsk, rightNow.text, sendAskQuestion, sessionId],
   );
+  const open = useCallback(() => {
+    openAsk({ sessionId });
+    requestAskFocus();
+  }, [openAsk, sessionId]);
   return (
     <div className="flex min-w-0 flex-col gap-2 pb-3 pt-2">
       <AskStarters
@@ -32,16 +37,14 @@ export const AskFootBody = ({ session }: Props) => {
         isDisabled={isAnyStreaming}
         onAsk={(question) => void ask(question)}
       />
-      <AskComposer
-        sessionId={sessionId}
-        placeholder={FOOT_HINT}
-        isAutoFocused={false}
-        isInline
-        isStreaming={false}
-        isStopping={false}
-        onSend={ask}
-        onStop={() => undefined}
-      />
+      <Button
+        variant="secondary"
+        size="sm"
+        className="w-full justify-start text-muted-foreground"
+        onClick={open}
+      >
+        {FOOT_LABEL}
+      </Button>
     </div>
   );
 };

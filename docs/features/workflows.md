@@ -244,7 +244,7 @@ A row's branch chip opens the Branch page, and a title click opens the run at on
 
 The Branch page has a **Runs** tab with the runs, questions and artifacts of that branch, the same rows as these pages. **All runs** opens this page with the group of the branch open, in the grouping you chose. **Open branch** on a group opens that Work tab, and Back from a run returns to it.
 
-When something listens on a port on this branch, the line under the branch name shows up to two ports with a live dot and their name, then **+1 more**. A click on a port opens it. **Ports** opens Monitoring on this branch.
+When something listens on a port on this branch, the line under the branch name shows up to two ports with a live dot and their name, then **+1 more**. A click on a port opens it. **Ports** opens Ports on this branch.
 
 ### Hints to the orchestrator
 

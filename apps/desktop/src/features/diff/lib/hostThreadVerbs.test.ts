@@ -79,7 +79,7 @@ describe('the host thread verbs of Files', () => {
     });
   });
 
-  it('says the comment is gone when its row is no longer in Comments', async () => {
+  it('says the comment is gone when its row is no longer in Review', async () => {
     await expect(
       replyOnHostThread({
         getState: useAppStore.getState,
@@ -87,6 +87,6 @@ describe('the host thread verbs of Files', () => {
         id: hostDiffThreadId({ threadId: 'PRRT_gone' }),
         body: 'Anyone there?',
       }),
-    ).rejects.toThrow('This comment is no longer in Comments');
+    ).rejects.toThrow('This comment is no longer in Review');
   });
 });

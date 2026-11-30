@@ -39,7 +39,7 @@
         },
         {
           "title": "One page per provider",
-          "text": "Each provider has its own page in Connections: its usage first, then the models in the picker, your account and what works with it.",
+          "text": "Each provider has its own page in Accounts: its usage first, then the models in the picker, your account and what works with it.",
           "group": "Set up",
           "also": "provider pages",
           "shown": true
@@ -551,7 +551,7 @@
           "shown": true
         },
         {
-          "title": "Monitoring",
+          "title": "Ports",
           "text": "See which ports are taken and by whom, a worktree or a script, terminal or agent Goodboy started, traced back to its session, run and branch. Show one branch from its Branch page. Stop what you started and clear what an earlier run left behind.",
           "group": "Workspaces and folders",
           "also": "monitoring",

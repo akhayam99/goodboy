@@ -41,7 +41,6 @@ export type Destination = {
   readonly aliases: ReadonlyArray<string>;
   readonly shortcutId?: ShortcutId;
   readonly isReference?: boolean;
-  readonly railWord?: string;
 };
 
 export const DESTINATIONS: ReadonlyArray<Destination> = [
@@ -109,13 +108,12 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'connections',
-    label: NAMES.connections,
+    label: NAMES.accounts,
     icon: CONCEPT_ICONS.connections,
     menuId: 'menu.connections',
     home: 'column',
     scope: 'workspace',
-    aliases: [NAMES.providers, 'Integrations'],
-    railWord: 'Connect',
+    aliases: [NAMES.providers, NAMES.integrations, 'Connect', ...formerNamesOf(NAMES.accounts)],
   },
   {
     id: 'impact',
@@ -129,12 +127,12 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'monitoring',
-    label: NAMES.monitoring,
+    label: NAMES.ports,
     icon: CONCEPT_ICONS.monitoring,
     menuId: 'menu.monitoring',
     home: 'menu',
     scope: 'workspace',
-    aliases: ['Go to Monitoring', 'Ports'],
+    aliases: ['Go to Ports', ...formerNamesOf(NAMES.ports), 'Go to Monitoring'],
     isReference: true,
   },
   {

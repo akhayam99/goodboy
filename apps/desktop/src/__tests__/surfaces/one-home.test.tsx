@@ -104,8 +104,8 @@ describe('one home per fact', () => {
     await mount({
       ui: <LimitsProvidersMenu workspaceId={SETTINGS_WORKSPACE.id} chips={[]} nowMs={0} />,
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Providers' }));
-    const menu = await screen.findByRole('dialog', { name: 'Providers' });
+    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
+    const menu = await screen.findByRole('dialog', { name: 'Accounts' });
 
     const figures = Array.from(menu.querySelectorAll<HTMLElement>('*'))
       .filter((node) => node.children.length === 0)

@@ -43,7 +43,7 @@ const renderScene = async ({ name }: { readonly name: keyof typeof U23_COMMENTS_
   });
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const bar = (): HTMLElement => screen.getByRole('toolbar', { name: 'Comment actions' });
 
@@ -163,7 +163,7 @@ describe('the u23 comments scenes', () => {
     );
     await renderScene({ name: 'comments-ready-to-push' });
 
-    expect(screen.getAllByRole('tab', { name: /^Comments\s*8$/ })).toHaveLength(1);
+    expect(screen.getAllByRole('tab', { name: /^Review\s*8$/ })).toHaveLength(1);
     expect(document.querySelector('[data-tab-live="comments"]')).not.toBeNull();
     expect(screen.queryByTestId('resolve-run-status')).toBeNull();
     const first = within(list())

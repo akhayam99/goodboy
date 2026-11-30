@@ -29,7 +29,7 @@ describe('design-comments', () => {
         <DesignCommentsScene />
       </ToastProvider>,
     );
-    const list = screen.getByRole('navigation', { name: 'Comments' });
+    const list = screen.getByRole('navigation', { name: 'Review' });
     expect(within(list).getByRole('heading', { name: 'Needs you 5' })).toBeDefined();
     expect(within(list).getByRole('heading', { name: 'Working 2' })).toBeDefined();
     screen.getByRole('toolbar', { name: 'Comment actions' });

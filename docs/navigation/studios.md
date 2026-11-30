@@ -41,7 +41,7 @@ the content sheet over the page it replaces.
 - A studio body still renders `StudioShell`, which hands its chrome to the band.
   Until a body's chunk arrives, the frame shows the opaque skeleton of that page
   (`STUDIO_META[kind].skeleton`, through `PageSkeleton`): `rows` (Tasks, Work,
-  Workflows, Monitoring, Notifications, Settings, Add workspace), `prose` (the
+  Workflows, Ports, Notifications, Settings, Add workspace), `prose` (the
   guide, What's new), `room` (Chat), `terminal` and `cards` (Impact), plus a rail
   skeleton where the page has a rail.
 
@@ -50,10 +50,10 @@ the content sheet over the page it replaces.
 `StudioBand` never draws a crumb title, an icon or a subtitle; the page `h1` is
 the one title. `STUDIO_META[kind].close` places the exit:
 
-| `close` | Studios                                                             | Band                                                         |
-| ------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `none`  | Tasks, Chat, Workflows, Terminal, Impact, Monitoring, Notifications | none; the door or Escape leaves                              |
-| `back`  | Settings, Help, Add workspace                                       | 40px, only `Back to app` and the Esc chip, in a `PageColumn` |
+| `close` | Studios                                                        | Band                                                         |
+| ------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
+| `none`  | Tasks, Chat, Workflows, Terminal, Impact, Ports, Notifications | none; the door or Escape leaves                              |
+| `back`  | Settings, Help, Add workspace                                  | 40px, only `Back to app` and the Esc chip, in a `PageColumn` |
 
 - A band also appears when the body claims it with a `StudioTrail` or passes a
   header accessory. While a band shows, the frame hands its body

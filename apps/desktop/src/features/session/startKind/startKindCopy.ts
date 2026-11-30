@@ -51,7 +51,7 @@ export const START_KIND_COPY = {
     stopsStep: 'at every step',
     stopsPlan: 'after the plan',
     stopsNever: 'Never stops',
-    limit: 'Limit',
+    limit: NAMES.spendCap,
     limitNone: 'none',
     limitPause: 'then pause',
     limitWarn: 'warn only',

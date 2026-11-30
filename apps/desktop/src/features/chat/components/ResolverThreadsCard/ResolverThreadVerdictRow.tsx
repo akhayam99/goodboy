@@ -58,7 +58,7 @@ export const ResolverThreadVerdictRow = ({
   const onHeaderClick = isExpandable ? () => setOpen((value) => !value) : onOpen;
   const headerLabel = isExpandable
     ? `${open ? 'Collapse' : 'Expand'} thread ${position}`
-    : `Open thread ${position} in ${NAMES.comments}`;
+    : `Open thread ${position} in ${NAMES.review}`;
 
   const header = (
     <div className="flex min-w-0 items-center gap-2 pr-2">

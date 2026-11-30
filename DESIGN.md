@@ -457,10 +457,12 @@ A place you go to and read full width is a place on the left rail, an icon with
 one word under it (Board, Tasks, Workflows, Chat, Calendar, Connect, Impact),
 under New.
 A tool you open beside your work is an icon on the tools rail and opens the
-dock, with Open full page (Terminal, Browser, Monitor). Scripts and Ask also
-open panels from the rail. Chat and Impact are places. Monitoring is a tool you
-glance at beside Terminal: Monitor on the tools rail (`toggleRailTool`) opens
-`MonitoringDrawer` beside the page, and its Open full page opens the Monitoring
+dock, in the order Terminal, Browser, Scripts, Ports, Ask. Its head names what
+it looks at, the session or the workspace, and Open full page grows it into a
+page (Terminal, Browser, Ports; Ask opens its thread in Chat). Ask is Chat in the
+panel, one conversation list. Chat and Impact are places. Ports is a tool you
+glance at beside Terminal: Ports on the tools rail (`toggleRailTool`) opens
+`MonitoringDrawer` beside the page, and its Open full page opens the Ports
 page, also reachable from the Go menu and Search or run
 ([docs/navigation/model.md](docs/navigation/model.md)).
 

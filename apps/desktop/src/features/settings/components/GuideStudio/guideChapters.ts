@@ -130,8 +130,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: 'Each provider connects with a sign in you already have or an API key. Goodboy watches your plan windows and your spend.',
     points: [
       {
-        term: NAMES.connections,
-        desc: `${NAMES.connections} has a tile per provider. Its page shows usage, picker models, permissions and your account.`,
+        term: NAMES.accounts,
+        desc: `${NAMES.accounts} has a tile per provider. Its page shows usage, picker models, permissions and your account.`,
       },
       {
         term: 'Usage in the top bar',
@@ -160,7 +160,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
     links: [
       {
-        label: `Open ${NAMES.connections}`,
+        label: `Open ${NAMES.accounts}`,
         target: { kind: 'studio', studio: { kind: 'connections', focus: null } },
       },
       {
@@ -252,7 +252,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, Home, Board, Tasks, Workflows, Chat, Calendar, Connections (Connect on the rail) and Impact. Settings and the bug icon sit at the foot, the Goodboy mark under them. An amber number on Board says sessions need you; Monitor on the right rail says when a pinned port is down.',
+        desc: 'The workspace mark, New session, Home, Board, Tasks, Workflows, Chat, Calendar, Accounts and Impact. Settings and the bug icon sit at the foot, the Goodboy mark under them. An amber number on Board says sessions need you; Ports on the right rail says when a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -276,7 +276,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Tools rail',
-        desc: "Terminal, Browser, Scripts, Ask and Monitor, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Open full page makes one a page.",
+        desc: "Terminal, Browser, Scripts, Ask and Ports, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Open full page makes one a page.",
       },
     ],
     links: [],
@@ -408,7 +408,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Integration pages',
-        desc: `Each tool has a page in ${NAMES.connections}, and a missing key gets Paste a new key. On Slack's, pick the channels and what agents may do; replies default to Ask first.`,
+        desc: `Each tool has a page in ${NAMES.accounts}, and a missing key gets Paste a new key. On Slack's, pick the channels and what agents may do; replies default to Ask first.`,
       },
     ],
     links: [
@@ -417,7 +417,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         target: { kind: 'studio', studio: { kind: 'inbox', focus: null } },
       },
       {
-        label: `Open ${NAMES.connections}`,
+        label: `Open ${NAMES.accounts}`,
         target: { kind: 'studio', studio: { kind: 'connections', focus: null } },
       },
     ],
@@ -430,7 +430,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Branch page',
-        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Conversation, Changes, Commits, Checks, Runs and Comments. Its header opens a terminal, the browser or a new run there.',
+        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Conversation, Changes, Commits, Checks, Runs and Review. Its header opens a terminal, the browser or a new run there.',
       },
       {
         term: 'Conversation',
@@ -441,7 +441,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Runs, questions and artifacts of the branch, with a count of what waits for you.',
       },
       {
-        term: 'Comments',
+        term: NAMES.review,
         desc: 'Threads and your notes in one list, grouped Needs you, Working and Done. Fixes report on their row. A row opens a drawer with the code, the thread and Fix, Reply and Skip on F, R and S. A rework comment offers Start a run.',
       },
       {
@@ -586,7 +586,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
     id: 'monitoring',
     group: 'daily',
-    title: 'Monitoring',
+    title: NAMES.ports,
     lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',
     points: [
       {
@@ -595,7 +595,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'A pinned port down',
-        desc: 'When a pinned port stops listening, Monitor on the right rail names the port when you rest on it.',
+        desc: 'When a pinned port stops listening, Ports on the right rail names the port when you rest on it.',
       },
       {
         term: 'Rows',
@@ -615,7 +615,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
     ],
     links: [
-      { label: 'Open Monitoring', target: { kind: 'studio', studio: { kind: 'monitoring' } } },
+      { label: `Open ${NAMES.ports}`, target: { kind: 'studio', studio: { kind: 'monitoring' } } },
     ],
   },
   {
@@ -670,7 +670,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens as a page beside the rail, on the page you used last. Its rail groups This Mac and the workspace; providers and integrations moved to ${NAMES.connections}. Search settings finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens as a page beside the rail, on the page you used last. Its rail groups This Mac and the workspace; providers and integrations moved to ${NAMES.accounts}. Search settings finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',

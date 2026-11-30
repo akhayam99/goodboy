@@ -69,10 +69,10 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(sectionLabels()).toEqual([
       'Conversation',
       'Changes',
-      'Commits',
+      'Review',
       'Checks',
+      'Commits',
       'Runs',
-      'Comments',
     ]);
     await click(await findSection(/^Changes/));
     expect(branchTabNow()).toBe('files');

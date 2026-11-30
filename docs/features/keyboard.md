@@ -102,7 +102,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 #### Keys in a list
 
 - **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Notifications, Scripts, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
-- **/** goes to the search of a list that has one: Tasks, Scripts, Chat, Monitoring and the archived chats.
+- **/** goes to the search of a list that has one: Tasks, Scripts, Chat, Ports and the archived chats.
 - The letters type in a field and in a terminal, and wait while a dialog or a panel is open over the list.
 
 #### Keys on a move
@@ -159,7 +159,7 @@ On a Mac the menu bar carries the same keys.
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
 - Edit: Search.
 - View: Show or Hide Sessions (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy (**⌘⇧R**).
-- Go: Back and Forward, then Board, Tasks, Workflows, Chat, Calendar, Connections, Impact, Monitoring and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
+- Go: Back and Forward, then Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact, Ports and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>

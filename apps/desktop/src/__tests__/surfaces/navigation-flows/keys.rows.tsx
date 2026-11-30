@@ -627,8 +627,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   pressRow({
     id: 'lens.scripts',
     lands: async () => {
-      await terminalDocked();
-      expect(useAppStore.getState().drawer?.kind).toBe('terminal');
+      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('scripts'), WAIT);
     },
   }),
   pressRow({
@@ -1553,7 +1552,7 @@ const openReview = async (): Promise<void> => {
     );
   });
   await waitFor(
-    () => expect(document.querySelector('nav[aria-label="Comments"]')).not.toBeNull(),
+    () => expect(document.querySelector('nav[aria-label="Review"]')).not.toBeNull(),
     WAIT,
   );
 };
@@ -1567,7 +1566,7 @@ const neighbourOf = (threadId: string, step: 1 | -1): string | null => {
 
 const focusThread = async (threadId: string): Promise<HTMLElement> => {
   for (const toggle of document.querySelectorAll<HTMLElement>(
-    'nav[aria-label="Comments"] button[aria-expanded="false"]',
+    'nav[aria-label="Review"] button[aria-expanded="false"]',
   )) {
     if (document.querySelector(`[data-thread-id="${threadId}"]`) !== null) {
       break;

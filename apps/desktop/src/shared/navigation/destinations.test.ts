@@ -19,9 +19,9 @@ describe('the destination list', () => {
       'Chat',
       'Calendar',
       'Your list',
-      'Connections',
+      'Accounts',
       'Impact',
-      'Monitoring',
+      'Ports',
       'Notifications',
       'Terminal',
       'Browser',
@@ -62,9 +62,14 @@ describe('the destination list', () => {
     expect(destinationOf({ id: 'board' }).aliases).toContain('Sessions');
   });
 
-  it('finds Connections by Providers and by Integrations', () => {
-    expect(destinationOf({ id: 'connections' }).label).toBe(NAMES.connections);
-    expect(destinationOf({ id: 'connections' }).aliases).toEqual(['Providers', 'Integrations']);
+  it('finds Accounts by Providers, Integrations and its former names', () => {
+    expect(destinationOf({ id: 'connections' }).label).toBe(NAMES.accounts);
+    expect(destinationOf({ id: 'connections' }).aliases).toEqual([
+      'Providers',
+      'Integrations',
+      'Connect',
+      'Connections',
+    ]);
   });
 
   it('keeps the former name Changelog searchable on What is new', () => {

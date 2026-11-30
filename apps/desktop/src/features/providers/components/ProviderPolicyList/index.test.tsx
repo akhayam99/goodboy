@@ -236,7 +236,7 @@ describe('ProviderPolicyList', () => {
     await resetStoryStore();
     seed({ policy: POLICY });
     render(<LimitsProvidersMenu workspaceId={WORKSPACE.id} chips={[]} nowMs={0} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Providers' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
     fireEvent.click(
       within(await screen.findByRole('tablist', { name: 'Cursor policy' })).getByRole('tab', {
         name: 'Off',

@@ -161,7 +161,7 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
       await branchTab('pr')(ctx);
       await waitFor(() => expectOnGrid({ page: 'branch', isStudio: false }), WAIT);
       const tabs = [
-        { name: /^Comments/, page: 'branch' },
+        { name: /^Review/, page: 'branch' },
         { name: /^Changes/, page: 'branchChanges' },
         { name: /^Commits/, page: 'branch' },
         { name: /^Checks/, page: 'branch' },
@@ -232,12 +232,12 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: the Monitoring page sits on the page header inset, Close last',
-    covers: ['palette:Monitoring'],
-    open: () => openPalette(/^Monitoring/, 'Monitoring'),
+    name: 'frame: the Ports page sits on the page header inset, Close last',
+    covers: ['palette:Ports'],
+    open: () => openPalette(/^Ports/, 'Ports'),
     lands: async () => {
-      await studio('Monitoring');
-      await heading('Monitoring');
+      await studio('Ports');
+      await heading('Ports');
       await waitFor(() => expectOnGrid({ page: 'monitoring', isStudio: true }), WAIT);
     },
   },

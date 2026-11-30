@@ -75,7 +75,7 @@ const mount = async ({ threadId }: { readonly threadId: string | null }): Promis
   await settle();
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const comment = (): HTMLElement => screen.getByRole('article', { name: 'Comment' });
 

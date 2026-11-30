@@ -39,28 +39,28 @@
 - **The places rail is access** ([surfaces.md](surfaces.md#the-places-rail)). It is
   on every workspace screen, Settings included, never changes level, and no page
   changes it. It holds no tool: Terminal and Browser are on the right rail
-  ([session-tools.md](session-tools.md)). Monitoring has no rail place and no top bar
+  ([session-tools.md](session-tools.md)). Ports has no rail place and no top bar
   icon: it opens from the Go menu, the palette and the Now chip, and its page has no
   band and no Close.
 - **The ⌘K palette is transit** ([palette.md](palette.md)). There is no footer.
 - **The test for a home.** A place you go to and read full width is a place; a tool
   you open beside your work, in the dock with Open full page, is a rail icon. Chat
-  and Impact are places. Monitoring is a tool with no dock body yet and an address
+  and Impact are places. Ports is a tool with no dock body yet and an address
   that is a page target per branch, so it waits off the rails.
 - **No Work door, no `work` studio.** A Needs you card opens the run that waits
   (`attentionPlace`). A stored Work place opens the Board with no drawer
   (`withoutRemovedPages`), per window. ⌘K lists one "Lead: title" row per open Lead
   (`leadEntries`).
-- Connections, after Chat, is the page of providers and integrations
+- Accounts, after Chat, is the page of providers and integrations
   ([connections.md](connections.md)).
 
 ### One list names every destination
 
 `DESTINATIONS` (`shared/navigation/destinations.ts`) owns, for Home, Board, Tasks,
-Workflows, Chat, Calendar, Connections, Impact, Monitoring, Notifications, Terminal, Browser,
+Workflows, Chat, Calendar, Accounts, Impact, Ports, Notifications, Terminal, Browser,
 Settings, Guide and What's new, in one order: the name, the glyph, the shortcut, the
 menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
-`rail`, `menu`, `topBar` or `foot`) and the short rail word (`railWord`, Connect).
+`rail`, `menu`, `topBar` or `foot`).
 
 - The places rail, its foot, the Go menu, the palette and the shortcut sheet all read
   it, so a destination has one word and one glyph. Settings, Guide and What's new
@@ -75,7 +75,7 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   follows the list.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
   has its own glyph: Runs `CONCEPT_ICONS.runs`, not the Workflows glyph, Artifacts
-  `CONCEPT_ICONS.plans`. Connections draws the plug and answers to Providers and
+  `CONCEPT_ICONS.plans`. Accounts draws the plug and answers to Providers and
   Integrations.
 
 ### One home per thing
@@ -120,7 +120,7 @@ B gets no second copy.
   session or Board they were opened in
   ([surfaces.md](surfaces.md#the-dock-follows-the-page)).
 - **A door replaces, a link stacks.** A door names a studio: a column door (Tasks,
-  Chat, Calendar, Connections, Workflows, Impact, Monitoring, Settings), the Goodboy line, the
+  Chat, Calendar, Accounts, Workflows, Impact, Ports, Settings), the Goodboy line, the
   foot of the bell list, a ⌘K Go to row, the spend chip. A door over an open studio
   replaces it in the same entry (`switchStudio`), so five doors leave one entry. A
   link inside a studio's content (a notification opening Settings, a card opening
@@ -131,7 +131,7 @@ B gets no second copy.
   below, and Forward brings it back. With nothing below, Close rewrites the top entry
   as the page without the studio. Esc closes a popover or confirmation inside first.
   An app page (Settings, Help, New workspace) shows Back to app; a workspace page
-  (Tasks, Workflows, Chat, Calendar, Connections, Impact, Terminal, Browser, Monitoring,
+  (Tasks, Workflows, Chat, Calendar, Accounts, Impact, Terminal, Browser, Ports,
   Notifications) shows no exit control. Nothing has a Close button.
 
 ### One selected sign
