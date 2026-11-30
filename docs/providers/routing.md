@@ -180,14 +180,18 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
 - Every routing read takes `selectBlockedModels`; `blocked-models-imports.test.ts`
   fails on another import of `selectHiddenModels`
 
-- `bestCandidate` takes the best valid row. By order: not near its limit, then the
-  order, then the rung before the lighter one. By load: room band, then load plus
-  picks made in the same batch, then the order. A pin wins over either
+- `bestCandidate` takes the best valid row, and never a lighter one while a row at
+  the asked rung can run. By order: not near its limit, then the order. By load:
+  room band, then load plus picks made in the same batch, then the order. A pin
+  wins over either. A lighter row is taken only when no other row is valid
 - `checkPick` keeps a pick, moves it to the best row with its cause, or refuses it
   only when no row is valid. A pick at an effort no row lists is moved. A pick on
   a model the account cannot run moves to the best row of the same provider,
-  which the ladder already put on the line's older model or the rung below, and
-  only to another provider when that one has no valid row
+  which the ladder already put on the line's older model, and only to another
+  provider when that one has no valid row at the asked rung. A pick that is not
+  listed moves up to a row at the asked rung before it moves down to a lighter one.
+  The Lead is told the same: a pick is never lighter than the rung for its role
+  and size
 - `formatCandidatesBlock` writes the prompt table, one line per provider, with the
   role guards, the run budget and which providers keep a session after a question.
   It drops rates, then facts, then the last providers to stay under 2,400
