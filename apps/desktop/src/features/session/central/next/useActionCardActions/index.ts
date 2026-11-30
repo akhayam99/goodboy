@@ -237,7 +237,7 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
   const runner = useSuggestionRunner({
     session,
     agents,
-    onSelectQuestions: () => navigate({ to: sessionPlace({ sessionId, lens: 'questions' }) }),
+    onSelectQuestions: () => navigate({ to: sessionPlace({ sessionId }) }),
     onFailure: setFailure,
   });
 

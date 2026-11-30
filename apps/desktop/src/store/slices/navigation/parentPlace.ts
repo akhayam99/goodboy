@@ -15,7 +15,7 @@ type Params = {
 
 const BRANCH_WORK_LENSES: ReadonlySet<LensKind | null> = new Set<LensKind | null>([
   'workflows',
-  'questions',
+  'activity',
   'plans',
 ]);
 

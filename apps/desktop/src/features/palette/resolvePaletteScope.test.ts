@@ -33,7 +33,7 @@ describe('resolvePaletteScope', () => {
   });
 
   it('is the session on a session page', () => {
-    expect(resolvePaletteScope({ ...base, lens: 'questions' })).toEqual({
+    expect(resolvePaletteScope({ ...base, lens: 'context' })).toEqual({
       kind: 'session',
       sessionId: SESSION,
     });

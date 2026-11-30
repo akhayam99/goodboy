@@ -601,12 +601,7 @@ export const crumbNamed = async (name: string): Promise<void> => {
   );
 };
 
-const SESSION_TAB_NAMES: ReadonlySet<string> = new Set([
-  'Runs',
-  'Artifacts',
-  'Questions',
-  'Context',
-]);
+const SESSION_TAB_NAMES: ReadonlySet<string> = new Set(['Runs', 'Artifacts', 'Context']);
 
 export const heading = (name: RegExp | string): Promise<void> =>
   typeof name === 'string' && SESSION_TAB_NAMES.has(name)
@@ -754,22 +749,11 @@ export const CRUMB_ROWS: ReadonlyArray<LensRow> = [
   { label: 'Runs', lens: 'workflows', lands: tabSelected('Runs') },
   { label: 'Artifacts', lens: 'plans', lands: tabSelected('Artifacts') },
   { label: 'Context', lens: 'context', lands: tabSelected('Context') },
-  {
-    label: 'Questions',
-    note: 'while one is open',
-    lens: 'questions',
-    beforeOpen: ({ sessionId }) =>
-      useAppStore.setState({
-        sessionOpenQuestions: { [sessionId]: [openQuestionFor({ sessionId })] },
-      }),
-    lands: tabSelected('Questions'),
-  },
 ];
 
 export const LENS_ROWS: ReadonlyArray<LensRow> = [
   { label: 'Overview', lens: null, lands: overviewLands },
   { label: 'Runs', lens: 'workflows', lands: tabSelected('Runs') },
-  { label: 'Questions', lens: 'questions', lands: tabSelected('Questions') },
   { label: 'Artifacts', lens: 'plans', lands: tabSelected('Artifacts') },
   { label: 'Comments', lens: 'branch', lands: branchTab('comments') },
   { label: 'Changes', lens: 'branch', lands: changesTab },

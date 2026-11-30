@@ -106,7 +106,6 @@ describe('usePageCountFacts', () => {
       runningRuns: 0,
       waitingRuns: 0,
       artifacts: 0,
-      openQuestions: 0,
     });
   });
 
@@ -143,17 +142,6 @@ describe('usePageCountFacts', () => {
       sessionArtifacts: { [sessionId]: [planOf(1), planOf(2), planOf(3), planOf(4)] },
     });
     expect(factsOf(base).artifacts).toBe(4);
-  });
-
-  it('counts the open questions', () => {
-    seedColumn({
-      store: useAppStore,
-      sessions: [base],
-      currentSessionId: sessionId,
-      questions: [base],
-    });
-
-    expect(factsOf(base).openQuestions).toBe(1);
   });
 
   it('counts every kept run, and the ones running', () => {

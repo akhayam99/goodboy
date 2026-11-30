@@ -18,7 +18,6 @@ import {
   boot,
   clickBackArrow,
   click,
-  clickButton,
   findSection,
   installNavigationHooks,
   installStoryBridge,
@@ -92,13 +91,14 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(hasFilesRail()).toBe(true);
   });
 
-  it('opens the page under Overview as its first crumb and goes back to it from the crumb', async () => {
+  it('opens the page under Board and Overview as its first crumbs and goes back to Overview from the crumb', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
 
     const crumbs = crumbNames();
-    expect(crumbs[0]).toBe('Overview');
-    expect(crumbs).toHaveLength(2);
+    expect(crumbs[0]).toBe('Board');
+    expect(crumbs[1]).toBe('Overview');
+    expect(crumbs).toHaveLength(3);
     expect(screen.queryByRole('tablist', { name: 'Session pages' })).toBeNull();
 
     await click(
@@ -109,7 +109,7 @@ describe('journey: the branch page, its tabs and its files rail', () => {
 
     expect(viewOf().target).toBeNull();
     expect(viewOf().lens).toBeNull();
-    expect(sessionTabNames()).toEqual(['Overview', 'Runs', 'Artifacts', 'Questions', 'Context']);
+    expect(sessionTabNames()).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
     expect(hasFilesRail()).toBe(false);
   });
 
@@ -126,12 +126,17 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(viewOf().lens).toBeNull();
   });
 
-  it('goes back with the head back button to the page the branch was opened from', async () => {
+  it('names the first crumb as the way back to Board and goes to the Overview from the second', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
     expect(viewOf().lens).toBe('branch');
+    screen.getByRole('button', { name: 'Back to Board' });
 
-    await clickButton(/^Back to Overview/);
+    await click(
+      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
+        name: 'Overview',
+      }),
+    );
 
     expect(viewOf().lens).toBeNull();
     await waitFor(() => screen.getByRole('tablist', { name: 'Session pages' }), WAIT);
@@ -143,7 +148,7 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     await boot({ seed: 'pr' });
     const tabs = within(screen.getByRole('tablist', { name: 'Session pages' }));
 
-    for (const label of [/^Runs/, /^Artifacts/, /^Questions/, /^Context/, /^Overview/]) {
+    for (const label of [/^Runs/, /^Artifacts/, /^Context/, /^Overview/]) {
       await click(tabs.getByRole('tab', { name: label }));
       const selected = tabs
         .getAllByRole('tab')
@@ -175,7 +180,7 @@ describe('journey: the board opens a session', () => {
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at).toBe('session');
     expect(place.at === 'session' && place.sessionId !== sessionId).toBe(true);
-    expect(sessionTabNames()).toEqual(['Overview', 'Runs', 'Artifacts', 'Questions', 'Context']);
+    expect(sessionTabNames()).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
 
     await clickBackArrow();
     expect(captureLocation({ state: useAppStore.getState() }).place.at).toBe('board');

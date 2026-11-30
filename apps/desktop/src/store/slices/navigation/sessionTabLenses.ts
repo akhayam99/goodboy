@@ -4,6 +4,5 @@ export const SESSION_TAB_LENSES: ReadonlySet<LensKind> = new Set<LensKind>([
   'workflows',
   'orchestrated',
   'plans',
-  'questions',
   'context',
 ]);

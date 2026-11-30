@@ -22,6 +22,7 @@ import type { PlaceRequest } from '../../store/slices/navigation/types';
 import { crumbsOf } from '../../store/slices/navigation/crumbsOf';
 import { SessionHeadContext } from '../../features/session/sessionHeadContext';
 import { SessionHead } from '../../app/components/SessionHead';
+import { NAMES } from '../../shared/utils/names';
 import { LENS_KINDS } from '../../store/slices/session-view/types';
 import {
   AGENT_BACKFILL_ID,
@@ -41,7 +42,9 @@ const SRC = join(__dirname, '..', '..');
 const UI_SRC = join(SRC, '..', '..', '..', 'packages', 'ui', 'src');
 const CRUMBS = '[data-session-crumbs] li';
 const OLD_WAYS_UP = '[data-slot="trail"]';
-const HEAD_BACK = '[data-session-head] [data-slot="pane-title-row"] [data-session-back]';
+const FIRST_CRUMB_BACK =
+  '[data-session-head] [data-session-crumbs] li:first-child [data-session-back]';
+const TITLE_ROW_BACK = '[data-session-head] [data-slot="pane-title-row"] [data-session-back]';
 const BACK_ICON = /\b(ArrowLeft|ChevronLeft)\b/;
 const ICON_MODULE = /from '(?:@goodboy\/ui\/|(?:\.{1,2}\/)+)icons'/;
 const FIRST_MOUNT_PATH = FLOW_MOUNTS[0]?.worktreePath ?? null;
@@ -60,7 +63,7 @@ const WAYS_UP = new Set([
   DRAWER_FRAME,
   ...drawerFrameParts(),
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
-  'app/components/SessionHead/SessionBackButton.tsx',
+  'app/components/SessionHead/SessionCrumbs.tsx',
   'shared/components/StudioShell/StudioBackButton.tsx',
 ]);
 
@@ -93,7 +96,6 @@ const PAGELESS: Readonly<Record<string, string>> = {
   'the gitlab_issues page': LINKED_WORK,
   'the jira_issues page': LINKED_WORK,
   'the slack_threads page': LINKED_WORK,
-  'the questions page': SESSION_TAB,
   'the workflows page': SESSION_TAB,
   'the orchestrated page': SESSION_TAB,
   'the plans page': SESSION_TAB,
@@ -224,9 +226,10 @@ describe('every place has a way up', () => {
   it.each(PLACES)('draws the session crumbs or the tabs on %s', async (name, to) => {
     act(() => useAppStore.getInitialState().navigate({ to }));
     const state = useAppStore.getState();
-    const expected = crumbsOf({ state, place: captureLocation({ state }).place }).map(
+    const labels = crumbsOf({ state, place: captureLocation({ state }).place }).map(
       (crumb) => crumb.label,
     );
+    const expected = labels.length === 0 ? labels : [NAMES.board, ...labels];
 
     render(
       <ToastProvider>
@@ -248,8 +251,9 @@ describe('every place has a way up', () => {
     expect(headNav()).toBe('crumbs');
     const backs = [...document.querySelectorAll('[data-session-back]')].filter(isShown);
     expect(backs).toHaveLength(1);
-    expect(backs[0]?.matches(HEAD_BACK)).toBe(true);
-    expect(backs[0]?.getAttribute('aria-label')).toBe(`Back to ${expected.at(-2) ?? ''}`);
+    expect(backs[0]?.matches(FIRST_CRUMB_BACK)).toBe(true);
+    expect(document.querySelectorAll(TITLE_ROW_BACK)).toHaveLength(0);
+    expect(backs[0]?.getAttribute('aria-label')).toBe(`Back to ${NAMES.board}`);
   });
 
   it('names only walked places as pageless', () => {

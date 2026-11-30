@@ -260,8 +260,8 @@ title row in the header's 8px gap, on the title's left edge, with no band,
 border or background. `PaneShell` clears the context for its body, so only the
 page's own header draws it. The last trail crumb names the kind and carries
 `aria-current="page"`; a link crumb may carry a `tooltip` and a `shortcut`. A
-session page has no trail and no back row: its head draws a back button before
-the title and the crumbs under it
+session page has no trail and no back row: its head draws crumbs whose first,
+Board, carries the back arrow
 ([session-rail.md](../../../docs/navigation/session-rail.md#crumbs)).
 
 **Crumb menus.** Every trail segment with siblings opens one `CrumbMenu`: a

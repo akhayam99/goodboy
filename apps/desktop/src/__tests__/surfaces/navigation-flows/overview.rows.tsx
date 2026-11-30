@@ -46,7 +46,7 @@ export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
       }
       await click(answer);
 
-      await lens('questions')(ctx);
+      await lens(null)(ctx);
     },
   },
   {

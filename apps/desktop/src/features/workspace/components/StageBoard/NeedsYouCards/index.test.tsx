@@ -319,7 +319,7 @@ describe('NeedsYouCards', () => {
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
         sessionId: asking.id,
-        view: { lens: 'questions', target: { kind: 'question', questionId: question.id } },
+        view: { lens: null, target: { kind: 'question', questionId: question.id } },
       }),
     );
   });
@@ -342,7 +342,7 @@ describe('NeedsYouCards', () => {
 
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
-        view: { lens: 'questions', target: { kind: 'question', questionId: older.id } },
+        view: { lens: null, target: { kind: 'question', questionId: older.id } },
       }),
     );
   });
@@ -366,7 +366,7 @@ describe('NeedsYouCards', () => {
 
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
-        view: { lens: 'questions', target: { kind: 'question', questionId: newer.id } },
+        view: { lens: null, target: { kind: 'question', questionId: newer.id } },
       }),
     );
   });

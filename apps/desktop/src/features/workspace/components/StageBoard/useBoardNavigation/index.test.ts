@@ -145,12 +145,12 @@ describe('useBoardNavigation', () => {
   });
 
   it.each([
-    ['openQuestions', 'questions'],
+    ['openQuestions', null],
     ['openWorkflows', 'workflows'],
   ] as const)('%s opens the %s lens', (action, lens) => {
     const { result } = renderHook(() => useBoardNavigation());
     act(() => result.current[action](session));
-    expect(useAppStore.getState().activeLens[SESSION_ID]).toBe(lens);
+    expect(useAppStore.getState().activeLens[SESSION_ID] ?? null).toBe(lens);
   });
 
   it('openQuestions opens the first answerable question on its address', () => {
@@ -171,7 +171,7 @@ describe('useBoardNavigation', () => {
     act(() => result.current.openQuestions(session));
     expect(landedAt()).toMatchObject({
       sessionId: SESSION_ID,
-      view: { lens: 'questions', target: { kind: 'question', questionId: question.id } },
+      view: { lens: null, target: { kind: 'question', questionId: question.id } },
     });
   });
 

@@ -1,12 +1,6 @@
 import { useMemo } from 'react';
 import type { Agent, Session } from '@goodboy/types';
-import {
-  EMPTY_ARRAY,
-  useAppStore,
-  useSessionOpenQuestions,
-  useSessionPlans,
-} from '../../../../store';
-import { selectOpenQuestions } from '../../components/SessionOverviewPane/lib';
+import { EMPTY_ARRAY, useAppStore, useSessionPlans } from '../../../../store';
 import type { PageCountFacts } from '../../pageCountWord';
 import { liveArtifactCountOf } from '../../../artifacts/liveArtifactCountOf';
 import { sessionRunCountsOf } from '../../sessionRunCountsOf';
@@ -20,7 +14,6 @@ const NO_AGENTS: ReadonlyArray<Agent> = [];
 
 export const usePageCountFacts = ({ session }: Params): PageCountFacts => {
   const sessionId = session.id;
-  const openQuestions = useSessionOpenQuestions(sessionId);
   const plans = useSessionPlans(sessionId);
   const artifacts = useAppStore((s) => s.sessionArtifacts[sessionId] ?? EMPTY_ARRAY);
   const agents = useAppStore((s) => s.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
@@ -35,7 +28,6 @@ export const usePageCountFacts = ({ session }: Params): PageCountFacts => {
       runningRuns: counts.runningRuns,
       waitingRuns: counts.waitingRuns,
       artifacts: liveArtifactCountOf({ plans, artifacts, agents }),
-      openQuestions: selectOpenQuestions(openQuestions).length,
     };
-  }, [changedFiles, openQuestions, agents, runs, artifacts, plans]);
+  }, [changedFiles, agents, runs, artifacts, plans]);
 };

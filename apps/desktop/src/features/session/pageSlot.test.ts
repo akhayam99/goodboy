@@ -9,7 +9,6 @@ const QUIET: PageCountFacts = {
   runningRuns: 0,
   waitingRuns: 0,
   artifacts: 0,
-  openQuestions: 0,
 };
 
 describe('pageSlotOf', () => {
@@ -41,14 +40,6 @@ describe('pageSlotOf', () => {
       text: '1',
       tone: 'warning',
       fact: '1 item needs you',
-    });
-  });
-
-  it('marks open questions with the warning dot', () => {
-    expect(pageSlotOf({ page: 'questions', facts: { ...QUIET, openQuestions: 1 } })).toEqual({
-      text: '1',
-      tone: 'warning',
-      fact: '1 question',
     });
   });
 });

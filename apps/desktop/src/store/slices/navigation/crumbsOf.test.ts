@@ -112,7 +112,7 @@ describe('crumbsOf', () => {
   it.each<readonly [string, Place]>([
     ['the board', BOARD_PLACE],
     ['the Overview', sessionPlace({ sessionId: S1 })],
-    ['a session tab', sessionPlace({ sessionId: S1, lens: 'questions' })],
+    ['a session tab', sessionPlace({ sessionId: S1, lens: 'workflows' })],
     ['the Context tab', sessionPlace({ sessionId: S1, lens: 'context' })],
     ['an old Orchestrated address', sessionPlace({ sessionId: S1, lens: 'orchestrated' })],
   ])('draws no crumbs on %s, which shows the tabs', (_name, place) => {

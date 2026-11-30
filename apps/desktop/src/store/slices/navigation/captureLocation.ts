@@ -66,7 +66,7 @@ const captureTarget = ({ state, sessionId, lens }: TargetParams): SessionTarget 
     const threadId = resolverThread({ state, sessionId, agentId });
     return threadId === null ? null : { kind: 'thread', threadId };
   }
-  if (lens === 'questions') {
+  if (lens === null) {
     const drawer = state.drawer ?? null;
     return drawer?.kind === 'question' && drawer.sessionId === sessionId
       ? { kind: 'question', questionId: drawer.payload.questionId }
@@ -103,7 +103,7 @@ const captureTarget = ({ state, sessionId, lens }: TargetParams): SessionTarget 
     }
     return { kind: 'diff', mountPath, focus };
   }
-  if (lens === null || !ISSUE_LENSES.has(lens)) {
+  if (!ISSUE_LENSES.has(lens)) {
     return null;
   }
   const task = state.focusedExternalTask[sessionId] ?? null;
