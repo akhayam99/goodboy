@@ -464,7 +464,7 @@ flow or stretches), pass `anchorClassName`. Do not hand-roll a wrapper, because
 a wrapper between `Tooltip` and the control hides the `disabled` the primitive
 checks. Keyboard focus still cannot reach the control while it is `disabled`.
 `Tooltip` has one look, the label on `FLOATING_SURFACE`, and no `variant`. A
-tooltip that has to show several facts (the top bar Limits chips) is a
+tooltip that has to show several facts (a provider limits card) is a
 `FactCard`, not a `Tooltip`.
 A card that must not open while the pointer only passes over a dense list
 passes `restDelayMs` (the Activity feed uses 800): the pointer has to rest, each

@@ -31,8 +31,8 @@ One ladder of control heights runs through every register: **24** (`xs`),
 | `Switch`                             | 16 by 28 track inside a 24 target                                                                               | The label names the setting and never says On or Off: the setting goes in `ariaLabel`.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 A bar has one control height. Every control in the top bar is 28 and
-`rounded-md`: the history arrows, the command centre, the Now chip, the Limits
-chips, Spend and the bell all take `TOP_BAR_CONTROL` (height `h-7`, square
+`rounded-md`: the history arrows, the command centre, the Now pill and the bell
+all take `TOP_BAR_CONTROL` (height `h-7`, square
 `size-7`, radius `rounded-md`) and `FOCUS_RING` (`topBarControls.test.ts`).
 The bar container stays `h-9`.
 
