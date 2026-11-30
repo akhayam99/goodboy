@@ -65,7 +65,7 @@ describe('Auto: every capability keeps a home in Auto', () => {
     });
     const start = await screen.findByRole('region', { name: 'Start a run' }, WAIT);
     expect(within(start).getByRole('textbox', { name: 'Start a run' })).toBeDefined();
-    expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit none');
+    expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit $5.00');
     expect(screen.queryByText(/Spend cap/)).toBeNull();
   });
 

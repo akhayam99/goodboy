@@ -108,7 +108,22 @@ describe('useAutoTreeLimit', () => {
     expect(screen.getByTestId('session').textContent).toBe('true');
   });
 
+  it('starts a new run on $5 when the workspace set no limit, tagged as the default', () => {
+    render(<Probe />);
+
+    expect(screen.getByTestId('usd').textContent).toBe('5');
+    expect(screen.getByTestId('start').textContent).toBe('5');
+  });
+
+  it('keeps No limit once the workspace saved rules without an amount', () => {
+    withRunDefault({ usd: null });
+    render(<Probe />);
+
+    expect(screen.getByTestId('usd').textContent).toBe('null');
+  });
+
   it('does not follow a smaller session budget that only warns', () => {
+    withRunDefault({ usd: null });
     useAppStore.setState({
       sessionBudgets: {
         [SESSION]: { sessionId: SESSION, softCapUsd: 2, onExceed: 'warn', warnRatio: 0.8 },

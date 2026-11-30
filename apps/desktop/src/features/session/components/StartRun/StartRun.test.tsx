@@ -434,15 +434,14 @@ describe('StartRun run as', () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
-    screen.getByRole('button', { name: 'Limit: none' });
+    screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
 
     pickKind({ name: 'Preset' });
 
-    screen.getByRole('button', { name: 'Limit: none' });
+    screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
 
     pickKind({ name: 'Agent' });
 
-    expect(screen.queryByRole('button', { name: 'Limit: none' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
   });
 

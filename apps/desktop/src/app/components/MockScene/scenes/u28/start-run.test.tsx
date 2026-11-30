@@ -113,9 +113,9 @@ describe('the u28 start run scenes', () => {
     ).toBe('auto');
   });
 
-  it('shows No limit on the Limit chip when none is set', async () => {
+  it('starts on the $5 default when the workspace set no limit', async () => {
     mount({ id: 'u28-start-run-no-limit' });
 
-    await screen.findByRole('button', { name: 'Limit: none' }, WAIT);
+    await screen.findByRole('button', { name: /^Limit: \$5\.00 · default$/ }, WAIT);
   });
 });

@@ -173,6 +173,10 @@ What Auto cannot do comes back as a `refusal` outbox row, delivered with the nex
 turn under REFUSED, NOT DONE: a refused spec, a budget or limit refusal, a block
 that does not parse.
 
+- A refusal never wakes the Lead while a helper still runs: `nextPhaseOf` leaves
+  the tree `waiting` and `chooseDeliveryRows` sends the row with the next question
+  or results. With no helper running nothing else would wake the Lead, so the
+  refusal opens the turn.
 - Such a turn is no progress, so `noProgressStreak` bounds retries. When the
   streak is at its limit and the next row is a refusal, the tree blocks with
   that refusal's reason (`autoRefusedBlockText`), not the generic line, with

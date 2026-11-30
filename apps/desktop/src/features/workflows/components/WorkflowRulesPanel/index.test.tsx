@@ -221,7 +221,7 @@ describe('WorkflowRulesPanel', () => {
       screen.getByRole('heading', { level: 2, name: 'When a run stops for you' }),
     ).toBeDefined();
     expect(selectedLevels()).toEqual([]);
-    expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('');
+    expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('5');
     expect(screen.queryAllByRole('button', { name: /^(Asks you|Limit|Models):/ })).toEqual([]);
     expect(screen.getByRole('textbox', { name: 'Guidance' })).toBeDefined();
   });
