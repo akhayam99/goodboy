@@ -452,11 +452,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsTooltip.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
   "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -4258,11 +4253,6 @@
   "apps/desktop/src/features/providers/hooks/useProviderStanding/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/providers/limits/limitsChipHeadline.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/providers/policy/policyRows.ts": {
