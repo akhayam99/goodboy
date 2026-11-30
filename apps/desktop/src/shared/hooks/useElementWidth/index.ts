@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 
 type ElementWidth = {
   readonly ref: (node: HTMLElement | null) => void;
@@ -10,8 +10,15 @@ export const useElementWidth = (): ElementWidth => {
   const [width, setWidth] = useState<number | null>(null);
   const ref = useCallback((next: HTMLElement | null) => setNode(next), []);
 
-  useEffect(() => {
-    if (node === null || typeof ResizeObserver === 'undefined') {
+  useLayoutEffect(() => {
+    if (node === null) {
+      return;
+    }
+    const first = node.getBoundingClientRect().width;
+    if (first > 0) {
+      setWidth(first);
+    }
+    if (typeof ResizeObserver === 'undefined') {
       return;
     }
     const observer = new ResizeObserver((entries) => {

@@ -52,6 +52,18 @@ export const WeekGridDayColumn = ({
       className={cn('relative min-w-0 border-l border-border-soft', day.isWeekend && 'bg-subtle')}
       style={{ backgroundImage: HOUR_LINES }}
     >
+      {nowTop === null ? null : (
+        <div
+          aria-hidden="true"
+          data-week-now={day.isToday ? 'today' : 'other'}
+          className={cn('pointer-events-none absolute inset-x-0 h-px', day.isToday && 'bg-primary')}
+          style={{ top: nowTop, ...(!day.isToday && { backgroundImage: NOW_DASHES }) }}
+        >
+          {day.isToday ? (
+            <span className="absolute -left-1 -top-[3px] size-[7px] rounded-full bg-primary" />
+          ) : null}
+        </div>
+      )}
       <ul className="absolute inset-0 list-none">
         {day.blocks.map((block) => {
           const place = layout.placed.get(block.key);
@@ -82,21 +94,6 @@ export const WeekGridDayColumn = ({
               />
             ))}
       </ul>
-      {nowTop === null ? null : (
-        <div
-          aria-hidden="true"
-          data-week-now={day.isToday ? 'today' : 'other'}
-          className={cn(
-            'pointer-events-none absolute inset-x-0 z-10 h-px',
-            day.isToday && 'bg-primary',
-          )}
-          style={{ top: nowTop, ...(!day.isToday && { backgroundImage: NOW_DASHES }) }}
-        >
-          {day.isToday ? (
-            <span className="absolute -left-1 -top-[3px] size-[7px] rounded-full bg-primary" />
-          ) : null}
-        </div>
-      )}
     </section>
   );
 };

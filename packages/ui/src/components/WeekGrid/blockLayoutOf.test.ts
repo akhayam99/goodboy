@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAL_LANE_MIN_PX, CAL_MORE_PX } from '../../calendarGeometry';
-import { blockLayoutOf } from './blockLayoutOf';
+import { MORE_CHIP_LEFT, blockLayoutOf, laneBoxOf } from './blockLayoutOf';
 import type { WeekGridBlock } from './types';
 
 type BlockParams = {
@@ -84,9 +84,48 @@ describe('blockLayoutOf', () => {
     expect(layout.more).toHaveLength(1);
     expect(layout.more[0]?.keys).toEqual(['b', 'c']);
     expect(layout.more[0]?.startMinute).toBe(600);
-    expect(layout.more[0]?.left).toBe(130 - 2 - CAL_MORE_PX);
     const only = layout.placed.get('a');
-    expect((only?.left ?? 0) + (only?.width ?? 0)).toBeLessThan(layout.more[0]?.left ?? 0);
+    expect(only).toMatchObject({ lane: 0, lanes: 1, hasMore: true });
+    expect((only?.left ?? 0) + (only?.width ?? 0)).toBeLessThan(130 - 2 - CAL_MORE_PX);
+  });
+
+  it('writes each lane as a share of the column, so the box follows the column it sits in', () => {
+    expect(laneBoxOf({ lane: 0, lanes: 1, hasMore: false })).toEqual({
+      left: 'calc(2px + 0 * ((100% - 4px) / 1 + 2px))',
+      width: 'calc((100% - 4px) / 1)',
+    });
+    expect(laneBoxOf({ lane: 1, lanes: 2, hasMore: false })).toEqual({
+      left: 'calc(2px + 1 * ((100% - 6px) / 2 + 2px))',
+      width: 'calc((100% - 6px) / 2)',
+    });
+    expect(laneBoxOf({ lane: 0, lanes: 1, hasMore: true }).width).toBe(
+      `calc((100% - ${4 + CAL_MORE_PX + 2}px) / 1)`,
+    );
+    expect(MORE_CHIP_LEFT).toBe(`calc(100% - ${2 + CAL_MORE_PX}px)`);
+  });
+
+  it('lands each box on the same pixels the model gives, at any column width', () => {
+    const blocks = [
+      blockOf({ key: 'a', start: 540, end: 660 }),
+      blockOf({ key: 'b', start: 570, end: 630 }),
+      blockOf({ key: 'c', start: 575, end: 600 }),
+    ];
+    for (const column of [112, 138.3, 211, 300]) {
+      const layout = blockLayoutOf({ blocks, columnWidth: column, lanesMax: 4 });
+      for (const place of layout.placed.values()) {
+        const box = laneBoxOf({ lane: place.lane, lanes: place.lanes, hasMore: place.hasMore });
+        const width = /^calc\(\(100% - (\d+)px\) \/ (\d+)\)$/.exec(box.width);
+        const left =
+          /^calc\((\d+)px \+ (\d+) \* \(\(100% - (\d+)px\) \/ (\d+) \+ (\d+)px\)\)$/.exec(box.left);
+        const [, reserved, lanes] = (width ?? []).map(Number);
+        const [, pad, lane, leftReserved, leftLanes, gap] = (left ?? []).map(Number);
+        expect((column - (reserved ?? 0)) / (lanes ?? 1)).toBeCloseTo(place.width, 6);
+        expect(
+          (pad ?? 0) +
+            (lane ?? 0) * ((column - (leftReserved ?? 0)) / (leftLanes ?? 1) + (gap ?? 0)),
+        ).toBeCloseTo(place.left, 6);
+      }
+    }
   });
 
   it('caps the lanes at the limit the caller gives', () => {

@@ -7,13 +7,14 @@ export type PlacedBlock = Readonly<{
   left: number;
   width: number;
   lane: number;
+  lanes: number;
+  hasMore: boolean;
 }>;
 
 export type MoreChip = Readonly<{
   key: string;
   keys: ReadonlyArray<string>;
   startMinute: number;
-  left: number;
 }>;
 
 export type BlockLayout = Readonly<{
@@ -29,6 +30,28 @@ type Params = {
 
 const PAD_PX = 2;
 const GAP_PX = 2;
+
+export const MORE_CHIP_LEFT = `calc(100% - ${PAD_PX + CAL_MORE_PX}px)`;
+
+type BoxParams = {
+  readonly lane: number;
+  readonly lanes: number;
+  readonly hasMore: boolean;
+};
+
+export type LaneBox = Readonly<{
+  left: string;
+  width: string;
+}>;
+
+export const laneBoxOf = ({ lane, lanes, hasMore }: BoxParams): LaneBox => {
+  const reserved = 2 * PAD_PX + (hasMore ? CAL_MORE_PX + GAP_PX : 0) + GAP_PX * (lanes - 1);
+  const laneWidth = `(100% - ${reserved}px) / ${lanes}`;
+  return {
+    left: `calc(${PAD_PX}px + ${lane} * (${laneWidth} + ${GAP_PX}px))`,
+    width: `calc(${laneWidth})`,
+  };
+};
 
 type FitParams = {
   readonly available: number;
@@ -66,6 +89,8 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockL
           left: PAD_PX + member.lane * (laneWidth + GAP_PX),
           width: laneWidth,
           lane: member.lane,
+          lanes,
+          hasMore,
         });
       }
     }
@@ -76,7 +101,6 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockL
         key: `more-${first.key}`,
         keys: hidden.map((member) => member.key),
         startMinute: cluster.startMinute,
-        left: columnWidth - PAD_PX - CAL_MORE_PX,
       });
     }
   }
