@@ -17,8 +17,9 @@ export const PenButton = () => {
   const dropdown = useDropdown({
     side: 'bottom',
     align: 'start',
+    width: 'w-105',
     expectedHeight: 360,
-    expectedWidth: 460,
+    expectedWidth: 420,
   });
   useShortcut('capture.open', () => dropdown.toggle());
 
@@ -30,7 +31,6 @@ export const PenButton = () => {
       dropdown={dropdown}
       role="dialog"
       ariaLabel={LABEL}
-      className="w-115 max-w-[calc(100vw-1rem)]"
       trigger={
         <IconButton
           icon={Pencil}
