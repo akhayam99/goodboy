@@ -82,7 +82,7 @@ in `AGENT_KIND_ORDER`:
 | `wireframe`   | Wireframe        | workflow step                                      |
 | `resolver`    | Resolve          | the Comments tab, never a workflow step            |
 | `rewriter`    | History rewriter | a history replay that conflicts, hidden            |
-| `scribe`      | Scribe           | pull request panel, hidden                         |
+| `scribe`      | Scribe           | writes the pull request text, hidden               |
 | `ci-debugger` | CI debugger      | **Analyze** on a failing check                     |
 | `ci-fixer`    | CI fixer         | **Start fix**: one local commit, never pushes      |
 | `auto`        | Lead             | **Start a run**                                    |

@@ -27,6 +27,7 @@ type SettingsPage = {
   readonly target: SettingsScopeChange;
   readonly isHidden?: boolean;
   readonly isLink?: boolean;
+  readonly sentence?: string;
   readonly searchAliases?: ReadonlyArray<string>;
 };
 
@@ -134,6 +135,7 @@ const RUN_DEFAULTS_LINK: SettingsPage = {
   attention: null,
   target: { scope: 'workspace', section: RUN_DEFAULTS_SECTION },
   isLink: true,
+  sentence: 'What every run starts with.',
   searchAliases: RUN_DEFAULTS_SEARCH_ALIASES,
 };
 

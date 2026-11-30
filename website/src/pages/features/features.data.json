@@ -1306,12 +1306,6 @@
           "also": "one page per agent"
         },
         {
-          "title": "Pull request panel",
-          "text": "A pull request opens in the place beside the tools, one panel at a time with the agent's page.",
-          "group": "Agents",
-          "also": "pull request panel"
-        },
-        {
           "title": "What the agent received",
           "text": "Check exactly what an agent was told: the message, who sent it, and the goal, plan and files it carried, down to the exact text sent to the provider.",
           "group": "Agents",

@@ -285,7 +285,7 @@ describe('SettingsStudio', () => {
     expect(within(pages).queryByRole('button', { name: 'Runs' })).toBeNull();
     expect(state.switchStudio).not.toHaveBeenCalled();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    fireEvent.click(within(rail).getByRole('button', { name: 'Run defaults are in Workflows' }));
+    fireEvent.click(within(rail).getByRole('button', { name: /^Run defaults are in Workflows/ }));
     expect(onScopeChange).toHaveBeenCalledWith({ scope: 'workspace', section: 'general' });
   });
 
