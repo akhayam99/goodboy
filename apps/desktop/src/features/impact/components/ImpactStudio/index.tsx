@@ -23,13 +23,13 @@ import {
   type ImpactWindowId,
 } from '../../lib';
 import { AgentsPanel } from './AgentsPanel';
-import { FlowPanel } from './FlowPanel';
 import { ImpactTabs } from './ImpactTabs';
 import { OverviewPanel } from './OverviewPanel';
-import { ShippedPanel } from './ShippedPanel';
 import { SpendPanel } from './SpendPanel';
 import { SpendRecordTrail } from './SpendRecordTrail';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
+import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../../settings/openPlaceChapter';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -109,6 +109,9 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
       />
     ),
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
+    subheader: (
+      <PlaceMeaning place="impact" onOpenGuide={() => openPlaceChapter({ place: 'impact' })} />
+    ),
   };
 
   const renderDetail = (requestClose: () => void): ReactNode => {
@@ -118,42 +121,12 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
           <OverviewPanel
             frame={frame}
             requestNoun={requestNoun}
-            overview={metrics.overview}
-            pullRequests={metrics.pullRequests}
-            reviews={metrics.reviews}
-            isLoading={metrics.loading.overview || metrics.loading.shipped}
-            onRetryOverview={() => metrics.retry('overview')}
-            onRetryShipped={() => metrics.retry('shipped')}
-            onSelectTab={selectTab}
+            metrics={metrics}
             onOpenSession={openSession}
             onStartSession={() => {
               dispatchWindowEvent({ name: 'goodboy:new-session' });
               requestClose();
             }}
-          />
-        );
-      case 'shipped':
-        return (
-          <ShippedPanel
-            frame={frame}
-            requestNoun={requestNoun}
-            pullRequests={metrics.pullRequests}
-            reviews={metrics.reviews}
-            externalTasks={metrics.externalTasks}
-            isLoading={metrics.loading.shipped}
-            onRetry={() => metrics.retry('shipped')}
-            onOpenSession={openSession}
-          />
-        );
-      case 'flow':
-        return (
-          <FlowPanel
-            frame={frame}
-            agentDurations={metrics.agentDurations}
-            flowHealth={metrics.flowHealth}
-            isLoading={metrics.loading.flow}
-            onRetry={() => metrics.retry('flow')}
-            onOpenSession={openSession}
           />
         );
       case 'spend':

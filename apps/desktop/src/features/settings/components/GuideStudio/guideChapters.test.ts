@@ -8,7 +8,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { RETIRED_NAMES } from '../../../../__tests__/regressions/retiredNames';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
 import { RAIL_ORDER } from '../../../../shared/navigation/destinations';
-import { placeMeaning } from './placeMeaning';
+import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
 import { COLUMN_DOORS } from '../../../../app/components/ShellLeft/columnDoors';
 import { columnPagesOf } from '../../../session/pageRegistry';
 import { NEW_DRAWER_FORMS } from '../../../session/newDrawerForms';

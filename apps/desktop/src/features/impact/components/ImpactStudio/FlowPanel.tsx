@@ -1,14 +1,13 @@
 import type { AgentDurations, FlowHealth } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
-import { StatCard, PaneShell, EmptyState, ErrorStrip, StatCardsSkeleton } from '@goodboy/ui';
+import type { RefObject } from 'react';
+import { StatCard, EmptyState, SectionHeader, StatCardsSkeleton } from '@goodboy/ui';
 import type { QueryResult } from '../../../../shared/types/queryResult';
 import { formatHours } from '../../utils/formatHours';
 import { SessionRows } from './SessionRows';
 import { StudioWidget } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
-import type { PaneFrame } from '../../../../shared/types/paneFrame';
-import { failedReadsOf } from '../../../../shared/utils/failedReadsOf';
 
 const FLOW_TILE_LABELS = [
   'Median wall-clock',
@@ -18,35 +17,27 @@ const FLOW_TILE_LABELS = [
 ] as const;
 
 type Props = {
-  readonly frame: PaneFrame;
+  readonly sectionRef: RefObject<HTMLElement | null>;
   readonly agentDurations: QueryResult<AgentDurations>;
   readonly flowHealth: QueryResult<FlowHealth>;
   readonly isLoading: boolean;
-  readonly onRetry: () => void;
   readonly onOpenSession: (sessionId: SessionId) => void;
 };
 
 export const FlowPanel = ({
-  frame,
+  sectionRef,
   agentDurations,
   flowHealth,
   isLoading,
-  onRetry,
   onOpenSession,
 }: Props) => {
   const agents = agentDurations.data;
   const health = flowHealth.data;
   const countOrUnknown = (value: number | undefined): string =>
     value === undefined ? UNKNOWN_VALUE : String(value);
-  const failed = failedReadsOf({
-    reads: [
-      { label: 'agent duration', error: agentDurations.error },
-      { label: 'flow health', error: flowHealth.error },
-    ],
-  });
   return (
-    <PaneShell scroll="body" page="impact" {...frame}>
-      <ErrorStrip labels={failed.labels} error={failed.error} onRetry={onRetry} />
+    <section ref={sectionRef} aria-label="Flow" className="flex scroll-mt-4 flex-col gap-4">
+      <SectionHeader label="Flow" headingLevel={2} />
       {isLoading && agents === null && health === null ? (
         <StatCardsSkeleton label="Loading impact metrics" />
       ) : null}
@@ -137,6 +128,6 @@ export const FlowPanel = ({
           onOpenSession={onOpenSession}
         />
       </StudioWidget>
-    </PaneShell>
+    </section>
   );
 };

@@ -1,5 +1,5 @@
 import type { GuideChapter } from './guideChapters';
-import { placeMeaning } from './placeMeaning';
+import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
 import { NAMES } from '../../../../shared/utils/names';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 
@@ -182,20 +182,28 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: placeMeaning({ id: 'impact' }),
     points: [
       {
+        term: 'Three tabs',
+        desc: 'Overview, Spend and Agents. A tile on Overview jumps to its section.',
+      },
+      {
         term: 'Overview',
         desc: 'Sessions, merged pull requests, resolved reviews and runs by workflows, then the top sessions.',
       },
       {
-        term: 'Shipped',
-        desc: 'Open and merged pull requests, review throughput, hot files and the issues your sessions linked.',
+        term: 'Shipped, in Overview',
+        desc: 'Open pull requests, review throughput, hot files and the issues your sessions linked.',
       },
       {
-        term: 'Flow',
+        term: 'Flow, in Overview',
         desc: 'How long agents take and how long work waits on you.',
       },
       {
         term: 'Spend',
-        desc: "What each provider, model and session cost, deleted sessions included, with each provider's Monthly limit. Agents shows which roles did the work, on which models and effort, and the share you pinned.",
+        desc: "What each provider, model and session cost, with each provider's Monthly limit.",
+      },
+      {
+        term: 'Agents',
+        desc: 'Which roles did the work, on which models and effort, and the share you pinned.',
       },
       {
         term: 'How cost is counted',

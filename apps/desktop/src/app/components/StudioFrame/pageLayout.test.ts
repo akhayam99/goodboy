@@ -83,8 +83,6 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
     page: 'impact',
     files: [
       'features/impact/components/ImpactStudio/OverviewPanel.tsx',
-      'features/impact/components/ImpactStudio/ShippedPanel.tsx',
-      'features/impact/components/ImpactStudio/FlowPanel.tsx',
       'features/impact/components/ImpactStudio/SpendPanel.tsx',
     ],
   },

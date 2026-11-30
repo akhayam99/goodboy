@@ -1,8 +1,4 @@
-import {
-  DESTINATIONS,
-  HELP_PLACE,
-  type RailPlaceId,
-} from '../../../../shared/navigation/destinations';
+import { DESTINATIONS, HELP_PLACE, type RailPlaceId } from './destinations';
 
 type Params = {
   readonly id: RailPlaceId;

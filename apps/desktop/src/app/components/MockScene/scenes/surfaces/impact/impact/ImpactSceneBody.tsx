@@ -11,7 +11,8 @@ import { IMPACT_WINDOW_OPTIONS, impactWindowStart } from '../../../../../../../f
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../../../../shared/components/StudioShell';
 import type { PaneFrame } from '../../../../../../../shared/types/paneFrame';
-import { OVERVIEW, PULL_REQUESTS, REVIEWS } from '../../../features/ImpactOverviewScene';
+import { OVERVIEW, overviewMetricsOf } from '../../../features/ImpactOverviewScene';
+import { PlaceMeaning } from '../../../../../../../shared/components/PlaceMeaning';
 import type { ImpactSceneMode } from './impactSceneMode';
 
 type Props = {
@@ -57,6 +58,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
       />
     ),
     tabs: <ImpactTabs value={mode === 'spend' ? 'spend' : 'overview'} onChange={noop} />,
+    subheader: <PlaceMeaning place="impact" onOpenGuide={noop} />,
   };
 
   return (
@@ -90,13 +92,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
             <OverviewPanel
               frame={frame}
               requestNoun="pull requests"
-              overview={{ data: overview, error: null }}
-              pullRequests={{ data: PULL_REQUESTS, error: null }}
-              reviews={{ data: REVIEWS, error: null }}
-              isLoading={false}
-              onRetryOverview={noop}
-              onRetryShipped={noop}
-              onSelectTab={noop}
+              metrics={overviewMetricsOf({ overview, isLoading: false })}
               onOpenSession={noop}
               onStartSession={noop}
             />
