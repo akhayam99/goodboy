@@ -26,8 +26,7 @@ const UNAVAILABLE_CAUSES: ReadonlyArray<CandidateCause> = [
 ];
 
 const RULE_LINES: Readonly<Record<ProviderRule, string>> = {
-  order:
-    'Provider priority: by order. Your provider order wins when several fit; a lighter model further down is fine when it fits the step.',
+  order: 'Provider priority: by order. Your provider order wins when several fit.',
   load: 'Provider priority: by load. The provider with the most room left wins; the provider order breaks a tie.',
 };
 
@@ -272,8 +271,8 @@ const RATE_LEGEND =
 
 const ANSWER_LINES: Readonly<Record<CandidateScope, string>> = {
   helper:
-    'For each child, copy "provider", "model" and "effort" from one row, at the rung for its role and size or one lighter, and set "modelReason" to the fact that decided it, under 15 words.',
-  step: 'For the next step, copy "provider", "model" and "effort" from one row, at the rung for its role and size or one lighter, and set "modelReason" to the fact that decided it, under 15 words.',
+    'For each child, copy "provider", "model" and "effort" from one row at the rung for its role and size, never a lighter one, and set "modelReason" to the fact that decided it, under 15 words.',
+  step: 'For the next step, copy "provider", "model" and "effort" from one row at the rung for its role and size, never a lighter one, and set "modelReason" to the fact that decided it, under 15 words.',
 };
 
 type RenderParams = TableParams &
