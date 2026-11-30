@@ -1,4 +1,4 @@
-import { EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
+import { EmptyLine, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../shared/utils/names';
@@ -16,26 +16,24 @@ export const MeetingsPage = () => {
 
   return (
     <StudioDetail>
-      <PaneShell page="calendarMeeting" scroll="self" title={NAMES.meetings} meta={SUBTITLE}>
-        <ScrollFade className="min-h-0 flex-1" fadeSize={16}>
-          <div data-meetings-page="" className="flex min-w-0 flex-col gap-4 pb-6">
-            {isLoaded && list.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}
-            {isLoaded && list.length > 0 ? (
-              <ul className="flex flex-col gap-1">
-                {list.map((state) => (
-                  <li key={state.meeting.id}>
-                    <MeetingRow
-                      state={state}
-                      onOpen={() =>
-                        void viewMeeting({ meetingId: state.meeting.id, now: Date.now() })
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </ScrollFade>
+      <PaneShell page="calendarMeeting" title={NAMES.meetings} meta={SUBTITLE}>
+        <div data-meetings-page="" className="flex min-w-0 flex-col gap-4">
+          {isLoaded && list.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}
+          {isLoaded && list.length > 0 ? (
+            <ul className="flex flex-col gap-1">
+              {list.map((state) => (
+                <li key={state.meeting.id}>
+                  <MeetingRow
+                    state={state}
+                    onOpen={() =>
+                      void viewMeeting({ meetingId: state.meeting.id, now: Date.now() })
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </PaneShell>
     </StudioDetail>
   );

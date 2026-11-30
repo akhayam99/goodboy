@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PaneShell, ScrollFade, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
+import { PaneShell, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
@@ -50,49 +50,52 @@ export const MeetingPage = ({ meetingId }: Props) => {
 
   return (
     <StudioDetail>
-      <PaneShell page="calendarMeeting" scroll="self" title={title} meta={subtitle}>
-        <ScrollFade className="min-h-0 flex-1" fadeSize={16}>
-          <div
-            ref={ref}
-            data-meeting-page={meetingId}
-            data-layout={isStacked ? 'stacked' : 'side'}
-            className="flex min-w-0 flex-col gap-4 pb-6"
-          >
-            <ModelStatusLine variant="meeting" />
-            {isDeleted ? <MeetingDeleted /> : null}
-            {detail === null ? null : (
-              <>
-                <SegmentedTabs
-                  size="sm"
-                  variant="underline"
-                  ariaLabel="Meeting"
-                  value={tab}
-                  options={TABS}
-                  onChange={setTab}
+      <PaneShell page="calendarMeeting" title={title} meta={subtitle}>
+        <div
+          ref={ref}
+          data-meeting-page={meetingId}
+          data-layout={isStacked ? 'stacked' : 'side'}
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <ModelStatusLine variant="meeting" />
+          {isDeleted ? <MeetingDeleted /> : null}
+          {detail === null ? null : (
+            <>
+              <SegmentedTabs
+                size="sm"
+                variant="underline"
+                ariaLabel="Meeting"
+                value={tab}
+                options={TABS}
+                onChange={setTab}
+              />
+              <div
+                className="grid min-w-0 items-start gap-8"
+                style={{
+                  gridTemplateColumns: isStacked
+                    ? 'minmax(0, 1fr)'
+                    : `minmax(0, 1fr) ${MEETING_SIDE_PX}px`,
+                }}
+              >
+                <MeetingBody
+                  tab={tab}
+                  detail={detail}
+                  ask={
+                    detail.state.transcriptMinutes === null ? null : (
+                      <MeetingAsk
+                        key={meetingId}
+                        meetingId={meetingId}
+                        canAskRead={detail.state.meeting.canAskRead}
+                        words={wordCountOf({ lines: detail.lines })}
+                      />
+                    )
+                  }
                 />
-                {detail.state.transcriptMinutes === null ? null : (
-                  <MeetingAsk
-                    key={meetingId}
-                    meetingId={meetingId}
-                    canAskRead={detail.state.meeting.canAskRead}
-                    words={wordCountOf({ lines: detail.lines })}
-                  />
-                )}
-                <div
-                  className="grid min-w-0 gap-6"
-                  style={{
-                    gridTemplateColumns: isStacked
-                      ? 'minmax(0, 1fr)'
-                      : `minmax(0, 1fr) ${MEETING_SIDE_PX}px`,
-                  }}
-                >
-                  <MeetingBody tab={tab} detail={detail} />
-                  <MeetingSide detail={detail} />
-                </div>
-              </>
-            )}
-          </div>
-        </ScrollFade>
+                <MeetingSide detail={detail} />
+              </div>
+            </>
+          )}
+        </div>
       </PaneShell>
     </StudioDetail>
   );

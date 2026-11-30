@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EmptyLine, PaneShell, ScrollFade, SegmentedTabs } from '@goodboy/ui';
+import { EmptyLine, PaneShell, SegmentedTabs } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -58,7 +58,6 @@ export const YourListPage = ({ workspaceId }: Props) => {
     <StudioDetail>
       <PaneShell
         page="yourList"
-        scroll="self"
         title={NAMES.yourList}
         meta={SUBTITLE}
         toolbar={
@@ -77,23 +76,21 @@ export const YourListPage = ({ workspaceId }: Props) => {
           />
         }
       >
-        <ScrollFade className="min-h-0 flex-1" fadeSize={16}>
-          <div className="flex flex-col gap-4 pb-6">
-            {isLoaded && sections.length === 0 ? (
-              <EmptyLine>
-                Nothing here yet. Press the pen in the top bar to jot a todo, a note or a reminder.
-              </EmptyLine>
-            ) : null}
-            {sections.map((section) => (
-              <YourListSection
-                key={section.id}
-                section={section}
-                now={now}
-                workspaceNames={workspaceNames}
-              />
-            ))}
-          </div>
-        </ScrollFade>
+        <div className="flex flex-col gap-4">
+          {isLoaded && sections.length === 0 ? (
+            <EmptyLine>
+              Nothing here yet. Press the pen in the top bar to jot a todo, a note or a reminder.
+            </EmptyLine>
+          ) : null}
+          {sections.map((section) => (
+            <YourListSection
+              key={section.id}
+              section={section}
+              now={now}
+              workspaceNames={workspaceNames}
+            />
+          ))}
+        </div>
       </PaneShell>
     </StudioDetail>
   );

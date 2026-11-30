@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Button, FieldError, formatError, SectionLabel } from '@goodboy/ui';
+import { Button, FieldError, formatError } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { PromptField } from '../../../shared/components/PromptField';
 import { useAppStore } from '../../../store';
@@ -55,17 +55,18 @@ export const MeetingAsk = ({ meetingId, canAskRead, words }: Props) => {
   if (!canAskRead) {
     return (
       <section data-meeting-ask="off" className="flex min-w-0 flex-col items-start gap-2">
-        <SectionLabel label={ASK_COPY.sectionLabel} headingLevel={3} />
-        <p className="text-body text-muted-foreground">{ASK_COPY.offLine}</p>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() =>
-            void setMeetingCanAskRead({ meetingId, canAskRead: true, now: Date.now() })
-          }
-        >
-          {ASK_COPY.allowLabel}
-        </Button>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-body text-muted-foreground">{ASK_COPY.offLine}</p>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              void setMeetingCanAskRead({ meetingId, canAskRead: true, now: Date.now() })
+            }
+          >
+            {ASK_COPY.allowLabel}
+          </Button>
+        </div>
         <p className="text-meta text-muted-foreground">
           {allowAskLineOf({ words, providerLabel: PROVIDER_LABEL })}
         </p>
@@ -78,7 +79,6 @@ export const MeetingAsk = ({ meetingId, canAskRead, words }: Props) => {
       data-meeting-ask={isAsking ? 'asking' : problem === null ? 'ready' : 'failed'}
       className="flex min-w-0 flex-col gap-2"
     >
-      <SectionLabel label={ASK_COPY.sectionLabel} headingLevel={3} />
       <PromptField
         kind="message"
         label={ASK_COPY.questionLabel}
@@ -87,30 +87,33 @@ export const MeetingAsk = ({ meetingId, canAskRead, words }: Props) => {
         onChange={setQuestion}
         onSubmit={() => void ask()}
         isSubmitBlocked={!isReady || isAsking}
-        minRows={2}
+        minRows={1}
+        isInline
+        actions={
+          <span className="flex items-center gap-2">
+            {problem === null ? null : (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={isAsking || !isReady}
+                onClick={() => void ask()}
+              >
+                {ASK_COPY.retryLabel}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              isBusy={isAsking}
+              busyLabel={ASK_COPY.busyLabel}
+              disabled={!isReady}
+              onClick={() => void ask()}
+            >
+              {ASK_COPY.askLabel}
+            </Button>
+          </span>
+        }
       />
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Button
-          size="sm"
-          isBusy={isAsking}
-          busyLabel={ASK_COPY.busyLabel}
-          disabled={!isReady}
-          onClick={() => void ask()}
-        >
-          {ASK_COPY.askLabel}
-        </Button>
-        {problem === null ? null : (
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={isAsking || !isReady}
-            onClick={() => void ask()}
-          >
-            {ASK_COPY.retryLabel}
-          </Button>
-        )}
-        <FieldError id={errorId} error={problem} />
-      </div>
+      <FieldError id={errorId} error={problem} />
       {answer === null ? null : (
         <div
           aria-label={ASK_COPY.answerLabel}

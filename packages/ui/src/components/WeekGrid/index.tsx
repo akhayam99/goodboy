@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CAL_GUTTER_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { ScrollFade } from '../ScrollFade';
 import { columnsOf } from './columnsOf';
+import { isHourLabelCoveredOf } from './isHourLabelCoveredOf';
 import type {
   WeekGridDay,
   WeekGridMarksParams,
@@ -97,18 +98,24 @@ export const WeekGrid = ({
           style={{ gridTemplateColumns: template, height: hours.length * CAL_HOUR_PX }}
         >
           <div className="relative" aria-hidden="true">
-            {hours.map((hour, index) => (
-              <span
-                key={hour}
-                className="absolute right-2 text-chip tabular-nums text-faint-foreground"
-                style={{
-                  top: (hour - firstHour) * CAL_HOUR_PX,
-                  transform: index === 0 ? 'translateY(2px)' : 'translateY(-50%)',
-                }}
-              >
-                {hourLabelOf({ hour })}
-              </span>
-            ))}
+            {hours.map((hour, index) => {
+              const top = (hour - firstHour) * CAL_HOUR_PX;
+              if (nowLabel !== null && isHourLabelCoveredOf({ hourTop: top, nowTop })) {
+                return null;
+              }
+              return (
+                <span
+                  key={hour}
+                  className="absolute right-2 text-chip tabular-nums text-faint-foreground"
+                  style={{
+                    top,
+                    transform: index === 0 ? 'translateY(2px)' : 'translateY(-50%)',
+                  }}
+                >
+                  {hourLabelOf({ hour })}
+                </span>
+              );
+            })}
             {nowTop === null || nowLabel === null ? null : (
               <span
                 className="absolute right-1 z-10 -translate-y-1/2 rounded-sm bg-background px-1 text-chip tabular-nums text-primary"

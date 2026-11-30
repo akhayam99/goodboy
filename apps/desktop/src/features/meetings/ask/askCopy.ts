@@ -1,7 +1,6 @@
 export const ASK_COPY = {
-  sectionLabel: 'Ask about this meeting',
   questionLabel: 'Your question',
-  placeholder: 'Who owns the cutover?',
+  placeholder: 'Ask about this meeting',
   askLabel: 'Ask',
   busyLabel: 'Asking',
   retryLabel: 'Retry',

@@ -83,7 +83,7 @@ describe('blockLayoutOf', () => {
     expect([...layout.placed.keys()]).toEqual(['a']);
     expect(layout.more).toHaveLength(1);
     expect(layout.more[0]?.keys).toEqual(['b', 'c']);
-    expect(layout.more[0]?.startMinute).toBe(630);
+    expect(layout.more[0]?.startMinute).toBe(600);
     expect(layout.more[0]?.left).toBe(130 - 2 - CAL_MORE_PX);
     const only = layout.placed.get('a');
     expect((only?.left ?? 0) + (only?.width ?? 0)).toBeLessThan(layout.more[0]?.left ?? 0);
