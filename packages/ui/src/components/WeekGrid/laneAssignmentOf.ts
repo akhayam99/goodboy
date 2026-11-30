@@ -29,12 +29,17 @@ const shownEndOf = ({ block }: EndParams): number =>
   Math.max(block.endMinute, block.startMinute + MIN_BLOCK_MINUTES);
 
 const sortedOf = ({ blocks }: Params): ReadonlyArray<WeekGridBlock> =>
-  [...blocks].sort(
-    (first, second) =>
-      first.startMinute - second.startMinute ||
-      shownEndOf({ block: second }) - shownEndOf({ block: first }) ||
-      first.key.localeCompare(second.key),
-  );
+  [...blocks].sort((first, second) => {
+    const startDelta = first.startMinute - second.startMinute;
+    if (startDelta !== 0) {
+      return startDelta;
+    }
+    const endDelta = shownEndOf({ block: second }) - shownEndOf({ block: first });
+    if (endDelta !== 0) {
+      return endDelta;
+    }
+    return first.key.localeCompare(second.key);
+  });
 
 type OpenCluster = {
   readonly startMinute: number;

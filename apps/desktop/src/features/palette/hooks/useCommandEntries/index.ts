@@ -118,10 +118,14 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       .join(LIST_SEPARATOR),
   );
   const scripts = useAppStore((s) =>
-    currentWorkspace ? (s.projectScripts[currentWorkspace.id] ?? EMPTY_ARRAY) : EMPTY_ARRAY,
+    currentWorkspace !== null
+      ? (s.projectScripts[currentWorkspace.id] ?? EMPTY_ARRAY)
+      : EMPTY_ARRAY,
   ) as ReadonlyArray<ProjectScript>;
   const workflows: ReadonlyArray<Workflow> = useAppStore((s) =>
-    currentWorkspace ? (s.phaseTemplates[currentWorkspace.id] ?? EMPTY_ARRAY) : EMPTY_ARRAY,
+    currentWorkspace !== null
+      ? (s.phaseTemplates[currentWorkspace.id] ?? EMPTY_ARRAY)
+      : EMPTY_ARRAY,
   );
   const agents = useAppStore((s) =>
     sessionId === null ? EMPTY_ARRAY : (s.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY),
@@ -141,9 +145,10 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const isOnCalendar = useAppStore((s) => s.appStudio?.kind === 'calendar');
   const calendarSpan = useAppStore((s) =>
     parseCalendarSpan({
-      raw: currentWorkspace
-        ? s.workspaceValues[currentWorkspace.id]?.[CALENDAR_SPAN_KEY]
-        : undefined,
+      raw:
+        currentWorkspace !== null
+          ? s.workspaceValues[currentWorkspace.id]?.[CALENDAR_SPAN_KEY]
+          : undefined,
     }),
   );
   const destinations = useLensDestinations({ sessionId });
@@ -229,7 +234,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
     out.push(...dockPanelEntries({ grid: dockGrid, sessionId: dockSessionId }));
-    if (currentWorkspace) {
+    if (currentWorkspace !== null) {
       const calendarWorkspaceId = currentWorkspace.id;
       out.push(
         ...calendarEntries({
