@@ -45,14 +45,15 @@ export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportVie
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const prepareMeetingReport = useAppStore((state) => state.prepareMeetingReport);
-  const preferredProvider = useAppStore(
-    (state) => selectTaskModel({ state, task: 'summarizer' }).providerId,
-  );
-  const preferredModel = useAppStore(
-    (state) => selectTaskModel({ state, task: 'summarizer' }).model,
-  );
-  const preferredEffort = useAppStore(
-    (state) => selectTaskModel({ state, task: 'summarizer' }).effort ?? FALLBACK_EFFORT,
+  const preferred = useAppStore(
+    useShallow((state) => {
+      const task = selectTaskModel({ state, task: 'summarizer' });
+      return {
+        provider: task.providerId,
+        model: task.model,
+        effort: task.effort ?? FALLBACK_EFFORT,
+      };
+    }),
   );
   const connectedProviders = useAppStore(
     useShallow((state) =>
@@ -61,8 +62,8 @@ export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportVie
       ),
     ),
   );
-  const suggestion: ReportRoute = REPORT_PROVIDERS.includes(preferredProvider)
-    ? { provider: preferredProvider, model: preferredModel, effort: preferredEffort }
+  const suggestion: ReportRoute = REPORT_PROVIDERS.includes(preferred.provider)
+    ? preferred
     : { provider: 'anthropic', model: getCheapModel('anthropic'), effort: FALLBACK_EFFORT };
   const effective = pinned ?? suggestion;
 

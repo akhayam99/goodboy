@@ -13,7 +13,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { insertWorkspace, listReminderEntriesOfMeeting } from '@goodboy/db';
-import { readMeeting } from '@goodboy/db/meetings';
+import { readMeeting, readMeetingReport } from '@goodboy/db/meetings';
 import {
   brandId,
   type CalendarEvent,
@@ -24,11 +24,14 @@ import {
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStoryWorkspace,
+  connectedAnthropicState,
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
   storySqlite,
   STORE_IMPORT_TIMEOUT_MS,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { CalendarGrid } from '../../calendar/components/CalendarPage/CalendarGrid';
@@ -213,6 +216,47 @@ describe('the Meetings page', () => {
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.queryByText('Retention')).toBeNull();
     expect(screen.queryByText(/^Deleted on /)).toBeNull();
+  });
+
+  it('prepares the report from the page head only on a click, with the agent that is shown', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    useAppStore.setState({ ...connectedAnthropicState() });
+    const reply = {
+      type: 'result',
+      subtype: 'success',
+      is_error: false,
+      result: JSON.stringify({
+        summary: 'The team agreed to ship notify-relay on Friday.',
+        decisions: [],
+        actions: [],
+      }),
+    };
+    stubStoryInvoke({
+      meeting_report_run: {
+        stdout: JSON.stringify(reply),
+        stderr: '',
+        exitCode: 0,
+        isTimedOut: false,
+        isHistoryOff: true,
+      },
+    });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
+    const ran = () =>
+      storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'meeting_report_run');
+    expect(ran()).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Prepare report' }));
+
+    await waitFor(async () => {
+      expect(await readMeetingReport({ db: storySqlite(), meetingId: sync })).not.toBeNull();
+    });
+    expect(ran()).toHaveLength(1);
+    expect(ran()[0]?.[1]).toMatchObject({ args: { providerId: 'anthropic' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Report' }));
+    expect(await screen.findByText(/ship notify-relay on Friday/)).toBeTruthy();
   });
 
   it('asks before it deletes, says what stays, then shows the page as deleted', async () => {
