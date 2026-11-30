@@ -4,6 +4,7 @@ const FORMER_CHAPTER_IDS: Readonly<Record<string, string>> = {
   workspace: 'folders',
   history: 'commits',
   tools: 'tasks',
+  updates: 'help',
 };
 
 type Params = {
