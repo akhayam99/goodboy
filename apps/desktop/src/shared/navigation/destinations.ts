@@ -27,7 +27,7 @@ export type StudioDestinationId = Exclude<DestinationId, 'home' | 'board'>;
 
 export type PageDestinationId = Exclude<StudioDestinationId, RailDestinationId>;
 
-export type DestinationHome = 'column' | 'rail' | 'menu' | 'topBar' | 'foot';
+export type DestinationHome = 'column' | 'rail' | 'palette' | 'topBar' | 'foot';
 
 export type DestinationScope = 'app' | 'workspace' | 'session';
 
@@ -83,6 +83,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     id: 'home',
     label: NAMES.home,
     icon: CONCEPT_ICONS.home,
+    menuId: 'menu.home',
     home: 'column',
     scope: 'workspace',
     aliases: ['Go to Home', 'Dashboard'],
@@ -179,8 +180,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     id: 'monitoring',
     label: NAMES.ports,
     icon: CONCEPT_ICONS.monitoring,
-    menuId: 'menu.monitoring',
-    home: 'menu',
+    home: 'palette',
     scope: 'workspace',
     aliases: ['Go to Ports', ...formerNamesOf(NAMES.ports), 'Go to Monitoring'],
     group: 'reference',

@@ -56,6 +56,7 @@ import {
 } from '../../../store/storyHarness';
 import { registerShortcut } from '../../../shared/keyboard/dispatcher';
 import { useMenuCommands } from './index';
+import { MENU_ACTIONS } from './menuActions';
 
 const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
 
@@ -205,13 +206,25 @@ describe('useMenuCommands', () => {
     expect(useAppStore.getState().appStudio).toBeNull();
   });
 
-  it('opens Monitoring as a studio of the current window', async () => {
+  it('opens Home from the Go menu over an open page, and only with a workspace open', async () => {
     renderHook(() => useMenuCommands());
     await listened();
 
-    pick({ payload: { id: 'menu.monitoring' } });
+    pick({ payload: { id: 'menu.tasks' } });
+    expect(useAppStore.getState().appStudio?.kind).toBe('inbox');
+    pick({ payload: { id: 'menu.home' } });
+    const home = useAppStore.getState().appStudio;
 
-    expect(useAppStore.getState().appStudio?.kind).toBe('monitoring');
+    useAppStore.setState({ appStudio: null, currentWorkspaceId: null });
+    pick({ payload: { id: 'menu.tasks' } });
+    const without = useAppStore.getState().appStudio;
+
+    expect(home).toBeNull();
+    expect(without).toBeNull();
+  });
+
+  it('holds no Go menu action for Monitoring', () => {
+    expect(Object.keys(MENU_ACTIONS)).not.toContain('menu.monitoring');
   });
 
   it('opens the Browser dock from the Go menu, not a page, and only with a workspace open', async () => {
@@ -238,7 +251,6 @@ describe('useMenuCommands', () => {
     ['menu.chat', 'chat'],
     ['menu.workflows', 'workflow'],
     ['menu.impact', 'impact'],
-    ['menu.monitoring', 'monitoring'],
     ['menu.connections', 'connections'],
   ])('does nothing when %s is picked on the page it opens', async (id, kind) => {
     renderHook(() => useMenuCommands());
@@ -271,13 +283,13 @@ describe('useMenuCommands', () => {
     });
   });
 
-  it('replaces the open page when Chat and Monitoring open from the menu', async () => {
+  it('replaces the open page when Chat and Impact open from the menu', async () => {
     renderHook(() => useMenuCommands());
     await listened();
 
     pick({ payload: { id: 'menu.tasks' } });
     pick({ payload: { id: 'menu.chat' } });
-    pick({ payload: { id: 'menu.monitoring' } });
+    pick({ payload: { id: 'menu.impact' } });
     act(() => useAppStore.getState().closeStudio());
 
     expect(useAppStore.getState().appStudio).toBeNull();
