@@ -183,7 +183,10 @@
         "Search and navigation",
         "The board",
         "Calendar and reminders",
-        "Capture and Your list"
+        "Capture and Your list",
+        "Meetings",
+        "Meeting report",
+        "Transcription"
       ],
       "mocks": ["board"],
       "guides": [
@@ -210,6 +213,18 @@
         {
           "area": "capture",
           "label": "Capture and Your list"
+        },
+        {
+          "area": "meetings",
+          "label": "Meetings"
+        },
+        {
+          "area": "meeting-report",
+          "label": "Meeting report"
+        },
+        {
+          "area": "transcription",
+          "label": "Transcription"
         }
       ],
       "items": [
@@ -402,6 +417,24 @@
           "text": "A reminder comes due in any workspace and moves into Needs you.",
           "group": "Capture and Your list",
           "also": "reminders"
+        },
+        {
+          "title": "The Meetings page",
+          "text": "Meetings lists every meeting that holds notes, a transcript or a report, newest first.",
+          "group": "Meetings",
+          "also": "meetings"
+        },
+        {
+          "title": "Prepare report",
+          "text": "Prepare report sits on the Report tab and on the card of a meeting that has a transcript.",
+          "group": "Meeting report",
+          "also": "meeting report"
+        },
+        {
+          "title": "The speech model",
+          "text": "Goodboy downloads the speech model once, in the background, the first time it starts after the install.",
+          "group": "Transcription",
+          "also": "transcription"
         }
       ]
     },
