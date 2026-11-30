@@ -626,6 +626,8 @@ header-scripts
 hero-diff
 home-busy
 home-busy-light
+home-next-up
+home-next-up-light
 home-place
 home-place-light
 image-lightbox
@@ -653,6 +655,11 @@ live-edit-after
 live-edit-busy
 live-edit-conflict
 live-edit-stash
+meeting-ask
+meeting-notes
+meeting-report
+meeting-transcript
+meetings-list
 model-picker
 model-picker-auto
 model-picker-claude
@@ -1677,3 +1684,5 @@ workspace
 workspace-projects
 workspace-states
 workspace-switcher-single
+your-list
+your-list-pen

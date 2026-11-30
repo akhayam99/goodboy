@@ -184,7 +184,7 @@ export const installSceneDatabase = ({
     const sql = normalized(payloadString({ payload, key: 'sql' }) ?? '');
     const params = paramsOf({ payload });
     if (command === 'db_select') {
-      return select({ sql, params });
+      return select({ sql, params }) ?? fallback?.({ command, payload });
     }
     if (command === 'db_execute') {
       return execute({ sql, params });

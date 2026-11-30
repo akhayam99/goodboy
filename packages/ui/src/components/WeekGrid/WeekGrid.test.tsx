@@ -139,6 +139,72 @@ describe('WeekGrid', () => {
     expect(container.querySelector('[data-week-now]')).toBeNull();
   });
 
+  it('marks today by its header and now line only, with no tint on the column', () => {
+    render(<WeekGrid {...PROPS} nowMinute={680} nowLabel="11:20" />);
+
+    const today = screen.getByRole('region', { name: 'Tue 1 Dec' });
+    const other = screen.getByRole('region', { name: 'Mon 30 Nov' });
+    expect(today.className).toBe(other.className);
+    expect(today.className).not.toContain('bg-primary');
+    expect(screen.getByRole('heading', { name: 'Tue 1 Dec' }).innerHTML).toContain(
+      'bg-primary-solid',
+    );
+  });
+
+  it('puts overlapping blocks side by side with no block under another', () => {
+    const { container } = render(<WeekGrid {...PROPS} width={760} />);
+
+    const left = (key: string): number =>
+      Number.parseFloat(
+        container.querySelector<HTMLElement>(`[data-week-block="${key}"]`)?.style.left ?? 'NaN',
+      );
+    const width = (key: string): number =>
+      Number.parseFloat(
+        container.querySelector<HTMLElement>(`[data-week-block="${key}"]`)?.style.width ?? 'NaN',
+      );
+    expect(left('sync-a') + width('sync-a')).toBeLessThan(left('sync-b'));
+    expect(width('sync-a')).toBeCloseTo(width('sync-b'), 5);
+    for (const key of ['sync-a', 'sync-b']) {
+      const block = container.querySelector<HTMLElement>(`[data-week-block="${key}"]`);
+      expect(block?.style.zIndex).toBe('');
+    }
+  });
+
+  it('puts the title before the time and lets the time drop first in a narrow block', () => {
+    const quick: WeekGridDay = {
+      key: 'wed',
+      label: 'Wed 2 Dec',
+      weekday: 'Wed',
+      date: '2',
+      isToday: false,
+      isWeekend: false,
+      blocks: [
+        {
+          key: 'quick',
+          title: 'Payments api standup',
+          startMinute: 840,
+          endMinute: 855,
+          timeLabel: '14:00',
+          color: 'var(--color-identity-2)',
+          ariaLabel: '14:00 Payments api standup',
+        },
+      ],
+    };
+    const { container } = render(<WeekGrid {...PROPS} days={[quick]} />);
+
+    const spans = [
+      ...(container.querySelector('[data-week-block="quick"]')?.querySelectorAll('span') ?? []),
+    ];
+    const text = container.querySelector('[data-week-block="quick"]')?.textContent ?? '';
+    expect(text.indexOf('Payments api standup')).toBeLessThan(text.indexOf('14:00'));
+    expect(spans.find((span) => span.textContent === '14:00')?.className).toContain(
+      '@max-[104px]:hidden',
+    );
+    const title = spans.find((span) => span.textContent === 'Payments api standup');
+    expect(title?.className).toContain('truncate');
+    expect(title?.className).not.toContain('hidden');
+  });
+
   it('folds the blocks past two lanes into a chip that reports them', () => {
     const onMore = vi.fn();
     render(<WeekGrid {...PROPS} width={560} onMore={onMore} />);

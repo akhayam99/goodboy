@@ -7,22 +7,26 @@ import { seedPolicyScene } from '../../providerPolicySeed';
 import { installSceneDatabase } from '../../sceneDatabase';
 import { StudioFrame } from '../../StudioFrame';
 import { seedStudioChrome } from '../../shellChrome';
+import { calendarSceneAnswerOf } from '../calendar/calendarSceneSeed';
 
 type Props = {
   readonly theme: 'dark' | 'light';
   readonly layout?: string;
+  readonly isCalendarConnected?: boolean;
 };
 
-export const HomePlaceScene = ({ theme, layout }: Props) => {
+export const HomePlaceScene = ({ theme, layout, isCalendarConnected = false }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     applyDocumentTheme({ theme });
-    installSceneDatabase(
-      layout === undefined
-        ? {}
-        : { workspaceValues: { [WORKSPACE_ID]: { 'home.layout': layout } } },
-    );
+    const calendar = isCalendarConnected ? calendarSceneAnswerOf({ variant: 'day' }) : null;
+    installSceneDatabase({
+      ...(layout !== undefined && {
+        workspaceValues: { [WORKSPACE_ID]: { 'home.layout': layout } },
+      }),
+      ...(calendar !== null && { fallback: ({ command, payload }) => calendar(command, payload) }),
+    });
     seedBoardScene();
     seedPolicyScene({ workspaceId: WORKSPACE_ID });
     seedStudioChrome();
@@ -31,7 +35,7 @@ export const HomePlaceScene = ({ theme, layout }: Props) => {
       openHomeWorkspaceId: WORKSPACE_ID,
     });
     setIsReady(true);
-  }, [theme, layout]);
+  }, [theme, layout, isCalendarConnected]);
 
   if (!isReady) {
     return null;
