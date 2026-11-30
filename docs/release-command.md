@@ -317,7 +317,8 @@ theme=<light|dark> pr=<numbers> -->` (`area` required, the rest optional, no spa
 
 The Guide (Help in the menu bar, Search or run) explains Goodboy chapter by
 chapter, in the order a task lives. Its text is in
-`apps/desktop/src/features/settings/components/GuideStudio/guideChapters.ts`.
+`apps/desktop/src/features/settings/components/GuideStudio/guideChapters.ts`,
+and `placeChapters.ts` beside it for the place chapters, which follow the rail.
 
 - For each app-facing PR in the release notes, find the chapter it touches.
   Remove what the release made false, add what it made new, and keep each

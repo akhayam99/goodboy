@@ -16,13 +16,12 @@ describe('searchChapters', () => {
   it('lists the chapter first, then its points, in Guide order', () => {
     const limit = hits('limit');
     expect(limit).toContain('words: Limit');
-    expect(limit).toContain('providers');
-    expect(limit.indexOf('words: Limit')).toBeLessThan(limit.indexOf('providers'));
-    expect(limit.indexOf('providers')).toBeLessThan(limit.indexOf('providers: Limit'));
+    expect(limit).toContain('providers: Limit');
+    expect(limit.indexOf('words: Limit')).toBeLessThan(limit.indexOf('providers: Limit'));
   });
 
   it('matches every word anywhere in a point, ignoring case', () => {
-    expect(hits('USE reset')).toEqual(['providers: Use reset']);
+    expect(hits('MOVE to the NEXT provider')).toEqual(['providers: Fallback']);
     expect(hits('ONTO another')).toEqual(['commits: Shape the history']);
   });
 
@@ -33,7 +32,6 @@ describe('searchChapters', () => {
   it('finds the rail, the tools and the rebase prompt by their names', () => {
     expect(hits('session pages')).toContain('shell: Session pages');
     expect(hits('resolve with the lead')).toEqual(['commits: A rebase conflict asks']);
-    expect(hits('hint the orchestrator')[0]).toBe('workflows: Older runs');
   });
 
   it('names each hit once, with a key no other hit has', () => {

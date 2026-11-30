@@ -26,6 +26,11 @@ opens its tab and its chapter or release.
   worktree?" (Words). They share `features/settings/openGuideChapter.ts`. An id
   the Guide no longer has opens What is Goodboy; a renamed chapter keeps its old
   id as an alias in `resolveGuideChapter.ts`.
+- The Places group holds one chapter per place of the rail, in `RAIL_ORDER`, each
+  with its `place` and a lead that is the place meaning (`placeMeaning.ts` reads
+  `destinations.ts`). `placeChapters.ts` holds them, and `guideChapters.test.ts`
+  pins the order and the lead. The chapter ids `updates` and `providers` keep
+  working: `updates` is an alias of `help` in `resolveGuideChapter.ts`.
 - The chapter "Listens" holds one table of prefixes (`PrefixTable`, read from
   `quick-actions/grammar.ts`). The chapter "Rail, Sessions and session pages"
   restates this shell in `guideChapters.ts`, and `guideChapters.test.ts` pins

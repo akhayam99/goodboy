@@ -6,7 +6,9 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { WORKSPACE_FEATURES } from '../../../../shared/lib/features';
 import { NAMES } from '../../../../shared/utils/names';
 import { RETIRED_NAMES } from '../../../../__tests__/regressions/retiredNames';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
+import { RAIL_ORDER } from '../../../../shared/navigation/destinations';
+import { placeMeaning } from './placeMeaning';
 import { COLUMN_DOORS } from '../../../../app/components/ShellLeft/columnDoors';
 import { columnPagesOf } from '../../../session/pageRegistry';
 import { NEW_DRAWER_FORMS } from '../../../session/newDrawerForms';
@@ -91,9 +93,10 @@ describe('the word budget', () => {
 });
 
 describe('the chapter list', () => {
-  it('holds 24 chapters in four groups, named for the screen they explain', () => {
+  it('holds the chapters in five groups, named for the screen they explain', () => {
     expect(GUIDE_GROUP_ORDER.map((group) => GUIDE_GROUP_LABEL[group])).toEqual([
       'Start here',
+      'Places',
       'Daily work',
       'Housekeeping',
       'Reference',
@@ -104,23 +107,30 @@ describe('the chapter list', () => {
     expect(byGroup).toEqual([
       ['What is Goodboy', 'Words'],
       [
+        'Home',
+        'Board',
+        'Tasks',
+        'Chat',
+        'Calendar',
+        'Workflows',
+        'Impact',
+        'Accounts',
+        'Settings and backup',
+        'Help',
+      ],
+      [
         'Workspaces and projects',
         'Folders without git',
-        'Providers and limits',
         'New session',
-        'Board',
         'Rail, Sessions and session pages',
         'Agents and roles',
-        'Workflows',
         'Shared context',
-        'Tasks and integrations',
         'Review and the Branch page',
         'Commits',
         'Artifacts',
-        'Impact',
         'Ports',
       ],
-      ['Storage and cleanup', 'Settings and backup', 'Updates', 'Keyboard shortcuts'],
+      ['Storage and cleanup', 'Keyboard shortcuts'],
       ['How Goodboy listens', 'Tokens and cost', 'Tips', 'Legend'],
     ]);
     expect(GUIDE_CHAPTERS.map((chapter) => chapter.group)).toEqual(
@@ -128,13 +138,46 @@ describe('the chapter list', () => {
         GUIDE_CHAPTERS.filter((chapter) => chapter.group === group).map(() => group),
       ),
     );
-    expect(new Set(GUIDE_CHAPTERS.map((chapter) => chapter.id)).size).toBe(25);
+    expect(new Set(GUIDE_CHAPTERS.map((chapter) => chapter.id)).size).toBe(GUIDE_CHAPTERS.length);
   });
 
   it('puts the chapter on folders without git right after Workspaces and projects', () => {
     const ids = GUIDE_CHAPTERS.map((chapter) => chapter.id);
     expect(ids.indexOf('plain-folders')).toBe(ids.indexOf('folders') + 1);
-    expect(ids.indexOf('providers')).toBe(ids.indexOf('plain-folders') + 1);
+    expect(ids.indexOf('kickoff')).toBe(ids.indexOf('plain-folders') + 1);
+  });
+});
+
+describe('the place chapters', () => {
+  const placeChapters = GUIDE_CHAPTERS.filter((chapter) => chapter.group === 'places');
+
+  it('follow the order of the rail, one chapter per place', () => {
+    expect(placeChapters.map((chapter) => chapter.place)).toEqual([...RAIL_ORDER]);
+    GUIDE_CHAPTERS.filter((chapter) => chapter.group !== 'places').forEach((chapter) =>
+      expect(chapter.place).toBeUndefined(),
+    );
+  });
+
+  it('open with the meaning of their place', () => {
+    placeChapters.forEach((chapter) => {
+      const id = chapter.place;
+      expect(id).toBeDefined();
+      expect(chapter.lead.startsWith(placeMeaning({ id: id ?? 'home' }))).toBe(true);
+    });
+  });
+
+  it('name no older run, the chapter is gone', () => {
+    expect(allText()).not.toMatch(/older run/i);
+  });
+
+  it('send the former Updates id to Help', () => {
+    expect(resolveGuideChapter({ id: 'updates' }).id).toBe('help');
+  });
+
+  it('list Ctrl+1 to Ctrl+9 in the Keyboard chapter', () => {
+    expect(pointOf('keyboard', 'Rail and panes')).toContain(
+      shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' }),
+    );
   });
 });
 
@@ -148,7 +191,7 @@ describe('deep links to a chapter', () => {
   it('maps the ids of renamed chapters to the chapter that took their place', () => {
     expect(
       ['workspace', 'history', 'tools'].map((id) => resolveGuideChapter({ id }).title),
-    ).toEqual(['Workspaces and projects', 'Commits', 'Tasks and integrations']);
+    ).toEqual(['Workspaces and projects', 'Commits', 'Tasks']);
   });
 
   it('keeps the ids that hover cards, Impact and Storage link to', () => {
@@ -338,11 +381,8 @@ describe('the start, agent and workflow chapters', () => {
     Object.values(NEW_DRAWER_FORMS).forEach((form) => expect(menu).toContain(form.title));
   });
 
-  it('keeps orchestrated runs as older runs and gives every new run a Lead', () => {
-    const older = pointOf('workflows', 'Older runs');
-    ['older run', 'Hint the orchestrator', 'Send now', 'New runs always have a Lead'].forEach(
-      (entry) => expect(older).toContain(entry),
-    );
+  it('gives every new run a Lead', () => {
+    expect(pointOf('workflows', 'Older runs')).toBe('');
     expect(pointOf('workflows', 'Orchestrated')).toBe('');
     expect(pointOf('agents', 'Auto')).toBe('');
     expect(pointOf('agents', 'The Lead')).toContain('under a limit');
