@@ -128,3 +128,52 @@ export const readMeetingTranscript = async ({
     ];
   });
 };
+
+const NO_LIVE_CAPTURE = `NOT EXISTS (
+  SELECT 1 FROM meeting_captures c
+  WHERE c.meeting_id = meetings.id AND c.state IN ('recording', 'paused', 'stopping')
+)`;
+
+const HAS_TEXT = `EXISTS (
+  SELECT 1 FROM meeting_segments s
+  JOIN meeting_captures c ON c.id = s.capture_id
+  WHERE c.meeting_id = meetings.id
+)`;
+
+type IdleParams = DatabaseParams & {
+  readonly meetingId: MeetingId;
+};
+
+export const deleteMeetingIfIdle = async ({ db, meetingId }: IdleParams): Promise<boolean> => {
+  const result = await db.execute(
+    `DELETE FROM meetings WHERE id = ? AND ${NO_LIVE_CAPTURE} AND ${HAS_TEXT}`,
+    [meetingId],
+  );
+  return result.rowsAffected > 0;
+};
+
+type ExpiredParams = IdleParams & {
+  readonly now: number;
+  readonly retentionMs: number;
+};
+
+export const deleteMeetingIfExpired = async ({
+  db,
+  meetingId,
+  now,
+  retentionMs,
+}: ExpiredParams): Promise<boolean> => {
+  const result = await db.execute(
+    `DELETE FROM meetings
+     WHERE id = ?
+       AND (keep_until IS NULL OR keep_until <= ?)
+       AND ${NO_LIVE_CAPTURE}
+       AND ${HAS_TEXT}
+       AND (
+         SELECT MAX(COALESCE(c.ended_at, c.started_at)) FROM meeting_captures c
+         WHERE c.meeting_id = meetings.id
+       ) + ? <= ?`,
+    [meetingId, now, retentionMs, now],
+  );
+  return result.rowsAffected > 0;
+};

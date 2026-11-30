@@ -1,4 +1,4 @@
-import { listMeetingTextFacts } from '@goodboy/db/meetings';
+import { deleteMeetingIfIdle, listMeetingTextFacts } from '@goodboy/db/meetings';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
   commitAfterConfirm,
@@ -20,7 +20,10 @@ export const deleteAllMeetingTranscripts = ({ get }: SliceDeps) => {
       target: {},
       step: async () => {
         const facts = await listMeetingTextFacts({ db: tauriDatabase });
-        return removeMeetings({ meetingIds: facts.map((fact) => fact.meetingId) });
+        return removeMeetings({
+          meetingIds: facts.filter((fact) => !fact.isLive).map((fact) => fact.meetingId),
+          remove: ({ meetingId }) => deleteMeetingIfIdle({ db: tauriDatabase, meetingId }),
+        });
       },
       commit: () => undefined,
     });

@@ -397,6 +397,23 @@ describe('the meetings slice', () => {
     expect(await readMeeting({ db: storySqlite(), meetingId: notesOnly.value.id })).not.toBeNull();
   });
 
+  it('leaves a meeting that is still recording when every transcript is deleted', async () => {
+    const live = await openedMeetingId();
+    await seedTranscript({ meetingId: live, endedDaysAgo: 0, state: 'recording' });
+    const doneEvent = eventOf({ uid: 'done@northwind', start: NOW - DAY_MS });
+    const done = await useAppStore.getState().viewMeetingOfEvent({ event: doneEvent, now: NOW });
+    if (!done.isOk) {
+      throw new Error('the meeting did not open');
+    }
+    await seedTranscript({ meetingId: done.value.id, endedDaysAgo: 2 });
+
+    const result = await useAppStore.getState().deleteAllMeetingTranscripts({ now: NOW });
+
+    expect(result.isOk && result.value).toBe(1);
+    expect(await readMeeting({ db: storySqlite(), meetingId: live })).not.toBeNull();
+    expect(await readMeeting({ db: storySqlite(), meetingId: done.value.id })).toBeNull();
+  });
+
   it('keeps every meeting when the calendar source it came from is disconnected', async () => {
     const meetingId = await openedMeetingId();
     await seedTranscript({ meetingId, endedDaysAgo: 2 });

@@ -1,6 +1,10 @@
-import { listMeetingTextFacts, listMeetingsInRange } from '@goodboy/db/meetings';
+import {
+  deleteMeetingIfExpired,
+  listMeetingTextFacts,
+  listMeetingsInRange,
+} from '@goodboy/db/meetings';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { sweepPlanOf } from '../../../features/meetings/retentionOf';
+import { DAY_MS, sweepPlanOf } from '../../../features/meetings/retentionOf';
 import {
   commitAfterConfirm,
   type CommitResult,
@@ -27,7 +31,16 @@ export const runMeetingsSweep = ({ get }: SliceDeps) => {
           listMeetingTextFacts({ db: tauriDatabase }),
         ]);
         const plan = sweepPlanOf({ meetings, facts, retentionDays, now });
-        return removeMeetings({ meetingIds: plan.expired });
+        return removeMeetings({
+          meetingIds: plan.expired,
+          remove: ({ meetingId }) =>
+            deleteMeetingIfExpired({
+              db: tauriDatabase,
+              meetingId,
+              now,
+              retentionMs: retentionDays * DAY_MS,
+            }),
+        });
       },
       commit: () => undefined,
     });
