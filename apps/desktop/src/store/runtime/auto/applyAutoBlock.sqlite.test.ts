@@ -384,7 +384,29 @@ describe('a block that cannot be applied', () => {
     const refusals = await refusalsOf(world);
     expect(refusals).toHaveLength(1);
     expect(refusals[0]?.payload).toMatchObject({ action: 'finish', code: 'tree_busy' });
-    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('your finish block was refused');
+    expect(refusals[0]?.state).toBe('pending');
+  });
+});
+
+describe('a refused block while a helper still works', () => {
+  it('opens no turn of its own and rides with the next result', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: delegateBlock([SCOUTS[0], IMPLEMENTER]) });
+    const index = world.state.ports.childTurns.findIndex((turn) => turn.role === 'implementer');
+    await childTurnEnds({
+      world,
+      index,
+      text: 'I need a choice.\n<<ctx-question blocking="true">>Which export format?<</ctx-question>>',
+    });
+    const turns = world.state.ports.autoTurns.length;
+
+    await autoTurnEndsWithBlock({ world, block: { action: 'finish', summary: 'All done.' } });
+
+    const refusals = await refusalsOf(world);
+    expect(refusals).toHaveLength(1);
+    expect(refusals[0]?.state).toBe('pending');
+    expect(world.state.ports.autoTurns).toHaveLength(turns);
+    expect((await treeOf(world))?.phase).toBe('waiting');
   });
 });
 

@@ -47,12 +47,18 @@ const reconcileTurnCost = async ({ ctx, ended }: ReconcileParams): Promise<void>
 
 type NextPhaseParams = {
   readonly pendingCount: number;
+  readonly wakingCount: number;
   readonly openCount: number;
   readonly hasDelegations: boolean;
 };
 
-const nextPhaseOf = ({ pendingCount, openCount, hasDelegations }: NextPhaseParams): AutoPhase => {
-  if (pendingCount > 0) {
+const nextPhaseOf = ({
+  pendingCount,
+  wakingCount,
+  openCount,
+  hasDelegations,
+}: NextPhaseParams): AutoPhase => {
+  if (wakingCount > 0 || (pendingCount > 0 && openCount === 0)) {
     return 'merging';
   }
   if (openCount > 0) {
@@ -118,6 +124,7 @@ const settleOnce = async ({
     : closedPhaseOf({
         phase: nextPhaseOf({
           pendingCount: pending.length,
+          wakingCount: pending.filter((row) => row.kind !== 'refusal').length,
           openCount: open.length,
           hasDelegations: all.length > 0,
         }),
