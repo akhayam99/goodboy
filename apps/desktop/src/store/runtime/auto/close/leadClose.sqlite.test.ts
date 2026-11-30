@@ -222,6 +222,23 @@ describe('the Lead manages its own agents and plans', () => {
     expect(dockPlanOf({ view: await viewOf({ world }) })).toBeNull();
   });
 
+  it('discards an artifact whatever the "as" of the close says', async () => {
+    const world = await leadWorld();
+    const db = world.state.world.db;
+    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 'run' });
+
+    const outcome = await close({
+      world,
+      target: 'plan-1',
+      as: 'done',
+      reason: 'a new plan replaces it',
+    });
+
+    expect(outcome).toMatchObject({ isOk: true, data: { discarded: 'plan-1' } });
+    const planId = brandId<ArtifactId>({ value: 'plan-1' });
+    expect((await readAutoArtifactLiveState({ db, artifactId: planId }))?.status).toBe('discarded');
+  });
+
   it('drops plan v1 at once when the user lets plans go, and the dock shows the new plan only', async () => {
     const world = await leadWorld();
     const db = world.state.world.db;

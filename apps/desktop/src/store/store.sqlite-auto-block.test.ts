@@ -520,22 +520,8 @@ const CODEX_CONNECTED: ProviderDisplayInfo = {
   docsUrl: '',
 };
 
-type CodexRowParams = {
-  readonly prompt: string;
-};
-
-const codexScoutModelOf = ({ prompt }: CodexRowParams): string => {
-  const line = prompt.split('\n').find((candidate) => /^\d+\. codex\b/.test(candidate));
-  const entry = line?.split(': ')[1]?.split('; ')[0] ?? '';
-  const model = entry.split(' ')[1];
-  if (model === undefined) {
-    throw new Error('the models list was expected to hold a Codex row');
-  }
-  return model;
-};
-
-describe('the Lead picks the model of each helper, on the real store', () => {
-  it('sends the models list on its first turn and starts a helper on the provider it picked', async () => {
+describe('the app picks the model of each helper, on the real store', () => {
+  it('sends no models list on the first turn and starts a helper on the provider it picked', async () => {
     useAppStore.setState({
       providers: [...connectedAnthropicState().providers, CODEX_CONNECTED],
     });
@@ -544,8 +530,7 @@ describe('the Lead picks the model of each helper, on the real store', () => {
     await vi.waitFor(() => expect(turns.started).toHaveLength(1));
     const prompt = turns.started[0]?.prompt ?? '';
 
-    expect(prompt).toContain('Models for new agents, by provider in your order:');
-    expect(prompt).toMatch(/^\d+\. anthropic\b/m);
+    expect(prompt).not.toContain('Models for new agents, by provider in your order:');
 
     await endTurn({
       booted,
@@ -559,9 +544,6 @@ describe('the Lead picks the model of each helper, on the real store', () => {
             task: 'map the ledger export',
             reason: 'orientation',
             difficulty: 'light',
-            provider: 'codex',
-            model: codexScoutModelOf({ prompt }),
-            modelReason: 'Codex has the most room left.',
           },
         ],
       }),
@@ -572,20 +554,11 @@ describe('the Lead picks the model of each helper, on the real store', () => {
       db: booted.world.db,
       treeId: booted.treeId,
     });
-    expect(delegation?.routing).toMatchObject({
-      provider: 'codex',
-      reason: 'Codex has the most room left.',
-      proposal: 'kept',
-      source: 'lead',
-      modelReason: 'Codex has the most room left.',
-    });
+    expect(delegation?.routing).toMatchObject({ provider: 'anthropic' });
     expect(delegation?.routing['candidates']).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ provider: 'anthropic' }),
-        expect.objectContaining({ provider: 'codex', model: codexScoutModelOf({ prompt }) }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ provider: 'anthropic' })]),
     );
-    expect(turns.started[1]?.provider).toBe('codex');
+    expect(turns.started[1]?.provider).toBe('anthropic');
     await booted.runtime.stop(booted.treeId);
   });
 });

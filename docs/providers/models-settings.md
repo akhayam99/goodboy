@@ -56,7 +56,7 @@ rule applies from the next agent, and a run started from a workflow keeps its ru
 (`rulesSnapshot`).
 
 The room, load and candidates come from one snapshot, `useRoutingSnapshot`:
-`selectCandidateInputs` (the selector the Lead's candidates list reads) over one
+`selectCandidateInputs` (the selector the routing of a helper reads) over one
 turns read (`routingTurns`) that the rows and every open role share. Turns are
 read again every minute, on a workspace switch and when an agent starts or ends.
 A late read is dropped, and a read of another workspace shows nothing. The inputs
