@@ -48,7 +48,7 @@ See [../browser.md](../browser.md) → Profiles.
 
 ### Every tab gets the app's initialization scripts
 
-Tauri gives a tab its own initialization scripts, so every page carries `__TAURI_INTERNALS__` with the invoke key and labels (spike S2 saw it on `example.com`), and Tauri 2.12 cannot leave it out. The command wall (`refuse_browser_pages`, the `webviews` grant) is the guarantee, not the missing labels.
+Tauri gives a tab its own initialization scripts, so every page carries `__TAURI_INTERNALS__` with the invoke key and labels (spike S2 saw it on `example.com`), and Tauri 2.12 cannot leave it out. The command wall (`refuse_browser_pages`, the `webviews` grant) is the guarantee, not the missing labels. A page that also ships as a Tauri app can take its desktop path in a tab and have its own `invoke` refused; the console shows that as "This page tried to call Goodboy and was refused", so never filter refusals of commands other than the notification plugin's.
 
 The `freezePrototype` script from `tauri.conf.json` reaches tabs the same way and broke real sites: one that assigns `toString` or `constructor` on a plain object failed, a search URL read `[object Object]`, menus and sign-in pages died. So the option stays off and the app document freezes itself with `public/freeze-prototype.js`, the first script of `index.html` (`csp-img-src.test.ts` pins both).
 
