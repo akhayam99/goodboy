@@ -40,7 +40,7 @@ Click a meeting to open a card next to it, with the time, where it comes from an
 
 When a call starts within 30 minutes, the card lists the sessions that need you under Before this call, each with **Open**. People lists who is invited, each with an initial. It shows the name, and the address too when the invite had only an address. The organizer is marked, a guest who declined is struck through and faint, and you come last.
 
-On a Mac, **Show photos from Contacts** swaps an initial for the picture on that person's card. It is the only place Goodboy asks for Contacts, and only when you click it. If macOS says no, a line points to **Open System Settings** and the initials stay. **Hide photos from Contacts** turns it off. A guest with no card, or a calendar link, keeps the initial.
+On a Mac, **Show photos from Contacts** swaps an initial for the picture on that person's card. It is the only place Goodboy asks for Contacts, and only when you click it. A line above the button says Goodboy reads only a thumbnail, and nothing leaves Contacts. If macOS says no, a line points to **Open System Settings** and the initials stay. **Hide photos from Contacts** turns it off. A guest with no card, or a calendar link, keeps the initial.
 
 ### The call chip
 

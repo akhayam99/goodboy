@@ -8,7 +8,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 
-export type { GetFn, SetFn } from '../../slice-types';
+export type { SetFn } from '../../slice-types';
 
 export type LoadCaptureEntriesParams = {
   readonly workspaceId: WorkspaceId;

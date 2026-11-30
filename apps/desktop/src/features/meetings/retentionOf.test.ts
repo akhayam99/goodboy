@@ -4,7 +4,6 @@ import {
   DAY_MS,
   KEEP_FOREVER_AT,
   expiryOf,
-  isKeptForeverOf,
   isKeptOf,
   sweepPlanOf,
   transcriptsLostOf,
@@ -101,8 +100,6 @@ describe('retention', () => {
 
     expect(plan.expired).toEqual([idOf('lapsed')]);
     expect(isKeptOf({ meeting: forever, now: NOW })).toBe(true);
-    expect(isKeptForeverOf({ meeting: forever })).toBe(true);
-    expect(isKeptForeverOf({ meeting: dated })).toBe(false);
   });
 
   it('counts what a lower retention would remove before it applies', () => {

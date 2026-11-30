@@ -1,4 +1,4 @@
-import type { ModelStatus } from './transcribeTypes';
+import type { ModelStatus } from '../transcribeTypes';
 
 const MODEL_BYTES = 574_000_000;
 

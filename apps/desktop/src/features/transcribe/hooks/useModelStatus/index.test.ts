@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { listen, type EventCallback } from '@tauri-apps/api/event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
-import { modelStatusOf } from '../../modelStatusFixture';
+import { modelStatusOf } from '../../testing/modelStatusOf';
 import type { ModelStatus } from '../../transcribeTypes';
 import { useModelStatus } from '.';
 

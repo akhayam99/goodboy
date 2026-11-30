@@ -12,13 +12,6 @@ type KeptParams = {
 export const isKeptOf = ({ meeting, now }: KeptParams): boolean =>
   meeting.keepUntil !== null && meeting.keepUntil > now;
 
-type MeetingParams = {
-  readonly meeting: Meeting;
-};
-
-export const isKeptForeverOf = ({ meeting }: MeetingParams): boolean =>
-  meeting.keepUntil !== null && meeting.keepUntil >= KEEP_FOREVER_AT;
-
 type ExpiryParams = {
   readonly fact: MeetingTextFact | null;
   readonly retentionDays: number;
