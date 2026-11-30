@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { brandId } from '@goodboy/types';
 import type {
   AskThread,
   ChatId,
@@ -15,13 +16,13 @@ import { mockAskResponder } from './mockAskResponder';
 import { mockChatResponder } from '../chat/mockChatResponder';
 import { askThreadsInChat } from './askThreadsInChat';
 
-const WORKSPACE = 'ws-harborline' as WorkspaceId;
-const AT = '2026-11-30T09:00:00.000Z' as IsoDateTime;
+const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-harborline' });
+const AT = brandId<IsoDateTime>({ value: '2026-11-30T09:00:00.000Z' });
 
 const THREAD: AskThread = {
-  id: 'ask-payout-hold' as ChatId,
+  id: brandId<ChatId>({ value: 'ask-payout-hold' }),
   workspaceId: WORKSPACE,
-  sessionId: 'session-payout-hold' as SessionId,
+  sessionId: brandId<SessionId>({ value: 'session-payout-hold' }),
   title: 'Where does notify-relay retry?',
   provider: 'anthropic',
   model: 'sonnet-5.5',
@@ -32,7 +33,7 @@ const THREAD: AskThread = {
 };
 
 const QUESTION: ChatMessage = {
-  id: 'ask-payout-hold-question' as ChatMessageId,
+  id: brandId<ChatMessageId>({ value: 'ask-payout-hold-question' }),
   chatId: THREAD.id,
   role: 'user',
   content: 'Where does notify-relay retry?',

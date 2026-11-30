@@ -44,7 +44,7 @@ describe('PageHeader', () => {
     const block = headerOf('Impact').querySelector('[data-slot="pane-title-block"]');
     const slots = [...(block?.children ?? [])].map((child) => child.getAttribute('data-slot'));
     expect(slots).toEqual(['pane-title-row', 'pane-description', 'pane-meta']);
-    expect(screen.getByText('What got done.')).toBeDefined();
+    screen.getByText('What got done.');
   });
 
   it('puts the header on the measure of its page kind', () => {

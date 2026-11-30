@@ -244,6 +244,18 @@ const DIGIT_IDS = [
   'workspace.9',
 ] as const satisfies ReadonlyArray<ShortcutId>;
 
+const PLACE_IDS = [
+  'place.1',
+  'place.2',
+  'place.3',
+  'place.4',
+  'place.5',
+  'place.6',
+  'place.7',
+  'place.8',
+  'place.9',
+] as const satisfies ReadonlyArray<ShortcutId>;
+
 export const KEY_ROWS: ReadonlyArray<Row> = [
   keyRow({
     id: 'app.undo',
@@ -270,6 +282,26 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   pressRow({
     id: 'search.open',
     lands: () => tab(/^Search/),
+  }),
+  keyRow({
+    id: 'place.1',
+    also: PLACE_IDS.slice(1),
+    note: 'each digit opens the place in that rail position, on the terminal page without a tab too',
+    open: async () => {
+      await openTerminalPage();
+      await screen.findByRole('heading', { name: 'No terminal yet' });
+    },
+    lands: async () => {
+      const wanted = ['inbox', 'chat', 'calendar', 'workflow', 'impact', 'connections'] as const;
+      for (const [index, kind] of wanted.entries()) {
+        await pressed(requireValue({ value: PLACE_IDS[index + 2] }), document.body);
+        await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe(kind));
+      }
+      await pressed('place.1', document.body);
+      await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
+      await pressed('place.9', document.body);
+      await visible('navigation', 'Settings scopes');
+    },
   }),
   pressRow({
     id: 'settings.open',

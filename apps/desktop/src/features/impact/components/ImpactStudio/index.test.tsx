@@ -43,13 +43,14 @@ import {
   purgeSessionForDelete,
   type Database,
 } from '@goodboy/db';
-import type {
-  IsoDateTime,
-  ProviderRunId,
-  SessionId,
-  TelemetryKind,
-  TelemetryRecordId,
-  WorkspaceId,
+import {
+  brandId,
+  type IsoDateTime,
+  type ProviderRunId,
+  type SessionId,
+  type TelemetryKind,
+  type TelemetryRecordId,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -67,17 +68,18 @@ import {
 import { peekGuideChapter } from '../../../settings/components/GuideStudio/guideChapterRequest';
 import { ImpactStudio } from './index';
 
-const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
-const LIVE = 'session-payout-hold' as SessionId;
-const ARCHIVED = 'session-export-cron' as SessionId;
-const GONE = 'session-ledger-export' as SessionId;
-const GONE_TODAY = 'session-refund-split' as SessionId;
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const LIVE = brandId<SessionId>({ value: 'session-payout-hold' });
+const ARCHIVED = brandId<SessionId>({ value: 'session-export-cron' });
+const GONE = brandId<SessionId>({ value: 'session-ledger-export' });
+const GONE_TODAY = brandId<SessionId>({ value: 'session-refund-split' });
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const NOW = Date.now();
 const TODAY = Math.max(new Date(NOW).setHours(0, 0, 0, 0) + 60_000, NOW - HOUR_MS);
 
-const iso = (ms: number): IsoDateTime => new Date(ms).toISOString() as IsoDateTime;
+const iso = (ms: number): IsoDateTime =>
+  brandId<IsoDateTime>({ value: new Date(ms).toISOString() });
 
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
 
@@ -118,8 +120,8 @@ const seedSpend = async ({ db, sessionId, id, at, cost, kind = 'turn' }: SpendPa
     [`run-${id}`, sessionId, at],
   );
   await insertTelemetry(db, {
-    id: `telemetry-${id}` as TelemetryRecordId,
-    runId: `run-${id}` as ProviderRunId,
+    id: brandId<TelemetryRecordId>({ value: `telemetry-${id}` }),
+    runId: brandId<ProviderRunId>({ value: `run-${id}` }),
     sessionId,
     kind,
     provider: 'anthropic',
@@ -255,9 +257,11 @@ describe('ImpactStudio on the real database', () => {
     const rows = await screen.findAllByText('Reconcile the ledger export');
     const list = rows.map((row) => row.closest('li')).find((item) => item !== null) ?? null;
 
-    expect(list).not.toBeNull();
-    within(list as HTMLElement).getByText('Deleted');
-    expect(within(list as HTMLElement).queryByRole('button')).toBeNull();
+    if (list === null) {
+      throw new Error('The deleted session has no row');
+    }
+    within(list).getByText('Deleted');
+    expect(within(list).queryByRole('button')).toBeNull();
     expect(rows.filter((row) => row.closest('button') !== null)).toEqual([]);
   });
 
@@ -303,7 +307,11 @@ describe('ImpactStudio on the real database', () => {
     const rows = await screen.findAllByRole('button', {
       name: /Warn merchants before a payout hold/,
     });
-    fireEvent.click(rows[0] as HTMLElement);
+    const first = rows[0];
+    if (first === undefined) {
+      throw new Error('The merged session has no row');
+    }
+    fireEvent.click(first);
 
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();

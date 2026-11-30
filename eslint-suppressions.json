@@ -457,11 +457,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    }
-  },
   "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -2910,11 +2905,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/impact/components/ImpactStudio/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
   "apps/desktop/src/features/impact/hooks/useImpactMetrics/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -4258,11 +4248,6 @@
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 7
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/cliRow.test.tsx": {
