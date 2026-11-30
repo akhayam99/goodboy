@@ -10,7 +10,7 @@ vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { getWorkspaceValue, insertWorkspace } from '@goodboy/db';
 import {
@@ -72,7 +72,8 @@ const eventOf = ({ id, title, start, minutes }: EventParams): CalendarEvent => (
   isBusyOnly: false,
 });
 
-const TODAY = dayStartOf({ at: Date.now() });
+const NOW = new Date(2026, 10, 12, 9, 0, 0).getTime();
+const TODAY = dayStartOf({ at: NOW });
 const THIS_WEEK = weekRangeOf({ now: TODAY });
 const NEXT_WEEK = weekRangeOf({ now: dayStartOf({ at: TODAY, dayOffset: 7 }) });
 const HOUR_MS = 3_600_000;
@@ -110,7 +111,13 @@ const showPage = () => render(<CalendarPage workspaceId={workspaceId} />);
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
 }, STORE_IMPORT_TIMEOUT_MS);
+
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(async () => {
   listed.length = 0;
