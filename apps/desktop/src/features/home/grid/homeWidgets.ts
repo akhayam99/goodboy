@@ -138,14 +138,14 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
 export const DEFAULT_HOME_LAYOUT: ReadonlyArray<HomeWidgetId> = [
   'sessionsToFinish',
   'needsYou',
-  'runningNow',
-  'providerLimits',
-  'spend',
   'tasksInbox',
 ];
 
 export const ALL_HOME_WIDGETS: ReadonlyArray<HomeWidgetId> = [
   ...DEFAULT_HOME_LAYOUT,
+  'runningNow',
+  'providerLimits',
+  'spend',
   'mergedThisWeek',
   'longRunning',
   'workflowRules',
