@@ -126,6 +126,17 @@ describe('the Calendar place scenes', () => {
     expect(MOCK_SCENES['calendar-day']).toBe(CALENDAR_PLACE_SCENES['calendar-day']);
   });
 
+  it.each([['calendar-day'], ['calendar-week'], ['calendar-week-1280-dock']] as const)(
+    '%s mounts in the app frame, with the shell rail beside the page',
+    async (id) => {
+      mount({ id });
+
+      await grid({ name: id === 'calendar-day' ? 'Day' : 'Week' });
+      expect(document.querySelector('[data-app-backdrop]')).not.toBeNull();
+      expect(document.querySelector('[data-studio-host]')).not.toBeNull();
+    },
+  );
+
   it('calendar-day draws the head, the facts and the day on an hour axis', async () => {
     mount({ id: 'calendar-day' });
 
@@ -220,20 +231,36 @@ describe('the Calendar place scenes', () => {
     const week = await grid({ name: 'Week' });
     within(week).getByText('08:00');
     await within(week).findByRole('button', { name: 'All day Cascadia offsite' }, WAIT);
-    await within(week).findByRole('button', { name: /\d+ more at this time/ }, WAIT);
+    await within(week).findAllByRole('button', { name: /\d+ more at this time/ }, WAIT);
     expect(
       within(week).queryByRole('button', { name: /payments-api migration review/ }),
     ).not.toBeNull();
     screen.getByText('Your time: meetings, notes and your own list.');
   });
 
+  it('never draws a block that shows a time without its title', async () => {
+    mount({ id: 'calendar-week' });
+
+    const week = await grid({ name: 'Week' });
+    await within(week).findAllByRole('button', { name: /\d+ more at this time/ }, WAIT);
+    const blocks = [...week.querySelectorAll('[data-week-block]')];
+    expect(blocks.length).toBeGreaterThan(0);
+    for (const block of blocks) {
+      const withoutTimes = (block.textContent ?? '').replace(/\d{2}:\d{2}/g, '').trim();
+      expect(withoutTimes.length).toBeGreaterThan(2);
+    }
+  });
+
   it('lists what the plus chip folds, and opens one of them', async () => {
     mount({ id: 'calendar-week' });
 
     const week = await grid({ name: 'Week' });
-    fireEvent.click(
-      await within(week).findByRole('button', { name: /\d+ more at this time/ }, WAIT),
+    const [chip] = await within(week).findAllByRole(
+      'button',
+      { name: /\d+ more at this time/ },
+      WAIT,
     );
+    fireEvent.click(chip ?? week);
 
     const list = await screen.findByRole('dialog', { name: 'More at this time' }, WAIT);
     fireEvent.click(within(list).getAllByRole('button')[0] ?? list);

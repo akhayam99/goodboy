@@ -170,8 +170,10 @@ to the app binary. Its features, build flags and measurements are in its
 
 `tract-onnx` brings about 110 crates (`tract-*`, `ndarray`, `rayon`, `prost`,
 `rustfft`, `half` and their dependencies). Every licence in the lockfile is
-MIT, Apache-2.0, Unlicense, Zlib, BSD-2-Clause or BlueOak-1.0.0, alone or in an
-`OR` choice with MIT or Apache-2.0. tract has no native library, no C++ and no
+MIT, Apache-2.0, Unlicense, Zlib, BSD-2-Clause, BlueOak-1.0.0 or Unicode-3.0
+(`unicode-ident`, with MIT or Apache-2.0), alone or in an `OR` choice with MIT
+or Apache-2.0. `r-efi` also offers LGPL-2.1-or-later as one choice, and the
+helper takes it under MIT. tract has no native library, no C++ and no
 build script that needs CMake. The `whisper` feature turns `speaker` on, so
 each engine build carries it. `bindgen`, `cmake`, `cc`, `clang-sys`, `regex`,
 `syn` and their dependencies are build tools of `whisper-rs-sys`, never linked
@@ -183,10 +185,11 @@ exception for the helper (G-DEPS), and it covers those two crates only.
 
 The helper also uses two models that the app downloads after install and never
 bundles: the Whisper weights (MIT) and the WeSpeaker ResNet34 speaker model.
-Each model's file is pinned by its SHA-256 and carries its licence file next to
-the weights. [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) holds the
-notices of the helper's code and models, with the attribution the speaker
-model's licence asks for.
+Each model's file is pinned by its SHA-256, and its release tag carries the
+licence text beside the file. The app does not fetch that text.
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) holds the notices of the
+helper's code and models, with the attribution the speaker model's licence
+asks for, and `bundle.resources` in `tauri.conf.json` ships it inside the app.
 
 The speaker model's licence is stated two ways, Apache-2.0 on its repository
 and CC BY 4.0 on WeSpeaker's pretrained models page, which says a model

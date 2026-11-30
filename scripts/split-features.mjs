@@ -81,16 +81,11 @@ const AREAS = [
       'The meeting page',
       'Notes',
       'Transcript',
-      'Who can read it',
-      'Keeping and deleting',
+      'Copy and delete',
       'Settings',
     ],
   ],
-  [
-    'meeting-report',
-    'Meeting report',
-    ['Prepare report', 'Long calls', 'When it fails', 'Actions', 'Remove lines'],
-  ],
+  ['meeting-report', 'Meeting report', ['Prepare report', 'Long calls', 'When it fails', 'Actions']],
   [
     'transcription',
     'Transcription',

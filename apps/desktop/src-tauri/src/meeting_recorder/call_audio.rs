@@ -21,8 +21,10 @@ pub(crate) trait Clock: Send + Sync {
     fn sleep(&self, duration: Duration);
 }
 
+#[cfg(target_os = "macos")]
 pub(crate) struct SystemClock;
 
+#[cfg(target_os = "macos")]
 impl Clock for SystemClock {
     fn now_ms(&self) -> i64 {
         crate::util::now_ms()

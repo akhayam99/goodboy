@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { CAL_HOUR_PX, CAL_MORE_PX } from '../../calendarGeometry';
 import { Button } from '../Button';
-import type { MoreChip } from './blockLayoutOf';
+import { MORE_CHIP_LEFT, type MoreChip } from './blockLayoutOf';
 import type { WeekGridMoreParams } from './types';
 
 type Props = {
@@ -23,10 +23,9 @@ export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) =>
       className="absolute"
       style={{
         top: ((chip.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX,
-        left: chip.left,
+        left: MORE_CHIP_LEFT,
         width: CAL_MORE_PX,
         height: CHIP_HEIGHT_PX,
-        zIndex: chip.level + 1,
       }}
     >
       <Button

@@ -24,6 +24,8 @@ import { HOME_PLACE_SCENES } from './home';
 
 const WAIT = { timeout: 15_000 };
 
+const HOME_NEXT_UP = HOME_PLACE_SCENES['home-next-up'];
+
 beforeAll(async () => {
   installFakeResizeObserver();
   Element.prototype.scrollIntoView = vi.fn();
@@ -69,6 +71,22 @@ describe('the Home place scenes', () => {
       expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     },
   );
+
+  it('shows the Next up card with the next meeting when a calendar is connected', async () => {
+    render(
+      <ToastProvider>
+        <HOME_NEXT_UP />
+      </ToastProvider>,
+    );
+
+    const card = await waitFor(() => {
+      const found = document.querySelector('[data-home-widget="nextUp"]');
+      expect(found?.textContent).toContain('Northwind sync: payments-api rollout');
+      return found;
+    }, WAIT);
+    expect(card?.textContent).toContain('Next up');
+    expect(card?.querySelector('button')?.textContent).toBe('Join call');
+  });
 
   it('counts what needs you once: the hero, the badge and the rows agree', async () => {
     const [, Scene] = Object.entries(HOME_PLACE_SCENES)[0] ?? [];

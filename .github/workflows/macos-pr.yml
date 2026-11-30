@@ -51,6 +51,16 @@ jobs:
           restore-keys: |
             cargo-macos-pr-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
 
+      - name: put the homebrew git first on the login shell path
+        run: |
+          set -euo pipefail
+          printf 'eval "$(/opt/homebrew/bin/brew shellenv)"\n' >> "$HOME/.zprofile"
+          resolved=$(/bin/zsh -lc 'command -v git')
+          version=$("$resolved" version | sed -n 's/^git version \([0-9]*\)\.\([0-9]*\).*/\1 \2/p')
+          echo "login shell git: $resolved ($version)"
+          set -- $version
+          test "$1" -gt 2 || test "$2" -ge 45
+
       - name: stub frontend dist
         run: |
           mkdir -p apps/desktop/dist
@@ -79,7 +89,7 @@ jobs:
   launch:
     name: launch on the oldest hosted macos
     needs: check
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 10
     steps:
       - name: fetch the unsigned binary

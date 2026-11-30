@@ -9,20 +9,37 @@ type Params = {
   readonly span: CalendarView;
 };
 
-export const saveCalendarSpan = async ({ workspaceId, span }: Params): Promise<void> => {
-  const state = useAppStore.getState();
-  try {
-    await state.saveWorkspaceValue({ workspaceId, key: CALENDAR_SPAN_KEY, value: span });
-  } catch (error) {
-    void state.reportError({
-      title: "Couldn't remember the calendar view",
-      error,
-      recovery: NOTHING_CHANGED,
-      workspaceId,
-      retry: async () => {
-        await saveCalendarSpan({ workspaceId, span });
+type FailureParams = Params & {
+  readonly error: unknown;
+};
+
+const reportSaveFailure = ({ workspaceId, span, error }: FailureParams): void => {
+  void useAppStore.getState().reportError({
+    title: "Couldn't remember the calendar view",
+    error,
+    recovery: NOTHING_CHANGED,
+    workspaceId,
+    coalesceKey: `calendar-span:${workspaceId}`,
+    retry: async () => {
+      try {
+        await useAppStore
+          .getState()
+          .saveWorkspaceValue({ workspaceId, key: CALENDAR_SPAN_KEY, value: span });
         return true;
-      },
-    });
+      } catch (retryError) {
+        reportSaveFailure({ workspaceId, span, error: retryError });
+        return false;
+      }
+    },
+  });
+};
+
+export const saveCalendarSpan = async ({ workspaceId, span }: Params): Promise<void> => {
+  try {
+    await useAppStore
+      .getState()
+      .saveWorkspaceValue({ workspaceId, key: CALENDAR_SPAN_KEY, value: span });
+  } catch (error) {
+    reportSaveFailure({ workspaceId, span, error });
   }
 };

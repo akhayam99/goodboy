@@ -1,4 +1,5 @@
 import type { CalendarDaysShown, WeekGridDay } from '@goodboy/ui';
+import { windowStartOf } from './windowStartOf';
 
 type Params = {
   readonly week: ReadonlyArray<WeekGridDay>;
@@ -7,7 +8,6 @@ type Params = {
 };
 
 const WORK_DAYS = 5;
-const AROUND_SHOWN = 1;
 
 export const visibleDaysOf = ({ week, count, shown }: Params): ReadonlyArray<WeekGridDay> => {
   if (count === 7) {
@@ -23,6 +23,6 @@ export const visibleDaysOf = ({ week, count, shown }: Params): ReadonlyArray<Wee
   if (count === 1) {
     return week.slice(index, index + 1);
   }
-  const start = Math.min(Math.max(index - AROUND_SHOWN, 0), week.length - count);
+  const start = windowStartOf({ index, count, length: week.length });
   return week.slice(start, start + count);
 };

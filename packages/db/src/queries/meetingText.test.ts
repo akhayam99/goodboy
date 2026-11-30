@@ -5,6 +5,7 @@ import { insertRow } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { deleteMeeting, ensureMeeting } from './meeting';
 import {
+  deleteMeetingIfIdle,
   listMeetingIdsWithReport,
   listMeetingNoteCounts,
   listMeetingTextFacts,
@@ -19,8 +20,6 @@ const STANDUP: Meeting = {
   titleSnapshot: 'Standup',
   startAt: 1000,
   endAt: 2000,
-  canAskRead: false,
-  keepUntil: null,
   createdAt: 10,
   updatedAt: 10,
 };
@@ -95,13 +94,13 @@ describe('meeting text queries', () => {
     await seedTranscript({ db });
 
     expect(await listMeetingTextFacts({ db })).toEqual([
-      { meetingId: STANDUP.id, segmentCount: 2, spanMs: 9000, textEndAt: 5000, isLive: false },
+      { meetingId: STANDUP.id, segmentCount: 2, spanMs: 9000, isLive: false },
     ]);
 
     await db.execute("UPDATE meeting_captures SET state = 'recording', ended_at = NULL");
 
     const live = await listMeetingTextFacts({ db });
-    expect(live[0]).toMatchObject({ isLive: true, textEndAt: 1000 });
+    expect(live[0]).toMatchObject({ isLive: true });
   });
 
   it('counts the notes of each meeting and names the meetings that hold a report', async () => {
@@ -182,5 +181,19 @@ describe('meeting text queries', () => {
 
     expect(await listMeetingTextFacts({ db })).toEqual([]);
     expect(await readMeetingTranscript({ db, meetingId: STANDUP.id })).toEqual([]);
+  });
+
+  it('deletes an idle transcript and spares one whose capture is live', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedTranscript({ db });
+    await db.execute("UPDATE meeting_captures SET state = 'paused'");
+
+    expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(false);
+    expect(await listMeetingTextFacts({ db })).toHaveLength(1);
+
+    await db.execute("UPDATE meeting_captures SET state = 'stopped'");
+
+    expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(true);
+    expect(await listMeetingTextFacts({ db })).toEqual([]);
   });
 });

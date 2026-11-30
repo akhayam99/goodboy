@@ -15,14 +15,12 @@ type MeetingRow = {
   readonly title_snapshot: string;
   readonly start_at: number;
   readonly end_at: number;
-  readonly ask_can_read: number;
-  readonly keep_until: number | null;
   readonly created_at: number;
   readonly updated_at: number;
 };
 
 const COLUMNS = `id, source_id, event_uid, occurrence_date, title_snapshot, start_at, end_at,
-       ask_can_read, keep_until, created_at, updated_at`;
+       created_at, updated_at`;
 
 type RowParams = {
   readonly row: MeetingRow;
@@ -36,8 +34,6 @@ const meetingOf = ({ row }: RowParams): Meeting => ({
   titleSnapshot: row.title_snapshot,
   startAt: row.start_at,
   endAt: row.end_at,
-  canAskRead: row.ask_can_read === 1,
-  keepUntil: row.keep_until,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -114,8 +110,8 @@ export const ensureMeeting = async ({ db, meeting }: EnsureParams): Promise<Meet
   await db.execute(
     `INSERT INTO meetings
        (id, source_id, event_uid, occurrence_date, title_snapshot, start_at, end_at,
-        ask_can_read, keep_until, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT ${conflictTarget} ${REFRESH_ON_CONFLICT}`,
     [
       meeting.id,
@@ -125,8 +121,6 @@ export const ensureMeeting = async ({ db, meeting }: EnsureParams): Promise<Meet
       meeting.titleSnapshot,
       meeting.startAt,
       meeting.endAt,
-      meeting.canAskRead ? 1 : 0,
-      meeting.keepUntil,
       meeting.createdAt,
       meeting.updatedAt,
     ],
@@ -136,46 +130,6 @@ export const ensureMeeting = async ({ db, meeting }: EnsureParams): Promise<Meet
     throw new Error(`meeting ${meeting.eventUid} was not stored`);
   }
   return stored;
-};
-
-type AskParams = {
-  readonly db: Database;
-  readonly meetingId: MeetingId;
-  readonly canAskRead: boolean;
-  readonly updatedAt: number;
-};
-
-export const setMeetingCanAskRead = async ({
-  db,
-  meetingId,
-  canAskRead,
-  updatedAt,
-}: AskParams): Promise<boolean> => {
-  const result = await db.execute(
-    'UPDATE meetings SET ask_can_read = ?, updated_at = ? WHERE id = ?',
-    [canAskRead ? 1 : 0, updatedAt, meetingId],
-  );
-  return result.rowsAffected > 0;
-};
-
-type KeepParams = {
-  readonly db: Database;
-  readonly meetingId: MeetingId;
-  readonly keepUntil: number | null;
-  readonly updatedAt: number;
-};
-
-export const setMeetingKeepUntil = async ({
-  db,
-  meetingId,
-  keepUntil,
-  updatedAt,
-}: KeepParams): Promise<boolean> => {
-  const result = await db.execute(
-    'UPDATE meetings SET keep_until = ?, updated_at = ? WHERE id = ?',
-    [keepUntil, updatedAt, meetingId],
-  );
-  return result.rowsAffected > 0;
 };
 
 export const deleteMeeting = async ({ db, meetingId }: ReadParams): Promise<boolean> => {

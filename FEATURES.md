@@ -260,7 +260,7 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 [More on calendar](docs/features/calendar.md)
 
-<a id="the-meetings-page"></a><a id="the-meeting-page"></a><a id="notes"></a><a id="transcript"></a><a id="who-can-read-it"></a><a id="keeping-and-deleting"></a><a id="settings"></a>
+<a id="the-meetings-page"></a><a id="the-meeting-page"></a><a id="notes"></a><a id="transcript"></a><a id="copy-and-delete"></a><a id="settings"></a>
 
 ## Meetings
 
@@ -270,23 +270,21 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **The meeting page**: Open meeting on a calendar card opens the page of that meeting.
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
-- **Who can read it**: Ask reads a meeting only after you allow it on that meeting's page.
-- **Keeping and deleting**: Transcripts and reports are deleted 90 days after the call.
-- **Settings**: Settings has a Meetings group for how long transcripts stay.
+- **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
+- **Settings**: Settings has a Meetings group.
 
 [More on meetings](docs/features/meetings.md)
 
-<a id="prepare-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a><a id="remove-lines"></a>
+<a id="prepare-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a>
 
 ## Meeting report
 
 Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
 
-- **Prepare report**: Prepare report sits on the Report tab and on the card of a meeting that has a transcript.
+- **Prepare report**: Prepare report sits in the head of the meeting page and on the card of a meeting that has a transcript.
 - **Long calls**: A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order.
 - **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
 - **Actions**: Each action in the report can become a todo linked to the meeting, or a session.
-- **Remove lines**: On the Transcript tab, Remove lines deletes the lines of one voice: a name you gave, the call that has no name, or you.
 
 [More on meeting report](docs/features/meeting-report.md)
 

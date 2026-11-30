@@ -4,7 +4,6 @@ export type MeetingTextFact = Readonly<{
   meetingId: MeetingId;
   segmentCount: number;
   spanMs: number;
-  textEndAt: number;
   isLive: boolean;
 }>;
 

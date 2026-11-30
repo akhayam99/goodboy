@@ -29,8 +29,6 @@ export const viewMeetingOfEvent = ({ get }: SliceDeps) => {
             titleSnapshot: event.title,
             startAt: event.start,
             endAt: event.end,
-            canAskRead: false,
-            keepUntil: null,
             createdAt: now,
             updatedAt: now,
           },
@@ -38,7 +36,7 @@ export const viewMeetingOfEvent = ({ get }: SliceDeps) => {
       commit: () => undefined,
     });
     if (result.isOk) {
-      await get().viewMeeting({ meetingId: result.value.id, now });
+      await get().viewMeeting({ meetingId: result.value.id });
     }
     return result;
   };

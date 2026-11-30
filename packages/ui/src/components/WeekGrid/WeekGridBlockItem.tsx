@@ -1,9 +1,10 @@
 import { useRef, type ReactNode } from 'react';
 import { cn } from '../../cn';
-import { CAL_HOUR_PX } from '../../calendarGeometry';
+import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { SelectableRow } from '../SelectableRow';
 import { StatusDot } from '../StatusDot';
-import type { PlacedBlock } from './blockLayoutOf';
+import { blockDensityOf } from './blockDensityOf';
+import { laneBoxOf, type PlacedBlock } from './blockLayoutOf';
 import type { WeekGridBlock, WeekGridSelectParams } from './types';
 
 type Props = {
@@ -16,13 +17,14 @@ type Props = {
 };
 
 const MARKS_CLASSES = 'flex shrink-0 items-center @max-[60px]:hidden';
+const DOT_CLASSES = '@max-[72px]:hidden';
+const ROW_TIME_CLASSES = 'shrink-0 tabular-nums text-faint-foreground @max-[104px]:hidden';
+const STACK_TIME_CLASSES = 'truncate tabular-nums text-faint-foreground @max-[60px]:hidden';
 
 const HOUR_MINUTES = 60;
-const MIN_HEIGHT_PX = 22;
-const ONE_LINE_PX = 34;
 
 const BLOCK_CLASSES =
-  'h-full w-full min-w-0 gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip';
+  'h-full w-full min-w-0 gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip @max-[72px]:px-1';
 
 export const WeekGridBlockItem = ({
   block,
@@ -36,9 +38,10 @@ export const WeekGridBlockItem = ({
   const top = ((block.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
   const height = Math.max(
     ((block.endMinute - block.startMinute) / HOUR_MINUTES) * CAL_HOUR_PX - 1,
-    MIN_HEIGHT_PX,
+    CAL_BLOCK_MIN_PX,
   );
-  const isOneLine = height < ONE_LINE_PX;
+  const density = blockDensityOf({ heightPx: height });
+  const isOneLine = density === 'row';
   const isQuiet = block.isQuiet === true;
   const look = cn(
     BLOCK_CLASSES,
@@ -51,9 +54,11 @@ export const WeekGridBlockItem = ({
   );
   const content = isOneLine ? (
     <>
-      <StatusDot tone="neutral" color={block.color} size="sm" />
+      <span className={cn('flex shrink-0 items-center', DOT_CLASSES)}>
+        <StatusDot tone="neutral" color={block.color} size="sm" />
+      </span>
       <span className="min-w-0 flex-1 truncate">{block.title}</span>
-      <span className="shrink-0 tabular-nums text-faint-foreground">{block.timeLabel}</span>
+      <span className={ROW_TIME_CLASSES}>{block.timeLabel}</span>
       {marks === null ? null : (
         <span data-week-block-marks="" className={MARKS_CLASSES}>
           {marks}
@@ -63,13 +68,15 @@ export const WeekGridBlockItem = ({
   ) : (
     <>
       <span className="flex min-w-0 items-start gap-1">
-        <span className="flex h-4 shrink-0 items-center">
+        <span className={cn('flex h-4 shrink-0 items-center', DOT_CLASSES)}>
           <StatusDot tone="neutral" color={block.color} size="sm" />
         </span>
-        <span className="line-clamp-2 min-w-0">{block.title}</span>
+        <span className={cn('min-w-0', density === 'tall' ? 'line-clamp-2' : 'truncate')}>
+          {block.title}
+        </span>
       </span>
       <span className="flex min-w-0 items-center justify-between gap-1">
-        <span className="truncate tabular-nums text-faint-foreground">{block.timeLabel}</span>
+        <span className={STACK_TIME_CLASSES}>{block.timeLabel}</span>
         {marks === null ? null : (
           <span data-week-block-marks="" className={MARKS_CLASSES}>
             {marks}
@@ -78,12 +85,12 @@ export const WeekGridBlockItem = ({
       </span>
     </>
   );
+  const box = laneBoxOf({ lane: place.lane, lanes: place.lanes, hasMore: place.hasMore });
   const style = {
     top,
     height,
-    left: place.left,
-    width: place.width,
-    zIndex: place.level + 1,
+    left: box.left,
+    width: box.width,
     ...(!isQuiet && {
       backgroundColor: `color-mix(in oklch, ${block.color} 16%, var(--color-background))`,
     }),

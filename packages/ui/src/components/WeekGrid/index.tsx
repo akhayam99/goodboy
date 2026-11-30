@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { CAL_GUTTER_PX, CAL_HOUR_PX } from '../../calendarGeometry';
+import { useRestingScroll } from '../../useRestingScroll';
 import { ScrollFade } from '../ScrollFade';
 import { columnsOf } from './columnsOf';
+import { isHourLabelCoveredOf } from './isHourLabelCoveredOf';
 import type {
   WeekGridDay,
   WeekGridMarksParams,
@@ -30,6 +32,7 @@ type Props = {
 };
 
 const HOUR_MINUTES = 60;
+const LABEL_PEEK_PX = 8;
 
 type HourParams = {
   readonly hour: number;
@@ -63,13 +66,11 @@ export const WeekGrid = ({
   const template = `${CAL_GUTTER_PX}px ${shares.map((share) => `minmax(0, ${share}fr)`).join(' ')}`;
   const nowTop = nowMinute === null ? null : ((nowMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX;
 
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    if (viewport === null) {
-      return;
-    }
-    viewport.scrollTop = Math.max(0, ((scrollToMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX);
-  }, [scrollKey, scrollToMinute, gridFrom]);
+  useRestingScroll({
+    viewportRef,
+    top: ((scrollToMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX - LABEL_PEEK_PX,
+    resetKey: scrollKey,
+  });
 
   return (
     <div
@@ -77,7 +78,7 @@ export const WeekGrid = ({
       aria-label={ariaLabel}
       data-week-grid=""
       className="flex min-h-0 min-w-0 flex-1 flex-col"
-      style={{ width, maxWidth: '100%' }}
+      style={{ width: '100%', maxWidth: width }}
     >
       <ScrollFade
         className="min-h-0 flex-1"
@@ -97,18 +98,24 @@ export const WeekGrid = ({
           style={{ gridTemplateColumns: template, height: hours.length * CAL_HOUR_PX }}
         >
           <div className="relative" aria-hidden="true">
-            {hours.map((hour, index) => (
-              <span
-                key={hour}
-                className="absolute right-2 text-chip tabular-nums text-faint-foreground"
-                style={{
-                  top: (hour - firstHour) * CAL_HOUR_PX,
-                  transform: index === 0 ? 'translateY(2px)' : 'translateY(-50%)',
-                }}
-              >
-                {hourLabelOf({ hour })}
-              </span>
-            ))}
+            {hours.map((hour, index) => {
+              const top = (hour - firstHour) * CAL_HOUR_PX;
+              if (nowLabel !== null && isHourLabelCoveredOf({ hourTop: top, nowTop })) {
+                return null;
+              }
+              return (
+                <span
+                  key={hour}
+                  className="absolute right-2 text-chip tabular-nums text-faint-foreground"
+                  style={{
+                    top,
+                    transform: index === 0 ? 'translateY(2px)' : 'translateY(-50%)',
+                  }}
+                >
+                  {hourLabelOf({ hour })}
+                </span>
+              );
+            })}
             {nowTop === null || nowLabel === null ? null : (
               <span
                 className="absolute right-1 z-10 -translate-y-1/2 rounded-sm bg-background px-1 text-chip tabular-nums text-primary"

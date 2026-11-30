@@ -40,11 +40,11 @@ export const MeetingTranscript = ({ meeting, lines, speakers, invitees }: Props)
                   invitees={invitees}
                 />
               ) : (
-                <span className="text-meta text-muted-foreground">
+                <span className="px-2 text-meta text-muted-foreground">
                   {speakerLabelOf({ line, names })}
                 </span>
               )}
-              <span className="text-foreground">{line.text}</span>
+              <span className="px-2 text-foreground">{line.text}</span>
             </span>
           </li>
         ))}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CalendarAccessState } from '@goodboy/types';
 import { Button, FieldError, Notice, formatError } from '@goodboy/ui';
+import { CONTACTS_LINE } from '../../../meetings/copy/contactsLine';
 import { guestPhotoCommands } from '../../guestPhotoCommands';
 
 type Props = {
@@ -49,6 +50,7 @@ export const ContactPhotosAsk = ({
   if (isAskShown({ access, isEnabled })) {
     return (
       <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-meta text-muted-foreground">{CONTACTS_LINE}</p>
         <div>
           <Button
             size="sm"

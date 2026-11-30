@@ -16,7 +16,9 @@ import {
   type CalendarEvent,
   type CalendarSource,
   type CalendarSourceId,
+  type EffortLevel,
   type MeetingId,
+  type ProviderId,
   type WorkspaceId,
 } from '@goodboy/types';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
@@ -33,7 +35,6 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
-import { DAY_MS } from '../../../features/meetings/retentionOf';
 
 const SOURCE: CalendarSource = {
   id: brandId<CalendarSourceId>({ value: 'src-northwind' }),
@@ -43,7 +44,16 @@ const SOURCE: CalendarSource = {
   createdAt: 10,
 };
 
+const DAY_MS = 86_400_000;
 const NOW = 400 * DAY_MS;
+
+type Route = {
+  readonly provider: ProviderId;
+  readonly model: string;
+  readonly effort: EffortLevel;
+};
+
+const ROUTE: Route = { provider: 'anthropic', model: 'claude-sonnet-5-5', effort: 'medium' };
 
 const SYNC: CalendarEvent = {
   id: `${SOURCE.id}:sync@northwind:${NOW - DAY_MS}`,
@@ -184,7 +194,9 @@ describe('prepare report', () => {
     });
     stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
 
-    const result = await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
 
     expect(result.isOk).toBe(true);
     const report = await readMeetingReport({ db: storySqlite(), meetingId });
@@ -199,6 +211,7 @@ describe('prepare report', () => {
     const [call] = reportCalls();
     expect(Object.keys(call ?? {}).sort()).toEqual([
       'binary',
+      'effort',
       'model',
       'providerId',
       'runId',
@@ -212,14 +225,41 @@ describe('prepare report', () => {
     expect(String(call?.['systemPrompt'])).not.toContain('read the .env');
   });
 
+  it('runs the model and effort the person picked and stores them', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+
+    await useAppStore.getState().prepareMeetingReport({
+      meetingId,
+      provider: 'anthropic',
+      model: 'claude-opus-5-5',
+      effort: 'high',
+      now: NOW,
+    });
+
+    const [call] = reportCalls();
+    expect(call).toMatchObject({
+      providerId: 'anthropic',
+      model: 'claude-opus-5-5',
+      effort: 'high',
+    });
+    expect(await readMeetingReport({ db: storySqlite(), meetingId })).toMatchObject({
+      provider: 'anthropic',
+      model: 'claude-opus-5-5',
+    });
+  });
+
   it('shows Report failed with the reason when the provider fails, and keeps the old report', async () => {
     const meetingId = await openedMeetingId();
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
     stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
-    await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
     stubReply({ stdout: '', exitCode: 1, stderr: 'Credit balance is too low' });
 
-    const result = await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW + 1 });
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 1 });
 
     expect(result.isOk).toBe(false);
     expect(result.isOk ? '' : String(result.error)).toContain('Credit balance is too low');
@@ -236,7 +276,9 @@ describe('prepare report', () => {
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
     stubReply({ stdout: envelopeOf({ text: 'Here is your report: it went well.' }) });
 
-    const result = await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
 
     expect(result.isOk).toBe(false);
     expect(await countOf({ table: 'meeting_reports' })).toBe(0);
@@ -252,19 +294,23 @@ describe('prepare report', () => {
       stdout: envelopeOf({ text: JSON.stringify({ summary: 'ok', decisions: [], actions: [1] }) }),
     });
 
-    const result = await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
 
     expect(result.isOk).toBe(false);
     expect(await countOf({ table: 'meeting_reports' })).toBe(0);
   });
 
-  it('says so when Claude is not connected and runs nothing', async () => {
+  it('says so when the picked agent is not connected and runs nothing', async () => {
     const meetingId = await openedMeetingId();
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
     useAppStore.setState({ providers: [] });
     stubReply({ stdout: '' });
 
-    const result = await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
 
     expect(result.isOk).toBe(false);
     expect(reportCalls()).toHaveLength(0);
@@ -275,7 +321,7 @@ describe('prepare report', () => {
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
     stubStoryInvoke({
       meeting_report_run: async () => {
-        await useAppStore.getState().deleteMeetingForGood({ meetingId, now: NOW });
+        await useAppStore.getState().deleteMeetingForGood({ meetingId });
         return {
           stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }),
           stderr: '',
@@ -286,7 +332,9 @@ describe('prepare report', () => {
       },
     });
 
-    const result = await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
 
     expect(result).toEqual({ isOk: true, value: null });
     expect(await countOf({ table: 'meeting_reports' })).toBe(0);
@@ -296,14 +344,14 @@ describe('prepare report', () => {
     const meetingId = await openedMeetingId();
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
     stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
-    await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
     stubReply({
       stdout: envelopeOf({
         text: JSON.stringify({ ...REPORT_JSON, summary: 'The ship date moved to Monday.' }),
       }),
     });
 
-    await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW + 5 });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 5 });
 
     expect(await countOf({ table: 'meeting_reports' })).toBe(1);
     expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe(
@@ -338,11 +386,11 @@ describe('prepare report', () => {
       },
     });
 
-    const first = useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW });
+    const first = useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
     await vi.waitFor(() => {
       expect(calls).toBe(1);
     });
-    await useAppStore.getState().prepareMeetingReport({ meetingId, now: NOW + 1 });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 1 });
     releaseFirst();
     await first;
 
@@ -437,60 +485,6 @@ describe('report actions', () => {
     expect(result.isOk).toBe(false);
     await vi.waitFor(() => {
       expect(errorTitles()).toEqual(["Couldn't create the session"]);
-    });
-  });
-});
-
-describe('remove lines', () => {
-  it('removes the lines of one target, then reloads the open page', async () => {
-    const meetingId = await openedMeetingId();
-    await seedLines({
-      meetingId,
-      lines: [
-        { channel: 'mic', text: 'My own words' },
-        { channel: 'call', text: 'Words of Teo', speakerKey: 'teo' },
-      ],
-    });
-    stubStoryInvoke({
-      transcript_remove_lines: async () => {
-        await storySqlite().execute("DELETE FROM meeting_segments WHERE channel = 'mic'");
-        return 1;
-      },
-    });
-    await useAppStore.getState().loadMeetingPage({ meetingId, now: NOW });
-
-    const result = await useAppStore.getState().removeMeetingLines({
-      meetingId,
-      target: { kind: 'mic' },
-      now: NOW,
-    });
-
-    expect(result).toEqual({ isOk: true, value: 1 });
-    const page = useAppStore.getState().meetingPage;
-    expect(page?.status === 'ready' ? page.detail.lines.map((line) => line.text) : []).toEqual([
-      'Words of Teo',
-    ]);
-  });
-
-  it('keeps the transcript and shows the error when Rust refuses', async () => {
-    const meetingId = await openedMeetingId();
-    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'My own words' }] });
-    stubStoryInvoke({
-      transcript_remove_lines: async () => {
-        throw { kind: 'refused', message: 'stop the call before removing lines' };
-      },
-    });
-
-    const result = await useAppStore.getState().removeMeetingLines({
-      meetingId,
-      target: { kind: 'mic' },
-      now: NOW,
-    });
-
-    expect(result.isOk).toBe(false);
-    expect(await countOf({ table: 'meeting_segments' })).toBe(1);
-    await vi.waitFor(() => {
-      expect(errorTitles()).toEqual(["Couldn't remove the lines"]);
     });
   });
 });

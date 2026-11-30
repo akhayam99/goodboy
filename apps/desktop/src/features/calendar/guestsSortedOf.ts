@@ -24,8 +24,8 @@ const guestRankOf = ({ guest }: RankParams): number => {
 export const guestsSortedOf = ({ guests }: Params): ReadonlyArray<CalendarGuest> =>
   guests
     .map((guest, index) => ({ guest, index }))
-    .sort(
-      (a, b) =>
-        guestRankOf({ guest: a.guest }) - guestRankOf({ guest: b.guest }) || a.index - b.index,
-    )
+    .sort((a, b) => {
+      const rankDelta = guestRankOf({ guest: a.guest }) - guestRankOf({ guest: b.guest });
+      return rankDelta === 0 ? a.index - b.index : rankDelta;
+    })
     .map(({ guest }) => guest);

@@ -33,22 +33,22 @@ Press the pen in the top bar to write a thought, a task or a reminder in plain w
 #### A page for every meeting
 <!-- gb area=app -->
 
-Open a meeting from the calendar or from Meetings to write notes and read its transcript, with you and the call told apart. Keep a transcript, copy it as Markdown, or delete one or all of them. Goodboy warns a week before an old transcript goes.
+Open a meeting from the calendar or from Meetings to write notes and read its transcript, with you and the call told apart. Copy it as Markdown, or delete one transcript or all of them. A transcript stays until you delete it.
 
 #### Transcribe a call from the chip
 <!-- gb area=app -->
 
-Start transcribing on the call chip, read the notice and Goodboy writes the call down on your Mac as it runs. Stop to keep it, or Stop and delete to drop it. The speech model downloads once, from Settings, Meetings.
+Start transcribing on the call chip, read the notice and Goodboy writes the call down on your Mac as it runs. Stop to keep it, or Stop and delete to drop it. The speech model downloads once in the background, and Settings, Meetings shows its progress.
 
 #### Who said what
 <!-- gb area=app -->
 
-A transcript names the people on the call, and you can remove a speaker's lines or a whole channel from it.
+A transcript names the people on the call, and you can name a voice on its first line.
 
-#### Prepare report and Ask on a meeting
+#### Prepare report on a meeting
 <!-- gb area=app -->
 
-Prepare report turns a meeting into a summary, decisions and actions with the provider you choose. Allow Ask on a meeting to put its transcript in reach of your agents' questions.
+Prepare report turns a meeting into a summary, decisions and actions with the agent you pick, and only when you press it.
 
 #### Photos for guests
 <!-- gb area=app -->

@@ -104,7 +104,6 @@ mod terminal_scrollback;
 mod terminal_shell_hook;
 mod thread_git;
 mod transcribe;
-mod transcript_lines;
 mod turn;
 mod turn_backlog;
 mod turn_delivery;
@@ -652,7 +651,6 @@ pub fn run() {
             summarize::summarize_cancel,
             meeting_report::meeting_report_run,
             meeting_report::meeting_report_cancel,
-            transcript_lines::transcript_remove_lines,
             planner::planner_run,
             planner::planner_cancel,
             codex_rollout::codex_rollout_context,

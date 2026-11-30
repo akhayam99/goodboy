@@ -12,7 +12,6 @@ type FactRow = {
   readonly meeting_id: string;
   readonly segment_count: number;
   readonly span_ms: number;
-  readonly text_end_at: number;
   readonly is_live: number;
 };
 
@@ -27,7 +26,6 @@ export const listMeetingTextFacts = async ({
     `SELECT c.meeting_id AS meeting_id,
             COUNT(s.id) AS segment_count,
             COALESCE(MAX(s.end_ms), 0) AS span_ms,
-            MAX(COALESCE(c.ended_at, c.started_at)) AS text_end_at,
             MAX(CASE WHEN c.state IN ('recording', 'paused', 'stopping') THEN 1 ELSE 0 END) AS is_live
      FROM meeting_captures c
      LEFT JOIN meeting_segments s ON s.capture_id = c.id
@@ -37,7 +35,6 @@ export const listMeetingTextFacts = async ({
     meetingId: brandId<MeetingId>({ value: row.meeting_id }),
     segmentCount: row.segment_count,
     spanMs: row.span_ms,
-    textEndAt: row.text_end_at,
     isLive: row.is_live === 1,
   }));
 };
@@ -127,4 +124,27 @@ export const readMeetingTranscript = async ({
       },
     ];
   });
+};
+
+const NO_LIVE_CAPTURE = `NOT EXISTS (
+  SELECT 1 FROM meeting_captures c
+  WHERE c.meeting_id = meetings.id AND c.state IN ('recording', 'paused', 'stopping')
+)`;
+
+const HAS_TEXT = `EXISTS (
+  SELECT 1 FROM meeting_segments s
+  JOIN meeting_captures c ON c.id = s.capture_id
+  WHERE c.meeting_id = meetings.id
+)`;
+
+type IdleParams = DatabaseParams & {
+  readonly meetingId: MeetingId;
+};
+
+export const deleteMeetingIfIdle = async ({ db, meetingId }: IdleParams): Promise<boolean> => {
+  const result = await db.execute(
+    `DELETE FROM meetings WHERE id = ? AND ${NO_LIVE_CAPTURE} AND ${HAS_TEXT}`,
+    [meetingId],
+  );
+  return result.rowsAffected > 0;
 };

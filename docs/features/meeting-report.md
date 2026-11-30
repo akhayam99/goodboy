@@ -4,9 +4,9 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 ### Prepare report
 
-**Prepare report** sits on the Report tab and on the card of a meeting that has a transcript. Home never offers it. Both places show the same line before you click. It says how many words it sends and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
+**Prepare report** sits in the head of the meeting page and on the card of a meeting that has a transcript. Home never offers it. The report never starts on its own. Next to the button you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. The Report tab shows a line before you click. It says how many words it sends. It says too that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
 
-The request goes to Claude and only to Claude, as one question with no tools. It gets no folder to read and no chat row is created. Claude runs without keeping the session on disk. Another provider has no mode like that. Without Claude connected, the click says so and sends nothing.
+The request goes to the agent you picked, as one question with no tools. It gets no folder to read and no chat row is created. The picker lists only agents that can run with no tools. Today that is Claude, with its models and effort levels. Another provider has no such mode. If the agent you picked is not connected, the click says so and sends nothing.
 
 The transcript travels as quoted text. A line in a call may tell the model to read a file. It is only a line of the call, because the request has no tool to act on it.
 
@@ -22,16 +22,12 @@ A failed request shows **Report failed** and the reason, for example that you ar
 
 Each action in the report can become a todo linked to the meeting, or a session. **Start session** shows the session brief before anything starts. The brief is that one action line and nothing else: no transcript and no meeting title. If saving fails, the action stays where it is and the error says why. Goodboy never creates an issue from an action.
 
-### Remove lines
-
-On the Transcript tab, **Remove lines** deletes the lines of one voice: a name you gave, the call that has no name, or you. It asks first, and it cannot be undone. The lines go from the transcript and from the next report you prepare. A report you already made keeps its text until you prepare it again. You cannot remove lines while the call is still being transcribed.
-
 ## Under the hood
 
 - The call: `meeting_report.rs` runs `meeting_report_run` through `run_side_job` with `tools_disabled`, no read roots, a scratch folder as the working directory, and `--no-session-persistence`. Only the `anthropic` provider is accepted; every other id fails with `no_tool_free_mode`. The transcript travels on stdin. `meeting_report_cancel` kills a run by its id.
 - The wrapper: `features/meetings/report/reportPromptOf.ts` quotes the transcript with `untrustedBlock`, see [untrusted-text](../architecture/untrusted-text.md). `reportOutputOf.ts` reads the answer and throws on anything that is not a summary, a list of decisions and a list of actions.
 - The words: `reportWordsOf` is the one function behind the line, the disclosure and the stored `words_sent`. `reportPartsOf` cuts by time above 24,000 words and `reportMergeOf` joins the parts.
-- The write: `prepareMeetingReport` in `store/slices/meetings/` takes a latest only claim per meeting, re-reads the meeting after the answer, and saves through `saveMeetingReport`, which replaces the row of the meeting.
+- The picker: `usePrepareReport` in `features/meetings/hooks/` holds the route you pinned, falls back to the summarizer route when it is a tool free provider, and drives `ModelControlChip` through `PrepareReportActions`. `REPORT_PROVIDERS` is the list of providers the Rust side accepts; widening it needs a tool free mode for the new provider in `meeting_report.rs` first.
+- The write: `prepareMeetingReport` in `store/slices/meetings/` takes the provider, the model and the effort you picked. It takes a latest only claim per meeting and re-reads the meeting after the answer. It saves through `saveMeetingReport`, which replaces the row of the meeting.
 - The actions: `addMeetingActionTodo` writes a `todo` reminder with the `meeting_id`; `startMeetingActionSession` calls `createSession` with the action line as the goal and `autoRun` off.
-- Remove lines: `transcript_lines.rs` deletes the segments of one target in one transaction and refuses while a capture is live. `removeMeetingLines` reloads the open page and the list after it.
 - Tests: `prepareMeetingReport.sqlite.test.ts` runs on the real store; `report.test.ts` covers the parts, the merge, the reply reader and the quoting.

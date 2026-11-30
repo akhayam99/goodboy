@@ -82,7 +82,7 @@ const openTranscript = async (): Promise<MeetingId> => {
       failedSources: [],
     },
   });
-  await useAppStore.getState().viewMeeting({ meetingId, now: NOW });
+  await useAppStore.getState().viewMeeting({ meetingId });
   render(<MeetingsHost />);
   fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
   return meetingId;

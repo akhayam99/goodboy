@@ -7,26 +7,29 @@ import type {
 } from '@goodboy/types';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
-import { PrepareReportBlock } from './PrepareReportBlock';
+import { PrepareReportNote } from './PrepareReportNote';
 import { ReportActionRow } from './ReportActionRow';
 import { reportActionsOf } from './reportActionsOf';
 import { REPORT_COPY } from './reportCopy';
 import { reportDecisionsOf } from './reportDecisionsOf';
+import { reportProviderLabelOf } from './reportProviderLabelOf';
+import type { PrepareReportView } from '../hooks/usePrepareReport';
 
 type Props = {
   readonly meetingId: MeetingId;
   readonly report: MeetingReport | null;
+  readonly prepare: PrepareReportView;
   readonly lines: ReadonlyArray<MeetingTranscriptLine>;
   readonly speakers: ReadonlyArray<MeetingSpeaker>;
 };
 
-export const ReportTab = ({ meetingId, report, lines, speakers }: Props) => {
+export const ReportTab = ({ meetingId, report, prepare, lines, speakers }: Props) => {
   const decisions = report === null ? [] : reportDecisionsOf({ json: report.decisionsJson });
   const actions = report === null ? [] : reportActionsOf({ json: report.actionsJson });
   return (
     <div data-meeting-report="" className="flex min-w-0 flex-col gap-4">
       {lines.length > 0 ? (
-        <PrepareReportBlock meetingId={meetingId} lines={lines} speakers={speakers} />
+        <PrepareReportNote report={prepare} lines={lines} speakers={speakers} />
       ) : null}
       {report === null ? <EmptyLine>{REPORT_COPY.noReportLine}</EmptyLine> : null}
       {report === null ? null : (
@@ -34,7 +37,7 @@ export const ReportTab = ({ meetingId, report, lines, speakers }: Props) => {
           <section className="flex min-w-0 flex-col gap-1">
             <p className="whitespace-pre-wrap text-body text-foreground">{report.summary}</p>
             <p className="text-meta text-faint-foreground">
-              {`Prepared ${formatDateTime({ at: report.updatedAt })} by Claude from ${countNoun({ count: report.wordsSent, one: 'word' })}.`}
+              {`Prepared ${formatDateTime({ at: report.updatedAt })} by ${reportProviderLabelOf({ provider: report.provider })} from ${countNoun({ count: report.wordsSent, one: 'word' })}.`}
             </p>
           </section>
           {decisions.length === 0 ? null : (

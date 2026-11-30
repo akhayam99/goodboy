@@ -4,7 +4,7 @@ import { useAppStore } from '../../../../store';
 export const useMeetingsLoad = (): void => {
   const loadMeetings = useAppStore((state) => state.loadMeetings);
   useEffect(() => {
-    const reload = (): void => void loadMeetings({ now: Date.now() });
+    const reload = (): void => void loadMeetings();
     reload();
     window.addEventListener('focus', reload);
     return () => {

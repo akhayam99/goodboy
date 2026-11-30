@@ -12,24 +12,31 @@ report or the release candidate merge:
 
 1. The notice and the Start transcribing step, in
    [meetings-copy.md](./meetings-copy.md).
-2. The three confirms: Stop and delete, Remove lines, Delete for good.
-3. The retention lines and the Prepare report disclosure.
+2. The two confirms: Stop and delete, Delete for good.
+3. The Prepare report disclosure.
 4. [SECURITY.md](../../SECURITY.md) → Meetings you transcribe, and the changes
    to Your calendar and Network requests.
 
 ## What the feature does
 
 - The user presses Start transcribing for one call. Goodboy turns the mic and
-  the call audio into text on the user's Mac. The audio is a temporary file
-  that goes away once the text is saved.
+  the call audio into text on the user's Mac. The audio is held in memory for
+  a few seconds at a time and is never written to a file.
 - The user is offered a notice to paste in the call chat. Pressing the button
-  records that the user told the others. It records no one's agreement.
+  records that the user told the others. It records no one's agreement. The
+  user line under the button says that the notice is not consent and that
+  getting consent where it is required is up to the user.
+- While it captures, a red dot and the time show in the call chip and the top
+  bar. The chip is hidden from screen sharing, so the others see it only
+  through the notice. Capture stops if the chip cannot be shown.
+- The two models (about 600 MB) download in the background from Goodboy's own
+  GitHub release tags. GitHub sees the IP address and the app version.
 - No voiceprint is stored. Speakers are told apart in memory for one run.
-- The transcript stays 90 days by default, then is deleted. The user can keep
-  one meeting or delete it.
-- Text leaves the Mac in three cases, each on a click, to the provider the user
-  chose: a report, an Ask on an allowed meeting, and one action line for a
-  session. The provider can keep its own copy.
+- The transcript stays until the user deletes it. Goodboy sets no timer.
+- Text leaves the Mac in two cases, each on a click: a report, to the user's
+  Claude connection (the only provider it supports), and one action line for a
+  session, to that session's provider. The provider can keep its own copy. A
+  report carries the speaker names the user typed.
 
 ## Open points for the lawyer
 
@@ -46,20 +53,24 @@ report or the release candidate merge:
 4. **A "remember for this series" choice.** Decision 4: whether to let the
    user skip the notice step for a recurring call. A weekly stand-up makes the
    click a chore. Is a series level remember acceptable, or must each call ask?
-5. **Provider as processor.** A report and an Ask send other people's words to
-   the user's chosen provider. Is the disclosure line next to the button
+5. **Provider as processor.** A report sends other people's words to the
+   user's chosen provider. Is the disclosure line next to the button
    enough, and should the notice itself name the provider?
-6. **Retention and erasure.** Is 90 days a defensible default? Does Delete for
-   good satisfy an erasure request when a provider's history and the two newest
-   pre update backups may keep a copy, as the confirm says?
+6. **Retention and erasure.** Is a transcript that stays until the user deletes
+   it defensible, with no default end date? Does Delete for good satisfy an
+   erasure request when a provider's history and the two newest pre update
+   backups may keep a copy, as the confirm says?
 7. **Contacts access.** macOS grants the whole address book, not one card.
    Goodboy reads only a guest's thumbnail. Does that wording in SECURITY.md
    describe the limit fairly?
 
 ## Facts to verify with the owner
 
-- The provider labels the notice can name come from the user's connected
-  providers. The lawyer reads the sentence with `Claude` in it.
+- The notice names `Claude`, because Report and Ask run only through Claude.
+  A second provider needs its own read of the notice and the disclosure.
+- The models stay `isPublished: false` until the owner has uploaded each
+  model's licence text to its release tag and filled the Whisper checksum.
+  Nothing downloads before that.
 - Voiceprints and remembered voices are out of 0.46.0. A later release that
   brings them back needs its own read, and explicit consent that can be shown.
 - No Gravatar, no remote photo lookup, no telemetry.

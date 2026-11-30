@@ -11,6 +11,7 @@ import { runPageColumn } from './validateScenesPageColumn.mjs';
 import { runRowStart } from './validateScenesRowStart.mjs';
 import { runTitleBand } from './validateScenesTitleBand.mjs';
 import { runToolSignal } from './validateScenesToolSignal.mjs';
+import { runWorkSurfaces } from './validateScenesWorkSurfaces.mjs';
 
 export const runFitProbes = async (context) => {
   await runFrost(context);
@@ -26,4 +27,5 @@ export const runFitProbes = async (context) => {
   await runTitleBand(context);
   await runRowStart(context);
   await runToolSignal(context);
+  await runWorkSurfaces(context);
 };

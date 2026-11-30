@@ -8,7 +8,7 @@ Goodboy downloads the speech model once, in the background, the first time it st
 
 A second model, about 27 MB, comes down the same way. It tells the voices on a call apart. Without it the call stays **Call**.
 
-A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far.
+A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far. Goodboy tries again the next time it starts.
 
 A download that stops picks up where it left off. After three tries the line says what went wrong and offers **Retry download**. When the disk is too full, the line says so before anything is fetched.
 
@@ -44,7 +44,7 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 
 ## Under the hood
 
-- The manifest: `apps/desktop/src-tauri/src/transcribe/model-manifest.json` holds the file name, the address, the SHA-256, the size and the licence file. `isPublished` stays `false` until the release asset exists. The model then reads `unpublished` and asks no network.
+- The manifest: `apps/desktop/src-tauri/src/transcribe/model-manifest.json` holds the file name, the address, the SHA-256, the size and the licence file. The file is mirrored on the `models-whisper-v1` release and `isPublished` is `true`. A manifest with `isPublished` set to `false` reads `unpublished` and asks no network.
 - The manifest check: `manifest.rs` refuses a published manifest without a 64 digit checksum, a size, plain file names and a `github.com` address.
 - The download: `model.rs` is the one `ModelManager` of the app. `begin` does nothing while a worker runs, so a second window joins the same download. It reuses `meeting_recorder/download.rs` for the resume, the size check and the SHA-256 check.
 - The request: `http.rs` follows redirects only over https to `github.com` and `githubusercontent.com`. It asks for the stable release address again on every resume, so an expired signed address never matters.
@@ -63,7 +63,7 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The bundle: `tauri.conf.json` copies `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. `release.yml` builds it per slice, joins the slices with `lipo` and signs it before `tauri-action` runs.
 - A local build: `tauri build` needs the helper built first. In a debug build `GOODBOY_TRANSCRIBE_HELPER` names the helper to use.
 - The voices: `helpers/transcribe/src/diarize/session.rs` keeps one `Voice` per span of call audio for one run and zeroes it on drop. `cluster.rs` joins voices at a cosine similarity of 0.6, allows 8 speakers, needs 4 voices and 60 seconds of call, and folds a turn under 1.5 seconds into its neighbour. The `Embedder` trait is the seam for the embedding model.
-- The voice model: `src-tauri/src/transcribe/speaker-model-manifest.json` pins WeSpeaker `voxceleb_resnet34.onnx` (26,534,127 bytes, SHA-256 from the Hugging Face file listing). A second `ModelManager` downloads it into `models/transcribe-speaker`, begins at launch next to the speech model, and only logs a failure. No window shows it. `isPublished` stays `false` until the owner mirrors the file to the `models-speaker-v1` release and confirms the licence. The model reads `unpublished` and every call line stays `Call`.
+- The voice model: `src-tauri/src/transcribe/speaker-model-manifest.json` pins WeSpeaker `voxceleb_resnet34.onnx` (26,534,127 bytes, SHA-256 from the Hugging Face file listing). A second `ModelManager` downloads it into `models/transcribe-speaker`, begins at launch next to the speech model, and only logs a failure. No window shows it. The file is mirrored on the `models-speaker-v1` release with its licence, and `isPublished` is `true`. Until the voice model is ready, every call line stays `Call`.
 - The embedder: `diarize/fbank.rs` computes 80 bin Kaldi style log mel features (25 ms Hamming frames every 10 ms, pre-emphasis 0.97, 20 Hz floor, then mean removal). `diarize/embed.rs` runs 200 frame chunks, up to 3 per utterance, through `tract-onnx` (pure Rust, behind the `speaker` feature that `whisper` turns on). The unit tests run a real ONNX graph; the real model is not in CI.
 - The listener: `diarize/listener.rs` embeds each call (system) utterance in memory as `server.rs` decodes it. Requests `load_speaker` and `turns` are in `protocol.rs` and `wire.rs`. `turns` clusters, answers and forgets. A clock that restarts inside one call (a resume) makes the helper answer no turns, so a shifted timeline never labels a line.
 - The hook: `TranscriptionEngine::call_ended` is called by `Recorder::stop`. `speakers.rs` wraps the engine, runs `match_speakers` on a thread after the stop and emits `transcribe-speakers` when lines were labelled; `useMeetingPageRefresh` reads the open meeting again on it. The meeting key is passed as the capture id. `match_speakers` also refuses turns that start more than 5 seconds before the first call line.

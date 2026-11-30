@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { listen, type EventCallback } from '@tauri-apps/api/event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../store/storyHarness';
-import { modelStatusOf } from '../modelStatusFixture';
+import { modelStatusOf } from '../testing/modelStatusOf';
 import { ModelStatusLine } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -78,7 +78,7 @@ describe('ModelStatusLine', () => {
     render(<ModelStatusLine variant="settings" />);
     await settle();
 
-    expect(statusText()).toContain('The download sends no data about you');
+    expect(statusText()).toContain('The request carries nothing from your calls or notes');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
     });

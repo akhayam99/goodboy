@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modelStatusOf } from './modelStatusFixture';
+import { modelStatusOf } from './testing/modelStatusOf';
 import { newerModelStatusOf } from './newerModelStatusOf';
 
 describe('newerModelStatusOf', () => {

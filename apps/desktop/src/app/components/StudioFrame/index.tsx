@@ -202,7 +202,7 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
                 </div>
               )
             }
-            ariaLabel={drawerSpec?.ariaLabel ?? 'Side panel'}
+            ariaLabel={drawerSpec?.ariaLabel ?? 'Page side panel'}
             resizeLabel="Resize side panel"
             {...(drawerSpec?.resizeLabel !== undefined && {
               detailResizeLabel: drawerSpec.resizeLabel,

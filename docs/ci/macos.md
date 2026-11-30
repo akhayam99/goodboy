@@ -15,9 +15,13 @@ only check that does before a tag.
 
 - `check` runs on `macos-15` for `aarch64-apple-darwin`: `cargo build`,
   `cargo clippy --all-targets -- -D warnings` and `cargo test`, all `--locked`.
-  The frontend is a stub page, as in `rust.yml`.
+  The frontend is a stub page, as in `rust.yml`. The history and branch tests
+  need git 2.45 or newer. The app reads `git` through the login shell path,
+  which lists the git of the Xcode tools first on a runner, so a step puts the
+  Homebrew git ahead of it in `~/.zprofile` and fails when the result is older.
 - `launch` runs the unsigned binary from `check` on the oldest macOS image
-  GitHub still hosts (`macos-14`). It passes when the binary writes its first
+  this repository can use (`macos-15`, because GitHub no longer offers
+  `macos-14` to it). It passes when the binary writes its first
   boot breadcrumb and is still alive five seconds later. A binary that links a
   symbol the system does not have dies before that breadcrumb, so this is the
   start check for a system older than the code assumes.

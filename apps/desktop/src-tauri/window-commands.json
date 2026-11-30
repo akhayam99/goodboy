@@ -420,7 +420,6 @@
     "transcribe_model_retry",
     "transcribe_model_status",
     "transcribe_set_language",
-    "transcript_remove_lines",
     "turn_attach",
     "turn_cancel",
     "turn_delivery_lookup",
