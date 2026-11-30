@@ -94,12 +94,12 @@ const shownStops = (): ReadonlyArray<Element> =>
     .filter((button) => button.textContent?.trim() === 'Stop');
 
 describe('the agent pages of a run', () => {
-  it('folds the middle crumbs of a sub agent and keeps Overview and the last two', async () => {
+  it('folds the middle crumbs of a sub agent and keeps Board and the last two', async () => {
     await mount({ name: 'run-page-subagent' });
 
     const crumbs = crumbTexts();
     expect(crumbs).toHaveLength(4);
-    expect(crumbs[0]).toBe('Overview');
+    expect(crumbs[0]).toBe('Board');
     expect(crumbs[1]).toBe('');
     expect(crumbs[2]).toMatch(/^Implementer · Post one credit per retry/);
     expect(crumbs[3]).toMatch(/^Scout/);
@@ -108,16 +108,16 @@ describe('the agent pages of a run', () => {
     fireEvent.click(fold);
     const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
     const rows = within(menu).getAllByRole('menuitem');
-    expect(rows.map((row) => row.textContent)).toEqual(['Runs', railRunTitle()]);
+    expect(rows.map((row) => row.textContent)).toEqual(['Overview', 'Runs', railRunTitle()]);
 
-    fireEvent.click(rows[1] ?? fold);
+    fireEvent.click(rows[2] ?? fold);
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.agentId : null).toBe(AUTO_ROOT_ID);
   });
 
   it('names the run with one label in the crumbs, the run page and the Agents rail', async () => {
     await mount({ name: 'run-page-agent' });
-    const runCrumb = crumbTexts()[2];
+    const runCrumb = crumbTexts()[3];
     const railTitle = railRunTitle();
     cleanup();
 

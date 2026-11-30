@@ -19,7 +19,7 @@ full page** as its one header action. Opening another artifact replaces it; a de
 
 A pull request opens its **Conversation** tab from every entrance; only a search
 hit on a comment opens **Comments**. Labels name the place: **Open in Context**,
-**Open in Questions**, **Open in Runs**, **Open pull request**. When Search opens an
+**Open in Runs**, **Open activity**, **Open pull request**. When Search opens an
 artifact in the panel, find in view (`startViewFind`, `scope: 'panel'`) reads the
 panel body only (`FindSession` inside `[data-drawer-card] [data-find-root]`).
 

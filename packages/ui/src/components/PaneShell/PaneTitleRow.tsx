@@ -4,7 +4,6 @@ import { PANE_RHYTHM } from '../../paneRhythm';
 
 type Props = {
   readonly title?: ReactNode;
-  readonly leading?: ReactNode;
   readonly badge?: ReactNode;
   readonly meta?: ReactNode;
   readonly actions?: ReactNode;
@@ -43,7 +42,6 @@ const titleNodeOf = ({ title, className, testId, isHeading }: TitleParams): Reac
 
 export const PaneTitleRow = ({
   title,
-  leading,
   badge,
   meta,
   actions,
@@ -61,9 +59,8 @@ export const PaneTitleRow = ({
         isWrapping ? 'min-h-8' : PANE_RHYTHM.headerRow,
       )}
     >
-      {badge != null || leading != null ? (
+      {badge != null ? (
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          {leading}
           {titleNodeOf({
             title,
             className: cn('min-w-0 text-title text-foreground', isWrapping ? WRAP : 'truncate'),

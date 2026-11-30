@@ -89,6 +89,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥A**            | Runs, filtered to what is running. A **Running** chip shows the filter, and **Clear filter** removes it.                                        |
 | **⌘⌥W**            | Runs with no filter, and clears one that is set.                                                                                                |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
+| **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
@@ -159,7 +160,7 @@ On a Mac the menu bar carries the same keys.
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
 - Edit: Search.
 - View: Show or Hide Sessions (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy (**⌘⇧R**).
-- Go: Back and Forward, then Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact, Ports and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
+- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>

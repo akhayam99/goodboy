@@ -6,7 +6,6 @@ import { WorkflowStudio } from '../../../../../features/workflows/components/Wor
 import { StudioDetail } from '../../../../../shared/components/StudioShell/StudioDetail';
 import { useAppStore } from '../../../../../store';
 import { FirstLapFrame } from '../audit/FirstLapFrame';
-import { OpenQuestionsScene } from '../flow-audit/OpenQuestionsScene';
 import { WORKSPACE_ID } from '../flow-audit/fixtures';
 import { CommitsToolbarScene } from './CommitsToolbarScene';
 import { FramedStudioScene } from './FramedStudioScene';
@@ -67,7 +66,6 @@ export const U23_FRAME_SCENES = {
       <HelpStudio tab="guide" onClose={noop} onOpenScreen={noop} />
     </FramedStudioScene>
   ),
-  'frame-questions': OpenQuestionsScene,
   'frame-first-lap-notice': () => <FirstLapFrame state="lap" isOverview />,
   'branch-commits-toolbar': CommitsToolbarScene,
 };

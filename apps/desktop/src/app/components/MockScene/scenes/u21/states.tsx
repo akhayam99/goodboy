@@ -1,7 +1,6 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { PaneShell, ScrollFade } from '@goodboy/ui';
 import { SessionOverviewPane } from '../../../../../features/session/components/SessionOverviewPane';
-import { QuestionsPane } from '../../../../../features/session/components/SessionWorkspace/parts/QuestionsPane';
 import { SceneRunsSurface } from '../SceneRunsSurface';
 import { ArtifactStudio } from '../../../../../features/artifacts/components/ArtifactStudio';
 import { InboxList } from '../../../../../features/inbox/components/InboxStudio/InboxList';
@@ -158,11 +157,6 @@ export const U21_STATES_SCENES: Readonly<Record<string, ComponentType>> = {
         sessionId={SESSION_ID}
         onClose={() => undefined}
       />
-    </StateScene>
-  ),
-  'questions-empty': () => (
-    <StateScene lens="questions">
-      <QuestionsPane session={SESSION} />
     </StateScene>
   ),
   'activity-empty': () => (

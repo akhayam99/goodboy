@@ -83,6 +83,9 @@ describe('shortcut registry', () => {
       if (id === 'terminal.closeTab' && shadowed === 'app.close') {
         continue;
       }
+      if (id.startsWith('terminal.tab') && shadowed?.startsWith('place.') === true) {
+        continue;
+      }
       if (id === 'browser.address' && shadowed === 'ask.open') {
         continue;
       }

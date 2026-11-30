@@ -244,18 +244,18 @@ describe('typing wins over the lens plane off darwin', () => {
   });
 
   it('lets an AltGr character through instead of opening a lens', () => {
-    const onQuestions = vi.fn();
-    bind('lens.questions', onQuestions);
+    const onReview = vi.fn();
+    bind('lens.review', onReview);
 
     const event = press({
       key: '@',
-      code: 'KeyQ',
+      code: 'KeyR',
       ctrlKey: true,
       altKey: true,
       modifierAltGraph: true,
     });
 
-    expect(onQuestions).not.toHaveBeenCalled();
+    expect(onReview).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
   });
 

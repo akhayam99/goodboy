@@ -33,8 +33,8 @@ One strip of chrome above, the places rail plus main under it, and no footer.
 
 ## The right drawer is one slot
 
-The latest open wins, and what it replaced is gone: the head shows no back button for
-it. A tool beside a reader stays on screen with it
+The latest open wins, and what it replaced is gone: the head shows no back
+arrow for it. A tool beside a reader stays on screen with it
 ([right-drawer.md](right-drawer.md)).
 
 ### The dock follows the page
@@ -102,11 +102,18 @@ its foot ([shell.md](shell.md#the-rail-foot)).
    inside the window); ⌘1 to ⌘9 switch without it.
 2. **New** (⌘N, an outlined tile; a dot and `New session, draft in progress` while a
    draft waits).
-3. **Board** (⌘⇧H), Tasks, Workflows, Chat, Calendar, Accounts and Impact, Impact quiet and last.
-4. At the foot Settings (⌘,), the bug and the Goodboy signature.
+3. **The places, in three groups** split by space, never by a line. Every day: Home,
+   Board (⌘⇧H), Tasks, Chat, Calendar. Reference, muted: Workflows and Impact. Set
+   up, at the foot: Accounts, Settings (⌘,) and Help. Each place declares its
+   `group` and its `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order
+   and `ShellLeft/columnDoors.ts` reads it.
+4. **Help** at the foot is the Goodboy dog. It opens a small menu: Guide, What's
+   new, Keyboard shortcuts and Report a bug (⌘I still reports a bug)
+   (`ShellLeft/HelpMenu.tsx`).
 
-Each item is an 18px icon with its name under it. Ports has no item (`home:
-'menu'` in `destinations.ts`).
+Each item is an 18px icon with its name under it. Its tooltip is the name and the
+one-sentence `meaning` of the place ("Chat. Ask about the workspace without
+starting a session."). Ports has no item (`home: 'menu'` in `destinations.ts`).
 
 - **The mark's count** is the number of sessions that need you in other
   workspaces, amber, or red when one is broken; a dot says another workspace had
@@ -172,8 +179,8 @@ place (`RunLiveVerbs`, the `workflowRun` registry's own `when`).
   run, never the approve button.
 - A failed Pause, Continue or Stop leaves the run as it was, reports the error and
   keeps the word, so pressing again is the retry.
-- The title is the page's only h1. The head's back button (`Back to Runs`), its
-  crumbs or Esc go back to the list, and no other chevron does.
+- The title is the page's only h1. The head's crumbs (the first, `Back to Board`,
+  and the Runs crumb) or Esc go back, and no other chevron does.
 
 ## Loading
 

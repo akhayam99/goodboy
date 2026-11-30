@@ -167,7 +167,7 @@ describe('the Artifacts key on a generating artifact page', () => {
   });
 
   it('keeps the focused run when another page is on top of Artifacts', () => {
-    useAppStore.setState({ activeLens: { [session.id]: 'questions' } });
+    useAppStore.setState({ activeLens: { [session.id]: 'context' } });
     useAppStore.getState().setFocusedRunAgent({ sessionId: session.id, agentId: RUN_AGENT_ID });
 
     press({ id: 'lens.plans' });

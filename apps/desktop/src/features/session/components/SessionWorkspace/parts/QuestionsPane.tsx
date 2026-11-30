@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { SessionMountView } from '@goodboy/types';
-import { EmptyState, PaneShell, SkeletonRows } from '@goodboy/ui';
+import { SectionLabel } from '@goodboy/ui';
 import type { AgentId, MountId, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { selectOpenDrawer } from '../../../../../store/slices/drawer/selectOpenDrawer';
@@ -12,7 +12,7 @@ import { useQuestionsLens } from '../../../hooks/useQuestionsLens';
 import { openBranchWorkTab } from '../../../openBranchWorkTab';
 import { openQuestion } from '../../../openQuestion';
 import { ContextLoadFailure } from '../../ContextDrawer/ContextLoadFailure';
-import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
+import { NAMES } from '../../../../../shared/utils/names';
 import { QuestionsGrid } from './QuestionsGrid';
 import {
   questionBranchCountOf,
@@ -20,7 +20,6 @@ import {
   questionGroupsOf,
   questionRowsOf,
 } from './questionsLensModel';
-import { NAMES } from '../../../../../shared/utils/names';
 
 type QuestionsPaneProps = {
   readonly session: Session;
@@ -34,7 +33,7 @@ const NO_MOUNTS: ReadonlyArray<SessionMountView> = [];
 
 const NO_KIND_OVERRIDES: Readonly<Record<AgentId, AgentKind>> = {};
 
-const TITLE = 'Questions';
+const TITLE = NAMES.questions;
 
 export const QuestionsPane = ({ session }: QuestionsPaneProps) => {
   const sessionId = session.id as SessionId;
@@ -74,36 +73,16 @@ export const QuestionsPane = ({ session }: QuestionsPaneProps) => {
   };
 
   if (!isLoaded && hasLoadError) {
-    return (
-      <PaneShell page="questions">
-        <ContextLoadFailure title={TITLE} onRetry={reload} />
-      </PaneShell>
-    );
+    return <ContextLoadFailure title={TITLE} onRetry={reload} />;
   }
 
-  if (!isLoaded) {
-    return (
-      <PaneShell page="questions">
-        <SkeletonRows label="Loading questions" />
-      </PaneShell>
-    );
-  }
-
-  if (rows.length === 0) {
-    return (
-      <PaneShell page="questions">
-        <EmptyState
-          size="page"
-          icon={CONCEPT_ICONS.questions}
-          title={NAMES.noQuestionsYet}
-          description="Agents bring you the choices they can't make."
-        />
-      </PaneShell>
-    );
+  if (!isLoaded || rows.length === 0) {
+    return null;
   }
 
   return (
-    <PaneShell page="questions">
+    <section aria-label={TITLE} data-activity-questions="" className="flex min-w-0 flex-col gap-2">
+      <SectionLabel label={TITLE} headingLevel={2} />
       <QuestionsGrid
         sessionId={sessionId}
         groups={groups}
@@ -122,6 +101,6 @@ export const QuestionsPane = ({ session }: QuestionsPaneProps) => {
           openQuestion({ state: useAppStore.getState(), sessionId, questionId })
         }
       />
-    </PaneShell>
+    </section>
   );
 };

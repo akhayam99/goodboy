@@ -42,13 +42,13 @@ const mount = (Scene: ComponentType) =>
     </ToastProvider>,
   );
 
-it('u34-u27-foot-board keeps Settings, Report and the Goodboy mark at the foot of the rail, no setup line', async () => {
+it('u34-u27-foot-board keeps Settings and Help with the Goodboy mark at the foot of the rail, no setup line', async () => {
   mount(U34_SETUP_CARD_SCENES['u34-u27-foot-board']);
 
   const rail = await screen.findByRole('navigation', { name: 'Places' });
   within(rail).getByRole('button', { name: 'Settings' });
   expect(rail.querySelector('[data-rail-signature] [data-brand-tile]')).not.toBeNull();
-  within(rail).getByRole('button', { name: 'Report a bug' });
+  within(rail).getByRole('button', { name: 'Help' });
   expect(rail.textContent).not.toContain('Setup');
 });
 

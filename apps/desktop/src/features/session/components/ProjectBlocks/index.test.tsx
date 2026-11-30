@@ -314,7 +314,7 @@ describe('the project blocks on the Overview', () => {
 
     fireEvent.click(answer);
     const [call] = navigate.mock.calls;
-    expect(call?.[0]).toMatchObject({ to: { view: { lens: 'questions' } } });
+    expect(call?.[0]).toMatchObject({ to: { view: { lens: null } } });
   });
 
   it('shows the first move in Next and gives the row only the action of its own state', async () => {

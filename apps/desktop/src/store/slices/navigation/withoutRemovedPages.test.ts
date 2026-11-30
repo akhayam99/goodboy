@@ -46,6 +46,13 @@ describe('withoutRemovedPages', () => {
     expect(next.focus.drawer).toEqual({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
   });
 
+  it('lands a stored Questions page on the Overview, where Needs you holds the open ones', () => {
+    const next = withoutRemovedPages({ location: storedAt({ lens: 'questions' }) });
+
+    expect(next.place).toMatchObject({ at: 'session', view: { lens: null, target: null } });
+    expect(next.focus.drawer).toBeNull();
+  });
+
   it('drops a stored terminal page without opening a pane', () => {
     const next = withoutRemovedPages({ location: storedAt({ lens: 'terminal' }) });
 
@@ -55,7 +62,7 @@ describe('withoutRemovedPages', () => {
 
   it('opens Settings, iPhone in place of a stored pairing studio', () => {
     const stored: Location = JSON.parse(
-      JSON.stringify({ ...storedAt({ lens: 'questions' }), studio: { kind: 'companion' } }),
+      JSON.stringify({ ...storedAt({ lens: 'context' }), studio: { kind: 'companion' } }),
     );
 
     const next = withoutRemovedPages({ location: stored });
@@ -85,7 +92,7 @@ describe('withoutRemovedPages', () => {
     'restores a stored $studio.focus.scope Settings page where it lives now',
     ({ studio, lands }) => {
       const stored: Location = JSON.parse(
-        JSON.stringify({ ...storedAt({ lens: 'questions' }), studio }),
+        JSON.stringify({ ...storedAt({ lens: 'context' }), studio }),
       );
 
       expect(withoutRemovedPages({ location: stored }).studio).toEqual(lands);
@@ -93,7 +100,7 @@ describe('withoutRemovedPages', () => {
   );
 
   it('keeps a live studio as it was', () => {
-    const location: Location = { ...storedAt({ lens: 'questions' }), studio: { kind: 'guide' } };
+    const location: Location = { ...storedAt({ lens: 'context' }), studio: { kind: 'guide' } };
 
     expect(withoutRemovedPages({ location })).toBe(location);
   });
@@ -101,21 +108,21 @@ describe('withoutRemovedPages', () => {
   it('drops a saved Ask drawer and keeps the page it was open on', () => {
     const stored: Location = JSON.parse(
       JSON.stringify({
-        ...storedAt({ lens: 'questions' }),
+        ...storedAt({ lens: 'context' }),
         focus: { drawer: { kind: 'ask', sessionId: SESSION_ID, payload: null }, scroll: {} },
       }),
     );
 
     const next = withoutRemovedPages({ location: stored });
 
-    expect(next.place).toEqual(storedAt({ lens: 'questions' }).place);
+    expect(next.place).toEqual(storedAt({ lens: 'context' }).place);
     expect(next.focus.drawer).toBeNull();
   });
 
   it('opens the agent page in place of a saved Auto child panel', () => {
     const stored: Location = JSON.parse(
       JSON.stringify({
-        ...storedAt({ lens: 'questions' }),
+        ...storedAt({ lens: 'context' }),
         focus: {
           drawer: { kind: 'auto-child', sessionId: SESSION_ID, payload: { agentId: AGENT_ID } },
           scroll: {},
@@ -182,15 +189,15 @@ describe('withoutRemovedPages', () => {
       payload: null,
     };
     const location: Location = {
-      ...storedAt({ lens: 'questions' }),
-      focus: { ...storedAt({ lens: 'questions' }).focus, drawer },
+      ...storedAt({ lens: 'context' }),
+      focus: { ...storedAt({ lens: 'context' }).focus, drawer },
     };
 
     expect(withoutRemovedPages({ location })).toBe(location);
   });
 
   it('keeps a live page as it was', () => {
-    const location = storedAt({ lens: 'questions' });
+    const location = storedAt({ lens: 'context' });
 
     expect(withoutRemovedPages({ location })).toBe(location);
   });

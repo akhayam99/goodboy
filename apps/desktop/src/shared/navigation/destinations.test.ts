@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import { SHORTCUTS } from '../keyboard/registry';
@@ -6,8 +8,11 @@ import { NAMES } from '../utils/names';
 import { COLUMN_DOORS } from '../../app/components/ShellLeft/columnDoors';
 import { LENS_ICON } from '../../features/session/lens-labels';
 import { shortcutRows } from '../../features/settings/components/SettingsStudio/shortcutRows';
-import { DESTINATIONS } from './destinations';
+import { DESTINATIONS, HELP_PLACE, RAIL_ORDER } from './destinations';
 import { destinationOf } from './destinationOf';
+import { placeShortcutOf } from './placeShortcutOf';
+
+const MENU_SOURCE = join(__dirname, '..', '..', '..', 'src-tauri', 'src', 'app_menu.rs');
 
 describe('the destination list', () => {
   it('names every destination once, in the order every channel shows', () => {
@@ -117,11 +122,60 @@ describe('the destination list', () => {
     expect(yourList.home).toBe('topBar');
   });
 
-  it('takes Monitoring off the places rail and keeps it in the menu bar and the palette', () => {
-    const menu = DESTINATIONS.filter((destination) => destination.home === 'menu');
+  it('takes Monitoring off the places rail and the Go menu and keeps it in the palette', () => {
+    const palette = DESTINATIONS.filter((destination) => destination.home === 'palette');
 
-    expect(menu.map((destination) => destination.id)).toEqual(['monitoring']);
-    expect(menu.map((destination) => destination.menuId)).toEqual(['menu.monitoring']);
+    expect(palette.map((destination) => destination.id)).toEqual(['monitoring']);
+    expect(palette.map((destination) => destination.menuId)).toEqual([undefined]);
+  });
+
+  it('gives every place of the rail a door, a menu bar entry and a shortcut', () => {
+    const menuIds = new Set(
+      [...readFileSync(MENU_SOURCE, 'utf8').matchAll(/\bcommand\(\s*"([^"]+)"/g)].map(
+        ([, id = '']) => id,
+      ),
+    );
+    const places = RAIL_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
+
+    expect(places).toHaveLength(9);
+    places.forEach((destination) => {
+      const hasDoor =
+        COLUMN_DOORS.some((door) => door.id === destination.id) ||
+        (destination.home === 'foot' && destination.id === 'settings');
+      expect(hasDoor, `${destination.id} has no door`).toBe(true);
+      expect(menuIds.has(destination.menuId ?? ''), `${destination.id} has no menu entry`).toBe(
+        true,
+      );
+      expect(
+        destination.shortcutId !== undefined ||
+          placeShortcutOf({ id: destination.id }) !== undefined,
+        `${destination.id} has no shortcut`,
+      ).toBe(true);
+    });
+  });
+
+  it('numbers the place chords in rail order and leaves Help without one', () => {
+    expect(RAIL_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
+      'place.1',
+      'place.2',
+      'place.3',
+      'place.4',
+      'place.5',
+      'place.6',
+      'place.7',
+      'place.8',
+      'place.9',
+      undefined,
+    ]);
+    expect(SHORTCUTS['place.1'].combo).toBe('ctrl+Digit1');
+    expect(SHORTCUTS['place.9'].combo).toBe('ctrl+Digit9');
+  });
+
+  it('opens Home first in the Go menu', () => {
+    expect(destinationOf({ id: 'home' }).menuId).toBe('menu.home');
+    expect(
+      DESTINATIONS.filter(({ home, menuId }) => home !== 'foot' && menuId !== undefined)[0]?.id,
+    ).toBe('home');
   });
 
   it('lists the keyed destinations of the Navigate group in the order of the list', () => {
@@ -135,8 +189,10 @@ describe('the destination list', () => {
     expect(listed).toEqual(keyed.filter((id) => SHORTCUTS[id].group === 'navigate'));
   });
 
-  it('draws the column doors from the list, in its order', () => {
-    const inColumn = DESTINATIONS.filter((destination) => destination.home === 'column');
+  it('draws the column doors from the list, in rail order', () => {
+    const inColumn = RAIL_ORDER.flatMap((id) =>
+      DESTINATIONS.filter((destination) => destination.home === 'column' && destination.id === id),
+    );
 
     expect(COLUMN_DOORS.map((door) => door.id)).toEqual(
       inColumn.map((destination) => destination.id),
@@ -147,5 +203,65 @@ describe('the destination list', () => {
     expect(COLUMN_DOORS.map((door) => door.icon)).toEqual(
       inColumn.map((destination) => destination.icon),
     );
+    expect(inColumn).toHaveLength(DESTINATIONS.filter(({ home }) => home === 'column').length);
+  });
+
+  it('gives every place of the rail a group and a non-empty meaning', () => {
+    const places = DESTINATIONS.filter(({ home }) => home === 'column' || home === 'foot');
+
+    places.forEach((destination) => {
+      expect(destination.meaning?.trim().length ?? 0).toBeGreaterThan(0);
+      expect(destination.group).toBeDefined();
+    });
+    expect(HELP_PLACE.meaning.trim().length).toBeGreaterThan(0);
+  });
+
+  it('keeps the meanings of section 3 for the ten places', () => {
+    expect(destinationOf({ id: 'home' }).meaning).toBe(
+      'What waits for you today, what runs, what is left.',
+    );
+    expect(destinationOf({ id: 'impact' }).meaning).toBe('What got done, and what it cost.');
+    expect(destinationOf({ id: 'connections' }).meaning).toBe(
+      'Agents, calendar and tools you connected.',
+    );
+    expect(destinationOf({ id: 'terminal' }).meaning).toBe('A shell on this branch or workspace.');
+  });
+
+  it('orders the rail Home, Board, Tasks, Chat, Calendar, Workflows, Impact, Accounts, Settings, Help', () => {
+    expect(RAIL_ORDER).toEqual([
+      'home',
+      'board',
+      'inbox',
+      'chat',
+      'calendar',
+      'workflows',
+      'impact',
+      'connections',
+      'settings',
+      'help',
+    ]);
+  });
+
+  it('runs the rail groups every day, reference, set up, each place in the group it declares', () => {
+    const groupOf = (id: (typeof RAIL_ORDER)[number]) =>
+      id === 'help' ? HELP_PLACE.group : destinationOf({ id }).group;
+    const groups = RAIL_ORDER.map(groupOf);
+
+    expect(groups).toEqual([
+      'daily',
+      'daily',
+      'daily',
+      'daily',
+      'daily',
+      'reference',
+      'reference',
+      'setup',
+      'setup',
+      'setup',
+    ]);
+  });
+
+  it('has no isReference flag left', () => {
+    expect(DESTINATIONS.every((destination) => !('isReference' in destination))).toBe(true);
   });
 });

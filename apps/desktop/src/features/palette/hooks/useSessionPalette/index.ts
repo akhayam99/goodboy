@@ -72,7 +72,7 @@ export const useSessionPalette = ({ session }: Params): SessionPalette => {
   const actionsFor = useSuggestionActions({
     session,
     agents,
-    onSelectQuestions: () => openLens({ sessionId, lens: 'questions' }),
+    onSelectQuestions: () => openLens({ sessionId, lens: null }),
   });
   const pending = usePendingAction({ sessionId });
 

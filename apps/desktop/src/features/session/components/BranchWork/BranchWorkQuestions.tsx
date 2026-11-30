@@ -165,10 +165,10 @@ export const BranchWorkQuestions = ({ sessionId, group, mounts, agents, mountPat
             variant="quiet"
             size="xs"
             onClick={() =>
-              openBranchWork({ sessionId, lens: 'questions', groupKey: group.key, mountPath })
+              openBranchWork({ sessionId, lens: 'activity', groupKey: group.key, mountPath })
             }
           >
-            All questions
+            {NAMES.openActivity}
           </Button>
         ),
       }}

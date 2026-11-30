@@ -12,8 +12,8 @@ true turns it into **holds** and adds its guard. A unit that changes the skeleto
 edits this section first.
 
 1. **Left is where you go. Holds.** The places rail
-   ([surfaces.md](surfaces.md#the-places-rail)) holds New and the seven places and
-   no tool. An open session keeps the Board lit, since it is the Board's child. Sessions in
+   ([surfaces.md](surfaces.md#the-places-rail)) holds New and the places in three
+   groups (every day, reference, set up), each with its meaning, and no tool. An open session keeps the Board lit, since it is the Board's child. Sessions in
    the top bar moves between sessions without the Board
    (`ShellLeft/index.test.tsx`, `regressions/places-rail.test.tsx`).
 2. **Right is what you hold. Holds.** The right rail sits at the sheet's right edge
@@ -174,8 +174,8 @@ session hover card after the pointer rests.
 Sessions that need you are not in the Now pill or its panel: the Board door
 carries the count, and the Sessions control carries no dot. Needs you counts three
 units, and each tooltip names its own: sessions ("2 sessions need you") on the Board
-door, the dock badge and Search or run; questions ("3 questions") on the
-Questions tab of the session; items ("4 items need you") on the Overview card and
+door, the dock badge and Search or run; questions ("3 questions") in the
+Needs you list of the session Overview; items ("4 items need you") on the Overview card and
 the Runs group. The bell is unchanged.
 
 A bar in the chrome is always a provider window; money is always a figure.
@@ -220,35 +220,39 @@ window`. Open over running agents asks first, inline under the row: the primary
 
 ## The rail foot
 
-The foot is the app's corner, from the top: Settings (⌘,), Report (⌘I), the Update
-mark while an update waits, and the signature. Settings, Report and Update are rail
-items with their word under the icon (`ShellRailItem`), and none goes to a
-workspace page. Report reads "Report a bug, draft saved", with the draft dot, while
-a report is half written. Before a workspace exists the rail is only this foot.
+The foot is the app's corner, from the top: Accounts, Settings (⌘,), the Update
+mark while an update waits, and Help. Accounts, Settings, Update and Help are rail
+items with their word under the icon (`ShellRailItem`). Accounts and Settings go to
+their pages; Help opens a menu. Before a workspace exists the rail is only
+Settings and Help.
 
-### The signature
+### Help
 
-The signature (`app/components/ShellLeft/RailSignature/index.tsx`) is a 32px
-`BrandTile` on the rail axis below the last item.
+Help (`app/components/ShellLeft/HelpMenu.tsx`, its dog in
+`app/components/ShellLeft/RailSignature/index.tsx`) is the Goodboy dog with the
+word **Help** under it, the last stop of the rail's arrow keys
+(`data-shell-rail-item="help"`). A click opens a menu right of the rail: Guide,
+What's new, Keyboard shortcuts and Report a bug. Report a bug shows its ⌘I chord,
+and the chord reports a bug without the menu.
 
-- Tile `#0b0b0d`, white dog, radius 0.28 of the side, mark 0.76; no ring, plate,
-  border, glow or gradient; never inverted, the same in both themes. It fills one
-  rail tile (`SHELL_RAIL_TILE`), so the dog sits on the icons' axis.
+- The dog is a 32px `BrandTile`: tile `#0b0b0d`, white dog, radius 0.28 of the
+  side, mark 0.76; no ring, plate, border, glow or gradient; never inverted, the
+  same in both themes.
 - Its bottom edge sits 4px above the content sheet's: the rail pads its foot by
   `SHELL_RAIL_FOOT_PX`, the 12px `SHELL_GUTTER_PX` `DrawerColumn` keeps under the
   sheet plus `SHELL_RAIL_EDGE_PX`, the 4px its top keeps. The space above is the
   rail's `gap`.
-- It is the door to What's new: a quiet button named "What's new" (tooltip on the
-  right, no word under it) that calls `openChangelog`, the last stop of the rail's
-  arrow keys (`data-shell-rail-item="signature"`). While the installed release has
-  unread notes, a small dot sits on its corner and the name becomes "What's new,
-  new release notes" (`useHasUnseenRelease`, [release.md](../release.md)).
+- While the installed release has unread notes, a small dot sits on the dog and
+  the name becomes "Help, new release notes" (`useHasUnseenRelease`,
+  [release.md](../release.md)). While a bug report is half written the name reads
+  "Help, draft saved", with the draft dot.
+- The report sheet opens beside Help when it is on screen
+  (`ReportSheetHost`).
 - The rail shows no version line: it is in the Update card, Settings and What's
   new.
-- At the 700px minimum window the foot fits with the Update mark above the
-  signature: the wide rail needs 662px of the 664px under the 36px top bar (`u50-logo-foot-*` scenes). A
-  GitLab or Bitbucket reachability line (`HostReachabilityLine`) under the top bar
-  takes its height from the rail.
+- At the 700px minimum window the foot keeps the Update mark above Help
+  (`u50-logo-foot-*` scenes). A GitLab or Bitbucket reachability line
+  (`HostReachabilityLine`) under the top bar takes its height from the rail.
 - `useRailFootEffects` (`app/components/ShellLeft/useRailFootEffects`) holds the
   restart when idle (`useRestartWhenIdle`), the anchor the update card opens
   beside, and the onboarding re-read when a secondary window takes focus.
@@ -256,13 +260,13 @@ The signature (`app/components/ShellLeft/RailSignature/index.tsx`) is a 32px
 ### The Update mark
 
 The Update mark (`features/updater/components/UpdateRailMark.tsx`) is one more item
-above the signature, never in its place: one shape, no pill, no version line, the
+above Help, never in its place: one shape, no pill, no version line, the
 word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 (`features/updater/updateMark.ts`) gives it by state:
 
 | State          | Mark                                                                     | Card                                         |
 | -------------- | ------------------------------------------------------------------------ | -------------------------------------------- |
-| None           | No mark, the signature alone                                             | None                                         |
+| None           | No mark, Help alone                                                      | None                                         |
 | Available      | Arrow, word Update                                                       | Later, Update now                            |
 | Downloading    | Arrow with a ring that fills, the word is the percent (`updateProgress`) | The bar fills, the button is busy            |
 | Ready          | Arrow, with a `primary-edge` ring                                        | Later, Restart now                           |
@@ -284,13 +288,13 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 ### What is not in the foot
 
 - Pair an iPhone lives in Settings, iPhone (`goodboy:open-pair-device` lands on
-  `{ scope: 'app', section: 'iphone' }`), and in the palette; Keyboard shortcuts in
-  Settings, Shortcuts (⌘/). Report a bug opens the bug sheet.
+  `{ scope: 'app', section: 'iphone' }`), and in the palette. Keyboard shortcuts
+  (⌘/), Report a bug (⌘I), the Guide and What's new are in the Help menu, and Help
+  is in the menu bar too ([help.md](help.md)).
 - Every studio keeps a visible door: the flow table in
   `__tests__/surfaces/navigation-flows` gives each row that reaches a studio a
   `door` of `visible` or `palette`, and `studio-doors.test.ts` fails on a studio
-  kind with no `visible` row. The Guide and What's new are the exception: their
-  door is `palette`, with Help in the menu bar ([help.md](help.md)).
+  kind with no `visible` row.
 
 ## Menu bar
 
@@ -398,7 +402,8 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
 - **Settings** (the foot door and ⌘,) opens the last settings page (Look and alerts
   at first), with or without a workspace. Workspace settings opens only from the
   gear on the current-workspace row of the workspace popover.
-- **Impact** is the quiet last place on the rail (`isReference`). It opens its
+- **Impact** is a quiet place of the reference group, with Workflows
+  (`group: 'reference'`). It opens its
   Overview tab; the spend figure and the `Impact: Spend` palette entry open Spend.
 - **The Providers menu** is not a door: it changes things in place
   (`app/components/ProvidersMenu`). It lists the same `ProviderPolicyList` as the

@@ -105,7 +105,7 @@ light theme: no ring, plate, border, glow or gradient, never inverted, and no
 teal accent. On the dark theme the black tile sits close to the charcoal rail
 (1.09:1) and the white dog carries the mark, on purpose: no lighter variant and
 no outline to rescue it. The top bar and the sidebar draw no mark. Where it
-sits and what it opens (What's new) is
+sits and what it opens (the Help menu) is
 [navigation/shell.md → The rail foot](./navigation/shell.md#the-rail-foot).
 
 The setup header and Workspaces are not working chrome: they sit alone on the

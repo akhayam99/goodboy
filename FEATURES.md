@@ -6,7 +6,7 @@ New here? [Your first task](docs/first-session.md) walks from install to a merge
 
 Most pictures follow one team and one task. Harborline keeps three repos, payments-api, ledger-core and notify-relay, and issue HBL-412 says retried webhooks post a second credit. The pictures show that fix from the first brief to pull request #318.
 
-<a id="welcome-to-goodboy"></a><a id="your-agents"></a><a id="provider-connection"></a><a id="your-first-workspace"></a><a id="workspaces"></a><a id="one-page-per-provider"></a><a id="update-the-provider-cli"></a><a id="permissions-for-each-provider"></a><a id="integrations"></a><a id="about-you"></a><a id="settings-home"></a><a id="settings"></a>
+<a id="welcome-to-goodboy"></a><a id="your-agents"></a><a id="provider-connection"></a><a id="your-first-workspace"></a><a id="workspaces"></a><a id="one-page-per-provider"></a><a id="update-the-provider-cli"></a><a id="permissions-for-each-provider"></a><a id="integrations"></a><a id="about-you"></a><a id="iphone"></a><a id="settings-home"></a><a id="settings"></a>
 
 ## Set up
 
@@ -16,6 +16,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 - **Your first workspace**: A workspace is what you work on: one repository, or a folder that holds several.
 - **Workspaces**: A window with no workspace open shows Workspaces, which lists your workspaces with their folder count and where their folders live.
 - **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Accounts, and see the account behind each.
+- **iPhone**: Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network.
 
 [More on set up](docs/features/setup.md)
 
@@ -227,7 +228,7 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
 
-- **Places rail**: Move between Board, Tasks, Workflows, Chat, Calendar, Connect and Impact from the places rail on the left.
+- **Places rail**: Move between your places from the rail on the left, in three groups: every day, reference and set up.
 - **Go anywhere**: Reach any screen without the mouse.
 - **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you are looking at.
 - **Search**: Find a message, a plan, a decision, an issue or a branch with ⌘F.

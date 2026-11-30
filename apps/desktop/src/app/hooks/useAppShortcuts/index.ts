@@ -33,6 +33,7 @@ import type { BranchTab } from '../../../store/slices/navigation/types';
 import { providerOfListLens } from '../../../store/slices/navigation/providerOfListLens';
 import { useMouseHistoryButtons } from '../useMouseHistoryButtons';
 import { useMenuCommands } from '../useMenuCommands';
+import { usePlaceShortcuts } from '../usePlaceShortcuts';
 import { usePageKeys } from '../../../features/browser/hooks/usePageKeys';
 import { closeCurrentLevel } from './closeCurrentLevel';
 import { closeSlot } from './closeSlot';
@@ -243,6 +244,7 @@ export const useAppShortcuts = ({
   useShortcut('panel.focusPrevious', () => stepPanelFocus({ step: -1 }));
   useShortcut('app.close', () => closeCurrentLevel({}));
   useShortcut('slot.close', () => closeSlot({}));
+  usePlaceShortcuts({ openSettings });
   useMenuCommands();
   usePageKeys();
 
@@ -256,7 +258,6 @@ export const useAppShortcuts = ({
     }
   });
   useShortcut('lens.review', () => goToLens({ kind: 'review' }));
-  useShortcut('lens.questions', () => goToLens({ kind: 'questions' }));
   useShortcut('lens.files', () => goToLens({ kind: 'files' }));
   useShortcut('lens.explore', () => openCurrentPlace({ pane: 'explore' }));
   useShortcut('lens.plans', () => goToLens({ kind: 'plans' }));

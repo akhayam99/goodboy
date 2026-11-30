@@ -356,7 +356,7 @@ const openPage = async (label: string): Promise<void> => {
     }
     return;
   }
-  const sessionCrumb = shown('[data-session-crumbs] [data-crumb="0"]');
+  const sessionCrumb = shown('[data-session-crumbs] [data-crumb="1"]');
   if (label === 'Overview' && shown(SESSION_TABS) === null && sessionCrumb instanceof HTMLElement) {
     await click(sessionCrumb);
     return;

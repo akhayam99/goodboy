@@ -49,7 +49,7 @@ describe('openBranchWork', () => {
     expect(useAppStore.getState().artifactFilter[SESSION.id]).toBe('all');
   });
 
-  it('leaves the artifact filter alone for the runs and questions pages', () => {
+  it('leaves the artifact filter alone for the runs and activity pages', () => {
     openBranchWork({
       sessionId: SESSION.id,
       lens: 'workflows',
@@ -58,7 +58,7 @@ describe('openBranchWork', () => {
     });
     openBranchWork({
       sessionId: SESSION.id,
-      lens: 'questions',
+      lens: 'activity',
       groupKey: GROUP_KEY,
       mountPath: MOUNT_PATH,
     });

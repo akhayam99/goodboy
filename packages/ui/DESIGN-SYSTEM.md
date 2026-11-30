@@ -617,20 +617,22 @@ row grid of a page follows from it. `paneRhythm.test.ts` holds the edges, the
 gaps and the first row.
 
 The places rail has one icon column: `ShellRail` centers every item, so New,
-the seven places and Settings share one axis at either width.
+the places and Settings share one axis at either width. The places come in three
+groups split by space, never by a line: every day, reference (muted) and set up.
+An item's tooltip is its name and its one-sentence meaning.
 `places-rail.test.tsx` reads the order and the width in the `r4-column-dark`
 and `r4-column-light` scenes, and with a sidebar fold an older window saved.
 
-The foot of the rail is Settings, Report (with its word) and the signature. The
-signature (`RailSignature`) is a 32px `BrandTile` in a `quiet` `Button` that opens
-What's new, with the tooltip "What's new" and no word, and no ring, plate, border,
-glow or gradient. It is the same in both themes and never inverted. An unread
-release adds the `unread` `StatusDot` on its corner. It fills one rail
-tile (`SHELL_RAIL_TILE`), so the dog lines up with the icons above; the rail pads
-its foot by `SHELL_RAIL_FOOT_PX` (`SHELL_GUTTER_PX`, the inset under the content
-sheet, plus `SHELL_RAIL_EDGE_PX`), so the tile ends 4px above the sheet's bottom
-edge, and the rail's `gap` spaces it from Report. An update adds one more `ShellRailItem`
-above the signature and never replaces it: `tint="primary"` paints the tile
+The foot of the rail is Accounts, Settings and Help (each with its word). Help
+is a `ShellRailItem` whose glyph (`RailSignature`) is a 32px `BrandTile` with no ring,
+plate, border, glow or gradient. It opens a menu of Guide, What's new, Keyboard
+shortcuts and Report a bug. It is the same in both themes and never inverted. An
+unread release adds the `unread` `StatusDot` on its corner. The dog sits in the
+item's tile, so it lines up with the icons above; the rail pads its foot by
+`SHELL_RAIL_FOOT_PX` (`SHELL_GUTTER_PX`, the inset under the content sheet, plus
+`SHELL_RAIL_EDGE_PX`), so the tile ends 4px above the sheet's bottom edge, and the
+rail's `gap` spaces it from Settings. An update adds one more `ShellRailItem`
+above Help and never replaces it: `tint="primary"` paints the tile
 `primary-subtle` with `primary` text and word (`danger` on `danger-subtle` when it
 failed), `isEdged` adds a `primary-edge` ring once the update is ready, and the
 `ring` mark draws the download as a fill around the tile with the percent as its

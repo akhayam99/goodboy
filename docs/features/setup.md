@@ -146,6 +146,14 @@ Tell agents once who you are and how you like to work, in four short fields. **S
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
+### iPhone
+
+Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network. Every paired phone reads sessions. By default it can also reply, approve and merge pull requests, and starting sessions stays off until you switch it on for that phone.
+
+- **Pair an iPhone** in Search or run shows a QR code to scan with the phone.
+- The **iPhone** page in Settings lists your paired phones and what each may do. It joins the Settings pages once a phone is paired.
+- A phone icon sits before the bell in the top bar and shows whether the phone is Live or Offline.
+
 ### Settings
 
 Settings opens from the foot of the places rail or with **⌘,**, on the page you used last. It is a page like the others: the places rail stays visible.

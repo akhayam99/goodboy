@@ -40,7 +40,7 @@
   on every workspace screen, Settings included, never changes level, and no page
   changes it. It holds no tool: Terminal and Browser are on the right rail
   ([session-tools.md](session-tools.md)). Ports has no rail place and no top bar
-  icon: it opens from the Go menu, the palette and the Now chip, and its page has no
+  icon: it opens from the tools rail, the palette and the Now chip, and its page has no
   band and no Close.
 - **The ⌘K palette is transit** ([palette.md](palette.md)). There is no footer.
 - **The test for a home.** A place you go to and read full width is a place; a tool
@@ -60,7 +60,7 @@
 Workflows, Chat, Calendar, Accounts, Impact, Ports, Notifications, Terminal, Browser,
 Settings, Guide and What's new, in one order: the name, the glyph, the shortcut, the
 menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
-`rail`, `menu`, `topBar` or `foot`).
+`rail`, `palette`, `topBar` or `foot`).
 
 - The places rail, its foot, the Go menu, the palette and the shortcut sheet all read
   it, so a destination has one word and one glyph. Settings, Guide and What's new
@@ -70,9 +70,16 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   page and pushes only from a place, so Back lands where you were before the first
   page.
 - A name changes in `NAMES` and the table follows. `menuBar.parity.test.ts` checks the
-  Rust menu against it; the Go menu keeps a separator after Impact. The shortcut
-  sheet keeps registry order, and `destinations.test.ts` checks its Navigate group
-  follows the list.
+  Rust menu against it; the Go menu starts with Home, holds no Ports row, and keeps a
+  separator after Notifications. The shortcut sheet keeps registry order, and
+  `destinations.test.ts` checks its Navigate group follows the list.
+- A place has three entrances: a door, a Go menu row and a shortcut. `RAIL_ORDER`
+  numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) open Home, Board, Tasks,
+  Chat, Calendar, Workflows, Impact, Accounts and Settings, through
+  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Help has no
+  number. On the Terminal page the same keys pick a terminal tab first, and fall
+  through to the place when no tab has that number. `destinations.test.ts` checks
+  every place has all three.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
   has its own glyph: Runs `CONCEPT_ICONS.runs`, not the Workflows glyph, Artifacts
   `CONCEPT_ICONS.plans`. Accounts draws the plug and answers to Providers and
@@ -104,9 +111,9 @@ B gets no second copy.
 - **Hidden is not gone.** Anything put away comes back without a hunt. The places
   rail never folds; page lists keep their own folds ([studios.md](studios.md)).
 - **Navigation chrome is neutral at rest.** Selection is a muted fill, never an
-  inversion. New session is the only emphasised column control. The rail signature
-  is a quiet door to What's new whose only signal is a dot for unread notes; a
-  pending update adds an Update mark above it.
+  inversion. New session is the only emphasised column control. Help, the rail
+  signature, is a quiet door to a small menu whose only signal is a dot for unread
+  notes; a pending update adds an Update mark above it.
 - **Settings match the scope they edit.** Application settings are a full-page
   studio, workspace settings a scoped pane. Changes save instantly: no Save or
   Cancel footer, no settings surface stacked on another.
