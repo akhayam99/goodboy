@@ -31,7 +31,7 @@ describe('Auto prompt levels', () => {
     it(`requires a real planner artifact before a change at ${level}`, () => {
       const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
 
-      expect(prompt).toContain('For a change, delegate to a planner first');
+      expect(prompt).toContain('For a change that is not small, delegate to a planner first');
       expect(prompt).toContain('wait for its plan artifact');
       expect(prompt).toContain('never write the plan as chat prose');
       expect(prompt).toContain("wait for the user's approval before handing work to a writer");
@@ -49,7 +49,7 @@ describe('Auto prompt levels', () => {
     expect(prompt).toContain('writers can start without an approved plan');
     expect(prompt).toContain('Do not propose a next step or wait for permission');
     expect(prompt).toContain('decide, delegate and say what you chose when you report');
-    expect(prompt).not.toContain('For a change, delegate to a planner first');
+    expect(prompt).not.toContain('delegate to a planner first');
     expect(prompt).not.toContain('Asks you: After the plan');
     expect(prompt).not.toContain('Asks you: Every step');
   });

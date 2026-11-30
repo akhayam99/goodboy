@@ -115,13 +115,24 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('never edit files');
   });
 
-  it('sends a question that needs the code to a scout and keeps Auto out of the code', () => {
+  it('lets the Lead read and search the code itself and never start a scout for a lookup', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
-    expect(prompt).toContain('When it needs the code, send a scout one narrow question.');
-    expect(prompt).toContain('Never read or search the code, only attached files.');
-    for (const invitation of ['Read the code', 'read tools', 'Your own reads', 'read it fast']) {
-      expect(prompt).not.toContain(invitation);
+    expect(prompt).toContain('You read code with the tools Read, Grep and Glob.');
+    expect(prompt).toContain('never start a scout for it');
+    expect(prompt).not.toContain('Never read or search the code');
+    expect(prompt).not.toContain('send a scout one narrow question');
+  });
+
+  it('states the size rule: small work is one solo implementer with no planner and no review', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('SIZE RULE.');
+    expect(prompt).toContain('at most 2 known files, about 30 changed lines');
+    expect(prompt).toContain('`"solo":true`');
+    expect(prompt).toContain('no planner, no reviewer, and no turn for you after it');
+    for (const level of ['step', 'plan', 'run'] as const) {
+      expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level })).toContain('SIZE RULE.');
     }
   });
 

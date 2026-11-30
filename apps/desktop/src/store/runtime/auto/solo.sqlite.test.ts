@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { getAutoTree, listAutoDelegations, listAutoOutbox } from '@goodboy/db';
+import {
+  autoDelegates,
+  autoTurnEnds,
+  childTurnEnds,
+  makeRuntimeWorld,
+  userSays,
+  type RuntimeWorld,
+} from './testing/runtimeWorld';
+
+const SMALL_FIX = {
+  children: [
+    {
+      role: 'implementer',
+      task: 'rename the retry limit constant in ledger-core',
+      reason: 'a change of one file',
+      mount: 'mount-ledger-core',
+      solo: true,
+    },
+  ],
+};
+
+const done = (childAgentId: string, text = 'Finished.') =>
+  `${text}\n<<step-done id="${childAgentId}">>`;
+
+const startedSolo = async ({
+  spec = SMALL_FIX,
+}: { readonly spec?: unknown } = {}): Promise<RuntimeWorld> => {
+  const world = await makeRuntimeWorld();
+  await userSays({ world, id: 'outbox-user-1', text: 'rename the retry limit' });
+  await autoDelegates({ world, spec });
+  await autoTurnEnds({ world });
+  return world;
+};
+
+const phaseOf = async (world: RuntimeWorld) =>
+  (await getAutoTree({ db: world.state.world.db, treeId: world.treeId }))?.phase;
+
+describe('a small change handed to one solo implementer', () => {
+  it('ends the tree on its result with exactly one Lead turn and no results row', async () => {
+    const world = await startedSolo();
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Renamed it.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+    expect(await phaseOf(world)).toBe('done');
+    const rows = await listAutoOutbox({ db: world.state.world.db, treeId: world.treeId });
+    expect(rows.filter((row) => row.kind === 'results')).toHaveLength(0);
+    const delegations = await listAutoDelegations({
+      db: world.state.world.db,
+      treeId: world.treeId,
+    });
+    expect(delegations.map((delegation) => [delegation.state, delegation.outcome])).toEqual([
+      ['settled', 'completed'],
+    ]);
+    expect(world.errors).toEqual([]);
+  });
+
+  it('wakes the Lead again when the user writes after it', async () => {
+    const world = await startedSolo();
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId) });
+
+    await userSays({ world, id: 'outbox-user-2', text: 'now the same in notify-relay' });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+  });
+
+  it('still wakes the Lead when the solo implementer is blocked', async () => {
+    const world = await startedSolo();
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `Cannot build.\n<<step-done id="${turn.childAgentId}" status="blocked">>`,
+    });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(world.state.ports.autoTurns[1]?.text).toContain(': blocked, needs_user');
+  });
+
+  it('still wakes the Lead when the solo implementer fails to close its work', async () => {
+    const world = await startedSolo();
+
+    await childTurnEnds({ world, index: 0, text: 'I think that is done, trust me.' });
+    await childTurnEnds({ world, index: 1, text: 'It really is done.' });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(world.state.ports.autoTurns[1]?.text).toContain(': failed, no_closing_envelope');
+  });
+
+  it('delivers the result as usual when the solo flag sits on a role that is not an implementer', async () => {
+    const world = await startedSolo({
+      spec: {
+        children: [
+          {
+            role: 'scout',
+            task: 'find the retry limit in ledger-core',
+            reason: 'reading code',
+            mount: 'mount-ledger-core',
+            solo: true,
+          },
+        ],
+      },
+    });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Found it.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(world.state.ports.autoTurns[1]?.text).toContain('Found it.');
+  });
+
+  it('delivers the result as usual when the implementer has no solo flag', async () => {
+    const world = await startedSolo({
+      spec: { children: [{ ...SMALL_FIX.children[0], solo: undefined }] },
+    });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Renamed it.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await phaseOf(world)).toBe('deciding');
+  });
+});

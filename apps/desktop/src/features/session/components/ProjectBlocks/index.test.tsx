@@ -200,13 +200,13 @@ const proposalsOf = ({ sizeBytes }: ProposalsParams): ReadonlyArray<MountCleanup
     createdAt: brandId<IsoDateTime>({ value: '2026-10-18T10:00:00.000Z' }),
   }));
 
+const deleteButtons = (): ReadonlyArray<HTMLElement> =>
+  screen.queryAllByRole('button', { name: /^Delete local branch(?:es)?/ });
+
 const groupDeleteButton = (): HTMLElement => {
-  const heads = [...document.querySelectorAll<HTMLElement>('[data-board-project-head]')];
-  const [first] = heads.flatMap((head) =>
-    within(head).queryAllByRole('button', { name: /^Delete local branch(?:es)?/ }),
-  );
+  const [first] = deleteButtons();
   if (first === undefined) {
-    throw new Error('A project head must offer Delete local branches.');
+    throw new Error('The board must offer Delete local branch.');
   }
   return first;
 };
@@ -677,6 +677,7 @@ describe('the project blocks on the Overview', () => {
     });
     await show();
 
+    expect(deleteButtons()).toHaveLength(1);
     fireEvent.click(groupDeleteButton());
 
     const mergedIds = Object.keys(useAppStore.getState().mountGithub);

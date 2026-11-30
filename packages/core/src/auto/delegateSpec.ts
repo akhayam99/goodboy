@@ -47,6 +47,7 @@ export type DelegateChildSpec = Readonly<{
   retryOf: string | null;
   replaces: string | null;
   shouldConfirm: boolean;
+  isSolo: boolean;
 }>;
 
 export type DelegateChildRefusal = Readonly<{
@@ -227,6 +228,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       retryOf,
       replaces: null,
       shouldConfirm: raw['confirm'] === true,
+      isSolo: false,
     },
   };
 };
@@ -316,6 +318,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       retryOf: null,
       replaces: clippedTextOf({ value: raw['replaces'], max: DELEGATE_FIELD_CHARS }),
       shouldConfirm: raw['confirm'] === true,
+      isSolo: raw['solo'] === true,
     },
   };
 };
@@ -376,6 +379,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.roleReason === null ? [] : [['roleReason', child.roleReason]]),
         ...(child.modelReason === null ? [] : [['modelReason', child.modelReason]]),
         ...(child.shouldConfirm ? [['confirm', true]] : []),
+        ...(child.isSolo ? [['solo', true]] : []),
       ]),
     ),
   );
