@@ -325,9 +325,10 @@ describe('deriveNextSteps', () => {
   });
 
   it('suggests rebase and push only for the mount whose folder is present', () => {
-    const webId = 'project-web' as ProjectId;
-    const mountOf = ({ id }: { readonly id: string }) => ({
-      mountId: id as MountId,
+    const presentId = brandId<MountId>({ value: 'mount-present' });
+    const removedId = brandId<MountId>({ value: 'mount-removed' });
+    const mountOf = ({ id }: { readonly id: MountId }) => ({
+      mountId: id,
       projectId: webId,
       projectName: 'web',
       branch: `feature/${id}`,
@@ -348,11 +349,11 @@ describe('deriveNextSteps', () => {
       eligibleThreadCount: 0,
       mountEvents: [],
       goneMountIds: new Set<string>(['mount-removed']),
-      mounts: [mountOf({ id: 'mount-present' }), mountOf({ id: 'mount-removed' })],
+      mounts: [mountOf({ id: presentId }), mountOf({ id: removedId })],
       projects: [
         {
           id: 'mount:mount-present',
-          mountId: 'mount-present' as MountId,
+          mountId: presentId,
           projectId: webId,
           projectName: 'web',
           branch: 'feature/mount-present',
@@ -362,7 +363,7 @@ describe('deriveNextSteps', () => {
         },
         {
           id: 'mount:mount-removed',
-          mountId: 'mount-removed' as MountId,
+          mountId: removedId,
           projectId: webId,
           projectName: 'web',
           branch: 'feature/mount-removed',
