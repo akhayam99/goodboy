@@ -22,6 +22,6 @@ export const TRANSCRIBE_CHIP_COPY = {
     'Capture stopped. Goodboy keeps writing, and the dot stays in the top bar until the text is saved.',
   failedLine: "Couldn't start transcribing.",
   savedTitle: 'Transcript saved',
-  savedLine: 'The audio is deleted. Tell voices apart and prepare a report on the meeting page.',
+  savedLine: 'No audio is kept. Tell voices apart and prepare a report on the meeting page.',
   noticeCopiedLabel: 'Copied',
 } as const;

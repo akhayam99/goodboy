@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
-import { CalendarStudio } from '../../../../../../features/calendar/components/CalendarStudio';
 import { useAppStore } from '../../../../../../store';
+import { AppFrame } from '../../audit/AppFrame';
+import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
-import { PageSheet } from '../../PageSheet';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { installCalendarScene, type CalendarSceneVariant } from './calendarSceneSeed';
-import { SceneShellRow } from './SceneShellRow';
+import { seedCalendarDock } from './seedCalendarDock';
 
 type Props = {
   readonly variant: CalendarSceneVariant;
   readonly width?: number;
   readonly isDockOpen?: boolean;
 };
-
-const NOOP = () => undefined;
 
 const CLICK_MS = 300;
 
@@ -36,10 +34,15 @@ export const CalendarScene = ({ variant, width, isDockOpen = false }: Props) => 
 
   useEffect(() => {
     seedBoardScene();
+    seedFrameChromeStubs();
     installCalendarScene({ variant });
+    useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
+    if (isDockOpen) {
+      seedCalendarDock();
+    }
     useAppStore.getState().openStudio({ studio: { kind: 'calendar' } });
     setIsReady(true);
-  }, [variant]);
+  }, [variant, isDockOpen]);
 
   useSceneClicks({
     isReady,
@@ -53,21 +56,12 @@ export const CalendarScene = ({ variant, width, isDockOpen = false }: Props) => 
     return null;
   }
 
-  const sheet = (
-    <PageSheet>
-      <CalendarStudio workspaceId={WORKSPACE_ID} onClose={NOOP} />
-    </PageSheet>
-  );
-
-  if (width === undefined) {
-    return (
-      <main className="flex h-screen overflow-hidden bg-background text-foreground">{sheet}</main>
-    );
-  }
-
   return (
-    <main className="flex h-screen overflow-hidden bg-background text-foreground" style={{ width }}>
-      <SceneShellRow isDockOpen={isDockOpen}>{sheet}</SceneShellRow>
-    </main>
+    <div
+      className="flex h-screen overflow-hidden bg-background text-foreground"
+      style={width === undefined ? undefined : { width }}
+    >
+      <AppFrame view="calendar" hasPane={isDockOpen} />
+    </div>
   );
 };

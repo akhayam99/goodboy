@@ -85,10 +85,23 @@ describe('meetings copy deck', () => {
     }
   });
 
-  it('names the provider in the notice and says it is not consent', () => {
+  it('names the provider in the notice and offers the others a way to object', () => {
     expect(NOTICE).toContain(PROVIDER);
-    expect(NOTICE).toContain('notice, not a request for your consent');
-    expect(START_TRANSCRIBING_COPY.noticeIsNotConsentLine).toContain("isn't their consent");
+    expect(NOTICE).toContain('tell me and I will stop and delete it');
+    expect(NOTICE).toContain('not keeping the audio');
+  });
+
+  it('tells the user the notice is not consent and that getting it is up to them', () => {
+    const line = START_TRANSCRIBING_COPY.noticeIsNotConsentLine;
+    expect(line).toContain("isn't their consent");
+    expect(line).toContain("need everyone's consent");
+    expect(line).toContain('up to you');
+    expect(line).toContain('Stop and delete');
+  });
+
+  it('claims no audio is stored, because none is written', () => {
+    expect(START_TRANSCRIBING_COPY.line).toContain('never the audio');
+    expect(START_TRANSCRIBING_COPY.line).not.toMatch(/deleted/);
   });
 
   it('has no option label that says I, me or my, or a retired label', () => {
@@ -138,13 +151,14 @@ describe('meetings copy deck', () => {
     expect(SESSION_BRIEF_LINE).toContain('meeting title stay out');
   });
 
-  it('says the model download sends no data about the user', () => {
+  it('says the model download carries nothing from a call or a note', () => {
     const line = modelDownloadLineOf({
       modelName: 'Whisper large-v3-turbo',
       sizeBytes: 601_882_624,
     });
     expect(line).toContain('574 MB');
-    expect(line).toContain('sends no data about you');
+    expect(line).toContain('on GitHub');
+    expect(line).toContain('carries nothing from your calls or notes');
   });
 
   it('says Contacts is read for a thumbnail only', () => {

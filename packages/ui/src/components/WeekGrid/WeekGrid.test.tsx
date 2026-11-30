@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { WeekGrid } from '.';
+import { laneBoxOf } from './blockLayoutOf';
 import type { WeekGridDay } from './types';
 
 const DAYS: ReadonlyArray<WeekGridDay> = [
@@ -133,6 +134,29 @@ describe('WeekGrid', () => {
     expect(screen.getByText('11:20')).toBeTruthy();
   });
 
+  it('draws the now line under the blocks so it never crosses their text', () => {
+    const { container } = render(<WeekGrid {...PROPS} nowMinute={680} nowLabel="11:20" />);
+
+    const column = container.querySelector<HTMLElement>('[data-week-day]');
+    const line = column?.querySelector<HTMLElement>('[data-week-now]');
+    const blocks = column?.querySelector<HTMLElement>('ul');
+    expect(line).not.toBeNull();
+    expect(blocks).not.toBeNull();
+    expect(line?.compareDocumentPosition(blocks ?? document.body)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(line?.className).not.toContain('z-');
+    expect(blocks?.className).not.toContain('z-');
+  });
+
+  it('sizes the grid by its container and only caps it at the width it is given', () => {
+    const { container } = render(<WeekGrid {...PROPS} width={640} />);
+
+    const root = container.querySelector<HTMLElement>('[data-week-grid]');
+    expect(root?.style.width).toBe('100%');
+    expect(root?.style.maxWidth).toBe('640px');
+  });
+
   it('draws no now line when today is not on screen', () => {
     const { container } = render(<WeekGrid {...PROPS} />);
 
@@ -154,16 +178,11 @@ describe('WeekGrid', () => {
   it('puts overlapping blocks side by side with no block under another', () => {
     const { container } = render(<WeekGrid {...PROPS} width={760} />);
 
-    const left = (key: string): number =>
-      Number.parseFloat(
-        container.querySelector<HTMLElement>(`[data-week-block="${key}"]`)?.style.left ?? 'NaN',
-      );
-    const width = (key: string): number =>
-      Number.parseFloat(
-        container.querySelector<HTMLElement>(`[data-week-block="${key}"]`)?.style.width ?? 'NaN',
-      );
-    expect(left('sync-a') + width('sync-a')).toBeLessThan(left('sync-b'));
-    expect(width('sync-a')).toBeCloseTo(width('sync-b'), 5);
+    const style = (key: string): CSSStyleDeclaration | undefined =>
+      container.querySelector<HTMLElement>(`[data-week-block="${key}"]`)?.style;
+    expect(style('sync-a')?.left).toBe(laneBoxOf({ lane: 0, lanes: 2, hasMore: true }).left);
+    expect(style('sync-b')?.left).toBe(laneBoxOf({ lane: 1, lanes: 2, hasMore: true }).left);
+    expect(style('sync-a')?.width).toBe(style('sync-b')?.width);
     for (const key of ['sync-a', 'sync-b']) {
       const block = container.querySelector<HTMLElement>(`[data-week-block="${key}"]`);
       expect(block?.style.zIndex).toBe('');

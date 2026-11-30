@@ -78,7 +78,7 @@ export const WeekGrid = ({
       aria-label={ariaLabel}
       data-week-grid=""
       className="flex min-h-0 min-w-0 flex-1 flex-col"
-      style={{ width, maxWidth: '100%' }}
+      style={{ width: '100%', maxWidth: width }}
     >
       <ScrollFade
         className="min-h-0 flex-1"

@@ -6,4 +6,4 @@ type Params = {
 };
 
 export const modelDownloadLineOf = ({ modelName, sizeBytes }: Params): string =>
-  `${modelName} is ${formatBytes({ bytes: sizeBytes })}, downloaded once from a Goodboy release. The download sends no data about you. Nothing is captured while it downloads.`;
+  `${modelName} is ${formatBytes({ bytes: sizeBytes })}, downloaded once from a Goodboy release on GitHub. The request carries nothing from your calls or notes. Nothing is captured while it downloads.`;

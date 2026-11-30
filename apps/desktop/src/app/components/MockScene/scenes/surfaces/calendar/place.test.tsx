@@ -126,6 +126,17 @@ describe('the Calendar place scenes', () => {
     expect(MOCK_SCENES['calendar-day']).toBe(CALENDAR_PLACE_SCENES['calendar-day']);
   });
 
+  it.each([['calendar-day'], ['calendar-week'], ['calendar-week-1280-dock']] as const)(
+    '%s mounts in the app frame, with the shell rail beside the page',
+    async (id) => {
+      mount({ id });
+
+      await grid({ name: id === 'calendar-day' ? 'Day' : 'Week' });
+      expect(document.querySelector('[data-app-backdrop]')).not.toBeNull();
+      expect(document.querySelector('[data-studio-host]')).not.toBeNull();
+    },
+  );
+
   it('calendar-day draws the head, the facts and the day on an hour axis', async () => {
     mount({ id: 'calendar-day' });
 
