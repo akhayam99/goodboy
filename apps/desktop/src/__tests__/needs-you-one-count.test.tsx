@@ -32,7 +32,7 @@ import { useDoorSignals } from '../app/components/ShellLeft/useDoorSignals';
 import { useNeedsYou } from '../features/workspace/components/StageBoard/NeedsYouCards/useNeedsYou';
 import { stageInfosOf } from '../store/slices/session-view/stageInfosOf';
 import { useNowSessions } from '../shared/hooks/useNowSessions';
-import { useSessionOrder, useWorkspaceRollup } from '../store/slices/session-view/selectors';
+import { useSessionOrder, useWorkspaceAttention } from '../store/slices/session-view/selectors';
 import { useHomeFacts } from '../features/home/hooks/useHomeFacts';
 
 let useAppStore: StoryStore;
@@ -98,7 +98,7 @@ const useSurfaces = () => {
   const order = useOrder();
   const now = useNowSessions({});
   const home = useHomeFacts({ workspaceId: harborline.id });
-  const rollup = useWorkspaceRollup(harborline.id, sessions);
+  const attention = useWorkspaceAttention({ workspaceId: harborline.id, sessions });
   return {
     rail: door.board?.count ?? 0,
     strip: strip.cards.length,
@@ -106,7 +106,7 @@ const useSurfaces = () => {
     nowChip: now.needsYou.length,
     homeHero: home.counts.needsYou,
     homeRows: home.needsYou.length,
-    rollup: rollup.attentionCount,
+    attention: attention.count,
   };
 };
 
@@ -122,7 +122,7 @@ describe('one needs you number for the whole workspace', () => {
       nowChip: 3,
       homeHero: 3,
       homeRows: 3,
-      rollup: 3,
+      attention: 3,
     });
   });
 
@@ -146,7 +146,7 @@ describe('one needs you number for the whole workspace', () => {
       nowChip: 2,
       homeHero: 2,
       homeRows: 2,
-      rollup: 2,
+      attention: 2,
     });
   });
 
