@@ -94,7 +94,7 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
   return (
     <>
       <AppShell
-        topBar={<AppTopBar onOpenSpend={overlays.openSpend} onOpenScript={noop} />}
+        topBar={<AppTopBar onOpenScript={noop} />}
         leftRail={
           <ShellLeft
             arrangement={arrangement}

@@ -208,8 +208,7 @@
     "packages/core/src/summarizer/issue-brief.ts": 1
   },
   "raw-font-weight": {
-    "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 3,
-    "apps/desktop/src/app/components/AppTopBar/SpendButton.tsx": 1,
+    "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 1,
     "apps/desktop/src/app/components/BootSplash/NewerDatabaseScreen.tsx": 1,
     "apps/desktop/src/app/components/MockScene/scenes/ModelPickerScenes.tsx": 1,
     "apps/desktop/src/features/artifacts/components/ArtifactStudio/ArtifactScoutList.tsx": 1,

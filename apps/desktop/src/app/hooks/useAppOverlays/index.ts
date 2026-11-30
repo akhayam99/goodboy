@@ -77,11 +77,6 @@ export const useAppOverlays = ({
     });
   }, [goTo]);
 
-  const openSpend = useCallback(
-    () => goTo({ overlay: { kind: 'impact', scope: { kind: 'spend' } } }),
-    [goTo],
-  );
-
   const openChangelog = useCallback(() => goTo({ overlay: { kind: 'changelog' } }), [goTo]);
 
   const openGuide = useCallback(() => goTo({ overlay: { kind: 'guide' } }), [goTo]);
@@ -179,10 +174,6 @@ export const useAppOverlays = ({
   });
 
   return {
-    connectionsProviderId:
-      overlay?.kind === 'connections' && overlay.focus?.kind === 'provider'
-        ? overlay.focus.provider
-        : null,
     armDeleteConfirm,
     openAddWorkspace,
     openChangelog,
@@ -193,7 +184,6 @@ export const useAppOverlays = ({
     openPalette,
     openSettings,
     openShortcutHelp,
-    openSpend,
     openNewChat,
     openMonitoring,
     openImpact,

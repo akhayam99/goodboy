@@ -1,6 +1,5 @@
 {
   "param-shape": {
-    "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsToolbar.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NavCluster/index.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 2,

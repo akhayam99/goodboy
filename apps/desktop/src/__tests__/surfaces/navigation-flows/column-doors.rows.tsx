@@ -471,13 +471,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('dialog', 'Report a bug'),
   },
   {
-    name: 'top bar: spend',
-    covers: ['openSpend', 'studio:impact'],
-    door: 'visible',
-    open: () => clickButton(/^Spend today/),
-    lands: () => heading('Spend'),
-  },
-  {
     name: 'top bar: all notifications',
     covers: ['studio:notifications'],
     door: 'visible',

@@ -3,7 +3,7 @@ import { cn, tintClasses, type Tone } from '@goodboy/ui';
 
 type Props = {
   readonly label: string;
-  readonly count: number;
+  readonly count?: number;
   readonly tone: Tone;
   readonly children: ReactNode;
 };
@@ -17,7 +17,7 @@ export const NowGroup = ({ label, count, tone, children }: Props) => (
       )}
     >
       <span>{label}</span>
-      <span className="tabular-nums">{count}</span>
+      {count === undefined ? null : <span className="tabular-nums">{count}</span>}
     </header>
     <ul aria-label={label}>{children}</ul>
   </section>

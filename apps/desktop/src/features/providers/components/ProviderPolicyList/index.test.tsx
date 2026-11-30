@@ -29,8 +29,6 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { LimitsProvidersMenu } from '../../../../app/components/AppTopBar/LimitsStrip/LimitsProvidersMenu';
-import { ProvidersInOrder } from '../ProviderStudio/DefaultsPanel/ProvidersInOrder';
 import { ProviderPolicyList } from './index';
 
 const WORKSPACE = aWorkspace({ id: 'workspace-harborline' as WorkspaceId, name: 'Harborline' });
@@ -219,31 +217,5 @@ describe('ProviderPolicyList', () => {
 
     await waitFor(() => expect(writtenPatches().at(-1)?.providerPool).toBeNull());
     expect(screen.getAllByRole('tab', { name: 'On', selected: true })).toHaveLength(3);
-  });
-
-  it('writes the same patch whether the click comes from Defaults or from the footer', async () => {
-    const defaults = render(<ProvidersInOrder workspaceId={WORKSPACE.id} />);
-    fireEvent.click(screen.getByRole('button', { name: /Claude, Codex · Cursor as backup/ }));
-    fireEvent.click(
-      within(screen.getByRole('tablist', { name: 'Cursor policy' })).getByRole('tab', {
-        name: 'Off',
-      }),
-    );
-    await waitFor(() => expect(writtenPatches()).toHaveLength(1));
-    const fromDefaults = writtenPatches()[0];
-    defaults.unmount();
-
-    await resetStoryStore();
-    seed({ policy: POLICY });
-    render(<LimitsProvidersMenu workspaceId={WORKSPACE.id} chips={[]} nowMs={0} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
-    fireEvent.click(
-      within(await screen.findByRole('tablist', { name: 'Cursor policy' })).getByRole('tab', {
-        name: 'Off',
-      }),
-    );
-    await waitFor(() => expect(writtenPatches()).toHaveLength(1));
-
-    expect(writtenPatches()[0]).toEqual(fromDefaults);
   });
 });

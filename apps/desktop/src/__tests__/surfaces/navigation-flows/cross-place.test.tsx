@@ -546,7 +546,7 @@ describe('moving across every place keeps one frame', () => {
       [() => door('inbox'), 'inbox'],
       [() => door('chat'), 'chat'],
       [() => door('workflows'), 'workflow'],
-      [() => screen.getByRole('button', { name: /^Spend today/ }), 'impact'],
+      [() => door('impact'), 'impact'],
     ];
     for (const [control, kind] of doors) {
       await click(control());
