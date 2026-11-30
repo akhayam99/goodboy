@@ -97,7 +97,7 @@ const spySend = () => {
 };
 
 describe('the Ask foot of the Overview', () => {
-  it('sits under the Activity with the chips and one hint while the pane is closed', async () => {
+  it('sits under the Activity as the Ask button alone, with no suggested questions', async () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
     const foot = askFoot();
@@ -108,7 +108,8 @@ describe('the Ask foot of the Overview', () => {
     }
 
     expect(all.indexOf(foot)).toBeGreaterThan(all.indexOf(activity));
-    within(foot).getByRole('group', { name: 'Try asking' });
+    expect(within(foot).queryByRole('group', { name: 'Try asking' })).toBeNull();
+    expect(within(foot).getAllByRole('button')).toHaveLength(1);
     within(foot).getByRole('button', { name: 'Ask about this session' });
   });
 
@@ -131,24 +132,6 @@ describe('the Ask foot of the Overview', () => {
 
     act(() => useAppStore.getState().closeAsk({ sessionId: COLUMN_SESSION_ID }));
     askFoot();
-  });
-
-  it('opens the pane for its session and asks the chip there', async () => {
-    seedCentralColumn({ kind: 'branches' });
-    const sendAskQuestion = spySend();
-    await show();
-    const chip = within(askFoot()).getAllByRole('button')[0];
-    if (chip === undefined) {
-      throw new Error('no chip to try');
-    }
-    fireEvent.click(chip);
-
-    expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: COLUMN_SESSION_ID })).toBe(
-      true,
-    );
-    expect(sendAskQuestion).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: COLUMN_SESSION_ID, question: chip.textContent }),
-    );
   });
 
   it('opens Ask for its session and asks nothing on its own', async () => {

@@ -197,6 +197,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     mergedMounts = [],
     idleMounts = [],
     inUseMountIds = NO_IN_USE_MOUNTS,
+    goneMountIds = NO_IN_USE_MOUNTS,
   } = signals;
   const suggestions: SessionSuggestion[] = [];
   const settledMountIdSet = new Set<string>(settledMountIds);
@@ -466,7 +467,8 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
       });
     }
     const push =
-      progressOf({ mountId: mount.mountId })?.chain === 'fixed-local'
+      progressOf({ mountId: mount.mountId })?.chain === 'fixed-local' ||
+      goneMountIds.has(mount.mountId)
         ? null
         : pushSuggestionOf({ mount, sessionId });
     if (push !== null) {
@@ -560,7 +562,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   if (archive !== null) {
     suggestions.push(archive);
   }
-  const rebase = rebaseSuggestionOf({ sessionId, projects });
+  const rebase = rebaseSuggestionOf({ sessionId, projects, goneMountIds });
   if (rebase !== null) {
     suggestions.push(rebase);
   }

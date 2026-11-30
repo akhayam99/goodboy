@@ -175,6 +175,12 @@ export const useNextStepSignalsFrom = ({
       .map((mount) => mount.mountId)
       .join(','),
   );
+  const goneMountKey = useAppStore((state) =>
+    (state.sessionMounts?.[sessionId] ?? EMPTY_ARRAY)
+      .filter((view) => view.diskState === 'missing' || view.diskState === 'removed')
+      .map((view) => view.id)
+      .join(','),
+  );
   const recommendedWorkflow = useAppStore(
     useShallow((state) => {
       const templates = state.phaseTemplates[session.workspaceId] ?? EMPTY_ARRAY;
@@ -499,6 +505,7 @@ export const useNextStepSignalsFrom = ({
         });
         return [{ agentId: agent.id, label: AGENT_KIND_META[kind].noun, quietMs }];
       }),
+      goneMountIds: new Set<string>(goneMountKey === '' ? [] : goneMountKey.split(',')),
       inUseMountIds: new Set<string>(inUseMountKey === '' ? [] : inUseMountKey.split(',')),
       mergedMounts: mergedMountsOf({
         mounts,
@@ -539,6 +546,7 @@ export const useNextStepSignalsFrom = ({
     agentKindOverride,
     autoTreeViews,
     inUseMountKey,
+    goneMountKey,
     agentsByRunId,
     attachedRuns,
     blockedTranscripts,

@@ -298,7 +298,7 @@ const mountOf = () => {
   return mount;
 };
 
-const REMOVE_NOTE = 'Delete local branch · 1.0 KB';
+const REMOVE_NOTE = 'Delete local branch';
 
 const nextCardOf = (view: RenderResult): HTMLElement | null =>
   view.container.querySelector<HTMLElement>('[data-central-column]');
