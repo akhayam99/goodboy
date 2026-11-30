@@ -4,7 +4,8 @@ import { MeetingsStudio } from '../../../../../../features/meetings/components/M
 import { useAppStore } from '../../../../../../store';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene } from '../../BoardScene';
-import { PageSheet } from '../../PageSheet';
+import { StudioFrame as AppStudioFrame } from '../../../../StudioFrame';
+import { StudioFrame as ShellStudioFrame } from '../../StudioFrame';
 import { installMeetingsScene, SCENE_ANSWER, SYNC_ID } from './meetingsSceneSeed';
 import { useSceneAsk } from './useSceneAsk';
 
@@ -63,10 +64,14 @@ export const MeetingsScene = ({ variant }: Props) => {
     return null;
   }
   return (
-    <main className="flex h-screen overflow-hidden bg-background text-foreground">
-      <PageSheet>
-        <MeetingsStudio onClose={NOOP} />
-      </PageSheet>
-    </main>
+    <ShellStudioFrame
+      target={{ place: null, tool: null }}
+      columnPlace="calendarMeeting"
+      main={
+        <AppStudioFrame kind="calendarMeeting" onClose={NOOP}>
+          <MeetingsStudio onClose={NOOP} />
+        </AppStudioFrame>
+      }
+    />
   );
 };

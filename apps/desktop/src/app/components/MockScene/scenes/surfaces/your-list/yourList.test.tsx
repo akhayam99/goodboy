@@ -68,6 +68,24 @@ describe('the Your list scenes', () => {
     expect(screen.queryByRole('dialog', { name: /Jot a todo/ })).toBeNull();
   });
 
+  it('mounts in the app frame and keeps the page in the body of its page', async () => {
+    mount({ id: 'your-list' });
+
+    await screen.findByText('Merge notify-relay #412', {}, WAIT);
+    const frame = document.querySelector('[data-studio="yourList"]');
+    expect(frame).not.toBeNull();
+    const body = screen.getByRole('region', { name: 'Today' }).closest('[data-slot="pane-body"]');
+    expect(body).not.toBeNull();
+    expect(frame?.contains(body ?? null)).toBe(true);
+  });
+
+  it('opens the pen capture without a width pinned to the pen button', async () => {
+    mount({ id: 'your-list-pen' });
+
+    const dialog = await screen.findByRole('dialog', { name: /Jot a todo/ }, WAIT);
+    expect(dialog.style.width).toBe('');
+  });
+
   it('opens the pen capture over the list', async () => {
     mount({ id: 'your-list-pen' });
 

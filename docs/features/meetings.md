@@ -34,7 +34,7 @@ The Transcript tab shows the lines in the order they were said, with the time in
 
 Ask reads a meeting only after you allow it on that meeting's page. **Allow Ask to read this** is the switch. The line under it says how many words each question sends to your provider. **Stop Ask reading this** turns it off.
 
-Above the tabs, **Ask about this meeting** takes your question and shows one answer from Claude. While it asks, the button says **Asking**. When it fails, the line says why and **Retry** sends the same question again. When Ask is off, the box says so and offers **Allow Ask to read this**.
+Under the notes, the transcript or the report, one quiet row, **Ask about this meeting**, takes your question and shows one answer from Claude. While it asks, the button says **Asking**. When it fails, the line says why and **Retry** sends the same question again. When Ask is off, the box says so and offers **Allow Ask to read this**.
 
 ### Keeping and deleting
 

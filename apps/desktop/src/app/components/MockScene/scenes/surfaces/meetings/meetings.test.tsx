@@ -67,12 +67,62 @@ describe('the meeting scenes', () => {
   it('lists every meeting that holds notes, a transcript or a report, newest first', async () => {
     mount({ id: 'meetings-list' });
 
-    const rows = await screen.findAllByRole('button', { name: /, / }, WAIT);
+    const page = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-meetings-page]');
+      expect(found).not.toBeNull();
+      return found ?? document.body;
+    }, WAIT);
+    const rows = await within(page).findAllByRole('button', { name: /, / }, WAIT);
     expect(rows.map((row) => row.getAttribute('aria-label')?.split(',')[0])).toEqual([
       'Northwind sync: payments-api rollout',
       'Harborline design crit',
       'Acme onboarding',
     ]);
+  });
+
+  it('mounts the list in the app frame, inside the body of its page', async () => {
+    mount({ id: 'meetings-list' });
+
+    const page = await waitFor(() => {
+      const found = document.querySelector('[data-meetings-page]');
+      expect(found).not.toBeNull();
+      return found ?? document.body;
+    }, WAIT);
+    const frame = document.querySelector('[data-studio="calendarMeeting"]');
+    expect(frame?.contains(page)).toBe(true);
+    expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
+  });
+
+  it('puts the meeting page in the body of its page, with the side column after the content', async () => {
+    mount({ id: 'meeting-transcript' });
+
+    const page = await waitFor(() => {
+      const found = document.querySelector('[data-meeting-page]');
+      expect(found).not.toBeNull();
+      expect(document.querySelector('[data-meeting-transcript]')).not.toBeNull();
+      return found ?? document.body;
+    }, WAIT);
+    expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
+    const side = page.querySelector('[data-meeting-side]');
+    expect(side?.parentElement?.firstElementChild).not.toBe(side);
+    expect(side?.parentElement?.lastElementChild).toBe(side);
+  });
+
+  it('reads the transcript first and keeps Ask as one quiet row after it', async () => {
+    mount({ id: 'meeting-transcript' });
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-meeting-transcript]')).not.toBeNull();
+      expect(document.querySelector('[data-meeting-ask]')).not.toBeNull();
+    }, WAIT);
+    const transcript = document.querySelector('[data-meeting-transcript]');
+    const ask = document.querySelector('[data-meeting-ask]');
+    expect(
+      transcript?.compareDocumentPosition(ask ?? document.body) ===
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBe(true);
+    expect(ask?.querySelector('textarea')?.getAttribute('rows')).toBe('1');
+    expect(ask?.querySelector('h3')).toBeNull();
   });
 
   it('opens a meeting on its notes', async () => {

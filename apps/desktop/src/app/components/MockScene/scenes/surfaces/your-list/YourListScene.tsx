@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { PenButton } from '../../../../AppTopBar/PenButton';
 import { YourListStudio } from '../../../../../../features/capture/components/YourListStudio';
 import { useAppStore } from '../../../../../../store';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
-import { PageSheet } from '../../PageSheet';
+import { StudioFrame as AppStudioFrame } from '../../../../StudioFrame';
+import { StudioFrame as ShellStudioFrame } from '../../StudioFrame';
 import { installYourListScene } from './yourListSceneSeed';
 
 type Props = {
@@ -39,15 +39,14 @@ export const YourListScene = ({ isPenOpen }: Props) => {
     return null;
   }
   return (
-    <main className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
-      <div className="flex shrink-0 items-center gap-2 px-3 py-2">
-        <PenButton />
-      </div>
-      <div className="flex min-h-0 flex-1">
-        <PageSheet>
+    <ShellStudioFrame
+      target={{ place: null, tool: null }}
+      columnPlace="yourList"
+      main={
+        <AppStudioFrame kind="yourList" onClose={NOOP}>
           <YourListStudio workspaceId={WORKSPACE_ID} onClose={NOOP} />
-        </PageSheet>
-      </div>
-    </main>
+        </AppStudioFrame>
+      }
+    />
   );
 };
