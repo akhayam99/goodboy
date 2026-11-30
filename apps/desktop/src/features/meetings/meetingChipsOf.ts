@@ -1,10 +1,8 @@
 import { countNoun } from '../../shared/utils/countNoun';
-import { formatDayMonth } from '../../shared/utils/time/formatDayMonth';
-import { retentionLineOf } from './copy/retentionLineOf';
 import type { MeetingState } from './meetingStateOf';
 
 export type MeetingChip = Readonly<{
-  key: 'live' | 'notes' | 'transcript' | 'report' | 'expiry';
+  key: 'live' | 'notes' | 'transcript' | 'report';
   text: string;
   isLive: boolean;
 }>;
@@ -34,13 +32,6 @@ export const meetingChipsOf = ({ state }: Params): ReadonlyArray<MeetingChip> =>
   }
   if (state.hasReport) {
     chips.push({ key: 'report', text: 'Report', isLive: false });
-  }
-  if (state.expiresAt !== null) {
-    chips.push({
-      key: 'expiry',
-      text: retentionLineOf({ deletedOn: formatDayMonth({ at: state.expiresAt }) }),
-      isLive: false,
-    });
   }
   return chips;
 };

@@ -25,9 +25,7 @@ export const MeetingsPage = () => {
                 <li key={state.meeting.id}>
                   <MeetingRow
                     state={state}
-                    onOpen={() =>
-                      void viewMeeting({ meetingId: state.meeting.id, now: Date.now() })
-                    }
+                    onOpen={() => void viewMeeting({ meetingId: state.meeting.id })}
                   />
                 </li>
               ))}

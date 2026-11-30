@@ -1,18 +1,12 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { ALLOW_ASK_COPY } from './allowAskCopy';
-import { allowAskLineOf } from './allowAskLineOf';
 import { callNoticeOf } from './callNoticeOf';
 import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
-import { KEEP_TRANSCRIPT_LABEL } from './keepTranscriptLabel';
 import { modelDownloadLineOf } from './modelDownloadLineOf';
 import { PREPARE_REPORT_COPY } from './prepareReportCopy';
 import { prepareReportDisclosureOf } from './prepareReportDisclosureOf';
-import { removeLinesConfirmOf } from './removeLinesConfirmOf';
-import { retentionChangeLineOf } from './retentionChangeLineOf';
-import { retentionLineOf } from './retentionLineOf';
 import { SESSION_BRIEF_LINE } from './sessionBriefLine';
 import { START_TRANSCRIBING_COPY } from './startTranscribingCopy';
 import { stopAndDeleteConfirmOf } from './stopAndDeleteConfirmOf';
@@ -45,15 +39,9 @@ const STRINGS: ReadonlyArray<string> = [
   ...Object.values(START_TRANSCRIBING_COPY),
   ...Object.values(stopAndDeleteConfirmOf({ minutes: 12 })),
   ...Object.values(stopAndDeleteConfirmOf({ minutes: 1 })),
-  ...Object.values(removeLinesConfirmOf({ speakerName: 'Teo', lineCount: 41 })),
   ...Object.values(deleteForGoodConfirmOf({ minutes: 41 })),
-  retentionLineOf({ deletedOn: '2 Mar' }),
-  KEEP_TRANSCRIPT_LABEL,
-  retentionChangeLineOf({ days: 30, transcriptCount: 4 }),
   ...Object.values(PREPARE_REPORT_COPY),
   prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),
-  ...Object.values(ALLOW_ASK_COPY),
-  allowAskLineOf({ words: 6420, providerLabel: PROVIDER }),
   SESSION_BRIEF_LINE,
   modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
   CONTACTS_LINE,
@@ -65,14 +53,10 @@ const LABELS: ReadonlyArray<string> = [
   START_TRANSCRIBING_COPY.startLabel,
   stopAndDeleteConfirmOf({ minutes: 2 }).confirmLabel,
   stopAndDeleteConfirmOf({ minutes: 2 }).cancelLabel,
-  removeLinesConfirmOf({ speakerName: 'Teo', lineCount: 2 }).confirmLabel,
   deleteForGoodConfirmOf({ minutes: 2 }).confirmLabel,
-  KEEP_TRANSCRIPT_LABEL,
   PREPARE_REPORT_COPY.label,
   PREPARE_REPORT_COPY.showSentLabel,
   PREPARE_REPORT_COPY.hideSentLabel,
-  ALLOW_ASK_COPY.allowLabel,
-  ALLOW_ASK_COPY.stopLabel,
 ];
 
 describe('meetings copy deck', () => {
@@ -144,9 +128,6 @@ describe('meetings copy deck', () => {
 
   it('keeps a confirm title as a question and its action as the label', () => {
     expect(stopAndDeleteConfirmOf({ minutes: 3 }).title.endsWith('?')).toBe(true);
-    expect(removeLinesConfirmOf({ speakerName: 'Teo', lineCount: 3 }).title.endsWith('?')).toBe(
-      true,
-    );
     expect(deleteForGoodConfirmOf({ minutes: 3 }).title.endsWith('?')).toBe(true);
     expect(deleteForGoodConfirmOf({ minutes: 3 }).confirmLabel).toBe('Delete for good');
   });
@@ -159,20 +140,9 @@ describe('meetings copy deck', () => {
     expect(line).toContain('Your notes stay');
   });
 
-  it('writes the retention line as Deleted on and a date', () => {
-    expect(retentionLineOf({ deletedOn: '2 Mar' })).toBe('Deleted on 2 Mar');
-    expect(KEEP_TRANSCRIPT_LABEL).toBe('Keep this transcript');
-  });
-
   it('writes the report disclosure with the size and the provider history line', () => {
     expect(prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER })).toBe(
       "Sends 6,420 words to Claude. A copy may remain in your provider's own history.",
-    );
-  });
-
-  it('writes the Ask line with the size', () => {
-    expect(allowAskLineOf({ words: 6420, providerLabel: PROVIDER })).toContain(
-      'about 6,420 words to Claude',
     );
   });
 

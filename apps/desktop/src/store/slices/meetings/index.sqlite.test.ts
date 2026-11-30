@@ -9,7 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertWorkspace, listReminderEntriesOfMeeting, setSetting } from '@goodboy/db';
+import { insertWorkspace, listReminderEntriesOfMeeting } from '@goodboy/db';
 import { readMeeting } from '@goodboy/db/meetings';
 import {
   brandId,
@@ -29,8 +29,6 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../storyHarness';
-import { DAY_MS } from '../../../features/meetings/retentionOf';
-import { SETTING_MEETINGS_RETENTION_DAYS } from '../../../features/meetings/retentionDaysOf';
 
 const SOURCE: CalendarSource = {
   id: brandId<CalendarSourceId>({ value: 'src-northwind' }),
@@ -40,6 +38,7 @@ const SOURCE: CalendarSource = {
   createdAt: 10,
 };
 
+const DAY_MS = 86_400_000;
 const NOW = 400 * DAY_MS;
 
 const eventOf = ({ uid, start }: { uid: string; start: number }): CalendarEvent => ({
@@ -205,16 +204,6 @@ describe('the meetings slice', () => {
     expect(await countOf({ table: 'reminders' })).toBe(0);
   });
 
-  it('turns Ask reading on and back off, each one a write that names its meeting', async () => {
-    const meetingId = await openedMeetingId();
-
-    await useAppStore.getState().setMeetingCanAskRead({ meetingId, canAskRead: true, now: NOW });
-    expect((await readMeeting({ db: storySqlite(), meetingId }))?.canAskRead).toBe(true);
-
-    await useAppStore.getState().setMeetingCanAskRead({ meetingId, canAskRead: false, now: NOW });
-    expect((await readMeeting({ db: storySqlite(), meetingId }))?.canAskRead).toBe(false);
-  });
-
   it('removes the transcript, report and captures with the meeting and keeps the notes', async () => {
     const meetingId = await openedMeetingId();
     await seedTranscript({ meetingId, endedDaysAgo: 3 });
@@ -225,7 +214,7 @@ describe('the meetings slice', () => {
       now: NOW,
     });
 
-    const result = await useAppStore.getState().deleteMeetingForGood({ meetingId, now: NOW });
+    const result = await useAppStore.getState().deleteMeetingForGood({ meetingId });
 
     expect(result.isOk).toBe(true);
     expect(await countOf({ table: 'meetings' })).toBe(0);
@@ -240,7 +229,7 @@ describe('the meetings slice', () => {
     expect(useAppStore.getState().meetingPage?.status).toBe('ready');
     await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [meetingId]);
 
-    await useAppStore.getState().loadMeetingPage({ meetingId, now: NOW });
+    await useAppStore.getState().loadMeetingPage({ meetingId });
 
     expect(useAppStore.getState().meetingPage).toEqual({ status: 'deleted', meetingId });
   });
@@ -251,132 +240,10 @@ describe('the meetings slice', () => {
 
     const result = await useAppStore
       .getState()
-      .setMeetingKept({ meetingId, isKept: true, now: NOW });
+      .addMeetingNote({ workspaceId, meetingId, text: 'Late note', now: NOW });
 
     expect(result.isOk).toBe(false);
     expect(useAppStore.getState().meetingPage).toEqual({ status: 'deleted', meetingId });
-  });
-
-  it('sweeps what is past 90 days, warns a week before and spares what the person keeps', async () => {
-    const old = await openedMeetingId();
-    await seedTranscript({ meetingId: old, endedDaysAgo: 95 });
-    const soonEvent = eventOf({ uid: 'soon@northwind', start: NOW - 86 * DAY_MS });
-    const soon = await useAppStore.getState().viewMeetingOfEvent({ event: soonEvent, now: NOW });
-    const keptEvent = eventOf({ uid: 'kept@northwind', start: NOW - 200 * DAY_MS });
-    const kept = await useAppStore.getState().viewMeetingOfEvent({ event: keptEvent, now: NOW });
-    if (!soon.isOk || !kept.isOk) {
-      throw new Error('a meeting did not open');
-    }
-    await seedTranscript({ meetingId: soon.value.id, endedDaysAgo: 86 });
-    await seedTranscript({ meetingId: kept.value.id, endedDaysAgo: 300 });
-    await useAppStore
-      .getState()
-      .setMeetingKept({ meetingId: kept.value.id, isKept: true, now: NOW });
-
-    const result = await useAppStore.getState().runMeetingsSweep({ now: NOW });
-
-    expect(result.isOk && result.value).toBe(1);
-    expect(await readMeeting({ db: storySqlite(), meetingId: old })).toBeNull();
-    expect(await readMeeting({ db: storySqlite(), meetingId: soon.value.id })).not.toBeNull();
-    expect(await readMeeting({ db: storySqlite(), meetingId: kept.value.id })).not.toBeNull();
-    expect(useAppStore.getState().meetingsWarnings).toEqual([
-      { meetingId: soon.value.id, expiresAt: NOW - 86 * DAY_MS + 90 * DAY_MS },
-    ]);
-  });
-
-  describe('the week before delete', () => {
-    const soonMeetingId = async (): Promise<MeetingId> => {
-      const soonEvent = eventOf({ uid: 'soon@northwind', start: NOW - 86 * DAY_MS });
-      const soon = await useAppStore.getState().viewMeetingOfEvent({ event: soonEvent, now: NOW });
-      if (!soon.isOk) {
-        throw new Error('the meeting did not open');
-      }
-      await seedTranscript({ meetingId: soon.value.id, endedDaysAgo: 86 });
-      return soon.value.id;
-    };
-
-    const rowsOf = () =>
-      useAppStore
-        .getState()
-        .notifications.filter(
-          (notification) => notification.kind === 'meeting-transcript-expiring',
-        );
-
-    it('raises one Needs you row that opens the meeting, however many sweeps run', async () => {
-      const meetingId = await soonMeetingId();
-
-      await useAppStore.getState().runMeetingsSweep({ now: NOW });
-      await useAppStore.getState().runMeetingsSweep({ now: NOW + DAY_MS });
-
-      expect(rowsOf()).toHaveLength(1);
-      expect(rowsOf()[0]?.action).toEqual({ kind: 'open-meeting', meetingId });
-      expect(rowsOf()[0]?.severity).toBe('warning');
-      expect(rowsOf()[0]?.title).toContain('Harborline weekly sync');
-      expect(rowsOf()[0]?.body).toContain('Deleted on');
-    });
-
-    it('does not raise the row again after the person dismissed it', async () => {
-      await soonMeetingId();
-      await useAppStore.getState().runMeetingsSweep({ now: NOW });
-      const first = rowsOf()[0];
-      if (first === undefined) {
-        throw new Error('the row was not raised');
-      }
-      await useAppStore.getState().dismissNotification(first.id);
-
-      await useAppStore.getState().runMeetingsSweep({ now: NOW + DAY_MS });
-
-      expect(rowsOf()).toEqual([]);
-    });
-
-    it('takes the row away when the person keeps the transcript', async () => {
-      const meetingId = await soonMeetingId();
-      await useAppStore.getState().runMeetingsSweep({ now: NOW });
-      expect(rowsOf()).toHaveLength(1);
-
-      await useAppStore.getState().setMeetingKept({ meetingId, isKept: true, now: NOW });
-      await useAppStore.getState().runMeetingsSweep({ now: NOW });
-
-      expect(rowsOf()).toEqual([]);
-    });
-  });
-
-  it('shows the open page as deleted when the sweep removes it', async () => {
-    const meetingId = await openedMeetingId();
-    await seedTranscript({ meetingId, endedDaysAgo: 120 });
-
-    await useAppStore.getState().runMeetingsSweep({ now: NOW });
-
-    expect(useAppStore.getState().meetingPage).toEqual({ status: 'deleted', meetingId });
-  });
-
-  it('clears the keep before a sweep when the person turns Keep this transcript off', async () => {
-    const meetingId = await openedMeetingId();
-    await seedTranscript({ meetingId, endedDaysAgo: 120 });
-    await useAppStore.getState().setMeetingKept({ meetingId, isKept: true, now: NOW });
-    await useAppStore.getState().runMeetingsSweep({ now: NOW });
-    expect(await readMeeting({ db: storySqlite(), meetingId })).not.toBeNull();
-
-    await useAppStore.getState().setMeetingKept({ meetingId, isKept: false, now: NOW });
-    expect((await readMeeting({ db: storySqlite(), meetingId }))?.keepUntil).toBeNull();
-    await useAppStore.getState().runMeetingsSweep({ now: NOW });
-
-    expect(await readMeeting({ db: storySqlite(), meetingId })).toBeNull();
-  });
-
-  it('follows the retention setting and never sweeps a capture that is still running', async () => {
-    const meetingId = await openedMeetingId();
-    await seedTranscript({ meetingId, endedDaysAgo: 40, state: 'recording' });
-    await setSetting(storySqlite(), SETTING_MEETINGS_RETENTION_DAYS, '30');
-
-    await useAppStore.getState().runMeetingsSweep({ now: NOW });
-
-    expect(await readMeeting({ db: storySqlite(), meetingId })).not.toBeNull();
-
-    await storySqlite().execute("UPDATE meeting_captures SET state = 'stopped'");
-    await useAppStore.getState().runMeetingsSweep({ now: NOW });
-
-    expect(await readMeeting({ db: storySqlite(), meetingId })).toBeNull();
   });
 
   it('deletes every transcript and leaves a meeting that only holds notes', async () => {
@@ -390,7 +257,7 @@ describe('the meetings slice', () => {
       throw new Error('the meeting did not open');
     }
 
-    const result = await useAppStore.getState().deleteAllMeetingTranscripts({ now: NOW });
+    const result = await useAppStore.getState().deleteAllMeetingTranscripts();
 
     expect(result.isOk && result.value).toBe(1);
     expect(await readMeeting({ db: storySqlite(), meetingId: withText })).toBeNull();
@@ -407,7 +274,7 @@ describe('the meetings slice', () => {
     }
     await seedTranscript({ meetingId: done.value.id, endedDaysAgo: 2 });
 
-    const result = await useAppStore.getState().deleteAllMeetingTranscripts({ now: NOW });
+    const result = await useAppStore.getState().deleteAllMeetingTranscripts();
 
     expect(result.isOk && result.value).toBe(1);
     expect(await readMeeting({ db: storySqlite(), meetingId: live })).not.toBeNull();
@@ -443,7 +310,7 @@ describe('the meetings slice', () => {
       now: NOW,
     });
 
-    await useAppStore.getState().loadMeetings({ now: NOW });
+    await useAppStore.getState().loadMeetings();
 
     expect(useAppStore.getState().meetingsList?.map((state) => state.meeting.id)).toEqual([
       newer.value.id,
@@ -461,9 +328,9 @@ describe('the meetings slice', () => {
       throw new Error('the meeting did not open');
     }
 
-    await useAppStore.getState().viewMeeting({ meetingId: first, now: NOW });
-    const late = useAppStore.getState().loadMeetingPage({ meetingId: first, now: NOW });
-    await useAppStore.getState().viewMeeting({ meetingId: second.value.id, now: NOW });
+    await useAppStore.getState().viewMeeting({ meetingId: first });
+    const late = useAppStore.getState().loadMeetingPage({ meetingId: first });
+    await useAppStore.getState().viewMeeting({ meetingId: second.value.id });
     await late;
 
     expect(useAppStore.getState().meetingPage?.meetingId).toBe(second.value.id);

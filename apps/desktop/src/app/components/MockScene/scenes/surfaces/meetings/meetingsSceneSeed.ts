@@ -19,8 +19,6 @@ type MeetingRow = {
   readonly title_snapshot: string;
   readonly start_at: number;
   readonly end_at: number;
-  readonly ask_can_read: number;
-  readonly keep_until: number | null;
   readonly created_at: number;
   readonly updated_at: number;
 };
@@ -30,10 +28,9 @@ type MeetingParams = {
   readonly title: string;
   readonly startAt: string;
   readonly minutes: number;
-  readonly canAskRead: boolean;
 };
 
-const meetingOf = ({ id, title, startAt, minutes, canAskRead }: MeetingParams): MeetingRow => {
+const meetingOf = ({ id, title, startAt, minutes }: MeetingParams): MeetingRow => {
   const start = CLOCK.ms({ at: startAt });
   return {
     id,
@@ -43,8 +40,6 @@ const meetingOf = ({ id, title, startAt, minutes, canAskRead }: MeetingParams): 
     title_snapshot: title,
     start_at: start,
     end_at: start + minutes * MINUTE_MS,
-    ask_can_read: canAskRead ? 1 : 0,
-    keep_until: null,
     created_at: start,
     updated_at: start,
   };
@@ -56,21 +51,18 @@ const MEETINGS: ReadonlyArray<MeetingRow> = [
     title: 'Northwind sync: payments-api rollout',
     startAt: '2026-11-27T09:30:00.000Z',
     minutes: 41,
-    canAskRead: true,
   }),
   meetingOf({
     id: CRIT_ID,
     title: 'Harborline design crit',
     startAt: '2026-11-26T14:00:00.000Z',
     minutes: 45,
-    canAskRead: false,
   }),
   meetingOf({
     id: ONBOARDING_ID,
     title: 'Acme onboarding',
     startAt: '2026-11-25T11:00:00.000Z',
     minutes: 30,
-    canAskRead: false,
   }),
 ];
 
@@ -78,7 +70,6 @@ type FactRow = {
   readonly meeting_id: string;
   readonly segment_count: number;
   readonly span_ms: number;
-  readonly text_end_at: number;
   readonly is_live: number;
 };
 
@@ -87,14 +78,12 @@ const FACTS: ReadonlyArray<FactRow> = [
     meeting_id: SYNC_ID,
     segment_count: 8,
     span_ms: 41 * MINUTE_MS,
-    text_end_at: CLOCK.ms({ at: '2026-11-27T10:11:00.000Z' }),
     is_live: 0,
   },
   {
     meeting_id: ONBOARDING_ID,
     segment_count: 3,
     span_ms: 28 * MINUTE_MS,
-    text_end_at: CLOCK.ms({ at: '2026-11-25T11:28:00.000Z' }),
     is_live: 0,
   },
 ];
@@ -218,7 +207,7 @@ const SPEAKERS: ReadonlyArray<SpeakerRow> = [
 const REPORT_ROW = {
   id: 'scene-report-sync',
   meeting_id: SYNC_ID,
-  provider: 'claude',
+  provider: 'anthropic',
   model: 'claude-sonnet-5-5',
   words_sent: 96,
   summary:
@@ -322,9 +311,6 @@ const NOTE_COUNTS: ReadonlyArray<NoteCountRow> = [
   { meeting_id: SYNC_ID, note_count: 2 },
   { meeting_id: CRIT_ID, note_count: 1 },
 ];
-
-export const SCENE_ANSWER =
-  'Dov Cascadia owns the cutover on Thursday, once the notify-relay migration is merged.';
 
 export const installMeetingsScene = (): void => {
   mockSceneIpc((command, payload) => {

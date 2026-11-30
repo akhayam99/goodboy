@@ -5,7 +5,6 @@ import { insertRow } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { deleteMeeting, ensureMeeting } from './meeting';
 import {
-  deleteMeetingIfExpired,
   deleteMeetingIfIdle,
   listMeetingIdsWithReport,
   listMeetingNoteCounts,
@@ -21,8 +20,6 @@ const STANDUP: Meeting = {
   titleSnapshot: 'Standup',
   startAt: 1000,
   endAt: 2000,
-  canAskRead: false,
-  keepUntil: null,
   createdAt: 10,
   updatedAt: 10,
 };
@@ -97,13 +94,13 @@ describe('meeting text queries', () => {
     await seedTranscript({ db });
 
     expect(await listMeetingTextFacts({ db })).toEqual([
-      { meetingId: STANDUP.id, segmentCount: 2, spanMs: 9000, textEndAt: 5000, isLive: false },
+      { meetingId: STANDUP.id, segmentCount: 2, spanMs: 9000, isLive: false },
     ]);
 
     await db.execute("UPDATE meeting_captures SET state = 'recording', ended_at = NULL");
 
     const live = await listMeetingTextFacts({ db });
-    expect(live[0]).toMatchObject({ isLive: true, textEndAt: 1000 });
+    expect(live[0]).toMatchObject({ isLive: true });
   });
 
   it('counts the notes of each meeting and names the meetings that hold a report', async () => {
@@ -186,95 +183,17 @@ describe('meeting text queries', () => {
     expect(await readMeetingTranscript({ db, meetingId: STANDUP.id })).toEqual([]);
   });
 
-  describe('deleting by a condition checked in the same statement', () => {
-    const DAY = 86_400_000;
-    const retentionMs = 90 * DAY;
-    const pastExpiry = 5000 + retentionMs;
+  it('deletes an idle transcript and spares one whose capture is live', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedTranscript({ db });
+    await db.execute("UPDATE meeting_captures SET state = 'paused'");
 
-    it('deletes an expired transcript and says it did', async () => {
-      const db = await makeMigratedTestDatabase();
-      await seedTranscript({ db });
+    expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(false);
+    expect(await listMeetingTextFacts({ db })).toHaveLength(1);
 
-      const isDeleted = await deleteMeetingIfExpired({
-        db,
-        meetingId: STANDUP.id,
-        now: pastExpiry,
-        retentionMs,
-      });
+    await db.execute("UPDATE meeting_captures SET state = 'stopped'");
 
-      expect(isDeleted).toBe(true);
-      expect(await listMeetingTextFacts({ db })).toEqual([]);
-    });
-
-    it('spares a meeting that was kept after the plan was made', async () => {
-      const db = await makeMigratedTestDatabase();
-      await seedTranscript({ db });
-      await db.execute('UPDATE meetings SET keep_until = ?', [pastExpiry + DAY]);
-
-      const isDeleted = await deleteMeetingIfExpired({
-        db,
-        meetingId: STANDUP.id,
-        now: pastExpiry,
-        retentionMs,
-      });
-
-      expect(isDeleted).toBe(false);
-      expect(await listMeetingTextFacts({ db })).toHaveLength(1);
-    });
-
-    it('spares a meeting that started a capture after the plan was made', async () => {
-      const db = await makeMigratedTestDatabase();
-      await seedTranscript({ db });
-      await insertRow({
-        db,
-        table: 'meeting_captures',
-        row: {
-          id: 'cap-2',
-          meeting_id: STANDUP.id,
-          state: 'recording',
-          started_at: pastExpiry,
-          created_at: pastExpiry,
-          updated_at: pastExpiry,
-        },
-      });
-
-      const isDeleted = await deleteMeetingIfExpired({
-        db,
-        meetingId: STANDUP.id,
-        now: pastExpiry,
-        retentionMs,
-      });
-
-      expect(isDeleted).toBe(false);
-      expect(await listMeetingTextFacts({ db })).toHaveLength(1);
-    });
-
-    it('spares a transcript that is not past its date yet', async () => {
-      const db = await makeMigratedTestDatabase();
-      await seedTranscript({ db });
-
-      const isDeleted = await deleteMeetingIfExpired({
-        db,
-        meetingId: STANDUP.id,
-        now: pastExpiry - 1,
-        retentionMs,
-      });
-
-      expect(isDeleted).toBe(false);
-    });
-
-    it('deletes an idle transcript and spares one whose capture is live', async () => {
-      const db = await makeMigratedTestDatabase();
-      await seedTranscript({ db });
-      await db.execute("UPDATE meeting_captures SET state = 'paused'");
-
-      expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(false);
-      expect(await listMeetingTextFacts({ db })).toHaveLength(1);
-
-      await db.execute("UPDATE meeting_captures SET state = 'stopped'");
-
-      expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(true);
-      expect(await listMeetingTextFacts({ db })).toEqual([]);
-    });
+    expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(true);
+    expect(await listMeetingTextFacts({ db })).toEqual([]);
   });
 });

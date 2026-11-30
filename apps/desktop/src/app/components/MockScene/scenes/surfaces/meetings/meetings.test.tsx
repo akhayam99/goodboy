@@ -15,7 +15,6 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { SCENE_ANSWER } from './meetingsSceneSeed';
 import { MEETINGS_SCENES } from './meetings';
 
 const WAIT = { timeout: 8_000 };
@@ -56,7 +55,6 @@ const mount = ({ id }: MountParams): void => {
 describe('the meeting scenes', () => {
   it('registers every scene for the capture', () => {
     expect(Object.keys(MEETINGS_SCENES).sort()).toEqual([
-      'meeting-ask',
       'meeting-notes',
       'meeting-report',
       'meeting-transcript',
@@ -93,7 +91,7 @@ describe('the meeting scenes', () => {
     expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
   });
 
-  it('puts the meeting page in the body of its page, with the side column after the content', async () => {
+  it('puts the meeting page in the body of its page, with its actions in the page head', async () => {
     mount({ id: 'meeting-transcript' });
 
     const page = await waitFor(() => {
@@ -103,26 +101,14 @@ describe('the meeting scenes', () => {
       return found ?? document.body;
     }, WAIT);
     expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
-    const side = page.querySelector('[data-meeting-side]');
-    expect(side?.parentElement?.firstElementChild).not.toBe(side);
-    expect(side?.parentElement?.lastElementChild).toBe(side);
-  });
-
-  it('reads the transcript first and keeps Ask as one quiet row after it', async () => {
-    mount({ id: 'meeting-transcript' });
-
-    await waitFor(() => {
-      expect(document.querySelector('[data-meeting-transcript]')).not.toBeNull();
-      expect(document.querySelector('[data-meeting-ask]')).not.toBeNull();
-    }, WAIT);
-    const transcript = document.querySelector('[data-meeting-transcript]');
-    const ask = document.querySelector('[data-meeting-ask]');
-    expect(
-      transcript?.compareDocumentPosition(ask ?? document.body) ===
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBe(true);
-    expect(ask?.querySelector('textarea')?.getAttribute('rows')).toBe('1');
-    expect(ask?.querySelector('h3')).toBeNull();
+    const actions = document.querySelector<HTMLElement>('[data-meeting-actions]');
+    expect(actions).not.toBeNull();
+    expect(page.contains(actions)).toBe(false);
+    within(actions ?? document.body).getByRole('button', { name: 'Copy as Markdown' });
+    within(actions ?? document.body).getByRole('button', { name: 'Prepare report' });
+    within(actions ?? document.body).getByRole('button', { name: 'Delete transcript' });
+    expect(document.querySelector('[data-meeting-side]')).toBeNull();
+    expect(document.querySelector('[data-meeting-ask]')).toBeNull();
   });
 
   it('opens a meeting on its notes', async () => {
@@ -154,13 +140,5 @@ describe('the meeting scenes', () => {
     screen.getByRole('heading', { name: 'Actions' });
     screen.getByText('Ship the payments-api rollout on Thursday morning.');
     screen.getByText('Confirm the ledger-core numbers');
-  });
-
-  it('asks a question on its own and shows the answer under it', async () => {
-    mount({ id: 'meeting-ask' });
-
-    const answer = await screen.findByRole('group', { name: 'Answer' }, WAIT);
-    expect(answer.textContent).toContain('Who owns the cutover?');
-    expect(answer.textContent).toContain(SCENE_ANSWER);
   });
 });

@@ -15,8 +15,6 @@ import {
   listMeetingsInRange,
   readMeeting,
   readMeetingByKey,
-  setMeetingCanAskRead,
-  setMeetingKeepUntil,
 } from './meeting';
 
 const SOURCE = brandId<CalendarSourceId>({ value: 'src-1' });
@@ -30,8 +28,6 @@ const STANDUP: Meeting = {
   titleSnapshot: 'Standup',
   startAt: 1000,
   endAt: 2000,
-  canAskRead: false,
-  keepUntil: null,
   createdAt: 10,
   updatedAt: 10,
 };
@@ -176,39 +172,6 @@ describe('meeting queries', () => {
     expect(
       (await listMeetingsInRange({ db, from: 1999, to: 5000 })).map((meeting) => meeting.id),
     ).toEqual(['mtg-standup']);
-  });
-
-  it('sets the Ask choice and the keep date on the meeting it names only', async () => {
-    const db = await makeMigratedTestDatabase();
-    await seedSources({ db });
-    await ensureMeeting({ db, meeting: STANDUP });
-
-    expect(
-      await setMeetingCanAskRead({
-        db,
-        meetingId: STANDUP.id,
-        canAskRead: true,
-        updatedAt: 30,
-      }),
-    ).toBe(true);
-    expect(
-      await setMeetingKeepUntil({ db, meetingId: STANDUP.id, keepUntil: 99, updatedAt: 40 }),
-    ).toBe(true);
-    expect(
-      await setMeetingCanAskRead({
-        db,
-        meetingId: brandId<MeetingId>({ value: 'missing' }),
-        canAskRead: true,
-        updatedAt: 30,
-      }),
-    ).toBe(false);
-
-    expect(await readMeeting({ db, meetingId: STANDUP.id })).toEqual({
-      ...STANDUP,
-      canAskRead: true,
-      keepUntil: 99,
-      updatedAt: 40,
-    });
   });
 
   it('keeps a meeting when its calendar source is disconnected and deletes it on request', async () => {

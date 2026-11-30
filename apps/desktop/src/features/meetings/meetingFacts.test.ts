@@ -16,11 +16,9 @@ import { meetingKeyOf } from './meetingKeyOf';
 import { meetingMarkdownOf } from './meetingMarkdownOf';
 import { meetingStateForEventOf } from './meetingStateForEventOf';
 import { meetingStateOf } from './meetingStateOf';
-import { DAY_MS } from './retentionOf';
 import { offsetLabelOf, speakerLabelOf, speakerNamesOf, wordCountOf } from './transcriptOf';
 
 const SOURCE = brandId<CalendarSourceId>({ value: 'src-northwind' });
-const NOW = 300 * DAY_MS;
 
 const MEETING: Meeting = {
   id: brandId<MeetingId>({ value: 'mtg-sync' }),
@@ -30,8 +28,6 @@ const MEETING: Meeting = {
   titleSnapshot: 'Harborline weekly sync',
   startAt: 5000,
   endAt: 9000,
-  canAskRead: false,
-  keepUntil: null,
   createdAt: 1,
   updatedAt: 1,
 };
@@ -109,14 +105,7 @@ describe('the meeting key', () => {
   });
 
   it('finds the state of an event by its key and not by its title', () => {
-    const state = meetingStateOf({
-      meeting: MEETING,
-      noteCount: 1,
-      fact: null,
-      hasReport: false,
-      retentionDays: 90,
-      now: NOW,
-    });
+    const state = meetingStateOf({ meeting: MEETING, noteCount: 1, fact: null, hasReport: false });
 
     expect(meetingStateForEventOf({ list: [state], event: EVENT })).toBe(state);
     expect(meetingStateForEventOf({ list: [state], event: { ...EVENT, start: 6000 } })).toBeNull();
@@ -125,7 +114,7 @@ describe('the meeting key', () => {
 });
 
 describe('the meeting state and its chips', () => {
-  it('counts notes, rounds the transcript up to a minute and names the day it goes', () => {
+  it('counts notes and rounds the transcript up to a minute', () => {
     const state = meetingStateOf({
       meeting: MEETING,
       noteCount: 2,
@@ -133,12 +122,9 @@ describe('the meeting state and its chips', () => {
         meetingId: MEETING.id,
         segmentCount: 3,
         spanMs: 61_000,
-        textEndAt: NOW,
         isLive: false,
       },
       hasReport: true,
-      retentionDays: 90,
-      now: NOW,
     });
 
     expect(state.transcriptMinutes).toBe(2);
@@ -146,13 +132,12 @@ describe('the meeting state and its chips', () => {
       'notes',
       'transcript',
       'report',
-      'expiry',
     ]);
     expect(meetingChipsOf({ state })[0]?.text).toBe('2 notes');
     expect(meetingChipsOf({ state })[1]?.text).toBe('Transcript 2 min');
   });
 
-  it('shows the live chip in red and no expiry while a capture runs', () => {
+  it('shows the live chip in red while a capture runs', () => {
     const state = meetingStateOf({
       meeting: MEETING,
       noteCount: 0,
@@ -160,37 +145,12 @@ describe('the meeting state and its chips', () => {
         meetingId: MEETING.id,
         segmentCount: 2,
         spanMs: 10_000,
-        textEndAt: NOW,
         isLive: true,
       },
       hasReport: false,
-      retentionDays: 90,
-      now: NOW,
     });
 
-    const chips = meetingChipsOf({ state });
-    expect(chips[0]).toMatchObject({ key: 'live', isLive: true });
-    expect(chips.some((chip) => chip.key === 'expiry')).toBe(false);
-  });
-
-  it('drops the expiry chip once the person keeps the transcript', () => {
-    const state = meetingStateOf({
-      meeting: { ...MEETING, keepUntil: Number.MAX_SAFE_INTEGER },
-      noteCount: 0,
-      fact: {
-        meetingId: MEETING.id,
-        segmentCount: 1,
-        spanMs: 1000,
-        textEndAt: NOW,
-        isLive: false,
-      },
-      hasReport: false,
-      retentionDays: 90,
-      now: NOW,
-    });
-
-    expect(state.isKept).toBe(true);
-    expect(meetingChipsOf({ state }).some((chip) => chip.key === 'expiry')).toBe(false);
+    expect(meetingChipsOf({ state })[0]).toMatchObject({ key: 'live', isLive: true });
   });
 });
 
