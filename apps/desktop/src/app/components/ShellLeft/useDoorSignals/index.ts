@@ -1,9 +1,5 @@
 import { useMemo } from 'react';
 import { useAppStore } from '../../../../store';
-import { selectPortRows } from '../../../../store/slices/monitoring/selectPortRows';
-import { monitoringSignal } from '../../../../features/monitoring/monitoringSignal';
-import { splitPortRows } from '../../../../features/monitoring/splitPortRows';
-import { workspacePortSet } from '../../../../features/monitoring/workspacePortSet';
 import { useChatActivity } from '../../../../features/workspace-chat/hooks/useChatActivity';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -17,11 +13,6 @@ type Params = Record<never, never>;
 const PROVIDER_CLOCK_MS = 60_000;
 
 export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSignal>> => {
-  const rows = useAppStore(selectPortRows);
-  const hasSnapshot = useAppStore((state) => state.monitorSnapshot !== null);
-  const scanned = useAppStore((state) => state.monitorScanned);
-  const pinned = useAppStore((state) => state.monitorPinned);
-  const hidden = useAppStore((state) => state.monitorHidden);
   const { runningCount, hasUnread } = useChatActivity();
   const taskNewCount = useAppStore((state) =>
     state.currentWorkspaceId === null
@@ -34,14 +25,8 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
   useToolChecks({ workspaceId: currentWorkspaceId });
   const connectionsAttention = useAppStore((state) => connectionsAttentionOf({ state, nowMs }));
 
-  return useMemo(() => {
-    const split = splitPortRows({
-      rows,
-      pinned,
-      hidden,
-      workspacePorts: workspacePortSet({ scanned }),
-    });
-    return {
+  return useMemo(
+    () => ({
       board: doorSignalOf({
         kind: 'board',
         count: attention.count,
@@ -56,20 +41,7 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
         kind: 'connections',
         reasons: connectionsAttention === null ? [] : [connectionsAttention],
       }),
-      monitoring: hasSnapshot
-        ? doorSignalOf({ kind: 'monitoring', ...monitoringSignal({ split }) })
-        : undefined,
-    };
-  }, [
-    attention,
-    taskNewCount,
-    runningCount,
-    hasUnread,
-    connectionsAttention,
-    rows,
-    hasSnapshot,
-    scanned,
-    pinned,
-    hidden,
-  ]);
+    }),
+    [attention, taskNewCount, runningCount, hasUnread, connectionsAttention],
+  );
 };

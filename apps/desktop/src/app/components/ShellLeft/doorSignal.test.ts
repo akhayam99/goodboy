@@ -106,40 +106,6 @@ describe('doorSignalOf', () => {
     expect(signal?.countText).toBe('1');
   });
 
-  it('says nothing for a monitoring row with no port in use and no pin down', () => {
-    expect(doorSignalOf({ kind: 'monitoring', inUse: 0, downPins: [] })).toBeUndefined();
-  });
-
-  it('counts the ports in use', () => {
-    expect(doorSignalOf({ kind: 'monitoring', inUse: 3, downPins: [] })).toEqual({
-      count: 3,
-      isWarning: false,
-      isUnread: false,
-      fact: '3 in use',
-      countText: '3',
-    });
-  });
-
-  it('prefers the warning over the count when a pinned port is down', () => {
-    expect(doorSignalOf({ kind: 'monitoring', inUse: 3, downPins: [9000] })).toEqual({
-      count: 3,
-      isWarning: true,
-      isUnread: false,
-      fact: 'pinned port :9000 is down',
-      countText: '3',
-    });
-    expect(doorSignalOf({ kind: 'monitoring', inUse: 0, downPins: [9000] })?.isWarning).toBe(true);
-    expect(
-      doorSignalOf({ kind: 'monitoring', inUse: 0, downPins: [9000] })?.countText,
-    ).toBeUndefined();
-  });
-
-  it('names every pinned port that is down', () => {
-    expect(doorSignalOf({ kind: 'monitoring', inUse: 0, downPins: [5173, 9000] })?.fact).toBe(
-      'pinned ports :5173, :9000 are down',
-    );
-  });
-
   it('says nothing for Connections while nothing needs fixing', () => {
     expect(doorSignalOf({ kind: 'connections', reasons: [] })).toBeUndefined();
   });
