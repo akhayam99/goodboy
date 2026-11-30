@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { EmptyLine, SectionHeader } from '@goodboy/ui';
 import { currentPlatform } from '../../../../shared/platform';
 import { NAMES } from '../../../../shared/utils/names';
@@ -10,10 +10,22 @@ const NO_CALENDAR = 'See your meetings next to your agents. Goodboy only reads y
 
 export const CalendarAccounts = () => {
   const sources = useAppStore((state) => state.calendarSources);
+  const [isLoaded, setIsLoaded] = useState(false);
   const hasMacSource = sources.some((source) => source.kind === 'eventkit');
 
   useEffect(() => {
-    void useAppStore.getState().loadCalendarSources();
+    let isLive = true;
+    void useAppStore
+      .getState()
+      .loadCalendarSources()
+      .then(() => {
+        if (isLive) {
+          setIsLoaded(true);
+        }
+      });
+    return () => {
+      isLive = false;
+    };
   }, []);
 
   return (
@@ -23,7 +35,7 @@ export const CalendarAccounts = () => {
       className="flex flex-col gap-3"
     >
       <SectionHeader label={NAMES.calendar} headingLevel={2} />
-      {sources.length === 0 ? <EmptyLine>{NO_CALENDAR}</EmptyLine> : null}
+      {isLoaded && sources.length === 0 ? <EmptyLine>{NO_CALENDAR}</EmptyLine> : null}
       {sources.map((source) => (
         <ConnectedCalendarSource key={source.id} source={source} />
       ))}

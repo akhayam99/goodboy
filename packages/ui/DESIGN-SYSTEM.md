@@ -700,7 +700,8 @@ and whose output must never resize, so only its rail reveals
 ([styling.md](../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
 The title band of every page is 48px: 8 above (`PANE_RHYTHM.headerInset`), a
 32px row (`headerRow`) and 8 below (`below.title`, the same for a section page). A
-meta line adds 16 (`headerMeta`), so a band is 40, 48 or 64 and a tab row or a
+meta line adds 16 (`headerMeta`), and so does a place page's description line
+(at least 16, `pane-description`), so a band is 40, 48, 64 or 80 and a tab row or a
 toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36 row, and its `badge` prop
 puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 wide
 plus its gutter and centred on every reading page; the Board, the diff and the

@@ -1,5 +1,5 @@
 import { ChevronRight } from '@goodboy/ui/icons';
-import { FOCUS_RING, ICON_SIZE, cn } from '@goodboy/ui';
+import { Button, ICON_SIZE } from '@goodboy/ui';
 import type { RailPlaceId } from '../navigation/destinations';
 import { placeMeaning } from '../navigation/placeMeaning';
 
@@ -12,21 +12,14 @@ type Props = GuideParams & {
 };
 
 export const PlaceMeaning = ({ place, onOpenGuide }: Props) => (
-  <p
+  <div
     data-place-meaning={place}
     className="flex min-w-0 flex-wrap items-center gap-x-2 text-meta text-muted-foreground"
   >
     <span className="min-w-0">{placeMeaning({ id: place })}</span>
-    <button
-      type="button"
-      onClick={() => onOpenGuide({ place })}
-      className={cn(
-        'flex items-center gap-1 rounded-sm text-meta text-muted-foreground underline decoration-border-soft underline-offset-3 hover:text-foreground hover:decoration-foreground',
-        FOCUS_RING,
-      )}
-    >
+    <Button variant="quiet" size="xs" onClick={() => onOpenGuide({ place })}>
       Read the guide
       <ChevronRight size={ICON_SIZE.row} aria-hidden />
-    </button>
-  </p>
+    </Button>
+  </div>
 );

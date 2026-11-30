@@ -1,5 +1,5 @@
 import { ArrowRight } from '@goodboy/ui/icons';
-import { FOCUS_RING, ICON_SIZE, cn } from '@goodboy/ui';
+import { Button, ICON_SIZE } from '@goodboy/ui';
 
 type Props = {
   readonly text: string;
@@ -8,21 +8,14 @@ type Props = {
 };
 
 export const SeeAlsoLine = ({ text, actionLabel, onAction }: Props) => (
-  <p
+  <div
     data-see-also=""
     className="flex min-w-0 flex-wrap items-center gap-x-2 text-meta text-muted-foreground"
   >
     <span className="min-w-0">{text}</span>
-    <button
-      type="button"
-      onClick={onAction}
-      className={cn(
-        'flex items-center gap-1 rounded-sm text-meta text-foreground underline decoration-border-soft underline-offset-3 hover:decoration-foreground',
-        FOCUS_RING,
-      )}
-    >
+    <Button variant="ghost" size="xs" onClick={onAction}>
       {actionLabel}
       <ArrowRight size={ICON_SIZE.row} aria-hidden />
-    </button>
-  </p>
+    </Button>
+  </div>
 );
