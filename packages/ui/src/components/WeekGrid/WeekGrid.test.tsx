@@ -205,6 +205,78 @@ describe('WeekGrid', () => {
     expect(title?.className).not.toContain('hidden');
   });
 
+  it('keeps a one hour block to one title line over a time that drops in a narrow lane', () => {
+    const hour: WeekGridDay = {
+      key: 'wed',
+      label: 'Wed 2 Dec',
+      weekday: 'Wed',
+      date: '2',
+      isToday: false,
+      isWeekend: false,
+      blocks: [
+        {
+          key: 'hour',
+          title: 'Acme onboarding with the payments api team',
+          startMinute: 600,
+          endMinute: 660,
+          timeLabel: '10:00',
+          color: 'var(--color-identity-2)',
+          ariaLabel: '10:00 Acme onboarding',
+        },
+        {
+          key: 'long',
+          title: 'Harborline design review with the whole team',
+          startMinute: 720,
+          endMinute: 840,
+          timeLabel: '12:00',
+          color: 'var(--color-identity-3)',
+          ariaLabel: '12:00 Harborline design review',
+        },
+      ],
+    };
+    const { container } = render(<WeekGrid {...PROPS} days={[hour]} />);
+
+    const spansOf = (key: string): ReadonlyArray<HTMLElement> => [
+      ...(container
+        .querySelector<HTMLElement>(`[data-week-block="${key}"]`)
+        ?.querySelectorAll<HTMLElement>('span') ?? []),
+    ];
+    const titleOf = (key: string): HTMLElement | undefined =>
+      spansOf(key).find(
+        (span) => span.textContent?.includes('with the') === true && span.children.length === 0,
+      );
+    const timeOf = (key: string, label: string): HTMLElement | undefined =>
+      spansOf(key).find((span) => span.textContent === label && span.children.length === 0);
+    expect(titleOf('hour')?.className).toContain('truncate');
+    expect(titleOf('hour')?.className).not.toContain('line-clamp-2');
+    expect(titleOf('long')?.className).toContain('line-clamp-2');
+    expect(timeOf('hour', '10:00')?.className).toContain('@max-[60px]:hidden');
+    expect(timeOf('long', '12:00')?.className).toContain('@max-[60px]:hidden');
+  });
+
+  it('sits the chip at the top of the overlap, level with the first block', () => {
+    const { container } = render(<WeekGrid {...PROPS} width={560} onMore={vi.fn()} />);
+
+    const chip = container.querySelector<HTMLElement>('[data-week-more]');
+    const first = container.querySelector<HTMLElement>('[data-week-block="sync-a"]');
+    expect(chip?.style.top).toBe(first?.style.top);
+  });
+
+  it('hides the hour label that the now label sits on', () => {
+    const { container } = render(<WeekGrid {...PROPS} nowMinute={605} nowLabel="10:05" />);
+
+    const gutter = container.querySelector<HTMLElement>(
+      '[data-week-grid] .grid > .relative[aria-hidden="true"]',
+    );
+    if (gutter === null) {
+      throw new Error('no gutter');
+    }
+    expect(within(gutter).getByText('10:05')).toBeTruthy();
+    expect(within(gutter).queryByText('10:00')).toBeNull();
+    expect(within(gutter).getByText('09:00')).toBeTruthy();
+    expect(within(gutter).getByText('11:00')).toBeTruthy();
+  });
+
   it('folds the blocks past two lanes into a chip that reports them', () => {
     const onMore = vi.fn();
     render(<WeekGrid {...PROPS} width={560} onMore={onMore} />);

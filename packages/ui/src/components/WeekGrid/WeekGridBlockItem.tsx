@@ -3,6 +3,7 @@ import { cn } from '../../cn';
 import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { SelectableRow } from '../SelectableRow';
 import { StatusDot } from '../StatusDot';
+import { blockDensityOf } from './blockDensityOf';
 import type { PlacedBlock } from './blockLayoutOf';
 import type { WeekGridBlock, WeekGridSelectParams } from './types';
 
@@ -17,10 +18,10 @@ type Props = {
 
 const MARKS_CLASSES = 'flex shrink-0 items-center @max-[60px]:hidden';
 const DOT_CLASSES = '@max-[72px]:hidden';
-const TIME_CLASSES = 'shrink-0 tabular-nums text-faint-foreground @max-[104px]:hidden';
+const ROW_TIME_CLASSES = 'shrink-0 tabular-nums text-faint-foreground @max-[104px]:hidden';
+const STACK_TIME_CLASSES = 'truncate tabular-nums text-faint-foreground @max-[60px]:hidden';
 
 const HOUR_MINUTES = 60;
-const ONE_LINE_PX = 34;
 
 const BLOCK_CLASSES =
   'h-full w-full min-w-0 gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip @max-[72px]:px-1';
@@ -39,7 +40,8 @@ export const WeekGridBlockItem = ({
     ((block.endMinute - block.startMinute) / HOUR_MINUTES) * CAL_HOUR_PX - 1,
     CAL_BLOCK_MIN_PX,
   );
-  const isOneLine = height < ONE_LINE_PX;
+  const density = blockDensityOf({ heightPx: height });
+  const isOneLine = density === 'row';
   const isQuiet = block.isQuiet === true;
   const look = cn(
     BLOCK_CLASSES,
@@ -56,7 +58,7 @@ export const WeekGridBlockItem = ({
         <StatusDot tone="neutral" color={block.color} size="sm" />
       </span>
       <span className="min-w-0 flex-1 truncate">{block.title}</span>
-      <span className={TIME_CLASSES}>{block.timeLabel}</span>
+      <span className={ROW_TIME_CLASSES}>{block.timeLabel}</span>
       {marks === null ? null : (
         <span data-week-block-marks="" className={MARKS_CLASSES}>
           {marks}
@@ -69,10 +71,12 @@ export const WeekGridBlockItem = ({
         <span className={cn('flex h-4 shrink-0 items-center', DOT_CLASSES)}>
           <StatusDot tone="neutral" color={block.color} size="sm" />
         </span>
-        <span className="line-clamp-2 min-w-0">{block.title}</span>
+        <span className={cn('min-w-0', density === 'tall' ? 'line-clamp-2' : 'truncate')}>
+          {block.title}
+        </span>
       </span>
       <span className="flex min-w-0 items-center justify-between gap-1">
-        <span className="truncate tabular-nums text-faint-foreground">{block.timeLabel}</span>
+        <span className={STACK_TIME_CLASSES}>{block.timeLabel}</span>
         {marks === null ? null : (
           <span data-week-block-marks="" className={MARKS_CLASSES}>
             {marks}

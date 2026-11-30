@@ -16,7 +16,7 @@ The grid fills the page and loses days before it loses width. From 724px of page
 
 The page counts, not the window, so an open Terminal or Browser beside it changes the grid too. When five days leave out a weekend that has meetings, the head says how many, and opens Saturday.
 
-Meetings that overlap sit side by side in equal lanes, each with its title first. Two fit in Week and four in Day, never narrower than 56px. What does not fit folds into **+N**, which lists them. Today is marked by its date and the now line, not by a tint.
+Meetings that overlap sit side by side in equal lanes, each with its title first. Two fit in Week and four in Day, never narrower than 76px. A short meeting keeps its title and time on one line, and a narrow lane shows the title alone. What does not fit folds into **+N**, which sits at the top of the overlap and lists them. Today is marked by its date and the now line, not by a tint.
 
 The page never shows an empty grid for a calendar it cannot read. While the first answer is on its way, it says Reading your calendar.
 

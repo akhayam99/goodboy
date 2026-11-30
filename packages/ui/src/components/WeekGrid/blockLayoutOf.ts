@@ -75,7 +75,7 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockL
       more.push({
         key: `more-${first.key}`,
         keys: hidden.map((member) => member.key),
-        startMinute: Math.min(...hidden.map((member) => member.startMinute)),
+        startMinute: cluster.startMinute,
         left: columnWidth - PAD_PX - CAL_MORE_PX,
       });
     }

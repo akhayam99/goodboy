@@ -4,7 +4,7 @@ export const CAL_GUTTER_PX = 52;
 
 export const CAL_COL_MIN_PX = 112;
 
-export const CAL_LANE_MIN_PX = 56;
+export const CAL_LANE_MIN_PX = 76;
 
 export const CAL_BLOCK_MIN_PX = 22;
 
