@@ -2029,14 +2029,14 @@
         {
           "id": "keeping-and-deleting",
           "title": "Keeping and deleting",
-          "copy": "Transcripts and reports are deleted 90 days after the call.",
+          "copy": "A transcript stays until you delete it, on its meeting or with Delete all transcripts in Settings.",
           "image": null,
           "isNew": false
         },
         {
           "id": "settings",
           "title": "Settings",
-          "copy": "Settings has a Meetings group for how long transcripts stay.",
+          "copy": "Settings has a Meetings group with two rows: the speech model and your transcripts.",
           "image": null,
           "isNew": false
         }
