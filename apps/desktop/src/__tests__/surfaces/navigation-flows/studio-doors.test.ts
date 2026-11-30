@@ -13,7 +13,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { ALL_ROWS, STUDIO_KINDS } from './allRows';
 
 const STUDIO_TOKEN = /^studio:(\w+)$/;
-const PALETTE_DOOR_KINDS: ReadonlyArray<string> = ['guide'];
 
 describe('every studio has a door you can see', () => {
   it('lists the studio kinds of the navigation slice', () => {
@@ -35,14 +34,13 @@ describe('every studio has a door you can see', () => {
     const rows = ALL_ROWS;
     const withoutVisibleDoor = STUDIO_KINDS.filter(
       (kind) =>
-        !PALETTE_DOOR_KINDS.includes(kind) &&
         !rows.some((row) => row.door === 'visible' && row.covers.includes(`studio:${kind}`)),
     );
 
     expect(withoutVisibleDoor).toEqual([]);
   });
 
-  it('opens What is new from the rail mark and the palette', () => {
+  it('opens What is new from the Help menu and the palette', () => {
     const changelogDoors = ALL_ROWS.filter((row) => row.covers.includes('studio:changelog')).map(
       (row) => row.door,
     );
@@ -51,15 +49,12 @@ describe('every studio has a door you can see', () => {
     expect(changelogDoors).toContain('palette');
   });
 
-  it('leaves the Guide to the palette, not to a mark in the rail', () => {
+  it('opens the Guide from the Help menu and the palette', () => {
     const rows = ALL_ROWS;
-    const rowsOf = (kind: string) => rows.filter((row) => row.covers.includes(`studio:${kind}`));
+    const doors = rows.filter((row) => row.covers.includes('studio:guide')).map((row) => row.door);
 
-    PALETTE_DOOR_KINDS.forEach((kind) => {
-      expect(rowsOf(kind).length).toBeGreaterThan(0);
-      expect(rowsOf(kind).filter((row) => row.door === 'visible')).toEqual([]);
-      expect(rowsOf(kind).filter((row) => row.door === 'palette').length).toBeGreaterThan(0);
-    });
+    expect(doors).toContain('visible');
+    expect(doors).toContain('palette');
     expect(rows.filter((row) => /goodboy line/i.test(row.name))).toEqual([]);
   });
 });

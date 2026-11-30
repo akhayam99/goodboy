@@ -31,17 +31,52 @@ export type DestinationHome = 'column' | 'rail' | 'menu' | 'topBar' | 'foot';
 
 export type DestinationScope = 'app' | 'workspace' | 'session';
 
-export type Destination = {
+export type DestinationGroup = 'daily' | 'reference' | 'setup';
+
+type PlaceFields = {
+  readonly group: DestinationGroup;
+  readonly meaning: string;
+};
+
+type DestinationBase = {
   readonly id: DestinationId;
   readonly label: string;
   readonly icon: IconGlyph;
   readonly menuId?: string;
-  readonly home: DestinationHome;
   readonly scope: DestinationScope;
   readonly aliases: ReadonlyArray<string>;
   readonly shortcutId?: ShortcutId;
-  readonly isReference?: boolean;
 };
+
+export type PlacedDestination = DestinationBase &
+  PlaceFields & { readonly home: 'column' | 'foot' };
+
+type LooseDestination = DestinationBase &
+  Partial<PlaceFields> & { readonly home: Exclude<DestinationHome, 'column' | 'foot'> };
+
+export type Destination = PlacedDestination | LooseDestination;
+
+export type RailPlaceId = DestinationId | 'help';
+
+export const RAIL_ORDER = [
+  'home',
+  'board',
+  'inbox',
+  'chat',
+  'calendar',
+  'workflows',
+  'impact',
+  'connections',
+  'settings',
+  'help',
+] as const satisfies ReadonlyArray<RailPlaceId>;
+
+export const HELP_PLACE = {
+  id: 'help',
+  label: NAMES.help,
+  group: 'setup',
+  meaning: "Guide, what's new, shortcuts, report a bug.",
+} as const satisfies PlaceFields & { readonly id: 'help'; readonly label: string };
 
 export const DESTINATIONS: ReadonlyArray<Destination> = [
   {
@@ -51,6 +86,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: ['Go to Home', 'Dashboard'],
+    group: 'daily',
+    meaning: 'What waits for you today, what runs, what is left.',
   },
   {
     id: 'board',
@@ -61,6 +98,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Sessions', 'Back to board'],
     shortcutId: 'session.board',
+    group: 'daily',
+    meaning: 'Every session of this workspace, by stage.',
   },
   {
     id: 'inbox',
@@ -70,6 +109,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: formerNamesOf(NAMES.tasks),
+    group: 'daily',
+    meaning: 'What your tools send you: issues, pull requests, errors, threads.',
   },
   {
     id: 'workflows',
@@ -79,6 +120,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: [],
+    group: 'reference',
+    meaning: 'How agents work: recipes, and what every run starts with.',
   },
   {
     id: 'chat',
@@ -88,6 +131,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: [],
+    group: 'daily',
+    meaning: 'Ask about the workspace without starting a session.',
   },
   {
     id: 'calendar',
@@ -97,6 +142,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: ['Meetings'],
+    group: 'daily',
+    meaning: 'Your time: meetings, notes and your own list.',
   },
   {
     id: 'yourList',
@@ -114,6 +161,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: [NAMES.providers, NAMES.integrations, 'Connect', ...formerNamesOf(NAMES.accounts)],
+    group: 'setup',
+    meaning: 'Agents, calendar and tools you connected.',
   },
   {
     id: 'impact',
@@ -123,7 +172,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'column',
     scope: 'workspace',
     aliases: [],
-    isReference: true,
+    group: 'reference',
+    meaning: 'What got done, and what it cost.',
   },
   {
     id: 'monitoring',
@@ -133,7 +183,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'menu',
     scope: 'workspace',
     aliases: ['Go to Ports', ...formerNamesOf(NAMES.ports), 'Go to Monitoring'],
-    isReference: true,
+    group: 'reference',
+    meaning: 'Ports your sessions are listening on.',
   },
   {
     id: 'notifications',
@@ -153,6 +204,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Go to Terminal', 'Terminals', 'Show or hide Terminal'],
     shortcutId: 'terminal.studio',
+    meaning: 'A shell on this branch or workspace.',
   },
   {
     id: 'browser',
@@ -162,6 +214,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'rail',
     scope: 'workspace',
     aliases: ['Go to Browser'],
+    meaning: 'A page you keep open next to your work.',
   },
   {
     id: 'settings',
@@ -172,6 +225,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'app',
     aliases: ['Open settings'],
     shortcutId: 'settings.open',
+    group: 'setup',
+    meaning: 'How Goodboy behaves on this Mac and in this workspace.',
   },
   {
     id: 'guide',
@@ -181,6 +236,8 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'foot',
     scope: 'app',
     aliases: [],
+    group: 'setup',
+    meaning: 'How each place works, and how to use it.',
   },
   {
     id: 'whatsNew',
@@ -190,5 +247,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     home: 'foot',
     scope: 'app',
     aliases: formerNamesOf(NAMES.whatsNew),
+    group: 'setup',
+    meaning: 'What changed in each release.',
   },
 ];

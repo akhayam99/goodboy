@@ -9,8 +9,8 @@ One sheet files every bug. `ReportSheetHost`
 window, centred, with no overlay, so the page stays live. Opening it reads the screen
 you are on before anything moves, so Settings stays open under it.
 
-Doors: ⌘I from anywhere; Report in the rail foot
-(`app/components/ShellLeft/ReportBugButton.tsx`); Report a bug in the palette (also
+Doors: ⌘I from anywhere; Report a bug in the Help menu at the rail foot
+(`app/components/ShellLeft/HelpMenu.tsx`); Report a bug in the palette (also
 answering bug, issue, feedback, crash and broken); **Help > Report a Bug** in the
 macOS menu bar (`app_menu.rs` emits `goodboy://menu` with `report.open`, replayed by
 `useMenuCommands`); Report this error on a warning or error notification, which

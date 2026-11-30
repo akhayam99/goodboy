@@ -227,7 +227,7 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
 
-- **Places rail**: Move between Board, Tasks, Workflows, Chat, Calendar, Connect and Impact from the places rail on the left.
+- **Places rail**: Move between your places from the rail on the left, in three groups: every day, reference and set up.
 - **Go anywhere**: Reach any screen without the mouse.
 - **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you are looking at.
 - **Search**: Find a message, a plan, a decision, an issue or a branch with ⌘F.

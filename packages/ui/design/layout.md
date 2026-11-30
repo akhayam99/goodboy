@@ -13,10 +13,10 @@ are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → S
 or 44px with icons and tooltips in a window under 1100px. The rail pads its
 top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
 gutter `DrawerColumn` keeps under the content sheet plus one rail edge, so the
-last tile ends 4px above the sheet's bottom edge. The brand mark at the foot fills one rail tile
-(`SHELL_RAIL_TILE`, the size of an item's button), so its glyph lines up with
-the icons above it. `ShellRailItem`
-keeps the full accessible name when a shorter word is shown. The rail never
+last tile ends 4px above the sheet's bottom edge. The brand mark at the foot is the
+glyph of the Help item, so it lines up with the icons above it. `ShellRailItem`
+keeps the full accessible name when a shorter word is shown, and shows its
+`tooltip` in the wide form when it has one. The rail never
 folds, never resizes and saves no width. `App.tsx` supplies neither a top bar
 fold toggle nor a peek overlay.
 
