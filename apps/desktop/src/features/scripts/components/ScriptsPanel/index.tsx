@@ -28,7 +28,9 @@ import { useScriptKeys } from '../../hooks/useScriptKeys';
 import { useScriptLive } from '../../hooks/useScriptLive';
 import { useServiceStarts } from '../../hooks/useServiceStarts';
 import { useSessionScripts } from '../../hooks/useSessionScripts';
-import { useToolScope } from '../../../session/components/SessionTools/useToolScope';
+import { runningScriptCountOf } from './runningScriptCountOf';
+import { activeScriptGroupOf } from './activeScriptGroupOf';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 import { isScriptOpenIn } from '../../isScriptOpenIn';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { openScriptInTerminal } from '../../openScriptInTerminal';
@@ -126,21 +128,14 @@ export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
     0,
   );
   const live = useScriptLive({ runs });
-  const runningCount = useMemo(
-    () => Object.values(runs ?? {}).filter((record) => record.status === 'pending').length,
-    [runs],
-  );
+  const runningCount = useMemo(() => runningScriptCountOf({ runs }), [runs]);
   const now = useNow(runningCount > 0 ? 1_000 : 30_000);
   const unmounted = useMemo(
     () => unmountedScriptsOf({ groups, saved, projects: workspaceProjects }),
     [groups, saved, workspaceProjects],
   );
   const { pins, isPinned, togglePinId, togglePin } = useScriptPinActions({ groups });
-  const activeGroup =
-    groups.find((group) => group.projectId === scopedProjectId) ??
-    groups.find((group) => group.projectId === activeProjectId) ??
-    groups[0] ??
-    null;
+  const activeGroup = activeScriptGroupOf({ groups, scopedProjectId, activeProjectId });
 
   useEffect(() => {
     void loadScripts(workspaceId);

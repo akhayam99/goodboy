@@ -27,7 +27,7 @@ import { TerminalTabStrip } from '../TerminalStudio/TerminalTabStrip';
 import { TerminalCommandSuggestion } from './TerminalCommandSuggestion';
 import { TerminalScopePicker } from './TerminalScopePicker';
 import { useWorktreeTabs } from './useWorktreeTabs';
-import { useToolScope } from '../../../session/components/SessionTools/useToolScope';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

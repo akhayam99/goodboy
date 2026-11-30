@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
-import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
-import { useAppStore } from '../../../../../store';
-import { selectSessionById } from '../../../../../store/slices/sessions/selectSessionById';
+import { sessionTitle } from '../../utils/sessionTitle';
+import { useAppStore } from '../../../store';
+import { selectSessionById } from '../../../store/slices/sessions/selectSessionById';
 
 type Params = {
   readonly sessionId: SessionId | null;

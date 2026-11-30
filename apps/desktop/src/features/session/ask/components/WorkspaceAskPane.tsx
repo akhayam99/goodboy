@@ -5,7 +5,7 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
-import { useToolScope } from '../../components/SessionTools/useToolScope';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 import { askInWorkspaceChat } from '../askInWorkspaceChat';
 
 type Props = {

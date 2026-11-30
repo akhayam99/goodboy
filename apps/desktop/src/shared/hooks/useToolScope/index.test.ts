@@ -1,24 +1,26 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(() => new Promise<never>(() => undefined)),
-}));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
 
 import { renderHook } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../../store/storyHarness';
+} from '../../../store/storyHarness';
 import { useToolScope } from '.';
 
-const WORKSPACE = 'ws-harborline' as WorkspaceId;
-const SESSION = 'session-ledger-core' as SessionId;
+const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-harborline' });
+const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
 
 let useAppStore: StoryStore;
 
@@ -47,7 +49,8 @@ describe('useToolScope', () => {
   });
 
   it('falls back to the workspace when the session is gone', () => {
-    const { result } = renderHook(() => useToolScope({ sessionId: 'session-gone' as SessionId }));
+    const gone = brandId<SessionId>({ value: 'session-gone' });
+    const { result } = renderHook(() => useToolScope({ sessionId: gone }));
     expect(result.current).toBe('Harborline');
   });
 });

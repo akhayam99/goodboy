@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  AskThread,
-  Chat,
-  ChatId,
-  ChatMessageId,
-  IsoDateTime,
-  SessionId,
-  WorkspaceId,
+import {
+  brandId,
+  type AskThread,
+  type Chat,
+  type ChatId,
+  type ChatMessage,
+  type ChatMessageId,
+  type IsoDateTime,
+  type SessionId,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { insertAskThread, listAskThreads } from './ask-thread';
@@ -121,12 +123,13 @@ describe('ask threads', () => {
       db,
       thread: thread({ lastActivityAt: TUESDAY, createdAt: TUESDAY }),
     });
-    const asked = {
-      id: 'm-1' as ChatMessageId,
-      chatId: 'ask-1' as ChatId,
-      role: 'user' as const,
+    const askId = brandId<ChatId>({ value: 'ask-1' });
+    const asked: ChatMessage = {
+      id: brandId<ChatMessageId>({ value: 'm-1' }),
+      chatId: askId,
+      role: 'user',
       content: 'What needs me?',
-      status: 'done' as const,
+      status: 'done',
       reads: [],
       error: null,
       provider: null,
@@ -141,7 +144,7 @@ describe('ask threads', () => {
       db,
       message: {
         ...asked,
-        id: 'm-2' as ChatMessageId,
+        id: brandId<ChatMessageId>({ value: 'm-2' }),
         role: 'assistant',
         content: 'The webhook retry review waits for you.',
         provider: 'anthropic',
@@ -157,9 +160,10 @@ describe('ask threads', () => {
       ['chat-consent', 0],
     ]);
     expect(second).toEqual(first);
-    expect(
-      (await listChatMessages({ db, chatId: 'ask-1' as ChatId })).map((entry) => entry.content),
-    ).toEqual(['What needs me?', 'The webhook retry review waits for you.']);
+    expect((await listChatMessages({ db, chatId: askId })).map((entry) => entry.content)).toEqual([
+      'What needs me?',
+      'The webhook retry review waits for you.',
+    ]);
     expect((await listAskThreads({ db, sessionId: SESSION })).map((entry) => entry.id)).toEqual([
       'ask-1',
     ]);

@@ -5,7 +5,7 @@ import { DrawerFrame, EmptyLine, ICON_SIZE, IconButton, SkeletonRow } from '@goo
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { useToolScope } from '../../../session/components/SessionTools/useToolScope';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 import { useScriptPins } from '../../hooks/useScriptPins';
 import { runWorkspaceScript } from '../../runWorkspaceScript';
 import { workspaceScriptsOf } from '../../workspaceScriptsOf';

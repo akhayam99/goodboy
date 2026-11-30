@@ -22,7 +22,7 @@ import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
 import { BrowserPickNote } from './BrowserPickNote';
 import { BrowserSendLine } from './BrowserSendLine';
 import { BrowserView } from './BrowserView';
-import { useToolScope } from '../../../session/components/SessionTools/useToolScope';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 
 type Props = {
   readonly sessionId: SessionId;

@@ -23,7 +23,7 @@ import { AskTurn } from '../AskDrawer/AskTurn';
 import { AskEarlierMenu } from './AskEarlierMenu';
 import { AskFoldedTurn } from './AskFoldedTurn';
 import { AskStarters } from './AskStarters';
-import { useToolScope } from '../../../components/SessionTools/useToolScope';
+import { useToolScope } from '../../../../../shared/hooks/useToolScope';
 
 type Props = {
   readonly session: Session;
