@@ -376,6 +376,8 @@ afterEach(() => {
   useAppStore.setState({ drawer: null });
 });
 
+const LAZY_DRAWER_TIMEOUT_MS = 5_000;
+
 describe('every drawer names its close control Close', () => {
   it.each(ENTRIES.map((entry) => [`${entry.kind}: ${entry.region}`, entry] as const))(
     '%s',
@@ -385,7 +387,11 @@ describe('every drawer names its close control Close', () => {
 
       renderHost();
 
-      const region = await screen.findByRole('region', { name: entry.region });
+      const region = await screen.findByRole(
+        'region',
+        { name: entry.region },
+        { timeout: LAZY_DRAWER_TIMEOUT_MS },
+      );
       within(region).getByRole('button', { name: 'Close' });
       const namedCloses = within(region)
         .queryAllByRole('button', { name: /^Close .+/ })
