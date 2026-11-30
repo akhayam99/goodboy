@@ -71,8 +71,27 @@ const AREAS = [
   [
     'calendar',
     'Calendar and reminders',
-    ['Your day and your week', 'Before a call', 'The call chip', 'Reminders'],
+    ['Your day and your week', 'Before a call', 'The call chip'],
   ],
+  [
+    'meetings',
+    'Meetings',
+    [
+      'The Meetings page',
+      'The meeting page',
+      'Notes',
+      'Transcript',
+      'Copy and delete',
+      'Settings',
+    ],
+  ],
+  ['meeting-report', 'Meeting report', ['Prepare report', 'Long calls', 'When it fails', 'Actions']],
+  [
+    'transcription',
+    'Transcription',
+    ['The speech model', 'The speech engine', 'What it writes', 'Where it works'],
+  ],
+  ['capture', 'Capture and Your list', ['The pen', 'Your list', 'Reminders']],
   ['support', 'Support Goodboy', ['Report a bug']],
   [
     'keyboard',

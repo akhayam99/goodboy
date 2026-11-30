@@ -128,6 +128,20 @@ const STUDIO_BLOBS: ReadonlyArray<StudioBlob> = [
     stored: null,
     expected: null,
   },
+  {
+    name: 'studio your list, saved as the place behind it',
+    kind: 'yourList',
+    blob: blobOf({ place: SESSION_PLACE }),
+    stored: null,
+    expected: null,
+  },
+  {
+    name: 'studio meetings, saved as the place behind it',
+    kind: 'calendarMeeting',
+    blob: blobOf({ place: SESSION_PLACE }),
+    stored: null,
+    expected: null,
+  },
 ];
 
 const FOLDED_DRAWER_LENSES: ReadonlyMap<string, string | null> = new Map<string, string | null>([

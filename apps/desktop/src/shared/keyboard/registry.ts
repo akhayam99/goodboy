@@ -3,7 +3,8 @@ import { currentPlatform } from '../platform';
 import { NAMES } from '../utils/names';
 import { BROWSER_SHORTCUTS } from './browserShortcuts';
 import { codeGlyph } from './codeGlyph';
-import { LIST_SHORTCUTS } from './listShortcuts';
+import { PAGE_SHORTCUTS } from './pageShortcuts';
+import type { ShortcutScope } from './shortcutScopes';
 import { WINDOW_SHORTCUTS } from './windowShortcuts';
 import { overrideState } from './overrides/overrideState';
 
@@ -20,29 +21,6 @@ export type ShortcutGroup =
   | 'review'
   | 'diff'
   | 'window';
-
-export type ShortcutScope =
-  | 'list'
-  | 'selection'
-  | 'review'
-  | 'commits'
-  | 'pullRequest'
-  | 'diff'
-  | 'terminal'
-  | 'composer'
-  | 'ask'
-  | 'chatPage'
-  | 'terminalPage'
-  | 'workspaces'
-  | 'find'
-  | 'overview'
-  | 'row'
-  | 'activityRow'
-  | 'scripts'
-  | 'workspace'
-  | 'codeSession'
-  | 'browser'
-  | 'overlay';
 
 export type ShortcutFamily = 'workspace-digit' | 'terminal-tab-digit';
 
@@ -602,7 +580,7 @@ export const SHORTCUTS = {
     scope: 'scripts',
   },
 
-  ...LIST_SHORTCUTS,
+  ...PAGE_SHORTCUTS,
 
   'selection.toggle': {
     combo: 'KeyX',

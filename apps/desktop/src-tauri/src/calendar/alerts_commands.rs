@@ -6,8 +6,9 @@ use tauri::{AppHandle, Emitter, State};
 
 use super::alerts::ArmedCall;
 use super::alerts_runner::CallAlerts;
-use super::alerts_window::{hide_chip, resize_chip, show_chip, CHIP_LABEL};
+use super::alerts_window::{hide_chip, is_chip_wanted, resize_chip, show_chip, CHIP_LABEL};
 use super::error::CalendarError;
+use crate::meeting_recorder::Recorder;
 
 pub(crate) const CHIP_VIEW_EVENT: &str = "calendar-chip-view";
 pub(crate) const CHIP_ACTION_EVENT: &str = "calendar-chip-action";
@@ -47,6 +48,71 @@ pub(crate) enum ChipAction {
         #[serde(rename = "rowKey")]
         row_key: String,
     },
+    Transcribe,
+    ModelRetry,
+    ModelCancel,
+    CloseSaved,
+    #[serde(rename_all = "camelCase")]
+    Recorder {
+        op: RecorderOp,
+        meeting_key: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    StopAndDelete {
+        meeting_key: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    OpenMeeting {
+        meeting_key: String,
+    },
+    OpenSettings {
+        pane: String,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum RecorderOp {
+    Start,
+    Pause,
+    Resume,
+    Stop,
+}
+
+async fn run_recorder_op(
+    recorder: &Recorder,
+    op: RecorderOp,
+    meeting_key: String,
+) -> Result<(), CalendarError> {
+    let recorder = recorder.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let result = match op {
+            RecorderOp::Start => recorder.start(&meeting_key, true),
+            RecorderOp::Pause => recorder.pause(&meeting_key),
+            RecorderOp::Resume => recorder.resume(&meeting_key),
+            RecorderOp::Stop => recorder.stop(&meeting_key),
+        };
+        result
+            .map(|_| ())
+            .map_err(|error| CalendarError::Failed(error.to_string()))
+    })
+    .await
+    .map_err(|error| CalendarError::Failed(error.to_string()))?
+}
+
+async fn stop_and_delete(recorder: &Recorder, meeting_key: String) -> Result<(), CalendarError> {
+    let recorder = recorder.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        recorder
+            .stop(&meeting_key)
+            .map_err(|error| CalendarError::Failed(error.to_string()))?;
+        recorder
+            .discard(&meeting_key)
+            .map_err(|error| CalendarError::Failed(error.to_string()))?;
+        Ok(())
+    })
+    .await
+    .map_err(|error| CalendarError::Failed(error.to_string()))?
 }
 
 pub(crate) fn checked_view(view: Value) -> Result<Value, CalendarError> {
@@ -104,7 +170,11 @@ pub async fn calendar_chip_show(
 pub async fn calendar_chip_hide(
     app: AppHandle,
     chip: State<'_, ChipView>,
+    recorder: State<'_, Recorder>,
 ) -> Result<(), CalendarError> {
+    if is_chip_wanted(recorder.state().state) {
+        return Ok(());
+    }
     chip.set(None);
     hide_chip(&app)
 }
@@ -120,7 +190,20 @@ pub async fn calendar_chip_resize(app: AppHandle, height: f64) -> Result<(), Cal
 }
 
 #[tauri::command]
-pub async fn calendar_chip_act(app: AppHandle, action: ChipAction) -> Result<(), CalendarError> {
+pub async fn calendar_chip_act(
+    app: AppHandle,
+    recorder: State<'_, Recorder>,
+    action: ChipAction,
+) -> Result<(), CalendarError> {
+    match &action {
+        ChipAction::StopAndDelete { meeting_key } => {
+            stop_and_delete(&recorder, meeting_key.clone()).await?;
+        }
+        ChipAction::Recorder { op, meeting_key } => {
+            run_recorder_op(&recorder, *op, meeting_key.clone()).await?;
+        }
+        _ => {}
+    }
     app.emit_to(MAIN_WINDOW, CHIP_ACTION_EVENT, action)
         .map_err(failed)
 }
@@ -149,6 +232,35 @@ mod tests {
                     row_key: "session-1".to_string(),
                 },
             ),
+            (json!({ "kind": "transcribe" }), ChipAction::Transcribe),
+            (json!({ "kind": "model-retry" }), ChipAction::ModelRetry),
+            (json!({ "kind": "model-cancel" }), ChipAction::ModelCancel),
+            (json!({ "kind": "close-saved" }), ChipAction::CloseSaved),
+            (
+                json!({ "kind": "recorder", "op": "pause", "meetingKey": "harborline-sync" }),
+                ChipAction::Recorder {
+                    op: RecorderOp::Pause,
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "open-meeting", "meetingKey": "harborline-sync" }),
+                ChipAction::OpenMeeting {
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "open-settings", "pane": "microphone" }),
+                ChipAction::OpenSettings {
+                    pane: "microphone".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "stop-and-delete", "meetingKey": "harborline-sync" }),
+                ChipAction::StopAndDelete {
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
         ] {
             assert_eq!(
                 serde_json::from_value::<ChipAction>(wire.clone()).unwrap(),
@@ -162,6 +274,13 @@ mod tests {
     fn a_chip_action_refuses_an_unknown_kind() {
         assert!(serde_json::from_value::<ChipAction>(json!({ "kind": "merge" })).is_err());
         assert!(serde_json::from_value::<ChipAction>(json!({ "kind": "open" })).is_err());
+        assert!(
+            serde_json::from_value::<ChipAction>(json!({ "kind": "stop-and-delete" })).is_err()
+        );
+        assert!(serde_json::from_value::<ChipAction>(
+            json!({ "kind": "recorder", "op": "discard", "meetingKey": "acme" })
+        )
+        .is_err());
     }
 
     #[test]

@@ -400,15 +400,33 @@ the session Overview draws none: its spend and time sit in one facts line.
 
 ### Week grid
 
-`WeekGrid` draws a week as five or seven day columns, each a named region with
-the day in `text-eyebrow` (today in `text-info`) over one `bg-subtle` column of
-a fixed height. A block sits at its start and spans its length between
-`fromMinute` and `toMinute`, as one line of `text-chip` behind a 6px
-`StatusDot` in the block's identity colour, on `bg-elevated` with a soft border
-on four sides and no side line. `isQuiet` drops the fill for a block that only
-says Busy. With `onSelect` each block is a button named by its `ariaLabel`, and
-`selectedKey` marks the open one. The Calendar Week view is its one reader;
-scenes `week-grid-dark` and `week-grid-light` show it.
+`WeekGrid` draws one to seven day columns on a real hour axis. The geometry
+tokens live in `calendarGeometry.ts` (`CAL_HOUR_PX` 52, `CAL_GUTTER_PX` 52,
+`CAL_COL_MIN_PX` 112, `CAL_LANE_MIN_PX` 76, `CAL_MORE_PX` 30). The page hands it
+its pixel `width`; a column never gets under the floor because `calendarFitOf`
+drops days first: 7 days from 724px, 5 from 612, 3 from 400, 1 below, and an
+empty weekend at half width or hidden.
+
+The head sticks to the top of the one `ScrollFade`: each day as its weekday in
+`text-eyebrow` and its date in `text-heading`, today's date filled
+`bg-primary-solid`, then an All day strip when a day has one. The gutter carries
+one `text-chip` label per hour and the now time in `text-primary`. A day column
+is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
+and a faint primary tint for today. The now line is `border-primary`, solid
+over today and dashed over the other days; `danger` never marks time.
+
+A block sits at its start and spans its length at 52px an hour, as a tinted
+`bg-background` mix of its identity colour behind a 6px `StatusDot`, two lines
+of title and the start time (`blockDensityOf`: title and time on one row under 42px, one title line over the time under 58px, two title lines above), and a lane under 104px drops the time on a row and under 60px on a stack, so a time is never clipped. `isQuiet` drops the tint for a
+block that only says Busy, `isPast` fades it. `blockLayoutOf` places overlaps:
+blocks that start within 10 minutes sit side by side (two lanes in Week, four
+in Day, never under 76px a lane), a block that starts later cascades over the
+earlier one indented 14% a level, and what does not fit folds into a 30px `+N`
+chip that calls `onMore`. With `onSelect` each block is a button named by its
+`ariaLabel` that hands back its element, so a card can anchor to it, and
+`selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
+again when `scrollKey` changes. The Calendar Week and Day views are its one
+reader; scenes `week-grid-dark` and `week-grid-light` show it.
 
 ### Counts, fact lines and durations
 

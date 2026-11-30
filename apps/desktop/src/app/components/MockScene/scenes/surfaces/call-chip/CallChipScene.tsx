@@ -1,6 +1,8 @@
 import { POPOVER_WIDTH_CLASS } from '@goodboy/ui';
 import { CallChip } from '../../../../../../features/calendar/chip/CallChip';
 import type { ChipView } from '../../../../../../features/calendar/chip/callChipTypes';
+import { TRANSCRIBE_CHIP_COPY } from '../../../../../../features/calendar/chip/transcribeChipCopy';
+import { callNoticeOf } from '../../../../../../features/meetings/copy/callNoticeOf';
 import { sceneClock } from '../../../sceneClock';
 
 const CLOCK = sceneClock({ anchor: '2026-11-27T10:29:18.000Z' });
@@ -44,6 +46,47 @@ const IN_CALL: ChipView = {
   end: END,
   joinedAt: NOW - 192_000,
   heldCount: 1,
+  canTranscribe: true,
+};
+
+const NOTICE: ChipView = {
+  kind: 'notice',
+  title: 'Northwind sync',
+  meetingKey: 'northwind-sync',
+  noticeText: callNoticeOf({ providerLabel: 'Claude' }),
+};
+
+const MODEL: ChipView = {
+  kind: 'model',
+  title: 'Northwind sync',
+  text: 'Downloading the speech model, 38% of 574 MB',
+  percent: 38,
+  action: 'cancel',
+  actionLabel: 'Cancel download',
+};
+
+type LiveParams = {
+  readonly phase: Extract<ChipView, { kind: 'transcribing' }>['phase'];
+  readonly line: string | null;
+};
+
+const liveOf = ({ phase, line }: LiveParams): ChipView => ({
+  kind: 'transcribing',
+  title: 'Northwind sync',
+  meetingKey: 'northwind-sync',
+  phase,
+  elapsedMs: 724_000,
+  runningSince: null,
+  autoStopAt: null,
+  line,
+  pane: phase === 'mic-only' ? 'screenRecording' : phase === 'call-only' ? 'microphone' : null,
+});
+
+const SAVED: ChipView = {
+  kind: 'saved',
+  title: 'Northwind sync',
+  meetingKey: 'northwind-sync',
+  minutes: 41,
 };
 
 const AFTER: ChipView = {
@@ -85,4 +128,18 @@ export const CALL_CHIP_SCENES = {
   'call-chip-countdown': () => frameOf({ view: COUNTDOWN }),
   'call-chip-in-call': () => frameOf({ view: IN_CALL }),
   'call-chip-after': () => frameOf({ view: AFTER }),
+  'call-chip-model': () => frameOf({ view: MODEL }),
+  'call-chip-notice': () => frameOf({ view: NOTICE }),
+  'call-chip-waiting': () =>
+    frameOf({ view: liveOf({ phase: 'waiting', line: TRANSCRIBE_CHIP_COPY.waitingLine }) }),
+  'call-chip-transcribing': () => frameOf({ view: liveOf({ phase: 'live', line: null }) }),
+  'call-chip-paused': () =>
+    frameOf({ view: liveOf({ phase: 'paused', line: TRANSCRIBE_CHIP_COPY.pausedLine }) }),
+  'call-chip-mic-only': () =>
+    frameOf({ view: liveOf({ phase: 'mic-only', line: TRANSCRIBE_CHIP_COPY.micOnlyLine }) }),
+  'call-chip-call-only': () =>
+    frameOf({ view: liveOf({ phase: 'call-only', line: TRANSCRIBE_CHIP_COPY.callOnlyLine }) }),
+  'call-chip-writing': () =>
+    frameOf({ view: liveOf({ phase: 'writing', line: TRANSCRIBE_CHIP_COPY.writingLine }) }),
+  'call-chip-saved': () => frameOf({ view: SAVED }),
 };

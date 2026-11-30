@@ -564,11 +564,9 @@ inner `pl-3`) marks the nesting, and the parent's gap spaces it.
 Every form, creation and edit flow ends the way the new workflow form does
 (session Overview, Workflows, Create): a page title, one big input card,
 segmented choices with a one-line explanation, options as quiet pill selects,
-and then the action row inline at the end of the content. Two primitives carry
+and then the action row inline at the end of the content. One primitive carries
 it:
 
-- **`FormPage`** is the scrolling body of a page-sized form: a `ScrollFade`
-  holding a centred `PageColumn` with `gap-8` between the blocks. Put it inside the shell (`StudioShell`, `PaneShell scroll="self"`).
 - **`FormActions`** is the action row. `leading` holds the quiet options or the
   status line on the left (Starts, Run on its own, Limit, routing, an error
   with `role="alert"`). A job that runs longer than a few seconds shows its

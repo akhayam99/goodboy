@@ -41,6 +41,12 @@ import {
 } from './validateScenesRowStart.mjs';
 import { titleBandFailures } from './validateScenesTitleBand.mjs';
 import { pageColumnFailures } from './validateScenesPageColumn.mjs';
+import {
+  penFailures,
+  transcriptFailures,
+  weekFailures,
+  workSurfaceFailures,
+} from './validateScenesWorkSurfaces.mjs';
 import { frostFailures } from './validateScenesFrost.mjs';
 import { releaseImageShapeFailures } from './validateScenesReleaseImageShape.mjs';
 import { readingHoldFailures } from './validateScenesReadingHold.mjs';
@@ -2096,5 +2102,124 @@ describe('popoverScrollFailures', () => {
 
   it('fails a scene that opened no menu', () => {
     assert.deepEqual(checksOf(null), ['the scene opens a menu in a popover']);
+  });
+});
+
+describe('work surface failures', () => {
+  const checks = (failures) => failures.map((failure) => failure.check);
+
+  it('passes a transcript whose names and lines share one left edge', () => {
+    const lines = [
+      { label: 'line one', name: 273.4, text: 273.4 },
+      { label: 'line two', name: 273, text: 273.6 },
+    ];
+    assert.deepEqual(
+      transcriptFailures({ scene: 'fixture', width: 1440, measured: { lines } }),
+      [],
+    );
+  });
+
+  it('fails a speaker name that sits right of its line', () => {
+    const lines = [{ label: 'line one', name: 281, text: 273 }];
+    assert.deepEqual(
+      checks(transcriptFailures({ scene: 'fixture', width: 1440, measured: { lines } })),
+      ['every speaker name starts on the left edge of its line'],
+    );
+  });
+
+  it('fails a transcript that measured nothing', () => {
+    assert.deepEqual(
+      checks(transcriptFailures({ scene: 'fixture', width: 1440, measured: { lines: [] } })),
+      ['a transcript with lines is on screen'],
+    );
+  });
+
+  const pen = (overrides = {}) => ({
+    width: 420,
+    left: 763,
+    right: 1183,
+    viewport: 1280,
+    clipped: [],
+    inputClipped: [],
+    ...overrides,
+  });
+
+  it('passes a pen capture of its own width with nothing clipped', () => {
+    assert.deepEqual(penFailures({ scene: 'fixture', width: 1280, measured: pen() }), []);
+  });
+
+  it('fails the pen capture pinned to the width of the pen button', () => {
+    assert.deepEqual(
+      checks(
+        penFailures({
+          scene: 'fixture',
+          width: 1440,
+          measured: pen({ width: 170, clipped: ['Saves'], inputClipped: ['Jot a todo'] }),
+        }),
+      ),
+      ['the pen capture is at least 400 pixels wide', 'no text of the pen capture is clipped'],
+    );
+  });
+
+  it('fails a pen capture that touches the window edge', () => {
+    assert.deepEqual(
+      checks(
+        penFailures({ scene: 'fixture', width: 1280, measured: pen({ left: 800, right: 1275 }) }),
+      ),
+      ['the pen capture keeps 12 pixels from the window edge'],
+    );
+  });
+
+  const block = (overrides = {}) => ({
+    label: 'Acme onboarding',
+    top: 318,
+    bottom: 368,
+    left: 527,
+    right: 657,
+    isCut: false,
+    cutTimes: [],
+    ...overrides,
+  });
+
+  const week = ({ blocks = [block()], chips = [] } = {}) => ({
+    days: [{ label: 'Tue 1 Dec', left: 525, right: 692, blocks, chips }],
+  });
+
+  it('passes a week whose blocks keep their content and whose chip sits beside the first block', () => {
+    const chips = [{ top: 318, bottom: 342, left: 660, right: 690 }];
+    assert.deepEqual(
+      weekFailures({ scene: 'fixture', width: 1440, measured: week({ chips }) }),
+      [],
+    );
+  });
+
+  it('fails a block that cuts its content and a time that is clipped', () => {
+    const blocks = [block({ isCut: true, cutTimes: ['10:00'] })];
+    assert.deepEqual(
+      checks(weekFailures({ scene: 'fixture', width: 1440, measured: week({ blocks }) })),
+      ['no block cuts its own content at the bottom', 'a shown time is never clipped'],
+    );
+  });
+
+  it('fails a chip that floats below its block or over it', () => {
+    const below = [{ top: 380, bottom: 404, left: 660, right: 690 }];
+    const over = [{ top: 318, bottom: 342, left: 600, right: 630 }];
+    for (const chips of [below, over]) {
+      assert.deepEqual(
+        checks(weekFailures({ scene: 'fixture', width: 1440, measured: week({ chips }) })),
+        ['a plus chip sits in its day, beside a block and on its top line'],
+      );
+    }
+  });
+
+  it('routes each kind to its own check', () => {
+    assert.deepEqual(
+      checks(workSurfaceFailures({ scene: 'fixture', width: 1440, kind: 'pen', measured: null })),
+      ['the pen capture is open'],
+    );
+    assert.deepEqual(
+      checks(workSurfaceFailures({ scene: 'fixture', width: 1440, kind: 'week', measured: null })),
+      ['a week with blocks is on screen'],
+    );
   });
 });

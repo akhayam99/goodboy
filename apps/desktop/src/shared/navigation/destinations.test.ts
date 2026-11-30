@@ -18,6 +18,7 @@ describe('the destination list', () => {
       'Workflows',
       'Chat',
       'Calendar',
+      'Your list',
       'Connections',
       'Impact',
       'Monitoring',
@@ -99,6 +100,16 @@ describe('the destination list', () => {
     const rail = DESTINATIONS.filter((destination) => destination.home === 'rail');
 
     expect(rail.map((destination) => destination.id)).toEqual(['terminal', 'browser']);
+  });
+
+  it('finds Your list by Todos, Notes and Reminders, and Calendar by Meetings only', () => {
+    const yourList = destinationOf({ id: 'yourList' });
+    const calendar = destinationOf({ id: 'calendar' });
+
+    expect(yourList.label).toBe('Your list');
+    expect(yourList.aliases).toEqual(['Todos', 'Notes', 'Reminders']);
+    expect(calendar.aliases).not.toContain('Reminders');
+    expect(yourList.home).toBe('topBar');
   });
 
   it('takes Monitoring off the places rail and keeps it in the menu bar and the palette', () => {

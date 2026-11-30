@@ -1,0 +1,17 @@
+import { create } from 'zustand';
+import type { ChipCall } from './callChipTypes';
+
+export type TranscribeIntent =
+  | Readonly<{ kind: 'none' }>
+  | Readonly<{ kind: 'model'; meetingKey: string; title: string }>
+  | Readonly<{ kind: 'saved'; meetingKey: string; title: string; minutes: number }>;
+
+type CallChipTranscribeState = {
+  readonly intent: TranscribeIntent;
+  readonly upcoming: ReadonlyArray<ChipCall>;
+};
+
+export const useCallChipTranscribeStore = create<CallChipTranscribeState>(() => ({
+  intent: { kind: 'none' },
+  upcoming: [],
+}));

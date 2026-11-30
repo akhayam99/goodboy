@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import type { MeetingId, MeetingSpeaker, MeetingTranscriptLine } from '@goodboy/types';
+import { useAppStore } from '../../../store';
+import { PrepareReportActions } from './PrepareReportActions';
+import { PrepareReportNote } from './PrepareReportNote';
+import { usePrepareReport } from '../hooks/usePrepareReport';
+
+type Props = {
+  readonly meetingId: MeetingId;
+};
+
+type Input = {
+  readonly lines: ReadonlyArray<MeetingTranscriptLine>;
+  readonly speakers: ReadonlyArray<MeetingSpeaker>;
+};
+
+const NO_LINES: ReadonlyArray<MeetingTranscriptLine> = [];
+
+export const EventPrepareReport = ({ meetingId }: Props) => {
+  const readMeetingReportInput = useAppStore((state) => state.readMeetingReportInput);
+  const [input, setInput] = useState<Input | null>(null);
+  const report = usePrepareReport({ meetingId, lines: input?.lines ?? NO_LINES });
+
+  useEffect(() => {
+    let isCurrent = true;
+    void readMeetingReportInput({ meetingId })
+      .then((read) => {
+        if (isCurrent) {
+          setInput(read);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) {
+          setInput(null);
+        }
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [readMeetingReportInput, meetingId]);
+
+  if (input === null || input.lines.length === 0) {
+    return null;
+  }
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <PrepareReportActions report={report} />
+      </div>
+      <PrepareReportNote report={report} lines={input.lines} speakers={input.speakers} />
+    </div>
+  );
+};

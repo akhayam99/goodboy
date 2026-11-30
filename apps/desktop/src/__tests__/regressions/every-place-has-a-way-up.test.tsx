@@ -69,6 +69,10 @@ const NOT_A_WAY_UP: Readonly<Record<string, string>> = {
     "the page's own history in the browser pane, not a way up in Goodboy",
   'features/browser/components/BrowserToolsDock/NetworkDetail.tsx':
     'back from one request to the request list inside the console dock',
+  'features/calendar/components/CalendarPage/CalendarMonth.tsx':
+    'the previous and next month steppers of the mini month',
+  'features/calendar/components/CalendarPage/CalendarToolbar.tsx':
+    'the previous and next steppers that page the calendar through weeks and days',
   'features/chat/components/HandoffBlock/HandoffPanel.tsx': 'a pager between handoffs',
   'features/context/components/QuestionsTab/QuestionCard/QuestionPager.tsx':
     'a pager between questions',

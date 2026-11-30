@@ -26,6 +26,7 @@ export const removeCalendarSource = ({ set, get }: SliceDeps) => {
               ? null
               : {
                   range: state.calendarDay.range,
+                  hiddenCount: state.calendarDay.hiddenCount,
                   events: state.calendarDay.events.filter((event) => event.sourceId !== sourceId),
                   failedSources: state.calendarDay.failedSources.filter(
                     (failure) => failure.sourceId !== sourceId,

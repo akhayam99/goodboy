@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { MeetingRecorderSnapshot } from '@goodboy/types';
+import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import type { ChipCall, ChipState } from './callChipTypes';
+
+const mocks = vi.hoisted(() => ({
+  start: vi.fn(),
+  openSettings: vi.fn(),
+  status: vi.fn(),
+  retry: vi.fn(),
+  cancel: vi.fn(),
+  ensure: vi.fn(),
+  report: vi.fn(),
+  open: vi.fn(),
+}));
+
+vi.mock('../../meeting-recorder/meetingRecorderCommands', () => ({
+  meetingRecorderCommands: { start: mocks.start, openSettings: mocks.openSettings },
+}));
+vi.mock('../../transcribe/transcribeCommands', () => ({
+  transcribeCommands: { status: mocks.status, retry: mocks.retry, cancel: mocks.cancel },
+}));
+vi.mock('./ensureMeetingOfCall', () => ({ ensureMeetingOfCall: mocks.ensure }));
+vi.mock('./reportChipError', () => ({ reportChipError: mocks.report }));
+vi.mock('./openChipMeeting', () => ({ openChipMeeting: mocks.open }));
+
+import { useCallChipStore } from './callChipStore';
+import { useCallChipTranscribeStore } from './callChipTranscribeStore';
+import { runTranscribeAction } from './runTranscribeAction';
+
+const CALL: ChipCall = {
+  id: 'harborline-sync',
+  title: 'Harborline weekly sync',
+  start: 1_000,
+  end: 2_000,
+  key: { sourceId: null, eventUid: 'harborline-sync', occurrenceDate: 1_000 },
+  link: 'https://meet.google.com/abc-defg-hij',
+  isLinkTrusted: true,
+  people: [],
+};
+
+const IN_CALL: ChipState = { kind: 'in-call', call: CALL, joinedAt: 1_000 };
+
+const modelOf = (overrides: Partial<ModelStatus>): ModelStatus => ({
+  revision: 1,
+  state: 'ready',
+  model: 'whisper-large-v3-turbo',
+  sizeBytes: 574_000_000,
+  doneBytes: 0,
+  failure: null,
+  message: null,
+  ...overrides,
+});
+
+const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorderSnapshot => ({
+  state: 'stopping',
+  revision: 9,
+  meetingKey: 'meeting-1',
+  elapsedMs: 41 * 60_000 + 20_000,
+  mic: 'off',
+  system: 'off',
+  failure: null,
+  notice: null,
+  hasHeardCall: true,
+  engine: 'ready',
+  segmentCount: 12,
+  isCaptureAvailable: true,
+  ...overrides,
+});
+
+type RunParams = {
+  readonly action: Parameters<typeof runTranscribeAction>[0]['action'];
+  readonly snapshot?: MeetingRecorderSnapshot | null;
+};
+
+const run = ({ action, snapshot = null }: RunParams): Promise<void> =>
+  runTranscribeAction({ action, snapshot, title: 'Harborline weekly sync', now: 5_000 });
+
+beforeEach(() => {
+  for (const mock of Object.values(mocks)) {
+    mock.mockReset();
+  }
+  mocks.ensure.mockResolvedValue({ isOk: true, value: { id: 'meeting-1' } });
+  mocks.start.mockResolvedValue(undefined);
+  mocks.retry.mockResolvedValue(undefined);
+  mocks.cancel.mockResolvedValue(undefined);
+  mocks.open.mockResolvedValue(undefined);
+  useCallChipStore.setState({ state: IN_CALL });
+  useCallChipTranscribeStore.setState({ intent: { kind: 'none' }, upcoming: [] });
+});
+
+afterEach(() => {
+  useCallChipStore.setState({ state: { kind: 'hidden' } });
+});
+
+describe('runTranscribeAction', () => {
+  it('asks for the notice, without consent, once the model is ready', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    await run({ action: { kind: 'transcribe' } });
+    expect(mocks.ensure).toHaveBeenCalledWith({ call: CALL, now: 5_000 });
+    expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: false });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('shows the download and starts it when the model is missing', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'idle' }));
+    await run({ action: { kind: 'transcribe' } });
+    expect(mocks.start).not.toHaveBeenCalled();
+    expect(mocks.retry).toHaveBeenCalledOnce();
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({
+      kind: 'model',
+      meetingKey: 'meeting-1',
+      title: 'Harborline weekly sync',
+    });
+  });
+
+  it('does not start a second download while one runs', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'downloading' }));
+    await run({ action: { kind: 'transcribe' } });
+    expect(mocks.retry).not.toHaveBeenCalled();
+    expect(useCallChipTranscribeStore.getState().intent.kind).toBe('model');
+  });
+
+  it('says so and stores nothing when the model is not offered here', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'not-offered' }));
+    await run({ action: { kind: 'transcribe' } });
+    expect(mocks.report).toHaveBeenCalledOnce();
+    expect(mocks.ensure).not.toHaveBeenCalled();
+    expect(mocks.start).not.toHaveBeenCalled();
+  });
+
+  it('writes no meeting and asks nothing when the meeting row could not be made', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    mocks.ensure.mockResolvedValue({ isOk: false, error: new Error('db') });
+    await run({ action: { kind: 'transcribe' } });
+    expect(mocks.start).not.toHaveBeenCalled();
+  });
+
+  it('keeps no state and reports when the recorder refuses', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    mocks.start.mockRejectedValue(new Error('busy'));
+    await run({ action: { kind: 'transcribe' } });
+    expect(mocks.report).toHaveBeenCalledOnce();
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('retries the download on the model Retry button and drops the intent on Cancel', async () => {
+    await run({ action: { kind: 'model-retry' } });
+    expect(mocks.retry).toHaveBeenCalledOnce();
+    useCallChipTranscribeStore.setState({
+      intent: { kind: 'model', meetingKey: 'meeting-1', title: 'Harborline weekly sync' },
+    });
+    await run({ action: { kind: 'model-cancel' } });
+    expect(mocks.cancel).toHaveBeenCalledOnce();
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('keeps the saved view after a Stop with the minutes captured, and closes it on Close', async () => {
+    await run({
+      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({
+      kind: 'saved',
+      meetingKey: 'meeting-1',
+      title: 'Harborline weekly sync',
+      minutes: 41,
+    });
+    await run({ action: { kind: 'close-saved' } });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('shows no saved view for another meeting, for a pause, or after Stop and delete', async () => {
+    await run({
+      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-2' },
+      snapshot: snapshotOf({}),
+    });
+    await run({
+      action: { kind: 'recorder', op: 'pause', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    useCallChipTranscribeStore.setState({
+      intent: { kind: 'saved', meetingKey: 'meeting-1', title: 'x', minutes: 3 },
+    });
+    await run({ action: { kind: 'stop-and-delete', meetingKey: 'meeting-1' } });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('opens the meeting page and the settings pane the chip named', async () => {
+    await run({ action: { kind: 'open-meeting', meetingKey: 'meeting-1' } });
+    expect(mocks.open).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
+    await run({ action: { kind: 'open-settings', pane: 'screenRecording' } });
+    expect(mocks.openSettings).toHaveBeenCalledWith({ pane: 'screenRecording' });
+  });
+});

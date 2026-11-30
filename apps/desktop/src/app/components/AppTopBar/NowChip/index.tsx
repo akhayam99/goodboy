@@ -1,6 +1,11 @@
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useEffect } from 'react';
-import type { SessionAttentionReason, SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type MeetingId,
+  type SessionAttentionReason,
+  type SessionId,
+} from '@goodboy/types';
 import {
   AnchoredPopover,
   Button,
@@ -29,6 +34,9 @@ import { SessionHoverCard } from '../../../../features/workspace/components/Sess
 import { useHoverCardTarget } from '../../../../features/workspace/components/SessionHoverCard/useHoverCardTarget';
 import { NeedsYouSessionRow } from './NeedsYouSessionRow';
 import { NowGroup } from './NowGroup';
+import { NowTranscribingRow } from './NowTranscribingRow';
+import { NowTranscribingSegment } from './NowTranscribingSegment';
+import { useNowRecording } from './useNowRecording';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
 import { stopScriptRun } from '../../../../features/scripts/stopScriptRun';
 
@@ -44,6 +52,11 @@ type SelectParams = {
 type CountLabelParams = {
   readonly running: number;
   readonly scripts: number;
+  readonly transcribing: string | null;
+};
+
+type OpenMeetingParams = {
+  readonly meetingKey: string;
 };
 
 const PANEL_WIDTH = 360;
@@ -52,10 +65,11 @@ const IDLE_WORD = NAMES.idle;
 const SEGMENT = 'flex items-center gap-1';
 const SEGMENT_WORD = 'hidden text-muted-foreground @min-chrome-labels/topbar:inline';
 
-const chipLabel = ({ running, scripts }: CountLabelParams): string =>
+const chipLabel = ({ running, scripts, transcribing }: CountLabelParams): string =>
   [
     running > 0 ? `${countNoun({ count: running, one: 'session' })} running` : '',
     scripts > 0 ? `${countNoun({ count: scripts, one: 'script' })} running` : '',
+    transcribing === null ? '' : `Transcribing ${transcribing}`,
   ]
     .filter((part) => part !== '')
     .join(', ');
@@ -73,6 +87,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
     expectedHeight: PANEL_MAX_HEIGHT,
   });
   const { open: isOpen, close, toggle } = dropdown;
+  const recording = useNowRecording();
   const now = useNow(1_000, isOpen && scripts.length > 0);
   const hover = useHoverCardTarget();
   const { close: closeHover } = hover;
@@ -84,7 +99,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
     }
   }, [isOpen, closeHover]);
 
-  const total = running.length + scripts.length;
+  const total = running.length + scripts.length + (recording.isRecording ? 1 : 0);
 
   useEffect(() => {
     if (total === 0) {
@@ -126,7 +141,18 @@ export const NowChip = ({ onOpenScript }: Props) => {
     void stopScriptRun({ sessionId: run.sessionId, scriptKey: run.scriptId });
   };
 
-  const label = chipLabel({ running: running.length, scripts: scripts.length });
+  const openMeeting = ({ meetingKey }: OpenMeetingParams) => {
+    close();
+    void useAppStore
+      .getState()
+      .viewMeeting({ meetingId: brandId<MeetingId>({ value: meetingKey }) });
+  };
+
+  const label = chipLabel({
+    running: running.length,
+    scripts: scripts.length,
+    transcribing: recording.clock,
+  });
   const ScriptsIcon = CONCEPT_ICONS.scripts;
 
   return (
@@ -151,6 +177,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
               isOpen ? 'bg-muted' : 'hover:bg-hover',
             )}
           >
+            {recording.clock === null ? null : (
+              <NowTranscribingSegment clock={recording.clock} isRunning={recording.isRunning} />
+            )}
             {running.length > 0 ? (
               <span className={SEGMENT}>
                 <StatusDot tone="info" size="sm" />
@@ -182,6 +211,15 @@ export const NowChip = ({ onOpenScript }: Props) => {
         <Divider />
       </PopoverPin>
       <div className="flex flex-col pb-1">
+        {recording.meetingKey === null ? null : (
+          <NowGroup label="Transcribing" count={1} tone="danger">
+            <NowTranscribingRow
+              meetingKey={recording.meetingKey}
+              clockMs={recording.clockMs}
+              onOpen={openMeeting}
+            />
+          </NowGroup>
+        )}
         {running.length > 0 ? (
           <NowGroup label="Running" count={running.length} tone="info">
             {running.map((session) => (

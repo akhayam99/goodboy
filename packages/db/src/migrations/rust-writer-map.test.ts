@@ -250,6 +250,31 @@ describe('the writer map in docs/architecture.md', () => {
     ).toEqual(TS_WRITES_TO_RUST_TABLES);
   });
 
+  it('names a writer for every meeting table and counts no write for the cascade of a meeting delete', () => {
+    const owners = readOwners();
+
+    expect(
+      [
+        'meetings',
+        'meeting_captures',
+        'meeting_segments',
+        'meeting_speakers',
+        'meeting_reports',
+      ].map((table) => owners.get(table)),
+    ).toEqual(['ts', 'rust', 'rust', 'ts', 'ts']);
+    const meetingWrites = rustWrites(readFileSync(join(QUERIES_SRC, 'meeting.ts'), 'utf8'));
+    expect(meetingWrites).toContain('meetings');
+    expect(meetingWrites.filter((table) => owners.get(table) === 'rust')).toEqual([]);
+    expect(
+      Object.keys(countQueryWrites(owners)).filter((file) => file.startsWith('meeting')),
+    ).toEqual([]);
+    expect(
+      Object.entries(countRustWrites(owners)).filter(([, tables]) =>
+        Object.keys(tables).some((table) => table.startsWith('meeting')),
+      ),
+    ).toEqual([]);
+  });
+
   it('sees a query write to a rust table and ignores a ts table', () => {
     const owners = new Map<string, Owner>([
       ['integration_bindings', 'rust'],

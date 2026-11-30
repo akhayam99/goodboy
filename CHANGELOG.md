@@ -12,6 +12,56 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.46.0
+
+The calendar becomes a week you can work in, the pen captures a thought from anywhere, and every meeting keeps your notes and a transcript you can ask about.
+
+This version updates your data in one direction. To go back to 0.45, restore the backup Goodboy made before updating.
+
+### New
+
+#### A week and a day you can work in
+<!-- gb area=app -->
+
+The calendar shows hours, a line for now and overlapping events side by side, with a month rail and a card that opens on the event. Next up on Home shows your next call and what sits on your board.
+
+#### The pen and Your list
+<!-- gb area=app -->
+
+Press the pen in the top bar to write a thought, a task or a reminder in plain words. Recent captures sit under the field, and Your list holds everything due, across all workspaces. A reminder you missed while Goodboy was closed lands in Needs you.
+
+#### A page for every meeting
+<!-- gb area=app -->
+
+Open a meeting from the calendar or from Meetings to write notes and read its transcript, with you and the call told apart. Copy it as Markdown, or delete one transcript or all of them. A transcript stays until you delete it.
+
+#### Transcribe a call from the chip
+<!-- gb area=app -->
+
+Start transcribing on the call chip, read the notice and Goodboy writes the call down on your Mac as it runs. Stop to keep it, or Stop and delete to drop it. The speech model downloads once in the background, and Settings, Meetings shows its progress.
+
+#### Who said what
+<!-- gb area=app -->
+
+A transcript names the people on the call, and you can name a voice on its first line.
+
+#### Prepare report on a meeting
+<!-- gb area=app -->
+
+Prepare report turns a meeting into a summary, decisions and actions with the agent you pick, and only when you press it.
+
+#### Photos for guests
+<!-- gb area=app -->
+
+Guests on an event show their photo from your Contacts, with their reply to the invite.
+
+### Improved
+
+#### The calendar leaves Experimental
+<!-- gb area=app -->
+
+The Experimental chip is gone from the calendar.
+
 ## Goodboy v0.45.1
 
 Home cards can be hidden, moved and resized, a workspace picks the language its agents answer in, and the needs-you count reads the same everywhere.

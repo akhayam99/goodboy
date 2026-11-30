@@ -52,7 +52,10 @@ const STANDUP: CalendarEvent = {
   location: 'Room Cascadia',
   callLink: 'https://meet.google.com/abc-defg-hij',
   isCallLinkTrusted: true,
-  attendees: ['Teo', 'Mara'],
+  attendees: [
+    { name: 'Teo', status: 'accepted', isOrganizer: false, isYou: false },
+    { name: 'Mara', status: 'pending', isOrganizer: false, isYou: false },
+  ],
   status: 'confirmed',
   isBusyOnly: false,
 };
@@ -97,12 +100,6 @@ const failNextWrite = ({ table }: FailParams) => {
   });
   return execute;
 };
-
-const reminderTexts = () =>
-  (useAppStore.getState().calendarReminders[workspaceId] ?? []).map((reminder) => ({
-    text: reminder.text,
-    isDone: reminder.doneAt !== null,
-  }));
 
 const storedErrors = () =>
   useAppStore
@@ -190,6 +187,54 @@ describe('the calendar slice', () => {
     });
   });
 
+  it('counts the meetings that sit in a hidden calendar instead of losing them', async () => {
+    await useAppStore.getState().addCalendarSource({ source: LINK });
+    await useAppStore.getState().setCalendarRole({
+      entry: { sourceId: LINK.id, calendarId: 'team', role: 'hide' },
+    });
+
+    await useAppStore.getState().loadCalendarEvents({
+      range: TODAY,
+      listEvents: async () => listed({ items: [STANDUP, REVIEW] }),
+    });
+
+    expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 2 });
+  });
+
+  it('counts no meeting as hidden when a week holds only cancelled ones', async () => {
+    await useAppStore.getState().addCalendarSource({ source: LINK });
+
+    await useAppStore.getState().loadCalendarEvents({
+      range: TODAY,
+      listEvents: async () =>
+        listed({
+          items: [
+            { ...STANDUP, status: 'cancelled' },
+            { ...REVIEW, status: 'cancelled' },
+          ],
+        }),
+    });
+
+    expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 0 });
+  });
+
+  it('counts only the meetings of a hidden calendar next to cancelled ones', async () => {
+    await useAppStore.getState().addCalendarSource({ source: LINK });
+    await useAppStore.getState().setCalendarRole({
+      entry: { sourceId: LINK.id, calendarId: 'team', role: 'hide' },
+    });
+
+    await useAppStore.getState().loadCalendarEvents({
+      range: TODAY,
+      listEvents: async () =>
+        listed({
+          items: [STANDUP, { ...REVIEW, status: 'cancelled' }],
+        }),
+    });
+
+    expect(useAppStore.getState().calendarDay).toMatchObject({ events: [], hiddenCount: 1 });
+  });
+
   it('sends the stored sources and drops a late answer for an older range', async () => {
     await useAppStore.getState().addCalendarSource({ source: LINK });
     const requests: CalendarEventsRequest[] = [];
@@ -212,6 +257,7 @@ describe('the calendar slice', () => {
     expect(useAppStore.getState().calendarDay).toEqual({
       range: TOMORROW,
       events: [REVIEW],
+      hiddenCount: 0,
       failedSources: [],
     });
     expect(requests[0]?.sources).toEqual([{ id: LINK.id, kind: 'ics' }]);
@@ -273,191 +319,28 @@ describe('the calendar slice', () => {
     expect(useAppStore.getState().calendarDay).toBeNull();
   });
 
-  it('takes the Mac calendar back off when a chosen role is not saved, and retries', async () => {
+  it('keeps no Mac source when the write fails, and connects on the retry', async () => {
     stubStoryInvoke({ calendar_request_access: () => 'granted' });
-    const execute = failNextWrite({ table: 'INTO calendar_roles' });
+    const execute = failNextWrite({ table: 'INTO calendar_sources' });
 
-    const failed = await connectMacCalendars({ roles: { team: 'hide' }, nowMs: 10 });
+    const failed = await connectMacCalendars({ nowMs: 10 });
     execute.mockRestore();
 
     expect(failed.kind).toBe('failed');
     expect(useAppStore.getState().calendarSources).toEqual([]);
 
-    const retried = await connectMacCalendars({ roles: { team: 'hide' }, nowMs: 20 });
+    const retried = await connectMacCalendars({ nowMs: 20 });
 
     expect(retried.kind).toBe('connected');
-    expect(useAppStore.getState().calendarRoles).toMatchObject([
-      { calendarId: 'team', role: 'hide' },
-    ]);
+    expect(useAppStore.getState().calendarSources).toHaveLength(1);
   });
 
-  it('adds a reminder to the workspace it names and refuses empty text', async () => {
-    const empty = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: '   ',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    await useAppStore.getState().addReminder({
-      workspaceId,
-      text: ' Ping Teo about notify-relay ',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    await useAppStore.getState().loadReminders({ workspaceId, doneSince: 0 });
+  it('adds no source when macOS refuses, and says why', async () => {
+    stubStoryInvoke({ calendar_request_access: () => 'denied' });
 
-    expect(empty.isOk).toBe(false);
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
-  });
+    const refused = await connectMacCalendars({ nowMs: 10 });
 
-  it('keeps no reminder when the write fails', async () => {
-    const execute = failNextWrite({ table: 'reminders' });
-
-    const result = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Merge ledger-core',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    execute.mockRestore();
-
-    expect(result.isOk).toBe(false);
-    expect(reminderTexts()).toEqual([]);
-    await vi.waitFor(() => {
-      expect(storedErrors()).toEqual(["Couldn't add the reminder"]);
-    });
-  });
-
-  it('marks a reminder done and undoes it from the toast', async () => {
-    const added = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Ping Teo about notify-relay',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-
-    await useAppStore.getState().markReminderDone({ workspaceId, reminderId: added.value.id });
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: true }]);
-
-    expect(await useAppStore.getState().undoLastOperation()).toBe(true);
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
-    await useAppStore.getState().loadReminders({ workspaceId, doneSince: 0 });
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
-  });
-
-  it('keeps the reminder open when the done write fails', async () => {
-    const added = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Ping Teo about notify-relay',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-    const execute = failNextWrite({ table: 'reminders' });
-
-    const result = await useAppStore.getState().markReminderDone({
-      workspaceId,
-      reminderId: added.value.id,
-    });
-    execute.mockRestore();
-
-    expect(result.isOk).toBe(false);
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
-    expect(useAppStore.getState().undoStack).toEqual([]);
-  });
-
-  it('adopts a done that landed while its answer was lost, and undoes it', async () => {
-    const added = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Ping Teo about notify-relay',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-    const db = storySqlite();
-    const original = db.execute.bind(db);
-    const execute = vi.spyOn(db, 'execute');
-    execute.mockImplementationOnce(async (sql, params) => {
-      await original(sql, params);
-      throw new Error('connection lost');
-    });
-
-    const lost = await useAppStore.getState().markReminderDone({
-      workspaceId,
-      reminderId: added.value.id,
-    });
-    expect(lost.isOk).toBe(false);
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
-
-    const retried = await useAppStore.getState().markReminderDone({
-      workspaceId,
-      reminderId: added.value.id,
-    });
-    execute.mockRestore();
-
-    expect(retried.isOk).toBe(true);
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: true }]);
-    expect(await useAppStore.getState().undoLastOperation()).toBe(true);
-    await useAppStore.getState().loadReminders({ workspaceId, doneSince: 0 });
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
-  });
-
-  it('does not reopen a reminder that changed after it was done', async () => {
-    const added = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Ping Teo about notify-relay',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-    await useAppStore.getState().markReminderDone({ workspaceId, reminderId: added.value.id });
-    await storySqlite().execute('UPDATE reminders SET done_at = done_at + 1 WHERE id = ?', [
-      added.value.id,
-    ]);
-
-    expect(await useAppStore.getState().undoLastOperation()).toBe(false);
-    await useAppStore.getState().loadReminders({ workspaceId, doneSince: 0 });
-    expect(reminderTexts()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: true }]);
-  });
-
-  it('snoozes an open reminder and refuses one that is gone', async () => {
-    const added = await useAppStore.getState().addReminder({
-      workspaceId,
-      text: 'Ping Teo about notify-relay',
-      trigger: 'time',
-      dueAt: 500,
-      target: null,
-    });
-    if (!added.isOk) {
-      throw new Error('reminder not added');
-    }
-
-    await useAppStore
-      .getState()
-      .snoozeReminder({ workspaceId, reminderId: added.value.id, snoozedUntil: 900 });
-    const gone = await useAppStore.getState().snoozeReminder({
-      workspaceId,
-      reminderId: brandId({ value: 'rem-gone' }),
-      snoozedUntil: 900,
-    });
-
-    expect(useAppStore.getState().calendarReminders[workspaceId]?.[0]?.snoozedUntil).toBe(900);
-    expect(gone.isOk).toBe(false);
+    expect(refused).toEqual({ kind: 'refused', access: 'denied' });
+    expect(useAppStore.getState().calendarSources).toEqual([]);
   });
 });

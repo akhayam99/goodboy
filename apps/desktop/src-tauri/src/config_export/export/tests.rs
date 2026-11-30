@@ -155,3 +155,49 @@ fn preview_reports_open_findings_the_writer_can_leave_out() {
         "the named fingerprint's script is left out"
     );
 }
+
+#[test]
+fn export_carries_no_meeting_note_or_transcript_row() {
+    let conn = export_conn();
+    conn.execute_batch(
+        "INSERT INTO workspaces (id, name, slug, created_at, updated_at)
+         VALUES ('active', 'Harborline', 'harborline', 1, 1);
+         INSERT INTO meetings
+           (id, event_uid, occurrence_date, title_snapshot, start_at, end_at, created_at, updated_at)
+         VALUES ('mtg-1', 'standup@northwind.example', 1, 'Northwind standup', 1, 2, 1, 1);
+         INSERT INTO meeting_captures (id, meeting_id, state, started_at, created_at, updated_at)
+         VALUES ('cap-1', 'mtg-1', 'stopped', 1, 1, 1);
+         INSERT INTO meeting_segments
+           (id, capture_id, seq, channel, start_ms, end_ms, text, created_at, updated_at)
+         VALUES ('seg-1', 'cap-1', 0, 'mic', 0, 900, 'Ship payments-api on Friday', 1, 1);
+         INSERT INTO meeting_reports
+           (id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json,
+            created_at, updated_at)
+         VALUES ('rep-1', 'mtg-1', 'acme', 'acme-small', 5, 'Report summary text', '[]', '[]', 1, 1);
+         INSERT INTO reminders
+           (id, workspace_id, kind, text, body, trigger_kind, meeting_id, created_at, updated_at)
+         VALUES ('note-1', 'active', 'note', 'Decision on notify-relay', 'Roll back on Monday',
+                 'none', 'mtg-1', 1, 1);",
+    )
+    .unwrap();
+    let groups = ExportGroups {
+        folder_paths: true,
+        workflows_orchestrated: true,
+        ..ExportGroups::default()
+    };
+
+    let bundle = build_bundle(&conn, &groups, &HashSet::new()).expect("export failed");
+
+    let json = serde_json::to_string(&bundle).unwrap();
+    for needle in [
+        "Northwind standup",
+        "standup@northwind.example",
+        "Ship payments-api",
+        "Report summary text",
+        "Decision on notify-relay",
+        "Roll back on Monday",
+        "meeting",
+    ] {
+        assert!(!json.contains(needle), "the bundle carries {needle}");
+    }
+}

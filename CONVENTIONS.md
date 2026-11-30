@@ -112,6 +112,7 @@ Branch protection is a repository setting the repo cannot read, so this table is
 | `bundle weight`                   | `perf.yml`               | advisory | red when the initial load passes `bundle-budget.json`                                       |
 | `scenes`                          | `scenes.yml`             | advisory | `chrome ready` blocks, `scene measures` annotates (docs/testing.md)                         |
 | `appimage + deb + rpm`            | `linux-build.yml`        | advisory | proves the Linux bundle path before a tag; costs minutes                                    |
+| `build + clippy + test (aarch64)` | `macos-pr.yml`           | advisory | the only check that compiles macOS-only Rust, then a launch check (docs/ci/macos.md)        |
 | `label`                           | `db-migration-label.yml` | advisory | adds a label, judges nothing                                                                |
 | `deploy`                          | `vercel.yml`             | advisory | `website deploy` and `demo deploy`: the Vercel CLI deploys what changed (website/README.md) |
 

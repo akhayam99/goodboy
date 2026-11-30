@@ -247,18 +247,71 @@ Drive Goodboy from the keyboard, run a shell in the session's worktree, and open
 
 [More on keyboard and terminal](docs/features/keyboard.md)
 
-<a id="your-day-and-your-week"></a><a id="before-a-call"></a><a id="the-call-chip"></a><a id="reminders"></a>
+<a id="your-day-and-your-week"></a><a id="before-a-call"></a><a id="the-call-chip"></a>
 
 ## Calendar and reminders
 
 See your meetings next to your agents. Goodboy only reads your calendar, and never changes an event.
 
-- **Your day and your week**: Calendar in the places rail shows today's meetings as one list, with the start, the length and when each one begins.
-- **Before a call**: Click a meeting to open its panel beside the page, with the time, where it comes from and the host of its call link.
+- **Your day and your week**: Calendar in the places rail shows your meetings on an hour axis, with the date of each day and a line at the time now.
+- **Before a call**: Click a meeting to open a card next to it, with the time, where it comes from and the host of its call link.
 - **The call chip**: A small window opens at the top of your screen, over every app, five minutes before a meeting with a call link.
-- **Reminders**: Write a reminder under the day and press Enter.
 
 [More on calendar](docs/features/calendar.md)
+
+<a id="the-meetings-page"></a><a id="the-meeting-page"></a><a id="notes"></a><a id="transcript"></a><a id="copy-and-delete"></a><a id="settings"></a>
+
+## Meetings
+
+Keep your notes, a transcript and a report with the meeting they belong to, on your own machine.
+
+- **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
+- **The meeting page**: Open meeting on a calendar card opens the page of that meeting.
+- **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
+- **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
+- **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
+- **Settings**: Settings has a Meetings group.
+
+[More on meetings](docs/features/meetings.md)
+
+<a id="prepare-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a>
+
+## Meeting report
+
+Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
+
+- **Prepare report**: Prepare report sits in the head of the meeting page and on the card of a meeting that has a transcript.
+- **Long calls**: A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order.
+- **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
+- **Actions**: Each action in the report can become a todo linked to the meeting, or a session.
+
+[More on meeting report](docs/features/meeting-report.md)
+
+<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="where-it-works"></a>
+
+## Transcription
+
+Turn a call into text on your own Mac, with a speech model that downloads once.
+
+- **The speech model**: Goodboy downloads the speech model once, in the background, the first time it starts after the install.
+- **The speech engine**: The engine runs on this Mac, in a separate process, so a crash in it never ends a recording.
+- **What it writes**: Your microphone and the call are decoded apart, in windows of 30 seconds.
+- **Who said what**: When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on.
+- **Where it works**: Transcription works on a Mac with Apple silicon.
+
+[More on transcription](docs/features/transcription.md)
+
+<a id="the-pen"></a><a id="your-list"></a><a id="reminders"></a>
+
+## Capture and Your list
+
+Jot a todo, a note or a reminder from the top bar, and find it again on one page.
+
+- **The pen**: The pen sits right of the search in the top bar.
+- **Your list**: Your list opens from the Calendar head, beside the day and week choice, with the number of reminders that are due.
+- **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
+
+[More on capture](docs/features/capture.md)
 
 <a id="report-a-bug"></a>
 

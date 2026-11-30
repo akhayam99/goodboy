@@ -1,0 +1,58 @@
+export const MEETING_RECORDER_STATES = [
+  'idle',
+  'consenting',
+  'recording',
+  'paused',
+  'stopping',
+  'failed',
+] as const;
+export type MeetingRecorderState = (typeof MEETING_RECORDER_STATES)[number];
+
+export const MEETING_CHANNEL_STATUSES = ['off', 'capturing', 'denied', 'unavailable'] as const;
+export type MeetingChannelStatus = (typeof MEETING_CHANNEL_STATUSES)[number];
+
+export const MEETING_CHANNELS = ['mic', 'system'] as const;
+export type MeetingChannel = (typeof MEETING_CHANNELS)[number];
+
+export const MEETING_FAILURE_KINDS = [
+  'permission-denied',
+  'not-available-here',
+  'device-lost',
+  'capture-failed',
+  'no-window',
+] as const;
+export type MeetingFailureKind = (typeof MEETING_FAILURE_KINDS)[number];
+
+export const MEETING_SETTINGS_PANES = ['microphone', 'screenRecording'] as const;
+export type MeetingSettingsPane = (typeof MEETING_SETTINGS_PANES)[number];
+
+export const MEETING_ENGINE_STATUSES = ['not-installed', 'ready', 'failed'] as const;
+export type MeetingEngineStatus = (typeof MEETING_ENGINE_STATUSES)[number];
+
+export type MeetingRecorderFailure = Readonly<{
+  kind: MeetingFailureKind;
+  message: string;
+  pane: MeetingSettingsPane | null;
+}>;
+
+export type MeetingRecorderSnapshot = Readonly<{
+  state: MeetingRecorderState;
+  revision: number;
+  meetingKey: string | null;
+  elapsedMs: number;
+  mic: MeetingChannelStatus;
+  system: MeetingChannelStatus;
+  failure: MeetingRecorderFailure | null;
+  notice: MeetingRecorderFailure | null;
+  hasHeardCall: boolean;
+  engine: MeetingEngineStatus;
+  segmentCount: number;
+  isCaptureAvailable: boolean;
+}>;
+
+export type MeetingTranscriptSegment = Readonly<{
+  channel: MeetingChannel;
+  startMs: number;
+  endMs: number;
+  text: string;
+}>;

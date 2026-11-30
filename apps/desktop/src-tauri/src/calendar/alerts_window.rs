@@ -1,6 +1,7 @@
 use tauri::{AppHandle, LogicalSize, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
 
 use super::error::CalendarError;
+use crate::meeting_recorder::state::RecorderState;
 
 pub(crate) const CHIP_LABEL: &str = "call-chip";
 pub(crate) const CHIP_WIDTH: f64 = 384.0;
@@ -25,6 +26,21 @@ pub(crate) fn chip_height(height: f64) -> f64 {
         return MIN_HEIGHT;
     }
     height.clamp(MIN_HEIGHT, MAX_HEIGHT).round()
+}
+
+pub(crate) fn is_indicator_required(state: RecorderState) -> bool {
+    matches!(
+        state,
+        RecorderState::Recording | RecorderState::Paused | RecorderState::Stopping
+    )
+}
+
+pub(crate) fn is_chip_wanted(state: RecorderState) -> bool {
+    state == RecorderState::Consenting || is_indicator_required(state)
+}
+
+pub(crate) fn is_chip_open(app: &AppHandle) -> bool {
+    app.get_window(CHIP_LABEL).is_some()
 }
 
 fn screen_of(monitor: &Monitor) -> Screen {
@@ -69,6 +85,7 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
         .minimizable(false)
         .decorations(false)
         .always_on_top(true)
+        .content_protected(true)
         .visible_on_all_workspaces(true)
         .skip_taskbar(true)
         .shadow(true)
@@ -129,6 +146,28 @@ mod tests {
             width: 300.0,
         });
         assert_eq!(origin.0, 100.0);
+    }
+
+    #[test]
+    fn the_indicator_is_required_from_the_first_captured_second_to_the_last_written_one() {
+        for (state, is_required) in [
+            (RecorderState::Idle, false),
+            (RecorderState::Consenting, false),
+            (RecorderState::Recording, true),
+            (RecorderState::Paused, true),
+            (RecorderState::Stopping, true),
+            (RecorderState::Failed, false),
+        ] {
+            assert_eq!(is_indicator_required(state), is_required);
+        }
+    }
+
+    #[test]
+    fn the_notice_step_wants_a_chip_as_much_as_a_recording() {
+        assert!(is_chip_wanted(RecorderState::Consenting));
+        assert!(is_chip_wanted(RecorderState::Recording));
+        assert!(!is_chip_wanted(RecorderState::Idle));
+        assert!(!is_chip_wanted(RecorderState::Failed));
     }
 
     #[test]

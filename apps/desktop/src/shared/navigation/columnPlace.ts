@@ -4,11 +4,13 @@ import { studioPlaceOf } from './studioPlaceOf';
 
 export type ColumnDoorId = Exclude<
   DestinationId,
-  'notifications' | FootDestinationId | RailDestinationId
+  'notifications' | 'yourList' | FootDestinationId | RailDestinationId
 >;
 
 export type ColumnPlace =
   | ColumnDoorId
+  | 'yourList'
+  | 'calendarMeeting'
   | RailDestinationId
   | 'new'
   | 'settings'
@@ -46,6 +48,8 @@ const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'inbox',
   'chat',
   'calendar',
+  'yourList',
+  'calendarMeeting',
   'connections',
   'workflows',
   'terminal',

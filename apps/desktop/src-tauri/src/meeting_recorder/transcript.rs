@@ -1,0 +1,104 @@
+use serde::Serialize;
+
+use super::capture::Channel;
+
+#[cfg(test)]
+pub(crate) mod memory;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Segment {
+    pub channel: Channel,
+    pub start_ms: u64,
+    pub end_ms: u64,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CaptureState {
+    Recording,
+    Paused,
+    Stopping,
+    Stopped,
+    Failed,
+}
+
+impl CaptureState {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            CaptureState::Recording => "recording",
+            CaptureState::Paused => "paused",
+            CaptureState::Stopping => "stopping",
+            CaptureState::Stopped => "stopped",
+            CaptureState::Failed => "failed",
+        }
+    }
+
+    pub(crate) fn is_over(self) -> bool {
+        matches!(self, CaptureState::Stopped | CaptureState::Failed)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum StoreError {
+    MeetingGone,
+    Failed(String),
+}
+
+impl From<rusqlite::Error> for StoreError {
+    fn from(error: rusqlite::Error) -> Self {
+        StoreError::Failed(error.to_string())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Written {
+    Done,
+    Dropped,
+}
+
+pub(crate) trait TranscriptStore: Send + Sync {
+    fn open(&self, meeting_key: &str, at_ms: i64) -> Result<String, StoreError>;
+
+    fn mark(
+        &self,
+        capture_id: &str,
+        state: CaptureState,
+        at_ms: i64,
+    ) -> Result<Written, StoreError>;
+
+    fn append(&self, capture_id: &str, segments: Vec<Segment>) -> Result<Written, StoreError>;
+
+    fn abandon(&self, capture_id: &str) -> Result<(), StoreError>;
+
+    fn segments(&self, meeting_key: &str) -> Result<Vec<Segment>, StoreError>;
+
+    fn count(&self, meeting_key: &str) -> Result<usize, StoreError>;
+
+    fn discard(&self, meeting_key: &str) -> Result<(), StoreError>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Segment;
+    use crate::meeting_recorder::capture::Channel;
+    use crate::util::wire_shape::assert_wire_value;
+
+    #[test]
+    fn a_segment_wire_shape_is_camel_case() {
+        assert_wire_value(
+            &Segment {
+                channel: Channel::Mic,
+                start_ms: 2_000,
+                end_ms: 3_000,
+                text: "hello".to_string(),
+            },
+            serde_json::json!({
+                "channel": "mic",
+                "startMs": 2000,
+                "endMs": 3000,
+                "text": "hello",
+            }),
+        );
+    }
+}

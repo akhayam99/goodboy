@@ -81,7 +81,7 @@ export const RevealRegion = ({
             ref={bodyRef}
             data-slot="reveal-body"
             className={cn(
-              'flex min-h-0 min-w-0 flex-1 flex-col pt-[var(--reveal-pad,0px)]',
+              'flex min-h-0 min-w-0 flex-1 flex-col pt-[var(--reveal-pad,0px)] transition-none',
               'group-data-[reveal=slide]/reveal:h-[calc(100%+var(--reveal-shift,0px))] group-data-[reveal=slide]/reveal:flex-none',
               'relative group-data-[reveal=slide]/reveal:top-[calc(var(--reveal-shift,0px)*-1)]',
               'motion-safe:duration-(--reveal-duration) motion-safe:ease-(--reveal-ease) group-data-[reveal=slide]/reveal:motion-safe:transition-[top,height]',

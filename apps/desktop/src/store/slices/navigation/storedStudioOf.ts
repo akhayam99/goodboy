@@ -14,14 +14,18 @@ type Params = {
 };
 
 export const storedStudioOf = ({ studio }: Params): StoredStudio | null => {
-  if (studio?.kind === 'calendar') {
+  if (
+    studio?.kind === 'calendar' ||
+    studio?.kind === 'yourList' ||
+    studio?.kind === 'calendarMeeting'
+  ) {
     return null;
   }
   if (studio?.kind !== 'connections') {
     return studio;
   }
   const focus = studio.focus ?? null;
-  if (focus === null || focus.kind === 'calendar') {
+  if (focus === null) {
     return { kind: 'settings', focus: { scope: 'tools' } };
   }
   if (focus.kind === 'tool') {

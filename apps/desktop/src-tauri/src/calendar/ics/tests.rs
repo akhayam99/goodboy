@@ -172,8 +172,47 @@ fn tentative_status_attendee_names_and_the_conference_link_are_read() {
         Some("https://meet.google.com/abc-defg-hij")
     );
     assert!(event.is_call_link_trusted);
-    assert_eq!(event.attendees, vec!["Ana Acme", "Bo Northwind"]);
+    assert_eq!(
+        event.attendees,
+        vec![
+            Guest {
+                name: "Ana Acme".to_string(),
+                status: GuestStatus::Accepted,
+                is_organizer: false,
+                is_you: false,
+            },
+            Guest {
+                name: "Bo Northwind".to_string(),
+                status: GuestStatus::Pending,
+                is_organizer: false,
+                is_you: false,
+            },
+        ]
+    );
     assert!(!event.is_busy_only);
+}
+
+#[test]
+fn guests_carry_their_reply_and_the_organizer() {
+    let events = read(
+        &calendar("BEGIN:VEVENT\r\nUID:plan@harborline\r\nSUMMARY:Harborline plan\r\nDTSTART:20261127T100000Z\r\nDTEND:20261127T103000Z\r\nORGANIZER;CN=Mara Cascadia:mailto:mara@cascadia.example\r\nATTENDEE;CN=Mara Cascadia;PARTSTAT=ACCEPTED:mailto:mara@cascadia.example\r\nATTENDEE;CN=Teo Acme;PARTSTAT=declined;ROLE=REQ-PARTICIPANT:mailto:teo@acme.example\r\nATTENDEE;CN=Ines Northwind;PARTSTAT=TENTATIVE;ROLE=CHAIR:mailto:ines@northwind.example\r\nATTENDEE;CN=Dov Acme;PARTSTAT=NEEDS-ACTION:mailto:dov@acme.example\r\nEND:VEVENT\r\n"),
+        "20261127T000000",
+        "20261128T000000",
+    );
+    let guests = &events[0].attendees;
+    let statuses: Vec<_> = guests.iter().map(|guest| guest.status).collect();
+    assert_eq!(
+        statuses,
+        vec![
+            GuestStatus::Accepted,
+            GuestStatus::Declined,
+            GuestStatus::Tentative,
+            GuestStatus::Pending,
+        ]
+    );
+    let organizers: Vec<_> = guests.iter().map(|guest| guest.is_organizer).collect();
+    assert_eq!(organizers, vec![true, false, true, false]);
+    assert!(guests.iter().all(|guest| !guest.is_you));
 }
 
 #[test]

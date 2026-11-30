@@ -2,6 +2,7 @@ import { Band } from '@goodboy/ui';
 import { ContrastPreferenceField } from './ContrastPreferenceField';
 import { ThemePreferenceField } from './ThemePreferenceField';
 import { AwayAlertsBand } from './AwayAlertsBand';
+import { MeetingsBand } from './MeetingsBand';
 import { UpdatesSection } from './UpdatesSection';
 
 type Props = {
@@ -18,6 +19,8 @@ export const AppGeneralSection = ({ isUpdatesFocused = false }: Props) => (
     </Band>
 
     <AwayAlertsBand />
+
+    <MeetingsBand />
 
     <UpdatesSection isFocused={isUpdatesFocused} />
   </div>

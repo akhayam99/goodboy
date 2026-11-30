@@ -8,7 +8,7 @@ type Params = {
 
 export const openReminderOwner = ({ owner }: Params): void => {
   if (owner.place === null) {
-    openDestination({ id: 'calendar' });
+    openDestination({ id: 'yourList' });
     return;
   }
   useAppStore.getState().navigate({ to: owner.place });

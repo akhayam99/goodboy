@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { CalendarStudio } from '../../../../../../features/calendar/components/CalendarStudio';
 import { useAppStore } from '../../../../../../store';
+import { AppFrame } from '../../audit/AppFrame';
+import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
-import { PageSheet } from '../../PageSheet';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { installCalendarScene, type CalendarSceneVariant } from './calendarSceneSeed';
+import { seedCalendarDock } from './seedCalendarDock';
 
 type Props = {
   readonly variant: CalendarSceneVariant;
+  readonly width?: number;
+  readonly isDockOpen?: boolean;
 };
-
-const NOOP = () => undefined;
 
 const CLICK_MS = 300;
 
@@ -21,22 +22,27 @@ type Click = {
 
 const CLICKS: Readonly<Record<CalendarSceneVariant, Click>> = {
   day: { labels: [], selector: 'button' },
-  open: { labels: ['Northwind sync'], selector: '[data-list-grid-row]' },
-  week: { labels: ['Week'], selector: 'button' },
+  open: { labels: ['Northwind sync'], selector: '[data-week-block] button' },
+  week: { labels: [], selector: 'button' },
   empty: { labels: [], selector: 'button' },
   busy: { labels: [], selector: 'button' },
   quiet: { labels: [], selector: 'button' },
 };
 
-export const CalendarScene = ({ variant }: Props) => {
+export const CalendarScene = ({ variant, width, isDockOpen = false }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     seedBoardScene();
+    seedFrameChromeStubs();
     installCalendarScene({ variant });
+    useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
+    if (isDockOpen) {
+      seedCalendarDock();
+    }
     useAppStore.getState().openStudio({ studio: { kind: 'calendar' } });
     setIsReady(true);
-  }, [variant]);
+  }, [variant, isDockOpen]);
 
   useSceneClicks({
     isReady,
@@ -51,10 +57,11 @@ export const CalendarScene = ({ variant }: Props) => {
   }
 
   return (
-    <main className="flex h-screen overflow-hidden bg-background text-foreground">
-      <PageSheet>
-        <CalendarStudio workspaceId={WORKSPACE_ID} onClose={NOOP} />
-      </PageSheet>
-    </main>
+    <div
+      className="flex h-screen overflow-hidden bg-background text-foreground"
+      style={width === undefined ? undefined : { width }}
+    >
+      <AppFrame view="calendar" hasPane={isDockOpen} />
+    </div>
   );
 };

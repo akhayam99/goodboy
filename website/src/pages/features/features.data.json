@@ -182,7 +182,11 @@
         "Switch between tasks",
         "Search and navigation",
         "The board",
-        "Calendar and reminders"
+        "Calendar and reminders",
+        "Capture and Your list",
+        "Meetings",
+        "Meeting report",
+        "Transcription"
       ],
       "mocks": ["board"],
       "guides": [
@@ -205,6 +209,22 @@
         {
           "area": "calendar",
           "label": "Calendar and reminders"
+        },
+        {
+          "area": "capture",
+          "label": "Capture and Your list"
+        },
+        {
+          "area": "meetings",
+          "label": "Meetings"
+        },
+        {
+          "area": "meeting-report",
+          "label": "Meeting report"
+        },
+        {
+          "area": "transcription",
+          "label": "Transcription"
         }
       ],
       "items": [
@@ -381,10 +401,112 @@
           "also": "call chip"
         },
         {
+          "title": "The pen",
+          "text": "Click the pen next to search to jot a todo, a note or a reminder, and see what will be saved before you press Enter.",
+          "group": "Capture and Your list",
+          "also": "pen"
+        },
+        {
+          "title": "Your list",
+          "text": "Your list holds the todos, notes and reminders you jotted, apart from Tasks.",
+          "group": "Capture and Your list",
+          "also": "your list"
+        },
+        {
           "title": "Reminders",
-          "text": "Write a reminder under the day and press Enter.",
-          "group": "Calendar and reminders",
+          "text": "A reminder comes due in any workspace and moves into Needs you.",
+          "group": "Capture and Your list",
           "also": "reminders"
+        },
+        {
+          "title": "The Meetings page",
+          "text": "Meetings lists every meeting that holds notes, a transcript or a report, newest first.",
+          "group": "Meetings",
+          "also": "the meetings page"
+        },
+        {
+          "title": "The meeting page",
+          "text": "Open meeting on a calendar card opens the page of that meeting.",
+          "group": "Meetings",
+          "also": "the meeting page"
+        },
+        {
+          "title": "Notes",
+          "text": "A note on a meeting is the same note you jot with the pen, so it shows in Your list too.",
+          "group": "Meetings",
+          "also": "notes"
+        },
+        {
+          "title": "Transcript",
+          "text": "The Transcript tab shows the lines in the order they were said, with the time in the meeting.",
+          "group": "Meetings",
+          "also": "transcript"
+        },
+        {
+          "title": "Copy and delete",
+          "text": "Copy as Markdown copies the title, the report, the notes and the transcript as text.",
+          "group": "Meetings",
+          "also": "copy and delete"
+        },
+        {
+          "title": "Settings",
+          "text": "Settings has a Meetings group for how long transcripts stay.",
+          "group": "Meetings",
+          "also": "settings"
+        },
+        {
+          "title": "Prepare report",
+          "text": "Prepare report sits on the Report tab and on the card of a meeting that has a transcript.",
+          "group": "Meeting report",
+          "also": "prepare report"
+        },
+        {
+          "title": "Long calls",
+          "text": "A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order.",
+          "group": "Meeting report",
+          "also": "long calls"
+        },
+        {
+          "title": "When it fails",
+          "text": "A failed request shows Report failed and the reason, for example that you are signed out or out of quota.",
+          "group": "Meeting report",
+          "also": "when it fails"
+        },
+        {
+          "title": "Actions",
+          "text": "Each action in the report can become a todo linked to the meeting, or a session.",
+          "group": "Meeting report",
+          "also": "actions"
+        },
+        {
+          "title": "The speech model",
+          "text": "Goodboy downloads the speech model once, in the background, the first time it starts after the install.",
+          "group": "Transcription",
+          "also": "the speech model"
+        },
+        {
+          "title": "The speech engine",
+          "text": "The engine runs on this Mac, in a separate process, so a crash in it never ends a recording.",
+          "group": "Transcription",
+          "also": "the speech engine"
+        },
+        {
+          "title": "What it writes",
+          "text": "Your microphone and the call are decoded apart, in windows of 30 seconds.",
+          "group": "Transcription",
+          "also": "what it writes"
+        },
+        {
+          "title": "Who said what",
+          "text": "When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on.",
+          "group": "Transcription",
+          "also": "who said what"
+        },
+        {
+          "title": "Where it works",
+          "text": "Transcription works on a Mac with Apple silicon.",
+          "group": "Transcription",
+          "also": "where it works"
         }
       ]
     },

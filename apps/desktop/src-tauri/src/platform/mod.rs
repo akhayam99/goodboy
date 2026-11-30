@@ -1,4 +1,12 @@
 #[cfg(target_os = "macos")]
+pub(crate) mod audio_mic;
+#[cfg(target_os = "macos")]
+pub(crate) mod audio_permission;
+#[cfg(target_os = "macos")]
+pub(crate) mod audio_system;
+#[cfg(target_os = "macos")]
+pub(crate) mod contacts;
+#[cfg(target_os = "macos")]
 pub(crate) mod dns_sd;
 #[cfg(target_os = "macos")]
 pub(crate) mod event_kit;

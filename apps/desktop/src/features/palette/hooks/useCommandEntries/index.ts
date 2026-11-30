@@ -58,6 +58,11 @@ import { artifactEntries } from '../../sources/artifactEntries';
 import { sessionEntries } from '../../sources/sessionEntries';
 import { markAllReadEntries } from '../../sources/markAllReadEntries';
 import { dockPanelEntries } from '../../sources/dockPanelEntries';
+import { calendarEntries } from '../../sources/calendarEntries';
+import { CALENDAR_SPAN_KEY } from '../../../calendar/calendarSpanKey';
+import { parseCalendarSpan } from '../../../calendar/parseCalendarSpan';
+import { saveCalendarSpan } from '../../../calendar/saveCalendarSpan';
+import { stepShownDay } from '../../../calendar/stepShownDay';
 import { workspaceEntries } from '../../sources/workspaceEntries';
 import { scriptPinEntries } from '../../sources/scriptPinEntries';
 import { useScriptPins } from '../../../scripts';
@@ -113,10 +118,14 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       .join(LIST_SEPARATOR),
   );
   const scripts = useAppStore((s) =>
-    currentWorkspace ? (s.projectScripts[currentWorkspace.id] ?? EMPTY_ARRAY) : EMPTY_ARRAY,
+    currentWorkspace !== null
+      ? (s.projectScripts[currentWorkspace.id] ?? EMPTY_ARRAY)
+      : EMPTY_ARRAY,
   ) as ReadonlyArray<ProjectScript>;
   const workflows: ReadonlyArray<Workflow> = useAppStore((s) =>
-    currentWorkspace ? (s.phaseTemplates[currentWorkspace.id] ?? EMPTY_ARRAY) : EMPTY_ARRAY,
+    currentWorkspace !== null
+      ? (s.phaseTemplates[currentWorkspace.id] ?? EMPTY_ARRAY)
+      : EMPTY_ARRAY,
   );
   const agents = useAppStore((s) =>
     sessionId === null ? EMPTY_ARRAY : (s.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY),
@@ -133,6 +142,15 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     sessionId === null ? false : isAskStreaming({ state: s, sessionId }),
   );
   const isInSession = useAppStore((s) => sessionId !== null && s.appStudio === null);
+  const isOnCalendar = useAppStore((s) => s.appStudio?.kind === 'calendar');
+  const calendarSpan = useAppStore((s) =>
+    parseCalendarSpan({
+      raw:
+        currentWorkspace !== null
+          ? s.workspaceValues[currentWorkspace.id]?.[CALENDAR_SPAN_KEY]
+          : undefined,
+    }),
+  );
   const destinations = useLensDestinations({ sessionId });
   const workspaceProjects = useMemo(
     () =>
@@ -216,6 +234,24 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
     out.push(...dockPanelEntries({ grid: dockGrid, sessionId: dockSessionId }));
+    if (currentWorkspace !== null) {
+      const calendarWorkspaceId = currentWorkspace.id;
+      out.push(
+        ...calendarEntries({
+          isOnCalendar,
+          span: calendarSpan,
+          onStep: ({ direction }) =>
+            stepShownDay({
+              span: calendarSpan,
+              days: calendarSpan === 'day' ? 1 : 7,
+              direction,
+              now: Date.now(),
+            }),
+          onToday: () => useAppStore.getState().showCalendarDay({ day: null }),
+          onSpan: ({ span }) => void saveCalendarSpan({ workspaceId: calendarWorkspaceId, span }),
+        }),
+      );
+    }
     out.push(
       ...worktreesPaletteEntries({
         sessionId,
@@ -496,6 +532,8 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     isAskOpen,
     isAskReplying,
     isInSession,
+    isOnCalendar,
+    calendarSpan,
     destinations,
     openWorkspace,
     navigate,

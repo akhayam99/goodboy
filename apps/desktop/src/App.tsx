@@ -13,7 +13,7 @@ import { useAppOverlays } from './app/hooks/useAppOverlays';
 import { ToastProvider } from './shared/components/Toast';
 import { ObjectMenuProvider } from './features/actions/components/ObjectMenuProvider';
 import { NotificationToastBridge } from './features/notifications/components/NotificationToastBridge';
-import { AwayAlertsBridge } from './features/notifications/components/AwayAlertsBridge';
+import { AwayChipBridges } from './app/components/AwayChipBridges';
 import { WorkflowFollowToastBridge } from './features/workflows/components/WorkflowFollowToastBridge';
 import { ScriptEndToastBridge } from './features/scripts/components/ScriptEndToastBridge';
 import { NewSessionBridge } from './features/session/components/NewSessionBridge';
@@ -220,7 +220,7 @@ export const App = () => {
       <NeedsYouAnnouncementBridge />
       <ObjectMenuProvider>
         <NotificationToastBridge />
-        <AwayAlertsBridge />
+        <AwayChipBridges />
         <ReportSheetHost />
         <LastCrashBridge />
         <WorkflowFollowToastBridge />

@@ -8,6 +8,40 @@ pub(crate) enum EventStatus {
     Cancelled,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum GuestStatus {
+    Accepted,
+    Declined,
+    Tentative,
+    Pending,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Guest {
+    pub name: String,
+    pub status: GuestStatus,
+    pub is_organizer: bool,
+    pub is_you: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GuestPhoto {
+    pub name: String,
+    pub photo: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GuestPhotosRequest {
+    pub source_id: String,
+    pub event_id: String,
+    pub start: i64,
+    pub end: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CalendarEvent {
@@ -22,7 +56,7 @@ pub(crate) struct CalendarEvent {
     pub location: Option<String>,
     pub call_link: Option<String>,
     pub is_call_link_trusted: bool,
-    pub attendees: Vec<String>,
+    pub attendees: Vec<Guest>,
     pub status: EventStatus,
     pub is_busy_only: bool,
 }
@@ -103,7 +137,10 @@ mod tests {
             "location": "Room Cascadia",
             "callLink": "https://meet.google.com/abc-defg-hij",
             "isCallLinkTrusted": true,
-            "attendees": ["Ana Acme"],
+            "attendees": [
+                { "name": "Ana Acme", "status": "accepted", "isOrganizer": true, "isYou": false },
+                { "name": "Bo Northwind", "status": "declined", "isOrganizer": false, "isYou": true }
+            ],
             "status": "tentative",
             "isBusyOnly": false
         }));
@@ -128,6 +165,38 @@ mod tests {
             "label": "Northwind",
             "host": "calendar.northwind.example"
         }));
+    }
+
+    #[test]
+    fn a_guest_a_photo_and_a_photo_request_cross_the_wire_in_camel_case() {
+        assert_wire_roundtrip::<Guest>(json!({
+            "name": "Ana Acme",
+            "status": "pending",
+            "isOrganizer": false,
+            "isYou": false
+        }));
+        assert_wire_roundtrip::<GuestPhoto>(json!({
+            "name": "Ana Acme",
+            "photo": "data:image/jpeg;base64,AAAA"
+        }));
+        assert_wire_roundtrip::<GuestPhotosRequest>(json!({
+            "sourceId": "src-1",
+            "eventId": "src-1:abc:1795000000000",
+            "start": 1_795_000_000_000_i64,
+            "end": 1_795_000_900_000_i64
+        }));
+    }
+
+    #[test]
+    fn the_guest_statuses_are_kebab_case_words() {
+        for (status, word) in [
+            (GuestStatus::Accepted, "accepted"),
+            (GuestStatus::Declined, "declined"),
+            (GuestStatus::Tentative, "tentative"),
+            (GuestStatus::Pending, "pending"),
+        ] {
+            assert_eq!(serde_json::to_value(status).unwrap(), json!(word));
+        }
     }
 
     #[test]
