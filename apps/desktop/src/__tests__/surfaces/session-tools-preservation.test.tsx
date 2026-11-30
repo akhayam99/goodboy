@@ -134,15 +134,15 @@ describe('session tools rows stay reachable', () => {
       'pane-toggle-terminal',
       'pane-toggle-browser',
       'pane-toggle-scripts',
-      'pane-toggle-ask',
       'pane-toggle-monitoring',
+      'pane-toggle-ask',
     ]);
     for (const name of ['Explore', 'Agents']) {
       expect(within(tools()).queryByRole('button', { name })).toBeNull();
     }
   });
 
-  it('Scripts lens: the palette and the Open scripts toast reach the Terminal and its Scripts menu', async () => {
+  it('Scripts lens: the palette and the Open scripts toast reach the Scripts panel', async () => {
     const sessionId = seedSessionWithMounts({ useAppStore });
     await mountSession({ sessionId });
 
@@ -151,6 +151,6 @@ describe('session tools rows stay reachable', () => {
     });
     await settle();
 
-    expect(drawerKind()).toBe('terminal');
+    expect(drawerKind()).toBe('scripts');
   });
 });

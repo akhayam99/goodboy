@@ -75,21 +75,11 @@ describe('the ux39 P7 session pages scenes', () => {
     }
   });
 
-  it('ux39-p7-open lists the pages as tabs with Questions counted and the actions in the title row', async () => {
+  it('ux39-p7-open lists the four pages as tabs, with no Questions tab, and the actions in the title row', async () => {
     await mount('ux39-p7-open');
 
-    expect(tabLabelsOf().slice(0, 5)).toEqual([
-      'Overview',
-      'Runs',
-      'Artifacts',
-      'Questions',
-      'Context',
-    ]);
-    expect(
-      within(tabs())
-        .getByRole('tab', { name: /^Questions/ })
-        .querySelector('[data-tab-count]')?.textContent,
-    ).toBe('1');
+    expect(tabLabelsOf().slice(0, 4)).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
+    expect(within(tabs()).queryByRole('tab', { name: /^Questions/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'More session actions' }).tagName).toBe('BUTTON');
     expect(within(tabs()).queryByRole('button', { name: 'More session actions' })).toBeNull();
   });

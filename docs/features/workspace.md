@@ -114,7 +114,7 @@ Open any session from one list. **Sessions**, at the top left of the bar, or **â
 
 ### Tools beside the page
 
-Open Terminal, Browser, Scripts, Ask or Ports from the right rail and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room.
+Open Terminal, Browser, Scripts, Ports or Ask from the right rail and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room. Each tool's head names what it looks at, the session or the workspace.
 
 Close the last tool and the page is whole again. The tools stay open as you move between the Board and your sessions, and a session remembers how you laid them out.
 

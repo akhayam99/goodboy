@@ -65,7 +65,7 @@ type ToolName = 'terminal' | 'browser' | 'scripts' | 'ask' | 'monitoring';
 
 const toggle = (name: ToolName) => screen.getByTestId(`pane-toggle-${name}`);
 
-const RAIL_TEXT = 'TerminalBrowserScriptsAskPorts';
+const RAIL_TEXT = 'TerminalBrowserScriptsPortsAsk';
 
 const drawerKind = () => useAppStore.getState().drawer?.kind ?? null;
 
@@ -90,8 +90,8 @@ describe('SessionTools', () => {
       'Terminal',
       'Browser',
       'Scripts',
-      'Ask',
       'Ports',
+      'Ask',
     ]);
     expect(buttons.every((button) => button.querySelector('svg') !== null)).toBe(true);
     expect(within(toolbar).queryByRole('separator')).toBeNull();
@@ -114,8 +114,8 @@ describe('SessionTools', () => {
       'pane-toggle-terminal',
       'pane-toggle-browser',
       'pane-toggle-scripts',
-      'pane-toggle-ask',
       'pane-toggle-monitoring',
+      'pane-toggle-ask',
     ]);
     expect(toggle('scripts').getAttribute('aria-disabled')).toBeNull();
     expect(toggle('ask').getAttribute('aria-disabled')).toBeNull();
@@ -261,9 +261,18 @@ describe('SessionTools', () => {
       ['terminal', 'terminal.studio'],
       ['browser', 'browser.address'],
       ['scripts', undefined],
-      ['ask', 'ask.open'],
       ['monitoring', undefined],
+      ['ask', 'ask.open'],
     ]);
+  });
+
+  it('says in each tooltip what the tool is for', () => {
+    render(<SessionTools sessionId={SESSION_ID} />);
+    for (const tool of RAIL_TOOLS) {
+      expect(tool.meaning.length).toBeGreaterThan(0);
+      const text = tooltipTextOf({ element: screen.getByTestId(`pane-toggle-${tool.pane}`) });
+      expect(text).toContain(tool.meaning);
+    }
   });
 
   it('names each icon with its label and chord in the tooltip', () => {

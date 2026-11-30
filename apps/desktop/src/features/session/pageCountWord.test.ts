@@ -6,7 +6,6 @@ const COUNTED_PAGE_IDS = [
   'files',
   'runs',
   'artifacts',
-  'questions',
 ] as const satisfies ReadonlyArray<CountedPageId>;
 
 const QUIET: PageCountFacts = {
@@ -15,7 +14,6 @@ const QUIET: PageCountFacts = {
   runningRuns: 0,
   waitingRuns: 0,
   artifacts: 0,
-  openQuestions: 0,
 };
 
 const wordOf = (page: CountedPageId, facts: Partial<PageCountFacts>): string | null =>
@@ -53,10 +51,6 @@ describe('pageCountWordOf', () => {
     expect(wordOf('files', { changedFiles: 1 })).toBe('1 file');
   });
 
-  it('reads Questions as the number open', () => {
-    expect(wordOf('questions', { openQuestions: 2 })).toBe('2 questions');
-  });
-
   it('puts the noun last and never a bare number', () => {
     const everything: PageCountFacts = {
       changedFiles: 4,
@@ -64,7 +58,6 @@ describe('pageCountWordOf', () => {
       runningRuns: 0,
       waitingRuns: 0,
       artifacts: 4,
-      openQuestions: 2,
     };
     for (const page of COUNTED_PAGE_IDS) {
       expect(pageCountWordOf({ page, facts: everything })).toMatch(/^\d+ [a-z]+$/);

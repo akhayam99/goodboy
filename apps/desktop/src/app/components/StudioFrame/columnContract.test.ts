@@ -80,10 +80,6 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
       'features/session/ask/components/AskPane/AskPaneBody.tsx',
     ],
   },
-  QuestionsPane: {
-    kind: 'shell',
-    files: ['features/session/components/SessionWorkspace/parts/QuestionsPane.tsx'],
-  },
   ActivityPage: {
     kind: 'shell',
     files: ['features/session/central/log/ActivityPage.tsx'],
@@ -193,7 +189,6 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
 
 const FORM_AND_DETAIL_ROOTS: PlaceRoots = {
   'Runs > a run': ['features/session/components/OrchestratedRun/index.tsx'],
-  'Questions detail': ['features/session/components/SessionWorkspace/parts/QuestionsPane.tsx'],
   'Branch > create pull request': ['features/branch/components/BranchPage/index.tsx'],
   'Create merge request': ['features/integrations/gitlab/MergeRequest/MrDetailPanel/index.tsx'],
   'Session overview loading': [

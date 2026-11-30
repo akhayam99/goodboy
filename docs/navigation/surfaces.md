@@ -33,8 +33,8 @@ One strip of chrome above, the places rail plus main under it, and no footer.
 
 ## The right drawer is one slot
 
-The latest open wins, and what it replaced is gone: the head shows no back button for
-it. A tool beside a reader stays on screen with it
+The latest open wins, and what it replaced is gone: the head shows no back
+arrow for it. A tool beside a reader stays on screen with it
 ([right-drawer.md](right-drawer.md)).
 
 ### The dock follows the page
@@ -179,8 +179,8 @@ place (`RunLiveVerbs`, the `workflowRun` registry's own `when`).
   run, never the approve button.
 - A failed Pause, Continue or Stop leaves the run as it was, reports the error and
   keeps the word, so pressing again is the retry.
-- The title is the page's only h1. The head's back button (`Back to Runs`), its
-  crumbs or Esc go back to the list, and no other chevron does.
+- The title is the page's only h1. The head's crumbs (the first, `Back to Board`,
+  and the Runs crumb) or Esc go back, and no other chevron does.
 
 ## Loading
 

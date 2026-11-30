@@ -396,7 +396,6 @@ describe('the rail count, the Runs list and the Now card', () => {
         runningRuns: counts.runningRuns,
         waitingRuns: counts.waitingRuns,
         artifacts: 0,
-        openQuestions: 0,
       },
     });
 
@@ -437,7 +436,6 @@ describe('a permission-blocked agent', () => {
           runningRuns: counts.runningRuns,
           waitingRuns: counts.waitingRuns,
           artifacts: 0,
-          openQuestions: 0,
         },
       }).tone,
     ).toBe('warning');

@@ -356,7 +356,7 @@ const openPage = async (label: string): Promise<void> => {
     }
     return;
   }
-  const sessionCrumb = shown('[data-session-crumbs] [data-crumb="0"]');
+  const sessionCrumb = shown('[data-session-crumbs] [data-crumb="1"]');
   if (label === 'Overview' && shown(SESSION_TABS) === null && sessionCrumb instanceof HTMLElement) {
     await click(sessionCrumb);
     return;
@@ -701,7 +701,7 @@ describe('moving across every place keeps one frame', () => {
 
     expect(studio()).toBeNull();
     expect(useAppStore.getState().currentSessionId).toBe(sessionId);
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expectHealthy();
   });
@@ -716,7 +716,7 @@ describe('moving across every place keeps one frame', () => {
     await press('lens.scripts');
 
     expect(studio()).toBeNull();
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expectHealthy();
   });

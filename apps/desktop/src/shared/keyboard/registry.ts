@@ -493,13 +493,6 @@ export const SHORTCUTS = {
     plane: 'lens',
     group: 'views',
   },
-  'lens.questions': {
-    combo: 'cmd+alt+KeyQ',
-    offMacCombo: 'ctrl+shift+alt+KeyQ',
-    label: NAMES.questions,
-    plane: 'lens',
-    group: 'views',
-  },
   'lens.files': {
     combo: 'cmd+alt+KeyF',
     offMacCombo: 'ctrl+shift+alt+KeyF',

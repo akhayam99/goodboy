@@ -564,8 +564,8 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       expect(
         state.activeLens[
           brandId<SessionId>({ value: requireValue({ value: state.currentSessionId }) })
-        ],
-      ).toBe('questions');
+        ] ?? null,
+      ).toBeNull();
     },
   }),
   keyRow({
@@ -622,14 +622,12 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     lands: both(lens('workflows'), () => heading('Runs')),
   }),
   pressRow({ id: 'lens.review', lands: branchTab('comments') }),
-  pressRow({ id: 'lens.questions', lands: both(lens('questions'), () => heading('Questions')) }),
   pressRow({ id: 'lens.files', lands: changesTab }),
   pressRow({ id: 'lens.plans', lands: both(lens('plans'), () => heading('Artifacts')) }),
   pressRow({
     id: 'lens.scripts',
     lands: async () => {
-      await terminalDocked();
-      expect(useAppStore.getState().drawer?.kind).toBe('terminal');
+      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('scripts'), WAIT);
     },
   }),
   pressRow({

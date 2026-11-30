@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PaneShell } from '@goodboy/ui';
 import { QuestionsPane } from '../../../../../features/session/components/SessionWorkspace/parts/QuestionsPane';
 import {
   PERSON_ANSWERS,
@@ -19,7 +20,7 @@ export const OpenQuestionProseScene = () => {
       siblings: SESSIONS.filter((session) => session.id !== CHAT_SESSION_ID),
       branches: {},
       telemetryAt: NOW,
-      lens: 'questions',
+      lens: 'activity',
     });
     useOpenQuestions.setState({
       drafts: {
@@ -48,5 +49,14 @@ export const OpenQuestionProseScene = () => {
     return null;
   }
 
-  return <ShellFrame session={CHAT_SESSION} main={<QuestionsPane session={CHAT_SESSION} />} />;
+  return (
+    <ShellFrame
+      session={CHAT_SESSION}
+      main={
+        <PaneShell page="activity">
+          <QuestionsPane session={CHAT_SESSION} />
+        </PaneShell>
+      }
+    />
+  );
 };

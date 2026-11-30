@@ -53,7 +53,6 @@ const TABS: ReadonlyArray<readonly [string, LensKind | null]> = [
   ['Overview', null],
   ['Runs', 'workflows'],
   ['Artifacts', 'plans'],
-  ['Questions', 'questions'],
   ['Context', 'context'],
 ];
 
@@ -148,7 +147,6 @@ const shapeOf = (): HeadShape => {
 const titleRowLabels = (): ReadonlyArray<string> => {
   const row = headOf().querySelector('[data-slot="pane-title-row"]');
   return [...(row?.querySelectorAll('button') ?? [])]
-    .filter((button) => !button.hasAttribute('data-session-back'))
     .map((button) => button.getAttribute('aria-label') ?? button.textContent?.trim() ?? '')
     .slice(1);
 };
@@ -246,13 +244,14 @@ describe('the session head', () => {
 
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
     const labels = crumbLabels();
-    expect(labels[0]).toBe('Overview');
-    expect(labels[1]).toBe('Artifacts');
-    expect(labels).toHaveLength(3);
-    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[2]);
+    expect(labels[0]).toBe('Board');
+    expect(labels[1]).toBe('Overview');
+    expect(labels[2]).toBe('Artifacts');
+    expect(labels).toHaveLength(4);
+    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[3]);
   });
 
-  it('puts a back button before the title on a detail and none on a tab', async () => {
+  it('draws no back button in the title row, and the first crumb carries the arrow and goes back to Board', async () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'plans' }) });
     const tab = renderWorkspace();
     expect(document.querySelector('[data-session-back]')).toBeNull();
@@ -263,30 +262,26 @@ describe('the session head', () => {
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
 
     const row = headOf().querySelector('[data-slot="pane-title-row"]');
-    const back = row?.querySelector<HTMLButtonElement>('[data-session-back]') ?? null;
-    expect(back?.getAttribute('aria-label')).toBe('Back to Artifacts');
-    expect(row?.querySelector('button')).toBe(back);
-    expect(back?.closest('[data-session-crumbs]')).toBeNull();
+    expect(row?.querySelector('[data-session-back]')).toBeNull();
+    const backs = document.querySelectorAll<HTMLButtonElement>('[data-session-back]');
+    expect(backs).toHaveLength(1);
+    const back = backs[0] ?? null;
+    expect(back?.getAttribute('aria-label')).toBe('Back to Board');
+    expect(back?.closest('[data-session-crumbs]')).not.toBeNull();
+    expect(back?.getAttribute('data-crumb')).toBe('0');
 
     act(() => back?.click());
 
-    const { place } = captureLocation({ state: useAppStore.getState() });
-    expect(place.at === 'session' ? place.view : null).toMatchObject({
-      lens: 'plans',
-      target: null,
-      agentId: null,
-    });
-    await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('tabs'));
-    expect(document.querySelector('[data-session-back]')).toBeNull();
+    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual({ at: 'board' });
   });
 
   it.each([
-    ['Artifacts', 1, 'plans'],
-    ['the session title', 0, null],
+    ['Artifacts', 2, 'plans'],
+    ['the session overview', 1, null],
   ] as const)('opens the place of %s when its crumb is pressed', async (_name, index, lens) => {
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(crumbLabels()).toHaveLength(3));
+    await waitFor(() => expect(crumbLabels()).toHaveLength(4));
 
     const crumb = document.querySelector(`[data-crumb="${index}"]`);
     expect(crumb).not.toBeNull();

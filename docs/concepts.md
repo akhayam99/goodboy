@@ -125,7 +125,7 @@ copy of the meanings and the state maps against it.
 | Closed           | You closed a failed agent out.                                |
 
 Needs you counts three units, and each tooltip names its own: sessions ("2
-sessions need you") on the Board door, the dock badge and Search or run; questions ("3 questions") on the Questions tab of the session;
+sessions need you") on the Board door, the dock badge and Search or run; questions ("3 questions") in the Needs you list of the session Overview;
 items ("4 items need you") on the Overview card and the Runs group. The bell is
 unchanged. `needsYouText` and `countNoun` write every one of them.
 

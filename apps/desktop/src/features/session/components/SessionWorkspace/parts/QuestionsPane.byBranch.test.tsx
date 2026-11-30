@@ -263,7 +263,7 @@ describe('Questions by branch', () => {
     act(() =>
       openBranchWork({
         sessionId: SESSION.id,
-        lens: 'questions',
+        lens: 'activity',
         groupKey: `mount:${DUP.id}`,
         mountPath: DUP.worktreePath,
       }),
@@ -280,7 +280,7 @@ describe('Questions by branch', () => {
     act(() =>
       openBranchWork({
         sessionId: SESSION.id,
-        lens: 'questions',
+        lens: 'activity',
         groupKey: `mount:${DUP.id}`,
         mountPath: DUP.worktreePath,
       }),
@@ -314,7 +314,7 @@ describe('Questions by branch', () => {
     act(() =>
       openBranchWork({
         sessionId: SESSION.id,
-        lens: 'questions',
+        lens: 'activity',
         groupKey: `mount:${DUP.id}`,
         mountPath: DUP.worktreePath,
       }),
@@ -332,7 +332,7 @@ describe('Questions by branch', () => {
     act(() =>
       openBranchWork({
         sessionId: SESSION.id,
-        lens: 'questions',
+        lens: 'activity',
         groupKey: `mount:${DUP.id}`,
         mountPath: DUP.worktreePath,
       }),

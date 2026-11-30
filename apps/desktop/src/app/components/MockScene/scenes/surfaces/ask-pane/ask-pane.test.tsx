@@ -88,7 +88,7 @@ describe('the ask pane scenes', () => {
         <Scene />
       </ToastProvider>,
     );
-    await screen.findByPlaceholderText('Ask about this session');
+    await screen.findByRole('button', { name: 'Ask about this session' });
     expect(screen.queryByRole('region', { name: 'Ask' })).toBeNull();
   });
 

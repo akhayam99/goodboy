@@ -11,7 +11,7 @@ type Props = {
   readonly session: Session;
 };
 
-const COUNTED: ReadonlySet<Page['id']> = new Set(['runs', 'artifacts', 'questions']);
+const COUNTED: ReadonlySet<Page['id']> = new Set(['runs', 'artifacts']);
 
 export const SessionPageTabs = ({ session }: Props) => {
   const { pages, facts } = useCardPages({ session });

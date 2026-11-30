@@ -176,14 +176,14 @@ describe('attentionPlace', () => {
     });
     useOpenQuestions.setState({ staged: [brandId<OpenQuestionId>({ value: 'q2' })] });
     expect(questionDestination([delegateOf('q1')])).toMatchObject({
-      view: { lens: 'questions', target: null },
+      view: { lens: null, target: null },
     });
   });
 
-  it('opens the questions lens for an open question', () => {
+  it('opens the Overview for an open question, where Needs you lists it', () => {
     expect(destination({ reason: 'open-question' })).toMatchObject({
       at: 'session',
-      view: { lens: 'questions' },
+      view: { lens: null },
     });
   });
 

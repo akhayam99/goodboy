@@ -256,7 +256,6 @@ export const useAppShortcuts = ({
     }
   });
   useShortcut('lens.review', () => goToLens({ kind: 'review' }));
-  useShortcut('lens.questions', () => goToLens({ kind: 'questions' }));
   useShortcut('lens.files', () => goToLens({ kind: 'files' }));
   useShortcut('lens.explore', () => openCurrentPlace({ pane: 'explore' }));
   useShortcut('lens.plans', () => goToLens({ kind: 'plans' }));
