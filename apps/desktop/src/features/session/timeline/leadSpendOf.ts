@@ -7,16 +7,31 @@ type Params = {
   readonly agents: ReadonlyArray<Agent>;
   readonly agentRunHistory: Readonly<Record<AgentId, ReadonlyArray<ProviderRunId>>>;
   readonly agentId: AgentId;
+  readonly sinceMs?: number | null;
 };
 
 export type LeadSpend = Readonly<{
   ownUsd: number;
   runUsd: number;
   hasHelpers: boolean;
+  isForRequest: boolean;
 }>;
 
-export const leadSpendOf = ({ records, agents, agentRunHistory, agentId }: Params): LeadSpend => ({
-  ownUsd: agentOwnSpendById({ records, agents, agentRunHistory }).get(agentId) ?? 0,
-  runUsd: agentSpendById({ records, agents, agentRunHistory }).get(agentId) ?? 0,
-  hasHelpers: agents.some((agent) => agent.parentAgentId === agentId),
-});
+export const leadSpendOf = ({
+  records,
+  agents,
+  agentRunHistory,
+  agentId,
+  sinceMs = null,
+}: Params): LeadSpend => {
+  const counted =
+    sinceMs === null
+      ? records
+      : records.filter((record) => Date.parse(record.recordedAt) >= sinceMs);
+  return {
+    ownUsd: agentOwnSpendById({ records: counted, agents, agentRunHistory }).get(agentId) ?? 0,
+    runUsd: agentSpendById({ records: counted, agents, agentRunHistory }).get(agentId) ?? 0,
+    hasHelpers: agents.some((agent) => agent.parentAgentId === agentId),
+    isForRequest: sinceMs !== null,
+  };
+};

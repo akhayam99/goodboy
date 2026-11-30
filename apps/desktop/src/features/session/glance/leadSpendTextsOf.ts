@@ -18,22 +18,30 @@ export type LeadSpendTexts = Readonly<{
   share: LeadShareText | null;
 }>;
 
+const REQUEST_SUFFIX = ' this request';
+
 export const leadSpendTextsOf = ({ spend, isLead }: Params): LeadSpendTexts => {
   const total = spendTextOf({ spentUsd: spend.runUsd });
   if (!isLead || !spend.hasHelpers) {
-    return { spend: total, spendTotal: null, share: null };
+    return {
+      spend: total === null || !spend.isForRequest ? total : `${total}${REQUEST_SUFFIX}`,
+      spendTotal: null,
+      share: null,
+    };
   }
+  const suffix = spend.isForRequest ? REQUEST_SUFFIX : '';
   const own = spendTextOf({ spentUsd: spend.ownUsd });
   const share = total === null ? null : leadShareOf({ spend });
+  const scope = spend.isForRequest ? 'this request' : 'this run';
   return {
-    spend: own === null ? null : `Lead ${own}`,
-    spendTotal: total === null ? null : `Run total ${total}`,
+    spend: own === null ? null : `Lead ${own}${suffix}`,
+    spendTotal: total === null ? null : `Run total ${total}${suffix}`,
     share:
       share === null
         ? null
         : {
             text: share.isOverMark
-              ? `Lead used ${share.percent}% of this run`
+              ? `Lead used ${share.percent}% of ${scope}`
               : `Lead share ${share.percent}%`,
             isOverMark: share.isOverMark,
           },
