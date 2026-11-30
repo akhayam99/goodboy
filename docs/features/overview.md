@@ -14,14 +14,14 @@ Every page of a session shares one head. The title row holds the session name, w
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**. Runs, Artifacts and Questions carry a count. There is no Changes tab: changes belong to a branch and its pull request, so they open from the pull request row under **Projects**.
 
-**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps a few suggestions and an **Ask about this session** button. A suggestion opens the pane and answers there. The button opens the pane for you to type. Your Ask conversations also show in Chat. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes one crumb up.
+**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps one **Ask about this session** button. It opens the pane for you to type. Your Ask conversations also show in Chat. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes one crumb up.
 
 #### What the Overview shows
 
 The goal sits above the page when it says more than the title. The Overview then reads top to bottom, always in this order:
 
 - **The facts.** One quiet line: the ticket the session came from, the spend, which opens its limit, and the agent time. The ticket opens the task, and its **⋯** holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. **Summary, 5m ago** opens the written summary in Context.
-- **Notices**, when a branch needs a decision. Examples: a branch that moved, a branch off its pull request's commits, a project not yet published, a stopped rebase. A closed worktree shows a notice with **Reopen**.
+- **Notices**, when a branch needs a decision. Examples: a branch that moved, a branch off its pull request's commits, a project not yet published, a stopped rebase. A closed worktree shows a notice with **Reopen**. A branch you deleted here leaves the session instead, and a folder that is gone is never suggested for a rebase.
 - **Needs you** is a yellow dot and one row per item, like Projects. A row gives what happened, one quiet line with who, where and when, and its verbs. The first verb is filled. An open question sits there too, with **Answer**. A Lead that waits on a permission gets one row, with **Allow and continue**. The row goes once you answer, and **Show full request** reads the whole call before you allow it. The project row of that Lead stays quiet about it.
 - **Now** lists each agent once, with a live turn: who, the project, what it does right now and for how long. It shows three rows and **N more**. A click on a row opens that agent.
 - **Next** holds up to three moves.
@@ -32,7 +32,7 @@ A session with no agent, no run and no branch shows the start form and nothing e
 
 #### Projects
 
-The head of a project block carries the project name, one door, the worktrees and their size, **New branch** and **Unmount**. The door is **Merge in order** for a series, or else **Delete local branches** for merged ones. It asks first: keep the files or remove the worktree. The toast offers Undo.
+The head of a project block carries the project name, one door, the worktrees and their size, **New branch** and **Unmount**. The door is **Merge in order** for a series, or else **Delete local branches** for two or more merged ones. One merged branch has its own **Delete local branch** on its row and no door. It asks first. The branch leaves the session in the same step, and the toast offers Undo, which brings the branch, its row and its folder back.
 
 **Unmount** stays off while a branch of the project is attached. Its tooltip says "You can't unmount a project while branches are attached. Close them first."
 
@@ -155,7 +155,7 @@ Know the moves that unblock the task, such as answering a question, fixing a fai
 #### Pull requests and cleanup
 
 - **Open a pull request** names the branch it opens. With several branches still without one, the row of the branch furthest ahead offers it.
-- Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). A worktree a running agent or a live Lead still works in is never offered.
+- Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). A worktree a running agent or a working Lead still uses is never offered. A Lead that answered and waits for you, or is done, does not count, and neither does a finished agent.
 - When the last branch is merged or closed and a linked Linear or Jira item is not done, **Move HBL-412 to Done** is offered. The toast has **Undo**.
 - **Archive this session** shows with the reason "All branches merged". It needs every branch merged or closed and nothing running, waiting or asking. The toast offers **Undo**.
 - A folder no turn touched for 7 days offers **Unmount**. A clean worktree with nothing to push, no pull request and no change for 7 days offers **Remove the ledger-core worktree**.

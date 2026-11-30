@@ -11,10 +11,12 @@ const viewOf = ({
   id,
   projectId,
   isAttached,
+  diskState = 'present',
 }: {
   readonly id: string;
   readonly projectId: string;
   readonly isAttached: boolean;
+  readonly diskState?: SessionMountView['diskState'];
 }): SessionMountView => ({
   id: id as MountId,
   sessionId: SESSION_ID,
@@ -28,7 +30,7 @@ const viewOf = ({
   parallelIndex: 0,
   repoSlug: null,
   isAttached,
-  diskState: 'present',
+  diskState,
   revision: 1,
   createdAt: NOW,
   updatedAt: NOW,
@@ -53,6 +55,40 @@ describe('applyMountViews', () => {
     ]);
     expect(state.sessionWorktreeRecords?.[SESSION_ID]?.map((record) => record.id)).toEqual([
       'mount-api',
+    ]);
+  });
+
+  it('keeps an attached mount whose folder is gone out of the project mounts', () => {
+    useAppStore.setState(useAppStore.getInitialState(), true);
+
+    applyMountViews({
+      set: useAppStore.setState,
+      sessionId: SESSION_ID,
+      views: [
+        viewOf({ id: 'mount-api', projectId: 'project-api', isAttached: true }),
+        viewOf({
+          id: 'mount-web',
+          projectId: 'project-web',
+          isAttached: true,
+          diskState: 'missing',
+        }),
+        viewOf({
+          id: 'mount-docs',
+          projectId: 'project-docs',
+          isAttached: true,
+          diskState: 'removed',
+        }),
+      ],
+    });
+
+    const state = useAppStore.getState();
+    expect(state.sessionProjectMounts[SESSION_ID]?.map((mount) => mount.mountId)).toEqual([
+      'mount-api',
+    ]);
+    expect(state.sessionMounts[SESSION_ID]?.map((view) => view.id)).toEqual([
+      'mount-api',
+      'mount-web',
+      'mount-docs',
     ]);
   });
 });

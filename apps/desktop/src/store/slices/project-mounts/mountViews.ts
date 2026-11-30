@@ -54,7 +54,12 @@ export const loadMountViews = async ({
 
 const toProjectMount = (view: SessionMountView): SessionProjectMount | null => {
   const worktreePath = view.worktreePath;
-  if (worktreePath === null || !view.isAttached) {
+  if (
+    worktreePath === null ||
+    !view.isAttached ||
+    view.diskState === 'missing' ||
+    view.diskState === 'removed'
+  ) {
     return null;
   }
   return {
