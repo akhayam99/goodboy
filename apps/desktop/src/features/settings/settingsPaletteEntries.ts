@@ -21,7 +21,7 @@ export const CONNECTIONS_SETTING_KEY = 'setting:connections';
 
 const connectionsEntry: PaletteEntry = {
   key: CONNECTIONS_SETTING_KEY,
-  label: `Go to ${NAMES.connections}`,
+  label: `Go to ${NAMES.accounts}`,
   kind: 'setting',
   group: 'action',
   icon: CONCEPT_ICONS.connections,

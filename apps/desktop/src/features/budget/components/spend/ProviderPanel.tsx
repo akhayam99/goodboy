@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../shared/utils/names';
 import { useMemo } from 'react';
 import {
   ErrorStrip,
@@ -136,7 +137,11 @@ export const ProviderPanel = ({
                   />
                 </div>
               </Tooltip>
-              <StatCard label="Limit" value={formatUsd(figures.limit.limitUsd)} valueSize="lg" />
+              <StatCard
+                label={NAMES.spendCap}
+                value={formatUsd(figures.limit.limitUsd)}
+                valueSize="lg"
+              />
               <StatCard label="Left" value={formatUsd(figures.limit.leftUsd)} valueSize="lg" />
             </div>
           </div>

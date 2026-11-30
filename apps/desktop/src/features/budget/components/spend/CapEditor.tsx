@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../shared/utils/names';
 import { useEffect, useRef, useState } from 'react';
 import { Button, FormActions, formatError, formatUsd, Input, SectionHeader } from '@goodboy/ui';
 import { parseCap } from '../../../../shared/lib/parse-cap';
@@ -123,7 +124,7 @@ export const CapEditor = ({
           error={error}
           leading={
             <>
-              <span className="text-meta text-muted-foreground">Limit</span>
+              <span className="text-meta text-muted-foreground">{NAMES.spendCap}</span>
               <span className="flex items-center gap-2">
                 <span className="text-body text-muted-foreground">$</span>
                 <Input

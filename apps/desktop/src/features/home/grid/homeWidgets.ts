@@ -60,7 +60,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   spend: {
     id: 'spend',
-    title: 'Spend',
+    title: NAMES.spend,
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 4 },

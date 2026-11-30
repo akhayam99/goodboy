@@ -61,7 +61,7 @@ export const MonitoringSections = ({ model, memoryPrefix }: Props) => {
         <EmptyState
           icon={CONCEPT_ICONS.monitoring}
           tone={CONCEPT_TONE.monitoring}
-          title="Monitoring needs macOS or Linux"
+          title="Ports need macOS or Linux"
         />
       ) : null}
       {isReady && model.error !== null ? (

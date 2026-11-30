@@ -1,7 +1,7 @@
 import { isProviderId } from '@goodboy/types/helpers';
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { integrationLabel } from '../../shared/utils/integrationLabel';
-import { NAMES } from '../../shared/utils/names';
+import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { TOOL_ORDER } from '../integrations/toolOrder';
 import type { PaletteEntry } from '../palette/types';
 import { orderProviders } from '../providers/orderProviders';
@@ -28,7 +28,7 @@ export const connectionPaletteEntries = ({
       group: 'action',
       icon: CONCEPT_ICONS.providers,
       tag: 'Provider',
-      secondary: [NAMES.providers, NAMES.connections],
+      secondary: [NAMES.providers, NAMES.accounts, ...formerNamesOf(NAMES.accounts)],
       run: () => openConnection({ focus: { kind: 'provider', provider } }),
     }));
   if (!hasWorkspace) {
@@ -41,7 +41,7 @@ export const connectionPaletteEntries = ({
     group: 'action',
     icon: CONCEPT_ICONS[tool],
     tag: 'Integration',
-    secondary: ['Integrations', NAMES.connections],
+    secondary: [NAMES.integrations, NAMES.accounts, ...formerNamesOf(NAMES.accounts)],
     run: () => openConnection({ focus: { kind: 'tool', tool } }),
   }));
   return [...providerEntries, ...toolEntries];
