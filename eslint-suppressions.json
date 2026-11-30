@@ -9760,11 +9760,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/store/slices/turn/collectTouchedMounts.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
   "apps/desktop/src/store/slices/turn/completeResolvedAgent.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 20
@@ -9978,11 +9973,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/turn/snapshotMountChanges.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
     }
   },
   "apps/desktop/src/store/slices/turn/startTurnRun.ts": {

@@ -144,7 +144,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
       ...turnSpanBase,
       endedAt: now(),
       endReason: cancelledBeforeFailure ? 'cancelled' : 'failed',
-      touchedMountIds: await touchedMountsForTurn(),
+      touchedMountIds: touchedMountsForTurn(),
     },
   });
   void recordTurnFiles();
