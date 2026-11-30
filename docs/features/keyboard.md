@@ -42,12 +42,12 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### Keys inside a terminal
 
-| Key                 | What it does                                                                 |
-| ------------------- | ---------------------------------------------------------------------------- |
-| **⌘⇧[** and **⌘⇧]** | Previous and next tab, while a terminal or its tab strip has focus.          |
-| **⌃1** to **⌃9**    | Select tab N (**Ctrl+Shift+1** to **9** off macOS). Never sent to the shell. |
-| **F2**              | Rename the focused tab.                                                      |
-| **⌘F**              | Search the scrollback.                                                       |
+| Key                 | What it does                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **⌘⇧[** and **⌘⇧]** | Previous and next tab, while a terminal or its tab strip has focus.                                                                          |
+| **⌃1** to **⌃9**    | Select tab N (**Ctrl+Shift+1** to **9** off macOS). On a terminal with tabs a digit past the last tab does nothing. Never sent to the shell. |
+| **F2**              | Rename the focused tab.                                                                                                                      |
+| **⌘F**              | Search the scrollback.                                                                                                                       |
 
 #### Reload and restart
 
