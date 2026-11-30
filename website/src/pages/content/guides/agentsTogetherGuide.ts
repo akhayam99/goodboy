@@ -18,7 +18,7 @@ export const AGENTS_TOGETHER_GUIDE = {
       paragraphs: [
         "Setup opens on your agents. Each of the five has a row that says where its command line tool stands: Ready with its version and account, Not signed in with Sign in, Not installed with the exact command to install it, Can't start with the output of the tool and Check again, or Update needed.",
         'One ready agent is enough to start. Rows check again when you come back to the window, and a provider billed by API key sits behind Use an API key instead. Keys stay in your system password store.',
-        'Each provider has its own page in Connections, with its usage first, then its models, your account and what works with it.',
+        'Each provider has its own page in Accounts, with its usage first, then its models, your account and what works with it.',
       ],
       links: [
         { label: 'Your agents', href: `${SITE.doc('setup')}#your-agents` },
