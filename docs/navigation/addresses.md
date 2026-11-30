@@ -23,7 +23,7 @@ what a screen reads. `locationKey` prints the text form for tests and logs:
 | `s/{session}/workflows/{run}`            | a run                                                       |
 | `s/{session}/agents/agent/{agent}`       | an agent                                                    |
 | `s/{session}/branch/comments/t/{thread}` | a thread, with a fix run transcript in the drawer when open |
-| `s/{session}/questions/q/{question}`     | a question open over Questions                              |
+| `s/{session}/q/{question}`               | a question open over the Overview                           |
 
 A window an older build saved with an agent tab, an Explore folder, the Explore or
 Scripts lens, a selection or revealed rows still loads: `withoutRemovedPages` folds
@@ -182,7 +182,8 @@ a place needs without a new stored kind.
 
 | Stored                                                           | Opens as                                                                   |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Overview, Runs, Artifacts, Questions                             | the same place                                                             |
+| Overview, Runs, Artifacts                                        | the same place                                                             |
+| The old Questions page                                           | the Overview, where Needs you holds the open questions                     |
 | Changes page                                                     | the Branch page Changes tab, on its branch                                 |
 | Context panel, any section, or the Goal, Decisions, Summary lens | the Context tab, `context.section` = that section (`history` for versions) |
 | The old Ask drawer                                               | the same page with no drawer (`DROPPED_DRAWERS`); ⌘L opens the Ask pane    |

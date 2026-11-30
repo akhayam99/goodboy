@@ -299,7 +299,7 @@ Each step starts from a short brief instead of the whole previous chat.
 
 ### Open questions
 
-Questions from agents arrive as cards, and the session's **Questions** page lists them.
+Questions from agents arrive as cards. An open one waits under **Needs you** on the Overview, and the **Activity** page keeps the whole list.
 
 #### The question card
 
@@ -311,23 +311,16 @@ Questions from agents arrive as cards, and the session's **Questions** page list
 - A run page shows the same card.
 - Several questions from one agent page as "1 of 3" with the number left, and the last **Answer** sends them together.
 
-#### The Questions page
+#### Questions in the Activity
 
-The session's **Questions** page lists them under **Needs you** and **Answered**, with the answer in gray. A row opens its card in the drawer, and answering moves to the next one.
+The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row opens its card in the drawer, and answering moves to the next one. A session has no Questions tab, and the section is hidden until an agent has asked something.
 
 - With two or more branches among the questions the same **By branch** and **By state** switch applies, with the same choice for the session.
 - A branch with a waiting question comes first. Its answered questions fold into **2 answered**.
 - A question with no agent, or whose branch was detached, sits in **No branch**.
 - A question of an agent on two branches is drawn in both groups with **Also on feat/retry-budget**. Answering, handing off or dismissing it in one group moves it in both.
-- Every way to a question lands on that page with the question open. **Close** goes back to where you came from, even after the last answer.
+- Every way to a question lands on the Overview with the question open. **Close** goes back to where you came from, even after the last answer.
 - The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open agent** in a row's right click menu does the same.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-questions-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-questions-light.webp" alt="The Questions page of a session: Needs you 3 and Answered 4 as rows with the agent and the age, and the question Which queue should the delivery retries run on? open in the drawer with its file and the answers Dedicated retry queue (Recommended), Shared jobs queue, Retry in process and Something else, plus Skip and the filled Answer button">
-</picture>
-
-<sub>Screenshot from Goodboy 0.40.1</sub>
 
 ### Let an agent decide
 
@@ -335,7 +328,7 @@ Hand a question to another agent with a hint and a model from **Let an agent dec
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="The Questions page of a session with Which queue should the delivery retries run on? open in the drawer on Let an agent decide: An agent decides with GPT-5.6 Sol, a hints box, Cancel, Skip and Send to agent">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="A session with Which queue should the delivery retries run on? open in the drawer on Let an agent decide: An agent decides with GPT-5.6 Sol, a hints box, Cancel, Skip and Send to agent">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>

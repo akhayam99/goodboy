@@ -330,7 +330,7 @@ The **Runs** tab shows what Goodboy did on the branch: its runs, its questions, 
 
 - Its badge counts what waits for you in color, else the runs still working, else everything on the branch in gray.
 - Open a run or an artifact and **Back** returns to the tab.
-- **All runs**, **All questions** and **All artifacts** open the whole session page on this branch, grouped the way you left it.
+- **All runs**, **Open activity** and **All artifacts** open the whole session page on this branch, grouped the way you left it.
 - **Open branch** on those pages lands on this tab.
 
 ### One trail to the Branch page

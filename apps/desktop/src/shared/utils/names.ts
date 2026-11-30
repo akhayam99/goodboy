@@ -64,7 +64,6 @@ export const NAMES = {
   openInTerminal: 'Open in Terminal',
   openInExternalTerminal: 'Open in external terminal',
   openInContext: 'Open in Context',
-  openInQuestions: 'Open in Questions',
   openInRuns: 'Open in Runs',
   openPullRequest: 'Open pull request',
   openOnGitHub: 'Open on GitHub',

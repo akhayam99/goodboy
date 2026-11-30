@@ -6,7 +6,7 @@ import { NAMES } from '../../shared/utils/names';
 import { LENS_ICON, LENS_LABEL } from './lens-labels';
 import type { CountedPageId } from './pageCountWord';
 
-type PageId = 'overview' | 'runs' | 'artifacts' | 'questions' | 'context';
+type PageId = 'overview' | 'runs' | 'artifacts' | 'context';
 
 export type Page = {
   readonly id: PageId;
@@ -60,13 +60,6 @@ const ARTIFACTS_PAGE = lensPage({
   count: 'artifacts',
 });
 
-const QUESTIONS_PAGE = lensPage({
-  id: 'questions',
-  lens: 'questions',
-  shortcut: 'lens.questions',
-  count: 'questions',
-});
-
 const CONTEXT_PAGE = lensPage({
   id: 'context',
   lens: 'context',
@@ -76,12 +69,4 @@ const CONTEXT_PAGE = lensPage({
 
 export const columnPagesOf = (): ReadonlyArray<Page> => [OVERVIEW_PAGE, RUNS_PAGE, ARTIFACTS_PAGE];
 
-type PagesParams = {
-  readonly hasOpenQuestions: boolean;
-};
-
-export const pagesOf = ({ hasOpenQuestions }: PagesParams): ReadonlyArray<Page> => [
-  ...columnPagesOf(),
-  ...(hasOpenQuestions ? [QUESTIONS_PAGE] : []),
-  CONTEXT_PAGE,
-];
+export const pagesOf = (): ReadonlyArray<Page> => [...columnPagesOf(), CONTEXT_PAGE];

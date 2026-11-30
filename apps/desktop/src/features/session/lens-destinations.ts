@@ -16,7 +16,6 @@ const DESTINATIONS = [
   { lens: null, shortcut: 'lens.overview' },
   { lens: 'workflows', shortcut: 'lens.workflows' },
   { pane: 'spawned', shortcut: 'session.spawned' },
-  { lens: 'questions', shortcut: 'lens.questions' },
   { lens: 'plans', shortcut: 'lens.plans' },
   { lens: 'review', shortcut: 'lens.review' },
   { lens: 'files', shortcut: 'lens.files' },

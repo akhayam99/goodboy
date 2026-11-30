@@ -1,6 +1,6 @@
 # Lens surfaces
 
-> **Read this when** you change a session page that reads one kind of thing: the Overview, Activity, Runs, Questions, Artifacts, an issue, an agent page or the files of a project. **Not for** the Branch page ([branch-page.md](branch-page.md)) or the head and tabs around a page ([session-rail.md](session-rail.md)).
+> **Read this when** you change a session page that reads one kind of thing: the Overview, Activity (with its Questions section), Runs, Artifacts, an issue, an agent page or the files of a project. **Not for** the Branch page ([branch-page.md](branch-page.md)) or the head and tabs around a page ([session-rail.md](session-rail.md)).
 
 ## Rules every lens keeps
 
@@ -98,7 +98,7 @@ published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
 ### Activity is a page under the Overview
 
 `Open activity` (the Overview section, the Board card's `Open` submenu, ⌘K) opens
-the `activity` lens: crumbs Overview › Activity, the back button to the Overview,
+the `activity` lens: crumbs Board › Overview › Activity, the first crumb back to the Board,
 and a reload reopens it. It is not a sixth tab, and the session `⋯` does not list
 it.
 
@@ -142,9 +142,15 @@ progress above Finished, archived runs left out.
 
 ## Questions
 
-One `ListGrid` (`parts/QuestionsGrid`) with **Needs you** then **Answered**, each
-counted from two (`questionGroupsOf` in `questionsLensModel`). A question an agent
-is answering stays under Needs you and says so in gray.
+Questions are not a page. Open ones are rows of Needs you on the Overview, and the
+**Questions** section at the top of the Activity page (`QuestionsPane`, drawn by
+`ActivityPage` above the log, `data-activity-questions`) holds the grouped view:
+one `ListGrid` (`parts/QuestionsGrid`) with **Needs you** then **Answered**, each
+counted from two (`questionGroupsOf` in `questionsLensModel`). The section draws
+nothing while the questions load and nothing when the session has no question; a
+load failure shows `ContextLoadFailure` with Retry. A question an agent
+is answering stays under Needs you and says so in gray. A stored address of the
+old Questions page lands on the Overview (`withoutRemovedPages`).
 
 - A row reads the question, then a gray line naming the run: the answer (`You:` or
   `Agent:`) when there is one, the asker's role and agent name (`questionRunLine`;
@@ -152,16 +158,16 @@ is answering stays under Needs you and says so in gray.
   warning dot in the leading cell.
 - Answered folds behind its count once nothing waits, and stays open while
   something does or while the open question is one of its rows.
-- The first Needs you row takes focus when the page opens, once, only when nothing
-  else has focus (the pane title `PaneSwap` focuses counts as free) and no question
-  is open.
-- `EmptyState` shows only when the session has no question at all.
+- The first Needs you row takes focus when the section opens, once, only when
+  nothing else has focus (the pane title `PaneSwap` focuses counts as free) and no
+  question is open.
 
 ### Opening a question
 
 Every door goes through `openQuestion` (a run row's Answer, a Needs you row, the
-run menu, a search hit, an Ask chip, the board, the banner, the Now chip): Questions
-with that question open, the `question` target of the address (`questionPlace`).
+run menu, a search hit, an Ask chip, the board, the banner, the Now chip): the
+Overview with that question open, the `question` target of the address
+(`questionPlace`).
 
 - The address carries the id, so a reload reopens it, and the drawer (`question`
   kind, `QuestionDrawer`) is derived from it. Opening another question replaces the

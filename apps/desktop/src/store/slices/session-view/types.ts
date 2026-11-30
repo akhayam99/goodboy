@@ -27,7 +27,6 @@ import type { SessionViewState } from './state';
 export type { SetFn, GetFn } from '../../slice-types';
 
 export type LensKind =
-  | 'questions'
   | 'workflows'
   | 'orchestrated'
   | 'review'
@@ -44,7 +43,6 @@ export type LensKind =
   | 'slack_threads';
 
 export const LENS_KINDS: ReadonlySet<LensKind> = new Set<LensKind>([
-  'questions',
   'workflows',
   'orchestrated',
   'review',

@@ -4,7 +4,6 @@ import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { NAMES } from '../../shared/utils/names';
 
 export const LENS_LABEL: Record<LensKind, string> = {
-  questions: NAMES.questions,
   workflows: NAMES.runs,
   orchestrated: NAMES.orchestrated,
   review: NAMES.review,
@@ -22,7 +21,6 @@ export const LENS_LABEL: Record<LensKind, string> = {
 };
 
 export const LENS_ICON = {
-  questions: CONCEPT_ICONS.questions,
   workflows: CONCEPT_ICONS.runs,
   orchestrated: CONCEPT_ICONS.orchestrator,
   review: CONCEPT_ICONS.review,
@@ -42,7 +40,6 @@ export const LENS_ICON = {
 export const SIMPLE_LENSES = new Set<LensKind>([
   'workflows',
   'orchestrated',
-  'questions',
   'plans',
   'files',
   'context',

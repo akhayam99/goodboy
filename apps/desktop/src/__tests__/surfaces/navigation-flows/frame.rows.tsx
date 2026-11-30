@@ -19,8 +19,6 @@ import {
   openTerminalPage,
 } from './harness';
 
-const QUESTIONS_ROW = CRUMB_ROWS.find((row) => row.label === 'Questions');
-
 const doorOf = (name: string): HTMLElement => {
   const door = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${name}"]`,
@@ -181,16 +179,6 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
       await openCrumb(/^Runs/);
     },
     lands: landsOnSessionPage({ title: 'Runs' }),
-  },
-  {
-    name: 'frame: the Questions tab keeps the session head on the grid',
-    covers: ['navigate'],
-    open: async (ctx) => {
-      QUESTIONS_ROW?.beforeOpen?.(ctx);
-      await settle();
-      await openCrumb(/^Questions/);
-    },
-    lands: landsOnSessionPage({ title: 'Questions' }),
   },
   {
     name: 'frame: the Tasks page draws no band, its title alone on the column',

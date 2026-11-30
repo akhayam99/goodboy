@@ -154,7 +154,7 @@ export const attentionPlace = ({
     });
     const waiting = questions.find((question) => question.id === questionId) ?? questions[0];
     return waiting === undefined
-      ? sessionPlace({ sessionId, lens: 'questions' })
+      ? sessionPlace({ sessionId })
       : questionPlace({ sessionId, questionId: waiting.id });
   }
   if (reason === 'plan-approval') {

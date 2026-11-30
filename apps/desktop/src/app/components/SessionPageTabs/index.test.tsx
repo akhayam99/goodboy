@@ -58,13 +58,13 @@ const selectedTab = (): string | null =>
     .find((tab) => tab.getAttribute('aria-selected') === 'true')?.textContent ?? null;
 
 describe('the session page tabs', () => {
-  it('reads Overview, Runs, Artifacts, Questions and Context on every session', () => {
+  it('reads Overview, Runs, Artifacts and Context on every session, with no Questions tab', () => {
     render(<SessionPageTabs session={session} />);
 
     const names = pageTabs()
       .getAllByRole('tab')
       .map((tab) => tab.textContent?.replace(/\d+$/, ''));
-    expect(names).toEqual(['Overview', 'Runs', 'Artifacts', 'Questions', 'Context']);
+    expect(names).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
   });
 
   it('holds no Changes tab and no Overview or Desk switch, with one branch or more', () => {
@@ -86,7 +86,6 @@ describe('the session page tabs', () => {
     ['workflows', 'Runs'],
     ['orchestrated', 'Runs'],
     ['plans', 'Artifacts'],
-    ['questions', 'Questions'],
     ['context', 'Context'],
   ] as const)('selects the tab of the stored %s page', (lens, name) => {
     openLens({ lens });
