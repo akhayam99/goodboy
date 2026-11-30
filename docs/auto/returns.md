@@ -61,6 +61,8 @@ one transaction with the owner and generation guard; the batch row later leaves
 it out. A pending results row moves a waiting tree to merging, so Auto hears it
 while siblings run. Returns landing during Auto's turn reach it together next.
 
+- A solo Implementer that completes writes no `results` row at all: `joinReady`
+  settles it and the tree ends without a Lead turn (`isSoloFinish`).
 - A return for an old generation is dropped.
 - A return while the tree is stopped, paused or finished stays pending and is
   delivered on resume; nothing reopens the tree.

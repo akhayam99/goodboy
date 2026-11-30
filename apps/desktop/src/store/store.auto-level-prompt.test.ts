@@ -75,7 +75,7 @@ describe('Auto level instructions at the provider boundary', () => {
       expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
       const prompt = storySpies.runTurn.mock.calls[0]?.[0]?.systemPrompt;
       expect(prompt).toContain('Asks you: After the plan');
-      expect(prompt).toContain('For a change, delegate to a planner first');
+      expect(prompt).toContain('For a change that is not small, delegate to a planner first');
       expect(prompt).toContain(
         'Once the plan is approved, hand work to writers without asking again',
       );
