@@ -7,7 +7,6 @@ import type {
   ReminderEntry,
 } from '@goodboy/types';
 import type { MeetingState } from '../../../features/meetings/meetingStateOf';
-import type { MeetingWarning } from '../../../features/meetings/retentionOf';
 
 export type MeetingsView =
   | { readonly kind: 'closed' }
@@ -35,7 +34,6 @@ export type MeetingsState = {
   readonly meetingsView: MeetingsView;
   readonly meetingsList: ReadonlyArray<MeetingState> | null;
   readonly meetingsFacts: ReadonlyArray<MeetingTextFact>;
-  readonly meetingsWarnings: ReadonlyArray<MeetingWarning>;
   readonly meetingPage: MeetingPageState | null;
 };
 
@@ -43,6 +41,5 @@ export const meetingsInitialState: MeetingsState = {
   meetingsView: { kind: 'closed' },
   meetingsList: null,
   meetingsFacts: [],
-  meetingsWarnings: [],
   meetingPage: null,
 };

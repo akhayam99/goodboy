@@ -109,7 +109,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
     await meetingRecorderCommands.openSettings({ pane: action.pane });
     return;
   }
-  await openChipMeeting({ meetingKey: action.meetingKey, now });
+  await openChipMeeting({ meetingKey: action.meetingKey });
 };
 
 export const runTranscribeAction = async ({

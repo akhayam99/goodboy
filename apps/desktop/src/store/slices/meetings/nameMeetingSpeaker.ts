@@ -49,7 +49,7 @@ export const nameMeetingSpeaker = ({ get }: SliceDeps) => {
       },
       commit: () => undefined,
     });
-    await get().loadMeetingPage({ meetingId, now });
+    await get().loadMeetingPage({ meetingId });
     return result;
   };
 };

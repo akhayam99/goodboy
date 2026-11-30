@@ -9,11 +9,10 @@ import type { SliceDeps } from '../../slice-types';
 
 type Params = {
   readonly meetingId: MeetingId;
-  readonly now: number;
 };
 
 export const deleteMeetingForGood = ({ set, get }: SliceDeps) => {
-  return async ({ meetingId, now }: Params): Promise<CommitResult<boolean>> => {
+  return async ({ meetingId }: Params): Promise<CommitResult<boolean>> => {
     const result = await commitAfterConfirm({
       get,
       failureTitle: "Couldn't delete this meeting",
@@ -25,9 +24,6 @@ export const deleteMeetingForGood = ({ set, get }: SliceDeps) => {
             state.meetingsList === null
               ? null
               : state.meetingsList.filter((entry) => entry.meeting.id !== meetingId),
-          meetingsWarnings: state.meetingsWarnings.filter(
-            (warning) => warning.meetingId !== meetingId,
-          ),
           meetingPage:
             state.meetingPage?.meetingId === meetingId
               ? { status: 'deleted', meetingId }
@@ -36,7 +32,7 @@ export const deleteMeetingForGood = ({ set, get }: SliceDeps) => {
       },
     });
     if (!result.isOk) {
-      await get().loadMeetings({ now });
+      await get().loadMeetings();
     }
     return result;
   };

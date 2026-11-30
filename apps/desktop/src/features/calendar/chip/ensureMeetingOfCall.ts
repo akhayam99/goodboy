@@ -27,8 +27,6 @@ export const ensureMeetingOfCall = ({ call, now }: Params): Promise<CommitResult
           titleSnapshot: call.title,
           startAt: call.start,
           endAt: call.end,
-          canAskRead: false,
-          keepUntil: null,
           createdAt: now,
           updatedAt: now,
         },

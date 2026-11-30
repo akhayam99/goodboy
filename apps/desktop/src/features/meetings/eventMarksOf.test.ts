@@ -44,19 +44,10 @@ const stateOf = ({
     titleSnapshot: event.title,
     startAt: event.start,
     endAt: event.end,
-    canAskRead: false,
-    keepUntil: null,
     createdAt: 1,
     updatedAt: 1,
   };
-  return meetingStateOf({
-    meeting,
-    noteCount,
-    fact: null,
-    hasReport: false,
-    retentionDays: 90,
-    now: START,
-  });
+  return meetingStateOf({ meeting, noteCount, fact: null, hasReport: false });
 };
 
 describe('eventMarksOf', () => {

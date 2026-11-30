@@ -146,9 +146,8 @@ over SQLite and is the only Rust writer of `meeting_captures` and
 - At launch `start_recorder` turns every capture left `recording`, `paused` or
   `stopping` by a crash into `stopped`, with `ended_at` set to its last write
   and its text kept. A capture never resumes after a relaunch.
-- The meeting page, the report input, Remove lines, the speaker labels and the
-  retention sweep all read these tables, so they see the saved text after a
-  relaunch. A save that fails logs `segments_unsaved` and sets the engine status
+- The meeting page, the report input and the speaker labels all read these
+  tables, so they see the saved text after a relaunch. A save that fails logs `segments_unsaved` and sets the engine status
   `failed` in the snapshot.
 
 `download.rs` fetches a model into the app data folder with resume, a size

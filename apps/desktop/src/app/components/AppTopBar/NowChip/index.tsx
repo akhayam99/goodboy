@@ -145,7 +145,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
     close();
     void useAppStore
       .getState()
-      .viewMeeting({ meetingId: brandId<MeetingId>({ value: meetingKey }), now: Date.now() });
+      .viewMeeting({ meetingId: brandId<MeetingId>({ value: meetingKey }) });
   };
 
   const label = chipLabel({

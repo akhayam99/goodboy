@@ -1,6 +1,6 @@
 export const REPORT_COPY = {
   failedLabel: 'Report failed',
-  noClaudeLine: 'Prepare report works with Claude. Connect Claude to use it.',
+  noAgentLine: "That agent isn't connected. Connect it or pick another.",
   noTranscriptLine: 'There is no transcript to report on.',
   noWorkspaceLine: 'Open a workspace first.',
   timedOutLine: 'The provider took too long to answer.',

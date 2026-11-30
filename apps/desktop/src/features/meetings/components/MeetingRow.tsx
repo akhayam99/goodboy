@@ -1,8 +1,5 @@
 import { SelectableRow } from '@goodboy/ui';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
-import { formatDayMonth } from '../../../shared/utils/time/formatDayMonth';
-import { joinFacts } from '../../../shared/utils/joinFacts';
-import { retentionLineOf } from '../copy/retentionLineOf';
 import type { MeetingState } from '../meetingStateOf';
 import { MeetingMarks } from './MeetingMarks';
 
@@ -21,14 +18,7 @@ export const MeetingRow = ({ state, onOpen }: Props) => (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="truncate text-body text-foreground">{state.meeting.titleSnapshot}</span>
       <span className="truncate text-meta text-muted-foreground">
-        {joinFacts({
-          facts: [
-            formatDateTime({ at: state.meeting.startAt }),
-            state.expiresAt === null
-              ? null
-              : retentionLineOf({ deletedOn: formatDayMonth({ at: state.expiresAt }) }),
-          ],
-        })}
+        {formatDateTime({ at: state.meeting.startAt })}
       </span>
     </span>
     <MeetingMarks marks={state.marks} />

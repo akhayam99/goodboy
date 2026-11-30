@@ -1543,8 +1543,6 @@ CREATE TABLE meetings (
   title_snapshot TEXT NOT NULL,
   start_at INTEGER NOT NULL,
   end_at INTEGER NOT NULL,
-  ask_can_read INTEGER NOT NULL DEFAULT 0 CHECK (ask_can_read IN (0, 1)),
-  keep_until INTEGER,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
   UNIQUE (source_id, event_uid, occurrence_date)

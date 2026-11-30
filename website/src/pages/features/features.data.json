@@ -443,16 +443,10 @@
           "also": "transcript"
         },
         {
-          "title": "Who can read it",
-          "text": "Ask reads a meeting only after you allow it on that meeting's page.",
+          "title": "Copy and delete",
+          "text": "Copy as Markdown copies the title, the report, the notes and the transcript as text.",
           "group": "Meetings",
-          "also": "who can read it"
-        },
-        {
-          "title": "Keeping and deleting",
-          "text": "Transcripts and reports are deleted 90 days after the call.",
-          "group": "Meetings",
-          "also": "keeping and deleting"
+          "also": "copy and delete"
         },
         {
           "title": "Settings",
@@ -483,12 +477,6 @@
           "text": "Each action in the report can become a todo linked to the meeting, or a session.",
           "group": "Meeting report",
           "also": "actions"
-        },
-        {
-          "title": "Remove lines",
-          "text": "On the Transcript tab, Remove lines deletes the lines of one voice: a name you gave, the call that has no name, or you.",
-          "group": "Meeting report",
-          "also": "remove lines"
         },
         {
           "title": "The speech model",
