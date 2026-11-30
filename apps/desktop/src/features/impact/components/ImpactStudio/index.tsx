@@ -109,9 +109,7 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
       />
     ),
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
-    subheader: (
-      <PlaceMeaning place="impact" onOpenGuide={() => openPlaceChapter({ place: 'impact' })} />
-    ),
+    description: <PlaceMeaning place="impact" onOpenGuide={openPlaceChapter} />,
   };
 
   const renderDetail = (requestClose: () => void): ReactNode => {

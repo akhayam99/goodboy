@@ -58,7 +58,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
       />
     ),
     tabs: <ImpactTabs value={mode === 'spend' ? 'spend' : 'overview'} onChange={noop} />,
-    subheader: <PlaceMeaning place="impact" onOpenGuide={noop} />,
+    description: <PlaceMeaning place="impact" onOpenGuide={noop} />,
   };
 
   return (

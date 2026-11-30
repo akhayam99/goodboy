@@ -3,9 +3,12 @@ import { FOCUS_RING, ICON_SIZE, cn } from '@goodboy/ui';
 import type { RailPlaceId } from '../navigation/destinations';
 import { placeMeaning } from '../navigation/placeMeaning';
 
-type Props = {
+type GuideParams = {
   readonly place: RailPlaceId;
-  readonly onOpenGuide: () => void;
+};
+
+type Props = GuideParams & {
+  readonly onOpenGuide: (params: GuideParams) => void;
 };
 
 export const PlaceMeaning = ({ place, onOpenGuide }: Props) => (
@@ -16,7 +19,7 @@ export const PlaceMeaning = ({ place, onOpenGuide }: Props) => (
     <span className="min-w-0">{placeMeaning({ id: place })}</span>
     <button
       type="button"
-      onClick={onOpenGuide}
+      onClick={() => onOpenGuide({ place })}
       className={cn(
         'flex items-center gap-1 rounded-sm text-meta text-muted-foreground underline decoration-border-soft underline-offset-3 hover:text-foreground hover:decoration-foreground',
         FOCUS_RING,

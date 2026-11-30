@@ -27,6 +27,7 @@ import type {
   ProviderConnectionState,
   ProjectId,
   ProviderId,
+  Workspace,
   WorkspaceId,
 } from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
@@ -41,7 +42,7 @@ import {
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
 import { connectionsAttentionOf } from '../../model/connectionsAttentionOf';
-import { ConnectionsIndex } from './index';
+import { ConnectionsFocusView } from '../ConnectionsStudio/ConnectionsFocusView';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
 const AT = brandId<IsoDateTime>({ value: '2026-11-15T10:00:00.000Z' });
@@ -68,6 +69,7 @@ const aProvider = ({ id, label, connection }: ProviderParams) => ({
 type KeyParams = {
   readonly hasKey: boolean;
   readonly keyAnswer?: () => unknown;
+  readonly isCalendarRead?: boolean;
 };
 
 const GITHUB: GhTokenStatus = { mode: 'gh-cli', available: true, user: 'harborline-bot' };
@@ -84,8 +86,9 @@ const cliStatus = ({ id }: CliParams) => ({
   error: null,
 });
 
-const seed = ({ hasKey, keyAnswer = () => hasKey }: KeyParams) => {
+const seed = ({ hasKey, keyAnswer = () => hasKey, isCalendarRead = false }: KeyParams) => {
   stubStoryInvoke({
+    ...(isCalendarRead && { db_select: [] }),
     integration_credential_has_secret: keyAnswer,
     gh_status: GITHUB,
     refresh_provider_status: () => cliStatus({ id: 'anthropic' }),
@@ -126,6 +129,21 @@ const seed = ({ hasKey, keyAnswer = () => hasKey }: KeyParams) => {
   });
 };
 
+type RenderParams = {
+  readonly workspace: Workspace | null;
+};
+
+const renderAccounts = ({ workspace }: RenderParams) =>
+  render(<ConnectionsFocusView currentWorkspace={workspace} focus={null} />);
+
+type TabParams = {
+  readonly name: string;
+};
+
+const openTab = ({ name }: TabParams) => {
+  fireEvent.click(screen.getByRole('tab', { name }));
+};
+
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
@@ -141,7 +159,7 @@ afterEach(cleanup);
 describe('ConnectionsIndex', () => {
   it('shows a tile per set up connection and a Not set up row under each group', async () => {
     seed({ hasKey: true });
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByRole('heading', { name: 'Accounts' });
     screen.getByText('1 of 2 providers ready · 2 of 7 integrations in Harborline');
@@ -150,6 +168,8 @@ describe('ConnectionsIndex', () => {
     within(providers).getByRole('button', { name: 'Claude, Signed in' });
     const providerSetup = within(providers).getByRole('group', { name: 'Not set up' });
     within(providerSetup).getByRole('button', { name: 'Gemini, Install CLI' });
+    expect(screen.queryByRole('region', { name: 'Integrations' })).toBeNull();
+    openTab({ name: 'Integrations' });
     const tools = screen.getByRole('region', { name: 'Integrations' });
     within(tools).getByText('Harborline workspace');
     within(tools).getByText('harborline-bot');
@@ -164,7 +184,8 @@ describe('ConnectionsIndex', () => {
 
   it('turns the word and the door reason red when the key is missing, without moving the tile', async () => {
     seed({ hasKey: false });
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
+    openTab({ name: 'Integrations' });
 
     const tools = await screen.findByRole('region', { name: 'Integrations' });
     await within(tools).findByRole('button', { name: 'Linear, Key missing' });
@@ -180,7 +201,8 @@ describe('ConnectionsIndex', () => {
 
   it('says how to connect tools when no workspace is open', async () => {
     seed({ hasKey: true });
-    render(<ConnectionsIndex workspace={null} />);
+    renderAccounts({ workspace: null });
+    openTab({ name: 'Integrations' });
 
     const tools = await screen.findByRole('region', { name: 'Integrations' });
     within(tools).getByText('Open a workspace to connect its tools');
@@ -193,14 +215,15 @@ describe('ConnectionsIndex', () => {
     useAppStore.setState({
       providers: [aProvider({ id: 'anthropic', label: 'Claude', connection: 'missing' })],
     });
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByText('Connect a provider to start a session');
   });
 
   it('checks every tool again from the refresh button', async () => {
     seed({ hasKey: true });
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
+    openTab({ name: 'Integrations' });
     const tools = await screen.findByRole('region', { name: 'Integrations' });
     await waitFor(() => expect(within(tools).getAllByText(/^Checked /)).toHaveLength(2));
     const before = storySpies.tauriInvoke.mock.calls.filter(
@@ -228,7 +251,8 @@ describe('ConnectionsIndex', () => {
         })),
       },
     }));
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
+    openTab({ name: 'Integrations' });
 
     const tools = await screen.findByRole('region', { name: 'Integrations' });
     const setup = within(tools).getByRole('group', { name: 'Not set up' });
@@ -280,7 +304,7 @@ describe('ConnectionsIndex', () => {
     seed({ hasKey: true });
     const onOpen = vi.fn();
     window.addEventListener('goodboy:open-settings', onOpen);
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Claude, Signed in' }));
 
@@ -289,7 +313,8 @@ describe('ConnectionsIndex', () => {
       focus: { kind: 'provider', provider: 'anthropic' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Which model each role uses' }));
+    screen.getByText('Which model each role uses is in Settings, Models.');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Models' }));
 
     expect(onOpen.mock.calls.map(([event]) => event.detail)).toEqual([
       { scope: 'workspace', section: 'models' },
@@ -301,7 +326,7 @@ describe('ConnectionsIndex', () => {
     seed({ hasKey: true });
     const onOpen = vi.fn();
     window.addEventListener('goodboy:open-settings', onOpen);
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Gemini, Install CLI' }));
 
@@ -317,7 +342,8 @@ describe('ConnectionsIndex', () => {
     seed({ hasKey: true });
     const onOpen = vi.fn();
     window.addEventListener('goodboy:open-settings', onOpen);
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
+    openTab({ name: 'Integrations' });
 
     fireEvent.click(await screen.findByRole('button', { name: /^Linear, / }));
 
@@ -331,7 +357,8 @@ describe('ConnectionsIndex', () => {
 
   it('opens the page of an integration that is not set up inside Accounts', async () => {
     seed({ hasKey: true });
-    render(<ConnectionsIndex workspace={WORKSPACE} />);
+    renderAccounts({ workspace: WORKSPACE });
+    openTab({ name: 'Integrations' });
 
     const tools = await screen.findByRole('region', { name: 'Integrations' });
     const setup = within(tools).getByRole('group', { name: 'Not set up' });
@@ -341,5 +368,41 @@ describe('ConnectionsIndex', () => {
       kind: 'connections',
       focus: { kind: 'tool', tool: 'jira' },
     });
+  });
+
+  it('splits Accounts in three tabs and says what the page is for', async () => {
+    seed({ hasKey: true, isCalendarRead: true });
+    renderAccounts({ workspace: WORKSPACE });
+
+    await screen.findByRole('heading', { name: 'Accounts' });
+    screen.getByText('Agents, calendar and tools you connected.');
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Providers',
+      'Calendar',
+      'Integrations',
+    ]);
+    openTab({ name: 'Calendar' });
+
+    within(screen.getByRole('region', { name: 'Calendar' })).getByText(
+      'See your meetings next to your agents. Goodboy only reads your calendar.',
+    );
+    expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
+  });
+
+  it('comes back from an integration page to the Integrations tab', async () => {
+    seed({ hasKey: true });
+    const { rerender } = render(
+      <ConnectionsFocusView
+        currentWorkspace={WORKSPACE}
+        focus={{ kind: 'tool', tool: 'linear' }}
+      />,
+    );
+
+    rerender(<ConnectionsFocusView currentWorkspace={WORKSPACE} focus={null} />);
+
+    await screen.findByRole('region', { name: 'Integrations' });
+    expect(screen.getByRole('tab', { name: 'Integrations' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
   });
 });

@@ -6,5 +6,5 @@ export type PaneFrame = {
   readonly actions: ReactNode;
   readonly toolbar: ReactNode;
   readonly tabs: ReactNode;
-  readonly subheader?: ReactNode;
+  readonly description?: ReactNode;
 };

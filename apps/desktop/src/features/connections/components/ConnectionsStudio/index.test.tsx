@@ -54,8 +54,12 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const viewportOf = (): HTMLElement => {
-  const viewport = screen.getByRole('region', { name: 'Providers' }).parentElement;
+type ViewportParams = {
+  readonly region?: string;
+};
+
+const viewportOf = ({ region = 'Providers' }: ViewportParams = {}): HTMLElement => {
+  const viewport = screen.getByRole('region', { name: region }).parentElement;
   if (viewport === null) {
     throw new Error('no viewport');
   }
@@ -67,6 +71,7 @@ describe('ConnectionsStudio', () => {
     render(<ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />);
 
     await screen.findByRole('region', { name: 'Providers' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Integrations' }));
     screen.getByRole('region', { name: 'Integrations' });
   });
 
@@ -128,12 +133,13 @@ describe('ConnectionsStudio', () => {
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });
 
-  it('returns to the index at the scroll it had before the integration page opened', async () => {
+  it('returns to the Integrations tab at the scroll it had before the integration page opened', async () => {
     const { rerender } = render(
       <ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />,
     );
     await screen.findByRole('region', { name: 'Providers' });
-    const before = viewportOf();
+    fireEvent.click(screen.getByRole('tab', { name: 'Integrations' }));
+    const before = viewportOf({ region: 'Integrations' });
     before.scrollTop = 180;
     fireEvent.scroll(before);
 
@@ -147,7 +153,7 @@ describe('ConnectionsStudio', () => {
     await screen.findByRole('heading', { level: 1, name: 'GitLab' });
     rerender(<ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />);
 
-    await screen.findByRole('region', { name: 'Providers' });
-    expect(viewportOf().scrollTop).toBe(180);
+    await screen.findByRole('region', { name: 'Integrations' });
+    expect(viewportOf({ region: 'Integrations' }).scrollTop).toBe(180);
   });
 });

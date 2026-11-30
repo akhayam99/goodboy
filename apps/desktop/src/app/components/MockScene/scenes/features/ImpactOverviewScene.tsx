@@ -189,7 +189,7 @@ export const FeaturesImpactOverviewScene = () => {
       />
     ),
     tabs: <ImpactTabs value="overview" onChange={noop} />,
-    subheader: <PlaceMeaning place="impact" onOpenGuide={noop} />,
+    description: <PlaceMeaning place="impact" onOpenGuide={noop} />,
   };
 
   return (

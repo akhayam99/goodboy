@@ -4,6 +4,8 @@ import { openIntegration } from '../../../integrations/openIntegration';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inlineMarkdownText, useEscapeLayer, PaneShell, appScrollIntoView } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
+import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../../settings/openPlaceChapter';
 import type { SessionId, StarredIssue, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';
@@ -491,6 +493,7 @@ export const InboxStudio = ({
       page="inbox"
       scroll="body"
       title={NAMES.tasks}
+      description={<PlaceMeaning place="inbox" onOpenGuide={openPlaceChapter} />}
       badge={<TasksCountChip records={inScope} newKeys={newKeys} />}
       actions={<TaskListMenu facts={menuFacts} />}
       toolbar={
