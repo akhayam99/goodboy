@@ -37,7 +37,6 @@ const SCENE_IDS = [
   'frame-studio-workflows',
   'frame-studio-impact',
   'frame-studio-guide',
-  'frame-questions',
   'frame-first-lap-notice',
   'branch-commits-toolbar',
 ] as const;
@@ -189,20 +188,6 @@ describe('the u23 frame scenes', () => {
     expect(tools).not.toBeNull();
     expect(header?.contains(tools)).toBe(true);
     expect(container.querySelector('[data-studio-band]')).toBeNull();
-  });
-
-  it('puts the Questions list under the session head in one column', async () => {
-    await renderScene('frame-questions');
-
-    const title = await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('heading', { level: 1, name: 'Questions' })).toBeNull();
-    const column = closestOf({ from: title, selector: '[data-page-column]' });
-    expect(column.getAttribute('data-width')).toBe('column');
-    const queue = await screen.findByRole('list', { name: 'Questions' });
-    const bodyColumn = closestOf({ from: queue, selector: '[data-page-column]' });
-    expect(bodyColumn.getAttribute('data-width')).toBe('column');
-    expect(within(bodyColumn).getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
-    expect(document.querySelectorAll('[data-page-column][data-width="measure"]')).toHaveLength(0);
   });
 
   it('shows the first lap as one notice in the Overview notices, under the title', async () => {

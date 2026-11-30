@@ -1,35 +1,49 @@
 import type { IconGlyph } from '@goodboy/ui/icons';
 import type { ShortcutId } from '../../../shared/keyboard/registry';
-import { DESTINATIONS, type Destination } from '../../../shared/navigation/destinations';
+import {
+  DESTINATIONS,
+  RAIL_ORDER,
+  type DestinationGroup,
+  type PlacedDestination,
+} from '../../../shared/navigation/destinations';
 import type { ColumnDoorId } from '../../../shared/navigation/columnPlace';
+import { placeShortcutOf } from '../../../shared/navigation/placeShortcutOf';
 
 export type ColumnDoor = {
   readonly id: ColumnDoorId;
   readonly label: string;
   readonly icon: IconGlyph;
+  readonly group: DestinationGroup;
+  readonly meaning: string;
   readonly shortcutId?: ShortcutId;
-  readonly isReference?: boolean;
-  readonly word?: string;
 };
 
-type DoorDestination = Destination & { readonly id: ColumnDoorId };
+type DoorDestination = PlacedDestination & { readonly id: ColumnDoorId; readonly home: 'column' };
 
 type DoorParams = {
   readonly destination: DoorDestination;
 };
 
-const doorOf = ({ destination }: DoorParams): ColumnDoor => ({
-  id: destination.id,
-  label: destination.label,
-  icon: destination.icon,
-  ...(destination.shortcutId !== undefined && { shortcutId: destination.shortcutId }),
-  ...(destination.isReference === true && { isReference: true }),
-  ...(destination.railWord !== undefined && { word: destination.railWord }),
-});
+const doorOf = ({ destination }: DoorParams): ColumnDoor => {
+  const shortcutId = placeShortcutOf({ id: destination.id });
+  return {
+    id: destination.id,
+    label: destination.label,
+    icon: destination.icon,
+    group: destination.group,
+    meaning: destination.meaning,
+    ...(shortcutId !== undefined && { shortcutId }),
+  };
+};
 
-export const COLUMN_DOORS: ReadonlyArray<ColumnDoor> = DESTINATIONS.filter(
+const DOOR_DESTINATIONS = DESTINATIONS.filter(
   (destination): destination is DoorDestination => destination.home === 'column',
-).map((destination) => doorOf({ destination }));
+);
+
+export const COLUMN_DOORS: ReadonlyArray<ColumnDoor> = RAIL_ORDER.flatMap((id) => {
+  const destination = DOOR_DESTINATIONS.find((candidate) => candidate.id === id);
+  return destination === undefined ? [] : [doorOf({ destination })];
+});
 
 export type ColumnActions = {
   readonly openHome: () => void;

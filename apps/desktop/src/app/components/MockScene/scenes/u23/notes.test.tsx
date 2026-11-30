@@ -56,7 +56,7 @@ describe('the u23 notes scenes', () => {
   it('lists the notes on Comments before a pull request, with no empty state in their place', async () => {
     renderScene({ name: 'branch-comments-no-pr' });
 
-    const list = await screen.findByRole('navigation', { name: 'Comments' }, WAIT);
+    const list = await screen.findByRole('navigation', { name: 'Review' }, WAIT);
     expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(0);
     expect(screen.queryByText('No pull request yet')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Create pull request' })).toBeNull();

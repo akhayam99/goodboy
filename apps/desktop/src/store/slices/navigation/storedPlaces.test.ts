@@ -52,7 +52,7 @@ const STORED_PLACES: ReadonlyArray<Row> = [
   ['the Overview', stored({ lens: null }), { lens: null }],
   ['the Runs page', stored({ lens: 'workflows' }), { lens: 'workflows' }],
   ['the Artifacts page', stored({ lens: 'plans' }), { lens: 'plans' }],
-  ['the Questions page', stored({ lens: 'questions' }), { lens: 'questions' }],
+  ['the old Questions page', stored({ lens: 'questions' }), { lens: null }],
   [
     'the Changes page',
     stored({ lens: 'files', target: { kind: 'diff', mountPath: WORKTREE, focus: null } }),

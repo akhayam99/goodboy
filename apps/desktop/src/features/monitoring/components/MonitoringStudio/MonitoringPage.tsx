@@ -34,7 +34,7 @@ export const MonitoringPage = () => {
     <PaneShell
       page="monitoring"
       scroll="body"
-      title={NAMES.monitoring}
+      title={NAMES.ports}
       meta={monitoringMetaOf({
         isReady,
         isEmpty,

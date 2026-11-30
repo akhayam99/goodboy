@@ -93,16 +93,15 @@ describe('the secondary Guide scenes', () => {
     await mount({ id: 'u26s-guide-search' });
 
     const results = within(screen.getByRole('list', { name: 'Help results' }));
-    expect(results.getByRole('button', { name: 'Providers and limits, Guide' })).toBeDefined();
     expect(results.getAllByRole('button').length).toBeGreaterThan(3);
     expect(screen.getByRole('heading', { level: 1, name: 'Commits' })).toBeDefined();
   });
 
-  it('u26s-guide-monitoring opens the new Monitoring chapter', async () => {
+  it('u26s-guide-monitoring opens the new Ports chapter', async () => {
     await mount({ id: 'u26s-guide-monitoring' });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Monitoring' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Open Monitoring' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ports' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Open Ports' })).toBeDefined();
   });
 
   it.each(SCENE_IDS)('%s has no accessibility violation once drawn', async (id) => {

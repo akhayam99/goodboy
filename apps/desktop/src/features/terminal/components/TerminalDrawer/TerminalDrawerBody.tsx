@@ -27,6 +27,7 @@ import { TerminalTabStrip } from '../TerminalStudio/TerminalTabStrip';
 import { TerminalCommandSuggestion } from './TerminalCommandSuggestion';
 import { TerminalScopePicker } from './TerminalScopePicker';
 import { useWorktreeTabs } from './useWorktreeTabs';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -38,6 +39,7 @@ type Props = {
 const keepSelection = (): void => undefined;
 
 export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClose }: Props) => {
+  const scope = useToolScope({ sessionId });
   const model = useTerminalStudioModel({
     workspaceId,
     selectedId: null,
@@ -161,6 +163,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
       isDock
       title="Terminal"
       icon={CONCEPT_ICONS.terminal}
+      count={scope}
       menu={
         <TerminalStripActions
           worktree={worktree}

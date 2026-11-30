@@ -257,17 +257,12 @@ describe('App lens shortcuts off darwin', () => {
     platform.current = 'linux';
   });
 
-  it('jumps to the questions lens on ctrl shift alt, where the command key does not exist', () => {
+  it('leaves ctrl shift alt Q inert, since Questions is no longer a session page', () => {
     render(<App />);
 
     press({ code: 'KeyQ', key: 'Q', ctrlKey: true, shiftKey: true, altKey: true });
 
-    expect(state.navigate).toHaveBeenCalledWith({
-      to: sessionPlace({
-        sessionId: brandId<SessionId>({ value: 'session-1' }),
-        lens: 'questions',
-      }),
-    });
+    expect(state.navigate).not.toHaveBeenCalled();
   });
 
   it('opens Runs filtered to Running on ctrl shift alt A', () => {
@@ -314,17 +309,12 @@ describe('App lens shortcuts off darwin', () => {
 });
 
 describe('App lens shortcuts on darwin', () => {
-  it('jumps to the questions lens on the lens plane modifier', () => {
+  it('leaves the lens plane modifier with Q inert, since Questions is no longer a session page', () => {
     render(<App />);
 
     press({ code: 'KeyQ', key: 'q', metaKey: true, altKey: true });
 
-    expect(state.navigate).toHaveBeenCalledWith({
-      to: sessionPlace({
-        sessionId: brandId<SessionId>({ value: 'session-1' }),
-        lens: 'questions',
-      }),
-    });
+    expect(state.navigate).not.toHaveBeenCalled();
   });
 
   it('leaves the lens alone when the session sidebar toggles', () => {

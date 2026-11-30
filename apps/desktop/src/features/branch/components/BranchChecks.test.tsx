@@ -288,7 +288,7 @@ describe('Checks tab when the access cannot read checks', () => {
     expect(screen.queryByText(/No checks have reported/)).toBeNull();
   });
 
-  it('points a bound token at its GitHub page in Connections', async () => {
+  it('points a bound token at its GitHub page in Accounts', async () => {
     useAppStore.setState({ githubWorkspaceStatus: { [SESSION.workspaceId]: PAT_STATUS } });
 
     await show();
@@ -297,7 +297,7 @@ describe('Checks tab when the access cannot read checks', () => {
       screen.getByText('Give the token read access to checks and commit statuses.'),
     ).toBeDefined();
     expect(screen.queryByText('gh auth refresh -s repo')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open GitHub in Connections' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open GitHub in Accounts' }));
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'tool', tool: 'github' },
@@ -319,7 +319,7 @@ describe('Checks tab when the access cannot read checks', () => {
 
     await show();
 
-    expect(screen.getByRole('button', { name: 'Open GitHub in Connections' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Open GitHub in Accounts' })).toBeDefined();
   });
 
   it('gives the gh command in a copy chip when no token is bound', async () => {
@@ -327,7 +327,7 @@ describe('Checks tab when the access cannot read checks', () => {
 
     expect(screen.getByText('gh auth refresh -s repo')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Copy command' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Open GitHub in Connections' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open GitHub in Accounts' })).toBeNull();
   });
 
   it('checks again by forcing the read', async () => {
@@ -452,7 +452,7 @@ describe('Checks tab on Bitbucket', () => {
 
     expect(screen.getByText('The API token lacks the pull request scope')).toBeDefined();
     expect(screen.queryByText(/GitHub/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Bitbucket in Connections' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Bitbucket in Accounts' }));
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'tool', tool: 'bitbucket' },
@@ -718,7 +718,7 @@ describe('Checks tab on a host that reads its own checks', () => {
     expect(screen.getByText("Goodboy can't read pipelines for notify-relay")).toBeDefined();
     expect(screen.getByText(/Give it the `api` scope/)).toBeDefined();
     expect(screen.queryByText(/GitHub/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open GitLab in Connections' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open GitLab in Accounts' }));
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'tool', tool: 'gitlab' },

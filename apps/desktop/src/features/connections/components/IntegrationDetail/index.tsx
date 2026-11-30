@@ -56,7 +56,7 @@ export const IntegrationDetail = ({ workspaceId, workspaceName, tool, onUp }: Pr
         segments={[
           {
             id: 'connections',
-            label: NAMES.connections,
+            label: NAMES.accounts,
             icon: CONCEPT_ICONS.connections,
             iconClassName: tintClasses(CONCEPT_TONE.connections).icon,
             onSelect: onUp,

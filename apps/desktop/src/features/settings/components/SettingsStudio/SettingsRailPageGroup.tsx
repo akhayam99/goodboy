@@ -22,7 +22,12 @@ export const SettingsRailPageGroup = ({ group, pageKey, onSelect }: Props) => (
     {group.pages
       .filter((page) => page.isLink === true)
       .map((page) => (
-        <SettingsRailLink key={page.key} label={page.label} onClick={() => onSelect(page.target)} />
+        <SettingsRailLink
+          key={page.key}
+          label={page.label}
+          {...(page.sentence !== undefined && { sentence: page.sentence })}
+          onClick={() => onSelect(page.target)}
+        />
       ))}
   </div>
 );

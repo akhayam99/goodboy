@@ -14,7 +14,7 @@ Every page of a session shares one head. The title row holds the session name, w
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**. Runs, Artifacts and Questions carry a count. There is no Changes tab: changes belong to a branch and its pull request, so they open from the pull request row under **Projects**.
 
-**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps a few suggestions and one field: pick one or send a question and the pane opens and answers there. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes one crumb up.
+**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps a few suggestions and an **Ask about this session** button. A suggestion opens the pane and answers there. The button opens the pane for you to type. Your Ask conversations also show in Chat. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes one crumb up.
 
 #### What the Overview shows
 
@@ -177,7 +177,7 @@ A stopped rebase sits in Fix, first, above **Rerun**, and says how many files co
 
 - A stuck agent or a plan opens the Lead step.
 - A check, review conversations or a pull request open that tab of the branch.
-- Questions open the Questions tab.
+- Questions open on the Overview, under Needs you.
 
 ### Time left
 
@@ -246,7 +246,7 @@ This part is for contributors and agents who change the feature.
 - Tile facts: `BoardTileFacts` leads with the request number (`requestShortOf`, PR or MR) and reads the lines from `useMountDiffStats`, the Changes tab owner. Runs come from `branchWorkCountsOf`, the Runs tab badge. The branch page header carries **Start a run on this branch**, **Open a terminal here** and **Open the browser here** (`BranchTools`), so a tile needs no doors.
 - Tile button: `cardsByRowId` gives each tile the cards of its branch; `cardRowIdOf` puts a question card with no branch on the tile that holds its ask. `branchRowOf` picks one from the rung. For an ask it is the answer card, or **Answer** on the first open question that Needs you does not show (`questionPlace`). Otherwise it is the card of the rung's state. A closed tile takes no button. A merged tile takes **Remove worktree** (`BoardRemoveButton` for its one mount). `BoardTileAction` draws it through `BoardRowAction`, with its confirm and its failure.
 - Tile cleanup: a card that fits no tile sits in Next. `BoardMergeInOrder` is the series merge verb. `useRemoveWorktrees` removes the merged worktrees one by one through `resolveMountCleanup`. It keeps a failed one with its reason and offers a retry for what is left.
-- Archive: `ArchivePrimary` is the header button when `isArchivePrimaryOf` holds (every branch merged, no live agent, no open question). In every other case Archive stays in the session menu with the same guards.
+- Archive: lives only in the session menu (`sessionMenuOf`), with its guards. The head draws no Archive button.
 - Loading skeleton: `SessionOverviewSkeleton` draws its cards from `overviewCardsOf` and the same surface (`OVERVIEW_CARD_SURFACE`). `SessionWorkspace` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms. The notices slot animates its height with `HeightMotion` and `PANE_GROUPS_GAP_REM`.
 - `liveGroupsOf` orders the live groups that feed the board and Now.
 - Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. `runningByRowIdOf` counts the running agents and Leads of each row. A question on one branch leaves the others alone. `boardRowCellsOf` names a tile with no branch by its next step. `sessionKpisOf` reads the board for the agent time of the facts line and counts Leads, agents and asks by id. Spend comes from `leadSpendByBranchOf`.

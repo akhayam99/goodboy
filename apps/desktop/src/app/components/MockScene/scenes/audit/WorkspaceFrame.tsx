@@ -35,7 +35,7 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
         rightRail={shellRight.rightRail}
         studio={shell.studio}
         isDockInStudio={shellRight.isDockInStudio}
-        topBar={<AppTopBar onOpenSpend={noop} onOpenScript={noop} />}
+        topBar={<AppTopBar onOpenScript={noop} />}
         leftRail={
           <ShellLeft
             arrangement={arrangement}

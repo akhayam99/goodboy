@@ -112,7 +112,7 @@ export const ShellFrame = ({ session, main, hasOwnTrail = false }: ShellFramePro
     <ToastProvider>
       <AppShell
         studio={shell.studio}
-        topBar={<AppTopBar onOpenSpend={noop} onOpenScript={noop} />}
+        topBar={<AppTopBar onOpenScript={noop} />}
         drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
         drawerSizing={shellRight.dockSizing}
         dockGrid={shellRight.dockGrid}

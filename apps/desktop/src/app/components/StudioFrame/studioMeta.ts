@@ -29,7 +29,7 @@ export const STUDIO_META = {
   settings: {
     icon: CONCEPT_ICONS.settings,
     tone: CONCEPT_TONE.settings,
-    title: 'Settings',
+    title: NAMES.settings,
     close: 'back',
     tier: 'column',
     page: 'settings',
@@ -39,7 +39,7 @@ export const STUDIO_META = {
   guide: {
     icon: CONCEPT_ICONS.guide,
     tone: CONCEPT_TONE.guide,
-    title: NAMES.guide,
+    title: NAMES.help,
     close: 'back',
     tier: 'column',
     page: 'guide',
@@ -58,7 +58,7 @@ export const STUDIO_META = {
   workflow: {
     icon: CONCEPT_ICONS.workflows,
     tone: CONCEPT_TONE.workflows,
-    title: 'Workflows',
+    title: NAMES.workflows,
     close: 'none',
     tier: 'column',
     page: 'workflows',
@@ -79,7 +79,7 @@ export const STUDIO_META = {
   impact: {
     icon: CONCEPT_ICONS.impact,
     tone: CONCEPT_TONE.impact,
-    title: 'Impact',
+    title: NAMES.impact,
     close: 'none',
     tier: 'column',
     page: 'impact',
@@ -97,7 +97,7 @@ export const STUDIO_META = {
   notifications: {
     icon: CONCEPT_ICONS.notifications,
     tone: CONCEPT_TONE.notifications,
-    title: 'Notifications',
+    title: NAMES.notifications,
     close: 'none',
     tier: 'column',
     page: 'notifications',
@@ -107,7 +107,7 @@ export const STUDIO_META = {
   chat: {
     icon: CONCEPT_ICONS.chat,
     tone: CONCEPT_TONE.chat,
-    title: 'Chat',
+    title: NAMES.chat,
     close: 'none',
     tier: 'column',
     page: 'chat',
@@ -118,7 +118,7 @@ export const STUDIO_META = {
   terminal: {
     icon: CONCEPT_ICONS.terminal,
     tone: CONCEPT_TONE.terminal,
-    title: 'Terminal',
+    title: NAMES.terminal,
     close: 'none',
     tier: 'full',
     page: 'terminal',
@@ -128,7 +128,7 @@ export const STUDIO_META = {
   browser: {
     icon: CONCEPT_ICONS.browser,
     tone: CONCEPT_TONE.browser,
-    title: 'Browser',
+    title: NAMES.browser,
     close: 'none',
     tier: 'full',
     page: 'browser',
@@ -166,7 +166,7 @@ export const STUDIO_META = {
   connections: {
     icon: CONCEPT_ICONS.connections,
     tone: CONCEPT_TONE.connections,
-    title: NAMES.connections,
+    title: NAMES.accounts,
     close: 'none',
     tier: 'column',
     page: 'connections',
@@ -175,7 +175,7 @@ export const STUDIO_META = {
   monitoring: {
     icon: CONCEPT_ICONS.monitoring,
     tone: CONCEPT_TONE.monitoring,
-    title: 'Monitoring',
+    title: NAMES.ports,
     close: 'none',
     tier: 'column',
     page: 'monitoring',

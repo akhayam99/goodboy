@@ -83,7 +83,7 @@ const seed = () => {
 const state = () => useAppStore.getState();
 
 const landedOn = ({ questionId }: { readonly questionId: OpenQuestionId }): void => {
-  expect(state().activeLens[SESSION]).toBe('questions');
+  expect(state().activeLens[SESSION] ?? null).toBeNull();
   expect(state().drawer).toEqual({
     kind: 'question',
     sessionId: SESSION,
@@ -276,7 +276,7 @@ describe('every door to a question', () => {
     });
 
     expect(state().drawer).toBeNull();
-    expect(state().activeLens[SESSION]).toBe('questions');
+    expect(state().activeLens[SESSION] ?? null).toBeNull();
   });
 
   it('goes back to the Ask panel when a reload left no entry behind a question opened from Ask', async () => {

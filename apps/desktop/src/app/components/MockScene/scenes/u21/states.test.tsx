@@ -30,7 +30,6 @@ const SCENE_IDS = [
   'artifacts-empty',
   'artifacts-no-match',
   'scripts-empty',
-  'questions-empty',
   'activity-empty',
   'notifications-empty',
   'inbox-empty',
@@ -94,12 +93,6 @@ describe('the u21 page-state scenes', () => {
       throw new Error('no empty line around the sentence');
     }
     expect(within(empty).getByRole('button', { name: 'Mount a project' })).toBeDefined();
-  });
-
-  it('shows the Questions first-time state', async () => {
-    renderScene('questions-empty');
-
-    expect(await screen.findByText('No questions yet')).toBeDefined();
   });
 
   it('draws no work card and no placeholder on a session where nothing ran yet', async () => {

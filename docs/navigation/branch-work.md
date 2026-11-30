@@ -56,7 +56,7 @@ one x, and the gaps between sections are the grid's `gap-y-8`.
 
 - Runs and questions reuse the session page's group (`RunsByBranch`,
   `QuestionsByBranch`), all three with a `heading` in place of the branch name: its
-  icon, its name and `All runs`, `All questions` or `All artifacts`, which open the
+  icon, its name and `All runs`, `Open activity` or `All artifacts`, which open the
   session page on that group without touching its By branch or By state switch
   (`openBranchWork`).
 
@@ -101,7 +101,7 @@ comes the same way from `branchWorkArtifactsRegistration`.
   child agent.
 - Under By state the Artifacts page reveals the arrived branch only once every
   provenance read has answered (`useGroupArrival` waits for `isSettled`).
-- A question opens its drawer over the Questions page, whose `Close` goes back
+- A question opens its drawer over the Overview, whose `Close` goes back
   here.
 - Back also reopens the fold that held the row you left and scrolls to it
   (`useRowReturn`: `N finished`, `N archived`, `N answered`, `N used`).

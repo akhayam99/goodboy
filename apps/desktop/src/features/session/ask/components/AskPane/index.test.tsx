@@ -209,6 +209,27 @@ describe('the Ask panel in the dock', () => {
     );
   });
 
+  it('names the session it asks about and opens its conversation in Chat as a page', async () => {
+    act(() => {
+      useAppStore.getState().openAsk({ sessionId: FLOW_SESSION_ID });
+      useAppStore.setState({
+        askThreadId: { [FLOW_SESSION_ID]: THREAD_ID },
+        askMessages: {
+          [THREAD_ID]: [
+            messageOf({ id: 'scope-q1', role: 'user', content: 'What needs me?', status: 'done' }),
+          ],
+        },
+      });
+    });
+    renderPane();
+
+    const head = pane().querySelector<HTMLElement>('[data-dock-panel-head]');
+    expect(head?.textContent).toContain(FLOW_SESSION.goal);
+    fireEvent.click(within(pane()).getByRole('button', { name: 'Open full page' }));
+
+    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'chat', chatId: THREAD_ID });
+  });
+
   it('shows nothing for a session that is gone', () => {
     const { container } = render(
       <AskPane

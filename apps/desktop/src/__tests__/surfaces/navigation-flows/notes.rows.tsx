@@ -248,7 +248,7 @@ export const NOTES_ROWS: ReadonlyArray<Row> = [
       await addNoteOnFile({ file: SECOND_FILE, body: 'Log the duplicate once' });
       expect(useAppStore.getState().drawer).toBeNull();
 
-      await click(await findSection(/^Comments/));
+      await click(await findSection(/^Review/));
     },
     lands: async (ctx) => {
       await branchTab('comments')(ctx);

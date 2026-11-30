@@ -84,7 +84,7 @@ const firstRow = (): HTMLElement => {
   return row;
 };
 
-describe('a note in Comments', () => {
+describe('a note in Review', () => {
   it('offers Post to GitHub and Delete under the note, and neither under a host comment', async () => {
     await mount();
     fireEvent.click(firstRow());
@@ -145,7 +145,7 @@ describe('a note in Comments', () => {
   it('puts the age on each row, no kind chip when every row is a note, and one header step', async () => {
     await mount();
 
-    const list = screen.getByRole('navigation', { name: 'Comments' });
+    const list = screen.getByRole('navigation', { name: 'Review' });
     expect(within(list).queryAllByText('Note')).toHaveLength(0);
     expect(list.querySelectorAll('[data-row-author]')).toHaveLength(NOTES.length);
     expect(document.querySelectorAll('[data-branch-primary]')).toHaveLength(1);

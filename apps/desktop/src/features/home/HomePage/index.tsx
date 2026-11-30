@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
+import { PlaceMeaning } from '../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../settings/openPlaceChapter';
 import { HomeGrid } from '../grid/HomeGrid';
 import { visibleWidgetsOf } from '../grid/visibleWidgetsOf';
 import { useHomeFacts } from '../hooks/useHomeFacts';
@@ -53,7 +55,12 @@ export const HomePage = ({ workspaceId }: Props) => {
   const { editing, hide, show } = useHomeEditing({ layout, ids, focusAfter });
   useHomeWidgetVerbs({ isEnabled: layout.isLoaded, onHide: hide, onShow: show });
   return (
-    <PaneShell page="home" scroll="body" title={NAMES.home}>
+    <PaneShell
+      page="home"
+      scroll="body"
+      title={NAMES.home}
+      description={<PlaceMeaning place="home" onOpenGuide={openPlaceChapter} />}
+    >
       <ScrollFade viewportClassName="flex flex-col gap-3 pb-6">
         {isEmpty ? <StartFirstSession /> : null}
         {tip === null ? null : (

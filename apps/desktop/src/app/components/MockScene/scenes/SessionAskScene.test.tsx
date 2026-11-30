@@ -174,7 +174,7 @@ describe('the session Ask scene', () => {
     act(() => {
       fireEvent.click(button);
     });
-    expect(useAppStore.getState().activeLens[SESSION.id]).toBe('questions');
+    expect(useAppStore.getState().activeLens[SESSION.id] ?? null).toBeNull();
     const { useOpenQuestions } =
       await import('../../../../features/context/components/QuestionsTab/useOpenQuestions');
     expect(useOpenQuestions.getState().drafts[questionId ?? '']?.customAnswer).toBe(

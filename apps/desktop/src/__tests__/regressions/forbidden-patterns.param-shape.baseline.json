@@ -1,6 +1,5 @@
 {
   "param-shape": {
-    "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsToolbar.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NavCluster/index.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 2,
@@ -756,7 +755,7 @@
     "apps/desktop/src/features/session/isLensReachable.ts": 1,
     "apps/desktop/src/features/session/mountQueryBridge/index.ts": 9,
     "apps/desktop/src/features/session/mountQueryBridge/series.ts": 3,
-    "apps/desktop/src/features/session/pageCountWord.ts": 4,
+    "apps/desktop/src/features/session/pageCountWord.ts": 3,
     "apps/desktop/src/features/session/session-stage.ts": 2,
     "apps/desktop/src/features/session/sessionArchive.ts": 1,
     "apps/desktop/src/features/session/sessionRunsOf.ts": 1,

@@ -74,18 +74,18 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('region', 'Providers'),
   },
   {
-    name: 'settings: no Connections row in the rail, Search settings opens Connections',
+    name: 'settings: no Accounts row in the rail, Search settings opens Accounts',
     covers: ['openSettings', 'studio:connections'],
     door: 'visible',
     open: async () => {
       await clickButton('Settings');
       const rail = await screen.findByRole('navigation', { name: 'Settings scopes' });
-      expect(within(rail).queryByRole('button', { name: /Connections/ })).toBeNull();
+      expect(within(rail).queryByRole('button', { name: /Accounts/ })).toBeNull();
       await searchSettingsForConnections();
     },
     lands: both(
-      () => studio('Connections'),
-      () => heading('Connections'),
+      () => studio('Accounts'),
+      () => heading('Accounts'),
     ),
   },
   {

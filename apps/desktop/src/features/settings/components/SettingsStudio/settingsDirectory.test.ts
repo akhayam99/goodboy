@@ -94,6 +94,7 @@ describe('settings rail rows', () => {
       .flatMap((group) => group.pages)
       .find((page) => page.label === 'Run defaults are in Workflows');
     expect(link?.isLink).toBe(true);
+    expect(link?.sentence).toBe('What every run starts with.');
     expect(link?.target).toEqual({ scope: 'workspace', section: 'general' });
   });
 

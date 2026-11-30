@@ -153,7 +153,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   },
   {
     id: 'session.review',
-    label: NAMES.comments,
+    label: NAMES.review,
     icon: CONCEPT_ICONS.review,
     group: 'open',
     shortcut: 'lens.review',

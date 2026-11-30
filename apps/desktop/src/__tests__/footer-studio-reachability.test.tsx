@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 
 const { githubAuth } = vi.hoisted(() => ({ githubAuth: { isAuthenticated: false } }));
 
@@ -110,13 +110,7 @@ vi.mock('../app/components/BootSplash', () => ({
   BootSplash: () => null,
 }));
 vi.mock('../app/components/KeepAliveWorkSurface', () => ({ KeepAliveWorkSurface: () => null }));
-vi.mock('../app/components/AppTopBar', () => ({
-  AppTopBar: ({ onOpenSpend }: { onOpenSpend: () => void }) => (
-    <button type="button" onClick={onOpenSpend}>
-      Open spend
-    </button>
-  ),
-}));
+vi.mock('../app/components/AppTopBar', () => ({ AppTopBar: () => null }));
 vi.mock('../features/workspace/components/StageBoard', () => ({ StageBoard: () => null }));
 vi.mock('../features/session/components/DeleteSessionConfirm', () => ({
   DeleteSessionConfirm: () => null,
@@ -259,19 +253,8 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Spend reachability from the top bar', () => {
-  it('lands the top bar spend chip on the impact spend tab', async () => {
-    render(<App />);
-
-    expect(screen.queryByTestId('impact-studio')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open spend' }));
-
-    expect((await screen.findByTestId('impact-studio')).getAttribute('data-scope')).toBe('spend');
-  });
-});
-
 describe('Spend reachability through the impact studio', () => {
-  it('opens the impact studio at a session scope from the impact studio event', () => {
+  it('opens the impact studio at a session scope from the impact studio event', async () => {
     render(<App />);
 
     act(() =>
@@ -282,7 +265,7 @@ describe('Spend reachability through the impact studio', () => {
       ),
     );
 
-    const studio = screen.getByTestId('impact-studio');
+    const studio = await screen.findByTestId('impact-studio');
     expect(studio.getAttribute('data-scope')).toBe('session');
     expect(studio.getAttribute('data-session')).toBe('session-1');
   });

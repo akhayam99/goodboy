@@ -61,7 +61,7 @@ type QuestionPlaceParams = {
 };
 
 export const questionPlace = ({ sessionId, questionId }: QuestionPlaceParams): Place =>
-  sessionPlace({ sessionId, lens: 'questions', target: { kind: 'question', questionId } });
+  sessionPlace({ sessionId, target: { kind: 'question', questionId } });
 
 export const agentPlace = ({ sessionId, agentId }: AgentPlaceParams): PlaceRequest => ({
   at: 'agent',

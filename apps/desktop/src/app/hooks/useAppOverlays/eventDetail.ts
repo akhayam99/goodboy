@@ -55,14 +55,11 @@ const readImpactScope = (value: unknown): ImpactScope | null => {
     return null;
   }
   const kind: unknown = Reflect.get(value, 'kind');
-  if (
-    kind === 'overview' ||
-    kind === 'shipped' ||
-    kind === 'flow' ||
-    kind === 'spend' ||
-    kind === 'agents'
-  ) {
+  if (kind === 'overview' || kind === 'spend' || kind === 'agents') {
     return { kind };
+  }
+  if (kind === 'shipped' || kind === 'flow') {
+    return { kind: 'overview' };
   }
   if (kind === 'efficiency') {
     return { kind: 'spend' };

@@ -40,7 +40,7 @@ const seedQuestions = (): ListsSeeded => {
     siblings: SESSIONS.filter((session) => session.id !== CHAT_SESSION_ID),
     branches: {},
     telemetryAt: NOW,
-    lens: 'questions',
+    lens: 'activity',
   });
   useAppStore.setState({
     sessionOpenQuestions: { [CHAT_SESSION_ID]: LENS_QUESTIONS },

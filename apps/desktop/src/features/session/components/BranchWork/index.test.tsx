@@ -295,7 +295,7 @@ describe('the Work tab of a branch', () => {
     await screen.findByRole('heading', { level: 2, name: 'Questions' });
     expect(screen.queryByRole('button', { name: 'Open branch' })).toBeNull();
     screen.getByRole('button', { name: 'All runs' });
-    screen.getByRole('button', { name: 'All questions' });
+    screen.getByRole('button', { name: 'Open activity' });
   });
 
   it('hides Also on for a branch the Branch page does not know', async () => {

@@ -70,7 +70,6 @@ export {
   PROVIDERS_REPORTING_LIMITS,
   limitsChipOf,
   selectLimitsChips,
-  worstLimitsChip,
   type LimitsChip,
   type LimitsChipState,
 } from './limits/selectLimitsChips';

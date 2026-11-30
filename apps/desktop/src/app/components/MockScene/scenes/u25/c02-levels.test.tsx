@@ -107,13 +107,7 @@ describe('the c02 sidebar and session rail scenes', () => {
     expect(mainSidebar().querySelector('[data-shell-rail-item="board"]')).not.toBeNull();
     expect(mainSidebar().querySelector('[data-level-layer]')).toBeNull();
     expect(within(mainSidebar()).queryByRole('option')).toBeNull();
-    expect(tabNames().slice(0, 5)).toEqual([
-      'Overview',
-      'Runs',
-      'Artifacts',
-      'Questions',
-      'Context',
-    ]);
+    expect(tabNames().slice(0, 4)).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
     await openContext();
     const level = within(sessionLayer());
     expect(level.queryByRole('button', { name: 'Back to Sessions' })).toBeNull();

@@ -67,7 +67,7 @@ A repository that is not on this Mac clones from the same step. **Clone it** tak
 - The destination starts as `~/Developer/<name>` and stays editable.
 - The clone shows its progress with **Cancel**, and a cancel removes the partial folder.
 - A folder that already holds files is never overwritten. Setup offers the next free name, such as `name-2`.
-- A private repository clones with the login `gh`, `glab` or git already holds. With none, the line names the command to run and Connections, where hosts connect. A public repository needs no login.
+- A private repository clones with the login `gh`, `glab` or git already holds. With none, the line names the command to run and Accounts, where hosts connect. A public repository needs no login.
 - A network failure offers **Retry**.
 - On success the folder is added exactly like a ticked one.
 
@@ -93,7 +93,7 @@ A window with no workspace open shows Workspaces, which lists your workspaces wi
 
 ### One page per provider
 
-Each provider has its own page in **Connections** with its usage first, then the models shown in the picker, your account and what works with it. Providers billed per token say so instead of showing usage windows.
+Each provider has its own page in **Accounts** with its usage first, then the models shown in the picker, your account and what works with it. Providers billed per token say so instead of showing usage windows.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-dark.webp">
@@ -126,7 +126,7 @@ See which permission modes a provider can honor before you pick one, from **Read
 
 ### Integrations
 
-Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Connections**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Each tile says when it was last checked and turns red only when the tool needs you, for example a key that left this Mac's keychain. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
+Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Each tile says when it was last checked and turns red only when the tool needs you, for example a key that left this Mac's keychain. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">
@@ -146,6 +146,14 @@ Tell agents once who you are and how you like to work, in four short fields. **S
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
+### iPhone
+
+Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network. Every paired phone reads sessions. By default it can also reply, approve and merge pull requests, and starting sessions stays off until you switch it on for that phone.
+
+- **Pair an iPhone** in Search or run shows a QR code to scan with the phone.
+- The **iPhone** page in Settings lists your paired phones and what each may do. It joins the Settings pages once a phone is paired.
+- A phone icon sits before the bell in the top bar and shows whether the phone is Live or Offline.
+
 ### Settings
 
 Settings opens from the foot of the places rail or with **⌘,**, on the page you used last. It is a page like the others: the places rail stays visible.
@@ -158,7 +166,7 @@ Its pages sit in their own list at its left, which folds, in two groups named fo
 - Your workspace, by its name, holds Projects, About you, **Models**, Permissions, Branches and Replies and commits.
 - Its last row, **Run defaults are in Workflows**, opens Workflows on Every run, where the run defaults, the edit mode of new sessions, the Lead and the roles live.
 - The **iPhone** page joins the list once a phone is paired. Until then Search settings and Search or run find it.
-- A phone icon sits before the bell in the top bar. Its dot says Live, Offline or a pairing problem, and a click shows the phone or opens the iPhone page. A switch on that page hides it.
+- The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
 #### Find a setting
 
@@ -167,7 +175,7 @@ Its pages sit in their own list at its left, which folds, in two groups named fo
 - A result names the setting and its page. It opens the page and lights the row for a moment.
 - The arrows move, Return opens and Esc clears.
 - When nothing matches, the list says so and points to **⌘K** for actions like Export.
-- Searching Providers or Integrations finds **Go to Connections**. Runs, Run defaults or Start as finds the link to Every run.
+- Searching Providers or Integrations finds **Go to Accounts**. Runs, Run defaults or Start as finds the link to Every run.
 - Every page and every setting is also in Search or run (**⌘K**), tagged Setting. A dot marks a page that needs you.
 
 #### Look and alerts

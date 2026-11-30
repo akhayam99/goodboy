@@ -40,11 +40,13 @@ export const useTerminalTabShortcuts = ({
   };
 
   const pick = ({ position }: PickParams): boolean => {
-    const tab = tabs[position];
-    if (tab === undefined) {
+    if (tabs.length === 0) {
       return false;
     }
-    onSelect(tab);
+    const tab = tabs[position];
+    if (tab !== undefined) {
+      onSelect(tab);
+    }
     return true;
   };
 

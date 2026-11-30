@@ -116,7 +116,7 @@ afterEach(() => {
 });
 
 describe('the places rail', () => {
-  it('draws the workspace, New, the seven places with Impact last, then Settings, at 64px with a word under each', () => {
+  it('draws the workspace, New, then the places in three groups, ending with Settings and Help, at 64px with a word under each', () => {
     mount({});
 
     expect(rail().style.width).toBe('64px');
@@ -126,16 +126,80 @@ describe('the places rail', () => {
       'Home',
       'Board',
       'Tasks',
-      'Workflows',
       'Chat',
       'Calendar',
-      'Connect',
+      'Workflows',
       'Impact',
+      'Accounts',
       'Settings',
-      'Report',
+      'Help',
     ]);
-    expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
-    within(rail()).getByRole('button', { name: 'Connections' });
+    expect(within(rail()).queryByRole('button', { name: /Ports/ })).toBeNull();
+    within(rail()).getByRole('button', { name: 'Accounts' });
+  });
+
+  it('splits the places into every day, reference and set up with a break, never a line', () => {
+    mount({});
+    const sequence = Array.from(
+      rail().querySelectorAll('[data-shell-rail-item], [data-rail-break]'),
+      (item) =>
+        item.getAttribute('data-shell-rail-item') ??
+        `break:${item.getAttribute('data-rail-break')}`,
+    );
+
+    expect(sequence).toEqual([
+      'workspace',
+      'new',
+      'home',
+      'board',
+      'inbox',
+      'chat',
+      'calendar',
+      'break:reference',
+      'workflows',
+      'impact',
+      'break:setup',
+      'connections',
+      'settings',
+      'help',
+    ]);
+    expect(rail().querySelector('hr, [role="separator"]')).toBeNull();
+  });
+
+  it('mutes the reference group and no other place', () => {
+    mount({});
+    const faint = (id: string): boolean =>
+      (rail().querySelector(`[data-shell-rail-item="${id}"]`)?.className ?? '').includes(
+        'text-faint-foreground',
+      );
+
+    expect(['workflows', 'impact'].map(faint)).toEqual([true, true]);
+    expect(['home', 'board', 'inbox', 'chat', 'calendar', 'connections'].map(faint)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it.each([
+    ['Chat', 'Chat. Ask about the workspace without starting a session.'],
+    ['Workflows', 'Workflows. How agents work: recipes, and what every run starts with.'],
+    ['Settings', 'Settings. How Goodboy behaves on this Mac and in this workspace.'],
+    ['Help', "Help. Guide, what's new, shortcuts, report a bug."],
+  ])('shows the name and the meaning of %s in its tooltip', (name, expected) => {
+    mount({});
+    const button = within(rail()).getByRole('button', { name });
+    vi.useFakeTimers();
+    fireEvent.mouseEnter(button);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    vi.useRealTimers();
+
+    expect(screen.getByRole('tooltip').textContent).toContain(expected);
   });
 
   it('opens the workspace popover from the mark at the top of the rail and from its chord', () => {
@@ -162,7 +226,7 @@ describe('the places rail', () => {
 
     expect(rail().style.width).toBe('44px');
     expect(wordsOf()).toEqual([]);
-    within(rail()).getByRole('button', { name: 'Connections' });
+    within(rail()).getByRole('button', { name: 'Accounts' });
     within(rail()).getByRole('button', { name: 'Impact' });
   });
 
@@ -174,7 +238,7 @@ describe('the places rail', () => {
       ['Workflows', 'openWorkflows'],
       ['Chat', 'openChat'],
       ['Calendar', 'openCalendar'],
-      ['Connections', 'openConnections'],
+      ['Accounts', 'openConnections'],
       ['Impact', 'openImpact'],
     ];
 
@@ -229,75 +293,118 @@ describe('the places rail', () => {
     expect(current()).toEqual(['board']);
   });
 
-  it('ends the rail with Settings, Report and the signature, in that order', () => {
+  it('ends the rail with Settings and Help, in that order, with no Report item', () => {
     mount({});
 
-    const foot = Array.from(
-      rail().querySelectorAll('[data-shell-rail-item], [data-rail-signature]'),
-      (item) => item.getAttribute('data-shell-rail-item') ?? 'signature',
-    ).slice(-3);
-    expect(foot).toEqual(['settings', 'report', 'signature']);
+    const foot = Array.from(rail().querySelectorAll('[data-shell-rail-item]'), (item) =>
+      item.getAttribute('data-shell-rail-item'),
+    ).slice(-2);
+    expect(foot).toEqual(['settings', 'help']);
+    expect(rail().querySelector('[data-shell-rail-item="report"]')).toBeNull();
   });
 
-  it("draws the signature as a 32px brand tile in a button named What's new, with no word", () => {
+  it('draws Help as the 32px brand tile in a button named Help, with the word under it', () => {
     mount({});
-    const signature = within(rail()).getByRole('button', { name: "What's new" });
-    const tile = signature.querySelector<HTMLElement>('[data-brand-tile]');
+    const help = within(rail()).getByRole('button', { name: 'Help' });
+    const tile = help.querySelector<HTMLElement>('[data-brand-tile]');
 
-    expect(signature.hasAttribute('data-rail-signature')).toBe(true);
+    expect(help.querySelector('[data-rail-signature]')).not.toBeNull();
     expect(tile?.style.width).toBe('32px');
     expect(tile?.style.height).toBe('32px');
-    expect(signature.textContent).toBe('');
-    expect(wordsOf()).not.toContain("What's new");
-    expect(signature.querySelector('[data-unseen-release]')).toBeNull();
+    expect(help.getAttribute('aria-haspopup')).toBe('menu');
+    expect(wordsOf().at(-1)).toBe('Help');
+    expect(help.querySelector('[data-unseen-release]')).toBeNull();
   });
 
-  it('closes the rail with the signature, its foot one rail edge above the content sheet bottom', () => {
+  it('closes the rail with Help, its foot one rail edge above the content sheet bottom', () => {
     mount({});
-    const signature = rail().querySelector<HTMLElement>('[data-rail-signature]');
+    const help = within(rail()).getByRole('button', { name: 'Help' });
 
-    expect(rail().lastElementChild).toBe(signature);
+    expect(rail().lastElementChild?.contains(help)).toBe(true);
     expect(rail().style.paddingBottom).toBe(`${SHELL_RAIL_FOOT_PX}px`);
   });
 
-  it('reaches the signature with the arrow keys, after the last foot item', () => {
+  it('reaches Help with the arrow keys, after Settings', () => {
     mount({});
-    const report = within(rail()).getByRole('button', { name: 'Report a bug' });
-    report.focus();
+    const settings = within(rail()).getByRole('button', { name: 'Settings' });
+    settings.focus();
 
-    fireEvent.keyDown(report, { key: 'ArrowDown' });
+    fireEvent.keyDown(settings, { key: 'ArrowDown' });
 
-    expect(document.activeElement).toBe(rail().querySelector('[data-rail-signature]'));
+    expect(document.activeElement).toBe(within(rail()).getByRole('button', { name: 'Help' }));
   });
 
-  it("opens What's new from the signature and nothing else", () => {
+  it('opens a menu from Help with the Guide, What is new, Keyboard shortcuts and Report a bug', () => {
     const actions = mount({});
 
-    fireEvent.click(within(rail()).getByRole('button', { name: "What's new" }));
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
 
-    expect(actions.openChangelog).toHaveBeenCalledOnce();
-    Object.entries(actions)
-      .filter(([key]) => key !== 'openChangelog')
-      .forEach(([, action]) => expect(action).not.toHaveBeenCalled());
+    const menu = screen.getByRole('menu');
+    const items = within(menu).getAllByRole('menuitem');
+
+    expect(items).toHaveLength(4);
+    ['Guide', "What's new", 'Keyboard shortcuts', 'Report a bug'].forEach((label, index) =>
+      expect(items[index]?.textContent?.startsWith(label)).toBe(true),
+    );
+    Object.values(actions).forEach((action) => expect(action).not.toHaveBeenCalled());
   });
 
-  it('puts a dot on the signature while the installed release has unread notes, and drops it once read', () => {
+  it("opens the Guide and What's new from the Help menu through their own actions", () => {
+    const actions = mount({});
+
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /Guide/ }));
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /What's new/ }));
+
+    expect(actions.openGuide).toHaveBeenCalledOnce();
+    expect(actions.openChangelog).toHaveBeenCalledOnce();
+  });
+
+  it('opens the shortcuts page and the report sheet from the Help menu', () => {
+    mount({});
+    const settingsDetails: Array<unknown> = [];
+    const onSettings = vi.fn((event: Event) => {
+      settingsDetails.push(event instanceof CustomEvent ? event.detail : null);
+    });
+    const onReport = vi.fn();
+    window.addEventListener('goodboy:open-settings', onSettings);
+    window.addEventListener('goodboy:open-report-sheet', onReport);
+
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Keyboard shortcuts/ }),
+    );
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Report a bug/ }),
+    );
+
+    window.removeEventListener('goodboy:open-settings', onSettings);
+    window.removeEventListener('goodboy:open-report-sheet', onReport);
+    expect(onSettings).toHaveBeenCalledOnce();
+    expect(settingsDetails[0]).toMatchObject({
+      scope: 'app',
+      section: 'shortcuts',
+    });
+    expect(onReport).toHaveBeenCalledOnce();
+  });
+
+  it('puts a dot on Help while the installed release has unread notes, and drops it once read', () => {
     mount({});
     act(() => {
       useAppStore.setState({ changelogSeenHydrated: true, changelogSeenVersion: '0.0.1' });
     });
 
-    const signature = within(rail()).getByRole('button', {
-      name: "What's new, new release notes",
-    });
-    expect(signature.querySelector('[data-unseen-release]')).not.toBeNull();
+    const help = within(rail()).getByRole('button', { name: 'Help, new release notes' });
+    expect(help.querySelector('[data-unseen-release]')).not.toBeNull();
 
     act(() => {
       useAppStore.setState({ changelogSeenVersion: APP_VERSION });
     });
 
-    expect(within(rail()).getByRole('button', { name: "What's new" })).toBe(signature);
-    expect(signature.querySelector('[data-unseen-release]')).toBeNull();
+    expect(within(rail()).getByRole('button', { name: 'Help' })).toBe(help);
+    expect(help.querySelector('[data-unseen-release]')).toBeNull();
   });
 
   it('shows no dot before the seen release is read, or on a fresh install', () => {
@@ -313,38 +420,32 @@ describe('the places rail', () => {
     expect(rail().querySelector('[data-unseen-release]')).toBeNull();
   });
 
-  it('opens the report sheet from Report, which names its draft once one is saved', () => {
+  it('names a saved bug report draft on Help', () => {
     mount({});
-    const onOpen = vi.fn();
-    window.addEventListener('goodboy:open-report-sheet', onOpen);
 
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Report a bug' }));
     act(() => {
       useAppStore.setState({
         bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
       });
     });
 
-    window.removeEventListener('goodboy:open-report-sheet', onOpen);
-    expect(onOpen).toHaveBeenCalledOnce();
-    within(rail()).getByRole('button', { name: 'Report a bug, draft saved' });
+    within(rail()).getByRole('button', { name: 'Help, draft saved' });
   });
 
-  it('puts the update mark above the signature while an update waits, and keeps the signature', () => {
+  it('puts the update mark above Help while an update waits, and keeps Help', () => {
     mount({});
     act(() => {
       useAppStore.setState({ updaterStatus: 'available', updateVersion: '0.40.1' });
     });
 
-    const foot = Array.from(
-      rail().querySelectorAll('[data-shell-rail-item], [data-rail-signature]'),
-      (item) => item.getAttribute('data-shell-rail-item') ?? 'signature',
-    ).slice(-4);
-    expect(foot).toEqual(['settings', 'report', 'update', 'signature']);
-    expect(wordsOf().slice(-3)).toEqual(['Settings', 'Report', 'Update']);
+    const foot = Array.from(rail().querySelectorAll('[data-shell-rail-item]'), (item) =>
+      item.getAttribute('data-shell-rail-item'),
+    ).slice(-3);
+    expect(foot).toEqual(['settings', 'update', 'help']);
+    expect(wordsOf().slice(-3)).toEqual(['Settings', 'Update', 'Help']);
   });
 
-  it('takes the update mark away once the update is gone and leaves the signature', () => {
+  it('takes the update mark away once the update is gone and leaves Help', () => {
     mount({});
     act(() => {
       useAppStore.setState({ updaterStatus: 'available', updateVersion: '0.40.1' });
@@ -354,7 +455,7 @@ describe('the places rail', () => {
     });
 
     expect(rail().querySelector('[data-shell-rail-item="update"]')).toBeNull();
-    expect(rail().querySelector('[data-rail-signature]')).not.toBeNull();
+    expect(rail().querySelector('[data-shell-rail-item="help"]')).not.toBeNull();
   });
 
   it('shows only the foot outside a workspace', () => {
@@ -367,7 +468,7 @@ describe('the places rail', () => {
       />,
     );
 
-    expect(wordsOf()).toEqual(['Settings', 'Report']);
+    expect(wordsOf()).toEqual(['Settings', 'Help']);
   });
 });
 

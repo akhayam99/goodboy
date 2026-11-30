@@ -22,6 +22,7 @@ import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
 import { BrowserPickNote } from './BrowserPickNote';
 import { BrowserSendLine } from './BrowserSendLine';
 import { BrowserView } from './BrowserView';
+import { useToolScope } from '../../../../shared/hooks/useToolScope';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -30,6 +31,7 @@ type Props = {
 
 export const BrowserPane = ({ sessionId, onClose }: Props) => {
   const model = useBrowserPane({ sessionId });
+  const scope = useToolScope({ sessionId });
   const frame = useRef<HTMLDivElement | null>(null);
   const view = useRef<HTMLDivElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
@@ -81,6 +83,7 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
       isDock
       title="Browser"
       icon={CONCEPT_ICONS.browser}
+      count={scope}
       page={{
         label: NAMES.openFullPage,
         onOpen: () => promoteBrowserTab({ sessionId, tabId: shownTab?.id ?? null }),

@@ -184,18 +184,18 @@ Open your dev server, a port or a link beside the session. Press **⌘⇧C** and
 <tr>
 <td width="44%" valign="middle">
 
-### Monitoring
+### Ports
 
-**Monitor** shows which ports are taken and by whom. It lists the agents Goodboy runs, your workspace servers and everything else listening on this Mac, with CPU and memory.
+**Ports** shows which ports are taken and by whom. It lists the agents Goodboy runs, your workspace servers and everything else listening on this Mac, with CPU and memory.
 
-[Docs →](./docs/features/workspace.md#monitoring)
+[Docs →](./docs/features/workspace.md#ports)
 
 </td>
 <td width="56%">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-ports-dark.webp">
-  <img src="./docs/readme/readme-ports-light.webp" alt="Monitoring: two agents run by Goodboy, the web server on port 5005 from the workspace, and what else listens on this Mac" width="100%">
+  <img src="./docs/readme/readme-ports-light.webp" alt="Ports: two agents run by Goodboy, the web server on port 5005 from the workspace, and what else listens on this Mac" width="100%">
 </picture>
 
 </td>

@@ -752,11 +752,11 @@ describe('DefaultsPanel', () => {
     }
   });
 
-  it('points to Connections for accounts, usage and the picker list', () => {
+  it('points to Accounts for accounts, usage and the picker list', () => {
     render(<DefaultsPanel workspaceId={WORKSPACE_ID} />);
 
-    screen.getByText('Accounts, usage and which models show in the picker live in Connections.');
-    fireEvent.click(screen.getByRole('button', { name: 'Open Connections' }));
+    screen.getByText('Accounts, usage and which models show in the picker live in Accounts.');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Accounts' }));
 
     expect(state.openStudio).toHaveBeenCalledWith({
       studio: { kind: 'connections', focus: null },

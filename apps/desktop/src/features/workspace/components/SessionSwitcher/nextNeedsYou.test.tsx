@@ -167,7 +167,7 @@ describe('the key for the next session that needs you', () => {
     render(<SessionSwitcher />);
     press();
     expect(useAppStore.getState().currentSessionId).toBe(idOf(waitedLong));
-    expect(useAppStore.getState().activeLens[waitedLong.id]).toBe('questions');
+    expect(useAppStore.getState().activeLens[waitedLong.id] ?? null).toBeNull();
   });
 
   it('moves on to the next session at each press', () => {

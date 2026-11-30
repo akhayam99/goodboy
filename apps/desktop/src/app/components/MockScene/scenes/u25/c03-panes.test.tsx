@@ -146,8 +146,8 @@ describe('c03 session tools scenes', () => {
       'Terminal',
       'Browser',
       'Scripts',
+      'Ports',
       'Ask',
-      'Monitoring',
     ]);
     expect(icons.map((icon) => icon.getAttribute('aria-pressed'))).toEqual([
       'true',

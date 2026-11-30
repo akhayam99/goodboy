@@ -25,10 +25,17 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { HomePage } from '../../HomePage';
+import { HOME_WIDGETS } from '../../grid/homeWidgets';
 import { serializeHomeLayout } from '../../layout/serializeHomeLayout';
 
 const WS = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const OTHER = brandId<WorkspaceId>({ value: 'ws-northwind' });
+
+const SAVED_SIX = serializeHomeLayout({
+  entries: (
+    ['sessionsToFinish', 'needsYou', 'runningNow', 'providerLimits', 'spend', 'tasksInbox'] as const
+  ).map((id) => ({ id, size: HOME_WIDGETS[id].defaultSize })),
+});
 
 let store: StoryStore;
 
@@ -39,7 +46,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   installFakeResizeObserver();
   await resetStoryStore();
-  storySpies.getWorkspaceValue.mockResolvedValue(null);
+  storySpies.getWorkspaceValue.mockResolvedValue(SAVED_SIX);
   storySpies.setWorkspaceValue.mockResolvedValue(undefined);
   storySpies.getSetting.mockResolvedValue('1');
   storySpies.setSetting.mockResolvedValue(undefined);

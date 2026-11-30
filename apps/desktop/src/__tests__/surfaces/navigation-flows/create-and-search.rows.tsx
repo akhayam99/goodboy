@@ -140,7 +140,7 @@ const SEARCH_JUMPS: ReadonlyArray<{
   {
     kind: 'question',
     overrides: () => ({ kind: 'question', refId: 'q-1' }),
-    lands: lens('questions'),
+    lands: lens(null),
   },
   { kind: 'pr', overrides: () => ({ kind: 'pr' }), lands: branchTab('pr') },
   {
