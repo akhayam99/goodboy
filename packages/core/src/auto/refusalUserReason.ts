@@ -49,5 +49,5 @@ type UserReasonParams = {
 
 export const autoRefusalUserReason = ({ code }: UserReasonParams): string => {
   const known = AUTO_REFUSAL_CODES.find((candidate) => candidate === code);
-  return known === undefined ? 'Goodboy refused the request' : AUTO_REFUSAL_USER_REASON[known];
+  return known === undefined ? "the request wasn't valid" : AUTO_REFUSAL_USER_REASON[known];
 };

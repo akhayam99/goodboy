@@ -122,7 +122,7 @@ describe('delegating a revise of an artifact the tree already has', () => {
     const kickoff = String(delegation?.request['kickoff']);
     expect(kickoff).toContain('Revise the plan');
     expect(kickoff).toContain('make step two shorter,\nplease');
-    expect(kickoff).toContain("**Auto's reading** shorten step two only");
+    expect(kickoff).toContain("**The Lead's reading** shorten step two only");
     expect(kickoff).toContain(`**Current version 1**\n${PLAN_SOURCE}`);
     expect(
       await getAutoArtifact({

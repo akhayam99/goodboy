@@ -62,7 +62,7 @@ describe('the kickoff of a delegated child', () => {
   it('starts with the header that says who started the child and where a question goes', () => {
     const text = composeDelegationKickoff(base());
     expect(text.startsWith(AUTO_KICKOFF_HEADER)).toBe(true);
-    expect(AUTO_KICKOFF_HEADER).toContain('A question you ask goes to Auto first.');
+    expect(AUTO_KICKOFF_HEADER).toContain('A question you ask goes to the Lead first.');
   });
 
   it('puts the decisions of the brief before the task and writes nothing without them', () => {
@@ -204,7 +204,7 @@ describe('the kickoff of a delegated child', () => {
     const order = [
       'Revise the plan Plan for notify-relay, now at version 2, into version 3',
       '**The user wrote (verbatim)**\ndrop the second step\nkeep the rollout',
-      "**Auto's reading** remove step two only",
+      "**The Lead's reading** remove step two only",
       '**Rules** Write the full updated plan as one plan block, never a patch',
       '**Earlier changes, newest first**',
       '**Current version 2**\n# Plan v2',

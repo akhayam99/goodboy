@@ -42,19 +42,16 @@ export const AUTO_ROLE_ARTIFACT = {
 } as const satisfies Readonly<Record<AutoDelegationRole, AutoArtifactKind | null>>;
 
 export const AUTO_ROLE_WHEN = {
-  scout: 'find where something is in the code or how it works today',
-  planner: 'turn a request into steps with risks and checks before anything changes',
-  investigator: 'diagnose a failure, a crash or a wrong result and find its cause',
-  reviewer: 'judge a change that already exists and list what is wrong with it',
-  implementer:
-    'change source code and commit it (a feature, a fix, a refactor, what an investigator found, a dependency reinstall) when no narrower role fits',
+  scout: 'find where something is or how it works',
+  planner: 'plan the steps, risks and checks before anything changes',
+  investigator: 'diagnose a failure and find its cause',
+  reviewer: 'judge an existing change and list what is wrong',
+  implementer: 'change source code and commit it when no narrower role fits',
   tester: 'write or fix tests for a named behavior',
-  docs: 'write documentation, a README or a changelog in the repository',
-  scribe:
-    'write the pull request of the branch and open it, as a draft unless the user asks otherwise',
-  'ci-fixer': 'make a failing check of the branch pass and commit the fix, never push',
-  rewriter:
-    'rewrite or tidy the commit history of the branch: squash, reword, reorder or split commits',
+  docs: 'write documentation, a README or a changelog',
+  scribe: 'write the pull request and open it as a draft',
+  'ci-fixer': 'fix a failing check and commit it, never push',
+  rewriter: 'rewrite or tidy the commit history of the branch: squash, reword, reorder or split',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
 
 type ParseAutoDelegationRoleParams = {

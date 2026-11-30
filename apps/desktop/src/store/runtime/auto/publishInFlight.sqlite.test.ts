@@ -267,7 +267,7 @@ describe('the boot sweep of a push left pushing', () => {
       state: 'failed',
       isRetryable: true,
       isConfirmed: false,
-      message: expect.stringContaining('Goodboy closed while it was pushing'),
+      message: expect.stringContaining('The app closed during the push'),
     };
     expect(await recordOf(restarted)).toMatchObject(expected);
     expect(await attemptPublishOf(restarted)).toMatchObject(expected);

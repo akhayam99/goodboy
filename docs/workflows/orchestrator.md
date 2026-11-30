@@ -240,9 +240,9 @@ on what the preset pinned and keeps that lock.
 The `parallel_agents` setting (**Parallel agents** under **Advanced** on Every
 run) decides whether a scout step can split into several agents.
 
-The orchestrator prompt carries **WHEN TO ADD A ROLE**, the table Auto also
-reads (`packages/core/src/roleNeeds.ts`, driver `orchestrator`, only roles the
-orchestrator may pick, so no rewriter, scribe or CI fixer). Discovery before a
+The orchestrator prompt carries **WHEN TO ADD A ROLE**
+(`packages/core/src/roleNeeds.ts`, only roles the orchestrator may pick, so no
+rewriter, scribe, CI fixer or implementer). Discovery before a
 decision is skipped when the goal already names the files to change. The
 default is the fewest steps that finish the goal.
 

@@ -189,7 +189,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
     return refuse({
       slot,
       code: 'spec_invalid',
-      message: `child ${slot + 1}: a retry continues the same agent in its role and worktree, so ${clash} cannot be set. Put new instructions in "task", drop "${clash}", or drop "retryOf"`,
+      message: `child ${slot + 1}: a continue keeps the agent's role, folder and push setting, so "${clash}" cannot be set. Put the new instructions in "task" and leave "${clash}" out`,
     });
   }
   const task = clippedTextOf({ value: raw['task'], max: DELEGATE_TASK_CHARS });

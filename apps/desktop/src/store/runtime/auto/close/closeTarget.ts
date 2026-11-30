@@ -155,7 +155,7 @@ const closeArtifact = async ({
       isOk: true,
       data: {
         asked: artifactId,
-        next: 'The user approves plans, so Goodboy asked them to drop it. It stays until they do.',
+        next: 'The user approves plans, so they were asked to drop it. It stays until they do.',
       },
     };
   }
