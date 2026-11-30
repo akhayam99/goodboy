@@ -33,6 +33,27 @@ describe('useElementWidth', () => {
     expect(screen.getByTestId('probe').textContent).toBe('1098');
   });
 
+  it('reads the width again when a transition or an animation ends', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+    rect.mockReturnValue(rectOf({ width: 1098 }));
+
+    render(<Probe />);
+    expect(screen.getByTestId('probe').textContent).toBe('1098');
+
+    rect.mockReturnValue(rectOf({ width: 698 }));
+    act(() => {
+      document.body.dispatchEvent(new Event('transitionend', { bubbles: true }));
+    });
+    expect(screen.getByTestId('probe').textContent).toBe('698');
+
+    rect.mockReturnValue(rectOf({ width: 640 }));
+    act(() => {
+      document.body.dispatchEvent(new Event('animationend', { bubbles: true }));
+    });
+    expect(screen.getByTestId('probe').textContent).toBe('640');
+  });
+
   it('stays unmeasured when the element has no layout', () => {
     vi.stubGlobal('ResizeObserver', undefined);
 
