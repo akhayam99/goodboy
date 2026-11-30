@@ -270,10 +270,10 @@
           "shown": true
         },
         {
-          "title": "Now chip",
-          "text": "A chip in the top bar counts the sessions and scripts running, or reads Needs you when a session waits on you. Click it to jump to one.",
+          "title": "Now pill",
+          "text": "A pill in the top bar counts the sessions and scripts running and shows the limit closest to its cap. Click it to jump to a session or read your usage.",
           "group": "Switch between tasks",
-          "also": "now chip"
+          "also": "now pill"
         },
         {
           "title": "Notifications",

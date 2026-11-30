@@ -49,7 +49,7 @@ afterEach(() => {
 describe('the Home place scenes', () => {
   it.each(Object.entries(HOME_PLACE_SCENES))(
     'shows Home as the current door in %s',
-    async (_id, Scene) => {
+    async (id, Scene) => {
       render(
         <ToastProvider>
           <Scene />
@@ -64,7 +64,9 @@ describe('the Home place scenes', () => {
         expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
       );
       expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull();
-      expect(document.querySelector('[data-home-widget="providerLimits"]')).not.toBeNull();
+      const hasSaved = id.startsWith('home-busy');
+      expect(document.querySelector('[data-home-widget="providerLimits"]') !== null).toBe(hasSaved);
+      expect(document.querySelector('[data-home-widget="spend"]') !== null).toBe(hasSaved);
     },
   );
 

@@ -159,21 +159,17 @@ describe('the Settings tree scenes', () => {
     ['u26s-bar-iphone-live', 'live'],
     ['u26s-bar-iphone-offline', 'offline'],
     ['u26s-bar-iphone-fault', 'fault'],
-  ] as const)('%s draws the top bar icon as %s', async (id, state) => {
+  ] as const)('%s draws the iPhone row of the Now popover as %s', async (id, state) => {
     await mount({ id });
 
-    await waitFor(
-      () => expect(document.querySelector(`[data-iphone-entry="${state}"]`)).not.toBeNull(),
-      WAIT,
-    );
+    await waitFor(() => expect(screen.queryByTestId(`iphone-entry-${state}`)).not.toBeNull(), WAIT);
   });
 
-  it('u26s-bar-iphone-open opens the compact panel', async () => {
+  it('u26s-bar-iphone-open opens the Now popover on the iPhone row', async () => {
     await mount({ id: 'u26s-bar-iphone-open' });
 
-    const panel = await screen.findByRole('dialog', { name: 'iPhone' }, WAIT);
-    expect(panel.textContent).toContain("Mara's iPhone");
-    within(panel).getByRole('button', { name: /Open iPhone settings/ });
+    const panel = await screen.findByRole('dialog', { name: 'Now' }, WAIT);
+    within(panel).getByRole('button', { name: 'iPhone, Live' });
   });
 
   it('u26s-settings-branches opens the workspace Branches page with settings only', async () => {

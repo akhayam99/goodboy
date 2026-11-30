@@ -6,20 +6,7 @@ import {
   type SessionAttentionReason,
   type SessionId,
 } from '@goodboy/types';
-import {
-  AnchoredPopover,
-  Button,
-  cn,
-  Divider,
-  FOCUS_RING,
-  ICON_SIZE,
-  PopoverPin,
-  StatusDot,
-  tintClasses,
-  Tooltip,
-  TOP_BAR_CONTROL,
-  useDropdown,
-} from '@goodboy/ui';
+import { AnchoredPopover, Divider, PopoverPin, useDropdown } from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { RunningScriptRow } from '../../../../features/scripts/components/RunningScriptRow';
@@ -27,18 +14,28 @@ import {
   useRunningScripts,
   type RunningScript,
 } from '../../../../features/scripts/hooks/useRunningScripts';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { SessionHoverCard } from '../../../../features/workspace/components/SessionHoverCard';
 import { useHoverCardTarget } from '../../../../features/workspace/components/SessionHoverCard/useHoverCardTarget';
 import { NeedsYouSessionRow } from './NeedsYouSessionRow';
 import { NowGroup } from './NowGroup';
+import { NowIdleNote } from './NowIdleNote';
+import { NowPill } from './NowPill';
+import { NowThisMacGroup } from './NowThisMacGroup';
 import { NowTranscribingRow } from './NowTranscribingRow';
-import { NowTranscribingSegment } from './NowTranscribingSegment';
+import { NowUsageGroup } from './NowUsageGroup';
+import { nearestLimitChip } from './nearestLimitChip';
 import { useNowRecording } from './useNowRecording';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
 import { stopScriptRun } from '../../../../features/scripts/stopScriptRun';
+import { useCompanionLink } from '../../../../features/companion/hooks/useCompanionLink';
+import { monitoringSignalOf } from '../../../../features/monitoring/monitoringSignalOf';
+import { useLimitsChips } from '../../../../features/providers/hooks/useLimitsChips';
+import { formatUsedPercent } from '../../../../features/providers/limits/formatUsedPercent';
+import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
+import { useIsMainWindow } from '../../../../features/workspace/useIsMainWindow';
+import { useProvidersConnection } from '../../../hooks/useProvidersConnection';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -53,6 +50,7 @@ type CountLabelParams = {
   readonly running: number;
   readonly scripts: number;
   readonly transcribing: string | null;
+  readonly limit: string | null;
 };
 
 type OpenMeetingParams = {
@@ -62,17 +60,16 @@ type OpenMeetingParams = {
 const PANEL_WIDTH = 360;
 const PANEL_MAX_HEIGHT = 480;
 const IDLE_WORD = NAMES.idle;
-const SEGMENT = 'flex items-center gap-1';
-const SEGMENT_WORD = 'hidden text-muted-foreground @min-chrome-labels/topbar:inline';
 
-const chipLabel = ({ running, scripts, transcribing }: CountLabelParams): string =>
-  [
+const chipLabel = ({ running, scripts, transcribing, limit }: CountLabelParams): string => {
+  const activity = [
     running > 0 ? `${countNoun({ count: running, one: 'session' })} running` : '',
     scripts > 0 ? `${countNoun({ count: scripts, one: 'script' })} running` : '',
     transcribing === null ? '' : `Transcribing ${transcribing}`,
-  ]
-    .filter((part) => part !== '')
-    .join(', ');
+  ].filter((part) => part !== '');
+  const parts = activity.length > 0 ? activity : [IDLE_WORD];
+  return (limit === null ? parts : [...parts, limit]).join(', ');
+};
 
 export const NowChip = ({ onOpenScript }: Props) => {
   const workspace = useCurrentWorkspace();
@@ -80,6 +77,11 @@ export const NowChip = ({ onOpenScript }: Props) => {
   const scripts = useRunningScripts();
   const navigate = useAppStore((state) => state.navigate);
   const openStudio = useAppStore((state) => state.openStudio);
+  const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? null);
+  const { chips, nowMs } = useLimitsChips();
+  const { hasNoProvider } = useProvidersConnection();
+  const isMainWindow = useIsMainWindow();
+  const iphone = useCompanionLink({ isEnabled: isMainWindow });
   const dropdown = useDropdown({
     align: 'end',
     width: 'w-90',
@@ -99,28 +101,12 @@ export const NowChip = ({ onOpenScript }: Props) => {
     }
   }, [isOpen, closeHover]);
 
-  const total = running.length + scripts.length + (recording.isRecording ? 1 : 0);
-
-  useEffect(() => {
-    if (total === 0) {
-      close();
-    }
-  }, [close, total]);
-
-  if (total === 0) {
-    return (
-      <span
-        data-now-idle=""
-        className={cn(
-          TOP_BAR_CONTROL.height,
-          'flex shrink-0 items-center gap-1 px-2 text-meta text-muted-foreground',
-        )}
-      >
-        <StatusDot tone="neutral" size="sm" isRing />
-        <span>{IDLE_WORD}</span>
-      </span>
-    );
-  }
+  const nearest = nearestLimitChip({ chips });
+  const active = running.length + scripts.length;
+  const total = active + (recording.isRecording ? 1 : 0);
+  const usageChips = chips.filter((chip) => chip.state !== 'none' && chip.state !== 'waiting');
+  const hasUsage = usageChips.length > 0 || hasNoProvider;
+  const hasThisMac = portsInUse !== null || iphone.isShown;
 
   const selectSession = ({ sessionId, reason }: SelectParams) => {
     close();
@@ -152,8 +138,11 @@ export const NowChip = ({ onOpenScript }: Props) => {
     running: running.length,
     scripts: scripts.length,
     transcribing: recording.clock,
+    limit:
+      nearest === null || nearest.usedFraction === null
+        ? null
+        : `${PROVIDER_LABEL[nearest.providerId]} ${formatUsedPercent({ usedFraction: nearest.usedFraction })} used`,
   });
-  const ScriptsIcon = CONCEPT_ICONS.scripts;
 
   return (
     <AnchoredPopover
@@ -163,43 +152,16 @@ export const NowChip = ({ onOpenScript }: Props) => {
       hasBackdrop
       bodyClassName="max-h-[27rem]"
       trigger={
-        <Tooltip content={label} isSuppressed={isOpen}>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={label}
-            aria-expanded={isOpen}
-            className={cn(
-              TOP_BAR_CONTROL.height,
-              TOP_BAR_CONTROL.radius,
-              FOCUS_RING,
-              'flex shrink-0 items-center gap-3 px-2 text-meta motion-safe:transition-colors',
-              isOpen ? 'bg-muted' : 'hover:bg-hover',
-            )}
-          >
-            {recording.clock === null ? null : (
-              <NowTranscribingSegment clock={recording.clock} isRunning={recording.isRunning} />
-            )}
-            {running.length > 0 ? (
-              <span className={SEGMENT}>
-                <StatusDot tone="info" size="sm" />
-                <span className="font-medium tabular-nums text-foreground">{running.length}</span>
-                <span className={SEGMENT_WORD}>running</span>
-              </span>
-            ) : null}
-            {scripts.length > 0 ? (
-              <span className={SEGMENT}>
-                <ScriptsIcon
-                  size={ICON_SIZE.row}
-                  aria-hidden
-                  className={tintClasses('info').icon}
-                />
-                <span className="font-medium tabular-nums text-foreground">{scripts.length}</span>
-                <span className={SEGMENT_WORD}>scripts</span>
-              </span>
-            ) : null}
-          </button>
-        </Tooltip>
+        <NowPill
+          label={label}
+          isOpen={isOpen}
+          active={active}
+          isIdle={total === 0}
+          transcribingClock={recording.clock}
+          isTranscribing={recording.isRunning}
+          nearest={nearest}
+          onToggle={toggle}
+        />
       }
     >
       <PopoverPin edge="start">
@@ -247,12 +209,24 @@ export const NowChip = ({ onOpenScript }: Props) => {
             ))}
           </NowGroup>
         ) : null}
+        {total === 0 ? <NowIdleNote /> : null}
+        {hasUsage ? (
+          <NowUsageGroup
+            chips={usageChips}
+            nowMs={nowMs}
+            hasNoProvider={hasNoProvider}
+            onClose={close}
+          />
+        ) : null}
+        {hasThisMac ? (
+          <NowThisMacGroup
+            portsInUse={portsInUse}
+            iphone={iphone}
+            onOpenPorts={openMonitoring}
+            onClose={close}
+          />
+        ) : null}
       </div>
-      <PopoverPin edge="end" className="flex px-1 py-1">
-        <Button size="sm" variant="ghost" onClick={openMonitoring}>
-          Open Ports
-        </Button>
-      </PopoverPin>
       <SessionHoverCard
         session={hoveredSession}
         isArchived={false}

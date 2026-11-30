@@ -88,7 +88,7 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
         isDetailParked={shellRight.isDetailParked}
         studio={shell.studio}
         isDockInStudio={shellRight.isDockInStudio}
-        topBar={<AppTopBar onOpenSpend={noop} onOpenScript={noop} />}
+        topBar={<AppTopBar onOpenScript={noop} />}
         leftRail={
           <ShellLeft
             arrangement={arrangement}

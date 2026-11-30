@@ -186,7 +186,9 @@ describe('doors replace the open studio and content links stack', () => {
     await openDoor({
       door: { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: true },
     });
-    await clickButton(/^Spend today/);
+    await openDoor({
+      door: { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: true },
+    });
     await openDoor({
       door: { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
     });

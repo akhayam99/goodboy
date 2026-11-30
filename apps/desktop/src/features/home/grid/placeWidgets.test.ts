@@ -26,8 +26,17 @@ const request = ({ id, size }: SizeParams): WidgetRequest => ({ id, size });
 
 const SIZES: ReadonlyArray<WidgetSize> = ['S', 'M', 'L'];
 
+const SIX_WIDGETS: ReadonlyArray<HomeWidgetId> = [
+  'sessionsToFinish',
+  'needsYou',
+  'runningNow',
+  'providerLimits',
+  'spend',
+  'tasksInbox',
+];
+
 const TABLE: ReadonlyArray<readonly [string, ReadonlyArray<WidgetRequest>]> = [
-  ['the default four', defaults({ ids: DEFAULT_HOME_LAYOUT })],
+  ['the default three', defaults({ ids: DEFAULT_HOME_LAYOUT })],
   ['every widget at its default size', defaults({ ids: ALL_HOME_WIDGETS })],
   ['one widget alone', defaults({ ids: ['providerLimits'] })],
   ['two mediums', defaults({ ids: ['needsYou', 'runningNow'] })],
@@ -82,14 +91,14 @@ describe('placeWidgets', () => {
   );
 
   it('keeps the order: no card starts before the one it follows', () => {
-    const placed = placeWidgets({ requests: defaults({ ids: DEFAULT_HOME_LAYOUT }), columns: 4 });
+    const placed = placeWidgets({ requests: defaults({ ids: SIX_WIDGETS }), columns: 4 });
 
     const starts = placed.map((widget) => widget.row * 4 + widget.col);
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
   });
 
-  it('lays the default six as a full row, two mediums, then two tall cells and a medium', () => {
-    const placed = placeWidgets({ requests: defaults({ ids: DEFAULT_HOME_LAYOUT }), columns: 4 });
+  it('lays six widgets as a full row, two mediums, then two tall cells and a medium', () => {
+    const placed = placeWidgets({ requests: defaults({ ids: SIX_WIDGETS }), columns: 4 });
 
     expect(placed.map((widget) => [widget.id, widget.cols, widget.rows, widget.size])).toEqual([
       ['sessionsToFinish', 4, 2, 'L'],
@@ -123,7 +132,7 @@ describe('placeWidgets', () => {
   });
 
   it('puts every card in one column at one column', () => {
-    const placed = placeWidgets({ requests: defaults({ ids: DEFAULT_HOME_LAYOUT }), columns: 1 });
+    const placed = placeWidgets({ requests: defaults({ ids: SIX_WIDGETS }), columns: 1 });
 
     expect(placed.every((widget) => widget.cols === 1)).toBe(true);
     expect(placed.map((widget) => widget.row)).toEqual([0, 2, 5, 8, 12, 16]);

@@ -25,19 +25,12 @@ describe('visibleWidgetsOf', () => {
     expect(visibleWidgetsOf({ facts: facts({ patch: { isLoading: true } }) })).toEqual([
       'sessionsToFinish',
       'needsYou',
-      'runningNow',
-      'providerLimits',
-      'spend',
       'tasksInbox',
     ]);
   });
 
-  it('leaves out an action widget with nothing to say and keeps the limits', () => {
-    expect(visibleWidgetsOf({ facts: facts({}) })).toEqual([
-      'providerLimits',
-      'spend',
-      'tasksInbox',
-    ]);
+  it('leaves out an action widget with nothing to say and keeps the tasks', () => {
+    expect(visibleWidgetsOf({ facts: facts({}) })).toEqual(['tasksInbox']);
   });
 
   it('brings a widget back in its place when it has something to say', () => {
@@ -47,7 +40,7 @@ describe('visibleWidgetsOf', () => {
           patch: { toFinish: 3, counts: { needsYou: 0, open: 1, running: 2, review: 0 } },
         }),
       }),
-    ).toEqual(['sessionsToFinish', 'providerLimits', 'spend', 'tasksInbox']);
+    ).toEqual(['sessionsToFinish', 'tasksInbox']);
   });
 
   it('shows the opt in cards only when they have something to say, and keeps the two that teach', () => {
@@ -60,9 +53,9 @@ describe('visibleWidgetsOf', () => {
     const quiet = visibleWidgetsOf({ facts: facts({}), layout: ALL_HOME_WIDGETS });
 
     expect(everything).toEqual([
+      'tasksInbox',
       'providerLimits',
       'spend',
-      'tasksInbox',
       'mergedThisWeek',
       'longRunning',
       'workflowRules',
@@ -70,9 +63,9 @@ describe('visibleWidgetsOf', () => {
       'nextUp',
     ]);
     expect(quiet).toEqual([
+      'tasksInbox',
       'providerLimits',
       'spend',
-      'tasksInbox',
       'workflowRules',
       'workspaceSetup',
       'nextUp',

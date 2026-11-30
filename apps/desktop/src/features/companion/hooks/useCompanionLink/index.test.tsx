@@ -19,8 +19,9 @@ vi.mock('../../../../shared/lib/dispatchWindowEvent', () => ({
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStoryStore, storySpies } from '../../../../store/storyHarness';
+import { IphoneEntry } from '../../components/IphoneEntry';
 import { useIphoneBarIconStore } from '../../iphoneBarIconStore';
-import { IphoneEntry } from '.';
+import { useCompanionLink } from '.';
 
 type Phone = {
   id: string;
@@ -90,16 +91,25 @@ const answer = async (command?: unknown): Promise<unknown> => {
   return null;
 };
 
-const entry = async (state: string) => {
-  await waitFor(() =>
-    expect(document.querySelector(`[data-iphone-entry="${state}"]`)).not.toBeNull(),
-  );
-  const found = document.querySelector<HTMLElement>(`[data-iphone-entry="${state}"]`);
-  if (found === null) {
-    throw new Error('the iPhone entry is not in the bar');
-  }
-  return found;
+type ProbeProps = {
+  readonly isEnabled?: boolean;
+  readonly onSelect?: () => void;
 };
+
+const Probe = ({ isEnabled = true, onSelect = () => undefined }: ProbeProps) => {
+  const { isShown, link, fault } = useCompanionLink({ isEnabled });
+  return isShown ? (
+    <ul>
+      <IphoneEntry link={link} fault={fault} onSelect={onSelect} />
+    </ul>
+  ) : null;
+};
+
+const row = async (state: string) =>
+  screen.findByTestId(`iphone-entry-${state}`, undefined, { timeout: 4000 });
+
+const dotTone = (element: HTMLElement): string | null | undefined =>
+  element.querySelector('[data-status-mark="dot"]')?.getAttribute('data-status-tone');
 
 const commands = (): ReadonlyArray<string> => invoke.mock.calls.map(([cmd]) => String(cmd));
 
@@ -119,23 +129,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('IphoneEntry', () => {
-  it('has no dot when no phone is paired and a click goes straight to the iPhone page', async () => {
-    render(<IphoneEntry />);
-    const button = await entry('none');
+describe('the iPhone row of the Now popover', () => {
+  it('has no dot when no phone is paired, and a click closes the popover and opens the iPhone page', async () => {
+    const onSelect = vi.fn();
+    render(<Probe onSelect={onSelect} />);
+    const button = await row('none');
 
-    expect(button.querySelector('[data-status-mark]')).toBeNull();
+    expect(dotTone(button)).toBeUndefined();
     expect(button.getAttribute('aria-label')).toBe('iPhone, Not paired');
     fireEvent.click(button);
 
     expect(events.names).toEqual(['goodboy:open-pair-device']);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onSelect).toHaveBeenCalledOnce();
   });
 
   it('reads only the phone list once, and never the status, for someone who never paired', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(<IphoneEntry />);
-    await entry('none');
+    render(<Probe />);
+    await row('none');
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(20_000);
@@ -146,10 +157,10 @@ describe('IphoneEntry', () => {
 
   it('shows no dot and no alarm for someone who never paired when the Keychain is unavailable', async () => {
     bridge.fault = { code: 'keychain_unavailable', message: 'The Keychain is locked.' };
-    render(<IphoneEntry />);
-    const button = await entry('none');
+    render(<Probe />);
+    const button = await row('none');
 
-    expect(button.querySelector('[data-status-mark]')).toBeNull();
+    expect(dotTone(button)).toBeUndefined();
     expect(commands()).not.toContain('bridge_status');
   });
 
@@ -157,30 +168,31 @@ describe('IphoneEntry', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     bridge.phones = [harborline];
     bridge.isReadFailing = true;
-    render(<IphoneEntry />);
-    await entry('none');
+    render(<Probe />);
+    await row('none');
 
     bridge.isReadFailing = false;
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5_100);
     });
 
-    await entry('live');
+    await row('live');
   });
 
-  it('keeps the clock running so the offline age in the tooltip climbs', async () => {
+  it('keeps the clock running so the offline age in the row climbs', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     bridge.phones = [northwind];
-    render(<IphoneEntry />);
-    const button = await entry('offline');
-    fireEvent.focus(button);
-    expect((await screen.findByRole('tooltip')).textContent).toBe('iPhone offline 14m');
+    render(<Probe />);
+    const button = await row('offline');
+    expect(button.getAttribute('aria-label')).toBe('iPhone, Offline 14m');
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2 * 60_000 + 1_000);
     });
 
-    expect(screen.getByRole('tooltip').textContent).toMatch(/^iPhone offline 1[67]m$/);
+    expect(screen.getByTestId('iphone-entry-offline').getAttribute('aria-label')).toMatch(
+      /^iPhone, Offline 1[67]m$/,
+    );
   });
 
   it('keeps polling the status for someone who had phones when the keys are unreadable, and shows the recovery', async () => {
@@ -188,11 +200,10 @@ describe('IphoneEntry', () => {
     bridge.phones = [];
     bridge.priorPhones = 1;
     bridge.fault = { code: 'keychain_unavailable', message: 'The Keychain is locked.' };
-    render(<IphoneEntry />);
-    const button = await entry('fault');
-    expect(button.querySelector('[data-status-mark="dot"]')?.getAttribute('data-status-tone')).toBe(
-      'danger',
-    );
+    render(<Probe />);
+    const button = await row('fault');
+    expect(dotTone(button)).toBe('danger');
+    expect(button.getAttribute('aria-label')).toBe('iPhone, Keychain unavailable');
 
     bridge.phones = [harborline];
     bridge.fault = null;
@@ -201,132 +212,88 @@ describe('IphoneEntry', () => {
     });
 
     expect(commands()).toContain('bridge_status');
-    await entry('live');
+    await row('live');
   });
 
-  it('shows a green dot beside the glyph while a phone is live', async () => {
+  it('shows a green dot while a phone is live', async () => {
     bridge.phones = [harborline];
-    render(<IphoneEntry />);
-    const button = await entry('live');
+    render(<Probe />);
+    const button = await row('live');
 
-    const dot = button.querySelector('[data-status-mark="dot"]');
-    expect(dot?.getAttribute('data-status-tone')).toBe('success');
-    expect(button.querySelector('svg')?.contains(dot)).toBe(false);
+    expect(dotTone(button)).toBe('success');
     expect(button.getAttribute('aria-label')).toBe('iPhone, Live');
   });
 
-  it('shows a yellow dot with the age in its tooltip when every paired phone is offline', async () => {
+  it('shows a yellow dot with the age when every paired phone is offline', async () => {
     bridge.phones = [northwind];
-    render(<IphoneEntry />);
-    const button = await entry('offline');
+    render(<Probe />);
+    const button = await row('offline');
 
-    expect(button.querySelector('[data-status-mark="dot"]')?.getAttribute('data-status-tone')).toBe(
-      'warning',
-    );
-    expect(button.getAttribute('aria-label')).toBe('iPhone, Offline');
-    fireEvent.focus(button);
-    expect((await screen.findByRole('tooltip')).textContent).toBe('iPhone offline 14m');
+    expect(dotTone(button)).toBe('warning');
+    expect(button.getAttribute('aria-label')).toBe('iPhone, Offline 14m');
   });
 
   it('turns from green to yellow on the next poll when the live phone goes away', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     bridge.phones = [harborline];
-    render(<IphoneEntry />);
-    await entry('live');
+    render(<Probe />);
+    await row('live');
 
     bridge.phones = [{ ...harborline, liveSince: null }];
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3_100);
     });
 
-    const button = await entry('offline');
-    expect(button.querySelector('[data-status-mark="dot"]')?.getAttribute('data-status-tone')).toBe(
-      'warning',
-    );
+    expect(dotTone(await row('offline'))).toBe('warning');
   });
 
-  it('shows a red dot when pairing is broken for a paired phone', async () => {
+  it('shows a red dot and the short fault name when pairing is broken for a paired phone', async () => {
     bridge.phones = [harborline];
     bridge.fault = { code: 'key_mismatch', message: 'The pairing file and the Keychain differ.' };
-    render(<IphoneEntry />);
-    const button = await entry('fault');
+    render(<Probe />);
+    const button = await row('fault');
 
-    expect(button.querySelector('[data-status-mark="dot"]')?.getAttribute('data-status-tone')).toBe(
-      'danger',
-    );
-    expect(button.getAttribute('aria-label')).toBe("iPhone, Pairing isn't available");
+    expect(dotTone(button)).toBe('danger');
+    expect(button.getAttribute('aria-label')).toBe("iPhone, Keys don't match");
   });
 
   it('keeps the last known state and its dot when a read fails', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     bridge.phones = [harborline];
-    render(<IphoneEntry />);
-    await entry('live');
+    render(<Probe />);
+    await row('live');
 
     bridge.isReadFailing = true;
     await act(async () => {
       await vi.advanceTimersByTimeAsync(7_000);
     });
 
-    const button = await entry('live');
-    expect(button.querySelector('[data-status-mark="dot"]')?.getAttribute('data-status-tone')).toBe(
-      'success',
-    );
-  });
-
-  it('opens the panel the mock shows: name, state with a dot, last sync, rights and the pinned row', async () => {
-    bridge.phones = [northwind];
-    render(<IphoneEntry />);
-
-    fireEvent.click(await entry('offline'));
-
-    const panel = await screen.findByRole('dialog', { name: 'iPhone' });
-    expect(panel.querySelector('.text-heading')?.textContent).toBe('Northwind iPhone');
-    const rows = Array.from(panel.querySelectorAll('dt')).map((dt) => [
-      dt.textContent,
-      dt.nextElementSibling?.textContent,
-    ]);
-    expect(rows).toEqual([
-      ['State', expect.stringMatching(/^Offline since /)],
-      ['Last sync', '14m ago'],
-      ['Rights', 'Reply and approve'],
-    ]);
-    expect(panel.querySelector('dd [data-status-tone="warning"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Open iPhone settings/ }));
-
-    expect(events.names).toEqual(['goodboy:open-pair-device']);
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  });
-
-  it('names the problem in the panel with a short title and state', async () => {
-    bridge.phones = [harborline];
-    bridge.fault = { code: 'file_unreadable', message: 'A long two sentence explanation. Reset.' };
-    render(<IphoneEntry />);
-
-    fireEvent.click(await entry('fault'));
-
-    const panel = await screen.findByRole('dialog', { name: 'iPhone' });
-    expect(panel.querySelector('.text-heading')?.textContent).toBe("Pairing isn't available");
-    expect(panel.textContent).toContain('Keys unreadable');
-    expect(panel.textContent).not.toContain('A long two sentence explanation');
+    expect(dotTone(await row('live'))).toBe('success');
   });
 
   it('shows the phone seen last when several are paired, or the live one', async () => {
     bridge.phones = [northwind, { ...harborline, name: 'Harborline iPhone' }];
-    render(<IphoneEntry />);
+    render(<Probe />);
 
-    fireEvent.click(await entry('live'));
+    await row('live');
 
-    const panel = await screen.findByRole('dialog', { name: 'iPhone' });
-    expect(panel.querySelector('.text-heading')?.textContent).toBe('Harborline iPhone');
+    expect(screen.getByTestId('iphone-entry-live').getAttribute('aria-label')).toBe('iPhone, Live');
   });
 
-  it('renders nothing when the setting hides it, and reads nothing', async () => {
+  it('renders nothing when the setting hides it, and reads nothing', () => {
     useIphoneBarIconStore.setState({ isShown: false });
     bridge.phones = [harborline];
-    const view = render(<IphoneEntry />);
+    const view = render(<Probe />);
 
-    expect(view.container.querySelector('[data-iphone-entry]')).toBeNull();
+    expect(view.container.querySelector('[data-testid^="iphone-entry"]')).toBeNull();
+    expect(commands()).toEqual([]);
+  });
+
+  it('renders nothing and reads nothing outside the main window', () => {
+    bridge.phones = [harborline];
+    const view = render(<Probe isEnabled={false} />);
+
+    expect(view.container.querySelector('[data-testid^="iphone-entry"]')).toBeNull();
     expect(commands()).toEqual([]);
   });
 
@@ -334,8 +301,9 @@ describe('IphoneEntry', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     bridge.phones = [harborline];
-    render(<IphoneEntry />);
-    await entry('live');
+    render(<Probe />);
+    await waitFor(() => expect(commands()).toContain('bridge_status'));
+    await row('live');
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect([...new Set(commands())].sort()).toEqual([

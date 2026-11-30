@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IsoDateTime, ProviderLimitWindow, ProviderLimits } from '@goodboy/types';
-import { selectLimitsChips, worstLimitsChip } from './selectLimitsChips';
+import { selectLimitsChips } from './selectLimitsChips';
 
 const NOW_MS = Date.parse('2026-09-25T12:00:00.000Z');
 
@@ -112,24 +112,5 @@ describe('selectLimitsChips', () => {
       nowMs: NOW_MS,
     });
     expect(chips.map((chip) => chip.providerId)).toEqual(['anthropic', 'codex']);
-  });
-});
-
-describe('worstLimitsChip', () => {
-  it('picks out over warning and ignores quiet chips', () => {
-    const chips = selectLimitsChips({
-      order: ['anthropic', 'codex', 'cursor'],
-      connected: ['anthropic', 'codex', 'cursor'],
-      limits: {
-        anthropic: limitsOf({ windows: [window({ usedFraction: 0.9 })] }),
-        codex: limitsOf({
-          providerId: 'codex',
-          windows: [window({ status: 'reached', usedFraction: 1 })],
-        }),
-      },
-      nowMs: NOW_MS,
-    });
-    expect(worstLimitsChip({ chips })?.providerId).toBe('codex');
-    expect(worstLimitsChip({ chips: chips.slice(2) })).toBeNull();
   });
 });

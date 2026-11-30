@@ -52,7 +52,6 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
-import { SpendButton } from '../../../../app/components/AppTopBar/SpendButton';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryWorkspace,
@@ -259,22 +258,6 @@ describe('ImpactStudio on the real database', () => {
     expect(list).not.toBeNull();
     within(list as HTMLElement).getByText('Deleted');
     expect(within(list as HTMLElement).queryByRole('button')).toBeNull();
-  });
-
-  it('says the same spend in the Spend tab and the top bar chip', async () => {
-    render(
-      <>
-        <SpendButton onOpenSpend={vi.fn()} />
-        <ImpactStudio workspaceId={WORKSPACE_ID} onClose={vi.fn()} />
-      </>,
-    );
-    fireEvent.click(screen.getByRole('tab', { name: '7 days' }));
-    await waitFor(async () => expect(await tile('Sessions')).toContain('1 deleted'));
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Spend' }));
-
-    await waitFor(() => expect(screen.getByText(/^7 days · .* · \$5\.50 spent$/)).toBeDefined());
-    within(screen.getByRole('button', { name: /^Spend today/ })).getByText('$5.50');
   });
 
   it('links the Spend tab, and only it, to how cost is counted', async () => {

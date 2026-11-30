@@ -133,10 +133,11 @@ pays for every turn.
   Settings, Open with, when it can take a command: iTerm does, Warp and Ghostty do
   not) runs the command in your own terminal, and the hint shows it with **Copy
   command**. Goodboy notices when it finishes
-- **How close am I to a limit?** Each provider's chip in the top bar shows a bar
-  for its tightest window and its percent past 70%. It turns amber from 80%, red
-  and full when used up, and fades when old. Hover for every window, click for the
-  providers menu. A provider with no figures sits under `+N`
+- **How close am I to a limit?** The Now pill in the top bar shows a bar for
+  the provider closest to its cap, using its tightest window, and its percent
+  past 70%. It turns amber from 80%, red and full when used up, and fades when
+  old. Click it for every provider's usage with its reset time, and click a row
+  for that provider's page. A provider with no figures has no row
 - **Rate limit reached**: every turn, session summaries too, counts against your
   plan. Wait for the reset (about 5 hours on Claude Max), or let the fallback order
   send the next turn elsewhere
