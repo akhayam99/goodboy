@@ -161,8 +161,14 @@ finish() {
   exit 0
 }
 
+check_baselines() {
+  pnpm run check:baselines --base "$BASE_REF"
+}
+
 if [ "$mode" = quick ]; then
+  step commits check_commits
   has_script check:rules && step rules pnpm run check:rules --diff "$BASE_REF"
+  has_script check:baselines && step baselines check_baselines
   step prettier check_formatting
   step typecheck pnpm turbo run typecheck --filter="...[$MERGE_BASE]"
   step lint-ts check_lint_ts
@@ -175,7 +181,7 @@ step commits check_commits
 step prettier check_formatting
 step rules pnpm run check:rules --diff "$BASE_REF"
 if has_script check:baselines; then
-  step baselines pnpm run check:baselines
+  step baselines check_baselines
 else
   echo "gate note: check:baselines is not in this tree yet, skipped" > "$LOG_DIR/baselines.log"
 fi
