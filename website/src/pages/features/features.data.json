@@ -72,6 +72,12 @@
           "also": "about you"
         },
         {
+          "title": "iPhone",
+          "text": "Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network.",
+          "group": "Set up",
+          "also": "iPhone"
+        },
+        {
           "title": "Start a run",
           "text": "Write what you want done and press Start. A Lead runs it: it plans first, then starts the agents it needs.",
           "group": "Start a task",
