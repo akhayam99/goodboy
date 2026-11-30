@@ -270,7 +270,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
 - **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
-- **Settings**: Settings has a Meetings group.
+- **Settings**: Settings has a Meetings group with two rows.
 
 [More on meetings](docs/features/meetings.md)
 

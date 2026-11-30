@@ -75,7 +75,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
         }
       >
         <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-4">
-          <ModelStatusLine variant="meeting" />
+          <ModelStatusLine />
           {isDeleted ? <MeetingDeleted /> : null}
           {detail === null ? null : (
             <>

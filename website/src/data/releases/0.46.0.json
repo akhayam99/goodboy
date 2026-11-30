@@ -1,7 +1,7 @@
 {
   "version": "0.46.0",
   "date": "2026-11-29",
-  "summary": "The calendar becomes a week you can work in, the pen captures a thought from anywhere, and every meeting keeps your notes and a transcript you can ask about.",
+  "summary": "The calendar becomes a week you can work in, and every meeting keeps your notes and a transcript you can turn into a report with the agent you pick.",
   "new": [
     {
       "title": "A week and a day you can work in",
@@ -29,7 +29,7 @@
       "copy": "A transcript names the people on the call, and you can remove a speaker's lines or a whole channel from it."
     },
     {
-      "title": "Prepare report and Ask on a meeting",
+      "title": "Prepare report on a meeting",
       "area": "app",
       "copy": "Prepare report turns a meeting into a summary, decisions and actions with the provider you choose."
     },
@@ -2023,13 +2023,6 @@
           "id": "transcript",
           "title": "Transcript",
           "copy": "The Transcript tab shows the lines in the order they were said, with the time in the meeting.",
-          "image": null,
-          "isNew": false
-        },
-        {
-          "id": "who-can-read-it",
-          "title": "Who can read it",
-          "copy": "Ask reads a meeting only after you allow it on that meeting's page.",
           "image": null,
           "isNew": false
         },
