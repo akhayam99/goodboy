@@ -5,6 +5,7 @@ import { DrawerFrame, EmptyLine, ICON_SIZE, IconButton, SkeletonRow } from '@goo
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { useToolScope } from '../../../session/components/SessionTools/useToolScope';
 import { useScriptPins } from '../../hooks/useScriptPins';
 import { runWorkspaceScript } from '../../runWorkspaceScript';
 import { workspaceScriptsOf } from '../../workspaceScriptsOf';
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export const WorkspaceScriptsDrawer = ({ workspaceId, projectId, onClose }: Props) => {
+  const scope = useToolScope({ sessionId: null });
   const allProjects = useAppStore((state) => state.projects);
   const saved = useAppStore((state) => state.projectScripts[workspaceId] ?? EMPTY_ARRAY);
   const loadProjectRootScripts = useAppStore((state) => state.loadProjectRootScripts);
@@ -40,7 +42,13 @@ export const WorkspaceScriptsDrawer = ({ workspaceId, projectId, onClose }: Prop
   }, [loadProjectRootScripts, projects]);
 
   return (
-    <DrawerFrame isDock title="Scripts" icon={CONCEPT_ICONS.scripts} onClose={onClose}>
+    <DrawerFrame
+      isDock
+      title="Scripts"
+      icon={CONCEPT_ICONS.scripts}
+      count={scope}
+      onClose={onClose}
+    >
       <div className="flex flex-col gap-4">
         {groups.length === 0 ? <EmptyLine>No project in this workspace yet.</EmptyLine> : null}
         {groups.map((group) => (

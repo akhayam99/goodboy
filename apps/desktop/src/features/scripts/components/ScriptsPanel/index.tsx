@@ -28,6 +28,7 @@ import { useScriptKeys } from '../../hooks/useScriptKeys';
 import { useScriptLive } from '../../hooks/useScriptLive';
 import { useServiceStarts } from '../../hooks/useServiceStarts';
 import { useSessionScripts } from '../../hooks/useSessionScripts';
+import { useToolScope } from '../../../session/components/SessionTools/useToolScope';
 import { isScriptOpenIn } from '../../isScriptOpenIn';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { openScriptInTerminal } from '../../openScriptInTerminal';
@@ -84,6 +85,7 @@ type RowParams = {
 };
 
 export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
+  const scope = useToolScope({ sessionId });
   const { groups } = useSessionScripts({ sessionId, workspaceId, shouldScan: true });
   const saved = useAppStore((state) => state.projectScripts[workspaceId] ?? EMPTY_ARRAY);
   const allProjects = useAppStore((state) => state.projects);
@@ -658,6 +660,7 @@ export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
       isDock
       title="Scripts"
       icon={CONCEPT_ICONS.scripts}
+      count={scope}
       action={newScriptAction}
       toolbar={
         rowCount < FILTER_FROM_ROWS && query === '' ? null : (
