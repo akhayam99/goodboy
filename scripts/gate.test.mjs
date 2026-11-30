@@ -15,6 +15,7 @@ const SKIPPED_STEPS = {
   'detect rust changes': 'the gate decides with git diff against the base',
   'lint scope':
     'gate:quick lints the changed files with its own git diff, the full gate lints the tree',
+  'pull request title': 'the title and the number exist only on the pull request',
   'toolchain pin': 'compares workflow files, not a code check',
   'stub frontend dist': 'ensure_frontend_dist in scripts/gate.sh',
 };
@@ -148,7 +149,13 @@ describe('scripts/gate.sh against the CI jobs', () => {
   it('checks commit messages and the pull request title in CI', () => {
     const commands = ciCommands({ workflow: 'ci.yml', job: 'commits' });
     assert.ok(commands.includes('pnpm exec commitlint --from'));
-    assert.ok(commands.includes('pnpm exec commitlint'));
+    const title = jobSteps({
+      text: readRepoFile({ path: '.github/workflows/ci.yml' }),
+      job: 'commits',
+    })
+      .filter(({ name }) => name === 'pull request title')
+      .flatMap(({ run }) => commandsOf({ run }));
+    assert.deepEqual(title, ['node scripts/pr-header.mjs', 'pnpm exec commitlint']);
   });
 
   it('honors GATE_WORKERS and the environment target dir', () => {
@@ -182,6 +189,16 @@ describe('scripts/gate.sh against the CI jobs', () => {
   it('picks the quick gate tests with the quick plan and the import graph CI uses', () => {
     assert.match(gateText, /node scripts\/ci-changes\.mjs --quick "\$MERGE_BASE"/);
     assert.doesNotMatch(gateText, /vitest related/);
+  });
+
+  it('runs commitlint and the baselines check against the base in the quick gate', () => {
+    const quick = gateText.slice(
+      gateText.indexOf('if [ "$mode" = quick ]; then'),
+      gateText.indexOf('\nfi\n', gateText.indexOf('if [ "$mode" = quick ]; then')),
+    );
+    assert.match(quick, /step commits check_commits/);
+    assert.match(quick, /has_script check:baselines && step baselines check_baselines/);
+    assert.match(gateText, /pnpm run check:baselines --base "\$BASE_REF"/);
   });
 
   it('runs the full unit suites when the quick plan is full', () => {
@@ -236,6 +253,23 @@ describe('gate wiring', () => {
     assert.match(block, /github\.event_name == 'pull_request'/);
     assert.match(block, /PR_TITLE: \$\{\{ github\.event\.pull_request\.title \}\}/);
     assert.doesNotMatch(block, /run: .*\$\{\{ github\.event\.pull_request\.title/);
+  });
+
+  it('lets every step of checks report after an earlier step failed', () => {
+    const block = workflow.slice(
+      workflow.indexOf('\n  checks:\n'),
+      workflow.indexOf('\n  commits:\n'),
+    );
+    const setup = ['checkout', 'setup workspace', 'restore turbo cache', 'cache turbo'];
+    const steps = block.split('\n      - name: ').slice(1);
+    assert.ok(steps.length > setup.length);
+    for (const step of steps) {
+      const name = step.slice(0, step.indexOf('\n'));
+      if (setup.includes(name)) {
+        continue;
+      }
+      assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)( && [^\n]+)? \}\}\n/, `${name} reports`);
+    }
   });
 
   it('keeps the logs out of git', () => {
