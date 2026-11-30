@@ -24,6 +24,8 @@ The call is never sent anywhere to be turned into text. The only network calls a
 
 Your microphone and the call are decoded apart, in windows of 30 seconds. Inside a window the speech is cut at the pauses, with a little overlap. A channel with no voice makes no lines, even after ten silent minutes. A line the model repeats is dropped.
 
+The transcript reads in the order the lines were said, even though each channel is written as it finishes. A tie goes to **You** before **Call**. A call you paused and resumed keeps its parts in the order they were recorded.
+
 When the call comes out of your speakers and your microphone hears it, the echo is not written a second time. Your own voice over the call is still written.
 
 The language is found from the first words of the meeting and kept until the next one.
@@ -59,6 +61,7 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The cuts: `vad.rs` finds speech by frame level against a floor measured on the window. It merges gaps under 600 ms, drops spans under 200 ms and pads 400 ms on each side. A span past 28 seconds is split at its quietest frame.
 - The guard: `guard.rs` drops noise markers, short lines the model doubts and a repeat on the same channel.
 - The echo gate: `echo.rs` drops a microphone span when the call is active for 60 percent of it. The microphone must also be under 80 percent of the call level. Both numbers are constants to tune on a signed build with speakers.
+- The order: `seq` is only the insert order. `SqliteTranscript::segments` and `readMeetingTranscript` in `packages/db/src/queries/meetingText.ts` both read by capture start, capture id, start, end, channel (`mic` first) and `seq`, and `Segment::time_key` and `MemoryTranscript` follow the same key. Views never sort; a line is addressed by its segment id.
 - The language: `transcribe_set_language` takes `auto` or a two letter code. With `auto`, the first span decides. A window that starts at or before the last one of its channel begins a new meeting, and `pipeline.rs` forgets the language.
 - The bundle: `tauri.conf.json` copies `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. `release.yml` builds it per slice, joins the slices with `lipo` and signs it before `tauri-action` runs.
 - A local build: `tauri build` needs the helper built first. In a debug build `GOODBOY_TRANSCRIBE_HELPER` names the helper to use.

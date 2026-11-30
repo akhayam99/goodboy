@@ -105,7 +105,7 @@ where
             return Ok(Written::Dropped);
         }
         let mut batch = segments;
-        batch.sort_by_key(|segment| (segment.start_ms, segment.end_ms));
+        batch.sort_by_key(Segment::time_key);
         let now = now_ms();
         let mut seq: i64 = tx.query_row(
             "SELECT COALESCE(MAX(seq) + 1, 0) FROM meeting_segments WHERE capture_id = ?1",
@@ -158,7 +158,8 @@ where
              FROM meeting_segments s
              JOIN meeting_captures c ON c.id = s.capture_id
              WHERE c.meeting_id = ?1
-             ORDER BY c.started_at, c.id, s.seq",
+             ORDER BY c.started_at, c.id, s.start_ms, s.end_ms,
+                      CASE s.channel WHEN 'mic' THEN 0 ELSE 1 END, s.seq",
         )?;
         let rows = statement
             .query_map([meeting_key], |row| {
