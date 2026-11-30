@@ -113,8 +113,8 @@ leaving the switch alone.
   `questionBranchRowKeyOf`). The open question is marked only in its first
   group.
 - The Runs tab draws the question and artifact groups of the branch the same
-  way. Its **All questions** and **All artifacts** go through
-  `openBranchWork`, and Back from Questions or Artifacts returns to Work
+  way. Its **Open activity** and **All artifacts** go through
+  `openBranchWork`, and Back from Activity or Artifacts returns to Work
   (`parentPlace`).
 - The artifacts section of the Runs tab is registered by the artifacts feature
   (`branchWorkArtifactsRegistration`), so no cross feature import grows.

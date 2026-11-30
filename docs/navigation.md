@@ -24,8 +24,8 @@ find the same text.
   inside a studio stacks; Close, Esc and Back leave the same way; every page lights
   exactly one control.
 - **A session** is a child of the Board. Its head holds the title row and the page
-  tabs (Overview, Runs, Artifacts, Questions, Context); a page below a tab shows
-  crumbs and a back button instead. A branch is one Branch page with its own tabs.
+  tabs (Overview, Runs, Artifacts, Context); a page below a tab shows
+  crumbs instead, and the first crumb, Board, is the way back. A branch is one Branch page with its own tabs.
   The right drawer holds reference and tools beside the page.
 - **Addresses.** Every view has an address in one history per window and
   workspace. Every move goes through one door, aliases resolve in
