@@ -4,7 +4,7 @@ import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { SelectableRow } from '../SelectableRow';
 import { StatusDot } from '../StatusDot';
 import { blockDensityOf } from './blockDensityOf';
-import type { PlacedBlock } from './blockLayoutOf';
+import { laneBoxOf, type PlacedBlock } from './blockLayoutOf';
 import type { WeekGridBlock, WeekGridSelectParams } from './types';
 
 type Props = {
@@ -85,11 +85,12 @@ export const WeekGridBlockItem = ({
       </span>
     </>
   );
+  const box = laneBoxOf({ lane: place.lane, lanes: place.lanes, hasMore: place.hasMore });
   const style = {
     top,
     height,
-    left: place.left,
-    width: place.width,
+    left: box.left,
+    width: box.width,
     ...(!isQuiet && {
       backgroundColor: `color-mix(in oklch, ${block.color} 16%, var(--color-background))`,
     }),
