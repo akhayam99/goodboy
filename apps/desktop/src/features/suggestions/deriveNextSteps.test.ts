@@ -324,6 +324,61 @@ describe('deriveNextSteps', () => {
     ]);
   });
 
+  it('suggests rebase and push only for the mount whose folder is present', () => {
+    const webId = 'project-web' as ProjectId;
+    const mountOf = ({ id }: { readonly id: string }) => ({
+      mountId: id as MountId,
+      projectId: webId,
+      projectName: 'web',
+      branch: `feature/${id}`,
+      worktreePath: `/tmp/${id}`,
+      push: { kind: 'ahead' as const, ahead: 2 },
+      aheadOfBase: 2,
+      isClean: true,
+      pr: null,
+      fetchedAt: null,
+    });
+    const suggestions = deriveFrom({
+      sessionId,
+      workflowRuns: [],
+      plans: [],
+      consumedPlanIds: new Set<PlanId>(),
+      openQuestionCount: 0,
+      hasPullRequest: false,
+      eligibleThreadCount: 0,
+      mountEvents: [],
+      goneMountIds: new Set<string>(['mount-removed']),
+      mounts: [mountOf({ id: 'mount-present' }), mountOf({ id: 'mount-removed' })],
+      projects: [
+        {
+          id: 'mount:mount-present',
+          mountId: 'mount-present' as MountId,
+          projectId: webId,
+          projectName: 'web',
+          branch: 'feature/mount-present',
+          worktreePath: '/tmp/mount-present',
+          baseBranch: 'main',
+          mainDistance: 4,
+        },
+        {
+          id: 'mount:mount-removed',
+          mountId: 'mount-removed' as MountId,
+          projectId: webId,
+          projectName: 'web',
+          branch: 'feature/mount-removed',
+          worktreePath: '/tmp/mount-removed',
+          baseBranch: 'main',
+          mainDistance: 9,
+        },
+      ],
+    });
+
+    const rebase = suggestions.find((suggestion) => suggestion.kind === 'rebase-project');
+    expect(rebase?.payload.targets.map((target) => target.mountId)).toEqual(['mount-present']);
+    const pushes = suggestions.filter((suggestion) => suggestion.kind === 'push-branch');
+    expect(pushes.map((push) => push.payload.mountId)).toEqual(['mount-present']);
+  });
+
   it('sorts several projects by distance and then project name without reordering ties', () => {
     const suggestions = deriveFrom({
       sessionId,
