@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Band, Switch } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAwayAlertsStore } from '../../../notifications/away/awayAlertsStore';
+import { CALL_CHIP_HELP } from '../../callChipHelp';
 import { useSettingSave } from '../../hooks/useSettingSave';
 import { settingRowKey } from '../../settingRowKey';
 import { SWITCH_SETTING } from '../../switchSetting';
@@ -10,7 +11,6 @@ import { SettingRow } from './SettingRow';
 const BANNER_HELP = 'When an agent needs you and Goodboy is in the background.';
 const BADGE_HELP = 'Sessions that need you, on the app icon.';
 const CALL_CHIP_LABEL = 'Show the call chip';
-const CALL_CHIP_HELP = 'A small window over every app before a call with a link.';
 
 type ValueParams<Value> = {
   readonly value: Value;

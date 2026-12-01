@@ -73,7 +73,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
             </Button>
           )}
           <span className="flex-1" />
-          {isRunning ? (
+          {isRunning && view.canReturn ? (
             <Button
               variant={RETURN.variant}
               intent={RETURN.intent}

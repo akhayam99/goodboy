@@ -11,6 +11,7 @@ import { insertRow } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
   deleteMeeting,
+  deleteMeetingIfNoCapture,
   ensureMeeting,
   listMeetingsInRange,
   readMeeting,
@@ -188,5 +189,37 @@ describe('meeting queries', () => {
     expect(await deleteMeeting({ db, meetingId: STANDUP.id })).toBe(true);
     expect(await deleteMeeting({ db, meetingId: STANDUP.id })).toBe(false);
     expect(await readMeeting({ db, meetingId: STANDUP.id })).toBeNull();
+  });
+
+  it('deletes a meeting that never had a capture and keeps one that did', async () => {
+    const db = await makeMigratedTestDatabase();
+    await db.execute('PRAGMA foreign_keys = ON');
+    const adhoc: Meeting = { ...STANDUP, sourceId: null, eventUid: 'adhoc:slack:1:1000' };
+    const kept: Meeting = {
+      ...STANDUP,
+      id: brandId<MeetingId>({ value: 'mtg-kept' }),
+      sourceId: null,
+      eventUid: 'adhoc:slack:2:2000',
+    };
+    await ensureMeeting({ db, meeting: adhoc });
+    await ensureMeeting({ db, meeting: kept });
+    await insertRow({
+      db,
+      table: 'meeting_captures',
+      row: {
+        id: 'cap-1',
+        meeting_id: kept.id,
+        state: 'failed',
+        started_at: 1000,
+        created_at: 1000,
+        updated_at: 1000,
+      },
+    });
+
+    expect(await deleteMeetingIfNoCapture({ db, meetingId: adhoc.id })).toBe(true);
+    expect(await deleteMeetingIfNoCapture({ db, meetingId: adhoc.id })).toBe(false);
+    expect(await deleteMeetingIfNoCapture({ db, meetingId: kept.id })).toBe(false);
+    expect(await db.select('SELECT id FROM meetings')).toEqual([{ id: 'mtg-kept' }]);
+    expect(await db.select('SELECT id FROM meeting_captures')).toEqual([{ id: 'cap-1' }]);
   });
 });

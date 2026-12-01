@@ -3,8 +3,10 @@ import { joinCall } from '../joinCall';
 import { callChipCommands } from './callChipCommands';
 import { useCallChipStore } from './callChipStore';
 import type { ChipEffect, ChipInput } from './callChipTypes';
+import { useCallOfferStore } from './callOfferStore';
 import { reduceCallChip } from './reduceCallChip';
 import { reportChipError } from './reportChipError';
+import { silencedUntilOf } from './silencedUntilOf';
 
 type Params = {
   readonly input: ChipInput;
@@ -16,8 +18,23 @@ type EffectParams = {
 };
 
 const runEffect = ({ effect }: EffectParams): void => {
+  if (effect.kind === 'declined') {
+    const { call, at } = effect;
+    useCallOfferStore.setState((current) => ({
+      silencedUntil: silencedUntilOf({
+        active: current.active,
+        call,
+        at,
+        silencedUntil: current.silencedUntil,
+      }),
+    }));
+    return;
+  }
   if (effect.kind === 'open-link') {
     const { call } = effect;
+    if (call.link === null) {
+      return;
+    }
     void joinCall({ link: call.link }).then((isOpened) => {
       if (isOpened) {
         applyChipInput({ input: { kind: 'joined', call }, now: Date.now() });

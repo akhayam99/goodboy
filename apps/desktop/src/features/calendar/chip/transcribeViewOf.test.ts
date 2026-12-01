@@ -50,6 +50,7 @@ const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
     intent,
     providerLabel: 'Claude',
     autoStopAt: null,
+    canReturn: true,
   });
 
 describe('transcribePhaseOf', () => {

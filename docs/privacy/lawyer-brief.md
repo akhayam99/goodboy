@@ -33,6 +33,15 @@ report or the release candidate merge:
   records that the user told the others. It records no one's agreement. The
   user line under the button says that the notice is not consent and that
   getting consent where it is required is up to the user.
+- Starting is no longer only a press on a calendar call. With **Show the call
+  chip** on, which is the default for everyone, and on a Mac that can transcribe,
+  Goodboy notices a call in the call apps and browsers it knows and offers on the
+  chip to transcribe it, with Transcribe this call and Not now. The offer leads to the same notice and the
+  same Start transcribing step. Nothing is captured until the user presses Start
+  transcribing. To notice a call, Goodboy reads the id and two on or off flags of
+  every app that has audio, keeps only the known call apps and drops the rest. It
+  reads no audio and stores nothing. On a Mac that cannot transcribe it reads
+  nothing. The user turns it off with **Show the call chip**.
 - While it captures, a red dot and the time show in the call chip and the top
   bar. The chip is hidden from screen sharing, so the others see it only
   through the notice. Capture stops if the chip cannot be shown.

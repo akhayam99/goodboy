@@ -39,6 +39,7 @@ export const NextUp = ({ facts, size }: Props) => {
   );
   const meeting = next !== null && next.kind === 'meeting' ? next : null;
   const call = meeting === null ? null : meeting.call;
+  const link = call === null ? null : call.link;
   const isLoading = facts.isLoading || loaded.status === 'loading';
   const isFailed = isConnected && loaded.status === 'failed';
   const openCalendar = (
@@ -49,7 +50,7 @@ export const NextUp = ({ facts, size }: Props) => {
   const footer =
     meeting === null || isLoading ? undefined : (
       <div className="flex items-center gap-2">
-        {call === null ? null : (
+        {call === null || link === null ? null : (
           <Button
             size="xs"
             variant={JOIN.variant}
@@ -59,7 +60,7 @@ export const NextUp = ({ facts, size }: Props) => {
               void run({
                 key: JOIN_KEY,
                 failureTitle: "Couldn't open the call link",
-                task: () => joinMeeting({ link: call.link, call }),
+                task: () => joinMeeting({ link, call }),
               })
             }
           >

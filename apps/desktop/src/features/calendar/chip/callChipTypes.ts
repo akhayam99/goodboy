@@ -22,7 +22,7 @@ export type ChipCall = Readonly<{
   start: number;
   end: number;
   key: MeetingKey;
-  link: string;
+  link: string | null;
   isLinkTrusted: boolean;
   people: ReadonlyArray<string>;
 }>;
@@ -31,6 +31,7 @@ export type ChipState =
   | Readonly<{ kind: 'hidden' }>
   | Readonly<{ kind: 'soon' | 'countdown' | 'check-link'; call: ChipCall }>
   | Readonly<{ kind: 'snoozed'; call: ChipCall; until: number }>
+  | Readonly<{ kind: 'offered'; call: ChipCall; app: string; offeredAt: number }>
   | Readonly<{ kind: 'in-call'; call: ChipCall; joinedAt: number }>
   | Readonly<{
       kind: 'after';
@@ -40,7 +41,7 @@ export type ChipState =
     }>;
 
 export type ReducerAction =
-  | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' }>
+  | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' | 'not-now' }>
   | Readonly<{ kind: 'joined'; call: ChipCall }>
   | Readonly<{ kind: 'open'; rowKey: string }>;
 
@@ -51,12 +52,15 @@ export type ChipInput =
   | Readonly<{ kind: 'ended'; call: ChipCall; held: ReadonlyArray<AwayBanner> }>
   | Readonly<{ kind: 'snoozed'; eventId: string; until: number }>
   | Readonly<{ kind: 'joined'; call: ChipCall }>
-  | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' }>;
+  | Readonly<{ kind: 'detected'; call: ChipCall; app: string }>
+  | Readonly<{ kind: 'accepted' | 'lapsed'; callId: string }>
+  | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' | 'not-now' }>;
 
 export type ChipEffect =
   | Readonly<{ kind: 'open-link'; call: ChipCall }>
   | Readonly<{ kind: 'snooze'; eventId: string; at: number }>
-  | Readonly<{ kind: 'quiet'; eventId: string; until: number }>;
+  | Readonly<{ kind: 'quiet'; eventId: string; until: number }>
+  | Readonly<{ kind: 'declined'; call: ChipCall; at: number }>;
 
 export type ChipRow = Readonly<{
   key: string;
@@ -85,12 +89,19 @@ export type ChipView =
   | Readonly<{ kind: 'check-link'; title: string; host: string }>
   | Readonly<{ kind: 'snoozed'; start: number; until: number }>
   | Readonly<{
+      kind: 'offered';
+      app: string;
+      startedAt: number;
+      matchedTitle: string | null;
+    }>
+  | Readonly<{
       kind: 'in-call';
       title: string;
-      end: number;
+      end: number | null;
       joinedAt: number;
       heldCount: number;
       canTranscribe: boolean;
+      canReturn: boolean;
     }>
   | Readonly<{
       kind: 'after';

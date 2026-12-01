@@ -41,6 +41,7 @@ pub(crate) enum ChipAction {
     Snooze,
     Hide,
     Return,
+    NotNow,
     Joined {
         call: Value,
     },
@@ -195,6 +196,7 @@ mod tests {
             (json!({ "kind": "snooze" }), ChipAction::Snooze),
             (json!({ "kind": "hide" }), ChipAction::Hide),
             (json!({ "kind": "return" }), ChipAction::Return),
+            (json!({ "kind": "not-now" }), ChipAction::NotNow),
             (
                 json!({ "kind": "joined", "call": { "id": "northwind-sync" } }),
                 ChipAction::Joined {
