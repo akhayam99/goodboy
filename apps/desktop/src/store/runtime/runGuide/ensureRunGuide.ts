@@ -8,6 +8,7 @@ import {
   type Database,
 } from '@goodboy/db';
 import type { AutoTreeId } from '@goodboy/types';
+import { presetSnapshotOf } from '../../../features/session/startRun/presetSnapshotOf';
 import { parseRunRoutes, runRoutesKey } from '../../../features/session/startRun/runRoutesSetting';
 import { readRunGuide, readRunGuideRaw } from './readRunGuide';
 
@@ -61,7 +62,17 @@ export const ensureRunGuide = async ({ db, treeId }: Params): Promise<GuideRecor
     stopRule: workflow.stopRule ?? '',
     suggestion: suggested ?? null,
     isOrderKept: (route.closeness ?? 'follow') === 'follow',
-    steps: workflow.steps.map((step) => ({ name: step.name, role: step.role ?? null })),
+    steps: presetSnapshotOf({ preset: workflow }).steps.map((step) => ({
+      name: step.name,
+      role: step.role,
+      brief: step.promptPrefix.trim(),
+      pin:
+        step.routingLock === null
+          ? null
+          : [step.routingLock.pick.model, step.routingLock.pick.effort]
+              .filter((part) => part !== null)
+              .join(' '),
+    })),
     choices,
     isUnderway: delegations.length > 0,
   });

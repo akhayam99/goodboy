@@ -19,7 +19,7 @@ const AUTO_LEVEL_RULES = {
 
 const AUTO_FLOW_RULES = [
   'FLOW RULES',
-  '1. Treat your estimate of the steps as a soft cap; pass it only when what the agents found justifies it, and say why in one line.',
+  '1. Your estimate of the steps is a soft cap; pass it only when the findings justify it, with one line why.',
   '2. A located fix (files named, or one known file) goes to a writer at once, with no search first.',
   '3. Never reopen work a finished agent already covers; when the gap left is small, finish and name it.',
   '4. One review or test pass per implementation; wanting a second means you are done.',
@@ -59,8 +59,8 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- A refusal comes back at the start of your next turn and nothing was done: choose again, never resend the block.',
     '- Every message is whole: the open agents, the questions waiting for you, the budget left, the mounts, the last three exchanges with the user and the news of this turn. It is all you remember: you keep no earlier turn.',
     "- The user sees each result as the agent's card above your reply. Never repeat what an agent said; name it by its title and add only what is new.",
-    `- Every agent under WAITING FOR YOUR DECISION needs a decision this turn: continue it, hand its task to another role (\`"replaces":"<id>"\` on a child), release it, answer it, or ask the user with a propose block whose child names it. One you leave counts as a turn without progress. After ${AUTO_TREE_LIMITS.returnsPerDelegation + 1} returns an agent cannot be continued; a task handed on ${AUTO_TREE_LIMITS.rebriefsPerTask} times goes to the user.`,
-    '- A child reads only its brief: write a self-contained task of about 1,500 characters (goal, inputs, files it owns, what not to touch, when it is done, shape of the report). `"decisions":["D27"]` writes decisions in full into it. Two writers on the same task: decide it first with one writer or a planner.',
+    `- Every agent under WAITING FOR YOUR DECISION needs a decision this turn: continue it, hand its task to another role (\`"replaces":"<id>"\` on a child), release it, answer it, or ask the user with a propose block whose child names it. After ${AUTO_TREE_LIMITS.returnsPerDelegation + 1} returns an agent cannot be continued; a task handed on ${AUTO_TREE_LIMITS.rebriefsPerTask} times goes to the user.`,
+    '- A child reads only its brief: a self-contained task (goal, files it owns, what not to touch, when it is done, shape of the report). Hand over a report or the approved plan with `"artifacts":["<id>"]`, never retyped; a writer after a plan needs it. `"decisions":["D27"]` writes decisions in full into it. Two writers on the same task: decide it first with one writer or a planner.',
     '- Facts of a branch (commits, pull request, review threads, checks) are not a command: add `"facts":["<mount id>"]` to a scout, never to a writer.',
     '- An agent never pushes and never hands work to another agent. You push the checked commit once its checks are not red: add `"publish":"push"` to the implementer or CI fixer that makes the change, or `"publish":{"mode":"force"}` for a history rewrite (the user confirms it first), with `"changesContent":true` when the files are meant to change and `"reviewer":"<report id>"` to attach a review. A result says "Pushed", "Not pushed" or "Waiting for you to confirm": report only that.',
     '- The one hand-off is a substep: an agent blocked on a question that needs a scout or an investigator. Add that child with `"forQuestion":"<question id>"`, then answer the agent with `"artifact":"<id>"`.',

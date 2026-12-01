@@ -321,6 +321,49 @@ describe('the workflow section of the prompt', () => {
     ).toContain('Start nothing until the user answers.');
   });
 
+  it('keeps each step brief and pinned model next to its name', () => {
+    const guide = startGuideRecord({
+      workflowId: 'wf-harborline',
+      name: 'Harborline release',
+      entryCheck: '',
+      stopRule: '',
+      suggestion: null,
+      isOrderKept: true,
+      steps: [
+        { name: 'Quick scan', role: 'scout', brief: ' Read only the changelog. ', pin: null },
+        {
+          name: 'Deep scan of payments-api',
+          role: 'scout',
+          brief: 'Trace every retry.',
+          pin: 'claude-opus-5-5 high',
+        },
+        { name: 'Write it up', role: 'docs' },
+      ],
+      choices: [],
+      isUnderway: false,
+    });
+    const section = guideSectionOf({
+      guide: parseGuideRecord({ raw: serializeGuideRecord({ guide }) }) ?? guide,
+    });
+
+    expect(section).toContain('1. Quick scan (scout): Read only the changelog.');
+    expect(section).toContain(
+      '2. Deep scan of payments-api (scout, model claude-opus-5-5 high): Trace every retry.',
+    );
+    expect(section).toContain('3. Write it up (docs)');
+  });
+
+  it('reads a stored record from before steps had a brief', () => {
+    const stored = JSON.stringify({
+      ...recordOf({ slug: 'fix-a-bug' }),
+      steps: [{ name: 'Investigate', role: 'investigator' }],
+    });
+
+    expect(parseGuideRecord({ raw: stored })?.steps).toEqual([
+      { name: 'Investigate', role: 'investigator', brief: '', pin: null },
+    ]);
+  });
+
   it('changes nothing in the prompt of a run without a workflow', () => {
     const base = buildAutoSystemPrompt({ isDelegationEnabled: true });
 

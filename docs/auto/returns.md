@@ -17,9 +17,15 @@ role notes and inline artifact bodies stay. A delegation from before the upgrade
 has no version, so its retries and answers keep the full slots. The Context
 drawer says "Agents the Lead starts read only their brief".
 
-The prompt asks for a self-contained task of about 1,500 characters (goal,
-inputs, constraints, done when, report shape). The hard cap stays
-`DELEGATE_TASK_CHARS` (8,000), and a revise is exempt.
+The prompt asks for a self-contained task (goal, constraints, done when,
+report shape). The hard cap stays `DELEGATE_TASK_CHARS` (8,000), and a revise
+is exempt.
+
+A report or the approved plan goes to the next agent by reference: a spec may
+carry `"artifacts":["<id>"]`, and `resolveDelegateChild` writes each artifact
+in full into the child's brief as **Earlier report** or **Earlier plan**. The
+Lead never retypes one. A Lead child gets no fan-out model menu, since a Lead
+child cannot fan out.
 
 A spec may carry `"decisions":["D27"]`. `resolveDelegateChild` reads the ledger
 (`listSessionDecisions`) and `composeBriefDecisions` writes each active decision

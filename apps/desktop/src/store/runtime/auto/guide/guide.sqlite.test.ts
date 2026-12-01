@@ -183,6 +183,41 @@ describe('the record of a run that follows a workflow', () => {
     expect(await ensureRunGuide({ db, treeId: world.treeId })).toEqual(guide);
   });
 
+  it('keeps the brief and the pinned model of each step, so a fresh Lead still reads them', async () => {
+    const db = world.state.world.db;
+    const base = workflowOf({ id: FIX, name: 'Fix a flaky test' });
+    await upsertWorkflow(db, {
+      ...base,
+      steps: base.steps.map((step, index) => ({
+        ...step,
+        promptPrefix: index === 0 ? 'Read the failing page first.' : '',
+        ...(index === 0 && {
+          routingLock: {
+            version: 1 as const,
+            pick: {
+              provider: 'anthropic' as const,
+              model: 'claude-opus-5-5',
+              effort: 'high' as const,
+            },
+            origin: 'user' as const,
+          },
+        }),
+      })),
+    });
+
+    const guide = await ensureRunGuide({ db, treeId: world.treeId });
+
+    expect(guide?.steps).toEqual([
+      {
+        name: 'Investigate',
+        role: 'investigator',
+        brief: 'Read the failing page first.',
+        pin: 'claude-opus-5-5 high',
+      },
+      { name: 'Implement', role: 'implementer', brief: '', pin: null },
+    ]);
+  });
+
   it('keeps the order of the steps only when the run was started to follow them', async () => {
     const db = world.state.world.db;
     await db.execute('UPDATE settings SET value = ? WHERE key = ?', [

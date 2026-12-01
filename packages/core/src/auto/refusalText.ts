@@ -22,6 +22,8 @@ export const AUTO_REFUSAL_TEXT = {
   artifact_busy: 'That artifact, or the agent that made it, is already being worked on.',
   artifact_revising: 'That artifact is being rewritten. Wait for the new version.',
   artifact_unapproved: 'The user has not approved that plan yet.',
+  plan_input_missing:
+    'The user approved a plan, and a writer starts from it. Add the plan id to "artifacts" on that child.',
   role_mismatch: 'A revise goes to the role that made the artifact.',
   tree_busy: 'The conversation is busy right now. Try again.',
   spec_invalid: 'The spec is not valid.',

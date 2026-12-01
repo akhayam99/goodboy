@@ -190,6 +190,15 @@ describe('buildAutoSystemPrompt', () => {
     expect(AUTO_DELEGATE_EXAMPLE).toContain('"mount":');
   });
 
+  it('hands a report or the approved plan over by reference, never retyped', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('`"artifacts":["<id>"]`');
+    expect(prompt).toContain('never retyped');
+    expect(prompt).toContain('a writer after a plan needs it');
+    expect(prompt).not.toContain('1,500 characters');
+  });
+
   it('teaches the publish field and says the Lead pushes, never the agent', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 

@@ -314,6 +314,22 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
     });
   });
 
+  it('sends a Lead child no model menu for a fan-out it cannot emit', async () => {
+    const lead = await childSession({ kind: 'scout' });
+    stored = delegationOf({ childAgentId: lead.agentId, role: 'scout' });
+    await operatorTurn({ sessionId: lead.sessionId, agentId: lead.agentId });
+    const leadPrompt = String(lastSpawn()?.prompt ?? '');
+
+    stored = null;
+    const plain = await childSession({ kind: 'scout' });
+    await operatorTurn({ sessionId: plain.sessionId, agentId: plain.agentId });
+    const plainPrompt = String(lastSpawn()?.prompt ?? '');
+
+    expect(plainPrompt).toContain('Per-child model choice');
+    expect(leadPrompt).not.toContain('Per-child model choice');
+    expect(leadPrompt).toContain('Also list the migrations.');
+  });
+
   it('keeps the write role and the child marker of an Implementer child on a person turn', async () => {
     const { sessionId, agentId } = await childSession({ kind: 'implementer' });
     stored = delegationOf({ childAgentId: agentId, role: 'implementer' });

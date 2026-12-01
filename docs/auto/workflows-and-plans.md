@@ -11,7 +11,8 @@
 
 A Lead run started on a workflow keeps one record on its tree
 (`auto_trees.guide`, the `GuideRecord` of `guideSpec.ts`): the workflow's name,
-first check, stop rule, suggestion and steps, whether its order is kept, the
+first check, stop rule, suggestion and steps (each with its role, brief and
+pinned model), whether its order is kept, the
 workflows the Lead may suggest, the check state (`pending`, `passed`, `held`,
 `continued`), the hold reason and suggestion, and the deviations. A run with no
 workflow has no record, and nothing here applies.

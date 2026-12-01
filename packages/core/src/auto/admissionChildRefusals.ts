@@ -28,6 +28,7 @@ type ArtifactCheckParams = {
 type ArtifactCheck = Readonly<{
   code: AutoRefusalCode;
   latestRevision: number | null;
+  message?: string;
 }>;
 
 const artifactExists = ({ snapshot, ref, tree }: ArtifactCheckParams): ArtifactCheck | null => {
@@ -145,6 +146,35 @@ const inputRefusal = ({
   return null;
 };
 
+type PlanMissingParams = {
+  readonly snapshot: AdmissionSnapshot;
+  readonly child: AdmissionChild;
+};
+
+const planMissingRefusal = ({ snapshot, child }: PlanMissingParams): ArtifactCheck | null => {
+  const plans = snapshot.approvedPlans ?? [];
+  const isWriterStart =
+    isAutoWriterRole({ role: child.role }) &&
+    child.reviseOf === null &&
+    child.isRetry !== true &&
+    (child.substep ?? null) === null;
+  if (!isWriterStart || plans.length === 0 || !isAdmissionPlanGateOn(snapshot)) {
+    return null;
+  }
+  const isCited = child.inputArtifacts.some((ref) =>
+    plans.some((plan) => plan.artifactId === ref.artifactId),
+  );
+  if (isCited) {
+    return null;
+  }
+  const ids = plans.map((plan) => plan.artifactId).join(', ');
+  return {
+    code: 'plan_input_missing',
+    latestRevision: null,
+    message: `Cite the approved plan on this writer: "artifacts":["${plans[0]?.artifactId ?? ''}"]. Approved plans: ${ids}.`,
+  };
+};
+
 export type AdmissionChildRefusalsParams = Readonly<{
   snapshot: AdmissionSnapshot;
   tree: AutoTree;
@@ -199,9 +229,14 @@ export const admissionChildRefusals = ({
         ),
       );
     }
-    const check = found ?? inputFound ?? null;
+    const check = found ?? inputFound ?? planMissingRefusal({ snapshot, child });
     if (check !== null) {
-      refusals.push({ slot, code: check.code, latestRevision: check.latestRevision });
+      refusals.push({
+        slot,
+        code: check.code,
+        latestRevision: check.latestRevision,
+        ...(check.message === undefined ? {} : { message: check.message }),
+      });
     }
   }
   return refusals;
