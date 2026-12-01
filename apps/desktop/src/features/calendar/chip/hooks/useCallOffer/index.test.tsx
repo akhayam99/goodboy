@@ -354,6 +354,65 @@ describe('the call offer', () => {
     expect(chip.kind === 'after' && chip.held).toEqual([held]);
   });
 
+  it('ends a matched call answered after its event ended, and lists what it held', async () => {
+    const overran: ChipCall = {
+      id: 'harborline-sync',
+      title: 'Harborline weekly sync',
+      start: Date.now() - 35 * MINUTE,
+      end: Date.now() - 5 * MINUTE,
+      key: { sourceId: null, eventUid: 'harborline-sync', occurrenceDate: 1 },
+      link: 'https://meet.google.com/abc-defg-hij',
+      isLinkTrusted: true,
+      people: [],
+    };
+    const held: AwayBanner = {
+      sessionId: null,
+      reason: null,
+      title: 'ledger-core needs you',
+      body: 'A check failed',
+      keys: ['ledger-core'],
+    };
+    useCallChipTranscribeStore.setState({ live: [overran] });
+    mount({ isOn: true, canOffer: true });
+    await act(async () => undefined);
+    const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
+    await emit(snapshotOf(2, [chrome]));
+    expect(useCallChipStore.getState().state.kind).toBe('offered');
+    act(() => applyChipInput({ input: { kind: 'not-now' }, now: Date.now() }));
+    act(() => useCallQuietStore.getState().hold({ banners: [held] }));
+
+    await emit(snapshotOf(3, [{ ...chrome, phase: 'gone', goneAtMs: Date.now() }]));
+
+    const chip = useCallChipStore.getState().state;
+    expect(chip.kind === 'after' && chip.held).toEqual([held]);
+    expect(useCallQuietStore.getState().quiet).toBeNull();
+    expect(useCallOfferStore.getState().active).toBeNull();
+  });
+
+  it('hides a matched call answered after its event ended when nothing was held', async () => {
+    const overran: ChipCall = {
+      id: 'harborline-sync',
+      title: 'Harborline weekly sync',
+      start: Date.now() - 35 * MINUTE,
+      end: Date.now() - 5 * MINUTE,
+      key: { sourceId: null, eventUid: 'harborline-sync', occurrenceDate: 1 },
+      link: 'https://meet.google.com/abc-defg-hij',
+      isLinkTrusted: true,
+      people: [],
+    };
+    useCallChipTranscribeStore.setState({ live: [overran] });
+    mount({ isOn: true, canOffer: true });
+    await act(async () => undefined);
+    const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
+    await emit(snapshotOf(2, [chrome]));
+    act(() => applyChipInput({ input: { kind: 'not-now' }, now: Date.now() }));
+
+    await emit(snapshotOf(3, [{ ...chrome, phase: 'gone', goneAtMs: Date.now() }]));
+
+    expect(useCallChipStore.getState().state.kind).toBe('hidden');
+    expect(useCallQuietStore.getState().quiet).toBeNull();
+  });
+
   it('demotes an offer nobody answered after five minutes, with no silence, and keeps a way back', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     mount({ isOn: true, canOffer: true });

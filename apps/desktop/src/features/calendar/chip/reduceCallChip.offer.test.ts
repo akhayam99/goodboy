@@ -111,7 +111,16 @@ describe('reduceCallChip, the offer', () => {
     });
 
     const matched: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
-    expect(run({ state: matched, input: { kind: 'lapsed', callId: SYNC.id } }).effects).toEqual([
+    expect(run({ state: matched, input: { kind: 'lapsed', callId: SYNC.id } })).toEqual({
+      state: { kind: 'in-call', call: SYNC, joinedAt: START },
+      effects: [],
+    });
+  });
+
+  it('holds notices for a matched call only once the owner accepted it', () => {
+    const matched: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
+
+    expect(run({ state: matched, input: { kind: 'accepted', callId: SYNC.id } }).effects).toEqual([
       { kind: 'quiet', eventId: SYNC.id, until: SYNC.end },
     ]);
   });

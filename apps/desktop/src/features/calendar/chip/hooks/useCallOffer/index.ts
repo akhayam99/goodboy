@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useCallQuietStore } from '../../../../notifications/away/callQuietStore';
 import { isMainWindow } from '../../../../workspace/window';
 import { applyChipInput } from '../../applyChipInput';
 import { useCallChipStore } from '../../callChipStore';
@@ -27,9 +28,11 @@ type EndParams = {
 
 const endOffer = ({ active, now }: EndParams): void => {
   const chip = useCallChipStore.getState().state;
-  const isOwnedByCalendar = chip.kind === 'in-call' && chip.call.link !== null;
+  const isOwnedByCalendar =
+    chip.kind === 'in-call' && chip.call.link !== null && now < chip.call.end;
   if (chip.kind !== 'hidden' && chip.call.id === active.callId && !isOwnedByCalendar) {
-    applyChipInput({ input: { kind: 'ended', call: chip.call, held: [] }, now });
+    const held = useCallQuietStore.getState().endQuiet({ eventId: chip.call.id });
+    applyChipInput({ input: { kind: 'ended', call: chip.call, held }, now });
   }
   useCallOfferStore.setState({ active: null });
 };

@@ -50,7 +50,7 @@ A small window opens over every app, five minutes before a meeting with a call l
 
 Goodboy also notices a call you joined without the chip. It needs no calendar event, and it knows the call apps and browsers it lists. The chip opens by itself, small, and says what it hears, for example **I hear a call in Slack**. It adds when the call started and that it is not on your calendar. If a calendar event with a call link is on, it says which one it matched. A call app matches only an event whose link belongs to that app, so a Slack huddle never takes the name of a Meet event. A browser matches any live event.
 
-The chip has **Transcribe this call** and **Not now**, and **Hide**, which only closes it and silences nothing. Nothing is captured until you press **Start transcribing**. **Not now** drops the chip to the quiet in-call view, which still offers **Transcribe this call**. If nobody answers for five minutes, the chip drops to the same quiet view, so you can still start later.
+The chip has **Transcribe this call** and **Not now**, and **Hide**, which only closes it and silences nothing. Nothing is captured until you press **Start transcribing**. **Not now** drops the chip to the quiet in-call view, which still offers **Transcribe this call**. If nobody answers for five minutes, the chip drops to the same quiet view, so you can still start later, and banners are not held. Only **Transcribe this call** and **Not now** hold banners until the event ends.
 
 A browser can look like a call when you dictate in one tab while another tab plays sound. After **Not now** on a browser call with no event, Goodboy stays quiet about browser calls for 30 minutes. A call in another app is still offered.
 

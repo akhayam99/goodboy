@@ -61,15 +61,16 @@ const offerOf = ({ state, call, now, app }: DetectedParams): Reduced => {
 
 type LeaveParams = Pick<JoinedParams, 'state' | 'now'> & {
   readonly isDeclined: boolean;
+  readonly isAnswered: boolean;
 };
 
-const leaveOffer = ({ state, now, isDeclined }: LeaveParams): Reduced => {
+const leaveOffer = ({ state, now, isDeclined, isAnswered }: LeaveParams): Reduced => {
   if (state.kind !== 'offered') {
     return stay({ state });
   }
   const { call } = state;
   const quiet: ReadonlyArray<ChipEffect> =
-    call.link === null ? [] : [{ kind: 'quiet', eventId: call.id, until: call.end }];
+    call.link === null || !isAnswered ? [] : [{ kind: 'quiet', eventId: call.id, until: call.end }];
   const declined: ReadonlyArray<ChipEffect> = isDeclined
     ? [{ kind: 'declined', call, at: now }]
     : [];
@@ -124,11 +125,13 @@ export const reduceCallChip = ({ state, input, now }: Params): Reduced => {
     return stay({ state: HIDDEN });
   }
   if (input.kind === 'not-now') {
-    return leaveOffer({ state, now, isDeclined: true });
+    return leaveOffer({ state, now, isDeclined: true, isAnswered: true });
   }
   if (input.kind === 'accepted' || input.kind === 'lapsed') {
     const isTarget = state.kind === 'offered' && state.call.id === input.callId;
-    return isTarget ? leaveOffer({ state, now, isDeclined: false }) : stay({ state });
+    return isTarget
+      ? leaveOffer({ state, now, isDeclined: false, isAnswered: input.kind === 'accepted' })
+      : stay({ state });
   }
   if (state.kind === 'hidden' || state.kind === 'after') {
     return stay({ state });
