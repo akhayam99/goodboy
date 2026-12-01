@@ -202,14 +202,12 @@ describe('story: a run step stays on the mount it was pinned to', () => {
     };
     placeAgents({ agents: [hand] });
 
-    await useAppStore
-      .getState()
-      .sendTurn({
-        sessionId: SESSION_ID,
-        agentId: hand.id,
-        content: 'continue',
-        origin: 'operator',
-      });
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      agentId: hand.id,
+      content: 'continue',
+      origin: 'operator',
+    });
 
     expect(useAppStore.getState().sessionActiveMount[SESSION_ID]).toBe(MOUNT_B);
     expect(storySpies.runTurn).toHaveBeenCalledWith(
