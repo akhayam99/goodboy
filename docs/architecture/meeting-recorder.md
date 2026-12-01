@@ -136,7 +136,11 @@ over SQLite and is the only Rust writer of `meeting_captures` and
   recorder fails. A retry after a failure opens a new capture of the same
   meeting, and a meeting reads back its captures oldest first. A start that
   captures nothing leaves no row.
-- The segments of one window go in one transaction, in order by `seq`. The store
+- The segments of one window go in one transaction, in order by `seq`. `seq` is
+  insert order only: a read sorts by capture start, capture id, start, end,
+  channel (`mic` first) and `seq`, and `MemoryTranscript` keeps captures oldest
+  first with the same key inside each. The reading rule is in the order bullet
+  under the hood of [transcription.md](../features/transcription.md). The store
   fills `created_at` and `updated_at`. A write for a capture whose meeting was
   deleted is dropped, and deleting a meeting removes its captures and segments
   by cascade.

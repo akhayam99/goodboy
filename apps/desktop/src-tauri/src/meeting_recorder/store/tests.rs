@@ -166,7 +166,7 @@ fn a_meeting_that_does_not_exist_opens_nothing() {
 }
 
 #[test]
-fn segments_keep_their_insert_order_by_sequence_across_batches() {
+fn segments_read_in_time_order_across_batches_while_seq_keeps_the_insert_order() {
     let fixture = Fixture::new();
     let store = fixture.store();
     let id = store.open(HARBORLINE, 1).unwrap();
@@ -185,7 +185,7 @@ fn segments_keep_their_insert_order_by_sequence_across_batches() {
         .unwrap();
     assert_eq!(
         texts(&store, HARBORLINE),
-        ["first", "second", "third", "later batch"]
+        ["later batch", "first", "second", "third"]
     );
     let seqs = fixture.rows(
         "SELECT seq FROM meeting_segments WHERE capture_id = ?1 ORDER BY seq",
@@ -199,6 +199,70 @@ fn segments_keep_their_insert_order_by_sequence_across_batches() {
     );
     assert_eq!(store.count(HARBORLINE), Ok(4));
     assert_eq!(store.count(NORTHWIND), Ok(0));
+}
+
+#[test]
+fn two_channel_batches_out_of_time_order_read_back_in_time_order() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    let id = store.open(HARBORLINE, 1).unwrap();
+    store
+        .append(
+            &id,
+            vec![
+                segment(Channel::Mic, 0, "mic 0"),
+                segment(Channel::Mic, 15_000, "mic 15"),
+                segment(Channel::Mic, 27_000, "mic 27"),
+                segment(Channel::Mic, 30_000, "mic 30"),
+            ],
+        )
+        .unwrap();
+    store
+        .append(
+            &id,
+            vec![
+                segment(Channel::System, 6_000, "call 6"),
+                segment(Channel::System, 15_000, "call 15"),
+            ],
+        )
+        .unwrap();
+    let expected = ["mic 0", "call 6", "mic 15", "call 15", "mic 27", "mic 30"];
+    assert_eq!(texts(&store, HARBORLINE), expected);
+    let ts_rows = fixture.typescript_rows("readMeetingTranscript", &[HARBORLINE]);
+    let ts_texts: Vec<Value> = ts_rows.iter().map(|row| row[4].clone()).collect();
+    assert_eq!(
+        ts_texts,
+        expected
+            .iter()
+            .map(|text| Value::Text((*text).to_string()))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn a_tie_on_start_and_end_puts_you_before_call_and_captures_keep_their_order() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    let first = store.open(HARBORLINE, 1).unwrap();
+    store
+        .append(
+            &first,
+            vec![
+                segment(Channel::System, 5_000, "call tie"),
+                segment(Channel::Mic, 5_000, "mic tie"),
+                segment(Channel::Mic, 9_000, "mic 9"),
+            ],
+        )
+        .unwrap();
+    store.mark(&first, CaptureState::Stopped, 10_000).unwrap();
+    let second = store.open(HARBORLINE, 20_000).unwrap();
+    store
+        .append(&second, vec![segment(Channel::Mic, 1_000, "resumed")])
+        .unwrap();
+    assert_eq!(
+        texts(&store, HARBORLINE),
+        ["mic tie", "call tie", "mic 9", "resumed"]
+    );
 }
 
 #[test]

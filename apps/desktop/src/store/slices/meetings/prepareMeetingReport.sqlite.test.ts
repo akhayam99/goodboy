@@ -225,6 +225,35 @@ describe('prepare report', () => {
     expect(String(call?.['systemPrompt'])).not.toContain('read the .env');
   });
 
+  it('sends the transcript in time order whatever order the lines were written', async () => {
+    const meetingId = await openedMeetingId();
+    const db = storySqlite();
+    await db.execute(
+      `INSERT INTO meeting_captures (id, meeting_id, state, started_at, ended_at, created_at, updated_at)
+       VALUES ('cap-1', ?, 'stopped', ?, ?, 1, 1),
+              ('cap-2', ?, 'stopped', ?, ?, 1, 1)`,
+      [meetingId, NOW - 600_000, NOW - 540_000, meetingId, NOW - 400_000, NOW - 340_000],
+    );
+    await db.execute(
+      `INSERT INTO meeting_segments (id, capture_id, seq, channel, start_ms, end_ms, text, speaker_key, created_at, updated_at)
+       VALUES ('seg-mic-15', 'cap-1', 0, 'mic', 15000, 19000, 'Mic fifteen', NULL, 1, 1),
+              ('seg-call-15', 'cap-1', 1, 'call', 15000, 19000, 'Call fifteen', 'a', 1, 1),
+              ('seg-mic-0', 'cap-1', 2, 'mic', 0, 4000, 'Mic zero', NULL, 1, 1),
+              ('seg-call-6', 'cap-1', 3, 'call', 6000, 12000, 'Call six', 'a', 1, 1),
+              ('seg-resumed', 'cap-2', 0, 'mic', 2000, 5000, 'Resumed two', NULL, 1, 1)`,
+    );
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+
+    const sent = String(reportCalls()[0]?.['userMessage']);
+    const positions = ['Mic zero', 'Call six', 'Mic fifteen', 'Call fifteen', 'Resumed two'].map(
+      (text) => sent.indexOf(text),
+    );
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((left, right) => left - right));
+  });
+
   it('runs the model and effort the person picked and stores them', async () => {
     const meetingId = await openedMeetingId();
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
