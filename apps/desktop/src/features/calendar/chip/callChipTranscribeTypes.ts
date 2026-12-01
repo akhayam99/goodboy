@@ -1,4 +1,5 @@
 import type { MeetingSettingsPane } from '@goodboy/types';
+import type { CallEnd } from './callEndOf';
 
 export type TranscribePhase =
   'waiting' | 'live' | 'paused' | 'mic-only' | 'call-only' | 'writing' | 'failed';
@@ -29,7 +30,7 @@ export type TranscribeView =
       phase: TranscribePhase;
       elapsedMs: number;
       runningSince: number | null;
-      autoStopAt: number | null;
+      callEnd: CallEnd | null;
       canReturn: boolean;
       line: string | null;
       pane: MeetingSettingsPane | null;

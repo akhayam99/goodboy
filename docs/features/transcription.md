@@ -42,6 +42,18 @@ A line that holds two voices is split where the speaker changes. Each part takes
 
 Click a label and choose **Name this speaker**. The picker lists the people invited to the event, with **Someone else** to type a name. **Undo** puts the earlier label back. A name belongs to one meeting only.
 
+### When it ends
+
+A transcript ends by itself, so a call that ran late does not keep writing. **Stop** on the chip stays and works at any time. The text is kept.
+
+Three clocks run, and the first to run out wins. Each shows a line on the chip with the time left.
+
+- **The event ends.** Ten minutes after the end of the meeting the transcript stops, and the last minute is shown. A transcript you start after that point is yours to stop.
+- **The next call starts.** The line says the next call started and the transcript stops 30 seconds later, so the next call gets its own notice.
+- **No line for 20 minutes.** The line says nothing was heard, then gives two minutes. A paused transcript does not count, and a Mac that slept does not count. Music with words can keep the clock from running out.
+
+A call with no event stops four hours after it started, with the same two minutes. Goodboy does not yet know when you leave a call, so leaving is not one of the clocks.
+
 ### Where it works
 
 Transcription works on a Mac with Apple silicon. Every other system does not offer it, and the line says why.
@@ -59,6 +71,10 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The wire: the status goes out as the `transcribe-model` event and comes back from `transcribe_model_status`. `transcribe_model_retry` and `transcribe_model_cancel` change it. The webview keeps the highest revision in `useModelStatus`.
 - The line: `ModelStatusLine` in `apps/desktop/src/features/transcribe/` is drawn by `MeetingPage`. `modelStatusLineOf` writes the sentence from the failure kind.
 - The Settings row: `ModelSettingsRow` in `apps/desktop/src/features/transcribe/` reads `useModelStatus` and takes its copy from `modelSettingsRowOf`. The Meetings band in Settings draws it. That function reuses `modelStatusLineOf` for downloading, failed and cancelled, and writes the ready row. The row is empty outside the desktop app. The cancelled action calls the same `retry` as the meeting page.
+- The end: `callEndOf` in `apps/desktop/src/features/calendar/chip/` owns every number of When it ends, kept in `callEndLimits.ts`. It takes the event end, the next call start and the time of the last line. It answers the earliest `{ reason, warnAt, stopAt }`. A deadline at or before the moment the hook began watching the meeting is dropped.
+- The hold: `isCallHeldOf` says a presence family the measured table allows still holds the call, and the event deadline then moves to the cap, 60 minutes after the end. The table is empty, so it is always false.
+- The line clock: `useCallEnd` reads `segmentCount` from the recorder snapshot, which counts the store. `lineClockOf` restarts the clock on a new line, on Resume and after a gap of five minutes between two checks.
+- The stop: `useCallEnd` checks every 15 seconds, stops through `meeting_recorder_stop` and writes no line. A window reload restarts the line clock, so the end comes later and never earlier. The event deadlines come from the meeting row and survive a reload. `autoStopLineOf` words the chip line from the reason.
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.
