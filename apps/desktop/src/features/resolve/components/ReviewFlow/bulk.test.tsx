@@ -93,7 +93,7 @@ const mount = async ({
   await settle();
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const undoBar = (): HTMLElement => {
   const bar = screen.getByText('5 accepted').closest<HTMLElement>('[role="status"]');

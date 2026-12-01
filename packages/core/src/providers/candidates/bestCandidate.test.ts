@@ -120,6 +120,32 @@ describe('bestCandidate', () => {
     expect([pick?.provider, pick?.model]).toEqual(['anthropic', 'opus-5.5']);
   });
 
+  it('never moves to a lighter row while a row at the asked rung can run', () => {
+    const inputs = candidateInputsOf({
+      rule: 'load',
+      room: {
+        anthropic: { usedPercent: 41, isEstimated: false },
+        codex: { usedPercent: 9, isEstimated: false },
+      },
+      load: { anthropic: 7, codex: 4 },
+    });
+    const list = buildCandidates({ inputs, need: IMPLEMENTER });
+    const onlyLighterOnCodex = {
+      ...list,
+      rows: list.rows.map((row) => (row.provider === 'codex' ? { ...row, isLighter: true } : row)),
+    };
+    const pick = bestCandidate({ list: onlyLighterOnCodex });
+    expect([pick?.provider, pick?.isLighter]).toEqual(['anthropic', false]);
+  });
+
+  it('takes a lighter row when no row at the asked rung can run', () => {
+    const inputs = candidateInputsOf({ on: ['codex'] });
+    const list = buildCandidates({ inputs, need: SCOUT });
+    const allLighter = { ...list, rows: list.rows.map((row) => ({ ...row, isLighter: true })) };
+    const pick = bestCandidate({ list: allLighter });
+    expect(pick?.isLighter).toBe(true);
+  });
+
   it('returns nothing when no candidate can run', () => {
     const pick = best({
       inputs: candidateInputsOf({ coolingDown: ['anthropic', 'cursor', 'codex'] }),

@@ -21,7 +21,6 @@ import {
   getModelContextWindow,
   PRIOR_TURNS_BUDGET_TOKENS,
 } from './preamble';
-import { prepareLeadTurn } from './leadDelivery/prepareLeadTurn';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
 import { movedProviderOf } from './movedProviderOf';
 import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathOf';
@@ -30,6 +29,7 @@ import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
 import { briefSlotsOf } from './briefSlotsOf';
 import { confinedRoleOf } from './confinedRoleOf';
+import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
@@ -93,42 +93,51 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const earlyAgentKind = turnAgentKind;
   const turnRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
   const audience = await resolveTurnAudience({ sessionId, role: turnRole });
+  const confinedRole = confinedRoleOf({
+    input: ctx.input,
+    agent: agentRowEarly,
+    childTurn: ctx.childTurn,
+  });
   const slotFilter = briefSlotsOf({
     input: ctx.input,
-    confinedRole: confinedRoleOf({
-      input: ctx.input,
-      agent: agentRowEarly,
-      childTurn: ctx.childTurn,
-    }),
+    confinedRole,
     childTurn: ctx.childTurn,
     slots: audience.slots,
   });
-  const preambleParts = contextPreambleParts({
-    sharedSlots,
-    contextItems: audience.items,
-    ...(slotFilter !== undefined && { slotFilter }),
-  });
-  const contextPreamble = joinDeliveryParts({ parts: preambleParts });
-
-  const childRoutingBlock = composeChildRoutingPrompt({
-    role: turnRole,
-    hidden: selectBlockedModels({ state: get() }),
-    availability: workflowAvailabilitySnapshot({
-      providers: get().providers,
-      cooldowns: get().providerCooldowns,
-      alerts: get().budgetAlerts ?? [],
-      hidden: selectBlockedModels({ state: get() }),
-      sessionId,
-      isRunBudgetBlocked: false,
-      nowMs: Date.now(),
-      ...workspacePolicyAvailability({ state: get(), sessionId }),
-      providerPool: runProviderPool({
-        sessions: get().sessions,
-        sessionId,
-        workflowRunId: agentRowEarly?.workflowRunId,
-      }),
+  const contextPreamble = joinDeliveryParts({
+    parts: contextPreambleParts({
+      sharedSlots,
+      contextItems: audience.items,
+      ...(slotFilter !== undefined && { slotFilter }),
     }),
   });
+
+  const isLeadChild = isAutoChildTurn({
+    input: ctx.input,
+    confinedRole,
+    childTurn: ctx.childTurn,
+  });
+  const childRoutingBlock = isLeadChild
+    ? ''
+    : composeChildRoutingPrompt({
+        role: turnRole,
+        hidden: selectBlockedModels({ state: get() }),
+        availability: workflowAvailabilitySnapshot({
+          providers: get().providers,
+          cooldowns: get().providerCooldowns,
+          alerts: get().budgetAlerts ?? [],
+          hidden: selectBlockedModels({ state: get() }),
+          sessionId,
+          isRunBudgetBlocked: false,
+          nowMs: Date.now(),
+          ...workspacePolicyAvailability({ state: get(), sessionId }),
+          providerPool: runProviderPool({
+            sessions: get().sessions,
+            sessionId,
+            workflowRunId: agentRowEarly?.workflowRunId,
+          }),
+        }),
+      });
 
   const isClusterChild =
     agentRowEarly !== null &&
@@ -206,19 +215,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     priorTurns: priorTurns?.text ?? '',
     verbosity: verbosityHint,
   };
-  const leadTurn = await prepareLeadTurn({
-    get,
-    input: ctx.input,
-    agentId: activeAgentId,
-    agent: agentRowEarly,
-    isLeadAgent: earlyAgentKind === 'auto',
-    provider,
-    model,
-    runId: ctx.runId,
-    layers: handoffBodyLayers,
-    preamble: preambleParts,
-  });
-  resolvedPrompt = leadTurn?.prompt ?? composeHandoffBody(handoffBodyLayers);
+  resolvedPrompt = composeHandoffBody(handoffBodyLayers);
 
   const isMovedTurn =
     ctx.isHandoffTurn ||
@@ -277,7 +274,6 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     goalAttachments,
     verbosityHint,
     handoffBodyLayers,
-    leadTurn,
     resolvedPrompt,
   };
 };

@@ -8,10 +8,10 @@ const SESSION_LABEL = 'Open session';
 
 const LABEL = {
   'agent-error': 'Open agent',
-  'push-failed': `Open ${NAMES.comments}`,
+  'push-failed': `Open ${NAMES.review}`,
   'open-question': 'Open Questions',
-  'fix-needs-you': `Open ${NAMES.comments}`,
-  'fix-couldnt-fix': `Open ${NAMES.comments}`,
+  'fix-needs-you': `Open ${NAMES.review}`,
+  'fix-couldnt-fix': `Open ${NAMES.review}`,
   'unread-reply': 'Open agent',
   'ci-failed': 'Open Checks',
   'changes-requested': 'Open pull request',

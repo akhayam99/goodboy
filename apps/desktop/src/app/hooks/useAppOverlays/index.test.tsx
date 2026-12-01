@@ -307,10 +307,10 @@ describe('app overlay hook', () => {
     expect(screen.getByTestId('studio').getAttribute('data-provider')).toBe('linear');
   });
 
-  it('opens impact on spend from the spend figure', async () => {
+  it('opens impact on spend from the impact studio event', async () => {
     renderHarness();
 
-    act(() => overlays().openSpend());
+    fire({ name: 'goodboy:open-impact-studio', detail: { scope: { kind: 'spend' } } });
     expect(await openStudios()).toEqual(['impact']);
     expect(screen.getByTestId('studio').getAttribute('data-scope')).toBe('spend');
   });

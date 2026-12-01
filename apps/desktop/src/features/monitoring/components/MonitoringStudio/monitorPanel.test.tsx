@@ -75,17 +75,17 @@ const renderPanel = (onClose: () => void = () => undefined) =>
   );
 
 describe('the Monitor panel', () => {
-  it('lists the same port rows as the Monitoring page, inside the panel frame', async () => {
+  it('lists the same port rows as the Ports page, inside the panel frame', async () => {
     renderPanel();
 
-    const panel = screen.getByRole('region', { name: 'Monitoring' });
+    const panel = screen.getByRole('region', { name: 'Ports' });
     await waitFor(() => expect(panel.querySelector('[data-port-row="5005"]')).not.toBeNull(), {
       timeout: 4000,
     });
     expect(screen.getByTestId('monitoring-panel').closest('section')).toBe(panel);
   });
 
-  it('opens the full Monitoring page from its head and closes from its X', async () => {
+  it('opens the full Ports page from its head and closes from its X', async () => {
     const onClose = vi.fn();
     renderPanel(onClose);
 

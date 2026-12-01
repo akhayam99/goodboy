@@ -10,7 +10,7 @@ export type SessionTool = {
   readonly pane: RailToolId;
   readonly icon: IconGlyph;
   readonly label: string;
-  readonly fullLabel?: string;
+  readonly meaning: string;
   readonly shortcut?: ShortcutId;
 };
 
@@ -19,29 +19,33 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
     pane: 'terminal',
     icon: CONCEPT_ICONS.terminal,
     label: NAMES.terminal,
+    meaning: 'A shell on this branch or workspace.',
     shortcut: 'terminal.studio',
   },
   {
     pane: 'browser',
     icon: CONCEPT_ICONS.browser,
     label: NAMES.browser,
+    meaning: 'A page you keep open next to your work.',
     shortcut: 'browser.address',
   },
   {
     pane: 'scripts',
     icon: CONCEPT_ICONS.scripts,
     label: NAMES.scripts,
-  },
-  {
-    pane: 'ask',
-    icon: CONCEPT_ICONS.ask,
-    label: 'Ask',
-    shortcut: 'ask.open',
+    meaning: 'Scripts this project can run.',
   },
   {
     pane: 'monitoring',
     icon: CONCEPT_ICONS.monitoring,
-    label: NAMES.monitor,
-    fullLabel: NAMES.monitoring,
+    label: NAMES.ports,
+    meaning: 'Ports your sessions are listening on.',
+  },
+  {
+    pane: 'ask',
+    icon: CONCEPT_ICONS.ask,
+    label: NAMES.askAgent,
+    meaning: 'Ask about where you are, in Chat.',
+    shortcut: 'ask.open',
   },
 ];

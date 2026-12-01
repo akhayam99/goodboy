@@ -21,8 +21,6 @@ import {
 import { ToolCallCard } from '../ToolCallCard';
 import { TranscriptUsage } from './TranscriptUsage';
 import { AssistantText } from './AssistantText';
-import { AutoDeliveryResults } from './AutoDeliveryResults';
-import { AutoDeliveryRow } from './AutoDeliveryRow';
 import { DecisionNoteRow } from './DecisionNoteRow';
 import { StoppedProcessesLine } from './StoppedProcessesLine';
 import { TranscriptErrorRow } from './TranscriptErrorRow';
@@ -85,15 +83,7 @@ const TranscriptCardImpl = ({
         />
       );
     case 'auto_delivery':
-      if (sessionId === null) {
-        return item.isRepeat === true ? null : <AutoDeliveryRow text={item.text} />;
-      }
-      return (
-        <div className="flex min-w-0 flex-col gap-3">
-          {item.isRepeat === true ? null : <AutoDeliveryRow text={item.text} />}
-          <AutoDeliveryResults sessionId={sessionId} runId={item.runId} />
-        </div>
-      );
+      return null;
     case 'handoff':
       return (
         <HandoffBlock item={item} sessionId={sessionId} agentId={agentId} workingDir={workingDir} />

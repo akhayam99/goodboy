@@ -1,6 +1,5 @@
 export {
   AUTO_AUX_RESERVATION_USD,
-  AUTO_BATCH_MIN_CHILDREN,
   AUTO_BRIEF_VERSION,
   AUTO_CHILD_IDLE_MINUTES,
   AUTO_DELEGATION_DEADLINE_MINUTES,
@@ -14,7 +13,7 @@ export {
   AUTO_FACTS_THREAD_CHARS,
   AUTO_FACTS_THREADS_MAX,
   AUTO_GATES,
-  AUTO_LEAD_FRESH_GAP_MS,
+  AUTO_LEAD_EXCHANGES,
   AUTO_LEDGER_MAX_ARTIFACTS,
   AUTO_LEDGER_OUTLINE_CHARS,
   AUTO_MAX_RUNNING_CHILDREN,
@@ -125,7 +124,7 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 
 export type { OutcomeLine } from './outcome';
 
-export { AUTO_SYSTEM_PROMPT, autoRoleCatalog, buildAutoSystemPrompt } from './prompt';
+export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
 
 export {
   parseRevisionFromTurn,
@@ -167,6 +166,8 @@ export {
 export { autoRefusedBlockText, isAutoGateBlock } from './isAutoGateBlock';
 
 export { isAutoBudgetBlock } from './isAutoBudgetBlock';
+
+export { isSoloFinish, type SoloDelegation } from './isSoloFinish';
 
 export { autoBlockShownText } from './autoBlockShownText';
 
@@ -373,31 +374,15 @@ export {
   type WaitingReturn,
 } from './delivery';
 
-export {
-  joinDeliveryParts,
-  type LeadDeliveryBaseline,
-  type LeadDeliveryPart,
-  type LeadDeliveryPartKind,
-  type LeadDeliverySent,
-} from './leadDeliveryPart';
+export { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
 
-export { deliverySentOf } from './deliverySentOf';
-
-export { LEAD_DELIVERY_HEADER } from './leadDeliveryHeader';
-
-export { leadDeliveryDeltaOf, type LeadDeliveryDeltaParams } from './leadDeliveryDeltaOf';
-
-export {
-  leadDeliveryModeOf,
-  type LeadDeliveryMode,
-  type LeadDeliveryModeParams,
-  type LeadLastTurn,
-} from './leadDeliveryModeOf';
+export { leadExchangesBlockOf, type LeadExchange } from './leadExchangesBlockOf';
 
 export {
   describeMounts,
   isUsableMount,
   pickAutoMount,
+  primaryMountIdOf,
   type MountPickOutcome,
   type MountPickRefusalCode,
   type PickMountParams,

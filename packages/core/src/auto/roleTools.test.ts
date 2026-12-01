@@ -5,7 +5,6 @@ import { buildDelegationResult, renderDelegationResult, type BuildResultParams }
 import {
   AUTO_COMMAND_ROLES,
   autoShellRefusalOf,
-  autoShellRule,
   canAutoRoleRunCommands,
   commandMentionOf,
   isMissingShellText,
@@ -203,23 +202,20 @@ describe('roleCannotRunCommandsMessage', () => {
 });
 
 describe('the Auto prompt', () => {
-  it('tells each role line whether it has a shell and states the routing rule', () => {
+  it('lists the roles that have a shell in the capability table', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
-    expect(prompt).toContain('It has no shell and cannot run git, tests or any command.');
-    expect(prompt).toContain('It has a shell.');
-    expect(prompt).toContain('goes only to a role that has a shell');
+    expect(prompt).toContain(
+      `Has a shell, for a task that runs a command: ${AUTO_COMMAND_ROLES.join(', ')}.`,
+    );
   });
 
-  it('names the roles of the admission check in the routing rule', () => {
-    const rule = autoShellRule();
+  it('names no role with a shell that the admission check would refuse', () => {
     const refused = AUTO_DELEGATION_ROLES.filter(
       (role) => autoShellRefusalOf({ role, texts: ['Run pnpm test.'] }) !== null,
     );
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true })).toContain(rule);
-    expect(rule).toContain(
-      `goes only to a role that has a shell: ${AUTO_COMMAND_ROLES.join(', ')}`,
-    );
-    expect(rule).toContain(`Never give it to ${refused.join(', ')}`);
+    for (const role of refused) {
+      expect(AUTO_COMMAND_ROLES).not.toContain(role);
+    }
   });
 });
 

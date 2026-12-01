@@ -88,9 +88,11 @@ const AGENT_INSERT_SQL = `INSERT INTO agents
     provider_run_id, output_summary, started_at, last_finished_at, kind, verbosity,
     effort, model_override, provider_override,
     parent_agent_id, workflow_run_id, source_thread_id, source_thread_ids, source_comment_url, source_kind,
-    domains_json, routing_lock, routing_decision, task_profile, mount_id)
+    domains_json, routing_lock, routing_decision, task_profile, mount_id, branch, project_id)
  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-    (SELECT id FROM session_worktrees WHERE id = ?))`;
+    (SELECT id FROM session_worktrees WHERE id = ?),
+    (SELECT branch FROM session_worktrees WHERE id = ?),
+    (SELECT project_id FROM session_worktrees WHERE id = ?))`;
 
 const TERMINAL_STATUSES: ReadonlyArray<AgentStatus> = ['completed', 'failed', 'blocked', 'skipped'];
 const STARTED_LIST = `'starting', 'running', 'completed'`;
@@ -168,6 +170,8 @@ const insertStatement = ({ input, id, parentAgentId }: InsertStatementParams): P
       routing.lock,
       routing.decision,
       routing.profile,
+      input.mountId ?? null,
+      input.mountId ?? null,
       input.mountId ?? null,
     ],
   };
@@ -252,7 +256,9 @@ export const recordAgentStatus = async (
          ELSE last_finished_at END,
        stopped_at       = CASE WHEN ? = 1 THEN COALESCE(?, ?) END,
        stopped_by       = ?,
-       mount_id         = COALESCE((SELECT id FROM session_worktrees WHERE id = ?), mount_id)
+       mount_id         = COALESCE((SELECT id FROM session_worktrees WHERE id = ?), mount_id),
+       branch           = COALESCE(branch, (SELECT branch FROM session_worktrees WHERE id = ?)),
+       project_id       = COALESCE(project_id, (SELECT project_id FROM session_worktrees WHERE id = ?))
      WHERE id = ?`,
     params: [
       fields.status,
@@ -266,6 +272,8 @@ export const recordAgentStatus = async (
       isoToMs(fields.stoppedAt),
       now,
       isStopped ? (fields.stoppedBy ?? DEFAULT_STOPPED_BY) : (fields.stoppedBy ?? null),
+      fields.mountId ?? null,
+      fields.mountId ?? null,
       fields.mountId ?? null,
       id,
     ],

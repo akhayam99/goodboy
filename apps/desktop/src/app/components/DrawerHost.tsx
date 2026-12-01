@@ -164,7 +164,6 @@ const renderDrawer = ({
     case 'lead-details':
     case 'monitoring':
     case 'plan-part':
-    case 'pull-request':
     case 'scripts':
     case 'terminal':
       return renderRegisteredDrawer({ drawer, closeDrawer, openDrawer });

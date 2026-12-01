@@ -32,7 +32,7 @@ export const ViewErrorNotice = ({ host, kind, error, onReload }: Props) => {
               variant="secondary"
               onClick={() => openIntegration({ tool: 'gitlab' })}
             >
-              Open {REVIEW_SOURCE_LABEL[host]} in {NAMES.connections}
+              Open {REVIEW_SOURCE_LABEL[host]} in {NAMES.accounts}
             </Button>
             {retry}
           </>

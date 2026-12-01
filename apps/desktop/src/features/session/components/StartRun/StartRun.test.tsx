@@ -434,15 +434,14 @@ describe('StartRun run as', () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
-    screen.getByRole('button', { name: 'Limit: none' });
+    screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
 
     pickKind({ name: 'Preset' });
 
-    screen.getByRole('button', { name: 'Limit: none' });
+    screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
 
     pickKind({ name: 'Agent' });
 
-    expect(screen.queryByRole('button', { name: 'Limit: none' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
   });
 
@@ -1098,7 +1097,8 @@ describe('StartRun branch', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      initialPrompt: `${QUESTION}\n\nWork on the branch ${REPLAY_BRANCH}.`,
+      initialPrompt: QUESTION,
+      mountId: `mount-${REPLAY_BRANCH}`,
     });
     await waitFor(() => expect(branchChip().textContent).toContain('Any branch'));
   });
@@ -1120,7 +1120,8 @@ describe('StartRun branch', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
     expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({
-      initialPrompt: `${QUESTION}\n\nWork on the branch ${RETRY_BRANCH}.`,
+      initialPrompt: QUESTION,
+      mountId: `mount-${RETRY_BRANCH}`,
     });
   });
 });

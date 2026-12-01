@@ -76,13 +76,13 @@ describe('the rail foot scenes', () => {
     );
   });
 
-  it('keeps the signature at rest, under Settings and Report', async () => {
+  it('keeps the signature at rest on Help, under Settings', async () => {
     const container = mount({ id: 'rail-foot-rest' });
 
     await waitFor(() => expect(container.querySelector('[data-rail-signature]')).not.toBeNull());
     expect(container.querySelector('[data-shell-rail-item="update"]')).toBeNull();
     screen.getByRole('button', { name: 'Settings' });
-    screen.getByRole('button', { name: 'Report a bug' });
+    screen.getByRole('button', { name: 'Help' });
   });
 
   it.each([

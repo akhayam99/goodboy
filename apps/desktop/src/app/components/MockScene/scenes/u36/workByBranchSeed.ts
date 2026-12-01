@@ -135,7 +135,7 @@ const withNewAgents = (): void => {
 };
 
 type LensParams = {
-  readonly lens: 'questions' | 'plans';
+  readonly lens: 'activity' | 'plans';
 };
 
 const setLens = ({ lens }: LensParams): void => {
@@ -193,7 +193,7 @@ export const seedWorkQuestions = (): void => {
     sessionOpenQuestions: { [C08_SESSION_ID]: open },
     sessionAnsweredQuestions: { [C08_SESSION_ID]: answered },
   });
-  setLens({ lens: 'questions' });
+  setLens({ lens: 'activity' });
 };
 
 type PlanParams = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseChildClosing } from './closing';
+import { AUTO_DELIVERY_REPORT_CHARS } from './limits';
 import {
   buildDelegationResult,
   renderDelegationResult,
@@ -47,6 +48,19 @@ describe('the summary a delegation carries', () => {
     const built = buildDelegationResult(base({ closing: closingOf(text) }));
     expect(built.declared.summary.length).toBeLessThanOrEqual(4_000);
     expect(built.declared.summary.endsWith('Last line.')).toBe(true);
+  });
+
+  it('reaches the Lead cut to the delivery report budget, keeping its head and its last line', () => {
+    const text = `First line.\n${'a'.repeat(3_000)}\nLast line.\n<<step-done id="${ID}">>`;
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: closingOf(text) })),
+    });
+    const said = rendered.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
+
+    expect(said.length).toBeLessThanOrEqual('  it said: '.length + AUTO_DELIVERY_REPORT_CHARS + 5);
+    expect(said).toContain('First line.');
+    expect(said.endsWith('Last line.')).toBe(true);
+    expect(said).toContain(' ... ');
   });
 });
 

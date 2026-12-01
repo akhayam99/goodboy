@@ -6,10 +6,8 @@ const BUSY_LAYOUT = JSON.stringify({
   widgets: [
     { id: 'sessionsToFinish', size: 'L' },
     { id: 'needsYou', size: 'M' },
-    { id: 'runningNow', size: 'S' },
-    { id: 'providerLimits', size: 'M' },
-    { id: 'spend', size: 'S' },
-    { id: 'tasksInbox', size: 'S' },
+    { id: 'nextUp', size: 'M' },
+    { id: 'tasksInbox', size: 'L' },
     { id: 'mergedThisWeek', size: 'M' },
     { id: 'workflowRules', size: 'S' },
   ],
@@ -21,9 +19,7 @@ const NEXT_UP_LAYOUT = JSON.stringify({
     { id: 'nextUp', size: 'M' },
     { id: 'needsYou', size: 'M' },
     { id: 'sessionsToFinish', size: 'L' },
-    { id: 'runningNow', size: 'S' },
-    { id: 'providerLimits', size: 'M' },
-    { id: 'tasksInbox', size: 'S' },
+    { id: 'tasksInbox', size: 'L' },
   ],
 });
 

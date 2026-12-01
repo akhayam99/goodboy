@@ -43,10 +43,10 @@ const createIn = (name: string): HTMLElement => {
 const DOOR_ORDER: ReadonlyArray<string> = [
   'board',
   'inbox',
-  'workflows',
   'chat',
-  'connections',
+  'workflows',
   'impact',
+  'connections',
 ];
 
 const railTool = (name: 'terminal' | 'browser' | 'monitoring'): HTMLElement => {
@@ -238,7 +238,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'right rail: Monitoring grows into its page from its panel, lighting no place',
+    name: 'right rail: Ports grows into its page from its panel, lighting no place',
     covers: ['openMonitoring', 'studio:monitoring'],
     door: 'visible',
     open: async () => {
@@ -246,11 +246,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       await clickButton(/^Open full page$/);
     },
     lands: both(
-      () => studio('Monitoring'),
+      () => studio('Ports'),
       async () =>
         expect(document.querySelector('[data-shell-rail] [aria-current="page"]')).toBe(null),
-      async () =>
-        expect(document.querySelector('[data-top-bar] [aria-label^="Monitoring"]')).toBe(null),
+      async () => expect(document.querySelector('[data-top-bar] [aria-label^="Ports"]')).toBe(null),
     ),
   },
   {
@@ -259,8 +258,8 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     door: 'visible',
     open: () => click(doorIn('connections')),
     lands: both(
-      () => studio('Connections'),
-      () => heading('Connections'),
+      () => studio('Accounts'),
+      () => heading('Accounts'),
       async () => expect(doorIn('connections').getAttribute('aria-current')).toBe('page'),
     ),
   },
@@ -315,22 +314,22 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Calendar'),
   },
   {
-    name: 'palette: Go to Connections answers to Providers',
-    covers: ['palette:Connections'],
-    open: () => openPalette(/^Connections/, 'Providers'),
-    lands: () => studio('Connections'),
+    name: 'palette: Go to Accounts answers to Providers',
+    covers: ['palette:Accounts'],
+    open: () => openPalette(/^Accounts/, 'Providers'),
+    lands: () => studio('Accounts'),
   },
   {
-    name: 'palette: Go to Connections answers to Integrations',
+    name: 'palette: Go to Accounts answers to Integrations',
     covers: [],
-    open: () => openPalette(/^Connections/, 'Integrations'),
-    lands: () => studio('Connections'),
+    open: () => openPalette(/^Accounts/, 'Integrations'),
+    lands: () => studio('Accounts'),
   },
   {
-    name: 'palette: Go to Monitoring',
-    covers: ['palette:Monitoring'],
-    open: () => openPalette(/^Monitoring/, 'Monitoring'),
-    lands: () => studio('Monitoring'),
+    name: 'palette: Go to Ports',
+    covers: ['palette:Ports'],
+    open: () => openPalette(/^Ports/, 'Ports'),
+    lands: () => studio('Ports'),
   },
   {
     name: 'column: chat',
@@ -430,18 +429,15 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: "rail: the Goodboy mark at the foot opens What's new",
+    name: "rail: Help at the foot opens a menu with What's new",
     covers: ['openChangelog', 'studio:changelog'],
     door: 'visible',
     open: async () => {
-      const mark = document.querySelector<HTMLElement>('[data-shell-rail] [data-rail-signature]');
-      if (mark === null) {
-        throw new Error('The rail has no Goodboy mark');
-      }
-      await click(mark);
+      await click(doorIn('help'));
+      await click(await screen.findByRole('menuitem', { name: /^What's new/ }));
     },
     lands: both(
-      () => studio("What's new"),
+      () => studio('Help'),
       () => heading(/^Goodboy \d/),
     ),
   },
@@ -454,29 +450,35 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       await click(await screen.findByRole('tab', { name: "What's new" }));
     },
     lands: both(
-      () => studio("What's new"),
+      () => studio('Help'),
       () => heading(/^Goodboy \d/),
     ),
   },
   {
-    name: 'palette: the Guide opens from the palette, no mark in the rail opens it',
+    name: 'palette: the Guide opens from the palette',
     covers: ['openGuide', 'studio:guide'],
     door: 'palette',
     open: () => openPalette(/^Guide/),
-    lands: () => studio('Guide'),
+    lands: () => studio('Help'),
   },
   {
-    name: 'column: Report in the rail foot opens the sheet',
-    covers: ['column:report'],
-    open: () => clickButton(/^Report a bug/),
-    lands: () => visible('dialog', 'Report a bug'),
-  },
-  {
-    name: 'top bar: spend',
-    covers: ['openSpend', 'studio:impact'],
+    name: 'rail: Help at the foot opens a menu with the Guide',
+    covers: ['openGuide', 'studio:guide'],
     door: 'visible',
-    open: () => clickButton(/^Spend today/),
-    lands: () => heading('Spend'),
+    open: async () => {
+      await click(doorIn('help'));
+      await click(await screen.findByRole('menuitem', { name: /^Guide/ }));
+    },
+    lands: () => studio('Help'),
+  },
+  {
+    name: 'column: Report a bug in the Help menu opens the sheet',
+    covers: ['column:report'],
+    open: async () => {
+      await click(doorIn('help'));
+      await click(await screen.findByRole('menuitem', { name: /^Report a bug/ }));
+    },
+    lands: () => visible('dialog', 'Report a bug'),
   },
   {
     name: 'top bar: all notifications',

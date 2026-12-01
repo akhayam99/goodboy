@@ -142,6 +142,52 @@ fn call_lines_are_the_call_channel_in_order() {
     assert_eq!(lines[0].start_ms, 2_000);
 }
 
+fn arrived_out_of_time_order() -> Fixture {
+    let fixture = Fixture::new();
+    fixture.add(0, "s0", "mic", (0, 2_000), "Is ledger-core ready");
+    fixture.add(
+        1,
+        "s2",
+        "call",
+        (6_000, 9_000),
+        "notify-relay needs the webhook",
+    );
+    fixture.add(
+        2,
+        "s1",
+        "call",
+        (2_000, 6_000),
+        "Northwind can take the cutover",
+    );
+    fixture
+}
+
+#[test]
+fn call_lines_read_by_start_even_when_batches_arrived_out_of_order() {
+    let fixture = arrived_out_of_time_order();
+    let lines = fixture.store().call_lines(CAPTURE).unwrap().unwrap();
+    let ids: Vec<&str> = lines.iter().map(|line| line.id.as_str()).collect();
+    assert_eq!(ids, ["s1", "s2"]);
+    assert_eq!(lines[0].start_ms, 2_000);
+}
+
+#[test]
+fn a_split_on_out_of_order_lines_keeps_every_id_and_a_gapless_order() {
+    let fixture = arrived_out_of_time_order();
+    let pieces = [
+        piece("s1", "s1", Some("A"), "Northwind can"),
+        piece("s1", "s1.1", Some("B"), "take the cutover"),
+        piece("s2", "s2", Some("B"), "notify-relay needs the webhook"),
+    ];
+    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
+    let rows = fixture.rows();
+    let mut ids: Vec<&str> = rows.iter().map(|row| row.1.as_str()).collect();
+    let order: Vec<i64> = rows.iter().map(|row| row.0).collect();
+    ids.sort_unstable();
+    assert_eq!(ids, ["s0", "s1", "s1.1", "s2"]);
+    assert_eq!(order, [0, 1, 2, 3]);
+}
+
 #[test]
 fn a_capture_that_is_still_recording_or_gone_has_no_lines() {
     let fixture = seeded();

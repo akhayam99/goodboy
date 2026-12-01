@@ -4,7 +4,7 @@ import { sessionPlace } from '../../store/slices/navigation/place';
 import type { LensKind } from '../../store/slices/session-view/types';
 import { markBranchWorkReturn } from './markBranchWorkReturn';
 
-export type BranchWorkLens = Extract<LensKind, 'workflows' | 'questions' | 'plans'>;
+export type BranchWorkLens = Extract<LensKind, 'workflows' | 'activity' | 'plans'>;
 
 type Params = {
   readonly sessionId: SessionId;

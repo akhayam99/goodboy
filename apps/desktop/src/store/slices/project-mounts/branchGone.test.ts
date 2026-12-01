@@ -206,6 +206,49 @@ describe('checkMountBranchGone', () => {
     expect(store.mountBranchGone[MOUNT_ID]).toEqual({ restorableBranchId: 'deleted-1' });
   });
 
+  it('marks a branch the app deleted locally, though it is still on origin', async () => {
+    const store = makeStore();
+    Object.assign(store, {
+      deletedBranches: {
+        'ws-1': [
+          {
+            id: 'deleted-1',
+            repoRoot: '/repos/payments-api',
+            branch: 'ak/ledger-fix',
+            restoredAt: null,
+          },
+        ],
+      },
+    });
+    const { set, get } = wire({ store });
+    h.remoteBranches = ['main', 'ak/ledger-fix'];
+
+    expect(await checkMountBranchGone({ set, get })(KEY)).toBe(true);
+    expect(store.mountBranchGone[MOUNT_ID]).toEqual({ restorableBranchId: 'deleted-1' });
+  });
+
+  it('does not mark a branch that was deleted and then came back locally', async () => {
+    const store = makeStore();
+    Object.assign(store, {
+      deletedBranches: {
+        'ws-1': [
+          {
+            id: 'deleted-1',
+            repoRoot: '/repos/payments-api',
+            branch: 'ak/ledger-fix',
+            restoredAt: null,
+          },
+        ],
+      },
+    });
+    const { set, get } = wire({ store });
+    h.localBranches = ['main', 'ak/ledger-fix'];
+    h.remoteBranches = ['main', 'ak/ledger-fix'];
+
+    expect(await checkMountBranchGone({ set, get })(KEY)).toBe(false);
+    expect(store.mountBranchGone).toEqual({});
+  });
+
   it('stays quiet while the branch still exists locally or on origin', async () => {
     const store = makeStore();
     const { set, get } = wire({ store });

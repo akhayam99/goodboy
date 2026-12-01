@@ -59,7 +59,7 @@ export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) =
           />
         );
       })}
-      <Tooltip content="Open Monitoring on this branch" anchorClassName="shrink-0">
+      <Tooltip content="Open Ports on this branch" anchorClassName="shrink-0">
         <Button variant="quiet" size="xs" className="h-4 px-1" onClick={openMonitoring}>
           {hidden > 0 ? `+${hidden} more` : 'Ports'}
         </Button>

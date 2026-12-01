@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PaneShell } from '@goodboy/ui';
 import type { OpenQuestionId } from '@goodboy/types';
 import { QuestionsPane } from '../../../../../features/session/components/SessionWorkspace/parts/QuestionsPane';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
@@ -37,7 +38,7 @@ export const OpenQuestionsScene = ({
       siblings: SESSIONS.filter((session) => session.id !== CHAT_SESSION_ID),
       branches: {},
       telemetryAt: NOW,
-      lens: 'questions',
+      lens: 'activity',
     });
     useAppStore.setState({
       sessionOpenQuestions: {
@@ -64,5 +65,14 @@ export const OpenQuestionsScene = ({
     return null;
   }
 
-  return <ShellFrame session={CHAT_SESSION} main={<QuestionsPane session={CHAT_SESSION} />} />;
+  return (
+    <ShellFrame
+      session={CHAT_SESSION}
+      main={
+        <PaneShell page="activity">
+          <QuestionsPane session={CHAT_SESSION} />
+        </PaneShell>
+      }
+    />
+  );
 };

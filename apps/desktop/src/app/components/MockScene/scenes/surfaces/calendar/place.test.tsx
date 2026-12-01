@@ -114,6 +114,7 @@ describe('the Calendar place scenes', () => {
       'calendar-empty',
       'calendar-open',
       'calendar-open-1280-dock',
+      'calendar-open-late',
       'calendar-quiet',
       'calendar-week',
       'calendar-week-1280',
@@ -235,6 +236,7 @@ describe('the Calendar place scenes', () => {
     expect(
       within(week).queryByRole('button', { name: /payments-api migration review/ }),
     ).not.toBeNull();
+    screen.getByText('Your time: meetings, notes and your own list.');
   });
 
   it('never draws a block that shows a time without its title', async () => {
@@ -284,6 +286,13 @@ describe('the Calendar place scenes', () => {
     mount({ id: 'calendar-open' });
 
     await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+  });
+
+  it('calendar-open-late opens the card of an evening meeting', async () => {
+    mount({ id: 'calendar-open-late' });
+
+    const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+    within(card).getByText('Cascadia launch call');
   });
 
   it('has no reminders section, and Your list opens from the head', async () => {

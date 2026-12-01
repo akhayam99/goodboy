@@ -37,7 +37,7 @@ export const SessionToolButton = ({
   onFocus,
   onToggle,
 }: Props) => {
-  const name = tool.fullLabel ?? tool.label;
+  const name = tool.label;
   const state = toolStateOf({ isOpen, isCurrent });
   const named = fact === null ? name : `${name}, ${fact}`;
   const label = signal === null ? named : `${named}, ${signal.note}`;
@@ -54,6 +54,7 @@ export const SessionToolButton = ({
         <IconButton
           icon={tool.icon}
           label={label}
+          tooltip={`${label}. ${tool.meaning}`}
           shortcut={tool.shortcut}
           tooltipSide="left"
           size="md"

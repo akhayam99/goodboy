@@ -76,15 +76,20 @@ it can see.
 
 Rust drops what the app's injected scripts say (`console::is_app_noise`): a
 `user-script:` source, the Tauri "IPC custom protocol failed" fallback, and a
-rejection in the exact refusal shape `Command <name> not allowed by ACL` or
-`<plugin>.<command> not allowed on window "`. A page's own rejection that only
-contains those words is kept.
+rejection in the exact refusal shape `Command plugin:notification|<command> not
+allowed by ACL` or `notification.<command> not allowed on window "`. A page's
+own rejection that only contains those words is kept.
 
 The notification plugin's `Notification` shim asks
 `plugin:notification|is_permission_granted` in every tab as it loads. No
 capability grants a `browse-` tab, so the host refuses, and the hook calls
 `preventDefault` on that `unhandledrejection` and records nothing
-(`isHostRefusal`).
+(`isHostRefusal`, notification commands only).
+
+Any other refusal of that shape is the page's own call to Goodboy, which every
+tab can see through `__TAURI_INTERNALS__`. The hook records it and Rust shows
+it as the one line "This page tried to call Goodboy and was refused"
+(`console::text_of`), so a page that took its desktop path leaves a trace.
 
 ## The read
 

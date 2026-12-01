@@ -18,6 +18,7 @@ import type { BrowserStripGroups } from '../BrowserPane/browserStripGroupsOf';
 import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from '../BrowserPane/BrowserNotice';
 import { BrowserPasskeyNotice } from '../BrowserPane/BrowserPasskeyNotice';
+import { BrowserSignInNotice } from '../BrowserPane/BrowserSignInNotice';
 import { BrowserPickNote } from '../BrowserPane/BrowserPickNote';
 import { BrowserSendLine } from '../BrowserPane/BrowserSendLine';
 import { BrowserView } from '../BrowserPane/BrowserView';
@@ -115,6 +116,7 @@ export const BrowserPageView = ({ sessionId, tabId, groups, folded, onFoldedChan
         <BrowserNotice notice={model.notice} />
         <BrowserSendLine pageSend={model.pageSend} />
         <BrowserPasskeyNotice model={model} />
+        <BrowserSignInNotice model={model} entries={consoleLog.entries} />
         <BrowserToolsDock
           surface="page"
           tools={tools}

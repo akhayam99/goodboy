@@ -5,6 +5,8 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { agentPlace, sessionPlace } from '../../../../store/slices/navigation/place';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
 import { NAMES } from '../../../../shared/utils/names';
+import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../../settings/openPlaceChapter';
 import { useWorkflowRunHistory } from '../../hooks/useWorkflowRunHistory';
 import { WorkflowHistoryPane } from '../WorkflowHistoryPane';
 import { primaryProjectRoot } from '../../../workspace/primaryProjectRoot';
@@ -185,7 +187,13 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
 
   const main =
     editor.editing === null ? (
-      <PaneShell page="workflows" scroll="body" title={NAMES.workflows} tabs={tabs}>
+      <PaneShell
+        page="workflows"
+        scroll="body"
+        title={NAMES.workflows}
+        description={<PlaceMeaning place="workflows" onOpenGuide={openPlaceChapter} />}
+        tabs={tabs}
+      >
         {list}
       </PaneShell>
     ) : (

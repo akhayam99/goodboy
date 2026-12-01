@@ -443,9 +443,20 @@ describe('DefaultsPanel', () => {
   it('shows what Auto picks on each closed role row', () => {
     renderRuns();
 
-    expect(roleRow('Planner').textContent).toContain('Opus 5.5');
+    expect(roleRow('Planner').textContent).toContain('Sonnet 5.5');
+    expect(roleRow('Planner').textContent).not.toContain('Opus');
     expect(roleRow('Scout').textContent).toContain('Haiku 5.5');
     expect(roleRow('Planner').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('names the normal and the large pick on the opened Planner row', () => {
+    renderRuns();
+
+    fireEvent.click(roleRow('Planner'));
+
+    const how = screen.getByRole('region', { name: 'How Planner runs' });
+    expect(how.textContent).toContain('normal Sonnet 5.5 High');
+    expect(how.textContent).toContain('large Opus 5.5 High');
   });
 
   it('renders an auto role and a pinned set of two in the same shape', () => {
@@ -752,11 +763,11 @@ describe('DefaultsPanel', () => {
     }
   });
 
-  it('points to Connections for accounts, usage and the picker list', () => {
+  it('points to Accounts for accounts, usage and the picker list', () => {
     render(<DefaultsPanel workspaceId={WORKSPACE_ID} />);
 
-    screen.getByText('Accounts, usage and which models show in the picker live in Connections.');
-    fireEvent.click(screen.getByRole('button', { name: 'Open Connections' }));
+    screen.getByText('Accounts, usage and which models show in the picker live in Accounts.');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Accounts' }));
 
     expect(state.openStudio).toHaveBeenCalledWith({
       studio: { kind: 'connections', focus: null },

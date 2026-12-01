@@ -21,13 +21,21 @@ const BugReportBesideIconScene = () => {
   }, []);
   useEffect(() => {
     const timer = window.setInterval(() => {
-      const bug = document.querySelector<HTMLElement>(
-        '[data-report-bug], [data-shell-rail-item="report"]',
-      );
-      if (bug === null) {
+      const help = document.querySelector<HTMLElement>('[data-shell-rail-item="help"]');
+      if (help === null) {
         return;
       }
-      bug.click();
+      if (help.getAttribute('aria-expanded') !== 'true') {
+        help.click();
+        return;
+      }
+      const report = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+        (item) => item.textContent?.startsWith('Report a bug') === true,
+      );
+      if (report === undefined) {
+        return;
+      }
+      report.click();
       window.clearInterval(timer);
     }, CLICK_DELAY_MS);
     return () => window.clearInterval(timer);

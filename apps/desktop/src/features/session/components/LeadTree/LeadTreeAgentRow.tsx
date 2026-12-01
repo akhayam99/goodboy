@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { AgentId } from '@goodboy/types';
-import { cn, formatUsd, type WorkNodeState } from '@goodboy/ui';
+import { cn, type WorkNodeState } from '@goodboy/ui';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
 import type { AgentKind } from '../../agent-kind';
 import { DelegationClock } from '../../../auto/chat/DelegationClock';
@@ -26,7 +26,6 @@ type Props = {
   readonly node: WorkNodeState;
   readonly word: string;
   readonly isSettled: boolean;
-  readonly spendUsd: number;
   readonly permissions: ReadonlyArray<PermissionMark>;
   readonly depth: number;
   readonly isSelected: boolean;
@@ -58,7 +57,6 @@ export const LeadTreeAgentRow = memo(
     node,
     word,
     isSettled,
-    spendUsd,
     permissions,
     depth,
     isSelected,
@@ -120,7 +118,7 @@ export const LeadTreeAgentRow = memo(
             isMuted ? 'text-faint-foreground' : 'text-muted-foreground',
           )}
         >
-          {isSettled ? formatUsd(spendUsd) : <DelegationClock agentId={agentId} isLive />}
+          {isSettled ? null : <DelegationClock agentId={agentId} isLive />}
         </span>
       </div>
     );

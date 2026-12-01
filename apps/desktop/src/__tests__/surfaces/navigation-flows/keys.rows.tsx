@@ -244,6 +244,18 @@ const DIGIT_IDS = [
   'workspace.9',
 ] as const satisfies ReadonlyArray<ShortcutId>;
 
+const PLACE_IDS = [
+  'place.1',
+  'place.2',
+  'place.3',
+  'place.4',
+  'place.5',
+  'place.6',
+  'place.7',
+  'place.8',
+  'place.9',
+] as const satisfies ReadonlyArray<ShortcutId>;
+
 export const KEY_ROWS: ReadonlyArray<Row> = [
   keyRow({
     id: 'app.undo',
@@ -270,6 +282,26 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   pressRow({
     id: 'search.open',
     lands: () => tab(/^Search/),
+  }),
+  keyRow({
+    id: 'place.1',
+    also: PLACE_IDS.slice(1),
+    note: 'each digit opens the place in that rail position, on the terminal page without a tab too',
+    open: async () => {
+      await openTerminalPage();
+      await screen.findByRole('heading', { name: 'No terminal yet' });
+    },
+    lands: async () => {
+      const wanted = ['inbox', 'chat', 'calendar', 'workflow', 'impact', 'connections'] as const;
+      for (const [index, kind] of wanted.entries()) {
+        await pressed(requireValue({ value: PLACE_IDS[index + 2] }), document.body);
+        await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe(kind));
+      }
+      await pressed('place.1', document.body);
+      await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
+      await pressed('place.9', document.body);
+      await visible('navigation', 'Settings scopes');
+    },
   }),
   pressRow({
     id: 'settings.open',
@@ -564,8 +596,8 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       expect(
         state.activeLens[
           brandId<SessionId>({ value: requireValue({ value: state.currentSessionId }) })
-        ],
-      ).toBe('questions');
+        ] ?? null,
+      ).toBeNull();
     },
   }),
   keyRow({
@@ -622,14 +654,12 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     lands: both(lens('workflows'), () => heading('Runs')),
   }),
   pressRow({ id: 'lens.review', lands: branchTab('comments') }),
-  pressRow({ id: 'lens.questions', lands: both(lens('questions'), () => heading('Questions')) }),
   pressRow({ id: 'lens.files', lands: changesTab }),
   pressRow({ id: 'lens.plans', lands: both(lens('plans'), () => heading('Artifacts')) }),
   pressRow({
     id: 'lens.scripts',
     lands: async () => {
-      await terminalDocked();
-      expect(useAppStore.getState().drawer?.kind).toBe('terminal');
+      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('scripts'), WAIT);
     },
   }),
   pressRow({
@@ -1554,7 +1584,7 @@ const openReview = async (): Promise<void> => {
     );
   });
   await waitFor(
-    () => expect(document.querySelector('nav[aria-label="Comments"]')).not.toBeNull(),
+    () => expect(document.querySelector('nav[aria-label="Review"]')).not.toBeNull(),
     WAIT,
   );
 };
@@ -1568,7 +1598,7 @@ const neighbourOf = (threadId: string, step: 1 | -1): string | null => {
 
 const focusThread = async (threadId: string): Promise<HTMLElement> => {
   for (const toggle of document.querySelectorAll<HTMLElement>(
-    'nav[aria-label="Comments"] button[aria-expanded="false"]',
+    'nav[aria-label="Review"] button[aria-expanded="false"]',
   )) {
     if (document.querySelector(`[data-thread-id="${threadId}"]`) !== null) {
       break;

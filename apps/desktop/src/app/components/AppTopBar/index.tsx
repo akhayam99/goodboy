@@ -1,6 +1,3 @@
-import type { ProviderId } from '@goodboy/types';
-import { IphoneEntry } from '../../../features/companion/components/IphoneEntry';
-import { useIsMainWindow } from '../../../features/workspace/useIsMainWindow';
 import { NotificationCenter } from '../../../features/notifications/components/NotificationCenter';
 import { SessionsPopover } from '../../../features/workspace/components/SessionsPopover';
 import { RepoEntry } from '../../../features/workspace/components/RepoEntry';
@@ -10,23 +7,18 @@ import type { RunningScript } from '../../../features/scripts/hooks/useRunningSc
 import { useColumnPlace } from '../../hooks/useColumnPlace';
 import { CommandCenter } from './CommandCenter';
 import { HostReachabilityLine } from './HostReachabilityLine';
-import { LimitsStrip } from './LimitsStrip';
 import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
 import { NavCluster } from './NavCluster';
 import { PenButton } from './PenButton';
-import { SpendButton } from './SpendButton';
 
 type Props = {
-  readonly onOpenSpend: () => void;
   readonly onOpenScript: (run: RunningScript) => void;
-  readonly openProviderId?: ProviderId | null;
 };
 
-export const AppTopBar = ({ onOpenSpend, onOpenScript, openProviderId = null }: Props) => {
+export const AppTopBar = ({ onOpenScript }: Props) => {
   const workspace = useCurrentWorkspace();
   const place = useColumnPlace();
-  const isMainWindow = useIsMainWindow();
   return (
     <>
       <div
@@ -54,12 +46,6 @@ export const AppTopBar = ({ onOpenSpend, onOpenScript, openProviderId = null }: 
           <NeedsYouFeedback />
 
           <NowChip onOpenScript={onOpenScript} />
-
-          <LimitsStrip openProviderId={openProviderId} />
-
-          <SpendButton onOpenSpend={onOpenSpend} />
-
-          {isMainWindow ? <IphoneEntry /> : null}
 
           <NotificationCenter isCurrent={place === 'notifications'} />
         </div>

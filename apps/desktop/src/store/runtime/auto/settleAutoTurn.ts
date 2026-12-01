@@ -7,6 +7,7 @@ import {
   type AutoPhase,
 } from '@goodboy/db';
 import { applyAutoBlock } from './applyAutoBlock';
+import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
 import { repeatReturnStatements } from './returns/repeatReturnStatements';
 import { requeueStatements } from './requeueStatements';
@@ -47,12 +48,18 @@ const reconcileTurnCost = async ({ ctx, ended }: ReconcileParams): Promise<void>
 
 type NextPhaseParams = {
   readonly pendingCount: number;
+  readonly wakingCount: number;
   readonly openCount: number;
   readonly hasDelegations: boolean;
 };
 
-const nextPhaseOf = ({ pendingCount, openCount, hasDelegations }: NextPhaseParams): AutoPhase => {
-  if (pendingCount > 0) {
+const nextPhaseOf = ({
+  pendingCount,
+  wakingCount,
+  openCount,
+  hasDelegations,
+}: NextPhaseParams): AutoPhase => {
+  if (wakingCount > 0 || (pendingCount > 0 && openCount === 0)) {
     return 'merging';
   }
   if (openCount > 0) {
@@ -111,13 +118,17 @@ const settleOnce = async ({
       statements: repeatReturnStatements({ ctx, tree, returns: undecided }),
     });
   }
-  const pending = await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] });
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const pending = rowsOfSettledStep({
+    pending: await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] }),
+    isRunning: isStepRunning({ open }),
+  });
   const phase = isYield
     ? ('delegating' as const)
     : closedPhaseOf({
         phase: nextPhaseOf({
           pendingCount: pending.length,
+          wakingCount: pending.filter((row) => row.kind !== 'refusal').length,
           openCount: open.length,
           hasDelegations: all.length > 0,
         }),

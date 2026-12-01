@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../shared/utils/names';
 import {
   ErrorStrip,
   formatUsd,
@@ -81,7 +82,7 @@ export const SpendSection = ({
   return (
     <section className="flex flex-col gap-4">
       <SectionHeader
-        label="Spend"
+        label={NAMES.spend}
         icon={<CONCEPT_ICONS.budget size={ICON_SIZE.control} aria-hidden />}
         hint="Limits count the whole month, across workspaces."
         headingLevel={2}

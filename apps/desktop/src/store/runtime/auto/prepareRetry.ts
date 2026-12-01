@@ -253,6 +253,7 @@ export const prepareRetry = async ({
     retryOf: original.id,
     replaces: null,
     shouldConfirm: child.shouldConfirm || original.request['confirm'] === true,
+    isSolo: false,
   };
   return { kind: 'resolve', child: synthetic, original, continueWith };
 };

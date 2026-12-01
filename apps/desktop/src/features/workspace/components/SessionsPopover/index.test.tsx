@@ -164,17 +164,13 @@ describe('the Sessions popover in the bar', () => {
     expect(screen.queryByRole('dialog', { name: 'Sessions' })).toBeNull();
   });
 
-  it('shows a yellow dot on the Sessions button while a session needs you, and none otherwise', () => {
-    const { unmount } = mount();
+  it('draws no dot on the Sessions button: Needs you has one source, the Board badge', () => {
+    mount();
     const trigger = screen.getByRole('button', { name: 'Sessions' });
 
-    expect(trigger.querySelector('[data-sessions-needs-you]')).not.toBeNull();
-    unmount();
-
-    mount({ questions: [] });
-    expect(
-      screen.getByRole('button', { name: 'Sessions' }).querySelector('[data-sessions-needs-you]'),
-    ).toBeNull();
+    expect(trigger.querySelector('[data-sessions-needs-you]')).toBeNull();
+    expect(trigger.querySelector('[data-slot="status-dot"]')).toBeNull();
+    expect(trigger.getAttribute('aria-label')).toBe('Sessions');
   });
 
   it('puts Pinned first, then the sessions by state with their counts', () => {

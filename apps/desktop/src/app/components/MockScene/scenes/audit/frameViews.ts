@@ -53,7 +53,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openMonitoring();
       return;
     case 'spend':
-      openers.openSpend();
+      useAppStore.getState().openStudio({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
       return;
     case 'impact':
       openers.openImpact();

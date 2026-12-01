@@ -147,12 +147,12 @@ describe('Overview capabilities from the session Overview', () => {
     expect(action.querySelector('svg')).not.toBeNull();
   });
 
-  it('turns a mount cleanup proposal into Delete local branch on the merged row and one button on the project head', async () => {
+  it('turns a single mount cleanup proposal into exactly one Delete local branch control on the merged row', async () => {
     await mountScene({ name: 'c05-overview-merged-next' });
     const projects = screen.getByRole('region', { name: 'Projects' });
 
     expect(within(projects).getAllByRole('button', { name: /^Delete local branch/ })).toHaveLength(
-      2,
+      1,
     );
   });
 

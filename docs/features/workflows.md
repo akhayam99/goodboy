@@ -167,6 +167,8 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 
 Cap what a run or a session can spend, and choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
 
+A workspace that never set a limit starts every new run on $5 and pauses there. Clear the amount to choose No limit.
+
 ### Workflow run
 
 Follow a run step by step, with its sub-agents under their agent and one button that moves it on.
@@ -244,7 +246,7 @@ A row's branch chip opens the Branch page, and a title click opens the run at on
 
 The Branch page has a **Runs** tab with the runs, questions and artifacts of that branch, the same rows as these pages. **All runs** opens this page with the group of the branch open, in the grouping you chose. **Open branch** on a group opens that Work tab, and Back from a run returns to it.
 
-When something listens on a port on this branch, the line under the branch name shows up to two ports with a live dot and their name, then **+1 more**. A click on a port opens it. **Ports** opens Monitoring on this branch.
+When something listens on a port on this branch, the line under the branch name shows up to two ports with a live dot and their name, then **+1 more**. A click on a port opens it. **Ports** opens Ports on this branch.
 
 ### Hints to the orchestrator
 
@@ -299,7 +301,7 @@ Each step starts from a short brief instead of the whole previous chat.
 
 ### Open questions
 
-Questions from agents arrive as cards, and the session's **Questions** page lists them.
+Questions from agents arrive as cards. An open one waits under **Needs you** on the Overview, and the **Activity** page keeps the whole list.
 
 #### The question card
 
@@ -311,23 +313,16 @@ Questions from agents arrive as cards, and the session's **Questions** page list
 - A run page shows the same card.
 - Several questions from one agent page as "1 of 3" with the number left, and the last **Answer** sends them together.
 
-#### The Questions page
+#### Questions in the Activity
 
-The session's **Questions** page lists them under **Needs you** and **Answered**, with the answer in gray. A row opens its card in the drawer, and answering moves to the next one.
+The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row opens its card in the drawer, and answering moves to the next one. A session has no Questions tab, and the section is hidden until an agent has asked something.
 
 - With two or more branches among the questions the same **By branch** and **By state** switch applies, with the same choice for the session.
 - A branch with a waiting question comes first. Its answered questions fold into **2 answered**.
 - A question with no agent, or whose branch was detached, sits in **No branch**.
 - A question of an agent on two branches is drawn in both groups with **Also on feat/retry-budget**. Answering, handing off or dismissing it in one group moves it in both.
-- Every way to a question lands on that page with the question open. **Close** goes back to where you came from, even after the last answer.
+- Every way to a question lands on the Overview with the question open. **Close** goes back to where you came from, even after the last answer.
 - The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open agent** in a row's right click menu does the same.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-questions-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-questions-light.webp" alt="The Questions page of a session: Needs you 3 and Answered 4 as rows with the agent and the age, and the question Which queue should the delivery retries run on? open in the drawer with its file and the answers Dedicated retry queue (Recommended), Shared jobs queue, Retry in process and Something else, plus Skip and the filled Answer button">
-</picture>
-
-<sub>Screenshot from Goodboy 0.40.1</sub>
 
 ### Let an agent decide
 
@@ -335,7 +330,7 @@ Hand a question to another agent with a hint and a model from **Let an agent dec
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="The Questions page of a session with Which queue should the delivery retries run on? open in the drawer on Let an agent decide: An agent decides with GPT-5.6 Sol, a hints box, Cancel, Skip and Send to agent">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="A session with Which queue should the delivery retries run on? open in the drawer on Let an agent decide: An agent decides with GPT-5.6 Sol, a hints box, Cancel, Skip and Send to agent">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -348,7 +343,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 
 - Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. `orchestratedRun.sqlite.test.tsx` covers a Copilot step starting and Retry after its agent write failed. Stored rows need no repair.
 - Older runs: the rows stay in `session_workflows` with their `execution_mode` (`packages/db/src/migrations/m091-workflow-execution-mode.ts`), and no migration touches them. `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `RunsGridRow` adds the gray `NAMES.runKind.olderRun` tag. The orchestrator engine is removed no earlier than two minor releases after 0.38.0, the first release where new runs never start it ([versioning.md](../versioning.md)).
-- Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the step briefs, and passes the route to the spawn. The Lead reads the steps and the closeness from its guide record each turn. The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
+- Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
 - Run transcript doors: `workflowRun.stepTranscript` and `OrchestratedTailVerb` navigate to the step agent page and close the drawer, keeping one composer (`workflowRun.subagent.test.ts`, `run-pages.test.tsx`, `failure-links.test.tsx`).
 - Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). **Models** pins steps through `pinRoleSteps` and reads them with `rolePinOf`, so a pin reaches step routing as a step pin (`stepRouting.test.tsx`). Scenes: `u52-workflow-create-*`.
 - Older runs: an orchestrated run stopped halfway keeps its "Workflow · Orchestrated" row in Runs, and **Continue** finishes it on the Orchestrator with no Lead tree (`olderRunsResume.sqlite.test.tsx`).
@@ -377,7 +372,7 @@ This part is for contributors and agents who change the feature.
 - Carried history: `PRIOR_TURNS_BUDGET_TOKENS` sets the 8,000 token budget.
 - Run step mount: a step agent is created with `mountId` from `selectRunStepMountId`. It is the mount the orchestrator names in `step.mountId`. Else it is the mount of the run's latest step agent that has one. An id that is not a writable mount of the session is ignored, so a made-up id never starts a step elsewhere.
 - Orchestrator mounts: `orchestrateNextStep` puts the writable mounts of the session in `OrchestratorInput.mounts` (id, project name, branch), for preset runs too. With two or more, `buildOrchestratorUserPrompt` lists them and `orchestratorSystemPromptFor` adds the rule that teaches the `mountId` step field. With one mount the prompts do not change.
-- `prepareTurn` aims a run step at its own pin, else at that latest pin, and uses the active mount only when the run has none yet. `resolvePhaseAgent` then writes the mount the turn ran in to `agents.mount_id`, so the first step pins it.
+- `prepareTurn` aims every agent at its own mount, and a run step else at that latest pin, and uses the active mount only when the agent has none yet. `resolvePhaseAgent` then writes the mount the turn ran in to `agents.mount_id`, so the first step pins it.
 - Not finished is `skipped` with a non-empty `outputSummary`: `notFinishedKindOf` (`@goodboy/core/workflows`) reads it, and a user skip writes no summary. A part that did not start carries the `Did not start: ` prefix and is never counted as stuck. `continueOrPause` returns `stuck` for a hands-free agent (autoRun on) that sent `<<step-stuck>>` or `<<cluster-stuck>>`, or stopped after the retry, and `finalizeWorkflowStep` or `advanceClusterImplementation` then ends it through `skipStuckStepAndAdvance` with `agentId` and `reason`. A silent stop stores `SILENT_STUCK_REASON`. `isAfterStuckAgent` blocks the second one in a row. `keepWorkingOnStep` reopens a not finished step, `composeMissingStepsSection` lists what is missing in the next kickoff, and `RunNotFinishedLinks` draws the links of the end line.
 - A pinned mount that is gone blocks the step: `blockRunStepOnGoneMount` marks it `blocked` and throws `RunStepMountBlockedError`, which `orchestrateNextStep` swallows. An explicit mount on the turn overrides the pin and replaces it.
 - `selectMountBlockedStep` derives the block from the store state it is given: the first root step that is `blocked` and whose pin (`pinnedMountIdOf`) is not a writable mount. It carries the branch, whether the row and the folder still allow a reattach, the active mount as the suggestion and the other writable mounts. `OrchestratedMountBlock` draws it in the run tail, with `StepProjectAdd` (it shares `ProjectPickList` with `AutoProjectAsk`) when there is no reattach and no other writable mount: it calls `ensureProjectMounted` for the session, then `resolveMountBlockedStep` with `use` on the new mount, and shows a failure inline, `orchestratedTailOf` keeps nothing beside it, and `AgentStepRow` drops the estimate of a blocked step that never started.

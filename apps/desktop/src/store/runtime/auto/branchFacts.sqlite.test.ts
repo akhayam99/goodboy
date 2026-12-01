@@ -109,7 +109,7 @@ describe('a scout with facts', () => {
     expect(made.state.ports.factReads).toHaveLength(0);
   });
 
-  it('refuses facts on a writer and reads nothing', async () => {
+  it('drops facts on a writer and reads nothing', async () => {
     const made = await world();
     const outcome = await autoCommand({
       world: made,
@@ -121,7 +121,7 @@ describe('a scout with facts', () => {
         }),
       },
     });
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
+    expect(outcome).toMatchObject({ isOk: true });
     expect(made.state.ports.factReads).toHaveLength(0);
   });
 

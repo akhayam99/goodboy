@@ -20,15 +20,7 @@ export type LeadTreeItem =
       node: WorkNodeState;
       word: string;
       isSettled: boolean;
-      spendUsd: number;
       permissions: ReadonlyArray<PermissionMark>;
-    }>
-  | Readonly<{
-      kind: 'mark';
-      id: string;
-      depth: number;
-      artifactId: string;
-      label: string;
     }>
   | Readonly<{
       kind: 'fold';
@@ -100,16 +92,8 @@ export const leadTreeItemsOf = ({
           node: fact.node,
           word: fact.word,
           isSettled: row.isSettled,
-          spendUsd: row.ownSpendUsd,
           permissions: agentMarks.permissions,
         },
-        ...agentMarks.labelled.map((mark): LeadTreeItem => ({
-          kind: 'mark',
-          id: `${mark.id}:${row.id}`,
-          depth: row.depth + 1,
-          artifactId: mark.artifactId,
-          label: mark.label,
-        })),
       ];
     }
     if (row.kind === 'fold') {

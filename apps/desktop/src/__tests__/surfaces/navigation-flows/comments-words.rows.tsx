@@ -298,7 +298,7 @@ export const installComments = ({
   });
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 export const group = (name: string): HTMLElement => within(list()).getByRole('region', { name });
 
@@ -323,7 +323,7 @@ export const applyNeedsYou = async ({ count }: ApplyParams): Promise<void> => {
 export const openComments = async (ctx: Ctx): Promise<void> => {
   await openCrumb(/^Branch/);
   await branchTab('pr')(ctx);
-  await click(await findSection(/^Comments/));
+  await click(await findSection(/^Review/));
   await branchTab('comments')(ctx);
   await waitFor(() => expect(list()).toBeDefined(), WAIT);
 };

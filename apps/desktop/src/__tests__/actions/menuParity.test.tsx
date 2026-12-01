@@ -179,14 +179,14 @@ describe('every ⋯ menu and its right click list the same actions in the same o
         target: { kind: 'session', sessionId: SESSION },
       })?.resolve() ?? [];
     expect(topLevel[0]).toBe('Open');
-    expect(topLevel).not.toContain('Comments');
+    expect(topLevel).not.toContain('Review');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
     const open = within(screen.getByRole('menu', { name: 'Open' }))
       .getAllByRole('menuitem')
       .map((item) => item.getAttribute('data-menu-label') ?? '');
     expect(open).toEqual([
       'Overview',
-      'Comments',
+      'Review',
       'Changes',
       'Activity',
       'Editor',

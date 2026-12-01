@@ -52,10 +52,6 @@ vi.mock('./turnHelpers', () => ({
 vi.mock('./completeResolvedAgent', () => ({ completeResolvedAgent: h.completeResolvedAgent }));
 vi.mock('./recordTurnSpan', () => ({ recordTurnSpan: h.recordTurnSpan }));
 vi.mock('./recordUsageTelemetry', () => ({ recordUsageTelemetry: vi.fn(async () => undefined) }));
-vi.mock('./collectTouchedMounts', () => ({ collectTouchedMounts: vi.fn(async () => []) }));
-vi.mock('./snapshotMountChanges', () => ({
-  snapshotMountChanges: vi.fn(() => Promise.resolve(new Map())),
-}));
 vi.mock('../project-mounts/selectors', () => ({ selectWritableMounts: vi.fn(() => []) }));
 
 import { selectWritableMounts } from '../project-mounts/selectors';

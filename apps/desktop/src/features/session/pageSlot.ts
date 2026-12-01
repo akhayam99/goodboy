@@ -24,8 +24,6 @@ const countOf = ({ page, facts }: CountParams): number => {
       return facts.runs;
     case 'artifacts':
       return facts.artifacts;
-    case 'questions':
-      return facts.openQuestions;
     default: {
       const unreachable: never = page;
       return unreachable;
@@ -46,7 +44,6 @@ const liveCountOf = ({ page, facts }: CountParams): LiveCount | null => {
       { tone: 'info', count: facts.runningRuns },
     ],
     artifacts: [],
-    questions: [{ tone: 'warning', count: facts.openQuestions }],
   };
   return counts[page].find((live) => live.count > 0) ?? null;
 };

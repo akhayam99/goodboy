@@ -61,7 +61,7 @@ describe('the shell scene mounts the real session workspace', () => {
 
   it('moves to Runs and Artifacts from the page tabs', async () => {
     await renderShell();
-    const session = document.querySelector('[data-session-crumbs] [data-crumb="0"]');
+    const session = document.querySelector('[data-session-crumbs] [data-crumb="1"]');
     if (session !== null) {
       act(() => {
         fireEvent.click(session);

@@ -39,7 +39,7 @@
         },
         {
           "title": "One page per provider",
-          "text": "Each provider has its own page in Connections: its usage first, then the models in the picker, your account and what works with it.",
+          "text": "Each provider has its own page in Accounts: its usage first, then the models in the picker, your account and what works with it.",
           "group": "Set up",
           "also": "provider pages",
           "shown": true
@@ -70,6 +70,12 @@
           "text": "Tell agents once who you are and how you like to work. You can see which role reads each part.",
           "group": "Set up",
           "also": "about you"
+        },
+        {
+          "title": "iPhone",
+          "text": "Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network.",
+          "group": "Set up",
+          "also": "iPhone"
         },
         {
           "title": "Start a run",
@@ -285,10 +291,10 @@
           "shown": true
         },
         {
-          "title": "Now chip",
-          "text": "A chip in the top bar counts the sessions and scripts running, or reads Needs you when a session waits on you. Click it to jump to one.",
+          "title": "Now pill",
+          "text": "A pill in the top bar counts the sessions and scripts running and shows the limit closest to its cap. Click it to jump to a session or read your usage.",
           "group": "Switch between tasks",
-          "also": "now chip"
+          "also": "now pill"
         },
         {
           "title": "Notifications",
@@ -306,7 +312,7 @@
         },
         {
           "title": "Places rail",
-          "text": "Move between Board, Tasks, Workflows, Chat, Calendar, Connect and Impact from the places rail on the left. New opens a session, Board counts sessions that need you, and Tasks marks new tasks with a dot. The rail never folds, and in a narrow window its words move into tooltips.",
+          "text": "Move between your places from the rail on the left, in three groups: every day, reference and set up. New opens a session, Board counts sessions that need you, and Tasks marks new tasks with a dot. Help holds the Guide, What's new, shortcuts and Report a bug. The rail never folds, and in a narrow window its words move into tooltips.",
           "group": "Search and navigation",
           "also": "places rail"
         },
@@ -450,7 +456,7 @@
         },
         {
           "title": "Settings",
-          "text": "Settings has a Meetings group for how long transcripts stay.",
+          "text": "Settings has a Meetings group with two rows.",
           "group": "Meetings",
           "also": "settings"
         },
@@ -656,7 +662,7 @@
           "shown": true
         },
         {
-          "title": "Monitoring",
+          "title": "Ports",
           "text": "See which ports are taken and by whom, a worktree or a script, terminal or agent Goodboy started, traced back to its session, run and branch. Show one branch from its Branch page. Stop what you started and clear what an earlier run left behind.",
           "group": "Workspaces and folders",
           "also": "monitoring",
@@ -1409,12 +1415,6 @@
           "text": "Every door to an agent or a step lands on its page, in every kind of run: who it is, why it started, its brief and what came back, with a composer that talks to that agent.",
           "group": "Agents",
           "also": "one page per agent"
-        },
-        {
-          "title": "Pull request panel",
-          "text": "A pull request opens in the place beside the tools, one panel at a time with the agent's page.",
-          "group": "Agents",
-          "also": "pull request panel"
         },
         {
           "title": "What the agent received",

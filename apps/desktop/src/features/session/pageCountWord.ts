@@ -1,6 +1,6 @@
 import { countNoun } from '../../shared/utils/countNoun';
 import { needsYouText } from '../../shared/utils/needsYouText';
-export type CountedPageId = 'files' | 'runs' | 'artifacts' | 'questions';
+export type CountedPageId = 'files' | 'runs' | 'artifacts';
 
 export type PageCountFacts = {
   readonly changedFiles: number;
@@ -8,7 +8,6 @@ export type PageCountFacts = {
   readonly runningRuns: number;
   readonly waitingRuns: number;
   readonly artifacts: number;
-  readonly openQuestions: number;
 };
 
 const RUNNING_SUFFIX = ' running';
@@ -42,8 +41,6 @@ const COUNT_WORD: Readonly<Record<CountedPageId, (facts: PageCountFacts) => stri
     }),
   artifacts: (facts) =>
     facts.artifacts > 0 ? countNoun({ count: facts.artifacts, one: 'artifact' }) : null,
-  questions: (facts) =>
-    facts.openQuestions > 0 ? countNoun({ count: facts.openQuestions, one: 'question' }) : null,
 };
 
 type WordParams = {

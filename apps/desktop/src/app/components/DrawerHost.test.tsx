@@ -140,16 +140,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'transcript', sessionId: SESSION, payload: { agentId: AGENT } },
   },
   {
-    kind: 'pull-request',
-    region: 'Pull request',
-    seed: seedSession,
-    drawer: {
-      kind: 'pull-request',
-      sessionId: SESSION,
-      payload: { mountId: MOUNT_ID, tab: 'checks' },
-    },
-  },
-  {
     kind: 'explore-file',
     region: 'README.md',
     seed: seedSession,
@@ -340,7 +330,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'monitoring',
-    region: 'Monitoring',
+    region: 'Ports',
     seed: seedSession,
     drawer: { kind: 'monitoring', sessionId: null, payload: null },
   },

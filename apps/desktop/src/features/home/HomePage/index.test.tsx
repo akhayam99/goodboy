@@ -60,13 +60,9 @@ describe('HomePage', () => {
     screen.getByRole('region', { name: 'Start your first session' });
     expect(document.querySelector('[data-home-widget="needsYou"]')).toBeNull();
     expect(document.querySelector('[data-home-widget="runningNow"]')).toBeNull();
+    expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
+    expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
-    within(
-      document.querySelector<HTMLElement>('[data-home-widget="providerLimits"]') ?? document.body,
-    ).getByText('Connect a provider to see what is left');
-    within(
-      document.querySelector<HTMLElement>('[data-home-widget="spend"]') ?? document.body,
-    ).getByText('No spend yet. It fills as agents run.');
     within(
       document.querySelector<HTMLElement>('[data-home-widget="tasksInbox"]') ?? document.body,
     ).getByText('Connect a tracker to see its new issues.');
@@ -76,7 +72,7 @@ describe('HomePage', () => {
     store.setState({ boardReady: false });
     mount();
 
-    expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(6);
+    expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(3);
     expect(screen.queryByText('0')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Start your first session' })).toBeNull();
   });

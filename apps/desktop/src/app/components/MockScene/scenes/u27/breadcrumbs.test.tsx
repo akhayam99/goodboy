@@ -71,21 +71,22 @@ describe('breadcrumbs scenes', () => {
     ['step', 'Duplicate credit fix'],
     ['artifact', 'Artifacts'],
   ])(
-    'draws the session crumbs and a head back to the parent on the %s page',
+    'draws the session crumbs, the parent among them and the way back on the first crumb, on the %s page',
     async (slug, parent) => {
       mount({ id: `u27-breadcrumbs-after-${slug}-light` });
       const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
 
       within(crumbs).getByRole('button', { name: parent });
-      const back = screen.getByRole('button', { name: `Back to ${parent}` });
+      const back = within(crumbs).getByRole('button', { name: 'Back to Board' });
       expect(back.closest('[data-session-head]')).not.toBeNull();
+      expect(back.hasAttribute('data-session-back')).toBe(true);
       expect(document.querySelector('[data-slot="trail"]')).toBeNull();
     },
   );
 
   it.each([
-    ['agent', 3],
-    ['branch-file', 2],
+    ['agent', 4],
+    ['branch-file', 3],
   ] as const)(
     'draws the session, the list and the item as the crumbs of the %s page',
     async (slug, count) => {

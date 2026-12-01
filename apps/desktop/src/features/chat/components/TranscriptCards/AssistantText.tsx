@@ -1,5 +1,5 @@
 import { useContext, useMemo } from 'react';
-import { CopyButton } from '@goodboy/ui';
+import { CopyButton, cn } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { parseOutcomeLine, stripOutcomeLine } from '@goodboy/core/auto';
 import {
@@ -13,6 +13,7 @@ import { ResolverThreadsCard } from '../ResolverThreadsCard';
 import { ScribeTextCard } from '../ScribeTextCard';
 import { carriesPullRequestText } from '../../../../shared/utils/scribeProposal';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
+import { LeadVoiceContext } from '../../leadVoiceContext';
 import { TranscriptViewingContext } from '../../transcriptViewingContext';
 import { useRevealedMarkdown } from '../../reveal/useRevealedMarkdown';
 import { ReadingOrderMessage } from '../../readingOrder/ReadingOrderMessage';
@@ -55,6 +56,7 @@ export const AssistantText = ({
   );
   const codeTarget = useMemo(() => ({ sessionId, workingDir }), [sessionId, workingDir]);
   const viewing = useContext(TranscriptViewingContext);
+  const isLead = useContext(LeadVoiceContext);
   const menu = useObjectMenuTrigger({
     target: { kind: 'message', text: displayText, sessionId, agentId },
     anchorKey: null,
@@ -63,7 +65,10 @@ export const AssistantText = ({
   return (
     <div
       ref={reveal.rootRef}
-      className="group/row relative flex flex-col gap-2 text-prose"
+      className={cn(
+        'group/row relative flex flex-col gap-2',
+        isLead ? 'px-3 text-ui' : 'text-prose',
+      )}
       aria-busy={reveal.isRevealing ? true : undefined}
       data-reveal-answer={reveal.isRevealing ? reveal.revealKey : undefined}
       onContextMenu={menu.onContextMenu}
@@ -75,7 +80,7 @@ export const AssistantText = ({
         codeTarget={codeTarget}
         clampLines={reveal.isRevealing || !isComplete ? null : clampLines}
         outcome={
-          outcomeText === null || reveal.isRevealing || !isComplete
+          isLead || outcomeText === null || reveal.isRevealing || !isComplete
             ? null
             : { text: outcomeText, tone: 'neutral' }
         }

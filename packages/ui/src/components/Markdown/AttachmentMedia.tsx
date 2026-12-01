@@ -65,7 +65,16 @@ export const AttachmentMedia = ({ url, imageClassName }: Props) => {
   }, [isAttachment, probe, url]);
 
   if (!isAttachment || (state.kind === 'known' && state.media === 'other')) {
-    return <>{url}</>;
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="text-primary underline-offset-2 hover:underline"
+      >
+        {url}
+      </a>
+    );
   }
   if (state.kind === 'asking') {
     return null;

@@ -1,5 +1,4 @@
 import {
-  AUTO_DELEGATION_ROLES,
   AUTO_WRITER_ROLES,
   isAutoRoleStartable,
   isAutoWriterRole,
@@ -179,7 +178,7 @@ export const roleCannotRunCommandsMessage = ({
   role,
   match = null,
 }: CommandMessageParams): string =>
-  `${role} has no shell, so it cannot run commands such as git or tests. A task that runs commands goes to a role that can: ${AUTO_COMMAND_ROLES.join(', ')}. Say in the task that the check is read only. A task that only reads files can stay with ${role}: write it without command lines. Commits, pull request, head commit, review thread and check facts of a branch are not commands: a scout with "facts" naming the mounts gets them read by Goodboy.${matchSentenceOf({ match })}`;
+  `${role} has no shell, so it cannot run commands such as git or tests. A task that runs commands goes to a role that can: ${AUTO_COMMAND_ROLES.join(', ')}. Say in the task that the check is read only. A task that only reads files can stay with ${role}: write it without command lines. Commits, pull request, head commit, review thread and check facts of a branch are not commands: a scout with "facts" naming the mounts has them read for it.${matchSentenceOf({ match })}`;
 
 type ShellRefusalParams = RoleParams & {
   readonly texts: ReadonlyArray<string>;
@@ -191,11 +190,6 @@ export const autoShellRefusalOf = ({ role, texts }: ShellRefusalParams): string 
   }
   const match = commandMentionOf({ text: texts.join('\n') });
   return match === null ? null : roleCannotRunCommandsMessage({ role, match });
-};
-
-export const autoShellRule = (): string => {
-  const withoutShell = AUTO_DELEGATION_ROLES.filter((role) => !canAutoRoleRunCommands({ role }));
-  return `- A task that runs a command (git log, git ls-remote, a test, a build) goes only to a role that has a shell: ${AUTO_COMMAND_ROLES.join(', ')}. Never give it to ${withoutShell.join(', ')}: Goodboy refuses it before any agent starts. When a result says the agent had no shell, hand the same task once to a role that has one instead of telling the user it is blocked.`;
 };
 
 type RerouteParams = RoleParams & {

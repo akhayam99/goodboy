@@ -40,9 +40,9 @@ const goToModels = async (): Promise<void> => {
 
 const goToClaude = async (): Promise<void> => {
   const nav = await screen.findByRole('navigation', { name: 'Settings scopes' });
-  expect(within(nav).queryByRole('button', { name: /Connections/ })).toBeNull();
+  expect(within(nav).queryByRole('button', { name: /Accounts/ })).toBeNull();
   await searchSettingsForConnections();
-  await heading('Connections');
+  await heading('Accounts');
   await click(await screen.findByRole('button', { name: /^Claude, / }));
   await heading('Claude');
 };

@@ -72,7 +72,7 @@ impl TranscriptStore for MemoryTranscript {
             return Ok(Written::Dropped);
         };
         let mut batch = segments;
-        batch.sort_by_key(|segment| (segment.start_ms, segment.end_ms));
+        batch.sort_by_key(Segment::time_key);
         capture.segments.extend(batch);
         Ok(Written::Done)
     }
@@ -88,7 +88,11 @@ impl TranscriptStore for MemoryTranscript {
             .locked()
             .iter()
             .filter(|capture| capture.meeting_key == meeting_key)
-            .flat_map(|capture| capture.segments.clone())
+            .flat_map(|capture| {
+                let mut lines = capture.segments.clone();
+                lines.sort_by_key(Segment::time_key);
+                lines
+            })
             .collect())
     }
 
@@ -151,6 +155,78 @@ mod tests {
         assert_eq!(store.count("harborline"), Ok(2));
         assert_eq!(store.count("northwind"), Ok(1));
         assert_eq!(store.count("acme"), Ok(0));
+    }
+
+    #[test]
+    fn two_channel_batches_out_of_time_order_read_back_in_time_order() {
+        let store = MemoryTranscript::default();
+        let harborline = store.open("harborline", 0).expect("opens");
+        store
+            .append(
+                &harborline,
+                vec![
+                    segment(Channel::Mic, 0, "mic 0"),
+                    segment(Channel::Mic, 15_000, "mic 15"),
+                    segment(Channel::Mic, 27_000, "mic 27"),
+                ],
+            )
+            .expect("appends");
+        store
+            .append(
+                &harborline,
+                vec![
+                    segment(Channel::System, 6_000, "call 6"),
+                    segment(Channel::System, 15_000, "call 15"),
+                ],
+            )
+            .expect("appends");
+        let texts: Vec<String> = store
+            .segments("harborline")
+            .expect("reads")
+            .into_iter()
+            .map(|segment| segment.text)
+            .collect();
+        assert_eq!(texts, ["mic 0", "call 6", "mic 15", "call 15", "mic 27"]);
+    }
+
+    #[test]
+    fn a_resumed_capture_reads_after_the_first_one_whatever_its_times() {
+        let store = MemoryTranscript::default();
+        let first = store.open("harborline", 0).expect("opens");
+        store
+            .append(
+                &first,
+                vec![
+                    segment(Channel::System, 50_000, "first call late"),
+                    segment(Channel::Mic, 40_000, "first mic late"),
+                ],
+            )
+            .expect("appends");
+        let retry = store.open("harborline", 100_000).expect("opens");
+        store
+            .append(
+                &retry,
+                vec![
+                    segment(Channel::Mic, 0, "retry mic early"),
+                    segment(Channel::System, 5_000, "retry call early"),
+                ],
+            )
+            .expect("appends");
+        let texts: Vec<String> = store
+            .segments("harborline")
+            .expect("reads")
+            .into_iter()
+            .map(|segment| segment.text)
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                "first mic late",
+                "first call late",
+                "retry mic early",
+                "retry call early"
+            ]
+        );
     }
 
     #[test]

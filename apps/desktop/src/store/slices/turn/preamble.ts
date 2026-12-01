@@ -78,9 +78,9 @@ export const contextPreambleParts = ({
         ].join('\n')
       : '';
   return [
-    { name: 'shared', kind: 'state', text: shared },
-    { name: 'notes', kind: 'state', text: notes },
-    { name: 'markers', kind: 'state', text: CONTEXT_MARKER_HINT },
+    { name: 'shared', text: shared },
+    { name: 'notes', text: notes },
+    { name: 'markers', text: CONTEXT_MARKER_HINT },
   ];
 };
 

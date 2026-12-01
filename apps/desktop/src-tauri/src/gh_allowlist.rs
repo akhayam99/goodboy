@@ -323,7 +323,7 @@ pub(crate) fn check_args(args: &[String]) -> Result<(), String> {
     }
     let head: Vec<&str> = args.iter().take(2).map(String::as_str).collect();
     Err(format!(
-        "gh {} is not a command Goodboy runs",
+        "gh {} is not a command you can run here",
         head.join(" ")
     ))
 }

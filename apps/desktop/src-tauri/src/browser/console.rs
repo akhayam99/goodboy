@@ -51,6 +51,9 @@ const REJECTION_TEXT: &str = "Unhandled rejection: ";
 const WINDOW_REFUSAL_MARK: &str = " not allowed on window \"";
 const ACL_REFUSAL_HEAD: &str = "Command ";
 const ACL_REFUSAL_TAIL: &str = " not allowed by ACL";
+const NOTIFICATION_ACL_PREFIX: &str = "plugin:notification|";
+const NOTIFICATION_WINDOW_PREFIX: &str = "notification.";
+const PAGE_REFUSAL_TEXT: &str = "This page tried to call Goodboy and was refused";
 const READ_NAME_SLOT: &str = "__GOODBOY_CONSOLE_READ__";
 const READ_TIMEOUT: Duration = Duration::from_secs(1);
 
@@ -365,15 +368,30 @@ fn is_command_name(text: &str) -> bool {
     !text.is_empty() && !text.contains(' ')
 }
 
-fn is_host_refusal(reason: &str) -> bool {
-    let is_acl = reason
+fn refused_command(reason: &str) -> Option<&str> {
+    let acl = reason
         .strip_prefix(ACL_REFUSAL_HEAD)
         .and_then(|rest| rest.strip_suffix(ACL_REFUSAL_TAIL))
-        .is_some_and(is_command_name);
-    let is_window = reason
+        .filter(|name| is_command_name(name));
+    let window = reason
         .split_once(WINDOW_REFUSAL_MARK)
-        .is_some_and(|(name, _)| is_command_name(name) && name.contains('.'));
-    is_acl || is_window
+        .map(|(name, _)| name)
+        .filter(|name| is_command_name(name) && name.contains('.'));
+    acl.or(window)
+}
+
+fn is_notification_refusal(reason: &str) -> bool {
+    refused_command(reason).is_some_and(|name| {
+        name.starts_with(NOTIFICATION_ACL_PREFIX) || name.starts_with(NOTIFICATION_WINDOW_PREFIX)
+    })
+}
+
+fn is_page_refusal(raw: &RawEntry) -> bool {
+    raw.kind == EntryKind::Error
+        && raw
+            .text
+            .strip_prefix(REJECTION_TEXT)
+            .is_some_and(|reason| refused_command(reason).is_some())
 }
 
 fn is_app_noise(raw: &RawEntry) -> bool {
@@ -387,7 +405,14 @@ fn is_app_noise(raw: &RawEntry) -> bool {
         || raw
             .text
             .strip_prefix(REJECTION_TEXT)
-            .is_some_and(is_host_refusal)
+            .is_some_and(is_notification_refusal)
+}
+
+fn text_of(raw: &RawEntry) -> String {
+    if is_page_refusal(raw) {
+        return PAGE_REFUSAL_TEXT.to_string();
+    }
+    clipped(&raw.text, MAX_TEXT_CHARS)
 }
 
 fn entry_of(value: serde_json::Value) -> Option<ConsoleEntry> {
@@ -396,6 +421,7 @@ fn entry_of(value: serde_json::Value) -> Option<ConsoleEntry> {
         return None;
     }
     let is_network = raw.kind == EntryKind::Network;
+    let text = text_of(&raw);
     let network = match raw.network {
         Some(request) if is_network => Some(request_of(request)?),
         _ => None,
@@ -408,7 +434,7 @@ fn entry_of(value: serde_json::Value) -> Option<ConsoleEntry> {
         seq: raw.seq,
         kind: raw.kind,
         level: raw.level,
-        text: clipped(&raw.text, MAX_TEXT_CHARS),
+        text,
         source: raw
             .source
             .map(|source| clipped(&source, MAX_SOURCE_CHARS))
@@ -1078,6 +1104,54 @@ mod tests {
         assert_eq!(seqs_of(&read), vec![3, 4, 6]);
         assert_eq!(read.entries[1].status, None);
         assert_eq!(read.entries[1].level, EntryLevel::Info);
+    }
+
+    #[test]
+    fn shows_the_pages_own_refused_calls_as_one_plain_line() {
+        let answer = json!({
+            "doc": "k3x9",
+            "entries": [
+                {
+                    "seq": 1,
+                    "kind": "error",
+                    "level": "error",
+                    "text": "Unhandled rejection: Command read_token not allowed by ACL",
+                    "source": null,
+                    "error": { "origin": "rejection", "stack": null, "requestId": null },
+                },
+                {
+                    "seq": 2,
+                    "kind": "error",
+                    "level": "error",
+                    "text": "Unhandled rejection: harborline.read_token not allowed on window \"browse-1\"",
+                    "source": null,
+                    "error": { "origin": "rejection", "stack": null, "requestId": null },
+                },
+                {
+                    "seq": 3,
+                    "kind": "error",
+                    "level": "error",
+                    "text": "Unhandled rejection: notification.is_permission_granted not allowed on window \"browse-1\"",
+                    "source": null,
+                },
+                {
+                    "seq": 4,
+                    "kind": "error",
+                    "level": "error",
+                    "text": "Unhandled rejection: Error: Command read_token not allowed by ACL",
+                    "source": "checkout.js:12",
+                },
+            ],
+        })
+        .to_string();
+        let read = answer_of(&answer, &Cursor::of(None, 0)).expect("reads");
+        assert_eq!(seqs_of(&read), vec![1, 2, 4]);
+        assert_eq!(read.entries[0].text, PAGE_REFUSAL_TEXT);
+        assert_eq!(read.entries[1].text, PAGE_REFUSAL_TEXT);
+        assert_eq!(
+            read.entries[2].text,
+            "Unhandled rejection: Error: Command read_token not allowed by ACL"
+        );
     }
 
     #[test]

@@ -12,7 +12,6 @@ const ALL_LENSES: ReadonlyArray<LensKind | null> = [
   'workflows',
   'orchestrated',
   'plans',
-  'questions',
   'linear',
   'gitlab_issues',
   'jira_issues',
@@ -20,13 +19,12 @@ const ALL_LENSES: ReadonlyArray<LensKind | null> = [
   'github_issue',
 ];
 
-const cardPages = (hasOpenQuestions: boolean): ReadonlyArray<Page> => pagesOf({ hasOpenQuestions });
+const cardPages = (): ReadonlyArray<Page> => pagesOf();
 
 const NO_PAGES: ReadonlyArray<Page> = [];
 
 const SHOWN_VARIANTS = [
-  { name: 'pages shown, questions open', pages: cardPages(true) },
-  { name: 'pages shown, nothing open', pages: cardPages(false) },
+  { name: 'pages shown', pages: cardPages() },
   { name: 'pages folded', pages: NO_PAGES },
 ];
 
@@ -45,25 +43,16 @@ describe('currentSignOf', () => {
   });
 
   it('marks the page row whose lens is open', () => {
-    const pages = cardPages(true);
+    const pages = cardPages();
     expect(currentSignOf({ activeLens: null, pages, hasStudioOver: false })).toBe('overview');
     expect(currentSignOf({ activeLens: 'workflows', pages, hasStudioOver: false })).toBe('runs');
-    expect(currentSignOf({ activeLens: 'questions', pages, hasStudioOver: false })).toBe(
-      'questions',
-    );
   });
 
   it('marks the session row on the linked records', () => {
-    const pages = cardPages(true);
+    const pages = cardPages();
     for (const activeLens of ['linear', 'slack_threads'] as const) {
       expect(currentSignOf({ activeLens, pages, hasStudioOver: false })).toBe('session');
     }
-  });
-
-  it('marks the session row on Questions when nothing is open', () => {
-    expect(
-      currentSignOf({ activeLens: 'questions', pages: cardPages(false), hasStudioOver: false }),
-    ).toBe('session');
   });
 
   it('marks the session row when the pages are folded', () => {
@@ -74,7 +63,7 @@ describe('currentSignOf', () => {
 
   it('remembers the session while a studio sits over it', () => {
     expect(
-      currentSignOf({ activeLens: 'workflows', pages: cardPages(true), hasStudioOver: true }),
+      currentSignOf({ activeLens: 'workflows', pages: cardPages(), hasStudioOver: true }),
     ).toBe('remembered');
   });
 });

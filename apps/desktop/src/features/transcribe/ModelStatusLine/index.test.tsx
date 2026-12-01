@@ -43,7 +43,7 @@ afterEach(() => {
 describe('ModelStatusLine', () => {
   it('renders nothing while the model is ready', async () => {
     stubStoryInvoke({ transcribe_model_status: () => modelStatusOf({ state: 'ready' }) });
-    const { container } = render(<ModelStatusLine variant="meeting" />);
+    const { container } = render(<ModelStatusLine />);
     await settle();
 
     expect(container.innerHTML).toBe('');
@@ -51,7 +51,7 @@ describe('ModelStatusLine', () => {
 
   it('renders nothing when Rust answers nothing yet', async () => {
     stubStoryInvoke({ transcribe_model_status: () => undefined });
-    const { container } = render(<ModelStatusLine variant="settings" />);
+    const { container } = render(<ModelStatusLine />);
     await settle();
 
     expect(container.innerHTML).toBe('');
@@ -62,35 +62,18 @@ describe('ModelStatusLine', () => {
       transcribe_model_status: () =>
         modelStatusOf({ state: 'downloading', doneBytes: 287_000_000 }),
     });
-    render(<ModelStatusLine variant="meeting" />);
+    render(<ModelStatusLine />);
     await settle();
 
     expect(statusText()).toContain('Downloading the speech model, 50% of 547 MB');
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('adds the privacy line and Cancel in Settings', async () => {
-    stubStoryInvoke({
-      transcribe_model_status: () =>
-        modelStatusOf({ state: 'downloading', doneBytes: 287_000_000 }),
-      transcribe_model_cancel: () => modelStatusOf({ revision: 2, state: 'downloading' }),
-    });
-    render(<ModelStatusLine variant="settings" />);
-    await settle();
-
-    expect(statusText()).toContain('The request carries nothing from your calls or notes');
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
-    });
-
-    expect(callsTo('transcribe_model_cancel')).toBe(1);
-  });
-
   it('follows the progress events', async () => {
     stubStoryInvoke({
       transcribe_model_status: () => modelStatusOf({ revision: 1, state: 'downloading' }),
     });
-    render(<ModelStatusLine variant="meeting" />);
+    render(<ModelStatusLine />);
     await settle();
 
     act(() => {
@@ -112,7 +95,7 @@ describe('ModelStatusLine', () => {
         modelStatusOf({ revision: 3, state: 'failed', failure: 'network', message: 'offline' }),
       transcribe_model_retry: () => modelStatusOf({ revision: 4, state: 'downloading' }),
     });
-    render(<ModelStatusLine variant="meeting" />);
+    render(<ModelStatusLine />);
     await settle();
 
     expect(statusText()).toContain('Check your connection');
@@ -132,7 +115,7 @@ describe('ModelStatusLine', () => {
         throw { kind: 'failed', message: 'the download could not start' };
       },
     });
-    render(<ModelStatusLine variant="meeting" />);
+    render(<ModelStatusLine />);
     await settle();
 
     await act(async () => {

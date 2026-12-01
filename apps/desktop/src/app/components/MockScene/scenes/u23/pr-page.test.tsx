@@ -203,7 +203,7 @@ describe('the pull request page scenes', () => {
     await waitFor(() => expect(rowText({ id: 'comments' })).not.toBe(''));
     const boxWords = rowText({ id: 'comments' });
     const line = activity.querySelector('[data-activity="comments"]')?.textContent ?? '';
-    const tab = await findSectionRow(/^Comments/);
+    const tab = await findSectionRow(/^Review/);
 
     expect(/(\d+) threads? needs? you/.exec(boxWords)?.[1]).toBe(
       /(\d+) needs? you/.exec(line)?.[1],
@@ -234,7 +234,7 @@ describe('the pull request page scenes', () => {
     expect(document.querySelector('[data-activity="comments"]')?.textContent ?? '').toContain(
       '1 open',
     );
-    expect((await findSectionRow(/^Comments/)).textContent).toMatch(/Comments1$/);
+    expect((await findSectionRow(/^Review/)).textContent).toMatch(/Review1$/);
   });
 
   it('branch-pr-draft says the draft is not open for review yet', async () => {

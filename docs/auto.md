@@ -12,10 +12,11 @@ under [auto/](auto/) that hold the detail.
 
 ## How the Lead works
 
-Auto is the agent the screens call the Lead. It answers from what it already
-has, sends a Scout when an answer needs the code, and hands the rest of the work
-to agents of the right role, with a model it picks for each. It waits for their
-results, reads them and goes on. It is always on, with no switch to turn it off.
+Auto is the agent the screens call the Lead. It answers questions itself, reads
+and searches the code itself, and hands the work that is long, parallel or
+isolated to agents of the right role, with a model it picks for each. It waits
+for their results, reads them and goes on. It is always on, with no switch to
+turn it off.
 An Auto conversation is a row of the session's one **Runs** entry ("Lead", or
 "Lead · plan X" when it follows a preset). Auto starts agents of the role it
 picks (`AUTO_ROLE_WHEN`), and agents started by hand keep working.
@@ -166,10 +167,25 @@ start deadline: a read that is still out then refuses the turn before anything
 is sent, and its late answer starts nothing. A read that began before a pick was
 saved is dropped (`sessionReads.picks`), so a cleared pick never comes back.
 
-The Lead does not read code. Its prompt (`packages/core/src/auto/prompt.ts`)
-lets it open attached files only, and a question that needs the code goes to a
-Scout, whose report comes back to the Lead. On Claude its one tool is `Read`
-(`read_only_claude_tools` in `providers/cli_args.rs`), which opens the attached
-files ([auto/messages.md](auto/messages.md)). The other reading roles also get
-Grep and Glob. On the other providers the CLI keeps its read-only mode and the
-prompt is what keeps the Lead out of the code.
+The Lead reads and searches the code itself. On Claude its tools are `Read`,
+`Grep` and `Glob`, the same as every reading role (`READ_ONLY_CLAUDE_TOOLS` in
+`providers/cli_args.rs`). It has no shell and never edits. A question, a read or
+a search of the code never starts a Scout. On the other providers the CLI keeps
+its read-only mode.
+
+The size rule in its prompt (`packages/core/src/auto/prompt.ts`) says what goes
+to agents. Long work (many files, or more than about 10 minutes), parallel work
+(two or more independent parts), work that needs its own isolation (a new branch
+or worktree, a history rewrite, a push, a pull request) and work that needs
+another model (a heavy plan, a review of a large diff) is handed over. A small
+change is at most 2 known files, about 30 changed lines, no new file, no
+dependency and no protected file. The Lead hands it to one Implementer with
+`"solo":true` on the child, at every level: no Planner, no Reviewer and no
+Lead turn after it. The flag counts only on the first and only agent of a
+generation, and only on an Implementer. When that agent completes,
+`joinReady` settles it without a results row and `advancePhase` moves the tree
+to `done`, or to `finished` when the Lead closes the work
+(`isSoloFinish`). A failed, blocked or stopped solo agent wakes the Lead as
+usual, and a message from the user after it wakes the Lead too. The plan gate
+for a writer only applies to a writer that reads a plan artifact, so a solo
+Implementer never waits for a plan.

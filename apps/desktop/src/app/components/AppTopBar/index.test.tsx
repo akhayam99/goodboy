@@ -65,7 +65,6 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
         readonly key: string;
         readonly sessions: ReadonlyArray<Session>;
       }>,
-      rollup: { attentionCount: 0, runningCount: 0, todaySpend: 0 },
       attention: noAttention(),
       recorder: noRecorder(),
     },
@@ -74,7 +73,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       setActiveLens: vi.fn(),
       cancelScript: vi.fn(async () => undefined),
       currentWorkspaceId: workspace.id,
-      attentionFromWindows: Object.fromEntries<{ readonly count: number }>([]),
+      monitorSnapshot: null,
       projectScripts: {} as Record<string, ReadonlyArray<never>>,
       projects: [] as ReadonlyArray<never>,
       scriptRuns: {} as Record<string, never>,
@@ -104,7 +103,6 @@ vi.mock('../../../store', () => ({
   useHasUnreadElsewhere: () => false,
   useAttentionElsewhere: () => ({ count: 0, tone: null }),
   useSessions: () => hooks.sessions,
-  useWorkspaceRollup: () => hooks.rollup,
   useStageGroupedSessions: () => hooks.groups,
   useWorkspaceAttention: () => hooks.attention,
   useSessionStageInfo: () => ({ stage: 'attention', reason: 'Needs attention', attention: null }),
@@ -125,8 +123,8 @@ vi.mock('../../../features/notifications/components/NotificationCenter', () => (
   NotificationCenter: () => <span data-testid="notification-center" />,
 }));
 
-vi.mock('../../../features/companion/components/IphoneEntry', () => ({
-  IphoneEntry: () => <span data-testid="iphone-entry" />,
+vi.mock('../../../features/companion/hooks/useCompanionLink', () => ({
+  useCompanionLink: () => ({ isShown: false, link: { state: 'none', phone: null }, fault: null }),
 }));
 
 vi.mock('../../../features/workspace/components/RepoEntry', () => ({
@@ -142,8 +140,6 @@ beforeEach(() => {
   hooks.groups = [];
   hooks.attention = noAttention();
   hooks.recorder = null;
-  store.attentionFromWindows = Object.fromEntries<{ readonly count: number }>([]);
-  hooks.rollup = { attentionCount: 0, runningCount: 0, todaySpend: 1.25 };
   store.setCurrentSession.mockClear();
 });
 
@@ -158,14 +154,7 @@ const ATTENTION_SESSION = {
   goal: 'Review the failing checks',
 } as unknown as Session;
 
-const SPEND_LABEL = 'Spend today. Open Impact';
-
-type BarOverrides = {
-  readonly onOpenSpend?: () => void;
-};
-
-const renderBar = (overrides: BarOverrides = {}) =>
-  render(<AppTopBar onOpenSpend={overrides.onOpenSpend ?? vi.fn()} onOpenScript={vi.fn()} />);
+const renderBar = () => render(<AppTopBar onOpenScript={vi.fn()} />);
 
 const zones = (container: HTMLElement) =>
   Array.from(container.querySelector('[data-tauri-drag-region]')?.children ?? []);
@@ -223,20 +212,18 @@ describe('AppTopBar', () => {
     expect(screen.queryByRole('button', { name: /sidebar \(/ })).toBeNull();
   });
 
-  it('seats Now, Limits, Spend and the bell in that order, with no Impact icon', () => {
+  it('seats Now and the bell on the right, with no limits, spend or iPhone beside them', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
-    hooks.rollup = { attentionCount: 0, runningCount: 1, todaySpend: 5.04 };
     const { container } = renderBar();
     const right = zones(container)[2] as HTMLElement;
     const now = screen.getByRole('button', { name: /running/ });
-    const spend = screen.getByRole('button', { name: SPEND_LABEL });
     const bell = screen.getByTestId('notification-center');
-    const follows = (a: Element, b: Element): boolean =>
-      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-    expect(right.contains(now) && right.contains(spend) && right.contains(bell)).toBe(true);
-    expect(follows(now, spend)).toBe(true);
-    expect(follows(spend, bell)).toBe(true);
+    expect(right.contains(now)).toBe(true);
+    expect(right.lastElementChild).toBe(bell);
+    expect(now.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull();
+    expect(screen.queryByRole('toolbar', { name: 'Provider usage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Impact' })).toBeNull();
   });
 
@@ -250,7 +237,6 @@ describe('AppTopBar', () => {
 
   it('keeps needs you out of the Now chip, which counts only what runs', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
-    hooks.rollup = { attentionCount: 2, runningCount: 1, todaySpend: 5.04 };
     const { container, rerender } = renderBar();
     expect(container.querySelector('[data-now-needs-you]')).toBeNull();
 
@@ -263,25 +249,13 @@ describe('AppTopBar', () => {
       quietReasons: [],
       countedSessions: [ATTENTION_SESSION, ATTENTION_SESSION],
     };
-    rerender(<AppTopBar onOpenSpend={vi.fn()} onOpenScript={vi.fn()} />);
+    rerender(<AppTopBar onOpenScript={vi.fn()} />);
 
     const right = zones(container)[2];
     const now = screen.getByRole('button', { name: '1 session running' });
     expect(right?.contains(now)).toBe(true);
     expect(container.querySelector('[data-now-needs-you]')).toBeNull();
     expect(screen.queryByText(/need you/)).toBeNull();
-  });
-
-  it('puts the iPhone entry between spend and the bell, with no theme switch in the way', () => {
-    renderBar();
-
-    const spend = screen.getByRole('button', { name: 'Spend today. Open Impact' });
-    const iphone = screen.getByTestId('iphone-entry');
-    const bell = screen.getByTestId('notification-center');
-
-    expect(spend.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(spend.nextElementSibling).toBe(iphone);
-    expect(iphone.nextElementSibling).toBe(bell);
   });
 
   it('keeps the brand and a workspace gear out of the bar', () => {
@@ -293,15 +267,16 @@ describe('AppTopBar', () => {
     expect(screen.queryByTestId('update-indicator')).toBeNull();
   });
 
-  it('draws the muted Idle slot in place of the now chip when nothing runs, and keeps spend', () => {
+  it('draws the muted Idle slot in the Now pill when nothing runs, with no spend beside it', () => {
     const { container } = renderBar();
 
     expect(screen.queryByRole('button', { name: /need|running/ })).toBeNull();
     expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
-    expect(screen.getByRole('button', { name: SPEND_LABEL })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Idle' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull();
   });
 
-  it('says no Needs you in the bar, and puts the yellow dot on the Sessions button instead', () => {
+  it('leaves Needs you to the Board badge: no count and no dot on the bar', () => {
     hooks.attention = {
       count: 2,
       quietCount: 0,
@@ -311,51 +286,24 @@ describe('AppTopBar', () => {
       quietReasons: [],
       countedSessions: [ATTENTION_SESSION, ATTENTION_SESSION],
     };
-    store.attentionFromWindows = { [store.currentWorkspaceId]: { count: 2 } };
     const { container } = renderBar();
     const right = zones(container)[2];
     const left = zones(container)[0];
 
     expect(right?.textContent).not.toContain('Needs you');
     expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
-    expect(left?.querySelector('[data-sessions-needs-you]')).not.toBeNull();
+    expect(left?.querySelector('[data-sessions-needs-you]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sessions' }).getAttribute('aria-label')).toBe(
+      'Sessions',
+    );
     screen.getByTestId('notification-center');
   });
 
-  it('hides spend until the first cent today', () => {
-    hooks.rollup = { attentionCount: 0, runningCount: 0, todaySpend: 0 };
-    renderBar();
-
-    expect(screen.queryByRole('button', { name: SPEND_LABEL })).toBeNull();
-  });
-
-  it('opens spend only from the spend figure, never from the now chip', () => {
-    hooks.groups = [
-      { key: 'attention', sessions: [ATTENTION_SESSION] },
-      { key: 'running', sessions: [ATTENTION_SESSION] },
-    ];
-    hooks.rollup = { attentionCount: 1, runningCount: 1, todaySpend: 5.04 };
-    const onOpenSpend = vi.fn();
-    renderBar({ onOpenSpend });
-
-    expect(screen.queryByRole('button', { name: /need you/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '1 session running' }));
-    expect(onOpenSpend).not.toHaveBeenCalled();
-    expect(screen.getByRole('dialog', { name: 'Now' })).toBeDefined();
-    fireEvent.keyDown(window, { key: 'Escape' });
-
-    const spend = screen.getByRole('button', { name: SPEND_LABEL });
-    expect(spend.textContent).toContain('$5.04');
-    fireEvent.click(spend);
-    expect(onOpenSpend).toHaveBeenCalledOnce();
-  });
-
-  it('drops the signal words below chrome-labels, keeping counts and the spend figure', () => {
+  it('drops the signal words below chrome-labels, keeping the count', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
     renderBar();
 
     expect(screen.getByText('running').className).toContain('@min-chrome-labels/topbar:inline');
-    expect(screen.getByText('today').className).toContain('@min-chrome-labels/topbar:inline');
     expect(screen.getByText('1').className).not.toContain('hidden');
   });
 
@@ -421,7 +369,6 @@ describe('AppTopBar', () => {
     const bell = screen.getByTestId('notification-center');
 
     expect(right?.lastElementChild).toBe(bell);
-    expect(right?.contains(screen.getByRole('button', { name: SPEND_LABEL }))).toBe(true);
     expect(screen.queryByRole('button', { name: /report an issue/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /onboarding checklist/i })).toBeNull();
   });

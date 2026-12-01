@@ -45,11 +45,6 @@ const FilesPane = lazyNamed({
   pick: ({ FilesPane }) => FilesPane,
 });
 
-const QuestionsPane = lazyNamed({
-  load: () => import('./QuestionsPane'),
-  pick: ({ QuestionsPane }) => QuestionsPane,
-});
-
 const ContextTab = lazyNamed({
   load: () => import('../../ContextTab'),
   pick: ({ ContextTab }) => ContextTab,
@@ -101,13 +96,6 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
           <SessionOverviewPane session={session} />
         </div>
       </SkeletonSwap>
-    );
-  }
-  if (target === 'questions') {
-    return (
-      <Suspense fallback={<LensSkeleton page="questions" label="Loading questions" />}>
-        <QuestionsPane session={session} />
-      </Suspense>
     );
   }
   if (target === 'activity') {

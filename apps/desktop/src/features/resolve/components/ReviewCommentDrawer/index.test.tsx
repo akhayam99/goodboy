@@ -84,7 +84,7 @@ const mount = async ({ threadId }: MountParams): Promise<void> => {
   await settle();
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 type RowParams = {
   readonly threadId: string;

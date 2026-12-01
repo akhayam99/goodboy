@@ -8,6 +8,7 @@ type RebaseSuggestion = Extract<SessionSuggestion, { readonly kind: 'rebase-proj
 type Params = {
   readonly sessionId: SessionId;
   readonly projects: ReadonlyArray<SuggestionProject>;
+  readonly goneMountIds: ReadonlySet<string>;
 };
 
 type ProjectParams = {
@@ -42,10 +43,17 @@ const stoppedDetailOf = ({ target }: TargetParams): string => {
   return `Rebase stopped, ${conflicts === 1 ? '1 file has' : `${conflicts} files have`} conflicts`;
 };
 
-export const rebaseSuggestionOf = ({ sessionId, projects }: Params): RebaseSuggestion | null => {
+export const rebaseSuggestionOf = ({
+  sessionId,
+  projects,
+  goneMountIds,
+}: Params): RebaseSuggestion | null => {
   const targets: RebaseSuggestionTarget[] = [];
   const targetIds = new Set<string>();
   for (const project of projects) {
+    if (goneMountIds.has(project.mountId)) {
+      continue;
+    }
     const isProjectStopped = project.rebaseStop != null;
     const behind = project.mainDistance ?? 0;
     if (!isProjectStopped && (behind <= 0 || isRebaseConsumed({ project }))) {

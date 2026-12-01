@@ -93,7 +93,7 @@ describe('the delegate command', () => {
     });
     expect(rows[0]?.target).toMatchObject({ mountSource: 'primary' });
     const kickoff = String(rows[1]?.request['kickoff']);
-    expect(kickoff).toContain('You were started by Auto and report back to Auto.');
+    expect(kickoff).toContain('The Lead started you and reads your report.');
     expect(kickoff).toContain(`<<step-done id="${rows[1]?.childAgentId}">>`);
     expect(kickoff).toContain('add the export to ledger-core');
     const tree = await getAutoTree({ db: state.world.db, treeId: WORLD_TREE });
@@ -418,7 +418,7 @@ describe('the delegate command', () => {
     expect(refused.error).not.toContain('yarn install`');
   });
 
-  it('names the field to drop when facts, publish or forQuestion go to a role that cannot take them', async () => {
+  it('starts a child that names facts without being a scout, and drops them', async () => {
     const state = await setup();
     const facts = await run(
       state,
@@ -433,10 +433,11 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(facts).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(facts.error).toContain(
-      '"facts" is for a scout: Goodboy reads the branch facts into a scout\'s brief. Drop "facts" from this reviewer child, or send it to a scout. Nothing was started',
-    );
+    expect(facts).toMatchObject({ isOk: true });
+  });
+
+  it('names the field to drop when publish or forQuestion go to a role that cannot take them', async () => {
+    const state = await setup();
     const publish = await run(
       state,
       delegateCommand(

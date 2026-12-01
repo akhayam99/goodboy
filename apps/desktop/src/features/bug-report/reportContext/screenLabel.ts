@@ -11,7 +11,7 @@ const LENS_LABELS: Readonly<Record<string, string>> = {
   questions: 'Questions',
   agents: 'Agents',
   workflows: 'Runs',
-  review: NAMES.comments,
+  review: NAMES.review,
   branch: NAMES.branch,
   artifacts: 'Artifacts',
   scripts: 'Scripts',

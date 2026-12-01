@@ -41,4 +41,15 @@ describe('impactOverlayFromEvent', () => {
       { kind: 'impact', scope: { kind: 'agents' } },
     ]);
   });
+
+  it('sends the retired Shipped and Flow tabs to Overview', () => {
+    const retired = ['shipped', 'flow'].map(
+      (kind) => new CustomEvent(IMPACT_STUDIO_EVENT, { detail: { scope: { kind } } }),
+    );
+
+    expect(retired.map((event) => impactOverlayFromEvent(event))).toEqual([
+      { kind: 'impact', scope: { kind: 'overview' } },
+      { kind: 'impact', scope: { kind: 'overview' } },
+    ]);
+  });
 });

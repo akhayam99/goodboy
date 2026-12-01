@@ -86,7 +86,7 @@ export const LevelsScene = ({ config }: Props) => {
   const currentSessionId = place === 'board' ? null : seed.session.id;
   return (
     <div data-shot className="flex h-screen min-h-0 flex-col bg-backdrop">
-      <AppTopBar onOpenSpend={noop} onOpenScript={noop} />
+      <AppTopBar onOpenScript={noop} />
       <div className="flex min-h-0 flex-1 bg-background">
         <ShellLeft
           arrangement={ARRANGEMENT}

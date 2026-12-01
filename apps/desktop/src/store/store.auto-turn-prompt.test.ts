@@ -121,7 +121,7 @@ describe('the system prompt of an Auto turn', () => {
     for (const isServing of [true, false]) {
       const prompt = await systemPromptOfTurn({ agentId: AUTO_AGENT_ID, isServing });
 
-      expect(prompt).toContain('You are Auto');
+      expect(prompt).toContain('You are the Lead');
       expect(prompt).toContain('<<auto>>');
       expect(prompt).not.toContain('query agent');
       expect(prompt).not.toContain('Application Support');
@@ -144,7 +144,7 @@ describe('the system prompt of an Auto turn', () => {
   it('leaves the prompt of another kind unchanged', async () => {
     const prompt = await systemPromptOfTurn({ agentId: PLAIN_AGENT_ID, isServing: true });
 
-    expect(prompt).not.toContain('You are Auto');
+    expect(prompt).not.toContain('You are the Lead');
     expect(prompt).not.toContain('<<auto>>');
   });
 });

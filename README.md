@@ -44,7 +44,7 @@ Issues, pull requests, Sentry errors and Slack threads from your tools sit in on
 
 ### The Lead
 
-A **Lead** plans the run, hands each part to a helper agent and asks you only what your permission rows say. Each helper runs on the provider and model that fit its job, and you can read why the Lead chose it.
+A **Lead** reads the code, sizes the work and hands each part to a helper agent. A small change goes to one agent, with no plan or review. Each helper runs on the provider and model that fit its job, and its page lists the candidates it weighed. The Lead asks you only what your permission rows say.
 
 [Docs →](./docs/features/agents.md#lead)
 
@@ -53,7 +53,7 @@ A **Lead** plans the run, hands each part to a helper agent and asks you only wh
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-lead-dark.webp">
-  <img src="./docs/readme/readme-lead-light.webp" alt="The Lead keeps out of the code and sends a planner first, then a build of two agents: the implementer done, the tester running" width="100%">
+  <img src="./docs/readme/readme-lead-light.webp" alt="The Lead sends a planner first, then a build of two agents: the implementer done, the tester running" width="100%">
 </picture>
 
 </td>
@@ -184,18 +184,18 @@ Open your dev server, a port or a link beside the session. Press **⌘⇧C** and
 <tr>
 <td width="44%" valign="middle">
 
-### Monitoring
+### Ports
 
-**Monitor** shows which ports are taken and by whom. It lists the agents Goodboy runs, your workspace servers and everything else listening on this Mac, with CPU and memory.
+**Ports** shows which ports are taken and by whom. It lists the agents Goodboy runs, your workspace servers and everything else listening on this Mac, with CPU and memory.
 
-[Docs →](./docs/features/workspace.md#monitoring)
+[Docs →](./docs/features/workspace.md#ports)
 
 </td>
 <td width="56%">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-ports-dark.webp">
-  <img src="./docs/readme/readme-ports-light.webp" alt="Monitoring: two agents run by Goodboy, the web server on port 5005 from the workspace, and what else listens on this Mac" width="100%">
+  <img src="./docs/readme/readme-ports-light.webp" alt="Ports: two agents run by Goodboy, the web server on port 5005 from the workspace, and what else listens on this Mac" width="100%">
 </picture>
 
 </td>

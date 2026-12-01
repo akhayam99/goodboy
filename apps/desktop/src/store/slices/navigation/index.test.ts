@@ -773,7 +773,7 @@ describe('navigation slice', () => {
     expect(store.getState().drawer).toEqual(ask);
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
     expect(store.getState().drawer).toEqual(ask);
-    store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'questions' }) });
+    store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'context' }) });
     expect(store.getState().drawer).toEqual(ask);
   });
 

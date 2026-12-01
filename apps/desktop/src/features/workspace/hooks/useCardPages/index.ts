@@ -12,7 +12,7 @@ export type CardPages = {
   readonly facts: PageCountFacts;
 };
 
-const PAGES = pagesOf({ hasOpenQuestions: true });
+const PAGES = pagesOf();
 
 export const useCardPages = ({ session }: Params): CardPages => {
   const facts = usePageCountFacts({ session });

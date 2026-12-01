@@ -135,6 +135,9 @@ const foldOfRemovedLens = ({ lens, sessionId }: LensFoldParams): LensFold | null
   if (section !== null) {
     return { lens: 'context', pane: null, rows: { [PLACE_ROWS.contextSection]: section } };
   }
+  if (lens === 'questions') {
+    return { lens: null, pane: null, rows: NO_ROWS };
+  }
   if (lens === 'explore') {
     return { lens: 'files', pane: null, rows: ALL_FILES };
   }

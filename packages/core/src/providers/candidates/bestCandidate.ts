@@ -35,12 +35,20 @@ type KeyParams = {
 
 const sortKey = ({ row, list, batch }: KeyParams): ReadonlyArray<number> => {
   const band = roomBand({ room: row.room });
-  const lighter = row.isLighter ? 1 : 0;
   if (list.rule === 'order') {
-    return [band >= 2 ? 1 : 0, row.order, lighter];
+    return [band >= 2 ? 1 : 0, row.order];
   }
   const batchLoad = batch.filter((provider) => provider === row.provider).length;
-  return [band, row.load + batchLoad, row.order, lighter];
+  return [band, row.load + batchLoad, row.order];
+};
+
+type RungParams = {
+  readonly valid: ReadonlyArray<Candidate>;
+};
+
+const atAskedRung = ({ valid }: RungParams): ReadonlyArray<Candidate> => {
+  const asked = valid.filter((row) => !row.isLighter);
+  return asked.length > 0 ? asked : valid;
 };
 
 type CompareParams = {
@@ -68,7 +76,7 @@ export const bestCandidate = ({ list, batch = [] }: Params): Candidate | null =>
   if (list.isPinned) {
     return valid[0] ?? null;
   }
-  const ranked = valid
+  const ranked = atAskedRung({ valid })
     .map((row) => ({ row, key: sortKey({ row, list, batch }) }))
     .sort((left, right) => compareKeys({ left: left.key, right: right.key }));
   return ranked[0]?.row ?? null;

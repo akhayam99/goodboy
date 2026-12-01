@@ -1,4 +1,4 @@
-import { AUTO_RETURNS_WINDOW_MS, AUTO_TREE_LIMITS } from '@goodboy/core/auto';
+import { AUTO_RETURNS_WINDOW_MS, AUTO_TREE_LIMITS, isSoloFinish } from '@goodboy/core/auto';
 import {
   AUTO_OWNER_GUARD_SQL,
   autoOwnerGuardParams,
@@ -97,6 +97,7 @@ type BatchStatementsParams = {
   readonly tree: AutoTree;
   readonly batchId: string;
   readonly members: ReadonlyArray<Member>;
+  readonly isSilent?: boolean;
 };
 
 const batchStatements = ({
@@ -104,6 +105,7 @@ const batchStatements = ({
   tree,
   batchId,
   members,
+  isSilent = false,
 }: BatchStatementsParams): ReadonlyArray<Statement> => {
   const nowMs = ctx.now();
   const statements: Statement[] = [
@@ -140,6 +142,9 @@ const batchStatements = ({
         abortCode: `${ABORT_SETTLE}:${member.delegation.id}`,
       }),
     );
+  }
+  if (isSilent) {
+    return statements;
   }
   statements.push(
     insertAutoOutboxStatement({
@@ -276,6 +281,9 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
   ).length;
   const joined: string[] = [];
   for (const [batchId, batch] of batches) {
+    if (isSoloFinish({ delegations: all, generation: tree.generation })) {
+      continue;
+    }
     const existing = await getAutoOutboxByJoinKey({
       db: ctx.db,
       treeId,
@@ -328,8 +336,21 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
     ) {
       continue;
     }
+    const soloMember = rest.length === 1 ? rest[0] : undefined;
     const outcome = await ctx.db.transaction({
-      statements: batchStatements({ ctx, tree, batchId, members: rest }),
+      statements: batchStatements({
+        ctx,
+        tree,
+        batchId,
+        members: rest,
+        isSilent:
+          soloMember !== undefined &&
+          isSoloFinish({
+            delegations: all,
+            generation: tree.generation,
+            outcome: soloMember.latest?.outcome ?? soloMember.delegation.outcome,
+          }),
+      }),
     });
     if (outcome.status === 'committed') {
       joined.push(batchId);

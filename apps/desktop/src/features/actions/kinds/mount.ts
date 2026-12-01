@@ -145,7 +145,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.openReview',
-    label: `Open ${NAMES.comments}`,
+    label: `Open ${NAMES.review}`,
     shortLabel: ({ facts }) => `${facts.comments} to resolve`,
     icon: CONCEPT_ICONS.review,
     group: 'open',

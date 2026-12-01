@@ -129,7 +129,7 @@ describe('Home tips', () => {
 
     storySpies.getSetting.mockResolvedValue('1');
     mount();
-    await screen.findByRole('button', { name: 'Hide Spend' });
+    await screen.findByRole('button', { name: 'Hide Tasks' });
     expect(tipBar()).toBeNull();
   });
 

@@ -75,6 +75,7 @@ type DelegationParams = {
   readonly baseRevision?: number | null;
   readonly routing?: Readonly<Record<string, unknown>>;
   readonly alternatives?: ReadonlyArray<Readonly<{ label: string; role: string }>>;
+  readonly replaces?: string | null;
 };
 
 export const aDelegation = ({
@@ -92,6 +93,7 @@ export const aDelegation = ({
   baseRevision = null,
   routing = {},
   alternatives = [],
+  replaces = null,
 }: DelegationParams): AutoDelegation => ({
   id: brandId<AutoDelegationId>({ value: `delegation-${key}` }),
   treeId: FIXTURE_TREE,
@@ -107,6 +109,7 @@ export const aDelegation = ({
     task: `work for ${key}`,
     reason,
     ...(alternatives.length === 0 ? {} : { alternatives }),
+    ...(replaces === null ? {} : { replaces }),
   },
   target: { mountName: 'payments-api' },
   routing: { provider: 'anthropic', model, effort, reason: 'chosen for the role', ...routing },

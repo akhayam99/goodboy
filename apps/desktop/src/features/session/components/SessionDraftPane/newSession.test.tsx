@@ -357,7 +357,7 @@ describe('New session page', () => {
   it('keeps the Limit chip under Auto picks, and drops it once the route is an agent', async () => {
     await openPage();
 
-    screen.getByRole('button', { name: 'Limit: none' });
+    screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
 
     typeGoal('@Scout list every page that uses the old layout');
     await settle();

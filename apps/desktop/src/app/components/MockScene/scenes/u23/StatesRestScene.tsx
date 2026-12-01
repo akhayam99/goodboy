@@ -7,6 +7,7 @@ import { OverviewPanel } from '../../../../../features/impact/components/ImpactS
 import { TerminalStudio } from '../../../../../features/terminal/components/TerminalStudio';
 import { RecentDecisions } from '../../../../../features/permissions/components/PermissionsSettings/RecentDecisions';
 import { HistoryStage } from '../brand/HistoryStage';
+import { overviewMetricsOf } from '../features/ImpactOverviewScene';
 import { CTX_PAYMENTS_MOUNT_ID, CTX_SESSION_ID, seedContextBase } from '../brand/contextBase';
 import { SESSION_ID, WORKSPACE_ID, seedResolveScene, EXPANDED_THREAD_ID } from '../resolveSeed';
 
@@ -100,13 +101,7 @@ export const StatesRestScene = ({ kind }: Props) => {
         <OverviewPanel
           frame={{ title: 'Impact', meta: null, actions: null, toolbar: null, tabs: null }}
           requestNoun="pull requests"
-          overview={{ data: null, error: null }}
-          pullRequests={{ data: null, error: null }}
-          reviews={{ data: null, error: null }}
-          isLoading
-          onRetryOverview={NOOP}
-          onRetryShipped={NOOP}
-          onSelectTab={NOOP}
+          metrics={overviewMetricsOf({ overview: null, isLoading: true })}
           onOpenSession={NOOP}
           onStartSession={NOOP}
         />

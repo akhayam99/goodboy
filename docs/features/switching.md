@@ -8,7 +8,7 @@ Sessions in the top bar opens the list of the workspace's sessions, from any scr
 
 The list is a search field, then the sessions in groups: **Pinned** first, then **Needs you**, **Running**, **In review** and **Building**.
 
-- A row that needs you carries a yellow dot, a running row a blue one, and a broken row keeps its red mark. **Sessions** itself carries the yellow dot while any session needs you.
+- A row that needs you carries a yellow dot, a running row a blue one, and a broken row keeps its red mark. **Sessions** itself carries no dot: the number on **Board** is the one place that counts what needs you.
 - A row counts what waits on you in that session.
 - A session with an agent at work says what it does in place of its project, the same line as its Board card.
 
@@ -32,11 +32,11 @@ Type to narrow by title or project, move with the arrows and press **Enter** to 
 
 Keep the sessions you return to at the top of the list. The pin on a row of the Sessions list, or **Pin session** in the session's action menu, moves it to a **Pinned** group that ignores sort and filters, and **Unpin session** puts it back. Pinned sessions keep their order on the Board.
 
-### Now chip
+### Now pill
 
-Know what runs from any screen. The chip in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. It never says what needs you: **Sessions** at the top left carries a yellow dot for that.
+Know what runs from any screen. The pill in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. Beside the count it shows the limit closest to its cap, such as **Codex** at 93%. It never says what needs you: the number on **Board** is for that.
 
-A click opens a list where each row jumps to its session and says what its agent is doing, the same line as its Board card.
+A click opens a list. Each running row jumps to its session and says what its agent is doing, the same line as its Board card. Below it come the usage of each provider, the ports in use and your iPhone. A usage row opens that provider's page in **Accounts**, the ports row opens **Ports**, and the iPhone row opens its settings. What today's spend costs is not here: it lives in **Impact**.
 
 #### Sessions that need you
 
@@ -74,7 +74,7 @@ Catch up in one place. Everything Goodboy has to tell you, from a pull request o
 
 #### Open the item
 
-The bell, the toast and the Notifications page open the same place, and the button names it: Open agent, Open Questions, Open Comments, Open Changes, Open Checks, Open run, Open the Lead, Open branch, Open pull request (Open merge request on GitLab) or Open session. It opens the notification's own workspace first, in the window that shows it.
+The bell, the toast and the Notifications page open the same place, and the button names it: Open agent, Open Questions, Open Review, Open Changes, Open Checks, Open run, Open the Lead, Open branch, Open pull request (Open merge request on GitLab) or Open session. It opens the notification's own workspace first, in the window that shows it.
 
 #### When something fails
 

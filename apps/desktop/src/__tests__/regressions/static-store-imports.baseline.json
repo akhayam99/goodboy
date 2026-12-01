@@ -51,7 +51,6 @@
   "apps/desktop/src/features/chat/components/CliTooOldNotice/index.test.tsx": 1,
   "apps/desktop/src/features/chat/components/HandoffBlock/index.test.tsx": 1,
   "apps/desktop/src/features/chat/components/HandoffChip/AutoHandoffChip.test.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoDeliveryResults.test.tsx": 1,
   "apps/desktop/src/features/history/JobBanner/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/github/GithubFormBody.rejection.test.tsx": 1,
   "apps/desktop/src/features/integrations/github/GithubFormBody.test.tsx": 1,

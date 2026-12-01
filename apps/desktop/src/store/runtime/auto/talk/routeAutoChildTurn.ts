@@ -46,9 +46,9 @@ const CONTINUED: SendTurnResult = { blockedOverBudget: false };
 const DROPPED: SendTurnResult = { blockedOverBudget: false, isAlreadySent: true };
 
 const WORKING_MESSAGE =
-  'This agent is still working for Auto. Your message waits: send it again when its turn ends.';
+  'This agent is still working for the Lead. Your message waits: send it again when its turn ends.';
 
-const LOST_MESSAGE = 'Goodboy could not reach Auto to continue this agent. Send it again.';
+const LOST_MESSAGE = 'The Lead could not be reached to continue this agent. Send it again.';
 
 type RestoreRetryParams = {
   readonly get: () => ChildTurnState;

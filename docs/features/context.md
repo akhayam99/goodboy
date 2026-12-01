@@ -30,7 +30,7 @@ The Summary card has two groups:
 - **Next**: numbered steps, the first one leading.
 - **Learned**: facts.
 
-Each group shows three and opens the rest with **Show all**. A long path is shortened in the middle, with the full path on hover. Open questions have their own **Questions** tab. Copied context and agent prompts keep the complete summary.
+Each group shows three and opens the rest with **Show all**. A long path is shortened in the middle, with the full path on hover. Open questions wait under **Needs you** on the Overview. Copied context and agent prompts keep the complete summary.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-dark.webp">

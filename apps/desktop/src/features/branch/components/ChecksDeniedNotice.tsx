@@ -36,7 +36,7 @@ export const ChecksDeniedNotice = ({
         actions={
           <>
             <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-              Open GitLab in {NAMES.connections}
+              Open GitLab in {NAMES.accounts}
             </Button>
             <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
               Check again
@@ -57,7 +57,7 @@ export const ChecksDeniedNotice = ({
         actions={
           <>
             <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-              Open {label} in {NAMES.connections}
+              Open {label} in {NAMES.accounts}
             </Button>
             <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
               Check again
@@ -78,7 +78,7 @@ export const ChecksDeniedNotice = ({
         <>
           {isTokenBound ? (
             <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-              Open GitHub in {NAMES.connections}
+              Open GitHub in {NAMES.accounts}
             </Button>
           ) : null}
           <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>

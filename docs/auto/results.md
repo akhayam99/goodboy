@@ -105,9 +105,12 @@ A push that slipped through is seen, not stopped.
 
 ## The outcome line
 
-Every message that ends an Auto turn or a child's work starts with one
-`<<outcome>>text<</outcome>>`, at most `OUTCOME_MAX_CHARS` (100). The Auto prompt
-asks for it (`READING_ORDER_RULE`) and every kickoff too (`OUTCOME_EXPECTED_NOTE`).
+Every message that ends a child's work starts with one
+`<<outcome>>text<</outcome>>`, at most `OUTCOME_MAX_CHARS` (100); every kickoff
+asks for it (`OUTCOME_EXPECTED_NOTE`). The Lead writes one only to answer a
+question about the state of the work. A turn of the Lead that only decides is one
+line of at most 120 characters, a turn that answers the user at most 5 lines
+(`READING_ORDER_RULE`).
 `core/auto/outcome.ts` owns it: `parseOutcomeLine` takes the last block,
 `stripOutcomeLine` removes the blocks from the prose, `outcomeLineOf` decides the
 line shown.

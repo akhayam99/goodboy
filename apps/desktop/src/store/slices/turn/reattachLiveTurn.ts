@@ -23,11 +23,10 @@ import {
 } from './turnHelpers';
 import { selectWritableMounts } from '../project-mounts/selectors';
 import { flushTurnEvents } from '../transcripts/buffer';
-import { collectTouchedMounts } from './collectTouchedMounts';
+import { touchedMountIds } from './touchedMountIds';
 import { completeResolvedAgent } from './completeResolvedAgent';
 import { recordTurnSpan } from './recordTurnSpan';
 import { recordUsageTelemetry } from './recordUsageTelemetry';
-import { snapshotMountChanges } from './snapshotMountChanges';
 import { copilotTurnUsage } from './copilotTurnUsage';
 import { markTurnActive, markTurnSettled } from './turnSettled';
 import { turnSpanEndReason } from './turnSpanEndReason';
@@ -90,18 +89,12 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
       agentId,
       state: turnReducer(idle, { kind: 'send', runId, at: now() }),
     });
-    const writableMounts = selectWritableMounts({ state: get(), sessionId }).filter(
-      isTurnWritableMount,
-    );
-    return {
-      mounts: writableMounts,
-      before: snapshotMountChanges({ mounts: writableMounts, projects: get().projects }),
-    };
+    return selectWritableMounts({ state: get(), sessionId }).filter(isTurnWritableMount);
   })().catch((error: unknown) => {
     markTurnSettled({ agentId });
     throw error;
   });
-  const { mounts, before: mountChangesBefore } = prepared;
+  const mounts = prepared;
   const editedPaths = new Set<string>();
   let assistantText = '';
   let receivedProviderError = false;
@@ -152,15 +145,10 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
   }
   try {
     const wasCancelled = cancelledRunIds.delete(runId);
-    const touchedMountIds = await collectTouchedMounts({
-      get,
-      sessionId,
-      agentId,
+    const touchedMounts = touchedMountIds({
       mounts,
       workingDir: owner.workingDir,
       editedPaths: Array.from(editedPaths),
-      before: mountChangesBefore,
-      startedAt: owner.startedAt,
     });
     await recordTurnSpan({
       get,
@@ -177,7 +165,7 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
         startedAt: owner.startedAt,
         endedAt: now(),
         endReason: failure === null ? turnSpanEndReason({ wasCancelled, assistantText }) : 'failed',
-        touchedMountIds,
+        touchedMountIds: touchedMounts,
       },
     });
     if (failure !== null) {

@@ -12,8 +12,23 @@ const isWindowRefusal = (reason) => {
   return isCommandName(name) && name.indexOf('.') !== -1;
 };
 
-const isHostRefusal = (reason) =>
-  typeof reason === 'string' && (isAclRefusal(reason) || isWindowRefusal(reason));
+const refusedCommandOf = (reason) => {
+  if (typeof reason !== 'string') {
+    return '';
+  }
+  if (isAclRefusal(reason)) {
+    return reason.slice(ACL_HEAD.length, -ACL_TAIL.length);
+  }
+  return isWindowRefusal(reason) ? reason.slice(0, reason.indexOf(WINDOW_MARK)) : '';
+};
+
+const isHostRefusal = (reason) => {
+  const command = refusedCommandOf(reason);
+  return (
+    command.indexOf(NOTIFICATION_ACL_PREFIX) === 0 ||
+    command.indexOf(NOTIFICATION_WINDOW_PREFIX) === 0
+  );
+};
 
 const isElement = (target) =>
   target != null && target !== window && typeof target.nodeName === 'string';

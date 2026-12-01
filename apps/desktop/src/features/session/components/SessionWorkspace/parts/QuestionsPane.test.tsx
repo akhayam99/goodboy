@@ -225,21 +225,32 @@ afterEach(() => {
 });
 
 describe('QuestionsPane', () => {
-  it('shows a skeleton until the questions load', () => {
+  it('draws nothing until the questions load, so the Activity log keeps its own skeleton', () => {
     setup({ loaded: false });
-    screen.getByRole('status', { name: 'Loading questions' });
+    expect(screen.queryByRole('status', { name: 'Loading questions' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Questions' })).toBeNull();
   });
 
-  it('shows the shared empty state only when nothing was ever asked', () => {
+  it('draws no section on the Activity when nothing was ever asked', () => {
     setup({ open: [] });
-    screen.getByRole('heading', { level: 2, name: 'No questions yet' });
-    screen.getByText("Agents bring you the choices they can't make.");
+    expect(screen.queryByRole('region', { name: 'Questions' })).toBeNull();
+    expect(screen.queryByText('No questions yet')).toBeNull();
+  });
+
+  it('shows the answered questions in the Activity as a section of its own', () => {
+    setup({ open: [], answered: [ANSWERED_A1] });
+    const section = screen.getByRole('region', { name: 'Questions' });
+    expect(within(section).getAllByRole('heading', { level: 2 })).toHaveLength(2);
+    expect(section.hasAttribute('data-activity-questions')).toBe(true);
+    expect(within(section).getByRole('status').textContent).toBe(
+      'Nothing waits for you. 1 answered.',
+    );
   });
 
   it('lists Needs you then Answered on one grid, each counted from one', () => {
     setup({ answered: [ANSWERED_A1] });
     const headings = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
-    expect(headings).toEqual(['Needs you', 'Answered']);
+    expect(headings).toEqual(['Questions', 'Needs you', 'Answered']);
     expect(
       Array.from(document.querySelectorAll('[data-list-grid-count]')).map(
         (node) => node.textContent,
@@ -259,7 +270,7 @@ describe('QuestionsPane', () => {
     expect(screen.queryByText('No questions yet')).toBeNull();
     expect(screen.getByRole('status').textContent).toBe('Nothing waits for you. 2 answered.');
     expect(screen.queryByTestId('questions-filter-all')).toBeNull();
-    expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe('Answered');
+    expect(screen.getAllByRole('heading', { level: 2 })[1]?.textContent).toBe('Answered');
     expect(document.querySelector('[data-list-grid-count]')?.textContent).toBe('2');
     expect(within(group('Answered')).queryAllByRole('button')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Show' }));
@@ -443,7 +454,6 @@ describe('QuestionsPane', () => {
         name: 'Keep the old dispatch path?, An agent is answering · Reviewer',
       }),
     ).toBeDefined();
-    expect(screen.getByTestId('pane-shell').getAttribute('data-meta')).toBeNull();
   });
 });
 

@@ -96,7 +96,7 @@ Flow rules, in this order of precedence:
 
 Roles are limited to: ${ORCHESTRATOR_ROLE_VOCABULARY}. Use docs only for repository documentation, never for reports. Fixing review findings is implementer work.
 
-${roleNeedsSection({ driver: 'orchestrator' })}
+${roleNeedsSection()}
 
 For a next step, promptPrefix is the instruction the step agent starts from and expectedOutput tells the post-step summarizer exactly what to extract.
 

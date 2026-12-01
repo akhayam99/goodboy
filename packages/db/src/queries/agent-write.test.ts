@@ -535,6 +535,29 @@ describe('agent writes', () => {
       expect((await getAgentById(db, id))?.mountId).toBe('mount-refactor');
     });
 
+    it('writes the branch with the mount once and keeps it after the mount moves to another branch', async () => {
+      const id = await seedAgent('a1', 'pending');
+      await db.execute(
+        `INSERT INTO session_worktrees (id, session_id, worktree_path, branch, created_at)
+         VALUES ('mount-retry', ?, '/tmp/mount-retry', 'feat/retry', 1)`,
+        [sessionId],
+      );
+
+      await recordAgentStatus(db, id, {
+        status: 'running',
+        mountId: brandId<MountId>({ value: 'mount-retry' }),
+      });
+      await db.execute(
+        "UPDATE session_worktrees SET branch = 'feat/ledger-v2' WHERE id = 'mount-retry'",
+      );
+      await recordAgentStatus(db, id, {
+        status: 'running',
+        mountId: brandId<MountId>({ value: 'mount-retry' }),
+      });
+
+      expect((await getAgentById(db, id))?.branch).toBe('feat/retry');
+    });
+
     it('refuses an agent that does not exist', async () => {
       await expect(
         recordAgentStatus(db, 'missing' as AgentId, { status: 'running' }),

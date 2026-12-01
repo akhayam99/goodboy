@@ -54,27 +54,6 @@ describe('delegationCardOf', () => {
     expect(card.reason).toContain('idempotency');
   });
 
-  it('says why Auto kept the implementer over a narrower role, and nothing when it did not', () => {
-    const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
-    const kept = delegationCardOf({
-      delegation: {
-        ...delegation,
-        request: {
-          ...delegation.request,
-          roleFit: 'tester',
-          roleReason: 'The cap needs a code change first.',
-        },
-      },
-      childAgent: null,
-    });
-
-    expect(kept.roleKept).toEqual({
-      fitLabel: 'Tester',
-      reason: 'The cap needs a code change first.',
-    });
-    expect(delegationCardOf({ delegation, childAgent: null }).roleKept).toBeNull();
-  });
-
   it('names the model and the effort of a child, never its routing id', () => {
     const named = delegationCardOf({
       delegation: aDelegation({
@@ -378,37 +357,6 @@ describe('delegationCardOf', () => {
     });
 
     expect(card.result).toBeNull();
-  });
-
-  it('says when the app changed the model The Lead asked for', () => {
-    const adjusted = delegationCardOf({
-      delegation: aDelegation({
-        key: 'x',
-        role: 'scout',
-        state: 'running',
-        model: 'sonnet-5.5',
-        routing: {
-          proposal: 'adjusted',
-          reason: 'not in the role set',
-          requested: { provider: 'anthropic', model: 'opus-5.5' },
-        },
-      }),
-      childAgent: null,
-    });
-    const kept = delegationCardOf({
-      delegation: aDelegation({
-        key: 'y',
-        role: 'scout',
-        state: 'running',
-        routing: { proposal: 'kept' },
-      }),
-      childAgent: null,
-    });
-
-    expect(adjusted.routingNote).toBe(
-      'The Lead asked for Opus 5.5, used Sonnet 5.5: not in the role set',
-    );
-    expect(kept.routingNote).toBeNull();
   });
 
   it("carries the Lead's pick with its why and the step size, and nothing new for an older row", () => {

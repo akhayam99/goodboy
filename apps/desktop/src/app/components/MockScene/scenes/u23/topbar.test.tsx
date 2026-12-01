@@ -64,27 +64,24 @@ describe('the u23 top bar scenes', () => {
     expect(Object.keys(U23_TOPBAR_SCENES).sort()).toEqual([...SCENE_IDS].sort());
   });
 
-  it('draws Now, Limits, Spend and the bell, no needs you segment, no theme switch and no Impact icon', async () => {
+  it('draws the Now pill and the bell, no limits, no spend, no needs you segment, no theme switch and no Impact icon', async () => {
     await renderScene('topbar-states');
 
     const bar = document.querySelector('[data-top-bar]') as HTMLElement;
     expect(bar.querySelector('[data-now-needs-you]')).toBeNull();
-    expect(within(bar).getByRole('toolbar', { name: 'Provider usage' })).toBeDefined();
-    expect(within(bar).getByRole('button', { name: 'Spend today. Open Impact' })).toBeDefined();
+    expect(bar.querySelector('[data-now-limit]')).not.toBeNull();
+    expect(within(bar).queryByRole('toolbar', { name: 'Provider usage' })).toBeNull();
+    expect(within(bar).queryByRole('button', { name: /^Spend today/ })).toBeNull();
     expect(within(bar).queryByRole('button', { name: 'Impact' })).toBeNull();
     expect(within(bar).queryByRole('button', { name: /theme/i })).toBeNull();
     expect(within(bar).getByRole('button', { name: /^Search or run \(/ })).toBeDefined();
   });
 
-  it('shows the Limits overflow as +N with the hidden provider marks', async () => {
+  it('shows one limit in the Now pill however many providers report, with no +N', async () => {
     await renderScene('topbar-limits-overflow');
 
-    const overflow = screen.getAllByRole('button', { name: /more providers?$/ });
-    expect(overflow.length).toBeGreaterThan(0);
-    for (const chip of overflow) {
-      expect(chip.textContent).toMatch(/^\+\d+ providers?$/);
-      expect(chip.querySelectorAll('[data-limits-mark]').length).toBeGreaterThan(0);
-    }
+    expect(document.querySelectorAll('[data-now-limit]')).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: /more providers?$/ })).toEqual([]);
   });
 
   it.each(['palette-stable-height', 'palette-stable-height-typing'])(

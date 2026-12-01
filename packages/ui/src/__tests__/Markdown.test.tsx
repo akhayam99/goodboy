@@ -512,7 +512,7 @@ describe('Markdown preview variant', () => {
   it('tightens list spacing', () => {
     const { container } = render(<Markdown variant="preview" text={'- one\n- two'} />);
     expect(container.querySelector('ul')?.className).toContain('gap-0.5');
-    expect(container.querySelector('ul')?.className).toContain('pl-4');
+    expect(container.querySelector('ul')?.className).toContain('pl-5');
   });
 });
 

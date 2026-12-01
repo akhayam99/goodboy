@@ -15,8 +15,6 @@ const SECONDARY_PAGE_FILES: ReadonlyArray<string> = [
   'features/monitoring/components/MonitoringStudio/MonitoringPage.tsx',
   'features/notifications/components/NotificationsStudio/index.tsx',
   'features/impact/components/ImpactStudio/OverviewPanel.tsx',
-  'features/impact/components/ImpactStudio/ShippedPanel.tsx',
-  'features/impact/components/ImpactStudio/FlowPanel.tsx',
   'features/impact/components/ImpactStudio/SpendPanel.tsx',
 ];
 

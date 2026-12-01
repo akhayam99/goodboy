@@ -49,7 +49,7 @@ picked.
 Every spend number on screen comes from `spendFigures`
 (`features/budget/spendFigures.ts`), and each names its window: Impact its range
 (7 days, 30 days or all time), the provider page this local calendar month (with
-the limit, what is left and the reset date), the top bar chip today. A
+the limit, what is left and the reset date), the Home Spend card today. A
 provider, session or model row sums its own records through `totalUsd` in the
 same file. The overview empty state says in one line what fills it, whatever
 was spent today.
@@ -67,7 +67,7 @@ exceeds this month.
 ## What Impact keeps
 
 Work done in a session stays counted after it leaves the board, in Impact, the
-Spend tab and the top bar spend chip.
+Spend tab and the Home Spend card.
 
 | How it goes away                      | What happens to its rows                                                                          | What Impact keeps                                     |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |

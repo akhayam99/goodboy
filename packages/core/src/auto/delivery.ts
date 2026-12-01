@@ -1,7 +1,11 @@
 import type { ChildNeeds } from './closing';
 import { substepNeedsLine } from './digest';
 import { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
-import { AUTO_TREE_LIMITS } from './limits';
+import {
+  AUTO_DELIVERY_REPORT_CHARS,
+  AUTO_DELIVERY_REPORT_TAIL_CHARS,
+  AUTO_TREE_LIMITS,
+} from './limits';
 import { oneLine } from './oneLine';
 import {
   isQuestionPayload,
@@ -39,6 +43,7 @@ export type BuildDeliveryParams = Readonly<{
   budgetLine: string;
   mountsLine: string;
   digestBlock: string;
+  exchangesBlock?: string;
   artifactsBlock: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
@@ -47,7 +52,7 @@ export type BuildDeliveryParams = Readonly<{
 }>;
 
 export const AUTO_RESTART_NOTICE =
-  'Goodboy restarted while you were answering. Your last answer was cut short. Read the results below again and continue from them.';
+  'The app restarted while you were answering. Your last answer was cut short. Read the results below again and continue from them.';
 
 const NEEDS_TEXT = {
   shell: 'an agent that can run commands',
@@ -90,7 +95,7 @@ const waitingLinesOf = ({ entry, childLabels }: WaitingLinesParams): ReadonlyArr
     `- ${who}, delegation ${result.delegationId}, came back ${times}:`,
     ...(request === null ? [] : [`  it asks: ${oneLine({ text: request })}`]),
     ...(needs === null ? [] : [`  it needs: ${needsTextOf({ needs })}`]),
-    `  its report: ${report === '' ? 'none' : oneLine({ text: report })}`,
+    `  its report: ${report === '' ? 'none' : oneLine({ text: report, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
     ...(entry.isClosed
       ? [
           `  it came back more than ${AUTO_TREE_LIMITS.returnsPerDelegation} times, so it cannot be continued: hand the task to another role with "replaces" or ask the user with a propose block whose child names it with "retryOf" or "replaces"`,
@@ -183,19 +188,17 @@ const refusalsBlock = ({ payloads }: RefusalsBlockParams): string | null => {
   const refused = payloads.filter((payload) => !isAutoMountedCode({ code: payload.code }));
   const doneLines = done.flatMap((payload) => payload.text.split('\n').map((line) => `- ${line}`));
   const lines = refused.flatMap((payload) => [
-    `- your ${payload.action} block was refused (${payload.code}):`,
+    `- your ${payload.action} block was not started (${payload.code}):`,
     ...payload.text.split('\n').map((line) => `  ${line}`),
   ]);
   return [
-    ...(doneLines.length === 0
-      ? []
-      : ['DONE BY GOODBOY', ...doneLines, 'Tell the user it is done and go on with the request.']),
+    ...(doneLines.length === 0 ? [] : ['DONE', ...doneLines]),
     ...(lines.length === 0
       ? []
       : [
           'REFUSED, NOT DONE',
           ...lines,
-          'Nothing in the refused blocks was started. Choose again; do not send the same block.',
+          'Nothing in these blocks was started. Choose again and do not send the same block. Do not mention this to the user unless they must act.',
         ]),
   ].join('\n');
 };
@@ -214,7 +217,7 @@ const changeLineOf = ({ change, rowId }: ChangeLineParams): string => {
     task: '<what to change>',
     reason: '<why>',
   });
-  return `  this asks for changes to ${artifactId} v${baseRevision}${comments}: delegate one child ${child} (no role, Goodboy sends it to the role that made it), then show the new version for approval`;
+  return `  this asks for changes to ${artifactId} v${baseRevision}${comments}: delegate one child ${child} (no role: the role that made it takes it), then show the new version for approval`;
 };
 
 type FactsLinesParams = {
@@ -272,7 +275,6 @@ type NewsPartParams = {
 
 const newsPart = ({ name, text }: NewsPartParams): LeadDeliveryPart => ({
   name,
-  kind: 'news',
   text: text ?? '',
 });
 
@@ -281,6 +283,7 @@ export const buildDeliveryParts = ({
   budgetLine,
   mountsLine,
   digestBlock,
+  exchangesBlock = '',
   artifactsBlock,
   rows,
   childLabels,
@@ -314,10 +317,11 @@ export const buildDeliveryParts = ({
   return [
     newsPart({ name: 'restart', text: isRestart ? AUTO_RESTART_NOTICE : null }),
     newsPart({ name: 'waiting', text: waitingBlock({ waiting, childLabels }) }),
-    { name: 'ledger', kind: 'list', text: ledgerBlock },
-    { name: 'budget', kind: 'state', text: budgetLine },
-    { name: 'mounts', kind: 'state', text: mountsLine },
-    { name: 'digest', kind: 'list', text: digestBlock },
+    { name: 'ledger', text: ledgerBlock },
+    { name: 'budget', text: budgetLine },
+    { name: 'mounts', text: mountsLine },
+    { name: 'digest', text: digestBlock },
+    { name: 'exchanges', text: exchangesBlock },
     newsPart({ name: 'refusals', text: refusalsBlock({ payloads: refusals }) }),
     newsPart({ name: 'results', text: resultsBlock({ payloads: results, childLabels }) }),
     newsPart({ name: 'artifacts', text: artifactsBlock }),

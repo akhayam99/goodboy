@@ -15,7 +15,7 @@ import { aProject, anAgent } from '@goodboy/types/testing';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { aDelegation, aView, FIXTURE_NOW, FIXTURE_ROOT } from '../auto/testing/autoViewFixtures';
 import type { AttachedRun } from '../workflows/activeWorkflowRuns';
-import { branchGroupsOf } from './branchGroupsOf';
+import { NO_BRANCH_KEY, branchGroupsOf } from './branchGroupsOf';
 import { liveGroupsOf } from './central/now/liveGroupsOf';
 import {
   aNowAgent,
@@ -396,7 +396,6 @@ describe('the rail count, the Runs list and the Now card', () => {
         runningRuns: counts.runningRuns,
         waitingRuns: counts.waitingRuns,
         artifacts: 0,
-        openQuestions: 0,
       },
     });
 
@@ -437,7 +436,6 @@ describe('a permission-blocked agent', () => {
           runningRuns: counts.runningRuns,
           waitingRuns: counts.waitingRuns,
           artifacts: 0,
-          openQuestions: 0,
         },
       }).tone,
     ).toBe('warning');
@@ -739,7 +737,7 @@ describe('the branches a run works on', () => {
     expect(auto?.goneBranches.map((branch) => branch.branch)).toEqual(['rec/2-backfill']);
   });
 
-  it('files a Lead and its children under the only branch of a one mount session', () => {
+  it('files runs that recorded no branch under No branch, even in a one mount session', () => {
     const plan = orchestratedRun();
     const agents = [
       autoRoot({ status: 'running' }),
@@ -749,10 +747,24 @@ describe('the branches a run works on', () => {
     ];
     const runs = runsOf({ runs: [plan], agents, mounts: [API] });
     const groups = branchGroupsOf({ runs, mounts: [] });
-    const onBranch = groups.find((group) => group.key === `mount:${API.id}`);
+    const unplaced = groups.find((group) => group.key === NO_BRANCH_KEY);
 
-    expect(groups.map((group) => group.key)).toEqual([`mount:${API.id}`]);
-    expect(onBranch?.runs.map((run) => run.kind).sort()).toEqual(['agent', 'auto', 'orchestrated']);
+    expect(groups.map((group) => group.key)).toEqual([NO_BRANCH_KEY]);
+    expect(unplaced?.runs.map((run) => run.kind).sort()).toEqual(['agent', 'auto', 'orchestrated']);
+  });
+
+  it('keeps the old runs on the old branch after the mount moves to another branch', () => {
+    const scout = {
+      ...handScout({ status: 'completed' }),
+      mountId: API.id,
+      branch: 'fix/duplicate-credit',
+      projectId: API.projectId,
+    };
+    const switched = { ...API, branch: 'fix/credit-v2' };
+    const runs = runsOf({ agents: [scout], mounts: [switched] });
+
+    expect(runs[0]?.branches).toEqual([]);
+    expect(runs[0]?.goneBranches.map((branch) => branch.branch)).toEqual(['fix/duplicate-credit']);
   });
 
   it('reads a Lead from its tree and a child from its delegation when two mounts share a session', () => {
