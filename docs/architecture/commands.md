@@ -24,8 +24,11 @@ moves. So the split is by what the command does.
   frontend (`mount_command_result`, `worktree_writer_*`, `frame_stage`).
 - **Call presence: `#[tauri::command(async)]`, memory only.** `call_presence_snapshot`
   and `call_presence_watch` read and set the state of the presence service
-  ([meeting-recorder.md](./meeting-recorder.md#call-presence-the-service)). The
-  Core Audio read never runs in a command: the service's own thread does it.
+  ([meeting-recorder.md](./meeting-recorder.md#call-presence-the-service)).
+  The snapshot is `every-window`. The watch is `main-only` in
+  `window-commands.json`: it is a process wide switch, so no other window can
+  flip it. The Core Audio read never runs in a command: the service's own thread
+  does it.
 - **Terminal and login input: plain `fn`, on purpose.** `terminal_write` and `provider_lifecycle_write` send keystrokes,
   and the main thread keeps them in the order they were typed; two async calls
   could finish out of order. The command never writes to the pty itself: it

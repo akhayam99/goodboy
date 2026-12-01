@@ -101,16 +101,22 @@ samples to a sink.
 starts nothing: capture still starts only from `start` with consent.
 
 - **Off until asked.** The service reads nothing at launch. The webview turns it
-  on with `call_presence_watch { isWatching: true }` and off with `false`. The
-  setting **Show the call chip** is the switch, and it lives in the webview, so
-  Rust cannot know it. Off clears every call and sends one event. While it is off
-  a tick returns before it reads. A read that returns after the switch went off
-  is dropped.
+  on with `call_presence_watch { isWatching: true }` and off with `false`. Only
+  the main window may call it (`main-only`), and the service turns itself off
+  when the main window is destroyed. Nothing in the webview calls it yet: the
+  setting **Show the call chip** becomes the switch in unit 2b, and no user text
+  promises the reading before that. Off clears every call and sends one event.
+  While it is off the thread sleeps on a condition variable, so it neither wakes
+  nor reads. A read that returns after the switch went off is dropped.
 - **One read a second**, on its own thread, through `platform/audio_process.rs`
-  (`presence/reader.rs` maps it to `Sample`s, so the machine and its tests never
-  see CoreAudio). A list that cannot be read changes nothing.
+  (`presence/reader.rs` maps it to `Sample`s with `samples_of`, so the machine
+  and its tests never see CoreAudio). A panic in a read is caught, logged once,
+  and the thread keeps running. A list that cannot be read changes nothing.
+  Events go out while the lock is held, so revisions reach the webview in order.
 - **Families, not processes.** `presence/families.rs` maps a bundle id to a call
-  family: Chrome, Edge, Arc, Brave, Firefox, Safari, Zoom, Teams, Slack, Discord,
+  family: Chrome, Edge, Arc, Brave, Firefox, Safari (its helper id is not
+  measured, and `com.apple.WebKit` is never matched, so a Safari call is likely
+  not seen), Zoom, Teams, Slack, Discord,
   FaceTime and Webex. A bundle id matches when it equals a listed id or starts
   with it and a dot (`com.google.Chrome.helper`). Nothing matches a bare prefix
   another app shares: `com.apple.WebKit` would catch Goodboy's own web view. Input
@@ -119,12 +125,17 @@ starts nothing: capture still starts only from `start` with consent.
 - **The rule, the same for every app** (`presence/machine.rs`, the only place
   that holds the numbers). Input and output held together for 8 s: `present`, and
   a new `episode`. Input and output both idle for 15 s: `gone`, with `goneAtMs`.
-  A rejoin on the next active read keeps the episode and the start. A `gone`
-  family is forgotten after 10 minutes, so the next call is a new episode. Input
-  alone is dictation and output alone is a video, so neither starts a call. A flag
-  that cannot be read holds the timers. A gap of more than 5 s between two reads
-  (the Mac slept) or a clock that goes back drops every timer, so one flicker
-  after a wake changes nothing.
+  A `gone` family needs the same 8 s of input and output held to be `present`
+  again, and a rejoin keeps the episode and the start. A `gone` family is
+  forgotten after 10 minutes, so the next call is a new episode. Input alone is
+  dictation and output alone is a video, so neither starts a call in one
+  process. Across the processes of a browser they merge, so dictation in one tab
+  and a video in another count as a call: a known false offer for browsers until
+  unit 1 measures it, and unit 2b owns the 30 minute **Not now** silence for it.
+  A flag that cannot be read clears its timer. An unreadable list does not move
+  the read clock, so after a gap of more than 5 s between two good reads (the Mac
+  slept, or the list was unreadable) or a clock that goes back, every timer is
+  dropped and one flicker changes nothing.
 - **Only what was measured is promised.** `presence/families.rs` has an empty
   `MEASURED` list until the guided probe fills it from the
   [measured table](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed).

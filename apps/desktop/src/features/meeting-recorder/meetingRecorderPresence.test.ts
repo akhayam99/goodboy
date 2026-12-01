@@ -70,6 +70,14 @@ describe('call presence commands', () => {
     });
   });
 
+  it('answers an idle snapshot to a watch switch by default', async () => {
+    await expect(meetingRecorderCommands.watchPresence({ isWatching: true })).resolves.toEqual({
+      revision: 0,
+      isWatching: false,
+      families: [],
+    });
+  });
+
   it('turns the watch on and off with one flat argument', async () => {
     stubStoryInvoke({ call_presence_watch: () => SLACK_CALL });
 

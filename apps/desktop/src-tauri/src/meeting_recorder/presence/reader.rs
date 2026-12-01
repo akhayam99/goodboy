@@ -12,34 +12,37 @@ pub(crate) trait Reader: Send + Sync {
 struct CoreAudioReader;
 
 #[cfg(target_os = "macos")]
-impl CoreAudioReader {
-    fn flag_of(running: crate::platform::audio_process::Running) -> Flag {
-        use crate::platform::audio_process::Running;
-        match running {
-            Running::Yes => Flag::Yes,
-            Running::No => Flag::No,
-            Running::Unknown => Flag::Unknown,
-        }
+fn flag_of(running: crate::platform::audio_process::Running) -> Flag {
+    use crate::platform::audio_process::Running;
+    match running {
+        Running::Yes => Flag::Yes,
+        Running::No => Flag::No,
+        Running::Unknown => Flag::Unknown,
+    }
+}
+
+#[cfg(target_os = "macos")]
+pub(super) fn samples_of(reading: crate::platform::audio_process::Reading) -> Option<Vec<Sample>> {
+    use crate::platform::audio_process::Reading;
+    match reading {
+        Reading::Unknown => None,
+        Reading::Known(processes) => Some(
+            processes
+                .into_iter()
+                .map(|process| Sample {
+                    bundle_id: process.bundle_id,
+                    input: flag_of(process.input),
+                    output: flag_of(process.output),
+                })
+                .collect(),
+        ),
     }
 }
 
 #[cfg(target_os = "macos")]
 impl Reader for CoreAudioReader {
     fn read(&self) -> Option<Vec<Sample>> {
-        use crate::platform::audio_process::{read_now, Reading};
-        match read_now() {
-            Reading::Unknown => None,
-            Reading::Known(processes) => Some(
-                processes
-                    .into_iter()
-                    .map(|process| Sample {
-                        bundle_id: process.bundle_id,
-                        input: Self::flag_of(process.input),
-                        output: Self::flag_of(process.output),
-                    })
-                    .collect(),
-            ),
-        }
+        samples_of(crate::platform::audio_process::read_now())
     }
 }
 

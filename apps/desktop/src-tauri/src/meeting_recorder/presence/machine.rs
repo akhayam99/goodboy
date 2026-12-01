@@ -169,6 +169,9 @@ impl Machine {
     }
 
     pub(crate) fn observe(&mut self, now_ms: i64, samples: Option<&[Sample]>) -> bool {
+        let Some(samples) = samples else {
+            return false;
+        };
         let is_after_gap = self
             .last_tick_ms
             .is_some_and(|last| now_ms < last || now_ms.saturating_sub(last) > WAKE_GAP_MS);
@@ -176,9 +179,6 @@ impl Machine {
         if is_after_gap {
             self.tracks.values_mut().for_each(Track::reset_timers);
         }
-        let Some(samples) = samples else {
-            return false;
-        };
         let usage = usage_by_family(samples);
         let mut is_changed = false;
         for family in FAMILIES {
@@ -200,31 +200,17 @@ impl Machine {
     }
 
     fn step(&mut self, track: &mut Track, usage: Usage, now_ms: i64) -> bool {
-        let has_unknown = usage.input == Flag::Unknown || usage.output == Flag::Unknown;
         match track.phase {
-            None => self.step_absent(track, usage, has_unknown, now_ms),
-            Some(Phase::Present) => step_present(track, usage, has_unknown, now_ms),
+            None => self.step_absent(track, usage, now_ms),
+            Some(Phase::Present) => step_present(track, usage, now_ms),
             Some(Phase::Gone) => step_gone(track, usage, now_ms),
         }
     }
 
-    fn step_absent(
-        &mut self,
-        track: &mut Track,
-        usage: Usage,
-        has_unknown: bool,
-        now_ms: i64,
-    ) -> bool {
-        if !usage.is_active() {
-            if !has_unknown {
-                track.held_since_ms = None;
-            }
+    fn step_absent(&mut self, track: &mut Track, usage: Usage, now_ms: i64) -> bool {
+        let Some(since) = held_since(track, usage, now_ms) else {
             return false;
-        }
-        let since = *track.held_since_ms.get_or_insert(now_ms);
-        if now_ms.saturating_sub(since) < OFFER_AFTER_MS {
-            return false;
-        }
+        };
         track.phase = Some(Phase::Present);
         track.episode = self.next_episode;
         self.next_episode += 1;
@@ -236,11 +222,18 @@ impl Machine {
     }
 }
 
-fn step_present(track: &mut Track, usage: Usage, has_unknown: bool, now_ms: i64) -> bool {
+fn held_since(track: &mut Track, usage: Usage, now_ms: i64) -> Option<i64> {
+    if !usage.is_active() {
+        track.held_since_ms = None;
+        return None;
+    }
+    let since = *track.held_since_ms.get_or_insert(now_ms);
+    (now_ms.saturating_sub(since) >= OFFER_AFTER_MS).then_some(since)
+}
+
+fn step_present(track: &mut Track, usage: Usage, now_ms: i64) -> bool {
     if !usage.is_idle() {
-        if !has_unknown {
-            track.idle_since_ms = None;
-        }
+        track.idle_since_ms = None;
         return false;
     }
     let since = *track.idle_since_ms.get_or_insert(now_ms);
@@ -254,9 +247,10 @@ fn step_present(track: &mut Track, usage: Usage, has_unknown: bool, now_ms: i64)
 }
 
 fn step_gone(track: &mut Track, usage: Usage, now_ms: i64) -> bool {
-    if usage.is_active() {
+    if held_since(track, usage, now_ms).is_some() {
         track.phase = Some(Phase::Present);
         track.gone_at_ms = None;
+        track.held_since_ms = None;
         track.idle_since_ms = None;
         return true;
     }

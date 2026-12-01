@@ -182,13 +182,6 @@ describe('setting rows registry', () => {
     expect(KEYS.size).toBe(SETTING_ROWS.length);
   });
 
-  it('says the call chip switch also stops Goodboy from noticing calls', () => {
-    const row = SETTING_ROWS.find((entry) => entry.key === 'call-chip');
-
-    expect(row?.label).toBe('Show the call chip');
-    expect(row?.help).toBe('A small window over every app. Off, Goodboy stops noticing calls.');
-  });
-
   it.each(PAGES.map((page) => ({ id: pageId(page), page })))(
     'renders every registry row of $id, and every rendered row is in the registry',
     async ({ page }) => {

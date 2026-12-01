@@ -26,12 +26,6 @@ report or the release candidate merge:
 
 ## What the feature does
 
-- While the call chip is on, Goodboy asks macOS once a second which apps use the
-  microphone and play sound, so it can tell that a call app is in a call. It
-  reads an app id and two on or off flags, never audio, a window title or a tab
-  address. It stores and sends nothing, and it starts no capture. Step 1 is no
-  longer only a press: Goodboy can notice a call and offer to transcribe it, but
-  the offer itself comes in a later change.
 - The user presses Start transcribing for one call. Goodboy turns the mic and
   the call audio into text on the user's Mac. The audio is held in memory for
   a few seconds at a time and is never written to a file.

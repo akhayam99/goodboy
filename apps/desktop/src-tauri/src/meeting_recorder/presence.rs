@@ -5,7 +5,8 @@ mod reader;
 #[cfg(test)]
 mod tests;
 
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
 use serde::Serialize;
@@ -21,6 +22,8 @@ use crate::util::now_ms;
 pub(crate) const PRESENCE_EVENT: &str = "call-presence";
 
 const POLL: Duration = Duration::from_secs(1);
+
+pub(crate) const MAIN_WINDOW: &str = "main";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -60,6 +63,7 @@ struct Shared {
     reader: Arc<dyn Reader>,
     events: Arc<dyn PresenceSink>,
     machine: Mutex<Machine>,
+    wake: Condvar,
 }
 
 #[derive(Clone)]
@@ -82,6 +86,7 @@ impl PresenceService {
                 reader,
                 events,
                 machine: Mutex::new(machine),
+                wake: Condvar::new(),
             }),
         }
     }
@@ -98,15 +103,31 @@ impl PresenceService {
     }
 
     pub(crate) fn watch(&self, is_watching: bool) -> PresenceSnapshot {
-        let (snapshot, is_changed) = {
-            let mut machine = self.lock();
-            let is_changed = machine.set_watching(is_watching);
-            (machine.snapshot(), is_changed)
-        };
+        let mut machine = self.lock();
+        let is_changed = machine.set_watching(is_watching);
+        let snapshot = machine.snapshot();
         if is_changed {
             self.shared.events.publish(&snapshot);
+            self.shared.wake.notify_all();
         }
         snapshot
+    }
+
+    pub(crate) fn window_destroyed(&self, label: &str) {
+        if label == MAIN_WINDOW {
+            self.watch(false);
+        }
+    }
+
+    fn wait_until_watching(&self) {
+        let mut machine = self.lock();
+        while !machine.is_watching() {
+            machine = self
+                .shared
+                .wake
+                .wait(machine)
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+        }
     }
 
     pub(crate) fn tick(&self, now_ms: i64) {
@@ -114,27 +135,34 @@ impl PresenceService {
             return;
         }
         let samples = self.shared.reader.read();
-        let published = {
-            let mut machine = self.lock();
-            if !machine.is_watching() {
-                return;
-            }
-            machine
-                .observe(now_ms, samples.as_deref())
-                .then(|| machine.snapshot())
-        };
-        if let Some(snapshot) = published {
-            self.shared.events.publish(&snapshot);
+        let mut machine = self.lock();
+        if !machine.is_watching() {
+            return;
         }
+        if machine.observe(now_ms, samples.as_deref()) {
+            self.shared.events.publish(&machine.snapshot());
+        }
+    }
+
+    fn guarded_tick(&self, now_ms: i64) -> bool {
+        catch_unwind(AssertUnwindSafe(|| self.tick(now_ms))).is_ok()
     }
 }
 
 pub(crate) fn spawn(service: PresenceService) {
     let spawned = std::thread::Builder::new()
         .name("call-presence".to_string())
-        .spawn(move || loop {
-            std::thread::sleep(POLL);
-            service.tick(now_ms());
+        .spawn(move || {
+            let mut is_panic_logged = false;
+            loop {
+                service.wait_until_watching();
+                std::thread::sleep(POLL);
+                if service.guarded_tick(now_ms()) || is_panic_logged {
+                    continue;
+                }
+                is_panic_logged = true;
+                log::warn!("call presence read panicked, it keeps running");
+            }
         });
     if let Err(error) = spawned {
         log::warn!("call presence did not start: {error}");

@@ -297,12 +297,33 @@ fn it_keeps_the_episode_when_the_same_app_rejoins() {
     let first = rig.service.snapshot().families[0].clone();
     run(&rig, idle(ZOOM), 11_000, 11_000 + GONE_AFTER_MS);
     assert_eq!(phase_of(&rig, "zoom"), Some(Phase::Gone));
-    run(&rig, in_call(ZOOM), 40_000, 40_000);
+    run(&rig, in_call(ZOOM), 40_000, 40_000 + OFFER_AFTER_MS);
     let rejoined = rig.service.snapshot().families[0].clone();
     assert_eq!(rejoined.phase, Phase::Present);
     assert_eq!(rejoined.episode, first.episode);
     assert_eq!(rejoined.started_at_ms, first.started_at_ms);
     assert_eq!(rejoined.gone_at_ms, None);
+}
+
+#[test]
+fn it_changes_nothing_when_one_active_read_follows_a_gone_call() {
+    let rig = watching_rig();
+    run(&rig, in_call(ZOOM), 0, 10_000);
+    run(&rig, idle(ZOOM), 11_000, 11_000 + GONE_AFTER_MS);
+    let before = rig.service.snapshot();
+    assert_eq!(before.families[0].phase, Phase::Gone);
+    run(&rig, in_call(ZOOM), 40_000, 40_000);
+    assert_eq!(rig.service.snapshot(), before);
+    run(&rig, idle(ZOOM), 41_000, 41_000);
+    run(&rig, in_call(ZOOM), 42_000, 42_000 + OFFER_AFTER_MS - 1_000);
+    assert_eq!(rig.service.snapshot(), before);
+    run(
+        &rig,
+        in_call(ZOOM),
+        42_000 + OFFER_AFTER_MS,
+        42_000 + OFFER_AFTER_MS,
+    );
+    assert_eq!(phase_of(&rig, "zoom"), Some(Phase::Present));
 }
 
 #[test]
@@ -356,18 +377,71 @@ fn it_changes_nothing_when_the_list_cannot_be_read() {
 }
 
 #[test]
-fn it_holds_its_timers_while_a_flag_is_unknown() {
+fn it_drops_an_idle_timer_after_a_long_unreadable_span() {
+    let rig = watching_rig();
+    run(&rig, in_call(SLACK), 0, 10_000);
+    run(&rig, idle(SLACK), 11_000, 12_000);
+    rig.reader.set(None);
+    for at in (13_000..=60_000).step_by(1_000) {
+        rig.service.tick(at);
+    }
+    run(&rig, idle(SLACK), 61_000, 61_000);
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Present));
+    run(&rig, idle(SLACK), 62_000, 61_000 + GONE_AFTER_MS - 1_000);
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Present));
+    run(
+        &rig,
+        idle(SLACK),
+        61_000 + GONE_AFTER_MS,
+        61_000 + GONE_AFTER_MS,
+    );
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Gone));
+}
+
+#[test]
+fn it_drops_a_hold_timer_after_a_long_unreadable_span() {
+    let rig = watching_rig();
+    run(&rig, in_call(SLACK), 0, 4_000);
+    rig.reader.set(None);
+    for at in (5_000..=65_000).step_by(1_000) {
+        rig.service.tick(at);
+    }
+    run(&rig, in_call(SLACK), 66_000, 66_000);
+    assert_eq!(phase_of(&rig, "slack"), None);
+    run(&rig, in_call(SLACK), 67_000, 66_000 + OFFER_AFTER_MS);
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Present));
+}
+
+#[test]
+fn it_drops_an_idle_timer_after_a_long_unknown_span() {
     let rig = watching_rig();
     run(&rig, in_call(SLACK), 0, 10_000);
     run(&rig, idle(SLACK), 11_000, 20_000);
+    let unknown = vec![sample(SLACK, Flag::Unknown, Flag::No)];
+    run(&rig, unknown, 21_000, 60_000);
+    run(&rig, idle(SLACK), 61_000, 61_000);
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Present));
+    run(&rig, idle(SLACK), 62_000, 61_000 + GONE_AFTER_MS - 1_000);
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Present));
     run(
         &rig,
-        vec![sample(SLACK, Flag::Unknown, Flag::No)],
-        21_000,
-        21_000,
+        idle(SLACK),
+        61_000 + GONE_AFTER_MS,
+        61_000 + GONE_AFTER_MS,
     );
-    run(&rig, idle(SLACK), 22_000, 26_000);
     assert_eq!(phase_of(&rig, "slack"), Some(Phase::Gone));
+}
+
+#[test]
+fn it_drops_a_hold_timer_after_a_long_unknown_span() {
+    let rig = watching_rig();
+    run(&rig, in_call(SLACK), 0, 4_000);
+    let unknown = vec![sample(SLACK, Flag::Unknown, Flag::Yes)];
+    run(&rig, unknown, 5_000, 20_000);
+    run(&rig, in_call(SLACK), 21_000, 21_000);
+    assert_eq!(phase_of(&rig, "slack"), None);
+    run(&rig, in_call(SLACK), 22_000, 21_000 + OFFER_AFTER_MS);
+    assert_eq!(phase_of(&rig, "slack"), Some(Phase::Present));
 }
 
 #[test]
@@ -545,4 +619,157 @@ fn it_serializes_the_snapshot_for_the_webview() {
 #[test]
 fn it_names_the_event_the_webview_listens_to() {
     assert_eq!(super::PRESENCE_EVENT, "call-presence");
+}
+
+#[test]
+fn it_turns_the_service_off_when_the_main_window_is_destroyed() {
+    let rig = watching_rig();
+    run(&rig, in_call(SLACK), 0, OFFER_AFTER_MS);
+    rig.service.window_destroyed("main");
+    let snapshot = rig.service.snapshot();
+    assert!(!snapshot.is_watching);
+    assert!(snapshot.families.is_empty());
+    assert_eq!(rig.events.all().last().cloned(), Some(snapshot));
+}
+
+#[test]
+fn it_keeps_the_service_on_when_another_window_is_destroyed() {
+    let rig = watching_rig();
+    rig.service.window_destroyed("win-harborline");
+    rig.service.window_destroyed("call-chip");
+    assert!(rig.service.snapshot().is_watching);
+}
+
+#[test]
+fn it_lets_only_the_main_window_flip_the_watch() {
+    let ledger: serde_json::Value =
+        serde_json::from_str(include_str!("../../../window-commands.json")).expect("json");
+    let names = |list: &str| -> Vec<String> {
+        ledger[list]
+            .as_array()
+            .expect("a ledger list")
+            .iter()
+            .map(|name| name.as_str().expect("a name").to_string())
+            .collect()
+    };
+    assert!(names("main-only").contains(&"call_presence_watch".to_string()));
+    assert!(!names("every-window").contains(&"call_presence_watch".to_string()));
+    assert!(names("every-window").contains(&"call_presence_snapshot".to_string()));
+}
+
+struct PanickingReader;
+
+impl Reader for PanickingReader {
+    fn read(&self) -> Option<Vec<Sample>> {
+        panic!("core audio failed");
+    }
+}
+
+#[test]
+fn it_survives_a_reader_that_panics() {
+    let events = Arc::new(Collected::default());
+    let service = PresenceService::new(Arc::new(PanickingReader), events);
+    service.watch(true);
+    assert!(!service.guarded_tick(1_000));
+    assert!(service.snapshot().is_watching);
+    assert!(!service.guarded_tick(2_000));
+}
+
+#[test]
+fn it_parks_the_poller_until_the_watch_is_on() {
+    let rig = rig();
+    let service = rig.service.clone();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        service.wait_until_watching();
+        sender.send(()).expect("send");
+    });
+    assert!(receiver
+        .recv_timeout(std::time::Duration::from_millis(200))
+        .is_err());
+    rig.service.watch(true);
+    assert!(receiver
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .is_ok());
+}
+
+#[test]
+fn it_publishes_revisions_in_rising_order_across_threads() {
+    let rig = rig();
+    let workers: Vec<_> = (0..4)
+        .map(|_| {
+            let service = rig.service.clone();
+            std::thread::spawn(move || {
+                for index in 0..200 {
+                    service.watch(index % 2 == 0);
+                }
+            })
+        })
+        .collect();
+    for worker in workers {
+        worker.join().expect("worker");
+    }
+    let revisions: Vec<u64> = rig
+        .events
+        .all()
+        .iter()
+        .map(|event| event.revision)
+        .collect();
+    assert!(revisions.len() > 1);
+    assert!(revisions.windows(2).all(|pair| pair[0] < pair[1]));
+}
+
+#[cfg(target_os = "macos")]
+mod samples {
+    use crate::meeting_recorder::presence::machine::{Flag, Sample};
+    use crate::meeting_recorder::presence::reader::samples_of;
+    use crate::platform::audio_process::{AudioProcess, Reading, Running};
+
+    fn process(bundle_id: Option<&str>, input: Running, output: Running) -> AudioProcess {
+        AudioProcess {
+            pid: 4242,
+            bundle_id: bundle_id.map(str::to_string),
+            input,
+            output,
+        }
+    }
+
+    #[test]
+    fn it_maps_an_unreadable_list_to_none() {
+        assert_eq!(samples_of(Reading::Unknown), None);
+    }
+
+    #[test]
+    fn it_maps_an_empty_known_list_to_an_empty_list() {
+        assert_eq!(samples_of(Reading::Known(Vec::new())), Some(Vec::new()));
+    }
+
+    #[test]
+    fn it_maps_every_flag_value_on_both_channels() {
+        let reading = Reading::Known(vec![
+            process(Some("us.zoom.xos"), Running::Yes, Running::No),
+            process(Some("com.google.Chrome"), Running::No, Running::Unknown),
+            process(None, Running::Unknown, Running::Yes),
+        ]);
+        assert_eq!(
+            samples_of(reading),
+            Some(vec![
+                Sample {
+                    bundle_id: Some("us.zoom.xos".to_string()),
+                    input: Flag::Yes,
+                    output: Flag::No,
+                },
+                Sample {
+                    bundle_id: Some("com.google.Chrome".to_string()),
+                    input: Flag::No,
+                    output: Flag::Unknown,
+                },
+                Sample {
+                    bundle_id: None,
+                    input: Flag::Unknown,
+                    output: Flag::Yes,
+                },
+            ])
+        );
+    }
 }
