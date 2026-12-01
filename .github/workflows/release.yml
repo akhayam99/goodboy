@@ -115,20 +115,31 @@ jobs:
             exit 0
           fi
           keychain="$RUNNER_TEMP/helper-signing.keychain-db"
+          certificate="$RUNNER_TEMP/helper-signing.p12"
           password="$(uuidgen)"
+          previous_keychains=()
+          while IFS= read -r line; do
+            line="${line#"${line%%[![:space:]]*}"}"
+            line="${line#\"}"
+            line="${line%\"}"
+            previous_keychains+=("$line")
+          done < <(security list-keychains -d user)
+          restore_keychains() {
+            rm -f "$certificate"
+            security list-keychains -d user -s "${previous_keychains[@]}" || true
+            security delete-keychain "$keychain" 2>/dev/null || true
+          }
+          trap restore_keychains EXIT
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
-          previous_keychains=$(security list-keychains -d user | sed 's/^ *"//; s/"$//')
-          security list-keychains -d user -s "$keychain" $previous_keychains
-          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/helper-signing.p12"
-          security import "$RUNNER_TEMP/helper-signing.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
-          rm -f "$RUNNER_TEMP/helper-signing.p12"
+          security list-keychains -d user -s "$keychain" "${previous_keychains[@]}"
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$certificate"
+          security import "$certificate" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm -f "$certificate"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
           codesign --force --timestamp --options runtime --keychain "$keychain" --sign "$APPLE_SIGNING_IDENTITY" "$helper"
           codesign --verify --strict --verbose=2 "$helper"
-          security list-keychains -d user -s $previous_keychains
-          security delete-keychain "$keychain"
 
       - name: build, release (universal)
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
