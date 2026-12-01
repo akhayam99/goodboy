@@ -313,7 +313,9 @@ mod tests {
 
     #[test]
     fn a_correlation_just_under_the_bar_is_not_tracking() {
-        assert!(correlation(&correlated_pairs(TRACKING_CORRELATION + 0.01)) >= TRACKING_CORRELATION);
+        assert!(
+            correlation(&correlated_pairs(TRACKING_CORRELATION + 0.01)) >= TRACKING_CORRELATION
+        );
         assert!(correlation(&correlated_pairs(TRACKING_CORRELATION - 0.01)) < TRACKING_CORRELATION);
     }
 
