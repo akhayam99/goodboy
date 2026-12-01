@@ -563,7 +563,10 @@ fn a_rebase_never_lands_on_a_head_that_never_held_the_fix_base() {
     let base = commit(&root, "base.txt", "base", "base");
     commit(&root, "fix.txt", "fix", "fix");
     let candidate = quarantine(&root, "cand-1", &base).unwrap();
-    git_ok(&root, &["commit", "--amend", "--no-verify", "-m", "rewritten"]);
+    git_ok(
+        &root,
+        &["commit", "--amend", "--no-verify", "-m", "rewritten"],
+    );
     assert!(integrate_with(&root, "cand-1", &candidate, &base, false).is_err());
     git_ok(&root, &["checkout", "--orphan", "fresh"]);
     git_ok(&root, &["rm", "-rf", "--quiet", "."]);

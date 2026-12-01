@@ -49,6 +49,7 @@ import { ProposedChange } from './ProposedChange';
 import { ThreadGitEvidence } from './ThreadGitEvidence';
 import { NewReplyNote } from './NewReplyNote';
 import { ReplyNote } from './ReplyNote';
+import { ReviewComposeBox } from './ReviewComposeBox';
 import { PushFailedNote } from './PushFailedNote';
 import { CommentRunStrip } from './CommentRunStrip';
 import { replyNoteKindOf } from './replyNoteKind';
@@ -415,22 +416,18 @@ export const ReviewComment = ({
       )}
 
       {compose !== null && composeCopy !== null ? (
-        <div className="flex min-w-0 flex-col gap-2">
-          <SectionHeader label={composeCopy.label} headingLevel={2} />
-          <CommentComposer
-            label={composeCopy.label}
-            placeholder={composeCopy.placeholder}
-            submitLabel={composeCopy.submit}
-            cancelLabel={REVIEW_FLOW_LABEL.cancel}
-            value={compose.text}
-            onChange={onComposeChange}
-            onSubmit={onComposeSubmit}
-            onCancel={onComposeCancel}
-            isEmptyAllowed={HINT_OPTIONAL.has(compose.mode)}
-            isBusy={isSubmitting}
-            error={error}
-          />
-        </div>
+        <ReviewComposeBox
+          label={composeCopy.label}
+          placeholder={composeCopy.placeholder}
+          submitLabel={composeCopy.submit}
+          value={compose.text}
+          isEmptyAllowed={HINT_OPTIONAL.has(compose.mode)}
+          isBusy={isSubmitting}
+          error={error}
+          onChange={onComposeChange}
+          onSubmit={onComposeSubmit}
+          onCancel={onComposeCancel}
+        />
       ) : null}
     </article>
   );

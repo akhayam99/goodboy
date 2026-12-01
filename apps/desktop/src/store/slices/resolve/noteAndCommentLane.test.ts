@@ -909,14 +909,19 @@ describe('a comment fix that cannot land because the branch moved', () => {
   it('keeps a second window that conflicted at the same time from failing the thread', async () => {
     const { live, itemId } = await seedReadyFix();
     const [ready] = await listResolveCandidates({ db, sessionId: SESSION_ID });
+    vi.useFakeTimers({ toFake: ['Date'] });
     vi.mocked(integrateWorktreeCandidate).mockImplementationOnce(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      vi.advanceTimersByTime(5);
       await markFixNotApplied({ candidateId: ready?.id ?? '', why: 'moved' });
       throw moved;
     });
     vi.mocked(integrateWorktreeCandidate).mockRejectedValueOnce(conflict);
 
-    await expect(accept({ live, itemId })).rejects.toThrow("couldn't apply it");
+    try {
+      await expect(accept({ live, itemId })).rejects.toThrow("couldn't apply it");
+    } finally {
+      vi.useRealTimers();
+    }
 
     const [thread] = await listResolveThreads({ db, sessionId: SESSION_ID });
     expect(thread?.state).not.toBe('failed');
