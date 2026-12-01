@@ -633,7 +633,6 @@ describe('useSuggestionActions', () => {
         sessionId: SESSION_ID,
         questionId: brandId<OpenQuestionId>({ value: 'question-1' }),
       }),
-      mode: 'push',
     });
   });
 
@@ -677,7 +676,6 @@ describe('useSuggestionActions', () => {
         sessionId: SESSION_ID,
         questionId: brandId<OpenQuestionId>({ value: 'question-1' }),
       }),
-      mode: 'push',
     });
   });
 
