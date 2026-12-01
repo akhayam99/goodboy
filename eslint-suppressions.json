@@ -5164,7 +5164,7 @@
   },
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/questionsLensModel.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
+      "count": 7
     }
   },
   "apps/desktop/src/features/session/components/TaskPlacement/taskLinkControls.sqlite.test.tsx": {

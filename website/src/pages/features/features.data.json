@@ -774,7 +774,7 @@
           "shown": true
         },
         {
-          "title": "Asks you",
+          "title": "Stops",
           "text": "Choose how often a run stops for you: every step, after the plan, or never. A guard stops an agent after four unattended turns in an hour.",
           "group": "Workflows",
           "also": "autonomy",
