@@ -5,6 +5,7 @@ import type { BlockParams, DemoHint } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isOtherControl } from './isOtherControl';
 import { replayAnchorOf } from './replayAnchorOf';
+import { reviewPlanAnchorOf } from './reviewPlanAnchorOf';
 
 type StateParams = {
   readonly state: AppStore;
@@ -86,15 +87,16 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     id: 'plan-open',
     label: 'View plan',
     copy: 'Open the plan',
-    instruction: "Press the plan's title to read what it will change.",
+    instruction: 'Press **Review plan** in **Needs you** to read what it will change.',
     result: 'The plan is open: a fix in payments-api, checked against ledger-core.',
     beat: 0,
     isDimmed: false,
     isBlocked: isOtherControl,
-    anchor: PLAN_OPEN,
+    anchor: ({ root }) => reviewPlanAnchorOf({ root }),
     side: 'left',
     isSideLocked: true,
-    revealWhen: ({ root }) => hasElement({ root, selector: PLAN_OPEN }),
+    revealWhen: ({ root, state }) =>
+      reviewPlanAnchorOf({ root }) !== null || isPlanOpen({ state }) || hasCommented({ state }),
     doneWhen: ({ state }) => isPlanOpen({ state }) || hasCommented({ state }),
   },
   {

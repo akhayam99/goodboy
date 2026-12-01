@@ -15,6 +15,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { agentPlace, sessionPlace } from '../../../../../store';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_COMMENT, STORY_PLAN, STORY_REVIEW } from '../../scenes/story/storyContent';
 import type { AgentId } from '@goodboy/types';
@@ -23,6 +24,7 @@ import { demoRuns } from './demoRunRegistry';
 import { storyPlanBodyOf } from '../../scenes/story/storyPlan';
 import {
   STORY_PLAN_ID,
+  STORY_PLANNER_ID,
   STORY_ROOT_ID,
   STORY_SESSION_ID,
   seedStoryWorld,
@@ -291,5 +293,49 @@ describe('approving the revised plan', () => {
     const events = store.getState().sessionEvents[STORY_SESSION_ID] ?? [];
     expect(events.some((event) => event.kind === 'pr_created')).toBe(false);
     expect(store.getState().sessionGithub[STORY_SESSION_ID]?.pr ?? null).toBeNull();
+  });
+});
+
+describe('reviewing the plan from Needs you', () => {
+  const openLead = (): void => {
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID }),
+    });
+  };
+
+  it('starts a direct entry on the session Overview with the plan held for approval', () => {
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
+    expect(store.getState().drawer).toBeNull();
+    expect(planOf()).toBeDefined();
+  });
+
+  it('opens the plan drawer when Review plan lands on the Lead', () => {
+    openLead();
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_ROOT_ID);
+    expect(store.getState().drawer).toMatchObject({
+      kind: 'artifact-document',
+      sessionId: STORY_SESSION_ID,
+      payload: { artifactId: STORY_PLAN_ID },
+    });
+  });
+
+  it('leaves the drawer closed on the Planner and on the Overview', () => {
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_PLANNER_ID }),
+    });
+    expect(store.getState().drawer).toBeNull();
+    store.getState().navigate({ to: sessionPlace({ sessionId: STORY_SESSION_ID }) });
+    expect(store.getState().drawer).toBeNull();
+  });
+
+  it('does not open the plan again once it is approved', async () => {
+    await store.getState().sendTurn({
+      sessionId: STORY_SESSION_ID,
+      agentId: STORY_ROOT_ID,
+      content: 'Approved plan v1.',
+    });
+    store.getState().closeDrawer();
+    openLead();
+    expect(store.getState().drawer).toBeNull();
   });
 });

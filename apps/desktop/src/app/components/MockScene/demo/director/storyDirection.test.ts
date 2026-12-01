@@ -16,6 +16,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { agentPlace } from '../../../../../store';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_PLANNER, STORY_QUESTION } from '../../scenes/story/storyContent';
 import {
@@ -181,6 +182,28 @@ describe('starting the story workflow', () => {
     );
     expect(planner?.status).toBe('completed');
     expect(plannerDelegation()?.state).toBe('paused');
+  });
+
+  it('lands on the session Overview when the question is asked, so it is answered on its tile', async () => {
+    await startSession();
+    playTo({ ms: 8499 });
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_PLANNER_ID);
+    playTo({ ms: 8500 });
+    expect(openQuestions()).toHaveLength(1);
+    expect(store.getState().currentSessionId).toBe(STORY_SESSION_ID);
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
+    expect(store.getState().activeLens[STORY_SESSION_ID] ?? null).toBeNull();
+  });
+
+  it('leaves a visitor who went to another run where they are when the question is asked', async () => {
+    await startSession();
+    playTo({ ms: 3400 });
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID }),
+    });
+    playTo({ ms: 8500 });
+    expect(openQuestions()).toHaveLength(1);
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_ROOT_ID);
   });
 
   it('stops playing when the visitor leaves the run', async () => {

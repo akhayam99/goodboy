@@ -11,6 +11,11 @@ const COACH_WAIT_MS = 25_000;
 const RESULT_WAIT_MS = 30_000;
 const ADVANCE_WAIT_MS = 10_000;
 const EVALUATE_WAIT_MS = 15_000;
+const SETTLE_WAIT_MS = 12_000;
+const ANCHOR_FALLBACK_MS = 3_000;
+const BRIEF_WAIT_MS = 15_000;
+const BRIEF_STEADY_MS = 1_500;
+const BRIEF_STEP = 'bring-start';
 const LOAD_ATTEMPTS = 4;
 const WALK_LIMIT_MS = 8 * 60 * 1000;
 
@@ -96,6 +101,8 @@ const stateSource = `(() => {
   const coach = document.querySelector('[data-testid=demo-coach-mark]');
   const ring = coach === null ? null : coach.querySelector('div.ring-2');
   const callout = coach === null ? null : coach.querySelector('[role=note][aria-label=Hint]');
+  const offerButton = callout === null ? null : callout.querySelector('button:not([aria-label])');
+  const offerBox = offerButton === null ? null : offerButton.getBoundingClientRect();
   const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app') ?? null;
   const frameBox = frame === null ? null : frame.getBoundingClientRect();
   const scale = frame === null || frame.offsetWidth === 0 ? 1 : frameBox.width / frame.offsetWidth;
@@ -107,6 +114,8 @@ const stateSource = `(() => {
     hash: location.hash,
     header: document.querySelector('[data-testid=demo-instruction]')?.textContent ?? null,
     coachCopy: callout?.querySelector('p')?.textContent ?? null,
+    coachTitle: callout?.querySelectorAll('p')[1]?.textContent ?? null,
+    offerButton: offerBox === null ? null : rectOf(offerBox),
     side: callout?.dataset.side ?? null,
     ring: ring === null ? null : rectOf(ring.getBoundingClientRect()),
     callout: callout === null ? null : rectOf(callout.getBoundingClientRect()),
@@ -127,12 +136,51 @@ const targetSource = ({ x, y }) => `(() => {
   if (element === null) {
     return null;
   }
-  const control = element.closest('button, a, [role=radio], [role=button], input, textarea, [role=menuitem], [role=tab]') ?? element;
+  const found = element.closest('button, a, [role=radio], [role=button], input, textarea, [role=menuitem], [role=tab]');
+  const control = found ?? element;
   return {
+    isControl: found !== null,
     tag: control.tagName.toLowerCase(),
     label: control.getAttribute('aria-label') ?? control.textContent.trim().replace(/\\s+/g, ' ').slice(0, 80),
     anchor: control.closest('[data-demo-anchor]')?.dataset.demoAnchor ?? null,
+    isDisabled: control.disabled === true || control.getAttribute('aria-disabled') === 'true',
   };
+})()`;
+
+const CONTROLS =
+  'button, a, [role=radio], [role=button], [role=option], [role=tab], input, textarea';
+
+const controlInRingSource = ({ ring }) => `(() => {
+  const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app');
+  if (frame === undefined || frame.contentDocument === null) {
+    return null;
+  }
+  const box = frame.getBoundingClientRect();
+  const scale = box.width / frame.offsetWidth;
+  const centers = [...frame.contentDocument.querySelectorAll('${CONTROLS}')]
+    .filter((item) => item.disabled !== true && item.getAttribute('aria-disabled') !== 'true')
+    .map((item) => {
+      const rect = item.getBoundingClientRect();
+      return {
+        x: box.x + (rect.x + rect.width / 2) * scale,
+        y: box.y + (rect.y + rect.height / 2) * scale,
+        area: rect.width * rect.height,
+      };
+    })
+    .filter((center) => center.area > 0 && center.x >= ${ring.x} && center.x <= ${ring.x + ring.w} && center.y >= ${ring.y} && center.y <= ${ring.y + ring.h})
+    .sort((left, right) => left.area - right.area);
+  return centers.length === 0 ? null : { x: Math.round(centers[0].x), y: Math.round(centers[0].y) };
+})()`;
+
+const briefLengthSource = `(() => {
+  const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app');
+  if (frame === undefined || frame.contentDocument === null) {
+    return 0;
+  }
+  return [...frame.contentDocument.querySelectorAll('textarea, [contenteditable=true]')].reduce(
+    (longest, item) => Math.max(longest, (item.value ?? item.textContent ?? '').length),
+    0,
+  );
 })()`;
 
 const showControlSource = `(() => {
@@ -180,25 +228,84 @@ const createPage = ({ send }) => {
     }
     return { state, ms: -1 };
   };
-  return { evaluate, click, waitFor };
+  const waitForBrief = async () => {
+    const start = Date.now();
+    let length = 0;
+    let steadySince = Date.now();
+    while (Date.now() - start < BRIEF_WAIT_MS) {
+      const next = (await evaluate({ expression: briefLengthSource })) ?? 0;
+      if (next !== length) {
+        length = next;
+        steadySince = Date.now();
+      }
+      if (length > 0 && Date.now() - steadySince >= BRIEF_STEADY_MS) {
+        return length;
+      }
+      await sleep(100);
+    }
+    return length;
+  };
+  const sameRing = ({ left, right }) =>
+    left !== null &&
+    right !== null &&
+    left.x === right.x &&
+    left.y === right.y &&
+    left.w === right.w &&
+    left.h === right.h;
+  const settle = async ({ hint, isShown }) => {
+    const start = Date.now();
+    let previous = null;
+    let latest = { state: null, target: null, click: null };
+    while (Date.now() - start < SETTLE_WAIT_MS) {
+      const state = await evaluate({ expression: stateSource });
+      if (state === null || !isShown({ state })) {
+        await sleep(100);
+        continue;
+      }
+      const { ring, offerButton } = state;
+      const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
+      const isStill = sameRing({ left: previous, right: ring });
+      previous = ring;
+      if (hint.offer !== null) {
+        latest = { state, target: null, click: null };
+        if (isStill && offerButton !== null) {
+          return latest;
+        }
+        await sleep(150);
+        continue;
+      }
+      const target = await evaluate({ expression: targetSource(center) });
+      latest = { state, target, click: null };
+      if (isStill && target?.isControl === true && target.isDisabled === false) {
+        return latest;
+      }
+      if (isStill && Date.now() - start > ANCHOR_FALLBACK_MS && target?.isControl !== true) {
+        const click = await evaluate({ expression: controlInRingSource({ ring }) });
+        if (click !== null) {
+          return { state, target, click };
+        }
+      }
+      await sleep(150);
+    }
+    const state = latest.state ?? (await evaluate({ expression: stateSource }));
+    return { ...latest, state };
+  };
+  return { evaluate, click, waitFor, waitForBrief, settle };
 };
 
 const walkStep = async ({ page, chapter, hint, index, shoot }) => {
   const entry = { group: chapter.title, id: hint.id, copy: hint.copy };
-  let shown = await page.waitFor({
-    isDone: ({ state }) =>
-      state.coachCopy === hint.copy && state.ring !== null && state.callout !== null,
-    ms: COACH_WAIT_MS,
-  });
+  const isShown = ({ state }) =>
+    (hint.offer === null ? state.coachCopy === hint.copy : state.coachTitle === hint.offer.title) &&
+    state.ring !== null &&
+    state.callout !== null;
+  let shown = await page.waitFor({ isDone: isShown, ms: COACH_WAIT_MS });
   if (shown.ms < 0 && shown.state?.slot) {
     const slot = await page.evaluate({ expression: showControlSource });
     if (slot !== null) {
       await page.click(slot);
     }
-    shown = await page.waitFor({
-      isDone: ({ state }) => state.coachCopy === hint.copy && state.ring !== null,
-      ms: ADVANCE_WAIT_MS,
-    });
+    shown = await page.waitFor({ isDone: isShown, ms: ADVANCE_WAIT_MS });
   }
   entry.coachMs = shown.ms;
   entry.state = shown.state;
@@ -207,15 +314,24 @@ const walkStep = async ({ page, chapter, hint, index, shoot }) => {
     return { ...entry, problem: 'coach never showed' };
   }
   await sleep(500);
-  const { ring, callout, chrome } = shown.state;
+  if (hint.id === BRIEF_STEP) {
+    await page.waitForBrief();
+  }
+  const settled = await page.settle({ hint, isShown });
+  const { ring, callout, chrome } = settled.state;
   const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
-  entry.target = await page.evaluate({ expression: targetSource(center) });
+  entry.target = settled.target;
   entry.calloutCoversTarget = isMeeting({ left: callout, right: ring });
   entry.calloutCoversChrome = chrome.some(
     (rect) => !isMeeting({ left: rect, right: ring }) && isMeeting({ left: callout, right: rect }),
   );
   await shoot({ kind: 'coach' });
-  await page.click(center);
+  if (hint.offer !== null && settled.state.offerButton !== null) {
+    const { x, y, w, h } = settled.state.offerButton;
+    await page.click({ x: x + w / 2, y: y + h / 2 });
+  } else {
+    await page.click(settled.click ?? center);
+  }
   const isLast = index === chapter.hints.length - 1;
   const result = hint.result.replace(/\*\*/g, '');
   const hasMoved = ({ state }) => state.hash !== '' && state.hash !== `#${chapter.id}`;
@@ -269,7 +385,7 @@ const main = async () => {
     await send('Page.navigate', { url: `${base}/?scene=demo&theme=${theme}` });
     await sleep(4000);
     chapters = await page.evaluate({
-      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result })) })))`,
+      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result, offer: hint.offer === undefined ? null : { title: hint.offer.title, label: hint.offer.label } })) })))`,
     });
   }
   if (!Array.isArray(chapters)) {
