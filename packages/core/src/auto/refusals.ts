@@ -16,6 +16,7 @@ export const AUTO_REFUSAL_CODES = [
   'artifact_busy',
   'artifact_revising',
   'artifact_unapproved',
+  'approval_refused',
   'plan_input_missing',
   'role_mismatch',
   'tree_busy',

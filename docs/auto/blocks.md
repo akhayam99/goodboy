@@ -37,6 +37,7 @@ markers; the delegation lines show what it did.
 | `stop`                      | `delegation`, `reason`                                          | Stops a working child                                                                                    |
 | `close`                     | `target`, `as`, `reason`                                        | Tidies the Lead's own work                                                                               |
 | `finish`                    | `summary`                                                       | Says the work is done                                                                                    |
+| `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the owner's word ([approve](#approve))                                      |
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
 | `mount`                     | `project`, `branch`, `reason`                                   | Attaches a project ([projects.md](projects.md))                                                          |
 
@@ -145,6 +146,27 @@ Refused while an agent is open or a result waits, with the reason.
   (`buildAutoSystemPrompt` with `isLeadClosing`) asks for `finish` once done.
 - A message to a finished Lead opens it again.
 
+### approve
+
+The owner tells the Lead in its chat to approve the plan or run it, in any
+words. The Lead ends its turn with `approve`, citing the plan, the version that
+waits and the id of that message. The delivery prints every message id.
+
+The app accepts the call only when the message is an `operator` row of this
+chat, written after that version was ready, the latest one the owner wrote, and
+already delivered to the Lead, in this turn or an earlier one
+(`approvalOnWordOf`). A result, a question, a file, a system row or another
+agent is never a message. Anything else is an `approval_refused` refusal and
+nothing is approved. The refusal says which of those failed
+(`approvalRefusalTextOf`). A message from the owner that lands between that
+check and the write does not block the approval; the owner sees the line.
+
+An accepted call is the owner's approval. It writes what the Approve button
+writes, ends an open revise, adds the line "Approved v3 from your message" to the
+chat and wakes the Lead, so the agents that write start as after a press. The
+prompt says never to ask the owner to press a button they asked the Lead to
+press, and never to revise a plan only to republish it.
+
 ## Never a dead end
 
 At every level Auto never ends a turn saying it cannot because of mounts, tools
@@ -182,7 +204,9 @@ that does not parse.
 - A refusal never wakes the Lead while a helper still runs: `nextPhaseOf` leaves
   the tree `waiting` and `chooseDeliveryRows` sends the row with the next question
   or results. With no helper running nothing else would wake the Lead, so the
-  refusal opens the turn.
+  refusal opens the turn. The one exception is a refused `delegate` or `propose`
+  block (`isStartRefused` in `settleAutoTurn`): its refusal wakes the Lead at
+  once, so a start that did not happen is corrected in the next turn.
 - Such a turn is no progress, so `noProgressStreak` bounds retries. When the
   streak is at its limit and the next row is a refusal, the tree blocks with
   that refusal's reason (`autoRefusedBlockText`), not the generic line, with
@@ -191,7 +215,7 @@ that does not parse.
   command), so the Lead fixes it in one try. A refusal text addresses the Lead
   as "you" and names the user's setting, never a code or the product; the
   delivery frames it as `your <action> block was not started (<code>)` and tells
-  the Lead to keep it from the user unless the user must act. A combination that changes
+  the Lead to say so when its last reply told the user an agent started. A combination that changes
   nothing that runs is fixed by the app instead: `facts` on any role but a
   scout, and a role, `publish` or `facts` on a retry, are dropped.
 - A row keeps the action, the code and the refused roles. While pending for the

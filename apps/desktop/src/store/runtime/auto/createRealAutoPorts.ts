@@ -2,6 +2,7 @@ import { pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
+  type IsoDateTime,
   type MountId,
   type ProviderRunId,
   type SessionMountView,
@@ -160,6 +161,14 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   return {
     newId: deps.newId,
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
+    noteApproval: ({ sessionId, agentId, runId, message }) => {
+      deps.getState().appendTurnEvent(agentId, sessionId, {
+        kind: 'decision_note',
+        runId: brandId<ProviderRunId>({ value: runId }),
+        message,
+        at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
+      });
+    },
     loadMounts: async ({ sessionId }) =>
       (await deps.loadSessionMounts({ sessionId })).map((view) => pickableOf({ view })),
     mountTaskFolders: (params) => mountAutoTaskFolders({ get: deps.getState, params }),

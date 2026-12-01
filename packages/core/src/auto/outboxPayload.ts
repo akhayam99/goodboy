@@ -11,6 +11,7 @@ export type UserFacts = Readonly<{
     baseRevision: number;
     commentIds: ReadonlyArray<string>;
   }> | null;
+  waitingPlan?: Readonly<{ artifactId: string; revision: number }> | null;
   lastResultArtifactIds: ReadonlyArray<string>;
   isAmbiguous: boolean;
 }>;
@@ -98,6 +99,7 @@ export const EMPTY_USER_FACTS: UserFacts = {
   focusArtifactId: null,
   attachedArtifacts: [],
   explicitChange: null,
+  waitingPlan: null,
   lastResultArtifactIds: [],
   isAmbiguous: false,
 };

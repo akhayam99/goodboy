@@ -1,4 +1,5 @@
 import type {
+  CallPresenceSnapshot,
   MeetingRecorderSnapshot,
   MeetingSettingsPane,
   MeetingTranscriptSegment,
@@ -17,7 +18,15 @@ type OpenSettingsParams = {
   readonly pane: MeetingSettingsPane;
 };
 
+type WatchParams = {
+  readonly isWatching: boolean;
+};
+
 export const meetingRecorderCommands = {
+  presence: (): Promise<CallPresenceSnapshot> =>
+    invokeCommand<CallPresenceSnapshot>('call_presence_snapshot'),
+  watchPresence: ({ isWatching }: WatchParams): Promise<CallPresenceSnapshot> =>
+    invokeCommand<CallPresenceSnapshot>('call_presence_watch', { isWatching }),
   state: (): Promise<MeetingRecorderSnapshot> =>
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_state'),
   segments: ({ meetingKey }: TargetParams): Promise<ReadonlyArray<MeetingTranscriptSegment>> =>
