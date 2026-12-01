@@ -6,6 +6,7 @@ import { insertProject, insertWorkspace } from '@goodboy/db';
 import type { AgentId, ProjectId, ProviderId, WorkspaceId } from '@goodboy/types';
 import { brandedId } from '../../features/history/testing/brandedId';
 import { stubProviderRouting } from '../helpers/journeyHarness';
+import { startSettingsRowOf } from '../helpers/startSettingsRowOf';
 import { ToastProvider } from '../../shared/components/Toast';
 import { SessionKickoff } from '../../features/session/components/SessionKickoff';
 import type { ProviderDisplayInfo } from '../../features/providers/providers';
@@ -152,6 +153,7 @@ const open = () => {
     </ToastProvider>,
   );
   fireEvent.change(screen.getByRole('textbox', { name: 'Goal' }), { target: { value: GOAL } });
+  startSettingsRowOf({ group: screen.getByRole('group', { name: 'Run settings' }) });
 };
 
 const modelChip = () => screen.getByRole('button', { name: /^Change the .* model for this run/ });

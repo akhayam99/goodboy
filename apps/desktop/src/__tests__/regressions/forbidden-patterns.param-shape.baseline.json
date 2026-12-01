@@ -489,7 +489,7 @@
     "apps/desktop/src/features/onboarding/OnboardingWizard/hostFromRemote.ts": 3,
     "apps/desktop/src/features/onboarding/OnboardingWizard/stepEnter.ts": 2,
     "apps/desktop/src/features/onboarding/OnboardingWizard/steps/AgentsStep.tsx": 2,
-    "apps/desktop/src/features/onboarding/OnboardingWizard/steps/FirstSessionStep.tsx": 5,
+    "apps/desktop/src/features/onboarding/OnboardingWizard/steps/FirstSessionStep.tsx": 1,
     "apps/desktop/src/features/onboarding/OnboardingWizard/steps/ToolsStep.tsx": 2,
     "apps/desktop/src/features/onboarding/OnboardingWizard/StepTransition.tsx": 1,
     "apps/desktop/src/features/onboarding/OnboardingWizard/useAgentDetection/agentChecks.ts": 1,

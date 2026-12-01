@@ -42,6 +42,11 @@ export const START_KIND_COPY = {
     model: 'Model',
     scope: 'Scope',
   },
+  summary: {
+    lead: 'Lead plans it',
+    agent: 'One agent works',
+    workflow: 'Workflow',
+  },
   settings: 'Run settings',
   change: 'Change',
   done: 'Done',
@@ -110,7 +115,6 @@ export const START_KIND_COPY = {
   discard: 'Discard',
   goalNeeded: 'Write the goal first.',
   failed: "Couldn't start the run",
-  lastStartFailed: "Couldn't read your last start",
   shapes: {
     orchestrated: {
       what: 'Orchestrated plans each next step as it goes.',

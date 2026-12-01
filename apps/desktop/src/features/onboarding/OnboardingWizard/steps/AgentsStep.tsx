@@ -96,7 +96,6 @@ export const AgentsStep = ({ mode, isLocked, onBack, onDone, setBusy }: Props) =
     step: 'agents',
     mode,
     readyCount,
-    isIssuePick: false,
     hasFailed: error !== null,
   });
   const isBlocked = isLocked || isSaving;

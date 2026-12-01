@@ -12,7 +12,7 @@ Write what you want done and press Start. A Lead runs it: it plans first, then s
 - **Start a run** in a session's New menu and ⌘K opens the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
 - Outside a session, ⌘K **Start a run** opens the New session page on Auto picks.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
-- Setup's last step draws this field too, pinned to Scout, so the first start teaches the second.
+- Setup's last step draws this field too, for a first task the Lead plans, so the first start teaches the second.
 
 #### Write the ask
 
@@ -50,7 +50,9 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 ### One start form
 
-Every door draws the same form: the New session page, a session's Runs page (and so the New menu's **Start a run**), ⌘K, and the setup Scout run. The comment drawer of the Branch page draws it too.
+Every door draws the same form: the New session page, a session's Runs page (and so the New menu's **Start a run**), ⌘K, and the setup first task. The comment drawer of the Branch page draws it too.
+
+The New session page and the setup first task show the goal, Pick from Tasks, files and Start, and one line under the goal. Everything else waits behind **Change**. A new session always opens on the Lead. It does not reopen on the plan or workflow you used last.
 
 #### From a comment
 
@@ -64,21 +66,19 @@ Every door draws the same form: the New session page, a session's Runs page (and
 
 #### The Plan row
 
-The goal comes first. Under it the **Plan** row says who plans the run, and the action row ends the form with one line by Start on what runs.
+The goal comes first. On the New session page and in setup, the **Plan** row sits behind **Change**. One line says who plans: "Lead plans it", "One agent works", or "Workflow" with its name. A model you picked for this run ends that line.
 
 - **The Lead plans it** is the default, with the **Workflow** pill beside it.
 - The pill reads **Auto**: the Lead picks a workflow or plans alone. It names the one that fits your ask.
 - Open the pill to pick a workflow, each with its "use it when" line. **Auto** writes no workflow. A pick writes that workflow.
 - A pick shows the box **Keep its steps as written** and the steps below. Empty, the Lead may change a step and says why.
 - **One agent** shows the role picker in the same row.
-- The line by Start gives one hint: what the Lead does, or what the picked workflow checks first.
+- The line by Start gives one hint on a session's Runs page: what the Lead does, or what the picked workflow checks first. The New session page shows it only for a picked workflow.
 - Start says why it is off, on the New session page and on a session's Runs page alike.
-
-Setup's Scout run is pinned to one agent, so it draws no Plan row and no role picker.
 
 #### The settings row
 
-Under the Plan row the settings read as one line, such as "Stops after the plan · Edits full access · Limit $8.00, then pause · Replies normal". The values are the ones on **Workflows › Every run**. **Change** opens the controls under it, with one link back to Every run, and **Done** closes them. Each control is written "Label: value" and opens its own popover.
+Under the goal the settings read as one line, such as "Lead plans it · Stops after the plan · Limit $8.00, then pause · harbor-portal". On a session's Runs page the line also names Edits and Replies. The values are the ones on **Workflows › Every run**. **Change** opens the controls under it, with one link back to Every run, and **Done** closes them. Each control is written "Label: value" and opens its own popover.
 
 A plan shows only the settings it uses. **Projects** shows on the New session page, **Branch** on a session's Runs page. **Limit** and **Stops** do not show on One agent. A plain agent has no limit to enforce and no step to stop at.
 
@@ -92,7 +92,7 @@ Every **Change the default** link opens Every run.
 
 #### Where it runs
 
-Under the settings a line reads "Lead on Claude · Sonnet 5.5 · Medium · the Lead picks helpers, by load". It names the model of the Lead, or of the one agent, for this run. **Change** opens the model for this run only. It reads **Auto** until you pick one. The way helpers are shared follows **Provider priority** in **Settings › This workspace › Models**. The launcher adds no provider choice.
+Behind **Change** on the New session page, and under the settings elsewhere, a line reads "Lead on Claude · Sonnet 5.5 · Medium · the Lead picks helpers, by load". It names the model of the Lead, or of the one agent, for this run. **Change** opens the model for this run only. It reads **Auto** until you pick one. The way helpers are shared follows **Provider priority** in **Settings › This workspace › Models**. The launcher adds no provider choice.
 
 #### Guidance
 
@@ -202,7 +202,7 @@ Open **Projects** to pin folders yourself, and clear it to give the choice back.
 
 Under the task sits [one start form](#one-start-form).
 
-- The page remembers the last kind you started in this workspace and opens on it next time. The first visit opens on Lead.
+- The page opens on Lead every time. It does not remember the kind you started last.
 - ⌘K **New workflow session**, **New agent session** and **Start a run** open the page on Lead.
 - The goal is required on every kind. If the start fails, the page keeps everything and Start becomes **Retry**.
 - Start sends the kind you pressed, so the router does not guess. The run's line says "you picked it".
@@ -215,7 +215,7 @@ Under the task sits [one start form](#one-start-form).
 
 ### Start from a task
 
-Start a session from an issue in Tasks, with the issue linked and its goal written in. **Start session** on an issue (or **Start from HBL-412** in its menu) opens the New session page. The issue sits above the goal field, and you can remove it with its ×. The goal is written in, and the kind is the one you started last.
+Start a session from an issue in Tasks, with the issue linked and its goal written in. **Start session** on an issue (or **Start from HBL-412** in its menu) opens the New session page. The issue sits above the goal field, and you can remove it with its ×. The goal is written in, and the Lead plans it.
 
 A task is never a kind: **Pick from Tasks** works the same on every kind. Press Start. The session is created with the issue linked. The run starts as the kind you picked, or is routed like any other from Auto picks. If the start fails, the page keeps the issue and your text and Start becomes **Retry**.
 
@@ -345,7 +345,8 @@ This part is for contributors and agents who change the feature.
 - Agent guidance: an agent gets a `**Guidance**` section ahead of its ask. The Lead keeps its text in the `run.guidance` workspace value, which `spawnAgent` writes before the first turn.
 - Auto guidance: `autoSystemPromptOf` adds a guidance block to the system prompt on every turn. `resolveDelegateChild` puts a `**Guidance**` section before the `**Task**` of each child.
 - Unset guidance leaves every prompt as it was. `changeRunRoute`, `continueWithRole` and `moveToAuto` carry it to the run they start.
-- Last kind you started: the setting `newSession.lastStart.<workspaceId>`, written after a start succeeds.
+- Quiet form: `StartForm` takes `quiet` words and draws `StartSettingsRow` with the plan row as `before` and the Where it runs line as `after`, so both sit behind its one **Change**. `startWhoWordsOf` words who works and `startModelWordsOf` names a picked model. `START_QUIET_SETTINGS` lists the settings the line keeps. `NewSessionStartForm` and `RunsStartForm` with `isQuiet` use it; the setup first task is `FirstSessionStep` over `StartRun` with `isQuiet`.
+- A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
 - Permission rows: the rows, presets and precedence are `packages/core/src/auto/permissions.ts`. A Lead's own rows live in `auto_trees.permissions` and the default in the workspace value `auto.permissions` (m243). The panel is `LeadPermissionsPanel` in `features/auto/permissions/`; `PERMISSION_GROUPS` holds its three groups. `LeadPermissionsChip` is the **Stops** menu, `leadDetailsDifferOf` the one count behind **Custom**, and `LeadDetailsDrawer` the `lead-details` drawer, which the window layout never saves (`savedLocationOf`) so an older release never meets it. `DefaultAsksSetting` holds the Fine-tune disclosure on Every run. Tests: `LeadPermissionsChip/index.test.tsx`, `LeadDetailsDrawer.test.tsx`, `WorkflowRulesPanel/index.test.tsx`; scenes `lead-permissions-page`, `lead-permissions-level-menu`, `lead-details-drawer`, `settings-runs-tuned`. The old `work.enabled` setting is never read: the rules it turned on are the rules for everyone, pinned by `upgradeFromSwitchOff.sqlite.test.ts`.
 - Branch arrival: `openBranchWork` carries the requested group to `useRunsFolds`, which unfolds its finished rows in either grouping, and **Finished** when the group sits there. `rowControls.test.tsx` covers bare state rows past the cap, a merged branch, focus and scrolling.
 - Runs order: `branchGroupOrderOf` orders the By branch groups and splits off the finished ones, which `FinishedBranches` folds. A removed worktree keeps its branch in `SessionRun.goneBranches`. `RunsGrid/index.tsx` drops archived runs. `RunsGrid/order.test.tsx` and the `u37-runs-order` scenes cover it.

@@ -32,7 +32,9 @@ import {
   startGuidanceReaderOf,
   startLimitKindOf,
   startReasonOf,
+  startWhoWordsOf,
 } from './startFormWords';
+import { startModelWordsOf } from './startModelWordsOf';
 import { startSettingItemsOf } from './startSettingItemsOf';
 
 type Props = {
@@ -114,6 +116,7 @@ export const NewSessionStartForm = ({
   });
   const isRouteHint = kind === null && hasGoal;
   const hint = isRouteHint ? routeLineOf({ result: route }) : null;
+  const modelWords = startModelWordsOf({ model });
 
   const pickKind = ({ next, workflowId }: PickParams): void => {
     if (next === 'lead') {
@@ -174,6 +177,7 @@ export const NewSessionStartForm = ({
       plan={
         <StartPlanRow
           kind={kind ?? 'lead'}
+          isSectioned
           isDisabled={isDisabled}
           onPick={(next: StartPlanKind) => pickKind({ next })}
           pick={
@@ -212,8 +216,14 @@ export const NewSessionStartForm = ({
       hint={hint}
       isRouteHint={isRouteHint}
       settings={settings}
+      quiet={{
+        lead: [startWhoWordsOf({ kind, workflow })],
+        tail: modelWords === null ? [] : [modelWords],
+      }}
       note={
-        isRouteHint ? null : startFormNoteOf({ kind, workflow, closeness: draft.presetCloseness })
+        kind === 'preset'
+          ? startFormNoteOf({ kind, workflow, closeness: draft.presetCloseness })
+          : null
       }
       error={run.error}
       reason={reason}

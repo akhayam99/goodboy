@@ -4,6 +4,7 @@ import { PromptField } from '../../../../shared/components/PromptField';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { QuickActionsPopover } from '../../../quick-actions/QuickActionsPopover';
 import type { AgentKind } from '../../agent-kind';
+import type { RunAs } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { startRunBranchOf } from '../../startRun/startRunBranchOf';
 import { startRunDetailOf } from '../../startRun/startRunDetailOf';
@@ -38,12 +39,14 @@ type Props = {
   readonly demoAnchor?: string;
   readonly seedText?: string;
   readonly seedBranch?: string | null;
+  readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly header?: ReactNode;
   readonly note?: string | null;
   readonly blockedReason?: string | null;
   readonly minRows?: number;
   readonly isFromSources?: boolean;
+  readonly isQuiet?: boolean;
   readonly between?: (params: SlotParams) => ReactNode;
   readonly actions?: (params: SlotParams) => ReactNode;
   readonly onStarted?: () => void;
@@ -63,12 +66,14 @@ export const StartRun = ({
   demoAnchor,
   seedText,
   seedBranch,
+  startRunAs,
   sources = null,
   header,
   note,
   blockedReason = null,
   minRows,
   isFromSources = false,
+  isQuiet = false,
   between,
   actions,
   onStarted,
@@ -83,6 +88,7 @@ export const StartRun = ({
     role,
     seedText,
     seedBranch,
+    startRunAs,
     sources,
     onStarted,
     onLaunched,
@@ -186,6 +192,7 @@ export const StartRun = ({
         canDiscard={!isFromSources}
         isBranchLocked={isFromSources}
         isSectioned={isFromSources}
+        isQuiet={isQuiet}
         actions={actions === undefined ? null : actions(slot)}
       />
     </section>
