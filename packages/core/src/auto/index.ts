@@ -90,6 +90,7 @@ export { AUTO_REFUSAL_USER_REASON, autoRefusalUserReason } from './refusalUserRe
 export { DEFAULT_AUTO_LEVEL, type AutoLevel } from './level';
 
 export { waitingPlanOf } from './waitingPlanOf';
+export { approvalRefusalTextOf } from './approvalRefusalText';
 export {
   approvalOnWordOf,
   type ApprovalMessageFact,

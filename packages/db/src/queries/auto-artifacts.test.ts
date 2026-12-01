@@ -186,6 +186,41 @@ describe('auto artifacts', () => {
     });
   });
 
+  it('re-reads a revise that started between the read and the write, and stops it as running', async () => {
+    const db = await openRevise({ state: 'awaiting_confirm' });
+    let isFlipped = false;
+    const racing = {
+      ...db,
+      select: async <T>(sql: string, params?: ReadonlyArray<unknown>) => {
+        const rows = await db.select<T>(sql, params);
+        if (!isFlipped && sql.includes('FROM auto_delegations WHERE id')) {
+          isFlipped = true;
+          await db.execute(
+            "UPDATE auto_delegations SET state = 'running' WHERE id = 'delegation-9'",
+          );
+        }
+        return rows;
+      },
+    };
+
+    const outcome = await approveAutoArtifact({
+      db: racing,
+      artifactId: planId,
+      expectedRevision: 1,
+    });
+
+    expect(outcome).toMatchObject({
+      kind: 'approved',
+      stoppedRevise: { delegationId: 'delegation-9', isRunning: true },
+    });
+    expect(
+      await getAutoDelegation({
+        db,
+        delegationId: brandId<AutoDelegationId>({ value: 'delegation-9' }),
+      }),
+    ).toMatchObject({ state: 'running', isStopping: true });
+  });
+
   it('refuses an older version even while a revise is open, and keeps the revise', async () => {
     const db = await openRevise({ state: 'running' });
     await writeArtifactRevision({

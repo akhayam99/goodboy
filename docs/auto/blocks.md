@@ -154,9 +154,12 @@ waits and the id of that message. The delivery prints every message id.
 
 The app accepts the call only when the message is an `operator` row of this
 chat, written after that version was ready, the latest one the owner wrote, and
-read in this turn (`approvalOnWordOf`). A result, a question, a file, a system
-row or another agent is never a message. Anything else is an `approval_refused`
-refusal and nothing is approved.
+already delivered to the Lead, in this turn or an earlier one
+(`approvalOnWordOf`). A result, a question, a file, a system row or another
+agent is never a message. Anything else is an `approval_refused` refusal and
+nothing is approved. The refusal says which of those failed
+(`approvalRefusalTextOf`). A message from the owner that lands between that
+check and the write does not block the approval; the owner sees the line.
 
 An accepted call is the owner's approval. It writes what the Approve button
 writes, ends an open revise, adds the line "Approved v3 from your message" to the

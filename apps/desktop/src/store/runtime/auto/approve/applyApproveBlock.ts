@@ -1,5 +1,6 @@
 import {
   approvalOnWordOf,
+  approvalRefusalTextOf,
   describeAutoRefusal,
   EMPTY_USER_FACTS,
   type AutoBlock,
@@ -27,6 +28,7 @@ type Params = {
 
 type RefuseParams = {
   readonly code: AutoRefusalCode;
+  readonly text?: string;
 };
 
 type LineParams = {
@@ -49,14 +51,14 @@ export const applyApproveBlock = async ({
   ended,
   block,
 }: Params): Promise<ApproveBlockOutcome> => {
-  const refuse = async ({ code }: RefuseParams): Promise<ApproveBlockOutcome> => {
+  const refuse = async ({ code, text }: RefuseParams): Promise<ApproveBlockOutcome> => {
     await writeRefusal({
       ctx,
       tree,
       runId: ended.runId,
       action: block.action,
       code,
-      text: describeAutoRefusal({ code }),
+      text: text ?? describeAutoRefusal({ code }),
       roles: [],
       joinKey: `refusal:${ended.runId}:approve`,
     });
@@ -67,13 +69,13 @@ export const applyApproveBlock = async ({
     artifactId: block.artifact,
     revision: block.revision,
     messageId: block.message,
-    runId: ended.runId,
     plan: facts.plan,
     messages: facts.messages,
   });
   if (verdict.kind === 'refused') {
     return refuse({
       code: verdict.reason === 'stale_revision' ? 'stale_revision' : 'approval_refused',
+      text: approvalRefusalTextOf({ reason: verdict.reason }),
     });
   }
   const outcome = await approveArtifact({
@@ -86,14 +88,6 @@ export const applyApproveBlock = async ({
   }
   if (outcome.kind === 'already_approved') {
     return { kind: 'applied' };
-  }
-  const revise = outcome.stoppedRevise;
-  if (revise !== null && revise.isRunning) {
-    await ctx.ports.cancelRun({
-      sessionId: tree.sessionId,
-      agentId: revise.childAgentId,
-      by: 'auto',
-    });
   }
   await ctx.ports.refreshSessionArtifacts({ sessionId: tree.sessionId });
   ctx.ports.noteApproval({
@@ -119,5 +113,11 @@ export const applyApproveBlock = async ({
       nowMs: ctx.now(),
     },
   });
+  const revise = outcome.stoppedRevise;
+  if (revise !== null && revise.isRunning) {
+    await ctx.ports
+      .cancelRun({ sessionId: tree.sessionId, agentId: revise.childAgentId, by: 'auto' })
+      .catch((error: unknown) => console.error('[auto] stopping the revise failed', error));
+  }
   return { kind: 'applied' };
 };

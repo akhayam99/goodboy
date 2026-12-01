@@ -131,7 +131,8 @@ screen sets it yet.
 A writer the gate refuses never starts, and the Lead is woken at once with the
 refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells the
 owner when it had said the writer started, and with the owner's word in chat it
-approves and starts the writer in the next turn.
+approves and starts the writer in the next turn. While a helper runs, the
+Lead hears the same refusal once; the same refusal again waits for the next step.
 
 ### A used plan
 

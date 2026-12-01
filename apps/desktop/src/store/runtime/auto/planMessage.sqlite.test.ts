@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   getArtifact,
   getAutoArtifact,
@@ -8,6 +8,7 @@ import {
   writeArtifactRevision,
 } from '@goodboy/db';
 import { brandId, type ArtifactId } from '@goodboy/types';
+import { submitUserMessage } from './submitUserMessage';
 import { batchInput, childInput, registerPlan, WORLD_NOW } from './testing/autoWorld';
 import {
   autoBlockText,
@@ -283,6 +284,25 @@ describe('a message to the Lead while its plan waits for approval', () => {
     });
   });
 
+  it.each(['continue', 'permission', 'system', 'answers'] as const)(
+    'prints no approve block for a row that is not the owner words (%s)',
+    async (origin) => {
+      const world = await planWaitingWorld({ phase: 'deciding' });
+
+      await submitUserMessage({
+        ctx: world.state.ctx,
+        treeId: world.treeId,
+        text: 'Go on.',
+        origin,
+      });
+
+      const rows = await listAutoOutbox({ db: world.state.world.db, treeId: world.treeId });
+      expect(rows.find((row) => row.kind === 'user')?.payload).toMatchObject({
+        facts: { waitingPlan: null },
+      });
+    },
+  );
+
   it('waits while the Lead is working, as any message does', async () => {
     const world = await planWaitingWorld({ phase: 'deciding' });
 
@@ -318,28 +338,48 @@ describe('a message to the Lead while its plan waits for approval', () => {
   });
 });
 
+const IMPLEMENTER_BLOCK = {
+  action: 'delegate',
+  children: [
+    {
+      role: 'implementer',
+      title: 'Build the plan',
+      task: 'Implement plan-1.',
+      reason: 'The owner asked for it.',
+      mount: 'mount-ledger-core',
+      artifacts: ['plan-1'],
+    },
+  ],
+};
+
+const SCOUT_BLOCK = {
+  action: 'delegate',
+  requestId: 'scout-1',
+  children: [
+    {
+      role: 'scout',
+      title: 'Find the retry limit',
+      task: 'Find where it is set.',
+      reason: 'Reading code.',
+      mount: 'mount-ledger-core',
+      difficulty: 'light',
+    },
+  ],
+};
+
+type ImplementerParams = {
+  readonly requestId: string;
+};
+
+const implementerText = ({ requestId }: ImplementerParams): string =>
+  `I started an implementer.\n\n${autoBlockText({ ...IMPLEMENTER_BLOCK, requestId })}`;
+
 describe('a start the plan gate refused', () => {
   it('reaches the Lead as a refusal before it can go idle, so it can approve and start', async () => {
     const world = await planWaitingWorld({ phase: 'done' });
     await say({ world, text: 'start an implementer with what I wrote' });
 
-    await autoTurnEnds({
-      world,
-      text: `I started an implementer.\n\n${autoBlockText({
-        action: 'delegate',
-        requestId: 'start-impl',
-        children: [
-          {
-            role: 'implementer',
-            title: 'Build the plan',
-            task: 'Implement plan-1.',
-            reason: 'The owner asked for it.',
-            mount: 'mount-ledger-core',
-            artifacts: ['plan-1'],
-          },
-        ],
-      })}`,
-    });
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-impl' }) });
 
     const delegations = await listAutoDelegations({
       db: world.state.world.db,
@@ -354,5 +394,120 @@ describe('a start the plan gate refused', () => {
     expect((await getAutoTree({ db: world.state.world.db, treeId: world.treeId }))?.phase).toBe(
       'deciding',
     );
+  });
+
+  it('lets the Lead approve on the owner word in its next turn, and the start goes through in the turn after', async () => {
+    const world = await planWaitingWorld({ phase: 'done' });
+    const rowId = await say({ world, text: 'start an implementer with what I wrote' });
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-1' }) });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('artifact_unapproved');
+
+    await autoTurnEnds({ world, text: approveText({ message: rowId }) });
+
+    expect(await planOf({ world })).toMatchObject({ approvalState: 'approved' });
+    expect(world.state.ports.approvalNotes).toEqual([
+      expect.objectContaining({ message: 'Approved v1 from your message' }),
+    ]);
+    expect(world.state.ports.autoTurns).toHaveLength(3);
+
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-2' }) });
+
+    const delegations = await listAutoDelegations({
+      db: world.state.world.db,
+      treeId: world.treeId,
+    });
+    expect(delegations.filter((delegation) => delegation.role === 'implementer')).toHaveLength(1);
+    expect(world.errors).toEqual([]);
+  });
+
+  it('tells the Lead why a refused approve was refused, not a wrong reason', async () => {
+    const world = await planWaitingWorld({ phase: 'done' });
+    await say({ world, text: 'go' });
+
+    await autoTurnEnds({ world, text: approveText({ message: 'invented-id' }) });
+
+    const next = world.state.ports.autoTurns.at(-1)?.text ?? '';
+    expect(next).toContain('is not one the app knows');
+    expect(next).not.toContain('latest message the user wrote');
+  });
+});
+
+describe('an approve on the owner word, edge cases', () => {
+  it('writes the line and wakes the Lead even when stopping the open revise fails', async () => {
+    const world = await planWaitingWorld({ phase: 'done' });
+    const first = await say({ world, text: CHANGE });
+    await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            reason: 'the user asked for changes to the plan',
+            revises: { artifactId: 'plan-1', expectedRevision: 1 },
+            changeFrom: [first],
+            task: 'follow the guidelines',
+          },
+        ],
+      },
+    });
+    await autoTurnEnds({ world });
+    await world.state.world.db.execute(
+      "UPDATE auto_delegations SET state = 'running' WHERE revise_of IS NOT NULL",
+    );
+    world.state.ports.setCancelSink(async () => {
+      throw new Error('the agent is gone');
+    });
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const rowId = await say({ world, text: 'never mind, approve the plan as it is' });
+
+    await autoTurnEnds({ world, text: approveText({ message: rowId }) });
+
+    expect(error).toHaveBeenCalledWith('[auto] stopping the revise failed', expect.any(Error));
+    error.mockRestore();
+    expect(world.state.ports.cancels.length).toBeGreaterThan(0);
+    expect(await planOf({ world })).toMatchObject({ approvalState: 'approved' });
+    expect(world.state.ports.approvalNotes).toEqual([
+      expect.objectContaining({ message: 'Approved v1 from your message' }),
+    ]);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('approve plan plan-1 v1');
+  });
+
+  it('ignores a newer owner row that was dropped, and a row of another generation', async () => {
+    const world = await planWaitingWorld({ phase: 'deciding' });
+    const db = world.state.world.db;
+    const first = await say({ world, text: 'go' });
+    const later = await say({ world, text: 'wait, one more thing' });
+    await db.execute("UPDATE auto_outbox SET state = 'dropped' WHERE id = ?", [later]);
+    await db.execute(
+      `INSERT INTO auto_outbox (id, tree_id, generation, kind, join_key, payload_json, state, created_at)
+        SELECT 'other-gen-row', tree_id, generation + 1, kind, 'user:other-gen-row', payload_json,
+          'accepted', created_at + 90000
+        FROM auto_outbox WHERE id = ?`,
+      [first],
+    );
+    await db.execute(`UPDATE auto_trees SET phase = 'answering'`);
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    await autoTurnEnds({ world, text: approveText({ message: first }) });
+
+    expect(await planOf({ world })).toMatchObject({ approvalState: 'approved' });
+  });
+});
+
+describe('a refused start while a helper runs', () => {
+  it('wakes the Lead once, and does not wake it again for the same refusal', async () => {
+    const world = await planWaitingWorld({ phase: 'done' });
+    await say({ world, text: 'check the retry limit, then build the plan' });
+    await autoTurnEnds({ world, text: `On it.\n\n${autoBlockText(SCOUT_BLOCK)}` });
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+    await say({ world, text: 'and start the build too' });
+    const turns = world.state.ports.autoTurns.length;
+
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-1' }) });
+    expect(world.state.ports.autoTurns).toHaveLength(turns + 1);
+
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-2' }) });
+    expect(world.state.ports.autoTurns).toHaveLength(turns + 1);
   });
 });

@@ -37,8 +37,7 @@ const run = ({
   plan = PLAN,
   revision = 3,
   messageId = 'msg-approve',
-}: RunParams) =>
-  approvalOnWordOf({ artifactId: 'plan-1', revision, messageId, runId: 'run-now', plan, messages });
+}: RunParams) => approvalOnWordOf({ artifactId: 'plan-1', revision, messageId, plan, messages });
 
 describe('approvalOnWordOf', () => {
   it('accepts the owner message written after the version was ready', () => {
@@ -86,8 +85,13 @@ describe('approvalOnWordOf', () => {
     });
   });
 
-  it('refuses an owner message that this turn did not read', () => {
+  it('refuses an owner message the Lead has not been given yet', () => {
+    const messages = [messageOf({ patch: { acceptedRunId: null } })];
+    expect(run({ messages })).toEqual({ kind: 'refused', reason: 'not_read_yet' });
+  });
+
+  it('accepts the owner message a run before this one delivered', () => {
     const messages = [messageOf({ patch: { acceptedRunId: 'run-before' } })];
-    expect(run({ messages })).toEqual({ kind: 'refused', reason: 'not_delivered_now' });
+    expect(run({ messages })).toEqual({ kind: 'ok' });
   });
 });

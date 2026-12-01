@@ -94,6 +94,24 @@ type OwnRefusalParams = {
 const isRefusalOfRun = ({ row, runId }: OwnRefusalParams): boolean =>
   row.kind === 'refusal' && isRefusalPayload(row.payload) && row.payload.runId === runId;
 
+type RepeatParams = {
+  readonly row: AutoOutboxRow;
+  readonly delivered: ReadonlyArray<AutoOutboxRow>;
+};
+
+const isRepeatedRefusal = ({ row, delivered }: RepeatParams): boolean => {
+  if (!isRefusalPayload(row.payload)) {
+    return false;
+  }
+  const { action, code } = row.payload;
+  return delivered.some(
+    (other) =>
+      isRefusalPayload(other.payload) &&
+      other.payload.action === action &&
+      other.payload.code === code,
+  );
+};
+
 const settleOnce = async ({
   ctx,
   ended,
@@ -135,6 +153,9 @@ const settleOnce = async ({
     pending: await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] }),
     isRunning: isStepRunning({ open }),
   });
+  const deliveredRefusals = (
+    await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['accepted'] })
+  ).filter((row) => row.kind === 'refusal' && row.generation === tree.generation);
   const phase = isYield
     ? ('delegating' as const)
     : closedPhaseOf({
@@ -143,7 +164,9 @@ const settleOnce = async ({
           wakingCount: pending.filter(
             (row) =>
               row.kind !== 'refusal' ||
-              (isStartRefused && isRefusalOfRun({ row, runId: ended.runId })),
+              (isStartRefused &&
+                isRefusalOfRun({ row, runId: ended.runId }) &&
+                !isRepeatedRefusal({ row, delivered: deliveredRefusals })),
           ).length,
           openCount: open.length,
           hasDelegations: all.length > 0,

@@ -24,7 +24,7 @@ export const AUTO_REFUSAL_TEXT = {
   artifact_unapproved:
     'The user has not approved that plan yet. If the user already told you in this chat to approve it or to run it, end your turn with an approve block that cites their message. Otherwise say the plan waits for their approval.',
   approval_refused:
-    'The plan was not approved: the message you cited is not the latest message the user wrote in this chat after that version was ready. Read what they wrote last and decide again.',
+    'The plan was not approved: the app did not accept the message you cited. Read what the user wrote last and decide again.',
   plan_input_missing:
     'The user approved a plan, and a writer starts from it. Add the plan id to "artifacts" on that child.',
   role_mismatch: 'A revise goes to the role that made the artifact.',

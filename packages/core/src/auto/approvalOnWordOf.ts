@@ -22,7 +22,7 @@ export type ApprovalOnWordRefusal =
   | 'not_owner_message'
   | 'older_than_revision'
   | 'not_latest_message'
-  | 'not_delivered_now';
+  | 'not_read_yet';
 
 export type ApprovalOnWordOutcome =
   Readonly<{ kind: 'ok' }> | Readonly<{ kind: 'refused'; reason: ApprovalOnWordRefusal }>;
@@ -31,7 +31,6 @@ type Params = {
   readonly artifactId: string;
   readonly revision: number;
   readonly messageId: string;
-  readonly runId: string;
   readonly plan: ApprovalPlanFact | null;
   readonly messages: ReadonlyArray<ApprovalMessageFact>;
 };
@@ -47,7 +46,6 @@ export const approvalOnWordOf = ({
   artifactId,
   revision,
   messageId,
-  runId,
   plan,
   messages,
 }: Params): ApprovalOnWordOutcome => {
@@ -76,8 +74,8 @@ export const approvalOnWordOf = ({
   if (latest === null || latest.id !== cited.id) {
     return { kind: 'refused', reason: 'not_latest_message' };
   }
-  if (cited.acceptedRunId !== runId) {
-    return { kind: 'refused', reason: 'not_delivered_now' };
+  if (cited.acceptedRunId === null) {
+    return { kind: 'refused', reason: 'not_read_yet' };
   }
   return { kind: 'ok' };
 };
