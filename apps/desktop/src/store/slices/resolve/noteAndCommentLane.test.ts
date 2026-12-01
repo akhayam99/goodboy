@@ -35,7 +35,7 @@ import {
   worktreeIsAncestor,
 } from '../../../features/worktree/worktree';
 import { createResolveSlice } from './index';
-import { isFixNotApplied, markFixNotApplied } from './landing/fixNotApplied';
+import { markFixNotApplied, readFixNotApplied } from './landing/fixNotApplied';
 import { laneChainOf, laneHolderOf, laneQueueOf, lanePathsOf } from './resolveLane';
 import { resolveInitialState } from './state';
 import { git, isAncestor, quarantineCandidate, splitCandidates } from './testing/gitWorktree';
@@ -837,7 +837,7 @@ describe('a comment fix that cannot land because the branch moved', () => {
     expect(candidate?.state).toBe('integrated');
     expect(isAncestor(worktreePath, candidate?.integratedSha ?? '', 'HEAD')).toBe(true);
     expect(isNotAppliedOf({ live })).toBeUndefined();
-    expect(await isFixNotApplied({ candidateId: candidate?.id ?? '' })).toBe(false);
+    expect(await readFixNotApplied({ candidateId: candidate?.id ?? '' })).toBeNull();
   });
 
   it('fails the thread for a new run when the second try still conflicts, and starts none on its own', async () => {
@@ -873,7 +873,7 @@ describe('a comment fix that cannot land because the branch moved', () => {
     expect(candidate?.state).toBe('integrated');
     const [thread] = await listResolveThreads({ db, sessionId: SESSION_ID });
     expect(thread?.state).not.toBe('failed');
-    expect(await isFixNotApplied({ candidateId: ready?.id ?? '' })).toBe(false);
+    expect(await readFixNotApplied({ candidateId: ready?.id ?? '' })).toBeNull();
   });
 
   it('never names a commit that is not on the branch when the hand back reports one', async () => {

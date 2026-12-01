@@ -41,6 +41,3 @@ export const readFixNotApplied = async ({
     why: why === 'changed' ? 'changed' : 'moved',
   };
 };
-
-export const isFixNotApplied = async ({ candidateId }: CandidateParams): Promise<boolean> =>
-  (await readFixNotApplied({ candidateId })) !== null;

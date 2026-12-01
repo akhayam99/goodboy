@@ -32,7 +32,7 @@ import {
   integrateWorktreeCandidate,
   worktreeIsAncestor,
 } from '../../../features/worktree/worktree';
-import { isFixNotApplied } from './landing/fixNotApplied';
+import { readFixNotApplied } from './landing/fixNotApplied';
 import { LANE_REBUILD_HINT } from '../../../features/resolve/laneCopy';
 import { createResolveSlice } from './index';
 import { loadResolveCandidatesInto } from './loadResolveCandidatesInto';
