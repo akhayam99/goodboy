@@ -46,7 +46,7 @@ The pick is a rule table in the app, with no model call. Goodboy reads it top to
 
 On a session's Runs page the settings row holds a **Branch** chip with the session's branches. It reads **Any branch** until you pick one, and shows the branch alone when the session has one.
 
-A picked branch goes with the ask, so the run works on that branch. A failed start keeps it for Retry. A successful start clears it.
+The run starts on the picked branch and keeps it for good: it stays under that branch when the worktree moves to another branch or leaves the session. A failed start keeps the pick for Retry. A successful start clears it.
 
 ### One start form
 
@@ -282,7 +282,7 @@ All the work of a session lives in one rail entry, **Runs**: the runs a Lead lea
 - The page says what it holds in one gray line under its title, whether it is empty or full.
 - A run's name leads its row. A finished run's name is gray, and a live run keeps its state.
 - **By branch** puts what needs you first, then what is running, then open branches with the newest work on top. **No branch** follows the same rules.
-- A Lead and every agent it starts sit under the branch they work on. In a session with one branch, every run sits under it, older runs too.
+- A run sits under the branch it started on, and a Lead and the agents it starts sit under the Lead's branch. A run from before branches were recorded sits under **No branch**.
 - A branch whose pull request is merged or closed, or whose worktree is gone, folds under one **Finished** row at the bottom once its runs are done. The row is closed until you press **Show**.
 - Archived runs never show on Runs. The timeline keeps them, and the run's page restores them.
 - An empty Runs page is the Start a run field alone.
@@ -311,14 +311,14 @@ Choose where an issue belongs with **Move to** in its chip menu: the session or 
 
 Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsiveness rule lives in [traps](../traps.md#session-overview-cards).
 
-- Branch Runs tab: `branchWorkTabRegistration` (`features/session`) gives the Branch page its Runs tab, `useBranchWork` reads the branch group of runs, questions and artifacts once, and `branchWorkCountsOf` turns it into the badge. `components/BranchWork/index.test.tsx` checks that the tab counts what Runs and Questions count for the same branch; `u37-branch-work` is its scene. `placedAgentsOf` puts an agent with no mount on its Lead's tree mount or on the only mount of the session. Runs and the Overview board both read it. `placedAgentsOf.test.ts` covers one mount, two mounts and older rows.
+- Branch Runs tab: `branchWorkTabRegistration` (`features/session`) gives the Branch page its Runs tab, `useBranchWork` reads the branch group of runs, questions and artifacts once, and `branchWorkCountsOf` turns it into the badge. `components/BranchWork/index.test.tsx` checks that the tab counts what Runs and Questions count for the same branch; `u37-branch-work` is its scene. `placedAgentsOf` puts an agent that recorded no branch on its Lead's tree mount; an older run with no branch stays under **No branch**. Runs and the Overview board both read it. `placedAgentsOf.test.ts` covers two mounts and older rows.
 - Agent page menu: `agentHeaderOmitOf` omits Change model because `AgentRunSettings` supplies the model control. `AgentHeaderActions` also omits redundant reply-copy and changes rows when needed. `p10-agent-page.test.tsx` caps child menus at five rows and keeps Copy name.
 
 This part is for contributors and agents who change the feature.
 
 - Start form: `StartForm` draws the Plan row (`StartPlanRow`, with `StartWorkflowPill` and `StartWorkflowSteps`), the settings row, the Where it runs line (`StartWhereItRuns`) and the actions. `StartPlanRow` has two kinds, lead and agent; a workflow is the pill's pick, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
 - Settings sentence: `StartSettingsRow` reads the words of each setting in `START_SENTENCE_ORDER` and keeps the controls under **Change**. `startSettingWordsOf` writes those words from the values the controls show: `useStartEditsMode` and `useDraftProjects` are shared with `StartEditsSetting` and `WhereChip` (`StartSettingsRow/index.test.tsx`). `startFormNoteOf` writes the line by Start: the workflow's first check when it has one. `useEveryRunFacts` reads the limit mode and the reply length from Every run. `startReasonOf` and the Runs form's blocked reason give both screens one reason when Start is off.
-- Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the branch, `startRunBranchOf` reads it from the event, and `askOnBranchOf` adds it to the ask. `BranchTools` is the branch page door; `startRunDoors.scenes.test.tsx` and `BranchPage/overviewDoors.test.tsx` cover the doors.
+- Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the branch and `startRunBranchOf` reads it from the event. `startRunMountIdOf` turns it into the attached mount that holds it. `startRoutedRun` takes that mount as `mountId`, and the first agent records it with its branch and project. A branch the session no longer holds stops the start before any write. `BranchTools` is the branch page door; `startRunDoors.scenes.test.tsx` and `BranchPage/overviewDoors.test.tsx` cover the doors.
 - Kind to route: `runAsOfStartFormKind` turns a pressed kind into the `RunAs` that `runAsRouteOf` turns into the route Start uses, with a typed token ahead of the kind. `routeLineOf` builds the live "Starts as" line, with no model: the model is on the Where it runs line.
 - Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `StartWorkflowPill` names it on the Auto row and in its value. Picking it sets the workflow the pill would, with `adapt` (`runRouteOf.test.ts`, `StartRun.test.tsx`, `newSession.test.tsx`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
 - Edits: `StartEditsSetting` reads the draft, or the session on Runs. `applyStartEdits` calls `setSessionPermissionMode` before the first agent starts and does nothing when no mode was picked.

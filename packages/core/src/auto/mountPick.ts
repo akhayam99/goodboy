@@ -38,6 +38,19 @@ export const isUsableMount = ({ mount }: UsableParams): boolean =>
   mount.worktreePath !== null &&
   (mount.diskState === 'present' || mount.diskState === 'unchecked');
 
+type PrimaryParams = {
+  readonly agentMountId: string | null;
+  readonly mounts: ReadonlyArray<PickableMount>;
+};
+
+export const primaryMountIdOf = ({ agentMountId, mounts }: PrimaryParams): string | null => {
+  const own = mounts.find((mount) => mount.id === agentMountId);
+  if (own !== undefined && isUsableMount({ mount: own })) {
+    return own.id;
+  }
+  return mounts.find((mount) => isUsableMount({ mount }))?.id ?? null;
+};
+
 type DescribeParams = {
   readonly mounts: ReadonlyArray<PickableMount>;
 };

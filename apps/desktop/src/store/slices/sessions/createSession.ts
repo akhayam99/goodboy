@@ -297,6 +297,12 @@ export const createSession = (set: SetFn, get: GetFn) => {
     const createdMounts = (get().sessionProjectMounts[session.id] ?? []).filter(
       (mount) => mount.branch !== '',
     );
+    const [onlyCreatedMount] = createdMounts;
+    const firstMountId =
+      createdMounts.find((mount) => project != null && mount.projectId === project.id)?.mountId ??
+      (createdMounts.length === 1 && onlyCreatedMount !== undefined
+        ? onlyCreatedMount.mountId
+        : null);
     for (const externalTask of externalTasks ?? []) {
       const taskProjectId = externalTask.projectId ?? project?.id ?? null;
       const branch =
@@ -387,7 +393,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
           sessionId: session.id,
           ...(workflowRunId !== undefined && { workflowRunId }),
           steps: sortedSteps,
-          mountId: null,
+          mountId: firstMountId,
           baseOrdinal: 0,
           defaultProvider: session.providerPreference.defaultProvider,
           roleModels,
@@ -428,6 +434,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
           ordinal: 0,
           name: 'agent 1',
           status: 'pending',
+          ...(firstMountId !== null && { mountId: firstMountId }),
           ...(workspaceVerbositySeed && { verbosity: workspaceVerbositySeed }),
         });
         prespawnedRuns = [fallback];
@@ -446,6 +453,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
         name: agentName,
         status: 'pending',
         kind: firstAgentKind,
+        ...(firstMountId !== null && { mountId: firstMountId }),
         ...(workspaceVerbositySeed && { verbosity: workspaceVerbositySeed }),
       });
       if (model !== null) {

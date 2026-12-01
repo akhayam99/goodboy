@@ -382,6 +382,7 @@ export {
   describeMounts,
   isUsableMount,
   pickAutoMount,
+  primaryMountIdOf,
   type MountPickOutcome,
   type MountPickRefusalCode,
   type PickMountParams,

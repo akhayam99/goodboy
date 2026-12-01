@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickAutoMount, type PickableMount } from './mountPick';
+import { pickAutoMount, primaryMountIdOf, type PickableMount } from './mountPick';
 
 const mount = (overrides: Partial<PickableMount> & { readonly id: string }): PickableMount => ({
   mountName: 'ledger-core',
@@ -127,5 +127,22 @@ describe('choosing the mount of a delegation', () => {
         primaryMountId: null,
       }),
     ).toMatchObject({ kind: 'refused', code: 'mount_ambiguous' });
+  });
+});
+
+describe('choosing the primary mount of a Lead', () => {
+  it('takes the mount the Lead was started on, not the oldest one', () => {
+    expect(primaryMountIdOf({ agentMountId: 'mount-notify', mounts: [ledger, notify] })).toBe(
+      'mount-notify',
+    );
+  });
+
+  it('falls back to the first usable mount when the Lead has none or its own is gone', () => {
+    const gone = mount({ id: 'mount-gone', diskState: 'missing' });
+    expect(primaryMountIdOf({ agentMountId: null, mounts: [ledger, notify] })).toBe('mount-ledger');
+    expect(primaryMountIdOf({ agentMountId: 'mount-gone', mounts: [gone, notify] })).toBe(
+      'mount-notify',
+    );
+    expect(primaryMountIdOf({ agentMountId: null, mounts: [gone] })).toBeNull();
   });
 });

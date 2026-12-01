@@ -1,8 +1,14 @@
-import type { Agent, AgentId, MountId, ProjectId, SessionMountView } from '@goodboy/types';
+import {
+  brandId,
+  type Agent,
+  type AgentId,
+  type MountId,
+  type ProjectId,
+  type SessionMountView,
+} from '@goodboy/types';
 import { projectById } from '../../store/slices/projects/projectIndex';
 import { inheritedMountIdOf } from '../../store/slices/workflows/runMount/inheritedMountIdOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from './touchedMountIdsOf';
-import { soleMountIdOf } from './soleMountIdOf';
 
 export type WorkBranch = Readonly<{
   mountId: MountId;
@@ -29,13 +35,10 @@ type Params = {
 type MountParams = {
   readonly agent: Agent;
   readonly agents: ReadonlyArray<Agent>;
-  readonly soleMountId: MountId | null;
 };
 
-const stepMountIdOf = ({ agent, agents, soleMountId }: MountParams): MountId | null =>
-  agent.mountId ??
-  inheritedMountIdOf({ agents, workflowRunId: agent.workflowRunId ?? null }) ??
-  soleMountId;
+const stepMountIdOf = ({ agent, agents }: MountParams): MountId | null =>
+  agent.mountId ?? inheritedMountIdOf({ agents, workflowRunId: agent.workflowRunId ?? null });
 
 type MountBranchParams = {
   readonly mountId: MountId;
@@ -64,6 +67,42 @@ export const workBranchOf = ({
   };
 };
 
+type RecordedParams = {
+  readonly agent: Agent;
+  readonly mounts: ReadonlyArray<SessionMountView>;
+  readonly projects: ReadonlyArray<WorkBranchProject>;
+  readonly isDetachedIncluded?: boolean;
+};
+
+const recordedBranchOf = ({
+  agent,
+  mounts,
+  projects,
+  isDetachedIncluded,
+}: RecordedParams): WorkBranch | null => {
+  const { branch, projectId } = agent;
+  if (branch === undefined || projectId === undefined) {
+    return null;
+  }
+  const holders = mounts.filter(
+    (mount) => mount.projectId === projectId && mount.branch === branch,
+  );
+  const holder = holders.find((mount) => mount.id === agent.mountId) ?? holders[0];
+  if (holder !== undefined) {
+    return workBranchOf({ mountId: holder.id, mounts, projects, isDetachedIncluded });
+  }
+  if (isDetachedIncluded !== true) {
+    return null;
+  }
+  return {
+    mountId: brandId<MountId>({ value: `gone:${projectId}:${branch}` }),
+    projectId,
+    projectName: projectById(projects, projectId)?.name ?? '',
+    branch,
+    worktreePath: null,
+  };
+};
+
 export const workBranchesOf = ({
   agentIds,
   agents,
@@ -72,14 +111,18 @@ export const workBranchesOf = ({
   isDetachedIncluded,
   touchedMountIds = NO_TOUCHED_MOUNT_IDS,
 }: Params): ReadonlyArray<WorkBranch> => {
+  const head = agents.find((agent) => agent.id === agentIds[0]);
+  if (head !== undefined && head.branch !== undefined && head.projectId !== undefined) {
+    const own = recordedBranchOf({ agent: head, mounts, projects, isDetachedIncluded });
+    return own === null ? [] : [own];
+  }
   const members = new Set<string>(agentIds);
   const found = new Map<string, WorkBranch>();
-  const soleMountId = soleMountIdOf({ mounts });
   for (const agent of agents) {
     if (!members.has(agent.id)) {
       continue;
     }
-    const stepMountId = stepMountIdOf({ agent, agents, soleMountId });
+    const stepMountId = stepMountIdOf({ agent, agents });
     const mountIds = [
       ...(stepMountId === null ? [] : [stepMountId]),
       ...(touchedMountIds.get(agent.id) ?? []),

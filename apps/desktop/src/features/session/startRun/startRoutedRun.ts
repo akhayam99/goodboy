@@ -45,6 +45,7 @@ type Params = {
   readonly limit?: StartLimit | null;
   readonly sourceThreadIds?: ReadonlyArray<string>;
   readonly sourceMountId?: MountId | null;
+  readonly mountId?: MountId | null;
 };
 
 export type RoutedRun =
@@ -63,6 +64,7 @@ export const startRoutedRun = async ({
   limit = null,
   sourceThreadIds = [],
   sourceMountId = null,
+  mountId = null,
 }: Params): Promise<RoutedRun> => {
   const state = useAppStore.getState();
   const session = sessionById(state.sessions, sessionId);
@@ -78,10 +80,8 @@ export const startRoutedRun = async ({
   if (threadIds.some((threadId) => commentRunOf({ agents, threadId }) !== null)) {
     throw new Error('A comment you picked is already in a run');
   }
-  if (
-    sourceMountId !== null &&
-    selectMountById({ state, sessionId, mountId: sourceMountId }) === null
-  ) {
+  const runMountId = sourceMountId ?? mountId;
+  if (runMountId !== null && selectMountById({ state, sessionId, mountId: runMountId }) === null) {
     throw new Error('This branch is no longer part of the session');
   }
   const { ask, preset, role } = result;
@@ -100,7 +100,7 @@ export const startRoutedRun = async ({
       });
     }
     const leadMountId =
-      sourceMountId ??
+      runMountId ??
       (role === null ? soleTurnMountIdOf({ state: useAppStore.getState(), sessionId }) : null);
     const stepLocks =
       preset === null || role !== null

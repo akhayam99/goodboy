@@ -191,6 +191,7 @@ export type AutoAgentWithoutTree = Readonly<{
   agentId: AgentId;
   sessionId: SessionId;
   workspaceId: string;
+  mountId?: string | null;
 }>;
 
 type ListAutoAgentsWithoutTreeParams = {
@@ -204,8 +205,9 @@ export const listAutoAgentsWithoutTree = async ({
     readonly id: string;
     readonly session_id: string;
     readonly workspace_id: string;
+    readonly mount_id: string | null;
   }>(
-    `SELECT a.id, a.session_id, s.workspace_id
+    `SELECT a.id, a.session_id, s.workspace_id, a.mount_id
      FROM live_agents a JOIN sessions s ON s.id = a.session_id
      WHERE a.kind = 'auto' AND a.parent_agent_id IS NULL
        AND NOT EXISTS (SELECT 1 FROM auto_trees t WHERE t.root_agent_id = a.id)
@@ -215,6 +217,7 @@ export const listAutoAgentsWithoutTree = async ({
     agentId: brandId<AgentId>({ value: row.id }),
     sessionId: brandId<SessionId>({ value: row.session_id }),
     workspaceId: row.workspace_id,
+    mountId: row.mount_id,
   }));
 };
 

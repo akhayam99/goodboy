@@ -2,7 +2,6 @@ import type { Agent, MountId, SessionMountView } from '@goodboy/types';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { delegationMountIdOf } from '../auto/delegationMountIdOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from './touchedMountIdsOf';
-import { soleMountIdOf } from './soleMountIdOf';
 
 type Params = {
   readonly agents: ReadonlyArray<Agent>;
@@ -10,6 +9,13 @@ type Params = {
   readonly mounts: ReadonlyArray<SessionMountView>;
   readonly touchedMountIds?: TouchedMountIds;
 };
+
+type UnplacedParams = {
+  readonly agent: Agent;
+};
+
+const isUnplacedAgent = ({ agent }: UnplacedParams): boolean =>
+  agent.mountId == null && agent.branch === undefined;
 
 type KnownParams = {
   readonly value: string | null;
@@ -47,19 +53,18 @@ export const placedAgentsOf = ({
   mounts,
   touchedMountIds = NO_TOUCHED_MOUNT_IDS,
 }: Params): ReadonlyArray<Agent> => {
-  if (!agents.some((agent) => agent.mountId == null)) {
+  if (!agents.some((agent) => isUnplacedAgent({ agent }))) {
     return agents;
   }
   const leadMounts = leadMountsOf({ autoViews, mounts });
-  const soleMountId = soleMountIdOf({ mounts });
   return agents.map((agent) => {
-    if (agent.mountId != null) {
+    if (!isUnplacedAgent({ agent })) {
       return agent;
     }
     const touched = (touchedMountIds.get(agent.id) ?? []).find(
       (candidate) => knownMountIdOf({ value: candidate, mounts }) !== null,
     );
-    const mountId = leadMounts.get(agent.id) ?? touched ?? soleMountId;
+    const mountId = leadMounts.get(agent.id) ?? touched ?? null;
     return mountId === null ? agent : { ...agent, mountId };
   });
 };
