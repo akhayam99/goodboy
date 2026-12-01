@@ -27,6 +27,10 @@ const rectOf = ({ box }: RectParams): DOMRect =>
 
 let contentHeight = 100;
 let observers: FakeResizeObservers;
+let anchorRect: ReturnType<typeof vi.fn<() => DOMRect>>;
+let boundsElement: HTMLElement;
+let frames: Map<number, FrameRequestCallback>;
+let nextFrame = 1;
 
 type ShownParams = {
   readonly element: HTMLElement;
@@ -76,8 +80,10 @@ const unstubGeometry = (): void => {
 const openCard = (): HTMLElement => {
   const bounds = document.createElement('div');
   const anchor = document.createElement('button');
+  boundsElement = bounds;
+  anchorRect = vi.fn(() => rectOf({ box: MEETING }));
   bounds.getBoundingClientRect = () => rectOf({ box: PAGE });
-  anchor.getBoundingClientRect = () => rectOf({ box: MEETING });
+  anchor.getBoundingClientRect = anchorRect;
   document.body.append(bounds, anchor);
   render(
     <CalendarCard anchor={anchor} boundsRef={{ current: bounds }} label="Event" onClose={vi.fn()}>
@@ -95,8 +101,31 @@ const growTo = ({ height }: GrowParams): void => {
   });
 };
 
+const flushFrames = (): void => {
+  act(() => {
+    const pending = [...frames.values()];
+    frames.clear();
+    pending.forEach((callback) => callback(0));
+  });
+};
+
+const scrollOn = ({ element }: ShownParams): void => {
+  element.dispatchEvent(new Event('scroll'));
+};
+
 beforeEach(() => {
   contentHeight = 100;
+  frames = new Map();
+  nextFrame = 1;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    const id = nextFrame;
+    nextFrame += 1;
+    frames.set(id, callback);
+    return id;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    frames.delete(id);
+  });
   observers = installFakeResizeObserver();
   stubGeometry();
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1200);
@@ -157,5 +186,58 @@ describe('CalendarCard placement', () => {
     });
 
     expect(Number.parseFloat(card.style.top) + 100).toBeLessThanOrEqual(400 - 12);
+  });
+
+  it('measures once per frame however many scrolls land in it', () => {
+    openCard();
+    anchorRect.mockClear();
+
+    scrollOn({ element: boundsElement });
+    scrollOn({ element: boundsElement });
+    scrollOn({ element: boundsElement });
+    expect(anchorRect).not.toHaveBeenCalled();
+    flushFrames();
+
+    expect(anchorRect).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a scroll inside the card and measures a scroll of the page', () => {
+    const card = openCard();
+    anchorRect.mockClear();
+
+    scrollOn({ element: card });
+    flushFrames();
+    expect(anchorRect).not.toHaveBeenCalled();
+
+    scrollOn({ element: boundsElement });
+    flushFrames();
+    expect(anchorRect).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a scroll of an element unrelated to the page', () => {
+    openCard();
+    anchorRect.mockClear();
+    const sidebar = document.createElement('aside');
+    document.body.append(sidebar);
+
+    scrollOn({ element: sidebar });
+    flushFrames();
+
+    expect(anchorRect).not.toHaveBeenCalled();
+  });
+
+  it('releases its observers, listeners and pending frame when it closes', () => {
+    openCard();
+    expect(observers.observedCount()).toBeGreaterThanOrEqual(2);
+    scrollOn({ element: boundsElement });
+    anchorRect.mockClear();
+
+    cleanup();
+
+    expect(observers.observedCount()).toBe(0);
+    scrollOn({ element: boundsElement });
+    window.dispatchEvent(new Event('resize'));
+    flushFrames();
+    expect(anchorRect).not.toHaveBeenCalled();
   });
 });

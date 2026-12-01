@@ -84,6 +84,16 @@ export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Pr
     }
     const controller = new AbortController();
     const { signal } = controller;
+    let frame: number | null = null;
+    const measureNextFrame = () => {
+      if (frame !== null) {
+        return;
+      }
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        measure();
+      });
+    };
     const resize = new ResizeObserver(measure);
     resize.observe(card);
     resize.observe(bounds);
@@ -91,16 +101,23 @@ export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Pr
     window.addEventListener(
       'scroll',
       (event) => {
-        if (event.target instanceof Node && card.contains(event.target)) {
+        const target = event.target;
+        if (!(target instanceof Node) || card.contains(target)) {
           return;
         }
-        measure();
+        if (!target.contains(bounds) && !bounds.contains(target)) {
+          return;
+        }
+        measureNextFrame();
       },
       { capture: true, signal },
     );
     return () => {
       resize.disconnect();
       controller.abort();
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+      }
     };
   }, [boundsRef, measure]);
 

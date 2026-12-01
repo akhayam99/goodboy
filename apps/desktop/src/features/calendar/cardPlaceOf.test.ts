@@ -160,25 +160,44 @@ describe('cardPlaceOf', () => {
     expect(place.maxHeight).toBe(376);
   });
 
-  it('never leaves an offset visible rectangle, whatever the anchor', () => {
+  it('pins inside a narrow visible rectangle that starts below and right of the origin', () => {
+    const origin = { left: 40, top: 80 };
+    const bounds: CardSize = { width: 400, height: 500 };
+    const place = cardPlaceOf({
+      anchor: anchorAt({ left: 100, top: 120 }),
+      bounds,
+      cardHeight: 200,
+      origin,
+    });
+
+    expect(place.isPinned).toBe(true);
+    expect(place.left).toBe(origin.left + CARD_INSET_PX);
+    expect(place.width).toBe(bounds.width - 2 * CARD_INSET_PX);
+    expect(place.top).toBe(origin.top + bounds.height - CARD_INSET_PX - 200);
+  });
+
+  it('never leaves an offset visible rectangle, whatever the anchor or width', () => {
     const origin = { left: 60, top: 90 };
-    const bounds: CardSize = { width: 700, height: 420 };
     const outside: Array<string> = [];
-    for (let left = -100; left <= 900; left += 50) {
-      for (let top = -100; top <= 700; top += 50) {
-        const place = cardPlaceOf({
-          anchor: anchorAt({ left, top }),
-          bounds,
-          cardHeight: 380,
-          origin,
-        });
-        const isInside =
-          place.left >= origin.left + CARD_INSET_PX &&
-          place.left + place.width <= origin.left + bounds.width - CARD_INSET_PX &&
-          place.top >= origin.top + CARD_INSET_PX &&
-          place.top + Math.min(380, place.maxHeight) <= origin.top + bounds.height - CARD_INSET_PX;
-        if (!isInside) {
-          outside.push(`${left},${top}`);
+    for (const width of [400, 480, 700]) {
+      const bounds: CardSize = { width, height: 420 };
+      for (let left = -100; left <= 900; left += 50) {
+        for (let top = -100; top <= 700; top += 50) {
+          const place = cardPlaceOf({
+            anchor: anchorAt({ left, top }),
+            bounds,
+            cardHeight: 380,
+            origin,
+          });
+          const isInside =
+            place.left >= origin.left + CARD_INSET_PX &&
+            place.left + place.width <= origin.left + bounds.width - CARD_INSET_PX &&
+            place.top >= origin.top + CARD_INSET_PX &&
+            place.top + Math.min(380, place.maxHeight) <=
+              origin.top + bounds.height - CARD_INSET_PX;
+          if (!isInside) {
+            outside.push(`${width}:${left},${top}`);
+          }
         }
       }
     }
