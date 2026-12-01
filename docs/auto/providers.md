@@ -38,6 +38,27 @@ difficulty (light, standard or heavy) and leaves `provider`, `model`, `effort`
 and `modelReason` out; the app picks. The spec still reads those four fields, so
 an older Lead block that carries them is checked as below.
 
+## Which model a helper gets
+
+`SLOT_RUNGS` gives each role a rung for a small, a normal and a large step, and
+the ladder turns the rung into a model per provider
+([routing.md](../providers/routing.md#rungs)). The Planner takes Top only for a
+large step: its normal step runs on Hard. The Reviewer never takes Top: Standard
+for a small step, Hard for a normal or large one. The Investigator and the CI
+debugger keep Top for a large step. A role pin still wins over every rung, so a
+Planner or Reviewer pinned to the top model keeps it.
+
+| Step                   | Claude      | Codex            | Gemini      | Cursor      |
+| ---------------------- | ----------- | ---------------- | ----------- | ----------- |
+| Planner normal, before | Opus High   | Astra High       | Neon High   | Opus High   |
+| Planner normal, after  | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
+| Reviewer large, before | Opus High   | Astra High       | Neon High   | Opus High   |
+| Reviewer large, after  | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
+
+Planner small, large and Reviewer small and normal do not move. Cursor without
+Max Mode already ran a Top step on Sonnet Very high, so its before column reads
+Sonnet Very high there.
+
 ## Checking a pick
 
 `resolveChildRouting` builds the candidates for the child's role and difficulty

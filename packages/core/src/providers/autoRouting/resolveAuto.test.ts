@@ -1,6 +1,7 @@
 import { MODEL_CATALOGS } from '../catalogs';
 import { describe, expect, it } from 'vitest';
 import { AUTO_DEFAULTS } from './defaults';
+import { modelForStep } from './modelForStep';
 import { resolveAuto } from './resolveAuto';
 
 describe('resolveAuto', () => {
@@ -109,18 +110,25 @@ describe('resolveAuto', () => {
 
   it('moves down the same column when the cli is too old for the first pick', () => {
     expect(
-      resolveAuto({
+      modelForStep({
         slot: { kind: 'role', id: 'planner' },
+        size: 'large',
         defaultProvider: 'anthropic',
         cliVersions: { anthropic: '2.1.200' },
       }),
-    ).toEqual({ provider: 'anthropic', model: 'opus-5', effort: 'high', step: 'next-in-column' });
+    ).toMatchObject({
+      provider: 'anthropic',
+      model: 'opus-5',
+      effort: 'high',
+      step: 'next-in-column',
+    });
   });
 
   it('keeps the first pick when the cli is new enough', () => {
     expect(
-      resolveAuto({
+      modelForStep({
         slot: { kind: 'role', id: 'planner' },
+        size: 'large',
         defaultProvider: 'anthropic',
         cliVersions: { anthropic: '2.1.280' },
       })?.model,
