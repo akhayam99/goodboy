@@ -59,8 +59,10 @@ samples to a sink.
 - `platform/audio_process.rs` reads which apps hold the mic or play sound: pid,
   bundle id, running input and running output per Core Audio process object. It
   is read only, asks for no permission and answers unknown when the selectors are
-  missing. The recorder does not call it yet; the dev probe
-  `examples/call_probe` does ([traps](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)).
+  missing. The recorder does not call it. The presence service does
+  ([Call presence: the service](#call-presence-the-service)) and so does the dev
+  probe `examples/call_probe`
+  ([traps](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)).
 - The tap needs macOS 14.2. Its class and its two functions are looked up at run
   time (`AnyClass::get`, `dlsym`), never linked, so Goodboy starts on macOS 13
   and the call channel reports `unavailable`.
@@ -92,6 +94,50 @@ samples to a sink.
 - Linux and every other system: `UnavailableBackend`. A start sets `failed` with
   `not-available-here` and `isCaptureAvailable` is `false`. No ALSA or PipeWire
   library is linked, so the deb, the rpm and the AppImage are unchanged.
+
+## Call presence: the service
+
+`meeting_recorder/presence.rs` tells the webview which call app is in a call. It
+starts nothing: capture still starts only from `start` with consent.
+
+- **Off until asked.** The service reads nothing at launch. The webview turns it
+  on with `call_presence_watch { isWatching: true }` and off with `false`. The
+  setting **Show the call chip** is the switch, and it lives in the webview, so
+  Rust cannot know it. Off clears every call and sends one event. While it is off
+  a tick returns before it reads. A read that returns after the switch went off
+  is dropped.
+- **One read a second**, on its own thread, through `platform/audio_process.rs`
+  (`presence/reader.rs` maps it to `Sample`s, so the machine and its tests never
+  see CoreAudio). A list that cannot be read changes nothing.
+- **Families, not processes.** `presence/families.rs` maps a bundle id to a call
+  family: Chrome, Edge, Arc, Brave, Firefox, Safari, Zoom, Teams, Slack, Discord,
+  FaceTime and Webex. A bundle id matches when it equals a listed id or starts
+  with it and a dot (`com.google.Chrome.helper`). Nothing matches a bare prefix
+  another app shares: `com.apple.WebKit` would catch Goodboy's own web view. Input
+  and output are merged across every process of a family, because a helper can
+  hold the mic while another plays the sound.
+- **The rule, the same for every app** (`presence/machine.rs`, the only place
+  that holds the numbers). Input and output held together for 8 s: `present`, and
+  a new `episode`. Input and output both idle for 15 s: `gone`, with `goneAtMs`.
+  A rejoin on the next active read keeps the episode and the start. A `gone`
+  family is forgotten after 10 minutes, so the next call is a new episode. Input
+  alone is dictation and output alone is a video, so neither starts a call. A flag
+  that cannot be read holds the timers. A gap of more than 5 s between two reads
+  (the Mac slept) or a clock that goes back drops every timer, so one flicker
+  after a wake changes nothing.
+- **Only what was measured is promised.** `presence/families.rs` has an empty
+  `MEASURED` list until the guided probe fills it from the
+  [measured table](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed).
+  A family not in it has `isMeasured`, `canEndByPresence` and `canFollowMute` all
+  `false`: it gets the offer and nothing else. A measured family with
+  `is_pause_only` set never ends by presence.
+- **The snapshot** (`CallPresenceSnapshot` in `packages/types`) has a `revision`
+  that only goes up, `isWatching` and the families that are `present` or `gone`.
+  It goes out as the `call-presence` event, once per change, and comes back from
+  `call_presence_snapshot`. The webview keeps the highest revision. Deadlines are
+  timestamps in the snapshot, never webview timers.
+- Nothing is stored and nothing leaves the Mac. The read gives an app id and two
+  flags, never a sound.
 
 ## What a signed build needs
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useAwayAlertsStore } from '../../../notifications/away/awayAlertsStore';
+import { SETTING_ROWS } from '../../settingRows';
 import { AwayAlertsBand } from './AwayAlertsBand';
 
 beforeEach(() => {
@@ -32,6 +33,14 @@ describe('the Notifications band', () => {
 
     await userEvent.click(screen.getByRole('switch', { name: 'Banner when away' }));
     await waitFor(() => expect(useAwayAlertsStore.getState().bannerChoice).toBe('off'));
+  });
+
+  it('says in the call chip help what turning it off also stops, as the registry does', () => {
+    render(<AwayAlertsBand />);
+
+    const help = SETTING_ROWS.find((row) => row.key === 'call-chip')?.help ?? '';
+    expect(help).not.toBe('');
+    screen.getByText(help);
   });
 
   it('shows the call chip on by default and turns it off', async () => {

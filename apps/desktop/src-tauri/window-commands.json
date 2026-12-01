@@ -126,6 +126,8 @@
     "calendar_list_calendars",
     "calendar_list_events",
     "calendar_request_access",
+    "call_presence_snapshot",
+    "call_presence_watch",
     "changelog_image",
     "chat_attachment_read",
     "chat_attachment_write",

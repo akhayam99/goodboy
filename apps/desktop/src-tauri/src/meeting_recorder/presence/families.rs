@@ -1,0 +1,120 @@
+use serde::Serialize;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum Kind {
+    App,
+    Browser,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Family {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub kind: Kind,
+    pub bundle_ids: &'static [&'static str],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Measured {
+    pub key: &'static str,
+    pub can_follow_mute: bool,
+    pub is_pause_only: bool,
+}
+
+pub(crate) const MEASURED: &[Measured] = &[];
+
+pub(crate) const FAMILIES: &[Family] = &[
+    Family {
+        key: "chrome",
+        label: "Chrome",
+        kind: Kind::Browser,
+        bundle_ids: &["com.google.Chrome"],
+    },
+    Family {
+        key: "edge",
+        label: "Edge",
+        kind: Kind::Browser,
+        bundle_ids: &["com.microsoft.edgemac"],
+    },
+    Family {
+        key: "arc",
+        label: "Arc",
+        kind: Kind::Browser,
+        bundle_ids: &["company.thebrowser.Browser"],
+    },
+    Family {
+        key: "brave",
+        label: "Brave",
+        kind: Kind::Browser,
+        bundle_ids: &["com.brave.Browser"],
+    },
+    Family {
+        key: "firefox",
+        label: "Firefox",
+        kind: Kind::Browser,
+        bundle_ids: &["org.mozilla.firefox"],
+    },
+    Family {
+        key: "safari",
+        label: "Safari",
+        kind: Kind::Browser,
+        bundle_ids: &["com.apple.Safari"],
+    },
+    Family {
+        key: "zoom",
+        label: "Zoom",
+        kind: Kind::App,
+        bundle_ids: &["us.zoom.xos"],
+    },
+    Family {
+        key: "teams",
+        label: "Teams",
+        kind: Kind::App,
+        bundle_ids: &["com.microsoft.teams2", "com.microsoft.teams"],
+    },
+    Family {
+        key: "slack",
+        label: "Slack",
+        kind: Kind::App,
+        bundle_ids: &["com.tinyspeck.slackmacgap"],
+    },
+    Family {
+        key: "discord",
+        label: "Discord",
+        kind: Kind::App,
+        bundle_ids: &["com.hnc.Discord"],
+    },
+    Family {
+        key: "facetime",
+        label: "FaceTime",
+        kind: Kind::App,
+        bundle_ids: &["com.apple.FaceTime"],
+    },
+    Family {
+        key: "webex",
+        label: "Webex",
+        kind: Kind::App,
+        bundle_ids: &["com.cisco.webexmeetingsapp"],
+    },
+];
+
+fn is_id_of(bundle_id: &str, root: &str) -> bool {
+    bundle_id == root
+        || bundle_id
+            .strip_prefix(root)
+            .is_some_and(|rest| rest.starts_with('.'))
+}
+
+pub(crate) fn family_of(bundle_id: &str) -> Option<&'static Family> {
+    FAMILIES.iter().find(|family| {
+        family
+            .bundle_ids
+            .iter()
+            .any(|root| is_id_of(bundle_id, root))
+    })
+}
+
+pub(crate) fn measured_of(measured: &[Measured], key: &str) -> Option<Measured> {
+    measured.iter().find(|entry| entry.key == key).copied()
+}

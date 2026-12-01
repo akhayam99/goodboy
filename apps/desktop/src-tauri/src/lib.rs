@@ -315,6 +315,7 @@ pub fn run() {
             let engine = transcribe.recorder_engine();
             app.manage(transcribe);
             app.manage(meeting_recorder::start_recorder(app.handle(), engine));
+            app.manage(meeting_recorder::start_presence(app.handle()));
             calendar::alerts_runner::start(
                 app.handle().clone(),
                 app.state::<calendar::alerts_runner::CallAlerts>()
@@ -400,6 +401,8 @@ pub fn run() {
             meeting_recorder::commands::meeting_recorder_pause,
             meeting_recorder::commands::meeting_recorder_resume,
             meeting_recorder::commands::meeting_recorder_stop,
+            meeting_recorder::presence::commands::call_presence_snapshot,
+            meeting_recorder::presence::commands::call_presence_watch,
             transcribe::commands::transcribe_model_status,
             transcribe::commands::transcribe_model_retry,
             transcribe::commands::transcribe_model_cancel,
