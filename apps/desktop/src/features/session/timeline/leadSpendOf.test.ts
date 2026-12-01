@@ -11,9 +11,10 @@ import {
   type SessionId,
   type TelemetryRecord,
   type TelemetryRecordId,
+  type TurnEvent,
 } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
-import { lastUserMessageMsOf } from './lastUserMessageMsOf';
+import { lastHumanInputMsOf } from './lastHumanInputMsOf';
 import { leadSpendOf } from './leadSpendOf';
 
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
@@ -83,15 +84,59 @@ const MESSAGES = [
   messageOf({ id: 'm4', agentId: IMPLEMENTER, role: 'user', at: '2026-11-30T09:30:00.000Z' }),
 ];
 
-describe('lastUserMessageMsOf', () => {
-  it('reads the newest user message of that agent only', () => {
-    expect(lastUserMessageMsOf({ messages: MESSAGES, agentId: LEAD })).toBe(
-      Date.parse('2026-11-30T09:00:00.000Z'),
+const iso = (at: string): IsoDateTime => brandId<IsoDateTime>({ value: at });
+
+const HUMAN_ASK: TurnEvent = {
+  kind: 'user_text',
+  runId: LEAD_RUN,
+  text: 'Fix the back button on ledger-core',
+  at: iso('2026-11-30T09:00:00.000Z'),
+};
+
+const HELPER_DELIVERY: TurnEvent = {
+  kind: 'user_text',
+  runId: LEAD_RUN,
+  text: 'Implementer result for ledger-core',
+  deliveredBy: 'auto',
+  at: iso('2026-11-30T09:03:00.000Z'),
+};
+
+const FOLLOW_UP: TurnEvent = {
+  kind: 'operator_text',
+  runId: LEAD_RUN,
+  text: 'Also cover notify-relay',
+  at: iso('2026-11-30T09:04:00.000Z'),
+};
+
+describe('lastHumanInputMsOf', () => {
+  it('skips an automatic helper delivery and keeps the human request', () => {
+    expect(
+      lastHumanInputMsOf({
+        events: [HUMAN_ASK, HELPER_DELIVERY],
+        messages: MESSAGES,
+        agentId: LEAD,
+      }),
+    ).toBe(Date.parse('2026-11-30T09:00:00.000Z'));
+  });
+
+  it('moves to a human follow up written after the request', () => {
+    expect(
+      lastHumanInputMsOf({
+        events: [HUMAN_ASK, HELPER_DELIVERY, FOLLOW_UP],
+        messages: MESSAGES,
+        agentId: LEAD,
+      }),
+    ).toBe(Date.parse('2026-11-30T09:04:00.000Z'));
+  });
+
+  it('falls back to the first request of that agent when no transcript is loaded', () => {
+    expect(lastHumanInputMsOf({ events: [], messages: MESSAGES, agentId: LEAD })).toBe(
+      Date.parse('2026-11-25T16:40:00.000Z'),
     );
   });
 
   it('has no time for an agent nobody wrote to', () => {
-    expect(lastUserMessageMsOf({ messages: [], agentId: LEAD })).toBeNull();
+    expect(lastHumanInputMsOf({ events: [], messages: [], agentId: LEAD })).toBeNull();
   });
 });
 
@@ -107,13 +152,17 @@ describe('leadSpendOf for the current request', () => {
     expect(spend).toEqual({ ownUsd: 6.5, runUsd: 8.75, hasHelpers: true, isForRequest: false });
   });
 
-  it('counts only what was spent since the last user message', () => {
+  it('keeps every cost of the request when a helper delivery lands in the middle', () => {
     const spend = leadSpendOf({
       records: RECORDS,
       agents: AGENTS,
       agentRunHistory: {},
       agentId: LEAD,
-      sinceMs: lastUserMessageMsOf({ messages: MESSAGES, agentId: LEAD }),
+      sinceMs: lastHumanInputMsOf({
+        events: [HUMAN_ASK, HELPER_DELIVERY],
+        messages: MESSAGES,
+        agentId: LEAD,
+      }),
     });
 
     expect(spend).toEqual({ ownUsd: 0.5, runUsd: 0.75, hasHelpers: true, isForRequest: true });

@@ -1,28 +1,24 @@
 import { useMemo } from 'react';
 import { Listbox } from '@goodboy/ui';
-import type { SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { START_PICK_TRIGGER } from '../SessionKickoff/startPickTrigger';
 import { startRunBranchOptionsOf } from '../../startRun/startRunBranchOptionsOf';
 
 type Props = {
   readonly sessionId: SessionId;
-  readonly branch: string | null;
+  readonly mountId: MountId | null;
   readonly isDisabled: boolean;
-  readonly onChange: (branch: string | null) => void;
+  readonly onChange: (mountId: MountId | null) => void;
 };
 
 const LABEL = 'Branch';
 
-export const StartRunBranchChip = ({ sessionId, branch, isDisabled, onChange }: Props) => {
+export const StartRunBranchChip = ({ sessionId, mountId, isDisabled, onChange }: Props) => {
   const mounts = useAppStore((state) => state.sessionMounts[sessionId] ?? EMPTY_ARRAY);
   const choice = useMemo(
-    () =>
-      startRunBranchOptionsOf({
-        branches: mounts.filter((mount) => mount.isAttached).map((mount) => mount.branch),
-        picked: branch,
-      }),
-    [branch, mounts],
+    () => startRunBranchOptionsOf({ mounts, picked: mountId }),
+    [mountId, mounts],
   );
   if (choice === null) {
     return null;
@@ -34,7 +30,11 @@ export const StartRunBranchChip = ({ sessionId, branch, isDisabled, onChange }: 
       options={choice.options}
       value={choice.value}
       disabled={isDisabled || choice.options.length < 2}
-      onChange={(next) => onChange(next === choice.anyValue ? null : next)}
+      onChange={(next) =>
+        onChange(
+          next === choice.anyValue ? null : (mounts.find((mount) => mount.id === next)?.id ?? null),
+        )
+      }
       className={START_PICK_TRIGGER}
       valueLabel={
         <>

@@ -18,13 +18,13 @@ import {
 } from '../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../test/sceneInvoke';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import type { Session } from '@goodboy/types';
+import type { MountId, Session } from '@goodboy/types';
 import {
   COLUMN_SESSION_ID,
   seedCentralColumn,
 } from '../../../../app/components/MockScene/scenes/u26/centralColumnSeed';
 import { branchPlace } from '../../../../store/slices/navigation/place';
-import { startRunBranchOf } from '../../../session/startRun/startRunBranchOf';
+import { startRunMountOf } from '../../../session/startRun/startRunMountOf';
 import { startRunEventName } from '../../../session/startRun/startRunEventName';
 import { BranchPage } from './index';
 
@@ -102,9 +102,9 @@ describe('the branch page keeps what the Overview tile dropped', () => {
 
   it('starts a run on this branch from the header', async () => {
     await mount({ tab: 'pr' });
-    const opened: Array<string | null> = [];
+    const opened: Array<MountId | null> = [];
     const onOpen = (event: Event): void => {
-      opened.push(startRunBranchOf({ event }));
+      opened.push(startRunMountOf({ event }));
     };
     const name = startRunEventName({ sessionId: COLUMN_SESSION_ID });
     window.addEventListener(name, onOpen);
@@ -114,7 +114,47 @@ describe('the branch page keeps what the Overview tile dropped', () => {
     window.removeEventListener(name, onOpen);
 
     const [first] = useAppStore.getState().sessionProjectMounts[COLUMN_SESSION_ID] ?? [];
-    expect(opened[0]).toBe(first?.branch);
+    expect(opened[0]).toBe(first?.mountId);
+  });
+
+  it('starts from the second project when both projects are on main', async () => {
+    seedCentralColumn({ kind: 'branches' });
+    const shared = (useAppStore.getState().sessionProjectMounts[COLUMN_SESSION_ID] ?? []).map(
+      (candidate) => ({ ...candidate, branch: 'main' }),
+    );
+    const second = shared[1];
+    if (second === undefined) {
+      throw new Error('The seed must hold two mounts');
+    }
+    useAppStore.setState({
+      sessionProjectMounts: { [COLUMN_SESSION_ID]: shared },
+      diffMountPath: { [COLUMN_SESSION_ID]: second.worktreePath },
+    });
+    useAppStore.getState().navigate({
+      to: branchPlace({
+        sessionId: COLUMN_SESSION_ID,
+        mountPath: second.worktreePath,
+        tab: 'pr',
+      }),
+    });
+    render(
+      <ToastProvider>
+        <BranchPage session={sessionOf()} workingDir={null} />
+      </ToastProvider>,
+    );
+    const opened: Array<MountId | null> = [];
+    const onOpen = (event: Event): void => {
+      opened.push(startRunMountOf({ event }));
+    };
+    const name = startRunEventName({ sessionId: COLUMN_SESSION_ID });
+    window.addEventListener(name, onOpen);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Start a run on this branch' }));
+    await vi.waitFor(() => expect(opened).toHaveLength(1));
+    window.removeEventListener(name, onOpen);
+
+    expect(opened[0]).toBe(second.mountId);
+    expect(opened[0]).not.toBe(shared[0]?.mountId);
   });
 
   it('holds Conversation, Changes and Runs, the tabs behind the facts of the tile', async () => {

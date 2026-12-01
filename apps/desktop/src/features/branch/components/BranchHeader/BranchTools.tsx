@@ -20,7 +20,7 @@ export const BranchTools = ({ sessionId, canStartRun }: Props) => {
         <IconButton
           icon={Plus}
           label="Start a run on this branch"
-          onClick={() => openStartRun({ sessionId, branch: mount?.branch ?? null })}
+          onClick={() => openStartRun({ sessionId, mountId: mount?.mountId ?? null })}
         />
       ) : null}
       <IconButton
