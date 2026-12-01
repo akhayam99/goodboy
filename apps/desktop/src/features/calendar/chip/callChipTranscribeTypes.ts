@@ -30,6 +30,7 @@ export type TranscribeView =
       elapsedMs: number;
       runningSince: number | null;
       autoStopAt: number | null;
+      canReturn: boolean;
       line: string | null;
       pane: MeetingSettingsPane | null;
     }>

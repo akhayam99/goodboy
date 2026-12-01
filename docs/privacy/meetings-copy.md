@@ -19,8 +19,10 @@ string changes its file, this page and the lawyer read
   `Prepare report`.
 - No "I", "me" or "my" in an option, and no "AI". Name the provider or say
   "coding agent".
-- `Show` and `Hide`, never `See`. `Cancel`, never `Not now`. `Stop` stays
-  quiet: it is a stop verb, never filled.
+- `Show` and `Hide`, never `See`. `Cancel`, never `Not now`, with one exception:
+  `Not now` is the label that turns down the offer on the call chip, and only
+  there. The notice keeps `Cancel`. `Stop` stays quiet: it is a stop verb, never
+  filled.
 - A bare `Remove` or `Delete` is not a label. The object comes with it.
 - Contractions in every string the reader sees. No em dash, no en dash.
 - A number comes from one function: `formatInteger` for words, `countNoun`
@@ -42,6 +44,21 @@ is never "AI". The notice offers the others a way to object and says what
 happens to the text. It does not say that it is not a request for consent: that
 line is for the user, below, and a notice that denies asking for consent works
 against the user where the law needs it.
+
+## The offer
+
+`OFFER_CHIP_COPY` in `apps/desktop/src/features/calendar/chip/offerChipCopy.ts`.
+These are chip strings, so they speak as Goodboy in the first person with
+contractions. The strings in `meetings/copy/` stay in the second person, and the
+split is checked by `meetingsCopy.test.ts` and `offerChipCopy.test.ts`. The
+offer opens the same notice and the same Start transcribing step below. It
+captures nothing.
+
+| Part    | String                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------ |
+| Title   | I hear a call in Slack                                                                     |
+| Sub     | Started 14:05. It's not on your calendar. With an event: Matched to Harborline weekly sync |
+| Buttons | Transcribe this call (`TRANSCRIBE_CHIP_COPY.transcribeLabel`), Not now                     |
 
 ## Start transcribing step
 

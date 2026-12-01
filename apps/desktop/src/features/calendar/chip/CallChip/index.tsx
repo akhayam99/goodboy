@@ -13,6 +13,7 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import type { ChipAction, ChipView } from '../callChipTypes';
 import { CallChipModel } from './CallChipModel';
 import { CallChipNotice } from './CallChipNotice';
+import { CallChipOffered } from './CallChipOffered';
 import { CallChipRows } from './CallChipRows';
 import { CallChipSaved } from './CallChipSaved';
 import { CallChipTranscribing } from './CallChipTranscribing';
@@ -83,7 +84,7 @@ export const CallChip = ({ view, now, hasFailed, onAct }: Props) => {
         {(isLive || isTranscribing) && lines.clock !== null ? (
           <span className="shrink-0 text-heading tabular-nums text-foreground">{lines.clock}</span>
         ) : null}
-        {isLive ? (
+        {view.kind === 'in-call' && view.canReturn ? (
           <Button
             variant={RETURN.variant}
             intent={RETURN.intent}
@@ -115,6 +116,7 @@ export const CallChip = ({ view, now, hasFailed, onAct }: Props) => {
           </Button>
         </div>
       ) : null}
+      {view.kind === 'offered' ? <CallChipOffered onAct={onAct} /> : null}
       {view.kind === 'countdown' ? (
         <div className="flex min-w-0 items-center gap-2">
           <span

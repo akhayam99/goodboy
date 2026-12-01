@@ -6,6 +6,7 @@ import { recordingClockMsOf } from '../../meeting-recorder/recordingClockMsOf';
 import { START_TRANSCRIBING_COPY } from '../../meetings/copy/startTranscribingCopy';
 import type { TranscribePhase } from './callChipTranscribeTypes';
 import type { ChipView } from './callChipTypes';
+import { OFFER_CHIP_COPY } from './offerChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 
 const MINUTE = 60_000;
@@ -132,13 +133,25 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
       sub: `The call ${verb} at ${formatClock({ at: view.start })}.`,
     };
   }
+  if (view.kind === 'offered') {
+    return {
+      ...NO_CLOCK,
+      title: `${OFFER_CHIP_COPY.titleStart} ${view.app}`,
+      sub:
+        view.matchedTitle === null
+          ? `${OFFER_CHIP_COPY.startedStart} ${formatClock({ at: view.startedAt })}. ${OFFER_CHIP_COPY.notOnCalendarLine}`
+          : `${OFFER_CHIP_COPY.matchedStart} ${view.matchedTitle}`,
+    };
+  }
   if (view.kind === 'in-call') {
     return {
       ...NO_CLOCK,
       title: joinFacts({ facts: ['In call', view.title] }),
       sub: joinFacts({
         facts: [
-          `Goodboy is quiet until ${formatClock({ at: view.end })}`,
+          view.end === null
+            ? OFFER_CHIP_COPY.notOnCalendarFact
+            : `Goodboy is quiet until ${formatClock({ at: view.end })}`,
           countText({ count: view.heldCount, one: 'notice waits', many: 'notices wait' }),
         ],
       }),

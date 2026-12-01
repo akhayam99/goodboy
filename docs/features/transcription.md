@@ -46,6 +46,8 @@ Click a label and choose **Name this speaker**. The picker lists the people invi
 
 Transcription works on a Mac with Apple silicon. Every other system does not offer it, and the line says why.
 
+A call needs no calendar event. When Goodboy hears a call in an app or a browser it knows, the call chip says so and offers **Transcribe this call** or **Not now**. A transcript starts only when you press **Start transcribing**, after the notice. Hearing a call captures nothing: Goodboy reads which apps use sound, never the sound.
+
 ## Under the hood
 
 - The manifest: `apps/desktop/src-tauri/src/transcribe/model-manifest.json` holds the file name, the address, the SHA-256, the size and the licence file. The file is mirrored on the `models-whisper-v1` release and `isPublished` is `true`. A manifest with `isPublished` set to `false` reads `unpublished` and asks no network.

@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useAwayAlertsStore } from '../../../notifications/away/awayAlertsStore';
+import { CALL_CHIP_HELP } from '../../callChipHelp';
+import { SETTING_ROWS } from '../../settingRows';
 import { AwayAlertsBand } from './AwayAlertsBand';
 
 beforeEach(() => {
@@ -43,6 +45,20 @@ describe('the Notifications band', () => {
 
     await waitFor(() => expect(useAwayAlertsStore.getState().isCallChipOn).toBe(false));
     expect(localStorage.getItem('goodboy:call-chip:v1')).toBe('0');
+  });
+
+  it('says what the call chip reads and keeps, claims no permission fact, and stays one string', () => {
+    render(<AwayAlertsBand />);
+
+    screen.getByText(CALL_CHIP_HELP);
+    expect(CALL_CHIP_HELP).toContain('On by default');
+    expect(CALL_CHIP_HELP).toContain("each app's id and two on or off flags");
+    expect(CALL_CHIP_HELP).toContain('keeps only the call apps and browsers it knows');
+    expect(CALL_CHIP_HELP).toContain('drops the rest');
+    expect(CALL_CHIP_HELP).toContain('Nothing is captured until you press Start transcribing');
+    expect(CALL_CHIP_HELP).toContain('Off, Goodboy stops noticing calls');
+    expect(CALL_CHIP_HELP).not.toMatch(/permission/i);
+    expect(SETTING_ROWS.find((row) => row.key === 'call-chip')?.help).toBe(CALL_CHIP_HELP);
   });
 
   it('turns the dock badge off', async () => {

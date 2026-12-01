@@ -30,8 +30,50 @@ const HIDDEN: ChipState = { kind: 'hidden' };
 
 const stay = ({ state }: StateParams): Reduced => ({ state, effects: [] });
 
+type DetectedParams = JoinedParams & {
+  readonly app: string;
+};
+
 const isInCallWith = ({ state, call }: InCallParams): boolean =>
-  (state.kind === 'in-call' || state.kind === 'after') && state.call.id === call.id;
+  (state.kind === 'in-call' || state.kind === 'after' || state.kind === 'offered') &&
+  state.call.id === call.id;
+
+const OFFER_REPLACES: ReadonlySet<ChipState['kind']> = new Set([
+  'soon',
+  'countdown',
+  'check-link',
+  'snoozed',
+]);
+
+const offerOf = ({ state, call, now, app }: DetectedParams): Reduced => {
+  const isFree =
+    state.kind === 'hidden' ||
+    (OFFER_REPLACES.has(state.kind) && 'call' in state && state.call.id === call.id);
+  if (!isFree) {
+    return stay({ state });
+  }
+  return stay({ state: { kind: 'offered', call, app, offeredAt: now } });
+};
+
+type LeaveParams = Pick<JoinedParams, 'state' | 'now'> & {
+  readonly isDeclined: boolean;
+};
+
+const leaveOffer = ({ state, now, isDeclined }: LeaveParams): Reduced => {
+  if (state.kind !== 'offered') {
+    return stay({ state });
+  }
+  const { call } = state;
+  const quiet: ReadonlyArray<ChipEffect> =
+    call.link === null ? [] : [{ kind: 'quiet', eventId: call.id, until: call.end }];
+  const declined: ReadonlyArray<ChipEffect> = isDeclined
+    ? [{ kind: 'declined', call, at: now }]
+    : [];
+  return {
+    state: { kind: 'in-call', call, joinedAt: state.offeredAt },
+    effects: [...quiet, ...declined],
+  };
+};
 
 const enterCall = ({ state, call, now }: JoinedParams): Reduced => {
   const isOutsideCall = call.start - now > JOIN_LEAD_MS || now >= call.end;
@@ -71,20 +113,30 @@ export const reduceCallChip = ({ state, input, now }: Params): Reduced => {
   if (input.kind === 'joined') {
     return enterCall({ state, call: input.call, now });
   }
+  if (input.kind === 'detected') {
+    return offerOf({ state, call: input.call, now, app: input.app });
+  }
   if (input.kind === 'hide') {
     return stay({ state: HIDDEN });
+  }
+  if (input.kind === 'not-now') {
+    return leaveOffer({ state, now, isDeclined: true });
+  }
+  if (input.kind === 'accepted') {
+    const isTarget = state.kind === 'offered' && state.call.id === input.callId;
+    return isTarget ? leaveOffer({ state, now, isDeclined: false }) : stay({ state });
   }
   if (state.kind === 'hidden' || state.kind === 'after') {
     return stay({ state });
   }
   const { call } = state;
   if (input.kind === 'return') {
-    if (state.kind !== 'in-call') {
+    if ((state.kind !== 'in-call' && state.kind !== 'offered') || call.link === null) {
       return stay({ state });
     }
     return { state, effects: [{ kind: 'open-link', call }] };
   }
-  if (state.kind === 'in-call') {
+  if (state.kind === 'in-call' || state.kind === 'offered') {
     return stay({ state });
   }
   if (input.kind === 'snooze') {

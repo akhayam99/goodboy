@@ -374,13 +374,18 @@ The only window that is not a workspace window. What it says is in
   `pause`, `resume` or `stop`), so a reloaded or closed main window never leaves a
   click dead. The chip has no delete action: `ChipAction` has no variant that
   deletes text, and a `stop-and-delete` kind is refused. It then sends the action to the main window as `calendar-chip-action`,
-  which handles the rest (`transcribe`, the model buttons, `open-meeting`,
-  `open-settings`, `close-saved`).
+  which handles the rest (`transcribe`, `not-now`, the model buttons,
+  `open-meeting`, `open-settings`, `close-saved`).
 - The main window builds every view. A recording view comes from the recorder
   snapshot alone (`transcribeViewOf`), fed by `ChipRecorderFeed`, so a reload
   rebuilds it; `chipExpiryOf` never expires the model, notice, transcribing or
   saved views. The notice text comes from `meetings/copy` (`callNoticeOf`) and the
   chip never carries transcript text.
+- The offer is a view too. `useCallOffer` in the main window turns a `call-presence`
+  family into the `detected` input of `reduceCallChip`, which makes the `offered`
+  state, and `callChipViewOf` makes the `offered` view. The window opens through
+  `calendar_chip_show` like any view and never takes focus. `chipExpiryOf` hides it
+  five minutes after it opened. Only the main window calls `call_presence_watch`.
 - `capabilities/call-chip.json` grants it only event listening.
 
 ## Auto in the shell

@@ -76,6 +76,7 @@ describe('CallChip', () => {
         joinedAt: START,
         heldCount: 2,
         canTranscribe: false,
+        canReturn: true,
       },
       now: START + 192_000,
     });

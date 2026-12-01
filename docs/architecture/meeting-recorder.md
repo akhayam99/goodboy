@@ -103,9 +103,10 @@ starts nothing: capture still starts only from `start` with consent.
 - **Off until asked.** The service reads nothing at launch. The webview turns it
   on with `call_presence_watch { isWatching: true }` and off with `false`. Only
   the main window may call it (`main-only`), and the service turns itself off
-  when the main window is destroyed. Nothing in the webview calls it yet: the
-  setting **Show the call chip** becomes the switch in unit 2b, and no user text
-  promises the reading before that. Off clears every call and sends one event.
+  when the main window is destroyed. The setting **Show the call chip** is the
+  switch: `useCallPresence` (`features/calendar/chip/hooks/`) calls the watch while
+  that setting is on and the speech model and capture are offered on this Mac, and
+  turns it off when either stops. Off clears every call and sends one event.
   While it is off the thread sleeps on a condition variable, so it neither wakes
   nor reads. A read that returns after the switch went off is dropped.
 - **One read a second**, on its own thread, through `platform/audio_process.rs`
@@ -131,7 +132,8 @@ starts nothing: capture still starts only from `start` with consent.
   dictation and output alone is a video, so neither starts a call in one
   process. Across the processes of a browser they merge, so dictation in one tab
   and a video in another count as a call: a known false offer for browsers until
-  unit 1 measures it, and unit 2b owns the 30 minute **Not now** silence for it.
+  unit 1 measures it. The webview answers it with the 30 minute **Not now**
+  silence of browser offers (`silencedUntilOf`).
   A flag that cannot be read clears its timer. An unreadable list does not move
   the read clock, so after a gap of more than 5 s between two good reads (the Mac
   slept, or the list was unreadable) or a clock that goes back, every timer is
@@ -145,8 +147,19 @@ starts nothing: capture still starts only from `start` with consent.
 - **The snapshot** (`CallPresenceSnapshot` in `packages/types`) has a `revision`
   that only goes up, `isWatching` and the families that are `present` or `gone`.
   It goes out as the `call-presence` event, once per change, and comes back from
-  `call_presence_snapshot`. The webview keeps the highest revision. Deadlines are
-  timestamps in the snapshot, never webview timers.
+  `call_presence_snapshot`. The webview keeps the highest revision
+  (`keepNewerPresence`, so a late older event is dropped, and an event that comes
+  after the switch went off is dropped too). Deadlines are timestamps in the
+  snapshot, never webview timers.
+- **The offer** (`features/calendar/chip/`). Only a `present` family that was not
+  offered before (key: family, episode and start) is offered, and only while the
+  recorder is idle and no model download waits on a start, so a recording or a
+  pending download never gets one. The offer starts nothing: it opens the chip, and capture
+  still starts only from `start` with consent. An unmeasured family gets the offer
+  and nothing else: nothing follows its mute and nothing ends the transcript by its
+  presence. When the family goes `gone` or the switch goes off, the offer closes. A
+  call with no event has no link, `adhocCallOf` ends it four hours after it started
+  (the bound `useAutoStop` reads), and its row is unbound (`source_id` null).
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two
   flags, never a sound.
 

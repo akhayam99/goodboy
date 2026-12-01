@@ -29,6 +29,7 @@ import { useCallChipStore } from '../../callChipStore';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { CallAlert, ChipAction, ChipCall } from '../../callChipTypes';
 import { callsOf } from '../../callsOf';
+import { LIVE_AFTER_END_MS } from '../../liveCallOf';
 import { reducerActionOf } from '../../reducerActionOf';
 import { reportChipError } from '../../reportChipError';
 
@@ -109,7 +110,12 @@ const bannerOnce = ({ call }: CallParams): void => {
   showCallBanner({
     eventId: call.id,
     title: call.title,
-    body: joinFacts({ facts: [formatClock({ at: call.start }), linkHostOf({ link: call.link })] }),
+    body: joinFacts({
+      facts: [
+        formatClock({ at: call.start }),
+        call.link === null ? null : linkHostOf({ link: call.link }),
+      ],
+    }),
   }).catch((error: unknown) => reportChipError({ title: "Couldn't show the call banner", error }));
 };
 
@@ -225,9 +231,10 @@ export const useCallChipBridge = (): CallChipBridge => {
       if (!isLive || mine !== latest) {
         return;
       }
-      const found = callsOf({ events: listed, roles, now });
+      const live = callsOf({ events: listed, roles, now, graceMs: LIVE_AFTER_END_MS });
+      const found = live.filter((call) => call.end > now);
       calls.current = new Map(found.map((call) => [call.id, call]));
-      useCallChipTranscribeStore.setState({ upcoming: found });
+      useCallChipTranscribeStore.setState({ upcoming: found, live });
       await callChipCommands.arm({
         calls: found.map((call) => ({ eventId: call.id, start: call.start, end: call.end })),
       });

@@ -86,7 +86,12 @@ beforeEach(() => {
   mocks.cancel.mockResolvedValue(undefined);
   mocks.open.mockResolvedValue(undefined);
   useCallChipStore.setState({ state: IN_CALL });
-  useCallChipTranscribeStore.setState({ intent: { kind: 'none' }, upcoming: [] });
+  useCallChipTranscribeStore.setState({
+    intent: { kind: 'none' },
+    upcoming: [],
+    live: [],
+    adhocMeetingKeys: [],
+  });
 });
 
 afterEach(() => {
@@ -100,6 +105,49 @@ describe('runTranscribeAction', () => {
     expect(mocks.ensure).toHaveBeenCalledWith({ call: CALL, now: 5_000 });
     expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: false });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('moves an accepted offer to the in-call view and tracks the row of a call with no event', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    const huddle: ChipCall = {
+      ...CALL,
+      id: 'adhoc:slack:1:1',
+      title: 'Slack huddle, 14:05',
+      link: null,
+    };
+    useCallChipStore.setState({
+      state: { kind: 'offered', call: huddle, app: 'Slack', offeredAt: 1_000 },
+    });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(useCallChipStore.getState().state).toEqual({
+      kind: 'in-call',
+      call: huddle,
+      joinedAt: 1_000,
+    });
+    expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual(['meeting-1']);
+    expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: false });
+  });
+
+  it('keeps the offer and tracks no row when the meeting row could not be made', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    mocks.ensure.mockResolvedValue({ isOk: false, error: new Error('db') });
+    const offered: ChipState = { kind: 'offered', call: CALL, app: 'Slack', offeredAt: 1_000 };
+    useCallChipStore.setState({ state: offered });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(useCallChipStore.getState().state).toBe(offered);
+    expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual([]);
+  });
+
+  it('tracks no row for a call that has an event', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual([]);
   });
 
   it('shows the download and starts it when the model is missing', async () => {

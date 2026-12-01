@@ -47,6 +47,7 @@ const IN_CALL: ChipView = {
   joinedAt: NOW - 192_000,
   heldCount: 1,
   canTranscribe: true,
+  canReturn: true,
 };
 
 const NOTICE: ChipView = {
@@ -78,6 +79,7 @@ const liveOf = ({ phase, line }: LiveParams): ChipView => ({
   elapsedMs: 724_000,
   runningSince: null,
   autoStopAt: null,
+  canReturn: true,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : phase === 'call-only' ? 'microphone' : null,
 });

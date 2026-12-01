@@ -2,8 +2,10 @@ import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
 import { parsedModelStatusOf } from '../../transcribe/parsedModelStatusOf';
 import { transcribeCommands } from '../../transcribe/transcribeCommands';
+import { applyChipInput } from './applyChipInput';
 import type { TranscribeAction } from './callChipTranscribeTypes';
 import { useCallChipStore } from './callChipStore';
+import { discardEmptyAdHocMeeting } from './discardEmptyAdHocMeeting';
 import { useCallChipTranscribeStore, type TranscribeIntent } from './callChipTranscribeStore';
 import type { ChipCall } from './callChipTypes';
 import { ensureMeetingOfCall } from './ensureMeetingOfCall';
@@ -57,6 +59,12 @@ const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
     return;
   }
   const meetingKey = meeting.value.id;
+  if (call.link === null) {
+    useCallChipTranscribeStore.setState((current) => ({
+      adhocMeetingKeys: [...current.adhocMeetingKeys, meetingKey],
+    }));
+  }
+  applyChipInput({ input: { kind: 'accepted', callId: call.id }, now });
   if (status.state === 'ready') {
     await meetingRecorderCommands.start({ meetingKey, hasConsent: false });
     return;
@@ -91,8 +99,12 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
     return;
   }
   if (action.kind === 'model-cancel') {
+    const { intent } = useCallChipTranscribeStore.getState();
     await transcribeCommands.cancel();
     clearIntent();
+    if (intent.kind === 'model') {
+      await discardEmptyAdHocMeeting({ meetingKey: intent.meetingKey });
+    }
     return;
   }
   if (action.kind === 'close-saved') {
@@ -102,6 +114,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
   if (action.kind === 'recorder') {
     if (action.op === 'stop') {
       keepSaved({ snapshot, meetingKey: action.meetingKey, title });
+      await discardEmptyAdHocMeeting({ meetingKey: action.meetingKey });
     }
     return;
   }

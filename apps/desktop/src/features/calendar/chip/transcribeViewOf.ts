@@ -15,10 +15,12 @@ type Params = {
   readonly intent: TranscribeIntent;
   readonly providerLabel: string;
   readonly autoStopAt: number | null;
+  readonly canReturn: boolean;
 };
 
 type SnapshotParams = {
   readonly autoStopAt: number | null;
+  readonly canReturn: boolean;
   readonly snapshot: MeetingRecorderSnapshot;
   readonly receivedAt: number;
   readonly title: string;
@@ -76,6 +78,7 @@ const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
 
 const transcribingOf = ({
   autoStopAt,
+  canReturn,
   snapshot,
   receivedAt,
   title,
@@ -91,6 +94,7 @@ const transcribingOf = ({
     elapsedMs: snapshot.elapsedMs,
     runningSince: snapshot.state === 'recording' ? receivedAt : null,
     autoStopAt,
+    canReturn,
     line,
     pane,
   };
@@ -132,6 +136,7 @@ export const transcribeViewOf = ({
   intent,
   providerLabel,
   autoStopAt,
+  canReturn,
 }: Params): TranscribeView | null => {
   const meetingKey = snapshot?.meetingKey ?? null;
   if (snapshot !== null && meetingKey !== null) {
@@ -145,7 +150,15 @@ export const transcribeViewOf = ({
     }
     const phase = transcribePhaseOf({ snapshot });
     if (phase !== null) {
-      return transcribingOf({ autoStopAt, snapshot, receivedAt, title, meetingKey, phase });
+      return transcribingOf({
+        autoStopAt,
+        canReturn,
+        snapshot,
+        receivedAt,
+        title,
+        meetingKey,
+        phase,
+      });
     }
   }
   if (intent.kind === 'saved') {

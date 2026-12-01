@@ -22,6 +22,7 @@ const RECORDING_VIEWS: ReadonlyArray<ChipView> = [
     elapsedMs: 0,
     runningSince: START,
     autoStopAt: null,
+    canReturn: true,
     line: null,
     pane: null,
   },
@@ -32,6 +33,18 @@ describe('chipExpiryOf', () => {
   it.each(RECORDING_VIEWS)('never expires the $kind view, however late it is', (view) => {
     expect(chipExpiryOf({ view, shownAt: 0 })).toBeNull();
     expect(chipExpiryOf({ view, shownAt: START + 24 * 60 * 60_000 })).toBeNull();
+  });
+
+  it('hides an offer nobody answered five minutes after it opened, and not a minute earlier', () => {
+    const view: ChipView = {
+      kind: 'offered',
+      app: 'Zoom',
+      startedAt: START,
+      matchedTitle: null,
+      offeredAt: START + 1_000,
+    };
+
+    expect(chipExpiryOf({ view, shownAt: START + 90_000 })).toBe(START + 1_000 + 5 * 60_000);
   });
 
   it('still lets a snooze note and a started countdown go', () => {

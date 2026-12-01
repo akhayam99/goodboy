@@ -9,9 +9,13 @@ export type TranscribeIntent =
 type CallChipTranscribeState = {
   readonly intent: TranscribeIntent;
   readonly upcoming: ReadonlyArray<ChipCall>;
+  readonly live: ReadonlyArray<ChipCall>;
+  readonly adhocMeetingKeys: ReadonlyArray<string>;
 };
 
 export const useCallChipTranscribeStore = create<CallChipTranscribeState>(() => ({
   intent: { kind: 'none' },
   upcoming: [],
+  live: [],
+  adhocMeetingKeys: [],
 }));
