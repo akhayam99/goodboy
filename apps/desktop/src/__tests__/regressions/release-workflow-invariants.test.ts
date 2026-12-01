@@ -128,6 +128,17 @@ describe('release workflow guardrails', () => {
     expect([...blocks.keys()].sort()).toEqual(['attach', 'linux', 'macos']);
   });
 
+  it('restores the keychain search list on exit with every path kept whole', () => {
+    const trapAt = macos.indexOf('trap restore_keychains EXIT');
+    const createAt = macos.indexOf('security create-keychain');
+    expect(trapAt, 'the signing step sets an EXIT trap').toBeGreaterThan(-1);
+    expect(trapAt, 'the trap is set before the keychain exists').toBeLessThan(createAt);
+    expect(/\$previous_keychains\b/.test(macos), 'the list expands only as a quoted array').toBe(
+      false,
+    );
+    expect(/list-keychains[^\n]*-s \$/.test(macos), 'no unquoted search list').toBe(false);
+  });
+
   it('never publishes a release, only drafts', () => {
     const drafts = [...workflow.matchAll(/releaseDraft:\s*(\S+)/g)].map((match) => match[1]);
     expect(drafts.length, 'the tauri-action step must set releaseDraft').toBeGreaterThan(0);
