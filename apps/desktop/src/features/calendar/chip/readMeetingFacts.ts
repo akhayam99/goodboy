@@ -9,6 +9,7 @@ type Params = {
 export type MeetingFacts = Readonly<{
   title: string;
   endAt: number;
+  isAdHoc: boolean;
 }>;
 
 export const readMeetingFacts = async ({ meetingKey }: Params): Promise<MeetingFacts | null> => {
@@ -16,5 +17,7 @@ export const readMeetingFacts = async ({ meetingKey }: Params): Promise<MeetingF
     db: tauriDatabase,
     meetingId: brandId<MeetingId>({ value: meetingKey }),
   });
-  return meeting === null ? null : { title: meeting.titleSnapshot, endAt: meeting.endAt };
+  return meeting === null
+    ? null
+    : { title: meeting.titleSnapshot, endAt: meeting.endAt, isAdHoc: meeting.sourceId === null };
 };

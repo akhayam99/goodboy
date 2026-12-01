@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CALL_END_LIMITS } from './callEndLimits';
 import { callEndOf } from './callEndOf';
 
 const MINUTE = 60_000;
@@ -12,6 +13,7 @@ const endOf = (overrides: Overrides) =>
     endAt: END,
     isAdHoc: false,
     isHeld: false,
+    isNoLineEndOn: true,
     nextStart: null,
     lastLineAt: null,
     since: START,
@@ -63,6 +65,13 @@ describe('callEndOf', () => {
       warnAt: lastLineAt + 20 * MINUTE,
       stopAt: lastLineAt + 22 * MINUTE,
     });
+  });
+
+  it('ships with the no line end off, so silence alone never ends a call until Keep going exists', () => {
+    expect(CALL_END_LIMITS.isNoLineEndOn).toBe(false);
+    const quiet = { lastLineAt: END - 25 * MINUTE, isNoLineEndOn: false };
+    expect(endOf(quiet)?.reason).toBe('over');
+    expect(endOf({ ...quiet, endAt: null })).toBeNull();
   });
 
   it('moves the no line end out when a line is written', () => {

@@ -36,9 +36,12 @@ const SNAPSHOT: MeetingRecorderSnapshot = {
   isCaptureAvailable: true,
 };
 
+const LAST_ACTIVE = { current: SNAPSHOT };
+
 type HookParams = {
   readonly meetingKey: string | null;
   readonly endAt: number | null;
+  readonly isAdHoc: boolean;
   readonly segmentCount: number;
   readonly isCounting: boolean;
 };
@@ -46,6 +49,7 @@ type HookParams = {
 const START: HookParams = {
   meetingKey: KEY,
   endAt: NOW + 30 * MINUTE,
+  isAdHoc: false,
   segmentCount: 3,
   isCounting: true,
 };
@@ -56,7 +60,7 @@ const mount = (initial: HookParams) =>
       useCallEnd({
         ...params,
         title: 'Harborline weekly sync',
-        lastActive: { current: SNAPSHOT },
+        lastActive: LAST_ACTIVE,
       }),
     { initialProps: initial },
   );
@@ -75,6 +79,25 @@ const tick = async (ms: number): Promise<void> => {
 const jump = async (ms: number): Promise<void> => {
   vi.setSystemTime(Date.now() + ms);
   await tick(0);
+};
+
+type FeedParams = {
+  readonly rerender: (params: HookParams) => void;
+  readonly endAt: number;
+  readonly withinMs: number;
+};
+
+const LINE_EVERY_MS = 7_000;
+
+const feedLines = async ({ rerender, endAt, withinMs }: FeedParams): Promise<number> => {
+  let count = 1;
+  const began = Date.now();
+  while (stops().length === 0 && Date.now() - began < withinMs) {
+    await tick(LINE_EVERY_MS);
+    count += 1;
+    rerender({ ...START, endAt, segmentCount: count });
+  }
+  return Date.now() - began;
 };
 
 const callAt = (start: number): ChipCall => ({
@@ -111,7 +134,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   resetStorySpies();
   stubStoryInvoke({ ...DB_STUBS, meeting_recorder_stop: () => SNAPSHOT });
-  useCallChipTranscribeStore.setState({ upcoming: [], live: [], adhocMeetingKeys: [] });
+  useCallChipTranscribeStore.setState({ upcoming: [], live: [] });
   useCallPresenceStore.setState({ snapshot: null });
 });
 
@@ -131,63 +154,95 @@ describe('useCallEnd', () => {
     expect(stops()).toEqual([{ meetingKey: KEY }]);
   });
 
-  it('does not stop for the event end a transcript was started after, only for silence', async () => {
+  it('never stops a transcript started after the event end, however quiet it is', async () => {
     const { result } = mount({ ...START, endAt: NOW - 15 * MINUTE });
 
-    expect(result.current?.reason).toBe('no-line');
-    await tick(19 * MINUTE);
+    expect(result.current).toBeNull();
+    await tick(3 * HOUR);
     expect(stops()).toEqual([]);
   });
 
-  it('stops a call that wrote no line for twenty minutes, after two minutes of warning', async () => {
+  it('does not stop a quiet call for silence while the no line end is off', async () => {
     const { result } = mount({ ...START, endAt: NOW + 5 * HOUR });
-
-    expect(result.current).toEqual({
-      reason: 'no-line',
-      warnAt: NOW + 20 * MINUTE,
-      stopAt: NOW + 22 * MINUTE,
-    });
-    await tick(22 * MINUTE - 15_000);
-    expect(stops()).toEqual([]);
-
-    await tick(15_000);
-    expect(stops()).toEqual([{ meetingKey: KEY }]);
-  });
-
-  it('moves the end out each time a line is written', async () => {
-    const { result, rerender } = mount({ ...START, endAt: NOW + 5 * HOUR });
-
-    await tick(19 * MINUTE);
-    rerender({ ...START, endAt: NOW + 5 * HOUR, segmentCount: 4 });
-    expect(result.current?.stopAt).toBe(NOW + 19 * MINUTE + 22 * MINUTE);
-
-    await tick(22 * MINUTE - 15_000);
-    expect(stops()).toEqual([]);
-    await tick(15_000);
-    expect(stops()).toEqual([{ meetingKey: KEY }]);
-  });
-
-  it('does not count a pause as silence, and counts twenty minutes again after Resume', async () => {
-    const { result, rerender } = mount({ ...START, endAt: NOW + 5 * HOUR, isCounting: false });
 
     expect(result.current?.reason).toBe('over');
     await tick(2 * HOUR);
     expect(stops()).toEqual([]);
+  });
 
-    rerender({ ...START, endAt: NOW + 5 * HOUR, isCounting: true });
-    expect(result.current?.warnAt).toBe(Date.now() + 20 * MINUTE);
-    await tick(21 * MINUTE);
+  it('stops at the first check after the floor while a line lands every seven seconds', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    const { rerender } = mount({ ...START, endAt, segmentCount: 1 });
+
+    const stoppedAfter = await feedLines({ rerender, endAt, withinMs: 20 * MINUTE });
+
+    expect(stoppedAfter).toBeGreaterThanOrEqual(15 * MINUTE);
+    expect(stoppedAfter).toBeLessThan(15 * MINUTE + 15_000 + 7_000);
+    expect(stops()[0]).toEqual({ meetingKey: KEY });
+  });
+
+  it('stops when the next call starts while lines keep coming, not into its transcript', async () => {
+    const end = NOW + 5 * MINUTE;
+    useCallChipTranscribeStore.setState({ upcoming: [callAt(end)] });
+    const { rerender } = mount({ ...START, endAt: end, segmentCount: 1 });
+
+    const stoppedAfter = await feedLines({ rerender, endAt: end, withinMs: 10 * MINUTE });
+
+    expect(stoppedAfter).toBeGreaterThanOrEqual(5 * MINUTE + 30_000);
+    expect(stoppedAfter).toBeLessThan(5 * MINUTE + 30_000 + 15_000 + 7_000);
+  });
+
+  it('still catches a three hour clock jump while lines keep coming', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    const { rerender } = mount({ ...START, endAt, segmentCount: 1 });
+
+    await jump(3 * HOUR);
+    rerender({ ...START, endAt, segmentCount: 2 });
+    await tick(15_000);
     expect(stops()).toEqual([]);
+
+    rerender({ ...START, endAt, segmentCount: 3 });
+    await tick(15_000);
+    expect(stops()[0]).toEqual({ meetingKey: KEY });
   });
 
   it('does not stop a call at once when the Mac wakes after hours of sleep', async () => {
     const { result } = mount({ ...START, endAt: NOW + 12 * HOUR });
+    const before = result.current;
 
     await jump(3 * HOUR);
     await tick(15_000);
     expect(stops()).toEqual([]);
-    expect(result.current?.reason).toBe('no-line');
-    expect(result.current?.warnAt).toBeGreaterThan(Date.now());
+    expect(result.current).toEqual(before);
+  });
+
+  it('leaves a transcript the owner restarted after the floor to Stop', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    const { rerender } = mount({ ...START, endAt });
+
+    await tick(15 * MINUTE);
+    expect(stops()).toHaveLength(1);
+
+    rerender({ ...START, endAt, meetingKey: null });
+    await tick(2 * MINUTE);
+    rerender({ ...START, endAt });
+    await tick(60 * MINUTE);
+
+    expect(stops()).toHaveLength(1);
+  });
+
+  it('gives a restarted transcript the same event floor when it was started before it', async () => {
+    const endAt = NOW + 30 * MINUTE;
+    const { rerender } = mount({ ...START, endAt });
+
+    rerender({ ...START, endAt, meetingKey: null });
+    await tick(2 * MINUTE);
+    rerender({ ...START, endAt });
+    await tick(37 * MINUTE);
+    expect(stops()).toEqual([]);
+
+    await tick(MINUTE);
+    expect(stops()[0]).toEqual({ meetingKey: KEY });
   });
 
   it('ends once after a three hour clock jump, past the floor', async () => {
@@ -218,19 +273,54 @@ describe('useCallEnd', () => {
   });
 
   it('gives a call with no event four hours while lines keep coming, then two minutes', async () => {
-    useCallChipTranscribeStore.setState({ adhocMeetingKeys: [KEY] });
     const endAt = NOW + 4 * HOUR;
-    const { result, rerender } = mount({ ...START, endAt });
+    const { result, rerender } = mount({ ...START, endAt, isAdHoc: true });
 
     for (let count = 4; count < 20; count += 1) {
       await tick(15 * MINUTE);
-      rerender({ ...START, endAt, segmentCount: count });
+      rerender({ ...START, endAt, isAdHoc: true, segmentCount: count });
     }
     expect(stops()).toEqual([]);
     expect(result.current).toEqual({ reason: 'long', warnAt: endAt, stopAt: endAt + 2 * MINUTE });
 
     await tick(2 * MINUTE);
     expect(stops()).toHaveLength(1);
+  });
+
+  it('stops a call with no event when a calendar call starts, even inside its four hours', async () => {
+    const next = NOW + 25 * MINUTE;
+    useCallChipTranscribeStore.setState({ upcoming: [callAt(next)] });
+    const { result } = mount({ ...START, endAt: NOW + 4 * HOUR, isAdHoc: true });
+
+    expect(result.current).toEqual({
+      reason: 'next-call',
+      warnAt: next,
+      stopAt: next + 30_000,
+    });
+    await tick(25 * MINUTE + 15_000);
+    expect(stops()).toEqual([]);
+    await tick(15_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('ignores a calendar call that started before the call with no event did', async () => {
+    useCallChipTranscribeStore.setState({ upcoming: [callAt(NOW - 10 * MINUTE)] });
+    const { result } = mount({ ...START, endAt: NOW + 4 * HOUR, isAdHoc: true });
+
+    expect(result.current?.reason).toBe('long');
+  });
+
+  it('drops an event deadline already passed when the window is reloaded', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    const first = mount({ ...START, endAt });
+    first.unmount();
+
+    await jump(20 * MINUTE);
+    const second = mount({ ...START, endAt });
+
+    expect(second.result.current).toBeNull();
+    await tick(HOUR);
+    expect(stops()).toEqual([]);
   });
 
   it('keeps the same event deadline after the window is reloaded', async () => {
@@ -260,9 +350,9 @@ describe('useCallEnd', () => {
       });
     });
     expect(result.current).toEqual({
-      reason: 'no-line',
-      warnAt: NOW + 20 * MINUTE,
-      stopAt: NOW + 22 * MINUTE,
+      reason: 'long',
+      warnAt: end + 60 * MINUTE,
+      stopAt: end + 62 * MINUTE,
     });
 
     act(() => {

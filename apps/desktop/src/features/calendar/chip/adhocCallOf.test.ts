@@ -50,6 +50,7 @@ describe('adhocCallOf', () => {
         endAt: call.end,
         isAdHoc: true,
         isHeld: false,
+        isNoLineEndOn: false,
         nextStart: null,
         lastLineAt: null,
         since: STARTED,

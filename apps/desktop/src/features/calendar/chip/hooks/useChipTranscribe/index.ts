@@ -39,7 +39,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
     (state) => state.state.kind !== 'hidden' && state.state.call.link !== null,
   );
   const meetingKey = snapshot?.meetingKey ?? (intent.kind === 'none' ? null : intent.meetingKey);
-  const { title, endAt } = useMeetingFacts({ meetingKey });
+  const { title, endAt, isAdHoc } = useMeetingFacts({ meetingKey });
   const lastActive = useRef<MeetingRecorderSnapshot | null>(null);
   const latestTitle = useRef(title);
   const isResuming = useRef(false);
@@ -51,6 +51,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
   const callEnd = useCallEnd({
     meetingKey: isRecording ? meetingKey : null,
     endAt,
+    isAdHoc,
     title,
     segmentCount: snapshot?.segmentCount ?? 0,
     isCounting: snapshot?.state === 'recording',

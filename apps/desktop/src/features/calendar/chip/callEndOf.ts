@@ -12,6 +12,7 @@ type Params = {
   readonly endAt: number | null;
   readonly isAdHoc: boolean;
   readonly isHeld: boolean;
+  readonly isNoLineEndOn: boolean;
   readonly nextStart: number | null;
   readonly lastLineAt: number | null;
   readonly since: number;
@@ -53,6 +54,7 @@ export const callEndOf = ({
   endAt,
   isAdHoc,
   isHeld,
+  isNoLineEndOn,
   nextStart,
   lastLineAt,
   since,
@@ -65,7 +67,7 @@ export const callEndOf = ({
           warnAt: nextStart,
           graceMs: CALL_END_LIMITS.nextCallGraceMs,
         }),
-    lastLineAt === null
+    !isNoLineEndOn || lastLineAt === null
       ? null
       : afterGrace({
           reason: 'no-line',

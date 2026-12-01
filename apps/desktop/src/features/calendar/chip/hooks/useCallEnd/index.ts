@@ -17,6 +17,7 @@ const CHECK_EVERY_MS = 15_000;
 type Params = {
   readonly meetingKey: string | null;
   readonly endAt: number | null;
+  readonly isAdHoc: boolean;
   readonly title: string;
   readonly segmentCount: number;
   readonly isCounting: boolean;
@@ -28,21 +29,20 @@ type Counting = Pick<Params, 'segmentCount' | 'isCounting'>;
 export const useCallEnd = ({
   meetingKey,
   endAt,
+  isAdHoc,
   title,
   segmentCount,
   isCounting,
   lastActive,
 }: Params): CallEnd | null => {
   const upcoming = useCallChipTranscribeStore((state) => state.upcoming);
-  const isAdHoc = useCallChipTranscribeStore(
-    (state) => meetingKey !== null && state.adhocMeetingKeys.includes(meetingKey),
-  );
   const isHeld = useCallPresenceStore((state) =>
     isCallHeldOf({ families: state.snapshot?.families ?? [] }),
   );
   const [clock, setClock] = useState<LineClock | null>(null);
   const latestTitle = useRef(title);
   const latestCounting = useRef<Counting>({ segmentCount, isCounting });
+  const latestCallEnd = useRef<CallEnd | null>(null);
   const seenAt = useRef(Date.now());
   const isStopping = useRef(false);
   latestTitle.current = title;
@@ -50,10 +50,10 @@ export const useCallEnd = ({
 
   useEffect(() => {
     if (meetingKey === null) {
+      setClock(null);
       return;
     }
     const now = Date.now();
-    seenAt.current = now;
     setClock((current) =>
       lineClockOf({ clock: current, meetingKey, segmentCount, isCounting, wasAsleep: false, now }),
     );
@@ -67,16 +67,22 @@ export const useCallEnd = ({
       endAt,
       isAdHoc,
       isHeld,
-      nextStart: endAt === null ? null : nextCallStartOf({ calls: upcoming, endAt }),
+      isNoLineEndOn: CALL_END_LIMITS.isNoLineEndOn,
+      nextStart:
+        endAt === null
+          ? null
+          : nextCallStartOf({ calls: upcoming, endAt: isAdHoc ? clock.since : endAt }),
       lastLineAt: clock.isCounting ? clock.lastLineAt : null,
       since: clock.since,
     });
   }, [meetingKey, endAt, isAdHoc, isHeld, upcoming, clock]);
+  latestCallEnd.current = callEnd;
 
   useEffect(() => {
-    if (meetingKey === null || callEnd === null) {
+    if (meetingKey === null) {
       return;
     }
+    seenAt.current = Date.now();
     const check = (): void => {
       const now = Date.now();
       const wasAsleep = now - seenAt.current > CALL_END_LIMITS.asleepGapMs;
@@ -95,7 +101,8 @@ export const useCallEnd = ({
         );
         return;
       }
-      if (now < callEnd.stopAt || isStopping.current) {
+      const due = latestCallEnd.current;
+      if (due === null || now < due.stopAt || isStopping.current) {
         return;
       }
       isStopping.current = true;
@@ -115,7 +122,7 @@ export const useCallEnd = ({
         });
     };
     return startPoll({ run: check, everyMs: CHECK_EVERY_MS, gate: 'always', isImmediate: false });
-  }, [meetingKey, callEnd, lastActive]);
+  }, [meetingKey, lastActive]);
 
   return callEnd;
 };
