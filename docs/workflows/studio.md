@@ -128,7 +128,7 @@ them:
   written, until you approve it ([plans.md](plans.md)).
 - **Never**: each next step starts by itself.
 
-The words live in `NAMES` (`asksYou`, `everyStep`, `afterThePlan`,
+The words live in `NAMES` (`stops`, `everyStep`, `afterThePlan`,
 `asksNever`); search finds older names through `FORMER_NAMES`. The choice is
 stored as the run's autorun flag plus the run's copy of the rules, and changes
 later from the run's **Stops** chip.

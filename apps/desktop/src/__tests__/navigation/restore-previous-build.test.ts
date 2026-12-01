@@ -62,6 +62,7 @@ const RETIRED_DRAWER_KINDS: ReadonlyArray<string> = [
   'ask',
   'context',
   'explore',
+  'question',
   'session-log',
   'spawned',
 ];

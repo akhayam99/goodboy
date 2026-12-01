@@ -16,9 +16,6 @@ export const questionAnswerLine = ({ row }: Params): string => {
   if (row.kind === 'staged') {
     return 'Sending your answer';
   }
-  if (row.kind === 'dismissed') {
-    return 'Dismissed';
-  }
   const answer = (row.question.userAnswer ?? '').replace(/\s+/g, ' ').trim();
   if (answer === '') {
     return '';

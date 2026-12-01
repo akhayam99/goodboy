@@ -102,7 +102,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
   stubInvoke();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 });

@@ -19,6 +19,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     transcripts: {} as Record<string, unknown>,
     loadAgentTranscript: vi.fn(async () => undefined),
     navigate: vi.fn(),
+    requestQuestionFocus: vi.fn(),
     loadSessionArtifacts: vi.fn(async () => undefined),
     advanceClusterImplementation: vi.fn(async () => undefined),
     markAgentViewed: vi.fn(async () => undefined),
@@ -433,6 +434,9 @@ describe('ChatView', () => {
         sessionId: brandId<SessionId>({ value: 'sess-1' }),
         questionId: brandId<OpenQuestionId>({ value: 'q-other-agent' }),
       }),
+    });
+    expect(state.requestQuestionFocus).toHaveBeenCalledWith({
+      questionId: brandId<OpenQuestionId>({ value: 'q-other-agent' }),
     });
   });
 

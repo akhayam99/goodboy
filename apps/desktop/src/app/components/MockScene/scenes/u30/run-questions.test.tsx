@@ -32,7 +32,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
   stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 });

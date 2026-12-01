@@ -21,6 +21,7 @@ export type OpenQuestionsState = {
     readonly agentId: AgentId;
     readonly questionId: OpenQuestionId;
   } | null;
+  readonly questionFocusTarget: OpenQuestionId | null;
 };
 
 export const openQuestionsInitialState: OpenQuestionsState = {
@@ -30,4 +31,5 @@ export const openQuestionsInitialState: OpenQuestionsState = {
   sessionQuestionsLoadError: {},
   pendingOpenQuestionDeliveries: {},
   openQuestionScrollTarget: null,
+  questionFocusTarget: null,
 };

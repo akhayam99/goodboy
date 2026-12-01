@@ -1,14 +1,11 @@
 import { create } from 'zustand';
 import type {
   EffortLevel,
-  OpenQuestion,
   OpenQuestionId,
   OpenQuestionSelectMode,
   ProviderId,
 } from '@goodboy/types';
 import { storedQuestionDrafts } from '../../storedQuestionDrafts';
-
-const UNDO_TTL_MS = 5_000;
 
 export type DelegateRouting = {
   readonly provider: ProviderId | '';
@@ -32,15 +29,9 @@ export type QuestionDraft = {
 const isDelegatedDraft = (draft: QuestionDraft | undefined): boolean =>
   draft?.answerIntent.kind === 'agent';
 
-type PendingUndo = {
-  question: OpenQuestion;
-  timer: ReturnType<typeof setTimeout>;
-};
-
 type OpenQuestionsUiState = {
   drafts: Record<string, QuestionDraft>;
   staged: ReadonlyArray<OpenQuestionId>;
-  pendingUndo: PendingUndo | null;
   toggleSuggestion: (
     questionId: OpenQuestionId,
     suggestion: string,
@@ -53,8 +44,6 @@ type OpenQuestionsUiState = {
   stageAnswer: (questionId: OpenQuestionId) => void;
   unstageAnswer: (questionId: OpenQuestionId) => void;
   flashAnswered: (ids: ReadonlyArray<OpenQuestionId>) => void;
-  beginUndo: (question: OpenQuestion) => void;
-  clearUndo: () => void;
 };
 
 function emptyDraft(): QuestionDraft {
@@ -95,7 +84,6 @@ const withStored = ({ drafts, questionId }: StoredParams): Pick<StoredParams, 'd
 export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
   drafts: { ...storedQuestionDrafts.read() },
   staged: [],
-  pendingUndo: null,
 
   toggleSuggestion: (questionId, suggestion, mode = 'one') => {
     const drafts = { ...get().drafts };
@@ -162,26 +150,5 @@ export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
       drafts,
       staged: s.staged.filter((id) => !ids.includes(id)),
     }));
-  },
-
-  beginUndo: (question) => {
-    const existing = get().pendingUndo;
-    if (existing) {
-      clearTimeout(existing.timer);
-    }
-    const timer = setTimeout(() => {
-      set((s) => ({
-        pendingUndo: s.pendingUndo?.question.id === question.id ? null : s.pendingUndo,
-      }));
-    }, UNDO_TTL_MS);
-    set({ pendingUndo: { question, timer } });
-  },
-
-  clearUndo: () => {
-    const existing = get().pendingUndo;
-    if (existing) {
-      clearTimeout(existing.timer);
-    }
-    set({ pendingUndo: null });
   },
 }));

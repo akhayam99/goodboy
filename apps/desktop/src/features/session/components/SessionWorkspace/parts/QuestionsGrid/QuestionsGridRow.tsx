@@ -26,7 +26,6 @@ const QUESTION_DOT = {
   waiting: { state: 'needsYou', label: 'Waiting' },
   delegated: { state: 'running', label: 'Delegated' },
   staged: { state: 'idle', label: 'Staged' },
-  dismissed: { state: 'stopped', label: 'Dismissed' },
   answered: { state: 'done', label: 'Answered' },
 } as const satisfies Record<QuestionRow['kind'], QuestionDot>;
 

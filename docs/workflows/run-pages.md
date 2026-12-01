@@ -19,7 +19,7 @@ that kind has. A step opens one way for every kind, as its page
 The header holds the run title and one primary (`runHeaderPrimaryOf`), picked
 in this order:
 
-1. An open question: **Answer** (it opens the drawer).
+1. An open question: **Answer** (it goes to the question's tile on the Overview).
 2. A run paused at the limit: **Raise limit**.
 3. The `runPrimaryOf` verb, such as **Review plan**, **Approve and continue**,
    **Decide next step**, **Start step 2**, **Retry** or **Restore**. Every verb

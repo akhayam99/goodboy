@@ -138,6 +138,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
       bulkArchiveTask,
       bulkUnarchiveTask,
       requestOpenQuestionScroll: vi.fn(),
+      requestQuestionFocus: vi.fn(),
       currentSessionId: 'session-elsewhere',
       activeLens: record<string>(),
       branchTab: record<string>(),

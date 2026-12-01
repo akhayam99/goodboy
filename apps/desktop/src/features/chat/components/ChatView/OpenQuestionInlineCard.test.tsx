@@ -40,7 +40,7 @@ const baseQuestion: OpenQuestion = {
 beforeEach(() => {
   state.answerOpenQuestions.mockClear();
   state.dismissOpenQuestion.mockClear();
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
 });
 afterEach(cleanup);
 

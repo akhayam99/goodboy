@@ -113,6 +113,8 @@ type Door = {
   readonly open: ({ questionId }: { readonly questionId: OpenQuestionId }) => Promise<void> | void;
 };
 
+const BOARD_DOOR = 'the board, the banner and the Now chip';
+
 const DOORS: ReadonlyArray<Door> = [
   {
     name: 'the Answer button of a run row',
@@ -157,7 +159,7 @@ const DOORS: ReadonlyArray<Door> = [
     open: ({ questionId }) => focusQuestionAnswer({ sessionId: SESSION, questionId }),
   },
   {
-    name: 'the board, the banner and the Now chip',
+    name: BOARD_DOOR,
     open: ({ questionId }) => {
       const place = attentionPlace({
         state: {
@@ -196,6 +198,17 @@ describe('every door to a question', () => {
       });
 
       landedOnOverview();
+    });
+  }
+
+  for (const door of DOORS.filter((candidate) => candidate.name !== BOARD_DOOR)) {
+    it(`asks the tile of that question to take focus from ${door.name}`, async () => {
+      await door.open({ questionId: SECOND });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60);
+      });
+
+      expect(state().questionFocusTarget).toBe(SECOND);
     });
   }
 

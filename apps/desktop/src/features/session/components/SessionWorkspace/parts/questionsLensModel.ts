@@ -6,7 +6,7 @@ import { branchKeyedGroupsOf, NO_BRANCH_KEY, type BranchGroupHead } from '../../
 import type { WorkBranch, WorkBranchProject } from '../../../workBranchesOf';
 import { questionBranchesOf } from './questionBranchesOf';
 
-type QuestionRowKind = 'waiting' | 'delegated' | 'staged' | 'dismissed' | 'answered';
+type QuestionRowKind = 'waiting' | 'delegated' | 'staged' | 'answered';
 
 export type QuestionRow = {
   readonly question: OpenQuestion;
@@ -27,7 +27,6 @@ type Params = {
   readonly answered: ReadonlyArray<OpenQuestion>;
   readonly agents: ReadonlyArray<Agent>;
   readonly staged: ReadonlyArray<OpenQuestionId>;
-  readonly dismissed: OpenQuestion | null;
 };
 
 const newestAnsweredFirst = (first: OpenQuestion, second: OpenQuestion): number =>
@@ -50,25 +49,21 @@ export const buildQuestionsLens = ({
   answered,
   agents,
   staged,
-  dismissed,
 }: Params): QuestionsLensModel => {
-  const live = open.filter((question) => question.id !== dismissed?.id);
-  const partition = partitionDelegatedQuestions({ questions: live, agents });
+  const partition = partitionDelegatedQuestions({ questions: open, agents });
   const waiting = partition.answerable
     .filter((question) => !staged.includes(question.id))
     .sort((first, second) => blockingThenOldest({ first, second }));
   const stagedRows = partition.answerable
     .filter((question) => staged.includes(question.id))
     .map((question): QuestionRow => ({ question, kind: 'staged' }));
-  const dismissedRows: ReadonlyArray<QuestionRow> =
-    dismissed === null ? [] : [{ question: dismissed, kind: 'dismissed' }];
 
   return {
     waiting: waiting.map((question) => ({ question, kind: 'waiting' })),
     delegated: [...partition.waiting]
       .sort((first, second) => blockingThenOldest({ first, second }))
       .map((question) => ({ question, kind: 'delegated' })),
-    recent: [...stagedRows, ...dismissedRows],
+    recent: stagedRows,
     answered: [...answered]
       .sort(newestAnsweredFirst)
       .map((question) => ({ question, kind: 'answered' })),
@@ -161,16 +156,4 @@ export const questionBranchCountOf = ({ groups }: CountParams): number =>
 export const questionRowsOf = ({ model }: ModelParams): ReadonlyArray<QuestionRow> => {
   const groups = questionGroupsOf({ model });
   return [...groups.waiting, ...groups.answered];
-};
-
-type NextParams = {
-  readonly model: QuestionsLensModel;
-  readonly from: OpenQuestionId;
-};
-
-export const nextWaitingQuestion = ({ model, from }: NextParams): OpenQuestionId | null => {
-  const ids = model.waiting.map((row) => row.question.id);
-  const start = ids.indexOf(from);
-  const rest = start === -1 ? ids : [...ids.slice(start + 1), ...ids.slice(0, start)];
-  return rest.find((id) => id !== from) ?? null;
 };

@@ -70,6 +70,7 @@ const CACHE_QUESTION = ask({
 let useAppStore: StoryStore;
 let answerOpenQuestions: ReturnType<typeof vi.fn<State['answerOpenQuestions']>>;
 let dismissOpenQuestion: ReturnType<typeof vi.fn<State['dismissOpenQuestion']>>;
+let restoreDismissedOpenQuestion: ReturnType<typeof vi.fn<State['restoreDismissedOpenQuestion']>>;
 let reportError: ReturnType<typeof vi.fn<State['reportError']>>;
 let sendQuestionAsMessage: ReturnType<typeof vi.fn<State['sendQuestionAsMessage']>>;
 let spawnQuestionDelegates: ReturnType<typeof vi.fn<State['spawnQuestionDelegates']>>;
@@ -82,9 +83,12 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
   answerOpenQuestions = vi.fn<State['answerOpenQuestions']>(async () => undefined);
   dismissOpenQuestion = vi.fn<State['dismissOpenQuestion']>(async () => undefined);
+  restoreDismissedOpenQuestion = vi.fn<State['restoreDismissedOpenQuestion']>(
+    async () => undefined,
+  );
   reportError = vi.fn<State['reportError']>(async () => undefined);
   sendQuestionAsMessage = vi.fn<State['sendQuestionAsMessage']>(async () => true);
   spawnQuestionDelegates = vi.fn<State['spawnQuestionDelegates']>(async ({ requests }) =>
@@ -122,6 +126,7 @@ const renderTiles = async ({ questions, extraAgents = [] }: RenderParams) => {
       sessionOpenQuestions: { [SESSION_ID]: [...questions] },
       answerOpenQuestions,
       dismissOpenQuestion,
+      restoreDismissedOpenQuestion,
       reportError,
       sendQuestionAsMessage,
       spawnQuestionDelegates,
@@ -253,6 +258,68 @@ describe('NeedsYouQuestion', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss question' }));
 
     expect(dismissOpenQuestion).toHaveBeenCalledWith(SESSION_ID, DB_QUESTION);
+  });
+
+  it('offers Undo after a dismiss and brings the question back with it', async () => {
+    await renderTiles({ questions: [DB_QUESTION] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss question' }));
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    screen.getByText('Question dismissed');
+    expect(restoreDismissedOpenQuestion).not.toHaveBeenCalled();
+    fireEvent.click(undo);
+
+    expect(restoreDismissedOpenQuestion).toHaveBeenCalledWith(SESSION_ID, DB_QUESTION);
+  });
+
+  it('reports an Undo that failed', async () => {
+    const failure = new Error('database is locked');
+    restoreDismissedOpenQuestion.mockRejectedValueOnce(failure);
+    await renderTiles({ questions: [DB_QUESTION] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss question' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Couldn't restore the question",
+          error: failure,
+          sessionId: SESSION_ID,
+        }),
+      ),
+    );
+  });
+
+  it('offers no Undo when the dismiss failed', async () => {
+    dismissOpenQuestion.mockRejectedValueOnce(new Error('database is locked'));
+    await renderTiles({ questions: [DB_QUESTION] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss question' }));
+
+    await waitFor(() => expect(reportError).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('scrolls to the tile a door asked for and focuses its card, once', async () => {
+    await renderTiles({ questions: [DB_QUESTION, CACHE_QUESTION] });
+    const second = tile('oq-2');
+    const scrollIntoView = vi.fn();
+    second.scrollIntoView = scrollIntoView;
+
+    act(() => {
+      useAppStore.getState().requestQuestionFocus({ questionId: CACHE_QUESTION.id });
+    });
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    expect(document.activeElement).toBe(within(second).getByRole('article'));
+    expect(useAppStore.getState().questionFocusTarget).toBeNull();
+  });
+
+  it('leaves focus alone when no door asked for the tile', async () => {
+    await renderTiles({ questions: [DB_QUESTION, CACHE_QUESTION] });
+
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('reports a dismiss that failed', async () => {

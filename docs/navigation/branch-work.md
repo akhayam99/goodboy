@@ -101,8 +101,7 @@ comes the same way from `branchWorkArtifactsRegistration`.
   child agent.
 - Under By state the Artifacts page reveals the arrived branch only once every
   provenance read has answered (`useGroupArrival` waits for `isSettled`).
-- A question opens its drawer over the Overview, whose `Close` goes back
-  here.
+- A question goes to its tile on the Overview, scrolled into view and focused.
 - Back also reopens the fold that held the row you left and scrolls to it
   (`useRowReturn`: `N finished`, `N archived`, `N answered`, `N used`).
 

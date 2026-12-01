@@ -145,7 +145,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
-  act(() => useOpenQuestions.setState({ staged: [], pendingUndo: null }));
+  act(() => useOpenQuestions.setState({ staged: [] }));
   useAppStore.setState({
     currentSessionId: SESSION.id,
     sessions: [SESSION],

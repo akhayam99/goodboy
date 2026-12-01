@@ -1,12 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentId, OpenQuestion, OpenQuestionId } from '@goodboy/types';
-import {
-  buildQuestionsLens,
-  nextWaitingQuestion,
-  questionGroupsOf,
-  questionRowsOf,
-} from './questionsLensModel';
+import { buildQuestionsLens, questionGroupsOf, questionRowsOf } from './questionsLensModel';
 
 type QuestionPatch = {
   readonly id: string;
@@ -51,7 +46,6 @@ describe('buildQuestionsLens', () => {
     answered: ANSWERED,
     agents: [DELEGATE],
     staged: ['q2' as OpenQuestionId],
-    dismissed: null,
   });
 
   it('keeps waiting only the questions with no staged answer and no delegate', () => {
@@ -70,43 +64,5 @@ describe('buildQuestionsLens', () => {
     expect(ids(groups.waiting)).toEqual(['q1', 'q3']);
     expect(ids(groups.answered)).toEqual(['q2', 'a2', 'a1']);
     expect(ids(questionRowsOf({ model }))).toEqual(['q1', 'q3', 'q2', 'a2', 'a1']);
-  });
-
-  it('holds a dismissed question aside while its Undo is live', () => {
-    const withDismissed = buildQuestionsLens({
-      open: OPEN,
-      answered: [],
-      agents: [],
-      staged: [],
-      dismissed: OPEN[1]!,
-    });
-    expect(ids(withDismissed.waiting)).toEqual(['q1', 'q3']);
-    expect(withDismissed.recent.map((row) => row.kind)).toEqual(['dismissed']);
-  });
-});
-
-describe('nextWaitingQuestion', () => {
-  const model = buildQuestionsLens({
-    open: OPEN,
-    answered: [],
-    agents: [],
-    staged: [],
-    dismissed: null,
-  });
-
-  it('moves to the next waiting question and wraps around', () => {
-    expect(nextWaitingQuestion({ model, from: 'q1' as OpenQuestionId })).toBe('q2');
-    expect(nextWaitingQuestion({ model, from: 'q3' as OpenQuestionId })).toBe('q1');
-  });
-
-  it('finds nothing once the last waiting question is answered', () => {
-    const lone = buildQuestionsLens({
-      open: [OPEN[0]!],
-      answered: [],
-      agents: [],
-      staged: [],
-      dismissed: null,
-    });
-    expect(nextWaitingQuestion({ model: lone, from: 'q1' as OpenQuestionId })).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { aWorkflowRun } from '@goodboy/types/testing';
 import { brandedId } from '../../history/testing/brandedId';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -23,7 +24,7 @@ import {
 import { RUN_AUTONOMY_OPTIONS } from '../../workflows/runAutonomy';
 import { resolveActions } from '../resolveActions';
 import { SESSION_KIND } from './session';
-import { WORKFLOW_RUN_KIND } from './workflowRun';
+import { WORKFLOW_RUN_KIND, type WorkflowRunFacts } from './workflowRun';
 
 let useAppStore: StoryStore;
 
@@ -75,5 +76,44 @@ describe('the one Stops setting', () => {
       'After the plan',
       'Never',
     ]);
+  });
+
+  it('offers the three Stops values from the palette and marks the one the run holds', () => {
+    const action = WORKFLOW_RUN_KIND.actions.find(
+      (candidate) => candidate.id === 'workflowRun.autonomy',
+    );
+    const facts: WorkflowRunFacts = {
+      run: aWorkflowRun(),
+      sessionId: SESSION_ID,
+      name: 'Retry payments',
+      state: 'running',
+      isClosable: false,
+      hasArchiveEffects: false,
+      openQuestionId: null,
+      stoppedAgentId: null,
+      isOperatorStopped: false,
+      readyAgentId: null,
+      readyStepName: null,
+      hasChanges: false,
+      canPause: true,
+      canResume: false,
+      hasStepRouting: false,
+      canSaveAsPreset: false,
+      summary: '',
+      skipStep: null,
+      autonomy: 'plan',
+      stepAgentId: null,
+    };
+
+    const choices = action?.choices?.({ facts }) ?? [];
+
+    expect(choices.map((choice) => choice.label)).toEqual([
+      'Every step',
+      'After the plan',
+      'Never',
+    ]);
+    expect(
+      choices.filter((choice) => choice.isCurrent === true).map((choice) => choice.id),
+    ).toEqual(['plan']);
   });
 });

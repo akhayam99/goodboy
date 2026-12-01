@@ -315,7 +315,7 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 
 #### Questions in the Activity
 
-The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row opens its card in the drawer, and answering moves to the next one. A session has no Questions tab, and the section is hidden until an agent has asked something.
+The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row goes to that question on the Overview, where you answer it. A session has no Questions tab, and the section is hidden until an agent has asked something.
 
 - With two or more branches among the questions the same **By branch** and **By state** switch applies, with the same choice for the session.
 - A branch with a waiting question comes first. Its answered questions fold into **2 answered**.

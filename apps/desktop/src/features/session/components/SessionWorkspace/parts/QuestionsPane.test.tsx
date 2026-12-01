@@ -107,6 +107,7 @@ const actions = {
   spawnQuestionDelegates: vi.fn().mockResolvedValue([]),
   takeQuestionBack: vi.fn(),
   navigate: vi.fn(),
+  requestQuestionFocus: vi.fn(),
   setAnswerIntent: vi.fn(),
   openDrawer: vi.fn(),
 };
@@ -198,7 +199,6 @@ beforeEach(() => {
   useOpenQuestions.setState({
     drafts: {},
     staged: [],
-    pendingUndo: null,
   });
 });
 
@@ -316,6 +316,7 @@ describe('QuestionsPane', () => {
     expect(actions.navigate).toHaveBeenCalledWith({
       to: questionPlace({ sessionId: SESSION_ID, questionId: Q2.id }),
     });
+    expect(actions.requestQuestionFocus).toHaveBeenCalledWith({ questionId: Q2.id });
   });
 
   it('names the run on the second line of a waiting row, and says nothing twice', () => {

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ICON_SIZE, SectionLabel, tintClasses } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
@@ -18,6 +19,8 @@ type Props = {
   readonly kickerById: ReadonlyMap<string, string>;
 };
 
+const FIRST_QUESTION_CARD = '[data-needs-you-question] [data-question-card]';
+
 export const NeedsYouSection = ({
   sessionId,
   cards,
@@ -27,6 +30,22 @@ export const NeedsYouSection = ({
   kickerById,
 }: Props) => {
   const [move] = cards;
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const hasFrontQuestion = move === undefined && questions.length > 0;
+
+  useEffect(() => {
+    if (!hasFrontQuestion) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active !== null && active !== document.body) {
+      return;
+    }
+    rowsRef.current
+      ?.querySelector<HTMLElement>(FIRST_QUESTION_CARD)
+      ?.focus({ preventScroll: true });
+  }, [hasFrontQuestion]);
+
   if (move === undefined && questions.length === 0 && permission === null) {
     return null;
   }
@@ -44,7 +63,11 @@ export const NeedsYouSection = ({
         />
         <SectionLabel label={NAMES.needsYou} headingLevel={2} />
       </span>
-      <div data-needs-you-rows="" className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-2">
+      <div
+        ref={rowsRef}
+        data-needs-you-rows=""
+        className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-2"
+      >
         {cards.map((card, index) => (
           <MoveCard
             key={card.id}

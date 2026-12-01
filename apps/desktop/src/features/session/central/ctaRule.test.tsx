@@ -90,8 +90,10 @@ const isActionButton = ({ button }: ButtonParams): boolean =>
   button.closest('[data-search-field]') === null &&
   button.closest('[data-board-project-head]') === null &&
   button.closest('[data-overview-ask]') === null &&
-  button.closest('[data-needs-you-question]') === null &&
   (button.hasAttribute('data-variant') || button.closest('[data-action-card]') !== null);
+
+const isTileCardControl = ({ button }: ButtonParams): boolean =>
+  button.closest('[data-needs-you-question]') !== null && button.dataset.variant === 'ghost';
 
 const buttonsOf = ({ root }: RootParams): ReadonlyArray<HTMLElement> =>
   [...root.querySelectorAll<HTMLElement>('button')].filter(
@@ -119,6 +121,7 @@ describe('the CTA rule of the central column', () => {
     const { container } = show(params);
 
     const variants = buttonsOf({ root: container })
+      .filter((button) => !isTileCardControl({ button }))
       .map((button) => button.dataset.variant)
       .filter((variant): variant is string => variant !== undefined);
 
@@ -131,9 +134,7 @@ describe('the CTA rule of the central column', () => {
       const { container } = show(params);
       const column = container.querySelector('[data-central-column]');
       const primaries = [...(column?.querySelectorAll('[data-variant="primary"]') ?? [])].filter(
-        (primary) =>
-          primary.closest('[data-overview-ask]') === null &&
-          primary.closest('[data-needs-you-question]') === null,
+        (primary) => primary.closest('[data-overview-ask]') === null,
       );
       const move = column?.querySelector('[data-overview-section="needs-you"] [data-move]');
       const firstNext = column?.querySelector('[data-overview-section="next"] [data-move]');
@@ -142,8 +143,10 @@ describe('the CTA rule of the central column', () => {
       for (const primary of primaries) {
         const isOnMove = move?.contains(primary) === true;
         const isFirstNext = firstNext?.contains(primary) === true;
-        expect(isOnMove || isFirstNext).toBe(true);
+        const isOnTile = primary.closest('[data-needs-you-question]') !== null;
+        expect(isOnMove || isFirstNext || isOnTile).toBe(true);
         expect(isFirstNext && move !== null && move !== undefined).toBe(false);
+        expect(isOnTile && move !== null && move !== undefined).toBe(false);
       }
     },
   );

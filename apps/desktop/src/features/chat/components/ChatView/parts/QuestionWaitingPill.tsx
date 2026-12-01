@@ -21,8 +21,8 @@ export const QuestionWaitingPill = ({ count, questionId }: Props) => {
   const jump = () => {
     const anchor = document.querySelector(`[data-oq-anchor="${questionId}"]`);
     appScrollIntoView({ element: anchor, behavior: 'smooth', block: 'center' });
-    const card = anchor?.querySelector<HTMLElement>('[data-question-card]');
-    card?.focus({ preventScroll: true });
+    const door = anchor?.querySelector<HTMLElement>('[data-question-card], button');
+    door?.focus({ preventScroll: true });
   };
 
   return (
