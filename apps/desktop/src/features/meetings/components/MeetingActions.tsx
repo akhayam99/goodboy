@@ -4,6 +4,7 @@ import { PrepareReportActions } from '../report/PrepareReportActions';
 import type { PrepareReportView } from '../hooks/usePrepareReport';
 import { meetingMarkdownOf } from '../meetingMarkdownOf';
 import { speakerNamesOf } from '../transcriptOf';
+import { MEETING_STOP_FIRST_LINE } from '../../../store/slices/meetings/meetingsErrors';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
 
 type Props = {
@@ -33,7 +34,10 @@ export const MeetingActions = ({ detail, prepare, onDelete }: Props) => {
   return (
     <div data-meeting-actions="" className="flex min-w-0 flex-wrap items-center justify-end gap-2">
       {isCopied ? <span className="text-meta text-faint-foreground">Copied</span> : null}
-      {canDelete ? (
+      {canDelete && state.isTranscribing ? (
+        <span className="text-meta text-faint-foreground">{MEETING_STOP_FIRST_LINE}</span>
+      ) : null}
+      {canDelete && !state.isTranscribing ? (
         <Button size="sm" variant="ghost-danger" intent="destructive" onClick={onDelete}>
           Delete transcript
         </Button>

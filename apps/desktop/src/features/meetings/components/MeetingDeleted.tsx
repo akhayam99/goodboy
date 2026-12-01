@@ -14,7 +14,8 @@ export const MeetingDeleted = ({ meetingId }: Props) => {
   const showMeetingList = useAppStore((state) => state.showMeetingList);
   const restoreMeeting = useAppStore((state) => state.restoreMeeting);
   const undo = useAppStore((state) => state.meetingUndos[meetingId]);
-  const deleted = undo === undefined ? null : deletedLineOf({ minutes: undo.minutes });
+  const hasUndo = undo !== undefined;
+  const copy = deletedLineOf({ minutes: undo?.minutes ?? 0 });
   const restore = async (): Promise<void> => {
     setIsRestoring(true);
     try {
@@ -32,22 +33,26 @@ export const MeetingDeleted = ({ meetingId }: Props) => {
         role="status"
         title={MEETING_DELETED_LINE}
         body={
-          deleted === null
-            ? 'Its transcript and report are gone. Notes you typed stay.'
-            : deleted.line
+          hasUndo ? (
+            <>
+              {copy.line} {copy.undoHint}
+            </>
+          ) : (
+            copy.finalLine
+          )
         }
         actions={
           <>
-            {deleted === null ? null : (
+            {hasUndo ? (
               <Button
                 size="sm"
                 variant="primary"
                 disabled={isRestoring}
                 onClick={() => void restore()}
               >
-                {deleted.undoLabel}
+                {copy.undoLabel}
               </Button>
-            )}
+            ) : null}
             <Button size="sm" variant="secondary" onClick={showMeetingList}>
               Show meetings
             </Button>

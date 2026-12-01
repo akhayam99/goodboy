@@ -94,8 +94,9 @@ describe('meetings copy deck', () => {
     expect(line).toContain("isn't their consent");
     expect(line).toContain("need everyone's consent");
     expect(line).toContain('up to you');
-    expect(line).toContain('press Cancel, or stop and delete the transcript on the meeting page.');
-    expect(line).not.toContain('once it runs');
+    expect(line).toContain(
+      'press Cancel. Once it runs, press Stop on the call chip, then delete the transcript on the meeting page.',
+    );
   });
 
   it('claims no audio is stored, because none is written', () => {

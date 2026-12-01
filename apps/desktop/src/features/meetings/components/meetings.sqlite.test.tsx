@@ -282,6 +282,55 @@ describe('the Meetings page', () => {
     screen.getByRole('button', { name: 'Delete transcript' });
   });
 
+  it('says how long Undo works, then drops it and says the delete is final with what stays', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+
+    await screen.findByText(/Undo works for 30 seconds\./);
+    act(() => {
+      useAppStore.setState({ meetingUndos: {} });
+    });
+
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    screen.getByText(/this delete is final\./);
+    screen.getByText(/The two newest database backups made before an update may hold the text/);
+    screen.getByText(/Todos and sessions made from action items keep their one line/);
+  });
+
+  it('starts the Undo line with the report when a meeting held only a report', async () => {
+    const sync = await openedId({ event: SYNC });
+    await storySqlite().execute(
+      `INSERT INTO meeting_reports (id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json, created_at, updated_at)
+       VALUES (?, ?, 'claude', 'sonnet', 10, 'Ship notify-relay on Friday', '[]', '[]', 1, 1)`,
+      [`rep-${sync}`, sync],
+    );
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+
+    await screen.findByText(/Deleted the report and the speaker names\./);
+    expect(screen.queryByText(/Deleted 0 minutes/)).toBeNull();
+  });
+
+  it('offers no Delete on a meeting that is being transcribed and says where to Stop', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 0 });
+    await storySqlite().execute(
+      "UPDATE meeting_captures SET state = 'recording' WHERE meeting_id = ?",
+      [sync],
+    );
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+
+    await screen.findByText('Press Stop on the call chip first.');
+    expect(screen.queryByRole('button', { name: 'Delete transcript' })).toBeNull();
+  });
+
   it('shows no Undo for a meeting that another window deleted', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });

@@ -47,12 +47,12 @@ against the user where the law needs it.
 
 `START_TRANSCRIBING_COPY`.
 
-| Part              | String                                                                                                                                                                                                                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Title             | Tell the others first                                                                                                                                                                                                                                       |
-| Line              | Goodboy turns your mic and the call audio into text on this Mac. It keeps the text, never the audio.                                                                                                                                                        |
-| Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel, or stop and delete the transcript on the meeting page. |
-| Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                                                     |
+| Part              | String                                                                                                                                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title             | Tell the others first                                                                                                                                                                                                                                                                           |
+| Line              | Goodboy turns your mic and the call audio into text on this Mac. It keeps the text, never the audio.                                                                                                                                                                                            |
+| Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel. Once it runs, press Stop on the call chip, then delete the transcript on the meeting page. |
+| Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                                                                                         |
 
 After the start, the call chip says `No audio is kept.` once the text is saved
 (`TRANSCRIBE_CHIP_COPY.savedLine`). The audio is never written to a file, so the
@@ -65,7 +65,11 @@ never in a composer. The chip's **Stop** keeps the transcript. **Delete
 transcript** is on the meeting page only. It deletes at once and has no confirm.
 The page shows one Undo line instead, for 30 seconds. The line says what goes
 and what stays, and every sentence about what stays is kept in the line
-(`MEETING_STAYS_LINE`, one string for both rows below).
+(`MEETING_STAYS_LINE`, one string for both rows below). It adds `Undo works for
+30 seconds.` After the 30 seconds the page keeps the same sentences and says
+`Undo is over, so this delete is final.` A meeting that held only a report
+starts `Deleted the report and the speaker names.` Delete all transcripts
+drops any Undo still waiting.
 
 | String                   | Where                                         | Text                                                                                                                                                                                                                                                                                                                               | Button          |
 | ------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |

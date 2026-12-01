@@ -340,6 +340,35 @@ describe('the meetings slice', () => {
     expect(useAppStore.getState().meetingPage).toEqual({ status: 'deleted', meetingId });
   });
 
+  it('drops a waiting Undo when every transcript is deleted, so the text cannot come back', async () => {
+    const first = await openedMeetingId();
+    await seedTranscript({ meetingId: first, endedDaysAgo: 3 });
+    await deleteAndWait({ meetingId: first });
+    expect(useAppStore.getState().meetingUndos[first]).toBeDefined();
+
+    const result = await useAppStore.getState().deleteAllMeetingTranscripts();
+
+    expect(result.isOk).toBe(true);
+    expect(useAppStore.getState().meetingUndos).toEqual({});
+    const restored = await useAppStore.getState().restoreMeeting({ meetingId: first });
+    expect(restored.isOk).toBe(false);
+    expect(await countOf({ table: 'meetings' })).toBe(0);
+    expect(await countOf({ table: 'meeting_segments' })).toBe(0);
+  });
+
+  it('adds no second snapshot and keeps the page when Delete is pressed twice', async () => {
+    const meetingId = await openedMeetingId();
+    await seedTranscript({ meetingId, endedDaysAgo: 3 });
+    await deleteAndWait({ meetingId });
+    const firstUndo = useAppStore.getState().meetingUndos[meetingId];
+
+    const second = await useAppStore.getState().deleteMeetingWithUndo({ meetingId, minutes: 40 });
+
+    expect(second.isOk && second.value).toBe(false);
+    expect(useAppStore.getState().meetingUndos[meetingId]).toBe(firstUndo);
+    expect(useAppStore.getState().meetingPage).toEqual({ status: 'deleted', meetingId });
+  });
+
   it('deletes every transcript and leaves a meeting that only holds notes', async () => {
     const withText = await openedMeetingId();
     await seedTranscript({ meetingId: withText, endedDaysAgo: 2 });

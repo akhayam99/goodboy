@@ -32,11 +32,11 @@ The Transcript tab shows the lines in the order they were said, with the time in
 
 A transcript stays until you delete it. **Delete transcript** is only here, on the meeting page. The call chip never deletes.
 
-Delete works at once and shows an **Undo** for 30 seconds. It removes the transcript, the speaker names and the report. **Undo** brings all of it back, with the notes linked again. After 30 seconds, or when you quit the app, the delete is final.
+Delete works at once and shows an **Undo** for 30 seconds. It removes the transcript, the speaker names and the report. **Undo** brings all of it back, with the notes linked again. After 30 seconds, or when you quit the app, the delete is final, and the page says so. **Delete all transcripts** in Settings also ends any Undo still waiting.
 
-The line beside Undo says what stays. Your notes stay. So do the todos and sessions made from action items. A provider may keep a copy, and the database backups made before an update may hold the text.
+The line beside Undo says what stays, and the page keeps saying it after Undo is gone. Your notes stay. So do the todos and sessions made from action items. A provider may keep a copy, and the database backups made before an update may hold the text.
 
-A meeting that is still being transcribed cannot be deleted. Another window that has the page open says This meeting was deleted, with no Undo.
+A meeting that is still being transcribed cannot be deleted. The page hides Delete and says to press Stop on the call chip first. Another window that has the page open says This meeting was deleted, with no Undo.
 
 Disconnecting your calendars never deletes a meeting.
 

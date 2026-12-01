@@ -194,7 +194,9 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 - A reversible act runs at once and says how to go back. **Stop**, **Archive
   run** and **Remove limit** ask nothing: a stop leaves a toast with
   **Continue** (`offerResume`), the other two a toast with **Undo**. Only a
-  delete for good, a send to a host and the loss of written text ask first.
+  delete for good (Delete all transcripts), a send to a host and the loss of
+  written text with no Undo ask first. A reversible delete, like Delete
+  transcript, runs at once with Undo.
 
 ## Pages and settings
 

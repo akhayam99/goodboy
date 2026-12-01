@@ -12,10 +12,14 @@ report or the release candidate merge:
 
 1. The notice and the Start transcribing step, in
    [meetings-copy.md](./meetings-copy.md). The step ends with the way to object:
-   press Cancel, or stop and delete the transcript on the meeting page.
+   press Cancel. Once it runs, press Stop on the call chip, then delete the
+   transcript on the meeting page. The way to object takes three steps (Stop on
+   the chip, open the meeting, Delete transcript), not one press.
 2. What a delete says: the Undo line on the meeting page, which names what
-   stays, and the confirm of Delete all transcripts in Settings. There is no
-   confirm on the chip and no delete on the chip.
+   stays and says Undo works for 30 seconds, the line that stays after that
+   and says the delete is final, and the confirm of Delete all transcripts in
+   Settings, which also drops any Undo still waiting. There is no confirm on
+   the chip and no delete on the chip.
 3. The Prepare report disclosure.
 4. [SECURITY.md](../../SECURITY.md) → Meetings you transcribe, and the changes
    to Your calendar and Network requests.
