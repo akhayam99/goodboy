@@ -60,6 +60,11 @@ A session has Overview, Runs, Artifacts and Context. Open questions wait in Need
 
 Overview, Spend and Agents. Shipped and Flow are now sections of Overview, with the same numbers.
 
+#### Stop keeps the call text
+<!-- gb area=app -->
+
+Stop on the call chip keeps the text. To delete it, open the meeting and press Delete transcript, with Undo for 30 seconds.
+
 #### The Guide follows the rail
 <!-- gb area=app -->
 

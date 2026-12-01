@@ -46,6 +46,5 @@ export type TranscribeAction =
   | Readonly<{ kind: 'model-cancel' }>
   | Readonly<{ kind: 'close-saved' }>
   | Readonly<{ kind: 'recorder'; op: RecorderOp; meetingKey: string }>
-  | Readonly<{ kind: 'stop-and-delete'; meetingKey: string }>
   | Readonly<{ kind: 'open-meeting'; meetingKey: string }>
   | Readonly<{ kind: 'open-settings'; pane: MeetingSettingsPane }>;

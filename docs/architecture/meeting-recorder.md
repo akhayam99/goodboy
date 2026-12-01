@@ -23,9 +23,9 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
-- `discard` removes the text of a meeting that is not being captured. It is not
-  a registered command: the chip's **Stop and delete** is the only caller
-  (`calendar_chip_act`), which stops, then discards, in one Rust call.
+- The recorder never deletes text. **Stop** keeps it. Deleting a meeting is a
+  database write from the meeting page (`deleteMeetingWithSnapshot`), which
+  refuses a meeting that still has a live capture.
 - Every command names its meeting (`meetingKey`). A command for another meeting
   is refused. One recorder serves every window.
 - A permission refused on one channel keeps the other recording and sets a
@@ -56,6 +56,11 @@ samples to a sink.
   turns them into the trait and resamples both channels with `resample.rs`.
 - The tap is a whole mix, not one app. A call in a browser and a song in another
   app arrive on the `system` channel together, so the chip says so.
+- `platform/audio_process.rs` reads which apps hold the mic or play sound: pid,
+  bundle id, running input and running output per Core Audio process object. It
+  is read only, asks for no permission and answers unknown when the selectors are
+  missing. The recorder does not call it yet; the dev probe
+  `examples/call_probe` does ([traps](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)).
 - The tap needs macOS 14.2. Its class and its two functions are looked up at run
   time (`AnyClass::get`, `dlsym`), never linked, so Goodboy starts on macOS 13
   and the call channel reports `unavailable`.

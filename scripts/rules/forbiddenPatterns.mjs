@@ -27,7 +27,10 @@ const CONFIG_EXTENSIONS = new Set(['.yml', '.yaml', '.toml']);
 const extensionOf = ({ name }) => (name.includes('.') ? name.slice(name.lastIndexOf('.')) : '');
 
 const areaOf = ({ path }) => {
-  if (path.startsWith('apps/desktop/src-tauri/src/')) {
+  if (
+    path.startsWith('apps/desktop/src-tauri/src/') ||
+    path.startsWith('apps/desktop/src-tauri/examples/')
+  ) {
     return 'tauri';
   }
   if (path.startsWith('apps/desktop/src/')) {
@@ -125,6 +128,7 @@ export const collectSources = () => {
   const directories = [
     join(REPO_ROOT, 'apps', 'desktop', 'src'),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src'),
+    join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'examples'),
     join(REPO_ROOT, 'website', 'src'),
     join(REPO_ROOT, 'scripts'),
     join(REPO_ROOT, 'docs'),

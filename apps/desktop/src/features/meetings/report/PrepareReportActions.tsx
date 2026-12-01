@@ -5,10 +5,9 @@ import type { PrepareReportView } from '../hooks/usePrepareReport';
 
 type Props = {
   readonly report: PrepareReportView;
-  readonly isStepDown?: boolean;
 };
 
-export const PrepareReportActions = ({ report, isStepDown = false }: Props) => (
+export const PrepareReportActions = ({ report }: Props) => (
   <>
     <ModelControlChip
       connectedProviders={report.connectedProviders}
@@ -22,7 +21,7 @@ export const PrepareReportActions = ({ report, isStepDown = false }: Props) => (
     />
     <Button
       size="sm"
-      variant={isStepDown ? 'secondary' : 'primary'}
+      variant="primary"
       isBusy={report.isBusy}
       busyLabel={PREPARE_REPORT_COPY.busyLabel}
       disabled={report.words === 0}

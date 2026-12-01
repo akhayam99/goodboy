@@ -140,17 +140,38 @@ describe('the call chip while transcribing', () => {
     });
   });
 
-  it('confirms before Stop and delete, and Cancel deletes nothing', () => {
+  it('never shows a delete next to Pause, Resume or Stop, in any phase', () => {
+    const phases: ReadonlyArray<TranscribePhase> = [
+      'waiting',
+      'live',
+      'paused',
+      'mic-only',
+      'call-only',
+      'writing',
+      'failed',
+    ];
+    for (const phase of phases) {
+      renderChip(liveOf(phase));
+      expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
+      cleanup();
+    }
+    renderChip({
+      kind: 'saved',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      minutes: 41,
+    });
+    expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
+  });
+
+  it('stops with Stop, which keeps the transcript and asks for no confirm', () => {
     const onAct = renderChip(liveOf('live'));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
-    screen.getByText('Stop and delete this transcript?');
-    screen.getByText(/Deletes the 12 minutes of text captured so far/);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onAct).not.toHaveBeenCalled();
-    screen.getByRole('button', { name: 'Pause' });
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
-    expect(onAct).toHaveBeenCalledWith({ action: { kind: 'stop-and-delete', meetingKey: KEY } });
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(onAct).toHaveBeenCalledTimes(1);
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'stop', meetingKey: KEY },
+    });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('opens System Settings from Mic only on the pane the recorder named', () => {

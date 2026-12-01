@@ -47,29 +47,39 @@ against the user where the law needs it.
 
 `START_TRANSCRIBING_COPY`.
 
-| Part              | String                                                                                                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Title             | Tell the others first                                                                                                                                                                                                                 |
-| Line              | Goodboy turns your mic and the call audio into text on this Mac. It keeps the text, never the audio.                                                                                                                                  |
-| Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel, or Stop and delete once it runs. |
-| Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                               |
+| Part              | String                                                                                                                                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title             | Tell the others first                                                                                                                                                                                                                                                                           |
+| Line              | Goodboy turns your mic and the call audio into text on this Mac. It keeps the text, never the audio.                                                                                                                                                                                            |
+| Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel. Once it runs, press Stop on the call chip, then delete the transcript on the meeting page. |
+| Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                                                                                         |
 
 After the start, the call chip says `No audio is kept.` once the text is saved
 (`TRANSCRIBE_CHIP_COPY.savedLine`). The audio is never written to a file, so the
 copy never says it was deleted.
 
-## Confirms
+## Delete
 
-Each confirm has a question title, one line that says what goes and what
-stays, a verb and object button and `Cancel`.
+Delete is never on the call chip, never next to Pause, Resume or Stop, and
+never in a composer. The chip's **Stop** keeps the transcript. **Delete
+transcript** is on the meeting page only. It deletes at once and has no confirm.
+The page shows one Undo line instead, for 30 seconds. The line says what goes
+and what stays, and every sentence about what stays is kept in the line
+(`MEETING_STAYS_LINE`, one string for both rows below). It adds `Undo works for
+30 seconds.` After the 30 seconds the page keeps the same sentences and says
+`Undo is over, so this delete is final.` A meeting that held only a report
+starts `Deleted the report and the speaker names.` Delete all transcripts
+drops any Undo still waiting.
 
-| Confirm                  | Title                            | Button          | Line                                                                                                                                                                                                                                                                                                                               |
-| ------------------------ | -------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stopAndDeleteConfirmOf` | Stop and delete this transcript? | Stop and delete | Deletes the 12 minutes of text captured so far. Nothing else is kept. This can't be undone.                                                                                                                                                                                                                                        |
-| `deleteForGoodConfirmOf` | Delete this transcript for good? | Delete for good | Removes 41 minutes of text, the speaker names and the report. Your notes stay. Todos and sessions made from action items keep their one line. A provider may keep a copy of the text you sent for a report. The two newest database backups made before an update may hold the text until they are replaced. This can't be undone. |
+| String                   | Where                                         | Text                                                                                                                                                                                                                                                                                                                               | Button          |
+| ------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `deletedLineOf`          | Meeting page, after Delete transcript         | Deleted 41 minutes of text, the speaker names and the report. Your notes stay. Todos and sessions made from action items keep their one line. A provider may keep a copy of the text you sent for a report. The two newest database backups made before an update may hold the text until they are replaced.                       | Undo            |
+| `deleteForGoodConfirmOf` | Settings, Delete all transcripts (a bulk act) | Removes 41 minutes of text, the speaker names and the report. Your notes stay. Todos and sessions made from action items keep their one line. A provider may keep a copy of the text you sent for a report. The two newest database backups made before an update may hold the text until they are replaced. This can't be undone. | Delete for good |
 
-What stays after Delete for good is named on purpose. A confirm that says
-"for good" and leaves a copy unmentioned is false.
+What stays after a delete is named on purpose. A line that says "deleted" or
+"for good" and leaves a copy unmentioned is false. The confirm of Delete all
+transcripts keeps its question title, one line and a verb and object button,
+and `Cancel`.
 
 ## Report
 

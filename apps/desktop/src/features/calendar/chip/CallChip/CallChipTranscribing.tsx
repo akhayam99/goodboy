@@ -1,9 +1,5 @@
-import { useState } from 'react';
-import { Button, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
-import { Trash2 } from '@goodboy/ui/icons';
+import { Button } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
-import { recordingClockMsOf } from '../../../meeting-recorder/recordingClockMsOf';
-import { stopAndDeleteConfirmOf } from '../../../meetings/copy/stopAndDeleteConfirmOf';
 import type { RecorderOp, TranscribeView } from '../callChipTranscribeTypes';
 import type { ChipAction } from '../callChipTypes';
 import { autoStopLineOf } from '../autoStopLineOf';
@@ -23,7 +19,6 @@ type OpParams = {
   readonly op: RecorderOp;
 };
 
-const MINUTE_MS = 60_000;
 const RETURN = actionButtonLookOf({ verb: 'Return to call', variant: 'primary' });
 const RESUME = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.resumeLabel, variant: 'primary' });
 const RETRY = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.retryLabel, variant: 'primary' });
@@ -34,38 +29,13 @@ const SETTINGS = actionButtonLookOf({
 const PAUSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.pauseLabel, variant: 'ghost' });
 const STOP = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.stopLabel, variant: 'ghost' });
 const CLOSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.closeLabel, variant: 'ghost' });
-const DELETE = actionButtonLookOf({
-  verb: TRANSCRIBE_CHIP_COPY.stopAndDeleteLabel,
-  variant: 'ghost',
-});
 
 export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
-  const [isConfirming, setIsConfirming] = useState(false);
   const { meetingKey, phase, pane, line } = view;
-  const minutes = Math.floor(
-    recordingClockMsOf({ elapsedMs: view.elapsedMs, runningSince: view.runningSince, now }) /
-      MINUTE_MS,
-  );
-  const confirm = stopAndDeleteConfirmOf({ minutes });
   const recorder = ({ op }: OpParams): void =>
     onAct({ action: { kind: 'recorder', op, meetingKey } });
   const isRunning = phase === 'live' || phase === 'waiting';
   const stopLine = autoStopLineOf({ autoStopAt: view.autoStopAt, now });
-
-  if (isConfirming) {
-    return (
-      <InlineConfirm
-        role="danger"
-        icon={<Trash2 size={ICON_SIZE.notice} aria-hidden />}
-        title={confirm.title}
-        description={confirm.line}
-        confirmLabel={confirm.confirmLabel}
-        cancelLabel={confirm.cancelLabel}
-        onConfirm={() => onAct({ action: { kind: 'stop-and-delete', meetingKey } })}
-        onCancel={() => setIsConfirming(false)}
-      />
-    );
-  }
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -93,24 +63,14 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               {TRANSCRIBE_CHIP_COPY.closeLabel}
             </Button>
           ) : (
-            <>
-              <Button
-                variant={STOP.variant}
-                intent={STOP.intent}
-                size="sm"
-                onClick={() => recorder({ op: 'stop' })}
-              >
-                {TRANSCRIBE_CHIP_COPY.stopLabel}
-              </Button>
-              <Button
-                variant={DELETE.variant}
-                intent={DELETE.intent}
-                size="sm"
-                onClick={() => setIsConfirming(true)}
-              >
-                {TRANSCRIBE_CHIP_COPY.stopAndDeleteLabel}
-              </Button>
-            </>
+            <Button
+              variant={STOP.variant}
+              intent={STOP.intent}
+              size="sm"
+              onClick={() => recorder({ op: 'stop' })}
+            >
+              {TRANSCRIBE_CHIP_COPY.stopLabel}
+            </Button>
           )}
           <span className="flex-1" />
           {isRunning ? (
