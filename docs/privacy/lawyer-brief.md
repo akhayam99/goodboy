@@ -11,8 +11,11 @@ Merge gate G-LEGAL names four things a lawyer reads before the call chip, the
 report or the release candidate merge:
 
 1. The notice and the Start transcribing step, in
-   [meetings-copy.md](./meetings-copy.md).
-2. The two confirms: Stop and delete, Delete for good.
+   [meetings-copy.md](./meetings-copy.md). The step ends with the way to object:
+   press Cancel, or stop and delete the transcript on the meeting page.
+2. What a delete says: the Undo line on the meeting page, which names what
+   stays, and the confirm of Delete all transcripts in Settings. There is no
+   confirm on the chip and no delete on the chip.
 3. The Prepare report disclosure.
 4. [SECURITY.md](../../SECURITY.md) → Meetings you transcribe, and the changes
    to Your calendar and Network requests.
@@ -32,7 +35,11 @@ report or the release candidate merge:
 - The two models (about 600 MB) download in the background from Goodboy's own
   GitHub release tags. GitHub sees the IP address and the app version.
 - No voiceprint is stored. Speakers are told apart in memory for one run.
-- The transcript stays until the user deletes it. Goodboy sets no timer.
+- The transcript stays until the user deletes it. Goodboy sets no timer. The
+  call chip only pauses, resumes or stops, and Stop keeps the text. Delete
+  transcript is on the meeting page only. It deletes at once and shows an Undo
+  for 30 seconds. The deleted rows are held in memory for that time and never
+  written anywhere, so closing the app makes the delete final.
 - Text leaves the Mac in two cases, each on a click: a report, to the user's
   Claude connection (the only provider it supports), and one action line for a
   session, to that session's provider. The provider can keep its own copy. A
@@ -57,9 +64,9 @@ report or the release candidate merge:
    user's chosen provider. Is the disclosure line next to the button
    enough, and should the notice itself name the provider?
 6. **Retention and erasure.** Is a transcript that stays until the user deletes
-   it defensible, with no default end date? Does Delete for good satisfy an
-   erasure request when a provider's history and the two newest pre update
-   backups may keep a copy, as the confirm says?
+   it defensible, with no default end date? Does a delete with a 30 second Undo
+   satisfy an erasure request when a provider's history and the two newest pre
+   update backups may keep a copy, as the Undo line and the confirm say?
 7. **Contacts access.** macOS grants the whole address book, not one card.
    Goodboy reads only a guest's thumbnail. Does that wording in SECURITY.md
    describe the limit fairly?

@@ -195,16 +195,6 @@ where
         )?;
         Ok(usize::try_from(count).unwrap_or(0))
     }
-
-    fn discard(&self, meeting_key: &str) -> Result<(), StoreError> {
-        let conn = (self.open)()?;
-        conn.execute(
-            "DELETE FROM meeting_segments
-             WHERE capture_id IN (SELECT id FROM meeting_captures WHERE meeting_id = ?1)",
-            [meeting_key],
-        )?;
-        Ok(())
-    }
 }
 
 #[cfg(test)]

@@ -101,6 +101,11 @@ const countOf = async ({ table }: { table: string }): Promise<number> => {
   return rows[0]?.n ?? 0;
 };
 
+const deleteAndWait = async ({ meetingId }: { readonly meetingId: MeetingId }): Promise<void> => {
+  const result = await useAppStore.getState().deleteMeetingWithUndo({ meetingId, minutes: 40 });
+  expect(result.isOk).toBe(true);
+};
+
 const storedErrors = () =>
   useAppStore
     .getState()
@@ -214,7 +219,7 @@ describe('the meetings slice', () => {
       now: NOW,
     });
 
-    const result = await useAppStore.getState().deleteMeetingForGood({ meetingId });
+    const result = await useAppStore.getState().deleteMeetingWithUndo({ meetingId, minutes: 40 });
 
     expect(result.isOk).toBe(true);
     expect(await countOf({ table: 'meetings' })).toBe(0);
@@ -222,6 +227,95 @@ describe('the meetings slice', () => {
     expect(await countOf({ table: 'meeting_segments' })).toBe(0);
     expect(await countOf({ table: 'reminders' })).toBe(1);
     expect(useAppStore.getState().meetingPage).toEqual({ status: 'deleted', meetingId });
+  });
+
+  it('keeps a memory snapshot for 30 seconds and puts every table and the note link back on Undo', async () => {
+    const meetingId = await openedMeetingId();
+    await seedTranscript({ meetingId, endedDaysAgo: 3 });
+    await storySqlite().execute(
+      `INSERT INTO meeting_speakers (id, meeting_id, speaker_key, name, created_at, updated_at)
+       VALUES ('spk-1', ?, 's1', 'Teo', 1, 1)`,
+      [meetingId],
+    );
+    await storySqlite().execute(
+      `INSERT INTO meeting_reports (id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json, created_at, updated_at)
+       VALUES ('rep-1', ?, 'claude', 'sonnet', 4, 'Shipped', '[]', '[]', 1, 1)`,
+      [meetingId],
+    );
+    await useAppStore.getState().addMeetingNote({
+      workspaceId,
+      meetingId,
+      text: 'Keep this line',
+      now: NOW,
+    });
+    await useAppStore.getState().viewMeeting({ meetingId });
+    await deleteAndWait({ meetingId });
+
+    expect(useAppStore.getState().meetingUndos[meetingId]).toMatchObject({
+      meetingId,
+      minutes: 40,
+    });
+    expect(await listReminderEntriesOfMeeting({ db: storySqlite(), meetingId })).toHaveLength(0);
+
+    const result = await useAppStore.getState().restoreMeeting({ meetingId });
+
+    expect(result).toEqual({ isOk: true, value: true });
+    expect(await countOf({ table: 'meetings' })).toBe(1);
+    expect(await countOf({ table: 'meeting_captures' })).toBe(1);
+    expect(await countOf({ table: 'meeting_segments' })).toBe(1);
+    expect(await countOf({ table: 'meeting_speakers' })).toBe(1);
+    expect(await countOf({ table: 'meeting_reports' })).toBe(1);
+    const notes = await listReminderEntriesOfMeeting({ db: storySqlite(), meetingId });
+    expect(notes.map((note) => note.text)).toEqual(['Keep this line']);
+    expect(useAppStore.getState().meetingUndos[meetingId]).toBeUndefined();
+    expect(useAppStore.getState().meetingPage?.status).toBe('ready');
+  });
+
+  it('drops the snapshot after 30 seconds and refuses a late Undo', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const meetingId = await openedMeetingId();
+      await seedTranscript({ meetingId, endedDaysAgo: 3 });
+      await deleteAndWait({ meetingId });
+
+      vi.advanceTimersByTime(29_999);
+      expect(useAppStore.getState().meetingUndos[meetingId]).toBeDefined();
+      vi.advanceTimersByTime(1);
+      expect(useAppStore.getState().meetingUndos[meetingId]).toBeUndefined();
+
+      const result = await useAppStore.getState().restoreMeeting({ meetingId });
+
+      expect(result.isOk).toBe(false);
+      expect(await countOf({ table: 'meetings' })).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says why and leaves it deleted when a meeting for the same call exists by Undo', async () => {
+    const meetingId = await openedMeetingId();
+    await seedTranscript({ meetingId, endedDaysAgo: 3 });
+    await deleteAndWait({ meetingId });
+    await useAppStore.getState().viewMeetingOfEvent({ event: SYNC, now: NOW });
+
+    const result = await useAppStore.getState().restoreMeeting({ meetingId });
+
+    expect(result.isOk).toBe(false);
+    expect(await countOf({ table: 'meeting_segments' })).toBe(0);
+    expect(useAppStore.getState().meetingUndos[meetingId]).toBeUndefined();
+    expect(storedErrors()).toContain("Couldn't undo the delete");
+  });
+
+  it('refuses to delete a meeting that is being transcribed and keeps every row', async () => {
+    const meetingId = await openedMeetingId();
+    await seedTranscript({ meetingId, endedDaysAgo: 3, state: 'recording' });
+
+    const result = await useAppStore.getState().deleteMeetingWithUndo({ meetingId, minutes: 40 });
+
+    expect(result.isOk).toBe(false);
+    expect(await countOf({ table: 'meeting_segments' })).toBe(1);
+    expect(useAppStore.getState().meetingUndos[meetingId]).toBeUndefined();
+    expect(storedErrors()).toContain("Couldn't delete this meeting");
   });
 
   it('shows a page another window deleted as deleted on the next read', async () => {

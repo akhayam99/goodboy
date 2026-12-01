@@ -350,7 +350,7 @@ describe('prepare report', () => {
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
     stubStoryInvoke({
       meeting_report_run: async () => {
-        await useAppStore.getState().deleteMeetingForGood({ meetingId });
+        await useAppStore.getState().deleteMeetingWithUndo({ meetingId, minutes: 1 });
         return {
           stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }),
           stderr: '',

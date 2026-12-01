@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { callNoticeOf } from './callNoticeOf';
 import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
+import { deletedLineOf } from './deletedLineOf';
 import { modelDownloadLineOf } from './modelDownloadLineOf';
 import { PREPARE_REPORT_COPY } from './prepareReportCopy';
 import { prepareReportDisclosureOf } from './prepareReportDisclosureOf';
 import { SESSION_BRIEF_LINE } from './sessionBriefLine';
 import { START_TRANSCRIBING_COPY } from './startTranscribingCopy';
-import { stopAndDeleteConfirmOf } from './stopAndDeleteConfirmOf';
 
 const BANNED_WORDS =
   /\b(?:AI|simply|just|basically|obviously|powered by|intelligent|smart|seamless|leverage|unlock|empower|streamline)\b/i;
@@ -37,9 +37,9 @@ const NOTICE = callNoticeOf({ providerLabel: PROVIDER });
 
 const STRINGS: ReadonlyArray<string> = [
   ...Object.values(START_TRANSCRIBING_COPY),
-  ...Object.values(stopAndDeleteConfirmOf({ minutes: 12 })),
-  ...Object.values(stopAndDeleteConfirmOf({ minutes: 1 })),
   ...Object.values(deleteForGoodConfirmOf({ minutes: 41 })),
+  ...Object.values(deletedLineOf({ minutes: 41 })),
+  ...Object.values(deletedLineOf({ minutes: 1 })),
   ...Object.values(PREPARE_REPORT_COPY),
   prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),
   SESSION_BRIEF_LINE,
@@ -51,8 +51,6 @@ const LABELS: ReadonlyArray<string> = [
   START_TRANSCRIBING_COPY.copyNoticeLabel,
   START_TRANSCRIBING_COPY.cancelLabel,
   START_TRANSCRIBING_COPY.startLabel,
-  stopAndDeleteConfirmOf({ minutes: 2 }).confirmLabel,
-  stopAndDeleteConfirmOf({ minutes: 2 }).cancelLabel,
   deleteForGoodConfirmOf({ minutes: 2 }).confirmLabel,
   PREPARE_REPORT_COPY.label,
   PREPARE_REPORT_COPY.showSentLabel,
@@ -96,7 +94,8 @@ describe('meetings copy deck', () => {
     expect(line).toContain("isn't their consent");
     expect(line).toContain("need everyone's consent");
     expect(line).toContain('up to you');
-    expect(line).toContain('Stop and delete');
+    expect(line).toContain('press Cancel, or stop and delete the transcript on the meeting page.');
+    expect(line).not.toContain('once it runs');
   });
 
   it('claims no audio is stored, because none is written', () => {
@@ -127,7 +126,6 @@ describe('meetings copy deck', () => {
   });
 
   it('keeps a confirm title as a question and its action as the label', () => {
-    expect(stopAndDeleteConfirmOf({ minutes: 3 }).title.endsWith('?')).toBe(true);
     expect(deleteForGoodConfirmOf({ minutes: 3 }).title.endsWith('?')).toBe(true);
     expect(deleteForGoodConfirmOf({ minutes: 3 }).confirmLabel).toBe('Delete for good');
   });
@@ -138,6 +136,30 @@ describe('meetings copy deck', () => {
     expect(line).toContain('A provider may keep a copy');
     expect(line).toContain('database backups made before an update may hold the text');
     expect(line).toContain('Your notes stay');
+  });
+
+  it('says what goes and what stays in the Undo line, backups sentence included', () => {
+    const { line, undoLabel } = deletedLineOf({ minutes: 41 });
+    expect(line.startsWith('Deleted 41 minutes of text, the speaker names and the report.')).toBe(
+      true,
+    );
+    expect(line).toContain('Your notes stay');
+    expect(line).toContain('Todos and sessions made from action items keep their one line');
+    expect(line).toContain('A provider may keep a copy of the text you sent for a report');
+    expect(line).toContain(
+      'The two newest database backups made before an update may hold the text until they are replaced.',
+    );
+    expect(undoLabel).toBe('Undo');
+  });
+
+  it('keeps the same what-stays sentences in the Undo line and the bulk confirm', () => {
+    const stays = deletedLineOf({ minutes: 2 }).line.replace(/^Deleted [^.]*\. /, '');
+    expect(deleteForGoodConfirmOf({ minutes: 2 }).line).toContain(stays);
+  });
+
+  it('keeps the retired Stop and delete label out of every string', () => {
+    const text = [...STRINGS, NOTICE].join('\n');
+    expect(text).not.toMatch(/Stop and delete/);
   });
 
   it('writes the report disclosure with the size and the provider history line', () => {

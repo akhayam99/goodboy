@@ -259,22 +259,42 @@ describe('the Meetings page', () => {
     expect(await screen.findByText(/ship notify-relay on Friday/)).toBeTruthy();
   });
 
-  it('asks before it deletes, says what stays, then shows the page as deleted', async () => {
+  it('deletes at once with no confirm, names what stays in the Undo bar, and Undo brings it back', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
-    screen.getByText(/Todos and sessions made from action items keep their one line/);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(await readMeeting({ db: storySqlite(), meetingId: sync })).not.toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Delete transcript' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete for good' }));
 
     expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete for good' })).toBeNull();
+    screen.getByText(/Deleted 40 minutes of text, the speaker names and the report\./);
+    screen.getByText(/Todos and sessions made from action items keep their one line/);
+    screen.getByText(/The two newest database backups made before an update may hold the text/);
     expect(await readMeeting({ db: storySqlite(), meetingId: sync })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(await screen.findByRole('tab', { name: 'Transcript' })).toBeTruthy();
+    expect(screen.queryByText('This meeting was deleted.')).toBeNull();
+    expect(await readMeeting({ db: storySqlite(), meetingId: sync })).not.toBeNull();
+    screen.getByRole('button', { name: 'Delete transcript' });
+  });
+
+  it('shows no Undo for a meeting that another window deleted', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
+    await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [sync]);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
   it('shows This meeting was deleted when another window deleted it and the window gets focus', async () => {

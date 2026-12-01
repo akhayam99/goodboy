@@ -95,7 +95,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
     clearIntent();
     return;
   }
-  if (action.kind === 'close-saved' || action.kind === 'stop-and-delete') {
+  if (action.kind === 'close-saved') {
     clearIntent();
     return;
   }

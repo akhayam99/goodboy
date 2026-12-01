@@ -84,8 +84,6 @@ pub(crate) trait TranscriptStore: Send + Sync {
     fn segments(&self, meeting_key: &str) -> Result<Vec<Segment>, StoreError>;
 
     fn count(&self, meeting_key: &str) -> Result<usize, StoreError>;
-
-    fn discard(&self, meeting_key: &str) -> Result<(), StoreError>;
 }
 
 #[cfg(test)]

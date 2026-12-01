@@ -104,14 +104,6 @@ impl TranscriptStore for MemoryTranscript {
             .map(|capture| capture.segments.len())
             .sum())
     }
-
-    fn discard(&self, meeting_key: &str) -> Result<(), StoreError> {
-        self.locked()
-            .iter_mut()
-            .filter(|capture| capture.meeting_key == meeting_key)
-            .for_each(|capture| capture.segments.clear());
-        Ok(())
-    }
 }
 
 #[cfg(test)]
