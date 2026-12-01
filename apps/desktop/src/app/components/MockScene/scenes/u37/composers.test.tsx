@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { startSettingsRowOf } from '../../../../../__tests__/helpers/startSettingsRowOf';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -96,6 +97,10 @@ describe('the u37 composer scenes', () => {
 
       await vi.waitFor(() => {
         expect(composerBoxes().length).toBeGreaterThan(0);
+        const settings = screen.queryByRole('group', { name: 'Run settings' });
+        if (settings !== null) {
+          startSettingsRowOf({ group: settings });
+        }
         screen.getByRole('group', { name: 'Where it runs' });
       });
       for (const box of composerBoxes()) {

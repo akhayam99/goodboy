@@ -80,13 +80,14 @@ const mount = async (): Promise<void> => {
   expect(screen.queryByText('Something went wrong')).toBeNull();
 };
 
-const sectionOf = (name: string): HTMLElement => {
-  const heading = screen.getAllByRole('heading', { level: 2, name: new RegExp(`^${name}`) })[0];
-  const section = heading?.closest('li') ?? heading?.closest('section') ?? null;
-  if (section === null) {
-    throw new Error(`missing the ${name} section`);
+const listOf = (): HTMLElement => screen.getByRole('list', { name: 'Runs on this branch' });
+
+const rowOf = (name: RegExp): HTMLElement => {
+  const row = within(listOf()).getByRole('button', { name }).closest('li');
+  if (row === null) {
+    throw new Error(`missing the row ${name}`);
   }
-  return section;
+  return row;
 };
 
 const placeOf = () => captureLocation({ state: useAppStore.getState() }).place;
@@ -106,7 +107,7 @@ describe('the u37 branch work scene', () => {
     expect(MOCK_SCENES['u37-branch-work']).toBeDefined();
   });
 
-  it('opens on Work with runs, questions and artifacts of the branch, and the line under the tabs gone', async () => {
+  it('opens on the Runs tab as one list of runs, with no questions or artifacts of the branch', async () => {
     await mount();
 
     const strip = screen.getByRole('tablist', { name: 'Branch pages' });
@@ -114,12 +115,21 @@ describe('the u37 branch work scene', () => {
     expect(work.getAttribute('aria-selected')).toBe('true');
     expect(work.querySelector('[data-tab-count]')?.textContent).toBe('1');
     expect(document.querySelector('[data-branch-runs-line]')).toBeNull();
-    sectionOf('Runs');
-    within(sectionOf('Questions')).getByText('Should the limit apply per endpoint or per event?');
-    within(sectionOf('Artifacts')).getByText('Duplicate credit audit');
+    listOf();
+    expect(screen.queryByRole('heading', { level: 2, name: /^Questions/ })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2, name: /^Artifacts/ })).toBeNull();
+    expect(screen.queryByText('Duplicate credit audit')).toBeNull();
   });
 
-  it('shows the same Work count on every tab of the branch, the run and its question as one', async () => {
+  it('reads the waiting run as an Answer verb with its question under the title', async () => {
+    await mount();
+
+    const row = rowOf(/^Open Fix duplicate credit/);
+    expect(row.textContent).toContain('Should the limit apply per endpoint or per event?');
+    within(row).getByRole('button', { name: 'Answer' });
+  });
+
+  it('shows the same Runs count on every tab of the branch', async () => {
     await mount();
     const strip = screen.getByRole('tablist', { name: 'Branch pages' });
     const countOfWork = () =>
@@ -131,63 +141,44 @@ describe('the u37 branch work scene', () => {
       await settle();
       expect(countOfWork()).toBe('1');
     }
-    expect(within(sectionOf('Runs')).getAllByText('Needs you')).toHaveLength(1);
-    within(sectionOf('Questions')).getByText('Should the limit apply per endpoint or per event?');
   });
 
-  it('lines runs, questions and artifacts up in one grid: marks, titles, state words and times', async () => {
+  it('lines the rows up on one grid: state, title, state word, age and verb', async () => {
     await mount();
 
-    const grid = screen.getByRole('list', { name: 'Runs on this branch' });
-    for (const name of ['Runs', 'Questions', 'Artifacts']) {
-      expect(sectionOf(name).closest('[data-list-grid]')).toBe(grid);
-      expect(sectionOf(name).querySelector('[data-list-grid-group-mark]')).not.toBeNull();
-    }
     const cellOf = (row: Element | null, key: string) =>
       row?.querySelector(`[data-list-grid-cell="${key}"]`) ?? null;
-    const runRow = within(sectionOf('Runs')).getByRole('button', {
-      name: /^Open Fix duplicate credit/,
-    });
-    const questionRow = within(sectionOf('Questions')).getByRole('button', {
-      name: /^Should the limit apply/,
-    });
-    const artifactRow = within(sectionOf('Artifacts')).getByRole('button', {
-      name: /^Report Duplicate credit audit/,
-    });
-    for (const row of [runRow, questionRow, artifactRow]) {
-      expect(cellOf(row, 'title')).not.toBeNull();
-      expect(cellOf(row, 'age')).not.toBeNull();
+    const row = within(listOf()).getByRole('button', { name: /^Open Fix duplicate credit/ });
+    for (const key of ['state', 'title', 'word', 'age']) {
+      expect(cellOf(row, key)).not.toBeNull();
     }
-    expect(cellOf(runRow, 'word')?.textContent).toBe('Needs you');
-    expect(cellOf(artifactRow, 'word')?.textContent).not.toBe('');
+    expect(cellOf(row, 'word')?.textContent).toBe('Needs you');
+    expect(cellOf(row, 'cost')).toBeNull();
+    expect(cellOf(row, 'model')).toBeNull();
   });
 
-  it('reads one run state in the Runs header and in its rows', async () => {
+  it('reads one state per row and folds the finished runs', async () => {
     await mount();
 
-    const runs = sectionOf('Runs');
-    expect(within(runs).getAllByText('Running')).toHaveLength(1);
-    expect(within(runs).getAllByText('Needs you')).toHaveLength(1);
-    expect(within(runs).queryByText('Done')).toBeNull();
-    expect(runs.textContent).toMatch(/1 needs you, 1 running/);
-    expect(within(runs).getAllByText(/finished/)).toHaveLength(1);
-    const fold = within(runs).getByRole('button', { name: '1 finished' });
+    const list = listOf();
+    expect(within(list).getAllByText('Running')).toHaveLength(1);
+    expect(within(list).getAllByText('Needs you')).toHaveLength(1);
+    expect(within(list).queryByText('Done')).toBeNull();
+    const fold = within(list).getByRole('button', { name: '1 finished' });
 
     fireEvent.click(fold);
 
-    expect(within(runs).getAllByText('Running')).toHaveLength(1);
-    expect(within(runs).getAllByText('Needs you')).toHaveLength(1);
-    expect(within(runs).getAllByText('Done')).toHaveLength(1);
-    within(runs).getByRole('button', { name: 'Hide finished' });
+    expect(within(list).getAllByText('Running')).toHaveLength(1);
+    expect(within(list).getAllByText('Needs you')).toHaveLength(1);
+    expect(within(list).getAllByText('Done')).toHaveLength(1);
+    within(list).getByRole('button', { name: 'Hide finished' });
   });
 
-  it('goes Back from a run opened on Work to the Work tab', async () => {
+  it('goes Back from a run opened on the tab to the Runs tab', async () => {
     await mount();
     arriveOnWork();
 
-    fireEvent.click(
-      within(sectionOf('Runs')).getByRole('button', { name: /^Open Fix duplicate credit/ }),
-    );
+    fireEvent.click(within(listOf()).getByRole('button', { name: /^Open Fix duplicate credit/ }));
     const away = placeOf();
     expect(away.at === 'session' ? away.view.lens : null).toBe('workflows');
     expect(away.at === 'session' ? away.view.agentId : null).not.toBeNull();
@@ -199,22 +190,6 @@ describe('the u37 branch work scene', () => {
       kind: 'branch',
       tab: 'work',
     });
-    expect(useAppStore.getState().branchTab[SESSION_ID]).toBe('work');
-  });
-
-  it('keeps the grouping you chose when All runs leaves for the session page', async () => {
-    useAppStore.setState({ groupBySession: { [SESSION_ID]: 'state' } });
-    await mount();
-    arriveOnWork();
-
-    fireEvent.click(within(sectionOf('Runs')).getByRole('button', { name: 'All runs' }));
-
-    expect(useAppStore.getState().groupBySession[SESSION_ID]).toBe('state');
-    const runs = placeOf();
-    expect(runs.at === 'session' ? runs.view.lens : null).toBe('workflows');
-
-    act(() => useAppStore.getState().up());
-
     expect(useAppStore.getState().branchTab[SESSION_ID]).toBe('work');
   });
 });

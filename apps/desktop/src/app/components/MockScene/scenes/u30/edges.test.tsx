@@ -67,7 +67,7 @@ describe('the u30 edge scenes', () => {
     );
   });
 
-  it('u30-popovers opens the model picker, Asks you, a menu and the composer suggestions', async () => {
+  it('u30-popovers opens the model picker, Stops, a menu and the composer suggestions', async () => {
     const Scene = U30_POPOVERS_SCENES['u30-popovers'];
     render(<Scene />);
     await settle();

@@ -6,7 +6,6 @@ import { useAppStore } from '../../../../../store';
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import type { SessionDraftMount } from '../../../../../store/slices/sessionDraft/startSessionFromDraft';
 import { createLatestOnly } from '../../../../../store/runtime/state-writes/latestOnly';
-import { rememberLastStart } from '../../../startKind/rememberLastStart';
 import { applyStartEdits } from '../../../startRun/applyStartEdits';
 import { draftStartOf } from '../../../startRun/draftStartOf';
 import { pickedRouteOf } from '../../../startRun/pickedRouteOf';
@@ -131,7 +130,6 @@ export const useStartShape = ({
         workspaceId,
         start: draftStartOf({ picked: draft.pickedIssues, mount, ask, run }),
       });
-      rememberLastStart({ workspaceId, last: shape });
       clearModel();
       settleLimit();
       staged.forEach((attachment) => filesRef.current.onRemove(attachment.id));

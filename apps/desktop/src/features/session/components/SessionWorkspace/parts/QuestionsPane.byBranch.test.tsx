@@ -50,11 +50,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { parentPlace } from '../../../../../store/slices/navigation/parentPlace';
-import { captureLocation } from '../../../../../store/slices/navigation/captureLocation';
 import { useOpenQuestions } from '../../../../context/components/QuestionsTab/useOpenQuestions';
-import { sessionPlace } from '../../../../../store/slices/navigation/place';
-import { openBranchWork } from '../../../openBranchWork';
 import { aMountView } from '../../../testing/aMountView';
 import { QuestionsPane } from './QuestionsPane';
 
@@ -145,7 +141,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
-  act(() => useOpenQuestions.setState({ staged: [], pendingUndo: null }));
+  act(() => useOpenQuestions.setState({ staged: [] }));
   useAppStore.setState({
     currentSessionId: SESSION.id,
     sessions: [SESSION],
@@ -201,25 +197,6 @@ describe('Questions by branch', () => {
     expect(rowsTitled('Should the limit apply per endpoint\\?')).toHaveLength(2);
   });
 
-  it('marks the open question in its first group only', async () => {
-    useAppStore.setState({
-      drawer: {
-        kind: 'question',
-        sessionId: SESSION.id,
-        payload: { questionId: SHARED.id },
-      },
-    });
-    render(<QuestionsPane session={SESSION} />);
-
-    await waitFor(() =>
-      expect(rowsTitled('Should the limit apply per endpoint\\?')).toHaveLength(2),
-    );
-    const current = rowsTitled('Should the limit apply per endpoint\\?').filter(
-      (row) => row.getAttribute('aria-current') === 'true',
-    );
-    expect(current).toHaveLength(1);
-  });
-
   it('reads as it does today with one work branch', async () => {
     useAppStore.setState({
       sessionOpenQuestions: { [SESSION.id]: [ON_DUP] },
@@ -259,36 +236,6 @@ describe('Questions by branch', () => {
     within(section).getByText('Which queue retries run on?');
   });
 
-  it('opens the group named by the address with its answered rows unfolded', async () => {
-    act(() =>
-      openBranchWork({
-        sessionId: SESSION.id,
-        lens: 'activity',
-        groupKey: `mount:${DUP.id}`,
-        mountPath: DUP.worktreePath,
-      }),
-    );
-    render(<QuestionsPane session={SESSION} />);
-
-    await screen.findByText('Keep the old table for a month?');
-    expect(useAppStore.getState().groupBySession[SESSION.id]).toBe('branch');
-  });
-
-  it('keeps the grouping you chose when a branch sends you here', () => {
-    useAppStore.setState({ groupBySession: { [SESSION.id]: 'state' } });
-
-    act(() =>
-      openBranchWork({
-        sessionId: SESSION.id,
-        lens: 'activity',
-        groupKey: `mount:${DUP.id}`,
-        mountPath: DUP.worktreePath,
-      }),
-    );
-
-    expect(useAppStore.getState().groupBySession[SESSION.id]).toBe('state');
-  });
-
   it('reveals another branch from Also on without opening the question drawer', async () => {
     render(<QuestionsPane session={SESSION} />);
     const chips = await screen.findAllByTestId('run-also-on');
@@ -304,43 +251,5 @@ describe('Questions by branch', () => {
         `mount:${RETRY.id}/${SHARED.id}`,
       ),
     );
-  });
-
-  it('unfolds and focuses answered only arrivals with one named branch in state mode', async () => {
-    useAppStore.setState({
-      sessionOpenQuestions: { [SESSION.id]: [] },
-      sessionAnsweredQuestions: { [SESSION.id]: [DONE] },
-    });
-    act(() =>
-      openBranchWork({
-        sessionId: SESSION.id,
-        lens: 'activity',
-        groupKey: `mount:${DUP.id}`,
-        mountPath: DUP.worktreePath,
-      }),
-    );
-    render(<QuestionsPane session={SESSION} />);
-
-    await screen.findByText(DONE.text);
-    expect(screen.queryByRole('tablist', { name: 'Group by' })).toBeNull();
-    await waitFor(() => expect(document.activeElement?.getAttribute('data-row-key')).toBe(DONE.id));
-  });
-
-  it('goes Back from the questions page to the branch it came from', () => {
-    useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION.id }) });
-
-    act(() =>
-      openBranchWork({
-        sessionId: SESSION.id,
-        lens: 'activity',
-        groupKey: `mount:${DUP.id}`,
-        mountPath: DUP.worktreePath,
-      }),
-    );
-
-    const state = useAppStore.getState();
-    const here = captureLocation({ state }).place;
-    const parent = parentPlace({ state, place: here });
-    expect(parent?.at === 'session' ? parent.view.target?.kind : null).toBe('branch');
   });
 });

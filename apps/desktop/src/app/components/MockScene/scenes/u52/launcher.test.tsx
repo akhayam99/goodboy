@@ -12,6 +12,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES } from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
+import { startSettingsRowOf } from '../../../../../__tests__/helpers/startSettingsRowOf';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { RUN_MODEL_COPY } from '../../../../../features/session/startRun/runModelCopy';
 import {
@@ -61,6 +62,11 @@ const mount = ({ name }: SceneParams): void => {
   );
 };
 
+const launcherReady = async (): Promise<HTMLElement> => {
+  startSettingsRowOf({ group: await screen.findByRole('group', { name: 'Run settings' }, WAIT) });
+  return screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+};
+
 const partsOf = (): ReadonlyArray<string> => [
   ...within(screen.getByRole('tablist', { name: 'Plan' }))
     .getAllByRole('tab')
@@ -81,12 +87,12 @@ describe('the u52 launcher scenes', () => {
 
   it('draws the same parts on New session and on Start run', async () => {
     mount({ name: 'u52-launcher-new-dark' });
-    await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    await launcherReady();
     const fromNew = partsOf();
     cleanup();
 
     mount({ name: 'u52-launcher-run-dark' });
-    await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    await launcherReady();
     const fromRun = partsOf();
 
     expect(fromNew).toEqual(fromRun);
@@ -104,7 +110,7 @@ describe('the u52 launcher scenes', () => {
   it('puts the model on the Where it runs line and nowhere else', async () => {
     mount({ name: 'u52-launcher-run-light' });
 
-    const where = await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    const where = await launcherReady();
     expect(where.textContent).toMatch(/^Lead on Claude · .+ · the Lead picks helpers, by order/);
     expect(
       screen.getAllByRole('button', { name: /^Change the .* model for this run/ }),
@@ -127,7 +133,7 @@ describe('the u52 launcher scenes', () => {
     });
     mount({ name: 'u52-launcher-new-dark' });
 
-    const where = await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    const where = await launcherReady();
     expect(where.textContent).toContain(words);
     expect(words).toBe(RUN_MODEL_COPY.helpers[isByLoad ? 'load' : 'order']);
 
@@ -146,7 +152,7 @@ describe('the u52 launcher scenes', () => {
 
   it('shows why Start is off on both screens', async () => {
     mount({ name: 'u52-launcher-run-dark' });
-    await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    await launcherReady();
     fireEvent.change(screen.getByRole('textbox', { name: 'Start a run' }), {
       target: { value: '' },
     });
@@ -155,7 +161,7 @@ describe('the u52 launcher scenes', () => {
     cleanup();
 
     mount({ name: 'u52-launcher-new-dark' });
-    await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    await launcherReady();
     fireEvent.change(screen.getByRole('textbox', { name: 'Goal' }), { target: { value: '' } });
     screen.getByText('Write the goal first.');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Start' }).disabled).toBe(true);
@@ -182,7 +188,7 @@ describe('the u52 launcher scenes', () => {
 
   it('says Stops on both screens and keeps the retired routing words off both', async () => {
     mount({ name: 'u52-launcher-new-dark' });
-    await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    await screen.findByRole('group', { name: 'Run settings' }, WAIT);
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
     screen.getByRole('button', { name: /^Stops/ });
     for (const word of RETIRED_WORDS) {

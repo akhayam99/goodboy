@@ -31,7 +31,6 @@ import type {
   AutoTreeId,
   IsoDateTime,
   MountId,
-  OpenQuestionId,
   ReportArtifact,
   SessionId,
   WorkspaceId,
@@ -60,7 +59,6 @@ const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 const REPORT = brandId<ArtifactId>({ value: 'artifact-report' });
 const AGENT = brandId<AgentId>({ value: 'agent-resolver' });
 const TERMINAL = brandedId<TerminalTabId>({ value: `${SESSION}::t1` });
-const QUESTION = brandedId<OpenQuestionId>({ value: 'question-retry-queue' });
 const AT = brandId<IsoDateTime>({ value: '2026-10-05T10:00:00.000Z' });
 
 const REPORT_ARTIFACT: ReportArtifact = {
@@ -114,18 +112,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
         checkUrl: 'https://github.com/harborline/payments-api/actions/runs/31/job/42',
       },
     },
-  },
-  {
-    kind: 'question',
-    region: 'Question',
-    seed: () => {
-      seedSession();
-      useAppStore.setState({
-        sessionOpenQuestions: { [SESSION]: [] },
-        sessionAnsweredQuestions: { [SESSION]: [] },
-      });
-    },
-    drawer: { kind: 'question', sessionId: SESSION, payload: { questionId: QUESTION } },
   },
   {
     kind: 'new',

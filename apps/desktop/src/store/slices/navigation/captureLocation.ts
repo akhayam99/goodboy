@@ -67,10 +67,7 @@ const captureTarget = ({ state, sessionId, lens }: TargetParams): SessionTarget 
     return threadId === null ? null : { kind: 'thread', threadId };
   }
   if (lens === null) {
-    const drawer = state.drawer ?? null;
-    return drawer?.kind === 'question' && drawer.sessionId === sessionId
-      ? { kind: 'question', questionId: drawer.payload.questionId }
-      : null;
+    return null;
   }
   if (lens === 'plans') {
     const artifactId = state.focusedArtifactId[sessionId] ?? null;

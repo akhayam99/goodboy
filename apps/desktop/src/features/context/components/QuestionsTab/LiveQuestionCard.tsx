@@ -21,12 +21,10 @@ type Props = {
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
   readonly pager?: QuestionPagerModel | null;
-  readonly settled?: 'answered' | 'dismissed' | null;
   readonly autoFocus?: boolean;
   readonly onAnswered?: (question: OpenQuestion) => void;
   readonly onSkip?: (() => void) | null;
   readonly onDismiss?: (() => void) | null;
-  readonly onUndoDismiss?: (() => void) | null;
 };
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
@@ -37,12 +35,10 @@ export const LiveQuestionCard = ({
   variant,
   isDocked = false,
   pager = null,
-  settled = null,
   autoFocus = false,
   onAnswered,
   onSkip = null,
   onDismiss = null,
-  onUndoDismiss = null,
 }: Props) => {
   const now = useNow(30_000);
   const agents = useAppStore((state) => state.sessionPhaseRuns?.[sessionId] ?? NO_AGENTS);
@@ -78,7 +74,7 @@ export const LiveQuestionCard = ({
       ? null
       : (agents.find((agent) => agent.id === question.answeredByAgentId)?.name ?? null);
   const mode = question.selectMode ?? 'one';
-  const state: QuestionCardState = settled ?? (isStaged ? 'staged' : 'open');
+  const state: QuestionCardState = isStaged ? 'staged' : 'open';
   const recommended = question.recommendedAnswer?.trim() ?? '';
   const shouldPickRecommended =
     variant === 'full' &&
@@ -92,10 +88,7 @@ export const LiveQuestionCard = ({
       toggleSuggestion(question.id, recommended, mode);
     }
   }, [mode, question.id, recommended, shouldPickRecommended, toggleSuggestion]);
-  const age = formatAge({
-    from: state === 'answered' ? (question.answeredAt ?? question.createdAt) : question.createdAt,
-    now,
-  });
+  const age = formatAge({ from: question.createdAt, now });
 
   const handleAnswer = useCallback(() => {
     void answer(question);
@@ -109,14 +102,6 @@ export const LiveQuestionCard = ({
       }
     });
   }, [onAnswered, question, sendAsMessage]);
-
-  const handleUndo = () => {
-    if (state === 'staged') {
-      undo(question.id);
-      return;
-    }
-    onUndoDismiss?.();
-  };
 
   return (
     <div
@@ -144,11 +129,7 @@ export const LiveQuestionCard = ({
         onAnswer={handleAnswer}
         onSkip={onSkip}
         onSendAsMessage={canSendQuestionAsMessage(question) ? handleSendAsMessage : null}
-        onUndo={
-          state === 'staged' || (state === 'dismissed' && onUndoDismiss !== null)
-            ? handleUndo
-            : null
-        }
+        onUndo={state === 'staged' ? () => undo(question.id) : null}
         onDismiss={onDismiss}
       />
     </div>

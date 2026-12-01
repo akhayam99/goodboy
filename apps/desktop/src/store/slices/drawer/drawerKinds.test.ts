@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { brandId, type ArtifactId, type OpenQuestionId, type SessionId } from '@goodboy/types';
+import { brandId, type ArtifactId, type SessionId } from '@goodboy/types';
 import { openPaneOf } from '../../../features/session/panes/openPaneOf';
 import { DRAWER_KINDS } from './drawerKinds';
 import type { OpenDrawer } from './state';
@@ -77,17 +77,6 @@ describe('the pane a drawer lights', () => {
   });
 
   it('lights the opener only when the child was opened from it', () => {
-    const question = brandId<OpenQuestionId>({ value: 'question-1' });
-    expect(
-      paneOf({ kind: 'question', sessionId: SESSION_ID, payload: { questionId: question } }),
-    ).toBeNull();
-    expect(
-      paneOf({
-        kind: 'question',
-        sessionId: SESSION_ID,
-        payload: { questionId: question, from: 'ask' },
-      }),
-    ).toBeNull();
     expect(
       paneOf({
         kind: 'scriptRun',

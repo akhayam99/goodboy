@@ -111,8 +111,8 @@ type MenuParams = {
 };
 
 const chipMenu = async ({ word }: MenuParams) => {
-  fireEvent.click(await screen.findByRole('button', { name: `Stops for your OK: ${word}` }));
-  return within(screen.getByRole('menu', { name: 'Stops for your OK' }));
+  fireEvent.click(await screen.findByRole('button', { name: `Stops: ${word}` }));
+  return within(screen.getByRole('menu', { name: 'Stops' }));
 };
 
 type TabParams = {
@@ -128,7 +128,7 @@ describe('Lead details drawer and the status line chip', () => {
   it('a write in the drawer turns the chip to Custom with Reset', async () => {
     withBackend({ leadRows: {} });
     renderBoth();
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
 
     fireEvent.click(await pushTab({ name: 'Ask first' }));
 
@@ -144,7 +144,7 @@ describe('Lead details drawer and the status line chip', () => {
     const menu = await chipMenu({ word: 'Custom, 1 detail' });
     fireEvent.click(menu.getByRole('menuitem', { name: 'Reset to After the plan' }));
 
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
     await waitFor(async () =>
       expect((await pushTab({ name: 'When checks pass' })).getAttribute('aria-selected')).toBe(
         'true',
@@ -158,7 +158,7 @@ describe('Lead details drawer and the status line chip', () => {
       changeLeadPermission: vi.fn().mockRejectedValue(new Error('disk full')),
     });
     renderBoth();
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
     const readsBefore = read.mock.calls.length;
 
     fireEvent.click(await pushTab({ name: 'Ask first' }));
@@ -166,7 +166,7 @@ describe('Lead details drawer and the status line chip', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('disk full');
     expect(useAppStore.getState().leadPermissionsRevisionByWorkspace).toEqual({});
     expect(read.mock.calls.length).toBe(readsBefore + 1);
-    screen.getByRole('button', { name: 'Stops for your OK: After the plan' });
+    screen.getByRole('button', { name: 'Stops: After the plan' });
     expect((await pushTab({ name: 'When checks pass' })).getAttribute('aria-selected')).toBe(
       'true',
     );
@@ -188,7 +188,7 @@ describe('Lead details drawer and the status line chip', () => {
     render(
       <LeadPermissionsChip target={{ workspaceId: WORKSPACE, sessionId: SESSION, treeId: TREE }} />,
     );
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
 
     act(() => {
       useAppStore.getState().markLeadPermissionsChanged({ workspaceId: WORKSPACE });
@@ -207,6 +207,6 @@ describe('Lead details drawer and the status line chip', () => {
       answers[0]?.(permissionsFor({ leadRows: { push: 'ask' }, level: 'plan' }));
     });
 
-    screen.getByRole('button', { name: 'Stops for your OK: Custom, 2 details' });
+    screen.getByRole('button', { name: 'Stops: Custom, 2 details' });
   });
 });

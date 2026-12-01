@@ -37,9 +37,9 @@ roles (`RoleRow`), **Older plan runs** (`OlderPlanRunsBand`, only while
 while the switch is on. A failed save keeps the old value and shows the error
 under its row.
 
-### Stops for your OK
+### Stops
 
-**Stops for your OK** (`DefaultAsksSetting`, `useStopsLevel`) offers Every
+**Stops** (`DefaultAsksSetting`, `useStopsLevel`) offers Every
 step, After the plan or Never, one level for workflows and the Lead.
 
 1. A pick runs `changeStopsLevel`. It writes `WorkflowRules.autonomy`, then the

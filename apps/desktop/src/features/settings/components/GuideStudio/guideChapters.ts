@@ -281,7 +281,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Runs',
-        desc: 'Runs, questions and artifacts of the branch, with a count of what waits for you.',
+        desc: 'The runs of the branch in one list, a waiting run first, and a count of what waits.',
       },
       {
         term: NAMES.review,

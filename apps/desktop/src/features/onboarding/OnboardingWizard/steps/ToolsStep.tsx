@@ -92,7 +92,6 @@ export const ToolsStep = ({
     step: 'tools',
     mode,
     readyCount: 0,
-    isIssuePick: false,
     hasFailed: false,
   });
   useEscapeLayer(() => setOpenTool(null), openTool !== null);

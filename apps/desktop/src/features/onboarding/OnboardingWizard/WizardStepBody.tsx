@@ -4,7 +4,6 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { openConnection } from '../../connections/openConnection';
 import { applyDefaultAgent } from './defaultAgent';
-import { handOffFirstSession } from './startFirstSession';
 import type { WizardContext } from './useOnboardingWizard';
 import type { WizardNav, WizardStepId } from './wizardSteps';
 import { AgentsStep } from './steps/AgentsStep';
@@ -77,7 +76,6 @@ export const WizardStepBody = ({ step, nav, wizard }: Props) => {
           onBack={nav.goBack}
           onSkip={() => nav.finish()}
           onStarted={() => nav.finish()}
-          onDraft={(target) => nav.finish({ after: () => handOffFirstSession(target) })}
           onOpenTools={toTools}
         />
       );

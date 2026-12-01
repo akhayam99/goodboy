@@ -271,7 +271,7 @@
         {
           "id": "one-start-form",
           "title": "One start form",
-          "copy": "Every door draws the same form: the New session page, a session's Runs page (and so the New menu's Start a run), ⌘K, and the setup Scout run.",
+          "copy": "Every door draws the same form: the New session page, a session's Runs page (and so the New menu's Start a run), ⌘K, and the setup first task.",
           "image": null,
           "isNew": false
         },
@@ -677,7 +677,7 @@
         {
           "id": "work-behind-a-branch",
           "title": "Work behind a branch",
-          "copy": "The Runs tab shows what Goodboy did on the branch: its runs, its questions, answered ones folded with their answer, and its plans and reports.",
+          "copy": "The Runs tab is one list of the runs that worked on the branch, the ones that need you first.",
           "image": null,
           "isNew": false
         },
@@ -927,8 +927,8 @@
           "isNew": false
         },
         {
-          "id": "asks-you",
-          "title": "Asks you",
+          "id": "stops",
+          "title": "Stops",
           "copy": "Choose how often a run stops for you:",
           "image": null,
           "isNew": false
@@ -1515,8 +1515,8 @@
           "isNew": false
         },
         {
-          "id": "stops-for-your-ok",
-          "title": "Stops for your OK",
+          "id": "stops",
+          "title": "Stops",
           "copy": "Choose when a new run in this workspace stops for your go: every step, after the plan or never.",
           "image": null,
           "isNew": false

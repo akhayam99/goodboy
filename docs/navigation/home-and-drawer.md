@@ -151,8 +151,8 @@ chord is new chat, new terminal and New question ([keyboard.md](../keyboard.md))
 
 - **From Tasks**: **Start** on an issue calls `pickIssue`, putting it in
   `pickedIssues` and filling the field with its goal (`issueGoalOf`, the title when
-  the goal is empty; the `goodboy:start-run:new` event). Setup's handoff
-  (`handOffFirstSession`) seeds the field the same way. Picked issues show as
+  the goal is empty; the `goodboy:start-run:new` event). Picking an issue in setup
+  (`FirstSessionStep`) seeds the field the same way, in place. Picked issues show as
   removable rows above the field (`PickedIssueRow`).
 
 ### Start is the only way a session is born

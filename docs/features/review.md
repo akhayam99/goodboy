@@ -326,12 +326,11 @@ A branch with no pull request gets its own page. It shows the branch name, wheth
 
 ### Work behind a branch
 
-The **Runs** tab shows what Goodboy did on the branch: its runs, its questions, answered ones folded with their answer, and its plans and reports. They are the same rows as the session's Runs, Questions and Artifacts pages, so the counts always match.
+The **Runs** tab is one list of the runs that worked on the branch, the ones that need you first. A run that waits on a question shows **Answer** with the question under its title, and a run that can go on shows **Continue** or **Start**. Finished runs fold under **N finished** and archived runs under **N archived**, where they can be restored.
 
-- Its badge counts what waits for you in color, else the runs still working, else everything on the branch in gray.
-- Open a run or an artifact and **Back** returns to the tab.
-- **All runs**, **Open activity** and **All artifacts** open the whole session page on this branch, grouped the way you left it.
-- **Open branch** on those pages lands on this tab.
+- Its badge counts the runs that need you in color, else the runs still working.
+- Open a run, or answer its question, and **Back** returns to the tab.
+- **Open branch** on a session page lands on this tab.
 
 ### One trail to the Branch page
 

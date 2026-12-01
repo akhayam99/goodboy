@@ -153,7 +153,7 @@ describe('useBoardNavigation', () => {
     expect(useAppStore.getState().activeLens[SESSION_ID] ?? null).toBe(lens);
   });
 
-  it('openQuestions opens the first answerable question on its address', () => {
+  it('openQuestions takes the first answerable question to the Overview tile', () => {
     const question: OpenQuestion = {
       id: brandId<OpenQuestionId>({ value: 'question-1' }),
       sessionId: SESSION_ID,
@@ -171,7 +171,7 @@ describe('useBoardNavigation', () => {
     act(() => result.current.openQuestions(session));
     expect(landedAt()).toMatchObject({
       sessionId: SESSION_ID,
-      view: { lens: null, target: { kind: 'question', questionId: question.id } },
+      view: { lens: null, target: null },
     });
   });
 

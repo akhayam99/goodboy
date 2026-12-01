@@ -178,5 +178,6 @@ worktree.
 The header also holds the worktree setup line (`BranchSetupOffer` around
 `WorktreeSetupOffer`): **Run** and **Not now** while offered, **Running** while it
 works, and on a failure the error's last line with **Retry**; a setup that ran fine
-shows nothing. On Changes it is a slim row under the toolbar
+shows nothing, and so does one still waiting once an agent has worked in that
+folder. On Changes it is a slim row under the toolbar
 ([branch-changes.md](branch-changes.md#the-toolbar)).

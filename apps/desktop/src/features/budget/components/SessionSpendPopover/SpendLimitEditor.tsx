@@ -6,6 +6,9 @@ import { NAMES } from '../../../../shared/utils/names';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { SpendLimitFields } from '../SpendLimitFields';
 import { parseSpendLimit } from '../../parseSpendLimit';
+import { runAutonomyOf } from '../../../workflows/runAutonomy';
+
+const NEVER_STOPS = runAutonomyOf({ autoRun: true, autonomy: 'run' }).fact;
 
 type Props = {
   readonly sessionId: SessionId;
@@ -68,7 +71,7 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
         await setSessionAutoRun(sessionId, isAutoRunChosen);
       } catch (cause) {
         throw new Error(
-          `Saved the limit, but couldn't change "${NAMES.startStepsWithoutAsking}". Save again to retry it. ${formatError(cause)}`,
+          `Saved the limit, but couldn't change "${NAMES.stops}". Save again to retry it. ${formatError(cause)}`,
           { cause },
         );
       }
@@ -94,7 +97,7 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
         checked={isAutoRun}
         disabled={isSaving}
         onChange={setIsAutoRunChosen}
-        label={NAMES.startStepsWithoutAsking}
+        label={NEVER_STOPS}
       />
       <FormActions
         error={error}

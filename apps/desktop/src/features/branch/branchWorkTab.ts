@@ -9,8 +9,7 @@ export type BranchWorkParams = {
 };
 
 export type BranchWork<View> = Readonly<{
-  counts: BranchWorkCounts | null;
-  isLoaded: boolean;
+  counts: BranchWorkCounts;
   view: View;
 }>;
 

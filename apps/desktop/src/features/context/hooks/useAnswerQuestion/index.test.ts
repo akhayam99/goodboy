@@ -40,7 +40,7 @@ beforeEach(() => {
   answerOpenQuestions.mockClear();
   spawnQuestionDelegates.mockClear();
   openQuestions = [Q1, Q2, Q3];
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
 });
 
 describe('useAnswerQuestion', () => {

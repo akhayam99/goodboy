@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
+import type { Agent, SessionId } from '@goodboy/types';
 import {
   useAppStore,
   useSessionAnsweredQuestions,
@@ -25,8 +25,6 @@ export type QuestionsLens = {
   readonly isLoaded: boolean;
   readonly hasLoadError: boolean;
   readonly reload: () => void;
-  readonly beginUndo: (question: OpenQuestion) => void;
-  readonly clearUndo: () => void;
 };
 
 export const useQuestionsLens = ({ sessionId, load }: Params): QuestionsLens => {
@@ -43,14 +41,10 @@ export const useQuestionsLens = ({ sessionId, load }: Params): QuestionsLens => 
   const loadSessionOpenQuestions = useAppStore((state) => state.loadSessionOpenQuestions);
   const loadSessionAnsweredQuestions = useAppStore((state) => state.loadSessionAnsweredQuestions);
   const staged = useOpenQuestions((state) => state.staged);
-  const pendingUndo = useOpenQuestions((state) => state.pendingUndo);
-  const beginUndo = useOpenQuestions((state) => state.beginUndo);
-  const clearUndo = useOpenQuestions((state) => state.clearUndo);
-  const dismissed = pendingUndo?.question.sessionId === sessionId ? pendingUndo.question : null;
   const open = useMemo(() => selectOpenQuestions(stored), [stored]);
   const model = useMemo(
-    () => buildQuestionsLens({ open, answered, agents, staged, dismissed }),
-    [open, answered, agents, staged, dismissed],
+    () => buildQuestionsLens({ open, answered, agents, staged }),
+    [open, answered, agents, staged],
   );
 
   const reload = useCallback(() => {
@@ -74,7 +68,5 @@ export const useQuestionsLens = ({ sessionId, load }: Params): QuestionsLens => 
     isLoaded,
     hasLoadError,
     reload,
-    beginUndo,
-    clearUndo,
   };
 };

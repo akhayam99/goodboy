@@ -8,7 +8,7 @@ type Params = Partial<Parameters<typeof wizardCta>[0]> & {
 };
 
 const ctaOf = ({ step, ...rest }: Params) =>
-  wizardCta({ step, mode: 'full', readyCount: 1, isIssuePick: false, hasFailed: false, ...rest });
+  wizardCta({ step, mode: 'full', readyCount: 1, hasFailed: false, ...rest });
 
 describe('wizardCta', () => {
   it('pins one label per step, and Skip on First session only', () => {
@@ -32,8 +32,7 @@ describe('wizardCta', () => {
     expect(ctaOf({ step: 'agents', hasFailed: true }).primary).toBe('Retry');
   });
 
-  it('drafts a brief when an issue is picked, and closes a single step with Done', () => {
-    expect(ctaOf({ step: 'first-session', isIssuePick: true }).primary).toBe('Draft the brief');
+  it('closes a single step with Done', () => {
     expect(ctaOf({ step: 'tools', mode: 'single' }).primary).toBe('Done');
   });
 

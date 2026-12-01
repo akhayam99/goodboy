@@ -107,7 +107,7 @@ describe('the Board needs you run scenes', () => {
     expect(captureWindowLocation({ state: useAppStore.getState() }).place).toMatchObject({
       at: 'session',
       sessionId: 'mock-board-session-notify-backoff',
-      view: { lens: null, target: { kind: 'question' } },
+      view: { lens: null, target: null },
     });
   });
 });

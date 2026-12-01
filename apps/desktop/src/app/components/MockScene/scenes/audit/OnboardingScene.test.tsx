@@ -57,6 +57,8 @@ type ButtonParams = {
 
 const BUTTON_WAIT_MS = 5000;
 
+const FIRST_TASK = 'Retry failed payouts with backoff in payments-api';
+
 const enabledButton = async ({ name }: ButtonParams): Promise<HTMLElement> =>
   waitFor(
     () => {
@@ -150,7 +152,9 @@ describe('onboarding scene', () => {
         .map((project) => project.name),
     ).toEqual(['payments-api', 'ledger-core', 'notify-relay']);
 
-    fireEvent.click(await enabledButton({ name: 'Find one small bug' }));
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+      target: { value: FIRST_TASK },
+    });
     const demoAnchor = '[data-step="first-session"] [data-demo-anchor="setup-first-start"]';
     expect(document.querySelector(demoAnchor)?.textContent).toContain('Start');
     fireEvent.click(await enabledButton({ name: /^Start/ }));
@@ -162,10 +166,7 @@ describe('onboarding scene', () => {
     const agent = session === null ? null : useAppStore.getState().selectedAgentId[session];
     const events =
       agent === null || agent === undefined ? [] : useAppStore.getState().transcripts[agent];
-    expect(events?.[0]).toMatchObject({
-      kind: 'user_text',
-      text: "Find one small, real bug in payments-api. Say where it is and why it is a bug. Don't change any file.",
-    });
+    expect(events?.[0]).toMatchObject({ kind: 'user_text', text: FIRST_TASK });
     await waitFor(
       () =>
         expect(
@@ -188,7 +189,7 @@ describe('onboarding scene', () => {
     expect(useAppStore.getState().githubStatus).toBeNull();
   });
 
-  it('starts the sample scout on the model and edit mode the composer showed', async () => {
+  it('starts the first task on the provider and edit mode the composer showed', async () => {
     await mount({ query: '&step=workspace' });
     fireEvent.click(await enabledButton({ name: /Choose folder/ }));
     fireEvent.click(await enabledButton({ name: /Create workspace/ }));
@@ -198,9 +199,12 @@ describe('onboarding scene', () => {
     if (workspaceId === null) {
       throw new Error('no workspace');
     }
-    const shown = selectWorkspaceKindRouting({ state, workspaceId, kind: 'scout' });
+    const shown = selectWorkspaceKindRouting({ state, workspaceId, kind: 'auto' });
     const draftMode = state.sessionDrafts[workspaceId]?.permissionMode ?? DEFAULT_PERMISSION_MODE;
 
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+      target: { value: FIRST_TASK },
+    });
     fireEvent.click(await enabledButton({ name: /^Start/ }));
 
     await waitFor(() => expect(shownStep()).toBeNull(), { timeout: 5000 });
@@ -208,11 +212,7 @@ describe('onboarding scene', () => {
     const sessionId = after.currentSessionId;
     const agentId = sessionId === null ? undefined : after.selectedAgentId[sessionId];
     const events = agentId === undefined || agentId === null ? [] : after.transcripts[agentId];
-    expect(events?.[0]).toMatchObject({
-      kind: 'user_text',
-      provider: shown.provider,
-      model: shown.model,
-    });
+    expect(events?.[0]).toMatchObject({ kind: 'user_text', provider: shown.provider });
     expect(after.sessions.find((session) => session.id === sessionId)?.permissionMode).toBe(
       draftMode,
     );
@@ -221,7 +221,6 @@ describe('onboarding scene', () => {
   it('tells the visitor setup stays open when Skip closes it in the directed scene', async () => {
     await mount({ query: '&step=first-session&ws=repo&director=1' });
     await waitFor(() => expect(shownStep()).toBe('first-session'), { timeout: 5000 });
-    await enabledButton({ name: 'Draft the brief' });
 
     fireEvent.click(await enabledButton({ name: 'Skip' }));
 

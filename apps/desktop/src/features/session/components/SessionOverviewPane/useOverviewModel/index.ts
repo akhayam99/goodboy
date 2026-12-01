@@ -61,16 +61,10 @@ export const useOverviewModel = ({ session }: Params) => {
     [boardReasons, cards, groups, isArchived],
   );
   const openQuestions = useSessionOpenQuestions(sessionId);
-  const looseQuestions = useMemo(
-    () =>
-      isArchived
-        ? EMPTY_ARRAY
-        : openQuestions.filter((question) => !moves.shownAskIds.has(question.id)),
-    [isArchived, moves.shownAskIds, openQuestions],
-  );
+  const looseQuestions = isArchived ? EMPTY_ARRAY : openQuestions;
   const shownAskIds = useMemo(
-    () => new Set([...moves.shownAskIds, ...looseQuestions.map((question) => question.id)]),
-    [looseQuestions, moves.shownAskIds],
+    () => new Set(looseQuestions.map((question) => question.id)),
+    [looseQuestions],
   );
   const permission = useSessionPermissionAsk({ sessionId, isEnabled: !isArchived });
   const hasNeedsYou = moves.needsYou.length > 0 || looseQuestions.length > 0 || permission !== null;

@@ -75,7 +75,7 @@ describe('the u30 start form scenes', () => {
       'Fix a layout',
     );
     expect(document.querySelector('[data-start-settings-line]')?.textContent).toMatch(
-      /^Stops after the plan · Edits full access · Limit \$8\.00, then pause · /,
+      /^Workflow Fix a layout · Stops after the plan · Limit \$8\.00, then pause · /,
     );
     row.getByRole('combobox', { name: 'Projects' });
     row.getByRole('button', { name: /^Stops:/ });

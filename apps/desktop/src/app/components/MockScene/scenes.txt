@@ -847,7 +847,6 @@ r4-layout-terminal
 r4-layout-workflows
 r4-overview-title
 r4-questions
-r4-questions-drawer
 r4-rail-cards-folded
 r4-rail-delete
 r4-rail-narrow
@@ -1440,8 +1439,6 @@ u36-p6-gone-run-dark
 u36-p6-gone-run-light
 u36-p6-step-back-dark
 u36-p6-step-back-light
-u36-p8-question-dark
-u36-p8-question-light
 u36-p9-always-stopped
 u36-p9-auto-asks
 u36-p9-auto-failed

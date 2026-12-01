@@ -1,125 +1,142 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { MountId, Session } from '@goodboy/types';
-import { Button, ICON_SIZE } from '@goodboy/ui';
-import type { MountRowView } from '../../../../../store/slices/project-mounts/mountRowModel';
-import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
+import type { OpenQuestion, Session } from '@goodboy/types';
+import { Button, ICON_SIZE, ListGrid } from '@goodboy/ui';
+import { ChevronDown, ChevronRight } from '@goodboy/ui/icons';
+import { useNow } from '../../../../../shared/hooks/useNow';
 import { useRowReturn } from '../../../../../shared/hooks/useRowReturn';
-import { alsoOnOf, type BranchGroup } from '../../../branchGroupsOf';
-import { openBranchWork } from '../../../openBranchWork';
-import { openBranchWorkTab } from '../../../openBranchWorkTab';
-import { useCanOpenBranchWork } from '../../../hooks/useCanOpenBranchWork';
+import { useAppStore } from '../../../../../store';
+import { branchRunNeedOf } from '../../../branchRunNeedOf';
+import type { BranchGroup } from '../../../branchGroupsOf';
+import { branchGroupRunsOf } from '../../../branchGroupRunsOf';
+import { openQuestion } from '../../../openQuestion';
 import type { SessionRun } from '../../../sessionRunsOf';
-import { RunsByBranch } from '../../SessionWorkspace/parts/RunsGrid/RunsByBranch';
 import { openSessionRun } from '../../SessionWorkspace/parts/RunsGrid/openSessionRun';
-import { returnFoldKeyOf } from '../../SessionWorkspace/parts/RunsGrid/returnFoldKeyOf';
-import { useRunRowRender } from '../../SessionWorkspace/parts/RunsGrid/useRunRowRender';
+import { useRunVerbPress } from '../../SessionWorkspace/parts/RunsGrid/useRunVerbPress';
+import { BRANCH_WORK_COLUMNS } from '../branchWorkColumns';
+import { BranchWorkRunRow } from '../BranchWorkRunRow';
 
 type Props = {
   readonly session: Session;
   readonly group: BranchGroup;
-  readonly mounts: ReadonlyArray<MountRowView>;
-  readonly mountPath: string | null;
-  readonly label: string;
+  readonly questions: ReadonlyArray<OpenQuestion>;
   readonly onLeave: () => void;
 };
 
-type ToggleParams = {
-  readonly key: string;
-};
-
-type OpenParams = {
+type RowParams = {
   readonly run: SessionRun;
-  readonly rowKey: string;
 };
 
-type MountParams = {
-  readonly mountId: MountId;
+type FoldParams = {
+  readonly runs: ReadonlyArray<SessionRun>;
+  readonly isOpen: boolean;
+  readonly word: string;
+  readonly onToggle: () => void;
 };
 
-type RevealParams = {
-  readonly run: SessionRun;
-  readonly fromGroupKey: string;
-};
+const WORK_LABEL = 'Runs on this branch';
 
-const Icon = CONCEPT_ICONS.workflows;
-
-export const BranchWorkRuns = ({ session, group, mounts, mountPath, label, onLeave }: Props) => {
+export const BranchWorkRuns = ({ session, group, questions, onLeave }: Props) => {
   const sessionId = session.id;
-  const canOpenBranch = useCanOpenBranchWork({ sessionId });
-  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set());
+  const now = useNow(30_000);
+  const verbPress = useRunVerbPress({ sessionId });
+  const [isFinishedOpen, setIsFinishedOpen] = useState(false);
+  const [isArchivedOpen, setIsArchivedOpen] = useState(false);
+  const { active, finished, archived } = useMemo(
+    () => branchGroupRunsOf({ runs: group.runs }),
+    [group.runs],
+  );
+  const rowKeyOf = ({ run }: RowParams): string => `${group.key}/${run.id}`;
   const rowIds = useMemo(
-    () => group.runs.map((run) => `${group.key}/${run.id}`),
-    [group.key, group.runs],
+    () => [...active, ...finished, ...archived].map((run) => `${group.key}/${run.id}`),
+    [active, finished, archived, group.key],
   );
   const { remember, returnRowId } = useRowReturn({
     listKey: 'branch-work-runs',
     rowIds,
     rowAttribute: 'data-row-key',
   });
-  const foldKeyOfReturn = returnFoldKeyOf({ returnRowId, branchGroups: [group] });
-  const renderRow = useRunRowRender({
-    session,
-    onOpen: ({ run, rowKey }: OpenParams) => {
+  const isReturnFinished =
+    returnRowId !== null && finished.some((run) => rowKeyOf({ run }) === returnRowId);
+  const isReturnArchived =
+    returnRowId !== null && archived.some((run) => rowKeyOf({ run }) === returnRowId);
+
+  useEffect(() => {
+    if (isReturnFinished) {
+      setIsFinishedOpen(true);
+    }
+  }, [isReturnFinished]);
+
+  useEffect(() => {
+    if (isReturnArchived) {
+      setIsArchivedOpen(true);
+    }
+  }, [isReturnArchived]);
+
+  const renderRow = ({ run }: RowParams) => {
+    const rowKey = rowKeyOf({ run });
+    const need = branchRunNeedOf({ run, questions });
+    const open = () => {
       remember({ rowId: rowKey });
       openSessionRun({ sessionId, run });
       onLeave();
-    },
-  });
-
-  useEffect(() => {
-    if (foldKeyOfReturn === undefined) {
-      return;
-    }
-    setOpenGroups((open) => new Set([...open, foldKeyOfReturn]));
-  }, [foldKeyOfReturn]);
-
-  const toggle = ({ key }: ToggleParams) =>
-    setOpenGroups((open) => {
-      const next = new Set(open);
-      if (next.has(key)) {
-        next.delete(key);
-        return next;
+    };
+    const answer = () => {
+      if (need?.kind !== 'answer') {
+        return;
       }
-      return new Set([...open, key]);
-    });
-
-  const openBranch = ({ mountId }: MountParams) => {
-    openBranchWorkTab({ sessionId, mountId });
+      remember({ rowId: rowKey });
+      openQuestion({ state: useAppStore.getState(), sessionId, questionId: need.question.id });
+      onLeave();
+    };
+    return (
+      <BranchWorkRunRow
+        key={rowKey}
+        session={session}
+        run={run}
+        rowKey={rowKey}
+        need={need}
+        now={now}
+        isVerbBusy={verbPress.isBusy({ run })}
+        onOpen={open}
+        onAnswer={answer}
+        onVerb={() => verbPress.press({ run })}
+      />
+    );
   };
 
-  const reveal = ({ run, fromGroupKey }: RevealParams) => {
-    const next = alsoOnOf({ run, groupKey: fromGroupKey, mounts })[0];
-    if (next === undefined) {
-      return;
+  const renderFold = ({ runs, isOpen, word, onToggle }: FoldParams) => {
+    if (runs.length === 0) {
+      return null;
     }
-    openBranchWorkTab({ sessionId, mountId: next.mountId });
+    const Chevron = isOpen ? ChevronDown : ChevronRight;
+    return (
+      <>
+        <li className="col-span-full flex h-8 items-center">
+          <Button variant="quiet" size="xs" aria-expanded={isOpen} onClick={onToggle}>
+            <Chevron size={ICON_SIZE.row} aria-hidden />
+            {isOpen ? `Hide ${word}` : `${runs.length} ${word}`}
+          </Button>
+        </li>
+        {isOpen ? runs.map((run) => renderRow({ run })) : null}
+      </>
+    );
   };
 
   return (
-    <RunsByBranch
-      groups={[group]}
-      mounts={mounts}
-      openGroups={openGroups}
-      onToggleGroup={toggle}
-      onOpenBranch={openBranch}
-      canOpenBranch={canOpenBranch}
-      onRevealRun={reveal}
-      renderRow={renderRow}
-      heading={{
-        label,
-        mark: <Icon size={ICON_SIZE.row} aria-hidden className="text-faint-foreground" />,
-        action: (
-          <Button
-            variant="quiet"
-            size="xs"
-            onClick={() =>
-              openBranchWork({ sessionId, lens: 'workflows', groupKey: group.key, mountPath })
-            }
-          >
-            All runs
-          </Button>
-        ),
-      }}
-    />
+    <ListGrid label={WORK_LABEL} columns={BRANCH_WORK_COLUMNS}>
+      {active.map((run) => renderRow({ run }))}
+      {renderFold({
+        runs: finished,
+        isOpen: isFinishedOpen,
+        word: 'finished',
+        onToggle: () => setIsFinishedOpen((wasOpen) => !wasOpen),
+      })}
+      {renderFold({
+        runs: archived,
+        isOpen: isArchivedOpen,
+        word: 'archived',
+        onToggle: () => setIsArchivedOpen((wasOpen) => !wasOpen),
+      })}
+    </ListGrid>
   );
 };

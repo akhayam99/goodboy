@@ -129,13 +129,13 @@ type PageParams = {
 const page = ({ name }: PageParams) => within(screen.getByRole('region', { name }));
 
 const selectedStops = ({ name }: PageParams) =>
-  within(page({ name }).getByRole('tablist', { name: 'Stops for your OK' }))
+  within(page({ name }).getByRole('tablist', { name: 'Stops' }))
     .getAllByRole('tab')
     .filter((tab) => tab.getAttribute('aria-selected') === 'true')
     .map((tab) => tab.textContent);
 
 const stopsTab = ({ name, tab }: PageParams & { readonly tab: RegExp }) =>
-  within(page({ name }).getByRole('tablist', { name: 'Stops for your OK' })).getByRole('tab', {
+  within(page({ name }).getByRole('tablist', { name: 'Stops' })).getByRole('tab', {
     name: tab,
   });
 
@@ -184,7 +184,7 @@ describe('Every run', () => {
     screen.getByText('Reply length');
   });
 
-  it('saves Stops for your OK once and another window shows the same level', async () => {
+  it('saves Stops once and another window shows the same level', async () => {
     seed({ rules: { autonomy: 'step' } });
     storeLeadLevel({ level: 'step' });
     renderBoth();

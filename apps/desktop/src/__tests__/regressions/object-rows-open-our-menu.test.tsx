@@ -41,7 +41,6 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
     selector: '[aria-label^="Include the comment by"]',
   },
   { row: 'check run', scene: 'branch-checks', selector: '[data-check-row] button' },
-  { row: 'question card', scene: 'r4-questions-drawer', selector: '[data-oq-anchor]' },
   {
     row: 'other workspace',
     scene: 'r4-workspace-switcher',

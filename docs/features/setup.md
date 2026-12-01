@@ -30,10 +30,11 @@ Nothing is saved until you create a workspace.
 
 #### First session
 
-The last step is the same **Start a run** field a session uses, filled with a starter and set to Scout, which reads the folder and changes nothing.
+The last step is **Write your first task**: the same **Start a run** field a session uses, empty. A Lead plans the task in its own branch, and nothing is pushed. Under the field one line says who works, and **Change** opens the rest.
 
-- With a task tool connected and an open issue, it opens on **Pick an issue** with the first issue selected. **Draft the brief** takes it to the New session page.
-- With a tool and no open issue, or no tool, it stays on **Ask about the code**. It has a **Connect Linear or Jira** link that opens the tools and brings you back.
+- With a task tool connected and an open issue, the issues list above the field. Picking one writes its goal into the field, and you can edit it. **Start** starts the Lead on it, with the issue linked. No second form opens.
+- With no tool, a **Connect Linear or Jira** link opens the tools and brings you back.
+- **Skip** ends setup and keeps what you wrote.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-agents-dark.webp">

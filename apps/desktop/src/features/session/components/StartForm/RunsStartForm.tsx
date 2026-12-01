@@ -27,7 +27,9 @@ import {
   startFormNoteOf,
   startGuidanceReaderOf,
   startLimitKindOf,
+  startWhoWordsOf,
 } from './startFormWords';
+import { startModelWordsOf } from './startModelWordsOf';
 import { startSettingItemsOf } from './startSettingItemsOf';
 
 type Props = {
@@ -44,6 +46,7 @@ type Props = {
   readonly canDiscard?: boolean;
   readonly isBranchLocked?: boolean;
   readonly isSectioned?: boolean;
+  readonly isQuiet?: boolean;
 };
 
 type PickParams = {
@@ -64,6 +67,7 @@ export const RunsStartForm = ({
   canDiscard = true,
   isBranchLocked = false,
   isSectioned = false,
+  isQuiet = false,
 }: Props) => {
   const workspaceName = useAppStore(
     (state) =>
@@ -95,6 +99,7 @@ export const RunsStartForm = ({
   const edits = useStartEditsMode({ workspaceId, sessionId, picked: run.edits });
   const everyRun = useEveryRunFacts({ workspaceId });
   const reason = blockedReason ?? (hasText ? null : START_KIND_COPY.goalNeeded);
+  const modelWords = startModelWordsOf({ model: run.model });
 
   const pickKind = ({ next }: PickParams): void => {
     if (next === (kind === 'agent' ? 'agent' : 'lead')) {
@@ -159,7 +164,7 @@ export const RunsStartForm = ({
           <StartPlanRow
             kind={kind ?? 'lead'}
             isDisabled={isStarting}
-            isSectioned={isSectioned}
+            isSectioned={isSectioned || isQuiet}
             onPick={(next) => pickKind({ next })}
             pick={
               runAs.kind === 'role' ? (
@@ -204,8 +209,16 @@ export const RunsStartForm = ({
       hint={isSectioned ? scopeLine : shownHint}
       isRouteHint={isRouting && hasText}
       isSectioned={isSectioned}
+      quiet={
+        isQuiet
+          ? {
+              lead: [startWhoWordsOf({ kind, workflow })],
+              tail: modelWords === null ? [] : [modelWords],
+            }
+          : null
+      }
       settings={settings}
-      note={note}
+      note={isQuiet && kind !== 'preset' ? null : note}
       error={run.error}
       reason={reason}
       reasonId={reasonId}

@@ -156,6 +156,9 @@ describe('main flows on the real store', () => {
       resumeSetup({ step: 'first-session', hasWorkspace: true });
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+      target: { value: 'Retry failed payouts with backoff in ledger-core' },
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(startSessionFromDraft).toHaveBeenCalledOnce());
@@ -163,7 +166,7 @@ describe('main flows on the real store', () => {
       workspaceId: SETTINGS_WORKSPACE.id,
       start: expect.objectContaining({
         kind: 'workflow-run',
-        goal: expect.stringContaining('Explain how'),
+        goal: expect.stringContaining('Retry failed payouts'),
       }),
     });
     const projectId = useAppStore.getState().projects[0]?.id ?? null;

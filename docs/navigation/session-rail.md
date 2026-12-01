@@ -138,7 +138,7 @@ chip edits the same limit.
 ## Crumbs
 
 On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
-Context, also with a question drawer open), the head keeps its title
+Context), the head keeps its title
 row and draws crumbs in place of the tabs (`SessionCrumbs`).
 
 - **The first crumb is the way back.** It reads Board, carries an `ArrowLeft`

@@ -95,7 +95,7 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 Put a light model on a scout and a strong one on the planner. A step follows its role by default, and **Pin a model** gives it its own provider, model and effort, with the same compact provider row as the model picker. Goodboy records what actually ran.
 
-### Asks you
+### Stops
 
 Choose how often a run stops for you:
 
@@ -154,7 +154,7 @@ Set what every new run starts with on the **Every run** tab of Workflows, betwee
 - **Edits** sets the mode new sessions start in.
 - **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
 - **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that is not discarded.
-- **When a run stops for you** holds **Stops for your OK**, one level for workflows and the Lead.
+- **When a run stops for you** holds **Stops**, one level for workflows and the Lead.
 - **Spending** holds the **Limit** with **Pause** or **Warn only**.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
@@ -244,7 +244,7 @@ With two or more branches a switch groups the page **By branch** or **By state**
 
 A row's branch chip opens the Branch page, and a title click opens the run at once. Right click a row and pick **Rename** to edit its title.
 
-The Branch page has a **Runs** tab with the runs, questions and artifacts of that branch, the same rows as these pages. **All runs** opens this page with the group of the branch open, in the grouping you chose. **Open branch** on a group opens that Work tab, and Back from a run returns to it.
+The Branch page has a **Runs** tab with the runs of that branch in one list: the ones that need you first, then the ones working, then **N finished**. A run that waits on a question shows **Answer** on its row. **Open branch** on a group opens that tab, and Back from a run returns to it.
 
 When something listens on a port on this branch, the line under the branch name shows up to two ports with a live dot and their name, then **+1 more**. A click on a port opens it. **Ports** opens Ports on this branch.
 
@@ -315,7 +315,7 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 
 #### Questions in the Activity
 
-The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row opens its card in the drawer, and answering moves to the next one. A session has no Questions tab, and the section is hidden until an agent has asked something.
+The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row goes to that question on the Overview, where you answer it. A session has no Questions tab, and the section is hidden until an agent has asked something.
 
 - With two or more branches among the questions the same **By branch** and **By state** switch applies, with the same choice for the session.
 - A branch with a waiting question comes first. Its answered questions fold into **2 answered**.

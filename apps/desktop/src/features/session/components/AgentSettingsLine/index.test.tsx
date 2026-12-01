@@ -170,19 +170,17 @@ describe('the Auto level chip of the settings line', () => {
 
   it('shows the permission rows at After the plan on a Lead and nothing on another agent', async () => {
     showLevel({ isAuto: true });
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
     cleanup();
 
     showLevel({ isAuto: false });
-    expect(screen.queryByRole('button', { name: /^Stops for your OK/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Stops/ })).toBeNull();
   });
 
   it('saves a level as the level of this session only', async () => {
     showLevel({ isAuto: true });
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Stops for your OK: After the plan' }),
-    );
-    const menu = within(screen.getByRole('menu', { name: 'Stops for your OK' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stops: After the plan' }));
+    const menu = within(screen.getByRole('menu', { name: 'Stops' }));
     fireEvent.click(menu.getByRole('menuitemradio', { name: /^Every step/ }));
 
     await waitFor(async () =>
@@ -191,21 +189,19 @@ describe('the Auto level chip of the settings line', () => {
     expect(await readAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE_ID } })).toBe(
       'plan',
     );
-    await screen.findByRole('button', { name: 'Stops for your OK: Every step' });
+    await screen.findByRole('button', { name: 'Stops: Every step' });
   });
 
   it('keeps the old level and says why when the write fails', async () => {
     showLevel({ isAuto: true });
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Stops for your OK: After the plan' }),
-    );
-    const menu = within(screen.getByRole('menu', { name: 'Stops for your OK' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stops: After the plan' }));
+    const menu = within(screen.getByRole('menu', { name: 'Stops' }));
     const never = menu.getByRole('menuitemradio', { name: /^Never/ });
     await storySqlite().execute('DELETE FROM sessions WHERE id = ?', [AUTO_SEED_SESSION]);
     fireEvent.click(never);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("Couldn't change it.");
-    screen.getByRole('button', { name: 'Stops for your OK: After the plan' });
+    screen.getByRole('button', { name: 'Stops: After the plan' });
   });
 });

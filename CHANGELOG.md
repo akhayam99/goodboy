@@ -55,7 +55,27 @@ Ask in the side panel is a Chat conversation, so every question you asked sits i
 #### Four session tabs
 <!-- gb area=sessions -->
 
-A session has Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview, and answered ones are in the Activity. The first crumb takes you back.
+A session has Overview, Runs, Artifacts and Context. The first crumb takes you back.
+
+#### Answer every question on its tile
+<!-- gb area=sessions pr=2552 -->
+
+Each open question has a tile in Needs you on the Overview, and you answer it there. Anywhere else a question shows its text with Answer, which takes you to the tile. Dismiss a question and Undo brings it back.
+
+#### A quieter start form
+<!-- gb area=sessions pr=2550 -->
+
+New session shows the goal, Pick from Tasks, files and Start. One line under the goal says who works, when it stops and its limit, and Change opens the rest. A new session always starts on the Lead.
+
+#### Setup ends on your first task
+<!-- gb area=app pr=2550 -->
+
+The last step of setup is Write your first task: type what you want and a Lead plans it. With a task tool connected, pick an issue above the field to write its goal in.
+
+#### The Runs tab is one list
+<!-- gb area=sessions pr=2553 -->
+
+A branch's Runs tab lists its runs, live ones first, and folds the finished ones under their count. A run that needs you says what to do on its row: Answer, Continue or Start. The tab count shows the runs that need you.
 
 #### Impact in three tabs
 <!-- gb area=app -->
@@ -107,6 +127,8 @@ A normal planning step and a large review run one rung below the top model, so t
 - Meeting transcripts read in the order the lines were said. <!-- gb area=app pr=2542 -->
 - Meetings in Settings shows the speech model and your transcripts, with Download speech model and Delete all transcripts. <!-- gb area=settings pr=2544 -->
 - The calendar card opens fully in view, also for a late event at the bottom of the week. <!-- gb area=app pr=2549 -->
+- The choice of when a run stops for your go reads Stops on every screen: Settings, the Lead page and the run menu. <!-- gb area=workflows pr=2552 -->
+- The folder setup offer goes away for good once an agent has worked in that folder. <!-- gb area=sessions pr=2553 -->
 
 ## Goodboy v0.46.0
 

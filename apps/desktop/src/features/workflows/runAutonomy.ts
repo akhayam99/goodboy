@@ -9,7 +9,7 @@ export type RunAutonomyOption = {
   readonly autoRun: boolean;
 };
 
-export const RUN_AUTONOMY_HEADER = NAMES.asksYou;
+export const RUN_AUTONOMY_HEADER = NAMES.stops;
 
 const ASK_ME: RunAutonomyOption = {
   key: 'step',

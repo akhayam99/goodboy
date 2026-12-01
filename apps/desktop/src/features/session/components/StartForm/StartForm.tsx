@@ -4,13 +4,18 @@ import { FormSection } from '../../../../shared/components/FormSection';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import { StartFailure } from './StartFailure';
 import { StartSettingsRow } from './StartSettingsRow';
-import type { StartSettingItem } from './startSettingsOf';
+import { START_QUIET_SETTINGS } from './startFormKinds';
+import type { StartSettingItem, StartSettingWords } from './startSettingsOf';
 
 type Props = {
   readonly plan: ReactNode;
   readonly hint: string | null;
   readonly isRouteHint?: boolean;
   readonly isSectioned?: boolean;
+  readonly quiet?: {
+    readonly lead: ReadonlyArray<StartSettingWords>;
+    readonly tail: ReadonlyArray<StartSettingWords>;
+  } | null;
   readonly settings: ReadonlyArray<StartSettingItem>;
   readonly runsOn?: ReactNode;
   readonly note: string | null;
@@ -25,6 +30,7 @@ export const StartForm = ({
   hint,
   isRouteHint = false,
   isSectioned = false,
+  quiet = null,
   settings,
   runsOn = null,
   note,
@@ -71,6 +77,23 @@ export const StartForm = ({
         {hintLine === null ? null : (
           <FormSection label={START_KIND_COPY.sections.scope}>{hintLine}</FormSection>
         )}
+        {error === null ? null : <StartFailure error={error} />}
+        {actionRow}
+      </div>
+    );
+  }
+  if (quiet !== null) {
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <StartSettingsRow
+          items={settings}
+          lead={quiet.lead}
+          tail={quiet.tail}
+          shown={START_QUIET_SETTINGS}
+          before={plan}
+          after={runsOn}
+        />
+        {hintLine}
         {error === null ? null : <StartFailure error={error} />}
         {actionRow}
       </div>

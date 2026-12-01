@@ -13,7 +13,7 @@ import { useDraftStartKind } from '../StartForm/useDraftStartKind';
 import { useDraftAgentModel } from '../StartForm/useDraftAgentModel';
 import { StartBranchNotice } from './StartBranchNotice';
 import { StartTaskField } from './StartTaskField';
-import { useRestoreLastStart } from './useRestoreLastStart';
+import { useHydrateSessionDraft } from './useHydrateSessionDraft';
 import { useStartShape } from './useStartShape';
 
 type Props = {
@@ -44,7 +44,7 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
       ? null
       : { projectId, reason: launch.reason };
   const prefilledRef = useRef<string | null>(null);
-  useRestoreLastStart({ workspaceId });
+  useHydrateSessionDraft({ workspaceId });
   const limit = useAutoTreeLimit({ workspaceId });
   const agentKind = useAppStore((state) => selectSessionDraft({ state, workspaceId }).agentKind);
   const kind = useDraftStartKind({ workspaceId });

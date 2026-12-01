@@ -5,14 +5,11 @@ import type { Session } from '@goodboy/types';
 import { AgentModelLine } from '../../../../../providers/modelLine/AgentModelLine';
 import type { ModelLine } from '../../../../../providers/modelLine/modelLineOf';
 import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
-import { formatAge } from '../../../../../../shared/utils/time/formatAge';
-import { formatSpan } from '../../../../../../shared/utils/time/formatSpan';
-import type { ObjectTarget } from '../../../../../actions/types';
-import { useObjectMenuTrigger } from '../../../../../actions/useObjectMenuTrigger';
+import { useRunRowMenu } from '../../../../hooks/useRunRowMenu';
 import type { SessionRun } from '../../../../sessionRunsOf';
 import { RunRowTitle } from './RunRowTitle';
 import { RunRowVerb } from './RunRowVerb';
-import { runRowAnchorKey } from './runRowAnchorKey';
+import { runTimeCellOf } from './runTimeCellOf';
 
 type Props = {
   readonly session: Session;
@@ -39,28 +36,6 @@ const KIND_LABEL: Readonly<Record<SessionRun['kind'], string>> = {
   agent: NAMES.runKind.agent,
 };
 
-type MenuParams = {
-  readonly run: SessionRun;
-  readonly session: Session;
-};
-
-const menuTargetOf = ({ run, session }: MenuParams): ObjectTarget =>
-  run.open.kind === 'run'
-    ? { kind: 'runRow', sessionId: session.id, runId: run.open.runId }
-    : { kind: 'agent', sessionId: session.id, agentId: run.open.agentId };
-
-type TimeParams = {
-  readonly run: SessionRun;
-  readonly now: number;
-};
-
-const timeCellOf = ({ run, now }: TimeParams): string => {
-  if (run.revisingSince !== null) {
-    return formatSpan({ from: run.revisingSince, to: now });
-  }
-  return run.startedAt === 0 ? '' : formatAge({ from: new Date(run.startedAt).toISOString(), now });
-};
-
 export const RunsGridRow = ({
   session,
   run,
@@ -73,10 +48,7 @@ export const RunsGridRow = ({
   onOpen,
   onVerb,
 }: Props) => {
-  const menu = useObjectMenuTrigger({
-    target: menuTargetOf({ run, session }),
-    anchorKey: runRowAnchorKey({ rowKey }),
-  });
+  const menu = useRunRowMenu({ run, session, rowKey });
   const Icon = SHAPE_ICON[run.shape];
   return (
     <ListGridRow
@@ -128,7 +100,7 @@ export const RunsGridRow = ({
         run.stateWord,
         run.progress,
         costUsd === null ? '' : formatUsd(costUsd),
-        timeCellOf({ run, now }),
+        runTimeCellOf({ run, now }),
         run.verb === null ? '' : <span aria-hidden />,
       ]}
     />

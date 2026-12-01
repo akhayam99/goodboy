@@ -13,10 +13,6 @@ export const closeCurrentLevel = ({}: Params): void => {
   }
   const state = useAppStore.getState();
   const drawer = selectDrawerPanel(state);
-  if (drawer?.kind === 'question') {
-    state.closeQuestion();
-    return;
-  }
   if (drawer !== null) {
     state.closeDrawer();
     return;
