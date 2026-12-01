@@ -1,4 +1,4 @@
-import { isRefusalPayload } from '@goodboy/core/auto';
+import { isRefusalPayload, storedUserOriginOf } from '@goodboy/core/auto';
 import {
   getAutoTree,
   listAutoDelegations,
@@ -7,6 +7,7 @@ import {
   reconcileAutoReservationStatement,
   type AutoOutboxRow,
   type AutoPhase,
+  type AutoTree,
 } from '@goodboy/db';
 import { applyAutoBlock } from './applyAutoBlock';
 import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
@@ -112,6 +113,30 @@ const isRepeatedRefusal = ({ row, delivered }: RepeatParams): boolean => {
   );
 };
 
+type DeliveredParams = {
+  readonly ctx: AgentVerbContext;
+  readonly treeId: AutoTree['id'];
+  readonly generation: number;
+};
+
+const deliveredRefusalsOf = async ({
+  ctx,
+  treeId,
+  generation,
+}: DeliveredParams): Promise<ReadonlyArray<AutoOutboxRow>> => {
+  const rows = (
+    await listAutoOutbox({ db: ctx.db, treeId, states: ['pending', 'claimed', 'accepted'] })
+  ).filter((row) => row.generation === generation);
+  const latestOwnerAt = rows
+    .filter(
+      (row) => row.kind === 'user' && storedUserOriginOf({ value: row.payload }) === 'operator',
+    )
+    .reduce((latest, row) => Math.max(latest, row.createdAt), 0);
+  return rows.filter(
+    (row) => row.kind === 'refusal' && row.state === 'accepted' && row.createdAt >= latestOwnerAt,
+  );
+};
+
 const settleOnce = async ({
   ctx,
   ended,
@@ -153,9 +178,10 @@ const settleOnce = async ({
     pending: await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] }),
     isRunning: isStepRunning({ open }),
   });
-  const deliveredRefusals = (
-    await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['accepted'] })
-  ).filter((row) => row.kind === 'refusal' && row.generation === tree.generation);
+  const deliveredRefusals =
+    open.length > 0
+      ? await deliveredRefusalsOf({ ctx, treeId: tree.id, generation: tree.generation })
+      : [];
   const phase = isYield
     ? ('delegating' as const)
     : closedPhaseOf({

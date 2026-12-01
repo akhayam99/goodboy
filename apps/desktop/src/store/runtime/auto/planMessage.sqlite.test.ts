@@ -511,3 +511,38 @@ describe('a refused start while a helper runs', () => {
     expect(world.state.ports.autoTurns).toHaveLength(turns + 1);
   });
 });
+
+describe('a refused start with no helper running', () => {
+  it('wakes the Lead again for the same refusal after a new owner message', async () => {
+    const world = await planWaitingWorld({ phase: 'done' });
+    await say({ world, text: 'start an implementer with what I wrote' });
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-1' }) });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('artifact_unapproved');
+    await autoTurnEnds({ world, text: 'The plan still needs your approval.' });
+
+    await say({ world, text: 'start the build for the new plan' });
+    const turns = world.state.ports.autoTurns.length;
+    await autoTurnEnds({ world, text: implementerText({ requestId: 'start-2' }) });
+
+    expect(world.state.ports.autoTurns).toHaveLength(turns + 1);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('artifact_unapproved');
+  });
+});
+
+describe('a message that is not the owner word', () => {
+  it.each(['continue', 'permission', 'system'] as const)(
+    'carries no waiting plan when its origin is %s',
+    async (origin) => {
+      const world = await planWaitingWorld({ phase: 'done' });
+
+      await world.runtime.say({ treeId: world.treeId, text: 'carry on', origin });
+      await world.runtime.settled();
+
+      const rows = await listAutoOutbox({ db: world.state.world.db, treeId: world.treeId });
+      expect(rows.find((row) => row.kind === 'user')?.payload).toMatchObject({
+        facts: { waitingPlan: null },
+      });
+    },
+  );
+});
