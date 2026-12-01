@@ -114,13 +114,10 @@ export const QuestionsGrid = ({
     );
   }, [selectedId]);
 
-  const showAnswered = useCallback(() => setIsAnsweredShownByUser(true), []);
   const pickRow = useCallback(({ rowKey }: PickRowParams) => setPickedRowKey(rowKey), []);
   const { openGroups, toggleGroup, revealQuestion } = useQuestionsReveal({
     branchGroups,
-    isBranchView,
     onPickRow: pickRow,
-    onArrived: showAnswered,
   });
 
   const renderRow = ({ row, rowKey, isSelected, titleSuffix }: RowParams) => {

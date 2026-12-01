@@ -1,11 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { Button, EmptyLine, EmptyState, ListGrid, PaneShell, Notice } from '@goodboy/ui';
 import type { ArtifactId, SessionId } from '@goodboy/types';
 import { WireframeImportNotice } from '../../../wireframes/components/WireframeImportNotice';
 import { useWireframeImport } from '../../../wireframes/useWireframeImport';
 import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
 import { useFileDropTarget } from '../../../../shared/hooks/useFileDropTarget';
-import { useGroupArrival } from '../../../../shared/hooks/useGroupArrival';
 import { useAppStore } from '../../../../store';
 import { loadStateOf } from '../../../../shared/lib/loadStateOf';
 import type { ArtifactFilter } from '../../artifactCollection';
@@ -40,8 +39,6 @@ type Props = {
 };
 
 const ARTIFACT_ROW = '[data-list-grid-row]';
-
-const keepGrouping = (): void => undefined;
 
 const NO_MATCH_LINE: Record<ArtifactFilter, string> = {
   all: 'No artifacts match this filter.',
@@ -91,27 +88,6 @@ export const ArtifactList = ({
   });
   const { openPartsIds, toggleParts } = useArtifactParts();
   const groups = useMemo(() => groupArtifactRows({ rows }), [rows]);
-  const [openedGroupBy] = useState(branch?.groupBy);
-  const arrivalGroups = useMemo(
-    () =>
-      (branch?.view.groups ?? []).map((group) => ({
-        key: group.key,
-        firstRowKey: group.items.find((item) => item.row.group !== 'deleted')?.row.id ?? null,
-      })),
-    [branch?.view.groups],
-  );
-  useGroupArrival({
-    isActive:
-      openedGroupBy !== undefined &&
-      openedGroupBy !== 'branch' &&
-      branch?.isSettled === true &&
-      loadState !== 'loading' &&
-      loadState !== 'error' &&
-      rows.length > 0,
-    rowAttribute: 'data-row-key',
-    groups: arrivalGroups,
-    onArrive: keepGrouping,
-  });
   const isEmptyShown = loadState === 'empty';
 
   return (

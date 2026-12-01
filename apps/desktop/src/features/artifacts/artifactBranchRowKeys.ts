@@ -17,11 +17,8 @@ type NeedsParams = {
   readonly rows: ReadonlyArray<ArtifactListRow>;
 };
 
-export const artifactNeedsYouRowsOf = ({ rows }: NeedsParams): ReadonlyArray<ArtifactListRow> =>
-  rows.filter((row) => row.group === 'needs');
-
 export const artifactBranchNeedsYouOf = ({ rows }: NeedsParams): number =>
-  artifactNeedsYouRowsOf({ rows }).length;
+  rows.filter((row) => row.group === 'needs').length;
 
 export const artifactBranchSummaryOf = ({ rows, fact }: SummaryParams): string => {
   const needing = artifactBranchNeedsYouOf({ rows });

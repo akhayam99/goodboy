@@ -65,11 +65,6 @@ describe('the Work fact', () => {
     runs: 3,
     runsNeedYou: 0,
     running: 2,
-    questions: 0,
-    waiting: 0,
-    held: 0,
-    artifacts: 0,
-    artifactsNeedYou: 0,
   } as const;
 
   it('wants you for a run that needs you, ahead of the runs working', () => {
@@ -77,31 +72,22 @@ describe('the Work fact', () => {
 
     expect(fact.text).toBe('1');
     expect(fact.tone).toBe('warning');
-    expect(fact.tooltip).toBe('1 run needs you · 2 runs working · 3 runs');
+    expect(fact.tooltip).toBe('1 run needs you · 2 runs working');
   });
 
-  it('counts a run and the question it waits on as one, and names the question', () => {
-    const fact = branchTabFactsOf({
-      ...BASE,
-      work: { ...WORK, runsNeedYou: 1, questions: 1, held: 1 },
-    }).work;
-
-    expect(fact.text).toBe('1');
-    expect(fact.tooltip).toBe(
-      '1 run needs you with 1 question · 2 runs working · 3 runs, 1 question',
-    );
-  });
-
-  it('hides a zero count and shows any other', () => {
-    const empty = { ...WORK, runs: 0, running: 0 };
-    expect(branchTabFactsOf({ ...BASE, work: empty }).work.text).toBeNull();
-    expect(branchTabFactsOf({ ...BASE, work: { ...empty, artifacts: 1 } }).work.text).toBe('1');
-  });
-
-  it('reads the runs working in info, else a faint total', () => {
-    expect(branchTabFactsOf({ ...BASE, work: WORK }).work.tone).toBe('info');
+  it('shows no number when nothing needs you and nothing runs', () => {
     const idle = branchTabFactsOf({ ...BASE, work: { ...WORK, running: 0 } }).work;
-    expect(idle.text).toBe('3');
+
+    expect(idle.text).toBeNull();
     expect(idle.tone).toBeNull();
+    expect(idle.tooltip).toBeNull();
+    expect(idle.count).toBe(3);
+  });
+
+  it('reads the runs working in info when nothing needs you', () => {
+    const fact = branchTabFactsOf({ ...BASE, work: WORK }).work;
+
+    expect(fact.text).toBe('2');
+    expect(fact.tone).toBe('info');
   });
 });

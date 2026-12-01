@@ -1,6 +1,7 @@
 import type { MountId } from '@goodboy/types';
 import type { MountRowView } from '../../store/slices/project-mounts/mountRowModel';
 import { pullRequestStateWordOf } from '../branch/pullRequestStateWordOf';
+import { branchGroupRunsOf } from './branchGroupRunsOf';
 import { branchHeadMountIdsOf } from './branchHeadMountIdsOf';
 import { runBranchMembershipOf } from './runBranchMembershipOf';
 import { runGroupKeyOf } from './runGroupsOf';
@@ -134,13 +135,15 @@ type ShownCountParams = {
   readonly group: BranchGroup;
 };
 
-export const branchGroupShownCountOf = ({ group }: ShownCountParams): number =>
-  group.runs.filter((run) => !run.isArchived).length;
+export const branchGroupShownCountOf = ({ group }: ShownCountParams): number => {
+  const { active, finished } = branchGroupRunsOf({ runs: group.runs });
+  return active.length + finished.length;
+};
 
 export const branchGroupCountsOf = ({ runs }: CountParams): BranchGroupCounts => ({
   needsYou: runs.filter((run) => runGroupKeyOf({ run }) === 'needsYou').length,
   running: runs.filter((run) => runGroupKeyOf({ run }) === 'running').length,
-  finished: runs.filter((run) => run.isFinished && !run.isArchived).length,
+  finished: branchGroupRunsOf({ runs }).finished.length,
 });
 
 export type BranchEntry<T> = Readonly<{
