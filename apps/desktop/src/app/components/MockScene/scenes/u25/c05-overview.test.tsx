@@ -110,12 +110,11 @@ describe('the c05 overview scenes', () => {
     expect(activity.querySelectorAll('[data-timeline-ordinal]').length).toBeGreaterThan(0);
   });
 
-  it('c05-overview-merged-next keeps the merged branch as a row and offers its delete with the size', async () => {
+  it('c05-overview-merged-next keeps the merged branch as a row with one delete control', async () => {
     await mount('c05-overview-merged-next');
 
     const merged = screen.getByRole('region', { name: 'Projects' });
-    const remove = within(merged).getByRole('button', { name: /^Delete local branch · / });
-    expect(remove.textContent).toContain('412 MB');
+    expect(within(merged).getAllByRole('button', { name: /^Delete local branch/ })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Keep' })).toBeNull();
   });
 

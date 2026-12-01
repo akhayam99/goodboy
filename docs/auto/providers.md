@@ -1,8 +1,8 @@
 # Lead providers and routing
 
 > **Read this when** you change where the Lead or one of its children may run,
-> or how the Lead picks each helper's provider and model: the candidates list,
-> the guards on a pick, a pick that moves, or the routing a helper keeps. **Not
+> or how each helper's provider and model is picked: the difficulty the Lead
+> gives, the guards on a pick, a pick that moves, or the routing a helper keeps. **Not
 > for** installing or connecting a provider ([providers.md](../providers.md))
 > or the provider pool of a run ([workflows.md](../workflows.md)).
 
@@ -31,18 +31,12 @@ that denies `git push` or `--no-verify`, and the launch guard runs only on Claud
 and Codex. `autoChildProviders` gives the list per role; `routeTurn` and
 `turn_spawn` (`ensure_auto_child`) both refuse a child turn outside it.
 
-## The candidates list
+## The Lead names a difficulty, the app picks
 
-A Lead turn ends its message with the models list (`leadCandidatesBlock`, never
-the system prompt). A resumed Claude Lead gets it again only when it changed
-([blocks.md](blocks.md#the-delivery-text)); every other Lead turn carries it: one
-line per provider in your order with its room, load and models per rung, the
-Provider priority rule (By order or By load, from `spreadByHeadroom`), and the
-writer, reviewer family and pin lines. One selector feeds it,
-`selectCandidateInputs` (the last 5 hours of turns, read once by
-`readProviderAgentTurns`). With fewer than two providers left it is omitted. The
-Lead copies `provider`, `model` and `effort` from a row and says why in
-`modelReason`.
+A Lead turn carries no models list. The Lead gives each child a role and a
+difficulty (light, standard or heavy) and leaves `provider`, `model`, `effort`
+and `modelReason` out; the app picks. The spec still reads those four fields, so
+an older Lead block that carries them is checked as below.
 
 ## Checking a pick
 

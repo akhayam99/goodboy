@@ -1,16 +1,6 @@
-export type LeadDeliveryPartKind = 'news' | 'state' | 'list';
-
 export type LeadDeliveryPart = Readonly<{
   name: string;
-  kind: LeadDeliveryPartKind;
   text: string;
-}>;
-
-export type LeadDeliverySent = ReadonlyMap<string, string>;
-
-export type LeadDeliveryBaseline = Readonly<{
-  sessionId: string;
-  sent: LeadDeliverySent;
 }>;
 
 type JoinPartsParams = {

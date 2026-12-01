@@ -193,10 +193,9 @@ describe('the facts field of a delegate spec', () => {
     );
   });
 
-  it('refuses facts on a retry', () => {
+  it('drops facts on a retry', () => {
     const outcome = specOf({ retryOf: 'delegation-1', reason: 'again', facts: ['m1'] });
-    expect(outcome.kind).toBe('refused');
-    expect(outcome.kind === 'refused' ? outcome.message : '').toContain('facts cannot be set');
+    expect(outcome.kind === 'ok' ? outcome.children[0]?.facts : null).toEqual([]);
   });
 });
 

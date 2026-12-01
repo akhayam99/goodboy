@@ -160,7 +160,6 @@ const refuse = ({ slot, code, message }: DelegateChildRefusal): ChildOutcome => 
 });
 
 const RETRY_EXCLUSIVE_KEYS = [
-  'role',
   'title',
   'doneWhen',
   'expected',
@@ -168,8 +167,6 @@ const RETRY_EXCLUSIVE_KEYS = [
   'mount',
   'revises',
   'changeFrom',
-  'publish',
-  'facts',
   'decisions',
   'forQuestion',
   'taskType',

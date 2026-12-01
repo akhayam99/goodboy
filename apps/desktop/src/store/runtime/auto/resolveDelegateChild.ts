@@ -348,17 +348,19 @@ export const resolveDelegateChild = async ({
   ctx,
   grant,
   tree,
-  child,
+  child: given,
   slot,
   mounts,
   retry = null,
   continueWith = null,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
-  const revise = child.revises === null ? null : await reviseTargetOf({ ctx, tree, child, slot });
+  const revise =
+    given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
   if (revise !== null && isResolved(revise)) {
     return revise;
   }
-  const role = revise === null ? child.role : revise.role;
+  const role = revise === null ? given.role : revise.role;
+  const child = role === 'scout' || given.facts.length === 0 ? given : { ...given, facts: [] };
   if (role === null) {
     return refuse({
       slot,
@@ -408,13 +410,6 @@ export const resolveDelegateChild = async ({
     child.forQuestion === null || parent === null
       ? null
       : { parentDelegationId: parent.id, questionId: child.forQuestion };
-  if (child.facts.length > 0 && role !== 'scout') {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `"facts" is for a scout: Goodboy reads the branch facts into a scout's brief. Drop "facts" from this ${role} child, or send it to a scout. Nothing was started`,
-    });
-  }
   if (child.publish !== null && (!isAutoWriterRole({ role }) || role === 'scribe')) {
     return refuse({
       slot,

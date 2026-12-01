@@ -1,6 +1,5 @@
 export {
   AUTO_AUX_RESERVATION_USD,
-  AUTO_BATCH_MIN_CHILDREN,
   AUTO_BRIEF_VERSION,
   AUTO_CHILD_IDLE_MINUTES,
   AUTO_DELEGATION_DEADLINE_MINUTES,
@@ -14,7 +13,7 @@ export {
   AUTO_FACTS_THREAD_CHARS,
   AUTO_FACTS_THREADS_MAX,
   AUTO_GATES,
-  AUTO_LEAD_FRESH_GAP_MS,
+  AUTO_LEAD_EXCHANGES,
   AUTO_LEDGER_MAX_ARTIFACTS,
   AUTO_LEDGER_OUTLINE_CHARS,
   AUTO_MAX_RUNNING_CHILDREN,
@@ -375,26 +374,9 @@ export {
   type WaitingReturn,
 } from './delivery';
 
-export {
-  joinDeliveryParts,
-  type LeadDeliveryBaseline,
-  type LeadDeliveryPart,
-  type LeadDeliveryPartKind,
-  type LeadDeliverySent,
-} from './leadDeliveryPart';
+export { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
 
-export { deliverySentOf } from './deliverySentOf';
-
-export { LEAD_DELIVERY_HEADER } from './leadDeliveryHeader';
-
-export { leadDeliveryDeltaOf, type LeadDeliveryDeltaParams } from './leadDeliveryDeltaOf';
-
-export {
-  leadDeliveryModeOf,
-  type LeadDeliveryMode,
-  type LeadDeliveryModeParams,
-  type LeadLastTurn,
-} from './leadDeliveryModeOf';
+export { leadExchangesBlockOf, type LeadExchange } from './leadExchangesBlockOf';
 
 export {
   describeMounts,

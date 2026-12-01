@@ -21,7 +21,6 @@ import {
   getModelContextWindow,
   PRIOR_TURNS_BUDGET_TOKENS,
 } from './preamble';
-import { prepareLeadTurn } from './leadDelivery/prepareLeadTurn';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
 import { movedProviderOf } from './movedProviderOf';
 import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathOf';
@@ -103,12 +102,13 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     childTurn: ctx.childTurn,
     slots: audience.slots,
   });
-  const preambleParts = contextPreambleParts({
-    sharedSlots,
-    contextItems: audience.items,
-    ...(slotFilter !== undefined && { slotFilter }),
+  const contextPreamble = joinDeliveryParts({
+    parts: contextPreambleParts({
+      sharedSlots,
+      contextItems: audience.items,
+      ...(slotFilter !== undefined && { slotFilter }),
+    }),
   });
-  const contextPreamble = joinDeliveryParts({ parts: preambleParts });
 
   const childRoutingBlock = composeChildRoutingPrompt({
     role: turnRole,
@@ -206,19 +206,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     priorTurns: priorTurns?.text ?? '',
     verbosity: verbosityHint,
   };
-  const leadTurn = await prepareLeadTurn({
-    get,
-    input: ctx.input,
-    agentId: activeAgentId,
-    agent: agentRowEarly,
-    isLeadAgent: earlyAgentKind === 'auto',
-    provider,
-    model,
-    runId: ctx.runId,
-    layers: handoffBodyLayers,
-    preamble: preambleParts,
-  });
-  resolvedPrompt = leadTurn?.prompt ?? composeHandoffBody(handoffBodyLayers);
+  resolvedPrompt = composeHandoffBody(handoffBodyLayers);
 
   const isMovedTurn =
     ctx.isHandoffTurn ||
@@ -277,7 +265,6 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     goalAttachments,
     verbosityHint,
     handoffBodyLayers,
-    leadTurn,
     resolvedPrompt,
   };
 };

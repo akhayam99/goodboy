@@ -5,7 +5,7 @@ import { textFieldOf } from '../../../shared/utils/textFieldOf';
 
 type TreeFact = {
   readonly tree: Pick<AutoTree, 'phase' | 'stopState' | 'primaryMountId'>;
-  readonly delegations: ReadonlyArray<Pick<AutoDelegation, 'target'>>;
+  readonly delegations: ReadonlyArray<Pick<AutoDelegation, 'target' | 'settledAt'>>;
 };
 
 type Params = {
@@ -16,7 +16,13 @@ type Params = {
   readonly mountId: MountId;
 };
 
-const ENDED_TREE_PHASES: ReadonlyArray<string> = ['finished', 'stopping', 'stopped'];
+const ENDED_TREE_PHASES: ReadonlyArray<string> = [
+  'answering',
+  'done',
+  'finished',
+  'stopping',
+  'stopped',
+];
 
 export const isMountInUse = ({ state, sessionId, mountId }: Params): boolean => {
   const isAgentOnIt = (state.sessionPhaseRuns?.[sessionId] ?? []).some((agent) => {
@@ -35,7 +41,9 @@ export const isMountInUse = ({ state, sessionId, mountId }: Params): boolean => 
       !ENDED_TREE_PHASES.includes(tree.phase) &&
       (tree.primaryMountId === mountId ||
         delegations.some(
-          (delegation) => textFieldOf({ source: delegation.target, key: 'mountId' }) === mountId,
+          (delegation) =>
+            delegation.settledAt === null &&
+            textFieldOf({ source: delegation.target, key: 'mountId' }) === mountId,
         )),
   );
 };

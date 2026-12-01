@@ -6,6 +6,7 @@ import { BoardProjectHead } from './BoardProjectHead';
 import { BoardRemoveButton } from './BoardRemoveButton';
 import { BoardTile } from './BoardTile';
 import { ProjectWorktreesDoor } from './ProjectWorktreesDoor';
+import { useBoardContext } from './useBoardContext';
 
 type Props = {
   readonly block: ProjectBlockModel;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export const ProjectBlock = ({ block, hasMergeDoor, hasRemoveDoor, onToggleFold }: Props) => {
+  const { removal } = useBoardContext();
   const name = block.projectName ?? NAMES.notOnABranch;
   return (
     <div
@@ -28,7 +30,9 @@ export const ProjectBlock = ({ block, hasMergeDoor, hasRemoveDoor, onToggleFold 
         projectName={name}
         door={
           <>
-            {hasRemoveDoor ? <BoardRemoveButton mountIds={null} variant="quiet" /> : null}
+            {hasRemoveDoor && removal.targets.length > 1 ? (
+              <BoardRemoveButton mountIds={null} variant="quiet" />
+            ) : null}
             {hasMergeDoor ? <BoardMergeInOrder /> : null}
             {block.projectId === null ? null : (
               <ProjectWorktreesDoor projectId={block.projectId} projectName={name} />
