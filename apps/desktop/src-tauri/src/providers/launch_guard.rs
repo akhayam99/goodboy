@@ -58,7 +58,7 @@ pub(crate) fn ensure_launch_guard(binary: &str, guard: &LaunchGuardArgs) -> Resu
         .find(|entry| !is_env_name(&entry.name) || is_reserved(&entry.name))
     {
         return Err(format!(
-            "The launch guard named an environment setting Goodboy does not set ({}), so the turn did not start.",
+            "The launch guard named an environment setting that is not allowed ({}), so the turn did not start.",
             bad.name
         ));
     }

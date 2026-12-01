@@ -76,12 +76,12 @@ describe('Auto level instructions at the provider boundary', () => {
       const prompt = storySpies.runTurn.mock.calls[0]?.[0]?.systemPrompt;
       expect(prompt).toContain('Asks you: After the plan');
       expect(prompt).toContain('For a change that is not small, delegate to a planner first');
-      expect(prompt).toContain(
-        'Once the plan is approved, hand work to writers without asking again',
-      );
+      expect(prompt).toContain('Once the user approves the plan, writers start without asking');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
       expect(prompt).toContain('a proposal the app renders as a card');
-      expect(prompt).toContain('A force push waits for the user to confirm and keeps a backup');
+      expect(prompt).toContain(
+        '"publish":{"mode":"force"}` for a history rewrite (the user confirms it first)',
+      );
       expect(prompt).not.toContain('Asks you: Every step');
       expect(prompt).not.toContain('Asks you: Never');
     }

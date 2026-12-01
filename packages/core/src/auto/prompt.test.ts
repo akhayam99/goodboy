@@ -1,22 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ROLE_REGISTRY } from '../roles';
 import { parseAutoBlock } from './autoBlock';
 import { AUTO_MAX_RUNNING_CHILDREN } from './limits';
 import { parseDelegateSpec } from './delegateSpec';
-import {
-  AUTO_ANSWER_EXAMPLE,
-  AUTO_DELEGATE_EXAMPLE,
-  AUTO_FINISH_EXAMPLE,
-  AUTO_RELEASE_EXAMPLE,
-  AUTO_SYSTEM_PROMPT,
-  autoRoleCatalog,
-  autoRoutingTable,
-  buildAutoSystemPrompt,
-} from './prompt';
-import { AUTO_DELEGATION_ROLES, AUTO_ROLE_WHEN, isAutoWriterRole } from './roles';
+import { AUTO_DELEGATE_EXAMPLE, AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
 
 describe('the delegate rules and the model', () => {
-  it('asks for a difficulty and a model picked from the models list per child', () => {
+  it('asks for a difficulty and no model per child', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
     expect(prompt).toContain('a difficulty and a done-when line');
@@ -48,7 +37,7 @@ describe('the delegate rules and the model', () => {
 
     expect(prompt).toContain('FLOW RULES');
     expect(prompt).toContain('soft cap');
-    expect(prompt).toContain('A located fix skips the search');
+    expect(prompt).toContain('A located fix');
     expect(prompt).toContain('Never reopen work a finished agent already covers');
     expect(prompt).toContain('One review or test pass per implementation');
     expect(prompt).toContain('You hear back once per step');
@@ -63,34 +52,6 @@ describe('the delegate rules and the model', () => {
   });
 });
 
-describe('autoRoleCatalog', () => {
-  it('lists every delegable role once, in order, from the registry text', () => {
-    const lines = autoRoleCatalog().split('\n').slice(1);
-
-    expect(lines).toHaveLength(AUTO_DELEGATION_ROLES.length);
-    AUTO_DELEGATION_ROLES.forEach((role, index) => {
-      expect(lines[index]).toContain(`- ${role} (`);
-      expect(lines[index]).toContain(ROLE_REGISTRY[role].summary);
-      expect(lines[index]).toContain(ROLE_REGISTRY[role].explain.does);
-    });
-  });
-
-  it('marks the writers and the readers', () => {
-    for (const role of AUTO_DELEGATION_ROLES) {
-      const line = autoRoleCatalog()
-        .split('\n')
-        .find((candidate) => candidate.startsWith(`- ${role} (`));
-      expect(line).toContain(isAutoWriterRole({ role }) ? '(changes files)' : '(read only)');
-    }
-  });
-
-  it('names no role outside the closed list', () => {
-    for (const role of ['custom', 'report', 'wireframe', 'resolver', 'ci-debugger']) {
-      expect(autoRoleCatalog()).not.toContain(`- ${role} (`);
-    }
-  });
-});
-
 describe('the block examples', () => {
   it('parse as real blocks, the delegate one with a spec the admission accepts', () => {
     const delegate = parseAutoBlock({ text: AUTO_DELEGATE_EXAMPLE });
@@ -100,19 +61,16 @@ describe('the block examples', () => {
       throw new Error('expected a delegate block');
     }
     expect(parseDelegateSpec({ text: delegate.block.spec }).kind).toBe('ok');
-    expect(parseAutoBlock({ text: AUTO_ANSWER_EXAMPLE }).kind).toBe('block');
-    expect(parseAutoBlock({ text: AUTO_FINISH_EXAMPLE }).kind).toBe('block');
-    expect(parseAutoBlock({ text: AUTO_RELEASE_EXAMPLE }).kind).toBe('block');
   });
 });
 
 describe('buildAutoSystemPrompt', () => {
-  it('says the agent answers or hands work over and never edits', () => {
+  it('says the agent is the Lead and never edits', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: false });
 
-    expect(prompt).toContain('You are Auto');
-    expect(prompt).toContain('Answer it yourself');
-    expect(prompt).toContain('never edit files');
+    expect(prompt).toContain('You are the Lead');
+    expect(prompt).not.toContain('You are Auto');
+    expect(prompt).toContain('you never edit files');
   });
 
   it('lets the Lead read and search the code itself and never start a scout for a lookup', () => {
@@ -130,7 +88,7 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('SIZE RULE.');
     expect(prompt).toContain('at most 2 known files, about 30 changed lines');
     expect(prompt).toContain('`"solo":true`');
-    expect(prompt).toContain('no planner, no reviewer, and no turn for you after it');
+    expect(prompt).toContain('No planner, no reviewer and no turn for you after it');
     for (const level of ['step', 'plan', 'run'] as const) {
       expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level })).toContain('SIZE RULE.');
     }
@@ -143,16 +101,27 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('not available yet');
   });
 
-  it('teaches the three block actions once delegation is on', () => {
+  it('teaches every block action once delegation is on', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
     expect(prompt).toContain(AUTO_DELEGATE_EXAMPLE);
-    expect(prompt).toContain(AUTO_ANSWER_EXAMPLE);
-    expect(prompt).toContain(AUTO_FINISH_EXAMPLE);
-    expect(prompt).toContain(AUTO_RELEASE_EXAMPLE);
+    for (const action of [
+      'propose',
+      'mount',
+      'answer',
+      'release',
+      'message',
+      'stop',
+      'close',
+      'finish',
+    ]) {
+      expect(prompt).toContain(`"action":"${action}"`);
+    }
+    expect(prompt).toContain('"retryOf"');
+    expect(prompt).toContain('"revises"');
     expect(prompt).toContain('WAITING FOR YOUR DECISION');
-    expect(prompt).toContain('one or more children');
-    expect(prompt).toContain(`At most ${AUTO_MAX_RUNNING_CHILDREN} agents run at once`);
+    expect(prompt).toContain('children from the table below');
+    expect(prompt).toContain(`At most ${AUTO_MAX_RUNNING_CHILDREN} run at once`);
     expect(prompt).not.toContain('not available yet');
   });
 
@@ -166,36 +135,13 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('You have no shell');
   });
 
-  it('carries the role list and the language rule in both modes', () => {
+  it('carries the capability table in both modes and no language rule of its own', () => {
     for (const isDelegationEnabled of [false, true]) {
       const prompt = buildAutoSystemPrompt({ isDelegationEnabled });
 
-      expect(prompt).toContain(autoRoleCatalog());
-      expect(prompt).toContain('Answer in the language that message is written in');
+      expect(prompt).toContain('CAPABILITY TABLE');
+      expect(prompt).not.toContain('Answer in the language that message is written in');
     }
-  });
-
-  it('names the language of the anchor in both modes', () => {
-    for (const isDelegationEnabled of [false, true]) {
-      const prompt = buildAutoSystemPrompt({
-        isDelegationEnabled,
-        languageAnchor:
-          'Sistema il layout delle pagine membro in harbor-portal e controlla `pnpm typecheck`',
-      });
-
-      expect(prompt).toContain(
-        'Write every reply, question, suggestion and summary in Italian. Answer in the language that message is written in',
-      );
-    }
-  });
-
-  it('keeps the unnamed rule when the anchor does not show a language', () => {
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, languageAnchor: 'ok' })).toBe(
-      buildAutoSystemPrompt({ isDelegationEnabled: true }),
-    );
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true })).not.toContain(
-      'Write every reply, question, suggestion and summary in',
-    );
   });
 
   it('has no em dash and no en dash', () => {
@@ -211,61 +157,47 @@ describe('buildAutoSystemPrompt', () => {
     const asked = buildAutoSystemPrompt({ isDelegationEnabled: true });
     const closing = buildAutoSystemPrompt({ isDelegationEnabled: true, isLeadClosing: true });
 
-    expect(asked).toContain('Send a finish block only when the user asked to close.');
+    expect(asked).toContain('only when the user asked to close this conversation');
     expect(asked).not.toContain('The user let you close the work');
     expect(closing).toContain('The user let you close the work');
-    expect(closing).toContain('end your reply with a finish block');
-    expect(closing).not.toContain('Send a finish block only when the user asked to close.');
+    expect(closing).toContain('end your reply with it');
+    expect(closing).not.toContain('only when the user asked to close this conversation');
   });
 
-  it('routes each kind of work to one role, generated from the role list', () => {
+  it('names a hand over by its role and never promises an action of its own', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
-    const table = autoRoutingTable();
 
-    expect(prompt).toContain(table);
-    for (const role of AUTO_DELEGATION_ROLES) {
-      expect(table).toContain(`- To ${AUTO_ROLE_WHEN[role]}: ${role}.`);
-    }
-    expect(AUTO_ROLE_WHEN.investigator).toContain('diagnose a failure');
-    expect(AUTO_ROLE_WHEN.scribe).toContain('pull request');
-    expect(AUTO_ROLE_WHEN['ci-fixer']).toContain('failing check');
-    expect(AUTO_ROLE_WHEN.rewriter).toContain('commit history');
+    expect(prompt).toContain('Name a hand over by its role');
+    expect(prompt).toContain('I asked an implementer to reinstall the dependencies');
   });
 
-  it('asks for hand overs that name the role, never for actions of its own', () => {
+  it('asks the Lead to name the agents of its results instead of repeating their reports', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
-    expect(prompt).toContain('describe it as a hand over and name the role');
-    expect(prompt).toContain(
-      'Never say that you will change, fix, run or install something yourself.',
-    );
-  });
-
-  it('asks Auto to name the agents of its results instead of repeating their reports', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
-
-    expect(prompt).toContain('as the card of the agent that made it');
-    expect(prompt).toContain('Never repeat or paste what an agent said.');
-    expect(prompt).toContain('Name the agent as the results name it, by its title');
+    expect(prompt).toContain("as the agent's card above your reply");
+    expect(prompt).toContain('Never repeat what an agent said');
+    expect(prompt).toContain('name it by its title');
     expect(buildAutoSystemPrompt({ isDelegationEnabled: false })).not.toContain(
-      'Never repeat or paste what an agent said.',
+      'Never repeat what an agent said',
     );
   });
 
   it('teaches the MOUNTS line and the mount field, with the field in the example', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
-    expect(prompt).toContain('The MOUNTS line lists the folders agents can work in');
-    expect(prompt).toContain('`mount` field');
+    expect(prompt).toContain('The MOUNTS line lists folders by id');
+    expect(prompt).toContain("a child's `mount`");
     expect(AUTO_DELEGATE_EXAMPLE).toContain('"mount":');
   });
 
-  it('teaches the publish field and says Goodboy pushes, never the agent', () => {
+  it('teaches the publish field and says the Lead pushes, never the agent', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
-    expect(prompt).toContain('An agent never pushes.');
+    expect(prompt).toContain('An agent never pushes');
+    expect(prompt).toContain('You push the checked commit once its checks are not red');
     expect(prompt).toContain('"publish":"push"');
-    expect(prompt).toContain('A force push waits for the user to confirm and keeps a backup.');
+    expect(prompt).toContain('(the user confirms it first)');
+    expect(prompt).not.toContain('Goodboy pushes');
     expect(
       parseDelegateSpec({
         text: JSON.stringify([
@@ -273,6 +205,13 @@ describe('buildAutoSystemPrompt', () => {
         ]),
       }).kind,
     ).toBe('ok');
+  });
+
+  it('says a continue keeps the push setting it was started with', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('the same agent goes on in its role, folder and push setting');
+    expect(prompt).toContain('Set no role or push setting on it');
   });
 
   it('ships the delegation prompt now the release gate is on', () => {
@@ -287,17 +226,17 @@ describe('the guidance of one run in the Auto prompt', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: GUIDANCE });
 
     expect(prompt).toContain(
-      `GUIDANCE FOR THIS RUN\nThe user gave this guidance for the whole run. Follow it in every decision. Goodboy also hands it to each agent you start.\n${GUIDANCE}`,
+      `GUIDANCE FOR THIS RUN\nThe user gave this guidance for the whole run. Follow it in every decision. It also goes to each agent you start.\n${GUIDANCE}`,
     );
     expect(prompt.split('GUIDANCE FOR THIS RUN')).toHaveLength(2);
   });
 
-  it('puts the guidance after the level rules and before the role catalog', () => {
+  it('puts the guidance after the level rules and before the capability table', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: GUIDANCE });
 
     expect(prompt.indexOf('Asks you:')).toBeLessThan(prompt.indexOf('GUIDANCE FOR THIS RUN'));
     expect(prompt.indexOf('GUIDANCE FOR THIS RUN')).toBeLessThan(
-      prompt.indexOf('ROLES YOU CAN HAND WORK TO'),
+      prompt.indexOf('CAPABILITY TABLE'),
     );
   });
 

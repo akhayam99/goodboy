@@ -93,7 +93,7 @@ describe('the delegate command', () => {
     });
     expect(rows[0]?.target).toMatchObject({ mountSource: 'primary' });
     const kickoff = String(rows[1]?.request['kickoff']);
-    expect(kickoff).toContain('You were started by Auto and report back to Auto.');
+    expect(kickoff).toContain('The Lead started you and reads your report.');
     expect(kickoff).toContain(`<<step-done id="${rows[1]?.childAgentId}">>`);
     expect(kickoff).toContain('add the export to ledger-core');
     const tree = await getAutoTree({ db: state.world.db, treeId: WORLD_TREE });

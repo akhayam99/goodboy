@@ -188,7 +188,10 @@ that does not parse.
   that refusal's reason (`autoRefusedBlockText`), not the generic line, with
   **Retry** on the tail.
 - Every child refusal names the field or phrase to change (the matched
-  command), so Auto fixes the spec in one try. A combination that changes
+  command), so the Lead fixes it in one try. A refusal text addresses the Lead
+  as "you" and names the user's setting, never a code or the product; the
+  delivery frames it as `your <action> block was not started (<code>)` and tells
+  the Lead to keep it from the user unless the user must act. A combination that changes
   nothing that runs is fixed by the app instead: `facts` on any role but a
   scout, and a role, `publish` or `facts` on a retry, are dropped.
 - A row keeps the action, the code and the refused roles. While pending for the
@@ -206,8 +209,8 @@ delegation and starts no helper. The refusal row settles with the Lead's own
 turn and goes out as the next message, a waiting tree included
 (`chooseDeliveryRows`), so the Lead picks again without waiting for a result.
 It names the role, the matched phrase and the roles that run commands
-(`AUTO_COMMAND_ROLES`). The same module writes the routing rule of the prompt
-(`autoShellRule`), so both name the same roles
+(`AUTO_COMMAND_ROLES`). The capability table of the prompt lists the same
+roles as the ones with a shell
 ([roles.md](roles.md#read-only-roles-and-commands)).
 
 ## The delivery text

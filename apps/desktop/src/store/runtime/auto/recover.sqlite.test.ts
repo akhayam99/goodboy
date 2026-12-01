@@ -115,7 +115,7 @@ describe('recovering a delivery that was claimed', () => {
 
     expect(restarted.state.ports.autoTurns).toHaveLength(1);
     expect(restarted.state.ports.autoTurns[0]?.text).toContain(
-      'Goodboy restarted while you were answering',
+      'The app restarted while you were answering',
     );
     expect(restarted.state.ports.autoTurns[0]?.text).toContain('hello Auto');
     expect(await treeOf(world)).toMatchObject({ phase: 'deciding', noProgressStreak: 1 });

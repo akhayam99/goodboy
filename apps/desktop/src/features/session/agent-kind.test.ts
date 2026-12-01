@@ -961,7 +961,7 @@ describe('the Auto role, while it is not offered', () => {
   it('carries the Auto prompt, which says it never edits', () => {
     const prompt = AGENT_KIND_DEFAULTS.auto.systemPrompt ?? '';
 
-    expect(prompt).toContain('You are Auto');
+    expect(prompt).toContain('You are the Lead');
     expect(prompt).toContain('never edit files');
   });
 });

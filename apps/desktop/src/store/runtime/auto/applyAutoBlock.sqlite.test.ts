@@ -323,7 +323,7 @@ describe('a block that cannot be applied', () => {
       roles: ['implementer'],
     });
     const second = world.state.ports.autoTurns[1];
-    expect(second?.text).toContain('your delegate block was refused (mount_ambiguous)');
+    expect(second?.text).toContain('your delegate block was not started (mount_ambiguous)');
     expect(second?.text).toContain('mount-ledger-core');
     const accepted = (await refusalsOf(world))[0];
     expect(accepted?.state).toBe('accepted');

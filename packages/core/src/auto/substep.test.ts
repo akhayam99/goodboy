@@ -170,6 +170,6 @@ describe('what Auto and the child read about substeps', () => {
   it('documents forQuestion and the artifact of an answer in the Auto prompt', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
     expect(prompt).toContain('"forQuestion":"<question id>"');
-    expect(prompt).toContain('"artifact":"<artifact id>"');
+    expect(prompt).toContain('"artifact":"<id>"');
   });
 });

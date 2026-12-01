@@ -4,13 +4,13 @@ import type { AutoRefusalCode } from './refusals';
 export const AUTO_REFUSAL_TEXT = {
   request_conflict:
     'That request id was already used with a different spec. Send the same spec again to repeat the call, or use a new id.',
-  depth_cap: 'Only the Auto agent of a conversation hands work over. An agent never delegates.',
+  depth_cap: 'Only the Lead of a conversation hands work over. An agent never delegates.',
   substep_cap: 'A substep never has its own. Answer it yourself.',
   empty_batch: 'The batch has no children.',
   budget: 'This conversation reached its limit. Ask the user to raise the limit.',
   already_yielded:
     'You already handed work over in this turn. End your turn now. The agents start when it is over.',
-  not_deciding: 'This is not a turn Auto is answering in right now.',
+  not_deciding: 'This is not a turn you are answering in right now.',
   tree_stopped: 'This conversation was stopped.',
   generation_changed: 'The work was restarted since this turn began.',
   not_owner: 'Another window runs this conversation. Try again in a moment.',

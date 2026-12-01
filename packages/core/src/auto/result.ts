@@ -340,7 +340,7 @@ type RenderResultParams = {
 
 const REMOTE_MOVED_TEXT = 'The branch changed online while this agent worked';
 const USER_ALLOWS_LINE =
-  '  the user is asked to allow it: leave this agent, Goodboy starts it again with the answer';
+  '  the user is asked to allow it: leave this agent, it starts again with the answer';
 
 const REMOTE_UNKNOWN_TEXT =
   'Whether the branch changed online while this agent worked could not be read';
@@ -417,7 +417,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   }
   const publish = result.verified.publish;
   if (publish !== undefined) {
-    lines.push(`  ${publishTextOf({ publish })}`);
+    lines.push(`  ${publishTextOf({ publish, reader: 'lead' })}`);
   }
   for (const artifact of result.artifacts) {
     const base = artifact.baseRevision === null ? '' : ` from version ${artifact.baseRevision}`;

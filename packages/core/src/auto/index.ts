@@ -124,7 +124,7 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 
 export type { OutcomeLine } from './outcome';
 
-export { AUTO_SYSTEM_PROMPT, autoRoleCatalog, buildAutoSystemPrompt } from './prompt';
+export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
 
 export {
   parseRevisionFromTurn,
