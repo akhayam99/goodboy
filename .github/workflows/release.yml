@@ -117,17 +117,25 @@ jobs:
           keychain="$RUNNER_TEMP/helper-signing.keychain-db"
           certificate="$RUNNER_TEMP/helper-signing.p12"
           password="$(uuidgen)"
+          listing="$(security list-keychains -d user)"
           previous_keychains=()
           while IFS= read -r line; do
             line="${line#"${line%%[![:space:]]*}"}"
             line="${line#\"}"
             line="${line%\"}"
+            [ -n "$line" ] || continue
             previous_keychains+=("$line")
-          done < <(security list-keychains -d user)
+          done <<< "$listing"
+          if [ "${#previous_keychains[@]}" -eq 0 ]; then
+            echo "no user keychains listed" >&2
+            exit 1
+          fi
           restore_keychains() {
             rm -f "$certificate"
-            security list-keychains -d user -s "${previous_keychains[@]}" || true
-            security delete-keychain "$keychain" 2>/dev/null || true
+            security list-keychains -d user -s "${previous_keychains[@]}" || echo "::warning::could not restore the keychain search list"
+            if [ -e "$keychain" ]; then
+              security delete-keychain "$keychain" || echo "::warning::could not delete the helper signing keychain"
+            fi
           }
           trap restore_keychains EXIT
           security create-keychain -p "$password" "$keychain"
