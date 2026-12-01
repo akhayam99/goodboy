@@ -11,7 +11,6 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
-import { branchLeadsOf } from '../session/branchLeadsOf';
 import { LeadHeaderWord } from '../session/components/LeadPage/LeadHeaderWord';
 import { sessionRunsOf } from '../session/sessionRunsOf';
 import { aPlanRow, aView, FIXTURE_ROOT, FIXTURE_SESSION } from './testing/autoViewFixtures';
@@ -93,36 +92,18 @@ const runsOf = ({ view }: ViewParams) =>
 const workRowWordOf = ({ view }: ViewParams): string | undefined =>
   runsOf({ view }).find((run) => run.kind === 'auto')?.stateWord;
 
-const branchBlockWordOf = ({ view }: ViewParams): string | undefined =>
-  branchLeadsOf({
-    group: {
-      key: 'none',
-      head: { kind: 'none' },
-      runs: runsOf({ view }),
-      counts: { needsYou: 0, running: 0, finished: 0 },
-      isGone: false,
-    },
-    mountId: null,
-    mounts: [],
-    views: [view],
-    agents: [ROOT],
-    ownSpendByAgentId: new Map(),
-    openFoldIds: new Set(),
-  }).leads[0]?.stateWord;
-
 const renderHeader = ({ view }: ViewParams) => {
   useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [view] } });
   return render(<LeadHeaderWord sessionId={FIXTURE_SESSION} rootAgentId={FIXTURE_ROOT} />);
 };
 
 describe('the five Lead words, one function, every reader', () => {
-  it.each(CASES)('$name reads $word in the header, the row and the branch', ({ view, word }) => {
+  it.each(CASES)('$name reads $word in the header and the row', ({ view, word }) => {
     renderHeader({ view });
 
     expect(LEAD_WORDS).toContain(word);
     expect(screen.getByText(word).textContent).toBe(word);
     expect(workRowWordOf({ view })).toBe(word);
-    expect(branchBlockWordOf({ view })).toBe(word);
   });
 
   it('shows no header word for a Lead whose tree is not loaded', () => {

@@ -54,7 +54,7 @@ import { parentPlace } from '../../../../../store/slices/navigation/parentPlace'
 import { captureLocation } from '../../../../../store/slices/navigation/captureLocation';
 import { useOpenQuestions } from '../../../../context/components/QuestionsTab/useOpenQuestions';
 import { sessionPlace } from '../../../../../store/slices/navigation/place';
-import { openBranchWork } from '../../../openBranchWork';
+import { openBranchWork } from '../../../testing/openBranchWork';
 import { aMountView } from '../../../testing/aMountView';
 import { QuestionsPane } from './QuestionsPane';
 

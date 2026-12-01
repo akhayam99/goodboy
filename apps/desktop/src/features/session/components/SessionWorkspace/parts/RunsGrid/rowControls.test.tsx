@@ -30,7 +30,7 @@ import { sessionRunsOf, type SessionRun } from '../../../../sessionRunsOf';
 import { sessionPlace } from '../../../../../../store/slices/navigation/place';
 import { parentPlace } from '../../../../../../store/slices/navigation/parentPlace';
 import { captureLocation } from '../../../../../../store/slices/navigation/captureLocation';
-import { openBranchWork } from '../../../../openBranchWork';
+import { openBranchWork } from '../../../../testing/openBranchWork';
 import { RENAME_REQUEST_EVENT } from '../../../../../../shared/utils/renameRequest';
 import { ObjectMenuProvider } from '../../../../../actions/components/ObjectMenuProvider';
 import { VISIBLE_FINISHED_COUNT } from '../../../../finishedRunsCap';

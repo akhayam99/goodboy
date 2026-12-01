@@ -96,13 +96,17 @@ request series (`store/slices/pr-series`), and **No branch**.
 
 ### The Branch page Runs tab
 
-The Branch page draws the same group on its **Runs** tab (`RunsByBranch`).
-Archived runs fold apart and come last (`branchGroupRunsOf`), and the tab
-counts what the group header counts (`branchGroupShownCountOf`).
+The Branch page draws the runs of the same group as one flat list on its **Runs**
+tab (`BranchWorkRuns`, see [branch-work.md](../navigation/branch-work.md#work)),
+and the tab counts what the group header counts (`branchGroupShownCountOf`).
+Its rows are the session page's rows without the cost, model, origin, progress and
+chip columns (`BranchWorkRunRow`). Archived runs are left out
+(`branchGroupRunsOf`).
 
-- **All runs** lands on Runs with that group open, or reveals its runs under By
-  state (`openBranchWork`, which never calls `setGroupBy`). `useRunsFolds`
-  unfolds what hides the row before it scrolls and focuses it.
+- A run that waits shows its reason as the row's verb (`branchRunNeedOf`):
+  **Answer** for an open question of that run, whose text is a second line under
+  the title, else the run's own **Continue** or **Start**, else **Review**.
+- The list draws from the runs alone, with no wait on questions or artifacts.
 - Back returns to the tab and the row you left (`Focus.runGroup` on the history
   entry). **Open branch** on a group lands on that tab (`openBranchWorkTab`).
 
@@ -125,12 +129,7 @@ leaving the switch alone.
 - A replicated row has one key per group (`artifactBranchRowKeyOf`,
   `questionBranchRowKeyOf`). The open question is marked only in its first
   group.
-- The Runs tab draws the question and artifact groups of the branch the same
-  way. Its **Open activity** and **All artifacts** go through
-  `openBranchWork`, and Back from Activity or Artifacts returns to Work
-  (`parentPlace`).
-- The artifacts section of the Runs tab is registered by the artifacts feature
-  (`branchWorkArtifactsRegistration`), so no cross feature import grows.
+- The Runs tab of the Branch page draws no question or artifact group.
 
 ## Starting a run
 

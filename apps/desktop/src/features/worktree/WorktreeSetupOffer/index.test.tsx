@@ -11,7 +11,7 @@ vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness'))
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { brandId, type MountId } from '@goodboy/types';
-import { aSession, aWorkspace } from '@goodboy/types/testing';
+import { TEST_NOW, aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -84,6 +84,35 @@ describe('WorktreeSetupOffer', () => {
 
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByText(/Setup finished/)).toBeNull();
+  });
+
+  it('closes by itself once an agent worked in that folder', () => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [SESSION]: [anAgent({ sessionId: SESSION, mountId: MOUNT, startedAt: TEST_NOW })],
+      },
+    });
+    show();
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+  });
+
+  it('stays open while the agents worked in another folder', () => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [SESSION]: [
+          anAgent({
+            sessionId: SESSION,
+            mountId: brandId<MountId>({ value: 'mount-notify' }),
+            startedAt: TEST_NOW,
+          }),
+        ],
+      },
+    });
+    show();
+
+    screen.getByRole('button', { name: 'Run' });
   });
 
   it('runs the command in the worktree only on the click, then saves it as done', async () => {
