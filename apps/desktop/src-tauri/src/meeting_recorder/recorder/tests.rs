@@ -250,6 +250,38 @@ fn spoken_windows_become_segments_per_channel_with_their_own_times() {
 }
 
 #[test]
+fn a_mic_window_that_says_what_the_call_window_says_is_written_once() {
+    let line = "let us book the Harborline review for Monday";
+    let orders = [
+        [Channel::System, Channel::Mic],
+        [Channel::Mic, Channel::System],
+    ];
+    for order in orders {
+        let harness = recording();
+        harness.engine.say(Channel::Mic, line);
+        harness.engine.say(Channel::System, line);
+        harness.backend.speak(order[0], WINDOW);
+        wait_until(|| harness.store.count(KEY) == Ok(1));
+        harness.backend.speak(order[1], WINDOW);
+        harness.recorder.stop(KEY).expect("stops");
+        let segments = harness.recorder.segments(KEY).expect("reads");
+        assert_eq!(segments.len(), 1, "order {order:?}");
+        assert_eq!(segments[0].channel, Channel::System);
+    }
+}
+
+#[test]
+fn a_short_reply_on_the_mic_is_kept_next_to_the_same_word_on_the_call() {
+    let harness = recording();
+    harness.engine.say(Channel::Mic, "okay");
+    harness.engine.say(Channel::System, "okay");
+    harness.backend.speak(Channel::System, WINDOW);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.recorder.segments(KEY).expect("reads").len(), 2);
+}
+
+#[test]
 fn silent_windows_never_reach_the_engine() {
     let harness = recording();
     harness.backend.stay_silent(Channel::Mic, WINDOW * 3);

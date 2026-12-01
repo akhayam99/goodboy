@@ -1,6 +1,7 @@
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
 use super::capture::Channel;
+use super::transcript::echo_text::{dedupe, REACH_MS};
 use super::transcript::{CaptureState, Segment, StoreError, TranscriptStore, Written};
 use crate::util::{now_ms, uuid_v4};
 
@@ -38,6 +39,51 @@ fn is_present(conn: &Connection, capture_id: &str) -> Result<bool, StoreError> {
         )
         .optional()?;
     Ok(found.is_some())
+}
+
+fn held_near(
+    conn: &Connection,
+    capture_id: &str,
+    batch: &[Segment],
+) -> Result<(Vec<String>, Vec<Segment>), StoreError> {
+    let Some(first) = batch.iter().map(|segment| segment.start_ms).min() else {
+        return Ok((Vec::new(), Vec::new()));
+    };
+    let last = batch
+        .iter()
+        .map(|segment| segment.end_ms)
+        .max()
+        .unwrap_or(first);
+    let from = i64::try_from(first.saturating_sub(REACH_MS)).unwrap_or(i64::MAX);
+    let to = i64::try_from(last.saturating_add(REACH_MS)).unwrap_or(i64::MAX);
+    let mut statement = conn.prepare(
+        "SELECT id, channel, start_ms, end_ms, text FROM meeting_segments
+         WHERE capture_id = ?1 AND end_ms >= ?2 AND start_ms <= ?3
+         ORDER BY seq",
+    )?;
+    let rows = statement
+        .query_map(params![capture_id, from, to], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+                row.get::<_, i64>(3)?,
+                row.get::<_, String>(4)?,
+            ))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(id, channel, start_ms, end_ms, text)| {
+            let segment = Segment {
+                channel: channel_of(&channel)?,
+                start_ms: start_ms.max(0) as u64,
+                end_ms: end_ms.max(0) as u64,
+                text,
+            };
+            Some((id, segment))
+        })
+        .unzip())
 }
 
 impl<Open> SqliteTranscript<Open>
@@ -106,12 +152,21 @@ where
         }
         let mut batch = segments;
         batch.sort_by_key(Segment::time_key);
-        let now = now_ms();
         let mut seq: i64 = tx.query_row(
             "SELECT COALESCE(MAX(seq) + 1, 0) FROM meeting_segments WHERE capture_id = ?1",
             [capture_id],
             |row| row.get(0),
         )?;
+        let (held_ids, held) = held_near(&tx, capture_id, &batch)?;
+        let plan = dedupe(&held, batch);
+        for index in &plan.removed {
+            tx.execute(
+                "DELETE FROM meeting_segments WHERE id = ?1",
+                [&held_ids[*index]],
+            )?;
+        }
+        let batch = plan.kept;
+        let now = now_ms();
         {
             let mut insert = tx.prepare(
                 "INSERT INTO meeting_segments
@@ -207,5 +262,7 @@ where
     }
 }
 
+#[cfg(test)]
+mod echo_tests;
 #[cfg(test)]
 pub(super) mod tests;
