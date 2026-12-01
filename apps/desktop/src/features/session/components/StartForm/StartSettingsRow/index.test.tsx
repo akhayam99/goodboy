@@ -47,6 +47,54 @@ describe('StartSettingsRow', () => {
     expect(screen.queryByText('limit chip')).toBeNull();
   });
 
+  it('leads with who works, keeps only the shown settings and ends on the model', () => {
+    render(
+      <StartSettingsRow
+        items={ITEMS}
+        lead={[{ lead: '', value: 'Lead plans it' }]}
+        tail={[{ lead: '', value: 'Sonnet 5.5' }]}
+        shown={['asks', 'limit', 'where']}
+      />,
+    );
+
+    expect(line()).toBe(
+      'Lead plans it · Stops after the plan · Limit $8.00 · harbor-portal · Sonnet 5.5',
+    );
+  });
+
+  it('names Edits on the shown line only when it was changed', () => {
+    const changedEdits = ITEMS.map((item) =>
+      item.key === 'edits' ? { ...item, isChanged: true } : item,
+    );
+    const { rerender } = render(
+      <StartSettingsRow items={ITEMS} shown={['asks', 'limit', 'where']} />,
+    );
+
+    expect(line()).not.toContain('Edits');
+
+    rerender(<StartSettingsRow items={changedEdits} shown={['asks', 'limit', 'where']} />);
+
+    expect(line()).toBe('Stops after the plan · Edits full access · Limit $8.00 · harbor-portal');
+  });
+
+  it('opens the plan above the controls and the model line below them', () => {
+    render(
+      <StartSettingsRow
+        items={ITEMS}
+        before={<span>plan row</span>}
+        after={<span>model line</span>}
+      />,
+    );
+
+    expect(screen.queryByText('plan row')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+
+    const panel = screen.getByText('plan row').parentElement;
+    const order = Array.from(panel?.children ?? []).map((child) => child.textContent ?? '');
+    expect(order[0]).toBe('plan row');
+    expect(order[order.length - 2]).toBe('model line');
+  });
+
   it('draws nothing when no setting applies', () => {
     render(<StartSettingsRow items={[]} />);
 

@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { OpenQuestionId } from '@goodboy/types';
-import { useGroupArrival } from '../../../../../../../shared/hooks/useGroupArrival';
+import { useRevealRow } from '../../../../../../../shared/hooks/useRevealRow';
 import type { QuestionBranchGroup } from '../../questionsLensModel';
 import { questionBranchRowKeyOf } from '../questionRowKeys';
 
@@ -10,13 +10,7 @@ type RowParams = {
 
 type Params = {
   readonly branchGroups: ReadonlyArray<QuestionBranchGroup>;
-  readonly isBranchView: boolean;
   readonly onPickRow: (params: RowParams) => void;
-  readonly onArrived: () => void;
-};
-
-type ArriveParams = {
-  readonly groupKey: string;
 };
 
 type ToggleParams = {
@@ -34,43 +28,9 @@ type QuestionsReveal = {
   readonly revealQuestion: (params: RevealParams) => void;
 };
 
-export const useQuestionsReveal = ({
-  branchGroups,
-  isBranchView,
-  onPickRow,
-  onArrived,
-}: Params): QuestionsReveal => {
+export const useQuestionsReveal = ({ branchGroups, onPickRow }: Params): QuestionsReveal => {
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set());
-  const arrivalGroups = useMemo(
-    () =>
-      branchGroups.map((group) => {
-        const first = group.waiting[0] ?? group.answered[0];
-        const questionId = first?.row.question.id;
-        return {
-          key: group.key,
-          firstRowKey:
-            questionId === undefined
-              ? null
-              : isBranchView
-                ? questionBranchRowKeyOf({ groupKey: group.key, questionId })
-                : questionId,
-        };
-      }),
-    [branchGroups, isBranchView],
-  );
-  const onArrive = useCallback(
-    ({ groupKey }: ArriveParams) => {
-      setOpenGroups((open) => new Set([...open, groupKey]));
-      onArrived();
-    },
-    [onArrived],
-  );
-  const { revealRow } = useGroupArrival({
-    isActive: true,
-    rowAttribute: 'data-row-key',
-    groups: arrivalGroups,
-    onArrive,
-  });
+  const { revealRow } = useRevealRow({ rowAttribute: 'data-row-key' });
 
   const toggleGroup = useCallback(({ key }: ToggleParams) => {
     setOpenGroups((open) => {

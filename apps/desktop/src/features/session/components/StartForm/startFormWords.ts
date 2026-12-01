@@ -3,6 +3,7 @@ import type { AutoLimitKind } from '../../../auto/autoLimitCopy';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import { liveStepsOf } from './liveStepsOf';
 import type { StartFormKind } from './startFormKinds';
+import type { StartSettingWords } from './startSettingsOf';
 
 type NoteParams = {
   readonly kind: StartFormKind | null;
@@ -30,6 +31,21 @@ export const startFormNoteOf = ({ kind, workflow, closeness }: NoteParams): stri
   return closeness === 'follow'
     ? START_KIND_COPY.plan.followLine({ count: liveStepsOf({ workflow }).length })
     : START_KIND_COPY.plan.adaptLine({ name: workflow.name });
+};
+
+type WhoParams = {
+  readonly kind: StartFormKind | null;
+  readonly workflow: Workflow | null;
+};
+
+export const startWhoWordsOf = ({ kind, workflow }: WhoParams): StartSettingWords => {
+  if (kind === 'agent') {
+    return { lead: '', value: START_KIND_COPY.summary.agent };
+  }
+  if (kind === 'preset' && workflow !== null) {
+    return { lead: START_KIND_COPY.summary.workflow, value: workflow.name };
+  }
+  return { lead: '', value: START_KIND_COPY.summary.lead };
 };
 
 type LimitParams = {

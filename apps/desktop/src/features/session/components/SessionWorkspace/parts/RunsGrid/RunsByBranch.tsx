@@ -15,7 +15,7 @@ import type { SessionRun } from '../../../../sessionRunsOf';
 import type { WorkBranch } from '../../../../workBranchesOf';
 import { AlsoOnChip } from '../../../../../../shared/components/AlsoOnChip';
 import { RunBranchChip } from './RunBranchChip';
-import { archivedFoldKeyOf, branchGroupRunsOf } from './branchGroupRunsOf';
+import { archivedFoldKeyOf, branchGroupRunsOf } from '../../../../branchGroupRunsOf';
 
 export type BranchRowParams = {
   readonly run: SessionRun;

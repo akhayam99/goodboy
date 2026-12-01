@@ -25,11 +25,6 @@ export type BranchWorkCounts = {
   readonly runs: number;
   readonly runsNeedYou: number;
   readonly running: number;
-  readonly questions: number;
-  readonly waiting: number;
-  readonly held: number;
-  readonly artifacts: number;
-  readonly artifactsNeedYou: number;
 };
 
 type Params = {
@@ -96,45 +91,25 @@ type WorkParams = {
   readonly work: BranchWorkCounts | null;
 };
 
-type TotalParams = {
-  readonly work: BranchWorkCounts;
-};
-
-const workTotalOf = ({ work }: TotalParams): string =>
-  [
-    work.runs > 0 && countNoun({ count: work.runs, one: 'run' }),
-    work.questions > 0 && countNoun({ count: work.questions, one: 'question' }),
-    work.artifacts > 0 && countNoun({ count: work.artifacts, one: 'artifact' }),
-  ]
-    .filter((part) => typeof part === 'string')
-    .join(', ');
-
 const workFactOf = ({ work }: WorkParams): BranchTabFact => {
   if (work === null) {
     return NO_FACT;
   }
-  const total = work.runs + work.questions + work.artifacts;
-  const wantsYou = work.runsNeedYou + work.waiting + work.artifactsNeedYou;
   const tooltip = joinFacts({
     facts: [
       work.runsNeedYou > 0 &&
-        `${countNoun({ count: work.runsNeedYou, one: 'run' })} ${work.runsNeedYou === 1 ? 'needs' : 'need'} you${work.held > 0 ? ` with ${countNoun({ count: work.held, one: 'question' })}` : ''}`,
-      work.waiting > 0 &&
-        `${countNoun({ count: work.waiting, one: 'question' })} ${work.waiting === 1 ? 'waits' : 'wait'} for you`,
-      work.artifactsNeedYou > 0 &&
-        `${countNoun({ count: work.artifactsNeedYou, one: 'artifact' })} ${work.artifactsNeedYou === 1 ? 'needs' : 'need'} you`,
+        `${countNoun({ count: work.runsNeedYou, one: 'run' })} ${work.runsNeedYou === 1 ? 'needs' : 'need'} you`,
       work.running > 0 && `${countNoun({ count: work.running, one: 'run' })} working`,
-      workTotalOf({ work }),
     ],
   });
-  const base = { tooltip: tooltip === '' ? null : tooltip, diff: null, count: total };
-  if (wantsYou > 0) {
-    return { ...base, text: countSlotText({ count: wantsYou }), tone: 'warning' };
+  const base = { tooltip: tooltip === '' ? null : tooltip, diff: null, count: work.runs };
+  if (work.runsNeedYou > 0) {
+    return { ...base, text: countSlotText({ count: work.runsNeedYou }), tone: 'warning' };
   }
   if (work.running > 0) {
     return { ...base, text: countSlotText({ count: work.running }), tone: 'info' };
   }
-  return { ...base, text: countSlotText({ count: total }), tone: null };
+  return { ...base, text: null, tone: null };
 };
 
 export const branchTabFactsOf = ({

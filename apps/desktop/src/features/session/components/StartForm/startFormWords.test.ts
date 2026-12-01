@@ -7,7 +7,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { startFormKindOfDraft } from './startFormKinds';
-import { startFormNoteOf, startReasonOf } from './startFormWords';
+import { startFormNoteOf, startReasonOf, startWhoWordsOf } from './startFormWords';
 import { startSettingWordsOf } from './startSettingWordsOf';
 
 const WORKFLOW_ID = brandId<WorkflowId>({ value: 'wf-launcher' });
@@ -54,6 +54,25 @@ describe('the launcher words', () => {
     expect(startFormNoteOf({ kind: 'preset', workflow: WORKFLOW, closeness: 'adapt' })).toBe(
       'The Lead starts from Fix a bug and says why when it changes a step.',
     );
+  });
+
+  it('says who works in the words of the form', () => {
+    expect(startWhoWordsOf({ kind: null, workflow: null })).toEqual({
+      lead: '',
+      value: 'Lead plans it',
+    });
+    expect(startWhoWordsOf({ kind: 'lead', workflow: null })).toEqual({
+      lead: '',
+      value: 'Lead plans it',
+    });
+    expect(startWhoWordsOf({ kind: 'agent', workflow: null })).toEqual({
+      lead: '',
+      value: 'One agent works',
+    });
+    expect(startWhoWordsOf({ kind: 'preset', workflow: WORKFLOW })).toEqual({
+      lead: 'Workflow',
+      value: 'Fix a bug',
+    });
   });
 
   it('gives one reason when Start is off', () => {

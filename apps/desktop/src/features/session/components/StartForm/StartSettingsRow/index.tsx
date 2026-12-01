@@ -1,23 +1,48 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Button, cn } from '@goodboy/ui';
 import { openRunDefaults } from '../../../../settings/openRunDefaults';
 import { START_KIND_COPY } from '../../../startKind/startKindCopy';
 import { START_SENTENCE_ORDER } from '../startFormKinds';
-import type { StartSettingItem } from '../startSettingsOf';
+import type { StartSettingItem, StartSettingWords } from '../startSettingsOf';
 
 type Props = {
   readonly items: ReadonlyArray<StartSettingItem>;
+  readonly lead?: ReadonlyArray<StartSettingWords>;
+  readonly tail?: ReadonlyArray<StartSettingWords>;
+  readonly shown?: ReadonlyArray<StartSettingItem['key']> | null;
+  readonly before?: ReactNode;
+  readonly after?: ReactNode;
   readonly className?: string;
 };
 
-export const StartSettingsRow = ({ items, className }: Props) => {
+const NO_WORDS: ReadonlyArray<StartSettingWords> = [];
+
+export const StartSettingsRow = ({
+  items,
+  lead = NO_WORDS,
+  tail = NO_WORDS,
+  shown = null,
+  before = null,
+  after = null,
+  className,
+}: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   if (items.length === 0) {
     return null;
   }
-  const words = START_SENTENCE_ORDER.flatMap((key) =>
-    items.flatMap((item) => (item.key === key && item.words !== null ? [item.words] : [])),
-  );
+  const words = [
+    ...lead,
+    ...START_SENTENCE_ORDER.flatMap((key) =>
+      items.flatMap((item) =>
+        item.key === key &&
+        item.words !== null &&
+        (shown === null || shown.includes(key) || item.isChanged)
+          ? [item.words]
+          : [],
+      ),
+    ),
+    ...tail,
+  ];
   return (
     <div
       role="group"
@@ -47,11 +72,13 @@ export const StartSettingsRow = ({ items, className }: Props) => {
       </div>
       {isOpen ? (
         <div className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle p-2">
+          {before}
           <div className="flex min-w-0 flex-wrap items-center gap-1">
             {items.map((item) => (
               <Fragment key={item.key}>{item.node}</Fragment>
             ))}
           </div>
+          {after}
           <div className="flex min-w-0 items-center gap-2">
             <Button size="xs" variant="quiet" data-start-defaults-door="" onClick={openRunDefaults}>
               {START_KIND_COPY.defaultsDoor}

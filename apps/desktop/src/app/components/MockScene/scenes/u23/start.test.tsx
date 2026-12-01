@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { invoke } from '@tauri-apps/api/core';
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { startSettingsRowOf } from '../../../../../__tests__/helpers/startSettingsRowOf';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -55,6 +56,9 @@ describe('the start scenes', () => {
     const picked = await screen.findByRole('list', { name: 'Picked issues' });
     expect(picked.textContent).toContain('HBL-412');
     expect(screen.getByRole('textbox', { name: 'Goal' })).toBeDefined();
+    const group = screen.getByRole('group', { name: 'Run settings' });
+    expect(group.textContent).toContain('Lead plans it');
+    startSettingsRowOf({ group });
     expect(
       screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
     ).toBe('true');

@@ -96,23 +96,31 @@ request series (`store/slices/pr-series`), and **No branch**.
 
 ### The Branch page Runs tab
 
-The Branch page draws the same group on its **Runs** tab (`RunsByBranch`).
-Archived runs fold apart and come last (`branchGroupRunsOf`), and the tab
-counts what the group header counts (`branchGroupShownCountOf`).
+The Branch page draws the runs of the same group as one flat list on its **Runs**
+tab (`BranchWorkRuns`, see [branch-work.md](../navigation/branch-work.md#work)),
+and the tab counts what the group header counts (`branchGroupShownCountOf`).
+Its rows are the session page's rows without the cost, model, origin, progress and
+chip columns (`BranchWorkRunRow`). Finished and archived runs fold apart
+(`branchGroupRunsOf`, the one split behind the fold labels, `counts.finished`
+and the shown count), so an archived run is still listed there and can be
+restored.
 
-- **All runs** lands on Runs with that group open, or reveals its runs under By
-  state (`openBranchWork`, which never calls `setGroupBy`). `useRunsFolds`
-  unfolds what hides the row before it scrolls and focuses it.
+- A run that waits shows its reason as the row's verb (`branchRunNeedOf`):
+  **Answer** for an open question of that run (the asker or one of its agents),
+  whose text is a second line under the title, else the run's own verb
+  (**Continue** or **Start**), else **Review**.
+- The list draws from the runs alone, with no wait on questions or artifacts.
+- The tab loads the open questions when the store has none.
 - Back returns to the tab and the row you left (`Focus.runGroup` on the history
-  entry). **Open branch** on a group lands on that tab (`openBranchWorkTab`).
+  entry, also for a question opened with **Answer**). **Open branch** on a group
+  lands on that tab (`openBranchWorkTab`).
 
 ### Questions and artifacts by branch
 
 Questions and Artifacts group by the same function (`branchKeyedGroupsOf` in
-`branchGroupsOf.ts`), switch (`useGroupBy`, `GroupBySwitch`) and address
-(`Focus.runGroup`, read by `useGroupArrival`). Under By state the Artifacts
-list reads that address too and focuses the first artifact of the branch,
-leaving the switch alone.
+`branchGroupsOf.ts`) and switch (`useGroupBy`, `GroupBySwitch`). Nothing opens
+them on a given branch group any more; the Runs tab of the Branch page is the
+way in from a branch.
 
 - A question finds its branches through its asker and the asker's
   descendants, else its run (`questionBranchesOf`). `questionBranchGroupsOf`
@@ -125,12 +133,7 @@ leaving the switch alone.
 - A replicated row has one key per group (`artifactBranchRowKeyOf`,
   `questionBranchRowKeyOf`). The open question is marked only in its first
   group.
-- The Runs tab draws the question and artifact groups of the branch the same
-  way. Its **Open activity** and **All artifacts** go through
-  `openBranchWork`, and Back from Activity or Artifacts returns to Work
-  (`parentPlace`).
-- The artifacts section of the Runs tab is registered by the artifacts feature
-  (`branchWorkArtifactsRegistration`), so no cross feature import grows.
+- The Runs tab of the Branch page draws no question or artifact group.
 
 ## Starting a run
 

@@ -3802,11 +3802,6 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/onboarding/OnboardingWizard/startFirstSession.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/onboarding/OnboardingWizard/useOnboardingWizard/index.test.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 2

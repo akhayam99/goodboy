@@ -30,7 +30,6 @@ import { sessionRunsOf, type SessionRun } from '../../../../sessionRunsOf';
 import { sessionPlace } from '../../../../../../store/slices/navigation/place';
 import { parentPlace } from '../../../../../../store/slices/navigation/parentPlace';
 import { captureLocation } from '../../../../../../store/slices/navigation/captureLocation';
-import { openBranchWork } from '../../../../openBranchWork';
 import { RENAME_REQUEST_EVENT } from '../../../../../../shared/utils/renameRequest';
 import { ObjectMenuProvider } from '../../../../../actions/components/ObjectMenuProvider';
 import { VISIBLE_FINISHED_COUNT } from '../../../../finishedRunsCap';
@@ -243,120 +242,8 @@ describe('run row controls', () => {
   });
 });
 
-describe('from a branch to its runs', () => {
-  it('opens the group, keeps the grouping, and Back returns to the branch', () => {
-    const place = sessionPlace({ sessionId: NOW_SESSION });
-    useAppStore.getState().navigate({ to: place });
-    const finished: Agent = {
-      ...aNowAgent({ key: 'old', name: 'Older pass', status: 'completed' }),
-      mountId: DUP.id,
-    };
-    const groupKey = `mount:${DUP.id}`;
-
-    openBranchWork({
-      sessionId: NOW_SESSION,
-      lens: 'workflows',
-      groupKey,
-      mountPath: DUP.worktreePath,
-    });
-    renderWorld({
-      agents: [
-        onMount({ key: 'block', name: 'Block double credits', mount: DUP }),
-        onMount({ key: 'limit', name: 'Limit retries', mount: RETRY }),
-        finished,
-      ],
-    });
-
-    expect(useAppStore.getState().groupBySession[NOW_SESSION]).toBeUndefined();
-    screen.getByRole('button', { name: /^Open Older pass/ });
-    const state = useAppStore.getState();
-    const here = captureLocation({ state }).place;
-    expect(here.at === 'session' ? here.view.lens : null).toBe('workflows');
-    const parent = parentPlace({ state, place: here });
-    expect(parent?.at === 'session' ? parent.view.target?.kind : null).toBe('branch');
-  });
-
-  it('reveals and focuses a branch run past the state view cap with only one work branch', () => {
-    useAppStore.getState().navigate({ to: sessionPlace({ sessionId: NOW_SESSION }) });
-    const groupKey = `mount:${DUP.id}`;
-    const branch = {
-      mountId: DUP.id,
-      projectId: PAYMENTS.id,
-      projectName: 'payments-api',
-      branch: DUP.branch,
-      worktreePath: DUP.worktreePath,
-    };
-    const earlier = aSessionRun({ id: 'ledger-core', isFinished: true, branches: [branch] });
-    const runs = [
-      ...Array.from({ length: VISIBLE_FINISHED_COUNT }, (_, index) =>
-        aSessionRun({ id: `notify-relay-${index}`, isFinished: true }),
-      ),
-      earlier,
-      aSessionRun({ id: 'payments-api', isFinished: true, branches: [branch] }),
-    ];
-    const scrolled = vi.fn();
-    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(scrolled);
-    render(
-      <ToastProvider>
-        <RunsGrid session={session} runs={runs} />
-      </ToastProvider>,
-    );
-    expect(screen.queryByRole('button', { name: /^Open ledger-core/ })).toBeNull();
-
-    act(() =>
-      openBranchWork({
-        sessionId: NOW_SESSION,
-        lens: 'workflows',
-        groupKey,
-        mountPath: DUP.worktreePath,
-      }),
-    );
-
-    expect(screen.queryByRole('tab', { name: 'By branch' })).toBeNull();
-    const row = screen.getByRole('button', { name: /^Open ledger-core/ });
-    screen.getByRole('button', { name: /^Open payments-api/ });
-    expect(row.getAttribute('data-row-key')).toBe(earlier.id);
-    expect(document.activeElement).toBe(row);
-    expect(scrolled.mock.contexts).toContain(row);
-  });
-
-  it('opens Finished and focuses the run of a merged branch it arrives from', () => {
-    useAppStore.getState().navigate({ to: sessionPlace({ sessionId: NOW_SESSION }) });
-    const github = mountGithubOf({ mount: aProjectMountOf({ view: DUP }), number: 10198 });
-    const done: Agent = {
-      ...aNowAgent({ key: 'done', name: 'Older pass', status: 'completed' }),
-      mountId: DUP.id,
-    };
-    const scrolled = vi.fn();
-    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(scrolled);
-    renderWorld({ agents: [done, onMount({ key: 'limit', name: 'Limit retries', mount: RETRY })] });
-    act(() =>
-      useAppStore.setState({
-        mountGithub: {
-          [DUP.id]: {
-            ...github,
-            pr: github.pr === null ? null : { ...github.pr, state: 'merged' },
-          },
-        },
-      }),
-    );
-    expect(screen.queryByRole('button', { name: /^Open Older pass/ })).toBeNull();
-
-    act(() =>
-      openBranchWork({
-        sessionId: NOW_SESSION,
-        lens: 'workflows',
-        groupKey: `mount:${DUP.id}`,
-        mountPath: DUP.worktreePath,
-      }),
-    );
-
-    const row = screen.getByRole('button', { name: /^Open Older pass/ });
-    expect(document.activeElement).toBe(row);
-    expect(scrolled.mock.contexts).toContain(row);
-  });
-
-  it('goes Back to the row it left, not to the first row of the group', () => {
+describe('back to the Runs page', () => {
+  it('goes Back to the row it left', () => {
     const place = sessionPlace({ sessionId: NOW_SESSION });
     useAppStore.getState().navigate({ to: place });
     const agents = [
@@ -372,12 +259,6 @@ describe('from a branch to its runs', () => {
       throw new Error('no run');
     }
     const rowKey = `${groupKey}/${fifth.id}`;
-    openBranchWork({
-      sessionId: NOW_SESSION,
-      lens: 'workflows',
-      groupKey,
-      mountPath: DUP.worktreePath,
-    });
     useAppStore.getState().amendFocus({
       patch: { scroll: { runs: runs.indexOf(fifth) }, returnRows: { runs: rowKey } },
     });
@@ -395,7 +276,7 @@ describe('from a branch to its runs', () => {
     );
   });
 
-  it('keeps the plain Back when the page was not reached from a branch', () => {
+  it('keeps the plain Back from the Runs page', () => {
     useAppStore.getState().navigate({
       to: sessionPlace({ sessionId: NOW_SESSION, lens: 'workflows' }),
     });

@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const BranchWorkBody = ({ session, work }: Props) => (
-  <BranchScroll sessionId={session.id} tab="work" view={null} isLoaded={work.isLoaded}>
+  <BranchScroll sessionId={session.id} tab="work" view={null}>
     {branchWorkTabRegistration.render({ session, work })}
   </BranchScroll>
 );

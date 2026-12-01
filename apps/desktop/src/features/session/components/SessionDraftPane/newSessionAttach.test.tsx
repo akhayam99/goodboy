@@ -118,9 +118,9 @@ const openPage = async (): Promise<void> => {
     </ToastProvider>,
   );
   await screen.findByRole('textbox', { name: 'Goal' }, WAIT);
-  const more = screen.queryByRole('button', { name: /^More/ });
-  if (more !== null) {
-    fireEvent.click(more);
+  const change = screen.queryByRole('button', { name: 'Change' });
+  if (change !== null) {
+    fireEvent.click(change);
   }
 };
 

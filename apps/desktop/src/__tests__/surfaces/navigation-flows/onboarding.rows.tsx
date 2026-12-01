@@ -153,10 +153,14 @@ export const ONBOARDING_ROWS: ReadonlyArray<Row> = [
     open: reachFirstSession,
     lands: async () => {
       const field = await screen.findByRole('textbox', { name: 'Start a run' });
-      expect(field).toHaveProperty('value', expect.stringContaining('Explain how ledger-core'));
+      expect(field).toHaveProperty('value', '');
+      screen.getByRole('heading', { name: 'Write your first task' });
       expect(screen.getByRole('region', { name: 'Start a run' })).toBeDefined();
       expect(screen.queryByRole('button', { name: /^How: / })).toBeNull();
-      expect(screen.getByRole('group', { name: 'Run settings' })).toBeDefined();
+      expect(screen.queryByRole('group', { name: 'Starters' })).toBeNull();
+      expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(
+        'Lead plans it',
+      );
       expect(screen.queryByRole('button', { name: 'Limit: none' })).toBeNull();
       expect(screen.queryByText('reads only')).toBeNull();
     },

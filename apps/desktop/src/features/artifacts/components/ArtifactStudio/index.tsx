@@ -228,7 +228,6 @@ export const ArtifactStudio = ({ sessionId }: Props) => {
         mounts: branchItems.mounts,
         groupBy,
         branchCount: branchItems.branchCount,
-        isSettled: branchItems.isSettled,
         onGroupByChange: changeGroupBy,
         onOpenBranch: openBranch,
         canOpenBranch,
