@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentId, MountId, SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type MountId, type SessionId } from '@goodboy/types';
 
 vi.mock('../../../features/session/taskModelAgentSpawnConfig', () => ({
   taskModelAgentSpawnConfig: () => ({
@@ -260,6 +260,44 @@ describe('scribe slice', () => {
     expect(built.read().sendTurn).not.toHaveBeenCalled();
     expect(built.read().scribeAgents[AGENT_ID]).toBeUndefined();
     expect(built.read().scribeWork[PR_KEY]).toBeUndefined();
+  });
+
+  it('leaves one Scribe agent when the person stops, then asks again, before the first agent starts', async () => {
+    const SECOND_AGENT_ID = brandId<AgentId>({ value: 'agent-scribe-2' });
+    const built = harness({ prBody: '', hasPr: false });
+    let release: (agentId: AgentId) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent)
+      .mockImplementationOnce(
+        () =>
+          new Promise<AgentId>((resolve) => {
+            release = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(SECOND_AGENT_ID);
+    const task = {
+      kind: 'pr',
+      closedPrNumber: null,
+      references: [],
+      isDraft: false,
+      base: null,
+    } as const;
+    const first = built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+    release(AGENT_ID);
+    await first;
+
+    expect(built.read().sendTurn).toHaveBeenCalledTimes(1);
+    expect(built.read().sendTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: SECOND_AGENT_ID }),
+    );
+    expect(built.read().scribeAgents[AGENT_ID]).toBeUndefined();
+    expect(built.read().scribeAgents[SECOND_AGENT_ID]).toBe(PR_KEY);
+    expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'writing',
+      agentId: SECOND_AGENT_ID,
+    });
   });
 
   it('keeps the job as failed with the reason when the first turn cannot be sent', async () => {

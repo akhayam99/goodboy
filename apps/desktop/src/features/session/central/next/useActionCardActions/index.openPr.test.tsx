@@ -180,6 +180,31 @@ describe('the Next card for opening a pull request', () => {
     expect(after.stop?.label).toBe('Stop');
   });
 
+  it('shows the note a Stop that could not confirm left while Scribe still writes', () => {
+    shape.current = () => ({
+      primary: null,
+      onDismiss: null,
+      stop: {
+        label: 'Stop',
+        ariaLabel: 'Stop writing the pull request text',
+        failureTitle: "Couldn't stop the writing",
+        run: async () => undefined,
+      },
+    });
+    const { result } = renderHook(() => useActionCardActions({ session: SESSION }), { wrapper });
+    const card = cardOf({
+      suggestion: openPrOf({
+        scribe: 'writing',
+        scribeError: "Couldn't stop the writing. Stop it again.",
+      }),
+    });
+
+    const actions = result.current.actionsFor({ card });
+
+    expect(actions.failure).toBe("Couldn't stop the writing. Stop it again.");
+    expect(actions.stop?.label).toBe('Stop');
+  });
+
   it('shows the failure Scribe or the create left, and relabels the verb Retry', () => {
     const { result } = renderHook(() => useActionCardActions({ session: SESSION }), { wrapper });
     const card = cardOf({

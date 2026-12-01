@@ -25,7 +25,10 @@ export const scribeRequestOf = ({ scribeWork, mountId }: Params): ScribeRequest 
   if (work.status === 'failed') {
     return { scribe: 'failed', scribeError: work.error ?? FAILED_FALLBACK };
   }
-  if (work.status === 'writing' || work.status === 'ready' || work.status === 'creating') {
+  if (work.status === 'writing') {
+    return { scribe: 'writing', scribeError: work.error };
+  }
+  if (work.status === 'ready' || work.status === 'creating') {
     return { scribe: work.status, scribeError: null };
   }
   return NO_REQUEST;

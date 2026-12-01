@@ -28,6 +28,7 @@ type ScribeRequest = {
 
 export type ScribeWork = {
   readonly key: string;
+  readonly requestId?: string;
   readonly sessionId: SessionId;
   readonly mountId: MountId;
   readonly agentId: AgentId | null;

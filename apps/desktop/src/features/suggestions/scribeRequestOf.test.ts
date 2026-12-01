@@ -24,10 +24,28 @@ const workOf = (overrides: Partial<ScribeWork>): Record<string, ScribeWork> => (
 });
 
 describe('scribeRequestOf', () => {
-  it.each(['writing', 'ready', 'creating'] as const)('reads %s with no error', (status) => {
+  it.each(['ready', 'creating'] as const)('reads %s with no error', (status) => {
     expect(
       scribeRequestOf({ scribeWork: workOf({ status, error: 'old' }), mountId: MOUNT_ID }),
     ).toEqual({ scribe: status, scribeError: null });
+  });
+
+  it('reads a writing job with no error on a fresh request', () => {
+    expect(
+      scribeRequestOf({ scribeWork: workOf({ status: 'writing' }), mountId: MOUNT_ID }),
+    ).toEqual({ scribe: 'writing', scribeError: null });
+  });
+
+  it('reads a writing job with the note a Stop that could not confirm left', () => {
+    expect(
+      scribeRequestOf({
+        scribeWork: workOf({
+          status: 'writing',
+          error: "Couldn't stop the writing. Stop it again.",
+        }),
+        mountId: MOUNT_ID,
+      }),
+    ).toEqual({ scribe: 'writing', scribeError: "Couldn't stop the writing. Stop it again." });
   });
 
   it('reads a failed job with the reason it stored', () => {

@@ -85,6 +85,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
       ),
       ...(hint !== undefined && { hint }),
     });
+    const requestId = crypto.randomUUID();
     set((current) => ({
       scribeAgents: Object.fromEntries(
         Object.entries(current.scribeAgents).filter(([, agentKey]) => agentKey !== key),
@@ -93,6 +94,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
         ...current.scribeWork,
         [key]: {
           key,
+          requestId,
           sessionId,
           mountId,
           agentId: null,
@@ -120,7 +122,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
       patchScribeWork({ set, key, patch: { status: 'failed', error: formatError(error) } });
       throw error;
     }
-    if (get().scribeWork[key] === undefined) {
+    if (get().scribeWork[key]?.requestId !== requestId) {
       await stopAgentForDelete({ get, agentId }).catch(() => false);
       return key;
     }
