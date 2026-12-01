@@ -36,7 +36,7 @@ Disconnecting your calendars never deletes a meeting.
 
 ### Settings
 
-Settings has a Meetings group. **Delete all transcripts** removes every transcript after the same confirm. A meeting that is still recording keeps its transcript.
+Settings has a Meetings group with two rows. The first is the speech model, described in [transcription](transcription.md). The second counts the transcripts and their minutes, or says there are none yet. **Delete all transcripts** removes every transcript after the same confirm. A meeting that is still recording keeps its transcript.
 
 ## Under the hood
 
@@ -47,5 +47,5 @@ Settings has a Meetings group. **Delete all transcripts** removes every transcri
 - The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts` and `meetingPage`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. A write names its meeting, applies state only after it succeeded, and reloads the page after.
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
 - The actions: `MeetingActions.tsx` draws the three head actions in the `actions` slot of `PaneShell`. The delete confirm is an `InlineConfirm` under the head, and the header primary steps down to secondary while it is open. `deleteMeetingForGood` removes one meeting; `deleteAllMeetingTranscripts` removes every idle one through `deleteMeetingIfIdle` (`packages/db/src/queries/meetingText.ts`), one statement that checks for a live capture again.
-- Settings: `MeetingsBand.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` holds Delete all transcripts, and `MeetingsModelSlot.tsx` draws the speech model line from [transcription](transcription.md).
+- Settings: `MeetingsBand/index.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` holds two rows. `MeetingsTranscriptsRow.tsx` beside it counts transcripts from `meetingsFacts` and minutes from `meetingsList`, and holds Delete all transcripts. `ModelSettingsRow` draws the speech model from [transcription](transcription.md).
 - Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts` and `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` run on the real store.

@@ -8,7 +8,9 @@ Goodboy downloads the speech model once, in the background, the first time it st
 
 A second model, about 27 MB, comes down the same way. It tells the voices on a call apart. Without it the call stays **Call**.
 
-A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far. Goodboy tries again the next time it starts.
+A quiet line shows the progress on the meeting page and in **Settings › Meetings**. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far. Goodboy tries again the next time it starts.
+
+Settings › Meetings always shows the speech model. When it is ready, the row says so with the model name and its size on disk. After a cancelled download it offers **Start download**, which runs the same download as **Retry download**.
 
 A download that stops picks up where it left off. After three tries the line says what went wrong and offers **Retry download**. When the disk is too full, the line says so before anything is fetched.
 
@@ -53,7 +55,8 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The disk: the space needed is the model size minus the part already held, plus 256 MB. `storage::disk_free_blocking` reads it.
 - The status: `ModelSnapshot` has a `revision` that only goes up, a state, a failure kind and the bytes. The states are `not-offered`, `unpublished`, `idle`, `verifying`, `downloading`, `ready` and `failed`. The kinds are `low-disk`, `network`, `checksum`, `corrupt` and `disk`.
 - The wire: the status goes out as the `transcribe-model` event and comes back from `transcribe_model_status`. `transcribe_model_retry` and `transcribe_model_cancel` change it. The webview keeps the highest revision in `useModelStatus`.
-- The line: `ModelStatusLine` in `apps/desktop/src/features/transcribe/` is drawn by `MeetingsModelSlot` in Settings and by `MeetingPage`. `modelStatusLineOf` writes the sentence from the failure kind.
+- The line: `ModelStatusLine` in `apps/desktop/src/features/transcribe/` is drawn by `MeetingPage`. `modelStatusLineOf` writes the sentence from the failure kind.
+- The Settings row: `ModelSettingsRow` in `apps/desktop/src/features/transcribe/` reads `useModelStatus` and takes its copy from `modelSettingsRowOf`. The Meetings band in Settings draws it. That function reuses `modelStatusLineOf` for downloading, failed and cancelled, and writes the ready row. The row is empty outside the desktop app. The cancelled action calls the same `retry` as the meeting page.
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.
