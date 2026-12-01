@@ -1,8 +1,10 @@
 use std::path::{Path, PathBuf};
 
 use crate::guide::AppSpec;
-use crate::summary::{measure, render_measured, render_seen, Mark, Tick};
+use crate::summary::{measure, render_measured, render_seen, Family, Mark, Tick};
 use crate::verdict::render_verdict;
+
+pub const OUT_FOLDER: &str = ".call-probe";
 
 pub fn render_csv(ticks: &[Tick], marks: &[Mark]) -> String {
     let mut lines: Vec<(u64, String)> = Vec::new();
@@ -38,8 +40,9 @@ pub fn render_guided(
     marks: &[Mark],
     apps: &[&AppSpec],
     skipped: &[&AppSpec],
+    families: &[Family],
 ) -> String {
-    let measured = measure(ticks, marks);
+    let measured = measure(ticks, marks, families);
     format!(
         "verdict\n\n{}\n\nmeasured\n\n{}\n\nbundle ids seen\n\n{}\n",
         render_verdict(&measured, apps, skipped),
@@ -52,11 +55,14 @@ pub fn out_dir(args: &[String]) -> PathBuf {
     let position = args.iter().position(|arg| arg == "--out");
     match position.and_then(|index| args.get(index + 1)) {
         Some(dir) => PathBuf::from(dir),
-        None => std::env::temp_dir(),
+        None => std::env::current_dir()
+            .unwrap_or_else(|_| std::env::temp_dir())
+            .join(OUT_FOLDER),
     }
 }
 
 pub fn write_report(dir: &Path, csv: &str, text: &str) -> std::io::Result<(PathBuf, PathBuf)> {
+    std::fs::create_dir_all(dir)?;
     let stem = format!(
         "call-probe-{}",
         chrono::Local::now().format("%Y%m%d-%H%M%S")
@@ -117,7 +123,7 @@ mod tests {
                 event: Event::Leave,
             },
         ];
-        let text = render_guided(&ticks, &marks, &[&APPS[2], &APPS[3]], &[]);
+        let text = render_guided(&ticks, &marks, &[&APPS[2], &APPS[3]], &[], &[]);
         let verdict = text.find("verdict\n").expect("verdict");
         let measured = text.find("\nmeasured\n").expect("measured");
         assert!(verdict < measured);
@@ -125,9 +131,23 @@ mod tests {
     }
 
     #[test]
-    fn it_reads_the_out_dir_flag_or_falls_back_to_temp() {
+    fn it_reads_the_out_dir_flag_or_falls_back_to_the_repo_folder() {
         let args = vec!["--out".to_string(), "somewhere".to_string()];
         assert_eq!(out_dir(&args), PathBuf::from("somewhere"));
-        assert_eq!(out_dir(&[]), std::env::temp_dir());
+        assert!(out_dir(&[]).ends_with(OUT_FOLDER));
+    }
+
+    #[test]
+    fn it_creates_the_folder_and_writes_both_files() {
+        let dir = std::env::temp_dir()
+            .join(format!("call-probe-test-{}", std::process::id()))
+            .join("nested");
+        let (csv_path, text_path) = write_report(&dir, "a,b\n", "verdict\n").expect("written");
+        assert_eq!(std::fs::read_to_string(csv_path).expect("csv"), "a,b\n");
+        assert_eq!(
+            std::fs::read_to_string(text_path).expect("text"),
+            "verdict\n"
+        );
+        let _ = std::fs::remove_dir_all(dir.parent().expect("parent"));
     }
 }

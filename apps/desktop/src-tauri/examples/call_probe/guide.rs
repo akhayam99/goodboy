@@ -3,10 +3,12 @@ use crate::summary::{Event, Mark};
 pub const CUE_WAIT_MS: u64 = 12_000;
 pub const WATCH_MS: u64 = 30_000;
 
+#[derive(Debug)]
 pub struct AppSpec {
     pub key: &'static str,
     pub name: &'static str,
     pub setup: &'static str,
+    pub family: &'static str,
 }
 
 pub const APPS: [AppSpec; 4] = [
@@ -14,21 +16,25 @@ pub const APPS: [AppSpec; 4] = [
         key: "meet",
         name: "Google Meet in Chrome",
         setup: "open a new meeting in Chrome, alone",
+        family: "com.google.Chrome",
     },
     AppSpec {
         key: "slack",
         name: "a Slack huddle",
         setup: "start a huddle in your own direct message",
+        family: "com.tinyspeck.slackmacgap",
     },
     AppSpec {
         key: "zoom",
         name: "Zoom",
         setup: "start a new meeting, alone",
+        family: "us.zoom.xos",
     },
     AppSpec {
         key: "discord",
         name: "Discord",
         setup: "join an empty voice channel",
+        family: "com.hnc.Discord",
     },
 ];
 
@@ -79,8 +85,6 @@ enum Phase {
     Intro {
         app: usize,
         is_announced: bool,
-        is_ready: bool,
-        not_before_ms: u64,
     },
     Cue {
         app: usize,
@@ -92,9 +96,7 @@ enum Phase {
         step: usize,
         until_ms: u64,
     },
-    Finishing {
-        until_ms: u64,
-    },
+    Finishing,
     Finished,
 }
 
@@ -102,6 +104,7 @@ pub struct Guide {
     apps: Vec<&'static AppSpec>,
     phase: Phase,
     skipped: Vec<&'static AppSpec>,
+    watch_until_ms: u64,
 }
 
 impl Guide {
@@ -110,6 +113,7 @@ impl Guide {
             apps,
             phase: Phase::Start,
             skipped: Vec::new(),
+            watch_until_ms: 0,
         }
     }
 
@@ -121,146 +125,152 @@ impl Guide {
         &self.skipped
     }
 
-    fn after(&self, app: usize, not_before_ms: u64) -> Phase {
+    fn after(&self, app: usize) -> Phase {
         if app + 1 < self.apps.len() {
             return Phase::Intro {
                 app: app + 1,
                 is_announced: false,
-                is_ready: false,
-                not_before_ms,
             };
         }
-        Phase::Finishing {
-            until_ms: not_before_ms,
+        Phase::Finishing
+    }
+
+    fn start(&self, actions: &mut Vec<Action>) -> Phase {
+        if self.apps.is_empty() {
+            actions.push(Action::Done);
+            return Phase::Finished;
         }
+        Phase::Intro {
+            app: 0,
+            is_announced: false,
+        }
+    }
+
+    fn intro(
+        &mut self,
+        position: (usize, bool),
+        now_ms: u64,
+        typed: Option<&Typed>,
+        actions: &mut Vec<Action>,
+    ) -> Phase {
+        let (app, is_announced) = position;
+        let spec = self.apps[app];
+        if !is_announced {
+            let lead = match app {
+                0 => "guided probe. follow the voice, then press enter as you click. ",
+                _ => "",
+            };
+            actions.push(Action::Say(format!(
+                "{lead}next, {}. {}. press enter when ready, or type s and enter to skip.",
+                spec.name, spec.setup
+            )));
+        }
+        let Some(line) = typed else {
+            return Phase::Intro {
+                app,
+                is_announced: true,
+            };
+        };
+        if line.text.trim().eq_ignore_ascii_case("s") {
+            self.skipped.push(spec);
+            actions.push(Action::Print(format!("skipped {}", spec.key)));
+            return self.after(app);
+        }
+        actions.push(Action::Say(STEPS[0].cue.to_string()));
+        Phase::Cue {
+            app,
+            step: 0,
+            cued_at: now_ms,
+        }
+    }
+
+    fn cue(
+        &self,
+        position: (usize, usize, u64),
+        now_ms: u64,
+        typed: Option<&Typed>,
+        actions: &mut Vec<Action>,
+    ) -> Phase {
+        let (app, step, cued_at) = position;
+        let is_timed_out = now_ms >= cued_at + CUE_WAIT_MS;
+        if typed.is_none() && !is_timed_out {
+            return Phase::Cue { app, step, cued_at };
+        }
+        let at_ms = typed.map_or(cued_at, |line| line.at_ms);
+        if typed.is_none() {
+            actions.push(Action::Print(format!(
+                "no enter for {}, the cue time is used",
+                STEPS[step].cue
+            )));
+        }
+        actions.push(Action::Mark(Mark {
+            at_ms,
+            label: self.apps[app].key.to_string(),
+            event: STEPS[step].event,
+        }));
+        Phase::Window {
+            app,
+            step,
+            until_ms: at_ms + STEPS[step].window_ms,
+        }
+    }
+
+    fn window(
+        &mut self,
+        position: (usize, usize, u64),
+        now_ms: u64,
+        actions: &mut Vec<Action>,
+    ) -> Phase {
+        let (app, step, until_ms) = position;
+        if now_ms < until_ms {
+            return Phase::Window {
+                app,
+                step,
+                until_ms,
+            };
+        }
+        if step + 1 < STEPS.len() {
+            actions.push(Action::Say(STEPS[step + 1].cue.to_string()));
+            return Phase::Cue {
+                app,
+                step: step + 1,
+                cued_at: now_ms,
+            };
+        }
+        if app + 1 >= self.apps.len() {
+            actions.push(Action::Say(
+                "hands off, watching for a lingering mic.".to_string(),
+            ));
+        }
+        self.watch_until_ms = until_ms + WATCH_MS;
+        self.after(app)
+    }
+
+    fn finishing(&self, now_ms: u64, actions: &mut Vec<Action>) -> Phase {
+        if now_ms < self.watch_until_ms {
+            return Phase::Finishing;
+        }
+        actions.push(Action::Done);
+        Phase::Finished
     }
 
     pub fn advance(&mut self, now_ms: u64, typed: Option<&Typed>) -> Vec<Action> {
         let mut actions = Vec::new();
         let phase = std::mem::replace(&mut self.phase, Phase::Finished);
         self.phase = match phase {
-            Phase::Start => {
-                if self.apps.is_empty() {
-                    actions.push(Action::Done);
-                    Phase::Finished
-                } else {
-                    Phase::Intro {
-                        app: 0,
-                        is_announced: false,
-                        is_ready: false,
-                        not_before_ms: now_ms,
-                    }
-                }
-            }
-            Phase::Intro {
-                app,
-                is_announced,
-                mut is_ready,
-                not_before_ms,
-            } => {
-                let spec = self.apps[app];
-                if !is_announced {
-                    let lead = if app == 0 {
-                        "guided probe. do what I say, then press enter as you click. "
-                    } else {
-                        "hands off, watching for a lingering mic. "
-                    };
-                    actions.push(Action::Say(format!(
-                        "{lead}next, {}. {}. press enter when ready, or type s and enter to skip.",
-                        spec.name, spec.setup
-                    )));
-                }
-                let skip = typed.is_some_and(|line| line.text.trim().eq_ignore_ascii_case("s"));
-                if skip {
-                    self.skipped.push(spec);
-                    actions.push(Action::Print(format!("skipped {}", spec.key)));
-                    self.phase = self.after(app, not_before_ms);
-                    return actions;
-                }
-                if typed.is_some() && !is_ready {
-                    is_ready = true;
-                    if now_ms < not_before_ms {
-                        actions.push(Action::Print(format!(
-                            "still watching the last call for a lingering mic, {} s left",
-                            (not_before_ms - now_ms).div_ceil(1000)
-                        )));
-                    }
-                }
-                if is_ready && now_ms >= not_before_ms {
-                    actions.push(Action::Say(STEPS[0].cue.to_string()));
-                    Phase::Cue {
-                        app,
-                        step: 0,
-                        cued_at: now_ms,
-                    }
-                } else {
-                    Phase::Intro {
-                        app,
-                        is_announced: true,
-                        is_ready,
-                        not_before_ms,
-                    }
-                }
+            Phase::Start => self.start(&mut actions),
+            Phase::Intro { app, is_announced } => {
+                self.intro((app, is_announced), now_ms, typed, &mut actions)
             }
             Phase::Cue { app, step, cued_at } => {
-                let timed_out = now_ms >= cued_at + CUE_WAIT_MS;
-                if typed.is_none() && !timed_out {
-                    Phase::Cue { app, step, cued_at }
-                } else {
-                    let at_ms = typed.map_or(cued_at, |line| line.at_ms);
-                    if typed.is_none() {
-                        actions.push(Action::Print(format!(
-                            "no enter for {}, the cue time is used",
-                            STEPS[step].cue
-                        )));
-                    }
-                    actions.push(Action::Mark(Mark {
-                        at_ms,
-                        label: self.apps[app].key.to_string(),
-                        event: STEPS[step].event,
-                    }));
-                    Phase::Window {
-                        app,
-                        step,
-                        until_ms: at_ms + STEPS[step].window_ms,
-                    }
-                }
+                self.cue((app, step, cued_at), now_ms, typed, &mut actions)
             }
             Phase::Window {
                 app,
                 step,
                 until_ms,
-            } => {
-                if now_ms < until_ms {
-                    Phase::Window {
-                        app,
-                        step,
-                        until_ms,
-                    }
-                } else if step + 1 < STEPS.len() {
-                    actions.push(Action::Say(STEPS[step + 1].cue.to_string()));
-                    Phase::Cue {
-                        app,
-                        step: step + 1,
-                        cued_at: now_ms,
-                    }
-                } else {
-                    if app + 1 >= self.apps.len() {
-                        actions.push(Action::Say(
-                            "hands off, watching for a lingering mic.".to_string(),
-                        ));
-                    }
-                    self.after(app, until_ms + WATCH_MS)
-                }
-            }
-            Phase::Finishing { until_ms } => {
-                if now_ms >= until_ms {
-                    actions.push(Action::Done);
-                    Phase::Finished
-                } else {
-                    Phase::Finishing { until_ms }
-                }
-            }
+            } => self.window((app, step, until_ms), now_ms, &mut actions),
+            Phase::Finishing => self.finishing(now_ms, &mut actions),
             Phase::Finished => Phase::Finished,
         };
         actions
@@ -312,18 +322,18 @@ mod tests {
         let script = vec![
             (1_000, Some(enter(1_000))),
             (3_000, Some(enter(3_000))),
-            (25_000, Some(enter(25_000))),
+            (24_000, Some(enter(24_000))),
             (45_000, Some(enter(45_000))),
-            (65_000, Some(enter(65_000))),
+            (66_000, Some(enter(66_000))),
         ];
         let actions = drive(&mut guide, &script, 120_000);
         assert_eq!(
             marks_of(&actions),
             vec![
                 ("zoom".to_string(), Event::Join, 3_000),
-                ("zoom".to_string(), Event::Mute, 25_000),
+                ("zoom".to_string(), Event::Mute, 24_000),
                 ("zoom".to_string(), Event::Unmute, 45_000),
-                ("zoom".to_string(), Event::Leave, 65_000),
+                ("zoom".to_string(), Event::Leave, 66_000),
             ]
         );
         assert!(actions.contains(&Action::Done));
@@ -335,13 +345,14 @@ mod tests {
         let script = vec![
             (1_000, Some(enter(1_000))),
             (2_000, Some(enter(2_000))),
-            (22_000, Some(enter(22_000))),
-            (42_000, Some(enter(42_000))),
-            (62_000, Some(enter(62_000))),
+            (23_000, Some(enter(23_000))),
+            (44_000, Some(enter(44_000))),
+            (65_000, Some(enter(65_000))),
         ];
-        let early = drive(&mut guide, &script, 62_000 + 15_000 + WATCH_MS - 500);
+        let leave_window_end = 65_000 + 15_000;
+        let early = drive(&mut guide, &script, leave_window_end + WATCH_MS - 500);
         assert!(!early.contains(&Action::Done));
-        let late = guide.advance(62_000 + 15_000 + WATCH_MS, None);
+        let late = guide.advance(leave_window_end + WATCH_MS, None);
         assert!(late.contains(&Action::Done));
     }
 
@@ -353,6 +364,7 @@ mod tests {
         let marks = marks_of(&actions);
         assert_eq!(marks.len(), 1);
         assert_eq!(marks[0].1, Event::Join);
+        assert_eq!(marks[0].2, 500);
         assert!(actions
             .iter()
             .any(|action| matches!(action, Action::Print(text) if text.contains("no enter"))));
@@ -376,28 +388,50 @@ mod tests {
     }
 
     #[test]
-    fn it_holds_the_next_app_until_the_watch_is_over() {
+    fn it_starts_the_next_app_while_the_last_one_is_watched() {
         let mut guide = Guide::new(vec![&APPS[0], &APPS[1]]);
         let script = vec![
             (1_000, Some(enter(1_000))),
             (1_500, Some(enter(1_500))),
-            (21_500, Some(enter(21_500))),
-            (41_500, Some(enter(41_500))),
-            (61_500, Some(enter(61_500))),
+            (22_000, Some(enter(22_000))),
+            (43_000, Some(enter(43_000))),
+            (64_000, Some(enter(64_000))),
+            (79_500, Some(enter(79_500))),
             (80_000, Some(enter(80_000))),
-            (107_000, Some(enter(107_000))),
         ];
-        let actions = drive(&mut guide, &script, 108_000);
+        let meet_watch_end = 64_000 + 15_000 + WATCH_MS;
+        let actions = drive(&mut guide, &script, meet_watch_end - 500);
         let marks = marks_of(&actions);
         let slack_join = marks
             .iter()
             .find(|mark| mark.0 == "slack")
             .expect("slack join");
         assert_eq!(slack_join.1, Event::Join);
-        assert_eq!(slack_join.2, 107_000);
-        assert!(actions.iter().any(
-            |action| matches!(action, Action::Print(text) if text.contains("still watching"))
-        ));
+        assert_eq!(slack_join.2, 80_000);
+        assert!(slack_join.2 < meet_watch_end);
+    }
+
+    #[test]
+    fn it_waits_for_the_last_watch_when_the_last_app_is_skipped() {
+        let mut guide = Guide::new(vec![&APPS[0], &APPS[1]]);
+        let script = vec![
+            (1_000, Some(enter(1_000))),
+            (1_500, Some(enter(1_500))),
+            (22_000, Some(enter(22_000))),
+            (43_000, Some(enter(43_000))),
+            (64_000, Some(enter(64_000))),
+            (
+                80_000,
+                Some(Typed {
+                    at_ms: 80_000,
+                    text: "s".to_string(),
+                }),
+            ),
+        ];
+        let meet_watch_end = 64_000 + 15_000 + WATCH_MS;
+        let early = drive(&mut guide, &script, meet_watch_end - 500);
+        assert!(!early.contains(&Action::Done));
+        assert!(guide.advance(meet_watch_end, None).contains(&Action::Done));
     }
 
     #[test]

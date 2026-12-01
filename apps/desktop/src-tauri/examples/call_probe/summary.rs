@@ -1,6 +1,13 @@
 use std::collections::BTreeMap;
 
 pub const LINGER_AFTER_MS: u64 = 15_000;
+pub const JOIN_WINDOW_MS: u64 = 20_000;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Family {
+    pub label: String,
+    pub prefix: String,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Event {
@@ -57,6 +64,8 @@ pub struct Measured {
     pub close: ReleaseResult,
     pub mute_out: Option<(u64, u64)>,
     pub is_lingering: Option<bool>,
+    pub others: Vec<String>,
+    pub is_ambiguous: bool,
 }
 
 pub fn parse_mark(line: &str, last_label: Option<&str>) -> Option<(String, Event)> {
@@ -77,29 +86,65 @@ pub fn parse_mark(line: &str, last_label: Option<&str>) -> Option<(String, Event
     Some((label, event))
 }
 
-fn is_input_in(tick: &Tick, bundle: &str) -> bool {
+pub fn root_of(bundle: &str) -> &str {
+    match bundle.match_indices('.').nth(2) {
+        Some((index, _)) => &bundle[..index],
+        None => bundle,
+    }
+}
+
+fn is_in_family(bundle: &str, prefix: &str) -> bool {
+    bundle == prefix
+        || bundle
+            .strip_prefix(prefix)
+            .is_some_and(|rest| rest.starts_with('.'))
+}
+
+fn is_input_in(tick: &Tick, scope: &str) -> bool {
+    tick.rows
+        .iter()
+        .any(|row| row.is_input && is_in_family(&row.bundle, scope))
+}
+
+fn is_exact_input_in(tick: &Tick, bundle: &str) -> bool {
     tick.rows
         .iter()
         .any(|row| row.bundle == bundle && row.is_input)
 }
 
-fn first_rising_bundle(ticks: &[Tick], from_ms: u64, to_ms: u64) -> Option<(String, u64)> {
-    ticks.iter().enumerate().find_map(|(index, tick)| {
+fn rising_in(ticks: &[Tick], from_ms: u64, to_ms: u64) -> Vec<(String, u64)> {
+    let mut found: Vec<(String, u64)> = Vec::new();
+    for (index, tick) in ticks.iter().enumerate() {
         if tick.at_ms < from_ms || tick.at_ms >= to_ms {
-            return None;
+            continue;
         }
         let mut rising: Vec<&str> = tick
             .rows
             .iter()
             .filter(|row| row.is_input)
-            .filter(|row| index == 0 || !is_input_in(&ticks[index - 1], &row.bundle))
+            .filter(|row| index == 0 || !is_exact_input_in(&ticks[index - 1], &row.bundle))
             .map(|row| row.bundle.as_str())
             .collect();
         rising.sort_unstable();
-        rising
-            .first()
-            .map(|bundle| (bundle.to_string(), tick.at_ms))
-    })
+        rising.dedup();
+        for bundle in rising {
+            if !found.iter().any(|(seen, _)| seen == bundle) {
+                found.push((bundle.to_string(), tick.at_ms));
+            }
+        }
+    }
+    found
+}
+
+fn distinct_roots(bundles: &[&str]) -> Vec<String> {
+    let mut roots: Vec<String> = Vec::new();
+    for bundle in bundles {
+        let root = root_of(bundle).to_string();
+        if !roots.contains(&root) {
+            roots.push(root);
+        }
+    }
+    roots
 }
 
 fn release_after(ticks: &[Tick], bundle: &str, at_ms: u64) -> ReleaseResult {
@@ -126,10 +171,10 @@ fn mute_in(ticks: &[Tick], bundle: &str, mute_at: u64, window_end: u64) -> MuteR
     }
 }
 
-fn is_output_in(tick: &Tick, bundle: &str) -> bool {
+fn is_output_in(tick: &Tick, scope: &str) -> bool {
     tick.rows
         .iter()
-        .any(|row| row.bundle == bundle && row.is_output)
+        .any(|row| row.is_output && is_in_family(&row.bundle, scope))
 }
 
 fn mute_output_in(
@@ -177,9 +222,21 @@ fn measure_run(
     join_at: u64,
     end_ms: u64,
     marks: &[&Mark],
+    families: &[Family],
 ) -> Measured {
-    let rising = first_rising_bundle(ticks, join_at, end_ms);
-    let Some((bundle, input_at)) = rising else {
+    let rising = rising_in(ticks, join_at, end_ms.min(join_at + JOIN_WINDOW_MS));
+    let family = families
+        .iter()
+        .find(|family| family.label == label)
+        .map(|family| family.prefix.as_str());
+    let chosen = match family {
+        Some(prefix) => rising
+            .iter()
+            .find(|(bundle, _)| is_in_family(bundle, prefix)),
+        None => rising.first(),
+    };
+    let Some((bundle, input_at)) = chosen else {
+        let names: Vec<&str> = rising.iter().map(|(bundle, _)| bundle.as_str()).collect();
         return Measured {
             label: label.to_string(),
             run,
@@ -190,8 +247,18 @@ fn measure_run(
             close: ReleaseResult::NotMeasured,
             mute_out: None,
             is_lingering: None,
+            others: distinct_roots(&names),
+            is_ambiguous: false,
         };
     };
+    let (bundle, input_at) = (bundle.clone(), *input_at);
+    let scope = family.unwrap_or_else(|| root_of(&bundle)).to_string();
+    let outside: Vec<&str> = rising
+        .iter()
+        .map(|(other, _)| other.as_str())
+        .filter(|other| !is_in_family(other, &scope))
+        .collect();
+    let others = distinct_roots(&outside);
     let mut mute_out = None;
     let mute = match at_of(marks, Event::Mute) {
         None => MuteResult::NotMeasured,
@@ -205,12 +272,12 @@ fn measure_run(
                 .or_else(|| at_of(&after_mute, Event::Leave))
                 .or_else(|| at_of(&after_mute, Event::Close))
                 .unwrap_or(end_ms);
-            mute_out = mute_output_in(ticks, &bundle, mute_at, window_end);
-            mute_in(ticks, &bundle, mute_at, window_end)
+            mute_out = mute_output_in(ticks, &scope, mute_at, window_end);
+            mute_in(ticks, &scope, mute_at, window_end)
         }
     };
     let release_of = |event: Event| match at_of(marks, event) {
-        Some(at_ms) => release_after(ticks, &bundle, at_ms),
+        Some(at_ms) => release_after(ticks, &scope, at_ms),
         None => ReleaseResult::NotMeasured,
     };
     Measured {
@@ -222,12 +289,14 @@ fn measure_run(
         close: release_of(Event::Close),
         mute_out,
         is_lingering: at_of(marks, Event::Leave)
-            .and_then(|leave_at| lingering_after(ticks, &bundle, leave_at)),
+            .and_then(|leave_at| lingering_after(ticks, &scope, leave_at)),
         bundle: Some(bundle),
+        is_ambiguous: family.is_none() && !others.is_empty(),
+        others,
     }
 }
 
-pub fn measure(ticks: &[Tick], marks: &[Mark]) -> Vec<Measured> {
+pub fn measure(ticks: &[Tick], marks: &[Mark], families: &[Family]) -> Vec<Measured> {
     let mut labels: Vec<&str> = Vec::new();
     for mark in marks {
         if !labels.contains(&mark.label.as_str()) {
@@ -253,7 +322,7 @@ pub fn measure(ticks: &[Tick], marks: &[Mark]) -> Vec<Measured> {
                         .copied()
                         .filter(|mark| mark.at_ms >= *join_at && mark.at_ms < end_ms)
                         .collect();
-                    measure_run(ticks, label, index + 1, *join_at, end_ms, &in_run)
+                    measure_run(ticks, label, index + 1, *join_at, end_ms, &in_run, families)
                 })
                 .collect::<Vec<_>>()
         })
@@ -295,21 +364,37 @@ fn linger_text(value: Option<bool>) -> String {
     }
 }
 
+pub fn others_text(others: &[String]) -> String {
+    match others.is_empty() {
+        true => "none".to_string(),
+        false => others.join(", "),
+    }
+}
+
+pub fn bundle_text(item: &Measured) -> String {
+    let bundle = item.bundle.as_deref().unwrap_or("none");
+    match item.is_ambiguous {
+        true => format!("{bundle} (ambiguous)"),
+        false => bundle.to_string(),
+    }
+}
+
 pub fn render_measured(measured: &[Measured]) -> String {
     let mut lines = vec![
-        "| app | run | bundle id | join to input | mute | leave to release | close to release | output while muted | lingering mic |"
+        "| app | run | bundle id | other input after join | join to input | mute | leave to release | close to release | output while muted | lingering mic |"
             .to_string(),
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |".to_string(),
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |".to_string(),
     ];
     for item in measured {
         let join = item
             .join_to_input_ms
             .map_or("no input seen".to_string(), seconds);
         lines.push(format!(
-            "| {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
             item.label,
             item.run,
-            item.bundle.as_deref().unwrap_or("none"),
+            bundle_text(item),
+            others_text(&item.others),
             join,
             mute_text(&item.mute),
             release_text(&item.leave),
@@ -345,12 +430,11 @@ pub fn render_seen(ticks: &[Tick]) -> String {
     lines.join("\n")
 }
 
-pub fn render_summary(ticks: &[Tick], marks: &[Mark]) -> String {
-    let measured = measure(ticks, marks);
-    let first = if measured.is_empty() {
-        "no marks typed, so nothing measured. Type `<app> join`, `<app> mute`, `<app> unmute`, `<app> leave`, `<app> close` while the probe runs.".to_string()
-    } else {
-        render_measured(&measured)
+pub fn render_summary(ticks: &[Tick], marks: &[Mark], families: &[Family]) -> String {
+    let measured = measure(ticks, marks, families);
+    let first = match measured.is_empty() {
+        true => "no marks typed, so nothing measured. Type `<app> join`, `<app> mute`, `<app> unmute`, `<app> leave`, `<app> close` while the probe runs.".to_string(),
+        false => render_measured(&measured),
     };
     format!(
         "summary\n\nmeasured\n\n{first}\n\nbundle ids seen\n\n{}\n",
@@ -391,10 +475,9 @@ mod tests {
             .iter()
             .enumerate()
             .map(|(second, is_input)| {
-                let rows = if *is_input {
-                    vec![row("com.acme.callapp", true)]
-                } else {
-                    Vec::new()
+                let rows = match is_input {
+                    true => vec![row("com.acme.callapp", true)],
+                    false => Vec::new(),
                 };
                 tick(second as u64, rows)
             })
@@ -427,7 +510,7 @@ mod tests {
             mark(6, "zoom", Event::Unmute),
             mark(7, "zoom", Event::Leave),
         ];
-        let measured = measure(&ticks, &marks);
+        let measured = measure(&ticks, &marks, &[]);
         assert_eq!(measured.len(), 1);
         assert_eq!(measured[0].bundle.as_deref(), Some("com.acme.callapp"));
         assert_eq!(measured[0].join_to_input_ms, Some(2000));
@@ -444,7 +527,7 @@ mod tests {
             mark(2, "meet", Event::Mute),
             mark(5, "meet", Event::Unmute),
         ];
-        let measured = measure(&ticks, &marks);
+        let measured = measure(&ticks, &marks, &[]);
         assert_eq!(measured[0].mute, MuteResult::Releases(1000));
     }
 
@@ -455,7 +538,7 @@ mod tests {
             mark(0, "discord", Event::Join),
             mark(2, "discord", Event::Close),
         ];
-        let measured = measure(&ticks, &marks);
+        let measured = measure(&ticks, &marks, &[]);
         assert_eq!(measured[0].close, ReleaseResult::Held);
     }
 
@@ -468,7 +551,7 @@ mod tests {
             mark(4, "slack", Event::Join),
             mark(6, "slack", Event::Leave),
         ];
-        let measured = measure(&ticks, &marks);
+        let measured = measure(&ticks, &marks, &[]);
         assert_eq!(measured.len(), 2);
         assert_eq!(measured[0].run, 1);
         assert_eq!(measured[1].run, 2);
@@ -480,7 +563,7 @@ mod tests {
     fn it_reports_no_input_when_the_app_never_took_the_mic() {
         let ticks = call_ticks(&[false, false, false]);
         let marks = vec![mark(0, "zoom", Event::Join)];
-        let measured = measure(&ticks, &marks);
+        let measured = measure(&ticks, &marks, &[]);
         assert_eq!(measured[0].bundle, None);
         assert_eq!(measured[0].join_to_input_ms, None);
     }
@@ -489,13 +572,18 @@ mod tests {
     fn it_renders_the_measured_table_and_the_seen_table() {
         let ticks = call_ticks(&[false, true, true, false]);
         let marks = vec![mark(0, "zoom", Event::Join), mark(2, "zoom", Event::Leave)];
-        let text = render_summary(&ticks, &marks);
-        assert!(text.contains("| zoom | 1 | com.acme.callapp | 1.0 s | not measured | 1.0 s |"));
+        let text = render_summary(&ticks, &marks, &[]);
+        assert!(
+            text.contains("| zoom | 1 | com.acme.callapp | none | 1.0 s | not measured | 1.0 s |")
+        );
         assert!(text.contains("| com.acme.callapp | 1.0 s | 2 | 2 |"));
     }
 
     fn long_call(is_held_after_leave: bool) -> Vec<Tick> {
-        let held_until = if is_held_after_leave { 60 } else { 31 };
+        let held_until = match is_held_after_leave {
+            true => 60,
+            false => 31,
+        };
         let flags: Vec<bool> = (0..=60)
             .map(|second| (1..held_until).contains(&second))
             .collect();
@@ -513,19 +601,19 @@ mod tests {
 
     #[test]
     fn it_counts_output_ticks_in_the_mute_window() {
-        let measured = measure(&long_call(false), &long_marks());
+        let measured = measure(&long_call(false), &long_marks(), &[]);
         assert_eq!(measured[0].mute_out, Some((20, 20)));
     }
 
     #[test]
     fn it_reports_no_lingering_mic_when_the_input_ends_with_the_call() {
-        let measured = measure(&long_call(false), &long_marks());
+        let measured = measure(&long_call(false), &long_marks(), &[]);
         assert_eq!(measured[0].is_lingering, Some(false));
     }
 
     #[test]
     fn it_reports_a_lingering_mic_held_past_the_watch() {
-        let measured = measure(&long_call(true), &long_marks());
+        let measured = measure(&long_call(true), &long_marks(), &[]);
         assert_eq!(measured[0].is_lingering, Some(true));
     }
 
@@ -533,12 +621,108 @@ mod tests {
     fn it_does_not_measure_lingering_without_a_watch() {
         let ticks = call_ticks(&[false, true, true, false]);
         let marks = vec![mark(0, "zoom", Event::Join), mark(2, "zoom", Event::Leave)];
-        assert_eq!(measure(&ticks, &marks)[0].is_lingering, None);
+        assert_eq!(measure(&ticks, &marks, &[])[0].is_lingering, None);
+    }
+
+    fn two_apps_rise(first: &str, second: &str) -> Vec<Tick> {
+        vec![
+            tick(0, vec![]),
+            tick(1, vec![row(first, true)]),
+            tick(2, vec![row(first, true), row(second, true)]),
+            tick(3, vec![row(first, true), row(second, true)]),
+            tick(4, vec![]),
+        ]
+    }
+
+    fn family(label: &str, prefix: &str) -> Family {
+        Family {
+            label: label.to_string(),
+            prefix: prefix.to_string(),
+        }
+    }
+
+    #[test]
+    fn it_marks_a_run_ambiguous_when_two_apps_rise_after_join() {
+        let ticks = two_apps_rise("com.acme.dictate", "com.northwind.callapp");
+        let marks = vec![mark(0, "zoom", Event::Join), mark(3, "zoom", Event::Leave)];
+        let measured = measure(&ticks, &marks, &[]);
+        assert!(measured[0].is_ambiguous);
+        assert_eq!(
+            measured[0].others,
+            vec!["com.northwind.callapp".to_string()]
+        );
+        let text = render_measured(&measured);
+        assert!(text.contains("com.acme.dictate (ambiguous) | com.northwind.callapp |"));
+    }
+
+    #[test]
+    fn it_credits_the_app_of_the_family_and_not_the_first_input() {
+        let ticks = two_apps_rise("com.acme.dictate", "com.northwind.callapp");
+        let marks = vec![mark(0, "zoom", Event::Join), mark(3, "zoom", Event::Leave)];
+        let families = vec![family("zoom", "com.northwind.callapp")];
+        let measured = measure(&ticks, &marks, &families);
+        assert_eq!(measured[0].bundle.as_deref(), Some("com.northwind.callapp"));
+        assert_eq!(measured[0].join_to_input_ms, Some(2000));
+        assert_eq!(measured[0].leave, ReleaseResult::After(1000));
+        assert!(!measured[0].is_ambiguous);
+        assert_eq!(measured[0].others, vec!["com.acme.dictate".to_string()]);
+    }
+
+    #[test]
+    fn it_reports_no_input_when_only_another_family_rose() {
+        let ticks = two_apps_rise("com.acme.dictate", "com.acme.other");
+        let marks = vec![mark(0, "zoom", Event::Join)];
+        let families = vec![family("zoom", "com.northwind.callapp")];
+        let measured = measure(&ticks, &marks, &families);
+        assert_eq!(measured[0].bundle, None);
+        assert!(!measured[0].is_ambiguous);
+        assert_eq!(
+            measured[0].others,
+            vec!["com.acme.dictate".to_string(), "com.acme.other".to_string()]
+        );
+    }
+
+    #[test]
+    fn it_follows_a_family_across_its_helper_processes() {
+        let ticks = vec![
+            tick(0, vec![]),
+            tick(1, vec![row("com.northwind.callapp.helper", true)]),
+            tick(2, vec![row("com.northwind.callapp", true)]),
+            tick(3, vec![row("com.northwind.callapp", true)]),
+            tick(4, vec![]),
+        ];
+        let marks = vec![mark(0, "zoom", Event::Join), mark(3, "zoom", Event::Leave)];
+        let families = vec![family("zoom", "com.northwind.callapp")];
+        let measured = measure(&ticks, &marks, &families);
+        assert_eq!(measured[0].leave, ReleaseResult::After(1000));
+        assert!(!measured[0].is_ambiguous);
+    }
+
+    #[test]
+    fn it_ignores_an_input_that_rose_long_after_the_join_window() {
+        let mut ticks = vec![tick(0, vec![])];
+        ticks.extend((1..60).map(|second| tick(second, vec![])));
+        ticks.push(tick(60, vec![row("com.acme.dictate", true)]));
+        let marks = vec![mark(0, "zoom", Event::Join)];
+        let measured = measure(&ticks, &marks, &[]);
+        assert_eq!(measured[0].bundle, None);
+    }
+
+    #[test]
+    fn it_matches_a_family_on_a_dot_boundary() {
+        assert!(is_in_family("us.zoom.xos", "us.zoom.xos"));
+        assert!(is_in_family("us.zoom.xos.helper", "us.zoom.xos"));
+        assert!(!is_in_family("us.zoom.xos2", "us.zoom.xos"));
+        assert_eq!(
+            root_of("com.google.Chrome.helper.Renderer"),
+            "com.google.Chrome"
+        );
+        assert_eq!(root_of("pid:42"), "pid:42");
     }
 
     #[test]
     fn it_says_so_when_no_mark_was_typed() {
-        let text = render_summary(&call_ticks(&[true]), &[]);
+        let text = render_summary(&call_ticks(&[true]), &[], &[]);
         assert!(text.contains("no marks typed"));
     }
 }

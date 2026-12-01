@@ -65,9 +65,9 @@ On macOS the main window hides instead of closing, because it hosts the Auto run
 
 ### Which app holds the mic is measured, not assumed
 
-`platform/audio_process.rs` lists the Core Audio process objects: one per app that has audio, with its pid, bundle id, and whether it runs input and output. It reads on demand and never listens, because a developer reports that the running listeners do not fire on macOS 15. It needs no permission and no entitlement; the permission in `Info.plist` belongs to the tap. Goodboy's own pid is skipped, so the recording Goodboy makes never counts as a call. A macOS without the selectors, or a read that fails, gives `Reading::Unknown`, never a panic and never an empty list that looks like "no call".
+`platform/audio_process.rs` lists the Core Audio process objects: one per app that has audio, with its pid, bundle id, and whether it runs input and output. It reads on demand and never listens. It needs no permission and no entitlement; the permission in `Info.plist` belongs to the tap. Goodboy's own pid is skipped, so the recording Goodboy makes never counts as a call. A macOS without the selectors, or a read that fails, gives `Reading::Unknown`, never a panic and never an empty list that looks like "no call".
 
-Nothing in the app calls the reader yet. `examples/call_probe` does, and it is dev only: `cargo` builds it for `pnpm probe:call` and the bundle never holds it. The example includes the reader file by path, so the reader stays crate private and clippy sees no dead code. Which apps are identified, how each one ends a call and whether each one releases the mic on mute are claims the later units depend on, so they come from this table and from nothing else. An app that fails a check is dropped from the table, not guessed.
+Nothing in the app calls the reader yet. `examples/call_probe` does, and it is dev only: `cargo` builds it for `pnpm probe:call` and the bundle never holds it. The example includes the reader file by path. The `#[allow(dead_code)]` on the module in `platform/mod.rs` stays until the unit that calls the reader from the app lands. The tests of `call_probe` and `synthetic_call` run in `cargo test` (`test = true` on their `[[example]]` entries in `Cargo.toml`). Which apps are identified, how each one ends a call and whether each one releases the mic on mute are claims the later units depend on, so they come from this table and from nothing else. An app that fails a check is dropped from the table, not guessed.
 
 | App           | Bundle id (as seen) | Join to input | Mute | Leave to release | Close tab to release |
 | ------------- | ------------------- | ------------- | ---- | ---------------- | -------------------- |
@@ -85,7 +85,6 @@ Once, before the first run:
 - The terminal you run the command from has Microphone permission (System Settings, Privacy and Security).
 - Chrome, Zoom and Slack are signed in. Discord only if it is a daily app.
 - A headset or the built in mic, and a quiet room.
-- Build it first so the run starts at once: `pnpm probe:call --seconds 1`. The first build takes about a minute.
 
 The command:
 
@@ -93,12 +92,16 @@ The command:
 pnpm probe:call --guided
 ```
 
+It builds the probe first. The first run takes about a minute before the voice starts, and says so.
+
 1. For each app the voice names it and says how to open it (a new meeting in Chrome for Meet, a huddle in your own direct message for Slack, a new Zoom meeting, an empty Discord voice channel). Open it alone, then press Enter. Type `s` and Enter to skip an app.
 2. The voice says `join`, `mute`, `unmute`, `leave`. Press Enter the moment you click. The windows are 20 s, 20 s, 20 s and 15 s, 75 s per app.
-3. Hands off after `leave`: the probe watches 30 s more for a lingering mic while you open the next app. Three apps take about 4.5 minutes, four about 6.
-4. The probe prints two paths in the temp folder (`--out <folder>` changes it): a CSV with one row per second per process plus the typed cues, and a `.md` with the verdict. Paste nothing, the agent reads both files.
+3. After `leave` the voice moves to the next app at once. The probe keeps watching the last app for a lingering mic for 30 s, and the next app runs meanwhile because the lingering check reads one bundle family. Three apps take about 4.5 minutes, four about 6, plus the time you take to open each app.
+4. The probe prints the verdict and then two paths in `.call-probe/` at the repo root (git ignored, `--out <folder>` changes it): a CSV with one row per second per process plus the typed cues, and a `.md` with the verdict. Paste the `verdict` path, the agent reads that file and the CSV next to it.
 
-`--apps meet,slack,zoom,discord` picks the apps and their order. Plain `pnpm probe:call` still takes typed marks (`<app> join`, `mute`, `unmute`, `leave`, `close`) for any other app.
+`--apps meet,slack,zoom,discord` picks the apps and their order, and an unknown name stops the run and lists the valid ones. Plain `pnpm probe:call` still takes typed marks (`<app> join`, `mute`, `unmute`, `leave`, `close`) for any other app, and prints the same two paths.
+
+Each app is matched to its own process by bundle id family (Chrome `com.google.Chrome`, Slack `com.tinyspeck.slackmacgap`, Zoom `us.zoom.xos`, Discord `com.hnc.Discord`, helpers included), so another app that takes the mic after `join` is never credited to it. If an id is wrong the row reads `no input seen` and the column `other input after join` names what rose instead; run again with `--bundle <app>=<bundle id prefix>`. A typed app with no family is measured on the first input that rose within 20 s of `join`, and a row where a second app also rose reads `(ambiguous)` with offer, follow mute and auto end all `no`.
 
 An app you skip, or one that never took the mic, is promised nothing: the verdict reads `not measured` with offer, follow mute and auto end all `no`. For a measured app the verdict says `yes` only when the numbers allow it:
 
@@ -135,6 +138,6 @@ A process that has opened Core Audio but runs no stream is listed with both flag
 
 #### Chrome as the verdict brackets it
 
-`scripts/call-probe-chrome.sh` brackets how Meet can mute, with the real mic and `--use-fake-ui-for-media-stream`, never the fake device flag, which would bypass Core Audio input and make the flags lie. It starts Chrome headless with a throwaway profile and the debug port, and a mic page mutes three ways: `track.enabled = false`, `track.stop()`, and closing the tab through the debug port. A second session plays a tone in one tab while a second tab takes the mic, to answer the dictation false offer. It prints the same verdict tables.
+`scripts/call-probe-chrome.sh` brackets how Meet can mute, with the real mic and `--use-fake-ui-for-media-stream`, never the fake device flag, which would bypass Core Audio input and make the flags lie. It starts Chrome headless with a throwaway profile and the debug port, and a mic page mutes three ways: `track.enabled = false`, `track.stop()`, and closing the tab through the debug port. A second session plays a tone in one tab while a second tab takes the mic, to answer the dictation false offer. It builds the probe and waits for its first line before Chrome starts, prints the summary tables and the two paths in `.call-probe/`, and prints a page error (a denied mic, for example) when the page reports one.
 
-It has not run yet. The session that built it could not start Chrome or any shell script without an approval it could not give, so there is no number for it. Run `bash scripts/call-probe-chrome.sh` once, about 3 minutes, with Chrome installed and Microphone permission on the terminal.
+Not run yet, so there is no number. Run `bash scripts/call-probe-chrome.sh` once, about 3 minutes, with Chrome installed and Microphone permission on the terminal.

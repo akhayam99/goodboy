@@ -16,8 +16,8 @@ cleanup() {
   fi
   pkill -f "user-data-dir=$dir" 2>/dev/null || true
   if [ -n "$probe_pid" ]; then
+    pkill -P "$probe_pid" 2>/dev/null || true
     kill "$probe_pid" 2>/dev/null || true
-    pkill -f "examples/call_probe" 2>/dev/null || true
   fi
   rm -rf "$dir"
 }
@@ -53,6 +53,7 @@ session() {
   wait_port
   started=$SECONDS
   last=""
+  last_error=""
   has_mic_tab=0
   while [ $((SECONDS - started)) -lt "$limit" ]; do
     if [ "$plan" = "dictate" ] && [ "$has_mic_tab" -eq 0 ] && [ $((SECONDS - started)) -ge 8 ]; then
@@ -61,6 +62,13 @@ session() {
     fi
     while IFS='|' read -r id title; do
       case "$title" in
+        "probe: error"*)
+          if [ "$title" != "$last_error" ]; then
+            last_error="$title"
+            echo "chrome page error in session $plan: ${title#probe: }"
+          fi
+          continue
+          ;;
         "probe: tone" | "probe: waiting") continue ;;
         "probe: "*) ;;
         *) continue ;;
@@ -86,12 +94,25 @@ EOF
 
 mkfifo "$dir/marks"
 exec 3<>"$dir/marks"
-scripts/call-probe.sh --seconds 180 <"$dir/marks" >"$dir/probe.txt" 2>&1 &
+echo "building the probe, the first build takes about a minute"
+cargo build --quiet --manifest-path apps/desktop/src-tauri/Cargo.toml --example call_probe
+scripts/call-probe.sh --seconds 170 <"$dir/marks" >"$dir/probe.txt" 2>&1 &
 probe_pid=$!
-sleep 2
+tries=0
+until grep -q '^call_probe' "$dir/probe.txt"; do
+  tries=$((tries + 1))
+  if [ "$tries" -gt 600 ] || ! kill -0 "$probe_pid" 2>/dev/null; then
+    echo "the probe did not start:"
+    cat "$dir/probe.txt"
+    exit 1
+  fi
+  sleep 0.1
+done
 session main 125
 sleep 3
 session dictate 30
+pkill -INT -P "$probe_pid" 2>/dev/null || true
 wait "$probe_pid" || true
 probe_pid=""
+grep ' ignored ' "$dir/probe.txt" || true
 sed -n '/^summary/,$p' "$dir/probe.txt"

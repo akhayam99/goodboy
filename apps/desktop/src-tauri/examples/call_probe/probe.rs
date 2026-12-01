@@ -6,9 +6,10 @@ use crate::audio_process::{read_now, AudioProcess, Reading};
 use crate::guide::{Action, AppSpec, Guide, Typed, APPS};
 use crate::report::{out_dir, render_csv, render_guided, write_report};
 use crate::speaker::Speaker;
-use crate::summary::{parse_mark, render_summary, Mark, Row, Tick};
+use crate::summary::{parse_mark, render_summary, Family, Mark, Row, Tick};
 
 const GOODBOY_BUNDLE_PREFIX: &str = "com.goodboy.desktop";
+const GOODBOY_EXECUTABLE: &str = "goodboy-desktop";
 const TICK: Duration = Duration::from_secs(1);
 const STEP: Duration = Duration::from_millis(50);
 
@@ -25,11 +26,25 @@ fn bundle_of(process: &AudioProcess) -> String {
         .unwrap_or_else(|| format!("pid:{}", process.pid))
 }
 
+fn executable_of(pid: i32) -> Option<String> {
+    let mut buffer = [0_u8; 64];
+    let length = unsafe { libc::proc_name(pid, buffer.as_mut_ptr().cast(), buffer.len() as u32) };
+    if length <= 0 {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&buffer[..length as usize]).to_string())
+}
+
+fn is_goodboy_named(bundle: Option<&str>, executable: Option<&str>) -> bool {
+    bundle.is_some_and(|id| id.starts_with(GOODBOY_BUNDLE_PREFIX))
+        || executable == Some(GOODBOY_EXECUTABLE)
+}
+
 fn is_goodboy(process: &AudioProcess) -> bool {
-    process
-        .bundle_id
-        .as_deref()
-        .is_some_and(|id| id.starts_with(GOODBOY_BUNDLE_PREFIX))
+    is_goodboy_named(
+        process.bundle_id.as_deref(),
+        executable_of(process.pid).as_deref(),
+    )
 }
 
 fn arg_value(args: &[String], flag: &str) -> Option<String> {
@@ -37,17 +52,62 @@ fn arg_value(args: &[String], flag: &str) -> Option<String> {
     args.get(position + 1).cloned()
 }
 
-fn seconds_arg(args: &[String]) -> Option<u64> {
-    arg_value(args, "--seconds")?.parse().ok()
+fn seconds_arg(args: &[String]) -> Result<Option<u64>, String> {
+    let Some(value) = arg_value(args, "--seconds") else {
+        return Ok(None);
+    };
+    value
+        .parse()
+        .map(Some)
+        .map_err(|_| format!("--seconds takes a whole number, got `{value}`"))
 }
 
-fn apps_arg(args: &[String]) -> Vec<&'static AppSpec> {
+fn apps_arg(args: &[String]) -> Result<Vec<&'static AppSpec>, String> {
     let Some(list) = arg_value(args, "--apps") else {
-        return APPS.iter().collect();
+        return Ok(APPS.iter().collect());
     };
-    list.split(',')
-        .filter_map(|key| APPS.iter().find(|app| app.key == key.trim()))
-        .collect()
+    let mut apps = Vec::new();
+    for key in list.split(',') {
+        let key = key.trim();
+        let Some(app) = APPS.iter().find(|app| app.key == key) else {
+            let valid: Vec<&str> = APPS.iter().map(|app| app.key).collect();
+            return Err(format!(
+                "--apps has an unknown app `{key}`, the valid ones are {}",
+                valid.join(", ")
+            ));
+        };
+        apps.push(app);
+    }
+    Ok(apps)
+}
+
+fn families_arg(args: &[String]) -> Result<Vec<Family>, String> {
+    let mut families: Vec<Family> = APPS
+        .iter()
+        .map(|app| Family {
+            label: app.key.to_string(),
+            prefix: app.family.to_string(),
+        })
+        .collect();
+    for (index, arg) in args.iter().enumerate() {
+        if arg != "--bundle" {
+            continue;
+        }
+        let pair = args
+            .get(index + 1)
+            .and_then(|value| value.split_once('='))
+            .filter(|(label, prefix)| !label.is_empty() && !prefix.is_empty());
+        let Some((label, prefix)) = pair else {
+            return Err("--bundle takes `<app>=<bundle id prefix>`".to_string());
+        };
+        let label = label.to_lowercase();
+        families.retain(|family| family.label != label);
+        families.push(Family {
+            label,
+            prefix: prefix.to_string(),
+        });
+    }
+    Ok(families)
 }
 
 fn stamp() -> String {
@@ -168,48 +228,73 @@ fn print_reading(reading: &Reading, started: Instant, is_quiet: bool) -> Vec<Row
     rows
 }
 
-fn finish_guided(args: &[String], guide: &Guide, ticks: &[Tick], marks: &[Mark]) {
-    let text = render_guided(ticks, marks, guide.apps(), guide.skipped());
+fn finish(args: &[String], name: &str, text: &str, ticks: &[Tick], marks: &[Mark]) {
     println!("{text}");
-    match write_report(&out_dir(args), &render_csv(ticks, marks), &text) {
+    match write_report(&out_dir(args), &render_csv(ticks, marks), text) {
         Ok((csv_path, text_path)) => {
             println!("csv      {}", csv_path.display());
-            println!("verdict  {}", text_path.display());
+            println!("{name:<8} {}", text_path.display());
         }
         Err(error) => println!("could not write the report files: {error}"),
     }
 }
 
+struct Options {
+    is_guided: bool,
+    limit: Option<u64>,
+    apps: Vec<&'static AppSpec>,
+    families: Vec<Family>,
+}
+
+fn options_of(args: &[String]) -> Result<Options, String> {
+    let is_guided = args.iter().any(|arg| arg == "--guided");
+    Ok(Options {
+        is_guided,
+        limit: seconds_arg(args)?,
+        apps: match is_guided {
+            true => apps_arg(args)?,
+            false => Vec::new(),
+        },
+        families: families_arg(args)?,
+    })
+}
+
 pub fn run() {
+    let args: Vec<String> = std::env::args().collect();
+    let options = match options_of(&args) {
+        Ok(options) => options,
+        Err(message) => {
+            eprintln!("call_probe: {message}");
+            std::process::exit(2);
+        }
+    };
     unsafe {
         libc::signal(
             libc::SIGINT,
             on_interrupt as extern "C" fn(libc::c_int) as usize,
         );
     }
-    let args: Vec<String> = std::env::args().collect();
-    let is_guided = args.iter().any(|arg| arg == "--guided");
-    let limit = seconds_arg(&args);
+    let is_guided = options.is_guided;
     let started = Instant::now();
     let receiver = spawn_marks(started);
-    let mut guide = Guide::new(if is_guided {
-        apps_arg(&args)
-    } else {
-        Vec::new()
-    });
+    let mut guide = Guide::new(options.apps);
     let mut speaker = Speaker::default();
     let mut ticks: Vec<Tick> = Vec::new();
     let mut marks: Vec<Mark> = Vec::new();
     let mut count = 0_u32;
     if is_guided {
         println!("call_probe guided: follow the voice, press Enter as you click, Ctrl C stops");
-    } else {
+    }
+    if !is_guided {
         println!("call_probe: one line per second, Ctrl C prints the summary");
         println!("type `<app> join|mute|unmute|leave|close` and Enter to mark an event");
     }
     let mut is_done = false;
     while !IS_STOPPED.load(Ordering::Relaxed) && !is_done {
-        if limit.is_some_and(|seconds| started.elapsed().as_secs() >= seconds) {
+        if options
+            .limit
+            .is_some_and(|seconds| started.elapsed().as_secs() >= seconds)
+        {
             break;
         }
         let at_ms = started.elapsed().as_millis() as u64;
@@ -218,16 +303,17 @@ pub fn run() {
         count += 1;
         let next = started + TICK * count;
         while Instant::now() < next && !IS_STOPPED.load(Ordering::Relaxed) && !is_done {
-            if is_guided {
-                is_done = pump_guide(&mut Run {
-                    guide: &mut guide,
-                    speaker: &mut speaker,
-                    marks: &mut marks,
-                    receiver: &receiver,
-                    started,
-                });
-            } else {
-                drain_marks(&receiver, &mut marks);
+            match is_guided {
+                true => {
+                    is_done = pump_guide(&mut Run {
+                        guide: &mut guide,
+                        speaker: &mut speaker,
+                        marks: &mut marks,
+                        receiver: &receiver,
+                        started,
+                    });
+                }
+                false => drain_marks(&receiver, &mut marks),
             }
             std::thread::sleep(STEP);
         }
@@ -235,8 +321,136 @@ pub fn run() {
     speaker.stop();
     println!();
     if is_guided {
-        finish_guided(&args, &guide, &ticks, &marks);
+        let text = render_guided(
+            &ticks,
+            &marks,
+            guide.apps(),
+            guide.skipped(),
+            &options.families,
+        );
+        finish(&args, "verdict", &text, &ticks, &marks);
         return;
     }
-    println!("{}", render_summary(&ticks, &marks));
+    let text = render_summary(&ticks, &marks, &options.families);
+    finish(&args, "summary", &text, &ticks, &marks);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::audio_process::Running;
+    use crate::summary::Event;
+
+    fn args(values: &[&str]) -> Vec<String> {
+        values.iter().map(|value| value.to_string()).collect()
+    }
+
+    fn process(pid: i32, bundle: Option<&str>) -> AudioProcess {
+        AudioProcess {
+            pid,
+            bundle_id: bundle.map(str::to_string),
+            input: Running::Yes,
+            output: Running::No,
+        }
+    }
+
+    #[test]
+    fn it_reads_the_seconds_flag_and_refuses_a_bad_one() {
+        assert_eq!(seconds_arg(&args(&[])), Ok(None));
+        assert_eq!(seconds_arg(&args(&["--seconds", "90"])), Ok(Some(90)));
+        let error = seconds_arg(&args(&["--seconds", "soon"])).expect_err("bad number");
+        assert!(error.contains("soon"));
+    }
+
+    #[test]
+    fn it_takes_every_app_or_the_named_ones_in_order() {
+        let all = apps_arg(&args(&[])).expect("all");
+        assert_eq!(all.len(), APPS.len());
+        let named = apps_arg(&args(&["--apps", "zoom, meet"])).expect("named");
+        let keys: Vec<&str> = named.iter().map(|app| app.key).collect();
+        assert_eq!(keys, vec!["zoom", "meet"]);
+    }
+
+    #[test]
+    fn it_refuses_an_unknown_app_and_lists_the_valid_ones() {
+        let error = apps_arg(&args(&["--apps", "zom"])).expect_err("typo");
+        assert!(error.contains("`zom`"));
+        for app in APPS.iter() {
+            assert!(error.contains(app.key));
+        }
+        assert!(apps_arg(&args(&["--apps", ""])).is_err());
+    }
+
+    #[test]
+    fn it_lets_a_bundle_flag_replace_the_family_of_an_app() {
+        let defaults = families_arg(&args(&[])).expect("defaults");
+        assert_eq!(defaults.len(), APPS.len());
+        let replaced =
+            families_arg(&args(&["--bundle", "Zoom=com.northwind.callapp"])).expect("replaced");
+        let zoom: Vec<&Family> = replaced
+            .iter()
+            .filter(|family| family.label == "zoom")
+            .collect();
+        assert_eq!(zoom.len(), 1);
+        assert_eq!(zoom[0].prefix, "com.northwind.callapp");
+        assert!(families_arg(&args(&["--bundle", "zoom"])).is_err());
+        assert!(families_arg(&args(&["--bundle"])).is_err());
+    }
+
+    #[test]
+    fn it_reads_the_marks_typed_and_names_the_ones_it_ignores() {
+        let (sender, receiver) = channel();
+        sender.send((1_500, "zoom join".to_string())).expect("send");
+        sender.send((2_000, "dance".to_string())).expect("send");
+        sender.send((3_000, "mute".to_string())).expect("send");
+        let mut marks = Vec::new();
+        drain_marks(&receiver, &mut marks);
+        assert_eq!(marks.len(), 2);
+        assert_eq!(marks[0].label, "zoom");
+        assert_eq!(marks[0].event, Event::Join);
+        assert_eq!(marks[1].label, "zoom");
+        assert_eq!(marks[1].event, Event::Mute);
+        assert_eq!(marks[1].at_ms, 3_000);
+    }
+
+    #[test]
+    fn it_ends_a_guide_with_no_apps_at_once() {
+        let (_sender, receiver) = channel();
+        let mut guide = Guide::new(Vec::new());
+        let mut speaker = Speaker::default();
+        let mut marks = Vec::new();
+        let is_done = pump_guide(&mut Run {
+            guide: &mut guide,
+            speaker: &mut speaker,
+            marks: &mut marks,
+            receiver: &receiver,
+            started: Instant::now(),
+        });
+        assert!(is_done);
+        assert!(marks.is_empty());
+    }
+
+    #[test]
+    fn it_says_unknown_and_returns_no_rows_when_the_selectors_fail() {
+        let rows = print_reading(&Reading::Unknown, Instant::now(), true);
+        assert!(rows.is_empty());
+    }
+
+    #[test]
+    fn it_returns_a_row_per_process_with_a_pid_row_for_a_bare_binary() {
+        let reading = Reading::Known(vec![process(7, Some("com.acme.callapp")), process(8, None)]);
+        let rows = print_reading(&reading, Instant::now(), false);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].bundle, "com.acme.callapp");
+        assert!(rows[0].is_input);
+        assert_eq!(rows[1].bundle, "pid:8");
+    }
+
+    #[test]
+    fn it_skips_goodboy_by_bundle_or_by_executable_name() {
+        assert!(is_goodboy_named(Some("com.goodboy.desktop"), None));
+        assert!(is_goodboy_named(None, Some("goodboy-desktop")));
+        assert!(!is_goodboy_named(Some("com.acme.callapp"), Some("callapp")));
+        assert!(!is_goodboy_named(None, None));
+    }
 }

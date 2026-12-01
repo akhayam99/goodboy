@@ -13,6 +13,16 @@ default-run = "goodboy-desktop"
 name = "goodboy_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[[example]]
+name = "call_probe"
+path = "examples/call_probe/main.rs"
+test = true
+
+[[example]]
+name = "synthetic_call"
+path = "examples/synthetic_call/main.rs"
+test = true
+
 [features]
 default = [
     "secret-store-apple",

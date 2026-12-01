@@ -134,10 +134,9 @@ fn flip(
 ) -> Option<f64> {
     worker.send(&format!("{command} {side}"));
     let seen = wait_until(worker.pid, test)?;
-    let marker = if command == "start" {
-        "starting"
-    } else {
-        "stopping"
+    let marker = match command == "start" {
+        true => "starting",
+        false => "stopping",
     };
     let from = at_of(&worker.expect(&format!("{marker} {side}"))?)?;
     Some(seen.saturating_sub(from) as f64 / 1000.0)
@@ -252,10 +251,9 @@ fn scenario(
         is_pass: !has_input(before.as_ref()) && !has_output(before.as_ref()),
         detail: format!(
             "before start: {}",
-            if before.is_none() {
-                "absent"
-            } else {
-                "listed, flags off"
+            match before.is_none() {
+                true => "absent",
+                false => "listed, flags off",
             }
         ),
     });
@@ -367,10 +365,9 @@ pub fn run() -> i32 {
     println!("synthetic_call: one read of the audio process list takes {read_ms:.1} ms");
     println!(
         "bundled copy with a mock bundle id: {}",
-        if bundled.is_some() {
-            "made"
-        } else {
-            "not made"
+        match bundled.is_some() {
+            true => "made",
+            false => "not made",
         }
     );
     if scenario(&exe, bundled, &dir, &mut checks).is_none() {
@@ -388,7 +385,10 @@ pub fn run() -> i32 {
         println!(
             "| {} | {} | {} |",
             check.name,
-            if check.is_pass { "pass" } else { "fail" },
+            match check.is_pass {
+                true => "pass",
+                false => "fail",
+            },
             check.detail
         );
     }
