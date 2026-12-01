@@ -1,10 +1,12 @@
 import type { AppStore } from '../../../../../store/store';
+import { APPROVAL_PREFIX } from '../director/approvalPrefix';
 import { IMPLEMENTER_ID } from '../../scenes/u24/autoSceneSeed';
 import { STORY_ROOT_ID, STORY_SESSION_ID } from '../../scenes/story/storyWorld';
 import type { BlockParams, DemoHint } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isOtherControl } from './isOtherControl';
 import { replayAnchorOf } from './replayAnchorOf';
+import { reviewPlanAnchorOf } from './reviewPlanAnchorOf';
 
 type StateParams = {
   readonly state: AppStore;
@@ -29,7 +31,6 @@ const COMPOSER = '[data-testid="plan-comment-composer"]';
 const ADD_COMMENT = `${COMPOSER} button[data-variant="primary"]`;
 const SEND = '[data-testid="plan-bar-send"]';
 const APPROVE = '[data-testid="auto-plan-toolbar"] button[data-variant="primary"]';
-const APPROVAL_PREFIX = 'Approved plan v';
 
 const commentsOf = ({ state }: StateParams) => state.artifactComments[STORY_SESSION_ID] ?? [];
 
@@ -66,15 +67,19 @@ const hasCoordinated = ({ state }: StateParams): boolean => {
   );
 };
 
+const reopenOf = ({ root }: RootParams): string | null =>
+  hasElement({ root, selector: PLAN_OPEN }) ? PLAN_OPEN : reviewPlanAnchorOf({ root });
+
 const recoveryOf = ({ root }: RootParams): string | null =>
-  replayAnchorOf({ root }) ?? (hasElement({ root, selector: PLAN_OPEN }) ? PLAN_OPEN : null);
+  replayAnchorOf({ root }) ?? reopenOf({ root });
 
 const anchorOrRecovery = ({ root, own }: OwnParams): string | null =>
   hasElement({ root, selector: own }) ? own : recoveryOf({ root });
 
 const PLAN_RECOVERY = {
   copy: 'Reopen the plan',
-  instruction: "Press the plan's title to open it again and go on.",
+  instruction:
+    "Press the plan's title, or **Review plan** in **Needs you**, to open it again and go on.",
   side: 'left',
 } as const satisfies DemoHint['recovery'];
 
@@ -86,15 +91,16 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     id: 'plan-open',
     label: 'View plan',
     copy: 'Open the plan',
-    instruction: "Press the plan's title to read what it will change.",
+    instruction: 'Press **Review plan** in **Needs you** to read what it will change.',
     result: 'The plan is open: a fix in payments-api, checked against ledger-core.',
     beat: 0,
     isDimmed: false,
     isBlocked: isOtherControl,
-    anchor: PLAN_OPEN,
+    anchor: ({ root }) => reviewPlanAnchorOf({ root }),
     side: 'left',
     isSideLocked: true,
-    revealWhen: ({ root }) => hasElement({ root, selector: PLAN_OPEN }),
+    revealWhen: ({ root, state }) =>
+      reviewPlanAnchorOf({ root }) !== null || isPlanOpen({ state }) || hasCommented({ state }),
     doneWhen: ({ state }) => isPlanOpen({ state }) || hasCommented({ state }),
   },
   {
@@ -107,7 +113,7 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     isDimmed: false,
     isBlocked: isOtherThanPlanRow,
     anchor: ({ root }) => replayAnchorOf({ root }),
-    recoveryAnchor: PLAN_OPEN,
+    recoveryAnchor: ({ root }) => reopenOf({ root }),
     recovery: PLAN_RECOVERY,
     side: 'top',
     isSideLocked: true,
@@ -127,7 +133,7 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     press: ADD_COMMENT,
     anchor: ({ root }) =>
       hasElement({ root, selector: ADD_COMMENT }) ? ADD_COMMENT : replayAnchorOf({ root }),
-    recoveryAnchor: PLAN_OPEN,
+    recoveryAnchor: ({ root }) => reopenOf({ root }),
     recovery: PLAN_RECOVERY,
     side: 'bottom',
     isSideLocked: true,
@@ -148,7 +154,7 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     isBlocked: isOtherThanPlanRow,
     press: SEND,
     anchor: SEND,
-    recoveryAnchor: ({ state }) => (draftsOf({ state }) > 0 ? PLAN_OPEN : null),
+    recoveryAnchor: ({ root, state }) => (draftsOf({ state }) > 0 ? reopenOf({ root }) : null),
     recovery: PLAN_RECOVERY,
     side: 'left',
     isSideLocked: true,
@@ -171,7 +177,7 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     isBlocked: isOtherThanPlanRow,
     press: APPROVE,
     anchor: APPROVE,
-    recoveryAnchor: ({ state }) => (approvalsOf({ state }) === 0 ? PLAN_OPEN : null),
+    recoveryAnchor: ({ root, state }) => (approvalsOf({ state }) === 0 ? reopenOf({ root }) : null),
     recovery: PLAN_RECOVERY,
     side: 'bottom',
     isSideLocked: true,

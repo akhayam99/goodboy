@@ -14,7 +14,7 @@ import {
   type SessionProjectMount,
   type TurnEvent,
 } from '@goodboy/types';
-import { agentPlace, useAppStore } from '../../../../../store';
+import { agentPlace, sessionPlace, useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { castAutoScene } from '../../demo/director/castAutoScene';
 import { AUTO_STORY, GUARD_BRANCH } from '../../demo/director/autoStory';
@@ -189,6 +189,7 @@ type ShellParams = {
   readonly transcripts: Readonly<Record<AgentId, ReadonlyArray<TurnEvent>>>;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly hasDelegation: boolean;
+  readonly isOverview: boolean;
 };
 
 const seedSession = ({
@@ -197,6 +198,7 @@ const seedSession = ({
   transcripts,
   questions,
   hasDelegation,
+  isOverview,
 }: ShellParams): Session | null => {
   const workspaceProjects = useAppStore.getState().projects;
   const at = nowIso({});
@@ -261,7 +263,9 @@ const seedSession = ({
     openSessionDraftWorkspaceId: null,
   });
   useAppStore.getState().navigate({
-    to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: selectedId }),
+    to: isOverview
+      ? sessionPlace({ sessionId: STORY_SESSION_ID })
+      : agentPlace({ sessionId: STORY_SESSION_ID, agentId: selectedId }),
     drawer: null,
   });
   return session;
@@ -279,6 +283,7 @@ export const seedStoryAsking = (): Session | null => {
     },
     questions: [storyQuestionOf({ at })],
     hasDelegation: true,
+    isOverview: true,
   });
 };
 
@@ -293,6 +298,7 @@ export const seedStoryShell = (): Session | null => {
     },
     questions: [],
     hasDelegation: false,
+    isOverview: false,
   });
 };
 
