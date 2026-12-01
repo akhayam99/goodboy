@@ -17,10 +17,7 @@ type ItemParams = {
 };
 
 const isBranchWorkItem = ({ view }: ItemParams): boolean =>
-  view.agentId !== null ||
-  view.target?.kind === 'run' ||
-  view.target?.kind === 'artifact' ||
-  view.target?.kind === 'question';
+  view.agentId !== null || view.target?.kind === 'run' || view.target?.kind === 'artifact';
 
 export const parentPlace = ({ state, place }: Params): Place | null => {
   if (place.at === 'home' || place.at === 'board') {
