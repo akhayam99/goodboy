@@ -1,10 +1,14 @@
 import { Button, FieldRow } from '@goodboy/ui';
+import { isTauriRuntime } from '../../shared/lib/isTauriRuntime';
 import { useModelStatus } from './hooks/useModelStatus';
 import { modelSettingsRowOf } from './modelSettingsRowOf';
 
 export const ModelSettingsRow = () => {
   const { status, error, isBusy, retry, cancel } = useModelStatus();
-  const row = modelSettingsRowOf({ status });
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  const row = modelSettingsRowOf({ status, hasFailed: error !== null });
   const onAction = row.action === 'cancel' ? cancel : retry;
   const firstLineClass = row.tone === 'problem' ? 'text-foreground' : '';
 

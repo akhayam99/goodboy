@@ -1,7 +1,7 @@
 {
   "version": "0.46.0",
   "date": "2026-11-29",
-  "summary": "The calendar becomes a week you can work in, and every meeting keeps your notes and a transcript you can turn into a report with the agent you pick.",
+  "summary": "The calendar becomes a week you can work in, the pen captures a thought, and every meeting keeps your notes and a transcript you can turn into a report.",
   "new": [
     {
       "title": "A week and a day you can work in",
@@ -26,12 +26,12 @@
     {
       "title": "Who said what",
       "area": "app",
-      "copy": "A transcript names the people on the call, and you can remove a speaker's lines or a whole channel from it."
+      "copy": "A transcript names the people on the call, and you can name a voice on its first line."
     },
     {
       "title": "Prepare report on a meeting",
       "area": "app",
-      "copy": "Prepare report turns a meeting into a summary, decisions and actions with the provider you choose."
+      "copy": "Prepare report turns a meeting into a summary, decisions and actions with the agent you pick."
     },
     {
       "title": "Photos for guests",

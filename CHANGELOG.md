@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.46.0
 
-The calendar becomes a week you can work in, and every meeting keeps your notes and a transcript you can turn into a report with the agent you pick.
+The calendar becomes a week you can work in, the pen captures a thought, and every meeting keeps your notes and a transcript you can turn into a report.
 
 This version updates your data in one direction. To go back to 0.45, restore the backup Goodboy made before updating.
 

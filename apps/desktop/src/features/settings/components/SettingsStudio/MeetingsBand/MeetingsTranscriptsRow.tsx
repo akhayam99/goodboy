@@ -10,16 +10,20 @@ const HELP = 'Transcripts stay on this Mac until you delete them.';
 
 export const MeetingsTranscriptsRow = () => {
   const list = useAppStore((state) => state.meetingsList);
-  const facts = useAppStore((state) => state.meetingsFacts);
   const deleteAllMeetingTranscripts = useAppStore((state) => state.deleteAllMeetingTranscripts);
   const [isConfirmingAll, setIsConfirmingAll] = useState(false);
-  const totalMinutes = (list ?? []).reduce((sum, state) => sum + (state.transcriptMinutes ?? 0), 0);
-  const transcriptCount = facts.filter((fact) => fact.segmentCount > 0).length;
+  const transcripts = (list ?? []).filter((state) => state.transcriptMinutes !== null);
+  const transcriptCount = transcripts.length;
+  const totalMinutes = transcripts.reduce((sum, state) => sum + (state.transcriptMinutes ?? 0), 0);
   const confirmAll = deleteForGoodConfirmOf({ minutes: totalMinutes });
   const title =
     transcriptCount === 0
       ? 'No transcripts yet'
       : `${countNoun({ count: transcriptCount, one: 'transcript' })}, ${totalMinutes} min`;
+
+  if (list === null) {
+    return null;
+  }
 
   return (
     <>

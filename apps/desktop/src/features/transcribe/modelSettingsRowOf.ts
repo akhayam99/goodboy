@@ -13,6 +13,7 @@ export type ModelSettingsRowCopy = {
 
 type Params = {
   readonly status: ModelStatus | null;
+  readonly hasFailed: boolean;
 };
 
 type QuietParams = {
@@ -32,9 +33,9 @@ const quietRowOf = ({ title, line }: QuietParams): ModelSettingsRowCopy => ({
   actionLabel: null,
 });
 
-export const modelSettingsRowOf = ({ status }: Params): ModelSettingsRowCopy => {
+export const modelSettingsRowOf = ({ status, hasFailed }: Params): ModelSettingsRowCopy => {
   if (status === null) {
-    return quietRowOf({ title: TITLE, line: CHECKING });
+    return quietRowOf({ title: TITLE, line: hasFailed ? UNAVAILABLE : CHECKING });
   }
   const line = modelStatusLineOf({ status, variant: 'settings' });
   if (line !== null) {

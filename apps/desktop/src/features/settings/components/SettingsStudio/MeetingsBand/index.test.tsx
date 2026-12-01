@@ -122,24 +122,42 @@ afterEach(() => {
 });
 
 describe('the Meetings band in Settings', () => {
-  it('offers the download when the model was never downloaded, and says there are no transcripts', async () => {
+  it('says there are no transcripts once the list is loaded', async () => {
+    stubStoryInvoke({ transcribe_model_status: () => modelStatusOf({ state: 'ready' }) });
+    render(<MeetingsBand />);
+
+    await screen.findByText('No transcripts yet');
+    expect(screen.queryByRole('button', { name: 'Delete all transcripts' })).toBeNull();
+  });
+
+  it('shows no transcripts title before the list is loaded', async () => {
+    stubStoryInvoke({ transcribe_model_status: () => modelStatusOf({ state: 'ready' }) });
+    useAppStore.setState({ loadMeetings: async () => undefined });
+    render(<MeetingsBand />);
+
+    await screen.findByText('Speech model ready');
+    expect(screen.queryByText('No transcripts yet')).toBeNull();
+  });
+
+  it('hides the speech model row outside the desktop app', async () => {
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+    render(<MeetingsBand />);
+
+    await screen.findByText('No transcripts yet');
+    expect(screen.queryByText('Speech model')).toBeNull();
+    expect(screen.queryByText('Checking the speech model.')).toBeNull();
+  });
+
+  it('says transcription is not available when the status command fails', async () => {
     stubStoryInvoke({
-      transcribe_model_status: () => modelStatusOf({ state: 'idle' }),
-      transcribe_model_retry: () => modelStatusOf({ revision: 2, state: 'downloading' }),
+      transcribe_model_status: () => {
+        throw new Error('no helper');
+      },
     });
     render(<MeetingsBand />);
 
-    await screen.findByText('I transcribe on this Mac after a one time download of 547 MB.');
-    screen.getByText('No transcripts yet');
-    expect(screen.queryByRole('button', { name: 'Delete all transcripts' })).toBeNull();
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Download speech model' }));
-    });
-
-    expect(callsTo('transcribe_model_retry')).toBe(1);
-    await screen.findByText(/Downloading the speech model/);
-    expect(screen.queryByRole('button', { name: 'Download speech model' })).toBeNull();
+    await screen.findByText("Transcription isn't available here.");
+    expect(screen.queryByText('Checking the speech model.')).toBeNull();
   });
 
   it('shows the progress, the privacy line and Cancel while the model downloads', async () => {
