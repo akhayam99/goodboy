@@ -1,12 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  brandId,
-  type AgentId,
-  type OpenQuestionId,
-  type SessionId,
-  type WorkspaceId,
-} from '@goodboy/types';
+import { brandId, type AgentId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -126,9 +120,9 @@ describe('a tool stays open through every move', () => {
   it('closes the reader and keeps the tool on another session', () => {
     state().openDrawer({ kind: 'scripts', sessionId: S1, payload: null });
     state().openDrawer({
-      kind: 'question',
+      kind: 'conversation',
       sessionId: S1,
-      payload: { questionId: brandId<OpenQuestionId>({ value: 'question-open' }) },
+      payload: { threadId: 'thread-open' },
     });
 
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });

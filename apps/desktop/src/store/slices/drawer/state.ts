@@ -4,7 +4,6 @@ import type {
   AutoTreeId,
   FileDiff,
   MountId,
-  OpenQuestionId,
   ProjectId,
   SessionId,
   WorkspaceId,
@@ -70,10 +69,6 @@ export type DrawerContent =
   | {
       readonly kind: 'conversation';
       readonly payload: { readonly threadId: string };
-    }
-  | {
-      readonly kind: 'question';
-      readonly payload: { readonly questionId: OpenQuestionId; readonly from?: 'ask' };
     }
   | {
       readonly kind: 'new';

@@ -12,14 +12,13 @@ type Props = {
 
 export const OtherAgentQuestionButton = ({ sessionId, agentName, questionId, count }: Props) => {
   const navigate = useAppStore((s) => s.navigate);
-  const drawer = useAppStore((s) => s.drawer);
   return (
     <div className="flex shrink-0 justify-center py-2">
       <Button
         variant="secondary"
         size="sm"
         onClick={() => {
-          openQuestion({ state: { drawer, navigate }, sessionId, questionId });
+          openQuestion({ state: { navigate }, sessionId, questionId });
         }}
       >
         {count} {count === 1 ? 'open question' : 'open questions'} from {agentName}

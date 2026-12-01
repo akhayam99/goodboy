@@ -173,7 +173,7 @@ const chip = ({ label }: ChipParams) =>
 
 describe('a popover opens beside its trigger and stays inside the window', () => {
   const FAMILIES = [
-    { family: 'Asks you', label: RUN_AUTONOMY_HEADER },
+    { family: 'Stops', label: RUN_AUTONOMY_HEADER },
     { family: 'run limit', label: 'Limit' },
     { family: 'run models', label: 'Models' },
   ] as const;

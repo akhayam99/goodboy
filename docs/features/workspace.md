@@ -202,7 +202,7 @@ Keep Goodboy's own folder out of your commits with one click. The card shows up 
 
 Choose how new session branches are named, under **Naming** on the **Branches** page: a **Branch prefix**, with or without the task id, or a **Custom** template. Each choice shows the name it would give your last session, and existing branches keep their names.
 
-### Stops for your OK
+### Stops
 
 Choose when a new run in this workspace stops for your go: every step, after the plan or never. One row on **Workflows › Every run** sets it for workflows and for the Lead alike. One click saves both, and a failed save keeps both old levels and shows the error under the row.
 

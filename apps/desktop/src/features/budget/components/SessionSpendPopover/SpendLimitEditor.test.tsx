@@ -66,7 +66,7 @@ describe('SpendLimitEditor', () => {
     const onDone = vi.fn();
     render(<SpendLimitEditor sessionId={SESSION_ID} limit={LIMIT} onDone={onDone} />);
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Start next steps without asking' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Never stops' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(h.setSessionAutoRun).toHaveBeenCalledWith(SESSION_ID, true));
@@ -91,7 +91,7 @@ describe('SpendLimitEditor', () => {
 
     h.live.isAutoRun = true;
     rerender(<SpendLimitEditor sessionId={SESSION_ID} limit={LIMIT} onDone={onDone} />);
-    const box = screen.getByRole('checkbox', { name: 'Start next steps without asking' });
+    const box = screen.getByRole('checkbox', { name: 'Never stops' });
     expect(box).toHaveProperty('checked', true);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -105,7 +105,7 @@ describe('SpendLimitEditor', () => {
     h.setSessionAutoRun.mockRejectedValueOnce(new Error('database is locked'));
     render(<SpendLimitEditor sessionId={SESSION_ID} limit={LIMIT} onDone={onDone} />);
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Start next steps without asking' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Never stops' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await screen.findByText(/Saved the limit, but couldn't change/);

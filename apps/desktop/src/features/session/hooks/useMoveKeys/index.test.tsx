@@ -13,11 +13,10 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { brandId, type OpenQuestionId } from '@goodboy/types';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { shortcutGlyphs, type ShortcutId } from '../../../../shared/keyboard/registry';
 import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
-import { questionPlace, sessionPlace } from '../../../../store/slices/navigation/place';
+import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   importStore,
@@ -114,63 +113,43 @@ const lensNow = (): string | null => {
 
 describe('the keys of the move in front', () => {
   it('runs the primary verb of the move in front on Enter', async () => {
-    seedCentralColumn({ kind: 'mid' });
+    seedCentralColumn({ kind: 'finished' });
     await show();
-    const navigate = vi.fn();
-    useAppStore.setState({ navigate });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(moveOf(QUESTION)?.hasAttribute('data-move-primary')).toBe(true);
+    const move = moveOf(MARK_READY);
+    expect(move?.hasAttribute('data-move-primary')).toBe(true);
+    const verbClick = vi.fn();
+    move?.querySelector('[data-move-verb]')?.addEventListener('click', verbClick);
 
     const event = await press({ id: 'list.open' });
 
     expect(event.defaultPrevented).toBe(true);
-    expect(navigate).toHaveBeenCalledWith({
-      to: questionPlace({
-        sessionId: COLUMN_SESSION_ID,
-        questionId: brandId<OpenQuestionId>({ value: 'mock-central-question-cap' }),
-      }),
-    });
+    expect(verbClick).toHaveBeenCalledTimes(1);
   });
 
-  it('runs the marked verb on Enter and J, never a control before it, and declines a disabled one', async () => {
-    seedCentralColumn({ kind: 'mid' });
+  it('runs the marked verb on Enter, never a control before it, and declines a disabled one', async () => {
+    seedCentralColumn({ kind: 'finished' });
     await show();
-    const navigate = vi.fn();
-    useAppStore.setState({ navigate });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    const move = moveOf(QUESTION);
+    const move = moveOf(MARK_READY);
     const chipClick = vi.fn();
     const chip = document.createElement('button');
     chip.addEventListener('click', chipClick);
     move?.prepend(chip);
-
-    await press({ id: 'list.next', target: document.body });
-    expect(document.activeElement?.hasAttribute('data-move-verb')).toBe(true);
-    expect(document.activeElement?.closest('[data-move]')).toBe(move);
-    act(() => {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement) {
-        active.blur();
-      }
-    });
     const verb = move?.querySelector<HTMLButtonElement>('[data-move-verb]') ?? null;
     expect(verb).not.toBeNull();
+    const verbClick = vi.fn();
+    verb?.addEventListener('click', verbClick);
     verb?.setAttribute('disabled', '');
 
     const declined = await press({ id: 'list.open' });
 
     expect(declined.defaultPrevented).toBe(false);
-    expect(navigate).not.toHaveBeenCalled();
+    expect(verbClick).not.toHaveBeenCalled();
     verb?.removeAttribute('disabled');
 
     await press({ id: 'list.open' });
 
     expect(chipClick).not.toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(verbClick).toHaveBeenCalledTimes(1);
     chip.remove();
   });
 
@@ -204,16 +183,21 @@ describe('the keys of the move in front', () => {
     await show();
 
     await press({ id: 'list.next', target: document.body });
-    expect(document.activeElement?.closest('[data-move]')).toBe(moveOf(QUESTION));
-    await press({ id: 'list.next' });
     expect(document.activeElement?.closest('[data-move]')).toBe(moveOf(REBASE));
     await press({ id: 'list.previous' });
-    expect(document.activeElement?.closest('[data-move]')).toBe(moveOf(QUESTION));
+    expect(document.activeElement?.closest('[data-move]')).toBe(moveOf(REBASE));
     await press({ id: 'list.next' });
     await press({ id: 'move.notNow' });
 
     await waitFor(() => expect(moveOf(REBASE)).toBeNull());
-    expect(moveOf(QUESTION)).not.toBeNull();
+  });
+
+  it('leaves a question to its tile, which is not a move', async () => {
+    seedCentralColumn({ kind: 'mid' });
+    await show();
+
+    expect(moveOf(QUESTION)).toBeNull();
+    expect(document.querySelector('[data-needs-you-question]')).not.toBeNull();
   });
 
   it('stays quiet in a text field and in a terminal', async () => {

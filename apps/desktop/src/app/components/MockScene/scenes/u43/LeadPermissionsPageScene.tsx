@@ -33,7 +33,7 @@ export const LeadPermissionsPageScene = ({ leadRows, step }: Props) => {
       spendLimitUsd: 10,
     });
     useAppStore.setState({ readLeadPermissions: async () => permissions });
-    const openMenu = () => clickOn({ selector: '[data-setting-chip="Stops for your OK"]' });
+    const openMenu = () => clickOn({ selector: '[data-setting-chip="Stops"]' });
     const openDrawer = () =>
       clickOn({ selector: '[role="menuitem"][data-menu-label="Fine-tune this run"]' });
     const timers: Array<ReturnType<typeof setTimeout>> = [];

@@ -59,4 +59,31 @@ describe('overviewMovesOf', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(cards.length);
   });
+
+  it('leaves a question to its tile, so it is never a move of its own', () => {
+    const question: ActionCardModel = {
+      ...cardOf({ id: 'ask', band: 0 }),
+      source: {
+        kind: 'owner',
+        owner: {
+          id: 'ask',
+          kind: 'question',
+          text: 'Which queue should the retries run on?',
+          where: null,
+          at: null,
+          item: null,
+          question: null,
+          questionIds: ['question-retry'],
+          prNumber: null,
+          owed: null,
+          mountId: null,
+        },
+      },
+    };
+
+    const moves = overviewMovesOf({ cards: [question, cardOf({ id: 'fix', band: 1 })] });
+
+    expect(moves.needsYou).toEqual([]);
+    expect(moves.next.map((card) => card.id)).toEqual(['fix']);
+  });
 });

@@ -384,7 +384,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this request** in the warning color. The Lead's figures count from your last message to it, so an old run does not inflate them.
 - The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**.
-- A Lead page shows **Asks you** in that line, which opens its permission rows. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
+- A Lead page shows **Stops** in that line, which opens its permission rows. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
 
 #### Messages to a Lead
 

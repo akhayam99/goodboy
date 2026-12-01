@@ -204,10 +204,10 @@ cleanup of agents a run left behind purges them the same way.
 ## Hands-free runs
 
 A hands-free run starts each next step without you clicking. One run goes
-hands-free with **Asks you** set to **Never**. The whole session does through
-the registry verbs `session.asksNever` and `session.asksEveryStep`
-(`features/actions/kinds/session.ts`, in the session `⋯`, the right click and
-the palette). A run without its own setting follows the session (`isHandsFree`
+hands-free with **Stops** set to **Never**. The whole session does through the
+**Never stops** checkbox of the limit popover (`SpendLimitEditor`); the session
+menu and the palette hold no two-valued toggle, because **Stops** has three values.
+A run without its own setting follows the session (`isHandsFree`
 checks the run first). The session's autorun also covers agents outside a
 workflow, and a workflow added to it starts with autorun on.
 

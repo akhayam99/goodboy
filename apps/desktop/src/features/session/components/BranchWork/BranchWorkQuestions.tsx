@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Agent, AgentId, MountId, OpenQuestionId, SessionId } from '@goodboy/types';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import type { MountRowView } from '../../../../store/slices/project-mounts/mountRowModel';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -57,15 +56,9 @@ export const BranchWorkQuestions = ({ sessionId, group, mounts, agents, mountPat
   const canOpenBranch = useCanOpenBranchWork({ sessionId });
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set());
   const kindOverrides = useAppStore((s) => s.agentKindOverride ?? NO_KIND_OVERRIDES);
-  const openedId = useAppStore((s) => {
-    const drawer = selectOpenDrawer(s);
-    return drawer?.kind === 'question' && drawer.sessionId === sessionId
-      ? drawer.payload.questionId
-      : null;
-  });
   const selectedRowKey = selectedQuestionRowKeyOf({
     groups: [group],
-    selectedId: openedId,
+    selectedId: null,
     pickedRowKey: null,
   });
   const rowIds = useMemo(

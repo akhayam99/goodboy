@@ -433,7 +433,6 @@ describe('ChatView', () => {
         sessionId: brandId<SessionId>({ value: 'sess-1' }),
         questionId: brandId<OpenQuestionId>({ value: 'q-other-agent' }),
       }),
-      mode: 'push',
     });
   });
 

@@ -450,16 +450,16 @@ describe('StartRun run as', () => {
     renderField({ sessionId: SESSION.id });
 
     fireEvent.change(field(), { target: { value: QUESTION } });
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
 
     pickKind({ name: 'Preset' });
 
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
-    expect(screen.queryByRole('button', { name: /^Stops for your OK: Every step/ })).toBeNull();
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
+    expect(screen.queryByRole('button', { name: /^Stops: Every step/ })).toBeNull();
 
     pickKind({ name: 'Agent' });
 
-    expect(screen.queryByRole('button', { name: /^Stops for your OK/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Stops/ })).toBeNull();
   });
 
   it('shows the level the session already has, and a run started untouched keeps it', async () => {
@@ -602,7 +602,7 @@ describe('StartRun run as', () => {
     });
     renderField({ sessionId: SESSION.id });
     pickKind({ name: 'Preset' });
-    fireEvent.click(await screen.findByRole('button', { name: /^Stops for your OK: (?!Loading)/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Stops: (?!Loading)/ }));
     fireEvent.click(await screen.findByRole('menuitemradio', { name: /^Never/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Edits:/ }));
     fireEvent.click(screen.getByRole('tab', { name: /^Read only/ }));

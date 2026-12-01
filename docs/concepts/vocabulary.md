@@ -58,7 +58,7 @@ folder` as labels.
 - **Needs you** is the one name for anything that waits on you, followed by its
   reason ("Needs your answer in step 2"). "Waiting on you" is retired. A tool asks for **permission** (Allow,
   Deny); only a plan waits for **approval**.
-- **Asks you** decides how often a run stops for you: **Every step**, **After
+- **Stops** decides how often a run stops for you: **Every step**, **After
   the plan** or **Never**. An agent's permission mode sits under the same chip,
   with **Ask first** as its asking word.
 - **Reply length** is **Short**, **Normal** or **Long**; the stored keys

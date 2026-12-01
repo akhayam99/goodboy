@@ -56,13 +56,8 @@ export const NeedsYouSection = ({
             project={kickerById.get(card.id) ?? null}
           />
         ))}
-        {questions.map((question, index) => (
-          <NeedsYouQuestion
-            key={question.id}
-            sessionId={sessionId}
-            question={question}
-            isPrimary={move === undefined && index === 0}
-          />
+        {questions.map((question) => (
+          <NeedsYouQuestion key={question.id} sessionId={sessionId} question={question} />
         ))}
         {permission === null ? null : (
           <NeedsYouPermission

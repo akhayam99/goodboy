@@ -63,13 +63,19 @@ const SHARED: ReadonlyArray<RetiredName> = [
     pattern: /^(?:Dock (?:the \w+ )?)?[Bb]eside the session$/,
     use: NAMES.dockBesideThePage,
   },
-  { id: 'autorun', pattern: /\bAutorun\b/i, use: NAMES.asksYou },
-  { id: 'run-on-its-own', pattern: /\bRun on its own\b/i, use: NAMES.asksYou },
-  { id: 'autopilot', pattern: /\bAutopilot\b/, use: NAMES.asksYou },
+  { id: 'autorun', pattern: /\bAutorun\b/i, use: NAMES.stops },
+  { id: 'run-on-its-own', pattern: /\bRun on its own\b/i, use: NAMES.stops },
+  { id: 'autopilot', pattern: /\bAutopilot\b/, use: NAMES.stops },
   { id: 'ask-before-each-step', pattern: /\bAsk before each step\b/i, use: NAMES.everyStep },
   { id: 'ask-after-the-plan', pattern: /\bAsk after the plan\b/i, use: NAMES.afterThePlan },
-  { id: 'when-to-ask', pattern: /\bWhen to ask\b/i, use: NAMES.asksYou },
-  { id: 'autonomy', pattern: /\bAutonomy\b/, use: NAMES.asksYou },
+  { id: 'when-to-ask', pattern: /\bWhen to ask\b/i, use: NAMES.stops },
+  { id: 'autonomy', pattern: /\bAutonomy\b/, use: NAMES.stops },
+  { id: 'stops-for-your-ok', pattern: /^Stops for your OK$/, use: NAMES.stops },
+  {
+    id: 'start-steps-without-asking',
+    pattern: /^Start next steps without asking$|^Ask before starting each step$/,
+    use: NAMES.stops,
+  },
   {
     id: 'ask-me',
     pattern: /^Ask me$|\bAsk me\b(?! anything| first| before)/,
@@ -79,7 +85,7 @@ const SHARED: ReadonlyArray<RetiredName> = [
   {
     id: 'autopilot-agent',
     pattern: /\bAutopilot (?:agent|mode)\b|\bAuto mode\b/,
-    use: NAMES.asksYou,
+    use: NAMES.stops,
   },
   {
     id: 'waiting-on-you',

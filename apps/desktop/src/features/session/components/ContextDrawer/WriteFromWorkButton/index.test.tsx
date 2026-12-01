@@ -2,7 +2,7 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { brandId, type IsoDateTime, type OpenQuestionId } from '@goodboy/types';
+import { brandId, type IsoDateTime } from '@goodboy/types';
 import { aSession, nextSessionId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -55,9 +55,9 @@ describe('WriteFromWorkButton', () => {
   it('empties the slot with its chip when the goal is written on the page', () => {
     store.getState().openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
     store.getState().openDrawer({
-      kind: 'question',
+      kind: 'conversation',
       sessionId: SESSION_ID,
-      payload: { questionId: brandId<OpenQuestionId>({ value: 'question-open' }) },
+      payload: { threadId: 'thread-northwind' },
     });
     render(<WriteFromWorkButton sessionId={SESSION_ID} isLocked={false} />);
 

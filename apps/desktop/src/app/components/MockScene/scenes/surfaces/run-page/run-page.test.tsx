@@ -100,7 +100,7 @@ describe('the run page scenes', () => {
     const container = await mount({ name: 'run-head-menu' });
     const meta = partOf({ root: container, selector: '[data-session-head-meta]' });
     const facts = within(meta).getByRole('group', { name: 'Run settings' });
-    const stops = within(facts).getByRole('button', { name: 'Stops for your OK: After the plan' });
+    const stops = within(facts).getByRole('button', { name: 'Stops: After the plan' });
 
     expect(stops.textContent).toBe('Stops after the plan');
     expect(within(facts).getByRole('button', { name: /^Limit: / }).textContent).toBe(
@@ -110,7 +110,7 @@ describe('the run page scenes', () => {
       fireEvent.click(stops);
     }
     expect(stops.getAttribute('aria-expanded')).toBe('true');
-    const menu = screen.getByRole('menu', { name: 'Stops for your OK' });
+    const menu = screen.getByRole('menu', { name: 'Stops' });
     expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(3);
     expect(container.querySelector('[data-session-head] .bg-subtle.rounded-lg')).toBeNull();
   });

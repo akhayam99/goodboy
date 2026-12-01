@@ -159,38 +159,28 @@ old Questions page lands on the Overview (`withoutRemovedPages`).
 - Answered folds behind its count once nothing waits, and stays open while
   something does or while the open question is one of its rows.
 - The first Needs you row takes focus when the section opens, once, only when
-  nothing else has focus (the pane title `PaneSwap` focuses counts as free) and no
-  question is open.
+  nothing else has focus (the pane title `PaneSwap` focuses counts as free).
 
-### Opening a question
+### Answering a question
 
-Every door goes through `openQuestion` (a run row's Answer, a Needs you row, the
-run menu, a search hit, an Ask chip, the board, the banner, the Now chip): the
-Overview with that question open, the `question` target of the address
-(`questionPlace`).
+A question is answered in one place: its tile in **Needs you** on the Overview
+(`NeedsYouQuestion`, a `LiveQuestionCard` in the compact variant). There is no
+question drawer. The tile holds the options with the Recommended one picked, a
+field for your own answer, **Send**, and **More** with **Let an agent decide**,
+**Send as message** and **Dismiss question** (`questionMenuOf`). A question is
+never a move, so J, K and S skip it (`overviewMovesOf` drops the cards that
+only answer a question).
 
-- The address carries the id, so a reload reopens it, and the drawer (`question`
-  kind, `QuestionDrawer`) is derived from it. Opening another question replaces the
-  entry, so **Close** (the X and Esc, `closeQuestion`) returns to where you came
-  from (the Overview, the list or Ask), never to an empty list.
-- The drawer is titled with the asker's role and "asks" (`questionMetaOf`, as the
-  row). The role links to the asker (`openAsker`, `features/session/openAsker.ts`):
-  an agent you started opens its conversation at the question, a preset or
-  orchestrated run step opens that step's page. A deleted asker keeps its role with
-  no link.
-- A row's right click is the `question` kind (`features/actions/kinds/question.ts`):
-  **Open question** and **Open agent** (hidden for a deleted asker).
-- The drawer card (variant `full`) names no asker, starts with the Recommended
-  answer picked (`LiveQuestionCard`) so Enter sends it, and keeps one filled
-  button: Skip and Answer in the footer, and **More** at the top with **Let an agent
-  decide**, **Send as message** and **Dismiss question** (`questionMenuOf`).
-  Answering moves to the next waiting question. Opened from Ask, it carries **Back
-  to Ask**.
-- In the asker's own conversation the card shows only the question: Blocking as a
-  dot and a word with the pager on top, the question below, one subtle surface with
-  no border, option rows without boxes (a faint key that becomes a check, the label,
-  `Recommended` as a word), the delegate link and actions in one footer row; four
-  options measure about 216px. The compact chat card keeps its footer.
+Every other surface shows the question read-only with **Answer**:
+the transcript, the run tail, the Ask dock, the plan notes and the plan
+generation card (`OpenQuestionCluster`, `OpenQuestionLink`), and the rows of the
+Activity grid. **Answer** calls `openQuestion`, which navigates to the Overview;
+`canonicalLocation` drops the question target and opens no drawer. The same tile
+clears everywhere once the question is answered, because every surface reads the
+same open questions. A stored window that still holds a question drawer opens on
+the Overview (`withoutRemovedPages`). A row's right click is the `question` kind
+(`features/actions/kinds/question.ts`): **Open question** and **Open agent**
+(hidden for a deleted asker).
 
 ## Artifacts
 

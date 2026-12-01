@@ -216,7 +216,7 @@ carry, five rows at most (`RunPageActions`).
 - The rest stays on the right click of the title, which takes focus, so ⇧F10
   opens it.
 - An ended run never offers Stop run, also when its steps are done but a helper
-  failed. Asks you is left out: its chip holds it.
+  failed. Stops is left out: its chip holds it.
 
 What Stop run, Archive run and Delete run do is in
 [advancing.md](advancing.md#closing-a-run).

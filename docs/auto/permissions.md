@@ -1,6 +1,6 @@
 # Lead permissions and asks
 
-> **Read this when** you change what a Lead may do alone: the Asks you levels,
+> **Read this when** you change what a Lead may do alone: the Stops levels,
 > the nine permission rows, how admission reads them, an ask and its answer by
 > id, or the action bar in the dock. **Not for** the publish step that enforces
 > the push and pull request rows ([publish.md](publish.md)) or the launch guard
@@ -9,7 +9,7 @@
 
 ## The levels
 
-The Asks you level has the three values of workflows and its own default,
+The Stops level has the three values of workflows and its own default,
 **After the plan**. Force pushes ask with a backup at every level.
 
 | Level              | What it does                                                                                                |
@@ -42,7 +42,7 @@ workspace, so the last pick wins.
 (`AutoLevelSetting`, beside the Limit chip). `AgentSettingsLine` renders it
 itself, never through the composer slot.
 
-- The workspace default is the **Stops for your OK** row of Workflows › **Every
+- The workspace default is the **Stops** row of Workflows › **Every
   run**, shared with workflows (`changeStopsLevel`,
   [workflows.md](../workflows.md)).
 - `useAutoLevel` (`shared/hooks/`) reads `auto.level` and writes through
@@ -104,7 +104,7 @@ window"; a failed write keeps the old value. A row tightened while an agent runs
 
 `LeadPermissionsPanel` (`features/auto/permissions/`) shows the nine rows in
 three groups and the locked rows as one line, under the level in `LeadLevelRow`
-(the drawer) or the **Stops for your OK** row (Every run).
+(the drawer) or the **Stops** row (Every run).
 
 - `leadDetailsDifferOf` counts the rows that differ from `LeadPermissions.level`,
   the only source of "Custom, 2 details".

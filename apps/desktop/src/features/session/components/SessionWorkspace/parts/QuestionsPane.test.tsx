@@ -53,7 +53,6 @@ import { PaneSwap } from '@goodboy/ui';
 import { questionPlace } from '../../../../../store/slices/navigation/place';
 import { useOpenQuestions } from '../../../../context/components/QuestionsTab/useOpenQuestions';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
-import { QuestionDrawer } from '../../QuestionDrawer';
 import { QuestionsPane } from './QuestionsPane';
 
 const NOW = '2026-09-28T10:00:00.000Z' as IsoDateTime;
@@ -117,7 +116,6 @@ type SeedParams = {
   readonly answered?: ReadonlyArray<OpenQuestion>;
   readonly agents?: ReadonlyArray<Agent>;
   readonly loaded?: boolean;
-  readonly openedId?: OpenQuestionId | null;
 };
 
 const seed = ({
@@ -125,7 +123,6 @@ const seed = ({
   answered = [],
   agents = [PLANNER, REVIEWER],
   loaded = true,
-  openedId = null,
 }: SeedParams = {}) => {
   store.open = open;
   store.answered = answered;
@@ -133,10 +130,7 @@ const seed = ({
     ...actions,
     sessions: [SESSION],
     currentSessionId: SESSION_ID,
-    drawer:
-      openedId === null
-        ? null
-        : { kind: 'question', sessionId: SESSION_ID, payload: { questionId: openedId } },
+    drawer: null,
     providers: [],
     cliRequirements: [],
     agentKindOverride: {},
@@ -182,17 +176,6 @@ const setupInPaneSwap = (params: SeedParams = {}) => {
   const view = render(pane({ isQuestionsOpen: false }));
   view.rerender(pane({ isQuestionsOpen: true }));
   return view;
-};
-
-type DrawerParams = SeedParams & {
-  readonly questionId: OpenQuestionId;
-};
-
-const setupDrawer = ({ questionId, ...params }: DrawerParams) => {
-  seed({ openedId: questionId, ...params });
-  return render(
-    <QuestionDrawer sessionId={SESSION_ID} questionId={questionId} from={null} onClose={vi.fn()} />,
-  );
 };
 
 const row = (name: string) =>
@@ -326,21 +309,13 @@ describe('QuestionsPane', () => {
     expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(3);
   });
 
-  it('answers a waiting question in its row, with no drawer', () => {
+  it('sends a waiting question to its Overview tile and holds no answer box of its own', () => {
     setup();
-    const waiting = row('Which events should be retried?');
-    expect(screen.queryByRole('article')).toBeNull();
-    fireEvent.click(waiting);
-    const card = screen.getByRole('article', { name: 'Which events should be retried?' });
-    within(card).getByText('Yes');
-    expect(actions.navigate).not.toHaveBeenCalled();
     fireEvent.click(row('Which events should be retried?'));
     expect(screen.queryByRole('article')).toBeNull();
-  });
-
-  it('opens the fold on the answered question the drawer shows', () => {
-    setup({ open: [], answered: [ANSWERED_A1, ANSWERED_A2], openedId: ANSWERED_A1.id });
-    expect(within(group('Answered')).getAllByRole('button')).toHaveLength(2);
+    expect(actions.navigate).toHaveBeenCalledWith({
+      to: questionPlace({ sessionId: SESSION_ID, questionId: Q2.id }),
+    });
   });
 
   it('names the run on the second line of a waiting row, and says nothing twice', () => {
@@ -356,12 +331,9 @@ describe('QuestionsPane', () => {
     );
   });
 
-  it('puts keyboard focus on the first waiting row once, and not when a question is open', () => {
+  it('puts keyboard focus on the first waiting row', () => {
     setup();
     expect(document.activeElement).toBe(row('Which queue should retries run on?'));
-    cleanup();
-    setup({ openedId: Q2.id });
-    expect(document.activeElement).toBe(document.body);
   });
 
   it('moves focus from the pane title to the first waiting row on a normal door', () => {
@@ -417,29 +389,13 @@ describe('QuestionsPane', () => {
     }
   });
 
-  it('opens an answered question from its row on its address, one step after the list', () => {
+  it('opens an answered question from its row on the Overview, one step after the list', () => {
     setup({ answered: [ANSWERED_A1] });
     fireEvent.click(screen.getByRole('button', { name: 'Show' }));
     fireEvent.click(row('Which branch should the fix land on?'));
     expect(actions.navigate).toHaveBeenCalledWith({
       to: questionPlace({ sessionId: SESSION_ID, questionId: ANSWERED_A1.id }),
-      mode: 'push',
     });
-  });
-
-  it('switches to another answered question from its row in place, so Close still leaves the list', () => {
-    setup({ openedId: ANSWERED_A2.id, answered: [ANSWERED_A1, ANSWERED_A2] });
-    fireEvent.click(row('Which branch should the fix land on?'));
-    expect(actions.navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: ANSWERED_A1.id }),
-      mode: 'replace',
-    });
-  });
-
-  it('marks the row whose question the drawer shows', () => {
-    setup({ openedId: Q2.id });
-    expect(row('Which events should be retried?').getAttribute('aria-current')).toBe('true');
-    expect(row('Keep the old dispatch path?').getAttribute('aria-current')).toBeNull();
   });
 
   it('keeps a question an agent is answering under Needs you, saying so in gray', () => {
@@ -454,125 +410,5 @@ describe('QuestionsPane', () => {
         name: 'Keep the old dispatch path?, An agent is answering · Reviewer',
       }),
     ).toBeDefined();
-  });
-});
-
-describe('QuestionDrawer', () => {
-  it('names the asker once, in the head, and the card carries the question', () => {
-    setupDrawer({ questionId: Q1.id });
-    const card = screen.getByRole('article');
-    expect(screen.getAllByText('Planner')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Open agent: Planner' }).textContent).toBe('Planner');
-    expect(within(card).queryByText('Planner')).toBeNull();
-    expect(screen.getAllByText('Which queue should retries run on?').length).toBeGreaterThanOrEqual(
-      1,
-    );
-  });
-
-  it('starts with the Recommended answer picked, so Enter sends it', () => {
-    const recommended = question('q-rec', 'Which queue should retries run on?', 'planner', {
-      suggestedAnswers: ['Retry queue', 'Main queue'],
-      recommendedAnswer: 'Main queue',
-    });
-    setupDrawer({ questionId: recommended.id, open: [recommended, Q2] });
-
-    expect(screen.getByRole('radio', { name: 'Main queue' }).getAttribute('aria-checked')).toBe(
-      'true',
-    );
-    fireEvent.keyDown(screen.getByRole('article'), { key: 'Enter' });
-
-    expect(useOpenQuestions.getState().staged).toEqual([recommended.id]);
-    expect(actions.navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: Q2.id }),
-      mode: 'replace',
-    });
-  });
-
-  it('leaves a question with no Recommended answer unpicked', () => {
-    setupDrawer({ questionId: Q1.id });
-
-    expect(screen.getByRole('button', { name: 'Answer' }).hasAttribute('disabled')).toBe(true);
-  });
-
-  it('stages an answer and moves the drawer to the next waiting question', () => {
-    setupDrawer({ questionId: Q1.id });
-    fireEvent.click(screen.getByRole('radio', { name: 'Yes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
-    expect(useOpenQuestions.getState().staged).toEqual([Q1.id]);
-    expect(actions.answerOpenQuestions).not.toHaveBeenCalled();
-    expect(actions.navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: Q2.id }),
-      mode: 'replace',
-    });
-  });
-
-  it('does not pull the user back when Send as message finishes after the drawer is gone', async () => {
-    let finish: (isSent: boolean) => void = () => undefined;
-    setupDrawer({ questionId: Q1.id });
-    store.state = {
-      ...store.state,
-      sendQuestionAsMessage: () =>
-        new Promise<boolean>((resolve) => {
-          finish = resolve;
-        }),
-    };
-    fireEvent.click(screen.getByRole('radio', { name: 'Yes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Send as message' }));
-    store.state = { ...store.state, drawer: null };
-    await act(async () => {
-      finish(true);
-    });
-    expect(actions.navigate).not.toHaveBeenCalled();
-  });
-
-  it('keeps Undo on a staged answer when its question is opened again', () => {
-    useOpenQuestions.setState({ staged: [Q1.id] });
-    setupDrawer({ questionId: Q1.id });
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(useOpenQuestions.getState().staged).toEqual([]);
-  });
-
-  it('sends the answers of one agent together once its last question is answered', async () => {
-    const view = setupDrawer({ questionId: Q1.id });
-    fireEvent.click(screen.getByRole('radio', { name: 'Yes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
-    view.unmount();
-    setupDrawer({ questionId: Q2.id });
-    fireEvent.click(screen.getByRole('radio', { name: 'No' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
-    await waitFor(() =>
-      expect(actions.answerOpenQuestions).toHaveBeenCalledWith(
-        SESSION_ID,
-        [
-          { id: 'q1', text: Q1.text, answer: 'Yes' },
-          { id: 'q2', text: Q2.text, answer: 'No' },
-        ],
-        'planner',
-      ),
-    );
-  });
-
-  it('shows what was sent on an answered question', () => {
-    setupDrawer({ questionId: ANSWERED_A1.id, answered: [ANSWERED_A1] });
-    screen.getByText('Answered · sent to Reviewer');
-  });
-
-  it('dismisses a question and offers Undo in the drawer', async () => {
-    const view = setupDrawer({ questionId: Q3.id });
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Dismiss question' }));
-    await waitFor(() => expect(actions.dismissOpenQuestion).toHaveBeenCalledWith(SESSION_ID, Q3));
-    view.unmount();
-    setupDrawer({ questionId: Q3.id, open: [Q1, Q2] });
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() =>
-      expect(actions.restoreDismissedOpenQuestion).toHaveBeenCalledWith(SESSION_ID, Q3),
-    );
-  });
-
-  it('says so when the question is no longer in the session', () => {
-    setupDrawer({ questionId: ANSWERED_A2.id });
-    screen.getByText('This question is no longer in this session.');
   });
 });

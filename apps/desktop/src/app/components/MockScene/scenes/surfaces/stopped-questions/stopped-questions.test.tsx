@@ -9,10 +9,10 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
-import { brandId, type OpenQuestionId, type WorkflowOrchestrationStop } from '@goodboy/types';
+import type { WorkflowOrchestrationStop } from '@goodboy/types';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import { useOpenQuestions } from '../../../../../../features/context/components/QuestionsTab/useOpenQuestions';
-import { QuestionDrawer } from '../../../../../../features/session/components/QuestionDrawer';
+import { NeedsYouQuestion } from '../../../../../../features/session/components/SessionOverviewPane/NeedsYouQuestion';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -207,44 +207,6 @@ const stubAnswerStore = ({ count }: StubParams) => {
   return sendTurn;
 };
 
-type AnswerParams = {
-  readonly block: HTMLElement;
-  readonly answers: ReadonlyArray<string>;
-};
-
-const answerAll = async ({ block, answers }: AnswerParams): Promise<void> => {
-  for (const answer of answers) {
-    await click({ node: within(block).getByRole('radio', { name: answer }) });
-    await click({ node: within(block).getByRole('button', { name: 'Answer' }) });
-  }
-  await settle();
-};
-
-type Outcome = {
-  readonly sends: ReadonlyArray<unknown>;
-  readonly pending: unknown;
-  readonly answered: ReadonlyArray<unknown>;
-};
-
-type OutcomeParams = {
-  readonly sendTurn: ReturnType<typeof stubAnswerStore>;
-};
-
-const outcomeOf = ({ sendTurn }: OutcomeParams): Outcome => {
-  const state = useAppStore.getState();
-  return {
-    sends: sendTurn.mock.calls.map(([{ sessionId, agentId, content }]) => ({
-      sessionId,
-      agentId,
-      content,
-    })),
-    pending: state.pendingOpenQuestionDeliveries[BLOCKED_MOUNT_SESSION_ID] ?? null,
-    answered: (state.sessionAnsweredQuestions[BLOCKED_MOUNT_SESSION_ID] ?? []).map(
-      (question) => question.userAnswer,
-    ),
-  };
-};
-
 describe('the u33 stopped run questions scene', () => {
   it('registers the scene for the capture', () => {
     expect(MOCK_SCENES[SCENE]).toBe(U33_STOPPED_QUESTIONS_SCENES[SCENE]);
@@ -268,7 +230,7 @@ describe('the u33 stopped run questions scene', () => {
       expect(clusters()).toHaveLength(1);
       const cluster = clusters()[0]!;
       expect(cluster.dataset.runOpenQuestion).toBe(STOPPED_FIRST_QUESTION_ID);
-      within(cluster).getByText('1 of 2');
+      expect(cluster.querySelectorAll('[data-open-question-link]')).toHaveLength(2);
       within(tailLine()).getByText(stopCase.phrase);
       expect(cluster.compareDocumentPosition(tailLine()) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -276,64 +238,76 @@ describe('the u33 stopped run questions scene', () => {
     },
   );
 
-  it.each(STOP_CASES)('answers the questions on the $name stop with one send', async (stopCase) => {
+  it.each(STOP_CASES)('holds no answer box on the run page on the $name stop', async (stopCase) => {
     await mount({ stop: stopCase.stop });
-    const sendTurn = stubAnswerStore({ count: 2 });
-    const block = clusters()[0]!;
 
-    expect(within(block).getByRole('button', { name: 'Answer' })).toHaveProperty('disabled', true);
-    await answerAll({ block, answers: ANSWERS });
-
-    expect(sendTurn).toHaveBeenCalledTimes(1);
-    ANSWERS.forEach((answer) =>
-      expect(sendTurn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          agentId: BLOCKED_MOUNT_AGENT_ID,
-          content: expect.stringContaining(answer),
-        }),
-      ),
-    );
-    expect(clusters()).toHaveLength(0);
+    expect(within(clusters()[0]!).queryAllByRole('radio')).toHaveLength(0);
+    expect(within(clusters()[0]!).queryAllByRole('textbox')).toHaveLength(0);
   });
 
-  it.each(STOP_CASES)(
-    'answers the same on the run page and in the Needs you drawer on the $name stop',
-    async (stopCase) => {
-      await mount({ stop: stopCase.stop });
-      const onPage = stubAnswerStore({ count: 1 });
-      await answerAll({ block: clusters()[0]!, answers: ANSWERS.slice(0, 1) });
-      const pageOutcome = outcomeOf({ sendTurn: onPage });
-      cleanup();
+  it('sends the Answer button of the run page to the Overview tile', async () => {
+    await mount({ stop: STOP_CASES[0]!.stop });
+    const navigate = vi.fn();
+    act(() => {
+      useAppStore.setState({ navigate });
+    });
 
-      await resetStoryStore();
-      useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
-      stubInvoke();
-      seedStoppedQuestions({ stop: stopCase.stop });
-      const inDrawer = stubAnswerStore({ count: 1 });
-      const { container } = render(
-        <ToastProvider>
-          <QuestionDrawer
+    await click({ node: within(clusters()[0]!).getAllByRole('button', { name: 'Answer' })[0]! });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  const tiles = (): ReadonlyArray<HTMLElement> =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-needs-you-question]'));
+
+  const mountTiles = async ({ stop }: MountParams): Promise<void> => {
+    seedStoppedQuestions({ stop: stop ?? PAUSED });
+    const questions = useAppStore.getState().sessionOpenQuestions[BLOCKED_MOUNT_SESSION_ID] ?? [];
+    render(
+      <ToastProvider>
+        {questions.map((question) => (
+          <NeedsYouQuestion
+            key={question.id}
             sessionId={BLOCKED_MOUNT_SESSION_ID}
-            questionId={brandId<OpenQuestionId>({ value: STOPPED_FIRST_QUESTION_ID })}
-            from={null}
-            onClose={() => undefined}
+            question={question}
           />
-        </ToastProvider>,
-      );
-      await settle();
-      const card = container.querySelector<HTMLElement>('[data-question-card]');
-      if (card === null) {
-        throw new Error('the drawer shows no question card');
-      }
-      await answerAll({ block: card, answers: ANSWERS.slice(0, 1) });
+        ))}
+      </ToastProvider>,
+    );
+    await settle();
+  };
 
-      expect(pageOutcome.sends).toHaveLength(1);
-      expect(outcomeOf({ sendTurn: inDrawer })).toEqual(pageOutcome);
+  it.each(STOP_CASES)(
+    'answers the questions on the Overview tiles on the $name stop with one send',
+    async (stopCase) => {
+      await mountTiles({ stop: stopCase.stop });
+      const sendTurn = stubAnswerStore({ count: 2 });
+
+      expect(tiles()).toHaveLength(2);
+      for (const [index, answer] of ANSWERS.entries()) {
+        const tile = tiles()[index]!;
+        await click({ node: within(tile).getByRole('radio', { name: answer }) });
+        await click({ node: within(tile).getByRole('button', { name: 'Answer' }) });
+      }
+      await settle();
+
+      expect(sendTurn).toHaveBeenCalledTimes(1);
+      ANSWERS.forEach((answer) =>
+        expect(sendTurn).toHaveBeenCalledWith(
+          expect.objectContaining({
+            agentId: BLOCKED_MOUNT_AGENT_ID,
+            content: expect.stringContaining(answer),
+          }),
+        ),
+      );
+      expect(useAppStore.getState().sessionOpenQuestions[BLOCKED_MOUNT_SESSION_ID] ?? []).toEqual(
+        [],
+      );
     },
   );
 
-  it('keeps the typed answer and the questions when storing the answers fails on a stop', async () => {
-    await mount({ stop: STOP_CASES[0]!.stop });
+  it('keeps the typed answer and the tiles when storing the answers fails on a stop', async () => {
+    await mountTiles({ stop: STOP_CASES[0]!.stop });
     stubStoryInvoke({
       db_select: [],
       db_execute: () => {
@@ -349,19 +323,19 @@ describe('the u33 stopped run questions scene', () => {
     act(() => {
       useAppStore.setState({ sendTurn, reportError });
     });
-    const block = clusters()[0]!;
 
-    await click({ node: within(block).getByRole('radio', { name: 'Batch them' }) });
-    await click({ node: within(block).getByRole('button', { name: 'Answer' }) });
-    await click({ node: within(block).getByRole('radio', { name: '500 rows' }) });
-    await click({ node: within(block).getByRole('button', { name: 'Answer' }) });
+    for (const [index, answer] of ANSWERS.entries()) {
+      const tile = tiles()[index]!;
+      await click({ node: within(tile).getByRole('radio', { name: answer }) });
+      await click({ node: within(tile).getByRole('button', { name: 'Answer' }) });
+    }
 
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't send your answers" }),
     );
     expect(sendTurn).not.toHaveBeenCalled();
-    expect(clusters()).toHaveLength(1);
-    within(clusters()[0]!).getByRole('radio', { name: '500 rows', checked: true });
+    expect(tiles()).toHaveLength(2);
+    within(tiles()[1]!).getByRole('radio', { name: '500 rows', checked: true });
   });
 });
 
@@ -411,7 +385,7 @@ describe('the open questions of a paused preset run', () => {
     await mountPreset({ status });
 
     expect(clusters()).toHaveLength(1);
-    within(clusters()[0]!).getByText('1 of 2');
+    expect(clusters()[0]!.querySelectorAll('[data-open-question-link]')).toHaveLength(2);
     expect(document.querySelector('[aria-label="Run state"] [data-tail]')).not.toBeNull();
   });
 });

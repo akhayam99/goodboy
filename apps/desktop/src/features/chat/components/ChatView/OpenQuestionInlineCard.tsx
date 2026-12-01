@@ -1,6 +1,5 @@
 import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { LiveQuestionCard } from '../../../context/components/QuestionsTab/LiveQuestionCard';
 import { AnsweredCard } from './AnsweredCard';
 
 type Props = {
@@ -20,7 +19,7 @@ export const OpenQuestionInlineCard = ({ question, sessionId }: Props) => {
   });
 
   if (question.status !== 'answered') {
-    return <LiveQuestionCard question={question} sessionId={sessionId} variant="compact" />;
+    return null;
   }
 
   return (

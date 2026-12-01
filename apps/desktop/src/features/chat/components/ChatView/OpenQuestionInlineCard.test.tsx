@@ -45,11 +45,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('OpenQuestionInlineCard', () => {
-  it('carries the data-oq-anchor on the open card', () => {
+  it('draws nothing for an open question, which is answered on the Overview tile', () => {
     const { container } = render(
       <OpenQuestionInlineCard question={baseQuestion} sessionId={'sess-1' as never} />,
     );
-    expect(container.querySelector('[data-oq-anchor="oq-1"]')).toBeTruthy();
+    expect(container.firstChild).toBeNull();
   });
 
   it('renders an answered question as a read-only record with the user answer', () => {

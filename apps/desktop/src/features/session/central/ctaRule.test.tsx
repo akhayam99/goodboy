@@ -90,6 +90,7 @@ const isActionButton = ({ button }: ButtonParams): boolean =>
   button.closest('[data-search-field]') === null &&
   button.closest('[data-board-project-head]') === null &&
   button.closest('[data-overview-ask]') === null &&
+  button.closest('[data-needs-you-question]') === null &&
   (button.hasAttribute('data-variant') || button.closest('[data-action-card]') !== null);
 
 const buttonsOf = ({ root }: RootParams): ReadonlyArray<HTMLElement> =>
@@ -130,7 +131,9 @@ describe('the CTA rule of the central column', () => {
       const { container } = show(params);
       const column = container.querySelector('[data-central-column]');
       const primaries = [...(column?.querySelectorAll('[data-variant="primary"]') ?? [])].filter(
-        (primary) => primary.closest('[data-overview-ask]') === null,
+        (primary) =>
+          primary.closest('[data-overview-ask]') === null &&
+          primary.closest('[data-needs-you-question]') === null,
       );
       const move = column?.querySelector('[data-overview-section="needs-you"] [data-move]');
       const firstNext = column?.querySelector('[data-overview-section="next"] [data-move]');

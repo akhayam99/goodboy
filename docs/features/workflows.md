@@ -95,7 +95,7 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 Put a light model on a scout and a strong one on the planner. A step follows its role by default, and **Pin a model** gives it its own provider, model and effort, with the same compact provider row as the model picker. Goodboy records what actually ran.
 
-### Asks you
+### Stops
 
 Choose how often a run stops for you:
 
@@ -154,7 +154,7 @@ Set what every new run starts with on the **Every run** tab of Workflows, betwee
 - **Edits** sets the mode new sessions start in.
 - **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
 - **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that is not discarded.
-- **When a run stops for you** holds **Stops for your OK**, one level for workflows and the Lead.
+- **When a run stops for you** holds **Stops**, one level for workflows and the Lead.
 - **Spending** holds the **Limit** with **Pause** or **Warn only**.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
