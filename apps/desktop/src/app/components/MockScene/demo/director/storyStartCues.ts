@@ -19,6 +19,7 @@ import { followAgent } from './followAgent';
 import { idleAgentTurn } from './idleAgentTurn';
 import { patchAutoView } from './patchAutoView';
 import { patchDelegationState } from './patchDelegationState';
+import { showOverview } from './showOverview';
 import { startAgentTurn } from './startAgentTurn';
 import { storyToolCues } from './storyToolCues';
 import { textCues } from './textCues';
@@ -169,6 +170,7 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
             [STORY_SESSION_ID]: [storyQuestionOf({ at })],
           },
         }));
+        showOverview({ store });
       },
     },
   ];

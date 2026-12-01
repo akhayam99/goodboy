@@ -15,6 +15,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { agentPlace, sessionPlace } from '../../../../../store/slices/navigation/place';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_COMMENT, STORY_PLAN, STORY_REVIEW } from '../../scenes/story/storyContent';
 import type { AgentId } from '@goodboy/types';
@@ -23,12 +24,15 @@ import { demoRuns } from './demoRunRegistry';
 import { storyPlanBodyOf } from '../../scenes/story/storyPlan';
 import {
   STORY_PLAN_ID,
+  STORY_PLANNER_ID,
   STORY_ROOT_ID,
   STORY_SESSION_ID,
   seedStoryWorld,
 } from '../../scenes/story/storyWorld';
 import { IMPLEMENTER_ID, TESTER_ID } from '../../scenes/u24/autoSceneSeed';
 import { applyStoryAnswer } from './applyStoryAnswer';
+import { APPROVAL_PREFIX } from './approvalPrefix';
+import { installPlanReview } from './installPlanReview';
 import { installStoryPlan } from './installStoryPlan';
 
 let store: StoryStore;
@@ -106,7 +110,7 @@ describe('approving the revised plan', () => {
     await store.getState().sendTurn({
       sessionId: STORY_SESSION_ID,
       agentId: STORY_ROOT_ID,
-      content: 'Approved plan v2.',
+      content: `${APPROVAL_PREFIX}2.`,
     });
   };
 
@@ -291,5 +295,79 @@ describe('approving the revised plan', () => {
     const events = store.getState().sessionEvents[STORY_SESSION_ID] ?? [];
     expect(events.some((event) => event.kind === 'pr_created')).toBe(false);
     expect(store.getState().sessionGithub[STORY_SESSION_ID]?.pr ?? null).toBeNull();
+  });
+});
+
+describe('reviewing the plan from Needs you', () => {
+  const openLead = (): void => {
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID }),
+    });
+  };
+
+  it('starts a direct entry on the session Overview with the plan held for approval', () => {
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
+    expect(store.getState().drawer).toBeNull();
+    expect(planOf()).toBeDefined();
+  });
+
+  it('opens the plan drawer when Review plan lands on the Lead', () => {
+    openLead();
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_ROOT_ID);
+    expect(store.getState().drawer).toMatchObject({
+      kind: 'artifact-document',
+      sessionId: STORY_SESSION_ID,
+      payload: { artifactId: STORY_PLAN_ID },
+    });
+  });
+
+  it('leaves the drawer closed on the Planner and on the Overview', () => {
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_PLANNER_ID }),
+    });
+    expect(store.getState().drawer).toBeNull();
+    store.getState().navigate({ to: sessionPlace({ sessionId: STORY_SESSION_ID }) });
+    expect(store.getState().drawer).toBeNull();
+  });
+
+  it('leaves the drawer closed when the Lead opens before the plan exists', () => {
+    store.setState({ sessionPlans: {} });
+    openLead();
+    expect(store.getState().drawer).toBeNull();
+  });
+
+  it('passes a drawer the caller asks for straight through', () => {
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID }),
+      drawer: { kind: 'browser', payload: null, sessionId: null },
+    });
+    expect(store.getState().drawer).toMatchObject({ kind: 'browser' });
+  });
+
+  it('keeps a tool drawer that is already open instead of replacing it with the plan', () => {
+    store.setState({
+      drawer: { kind: 'browser', payload: null, sessionId: null },
+      dockScope: undefined,
+    });
+    openLead();
+    expect(store.getState().drawer).toMatchObject({ kind: 'browser' });
+  });
+
+  it('wraps navigate once however many times the review is installed', () => {
+    const wrapped = store.getState().navigate;
+    installPlanReview({ store });
+    installPlanReview({ store });
+    expect(store.getState().navigate).toBe(wrapped);
+  });
+
+  it('does not open the plan again once it is approved', async () => {
+    await store.getState().sendTurn({
+      sessionId: STORY_SESSION_ID,
+      agentId: STORY_ROOT_ID,
+      content: `${APPROVAL_PREFIX}1.`,
+    });
+    store.getState().closeDrawer();
+    openLead();
+    expect(store.getState().drawer).toBeNull();
   });
 });

@@ -54,13 +54,16 @@ type QuestionParams = {
   readonly isChecked: boolean;
 };
 
-const questionOf = ({ isChecked }: QuestionParams): string => `
+const tileBodyOf = ({ isChecked }: QuestionParams): string => `
   <div data-oq-anchor>
     <button type="button" role="radio" aria-checked="${isChecked}" aria-label="${STORY_QUESTION.recommended}">${STORY_QUESTION.recommended}</button>
     <button type="button" role="radio" aria-checked="false" aria-label="Reject it with a 409">Reject it with a 409</button>
     <button type="button" data-demo-anchor="question-answer">Answer</button>
   </div>
 `;
+
+const questionOf = ({ isChecked }: QuestionParams): string =>
+  `<div data-needs-you-question="question-1">${tileBodyOf({ isChecked })}</div>`;
 
 type RunParams = {
   readonly settledIds: ReadonlyArray<string>;
@@ -144,6 +147,26 @@ describe('the direction chapter when the question is answered another way', () =
     expect(tried()).toEqual(['story-choose']);
     expect(lit()).toBe('story-answer');
     engine.dispose();
+  });
+});
+
+describe('the direction chapter points at the question tile only', () => {
+  it('stays dark on an answer box that is not the tile in Needs you', async () => {
+    await startSession();
+    document.body.innerHTML = tileBodyOf({ isChecked: false });
+    const { engine, lit, tried } = run({ settledIds: [] });
+    settle();
+    expect(lit()).toBeNull();
+    expect(tried()).toEqual([]);
+    engine.dispose();
+  });
+
+  it('asks for the answer on the tile in the words of the app', () => {
+    const choose = DIRECTION_HINTS.find((hint) => hint.id === 'story-choose');
+    const answer = DIRECTION_HINTS.find((hint) => hint.id === 'story-answer');
+    expect(choose?.instruction).toContain('**Needs you**');
+    expect(choose?.instruction).toContain('**Return the original credit**');
+    expect(answer?.instruction).toContain('**Answer**');
   });
 });
 

@@ -12,8 +12,9 @@ type StateParams = {
   readonly state: AppStore;
 };
 
-const OPTION = '[data-oq-anchor] button[role="radio"][aria-label="Return the original credit"]';
-const ANSWER = '[data-oq-anchor] [data-demo-anchor="question-answer"]';
+const TILE = '[data-needs-you-question]';
+const OPTION = `${TILE} button[role="radio"][aria-label="Return the original credit"]`;
+const ANSWER = `${TILE} [data-demo-anchor="question-answer"]`;
 
 const hasAnswered = ({ state }: StateParams): boolean =>
   (state.sessionAnsweredQuestions[STORY_SESSION_ID] ?? []).some(
@@ -32,7 +33,7 @@ export const DIRECTION_HINTS: ReadonlyArray<DemoHint> = [
     label: 'Choose retry behavior',
     copy: 'Pick the recommended answer',
     instruction:
-      'Select **Return the original credit** so a retry succeeds without another credit.',
+      'In **Needs you**, select **Return the original credit** so a retry succeeds without another credit.',
     result: 'Your answer is picked. The planner waits until you send it.',
     beat: 0,
     isDimmed: false,
@@ -50,7 +51,7 @@ export const DIRECTION_HINTS: ReadonlyArray<DemoHint> = [
     label: 'Answer the agent',
     copy: 'Send your answer',
     progressCopy: 'Codex is taking over',
-    instruction: 'Press **Answer** to let the planner continue with that decision.',
+    instruction: 'Press **Answer** on the question to let the planner continue with that decision.',
     progress: 'Claude hit its limit. Codex is carrying on with the same task and writing the plan.',
     result: 'Claude hit its limit, so Codex picked up the same task and wrote the plan.',
     beat: 0,

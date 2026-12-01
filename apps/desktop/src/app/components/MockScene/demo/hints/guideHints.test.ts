@@ -25,6 +25,7 @@ import {
   seedStoryWorld,
 } from '../../scenes/story/storyWorld';
 import { applyStoryAnswer } from '../director/applyStoryAnswer';
+import { APPROVAL_PREFIX } from '../director/approvalPrefix';
 import { createHintEngine } from '../director/createHintEngine';
 import type { DemoHintReport } from '../director/demoProtocol';
 import { installStoryPlan } from '../director/installStoryPlan';
@@ -60,6 +61,18 @@ afterEach(() => {
 
 const PLAN_ROW = '<button type="button" data-testid="plan-row-open">Plan</button>';
 const OTHER = '<button type="button" id="other">Other</button>';
+
+type MoveParams = {
+  readonly verb: string;
+};
+
+const moveOf = ({ verb }: MoveParams): string => `
+  <div data-needs-you-rows>
+    <div data-move="move-1">
+      <button type="button" data-move-verb="">${verb}</button>
+    </div>
+  </div>
+`;
 const DRAWER = `
   <div data-testid="plan-prose-comments">
     <p>${STORY_PLAN.replayParagraph} A replay test.</p>
@@ -140,6 +153,42 @@ const sendDraft = async (): Promise<void> => {
   vi.advanceTimersByTime(8000);
 };
 
+describe('opening the plan from Needs you', () => {
+  it('lights Review plan in Needs you and lets only that control through', () => {
+    document.body.innerHTML = moveOf({ verb: 'Review plan' }) + OTHER;
+    const { engine, lit, blocked } = run({ settledIds: [] });
+    settle();
+    expect(lit()).toBe('plan-open');
+    expect(visitorClick({ selector: '[data-move-verb]' })).toBe(false);
+    expect(visitorClick({ selector: '#other' })).toBe(true);
+    expect(blocked()).toEqual(['plan-open']);
+    engine.dispose();
+  });
+
+  it('stays dark while Needs you holds another move', () => {
+    document.body.innerHTML = moveOf({ verb: 'Open the Lead' });
+    const { engine, lit } = run({ settledIds: [] });
+    settle();
+    expect(lit()).toBeNull();
+    engine.dispose();
+  });
+
+  it('does not light the plan title on the run page before the plan is open', () => {
+    document.body.innerHTML = PLAN_ROW;
+    const { engine, lit } = run({ settledIds: [] });
+    settle();
+    expect(lit()).toBeNull();
+    engine.dispose();
+  });
+
+  it('asks for Review plan in the words of the app', () => {
+    const open = GUIDE_HINTS.find((hint) => hint.id === 'plan-open');
+    expect(open?.instruction).toBe(
+      'Press **Review plan** in **Needs you** to read what it will change.',
+    );
+  });
+});
+
 describe('closing the plan drawer in the middle of chapter 3', () => {
   it('points back at the plan row and lets the visitor open it again', () => {
     document.body.innerHTML = PLAN_ROW + OTHER;
@@ -149,6 +198,27 @@ describe('closing the plan drawer in the middle of chapter 3', () => {
     expect(visitorClick({ selector: '[data-testid="plan-row-open"]' })).toBe(false);
     expect(visitorClick({ selector: '#other' })).toBe(true);
     expect(blocked()).toEqual(['plan-mark']);
+    engine.dispose();
+  });
+
+  it('points at Review plan in Needs you when the visitor went up to the Overview', () => {
+    document.body.innerHTML = moveOf({ verb: 'Review plan' }) + OTHER;
+    const { engine, lit, blocked } = run({ settledIds: ['plan-open'] });
+    settle();
+    expect(lit()).toBe('plan-mark');
+    expect(visitorClick({ selector: '[data-move-verb]' })).toBe(false);
+    expect(visitorClick({ selector: '#other' })).toBe(true);
+    expect(blocked()).toEqual(['plan-mark']);
+    engine.dispose();
+  });
+
+  it('points at Review plan on later steps while a comment waits to be sent', async () => {
+    document.body.innerHTML = moveOf({ verb: 'Review plan' });
+    await addDraft();
+    const { engine, lit } = run({ settledIds: ['plan-open', 'plan-mark', 'plan-comment'] });
+    settle();
+    expect(lit()).toBe('plan-send');
+    expect(visitorClick({ selector: '[data-move-verb]' })).toBe(false);
     engine.dispose();
   });
 
@@ -202,7 +272,7 @@ describe('closing the plan drawer in the middle of chapter 3', () => {
     await store.getState().sendTurn({
       sessionId: STORY_SESSION_ID,
       agentId: STORY_ROOT_ID,
-      content: 'Approved plan v2.',
+      content: `${APPROVAL_PREFIX}2.`,
     });
     const { engine, lit } = run({
       settledIds: ['plan-open', 'plan-mark', 'plan-comment', 'plan-send'],
