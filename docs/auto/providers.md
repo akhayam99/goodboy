@@ -48,16 +48,10 @@ for a small step, Hard for a normal or large one. The Investigator and the CI
 debugger keep Top for a large step. A role pin still wins over every rung, so a
 Planner or Reviewer pinned to the top model keeps it.
 
-| Step                   | Claude      | Codex            | Gemini      | Cursor      |
-| ---------------------- | ----------- | ---------------- | ----------- | ----------- |
-| Planner normal, before | Opus High   | Astra High       | Neon High   | Opus High   |
-| Planner normal, after  | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
-| Reviewer large, before | Opus High   | Astra High       | Neon High   | Opus High   |
-| Reviewer large, after  | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
-
-Planner small, large and Reviewer small and normal do not move. Cursor without
-Max Mode already ran a Top step on Sonnet Very high, so its before column reads
-Sonnet Very high there.
+| Step           | Claude      | Codex            | Gemini      | Cursor      |
+| -------------- | ----------- | ---------------- | ----------- | ----------- |
+| Planner normal | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
+| Reviewer large | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
 
 ## Checking a pick
 
