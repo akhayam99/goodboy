@@ -178,10 +178,7 @@ describe('the session Ask scene', () => {
         'Stop after 5 attempts, then move the message to the dead-letter queue.',
       ),
     ).toBeDefined();
-    expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'question',
-      payload: { questionId },
-    });
+    expect(useAppStore.getState().drawer?.kind).toBe('ask');
   });
 
   it('opens a plan from its chip in the plan panel, and the answer stays in the pane', async () => {

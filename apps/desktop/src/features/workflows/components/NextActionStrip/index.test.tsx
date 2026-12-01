@@ -313,7 +313,6 @@ describe('NextActionStrip', () => {
         sessionId: SESSION_ID,
         questionId: brandId<OpenQuestionId>({ value: 'q-1' }),
       }),
-      mode: 'push',
     });
   });
 

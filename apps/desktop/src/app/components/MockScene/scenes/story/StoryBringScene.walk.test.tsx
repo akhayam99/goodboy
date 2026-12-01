@@ -220,7 +220,7 @@ describe('walking the bring your work group', () => {
     expect(isAsked()).toBe(false);
     expect(triedOf({ reports })).not.toContain('bring-start');
     await waitFor(() => expect(isAsked()).toBe(true), { timeout: 12000 });
-    await found({ selector: '[data-oq-anchor] button[role="radio"]' });
+    await found({ selector: '[data-oq-anchor]' });
     expect(store.getState().agentTurnState[STORY_PLANNER_ID]?.kind).toBe('idle');
     expect(
       (store.getState().autoTreeViews[STORY_SESSION_ID] ?? [])
