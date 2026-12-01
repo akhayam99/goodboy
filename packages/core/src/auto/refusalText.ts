@@ -4,13 +4,13 @@ import type { AutoRefusalCode } from './refusals';
 export const AUTO_REFUSAL_TEXT = {
   request_conflict:
     'That request id was already used with a different spec. Send the same spec again to repeat the call, or use a new id.',
-  depth_cap: 'Only the Auto agent of a conversation hands work over. An agent never delegates.',
+  depth_cap: 'Only the Lead of a conversation hands work over. An agent never delegates.',
   substep_cap: 'A substep never has its own. Answer it yourself.',
   empty_batch: 'The batch has no children.',
   budget: 'This conversation reached its limit. Ask the user to raise the limit.',
   already_yielded:
     'You already handed work over in this turn. End your turn now. The agents start when it is over.',
-  not_deciding: 'This is not a turn Auto is answering in right now.',
+  not_deciding: 'This is not a turn you are answering in right now.',
   tree_stopped: 'This conversation was stopped.',
   generation_changed: 'The work was restarted since this turn began.',
   not_owner: 'Another window runs this conversation. Try again in a moment.',
@@ -22,6 +22,8 @@ export const AUTO_REFUSAL_TEXT = {
   artifact_busy: 'That artifact, or the agent that made it, is already being worked on.',
   artifact_revising: 'That artifact is being rewritten. Wait for the new version.',
   artifact_unapproved: 'The user has not approved that plan yet.',
+  plan_input_missing:
+    'The user approved a plan, and a writer starts from it. Add the plan id to "artifacts" on that child.',
   role_mismatch: 'A revise goes to the role that made the artifact.',
   tree_busy: 'The conversation is busy right now. Try again.',
   spec_invalid: 'The spec is not valid.',

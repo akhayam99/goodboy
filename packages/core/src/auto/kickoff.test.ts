@@ -62,7 +62,7 @@ describe('the kickoff of a delegated child', () => {
   it('starts with the header that says who started the child and where a question goes', () => {
     const text = composeDelegationKickoff(base());
     expect(text.startsWith(AUTO_KICKOFF_HEADER)).toBe(true);
-    expect(AUTO_KICKOFF_HEADER).toContain('A question you ask goes to Auto first.');
+    expect(AUTO_KICKOFF_HEADER).toContain('A question you ask goes to the Lead first.');
   });
 
   it('puts the decisions of the brief before the task and writes nothing without them', () => {
@@ -183,6 +183,26 @@ describe('the kickoff of a delegated child', () => {
     expect(text).toContain('# Plan\n\n- step one');
   });
 
+  it('hands a scout report to the next agent whole, past the brief limit', () => {
+    const body = `# Findings\n\n${'The retry limit is read in payments-api. '.repeat(120)}`;
+    const text = composeDelegationKickoff(
+      base({
+        role: 'implementer',
+        inputs: [
+          {
+            artifactId: 'artifact-report-1',
+            kind: 'report',
+            title: 'Retry limit in payments-api',
+            revision: 1,
+            body,
+          },
+        ],
+      }),
+    );
+    expect(text).toContain('**Earlier report** Retry limit in payments-api (artifact-report-1');
+    expect(text).toContain(body);
+  });
+
   it('builds a revise request in the order the design fixes', () => {
     const text = composeDelegationKickoff(
       base({
@@ -204,7 +224,7 @@ describe('the kickoff of a delegated child', () => {
     const order = [
       'Revise the plan Plan for notify-relay, now at version 2, into version 3',
       '**The user wrote (verbatim)**\ndrop the second step\nkeep the rollout',
-      "**Auto's reading** remove step two only",
+      "**The Lead's reading** remove step two only",
       '**Rules** Write the full updated plan as one plan block, never a patch',
       '**Earlier changes, newest first**',
       '**Current version 2**\n# Plan v2',

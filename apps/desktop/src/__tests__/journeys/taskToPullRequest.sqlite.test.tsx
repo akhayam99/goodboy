@@ -17,7 +17,6 @@ import { brandedId } from '../../features/history/testing/brandedId';
 import { bindAgentRowsToSqlite, stubProviderRouting } from '../helpers/journeyHarness';
 import { ToastProvider } from '../../shared/components/Toast';
 import { resetWorktreeStatusCache } from '../../store/runtime/worktreeStatuses/cache';
-import { ArchivePrimary } from '../../features/session/components/SessionOverviewPane/ArchivePrimary';
 import { CentralColumn } from '../../features/session/components/SessionOverviewPane/CentralColumn';
 import { WorkTimeProvider } from '../../features/workTreeModel/WorkTimeProvider';
 import { SessionKickoff } from '../../features/session/components/SessionKickoff';
@@ -299,7 +298,7 @@ const mountOf = () => {
   return mount;
 };
 
-const REMOVE_NOTE = 'Delete local branch · 1.0 KB';
+const REMOVE_NOTE = 'Delete local branch';
 
 const nextCardOf = (view: RenderResult): HTMLElement | null =>
   view.container.querySelector<HTMLElement>('[data-central-column]');
@@ -320,7 +319,6 @@ const showNext = (view: RenderResult): string => {
   view.rerender(
     <ToastProvider>
       <WorkTimeProvider sessionId={session.id} workspaceId={session.workspaceId}>
-        <ArchivePrimary session={session} />
         <CentralColumn session={session} />
       </WorkTimeProvider>
     </ToastProvider>,
@@ -336,9 +334,6 @@ const showWaiting = (view: RenderResult): string => {
   }
   return showNext(view);
 };
-
-const isArchiveOffered = (view: RenderResult): boolean =>
-  within(view.container).queryByRole('button', { name: 'Archive session' }) !== null;
 
 const isGhPayload = (value: unknown): value is GhPayload =>
   typeof value === 'object' && value !== null && 'args' in value && Array.isArray(value.args);
@@ -419,8 +414,7 @@ describe('journey: from a task to a merged pull request', () => {
     expect(await linkRows()).toEqual([
       expect.objectContaining({ pr_number: 418, state: 'merged', merged_at: expect.any(Number) }),
     ]);
-    showNext(view);
-    expect(isArchiveOffered(view)).toBe(true);
+    expect(within(view.container).queryByRole('button', { name: 'Archive session' })).toBeNull();
   });
 
   it('offers to move HBL-412 to Done only after the merge, moves it on one click and takes it back with Undo', async () => {
@@ -472,10 +466,7 @@ describe('journey: from a task to a merged pull request', () => {
     await act(async () => {
       await useAppStore.getState().refreshSessionPr(sessionId, { force: true });
     });
-    await vi.waitFor(() => {
-      showNext(view);
-      expect(isArchiveOffered(view)).toBe(true);
-    });
+    await vi.waitFor(() => expect(showNext(view)).toContain('PR #418 · Merged'));
 
     expect(showNext(view)).not.toContain('Move HBL-412');
     expect(linearWrites).toEqual([]);

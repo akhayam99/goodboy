@@ -346,7 +346,7 @@ describe('pushing only after the attempt settled and still owns its tree', () =>
     expect(await attemptPublishOf(world)).toMatchObject({
       state: 'failed',
       isRetryable: true,
-      message: expect.stringContaining('Goodboy closed while it was pushing'),
+      message: expect.stringContaining('The app closed during the push'),
     });
   });
 });
@@ -368,7 +368,7 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
       isConfirmed: false,
     });
     expect(digestOf(world)).toContain(
-      'Waiting for you to confirm the force push of ak/ledger-export',
+      'Waiting for the user to confirm the force push of ak/ledger-export',
     );
   });
 

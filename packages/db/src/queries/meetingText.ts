@@ -105,7 +105,8 @@ export const readMeetingTranscript = async ({
      FROM meeting_segments s
      JOIN meeting_captures c ON c.id = s.capture_id
      WHERE c.meeting_id = ?
-     ORDER BY c.started_at, c.id, s.seq`,
+     ORDER BY c.started_at, c.id, s.start_ms, s.end_ms,
+              CASE s.channel WHEN 'mic' THEN 0 ELSE 1 END, s.seq`,
     [meetingId],
   );
   return rows.flatMap((row) => {

@@ -20,7 +20,8 @@ push at Ask. At When checks pass a plain push is never held.
 A plain push at Ask is written `awaiting_confirm`, not `pushing`, bound to its
 branch and checked commit, so the commits stay local. It lists as
 `push:<delegation>:<commit>` ("Waiting for you to confirm the push of <branch> at
-<sha>").
+<sha>"). The Lead reads the same line about the user ("Waiting for the user to
+confirm", "Not pushed: the user declined", the `reader` of `publishTextOf`).
 
 - **Push** runs the publish act `confirm` (keyed queue per worktree,
   `expectedState` guard), so two answers push once.

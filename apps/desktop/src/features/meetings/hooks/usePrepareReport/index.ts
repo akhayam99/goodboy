@@ -1,26 +1,19 @@
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { getCheapModel } from '@goodboy/core/providers';
 import { formatError } from '@goodboy/ui';
-import type { EffortLevel, MeetingId, MeetingTranscriptLine, ProviderId } from '@goodboy/types';
+import type { MeetingId, MeetingTranscriptLine, ProviderId } from '@goodboy/types';
 import type { PickedRoute } from '../../../../shared/components/RoutingPicker/PickedRoute';
 import { useAppStore } from '../../../../store';
-import { selectTaskModel } from '../../../../store/runtime/models/selectTaskModel';
 import { autoRoutableProviders } from '../../../providers/autoRoutableProviders';
 import { REPORT_COPY } from '../../report/reportCopy';
 import { REPORT_PROVIDERS } from '../../report/REPORT_PROVIDERS';
+import { reportSuggestionOf, type ReportRoute } from '../../report/reportSuggestionOf';
 import { reportWordsOf } from '../../report/reportWordsOf';
 
 type Params = {
   readonly meetingId: MeetingId;
   readonly lines: ReadonlyArray<MeetingTranscriptLine>;
 };
-
-export type ReportRoute = Readonly<{
-  provider: ProviderId;
-  model: string;
-  effort: EffortLevel;
-}>;
 
 type PickParams = {
   readonly route: PickedRoute | null;
@@ -38,23 +31,12 @@ export type PrepareReportView = Readonly<{
   prepare: () => Promise<void>;
 }>;
 
-const FALLBACK_EFFORT: EffortLevel = 'medium';
-
 export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportView => {
   const [pinned, setPinned] = useState<ReportRoute | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const prepareMeetingReport = useAppStore((state) => state.prepareMeetingReport);
-  const preferred = useAppStore(
-    useShallow((state) => {
-      const task = selectTaskModel({ state, task: 'summarizer' });
-      return {
-        provider: task.providerId,
-        model: task.model,
-        effort: task.effort ?? FALLBACK_EFFORT,
-      };
-    }),
-  );
+  const suggestion = useAppStore(useShallow((state) => reportSuggestionOf({ state })));
   const connectedProviders = useAppStore(
     useShallow((state) =>
       autoRoutableProviders({ providers: state.providers }).filter((provider) =>
@@ -62,9 +44,6 @@ export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportVie
       ),
     ),
   );
-  const suggestion: ReportRoute = REPORT_PROVIDERS.includes(preferred.provider)
-    ? preferred
-    : { provider: 'anthropic', model: getCheapModel('anthropic'), effort: FALLBACK_EFFORT };
   const effective = pinned ?? suggestion;
 
   const pick = ({ route }: PickParams): void => {

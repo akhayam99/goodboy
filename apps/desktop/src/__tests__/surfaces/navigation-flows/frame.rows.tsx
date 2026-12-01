@@ -19,8 +19,6 @@ import {
   openTerminalPage,
 } from './harness';
 
-const QUESTIONS_ROW = CRUMB_ROWS.find((row) => row.label === 'Questions');
-
 const doorOf = (name: string): HTMLElement => {
   const door = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${name}"]`,
@@ -163,7 +161,7 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
       await branchTab('pr')(ctx);
       await waitFor(() => expectOnGrid({ page: 'branch', isStudio: false }), WAIT);
       const tabs = [
-        { name: /^Comments/, page: 'branch' },
+        { name: /^Review/, page: 'branch' },
         { name: /^Changes/, page: 'branchChanges' },
         { name: /^Commits/, page: 'branch' },
         { name: /^Checks/, page: 'branch' },
@@ -181,16 +179,6 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
       await openCrumb(/^Runs/);
     },
     lands: landsOnSessionPage({ title: 'Runs' }),
-  },
-  {
-    name: 'frame: the Questions tab keeps the session head on the grid',
-    covers: ['navigate'],
-    open: async (ctx) => {
-      QUESTIONS_ROW?.beforeOpen?.(ctx);
-      await settle();
-      await openCrumb(/^Questions/);
-    },
-    lands: landsOnSessionPage({ title: 'Questions' }),
   },
   {
     name: 'frame: the Tasks page draws no band, its title alone on the column',
@@ -244,12 +232,12 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: the Monitoring page sits on the page header inset, Close last',
-    covers: ['palette:Monitoring'],
-    open: () => openPalette(/^Monitoring/, 'Monitoring'),
+    name: 'frame: the Ports page sits on the page header inset, Close last',
+    covers: ['palette:Ports'],
+    open: () => openPalette(/^Ports/, 'Ports'),
     lands: async () => {
-      await studio('Monitoring');
-      await heading('Monitoring');
+      await studio('Ports');
+      await heading('Ports');
       await waitFor(() => expectOnGrid({ page: 'monitoring', isStudio: true }), WAIT);
     },
   },

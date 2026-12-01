@@ -29,7 +29,7 @@ or ambiguous project falls back to the folder list.
 
 - A done mount has the code `mounted` (`AUTO_MOUNTED_CODE`): it is no refusal,
   adds no strike to the streak or line to the tail or rail, and the delivery lists
-  it under DONE BY GOODBOY.
+  it under DONE.
 - A project already added on another branch is not claimed as done: code
   `mount_elsewhere`, a row naming its branch and leaving the move to the user, and
   the tail "Not added: that project is already added on another branch".

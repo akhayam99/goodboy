@@ -97,12 +97,12 @@ describe('the u24 prpage frame scenes', () => {
     await screen.findByRole('tablist', { name: 'Branch pages' }, WAIT);
     await settle();
 
-    expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Commits', 'Runs', 'Comments']);
+    expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Review', 'Commits', 'Runs']);
     expect(
       within(screen.getByRole('tablist', { name: 'Branch pages' })).getByRole('tab', {
-        name: /^Comments/,
+        name: /^Review/,
       }).textContent,
-    ).toBe('Comments');
+    ).toBe('Review');
   });
 
   it('draws all six sections with Mark ready for review as the one primary of a draft', async () => {
@@ -113,10 +113,10 @@ describe('the u24 prpage frame scenes', () => {
     expect(sectionNames()).toEqual([
       'Conversation',
       'Changes',
-      'Commits',
+      'Review',
       'Checks',
+      'Commits',
       'Runs',
-      'Comments',
     ]);
     expect(chip().textContent).toBe('Draft');
     expect(document.querySelectorAll('[data-branch-primary]')).toHaveLength(1);

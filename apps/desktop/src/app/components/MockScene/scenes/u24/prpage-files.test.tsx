@@ -134,7 +134,7 @@ describe('the u24 prpage files scenes', () => {
     await screen.findAllByRole('article', { name: /^Draft from You/ }, WAIT);
     await settle();
 
-    expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Commits', 'Runs', 'Comments']);
+    expect(sectionNames()).toEqual(['Conversation', 'Changes', 'Review', 'Commits', 'Runs']);
     expect(screen.queryAllByRole('article', { name: /^On GitHub/ })).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /^Fix \d+ threads?$/ })).toBeNull();
   });
@@ -149,7 +149,7 @@ describe('the u24 prpage files scenes', () => {
   it('lists the notes and the GitHub threads together with the source switch, and no Resolved switch while nothing is resolved', async () => {
     renderScene({ name: 'branch-comments-both' });
 
-    const list = await screen.findByRole('navigation', { name: 'Comments' }, WAIT);
+    const list = await screen.findByRole('navigation', { name: 'Review' }, WAIT);
     expect(within(list).getAllByText('Draft').length).toBeGreaterThanOrEqual(1);
     expect(within(list).queryAllByText('On GitHub')).toHaveLength(0);
     expect(screen.getByRole('tab', { name: /^All/ })).toBeDefined();

@@ -3,6 +3,7 @@ import type { Agent, AgentId } from '@goodboy/types';
 import { delegationCardOf } from '../chat/delegationCardOf';
 import { delegationNodeOf } from '../chat/delegationNodeOf';
 import { delegationMountIdOf } from '../delegationMountIdOf';
+import { isAutoDelegationReplaced } from '../isAutoDelegationReplaced';
 import { taskTitleOf } from '../taskTitleOf';
 import type { LeadTreeAgentFact } from './leadTreeItemsOf';
 import type { LeadTreeDelegation } from './leadTreeOf';
@@ -19,6 +20,16 @@ export type LeadTreeFacts = Readonly<{
   agentsById: ReadonlyMap<string, LeadTreeAgentFact>;
 }>;
 
+type ReplacedParams = {
+  readonly delegation: AutoDelegation;
+  readonly delegations: ReadonlyArray<AutoDelegation>;
+};
+
+const isReplacedFailure = ({ delegation, delegations }: ReplacedParams): boolean =>
+  delegation.state === 'settled' &&
+  delegation.outcome !== 'completed' &&
+  isAutoDelegationReplaced({ delegation, delegations });
+
 export const leadTreeDelegationsOf = ({
   delegations,
   agents,
@@ -28,7 +39,9 @@ export const leadTreeDelegationsOf = ({
   const agentById = new Map(agents.map((agent) => [agent.id, agent]));
   const agentsById = new Map<string, LeadTreeAgentFact>();
   const facts = delegations
-    .filter((delegation) => !delegation.isAdopted)
+    .filter(
+      (delegation) => !delegation.isAdopted && !isReplacedFailure({ delegation, delegations }),
+    )
     .map((delegation): LeadTreeDelegation => {
       const agent = agentById.get(delegation.childAgentId);
       const card = delegationCardOf({ delegation, childAgent: agent ?? null });

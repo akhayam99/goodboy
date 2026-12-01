@@ -101,10 +101,10 @@ describe('the c04 worktree level scenes', () => {
     expect(stripNames()).toEqual([
       'Conversation',
       'Changes',
-      'Commits',
+      'Review',
       'Checks',
+      'Commits',
       'Runs',
-      'Comments',
     ]);
     expect(screen.getByRole('group', { name: 'Properties' })).toBeDefined();
     expect(screen.getByRole('region', { name: 'Merge status' }).textContent).toContain(
@@ -166,7 +166,7 @@ describe('the c04 worktree level scenes', () => {
 
   it('c04-worktree-comments and c04-worktree-checks select their entry', async () => {
     await mount('c04-worktree-comments');
-    const comments = stripTab({ name: /^Comments/ });
+    const comments = stripTab({ name: /^Review/ });
     expect(comments.getAttribute('aria-selected')).toBe('true');
     expect(comments.querySelector('[data-tab-count]')?.textContent).toBe('9');
     expect(screen.queryByRole('tablist', { name: 'Comment source' })).toBeNull();

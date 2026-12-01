@@ -53,7 +53,7 @@ const mount = async (): Promise<HTMLElement> => {
 };
 
 describe('the lead agent page scene', () => {
-  it('keeps the Agents rail on the left and lists what went in at the top of the transcript', async () => {
+  it('keeps the Agents rail on the left and lists what it was given at the top of the transcript', async () => {
     const container = await mount();
 
     const lead = container.querySelector<HTMLElement>('[data-session-lead]');
@@ -62,11 +62,13 @@ describe('the lead agent page scene', () => {
     }
     within(lead).getByRole('complementary', { name: 'Agents' });
     expect(container.querySelector('[data-session-aside]')?.childElementCount ?? 0).toBe(0);
-    const facts = screen.getByRole('region', { name: 'Why the Lead started it' });
+    const facts = screen.getByRole('region', { name: 'The task' });
     const given = within(facts).getByRole('list', { name: 'Given to the agent' });
-    expect(within(given).getAllByRole('listitem')).toHaveLength(4);
-    within(given).getByText(/your note, read at turn 4/);
-    within(given).getByText(/plan, version 2/);
+    expect(within(given).getAllByRole('listitem')).toHaveLength(2);
+    within(given).getByText('batch-redelivery.png');
+    within(given).getByText('Idempotent webhooks in payments-api');
+    expect(within(facts).queryByText(/Also cover the batch endpoint/)).toBeNull();
+    expect(within(facts).queryByText(/Use pnpm, never npm/)).toBeNull();
     expect(within(facts).queryByRole('list', { name: 'Images the Lead passed on' })).toBeNull();
   });
 });

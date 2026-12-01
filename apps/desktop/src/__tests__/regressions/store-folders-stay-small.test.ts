@@ -11,7 +11,7 @@ const ALLOWED: Readonly<Record<string, number>> = {
   'runtime/auto': 88,
   'slices/project-mounts': 69,
   'slices/resolve': 109,
-  'slices/turn': 101,
+  'slices/turn': 100,
   'slices/workflows': 98,
 };
 

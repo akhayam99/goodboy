@@ -93,7 +93,7 @@ describe('the u48 tool rail scenes', () => {
     expect(container()?.firstElementChild?.hasAttribute('data-drawer-card')).toBe(true);
     expect(container()?.lastElementChild?.contains(tools())).toBe(true);
     expect(screen.getByTestId('pane-toggle-monitoring').getAttribute('aria-pressed')).toBe('true');
-    screen.getByRole('region', { name: 'Monitoring' });
+    screen.getByRole('region', { name: 'Ports' });
   });
 
   it('u48-tool-rail-detail-monitor reads page, detail, Monitor, rail from left to right', async () => {

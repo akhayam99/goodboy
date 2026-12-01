@@ -28,14 +28,13 @@ const RAIL_ORDER = [
   'home',
   'board',
   'inbox',
-  'workflows',
   'chat',
   'calendar',
-  'connections',
+  'workflows',
   'impact',
+  'connections',
   'settings',
-  'report',
-  'signature',
+  'help',
 ] as const;
 
 beforeAll(async () => {
@@ -93,7 +92,7 @@ const itemsOf = (): ReadonlyArray<string> =>
 
 describe('the places rail replaces the sidebar column', () => {
   it.each(['r4-column-dark', 'r4-column-light'] as const)(
-    '%s draws New, the seven places, Settings, Report and the mark in one 64px rail, with no column, no list and no fold toggle',
+    '%s draws New, the places in three groups, Settings and Help in one 64px rail, with no column, no list and no fold toggle',
     async (name) => {
       await mount({ name });
 

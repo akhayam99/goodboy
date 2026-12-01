@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDeliveryParts, buildDeliveryText } from './delivery';
-import { deliverySentOf } from './deliverySentOf';
-import { leadDeliveryDeltaOf } from './leadDeliveryDeltaOf';
+import { leadExchangesBlockOf } from './leadExchangesBlockOf';
 import { EMPTY_USER_FACTS } from './outboxPayload';
 
 const input = {
@@ -25,31 +24,68 @@ describe('the parts of a delivery', () => {
     );
   });
 
-  it('keep only the new message when the tree did not change since the last delivery', () => {
-    const sent = deliverySentOf({ parts: buildDeliveryParts(input) });
-    const next = buildDeliveryParts({
+  it('carry the whole state every time, whatever was sent before', () => {
+    const text = buildDeliveryText({
       ...input,
-      ledgerBlock: 'Artifacts in this tree, as of 2026-11-26T10:03:00.000Z.\nNone yet.',
       rows: [
         { id: 'outbox-2', payload: { kind: 'user', text: 'and docs', facts: EMPTY_USER_FACTS } },
       ],
     });
 
-    const text = leadDeliveryDeltaOf({ parts: next, sent });
-
     expect(text).toContain('and docs');
-    expect(text).not.toContain('Artifacts in this tree');
-    expect(text).not.toContain('MOUNTS:');
-    expect(text).not.toContain('STATE OF THIS CONVERSATION');
+    expect(text).toContain('Artifacts in this tree');
+    expect(text).toContain('MOUNTS:');
+    expect(text).toContain('STATE OF THIS CONVERSATION');
+    expect(text).toContain('Spent 0.40 USD.');
   });
 
-  it('carry the budget line again once the spend moved', () => {
-    const sent = deliverySentOf({ parts: buildDeliveryParts(input) });
-    const next = buildDeliveryParts({
-      ...input,
-      budgetLine: 'Budget for this conversation: 5.00 USD. Spent 0.95 USD.',
+  it('put the exchanges after the state and before the news', () => {
+    const exchangesBlock = leadExchangesBlockOf({
+      exchanges: [{ user: 'add the export to ledger-core', reply: 'Scout reads ledger-core.' }],
     });
 
-    expect(leadDeliveryDeltaOf({ parts: next, sent })).toContain('Spent 0.95 USD.');
+    const text = buildDeliveryText({ ...input, exchangesBlock });
+
+    expect(text.indexOf('STATE OF THIS CONVERSATION')).toBeLessThan(
+      text.indexOf('EARLIER IN THIS CONVERSATION'),
+    );
+    expect(text.indexOf('EARLIER IN THIS CONVERSATION')).toBeLessThan(
+      text.indexOf('MESSAGES FROM THE USER'),
+    );
+  });
+});
+
+describe('the last exchanges of the Lead', () => {
+  it('keep the last three, oldest first, with the answer of the Lead', () => {
+    const block = leadExchangesBlockOf({
+      exchanges: ['one', 'two', 'three', 'four'].map((word) => ({
+        user: `question ${word}`,
+        reply: `answer ${word}`,
+      })),
+    });
+
+    expect(block).not.toContain('question one');
+    expect(block.indexOf('question two')).toBeLessThan(block.indexOf('question four'));
+    expect(block).toContain('You answered:\nanswer three');
+  });
+
+  it('leave the blocks of the Lead out and cut a long text', () => {
+    const block = leadExchangesBlockOf({
+      exchanges: [
+        {
+          user: 'x'.repeat(5_000),
+          reply: 'Scout reads it.<<auto>>{"action":"delegate"}<</auto>>',
+        },
+      ],
+    });
+
+    expect(block).toContain('Scout reads it.');
+    expect(block).not.toContain('<<auto>>');
+    expect(block).not.toContain('delegate');
+    expect(block.length).toBeLessThan(2_000);
+  });
+
+  it('are empty with no exchange', () => {
+    expect(leadExchangesBlockOf({ exchanges: [] })).toBe('');
   });
 });

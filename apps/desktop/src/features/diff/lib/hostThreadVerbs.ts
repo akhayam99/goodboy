@@ -4,7 +4,7 @@ import { postReplyWhenNothingWaits } from '../../resolve/replyDelivery';
 import { launchRowsOf } from '../../resolve/reviewRows';
 import { hostThreadIdOf } from './threadIds';
 
-const NOT_IN_COMMENTS = 'This comment is no longer in Comments';
+const NOT_IN_COMMENTS = 'This comment is no longer in Review';
 
 type Params = {
   readonly getState: () => AppStore;

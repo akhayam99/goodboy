@@ -4,16 +4,18 @@ Find any session, message, plan or action, and reach it from the keyboard. The p
 
 ### Places rail
 
-Move between Board, Tasks, Workflows, Chat, Calendar, Connect and Impact from the places rail on the left.
+Move between your places from the rail on the left, in three groups: every day, reference and set up. Hover a place to read what it is for.
 
 #### The rail
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
-- **Board**, **Tasks**, **Workflows**, **Chat**, **Connect** and **Impact** follow. **Connect** opens **Connections**. **Impact** is quieter and last.
+- Every day: **Home**, **Board**, **Tasks**, **Chat** and **Calendar**. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
+- After a space, the places you open when you set up or check: **Workflows** and **Impact**. They are quieter.
+- At the foot, after another space, sit **Accounts**, **Settings** and **Help**. With an update waiting, an **Update** mark sits above **Help**.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
-- At the foot sit **Settings**, then **Report**, then the **Goodboy** mark. With an update waiting, the mark becomes an **Update** mark.
+- **Help**, the Goodboy dog, opens a small menu: **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog says there are unread release notes.
 
-The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Monitoring** opens from the Go menu or **⌘K**.
+The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Each place has a number on hover, **⌃1** to **⌃9** in rail order.
 
 #### Find a session
 
@@ -24,7 +26,7 @@ Open **Sessions** in the top bar, or press **⌘B**, to find a session by title 
 A session opens on its Overview, with its title, **New** and **⋯** above the page tabs. The tabs are **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**. Runs, Artifacts and Questions carry counts.
 
 - The **Context** tab holds a **Projects** card that folds each folder and branch, and a **Linked** card with the work linked to it.
-- Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Commits**, **Checks**, **Work** and **Comments**.
+- Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**.
 - The **⋯** holds **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
 
 A branch, an artifact or a run keeps the head and shows crumbs such as **Overview › Artifacts › Plan** in place of the tabs. Each crumb is a link, and **Esc** goes one crumb up.
@@ -35,7 +37,7 @@ A branch, an artifact or a run keeps the head and shows crumbs such as **Overvie
 
 #### Tools rail
 
-The tools rail sits at the right edge of every page: **Terminal**, **Browser**, **Scripts**, **Ask** and **Monitor**, each named with its shortcut on hover. A click opens the tool to its left. Tools stay open as you move between pages, and each session keeps its own.
+The tools rail sits at the right edge of every page: **Terminal**, **Browser**, **Scripts**, **Ask** and **Ports**, each named with its shortcut on hover. A click opens the tool to its left. Tools stay open as you move between pages, and each session keeps its own.
 
 - **Open full page** in a tool's header makes it a page, and **Dock**, last in the page's first row, puts it back.
 - Open more tools and they share the space, up to four in two columns of two, each in its own card.
@@ -96,7 +98,7 @@ Right click a session, agent, run, artifact, pull request, file or message to se
 
 ## Under the hood
 
-- **Places rail**: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders New, the places and the foot. `apps/desktop/src/shared/navigation/destinations.ts` owns their order, Connect's full name and Monitoring's menu home. `apps/desktop/src/shared/navigation/railPlaceOf.ts` keeps Board current for an open session.
+- **Places rail**: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders New, the places and the foot. `apps/desktop/src/shared/navigation/destinations.ts` owns their order, their full names and Ports' menu home. `apps/desktop/src/shared/navigation/railPlaceOf.ts` keeps Board current for an open session.
 - **Places rail signals**: `apps/desktop/src/app/components/ShellLeft/railMarkOf.ts` selects Board's count and Tasks' dot from `apps/desktop/src/app/components/ShellLeft/useDoorSignals/index.ts`. New's draft mark is derived in `apps/desktop/src/app/components/ShellLeft/index.tsx`.
 - **Places rail size**: `apps/desktop/src/App.tsx` supplies the rail to `packages/ui/src/components/AppShell.tsx` without a fold or resize control. `packages/ui/src/components/ShellRail/useShellRailForm/index.ts`, `packages/ui/src/components/ShellRail/shellRailGeometry.ts` and `packages/ui/src/components/ShellRail/ShellRailItem.tsx` own the width breakpoint, words and tooltips.
 

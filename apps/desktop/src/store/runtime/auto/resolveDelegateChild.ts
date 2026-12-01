@@ -217,7 +217,7 @@ const reviseTargetOf = async ({
       slot,
       code: 'artifact_unknown',
       message:
-        '"revises" names an artifact that is not in this conversation. Use an artifact id Goodboy gave you, or drop "revises".',
+        '"revises" names an artifact that is not in this conversation. Use an artifact id from your artifacts list, or drop "revises".',
     });
   }
   const role = parseAutoDelegationRole({ role: registered.ownerRole });
@@ -256,7 +256,7 @@ const reviseTargetOf = async ({
       slot,
       code: 'spec_invalid',
       message:
-        '"changeFrom" names a message that is not in this conversation. Use a message id Goodboy gave you, or drop "changeFrom".',
+        '"changeFrom" names a message that is not in this conversation. Use a message id from your recent exchanges, or drop "changeFrom".',
     });
   }
   const history = (await listArtifactRevisions({ db: ctx.db, artifactId }))
@@ -348,17 +348,19 @@ export const resolveDelegateChild = async ({
   ctx,
   grant,
   tree,
-  child,
+  child: given,
   slot,
   mounts,
   retry = null,
   continueWith = null,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
-  const revise = child.revises === null ? null : await reviseTargetOf({ ctx, tree, child, slot });
+  const revise =
+    given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
   if (revise !== null && isResolved(revise)) {
     return revise;
   }
-  const role = revise === null ? child.role : revise.role;
+  const role = revise === null ? given.role : revise.role;
+  const child = role === 'scout' || given.facts.length === 0 ? given : { ...given, facts: [] };
   if (role === null) {
     return refuse({
       slot,
@@ -371,7 +373,7 @@ export const resolveDelegateChild = async ({
       slot,
       code: 'spec_invalid',
       message:
-        'a History rewriter only runs from the History flow of the branch, in a copy that flow prepares, so Auto cannot start one. Nothing was started. Use an implementer with "publish":{"mode":"force"} for the rewrite: it rewrites the commits on the branch, Goodboy checks the tree, keeps a backup and asks the user to confirm the force push. Goodboy does not check each rewritten commit.',
+        'a History rewriter only runs from the History flow of the branch, in a copy that flow prepares, so you cannot start one. Nothing was started. Use an implementer with "publish":{"mode":"force"} for the rewrite: it rewrites the commits on the branch, the tree is checked, a backup is kept and the user is asked to confirm the force push. Each rewritten commit is not checked.',
     });
   }
   const parent =
@@ -408,18 +410,11 @@ export const resolveDelegateChild = async ({
     child.forQuestion === null || parent === null
       ? null
       : { parentDelegationId: parent.id, questionId: child.forQuestion };
-  if (child.facts.length > 0 && role !== 'scout') {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `"facts" is for a scout: Goodboy reads the branch facts into a scout's brief. Drop "facts" from this ${role} child, or send it to a scout. Nothing was started`,
-    });
-  }
   if (child.publish !== null && (!isAutoWriterRole({ role }) || role === 'scribe')) {
     return refuse({
       slot,
       code: 'spec_invalid',
-      message: `"publish" is for an implementer or a CI fixer: they commit work that Goodboy can push. Drop "publish" from this ${role} child, or send it to an implementer. Nothing was started`,
+      message: `"publish" is for an implementer or a CI fixer: they commit work that can be pushed. Drop "publish" from this ${role} child, or send it to an implementer. Nothing was started`,
     });
   }
   const fit = narrowerFitOf({ role, child, revise, retry, continueWith });
@@ -570,6 +565,7 @@ export const resolveDelegateChild = async ({
             roleReason: retry.request['roleReason'],
           }),
         ...(child.shouldConfirm && { confirm: true }),
+        ...(child.isSolo && { solo: true }),
         doneWhen: child.doneWhen,
         expected: child.expected,
         kickoff,

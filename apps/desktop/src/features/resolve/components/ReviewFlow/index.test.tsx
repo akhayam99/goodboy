@@ -123,7 +123,7 @@ const firstOf = ({ items }: FirstParams): HTMLElement => {
   return first;
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const row = (name: RegExp): HTMLElement =>
   Array.from(list().querySelectorAll<HTMLElement>('button[data-thread-id]')).find((candidate) =>

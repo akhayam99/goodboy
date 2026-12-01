@@ -60,7 +60,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   spend: {
     id: 'spend',
-    title: 'Spend',
+    title: NAMES.spend,
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 4 },
@@ -138,14 +138,14 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
 export const DEFAULT_HOME_LAYOUT: ReadonlyArray<HomeWidgetId> = [
   'sessionsToFinish',
   'needsYou',
-  'runningNow',
-  'providerLimits',
-  'spend',
   'tasksInbox',
 ];
 
 export const ALL_HOME_WIDGETS: ReadonlyArray<HomeWidgetId> = [
   ...DEFAULT_HOME_LAYOUT,
+  'runningNow',
+  'providerLimits',
+  'spend',
   'mergedThisWeek',
   'longRunning',
   'workflowRules',

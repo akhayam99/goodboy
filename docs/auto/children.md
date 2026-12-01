@@ -85,29 +85,28 @@ stays. **Retry** after the child left reloads the trees, sends nothing and says
 
 ## What the agents reported
 
-Each child result Auto read for a turn is a card right after that turn's **What
-the Lead was told** row and before Auto's reply (`AutoDeliveryResults`,
-`AutoResultCards`, no coloured side border). The header holds the role glyph,
-the name, the model with its provider and **Open**. The body reads in the order of
-[turns.md](../turns.md):
+One result has one place: its row on the turn card (`AutoDelegationLines`,
+`AutoChildCard`). The row holds the role glyph, the name, the state word and the
+clock, and under it the outcome line, which is the state word's sentence: the
+child's `<<outcome>>` line or the one `outcomeLineOf` computes. Red checks or a
+failed push override the model line, because `deliveredResultsOf` computes it
+once with `delegationResultOf` and the row only draws it. The whole row opens
+the child. Under it sit the artifacts the child delivered
+(`delegationArtifactsOf`, `AutoArtifactRow`), none while a plan waits for
+approval, because its ask is on the line.
 
-1. One outcome line, which is the state word: the child's `<<outcome>>` line or
-   the one `outcomeLineOf` computes. Red checks or a failed push override the
-   model line, because `deliveredResultsOf` computes it once with
-   `delegationResultOf` and the card only draws it.
-2. The artifact rows, the same as on the delegation lines. Then the agent's prose
-   sits behind a closed **Earlier in this reply, N lines** (`ReadingNotes`,
-   `summaryNotesOf`).
-3. With no artifact, the report in `ClampedProse`, three lines then **Show
-   more**. A failed, stopped or timed out child shows only the outcome line.
+There is no second card for the same result and no row for the text Auto built
+for its own agent: the `auto_delivery` item still marks the start of a turn but
+draws nothing. The prose of a child is read on its own page.
 
-A plan that waits for approval has no row on the card; its ask is on the line.
+An accepted `results` row keeps the root run that read it
+(`accepted_run_id`), read as `deliveredResults`, which also feeds the agent
+groups (`autoGroupOf`) and the artifact rows.
 
-The cards read data, never Auto's prose. An accepted `results` row keeps the
-root run that read it (`accepted_run_id`), read as `deliveredResults`, and each
-delivery row (the `auto_delivery` item keeps its event's `runId`) draws only
-the results of its own run. A result whose delivery row is not in the transcript
-is not drawn, never moved to the end, so a late result stays with its turn.
+The Lead's own line under a card is plain text at the card's left edge: no
+outcome heading and no **Show more** on a short line (`LeadVoiceContext`,
+`AssistantText`). The card, its title row, its replies and that line share one
+left edge, the row's own padding.
 
 ## The child page
 
@@ -141,20 +140,25 @@ delegation's `settledAt`, so a later plain turn reads below an older Failed.
 ## Why an agent exists
 
 `AutoChildBrief` (`apps/desktop/src/features/auto/child/AutoChildBrief.tsx`,
-inserted by `useAutoChildChat`) tops the transcript. Every line comes from the
-stored delegation through `delegationCardOf`: Why the Lead chose the role
-(`reason`), Why not the role fit when stored ([roles.md](roles.md#role-fit)),
-Done when (`doneWhen`), Went in, the routing, and Attempt n when the `retryOf`
-chain is longer than one (`delegationAttemptsOf`). It is a pure function of that
-agent's rows, so a late result for another agent does not repaint it. The brief
-is the first message, the full brief opens from the crumb (`AgentBriefCrumb`)
-and there is no side panel for the record.
+inserted by `useAutoChildChat`) tops the transcript with four lines, all from the
+stored delegation through `delegationCardOf`: the task (`task`, and Done when
+from `doneWhen`), the model line with its step word, what it was given, and
+**Candidates it weighed**, a fold closed by default and the one place for
+routing detail (`RoutingWhy`). The state and the result sit at the end of the
+page (`AutoChildEnd`). The Lead's own reasons for the role or the model, the
+stored notes, a delegation id, the number of attempts and the raw delivery
+never show. It is a pure function of that agent's rows, so a late result for
+another agent does not repaint it. The brief is the first message, the full
+brief opens from the crumb (`AgentBriefCrumb`) and there is no side panel for
+the record.
 
-### Went in
+### Given
 
-Went in (`AutoChildWentIn`) lists the launch snapshot as given to the agent,
-never as read by it: one line per note (with the turn the Lead read it at),
-image, artifact (with its version) and guidance.
+Given (`AutoChildGiven`) lists the launch snapshot as given to the agent, never
+as read by it: one line per image and artifact (with its version). A note or
+the run guidance stored in a snapshot is dropped when the snapshot is read
+(`launchSnapshotOf`), so an agent started before this still shows only what it
+was given.
 
 - `startAttempt` writes `auto_attempts.launch_snapshot` once, in the
   transaction that inserts the attempt. A snapshot that cannot be written fails
@@ -165,11 +169,10 @@ image, artifact (with its version) and guidance.
   (`kickoffGuidanceOf`) and the routing.
 - Nothing rewrites it. A retry is a new delegation with its own snapshot; a
   resume after a question writes none.
-- `childWentInOf` (`features/auto/child/childWentInOf.ts`) reads the latest
+- `childGivenOf` (`features/auto/child/childGivenOf.ts`) reads the latest
   delegation's snapshot (`launchSnapshots` in the view, `launchSnapshotOf`). An
-  empty one reads "Nothing was given to the agent." A null one is a state, not
-  an error: no Went in line, nothing recomputed, and the brief's images show as
-  chips instead.
+  empty one draws no Given line. A null one is a state, not an error: no Given
+  line, nothing recomputed, and the brief's images show as chips instead.
 
 ## Talking to a child
 

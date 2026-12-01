@@ -195,18 +195,18 @@ describe('c07 Auto scenes', () => {
   it('c07-auto-child opens the Implementer on its page with its why, its tail and one box', async () => {
     mount({ id: 'c07-auto-child' });
 
+    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
+    expect(screen.queryByText(/^Why the Lead chose/)).toBeNull();
     expect(
-      await screen.findByText(/^Why the Lead chose Implementer:/, undefined, WAIT),
-    ).toBeDefined();
-    expect(
-      screen.getByText('The Lead started this agent and reads your messages to it.'),
-    ).toBeDefined();
+      screen.queryByText('The Lead started this agent and reads your messages to it.'),
+    ).toBeNull();
     expect(screen.getByPlaceholderText('Message Implementer')).toBeDefined();
     expect(screen.queryByPlaceholderText('Message Lead')).toBeNull();
     expect(
       sessionHead().querySelector('[data-slot="pane-title-row"] [data-session-back]'),
-    ).not.toBeNull();
-    screen.getByRole('button', { name: /^Back to Why does the ledger retry post a second credit/ });
+    ).toBeNull();
+    expect(sessionHead().querySelector('[data-session-crumbs] [data-session-back]')).not.toBeNull();
+    screen.getByRole('button', { name: 'Back to Board' });
     expect(crumbLabels().at(-2)).toMatch(/^Why does the ledger retry post a second credit/);
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
     expect(screen.queryByText('Implementer · Implementer')).toBeNull();

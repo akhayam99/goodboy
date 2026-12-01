@@ -4,7 +4,6 @@ import type { AgentTurnSpan } from '@goodboy/types';
 import { AGENT_KIND_DEFAULTS, kindWritesFiles } from '../../../features/session/agent-kind';
 import { isQueryBridgeServing } from '../../../features/integrations/queryBridge';
 import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf';
-import { leadCandidatesBlock } from '../../runtime/auto/childRouting/leadCandidatesBlock';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { buildProfileGuard, explainMoreTopicsFor } from './profileGuard';
 import { isQuestionDelegate } from '../../../features/context/questionDelegate';
@@ -25,11 +24,10 @@ import { selectWritableMounts } from '../project-mounts/selectors';
 import { isTurnWritableMount } from './turnWritableRoots';
 import { createResolveCandidateWriter } from './createResolveCandidateWriter';
 import { readFolderPurposes } from './readFolderPurposes';
-import { collectTouchedMounts, isTurnShared } from './collectTouchedMounts';
+import { isTurnShared } from './isTurnShared';
+import { touchedMountIds } from './touchedMountIds';
 import { beginTurnFileSets, recordTurnFileSets } from './turnFileSets';
 import { composeAgentHandoff } from './composeAgentHandoff';
-import { resumeSessionIdOf } from './leadDelivery/resumeSessionIdOf';
-import { snapshotMountChanges } from './snapshotMountChanges';
 import type { GetFn, SetFn, TurnLease, TurnProgress, WithInput } from './types';
 import { projectById } from '../projects/projectIndex';
 import { accountIdOf } from '../providers/accountIdOf';
@@ -149,9 +147,11 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     },
   });
   const resumeSessionId =
-    ctx.leadTurn?.mode === 'fresh'
-      ? undefined
-      : resumeSessionIdOf({ origin, agent: agentRowEarly, provider });
+    earlyAgentKind !== 'auto' &&
+    origin !== 'mount-continuation' &&
+    agentRowEarly?.providerSessionProviderId === provider
+      ? agentRowEarly.providerSessionId
+      : undefined;
 
   const preferredLanguage = await loadPreferredLanguage({ get, workspaceId: session.workspaceId });
   const anchorText = get().sessionLanguageAnchor[sessionId] ?? '';
@@ -176,12 +176,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
 
   const kindSystemPrompt =
     earlyAgentKind === 'auto'
-      ? await autoSystemPromptOf({
-          sessionId,
-          agentId: activeAgentId,
-          languageAnchor: languageAnchor.text,
-          preferredLanguage,
-        })
+      ? await autoSystemPromptOf({ sessionId, agentId: activeAgentId })
       : AGENT_KIND_DEFAULTS[earlyAgentKind].systemPrompt;
 
   const scopeMounts =
@@ -268,15 +263,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     roleInstructions: kindSystemPrompt ?? '',
   });
   const fullSystemPrompt = renderedHandoff.system;
-  const candidatesBlock =
-    earlyAgentKind === 'auto' && ctx.leadTurn === null
-      ? await leadCandidatesBlock({ state: get(), sessionId, nowMs: Date.now() })
-      : null;
-  const handoffPrompt =
-    candidatesBlock === null
-      ? renderedHandoff.message
-      : `${renderedHandoff.message}\n\n${candidatesBlock}`;
-  resolvedPrompt = ctx.leadTurn?.prompt ?? handoffPrompt;
+  resolvedPrompt = renderedHandoff.message;
 
   if (isHandoffTurn) {
     try {
@@ -346,20 +333,11 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     startedAt: now(),
   };
   const turnMounts = scopeMounts.filter(isTurnWritableMount);
-  const mountChangesBefore = snapshotMountChanges({
-    mounts: turnMounts,
-    projects: get().projects,
-  });
   const touchedMountsForTurn = () =>
-    collectTouchedMounts({
-      get,
-      sessionId,
-      agentId: activeAgentId,
+    touchedMountIds({
       mounts: turnMounts,
       workingDir,
       editedPaths: Array.from(progress.editedPathsThisTurn),
-      before: mountChangesBefore,
-      startedAt: turnSpanBase.startedAt,
     });
   const turnFilesBefore = beginTurnFileSets({ mounts: turnMounts });
   const recordTurnFiles = () =>

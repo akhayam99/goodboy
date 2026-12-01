@@ -127,8 +127,14 @@ describe('what an agent has spent', () => {
       ownUsd: 0.75,
       runUsd: LEAD_AND_SCOUT_USD,
       hasHelpers: true,
+      isForRequest: false,
     });
-    expect(scout.result.current).toEqual({ ownUsd: 0.125, runUsd: 0.125, hasHelpers: false });
+    expect(scout.result.current).toEqual({
+      ownUsd: 0.125,
+      runUsd: 0.125,
+      hasHelpers: false,
+      isForRequest: false,
+    });
   });
 
   it('reads the same in the transcript footer, without the summarizer cost', () => {
@@ -168,8 +174,8 @@ describe('what an agent has spent', () => {
     );
     const header = renderHook(() => useAgentSpend({ sessionId: SESSION, agentId: LEAD }));
 
-    const rows = tree.result.current.items.flatMap((item) =>
-      item.kind === 'agent' ? [[item.agentId, item.spendUsd]] : [],
+    const rows = (tree.result.current.tree?.rows ?? []).flatMap((row) =>
+      row.kind === 'agent' ? [[row.agentId, row.ownSpendUsd]] : [],
     );
     expect(rows).toEqual([
       [SCOUT, 0.125],

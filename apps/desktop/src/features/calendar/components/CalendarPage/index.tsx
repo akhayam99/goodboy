@@ -10,6 +10,8 @@ import { openDestination } from '../../../../shared/navigation/openDestination';
 import { openMeetingsPage } from '../../../meetings/openMeetingsPage';
 import { useDueReminders } from '../../reminders/ReminderNeedsYouCards/useDueReminders';
 import { NAMES } from '../../../../shared/utils/names';
+import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../../settings/openPlaceChapter';
 import { calendarFactsOf } from '../../calendarFactsOf';
 import { calendarRowsOf } from '../../calendarRowsOf';
 import type { StepDirection } from '../../calendarStepOf';
@@ -112,6 +114,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
       page="calendar"
       scroll="self"
       title={NAMES.calendar}
+      description={<PlaceMeaning place="calendar" onOpenGuide={openPlaceChapter} />}
       meta={calendarFactsOf({ rows, now })}
       toolbar={
         <CalendarToolbar

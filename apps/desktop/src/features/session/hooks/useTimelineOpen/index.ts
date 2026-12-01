@@ -51,8 +51,8 @@ const EVENT_TARGET: Record<SessionEventKind, EventTarget | null> = {
   session_archived: null,
   session_restored: null,
   write_destination_changed: { lens: 'files', label: 'Open in Changes' },
-  question_dismissed: { lens: 'questions', label: NAMES.openInQuestions },
-  question_restored: { lens: 'questions', label: NAMES.openInQuestions },
+  question_dismissed: { lens: 'activity', label: NAMES.openActivity },
+  question_restored: { lens: 'activity', label: NAMES.openActivity },
   history_rewritten: { lens: 'branch', label: 'Open commits' },
   history_pushed: { lens: 'branch', label: 'Open commits' },
   history_stopped: { lens: 'branch', label: 'Open commits' },
@@ -280,8 +280,8 @@ export const useTimelineOpen = ({
         };
       }
       return {
-        label: NAMES.openInQuestions,
-        open: () => store.navigate({ to: sessionPlace({ sessionId, lens: 'questions' }) }),
+        label: 'Open overview',
+        open: () => store.navigate({ to: sessionPlace({ sessionId }) }),
       };
     },
     [sessionId, showToast],

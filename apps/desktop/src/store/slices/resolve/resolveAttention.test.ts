@@ -172,7 +172,7 @@ describe('resolveAttentionNotices', () => {
     expect(notices[0]).toMatchObject({
       severity: 'error',
       title: "2 comments didn't go out",
-      body: 'Nothing was sent. Retry from the Comments tab.',
+      body: 'Nothing was sent. Retry from the Review tab.',
       action: { kind: 'open-place', sessionId: SESSION, reason: 'push-failed', mountId: null },
       coalesceKey: `push-failed:${SESSION}`,
     });

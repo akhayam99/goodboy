@@ -70,7 +70,7 @@ const expectCursorOnThirdRow = (): void => {
 };
 
 const visit = async ({ ctx, tab }: { readonly ctx: Ctx; readonly tab: 'comments' | 'files' }) => {
-  await click(await findSection(tab === 'files' ? /^Changes/ : /^Comments/));
+  await click(await findSection(tab === 'files' ? /^Changes/ : /^Review/));
   await branchTab(tab)(ctx);
 };
 
@@ -99,7 +99,7 @@ const headerPart = (selector: string): HTMLElement => {
 const openBranchOnComments = async (ctx: Ctx): Promise<void> => {
   await openCrumb(/Branch/);
   await branchTab('pr')(ctx);
-  await click(await findSection(/^Comments/));
+  await click(await findSection(/^Review/));
   await branchTab('comments')(ctx);
 };
 

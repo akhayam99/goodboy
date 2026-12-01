@@ -23,9 +23,9 @@ const TABS: readonly Tab[] = [
       </>
     ),
   },
+  { label: 'Review', end: <span className="dfrTabCount">2</span> },
   { label: 'Checks' },
   { label: 'Runs' },
-  { label: 'Comments', end: <span className="dfrTabCount">2</span> },
 ];
 
 export const DiffReviewTabs = () => (

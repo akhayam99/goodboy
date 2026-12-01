@@ -154,9 +154,8 @@ describe('one agent, one page', () => {
     await screen.findByPlaceholderText('Message Implementer', undefined, WAIT);
     expect(useAppStore.getState().selectedAgentId[AUTO_SESSION.id]).toBe(IMPLEMENTER_ID);
     expect(screen.getAllByRole('textbox')).toHaveLength(1);
-    within(await screen.findByRole('region', { name: 'Why the Lead started it' }, WAIT)).getByText(
-      /^Why the Lead chose Implementer:/,
-    );
+    const brief = await screen.findByRole('region', { name: 'The task' }, WAIT);
+    expect(within(brief).queryByText(/^Why the Lead chose/)).toBeNull();
   });
 
   it('gives the child page the result and the back row a real parent', async () => {

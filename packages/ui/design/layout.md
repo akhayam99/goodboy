@@ -13,10 +13,10 @@ are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → S
 or 44px with icons and tooltips in a window under 1100px. The rail pads its
 top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
 gutter `DrawerColumn` keeps under the content sheet plus one rail edge, so the
-last tile ends 4px above the sheet's bottom edge. The brand mark at the foot fills one rail tile
-(`SHELL_RAIL_TILE`, the size of an item's button), so its glyph lines up with
-the icons above it. `ShellRailItem`
-keeps the full accessible name when a shorter word is shown. The rail never
+last tile ends 4px above the sheet's bottom edge. The brand mark at the foot is the
+glyph of the Help item, so it lines up with the icons above it. `ShellRailItem`
+keeps the full accessible name when a shorter word is shown, and shows its
+`tooltip` in the wide form when it has one. The rail never
 folds, never resizes and saves no width. `App.tsx` supplies neither a top bar
 fold toggle nor a peek overlay.
 
@@ -113,9 +113,12 @@ their own row under the meta line, at the column's left. A glyph never indents t
 title: `PaneShell` has no `icon`, `glyph` or `tone`, the concept lives in the crumb. The
 crumb names the structure and the `h1` the object, and a report's document title is an
 `h2`.
-There is no description line and no divider under the header: the text that
-teaches goes in the empty state, and the `ScrollFade` edge marks the seam. A
-session tab has no intro line either, Runs included.
+A place page (a door of the left rail) has one description line under its
+title, the `description` slot of `PaneShell` and `PageHeader`: the place's
+meaning from `destinations.ts` with Read the guide (`PlaceMeaning`). No other
+page has one, and there is no divider under the header: the text that teaches
+goes in the empty state, and the `ScrollFade` edge marks the seam. A session tab
+has no intro line either, Runs included.
 
 **Two rows at the head of a list page.** The title row holds the title (a word
 from `NAMES`), the meta on one line, at most one primary action and the `⋯`.
@@ -260,8 +263,8 @@ title row in the header's 8px gap, on the title's left edge, with no band,
 border or background. `PaneShell` clears the context for its body, so only the
 page's own header draws it. The last trail crumb names the kind and carries
 `aria-current="page"`; a link crumb may carry a `tooltip` and a `shortcut`. A
-session page has no trail and no back row: its head draws a back button before
-the title and the crumbs under it
+session page has no trail and no back row: its head draws crumbs whose first,
+Board, carries the back arrow
 ([session-rail.md](../../../docs/navigation/session-rail.md#crumbs)).
 
 **Crumb menus.** Every trail segment with siblings opens one `CrumbMenu`: a
@@ -464,7 +467,7 @@ flow or stretches), pass `anchorClassName`. Do not hand-roll a wrapper, because
 a wrapper between `Tooltip` and the control hides the `disabled` the primitive
 checks. Keyboard focus still cannot reach the control while it is `disabled`.
 `Tooltip` has one look, the label on `FLOATING_SURFACE`, and no `variant`. A
-tooltip that has to show several facts (the top bar Limits chips) is a
+tooltip that has to show several facts (a provider limits card) is a
 `FactCard`, not a `Tooltip`.
 A card that must not open while the pointer only passes over a dense list
 passes `restDelayMs` (the Activity feed uses 800): the pointer has to rest, each

@@ -1,6 +1,7 @@
 import type { ExternalTaskOutcomes, PullRequestOutcomes, ReviewOutcomes } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
-import { ErrorStrip, PaneShell, EmptyState, StatCardsSkeleton } from '@goodboy/ui';
+import type { RefObject } from 'react';
+import { EmptyState, SectionHeader, StatCardsSkeleton } from '@goodboy/ui';
 import type { QueryResult } from '../../../../shared/types/queryResult';
 import { formatHours } from '../../utils/formatHours';
 import { PullRequestRow } from './PullRequestRow';
@@ -10,10 +11,8 @@ import { TrendStatCard } from './TrendStatCard';
 import { StudioWidget } from '@goodboy/ui';
 import { StatCard } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
 import { valueOrUnknown } from '../../../../shared/utils/valueOrUnknown';
-import { failedReadsOf } from '../../../../shared/utils/failedReadsOf';
 
 const FUNNEL_ROWS = 5;
 
@@ -22,24 +21,22 @@ type CountParams = {
 };
 
 type Props = {
-  readonly frame: PaneFrame;
+  readonly sectionRef: RefObject<HTMLElement | null>;
   readonly requestNoun: string;
   readonly pullRequests: QueryResult<PullRequestOutcomes>;
   readonly reviews: QueryResult<ReviewOutcomes>;
   readonly externalTasks: QueryResult<ExternalTaskOutcomes>;
   readonly isLoading: boolean;
-  readonly onRetry: () => void;
   readonly onOpenSession: (sessionId: SessionId) => void;
 };
 
 export const ShippedPanel = ({
-  frame,
+  sectionRef,
   requestNoun,
   pullRequests,
   reviews,
   externalTasks,
   isLoading,
-  onRetry,
   onOpenSession,
 }: Props) => {
   const prs = pullRequests.data;
@@ -52,37 +49,18 @@ export const ShippedPanel = ({
   const slowReviews = Math.max(totalReviews - fastReviews - sameDayReviews, 0);
   const reviewCount = ({ count }: CountParams): string =>
     valueOrUnknown({ value: reviewData === null ? null : count });
-  const failed = failedReadsOf({
-    reads: [
-      { label: 'pull requests', error: pullRequests.error },
-      { label: 'review throughput', error: reviews.error },
-      { label: 'linked issues', error: externalTasks.error },
-    ],
-  });
   return (
-    <PaneShell scroll="body" page="impact" {...frame}>
-      <ErrorStrip labels={failed.labels} error={failed.error} onRetry={onRetry} />
+    <section ref={sectionRef} aria-label="Shipped" className="flex scroll-mt-4 flex-col gap-4">
+      <SectionHeader label="Shipped" headingLevel={2} />
       {isLoading && prs === null && reviewData === null && tasks === null ? (
         <StatCardsSkeleton label="Loading impact metrics" />
       ) : null}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4">
         <TrendStatCard
           label={`Open ${requestNoun}`}
           value={valueOrUnknown({ value: prs?.open })}
           current={prs?.open ?? null}
           previous={prs?.previousOpen ?? null}
-        />
-        <TrendStatCard
-          label={`Merged ${requestNoun}`}
-          value={valueOrUnknown({ value: prs?.merged })}
-          current={prs?.merged ?? null}
-          previous={prs?.previousMerged ?? null}
-        />
-        <TrendStatCard
-          label="Reviews resolved"
-          value={valueOrUnknown({ value: reviewData?.commentsResolved })}
-          current={reviewData?.commentsResolved ?? null}
-          previous={reviewData?.previousCommentsResolved ?? null}
         />
         <TrendStatCard
           label="Median resolve"
@@ -193,6 +171,6 @@ export const ShippedPanel = ({
           />
         </StudioWidget>
       </div>
-    </PaneShell>
+    </section>
   );
 };

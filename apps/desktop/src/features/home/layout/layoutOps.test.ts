@@ -27,6 +27,38 @@ describe('defaultHomeEntriesOf', () => {
     expect(trayWidgetsOf({ entries })).not.toContain('nextUp');
     expect(ids.filter((id) => id !== 'nextUp')).toEqual(DEFAULT_HOME_ENTRIES.map((e) => e.id));
   });
+
+  it('starts with Sessions to finish, Needs you, Next up and Tasks for you', () => {
+    const ids = defaultHomeEntriesOf({ hasCalendar: true }).map((entry) => entry.id);
+
+    expect(ids).toEqual(['sessionsToFinish', 'needsYou', 'nextUp', 'tasksInbox']);
+  });
+
+  it('keeps Running now, Usage and Spend in the tray, never on the first Home', () => {
+    const entries = defaultHomeEntriesOf({ hasCalendar: true });
+    const tray = trayWidgetsOf({ entries });
+
+    expect(tray).toEqual(expect.arrayContaining(['runningNow', 'providerLimits', 'spend']));
+    expect(entries.map((entry) => entry.id)).not.toEqual(
+      expect.arrayContaining(['runningNow', 'providerLimits', 'spend']),
+    );
+  });
+});
+
+describe('a saved Home', () => {
+  it('keeps Running now, Usage and Spend as the owner saved them', () => {
+    const saved = [
+      { id: 'sessionsToFinish', size: 'L' },
+      { id: 'runningNow', size: 'M' },
+      { id: 'providerLimits', size: 'S' },
+      { id: 'spend', size: 'M' },
+      { id: 'tasksInbox', size: 'M' },
+    ];
+    const entries = parseHomeLayout({ raw: raw(saved) });
+
+    expect(entries).toEqual(saved);
+    expect(trayWidgetsOf({ entries: entries ?? [] })).not.toContain('spend');
+  });
 });
 
 describe('parseHomeLayout', () => {
@@ -80,11 +112,11 @@ describe('parseHomeLayout', () => {
 
 describe('hide and show', () => {
   it('hides an entry and remembers its index and size', () => {
-    const result = hideHomeWidget({ entries: DEFAULT_HOME_ENTRIES, id: 'runningNow' });
+    const result = hideHomeWidget({ entries: DEFAULT_HOME_ENTRIES, id: 'tasksInbox' });
 
     expect(result?.index).toBe(2);
     expect(result?.size).toBe('M');
-    expect(result?.entries.map((entry) => entry.id)).not.toContain('runningNow');
+    expect(result?.entries.map((entry) => entry.id)).not.toContain('tasksInbox');
     expect(hideHomeWidget({ entries: DEFAULT_HOME_ENTRIES, id: 'longRunning' })).toBeNull();
   });
 
@@ -102,13 +134,16 @@ describe('hide and show', () => {
     expect(
       showHomeWidget({ entries: base, id: 'mergedThisWeek', size: 'L', index: 99 })?.at(-1),
     ).toEqual({ id: 'mergedThisWeek', size: 'L' });
-    expect(showHomeWidget({ entries: base, id: 'spend', size: 'M' })).toBeNull();
+    expect(showHomeWidget({ entries: base, id: 'tasksInbox', size: 'M' })).toBeNull();
   });
 
   it('keeps the tray in catalog order', () => {
-    const hidden = hideHomeWidget({ entries: DEFAULT_HOME_ENTRIES, id: 'spend' });
+    const hidden = hideHomeWidget({ entries: DEFAULT_HOME_ENTRIES, id: 'tasksInbox' });
 
     expect(trayWidgetsOf({ entries: hidden?.entries ?? [] })).toEqual([
+      'tasksInbox',
+      'runningNow',
+      'providerLimits',
       'spend',
       'mergedThisWeek',
       'longRunning',

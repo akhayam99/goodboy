@@ -50,6 +50,7 @@ const renderLines = ({ view, onOpenChild = vi.fn() }: RenderParams) => {
       delegations={view.delegations}
       agents={[]}
       onOpenChild={onOpenChild}
+      onOpenArtifact={vi.fn()}
     />,
   );
 };
@@ -116,6 +117,7 @@ describe('AutoDelegationLines', () => {
           delegations={view.delegations}
           agents={[]}
           onOpenChild={vi.fn()}
+          onOpenArtifact={vi.fn()}
         />
       </WorkTimeContext.Provider>,
     );

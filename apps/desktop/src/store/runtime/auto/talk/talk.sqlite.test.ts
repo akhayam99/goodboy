@@ -187,7 +187,7 @@ describe('Auto continues a child with new instructions', () => {
     expect(await delegationsOf(world)).toHaveLength(chain.length);
   });
 
-  it('still refuses a role on a continue', async () => {
+  it('drops a role on a continue and keeps the role of the agent', async () => {
     const world = await settledScout();
     const original = await onlyDelegation(world);
     await userSays({ world, id: 'outbox-user-2', text: 'and notify-relay?' });
@@ -203,7 +203,7 @@ describe('Auto continues a child with new instructions', () => {
       },
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
+    expect(outcome).toMatchObject({ isOk: true });
   });
 });
 

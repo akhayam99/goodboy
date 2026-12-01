@@ -9,7 +9,7 @@ type Props = {
 export const AutoCardReply = ({ reply }: Props) => (
   <div
     data-card-reply=""
-    className="flex min-w-0 items-center gap-2 text-meta text-faint-foreground"
+    className="flex min-w-0 items-center gap-2 px-3 text-meta text-faint-foreground"
   >
     <span className="shrink-0">You</span>
     <span className="min-w-0 truncate text-muted-foreground">

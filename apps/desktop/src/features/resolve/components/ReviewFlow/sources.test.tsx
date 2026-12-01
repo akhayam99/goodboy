@@ -61,12 +61,12 @@ const mount = async ({ selected }: { readonly selected: Source }): Promise<void>
   }
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const rowsOf = (): ReadonlyArray<string> =>
   Array.from(
     screen
-      .queryByRole('navigation', { name: 'Comments' })
+      .queryByRole('navigation', { name: 'Review' })
       ?.querySelectorAll('button[data-thread-id]') ?? [],
   ).map((button) => button.textContent ?? '');
 
@@ -95,7 +95,7 @@ const CASES: ReadonlyArray<{
   { source: 'gitlab', first: /dispatch\.ts/, rows: 3 },
 ];
 
-describe.each(CASES)('Comments on the $source source', ({ source, first, rows }) => {
+describe.each(CASES)('Review on the $source source', ({ source, first, rows }) => {
   it('lists the comments of the request only under its own name', async () => {
     await mount({ selected: source });
     showHostOnly();

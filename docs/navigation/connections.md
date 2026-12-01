@@ -9,6 +9,12 @@ in ⌘K. It is the one home of providers and integrations.
 
 ## The index
 
+- Three tabs, Providers, Calendar and Integrations (`ACCOUNTS_TABS`). The tab
+  lives in `ConnectionsFocusView`, so it survives a detail page: a provider page
+  comes back to Providers and a tool page to Integrations. Each tab keeps its
+  own scroll (`useScrollMemory`, keyed by workspace and tab).
+- The head says what the page is for (`PlaceMeaning`), and Providers opens on a
+  line that points to Settings, Models (`SeeAlsoLine`).
 - One tile per provider and integration that is set up, in a fixed order
   (`connectionGroups`), and a low Not set up row under each group with the verb
   that sets it up.
@@ -21,7 +27,9 @@ in ⌘K. It is the one home of providers and integrations.
 - GitHub has no key: its tile and page read the time of the last gh check that
   answered (`githubCheckedAt`), and whether it is connected comes from
   `isGithubConnected` alone.
-- Calendar is not here. It is connected on its own page
+- The Calendar tab lists the connected calendars and the ways to add one
+  (`CalendarAccounts`, built from the calendar connect parts). The Calendar
+  page still asks right there when none is connected
   ([calendar.md](../features/calendar.md#your-day-and-your-week)).
 
 ## Key checks
@@ -42,8 +50,8 @@ A tile, or a Not set up row, pushes its detail page through `openConnection`:
 - studio focus `{ kind: 'provider', provider }`, with the install or sign in
   step, or `{ kind: 'tool', tool }` (`IntegrationDetail`);
 - under the trail Connections > Claude or Connections > GitLab;
-- the trail and Esc go back to the index at the scroll it had
-  (`useScrollMemory`), and the door always lands on the index.
+- the trail and Esc go back to the index, on the tab of the page and at the
+  scroll it had (`useScrollMemory`), and the door always lands on the index.
 
 The tool page says what the tool does in the workspace, one row per use with
 its count and a link to Tasks. The counts are the open records Tasks last

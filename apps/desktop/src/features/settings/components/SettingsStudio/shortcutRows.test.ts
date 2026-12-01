@@ -111,6 +111,14 @@ describe('shortcutRows', () => {
   });
 
   it('counts the rows the page renders, not the registry entries', () => {
-    expect(SHORTCUT_ROW_COUNT).toBe(Object.keys(SHORTCUTS).length - 17);
+    expect(SHORTCUT_ROW_COUNT).toBe(Object.keys(SHORTCUTS).length - 25);
+  });
+
+  it('shows the nine place chords as one row in Navigate', () => {
+    const row = shortcutRows({ group: 'navigate' }).find((entry) => entry.key === 'place-digit');
+
+    expect(row?.first).toBe('place.1');
+    expect(row?.last).toBe('place.9');
+    expect(row?.label).toBe('Go to place 1 to 9, in rail order');
   });
 });

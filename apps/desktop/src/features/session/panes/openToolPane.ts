@@ -2,7 +2,6 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { PLACE_ROWS } from '../../../store/slices/navigation/placeRows';
-import { openBranchTerminal } from '../../terminal/openBranchTerminal';
 import { openPlaceRows } from '../openPlaceRows';
 
 export type ToolPaneDestination = 'explore' | 'scripts' | 'spawned';
@@ -25,7 +24,7 @@ export const openToolPane = ({ sessionId, pane }: Params): void => {
       if (state.currentSessionId !== sessionId) {
         state.navigate({ to: sessionPlace({ sessionId }) });
       }
-      openBranchTerminal({ sessionId, mountPath: null });
+      useAppStore.getState().openDrawer({ kind: 'scripts', sessionId, payload: null });
       return;
     }
     default: {

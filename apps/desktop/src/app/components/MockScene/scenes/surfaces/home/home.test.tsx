@@ -50,7 +50,7 @@ afterEach(() => {
 
 describe('the Home place scenes', () => {
   it.each(Object.entries(HOME_PLACE_SCENES))(
-    'shows Home as the current door in %s',
+    'shows Home as the current door in %s, with what Home is for and no usage or spend card',
     async (_id, Scene) => {
       render(
         <ToastProvider>
@@ -66,7 +66,9 @@ describe('the Home place scenes', () => {
         expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
       );
       expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull();
-      expect(document.querySelector('[data-home-widget="providerLimits"]')).not.toBeNull();
+      screen.getByText('What waits for you today, what runs, what is left.');
+      expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
+      expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     },
   );
 
@@ -153,6 +155,8 @@ describe('the Home place scenes', () => {
 
     await screen.findByRole('button', { name: 'Show workspace setup' }, WAIT);
     screen.getByRole('button', { name: 'Show long running' });
+    screen.getByRole('button', { name: 'Show spend' });
+    expect(document.querySelector('[data-home-widget="nextUp"]')).not.toBeNull();
     const cells = document.querySelectorAll('[data-home-cell]');
     expect(cells.length).toBeGreaterThanOrEqual(5);
     expect(document.querySelectorAll('[data-widget-grip]')).toHaveLength(cells.length);

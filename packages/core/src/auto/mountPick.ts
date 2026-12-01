@@ -38,13 +38,26 @@ export const isUsableMount = ({ mount }: UsableParams): boolean =>
   mount.worktreePath !== null &&
   (mount.diskState === 'present' || mount.diskState === 'unchecked');
 
+type PrimaryParams = {
+  readonly agentMountId: string | null;
+  readonly mounts: ReadonlyArray<PickableMount>;
+};
+
+export const primaryMountIdOf = ({ agentMountId, mounts }: PrimaryParams): string | null => {
+  const own = mounts.find((mount) => mount.id === agentMountId);
+  if (own !== undefined && isUsableMount({ mount: own })) {
+    return own.id;
+  }
+  return mounts.find((mount) => isUsableMount({ mount }))?.id ?? null;
+};
+
 type DescribeParams = {
   readonly mounts: ReadonlyArray<PickableMount>;
 };
 
 export const describeMounts = ({ mounts }: DescribeParams): string =>
   mounts.length === 0
-    ? 'No folder is attached to this conversation yet. Goodboy attaches the project the task names or asks the user, so delegate again naming the project, or send a mount block.'
+    ? 'No folder is attached to this conversation yet. The project the task names is attached, or the user picks the folder, so delegate again naming the project, or send a mount block.'
     : `Mounts you can name: ${mounts
         .map((mount) => `${mount.id} (${mount.mountName ?? 'unnamed'}, branch ${mount.branch})`)
         .join('; ')}.`;
@@ -126,7 +139,7 @@ export const pickAutoMount = ({
     }
     return refuse({
       code: 'mount_missing',
-      message: `A ${role} changes files and no folder is attached yet. Goodboy attaches the project the task names or asks the user.`,
+      message: `A ${role} changes files and no folder is attached yet. The project the task names is attached, or the user picks the folder.`,
       mounts,
     });
   }

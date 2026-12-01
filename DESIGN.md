@@ -172,11 +172,11 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   opens in the dock beside the page, and nothing in the dock repeats the title
   or a way back.
 - **A secondary page says so and shows the way out.** Below a tab (an artifact,
-  a pull request, a run, an agent) the head keeps its title row, shows a back
-  button before the title and swaps the tabs for crumbs. The back button, the
-  crumbs and Esc walk the same chain one step up. A tab has no back button. The
-  first crumb reads Overview, never the session title the row above already
-  shows.
+  a pull request, a run, an agent) the head keeps its title row and swaps the
+  tabs for crumbs. The first crumb reads Board, carries the back arrow and is the
+  way back. The crumbs and Esc walk the same chain one step up. A tab has no
+  crumbs. The second crumb reads Overview, never the session title the row above
+  already shows.
 - **One left edge and one centred column per page.** The head, the crumbs, the
   page header and the content share one left edge and sit in one centred column.
   A page picks its width from the four tiers (measure, reading, column, full),
@@ -457,10 +457,12 @@ A place you go to and read full width is a place on the left rail, an icon with
 one word under it (Board, Tasks, Workflows, Chat, Calendar, Connect, Impact),
 under New.
 A tool you open beside your work is an icon on the tools rail and opens the
-dock, with Open full page (Terminal, Browser, Monitor). Scripts and Ask also
-open panels from the rail. Chat and Impact are places. Monitoring is a tool you
-glance at beside Terminal: Monitor on the tools rail (`toggleRailTool`) opens
-`MonitoringDrawer` beside the page, and its Open full page opens the Monitoring
+dock, in the order Terminal, Browser, Scripts, Ports, Ask. Its head names what
+it looks at, the session or the workspace, and Open full page grows it into a
+page (Terminal, Browser, Ports; Ask opens its thread in Chat). Ask is Chat in the
+panel, one conversation list. Chat and Impact are places. Ports is a tool you
+glance at beside Terminal: Ports on the tools rail (`toggleRailTool`) opens
+`MonitoringDrawer` beside the page, and its Open full page opens the Ports
 page, also reachable from the Go menu and Search or run
 ([docs/navigation/model.md](docs/navigation/model.md)).
 

@@ -147,7 +147,7 @@ export const composeBranchFacts = ({ facts }: ComposeParams): string | null => {
     }),
   );
   return [
-    '**Facts** Goodboy read these before you started. They are the state at that moment and you cannot run commands to read more. Report from them and from the files in your mount.',
+    '**Facts** These were read before you started. They are the state at that moment and you cannot run commands to read more. Report from them and from the files in your mount.',
     ...blocks,
   ].join('\n\n');
 };

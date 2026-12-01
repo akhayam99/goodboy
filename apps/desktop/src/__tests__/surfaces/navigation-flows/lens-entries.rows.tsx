@@ -44,7 +44,7 @@ const RIGHT_CLICK_SESSION_ROWS: ReadonlyArray<{
   readonly lens: string | null;
   readonly lands: (ctx: Ctx) => Promise<void>;
 }> = [
-  { label: 'Comments', lens: 'branch', lands: branchTab('comments') },
+  { label: 'Review', lens: 'branch', lands: branchTab('comments') },
   { label: 'Changes', lens: 'branch', lands: changesTab },
 ];
 

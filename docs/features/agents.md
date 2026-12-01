@@ -90,17 +90,6 @@ Open any agent or step on its own page, in every kind of run. Every door lands t
 
 The page says who the agent is, why it started, its brief and what came back. Its composer talks to that agent. The panel beside a chat reads **Steps** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
 
-### Pull request panel
-
-A pull request opens in the place beside the tools, one panel at a time with the agent's page.
-
-The pull request panel:
-
-- Shows **Checks**, with the log of the failing check, and **Conversation**, on GitHub, GitLab and Bitbucket.
-- Shows **Open on** and its host instead of a log for a check outside GitHub Actions.
-- Says so when a read fails, with **Retry**.
-- Opens its page with **Open pull request**.
-
 A row of Now opens that agent's page.
 
 ### What the agent received
@@ -132,7 +121,7 @@ Follow one agent's work as one conversation you can write in. Each finished turn
 - A message you send sits near the top of the view and the reply grows below it. The view does not follow the reply: **Scroll to latest** shows when it passes the bottom and takes you to the last line.
 - A finished answer of plain text shows its first 12 lines with **Show more**. An answer that holds a code block or a table always shows whole. Earlier notes stay folded.
 - **Copy** appears at the end of a message when you point at it or tab to it, and the right click menu of a message always has it.
-- A message you type shows once, as you wrote it. Text Goodboy writes for an agent (a Lead delivery, a delegated brief) never shows as yours. It sits in one collapsed row, **What the Lead was told**.
+- A message you type shows once, as you wrote it. Text Goodboy writes for an agent (a Lead delivery, a delegated brief) never shows as yours and never shows at all.
 
 #### Footer and Steps
 
@@ -310,7 +299,9 @@ Run a plan part by part. An implementer given a plan splits into one sub-agent p
 
 ### Lead
 
-A Lead plans a run, hands the work to helpers and asks you only for what your [permission rows](start.md#permission-rows) say. It answers a question from what it already has. When the answer needs the code, it asks a Scout.
+A Lead plans a run, hands the work to helpers and asks you only for what your [permission rows](start.md#permission-rows) say. It answers a question itself and reads the code itself. A small change goes to one helper with no review, and the Lead does not wake up after it.
+
+The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself and speaks up only when you must act, naming your setting and the button.
 
 When there is something to make, it hands the work to the narrowest role that fits:
 
@@ -326,7 +317,7 @@ When the provider a role would use is at its usage limit, the work moves to anot
 
 When no provider can take a role, the Lead hears each provider and why. It reads "Claude: usage limit until 16:10. Cursor: runs only reading roles for Auto." and points to **Settings › This workspace › Models**.
 
-A new Implementer child whose task fits a narrower role is refused once, with the role named. The Lead can resend it with a reason, and the child page shows **Why not Tester** under why the Lead chose Implementer.
+A new Implementer child whose task fits a narrower role is refused once, with the role named. The Lead can resend it with a reason.
 
 Every new run from **Start a run** has a Lead, unless you named one role. There is no switch in Settings. Its row on Runs and in the Overview reads "Lead", or "Lead · plan Fix flaky tests" when it follows a preset. A run started from review comments reads "From comment LedgerPage.tsx:24", or "From 2 comments".
 
@@ -335,10 +326,11 @@ Every new run from **Start a run** has a Lead, unless you named one role. There 
 - A Lead reads the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, a question, the limit or a failure, stands next to it.
 - The Lead page is the page of its run, inside Runs. It shows the chat and the tree of its agents. For the agent you select it also shows the record of what it was given at launch. Under 860 pixels of width the tree opens from the **Agents** count in the header.
 - A run started from review comments opens with **From N comments**. Each comment is quoted with its source and whether it is still open. **Open comment** opens it on its branch.
-- Write to a Lead while its agents work and the note goes in at once. Its tree row reads **Not read yet**, then **Read at turn 3**, and you can still edit or remove it until it is read. The tree lists only what you wrote. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
-- A note sits quietly under the agent that was newest when you wrote it, in smaller faint text on two lines, and the agents keep the stronger weight. After two notes on one agent the rest fold into one row, **3 more messages from you**. A queued note is never folded away, so you can still edit it. A note and the fold open the Lead.
+- Write to a Lead while its agents work and the note goes in at once. Its tree row reads **Not read yet** and you can still edit or remove it until it is read. Once read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
+- A note sits quietly under the agent that was newest when you wrote it, in smaller faint text on two lines, and the agents keep the stronger weight. A queued note is never folded away, so you can still edit it. A note opens the Lead.
 - A permission you allowed or denied is a small icon on the agent that asked, with a count when there are several. Hover it for the tool names. It never adds a line to the list.
-- A plan reads **Plan v7 approved** under the agent that wrote it, and a report reads **Report v2**. One click opens it in Artifacts.
+- A plan or a report an agent wrote is a chip on that agent's line in the chat. One click opens it in Artifacts. The list has no row for it.
+- One task is one row. A task the Lead handed to another agent after a failure shows once, with the state of the last try, and a settled row shows no cost.
 - An ask to push, open a pull request, add a dependency or change a protected file appears in the action bar. It has one main answer and one quiet one.
 - With **Close the work** at Lead, a Lead that decides the work is done ends in **Finished**, once no agent is open and nothing waits. A message from you opens it again.
 - ⌘K lists one row per open Lead, and the [Board](board.md#session-card) shows which session waits for you. There is no Work page: a window left on it opens on the Board.
@@ -378,7 +370,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 #### How the Lead manages its agents
 
 - An agent that cannot finish comes back to the Lead at once, while the others keep working. The Lead must decide about it: go on with it, give the task to another role, let it go with a reason, or ask you with a **Next step** card. An agent comes back twice at most, and a task is handed over three times at most before the Lead asks you.
-- Each task goes to the narrowest role that fits. When the Lead keeps an Implementer for work a narrower role fits, the agent's page says why, as in **Why not Tester**.
+- Each task goes to the narrowest role that fits.
 - The Lead talks to the agents it started. It can give one that ended new instructions, and it keeps its role and its work. It can send a working one a message, which the agent reads when its turn ends. It sends one agent four messages at most.
 - It can stop one. The line reads **Stopped by the Lead** with the reason.
 - The Lead also tidies its own work, so the run never waits for nothing. It can close an agent as done, mark a step skipped, or discard an agent. A working agent stops first. A discarded agent leaves the column, and its conversation is kept.
@@ -391,7 +383,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - The smallest limit pauses the Lead. A session limit under the Lead's own lowers it, and the chip says which one wins.
 - An agent's page, a run's page and a Lead page have the same one line under their title: the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
 - A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **Run total** adds every agent under it.
-- Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this run** in the warning color.
+- Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this request** in the warning color. The Lead's figures count from your last message to it, so an old run does not inflate them.
 - The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**.
 - A Lead page shows **Asks you** in that line, which opens its permission rows. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
@@ -486,11 +478,10 @@ This part is for contributors and agents who change the feature.
 - Chat queue tray: `QueuedMessages` and `ComposerTray` in `shared/components` draw the rows the session composer draws, and `MessageComposer` takes them through `canQueue`, `tray` and `restoredImages`. `chatQueue/index.test.ts` runs order, remove, Stop, failure, chat switch and delete on the real store, and the `chat-queue` scene shows the tray.
 - Chat archive and rename: every archive in `features/workspace-chat` goes through `offerArchiveUndo`, the `undoable` toast that restores the chats and opens the open one again in Chat, from any studio. The undo drops itself once the chats left Archived, and selects only a chat that came back (`offerArchiveUndo.test.ts`). `nextChatAfter` picks the chat below, then above, in the list order of `chatOrderOf`, or in the Archived order for an archived chat (`ChatStudio.test.tsx`). A row renames through `useInlineRename` and `TitleField`. The first visit autofocuses only when `isUserActivated` says a click or a key opened it, so a restore at launch leaves the focus alone (`ChatStudio.test.tsx`).
 - Lead: the screens say Lead, the code keeps the engine name auto (role `auto`, `auto_trees`, `features/auto/`); [docs/auto.md](../auto.md#names) maps one to the other. The five words come from `leadStopOf` in `packages/core/src/auto/leadStopOf.ts`, through `autoTreeWordOf`. The ⌘K rows are `leadEntries` over `workRowsOf`, read by `loadWorkLeads` from `listAutoWorkTreesOfWorkspace` in `packages/db/src/queries/auto-work-trees.ts`. A saved `work` studio folds to the Board in `withoutRemovedPages`. Asks are listed by `leadAsksOf`, answered by `answerAsk` and drawn in `AutoDockAsk`.
-- Pull request panel: `DeskPr` reads its request, checks and comments through `useDeskPrSource`. GitHub reads the mount detail; GitLab and Bitbucket read `usePullRequestView` and the source threads. Missing detail is asked for, and a failed read shows Retry. The failing check's log comes from `useCheckLog` (`fetchFailedCheckLog`, the latest answer only); with no log, `DeskCheckLog` names the host of the check link (`remoteHostNameOf`).
 - Comment runs: `sessionRunsOf` takes `commentPlaces` (from `commentRunPlacesOf`) and `commentRunOriginOf` words the origin of a `comment_run` agent. `CommentRunSources` draws From N comments in the Lead page `context` slot from `commentRunHeadsOf` (`sessionRunsOf.test.ts`, scene `u47-comment-run-working-page`).
 - Durable send: `useTurnDispatch` calls `sendAgentMessage`, which writes the row (`enqueueAgentMessage` with `isDirect`, saved as `sending`) and then delivers it through `deliverQueuedTurn` with the `queue:<id>` delivery id. A held row carries `hold.reason`; `queuedRowsOf` draws it as Not delivered with Retry (`retryQueuedMessage`), hides a direct row for its first 500 ms (`directRevealAtOf`) and words a stopped agent's row. `drainSessionQueues` runs after `loadAgentQueues` and skips a held head row, whose hold is saved with the row. The transcript drawer sends through `sendAgentMessage` too. `store.sqlite-send-durable.test.ts` proves one delivery per row across a refusal, a reload, two drains and a crash replay. It also covers a cancelled start and a turn that failed before it started. The `u36-p2-send-held` and `u36-p2-send-stopped` scenes show the rows.
 - Child routing: `resolveChildRouting` takes the role's pool from `autoChildPool`. `autoChildProviders` gives `AUTO_OWN_PROVIDERS` to a reading role and `AUTO_WRITER_CHILD_PROVIDERS` to a writer. The role default is resolved only over providers not cooling down or over budget. `buildCandidates` lists the models the Lead may pick and `checkPick` keeps its pick or takes the best by the rule (`childRoutingReason`). A queued child is checked again when its slot frees (`recheckQueuedRouting`), and a continue keeps its stored pick (`agentLock`). A blocked child gets `childRoutingRefusal`. `ensure_auto_child` in `providers/cli_probe.rs` checks the same split at spawn. `resolveChildRouting.test.ts` runs the usage limit case on the real store.
-- Why this model: `routingWhyOf` (`features/auto/child/`) reads the stored `routing_json` of a delegation into the why line, the Lead's words when a guard moved the pick, and the candidates as weighed. It returns null for a row with no `source`, so an older delegation keeps `routingNote`. `delegationCardOf` carries it as `routingWhy`, with `stepWord` from the request's `difficulty`. `AutoChildBrief` names the provider through the `RoutingLabel` prefix and draws `RoutingWhy` only while the model that ran is the stored pick. The role card can import `routingWhyOf` for its candidates. `routingWhyOf.test.ts` and `u53/agentWhy.test.tsx` cover a Lead pick, a moved pick, a dropped effort (`proposal: 'adjusted'`), an aliased request and an older row; the `u53-agent-lead-pick` and `u53-agent-moved-pick` scenes show them.
+- Why this model: `routingWhyOf` (`features/auto/child/`) reads the stored `routing_json` into a why line, drawn only when a guard moved the pick, and the candidates as weighed. A row with no `source` gives null and no fold. `delegationCardOf` carries it as `routingWhy`, with `stepWord` from the request's `difficulty`. `AutoChildBrief` names the provider through the `RoutingLabel` prefix and draws `RoutingWhy`, the closed **Candidates it weighed** fold, only while the model that ran is the stored pick. The role card can import `routingWhyOf` for its candidates. `routingWhyOf.test.ts` and `u53/agentWhy.test.tsx` cover a Lead pick, a moved pick, a dropped effort (`proposal: 'adjusted'`), an aliased request and an older row; the `u53-agent-lead-pick` and `u53-agent-moved-pick` scenes show them.
 - Not on your account: a pick moved with the `no-access` cause gets its sentence from `childRoutingReason`. `notedNoAccessOf` reads the tree's earlier delegations, so a later agent moved off the same model gets the plain rule line. `resolveChildRouting.test.ts` and `routingWhyOf.test.ts` cover both.
 - Refusals: `throwIfRefused` raises `TurnRefused`, whose words come from `turnRefusalMessage` alone (`store/slices/turn/refusal/`). `refusal/turnRefused.test.ts` covers each press.
 - Drafts: `storedAgentDraft`, `storedSessionDraftText` and `storedQuestionDrafts` keep the three boxes in local storage; `hydrateAgentDraft` and `hydrateSessionDraft` read them back and never over typed text. Archive keeps `agentDraft`; a delete sweeps it (`evictSession`, `deleteAgent`, `detachWorkflowFromSession`). `deleteTask` reads the agents and open questions from the database first, so an archived or unopened session loses its drafts too. A dismissed question forgets its draft (`storedQuestionDrafts.forget`). `storedQuestionDrafts` writes one question into the stored map, so a second window keeps its own drafts.

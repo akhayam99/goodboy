@@ -67,7 +67,7 @@ describe('closeSlot', () => {
 
   it('leaves the page where it is when the top of the slot is a question', () => {
     store.getState().navigate({ to: sessionPlace({ sessionId: SESSION_ID }) });
-    store.getState().navigate({ to: sessionPlace({ sessionId: SESSION_ID, lens: 'questions' }) });
+    store.getState().navigate({ to: sessionPlace({ sessionId: SESSION_ID, lens: 'context' }) });
     store.getState().openDrawer({
       kind: 'question',
       sessionId: SESSION_ID,

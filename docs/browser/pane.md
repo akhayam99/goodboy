@@ -46,6 +46,16 @@ address.
   no card, border, inset or line: a `border-t` there is a divider the divider
   guard refuses.
 
+### The sign-in notice
+
+Under the row, a banner (`BrowserSignInNotice`, also on the full page) says
+"This browser keeps its own sign-ins for <workspace>" with Open in your browser
+and Dismiss. It appears when the shown tab's console holds a sign-in error
+(`isSignInEntry`: a fetch, XHR or document answered 401 or 403, an answer
+that names `UNAUTHENTICATED`, or an error line that says the user is not
+signed in). Dismiss keeps the pair of workspace and site in
+`goodboy:browser-sign-in-notice:v1`, so it never returns for that pair.
+
 ### Loading, Back and Forward
 
 From the shown tab's `started` to its `finished`, a 2px `info` line breathes

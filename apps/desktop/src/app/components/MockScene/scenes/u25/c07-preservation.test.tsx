@@ -65,7 +65,7 @@ describe('Auto: every capability keeps a home in Auto', () => {
     });
     const start = await screen.findByRole('region', { name: 'Start a run' }, WAIT);
     expect(within(start).getByRole('textbox', { name: 'Start a run' })).toBeDefined();
-    expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit none');
+    expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit $5.00');
     expect(screen.queryByText(/Spend cap/)).toBeNull();
   });
 
@@ -81,12 +81,11 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(within(popover).getByText('Turns')).toBeDefined();
   });
 
-  it('Delegation reason and model changed note, no Reserved up to: the child page brief', async () => {
+  it('Delegation task and model, no reasons and no Reserved up to: the child page brief', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
-    expect(
-      await screen.findByText(/^Why the Lead chose Implementer:/, undefined, WAIT),
-    ).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
+    expect(screen.queryByText(/^Why the Lead chose/)).toBeNull();
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
   });
 
@@ -150,16 +149,10 @@ describe('Auto: every capability keeps a home in Auto', () => {
     );
   });
 
-  it('Child page notice: the started by Auto line sits in the brief, the back row goes to Auto', async () => {
+  it('Child page notice: the brief holds the task, the back row goes to Auto', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
-    expect(
-      await screen.findByText(
-        'The Lead started this agent and reads your messages to it.',
-        undefined,
-        WAIT,
-      ),
-    ).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
     expect(screen.queryByText('Open the Lead')).toBeNull();
     expect([...document.querySelectorAll('[data-session-crumbs] li')].at(-2)?.textContent).toMatch(
       /^Why does the ledger retry post a second credit/,

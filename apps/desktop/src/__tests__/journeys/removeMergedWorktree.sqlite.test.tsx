@@ -263,7 +263,7 @@ const mountOf = () => {
   return mount;
 };
 
-const REMOVE_NOTE = 'Delete local branch · 1.0 KB';
+const REMOVE_NOTE = 'Delete local branch';
 
 const mergeThePr = async (view: RenderResult) => {
   await useAppStore.getState().loadSessionMounts({ sessionId });
@@ -283,9 +283,7 @@ const clickLastButton = ({ name }: { readonly name: string }) => {
 };
 
 const confirmRemoval = (view: RenderResult) => {
-  fireEvent.click(
-    within(nextCard(view)).getByRole('button', { name: /^Delete local branch · 1\.0 KB/ }),
-  );
+  fireEvent.click(within(nextCard(view)).getByRole('button', { name: REMOVE_NOTE }));
   clickLastButton({ name: 'Delete local branch' });
 };
 
@@ -307,9 +305,7 @@ describe('journey: delete the local branch of a merged pull request from the boa
     expect(await operationRows()).toEqual([{ kind: 'remove', status: 'pending' }]);
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
 
-    fireEvent.click(
-      within(nextCard(view)).getByRole('button', { name: /^Delete local branch · 1\.0 KB/ }),
-    );
+    fireEvent.click(within(nextCard(view)).getByRole('button', { name: REMOVE_NOTE }));
     expect(screen.getByText('Delete local branch?')).toBeDefined();
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
     clickLastButton({ name: 'Delete local branch' });
@@ -321,10 +317,8 @@ describe('journey: delete the local branch of a merged pull request from the boa
       expect.objectContaining({ worktreePath: WORKTREE.worktreePath }),
     );
     expect(branchDeletes).toBe(1);
-    expect(await mountRows()).toEqual([
-      { worktree_path: null, is_attached: 0, disk_state: 'removed' },
-    ]);
-    expect(mountOf()).toMatchObject({ isAttached: false, worktreePath: null });
+    expect(await mountRows()).toEqual([]);
+    expect(useAppStore.getState().sessionMounts[sessionId] ?? []).toEqual([]);
     expect(await detachEvents()).toEqual([
       expect.objectContaining({ branch: WORKTREE.branchName, kept: false }),
     ]);
@@ -360,9 +354,7 @@ describe('journey: delete the local branch of a merged pull request from the boa
       expect(useAppStore.getState().mountCleanupProposals[sessionId]).toEqual([]),
     );
     expect(storySpies.removeWorktreeChecked).toHaveBeenCalledTimes(2);
-    expect(await mountRows()).toEqual([
-      { worktree_path: null, is_attached: 0, disk_state: 'removed' },
-    ]);
+    expect(await mountRows()).toEqual([]);
     expect(showNext(view)).not.toContain(REMOVE_NOTE);
   });
 
@@ -402,9 +394,7 @@ describe('journey: delete the local branch of a merged pull request from the boa
     expect(useAppStore.getState().mountCleanupProposals[sessionId]).toEqual([]);
     expect(storySpies.removeWorktreeChecked).toHaveBeenCalledTimes(2);
     expect(branchDeletes).toBe(1);
-    expect(await mountRows()).toEqual([
-      { worktree_path: null, is_attached: 0, disk_state: 'removed' },
-    ]);
+    expect(await mountRows()).toEqual([]);
     expect(showNext(view)).not.toContain(REMOVE_NOTE);
   });
 
@@ -435,10 +425,7 @@ describe('journey: delete the local branch of a merged pull request from the boa
     ).toBe(true);
 
     expect(branchDeletes).toBe(2);
-    expect(await mountRows()).toEqual([
-      { worktree_path: null, is_attached: 0, disk_state: 'removed' },
-      { worktree_path: null, is_attached: 0, disk_state: 'removed' },
-    ]);
+    expect(await mountRows()).toEqual([]);
     expect(useAppStore.getState().undoStack).toHaveLength(1);
 
     refusedRestores.add(RELAY_WORKTREE.branchName);
@@ -446,7 +433,7 @@ describe('journey: delete the local branch of a merged pull request from the boa
 
     expect(restoredBranches).toEqual([WORKTREE.branchName]);
     expect(useAppStore.getState().undoStack).toHaveLength(1);
-    expect((await mountRows()).map((row) => row.is_attached).sort()).toEqual([0, 1]);
+    expect((await mountRows()).map((row) => row.is_attached)).toEqual([1]);
 
     refusedRestores.clear();
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);

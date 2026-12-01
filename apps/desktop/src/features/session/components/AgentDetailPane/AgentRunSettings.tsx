@@ -32,8 +32,9 @@ export const AgentRunSettings = ({
   trailing = null,
   state = null,
 }: Props) => {
-  const agentSpend = useAgentSpend({ sessionId: session.id, agentId: agent.id });
-  const spendTexts = leadSpendTextsOf({ spend: agentSpend, isLead: autoView !== null });
+  const isLead = autoView !== null;
+  const agentSpend = useAgentSpend({ sessionId: session.id, agentId: agent.id, isLead });
+  const spendTexts = leadSpendTextsOf({ spend: agentSpend, isLead });
   const line = (
     <AgentSettingsLine
       session={session}

@@ -68,7 +68,7 @@ const materializeLine = ({ isBridgeServing }: MaterializeLineParams): string => 
 };
 
 const NEW_BRANCH_RULE_LINE =
-  '`mount fork` is the ONE way to make a new branch or worktree for this session. Name it `<type>/<kebab-desc>`, for example `--branch feat/sensitive-paths-prefilled-codes`: Goodboy cuts the worktree where it keeps them, attaches it to this session, puts the branch under the workspace prefix (`feat/sensitive-paths-prefilled-codes` becomes `<prefix>/feat-sensitive-paths-prefilled-codes`) and answers with the new mount id and path. Pass `--existing` to attach a branch that already exists as it is: it is never renamed. Work in the returned path.';
+  '`mount fork` is the ONE way to make a new branch or worktree for this session. Name it `<type>/<kebab-desc>`, for example `--branch feat/sensitive-paths-prefilled-codes`: it cuts the worktree where worktrees are kept, attaches it to this session, puts the branch under the workspace prefix (`feat/sensitive-paths-prefilled-codes` becomes `<prefix>/feat-sensitive-paths-prefilled-codes`) and answers with the new mount id and path. Pass `--existing` to attach a branch that already exists as it is: it is never renamed. Work in the returned path.';
 
 const NO_HAND_MADE_BRANCH_LINE =
   'NEVER run `git worktree add`, `git checkout -b`, `git switch -c`, `git branch <name>` or `git branch -m` to create, rename or move a branch or worktree for session work. Goodboy cannot see it, so it is not attached to the session, counted, diffed, pushed or cleaned up with it. A worktree you made by hand is attached only by `mount fork --existing`.';

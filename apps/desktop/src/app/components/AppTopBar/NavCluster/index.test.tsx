@@ -108,7 +108,7 @@ describe('NavCluster', () => {
       index: 1,
     });
     render(<NavCluster />);
-    const live = screen.getByRole('button', { name: 'Back: Comments' });
+    const live = screen.getByRole('button', { name: 'Back: Review' });
     expect(tooltipTextOf({ element: live })).toContain('Retry failed webhook deliveries');
     expect(tooltipTextOf({ element: live })).toContain('Hold to show history');
     fireEvent.click(live);
@@ -180,11 +180,11 @@ describe('NavCluster', () => {
     });
     render(<NavCluster />);
 
-    fireEvent.contextMenu(screen.getByRole('button', { name: 'Back: Comments' }));
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Back: Review' }));
     const items = screen.getAllByRole('menuitemradio');
     expect(items.map((item) => item.textContent)).toEqual([
       'Board',
-      'CommentsRetry failed webhook deliveries',
+      'ReviewRetry failed webhook deliveries',
       'OverviewRetry failed webhook deliveries',
     ]);
     expect(items[0]?.getAttribute('aria-checked')).toBe('true');

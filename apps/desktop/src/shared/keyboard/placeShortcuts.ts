@@ -1,0 +1,88 @@
+import type { ShortcutEntry } from './registry';
+
+export const PLACE_SHORTCUTS = {
+  'place.1': {
+    combo: 'ctrl+Digit1',
+    offMacCombo: 'ctrl+shift+Digit1',
+    label: 'Place 1',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.2': {
+    combo: 'ctrl+Digit2',
+    offMacCombo: 'ctrl+shift+Digit2',
+    label: 'Place 2',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.3': {
+    combo: 'ctrl+Digit3',
+    offMacCombo: 'ctrl+shift+Digit3',
+    label: 'Place 3',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.4': {
+    combo: 'ctrl+Digit4',
+    offMacCombo: 'ctrl+shift+Digit4',
+    label: 'Place 4',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.5': {
+    combo: 'ctrl+Digit5',
+    offMacCombo: 'ctrl+shift+Digit5',
+    label: 'Place 5',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.6': {
+    combo: 'ctrl+Digit6',
+    offMacCombo: 'ctrl+shift+Digit6',
+    label: 'Place 6',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.7': {
+    combo: 'ctrl+Digit7',
+    offMacCombo: 'ctrl+shift+Digit7',
+    label: 'Place 7',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.8': {
+    combo: 'ctrl+Digit8',
+    offMacCombo: 'ctrl+shift+Digit8',
+    label: 'Place 8',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.9': {
+    combo: 'ctrl+Digit9',
+    offMacCombo: 'ctrl+shift+Digit9',
+    label: 'Place 9',
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+} as const satisfies Record<string, ShortcutEntry>;
+
+export const PLACE_SHORTCUT_IDS = [
+  'place.1',
+  'place.2',
+  'place.3',
+  'place.4',
+  'place.5',
+  'place.6',
+  'place.7',
+  'place.8',
+  'place.9',
+] as const satisfies ReadonlyArray<keyof typeof PLACE_SHORTCUTS>;

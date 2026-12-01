@@ -598,7 +598,6 @@ foreign-stranded
 forms
 frame
 frame-first-lap-notice
-frame-questions
 frame-studio-guide
 frame-studio-impact
 frame-studio-inbox
@@ -818,7 +817,6 @@ push-fix-working
 push-fixing
 push-stale-deps-installing
 push-stale-deps-linked
-questions-empty
 queue-composer-primary
 queue-read-finished
 queue-stopped-resume
@@ -971,7 +969,6 @@ session-head-branch-light
 session-head-context
 session-head-overview
 session-head-overview-light
-session-head-questions
 session-head-runs
 session-hover
 session-marks

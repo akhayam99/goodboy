@@ -37,6 +37,7 @@ import { writeRunLimit } from '../../runtime/runLimit/writeRunLimit';
 import type { RunStepLock } from '../../runtime/runLocks/parseRunLocks';
 import { writeRunLocks } from '../../runtime/runLocks/writeRunLocks';
 import { writeRunRoute } from '../../../features/session/startRun/runRoutesSetting';
+import { soleTurnMountIdOf } from '../../../features/session/startRun/soleTurnMountIdOf';
 import { namedMountTarget } from '../resolve/mountTarget';
 import {
   canFanOutClusters,
@@ -228,6 +229,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
             route: args.runRoute,
           });
         }
+        const recordedMountId = args.mountId ?? soleTurnMountIdOf({ state: get(), sessionId });
         const inserted = await invokeAgentInsert({
           id: newAgentId,
           sessionId,
@@ -242,7 +244,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
           ...(args.sourceThreadIds !== undefined && { sourceThreadIds: args.sourceThreadIds }),
           ...(args.sourceCommentUrl !== undefined && { sourceCommentUrl: args.sourceCommentUrl }),
           ...(args.sourceKind !== undefined && { sourceKind: args.sourceKind }),
-          ...(args.mountId !== undefined && { mountId: args.mountId }),
+          ...(recordedMountId !== null && { mountId: recordedMountId }),
           ...(args.parentAgentId !== undefined && { parentAgentId: args.parentAgentId }),
         });
         const resolvedProvider = args.provider ?? routing.provider;

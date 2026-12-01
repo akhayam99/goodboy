@@ -1,6 +1,7 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
 import { oneLine } from './oneLine';
+import { AUTO_DELIVERY_REPORT_CHARS, AUTO_DELIVERY_REPORT_TAIL_CHARS } from './limits';
 import type { ChildClosing, ChildCompletion, ChildReturn } from './closing';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
@@ -339,7 +340,7 @@ type RenderResultParams = {
 
 const REMOTE_MOVED_TEXT = 'The branch changed online while this agent worked';
 const USER_ALLOWS_LINE =
-  '  the user is asked to allow it: leave this agent, Goodboy starts it again with the answer';
+  '  the user is asked to allow it: leave this agent, it starts again with the answer';
 
 const REMOTE_UNKNOWN_TEXT =
   'Whether the branch changed online while this agent worked could not be read';
@@ -373,7 +374,9 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     return lines.join('\n');
   }
   if (result.declared.summary !== '') {
-    lines.push(`  it said: ${oneLine({ text: result.declared.summary })}`);
+    lines.push(
+      `  it said: ${oneLine({ text: result.declared.summary, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
+    );
   }
   const needs = result.returned?.needs ?? null;
   if (needs !== null && needs.kind === 'role') {
@@ -414,7 +417,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   }
   const publish = result.verified.publish;
   if (publish !== undefined) {
-    lines.push(`  ${publishTextOf({ publish })}`);
+    lines.push(`  ${publishTextOf({ publish, reader: 'lead' })}`);
   }
   for (const artifact of result.artifacts) {
     const base = artifact.baseRevision === null ? '' : ` from version ${artifact.baseRevision}`;

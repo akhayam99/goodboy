@@ -83,7 +83,7 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
       ...turnSpanBase,
       endedAt: turnEndedAt,
       endReason: turnSpanEndReason({ wasCancelled, assistantText }),
-      touchedMountIds: await touchedMountsForTurn(),
+      touchedMountIds: touchedMountsForTurn(),
     },
   });
   void recordTurnFiles();

@@ -13,7 +13,15 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { Session } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type ProviderConnectionState,
+  type ProviderId,
+  type ProviderLimits,
+  type Session,
+} from '@goodboy/types';
+import type { ProviderDisplayInfo } from '../../../../features/providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -68,11 +76,73 @@ const withScript = (session: Session) => {
   });
 };
 
+const providerRow = ({
+  id,
+  connection,
+}: {
+  readonly id: ProviderId;
+  readonly connection: ProviderConnectionState;
+}): ProviderDisplayInfo => ({
+  id,
+  binary: id,
+  capabilities: { models: [] },
+  connection,
+  version: '1.0.0',
+  identity: null,
+  label: id,
+  error: null,
+  docsUrl: '',
+});
+
+const limitsOf = ({
+  providerId,
+  used,
+}: {
+  readonly providerId: ProviderId;
+  readonly used: number;
+}): ProviderLimits => ({
+  providerId,
+  plan: 'Max',
+  status: 'ok',
+  windows: [
+    {
+      kind: 'fiveHour',
+      model: null,
+      status: 'ok',
+      usedFraction: used,
+      resetsAt: brandId<IsoDateTime>({ value: new Date(Date.now() + 3_600_000).toISOString() }),
+    },
+  ],
+  observedAt: brandId<IsoDateTime>({ value: new Date().toISOString() }),
+});
+
+const seedLimits = (providerLimits: Partial<Record<ProviderId, ProviderLimits>>) => {
+  useAppStore.setState({
+    providers: [
+      providerRow({ id: 'anthropic', connection: 'connected' }),
+      providerRow({ id: 'codex', connection: 'connected' }),
+    ],
+    providerLimits,
+  });
+};
+
+const seedPorts = () => {
+  useAppStore.setState({
+    monitorSnapshot: {
+      listeners: [{ port: 9000, address: '127.0.0.1', protocol: 'tcp', pid: 77 }],
+      processes: [],
+      takenAt: 1,
+      isPlatformSupported: true,
+    },
+    monitorPinned: [{ port: 9000, description: 'Mock API' }],
+  });
+};
+
 const trigger = () => screen.getByRole('button', { name: /running/ });
 
 const open = async () => {
   await act(async () => {
-    fireEvent.click(trigger());
+    fireEvent.click(screen.getByRole('button', { name: /running|Idle/ }));
   });
   return screen.getByRole('dialog', { name: 'Now' });
 };
@@ -103,14 +173,14 @@ describe('NowChip', () => {
 
     expect(trigger().getAttribute('aria-label')).toBe('1 session running');
     expect(container.querySelector('[data-now-idle]')).toBeNull();
-    expect(screen.queryByText('scripts')).toBeNull();
+    within(trigger()).getByText('1');
 
     act(() => {
       withScript(RUNNING);
     });
 
     expect(trigger().getAttribute('aria-label')).toBe('1 session running, 1 script running');
-    expect(screen.getByText('scripts')).toBeDefined();
+    within(trigger()).getByText('2');
   });
 
   it('leaves needs you to the Sessions door and the Overview: no segment, no group, no next button', async () => {
@@ -141,17 +211,136 @@ describe('NowChip', () => {
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
   });
 
-  it('ends on Open Monitoring, the home of the numbers it counts, and closes', async () => {
+  it('counts the ports in use on a row that opens Ports, the home of that number, and closes', async () => {
     seed([RUNNING]);
+    seedPorts();
     render(<NowChip onOpenScript={vi.fn()} />);
 
     const panel = await open();
+    const thisMac = within(panel).getByRole('list', { name: 'This Mac' });
     await act(async () => {
-      fireEvent.click(within(panel).getByRole('button', { name: 'Open Monitoring' }));
+      fireEvent.click(within(thisMac).getByRole('button', { name: /1 port in use/ }));
     });
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
+  });
+
+  it('keeps Spend out of the pill and the popover: it lives in Impact', async () => {
+    seed([RUNNING]);
+    seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+
+    expect(screen.queryByText(/today/)).toBeNull();
+    expect(within(panel).queryByText(/Spend/)).toBeNull();
+    expect(within(panel).queryByText(/\$/)).toBeNull();
+  });
+
+  it('says Nothing is running in the popover of an idle pill, and still lists usage', async () => {
+    seed([]);
+    seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });
+    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
+
+    expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
+    const panel = await open();
+
+    within(panel).getByText('Nothing is running.');
+    within(panel).getByRole('list', { name: 'Usage' });
+  });
+
+  it('shows the limit nearest its cap beside the count', () => {
+    seed([RUNNING]);
+    seedLimits({
+      anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }),
+      codex: limitsOf({ providerId: 'codex', used: 0.93 }),
+    });
+    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
+
+    expect(container.querySelector('[data-now-limit]')?.getAttribute('data-now-limit')).toBe(
+      'codex',
+    );
+    expect(trigger().getAttribute('aria-label')).toBe('1 session running, Codex 93% used');
+    within(trigger()).getByText('93%');
+  });
+
+  it('moves the pill to the other provider when its limit gets closer', () => {
+    seed([RUNNING]);
+    seedLimits({
+      anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }),
+      codex: limitsOf({ providerId: 'codex', used: 0.5 }),
+    });
+    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
+    expect(container.querySelector('[data-now-limit]')?.getAttribute('data-now-limit')).toBe(
+      'codex',
+    );
+
+    act(() => {
+      seedLimits({
+        anthropic: limitsOf({ providerId: 'anthropic', used: 0.85 }),
+        codex: limitsOf({ providerId: 'codex', used: 0.5 }),
+      });
+    });
+
+    expect(container.querySelector('[data-now-limit]')?.getAttribute('data-now-limit')).toBe(
+      'anthropic',
+    );
+  });
+
+  it('draws no limit part when no provider reports one', () => {
+    seed([RUNNING]);
+    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
+
+    expect(container.querySelector('[data-now-limit]')).toBeNull();
+    expect(trigger().getAttribute('aria-label')).toBe('1 session running');
+  });
+
+  it('lists the usage of every provider that reports one and opens its page from a row', async () => {
+    seed([RUNNING]);
+    seedLimits({
+      anthropic: limitsOf({ providerId: 'anthropic', used: 0.85 }),
+      codex: limitsOf({ providerId: 'codex', used: 0.2 }),
+    });
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+    const usage = within(panel).getByRole('list', { name: 'Usage' });
+    expect(within(usage).getAllByRole('listitem')).toHaveLength(2);
+    await act(async () => {
+      fireEvent.click(within(usage).getByRole('button', { name: /^Claude usage, 85%/ }));
+    });
+
+    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'connections' });
+    expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
+  });
+
+  it('offers to connect a provider when none is connected', async () => {
+    seed([RUNNING]);
+    useAppStore.setState({
+      providers: [providerRow({ id: 'anthropic', connection: 'missing' })],
+    });
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+
+    within(panel).getByRole('button', { name: /Connect a provider/ });
+  });
+
+  it('shows the iPhone link in This Mac and opens its settings from the row', async () => {
+    seed([RUNNING]);
+    const pairing = vi.fn();
+    window.addEventListener('goodboy:open-pair-device', pairing);
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+    await act(async () => {
+      fireEvent.click(within(panel).getByRole('button', { name: 'iPhone, Not paired' }));
+    });
+
+    expect(pairing).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
+    window.removeEventListener('goodboy:open-pair-device', pairing);
   });
 
   it('names a session with a blank goal the way every session row does', async () => {

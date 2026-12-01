@@ -138,7 +138,10 @@ describe('SettingsRail', () => {
     const models = within(workspace).getByRole('button', { name: 'Models' });
     expect(models.getAttribute('aria-current')).toBe('true');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Run defaults are in Workflows' }));
+    expect(screen.getByText('What every run starts with.').textContent).toBe(
+      'What every run starts with.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Run defaults are in Workflows/ }));
     expect(onSelect).toHaveBeenCalledWith({ scope: 'workspace', section: 'general' });
   });
 

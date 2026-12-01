@@ -32,7 +32,7 @@ export const mapRecoveryAction = ({ action, store }: Params): ToastAction => {
     }
     if (scope === 'providers' || scope === 'tools') {
       return {
-        label: `Open ${NAMES.connections}`,
+        label: `Open ${NAMES.accounts}`,
         onClick: () => openConnection({ focus: connectionFocusOf({ provider }) }),
       };
     }

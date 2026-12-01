@@ -44,7 +44,6 @@ export const ROW_START_SCENES = [
   'session-head-overview-light',
   'session-head-runs',
   'session-head-artifacts',
-  'session-head-questions',
   'session-head-context',
   'session-head-branch',
   'session-head-branch-light',

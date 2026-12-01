@@ -83,8 +83,6 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
     page: 'impact',
     files: [
       'features/impact/components/ImpactStudio/OverviewPanel.tsx',
-      'features/impact/components/ImpactStudio/ShippedPanel.tsx',
-      'features/impact/components/ImpactStudio/FlowPanel.tsx',
       'features/impact/components/ImpactStudio/SpendPanel.tsx',
     ],
   },
@@ -115,10 +113,6 @@ const SESSION_PAGES: ReadonlyArray<PageRoot> = [
       'features/artifacts/components/ArtifactShell/ArtifactGenerationShell.tsx',
     ],
     prop: 'page=\\{(artifact|generation)\\.kind\\}',
-  },
-  {
-    page: 'questions',
-    files: ['features/session/components/SessionWorkspace/parts/QuestionsPane.tsx'],
   },
   {
     page: 'branch',
@@ -152,7 +146,6 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   agent: 'reading',
   artifacts: 'column',
   report: 'column',
-  questions: 'column',
   branch: 'column',
 };
 

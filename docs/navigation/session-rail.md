@@ -9,7 +9,7 @@ open, and Sessions in the top bar (⌘B) opens the searchable list; a row opens 
 session on Overview.
 
 The session's pages are page tabs under the session title (`SessionPageTabs`, on
-`PageTabs`): Overview, Runs, Artifacts, Questions and Context, on every session,
+`PageTabs`): Overview, Runs, Artifacts and Context, on every session,
 with or without a branch, from one list (`pagesOf` in
 `features/session/pageRegistry.ts`).
 
@@ -37,11 +37,12 @@ with or without a branch, from one list (`pagesOf` in
 
 ### Counts and the current sign
 
-- Counts sit on Runs, Artifacts and Questions in one right-aligned slot as wide as
+- Counts sit on Runs and Artifacts in one right-aligned slot as wide as
   its content: the total in tabular gray (`countSlotText`) at rest; the running
   count beside the 6px info dot while something runs; the warning dot first with
   its own count for a run that waits on you or failed (the dot of
-  `runRowFactsOf`); the warning dot on Questions while a question waits.
+  `runRowFactsOf`). There is no Questions tab: an open question is a row of Needs
+  you on the Overview, and the answered ones are a section of the Activity.
 - Every number comes from `pageSlotOf` over `usePageCountFacts` (its count word
   from `pageCountWordOf`, `features/session/pageCountWord.ts`), so the label, the
   count and the dot never differ between tabs and tooltips. A tooltip holds the
@@ -80,8 +81,8 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   session** (⌘R), **Archive** and **Delete**. Each runs through the head's
   `useActionControls`, so a failure keeps the old state and shows under the row
   with Retry. An archived session shows Restore, which never asks, and **Delete**.
-- **Archive session** is the filled button when every branch is merged, no agent
-  works and no question is open (`ArchivePrimary`, `isArchivePrimaryOf`).
+- **Archive** lives only in More session actions, with the same guards. The head
+  draws no Archive button.
 - A detail page drops More session actions (`SessionHeadActions` `isDetail`), so a
   page shows one `⋯`, the menu of what it shows; no page header carries a second
   session `⋯` (`scene-primaries.test.tsx`). `PaneActionsContext` stays for a page
@@ -137,16 +138,18 @@ chip edits the same limit.
 ## Crumbs
 
 On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
-Questions, Context, also with a question drawer open), the head keeps its title
+Context, also with a question drawer open), the head keeps its title
 row and draws crumbs in place of the tabs (`SessionCrumbs`).
 
-- **A back button leads the title row** (`SessionBackButton`, an outline
-  `ArrowLeft` icon button the size of the head's controls, on the column edge),
-  named `Back to {parent crumb}` with Esc in its tooltip. It calls `up`. There is
-  no `Back to` line. A tab draws no back button and no crumbs.
-- `crumbsOf` walks `parentPlace` from the open place up to the session and
-  prepends `Overview` (`NAMES.overview`), never the session title. One crumb per
-  object: a branch with a file or a thread open is one crumb.
+- **The first crumb is the way back.** It reads Board, carries an `ArrowLeft`
+  before its word and is named `Back to Board` (`data-session-back`). It calls
+  `upTo` the Board. The title row has no back button, and there is no `Back to`
+  line. A tab draws no crumbs.
+- `sessionCrumbsOf` puts Board first, then the `crumbsOf` chain: it walks
+  `parentPlace` from the open place up to the session and prepends `Overview`
+  (`NAMES.overview`), never the session title. One crumb per object: a branch
+  with a file or a thread open is one crumb. A trail of six or more folds its
+  middle (`crumbFoldOf`).
 - Each crumb but the last is a quiet `xs` button that calls `upTo`: a real
   navigation, so a reload or a deep link still goes there, and a Back when the
   entry below is that place. The last crumb is the page (`aria-current="page"`).
@@ -373,7 +376,8 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 - `SessionHead/index.test.tsx` pins one head at the same top on every tab.
 - `every-place-has-a-way-up.test.tsx` walks one place per lens and target kind and
   fails when the crumbs differ from `crumbsOf`, a tab draws crumbs or a back
-  button, a detail lacks the head back button, a studio trail is drawn, or a back
-  arrow or chevron sits outside `DrawerFrame`, the head back button and the history
-  arrows (with a named allowlist).
-- `no-back-glyph-in-trail.test.tsx` keeps the glyph out of the crumbs.
+  button, a detail lacks the Board crumb with the back arrow, a studio trail is
+  drawn, or a back arrow or chevron sits outside `DrawerFrame`, `SessionCrumbs`
+  and the history arrows (with a named allowlist).
+- `no-back-glyph-in-trail.test.tsx` keeps the glyph out of the title row and the
+  tabs, and allows it only on the first crumb.

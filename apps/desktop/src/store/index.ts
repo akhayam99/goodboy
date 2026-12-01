@@ -23,7 +23,6 @@ export {
   useSessionViewPrefs,
   useStageGroupedSessions,
   useWorkspaceAttention,
-  useWorkspaceRollup,
   type WorkspaceAttention,
 } from './slices/session-view/selectors';
 export type { SessionOrder } from './slices/session-view/sessionOrderOf';

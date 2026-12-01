@@ -23,6 +23,8 @@ const NOTE_ID = 'outbox-note-1';
 
 const NOTE = 'also cover the batch endpoint';
 
+const DELIVERED_NOTE = `MESSAGES FROM THE USER, OLDEST FIRST\n1. The user wrote:\n${NOTE}`;
+
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 
 const OLD_WORK_SWITCH = 'work.enabled';
@@ -137,7 +139,7 @@ describe('a note sent while agents work', () => {
 
     expect(turnsMentioning({ worlds: [world], text: 'Found three callers' })).toBe(1);
     expect(turnsMentioning({ worlds: [world], text: 'The retry window is 30 seconds' })).toBe(1);
-    expect(turnsMentioning({ worlds: [world], text: NOTE })).toBe(1);
+    expect(turnsMentioning({ worlds: [world], text: DELIVERED_NOTE })).toBe(1);
     expect(await runningCount({ world })).toBe(0);
     expect(world.errors).toEqual([]);
   });
@@ -180,7 +182,7 @@ describe('a note sent while agents work', () => {
     await restarted.runtime.drive(world.treeId);
     await restarted.runtime.settled();
 
-    expect(turnsMentioning({ worlds: [world, restarted], text: NOTE })).toBe(1);
+    expect(turnsMentioning({ worlds: [world, restarted], text: DELIVERED_NOTE })).toBe(1);
     const accepted = (await rowsOf({ world })).filter(
       (row) => String(row.id) === NOTE_ID && row.state === 'accepted',
     );

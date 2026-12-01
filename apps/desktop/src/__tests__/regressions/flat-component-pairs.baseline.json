@@ -1,7 +1,6 @@
 {
   "apps/desktop/src/app/components/AppTopBar/CommandCenter.tsx": 1,
   "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsBars.tsx": 1,
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsTooltip.tsx": 1,
   "apps/desktop/src/app/components/AppTopBar/NeedsYouFeedback.tsx": 1,
   "apps/desktop/src/app/components/BootSplash/BootSplashExit.tsx": 1,
   "apps/desktop/src/app/components/DrawerHost.tsx": 1,
@@ -47,9 +46,6 @@
   "apps/desktop/src/features/chat/components/ResolverThreadsCard/ResolverCommitChip.tsx": 1,
   "apps/desktop/src/features/chat/components/ToolCallCard/StructuredData.tsx": 1,
   "apps/desktop/src/features/chat/components/TranscriptCards/AssistantText.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoDeliveryResults.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoDeliveryRow.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoResultCards.tsx": 1,
   "apps/desktop/src/features/chat/components/TranscriptCards/DecisionNoteRow.tsx": 1,
   "apps/desktop/src/features/chat/components/TranscriptCards/StoppedProcessesLine.tsx": 1,
   "apps/desktop/src/features/chat/components/TranscriptCards/TranscriptErrorRow.tsx": 1,

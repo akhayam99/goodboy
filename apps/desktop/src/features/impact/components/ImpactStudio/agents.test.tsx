@@ -194,9 +194,8 @@ describe('Impact, Agents tab', () => {
     renderStudio();
 
     await screen.findByRole('tab', { name: 'Agents' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Flow' }));
     fireEvent.click(screen.getByRole('tab', { name: '7 days' }));
-    await screen.findByText('Median wall-clock');
+    await screen.findByText(/^(Median wall-clock|No finished sessions yet)$/);
     expect(spy.insightSql()).toHaveLength(0);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));

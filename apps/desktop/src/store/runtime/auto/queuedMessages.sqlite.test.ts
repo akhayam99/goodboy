@@ -149,7 +149,12 @@ describe('a message sent while the children run', () => {
       await world.runtime.settled();
     }
 
-    expect(turnsMentioning(world, 'also check notify-relay')).toHaveLength(1);
+    expect(
+      turnsMentioning(
+        world,
+        'MESSAGES FROM THE USER, OLDEST FIRST\n1. The user wrote:\nalso check notify-relay',
+      ),
+    ).toHaveLength(1);
     expect(turnsMentioning(world, 'RESULTS FROM YOUR AGENTS')).toHaveLength(1);
     expect(await pendingIds(world)).toEqual([]);
     expect(

@@ -5,13 +5,14 @@ import type {
   AgentStatus,
   EffortLevel,
   IsoDateTime,
+  ProjectId,
   ProviderId,
   ProviderRunId,
   SessionId,
   StepId,
   WorkflowRunId,
 } from '@goodboy/types';
-import { isAgentStoppedBy } from '@goodboy/types';
+import { brandId, isAgentStoppedBy } from '@goodboy/types';
 import type { Database } from '../client';
 import { mountIdOf } from './session-worktree';
 
@@ -53,6 +54,8 @@ export type AgentSummaryRow = {
   source_comment_url: string | null;
   source_kind: string | null;
   mount_id: string | null;
+  branch: string | null;
+  project_id: string | null;
 };
 
 const AGENT_SUMMARY_COLUMNS = [
@@ -83,6 +86,8 @@ const AGENT_SUMMARY_COLUMNS = [
   'source_comment_url',
   'source_kind',
   'mount_id',
+  'branch',
+  'project_id',
 ] as const satisfies ReadonlyArray<keyof AgentSummaryRow>;
 
 type ToSummaryParams = {
@@ -134,6 +139,8 @@ export const toAgentSummary = ({ row }: ToSummaryParams): AgentSummary => ({
   ...(row.source_comment_url != null && { sourceCommentUrl: row.source_comment_url }),
   ...(row.source_kind != null && { sourceKind: row.source_kind as AgentSourceKind }),
   ...(row.mount_id != null && { mountId: mountIdOf({ value: row.mount_id }) }),
+  ...(row.branch != null && row.branch !== '' && { branch: row.branch }),
+  ...(row.project_id != null && { projectId: brandId<ProjectId>({ value: row.project_id }) }),
 });
 
 type ListSummariesParams = {

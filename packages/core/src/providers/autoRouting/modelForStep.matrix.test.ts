@@ -107,6 +107,43 @@ describe('modelForStep matrix: role by size by provider', () => {
     expect(run('large')).toMatchObject({ model: 'sonnet-5.5', effort: 'high', rung: 'hard' });
   });
 
+  it('puts a normal planner and a normal or large reviewer on the Hard model of each provider', () => {
+    for (const provider of PROVIDERS) {
+      const hard = firstChoiceOf({ provider, slot: 'planner', size: null });
+      const runs = [
+        { slot: PLANNER, size: null },
+        { slot: { kind: 'role', id: 'reviewer' } as const, size: null },
+        { slot: { kind: 'role', id: 'reviewer' } as const, size: 'large' as const },
+      ];
+      for (const { slot, size } of runs) {
+        const pick = modelForStep({
+          slot,
+          size,
+          defaultProvider: provider,
+          connected: [provider],
+          isCursorMaxModeOn: true,
+        });
+        expect(pick?.rung, `${provider} ${slot.id} ${String(size)}`).toBe('hard');
+        expect(pick?.effort ?? null, `${provider} ${slot.id} ${String(size)}`).toBe(
+          hard?.effort ?? null,
+        );
+      }
+    }
+  });
+
+  it('keeps a large planner on the Top model of each provider', () => {
+    for (const provider of PROVIDERS) {
+      const pick = modelForStep({
+        slot: PLANNER,
+        size: 'large',
+        defaultProvider: provider,
+        connected: [provider],
+        isCursorMaxModeOn: true,
+      });
+      expect(pick?.rung, provider).toBe('top');
+    }
+  });
+
   it('keeps the planner on Hard or above for a small step', () => {
     for (const provider of PROVIDERS) {
       const pick = modelForStep({
@@ -193,6 +230,7 @@ describe('modelForStep matrix: a rung the provider cannot run', () => {
   it('drops the planner from Top to Hard on the same provider when Opus is hidden', () => {
     const pick = modelForStep({
       slot: PLANNER,
+      size: 'large',
       defaultProvider: 'anthropic',
       hidden: hiddenKeys({ provider: 'anthropic', keys: ['opus'] }),
     });
@@ -229,6 +267,7 @@ describe('modelForStep matrix: a rung the provider cannot run', () => {
   it('moves a Cursor Top step to Sonnet Very high while Max Mode is off', () => {
     const pick = modelForStep({
       slot: PLANNER,
+      size: 'large',
       defaultProvider: 'cursor',
       connected: ['cursor'],
       isCursorMaxModeOn: false,
@@ -241,6 +280,7 @@ describe('modelForStep matrix: a rung the provider cannot run', () => {
     });
     const withMaxMode = modelForStep({
       slot: PLANNER,
+      size: 'large',
       defaultProvider: 'cursor',
       connected: ['cursor'],
       isCursorMaxModeOn: true,

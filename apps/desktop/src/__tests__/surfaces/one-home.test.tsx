@@ -22,7 +22,7 @@ import {
   seedSettingsBase,
 } from '../../app/components/MockScene/scenes/audit/settingsSeed';
 import { StageBoard } from '../../features/workspace/components/StageBoard';
-import { LimitsProvidersMenu } from '../../app/components/AppTopBar/LimitsStrip/LimitsProvidersMenu';
+import { NowChip } from '../../app/components/AppTopBar/NowChip';
 import { LevelLinked } from '../../app/components/SessionRail/SessionLevel/LevelLinked';
 
 const STAGE_DEFAULT_REASONS = ['no PR yet', 'awaiting review'];
@@ -99,13 +99,11 @@ describe('one home per fact', () => {
     }
   });
 
-  it('shows no limit figure twice in the providers menu', async () => {
+  it('shows no limit figure twice in the Now popover', async () => {
     seedSettingsBase();
-    await mount({
-      ui: <LimitsProvidersMenu workspaceId={SETTINGS_WORKSPACE.id} chips={[]} nowMs={0} />,
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Providers' }));
-    const menu = await screen.findByRole('dialog', { name: 'Providers' });
+    await mount({ ui: <NowChip onOpenScript={vi.fn()} /> });
+    fireEvent.click(screen.getByRole('button', { name: /Idle|running/ }));
+    const menu = await screen.findByRole('dialog', { name: 'Now' });
 
     const figures = Array.from(menu.querySelectorAll<HTMLElement>('*'))
       .filter((node) => node.children.length === 0)

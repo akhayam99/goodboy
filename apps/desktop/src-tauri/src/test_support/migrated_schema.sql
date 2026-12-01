@@ -256,7 +256,7 @@ CREATE TABLE "agents" (
   done_at INTEGER,
   source_thread_ids TEXT,
   domains_json TEXT,
-  provider_session_provider_id TEXT, routing_lock TEXT DEFAULT NULL CHECK (routing_lock IS NULL OR json_valid(routing_lock)), routing_decision TEXT DEFAULT NULL CHECK (routing_decision IS NULL OR json_valid(routing_decision)), task_profile TEXT DEFAULT NULL CHECK (task_profile IS NULL OR json_valid(task_profile)), stopped_at INTEGER, stopped_by TEXT, mount_id TEXT REFERENCES session_worktrees(id) ON DELETE SET NULL,
+  provider_session_provider_id TEXT, routing_lock TEXT DEFAULT NULL CHECK (routing_lock IS NULL OR json_valid(routing_lock)), routing_decision TEXT DEFAULT NULL CHECK (routing_decision IS NULL OR json_valid(routing_decision)), task_profile TEXT DEFAULT NULL CHECK (task_profile IS NULL OR json_valid(task_profile)), stopped_at INTEGER, stopped_by TEXT, mount_id TEXT REFERENCES session_worktrees(id) ON DELETE SET NULL, branch TEXT, project_id TEXT,
   FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (step_id) REFERENCES steps(id) ON DELETE SET NULL,
   FOREIGN KEY (workflow_run_id) REFERENCES session_workflows(workflow_run_id) ON DELETE SET NULL

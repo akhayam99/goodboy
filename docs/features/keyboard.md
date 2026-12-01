@@ -42,12 +42,12 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### Keys inside a terminal
 
-| Key                 | What it does                                                                 |
-| ------------------- | ---------------------------------------------------------------------------- |
-| **⌘⇧[** and **⌘⇧]** | Previous and next tab, while a terminal or its tab strip has focus.          |
-| **⌃1** to **⌃9**    | Select tab N (**Ctrl+Shift+1** to **9** off macOS). Never sent to the shell. |
-| **F2**              | Rename the focused tab.                                                      |
-| **⌘F**              | Search the scrollback.                                                       |
+| Key                 | What it does                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **⌘⇧[** and **⌘⇧]** | Previous and next tab, while a terminal or its tab strip has focus.                                                                          |
+| **⌃1** to **⌃9**    | Select tab N (**Ctrl+Shift+1** to **9** off macOS). On a terminal with tabs a digit past the last tab does nothing. Never sent to the shell. |
+| **F2**              | Rename the focused tab.                                                                                                                      |
+| **⌘F**              | Search the scrollback.                                                                                                                       |
 
 #### Reload and restart
 
@@ -89,6 +89,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥A**            | Runs, filtered to what is running. A **Running** chip shows the filter, and **Clear filter** removes it.                                        |
 | **⌘⌥W**            | Runs with no filter, and clears one that is set.                                                                                                |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
+| **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
@@ -102,7 +103,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 #### Keys in a list
 
 - **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Notifications, Scripts, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
-- **/** goes to the search of a list that has one: Tasks, Scripts, Chat, Monitoring and the archived chats.
+- **/** goes to the search of a list that has one: Tasks, Scripts, Chat, Ports and the archived chats.
 - The letters type in a field and in a terminal, and wait while a dialog or a panel is open over the list.
 
 #### Keys on a move
@@ -159,7 +160,7 @@ On a Mac the menu bar carries the same keys.
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
 - Edit: Search.
 - View: Show or Hide Sessions (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy (**⌘⇧R**).
-- Go: Back and Forward, then Board, Tasks, Workflows, Chat, Calendar, Connections, Impact, Monitoring and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
+- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>

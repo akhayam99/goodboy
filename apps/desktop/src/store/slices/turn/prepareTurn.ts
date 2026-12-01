@@ -86,18 +86,19 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
     resolveCopyPath !== undefined || launchAgentId === null || origin === 'mount-continuation'
       ? null
       : await resolverLaunchCopy({ get, sessionId, agentId: launchAgentId });
-  const stepAgent =
+  const launchAgent =
     launchAgentId === null
       ? undefined
       : (before.sessionPhaseRuns[sessionId] ?? []).find(
-          (candidate) => candidate.id === launchAgentId && candidate.workflowRunId != null,
+          (candidate) => candidate.id === launchAgentId,
         );
-  const pinnedStepMountId =
-    stepAgent === undefined
+  const stepAgent = launchAgent?.workflowRunId == null ? undefined : launchAgent;
+  const pinnedAgentMountId =
+    launchAgent === undefined
       ? undefined
-      : (pinnedMountIdOf({ state: before, sessionId, agent: stepAgent }) ?? undefined);
+      : (pinnedMountIdOf({ state: before, sessionId, agent: launchAgent }) ?? undefined);
   const explicitMountId = mountTarget?.mountId ?? launchCopy?.mountTarget?.mountId ?? mountId;
-  const aimedMountId = explicitMountId ?? pinnedStepMountId;
+  const aimedMountId = explicitMountId ?? pinnedAgentMountId;
   const aimedMount =
     aimedMountId === undefined
       ? null

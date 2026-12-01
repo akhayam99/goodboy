@@ -23,7 +23,7 @@ export const IdentityQuietLine = ({ sessionId }: Props) => {
   }
   return (
     <p data-identity-quiet="" className={cn('px-3 text-meta', TEXT_ROLE.hint)}>
-      {health.copy} Reconnect it in Connections.
+      {health.copy} Reconnect it in Accounts.
     </p>
   );
 };

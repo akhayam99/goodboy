@@ -18,6 +18,7 @@ import {
   type MountId,
   type ProjectId,
   type SessionId,
+  type SessionMountView,
   type WorkspaceId,
 } from '@goodboy/types';
 import { insertSession, insertWorkspace } from '@goodboy/db';
@@ -98,6 +99,32 @@ const deletedOf = ({ branch }: ProposalParams): AfterMergeOutcome => {
   return { kind: 'deleted', deleted };
 };
 
+type UndoableParams = Parameters<ReturnType<StoryStore['getState']>['undoable']>[0];
+
+type DetachedParams = {
+  readonly mountId: MountId;
+  readonly branch: string;
+};
+
+const detachedMountOf = ({ mountId, branch }: DetachedParams): SessionMountView => ({
+  id: mountId,
+  sessionId: SESSION_ID,
+  projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+  mountName: 'ledger-core',
+  repoRoot: '/tmp/ledger-core',
+  branch,
+  baseBranch: 'main',
+  worktreePath: null,
+  lastWorktreePath: `/tmp/ledger-core/.goodboy/worktrees/${branch}`,
+  parallelIndex: 0,
+  repoSlug: null,
+  isAttached: false,
+  diskState: 'removed',
+  revision: 3,
+  createdAt: brandId<IsoDateTime>({ value: '2026-10-18T09:00:00.000Z' }),
+  updatedAt: brandId<IsoDateTime>({ value: '2026-10-18T10:05:00.000Z' }),
+});
+
 const failureRows = () =>
   useAppStore
     .getState()
@@ -131,6 +158,76 @@ describe('deleteMergedBranches', () => {
     expect(runAfterMergeCleanup).toHaveBeenCalledWith(
       expect.objectContaining({ isRequested: true, isLocalOnly: true, isRemovalRequired: true }),
     );
+  });
+
+  it('forgets the mount in the same step, and Undo brings the branch, the row and the folder back', async () => {
+    const proposal = proposalOf({ branch: LEDGER });
+    const mount = detachedMountOf({ mountId: proposal.mountId, branch: LEDGER });
+    const runAfterMergeCleanup = vi.fn(async ({ expectedBranch }: RunAfterMergeCleanupParams) =>
+      deletedOf({ branch: expectedBranch }),
+    );
+    const forgetMount = vi.fn(async () => {
+      useAppStore.setState({ sessionMounts: { [SESSION_ID]: [] } });
+      return { keptPath: null, removed: mount };
+    });
+    const restoreDeletedBranch = vi.fn(async () => undefined);
+    const restoreMountRow = vi.fn(async () => true);
+    const attachMount = vi.fn(async () => mount);
+    const undoable = vi.fn((_params: UndoableParams) => 'undo-1');
+    useAppStore.setState({
+      sessionMounts: { [SESSION_ID]: [mount] },
+      runAfterMergeCleanup,
+      settleMountCleanup: vi.fn(async () => undefined),
+      forgetMount,
+      restoreDeletedBranch,
+      restoreMountRow,
+      attachMount,
+      undoable,
+    });
+
+    expect(await deleteMergedBranches({ sessionId: SESSION_ID, proposals: [proposal] })).toBe(true);
+
+    expect(forgetMount).toHaveBeenCalledExactlyOnceWith({
+      sessionId: SESSION_ID,
+      mountId: proposal.mountId,
+    });
+    expect(undoable).toHaveBeenCalledTimes(1);
+    await undoable.mock.calls[0]?.[0].undo();
+    expect(restoreDeletedBranch).toHaveBeenCalledExactlyOnceWith({ id: `deleted-${LEDGER}` });
+    expect(restoreMountRow).toHaveBeenCalledExactlyOnceWith({ mount });
+    expect(attachMount).toHaveBeenCalledExactlyOnceWith({
+      sessionId: SESSION_ID,
+      mountId: proposal.mountId,
+    });
+  });
+
+  it('keeps the mount and says so when the row cannot leave, and Retry only forgets it', async () => {
+    const proposal = proposalOf({ branch: LEDGER });
+    const mount = detachedMountOf({ mountId: proposal.mountId, branch: LEDGER });
+    const runAfterMergeCleanup = vi.fn(async ({ expectedBranch }: RunAfterMergeCleanupParams) =>
+      deletedOf({ branch: expectedBranch }),
+    );
+    const forgetMount = vi.fn(async () => ({ keptPath: null, removed: mount }));
+    forgetMount.mockRejectedValueOnce(new Error('the run still uses this branch'));
+    useAppStore.setState({
+      sessionMounts: { [SESSION_ID]: [mount] },
+      runAfterMergeCleanup,
+      settleMountCleanup: vi.fn(async () => undefined),
+      forgetMount,
+    });
+
+    expect(await deleteMergedBranches({ sessionId: SESSION_ID, proposals: [proposal] })).toBe(
+      false,
+    );
+    await vi.waitFor(() =>
+      expect(failureRows().map((row) => row.title)).toEqual([
+        `Couldn't finish deleting the local branch ${LEDGER}`,
+      ]),
+    );
+
+    expect(await runActionRetry({ retryId: retryIdOf() })).toBe(true);
+    expect(runAfterMergeCleanup).toHaveBeenCalledTimes(1);
+    expect(forgetMount).toHaveBeenCalledTimes(2);
   });
 
   it('deletes and names a branch once when two suggestions point at the same mount', async () => {

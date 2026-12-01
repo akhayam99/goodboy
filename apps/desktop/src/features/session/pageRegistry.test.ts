@@ -10,10 +10,7 @@ describe('the session level pages', () => {
   });
 
   it('hold no Changes tab, since the changes open from the pull request row', () => {
-    for (const hasOpenQuestions of [false, true]) {
-      const labels = pagesOf({ hasOpenQuestions }).map((page) => page.label);
-      expect(labels).not.toContain('Changes');
-    }
+    expect(pagesOf().map((page) => page.label)).not.toContain('Changes');
   });
 
   it('fold Orchestrated into the one Runs entry', () => {
@@ -23,29 +20,20 @@ describe('the session level pages', () => {
   });
 
   it('leave the branch entries to the pull request page', () => {
-    const labels = pagesOf({ hasOpenQuestions: true }).map((page) => page.label);
+    const labels = pagesOf().map((page) => page.label);
     for (const child of ['Branch', 'Comments', 'Files', 'Commits', 'Checks', 'Pull request']) {
       expect(labels).not.toContain(child);
     }
   });
 
-  it('add Questions after Artifacts while something is open and Context last', () => {
-    const closed = pagesOf({ hasOpenQuestions: false });
-    const open = pagesOf({ hasOpenQuestions: true });
-
-    expect(closed.map((page) => page.id)).not.toContain('questions');
-    expect(open.map((page) => page.id)).toEqual([
-      'overview',
-      'runs',
-      'artifacts',
-      'questions',
-      'context',
-    ]);
+  it('are exactly four tabs and none of them is Questions', () => {
+    expect(pagesOf().map((page) => page.id)).toEqual(['overview', 'runs', 'artifacts', 'context']);
+    expect(pagesOf().map((page) => page.label)).not.toContain('Questions');
   });
 });
 
 describe('the page registry', () => {
-  const every = pagesOf({ hasOpenQuestions: true });
+  const every = pagesOf();
 
   it('names every page after its shortcut', () => {
     for (const page of every) {
@@ -71,7 +59,6 @@ describe('the page registry', () => {
     expect(every.filter((page) => page.count !== null).map((page) => page.id)).toEqual([
       'runs',
       'artifacts',
-      'questions',
     ]);
   });
 });

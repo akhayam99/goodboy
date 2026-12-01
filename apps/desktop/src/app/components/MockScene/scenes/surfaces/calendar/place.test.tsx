@@ -236,6 +236,7 @@ describe('the Calendar place scenes', () => {
     expect(
       within(week).queryByRole('button', { name: /payments-api migration review/ }),
     ).not.toBeNull();
+    screen.getByText('Your time: meetings, notes and your own list.');
   });
 
   it('never draws a block that shows a time without its title', async () => {

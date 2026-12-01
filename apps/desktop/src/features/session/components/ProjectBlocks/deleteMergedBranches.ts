@@ -1,4 +1,4 @@
-import type { MountCleanupProposal, MountId, SessionId } from '@goodboy/types';
+import type { MountCleanupProposal, MountId, SessionId, SessionMount } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import type { ActionFailure } from '../../../../store/slices/notifications/reportErrors';
@@ -23,6 +23,7 @@ type Deleted = {
   readonly id: string;
   readonly mountId: MountId;
   readonly branch: string;
+  readonly mount: SessionMount | null;
 };
 
 type Pending = {
@@ -55,11 +56,22 @@ type StepParams = {
   readonly proposal: MountCleanupProposal;
 };
 
+type MountParams = {
+  readonly sessionId: SessionId;
+  readonly mountId: MountId;
+};
+
+const sessionMountOf = ({ sessionId, mountId }: MountParams): SessionMount | null =>
+  (useAppStore.getState().sessionMounts[sessionId] ?? []).find((mount) => mount.id === mountId) ??
+  null;
+
 const settleOne = async ({ sessionId, proposal }: StepParams): Promise<Failed | null> => {
+  const mountId = proposal.mountId;
   try {
-    await useAppStore
-      .getState()
-      .settleMountCleanup({ sessionId, mountId: proposal.mountId, outcome: 'removed' });
+    await useAppStore.getState().settleMountCleanup({ sessionId, mountId, outcome: 'removed' });
+    if (sessionMountOf({ sessionId, mountId }) !== null) {
+      await useAppStore.getState().forgetMount({ sessionId, mountId });
+    }
     return null;
   } catch (error) {
     return {
@@ -104,7 +116,12 @@ const deleteOne = async ({ sessionId, proposal }: StepParams): Promise<Attempt> 
       });
     }
     return {
-      deleted: { id: outcome.deleted.id, mountId: proposal.mountId, branch: proposal.branch },
+      deleted: {
+        id: outcome.deleted.id,
+        mountId: proposal.mountId,
+        branch: proposal.branch,
+        mount: sessionMountOf({ sessionId, mountId: proposal.mountId }),
+      },
       failed: await settleOne({ sessionId, proposal }),
     };
   } catch (error) {
@@ -153,6 +170,9 @@ const offerUndo = ({ sessionId, deleted }: UndoParams): void => {
     undo: async () => {
       for (const entry of deleted) {
         await useAppStore.getState().restoreDeletedBranch({ id: entry.id });
+        if (entry.mount !== null) {
+          await useAppStore.getState().restoreMountRow({ mount: entry.mount });
+        }
         if (isAttached({ sessionId, mountId: entry.mountId })) {
           continue;
         }

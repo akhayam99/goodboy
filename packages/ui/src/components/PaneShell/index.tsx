@@ -29,6 +29,7 @@ type TitleHeaderProps = {
   readonly title?: ReactNode;
   readonly badge?: ReactNode;
   readonly meta?: ReactNode;
+  readonly description?: ReactNode;
   readonly actions?: ReactNode;
   readonly toolbar?: ReactNode;
   readonly subheader?: ReactNode;
@@ -40,6 +41,7 @@ type CustomHeaderProps = {
   readonly title?: undefined;
   readonly badge?: undefined;
   readonly meta?: undefined;
+  readonly description?: undefined;
   readonly actions?: undefined;
   readonly toolbar?: undefined;
   readonly subheader?: undefined;
@@ -103,6 +105,7 @@ export const PaneShell = (props: Props) => {
         title={props.title}
         badge={props.badge}
         meta={props.meta}
+        description={props.description}
         actions={props.actions}
         toolbar={props.toolbar}
         subheader={props.subheader}

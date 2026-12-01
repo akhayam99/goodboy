@@ -261,7 +261,10 @@ type IdleParams = {
 };
 
 const hasNoRunningChild = async ({ ctx, tree, pending }: IdleParams): Promise<boolean> => {
-  if (tree.phase !== 'waiting' || !pending.some((row) => row.kind === 'user')) {
+  if (
+    tree.phase !== 'waiting' ||
+    !pending.some((row) => row.kind === 'user' || row.kind === 'refusal')
+  ) {
     return false;
   }
   const delegations = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
@@ -360,7 +363,6 @@ export const deliverNext = async ({
       deliveryId: primary.id,
       rowIds: rows.map((row) => String(row.id)),
       text,
-      ...(parts !== null && { parts }),
       images: userImagesOf({ rows }),
       permissionOnceAllows: userOnceAllowsOf({ rows }),
       onEnded,

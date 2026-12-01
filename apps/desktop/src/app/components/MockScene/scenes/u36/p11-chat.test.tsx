@@ -63,22 +63,13 @@ describe('a chat you can scan', () => {
     expect(last?.runId).not.toBe(events.at(-3)?.runId);
   });
   it.each(['dark', 'light'])(
-    'orders the done %s scene as cards, delivery, final answer',
+    'orders the done %s scene as cards, then the final answer, with no raw delivery',
     async (theme) => {
       const { container } = mount({ id: `u36-p11-done-${theme}` });
       const answer = await screen.findByText(/^Fixed\. The retry loop/);
       const review = screen.getByRole('group', { name: 'Review' });
-      const deliveries = screen.getAllByRole('button', { name: /What the Lead was told/ });
-      const delivery = deliveries.at(-1);
-      if (delivery === undefined) {
-        throw new Error('The final delivery is missing');
-      }
-      expect(review.compareDocumentPosition(delivery) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
-        0,
-      );
-      expect(delivery.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
-        0,
-      );
+      expect(screen.queryByRole('button', { name: /What the Lead was told/ })).toBeNull();
+      expect(review.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       screen.getByRole('group', { name: 'Plan' });
       screen.getByRole('group', { name: 'Build' });
       expect(screen.queryByText('Open')).toBeNull();

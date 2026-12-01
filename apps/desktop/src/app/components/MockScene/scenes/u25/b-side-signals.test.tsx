@@ -80,13 +80,13 @@ describe('the side column signal scenes', () => {
   });
 
   it.each(['side-tiles-dark', 'side-tiles-light'] as const)(
-    '%s numbers Monitoring with its ports in use on the tool rail, and no tiles',
+    '%s numbers Ports with its ports in use on the tool rail, and no tiles',
     async (name) => {
       await mount({ name });
 
       const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
       const tool = within(toolbar).getByTestId('pane-toggle-monitoring');
-      expect(tool.getAttribute('aria-label')).toBe('Monitoring, 3 in use');
+      expect(tool.getAttribute('aria-label')).toBe('Ports, 3 in use');
       expect(
         tool.closest('[data-slot="tool-icon"]')?.querySelector('[data-testid="tool-count"]')
           ?.textContent,
@@ -103,7 +103,7 @@ describe('the side column signal scenes', () => {
       const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
       const tool = within(toolbar).getByTestId('pane-toggle-terminal');
       expect(tool.getAttribute('aria-label')).toBe('Terminal, 2 running');
-      expect(toolbar.textContent).toBe('TerminalBrowserScriptsAsk3Monitor');
+      expect(toolbar.textContent).toBe('TerminalBrowserScripts3PortsAsk');
     },
   );
 

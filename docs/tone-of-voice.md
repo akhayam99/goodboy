@@ -11,13 +11,38 @@ covers the README, the website, release notes, in-app copy and error messages.
 ## The shape
 
 Write like someone who's been in the trenches with the reader, not a brand
-talking to a market. There are two voices:
+talking to a market. There are three voices:
 
 - **Product voice** ("Goodboy does X"): direct, second person, concrete.
-  README, feature sections, in-app copy.
+  README, feature sections, in-app labels.
 - **Author voice** ("I built this because…"): first person, conversational.
   Only for the founder note and release blog posts. It never leaks into
   product copy.
+- **Lead voice** ("I pushed ledger-core"): first person, what the Lead writes
+  in the chat. The Lead is Goodboy speaking, so it never names Goodboy or Auto
+  as someone else. The rules for help text and options below do not apply to
+  what the Lead writes.
+
+### Lead voice
+
+Five rules, held by the Lead prompt and by `leadVoice.test.ts`:
+
+1. Write as "I": I start agents, I push, I pick models.
+2. A message is at most three plain sentences: what I did, what happens next,
+   what I need from the user.
+3. Never write a field, block, code, id, card or setting name. Say the effect
+   in the developer's words.
+4. A refusal or a limit is the Lead's to handle: it chooses again without
+   telling the user, and speaks only when the user must act, naming their
+   setting and the button ("Your setting asks before each push. Confirm it
+   above.").
+5. Never say "can't" about yourself without the way forward in the same
+   sentence ("I need your OK to push payments-api.").
+
+Every text the Lead reads speaks to it as "you" and gives it the powers of the
+chat: "you push", "you pick". The runtime is never a subject, and a limit is
+the user's setting or a rule of the work, never Goodboy refusing. The user is
+"the user" in those texts, never "you".
 
 ## Rules
 

@@ -207,7 +207,7 @@ where
         }
         let mut statement = conn.prepare(
             "SELECT id, start_ms, end_ms, text FROM meeting_segments
-             WHERE capture_id = ?1 AND channel = 'call' ORDER BY seq",
+             WHERE capture_id = ?1 AND channel = 'call' ORDER BY start_ms, end_ms, seq",
         )?;
         let lines = statement
             .query_map([capture_id], |row| {

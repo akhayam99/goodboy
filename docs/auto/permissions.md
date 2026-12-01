@@ -150,6 +150,11 @@ state, receipt and plan use.
 At **Never** a writer may use an unapproved plan; revision and artifact checks
 still apply ([blocks.md](blocks.md#a-plan-feeds-one-writer-per-role)).
 
+While the plan gate is on and the tree holds an approved plan, a writer that
+does not cite it is refused `plan_input_missing`, and the refusal names the
+plan id to put in `"artifacts"`. A retry, a revise, a substep and a reader pass
+(`planMissingRefusal`, fed by `approvedPlans` of `readAdmissionSnapshot`).
+
 ### Changes before the launch or the confirm
 
 Changing the level or a row never starts a waiting child, and never loosens a

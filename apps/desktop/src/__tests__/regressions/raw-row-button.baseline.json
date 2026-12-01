@@ -3,7 +3,6 @@
   "apps/desktop/src/features/branch/components/PullRequestTab/ResolvesProperty.tsx": 1,
   "apps/desktop/src/features/chat/components/HandoffBlock/HandoffAlsoReceived.tsx": 1,
   "apps/desktop/src/features/chat/components/ToolCallCard/CollapsibleString.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoDeliveryRow.tsx": 1,
   "apps/desktop/src/features/context/components/QuestionsTab/DelegateWaitingRow.tsx": 1,
   "apps/desktop/src/features/diff/components/ChangeTree/FileRow.tsx": 1,
   "apps/desktop/src/features/diff/components/ChangeTree/FolderRow.tsx": 1,

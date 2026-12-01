@@ -48,11 +48,6 @@ type OpenHitParams = {
   readonly hit: HelpHit;
 };
 
-const TAB_TITLE: Readonly<Record<HelpTab, string>> = {
-  guide: NAMES.guide,
-  whatsNew: NAMES.whatsNew,
-};
-
 const SPONSOR_ACCESSORY = <SponsorLink />;
 
 export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
@@ -150,7 +145,7 @@ export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
     <StudioShell
       icon={tab === 'guide' ? CONCEPT_ICONS.guide : CONCEPT_ICONS.changelog}
       tone={tab === 'guide' ? CONCEPT_TONE.guide : CONCEPT_TONE.changelog}
-      title={TAB_TITLE[tab]}
+      title={NAMES.help}
       headerAccessory={SPONSOR_ACCESSORY}
       onClose={onClose}
     >
