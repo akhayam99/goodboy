@@ -4,6 +4,7 @@ import type { ConfirmRole } from '@goodboy/ui';
 import type { MountId, Session } from '@goodboy/types';
 import { NAMES } from '../../../../../shared/utils/names';
 import { EMPTY_ARRAY, agentPlace, sessionPlace, useAppStore } from '../../../../../store';
+import { branchPlace } from '../../../../../store/slices/navigation/place';
 import { ReportedError } from '../../../../../store/slices/notifications/reportedError';
 import type { RebaseAllRun } from '../../../../../store/slices/rebaseAll/types';
 import type {
@@ -484,6 +485,34 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
               }),
           })
         : null;
+    const editText =
+      suggestion.kind === 'open-pr' && actions.stop === undefined && primary !== null
+        ? verbOf({
+            label: 'Edit text',
+            run: () =>
+              navigate({
+                to: branchPlace({
+                  sessionId,
+                  mountPath: suggestion.payload.worktreePath,
+                  tab: 'pr',
+                }),
+              }),
+          })
+        : null;
+    const stopAction = actions.stop;
+    const stop =
+      stopAction === undefined
+        ? null
+        : verbOf({
+            label: stopAction.label,
+            ariaLabel: stopAction.ariaLabel,
+            run: () =>
+              void stopAction
+                .run()
+                .catch((error: unknown) =>
+                  setFailure({ key: suggestion.id, message: messageOf({ error }) }),
+                ),
+          });
     const target: SuggestionActionTarget = {
       kind: 'suggestion',
       sessionId,
@@ -525,9 +554,10 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
                 void primary.run();
               },
             }),
-      second: openCheck,
+      second: openCheck ?? editText,
       failure,
       isBusy: isActionBusy,
+      stop,
       agentKind,
       menu: {
         target,

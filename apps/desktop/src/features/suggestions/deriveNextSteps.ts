@@ -23,7 +23,6 @@ import { cleanupSuggestionOf } from './cleanupSuggestionOf';
 import { trackerMoveSuggestionOf } from './trackerMoveSuggestionOf';
 import { seriesMergeSuggestionOf } from './seriesMergeSuggestionOf';
 import { openPrSuggestionOf } from './openPrSuggestionOf';
-import { readyAndMergeSuggestionsOf } from './readyAndMergeSuggestionsOf';
 import { isOfferedByActivity } from './isOfferedByActivity';
 import { isMountBusyOf } from './isMountBusyOf';
 import { isSettledWorkOf } from './isSettledWorkOf';
@@ -451,11 +450,16 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     if (isMountBusyOf({ agents, mountId: mount.mountId, mountCount: mounts.length })) {
       continue;
     }
-    const pr = mount.pr;
-    if (pr != null && pr.state !== 'merged' && pr.state !== 'closed') {
-      suggestions.push(...readyAndMergeSuggestionsOf({ mount, pr, sessionId }));
+    const push =
+      progressOf({ mountId: mount.mountId })?.chain === 'fixed-local' ||
+      goneMountIds.has(mount.mountId)
+        ? null
+        : pushSuggestionOf({ mount, sessionId });
+    if (push !== null) {
+      suggestions.push(push);
+      continue;
     }
-    if (pr == null && mount.aheadOfBase != null && mount.aheadOfBase > 0) {
+    if (mount.pr == null && mount.aheadOfBase != null && mount.aheadOfBase > 0) {
       openPrTargets.push({
         mountId: mount.mountId,
         projectId: mount.projectId,
@@ -465,14 +469,6 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
         ahead: mount.aheadOfBase,
         scribe: mount.scribe ?? null,
       });
-    }
-    const push =
-      progressOf({ mountId: mount.mountId })?.chain === 'fixed-local' ||
-      goneMountIds.has(mount.mountId)
-        ? null
-        : pushSuggestionOf({ mount, sessionId });
-    if (push !== null) {
-      suggestions.push(push);
     }
   }
   const openPr = openPrSuggestionOf({

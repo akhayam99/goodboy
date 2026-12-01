@@ -25,7 +25,8 @@ type Props = {
 };
 
 export const MoveCard = ({ sessionId, card, actionsFor, density, isPrimary, project }: Props) => {
-  const { main, second, failure } = actionsFor({ card });
+  const { main, second, failure, stop: cardStop = null } = actionsFor({ card });
+  const stop = card.source.kind === 'suggestion' ? cardStop : null;
   const why = card.reason ?? card.detail;
   const now = useNow(30_000);
   const leadSend = useMoveLeadSend({ sessionId, card });
@@ -62,6 +63,15 @@ export const MoveCard = ({ sessionId, card, actionsFor, density, isPrimary, proj
           send={leadSend}
           variant={restVariant}
           editNote={editNote}
+        />
+      )}
+      {stop === null ? null : (
+        <MoveVerb
+          verb={stop}
+          cardId={card.id}
+          cardTitle={card.title}
+          variant={restVariant}
+          isMain={false}
         />
       )}
       {main === null ? null : (

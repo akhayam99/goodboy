@@ -4,7 +4,6 @@ import type {
   MountId,
   OpenQuestionId,
   PlanId,
-  PrMergeMethod,
   PrSeriesId,
   ProjectId,
   ProviderId,
@@ -33,8 +32,6 @@ export const SUGGESTION_KINDS = [
   'fix-checks',
   'push-branch',
   'open-pr',
-  'mark-ready',
-  'merge-pr',
   'merge-series',
   'check-changes',
   'move-tracker-item',
@@ -108,7 +105,6 @@ export type CompletesWhen =
   | { readonly kind: 'folder-unmounted'; readonly mountId: MountId }
   | { readonly kind: 'worktree-removed'; readonly mountId: MountId }
   | { readonly kind: 'agent-answers'; readonly agentId: AgentId }
-  | { readonly kind: 'pr-merged'; readonly mountId: MountId }
   | { readonly kind: 'rebase-finished'; readonly mountId: MountId }
   | { readonly kind: 'move-gone' };
 
@@ -277,23 +273,6 @@ export type SessionSuggestion =
       readonly kind: 'open-pr';
       readonly payload: OpenPrTarget & {
         readonly targets: ReadonlyArray<OpenPrTarget>;
-      };
-    })
-  | (SuggestionBase & {
-      readonly kind: 'mark-ready';
-      readonly payload: {
-        readonly mountId: MountId;
-        readonly projectName: string;
-        readonly prNumber: number;
-      };
-    })
-  | (SuggestionBase & {
-      readonly kind: 'merge-pr';
-      readonly payload: {
-        readonly mountId: MountId;
-        readonly projectName: string;
-        readonly prNumber: number;
-        readonly defaultMethod: PrMergeMethod;
       };
     })
   | (SuggestionBase & {

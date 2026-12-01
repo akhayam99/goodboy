@@ -66,8 +66,6 @@ const movePlaceOf = ({ suggestion }: SuggestionParams): MovePlace => {
       return placeAt({ tool: 'checks', mountId: suggestion.payload.mountId });
     case 'push-branch':
     case 'open-pr':
-    case 'mark-ready':
-    case 'merge-pr':
       return placeAt({ tool: 'branch', mountId: suggestion.payload.mountId });
     case 'merge-series':
       return placeAt({ tool: 'branch' });
@@ -125,8 +123,6 @@ const completesWhenOf = ({ suggestion }: SuggestionParams): CompletesWhen => {
     }
     case 'ask-agent':
       return { kind: 'agent-answers', agentId: suggestion.payload.agentId };
-    case 'merge-pr':
-      return { kind: 'pr-merged', mountId: suggestion.payload.mountId };
     case 'rebase-project': {
       const first = suggestion.payload.targets[0];
       return first === undefined
@@ -143,7 +139,6 @@ const completesWhenOf = ({ suggestion }: SuggestionParams): CompletesWhen => {
     case 'resume-agents':
     case 'push-branch':
     case 'open-pr':
-    case 'mark-ready':
     case 'merge-series':
     case 'check-changes':
     case 'move-tracker-item':
@@ -166,8 +161,6 @@ const MOUNT_READ_KINDS: ReadonlyArray<SessionSuggestion['kind']> = [
   'fix-checks',
   'push-branch',
   'open-pr',
-  'mark-ready',
-  'merge-pr',
   'rerun-check',
   'run-failing-test',
 ];

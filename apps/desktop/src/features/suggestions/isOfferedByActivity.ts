@@ -48,8 +48,6 @@ export const isOfferedByActivity = ({ suggestion }: Params): boolean => {
     case 'resume-agents':
     case 'push-branch':
     case 'open-pr':
-    case 'mark-ready':
-    case 'merge-pr':
     case 'merge-series':
     case 'check-changes':
     case 'move-tracker-item':

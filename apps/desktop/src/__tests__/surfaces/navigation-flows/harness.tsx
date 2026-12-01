@@ -14,6 +14,7 @@ import {
   within,
 } from '@testing-library/react';
 import { ErrorBoundary } from '@goodboy/ui';
+import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';
 import {
   brandId,
   type Agent,
@@ -73,6 +74,21 @@ const STATUS: WorktreeStatus = {
   workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
   upstream: null,
   inProgress: null,
+};
+
+type UpstreamDistance = WorktreeStatus['upstreamDistance'];
+
+const NOT_PUSHED: UpstreamDistance = { kind: 'unknown', reason: 'no-upstream' };
+
+let upstreamDistanceNow: UpstreamDistance = NOT_PUSHED;
+
+type UpstreamParams = {
+  readonly isPushed: boolean;
+};
+
+export const setBranchPushed = ({ isPushed }: UpstreamParams): void => {
+  upstreamDistanceNow = isPushed ? { kind: 'known', ahead: 0, behind: 0 } : NOT_PUSHED;
+  resetWorktreeStatusCache();
 };
 
 const BRIDGE: Readonly<Record<string, unknown>> = {
@@ -222,7 +238,11 @@ export const bridge = (command: string, args?: BridgeArgs): Promise<unknown> => 
     return Promise.resolve({ rowsAffected: 1 });
   }
   if (command === 'worktree_status') {
-    return Promise.resolve({ ...STATUS, branch: branchAt(args?.worktreePath) });
+    return Promise.resolve({
+      ...STATUS,
+      upstreamDistance: upstreamDistanceNow,
+      branch: branchAt(args?.worktreePath),
+    });
   }
   if (command in BRIDGE) {
     return Promise.resolve(BRIDGE[command]);
@@ -261,6 +281,7 @@ export type Row = {
   readonly covers: ReadonlyArray<string>;
   readonly door?: Door;
   readonly seed?: Seed;
+  readonly setup?: () => void;
   readonly open: (ctx: Ctx) => Promise<void>;
   readonly lands: (ctx: Ctx) => Promise<void>;
 };
@@ -830,10 +851,15 @@ export const runNavigationRows = ({ rows }: RunParams): void => {
     it.each(rows.map((row) => [row.name, row] as const))(
       '%s',
       async (_name, row) => {
+        row.setup?.();
         const ctx = await boot({ seed: row.seed ?? 'pr' });
 
-        await row.open(ctx);
-        await row.lands(ctx);
+        try {
+          await row.open(ctx);
+          await row.lands(ctx);
+        } finally {
+          setBranchPushed({ isPushed: false });
+        }
         expectOwnControlsOnly(ctx);
 
         const tracedActions = row.covers.filter((token) => STORE_ACTIONS.includes(token));

@@ -10,7 +10,6 @@ import type {
   SessionProjectMount,
 } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, agentPlace } from '../../../store';
-import { branchPlace } from '../../../store/slices/navigation/place';
 import { isMountCompleted } from '../../../store/slices/project-mounts/mountRowModel';
 import { startRebaseTarget } from '../startRebaseTarget';
 import { REBASE_ALL_MIN_BRANCHES } from '../../history/behindBranchesOf';
@@ -22,7 +21,6 @@ import { REBASE_FAILURE_TITLE, useRebaseBranch } from '../../session/hooks/useRe
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
 import { useAdvanceWorkflowAgent } from '../../workflows/useAdvanceWorkflowAgent';
 import { REVIEW_LAUNCH_LABEL } from '../../resolve/reviewLaunchCopy';
-import { prLifecycleFailureTitle } from '../../review/prLifecycle';
 import { requestReview } from '../../review/reviewRequest';
 import { useFixableThreadIds } from '../../resolve/useFixableThreadIds';
 import { useMountProposalActions } from '../useMountProposalActions';
@@ -36,6 +34,7 @@ import { archiveSessionAction } from './archiveSessionAction';
 import { checkWorkLockOf } from '../../branch/checks/checkWorkLockOf';
 import { fixChecksActions } from './fixChecksActions';
 import { mergeSeriesAction } from './mergeSeriesAction';
+import { openPrActions } from './openPrActions';
 import { planReadyAction } from './planReadyAction';
 import { moveTrackerAction } from './moveTrackerAction';
 import { askAgentAction } from './askAgentAction';
@@ -72,9 +71,17 @@ type SuggestionAction = {
   readonly shouldOpenPicker?: boolean;
 };
 
+export type SuggestionStop = {
+  readonly label: string;
+  readonly ariaLabel: string;
+  readonly failureTitle: string;
+  readonly run: () => Promise<void>;
+};
+
 export type SuggestionActions = {
   readonly primary: SuggestionAction | null;
   readonly onDismiss: (() => Promise<void>) | null;
+  readonly stop?: SuggestionStop;
 };
 
 export type SuggestionActionResolver = (params: {
@@ -115,9 +122,10 @@ export const useSuggestionActions = ({
   const proposalActions = useMountProposalActions({ sessionId });
   const runPlan = useAppStore((state) => state.runPlan);
   const pushBranch = useAppStore((state) => state.pushBranch);
+  const requestScribe = useAppStore((state) => state.requestScribe);
+  const openScribePullRequest = useAppStore((state) => state.openScribePullRequest);
+  const stopScribe = useAppStore((state) => state.stopScribe);
   const openRewriteHistory = useAppStore((state) => state.openRewriteHistory);
-  const markPrReady = useAppStore((state) => state.markPrReady);
-  const mergePr = useAppStore((state) => state.mergePr);
   const resolveMountCleanup = useAppStore((state) => state.resolveMountCleanup);
   const removeMountWorktree = useAppStore((state) => state.removeMountWorktree);
   const runDiscoveredScript = useAppStore((state) => state.runDiscoveredScript);
@@ -439,60 +447,14 @@ export const useSuggestionActions = ({
       };
     }
     if (suggestion.kind === 'open-pr') {
-      const scribe = suggestion.payload.scribe ?? null;
-      if (scribe === 'writing' || scribe === 'creating') {
-        return NO_ACTIONS;
-      }
-      const mountPath = suggestion.payload.worktreePath;
-      return {
-        primary: {
-          label: scribe === 'ready' ? 'Review text' : 'Create pull request',
-          shortLabel: scribe === 'ready' ? 'Review' : 'Create',
-          isDisabled: false,
-          failureTitle: "Couldn't open the pull request form",
-          run: async () => {
-            navigate({
-              to: branchPlace({ sessionId, mountPath, tab: 'pr' }),
-            });
-          },
-        },
-        onDismiss: null,
-      };
-    }
-    if (suggestion.kind === 'mark-ready') {
-      return {
-        primary: {
-          label: 'Mark ready',
-          isDisabled: false,
-          failureTitle: prLifecycleFailureTitle({
-            action: 'ready',
-            prNumber: suggestion.payload.prNumber,
-          }),
-          run: () =>
-            markPrReady(sessionId, suggestion.payload.prNumber, {
-              mountId: suggestion.payload.mountId,
-            }),
-        },
-        onDismiss: null,
-      };
-    }
-    if (suggestion.kind === 'merge-pr') {
-      return {
-        primary: {
-          label: 'Merge',
-          isDisabled: false,
-          requiresConfirm: true,
-          failureTitle: prLifecycleFailureTitle({
-            action: 'merge',
-            prNumber: suggestion.payload.prNumber,
-          }),
-          run: () =>
-            mergePr(sessionId, suggestion.payload.prNumber, suggestion.payload.defaultMethod, {
-              mountId: suggestion.payload.mountId,
-            }),
-        },
-        onDismiss: null,
-      };
+      return openPrActions({
+        sessionId,
+        mountId: suggestion.payload.mountId,
+        scribe: suggestion.payload.scribe ?? null,
+        requestScribe,
+        openScribePullRequest,
+        stopScribe,
+      });
     }
     if (suggestion.kind === 'merge-series') {
       const { seriesId, name } = suggestion.payload;

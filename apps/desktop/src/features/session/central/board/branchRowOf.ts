@@ -93,7 +93,7 @@ export const isReadyState = ({ state }: StateParams2): boolean =>
 const ANSWER_KINDS: ReadonlyArray<string> = ['question', 'answer-questions'];
 const PERMISSION_KINDS: ReadonlyArray<string> = ['approve-tool', 'plan-ready'];
 const REBASE_KINDS: ReadonlyArray<string> = ['rebase-project', 'rebase'];
-const MERGE_KINDS: ReadonlyArray<string> = ['merge-pr'];
+const NO_KINDS: ReadonlyArray<string> = [];
 
 const CARD_KINDS_OF_STATE: Readonly<Partial<Record<BranchState, ReadonlyArray<string>>>> = {
   'checks-failing': ['fix-checks', 'rerun-check', 'run-failing-test'],
@@ -101,12 +101,13 @@ const CARD_KINDS_OF_STATE: Readonly<Partial<Record<BranchState, ReadonlyArray<st
   'changes-requested': ['resolve-threads'],
   'not-pushed': ['push-branch'],
   'no-request': ['open-pr'],
-  draft: ['mark-ready'],
+  draft: NO_KINDS,
 };
 
 const OPEN_LABEL_OF_STATE: Readonly<Partial<Record<BranchState, string>>> = {
   'checks-failing': 'Open check',
   'changes-requested': 'Open comments',
+  draft: NAMES.openPullRequest,
 };
 
 const NONE: BranchRowAction = { kind: 'none' };
@@ -240,12 +241,24 @@ const entryResultOf = ({ ...params }: RungParams): RungResult => {
     return { rung, word: story, action: blockedActionOf(params) };
   }
   if (rung === 'ready') {
-    return { rung, word: story, action: cardActionOf({ cards, kinds: MERGE_KINDS }) };
+    return {
+      rung,
+      word: story,
+      action: { kind: 'open', label: NAMES.openPullRequest, fact: state },
+    };
   }
   if (rung === 'your-move') {
     const kinds = CARD_KINDS_OF_STATE[state] ?? REBASE_KINDS;
     const word = RUNG_OF_STATE[state] === 'your-move' ? story : behindWordOf({ entry });
-    return { rung, word, action: cardActionOf({ cards, kinds }) };
+    const label = OPEN_LABEL_OF_STATE[state];
+    return {
+      rung,
+      word,
+      action:
+        label === undefined
+          ? cardActionOf({ cards, kinds })
+          : cardOrOpenOf({ cards, kinds, label, fact: state }),
+    };
   }
   return { rung: 'waiting', word: story, action: NONE };
 };

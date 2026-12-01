@@ -758,35 +758,38 @@ describe('deriveNextSteps eleven new kinds', () => {
     expect(suggestion?.title).toBe('Fix failing checks on #618');
   });
 
-  it('suggests marking a green draft PR ready for review', () => {
+  it('offers no step for a green draft PR, because Next never marks ready', () => {
     const suggestions = deriveFrom({
       ...BASE_PARAMS,
       mounts: [mount({ pr: pr({ isDraft: true, checks: 'success' }) })],
     });
-    const suggestion = suggestions.find((candidate) => candidate.kind === 'mark-ready');
-    expect(suggestion?.title).toBe('Mark #618 ready for review');
+    expect(suggestions).toEqual([]);
   });
 
-  it('suggests merging an approved, green, mergeable PR', () => {
+  it('offers no step for an approved, green, mergeable PR, because merging happens on the PR page', () => {
     const suggestions = deriveFrom({
       ...BASE_PARAMS,
       mounts: [
         mount({ pr: pr({ reviewDecision: 'approved', checks: 'success', mergeable: true }) }),
       ],
     });
-    const suggestion = suggestions.find((candidate) => candidate.kind === 'merge-pr');
-    expect(suggestion?.title).toBe('Merge #618');
-    expect(suggestion?.payload).toMatchObject({ defaultMethod: 'squash' });
+    expect(suggestions).toEqual([]);
   });
 
-  it('never suggests merging a PR that is not actually mergeable', () => {
-    const suggestions = deriveFrom({
+  it('offers the push first and the pull request only once the commits are on origin', () => {
+    const ahead = deriveFrom({
       ...BASE_PARAMS,
       mounts: [
-        mount({ pr: pr({ reviewDecision: 'approved', checks: 'success', mergeable: false }) }),
+        mount({ push: { kind: 'ahead', ahead: 3 }, isClean: true, pr: null, aheadOfBase: 3 }),
       ],
     });
-    expect(suggestions.some((candidate) => candidate.kind === 'merge-pr')).toBe(false);
+    expect(ahead.map((candidate) => candidate.kind)).toEqual(['push-branch']);
+
+    const pushed = deriveFrom({
+      ...BASE_PARAMS,
+      mounts: [mount({ push: { kind: 'in-sync' }, pr: null, aheadOfBase: 3 })],
+    });
+    expect(pushed.map((candidate) => candidate.kind)).toEqual(['open-pr']);
   });
 
   it('suggests opening a pull request once a mount is ahead of base with no PR yet', () => {
@@ -970,7 +973,7 @@ describe('deriveNextSteps eleven new kinds', () => {
     expect(suggestions.some((candidate) => candidate.kind === 'push-branch')).toBe(false);
   });
 
-  it('skips every mount-derived push/PR/merge suggestion of the mount an agent runs on', () => {
+  it('skips every mount-derived push and PR suggestion of the mount an agent runs on', () => {
     const suggestions = deriveFrom({
       ...BASE_PARAMS,
       agents: [agent({ status: 'running', mountId: webMountId })],
@@ -981,7 +984,7 @@ describe('deriveNextSteps eleven new kinds', () => {
     });
     expect(
       suggestions.some((candidate) =>
-        ['push-branch', 'open-pr', 'mark-ready', 'merge-pr', 'fix-checks'].includes(candidate.kind),
+        ['push-branch', 'open-pr', 'fix-checks'].includes(candidate.kind),
       ),
     ).toBe(false);
   });
@@ -993,7 +996,7 @@ describe('deriveNextSteps eleven new kinds', () => {
         ...BASE_PARAMS,
         agents,
         mounts: [
-          mount({ pr: pr({ isDraft: true, checks: 'success' }) }),
+          mount({ pr: null, aheadOfBase: 2 }),
           mount({
             mountId: otherMountId,
             branch: 'feature/ledger',
@@ -1002,25 +1005,25 @@ describe('deriveNextSteps eleven new kinds', () => {
         ],
       }).map((candidate) => candidate.id);
 
-    it('keeps fix checks and mark ready of branch B while an agent runs on branch A', () => {
+    it('keeps fix checks of branch B and hides open pull request of A while an agent runs on A', () => {
       const ids = kindsFor({ agents: [agent({ status: 'running', mountId: webMountId })] });
       expect(ids).toContain(`fix-checks:${otherMountId}`);
-      expect(ids).not.toContain(`mark-ready:${webMountId}`);
+      expect(ids).not.toContain(`open-pr:${webMountId}`);
     });
 
     it('gates nothing for a running agent without a mount when the session has two mounts', () => {
       const ids = kindsFor({ agents: [agent({ status: 'running' })] });
       expect(ids).toContain(`fix-checks:${otherMountId}`);
-      expect(ids).toContain(`mark-ready:${webMountId}`);
+      expect(ids).toContain(`open-pr:${webMountId}`);
     });
 
     it('gates the only mount for a running agent without a mount', () => {
       const ids = deriveFrom({
         ...BASE_PARAMS,
         agents: [agent({ status: 'running' })],
-        mounts: [mount({ pr: pr({ isDraft: true, checks: 'success' }) })],
+        mounts: [mount({ pr: null, aheadOfBase: 2 })],
       }).map((candidate) => candidate.id);
-      expect(ids).not.toContain(`mark-ready:${webMountId}`);
+      expect(ids).not.toContain(`open-pr:${webMountId}`);
     });
 
     it('hides fix checks of the only mount for a running agent without a mount', () => {
@@ -1034,7 +1037,7 @@ describe('deriveNextSteps eleven new kinds', () => {
 
     it('gates nothing for an agent that is not running', () => {
       const ids = kindsFor({ agents: [agent({ status: 'completed', mountId: webMountId })] });
-      expect(ids).toContain(`mark-ready:${webMountId}`);
+      expect(ids).toContain(`open-pr:${webMountId}`);
     });
   });
 

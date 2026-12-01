@@ -75,7 +75,7 @@ const CASES: ReadonlyArray<CaseSeed> = [
     facts: { checks: 'success' },
     runningCount: 0,
     attention: null,
-    card: { kind: 'merge-pr', verb: 'Merge' },
+    card: null,
   },
 ];
 

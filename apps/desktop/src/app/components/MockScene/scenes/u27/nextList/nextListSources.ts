@@ -153,8 +153,7 @@ const OWNERS: ReadonlyArray<NeedsYouOwner> = [
   rebaseStoppedOf({ mount: NEXT_LIST_MOUNTS.profile, minute: 17 }),
 ];
 
-const { home, billing, search, settings, profile, pricing, about, faq, careers, contact } =
-  NEXT_LIST_MOUNTS;
+const { home, billing, search, settings, profile, pricing, about, faq, contact } = NEXT_LIST_MOUNTS;
 
 const base = {
   sessionId: SESSION_ID,
@@ -307,18 +306,6 @@ const SUGGESTIONS: ReadonlyArray<SessionSuggestion> = [
       scribe: null,
       targets: [],
     },
-  },
-  {
-    ...base,
-    id: `mark-ready:${careers.mountId}`,
-    kind: 'mark-ready',
-    priority: 43,
-    band: 2,
-    title: 'Mark #9991 ready for review',
-    detail: 'All checks passed',
-    targetKey: `pr:${careers.mountId}`,
-    fingerprint: `mark-ready:${careers.mountId}`,
-    payload: { mountId: careers.mountId, projectName: 'harbor-portal', prNumber: 9991 },
   },
   {
     ...base,
