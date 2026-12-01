@@ -15,7 +15,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { agentPlace, sessionPlace } from '../../../../../store';
+import { agentPlace, sessionPlace } from '../../../../../store/slices/navigation/place';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_COMMENT, STORY_PLAN, STORY_REVIEW } from '../../scenes/story/storyContent';
 import type { AgentId } from '@goodboy/types';

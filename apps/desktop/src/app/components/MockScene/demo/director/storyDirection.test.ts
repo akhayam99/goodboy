@@ -16,7 +16,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { agentPlace } from '../../../../../store';
+import { agentPlace } from '../../../../../store/slices/navigation/place';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_PLANNER, STORY_QUESTION } from '../../scenes/story/storyContent';
 import {
