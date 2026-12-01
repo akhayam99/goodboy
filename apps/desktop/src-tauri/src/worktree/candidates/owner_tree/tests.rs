@@ -995,3 +995,101 @@ fn a_note_fix_follows_a_rewritten_branch_only_when_asked_to_rebase() {
     assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), rewritten);
     owner_work_is_whole(owner, 1);
 }
+
+#[test]
+fn a_note_fix_never_follows_a_working_copy_that_moved_to_another_branch() {
+    let landed = two_file_note_fix("owner-tree-other-branch");
+    let owner = &landed.owner;
+    git_ok(
+        &owner.root,
+        &[
+            "commit",
+            "--amend",
+            "--no-verify",
+            "--allow-empty",
+            "-m",
+            "rewritten",
+        ],
+    );
+    let refused = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        false,
+    );
+    assert!(refused.unwrap_err().contains("the branch moved"));
+    git_ok(&owner.root, &["checkout", "-b", "elsewhere"]);
+    git_ok(
+        &owner.root,
+        &["commit", "--no-verify", "--allow-empty", "-m", "other work"],
+    );
+    let elsewhere = git_ok(&owner.root, &["rev-parse", "HEAD"]);
+    let before = status(&owner.root);
+
+    let outcome = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        true,
+    );
+
+    assert!(outcome.unwrap_err().contains("another branch"));
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), elsewhere);
+    assert_eq!(status(&owner.root), before);
+    assert_eq!(
+        read(&owner.root, "payments-api.ts"),
+        "export const api = 1;\n"
+    );
+}
+
+#[test]
+fn a_run_with_a_note_and_a_comment_fix_lands_in_the_tree_and_names_no_reachable_commit() {
+    let owner = owner_with_local_work("owner-tree-mixed-run");
+    let (copy, made) = note_copy(&owner, None);
+    write(
+        &copy,
+        "ledger.ts",
+        "export const round = 'up';\nexport const header = 'Harborline';\nexport const layout = 'Acme';\n",
+    );
+    agent_commit(&copy, "payments-api.ts", "export const api = 2;\n");
+    agent_commit(&copy, "cascadia.ts", "export const comment = 'fixed';\n");
+    let candidate = quarantine(&copy, "mixed", &made.base, true, false).unwrap();
+    crate::history::discard_copy(&copy.to_string_lossy());
+
+    let done = integrate_with(&owner.root, "mixed", &candidate, &owner.base, false).unwrap();
+
+    assert_eq!(done.landing, IntegrationLanding::WorkingTree);
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), owner.base);
+    assert!(!crate::worktree::git::is_ancestor(
+        &owner.root,
+        &done.sha,
+        "HEAD"
+    ));
+    assert_eq!(
+        read(&owner.root, "cascadia.ts"),
+        "export const comment = 'fixed';\n"
+    );
+    owner_work_is_whole(&owner, 1);
+}
+
+#[test]
+fn a_landing_where_a_file_is_put_back_before_the_check_reports_it_as_partly_written() {
+    let landed = two_file_note_fix("owner-tree-partly");
+    let owner = &landed.owner;
+    set_after_files_moved(Some(Box::new(|root: &Path| {
+        write(root, "payments-api.ts", "export const api = 1;\n");
+    })));
+
+    let outcome = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        false,
+    );
+
+    set_after_files_moved(None);
+    assert!(outcome.unwrap_err().contains("only partly written"));
+}

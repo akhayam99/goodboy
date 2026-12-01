@@ -55,6 +55,9 @@ export const APPLIED_IN_TREE_DETAIL = 'Applied to your working tree, not committ
 export const NOT_APPLIED_DETAIL =
   "I made this fix but couldn't apply it because the branch moved. Apply again tries it on the branch as it is now";
 
+export const NOT_APPLIED_CHANGED_DETAIL =
+  "I made this fix but couldn't apply it because lines or files of yours changed since. Apply again tries it on them as they are now";
+
 type SummaryParams = {
   readonly fixes: number;
   readonly questions: number;

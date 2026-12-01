@@ -40,6 +40,22 @@ describe('a fix that waits because the branch moved', () => {
     });
   });
 
+  it('says lines or files of yours changed when the branch head did not move', () => {
+    expect(
+      commentRowResultOf({
+        state: 'ready',
+        resolveWord: 'to_review',
+        fix: REVIEW_FIX,
+        isStopped: false,
+        isPushing: false,
+        isNotApplied: true,
+        isChangedByYou: true,
+      })?.detail,
+    ).toBe(
+      "I made this fix but couldn't apply it because lines or files of yours changed since. Apply again tries it on them as they are now",
+    );
+  });
+
   it('keeps the normal review line when the fix was never blocked', () => {
     expect(
       commentRowResultOf({
@@ -74,6 +90,21 @@ describe('a fix applied to the owner working tree', () => {
   it('gives a note no sha in the sent line, and a comment its commit', () => {
     expect(conversationSha({ row: approvedFix({ originKind: 'diff_comment' }).row })).toBeNull();
     expect(conversationSha({ row: approvedFix({ originKind: 'review_comment' }).row })).toBe(SHA);
+  });
+
+  it('says the same for a pull request comment of a run that landed in the working tree', () => {
+    const base = queueRowAt({ stage: 'approved' });
+    const row = { ...base, thread: { ...base.thread, commitShas: [SHA] } };
+    const state = reviewCommentStateOf({ row });
+    const projection = projectReviewComment({ state, row });
+
+    const fix = rowFixOf({ state, row, projection, isInWorkingTreeRun: true });
+
+    expect(fix).toMatchObject({ kind: 'fixed', isInWorkingTree: true });
+    expect(rowFixLineOf({ fix: fix ?? REVIEW_FIX })).toBe(
+      'Applied to your working tree, not committed yet',
+    );
+    expect(conversationSha({ row, isInWorkingTree: true })).toBeNull();
   });
 
   it('still names the commit of a comment fix that landed on the branch', () => {

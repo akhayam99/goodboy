@@ -385,7 +385,10 @@ export const ReviewComment = ({
           <Check size={ICON_SIZE.control} aria-hidden className="shrink-0 text-success" />
           {decidedNote({
             state: state as 'accepted' | 'replied' | 'skipped' | 'pushed' | 'resolved',
-            sha: conversationSha({ row }),
+            sha: conversationSha({
+              row,
+              isInWorkingTree: entry.fix?.kind === 'fixed' && entry.fix.isInWorkingTree === true,
+            }),
             provider,
             canResolve,
           })}

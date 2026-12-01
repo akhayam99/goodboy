@@ -1,5 +1,5 @@
 use super::error::WorktreeError;
-use super::git::{git, is_ancestor, resolve_commit, short_of};
+use super::git::{git, is_ancestor, resolve_commit};
 use super::slug::sanitize_slug;
 use super::status::read_working_tree;
 use super::types::{
@@ -123,14 +123,11 @@ fn worktree_integrate_candidate_blocking(
             message: "the candidate is not based on the expected branch head".to_string(),
         });
     }
-    if !args.should_rebase && !is_ancestor(path, &expected, &actual) {
-        return Err(WorktreeError::Git {
-            message: format!(
-                "the branch moved: expected head {}, found {}",
-                short_of(&expected),
-                short_of(&actual)
-            ),
-        });
+    if !is_ancestor(path, &expected, &actual) {
+        if !args.should_rebase {
+            return Err(rebase_guard::moved_error(&journal, &target, &expected)?);
+        }
+        rebase_guard::ensure_same_branch(path, &journal, &expected, &target)?;
     }
     ensure_integrable_tree(path)?;
     let journal_dir = journal.parent().ok_or_else(|| WorktreeError::Git {
@@ -422,6 +419,7 @@ fn split_one(
 
 mod branch_move;
 mod owner_tree;
+mod rebase_guard;
 mod scrub;
 
 pub(crate) use owner_tree::{owner_tree_base, owner_tree_on};

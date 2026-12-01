@@ -52,7 +52,8 @@ export const integrateFollowingTheBranch = async ({
 }: Params): Promise<IntegrationAttempt> => {
   const first = await integrateOnce({ candidate, expectedHead });
   if (first.kind === 'conflict' && first.isMoved) {
-    return integrateOnce({ candidate, expectedHead, shouldRebase: true });
+    const second = await integrateOnce({ candidate, expectedHead, shouldRebase: true });
+    return second.kind === 'conflict' ? { kind: 'conflict', isMoved: true } : second;
   }
   return first;
 };

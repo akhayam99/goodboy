@@ -1526,8 +1526,14 @@ describe('a lane keeps one chain of fixes on a branch', () => {
       kind: 'git',
       message: 'git failed: the fix no longer applies on the branch',
     };
+    const moved = {
+      kind: 'git',
+      message: 'git failed: the branch moved: expected head a, found b',
+    };
     vi.mocked(integrateWorktreeCandidate)
+      .mockRejectedValueOnce(moved)
       .mockRejectedValueOnce(conflict)
+      .mockRejectedValueOnce(moved)
       .mockRejectedValueOnce(conflict);
     const acceptB = async () =>
       live.actions.acceptResolveQueueItem({

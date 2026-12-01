@@ -29,6 +29,7 @@ type Params = {
   readonly state: ReviewCommentState;
   readonly row: ResolveQueueRow;
   readonly projection: Pick<ResolveCommentProjection, 'word' | 'sentence'>;
+  readonly isInWorkingTreeRun?: boolean;
 };
 
 type ShaParams = {
@@ -37,7 +38,12 @@ type ShaParams = {
 
 export const shortShaOf = ({ sha }: ShaParams): string => sha.slice(0, SHORT_SHA_LENGTH);
 
-export const rowFixOf = ({ state, row, projection }: Params): RowFix | null => {
+export const rowFixOf = ({
+  state,
+  row,
+  projection,
+  isInWorkingTreeRun = false,
+}: Params): RowFix | null => {
   if (state === 'failed') {
     return projection.word === 'couldnt_fix' && projection.sentence !== null
       ? { kind: 'failed', sentence: projection.sentence }
@@ -54,7 +60,8 @@ export const rowFixOf = ({ state, row, projection }: Params): RowFix | null => {
     return null;
   }
   const isReview = REVIEW_STATES.has(state);
-  const isInWorkingTree = !isReview && row.thread.originKind === 'diff_comment';
+  const isInWorkingTree =
+    !isReview && (row.thread.originKind === 'diff_comment' || isInWorkingTreeRun);
   return {
     kind: 'fixed',
     sha: shortShaOf({ sha }),

@@ -22,15 +22,29 @@ export const pinThreadShasToBranch = async ({
   const db = tauriDatabase;
   const rows = await listResolveThreads({ db, sessionId });
   for (const { threadId, landedSha } of threads) {
-    const sha = rows.find((row) => row.threadId === threadId)?.commitShas?.at(-1);
-    if (sha === undefined) {
+    const shas = rows.find((row) => row.threadId === threadId)?.commitShas ?? [];
+    if (shas.length === 0) {
       continue;
     }
-    const isOnBranch = await worktreeIsAncestor({ worktreePath, sha, head: 'HEAD' }).catch(
-      () => false,
-    );
-    if (!isOnBranch) {
-      await setResolveThreadCommitShas({ db, sessionId, threadId, commitShas: [landedSha] });
+    const kept: Array<string> = [];
+    let hasUnreachable = false;
+    for (const sha of shas) {
+      const isOnBranch = await worktreeIsAncestor({ worktreePath, sha, head: 'HEAD' }).catch(
+        () => false,
+      );
+      if (isOnBranch) {
+        kept.push(sha);
+        continue;
+      }
+      hasUnreachable = true;
+    }
+    if (hasUnreachable) {
+      await setResolveThreadCommitShas({
+        db,
+        sessionId,
+        threadId,
+        commitShas: kept.includes(landedSha) ? kept : [...kept, landedSha],
+      });
     }
   }
 };

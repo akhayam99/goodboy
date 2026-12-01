@@ -1,7 +1,7 @@
 use super::branch_move::{after_files_moved, ensure_nothing_untracked_in_the_way, BranchTarget};
 use crate::proc::git::Git;
 use crate::worktree::error::WorktreeError;
-use crate::worktree::git::{git, is_ancestor, resolve_commit, short_of};
+use crate::worktree::git::{git, is_ancestor, resolve_commit};
 use crate::worktree::slug::sanitize_slug;
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
@@ -507,12 +507,20 @@ pub(super) fn integrate_onto_owner_tree(
         ));
     }
     let actual = plan.target.head.as_str();
-    if !plan.should_rebase && !is_ancestor(plan.path, plan.expected, actual) {
-        return Err(git_failure(format!(
-            "the branch moved: expected head {}, found {}",
-            short_of(plan.expected),
-            short_of(actual)
-        )));
+    if !is_ancestor(plan.path, plan.expected, actual) {
+        if !plan.should_rebase {
+            return Err(super::rebase_guard::moved_error(
+                plan.journal,
+                plan.target,
+                plan.expected,
+            )?);
+        }
+        super::rebase_guard::ensure_same_branch(
+            plan.path,
+            plan.journal,
+            plan.expected,
+            plan.target,
+        )?;
     }
     let fixes = fixes_of(&plan)?;
     let touched = touched_by(plan.path, &fixes)?;

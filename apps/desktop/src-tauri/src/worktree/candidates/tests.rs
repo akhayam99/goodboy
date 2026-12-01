@@ -519,6 +519,7 @@ fn a_rebase_that_conflicts_leaves_the_rewritten_branch_and_files_alone() {
     git_ok(&root, &["reset", "--hard", "--quiet", &base]);
     commit(&root, "shared.txt", "other work\n", "another run");
     let moved = head(&root);
+    assert!(integrate_with(&root, "cand-1", &candidate, &base, false).is_err());
 
     let outcome = integrate_with(&root, "cand-1", &candidate, &base, true);
 
@@ -530,6 +531,72 @@ fn a_rebase_that_conflicts_leaves_the_rewritten_branch_and_files_alone() {
         std::fs::read_to_string(root.join("shared.txt")).unwrap(),
         "other work\n"
     );
+}
+
+#[test]
+fn a_rebase_never_lands_on_another_branch_than_the_one_that_moved() {
+    let root = init_repo("candidate-rebase-other-branch");
+    let base = commit(&root, "base.txt", "base", "base");
+    commit(&root, "fix.txt", "fix", "fix");
+    let candidate = quarantine(&root, "cand-1", &base).unwrap();
+    git_ok(
+        &root,
+        &["commit", "--amend", "--no-verify", "-m", "base rewritten"],
+    );
+    assert!(integrate_with(&root, "cand-1", &candidate, &base, false).is_err());
+    git_ok(&root, &["checkout", "-b", "elsewhere"]);
+    commit(&root, "elsewhere.txt", "elsewhere", "other work");
+    let elsewhere = head(&root);
+
+    let outcome = integrate_with(&root, "cand-1", &candidate, &base, true);
+
+    let message = format!("{outcome:?}");
+    assert!(message.contains("another branch"), "{message}");
+    assert_eq!(head(&root), elsewhere);
+    assert!(!root.join("fix.txt").exists(), "the fix was picked anyway");
+    assert_eq!(git_ok(&root, &["status", "--porcelain=v1"]), "");
+}
+
+#[test]
+fn a_rebase_never_lands_on_a_head_that_never_held_the_fix_base() {
+    let root = init_repo("candidate-rebase-unrelated");
+    let base = commit(&root, "base.txt", "base", "base");
+    commit(&root, "fix.txt", "fix", "fix");
+    let candidate = quarantine(&root, "cand-1", &base).unwrap();
+    git_ok(&root, &["commit", "--amend", "--no-verify", "-m", "rewritten"]);
+    assert!(integrate_with(&root, "cand-1", &candidate, &base, false).is_err());
+    git_ok(&root, &["checkout", "--orphan", "fresh"]);
+    git_ok(&root, &["rm", "-rf", "--quiet", "."]);
+    let unrelated = commit(&root, "other.txt", "other", "unrelated");
+    git_ok(&root, &["branch", "-f", "main", &unrelated]);
+    git_ok(&root, &["checkout", "main"]);
+    git_ok(&root, &["reflog", "expire", "--expire=now", "--all"]);
+
+    let outcome = integrate_with(&root, "cand-1", &candidate, &base, true);
+
+    let message = format!("{outcome:?}");
+    assert!(message.contains("no longer holds"), "{message}");
+    assert_eq!(head(&root), unrelated);
+    assert!(!root.join("fix.txt").exists());
+}
+
+#[test]
+fn a_rebase_with_no_earlier_refusal_is_refused() {
+    let root = init_repo("candidate-rebase-unasked");
+    let base = commit(&root, "base.txt", "base", "base");
+    commit(&root, "fix.txt", "fix", "fix");
+    let candidate = quarantine(&root, "cand-1", &base).unwrap();
+    git_ok(
+        &root,
+        &["commit", "--amend", "--no-verify", "-m", "base rewritten"],
+    );
+    let rewritten = head(&root);
+
+    let outcome = integrate_with(&root, "cand-1", &candidate, &base, true);
+
+    assert!(outcome.is_err(), "{outcome:?}");
+    assert_eq!(head(&root), rewritten);
+    assert!(!root.join("fix.txt").exists());
 }
 
 #[test]

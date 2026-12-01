@@ -35,7 +35,7 @@ import {
   worktreeIsAncestor,
 } from '../../../features/worktree/worktree';
 import { createResolveSlice } from './index';
-import { isFixNotApplied } from './landing/fixNotApplied';
+import { isFixNotApplied, markFixNotApplied } from './landing/fixNotApplied';
 import { laneChainOf, laneHolderOf, laneQueueOf, lanePathsOf } from './resolveLane';
 import { resolveInitialState } from './state';
 import { git, isAncestor, quarantineCandidate, splitCandidates } from './testing/gitWorktree';
@@ -520,6 +520,24 @@ const candidatesWithItems = async () =>
     })),
   );
 
+const acceptItem = async ({
+  live,
+  itemId,
+  reply = '',
+}: {
+  readonly live: ReturnType<typeof makeHarness>;
+  readonly itemId: string;
+  readonly reply?: string;
+}) => {
+  const queue = await listResolveQueueItems({ db, sessionId: SESSION_ID });
+  return live.actions.acceptResolveQueueItem({
+    sessionId: SESSION_ID,
+    itemId,
+    revision: queue.find((entry) => entry.item.id === itemId)?.item.candidateRevision ?? 0,
+    reply,
+  });
+};
+
 describe('a note fix and comment fixes stack in one lane', () => {
   it('keeps a running note fix and a queued comment fix in the same lane of the branch', () => {
     const attempt = (overrides: Partial<ResolveAttempt>): ResolveAttempt => ({
@@ -613,12 +631,7 @@ describe('a note fix and comment fixes stack in one lane', () => {
     expect(laneAcceptCountOf({ candidates: ready, itemId: itemC })).toBe(1);
     expect(laneAcceptNotesOf({ candidates: ready, itemId: itemC, noteItemIds })).toBe(1);
 
-    await live.actions.acceptResolveQueueItem({
-      sessionId: SESSION_ID,
-      itemId: itemC,
-      revision: queue.find((entry) => entry.item.id === itemC)?.item.candidateRevision ?? 0,
-      reply: 'Reply for thread-c',
-    });
+    await acceptItem({ live, itemId: itemC, reply: 'Reply for thread-c' });
 
     expect(git(worktreePath, ['rev-parse', 'HEAD'])).toBe(shas[2]);
     const after = await listResolveQueueItems({ db, sessionId: SESSION_ID });
@@ -670,14 +683,8 @@ describe('a note fix and comment fixes stack in one lane', () => {
     });
     const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
     expect(candidate?.baseSha).toBe(rootSha);
-    const queue = await listResolveQueueItems({ db, sessionId: SESSION_ID });
 
-    await live.actions.acceptResolveQueueItem({
-      sessionId: SESSION_ID,
-      itemId: noteItem,
-      revision: queue.find((entry) => entry.item.id === noteItem)?.item.candidateRevision ?? 0,
-      reply: '',
-    });
+    await acceptItem({ live, itemId: noteItem });
 
     expect(git(worktreePath, ['rev-parse', 'HEAD'])).toBe(fix);
     const notes = await listDiffCommentsForSession(db, SESSION_ID);
@@ -700,14 +707,8 @@ describe('a note fix and comment fixes stack in one lane', () => {
       sha: candidate?.candidateSha ?? '',
       landing: 'workingTree',
     });
-    const queue = await listResolveQueueItems({ db, sessionId: SESSION_ID });
 
-    await live.actions.acceptResolveQueueItem({
-      sessionId: SESSION_ID,
-      itemId: noteItem,
-      revision: queue.find((entry) => entry.item.id === noteItem)?.item.candidateRevision ?? 0,
-      reply: '',
-    });
+    await acceptItem({ live, itemId: noteItem });
 
     expect(git(worktreePath, ['rev-parse', 'HEAD'])).toBe(head);
     const [landed] = await listResolveCandidates({ db, sessionId: SESSION_ID });
@@ -736,14 +737,7 @@ describe('a note fix and comment fixes stack in one lane', () => {
     vi.mocked(integrateWorktreeCandidate)
       .mockRejectedValueOnce(conflict)
       .mockRejectedValueOnce(conflict);
-    const queue = await listResolveQueueItems({ db, sessionId: SESSION_ID });
-    const acceptNote = () =>
-      live.actions.acceptResolveQueueItem({
-        sessionId: SESSION_ID,
-        itemId: noteItem,
-        revision: queue.find((entry) => entry.item.id === noteItem)?.item.candidateRevision ?? 0,
-        reply: '',
-      });
+    const acceptNote = () => acceptItem({ live, itemId: noteItem });
 
     await expect(acceptNote()).rejects.toThrow("couldn't apply it");
 
@@ -755,7 +749,7 @@ describe('a note fix and comment fixes stack in one lane', () => {
     const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
     expect(candidate?.state).toBe('ready');
 
-    await expect(acceptNote()).rejects.toThrow('The branch moved under this fix');
+    await expect(acceptNote()).rejects.toThrow('Files of yours changed since this fix was made');
 
     const notes = await listDiffCommentsForSession(db, SESSION_ID);
     expect(notes.map((note) => note.status)).toEqual(['open']);
@@ -771,7 +765,19 @@ describe('a comment fix that cannot land because the branch moved', () => {
     kind: 'git',
     message: 'git failed: the fix no longer applies on the branch',
   } as const;
+  const moved = {
+    kind: 'git',
+    message: 'git failed: the branch moved: expected head a, found b',
+  } as const;
   const COMMENT_THREAD = 'thread-b';
+
+  const failsOnMovedBranch = ({ times }: { readonly times: number }): void => {
+    for (let index = 0; index < times; index += 1) {
+      vi.mocked(integrateWorktreeCandidate)
+        .mockRejectedValueOnce(moved)
+        .mockRejectedValueOnce(conflict);
+    }
+  };
 
   const seedReadyFix = async () => {
     const live = makeHarness();
@@ -795,22 +801,14 @@ describe('a comment fix that cannot land because the branch moved', () => {
   }: {
     readonly live: ReturnType<typeof makeHarness>;
     readonly itemId: string;
-  }) => {
-    const queue = await listResolveQueueItems({ db, sessionId: SESSION_ID });
-    return live.actions.acceptResolveQueueItem({
-      sessionId: SESSION_ID,
-      itemId,
-      revision: queue.find((entry) => entry.item.id === itemId)?.item.candidateRevision ?? 0,
-      reply: 'Reply for thread-b',
-    });
-  };
+  }) => acceptItem({ live, itemId, reply: 'Reply for thread-b' });
 
   const isNotAppliedOf = ({ live }: { readonly live: ReturnType<typeof makeHarness> }) =>
     live.store.getState().sessionResolveCandidates[SESSION_ID]?.[0]?.isNotApplied;
 
   it('keeps the thread open with the fix ready, and says so in the first person', async () => {
     const { live, itemId, head } = await seedReadyFix();
-    vi.mocked(integrateWorktreeCandidate).mockRejectedValueOnce(conflict);
+    failsOnMovedBranch({ times: 1 });
 
     await expect(accept({ live, itemId })).rejects.toThrow(
       "I made this fix but couldn't apply it because the branch moved",
@@ -830,7 +828,7 @@ describe('a comment fix that cannot land because the branch moved', () => {
 
   it('applies again on the current head and clears the state when it fits now', async () => {
     const { live, itemId } = await seedReadyFix();
-    vi.mocked(integrateWorktreeCandidate).mockRejectedValueOnce(conflict);
+    failsOnMovedBranch({ times: 1 });
     await expect(accept({ live, itemId })).rejects.toThrow("couldn't apply it");
 
     await accept({ live, itemId });
@@ -842,15 +840,14 @@ describe('a comment fix that cannot land because the branch moved', () => {
     expect(await isFixNotApplied({ candidateId: candidate?.id ?? '' })).toBe(false);
   });
 
-  it('starts a run on the current head when the second try still conflicts', async () => {
+  it('fails the thread for a new run when the second try still conflicts, and starts none on its own', async () => {
     const { live, itemId, head } = await seedReadyFix();
-    vi.mocked(integrateWorktreeCandidate)
-      .mockRejectedValueOnce(conflict)
-      .mockRejectedValueOnce(conflict);
+    failsOnMovedBranch({ times: 2 });
     await expect(accept({ live, itemId })).rejects.toThrow("couldn't apply it");
 
     await expect(accept({ live, itemId })).rejects.toThrow('The branch moved under this fix');
 
+    expect(h.startBatch).not.toHaveBeenCalled();
     expect(git(worktreePath, ['rev-parse', 'HEAD'])).toBe(head);
     const [thread] = await listResolveThreads({ db, sessionId: SESSION_ID });
     expect(thread?.state).toBe('failed');
@@ -895,6 +892,70 @@ describe('a comment fix that cannot land because the branch moved', () => {
     const [item] = await listResolveQueueItems({ db, sessionId: SESSION_ID });
     expect(item?.item.integratedSha).toBeNull();
     expect(item?.thread.closedAt).toBeNull();
+  });
+
+  it('says lines of yours changed, not that the branch moved, when the head did not move', async () => {
+    const { live, itemId } = await seedReadyFix();
+    vi.mocked(integrateWorktreeCandidate).mockRejectedValueOnce(conflict);
+
+    await expect(accept({ live, itemId })).rejects.toThrow('lines or files of yours changed');
+
+    expect(live.store.getState().sessionResolveCandidates[SESSION_ID]?.[0]).toMatchObject({
+      isNotApplied: true,
+      notAppliedWhy: 'changed',
+    });
+  });
+
+  it('keeps a second window that conflicted at the same time from failing the thread', async () => {
+    const { live, itemId } = await seedReadyFix();
+    const [ready] = await listResolveCandidates({ db, sessionId: SESSION_ID });
+    vi.mocked(integrateWorktreeCandidate).mockImplementationOnce(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await markFixNotApplied({ candidateId: ready?.id ?? '', why: 'moved' });
+      throw moved;
+    });
+    vi.mocked(integrateWorktreeCandidate).mockRejectedValueOnce(conflict);
+
+    await expect(accept({ live, itemId })).rejects.toThrow("couldn't apply it");
+
+    const [thread] = await listResolveThreads({ db, sessionId: SESSION_ID });
+    expect(thread?.state).not.toBe('failed');
+    const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
+    expect(candidate?.state).toBe('ready');
+  });
+
+  it('says every thread of a mixed run is only in the working tree, and names no commit', async () => {
+    const live = makeHarness();
+    const ids = [NOTE_THREAD, 'thread-b'];
+    await startRun({ harness: live, attemptId: 'run-1', threadIds: ids });
+    const shas = [
+      commitFile({ name: 'a.txt', body: 'a\n' }),
+      commitFile({ name: 'b.txt', body: 'b\n' }),
+    ];
+    await seedNote({ sha: shas[0] ?? '' });
+    const itemB = await seedItem({
+      threadId: 'thread-b',
+      thread: { disposition: 'fix', commitShas: [shas[1] ?? ''] },
+    });
+    await live.actions.captureResolveCandidate({
+      sessionId: SESSION_ID,
+      attemptId: 'run-1',
+      threadIds: ids,
+    });
+    const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
+    vi.mocked(integrateWorktreeCandidate).mockResolvedValueOnce({
+      sha: candidate?.candidateSha ?? '',
+      landing: 'workingTree',
+    });
+
+    await acceptItem({ live, itemId: itemB, reply: 'Reply for thread-b' });
+
+    const [landed] = live.store.getState().sessionResolveCandidates[SESSION_ID] ?? [];
+    expect(landed?.isInWorkingTree).toBe(true);
+    const rows = await listResolveQueueItems({ db, sessionId: SESSION_ID });
+    for (const { item } of rows) {
+      expect(isAncestor(worktreePath, item.integratedSha ?? '', 'HEAD')).toBe(false);
+    }
   });
 
   it('picks the fix onto a rewritten branch and names only a commit that is on it', async () => {
