@@ -14,7 +14,6 @@ type Params = {
   readonly step: WizardStepId;
   readonly mode: WizardMode;
   readonly readyCount: number;
-  readonly isIssuePick: boolean;
   readonly hasFailed: boolean;
 };
 
@@ -24,13 +23,7 @@ const cta = ({ primary, skip = null, reason = null }: Partial<WizardCta>): Wizar
   reason,
 });
 
-export const wizardCta = ({
-  step,
-  mode,
-  readyCount,
-  isIssuePick,
-  hasFailed,
-}: Params): WizardCta => {
+export const wizardCta = ({ step, mode, readyCount, hasFailed }: Params): WizardCta => {
   switch (step) {
     case 'agents':
       if (hasFailed) {
@@ -45,7 +38,7 @@ export const wizardCta = ({
     case 'tools':
       return cta({ primary: mode === 'single' ? 'Done' : 'Continue' });
     case 'first-session':
-      return cta({ primary: isIssuePick ? 'Draft the brief' : 'Start', skip: 'Skip' });
+      return cta({ primary: 'Start', skip: 'Skip' });
     default: {
       const exhaustive: never = step;
       return exhaustive;

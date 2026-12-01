@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { IsoDateTime, Project, ProjectId, Workspace, WorkspaceId } from '@goodboy/types';
 import type { OnboardingWizardState } from './useOnboardingWizard';
 
-const { hookState, setupStore, storeActions, firstSession } = vi.hoisted(() => ({
+const { hookState, setupStore, storeActions } = vi.hoisted(() => ({
   hookState: {} as OnboardingWizardState,
   setupStore: {
     finishWizard: vi.fn(async () => undefined),
@@ -20,9 +20,6 @@ const { hookState, setupStore, storeActions, firstSession } = vi.hoisted(() => (
     workspaceOverrides: {},
     providers: [],
   },
-  firstSession: {
-    handOffFirstSession: vi.fn(),
-  },
 }));
 
 vi.mock('../../../store', () => ({
@@ -31,7 +28,6 @@ vi.mock('../../../store', () => ({
 vi.mock('./useOnboardingWizard', () => ({
   useOnboardingWizard: () => hookState,
 }));
-vi.mock('./startFirstSession', () => firstSession);
 vi.mock('./useStepTransition', () => ({
   useStepTransition: ({ step }: { step: string }) => ({
     current: step,
@@ -122,35 +118,17 @@ vi.mock('./steps/ToolsStep', () => ({
 }));
 vi.mock('./steps/FirstSessionStep', () => ({
   FirstSessionStep: ({
-    workspaceId,
-    folder,
     onStarted,
-    onDraft,
     onSkip,
     onOpenTools,
   }: {
-    workspaceId: WorkspaceId;
-    folder: Project | null;
     onStarted: () => void;
-    onDraft: (params: {
-      workspaceId: WorkspaceId;
-      projectId: string | null;
-      issue: { identifier: string };
-    }) => void;
     onSkip: () => void;
     onOpenTools: (() => void) | null;
   }) => (
     <div data-testid="FirstSessionStep">
       <button type="button" onClick={onStarted}>
         session started
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          onDraft({ workspaceId, projectId: folder?.id ?? null, issue: { identifier: 'ACM-112' } })
-        }
-      >
-        draft the brief
       </button>
       <button type="button" onClick={onSkip}>
         Skip
@@ -240,7 +218,6 @@ const setHook = (partial: Partial<OnboardingWizardState>) =>
 beforeEach(() => {
   Object.values(setupStore).forEach((spy) => spy.mockClear());
   closeWizard.mockClear();
-  firstSession.handOffFirstSession.mockReset();
   Object.assign(hookState, baseState);
   storeActions.setCurrentWorkspace.mockReset().mockResolvedValue(undefined);
 });
@@ -453,20 +430,6 @@ describe('OnboardingWizard', () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
       expect(setupStore.finishWizard).not.toHaveBeenCalled();
       expect(stepOf()).toBe('first-session');
-    });
-
-    it('drafts the brief from an issue after the wizard closes', async () => {
-      await reachFirstSession();
-      click(/draft the brief/i);
-      await waitFor(() => expect(firstSession.handOffFirstSession).toHaveBeenCalled(), {
-        timeout: 1000,
-      });
-      expect(setupStore.finishWizard).toHaveBeenCalledOnce();
-      expect(firstSession.handOffFirstSession).toHaveBeenCalledWith({
-        workspaceId: WORKSPACE.id,
-        projectId: 'project-1',
-        issue: { identifier: 'ACM-112' },
-      });
     });
 
     it('skips with the one skip word and ends setup', async () => {

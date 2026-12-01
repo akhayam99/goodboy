@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getSetting, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -77,6 +77,8 @@ const LINEAR_ISSUES = [
   },
 ];
 
+const FIRST_TASK = 'Retry failed payouts with backoff in acme-web';
+
 const connectLinear = () =>
   useAppStore.setState({
     workspaceIntegrations: {
@@ -98,7 +100,6 @@ const connectLinear = () =>
 const renderStep = () => {
   const handlers = {
     onStarted: vi.fn(),
-    onDraft: vi.fn(),
     onSkip: vi.fn(),
     onOpenTools: vi.fn(),
   };
@@ -125,9 +126,27 @@ const field = () => {
   return input;
 };
 
-const askTab = () => screen.getByRole('tab', { name: 'Ask about the code' });
-
-const issueTab = () => screen.getByRole('tab', { name: 'Pick an issue' });
+const stubStart = () => {
+  const session = aSession({ workspaceId: ACME.id, goal: FIRST_TASK });
+  const spawnAgent = vi.fn<StoryState['spawnAgent']>(async () => AGENT);
+  const startSessionFromDraft = vi.fn<StoryState['startSessionFromDraft']>(async ({ start }) => {
+    if (start.kind === 'workflow-run') {
+      await start.run(session);
+    }
+    if (start.kind === 'task' && start.then?.kind === 'workflow-run') {
+      await start.then.run(session);
+    }
+    return session;
+  });
+  const openSessionDraft = vi.fn<StoryState['openSessionDraft']>();
+  useAppStore.setState({
+    spawnAgent,
+    startSessionFromDraft,
+    openSessionDraft,
+    sessions: [session],
+  });
+  return { session, spawnAgent, startSessionFromDraft, openSessionDraft };
+};
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -148,27 +167,33 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('FirstSessionStep with no task source', () => {
-  it('opens on the real Start a run field with the first starter and no Limit chip', () => {
+  it('asks for a real first task on an empty Goal field, with no starters and no Scout', () => {
     renderStep();
 
-    expect(field().value).toContain('Explain how acme-web is organized');
+    screen.getByRole('heading', { name: 'Write your first task' });
+    expect(field().value).toBe('');
     screen.getByRole('region', { name: 'Start a run' });
-    expect(screen.queryByRole('button', { name: 'No limit' })).toBeNull();
-    screen.getByRole('button', { name: 'Explain how acme-web is organized' });
-    screen.getByRole('heading', { name: 'Start your first session' });
+    expect(screen.queryByRole('group', { name: 'Starters' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Ask about the code' })).toBeNull();
+    expect(screen.queryByText(/Scout/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /draft the brief/i })).toBeNull();
   });
 
-  it('shows the same chip row as the start forms, without a kind or role to pick', () => {
+  it('shows one settings line and Start, with plan and model behind Change', () => {
     renderStep();
 
     const group = screen.getByRole('group', { name: 'Run settings' });
-    expect(within(group).getAllByRole('button').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('tab', { name: 'Auto' })).toBeNull();
-    expect(screen.queryByText('reads only')).toBeNull();
-    screen.getByText(/Scout reads acme-web and answers in a new session/);
+    expect(group.textContent).toContain('Lead plans it');
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Where it runs' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+
+    screen.getByRole('tablist', { name: 'Plan' });
+    screen.getByRole('group', { name: 'Where it runs' });
   });
 
-  it('marks the Start run button as the setup demo anchor for the playground', () => {
+  it('marks the Start button as the setup demo anchor for the playground', () => {
     renderStep();
 
     const anchored = document.querySelector('[data-demo-anchor="setup-first-start"]');
@@ -182,28 +207,18 @@ describe('FirstSessionStep with no task source', () => {
     expect(useAppStore.getState().sessionDrafts[ACME.id]?.projectIds).toEqual([ACME_WEB.id]);
   });
 
-  it('fills the field from a starter chip', () => {
+  it('holds Start until a task is written', () => {
     renderStep();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Find one small bug' }));
-
-    expect(field().value).toContain('Find one small, real bug in acme-web');
-    expect(
-      screen.getByRole('button', { name: 'Find one small bug' }).getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(screen.getByRole('button', { name: /^start$/i }).hasAttribute('disabled')).toBe(true);
+    fireEvent.change(field(), { target: { value: FIRST_TASK } });
+    expect(screen.getByRole('button', { name: /^start$/i }).hasAttribute('disabled')).toBe(false);
   });
 
-  it('starts one Scout in a new session, keeps the reason with it and hands back', async () => {
-    const session = aSession({ workspaceId: ACME.id, goal: 'Explain how acme-web is organized' });
-    const spawnAgent = vi.fn<StoryState['spawnAgent']>(async () => AGENT);
-    const startSessionFromDraft = vi.fn<StoryState['startSessionFromDraft']>(async ({ start }) => {
-      if (start.kind === 'workflow-run') {
-        await start.run(session);
-      }
-      return session;
-    });
-    useAppStore.setState({ spawnAgent, startSessionFromDraft, sessions: [session] });
+  it('starts a Lead in a new session, keeps its route and finishes setup', async () => {
+    const { session, spawnAgent, startSessionFromDraft } = stubStart();
     const handlers = renderStep();
+    fireEvent.change(field(), { target: { value: FIRST_TASK } });
 
     fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
 
@@ -212,15 +227,15 @@ describe('FirstSessionStep with no task source', () => {
       workspaceId: ACME.id,
       start: expect.objectContaining({
         kind: 'workflow-run',
-        goal: expect.stringContaining('Explain how acme-web is organized'),
+        goal: expect.stringContaining(FIRST_TASK),
       }),
     });
     expect(spawnAgent).toHaveBeenCalledWith(
       session.id,
-      expect.objectContaining({ kindOverride: 'scout' }),
+      expect.objectContaining({ kindOverride: 'auto', initialPrompt: FIRST_TASK }),
     );
     const stored = await getSetting(storySqlite(), runRoutesKey({ sessionId: session.id }));
-    expect(JSON.parse(stored ?? '{}')[AGENT]).toMatchObject({ role: 'scout', row: 1 });
+    expect(JSON.parse(stored ?? '{}')[AGENT]).toMatchObject({ shape: 'lead' });
   });
 
   it('keeps the text and reads Retry when the session does not start', async () => {
@@ -230,6 +245,7 @@ describe('FirstSessionStep with no task source', () => {
       }),
     });
     const handlers = renderStep();
+    fireEvent.change(field(), { target: { value: FIRST_TASK } });
 
     fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
 
@@ -238,19 +254,10 @@ describe('FirstSessionStep with no task source', () => {
     );
     expect(handlers.onStarted).not.toHaveBeenCalled();
     screen.getByRole('button', { name: /^retry/i });
-    expect(field().value).toContain('Explain how acme-web is organized');
+    expect(field().value).toBe(FIRST_TASK);
   });
 
-  it('skips with the one skip word and gives the starter text back', () => {
-    const handlers = renderStep();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
-
-    expect(handlers.onSkip).toHaveBeenCalledOnce();
-    expect(useAppStore.getState().sessionDrafts[ACME.id]?.workflowGoal).toBe('');
-  });
-
-  it('keeps what you wrote when you skip', () => {
+  it('skips with the one skip word and keeps what you wrote', () => {
     const handlers = renderStep();
     fireEvent.change(field(), { target: { value: 'Why does ledger-core retry twice?' } });
 
@@ -262,10 +269,10 @@ describe('FirstSessionStep with no task source', () => {
     );
   });
 
-  it('hides the issue tab until a task source is connected and points at Tools', () => {
+  it('points at Tools while no task source is connected', () => {
     const handlers = renderStep();
 
-    expect(screen.queryByRole('tab', { name: 'Pick an issue' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Issues' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Linear or Jira' }));
 
     expect(handlers.onOpenTools).toHaveBeenCalledOnce();
@@ -277,74 +284,71 @@ describe('FirstSessionStep with a task source and open issues', () => {
     connectLinear();
   });
 
-  it('opens on Pick up an issue with the first issue selected', async () => {
+  it('lists the issues above the same field without picking one for you', async () => {
     renderStep();
 
     const first = await screen.findByRole('button', { name: /ACM-112/ });
-    expect(issueTab().getAttribute('aria-selected')).toBe('true');
-    expect(first.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.queryByRole('textbox', { name: 'Start a run' })).toBeNull();
+    expect(first.getAttribute('aria-pressed')).toBe('false');
+    expect(field().value).toBe('');
+    expect(screen.queryByRole('tab')).toBeNull();
   });
 
-  it('drafts the brief of the first issue without another click', async () => {
-    const handlers = renderStep();
-    await screen.findByRole('button', { name: /ACM-112/ });
-
-    fireEvent.click(screen.getByRole('button', { name: /draft the brief/i }));
-
-    expect(handlers.onDraft).toHaveBeenCalledWith({
-      workspaceId: ACME.id,
-      projectId: ACME_WEB.id,
-      issue: expect.objectContaining({ identifier: 'ACM-112' }),
-    });
-  });
-
-  it('drafts the brief of the issue you picked instead', async () => {
-    const handlers = renderStep();
+  it('fills the goal in place when you pick an issue, without a second form', async () => {
+    const { openSessionDraft } = stubStart();
+    renderStep();
 
     fireEvent.click(await screen.findByRole('button', { name: /ACM-113/ }));
-    fireEvent.click(screen.getByRole('button', { name: /draft the brief/i }));
 
-    expect(handlers.onDraft).toHaveBeenCalledWith(
-      expect.objectContaining({ issue: expect.objectContaining({ identifier: 'ACM-113' }) }),
+    expect(field().value).toContain('Refund totals drift on partial captures');
+    expect(screen.getByRole('button', { name: /ACM-113/ }).getAttribute('aria-pressed')).toBe(
+      'true',
     );
+    expect(openSessionDraft).not.toHaveBeenCalled();
   });
 
-  it('goes back to the question tab on a click and keeps the field there', async () => {
+  it('starts the Lead on the picked issue from the same step', async () => {
+    const { session, spawnAgent, startSessionFromDraft, openSessionDraft } = stubStart();
+    const handlers = renderStep();
+    fireEvent.click(await screen.findByRole('button', { name: /ACM-112/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
+
+    await waitFor(() => expect(handlers.onStarted).toHaveBeenCalledOnce());
+    expect(startSessionFromDraft).toHaveBeenCalledWith({
+      workspaceId: ACME.id,
+      start: expect.objectContaining({
+        kind: 'task',
+        candidates: [expect.objectContaining({ identifier: 'ACM-112' })],
+      }),
+    });
+    expect(spawnAgent).toHaveBeenCalledWith(
+      session.id,
+      expect.objectContaining({ kindOverride: 'auto' }),
+    );
+    expect(openSessionDraft).not.toHaveBeenCalled();
+  });
+
+  it('keeps what you wrote when you pick nothing', async () => {
     renderStep();
     await screen.findByRole('button', { name: /ACM-112/ });
 
-    fireEvent.click(askTab());
-
-    expect(field().value).toContain('Explain how acme-web is organized');
-    expect(askTab().getAttribute('aria-selected')).toBe('true');
-  });
-
-  it('stays on the question tab when you wrote your own ask before the issues came', async () => {
-    const issuesRead = vi.fn(() => LINEAR_ISSUES);
-    stubStoryInvoke({ linear_fetch_assigned_issues: issuesRead });
-    useAppStore.getState().patchSessionDraft({
-      workspaceId: ACME.id,
-      patch: { workflowGoal: 'Why does ledger-core retry twice?' },
-    });
-    renderStep();
-
-    await waitFor(() => expect(issuesRead).toHaveBeenCalled());
+    fireEvent.change(field(), { target: { value: 'Why does ledger-core retry twice?' } });
     await act(async () => undefined);
-    expect(askTab().getAttribute('aria-selected')).toBe('true');
+
     expect(field().value).toBe('Why does ledger-core retry twice?');
-    expect(within(screen.getByRole('tablist')).getAllByRole('tab')).toHaveLength(2);
   });
 });
 
 describe('FirstSessionStep with a task source and no open issue', () => {
-  it('opens on Ask about the code', async () => {
-    stubStoryInvoke({ linear_fetch_assigned_issues: [] });
+  it('shows only the field', async () => {
+    const issuesRead = vi.fn(() => []);
+    stubStoryInvoke({ linear_fetch_assigned_issues: issuesRead });
     connectLinear();
     renderStep();
 
-    await waitFor(() => expect(askTab().getAttribute('aria-selected')).toBe('true'));
-    expect(field().value).toContain('Explain how acme-web is organized');
-    expect(issueTab().getAttribute('aria-selected')).toBe('false');
+    await waitFor(() => expect(issuesRead).toHaveBeenCalled());
+    await act(async () => undefined);
+    expect(screen.queryByRole('list', { name: 'Issues' })).toBeNull();
+    expect(field().value).toBe('');
   });
 });
