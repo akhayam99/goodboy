@@ -188,9 +188,9 @@ The header reads **Agents** with a count that includes every agent. The first ro
 
 #### An agent's page
 
-An agent's page starts with why the Lead started it: the reason for the role, when it is done, what went in, where it runs and the attempt. Where it runs names the provider, the model and the step size. The box you type in names the model the Lead chose for that agent.
+An agent's page starts with its task and when it is done. Then come where it runs and what it was given. Where it runs names the provider, the model and the step size. The box you type in names the agent's model.
 
-Under the model, one line says why it runs there, in the Lead's words or by your rule. When a guard moved the Lead's pick or changed its effort, the line says why and the Lead's own words follow. When your account cannot run the model the Lead asked for, the agent runs on that provider's next model. The first such agent says so: **Opus 5.5 is not on your Claude account, so this ran on Sonnet 5.5.** An agent started before this release has no why line.
+Under the model, one line says why it runs there, in the Lead's words or by your rule. When a guard moved the Lead's pick or changed its effort, the line says why and the Lead's own words follow. When your account cannot run the model asked for, the agent runs on another model of the same strength, on another provider when needed. The first such agent says so and names the model it ran on. An agent started before this release has no why line.
 
 **Candidates it weighed** lists every model it weighed when it started. Each shows how much room was left and its agents in the last hour. The first row of a provider also says where that provider sits in your order. A model it could not use is struck with the reason.
 

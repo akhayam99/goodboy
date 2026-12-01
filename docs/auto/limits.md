@@ -115,8 +115,9 @@ background summaries left out. One function owns each number.
 - `agentSpendById` adds every agent under it. Timeline rows and run costs read it.
 - `leadSpendOf` gives one agent both, and `leadSpendTextsOf` words the head of its
   page: **Lead** $x and **Run total** $y for a Lead that has helpers, one amount
-  otherwise. For a Lead the page counts only the records since the last user
-  message to it (`lastUserMessageMsOf`, `isForRequest`) and says **this request**;
+  otherwise. For a Lead the page counts only the records since the last human
+  input to it, a request or a follow up and never an automatic helper delivery
+  (`lastHumanInputMsOf`, `isForRequest`), and says **this request**;
   the run rows and the transcript footer stay lifetime figures.
 - `leadShareOf` is the Lead's share of that run total, in whole percent. It flags
   a share above 25% on a run above 0.50 USD, read from the percent on screen.

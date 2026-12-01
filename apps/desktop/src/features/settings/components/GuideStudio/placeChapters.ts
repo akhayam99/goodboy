@@ -169,7 +169,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Open questions',
-        desc: 'Each question is one card: pick an answer by its number and press Enter, or write your own. Let an agent decide passes the question to an agent.',
+        desc: 'Each question is a tile in Needs you: pick an answer by its number and press Enter, or write your own. Let an agent decide hands it to an agent.',
       },
     ],
     links: [{ label: 'Open Workflows', target: { kind: 'studio', studio: { kind: 'workflow' } } }],

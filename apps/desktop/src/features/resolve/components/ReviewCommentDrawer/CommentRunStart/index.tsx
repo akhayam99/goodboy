@@ -81,7 +81,7 @@ export const CommentRunStart = ({ sessionId, workspaceId, mountId, entry, entrie
   const threadId = entry.threadId;
   const draft = useAppStore((state) => state.commentRunStarts[sessionId]?.drafts[threadId] ?? null);
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY);
-  const mountBranch = useAppStore((state) => {
+  const seedMount = useAppStore((state) => {
     const attached = (state.sessionMounts[sessionId] ?? EMPTY_ARRAY).filter(
       (mount) => mount.isAttached,
     );
@@ -91,7 +91,7 @@ export const CommentRunStart = ({ sessionId, workspaceId, mountId, entry, entrie
           ? attached[0]
           : undefined
         : attached.find((candidate) => candidate.id === mountId);
-    return mount?.branch ?? null;
+    return mount?.id ?? null;
   });
   const closeStart = useAppStore((state) => state.closeCommentRunStart);
   const keepGoal = useAppStore((state) => state.keepCommentRunGoal);
@@ -111,7 +111,7 @@ export const CommentRunStart = ({ sessionId, workspaceId, mountId, entry, entrie
     [mountId, sources.picked],
   );
   const seedText = useRef(draft?.goal ?? goalOf({ picked: sources.picked })).current;
-  const seedBranch = useRef(mountBranch).current;
+  const seedMountId = useRef(seedMount).current;
   const onLaunched = useCallback(
     () => finishStart({ sessionId, threadId }),
     [finishStart, sessionId, threadId],
@@ -135,7 +135,7 @@ export const CommentRunStart = ({ sessionId, workspaceId, mountId, entry, entrie
       label={COMMENT_RUN_COPY.label}
       fieldLabel={COMMENT_RUN_COPY.goal}
       seedText={seedText}
-      seedBranch={seedBranch}
+      seedMountId={seedMountId}
       sources={runSources}
       header={
         <p className="px-3 pt-2 text-meta text-faint-foreground">

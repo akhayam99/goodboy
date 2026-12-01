@@ -3,6 +3,7 @@ import { formatError } from '@goodboy/ui';
 import type { AutoLevel } from '@goodboy/core/auto';
 import type {
   ClaudePermissionMode,
+  MountId,
   Session,
   SessionId,
   Workflow,
@@ -56,7 +57,7 @@ type Params = {
   readonly mount?: SessionDraftMount | null;
   readonly role?: AgentKind | null;
   readonly seedText?: string;
-  readonly seedBranch?: string | null;
+  readonly seedMountId?: MountId | null;
   readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly onStarted?: () => void;
@@ -69,8 +70,8 @@ export type StartRunModel = Readonly<{
   discard: () => void;
   file: StartRunFile | null;
   setFile: (file: StartRunFile | null) => void;
-  branch: string | null;
-  setBranch: (branch: string | null) => void;
+  mountId: MountId | null;
+  setMountId: (mountId: MountId | null) => void;
   start: () => Promise<void>;
   isStarting: boolean;
   error: string | null;
@@ -186,15 +187,15 @@ export const useStartRun = ({
   mount = null,
   role = null,
   seedText = '',
-  seedBranch = null,
+  seedMountId = null,
   startRunAs = AUTO_RUN_AS,
   sources = null,
   onStarted,
   onLaunched,
 }: Params): StartRunModel => {
   const [localText, setLocalText] = useState(seedText);
-  const seedRef = useRef({ text: seedText, branch: seedBranch, runAs: startRunAs });
-  seedRef.current = { text: seedText, branch: seedBranch, runAs: startRunAs };
+  const seedRef = useRef({ text: seedText, mountId: seedMountId, runAs: startRunAs });
+  seedRef.current = { text: seedText, mountId: seedMountId, runAs: startRunAs };
   const draftText = useAppStore((state) =>
     sessionId === null ? selectSessionDraft({ state, workspaceId }).workflowGoal : '',
   );
@@ -219,7 +220,7 @@ export const useStartRun = ({
     setLocalText('');
   }, [discardSessionDraft, sessionId, workspaceId]);
   const [file, setFile] = useState<StartRunFile | null>(null);
-  const [branch, setBranch] = useState<string | null>(seedBranch);
+  const [mountId, setMountId] = useState<MountId | null>(seedMountId);
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [runAs, setRunAs] = useState<RunAs>(startRunAs);
@@ -319,7 +320,7 @@ export const useStartRun = ({
       isStartingRef.current = false;
       setLocalText(seed.current.text);
       setFile(null);
-      setBranch(seed.current.branch);
+      setMountId(seed.current.mountId);
       setRunAs(seed.current.runAs);
       setPickedLevel(null);
       setPickedAutonomy(null);
@@ -396,8 +397,11 @@ export const useStartRun = ({
       const branchMountId =
         sessionId === null
           ? null
-          : startRunMountIdOf({ mounts: state.sessionMounts[sessionId] ?? EMPTY_ARRAY, branch });
-      if (sessionId !== null && branch !== null && branchMountId === null) {
+          : startRunMountIdOf({
+              mounts: state.sessionMounts[sessionId] ?? EMPTY_ARRAY,
+              mountId,
+            });
+      if (sessionId !== null && mountId !== null && branchMountId === null) {
         throw new Error('This branch is no longer part of the session');
       }
       const pin: RunModelPin | null =
@@ -454,7 +458,7 @@ export const useStartRun = ({
       if (claim.isCurrent()) {
         clearAsked({ asked });
         setFile((current) => (current === file ? null : current));
-        setBranch((current) => (current === branch ? null : current));
+        setMountId((current) => (current === mountId ? null : current));
         setRunAs(seedRef.current.runAs);
         setPickedLevel(null);
         setPickedAutonomy(null);
@@ -478,7 +482,7 @@ export const useStartRun = ({
   }, [
     clearAsked,
     autonomyPick,
-    branch,
+    mountId,
     clearModel,
     file,
     mount,
@@ -507,8 +511,8 @@ export const useStartRun = ({
     discard,
     file,
     setFile,
-    branch,
-    setBranch,
+    mountId,
+    setMountId,
     start,
     isStarting,
     error,

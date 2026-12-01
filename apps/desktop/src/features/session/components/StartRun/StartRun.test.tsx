@@ -1013,20 +1013,25 @@ describe('StartRun branch', () => {
   type MountParams = {
     readonly branch: string;
     readonly isAttached?: boolean;
+    readonly project?: string;
   };
 
-  const mountOf = ({ branch, isAttached = true }: MountParams): SessionMountView => ({
-    id: brandId<MountId>({ value: `mount-${branch}` }),
+  const mountOf = ({
+    branch,
+    isAttached = true,
+    project = 'payments-api',
+  }: MountParams): SessionMountView => ({
+    id: brandId<MountId>({ value: `mount-${project}-${branch}` }),
     sessionId: SESSION.id,
-    projectId: brandId<ProjectId>({ value: 'project-payments-api' }),
-    worktreePath: `payments-api-${branch}`,
+    projectId: brandId<ProjectId>({ value: `project-${project}` }),
+    worktreePath: `${project}-${branch}`,
     lastWorktreePath: null,
     branch,
     baseBranch: 'main',
     parallelIndex: 0,
-    mountName: 'payments-api',
-    repoSlug: 'harborline/payments-api',
-    repoRoot: 'payments-api',
+    mountName: project,
+    repoSlug: `harborline/${project}`,
+    repoRoot: project,
     isAttached,
     diskState: 'present',
     revision: 1,
@@ -1045,14 +1050,14 @@ describe('StartRun branch', () => {
   const branchChip = (): HTMLElement => screen.getByRole('combobox', { name: 'Branch' });
 
   type DoorParams = {
-    readonly branch: string;
+    readonly mount: SessionMountView;
   };
 
-  const openFromBranchRow = ({ branch }: DoorParams): void => {
+  const openFromBranchRow = ({ mount }: DoorParams): void => {
     act(() => {
       window.dispatchEvent(
         new CustomEvent(startRunEventName({ sessionId: SESSION.id }), {
-          detail: { text: '', branch },
+          detail: { text: '', mountId: mount.id },
         }),
       );
     });
@@ -1081,26 +1086,44 @@ describe('StartRun branch', () => {
   it('starts on the branch the row named, then goes back to any branch', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
+    const replay = mountOf({ branch: REPLAY_BRANCH });
     seedMounts({
       mounts: [
         mountOf({ branch: RETRY_BRANCH }),
-        mountOf({ branch: REPLAY_BRANCH }),
+        replay,
         mountOf({ branch: 'feat/detached', isAttached: false }),
       ],
     });
     renderField({ sessionId: SESSION.id });
     expect(branchChip().textContent).toContain('Any branch');
 
-    openFromBranchRow({ branch: REPLAY_BRANCH });
+    openFromBranchRow({ mount: replay });
     expect(branchChip().textContent).toContain(REPLAY_BRANCH);
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
       initialPrompt: QUESTION,
-      mountId: `mount-${REPLAY_BRANCH}`,
+      mountId: replay.id,
     });
     await waitFor(() => expect(branchChip().textContent).toContain('Any branch'));
+  });
+
+  it('starts on the second project when two projects are both on main', async () => {
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    useAppStore.setState({ spawnAgent });
+    const ledger = mountOf({ branch: 'main', project: 'ledger-core' });
+    const notify = mountOf({ branch: 'main', project: 'notify-relay' });
+    seedMounts({ mounts: [ledger, notify] });
+    renderField({ sessionId: SESSION.id });
+
+    openFromBranchRow({ mount: notify });
+    expect(branchChip().textContent).toContain('notify-relay: main');
+    ask({ text: QUESTION });
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ mountId: notify.id });
+    expect(spawnAgent.mock.calls[0]?.[1]).not.toMatchObject({ mountId: ledger.id });
   });
 
   it('keeps the picked branch when the start fails, so Retry starts on it', async () => {
@@ -1109,9 +1132,10 @@ describe('StartRun branch', () => {
       .mockRejectedValueOnce(new Error('The provider is cooling down'))
       .mockResolvedValue(AGENT);
     useAppStore.setState({ spawnAgent });
-    seedMounts({ mounts: [mountOf({ branch: RETRY_BRANCH }), mountOf({ branch: REPLAY_BRANCH })] });
+    const retry = mountOf({ branch: RETRY_BRANCH });
+    seedMounts({ mounts: [retry, mountOf({ branch: REPLAY_BRANCH })] });
     renderField({ sessionId: SESSION.id });
-    chooseListboxValue({ trigger: branchChip(), value: RETRY_BRANCH });
+    chooseListboxValue({ trigger: branchChip(), value: retry.id });
 
     ask({ text: QUESTION });
 
@@ -1121,7 +1145,7 @@ describe('StartRun branch', () => {
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
     expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({
       initialPrompt: QUESTION,
-      mountId: `mount-${RETRY_BRANCH}`,
+      mountId: retry.id,
     });
   });
 });

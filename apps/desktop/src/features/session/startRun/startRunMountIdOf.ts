@@ -2,14 +2,13 @@ import type { MountId, SessionMountView } from '@goodboy/types';
 
 type Params = {
   readonly mounts: ReadonlyArray<SessionMountView>;
-  readonly branch: string | null;
+  readonly mountId: MountId | null;
 };
 
-export const startRunMountIdOf = ({ mounts, branch }: Params): MountId | null => {
-  if (branch === null) {
+export const startRunMountIdOf = ({ mounts, mountId }: Params): MountId | null => {
+  if (mountId === null) {
     return null;
   }
-  const matches = mounts.filter((mount) => mount.isAttached && mount.branch === branch);
-  const [first] = matches;
-  return first === undefined ? null : first.id;
+  const found = mounts.find((mount) => mount.isAttached && mount.id === mountId);
+  return found === undefined ? null : found.id;
 };
