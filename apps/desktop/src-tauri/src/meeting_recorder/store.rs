@@ -152,6 +152,11 @@ where
         }
         let mut batch = segments;
         batch.sort_by_key(Segment::time_key);
+        let mut seq: i64 = tx.query_row(
+            "SELECT COALESCE(MAX(seq) + 1, 0) FROM meeting_segments WHERE capture_id = ?1",
+            [capture_id],
+            |row| row.get(0),
+        )?;
         let (held_ids, held) = held_near(&tx, capture_id, &batch)?;
         let plan = dedupe(&held, batch);
         for index in &plan.removed {
@@ -162,11 +167,6 @@ where
         }
         let batch = plan.kept;
         let now = now_ms();
-        let mut seq: i64 = tx.query_row(
-            "SELECT COALESCE(MAX(seq) + 1, 0) FROM meeting_segments WHERE capture_id = ?1",
-            [capture_id],
-            |row| row.get(0),
-        )?;
         {
             let mut insert = tx.prepare(
                 "INSERT INTO meeting_segments

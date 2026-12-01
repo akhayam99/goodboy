@@ -250,6 +250,54 @@ mod tests {
     }
 
     #[test]
+    fn a_late_call_line_removes_the_held_mic_echo_and_the_other_lines_stay_in_order() {
+        let store = MemoryTranscript::default();
+        let harborline = store.open("harborline", 0).expect("opens");
+        let echo = "let us book the Harborline review for Monday";
+        store
+            .append(
+                &harborline,
+                vec![
+                    segment(Channel::Mic, 1_000, "my own question about Cascadia"),
+                    segment(Channel::Mic, 10_100, echo),
+                    segment(Channel::Mic, 40_000, "one more thing for Northwind"),
+                ],
+            )
+            .expect("appends");
+        store
+            .append(&harborline, vec![segment(Channel::System, 10_000, echo)])
+            .expect("appends");
+        let lines: Vec<(Channel, String)> = store
+            .segments("harborline")
+            .expect("reads")
+            .into_iter()
+            .map(|segment| (segment.channel, segment.text))
+            .collect();
+        assert_eq!(
+            lines,
+            [
+                (Channel::Mic, "my own question about Cascadia".to_string()),
+                (Channel::System, echo.to_string()),
+                (Channel::Mic, "one more thing for Northwind".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mic_line_that_repeats_the_call_is_not_stored_when_the_call_came_first() {
+        let store = MemoryTranscript::default();
+        let harborline = store.open("harborline", 0).expect("opens");
+        let echo = "let us book the Harborline review for Monday";
+        store
+            .append(&harborline, vec![segment(Channel::System, 10_000, echo)])
+            .expect("appends");
+        store
+            .append(&harborline, vec![segment(Channel::Mic, 10_100, echo)])
+            .expect("appends");
+        assert_eq!(store.count("harborline"), Ok(1));
+    }
+
+    #[test]
     fn an_empty_capture_is_abandoned_and_a_used_one_stays() {
         let store = MemoryTranscript::default();
         let empty = store.open("harborline", 0).expect("opens");
