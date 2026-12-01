@@ -223,6 +223,7 @@ describe('approval belongs to a revision', () => {
       {
         kind: 'approved',
         revision: 1,
+        stoppedRevise: null,
       },
     );
     const admitted = await world.scheduler.admit(
@@ -267,11 +268,23 @@ describe('approval belongs to a revision', () => {
     });
   });
 
-  it('answers a click on the old revision with the typed code, never an approval', async () => {
+  it('approves the latest revision while a revise is open and ends that revise', async () => {
     const world = await worldWithPlans();
     await world.scheduler.admit(reviseBatch());
     const during = await approveArtifact({ db: world.db, artifactId: plan1, expectedRevision: 1 });
-    expect(during).toEqual({ kind: 'refused', code: 'artifact_revising', latestRevision: 1 });
+    expect(during).toMatchObject({ kind: 'approved', revision: 1 });
+    expect(await getAutoArtifact({ db: world.db, artifactId: plan1 })).toMatchObject({
+      approvalState: 'approved',
+      approvedRevision: 1,
+      openReviseDelegationId: null,
+    });
+  });
+
+  it('answers a click on an older revision with the typed code, never an approval', async () => {
+    const world = await worldWithPlans();
+    await world.scheduler.admit(reviseBatch());
+    const during = await approveArtifact({ db: world.db, artifactId: plan1, expectedRevision: 2 });
+    expect(during).toEqual({ kind: 'refused', code: 'stale_revision', latestRevision: 1 });
   });
 
   it('lets exactly one of approve and revise win when they race', async () => {
@@ -283,8 +296,11 @@ describe('approval belongs to a revision', () => {
     const artifact = await getAutoArtifact({ db: world.db, artifactId: plan1 });
     if (approved.kind === 'approved') {
       expect(revised.kind).toBe('accepted');
-      expect(artifact?.approvalState).toBe('revising');
-      expect(artifact?.approvedRevision).toBeNull();
+      expect(artifact).toMatchObject(
+        artifact?.approvalState === 'revising'
+          ? { approvedRevision: null }
+          : { approvalState: 'approved', approvedRevision: 1, openReviseDelegationId: null },
+      );
     } else {
       expect(approved).toMatchObject({ kind: 'refused', code: 'artifact_revising' });
       expect(revised.kind).toBe('accepted');

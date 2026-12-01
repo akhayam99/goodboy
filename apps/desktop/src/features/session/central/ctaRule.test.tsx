@@ -203,6 +203,11 @@ describe('the CTA rule of the central column', () => {
     const dock = document.querySelector<HTMLElement>('[data-auto-dock]') ?? document.body;
 
     expect(dock.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
-    expect(within(dock).getByRole('button', { name: 'Continue' }).dataset.variant).toBe('primary');
+    expect(
+      within(dock).getByRole('button', { name: 'Approve and start Build' }).dataset.variant,
+    ).toBe('primary');
+    expect(within(dock).getByRole('button', { name: 'Continue' }).dataset.variant).not.toBe(
+      'primary',
+    );
   });
 });

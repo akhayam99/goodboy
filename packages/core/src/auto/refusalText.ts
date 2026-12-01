@@ -21,7 +21,10 @@ export const AUTO_REFUSAL_TEXT = {
   artifact_discarded: 'That artifact was discarded.',
   artifact_busy: 'That artifact, or the agent that made it, is already being worked on.',
   artifact_revising: 'That artifact is being rewritten. Wait for the new version.',
-  artifact_unapproved: 'The user has not approved that plan yet.',
+  artifact_unapproved:
+    'The user has not approved that plan yet. If the user already told you in this chat to approve it or to run it, end your turn with an approve block that cites their message. Otherwise say the plan waits for their approval.',
+  approval_refused:
+    'The plan was not approved: the app did not accept the message you cited. Read what the user wrote last and decide again.',
   plan_input_missing:
     'The user approved a plan, and a writer starts from it. Add the plan id to "artifacts" on that child.',
   role_mismatch: 'A revise goes to the role that made the artifact.',

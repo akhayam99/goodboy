@@ -359,9 +359,17 @@ export type QueueChildMessageParams = Readonly<{
   text: string;
 }>;
 
+export type NoteApprovalParams = Readonly<{
+  sessionId: SessionId;
+  agentId: AgentId;
+  runId: string;
+  message: string;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
+  noteApproval: (params: NoteApprovalParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;

@@ -1,3 +1,4 @@
+import { AUTO_APPROVE_SHAPE } from './autoBlock';
 import { autoCapabilityTable } from './capabilityTable';
 import { AUTO_GATES, AUTO_MAX_RUNNING_CHILDREN, AUTO_TREE_LIMITS } from './limits';
 import { guideSectionOf, type GuideRecord } from './guideSpec';
@@ -56,6 +57,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- Other blocks: `{"action":"mount","project":"ledger-core","branch":"ak/feat-retry","reason":"..."}` for a worktree or a project on a branch the user named, written as given (never an implementer only to run git worktree add); `{"action":"answer","delegation":"<id>","question":"<id>","text":"..."}`; `{"action":"release","delegation":"<id>","reason":"..."}` for an agent that came back and is not needed; `{"action":"message","delegation":"<id>","text":"..."}`; `{"action":"stop","delegation":"<id>","reason":"..."}`; `{"action":"close","target":"<delegation or artifact id>","as":"done|skipped|discarded","reason":"..."}`. Before you end a turn, close the agents you no longer need and the plans you replaced.',
     '- Continue: add `{"retryOf":"<delegation id>","task":"...","reason":"..."}` to a delegate block: the same agent goes on in its role, folder and push setting. Set no role or push setting on it, and never start a new agent for the same task. Revise an artifact the same way, with no role: `"revises":{"artifactId":"<id>","expectedRevision":1},"changeFrom":["<message id>"]`.',
     FINISH_RULE[closer],
+    `- Approve when told: ${AUTO_APPROVE_SHAPE}.`,
     '- A refusal comes back at the start of your next turn and nothing was done: choose again, never resend the block.',
     '- Every message is whole: the open agents, the questions waiting for you, the budget left, the mounts, the last three exchanges with the user and the news of this turn. It is all you remember: you keep no earlier turn.',
     "- The user sees each result as the agent's card above your reply. Never repeat what an agent said; name it by its title and add only what is new.",

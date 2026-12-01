@@ -36,6 +36,7 @@ export type AutoPlanApprovalModel = Readonly<{
   version: number;
   shownVersion: number;
   blockedReason: string | null;
+  approveBlockedReason: string | null;
   rootAgentId: AgentId;
   isBusy: boolean;
   isToldFailed: boolean;
@@ -56,6 +57,7 @@ export const useAutoPlanApproval = ({
 }: Params): AutoPlanApprovalModel | null => {
   const views = useAutoTreeViews({ sessionId });
   const sendTurn = useAppStore((state) => state.sendTurn);
+  const cancelTurnConfirmed = useAppStore((state) => state.cancelTurnConfirmed);
   const navigate = useAppStore((state) => state.navigate);
   const reportError = useAppStore((state) => state.reportError);
   const loadAutoTrees = useAppStore((state) => state.loadAutoTrees);
@@ -122,6 +124,9 @@ export const useAutoPlanApproval = ({
           await sendTurn({ ...params });
         },
         onWritten,
+        stopRevise: async ({ sessionId: reviseSessionId, agentId }) => {
+          await cancelTurnConfirmed({ sessionId: reviseSessionId, agentId, reason: 'user' });
+        },
       });
       if (!claimed.isCurrent()) {
         return;
@@ -168,6 +173,7 @@ export const useAutoPlanApproval = ({
     }
   }, [
     artifactId,
+    cancelTurnConfirmed,
     closeDrawer,
     isBusy,
     latest,
@@ -285,6 +291,10 @@ export const useAutoPlanApproval = ({
     version,
     shownVersion,
     blockedReason: dock !== null && isDocked ? planBlockedReasonOf({ plan: dock }) : null,
+    approveBlockedReason:
+      dock !== null && isDocked && dock.kind === 'failed'
+        ? planBlockedReasonOf({ plan: dock })
+        : null,
     rootAgentId,
     isBusy,
     isToldFailed: toldFailedRevision !== null,

@@ -89,7 +89,15 @@ export { AUTO_REFUSAL_USER_REASON, autoRefusalUserReason } from './refusalUserRe
 
 export { DEFAULT_AUTO_LEVEL, type AutoLevel } from './level';
 
-export { waitingPlanChangeOf } from './waitingPlanChangeOf';
+export { waitingPlanOf } from './waitingPlanOf';
+export { approvalRefusalTextOf } from './approvalRefusalText';
+export {
+  approvalOnWordOf,
+  type ApprovalMessageFact,
+  type ApprovalOnWordOutcome,
+  type ApprovalOnWordRefusal,
+  type ApprovalPlanFact,
+} from './approvalOnWordOf';
 
 export {
   LEAD_LOCKED_ROWS,
@@ -351,6 +359,7 @@ export {
 } from './digest';
 
 export {
+  AUTO_APPROVE_SHAPE,
   AUTO_BLOCK_CLOSE,
   AUTO_BLOCK_OPEN,
   AUTO_CLOSE_AS,

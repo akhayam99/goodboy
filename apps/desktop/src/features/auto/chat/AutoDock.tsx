@@ -45,6 +45,8 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
   const isPlanWaiting = plan?.kind === 'waiting';
   const nextStep = dockNextStepOf({ view, agents, untold });
   const isRevisionAsked = nextStep !== null && nextStep.reviseOf === plan?.row.artifact.artifactId;
+  const isPlanApproveShown =
+    plan !== null && !isHoldShown && (plan.kind === 'waiting' || plan.kind === 'updating');
   const isNextShown =
     !hasAskAbove && !isHoldShown && nextStep !== null && (!isPlanWaiting || isRevisionAsked);
   const projectAsk =
@@ -59,12 +61,11 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
       {!isHoldShown ? null : (
         <AutoDockHold sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
       )}
-      {plan === null || hasAskAbove || isHoldShown ? null : (
+      {plan === null || isHoldShown ? null : (
         <AutoDockPlan
           sessionId={sessionId}
           dockPlan={plan}
           onOpen={onOpenArtifact}
-          isApproveHidden={isRevisionAsked}
           isSettledHidden={AT_REST.has(view.tree.phase)}
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />
@@ -75,6 +76,7 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
           rootAgentId={view.tree.rootAgentId}
           action={nextStep.action}
           untold={untold[nextStep.action.delegationId] ?? null}
+          isSecondary={isPlanApproveShown}
           onUntold={(content) =>
             setUntold((current) => {
               const rest = Object.fromEntries(

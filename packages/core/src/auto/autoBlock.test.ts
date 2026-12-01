@@ -242,6 +242,30 @@ describe('parseAutoBlock', () => {
     expect(badBranch.kind).toBe('invalid');
   });
 
+  it('parses an approve block that names the plan, the version and the message', () => {
+    const outcome = parseAutoBlock({
+      text: block({ action: 'approve', artifact: 'plan-1', revision: 3, message: 'outbox-9' }),
+    });
+
+    expect(outcome).toEqual({
+      kind: 'block',
+      block: { action: 'approve', artifact: 'plan-1', revision: 3, message: 'outbox-9' },
+    });
+  });
+
+  it.each([
+    ['no message', { action: 'approve', artifact: 'plan-1', revision: 3 }],
+    ['no plan', { action: 'approve', revision: 3, message: 'outbox-9' }],
+    ['no version', { action: 'approve', artifact: 'plan-1', message: 'outbox-9' }],
+    [
+      'a fractional version',
+      { action: 'approve', artifact: 'plan-1', revision: 1.5, message: 'm' },
+    ],
+    ['a version as text', { action: 'approve', artifact: 'plan-1', revision: '3', message: 'm' }],
+  ])('refuses an approve block with %s', (_name, fields) => {
+    expect(parseAutoBlock({ text: block(fields) }).kind).toBe('invalid');
+  });
+
   it('falls back to the last brace when the close marker is missing', () => {
     const text = `<<auto>>${JSON.stringify({ action: 'finish', summary: 'ok' })}\nbye`;
 

@@ -70,7 +70,7 @@ const stateOf = ({ view, entry }: EntryParams): DockPlan => {
   const open = row.artifact.openReviseDelegationId;
   const openPlanner =
     open === null ? null : (view.delegations.find((delegation) => delegation.id === open) ?? null);
-  if (open !== null && openPlanner?.state !== 'awaiting_confirm') {
+  if (open !== null) {
     return { ...shared, kind: 'updating', by: 'planner', planner: openPlanner };
   }
   if (attempt !== null && attempt.state !== 'settled' && attempt.state !== 'awaiting_confirm') {
