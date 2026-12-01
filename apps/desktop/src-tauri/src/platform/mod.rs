@@ -3,6 +3,9 @@ pub(crate) mod audio_mic;
 #[cfg(target_os = "macos")]
 pub(crate) mod audio_permission;
 #[cfg(target_os = "macos")]
+#[allow(dead_code)]
+pub(crate) mod audio_process;
+#[cfg(target_os = "macos")]
 pub(crate) mod audio_system;
 #[cfg(target_os = "macos")]
 pub(crate) mod contacts;

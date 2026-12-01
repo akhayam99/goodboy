@@ -1,7 +1,7 @@
 # Traps in Rust commands and the phone bridge
 
 > **Read this when** you change a Rust command, the phone bridge, the
-> credential store or the window close path. **Not for** provider CLIs
+> credential store, the window close path or the call audio reader. **Not for** provider CLIs
 > ([providers.md](providers.md)) or git reads ([git.md](git.md)).
 
 ## Phone bridge
@@ -60,3 +60,31 @@ Tauri hands a close to the page once one `onCloseRequested` listener exists, and
 3. A page too frozen to claim is closed by Rust after the same 2 seconds (`window_close.rs`).
 
 On macOS the main window hides instead of closing, because it hosts the Auto runtime. The dock icon shows it again (`RunEvent::Reopen`), and `focusWindow` shows a hidden window before focusing it. Elsewhere the main window closes and Auto stops with it.
+
+## Call audio presence
+
+### Which app holds the mic is measured, not assumed
+
+`platform/audio_process.rs` lists the Core Audio process objects: one per app that has audio, with its pid, bundle id, and whether it runs input and output. It reads on demand and never listens, because a developer reports that the running listeners do not fire on macOS 15. It needs no permission and no entitlement; the permission in `Info.plist` belongs to the tap. Goodboy's own pid is skipped, so the recording Goodboy makes never counts as a call. A macOS without the selectors, or a read that fails, gives `Reading::Unknown`, never a panic and never an empty list that looks like "no call".
+
+Nothing in the app calls the reader yet. `examples/call_probe` does, and it is dev only: `cargo` builds it for `pnpm probe:call` and the bundle never holds it. Which apps are identified, how each one ends a call and whether each one releases the mic on mute are claims the later units depend on, so they come from this table and from nothing else. An app that fails a check is dropped from the table, not guessed.
+
+| App           | Bundle id (as seen) | Join to input | Mute | Leave to release | Close tab to release |
+| ------------- | ------------------- | ------------- | ---- | ---------------- | -------------------- |
+| Meet, Chrome  | not measured yet    |               |      |                  |                      |
+| Zoom          | not measured yet    |               |      |                  |                      |
+| Slack huddle  | not measured yet    |               |      |                  |                      |
+| Discord voice | not measured yet    |               |      |                  |                      |
+
+#### Run sheet
+
+Do it once per macOS you have, and note its version (`sw_vers`). Put the terminal beside the call app.
+
+1. Start the probe with `pnpm probe:call`. The first run builds it, about a minute. One line per app with audio prints every second: time, bundle id, pid, `in`, `out`.
+2. Type a mark in the probe terminal, press Enter, then click the button in the app within one second. A mark is `<app> <event>`, with the app one word of your choice (`meet`, `zoom`, `slack`, `discord`) and the event `join`, `mute`, `unmute`, `leave` or `close`.
+3. Per app, three runs, each with its own `join`: join the call and talk for 10 seconds; `mute`, click mute, wait 10 seconds; `unmute`, click unmute, wait 5 seconds; `leave`, click Leave, wait 20 seconds.
+4. In Meet in Chrome, end run 3 with `meet close` and close the tab instead of clicking Leave, then wait 20 seconds.
+5. Voice search or dictation in Chrome for 10 seconds, marked `dictate join` and `dictate leave`. Join Zoom and Discord together once and watch both rows. Neither needs a table row: they answer the false offer and the two apps at once.
+6. Press Ctrl C. The probe prints `summary` with the measured table (join to input, mute keeps input or not, leave to release) and every bundle id it saw. Paste it whole in the pull request, with the macOS version.
+
+Times have a resolution of one second, plus the second it takes to click. A leave that reads `never released` is a lingering mic. A bundle id that is only a helper (for example `.helper.Renderer`) is the id to match by prefix.

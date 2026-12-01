@@ -56,6 +56,11 @@ samples to a sink.
   turns them into the trait and resamples both channels with `resample.rs`.
 - The tap is a whole mix, not one app. A call in a browser and a song in another
   app arrive on the `system` channel together, so the chip says so.
+- `platform/audio_process.rs` reads which apps hold the mic or play sound: pid,
+  bundle id, running input and running output per Core Audio process object. It
+  is read only, asks for no permission and answers unknown when the selectors are
+  missing. The recorder does not call it yet; the dev probe
+  `examples/call_probe` does ([traps](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)).
 - The tap needs macOS 14.2. Its class and its two functions are looked up at run
   time (`AnyClass::get`, `dlsym`), never linked, so Goodboy starts on macOS 13
   and the call channel reports `unavailable`.
