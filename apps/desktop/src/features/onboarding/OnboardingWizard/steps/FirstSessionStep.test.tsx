@@ -238,6 +238,22 @@ describe('FirstSessionStep with no task source', () => {
     expect(JSON.parse(stored ?? '{}')[AGENT]).toMatchObject({ shape: 'lead' });
   });
 
+  it('starts a Lead for a question-shaped goal too, and Change still offers One agent', async () => {
+    const { session, startSessionFromDraft } = stubStart();
+    const handlers = renderStep();
+    fireEvent.change(field(), { target: { value: 'Why does ledger-core retry twice?' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    screen.getByRole('tab', { name: /^One agent/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
+
+    await waitFor(() => expect(handlers.onStarted).toHaveBeenCalledOnce());
+    expect(startSessionFromDraft).toHaveBeenCalledOnce();
+    const stored = await getSetting(storySqlite(), runRoutesKey({ sessionId: session.id }));
+    expect(JSON.parse(stored ?? '{}')[AGENT]).toMatchObject({ shape: 'lead' });
+  });
+
   it('keeps the text and reads Retry when the session does not start', async () => {
     useAppStore.setState({
       startSessionFromDraft: vi.fn<StoryState['startSessionFromDraft']>(async () => {
@@ -328,6 +344,53 @@ describe('FirstSessionStep with a task source and open issues', () => {
     expect(openSessionDraft).not.toHaveBeenCalled();
   });
 
+  it('keeps the text you typed and still links the issue you pick', async () => {
+    renderStep();
+    await screen.findByRole('button', { name: /ACM-112/ });
+    fireEvent.change(field(), { target: { value: 'Why does ledger-core retry twice?' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /ACM-113/ }));
+
+    expect(field().value).toBe('Why does ledger-core retry twice?');
+    expect(screen.getByRole('button', { name: /ACM-113/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(useAppStore.getState().sessionDrafts[ACME.id]?.pickedIssues).toHaveLength(1);
+  });
+
+  it('swaps the goal between picked issues while it is still the issue goal', async () => {
+    renderStep();
+
+    fireEvent.click(await screen.findByRole('button', { name: /ACM-112/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ACM-113/ }));
+
+    expect(field().value).toContain('Refund totals drift on partial captures');
+  });
+
+  it('drops the picked issue and its goal when you press it again', async () => {
+    renderStep();
+
+    fireEvent.click(await screen.findByRole('button', { name: /ACM-113/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ACM-113/ }));
+
+    expect(field().value).toBe('');
+    expect(screen.getByRole('button', { name: /ACM-113/ }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+    expect(useAppStore.getState().sessionDrafts[ACME.id]?.pickedIssues).toEqual([]);
+  });
+
+  it('keeps your own text when you drop the picked issue', async () => {
+    renderStep();
+
+    fireEvent.click(await screen.findByRole('button', { name: /ACM-113/ }));
+    fireEvent.change(field(), { target: { value: 'Why does ledger-core retry twice?' } });
+    fireEvent.click(screen.getByRole('button', { name: /ACM-113/ }));
+
+    expect(field().value).toBe('Why does ledger-core retry twice?');
+    expect(useAppStore.getState().sessionDrafts[ACME.id]?.pickedIssues).toEqual([]);
+  });
+
   it('keeps what you wrote when you pick nothing', async () => {
     renderStep();
     await screen.findByRole('button', { name: /ACM-112/ });
@@ -336,6 +399,26 @@ describe('FirstSessionStep with a task source and open issues', () => {
     await act(async () => undefined);
 
     expect(field().value).toBe('Why does ledger-core retry twice?');
+  });
+});
+
+describe('FirstSessionStep when the issues do not load', () => {
+  it('says why and points at Tools, and the field still works', async () => {
+    stubStoryInvoke({
+      linear_fetch_assigned_issues: () => {
+        throw new Error('Linear is not reachable');
+      },
+    });
+    connectLinear();
+    const handlers = renderStep();
+
+    await screen.findByText(/Couldn't load your issues/);
+    screen.getByText(/Linear is not reachable/);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Tools' }));
+
+    expect(handlers.onOpenTools).toHaveBeenCalledOnce();
+    fireEvent.change(field(), { target: { value: FIRST_TASK } });
+    expect(field().value).toBe(FIRST_TASK);
   });
 });
 

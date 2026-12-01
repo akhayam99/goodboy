@@ -4,6 +4,7 @@ import { PromptField } from '../../../../shared/components/PromptField';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { QuickActionsPopover } from '../../../quick-actions/QuickActionsPopover';
 import type { AgentKind } from '../../agent-kind';
+import type { RunAs } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { startRunBranchOf } from '../../startRun/startRunBranchOf';
 import { startRunDetailOf } from '../../startRun/startRunDetailOf';
@@ -38,6 +39,7 @@ type Props = {
   readonly demoAnchor?: string;
   readonly seedText?: string;
   readonly seedBranch?: string | null;
+  readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly header?: ReactNode;
   readonly note?: string | null;
@@ -64,6 +66,7 @@ export const StartRun = ({
   demoAnchor,
   seedText,
   seedBranch,
+  startRunAs,
   sources = null,
   header,
   note,
@@ -85,6 +88,7 @@ export const StartRun = ({
     role,
     seedText,
     seedBranch,
+    startRunAs,
     sources,
     onStarted,
     onLaunched,

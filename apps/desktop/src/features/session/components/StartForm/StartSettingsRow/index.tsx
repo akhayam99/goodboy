@@ -32,8 +32,14 @@ export const StartSettingsRow = ({
   }
   const words = [
     ...lead,
-    ...START_SENTENCE_ORDER.filter((key) => shown === null || shown.includes(key)).flatMap((key) =>
-      items.flatMap((item) => (item.key === key && item.words !== null ? [item.words] : [])),
+    ...START_SENTENCE_ORDER.flatMap((key) =>
+      items.flatMap((item) =>
+        item.key === key &&
+        item.words !== null &&
+        (shown === null || shown.includes(key) || item.isChanged)
+          ? [item.words]
+          : [],
+      ),
     ),
     ...tail,
   ];

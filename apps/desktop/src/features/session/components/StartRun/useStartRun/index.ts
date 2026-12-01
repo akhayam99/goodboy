@@ -57,6 +57,7 @@ type Params = {
   readonly role?: AgentKind | null;
   readonly seedText?: string;
   readonly seedBranch?: string | null;
+  readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly onStarted?: () => void;
   readonly onLaunched?: () => void;
@@ -186,13 +187,14 @@ export const useStartRun = ({
   role = null,
   seedText = '',
   seedBranch = null,
+  startRunAs = AUTO_RUN_AS,
   sources = null,
   onStarted,
   onLaunched,
 }: Params): StartRunModel => {
   const [localText, setLocalText] = useState(seedText);
-  const seedRef = useRef({ text: seedText, branch: seedBranch });
-  seedRef.current = { text: seedText, branch: seedBranch };
+  const seedRef = useRef({ text: seedText, branch: seedBranch, runAs: startRunAs });
+  seedRef.current = { text: seedText, branch: seedBranch, runAs: startRunAs };
   const draftText = useAppStore((state) =>
     sessionId === null ? selectSessionDraft({ state, workspaceId }).workflowGoal : '',
   );
@@ -220,7 +222,7 @@ export const useStartRun = ({
   const [branch, setBranch] = useState<string | null>(seedBranch);
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [runAs, setRunAs] = useState<RunAs>(AUTO_RUN_AS);
+  const [runAs, setRunAs] = useState<RunAs>(startRunAs);
   const [pickedLevel, setPickedLevel] = useState<AutoLevel | null>(null);
   const [pickedAutonomy, setPickedAutonomy] = useState<WorkflowAutonomy | null>(null);
   const [pickedEdits, setPickedEdits] = useState<ClaudePermissionMode | null>(null);
@@ -318,7 +320,7 @@ export const useStartRun = ({
       setLocalText(seed.current.text);
       setFile(null);
       setBranch(seed.current.branch);
-      setRunAs(AUTO_RUN_AS);
+      setRunAs(seed.current.runAs);
       setPickedLevel(null);
       setPickedAutonomy(null);
       setPickedEdits(null);
@@ -453,7 +455,7 @@ export const useStartRun = ({
         clearAsked({ asked });
         setFile((current) => (current === file ? null : current));
         setBranch((current) => (current === branch ? null : current));
-        setRunAs(AUTO_RUN_AS);
+        setRunAs(seedRef.current.runAs);
         setPickedLevel(null);
         setPickedAutonomy(null);
         setPickedEdits(null);

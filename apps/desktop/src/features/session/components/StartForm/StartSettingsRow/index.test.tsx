@@ -62,6 +62,21 @@ describe('StartSettingsRow', () => {
     );
   });
 
+  it('names Edits on the shown line only when it was changed', () => {
+    const changedEdits = ITEMS.map((item) =>
+      item.key === 'edits' ? { ...item, isChanged: true } : item,
+    );
+    const { rerender } = render(
+      <StartSettingsRow items={ITEMS} shown={['asks', 'limit', 'where']} />,
+    );
+
+    expect(line()).not.toContain('Edits');
+
+    rerender(<StartSettingsRow items={changedEdits} shown={['asks', 'limit', 'where']} />);
+
+    expect(line()).toBe('Stops after the plan · Edits full access · Limit $8.00 · harbor-portal');
+  });
+
   it('opens the plan above the controls and the model line below them', () => {
     render(
       <StartSettingsRow

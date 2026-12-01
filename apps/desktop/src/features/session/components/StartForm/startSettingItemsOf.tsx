@@ -103,6 +103,7 @@ export const startSettingItemsOf = ({
       ...(asks === 'level' && level.value !== level.workspaceLevel ? (['asks'] as const) : []),
       ...(limit.kind !== null && !limit.view.isDefault ? (['limit'] as const) : []),
       ...(guidance.value !== null ? (['guidance'] as const) : []),
+      ...(edits.value !== null ? (['edits'] as const) : []),
     ],
     words: startSettingWordsOf({
       autonomy: asksAutonomyOf({ asks, level: level.value, autonomy: autonomy.value }),

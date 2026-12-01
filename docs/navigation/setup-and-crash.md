@@ -98,11 +98,16 @@ wizard })`; `nav` (`WizardNav` in `wizardSteps.ts`) carries `goNext`, `goBack`,
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
    is no permissions question: every workspace starts on Full access.
 3. **First session** is Write your first task: the `StartRun` field with `isQuiet`,
-   empty, which starts a Lead session from a draft (`startSessionFromDraft`). Setup is
+   empty, which starts a Lead session from a draft (`startSessionFromDraft`). The step
+   seeds `startRunAs` with the forced Lead (`autoAgent`), so a question-shaped goal
+   still starts a Lead; Change can still pick One agent. Setup is
    done only once that resolves; a failure keeps the prompt and reads Retry. With a
-   task source connected, `HandOff` lists assigned issues and picking one writes its
-   goal and the picked issue into the draft in place; there is no second form. The
-   draft carries the first folder, so the session lands in it.
+   task source connected, `HandOff` lists assigned issues while they load (a skeleton
+   holds the height) and picking one links it to the draft in place (`pickedIssuePatchOf`).
+   It writes the issue goal only when the field is empty or still holds the previous
+   issue goal, and pressing the picked row again drops it; there is no second form.
+   When the load fails, `IssuesFailure` shows the reason and Open Tools. The draft
+   carries the first folder, so the session lands in it.
 
 **Tools** holds Code and Tasks on an unnumbered step, reached from First session's
 Connect Linear or Jira row (`goTo` tools); Back, Continue and Escape return to First
