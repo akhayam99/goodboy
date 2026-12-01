@@ -31,6 +31,7 @@ export const NextStepScene = () => {
           rootAgentId={view.tree.rootAgentId}
           action={nextStep.action}
           untold={null}
+          isSecondary={false}
           onUntold={() => undefined}
         />
       </div>

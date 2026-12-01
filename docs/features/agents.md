@@ -405,7 +405,7 @@ A message you send while the Lead works waits in one list above the message box,
 When the Lead needs a choice, it shows one **Next step** card, never a yes or no question.
 
 - The proposed agent is the first option, such as **Spawn implementer**, tagged **Recommended**. One or two others follow, one row each.
-- The main button reads **Continue**. A hint stays hidden until you press **Add a hint**.
+- The main button reads **Continue**. While a plan shows its own **Approve** button, **Continue** is not filled, so the dock keeps one filled button. A hint stays hidden until you press **Add a hint**.
 - The keys 1 to 3 and the arrow keys pick an option once you are in the card.
 - An option other than the first declines the proposal and tells the Lead your pick. **Not now** declines and tells nothing.
 
