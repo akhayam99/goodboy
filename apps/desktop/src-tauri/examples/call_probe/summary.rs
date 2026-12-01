@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+pub const LINGER_AFTER_MS: u64 = 15_000;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Event {
     Join,
@@ -19,6 +21,7 @@ pub struct Mark {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     pub bundle: String,
+    pub pid: i32,
     pub is_input: bool,
     pub is_output: bool,
 }
@@ -52,6 +55,8 @@ pub struct Measured {
     pub mute: MuteResult,
     pub leave: ReleaseResult,
     pub close: ReleaseResult,
+    pub mute_out: Option<(u64, u64)>,
+    pub is_lingering: Option<bool>,
 }
 
 pub fn parse_mark(line: &str, last_label: Option<&str>) -> Option<(String, Event)> {
@@ -121,6 +126,43 @@ fn mute_in(ticks: &[Tick], bundle: &str, mute_at: u64, window_end: u64) -> MuteR
     }
 }
 
+fn is_output_in(tick: &Tick, bundle: &str) -> bool {
+    tick.rows
+        .iter()
+        .any(|row| row.bundle == bundle && row.is_output)
+}
+
+fn mute_output_in(
+    ticks: &[Tick],
+    bundle: &str,
+    mute_at: u64,
+    window_end: u64,
+) -> Option<(u64, u64)> {
+    let window: Vec<&Tick> = ticks
+        .iter()
+        .filter(|tick| tick.at_ms > mute_at && tick.at_ms <= window_end)
+        .collect();
+    if window.is_empty() {
+        return None;
+    }
+    let with_output = window
+        .iter()
+        .filter(|tick| is_output_in(tick, bundle))
+        .count() as u64;
+    Some((with_output, window.len() as u64))
+}
+
+fn lingering_after(ticks: &[Tick], bundle: &str, leave_at: u64) -> Option<bool> {
+    let watched: Vec<&Tick> = ticks
+        .iter()
+        .filter(|tick| tick.at_ms >= leave_at + LINGER_AFTER_MS)
+        .collect();
+    if watched.is_empty() {
+        return None;
+    }
+    Some(watched.iter().any(|tick| is_input_in(tick, bundle)))
+}
+
 fn at_of(marks: &[&Mark], event: Event) -> Option<u64> {
     marks
         .iter()
@@ -146,8 +188,11 @@ fn measure_run(
             mute: MuteResult::NotMeasured,
             leave: ReleaseResult::NotMeasured,
             close: ReleaseResult::NotMeasured,
+            mute_out: None,
+            is_lingering: None,
         };
     };
+    let mut mute_out = None;
     let mute = match at_of(marks, Event::Mute) {
         None => MuteResult::NotMeasured,
         Some(mute_at) => {
@@ -160,6 +205,7 @@ fn measure_run(
                 .or_else(|| at_of(&after_mute, Event::Leave))
                 .or_else(|| at_of(&after_mute, Event::Close))
                 .unwrap_or(end_ms);
+            mute_out = mute_output_in(ticks, &bundle, mute_at, window_end);
             mute_in(ticks, &bundle, mute_at, window_end)
         }
     };
@@ -174,6 +220,9 @@ fn measure_run(
         mute,
         leave: release_of(Event::Leave),
         close: release_of(Event::Close),
+        mute_out,
+        is_lingering: at_of(marks, Event::Leave)
+            .and_then(|leave_at| lingering_after(ticks, &bundle, leave_at)),
         bundle: Some(bundle),
     }
 }
@@ -231,18 +280,33 @@ fn release_text(result: &ReleaseResult) -> String {
     }
 }
 
+fn mute_out_text(value: Option<(u64, u64)>) -> String {
+    match value {
+        None => "not measured".to_string(),
+        Some((with_output, total)) => format!("{with_output} of {total} s"),
+    }
+}
+
+fn linger_text(value: Option<bool>) -> String {
+    match value {
+        None => "not measured".to_string(),
+        Some(true) => "yes".to_string(),
+        Some(false) => "no".to_string(),
+    }
+}
+
 pub fn render_measured(measured: &[Measured]) -> String {
     let mut lines = vec![
-        "| app | run | bundle id | join to input | mute | leave to release | close to release |"
+        "| app | run | bundle id | join to input | mute | leave to release | close to release | output while muted | lingering mic |"
             .to_string(),
-        "| --- | --- | --- | --- | --- | --- | --- |".to_string(),
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |".to_string(),
     ];
     for item in measured {
         let join = item
             .join_to_input_ms
             .map_or("no input seen".to_string(), seconds);
         lines.push(format!(
-            "| {} | {} | {} | {} | {} | {} | {} |",
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} |",
             item.label,
             item.run,
             item.bundle.as_deref().unwrap_or("none"),
@@ -250,6 +314,8 @@ pub fn render_measured(measured: &[Measured]) -> String {
             mute_text(&item.mute),
             release_text(&item.leave),
             release_text(&item.close),
+            mute_out_text(item.mute_out),
+            linger_text(item.is_lingering),
         ));
     }
     lines.join("\n")
@@ -299,6 +365,7 @@ mod tests {
     fn row(bundle: &str, is_input: bool) -> Row {
         Row {
             bundle: bundle.to_string(),
+            pid: 100,
             is_input,
             is_output: is_input,
         }
@@ -425,6 +492,48 @@ mod tests {
         let text = render_summary(&ticks, &marks);
         assert!(text.contains("| zoom | 1 | com.acme.callapp | 1.0 s | not measured | 1.0 s |"));
         assert!(text.contains("| com.acme.callapp | 1.0 s | 2 | 2 |"));
+    }
+
+    fn long_call(is_held_after_leave: bool) -> Vec<Tick> {
+        let held_until = if is_held_after_leave { 60 } else { 31 };
+        let flags: Vec<bool> = (0..=60)
+            .map(|second| (1..held_until).contains(&second))
+            .collect();
+        call_ticks(&flags)
+    }
+
+    fn long_marks() -> Vec<Mark> {
+        vec![
+            mark(0, "meet", Event::Join),
+            mark(5, "meet", Event::Mute),
+            mark(25, "meet", Event::Unmute),
+            mark(30, "meet", Event::Leave),
+        ]
+    }
+
+    #[test]
+    fn it_counts_output_ticks_in_the_mute_window() {
+        let measured = measure(&long_call(false), &long_marks());
+        assert_eq!(measured[0].mute_out, Some((20, 20)));
+    }
+
+    #[test]
+    fn it_reports_no_lingering_mic_when_the_input_ends_with_the_call() {
+        let measured = measure(&long_call(false), &long_marks());
+        assert_eq!(measured[0].is_lingering, Some(false));
+    }
+
+    #[test]
+    fn it_reports_a_lingering_mic_held_past_the_watch() {
+        let measured = measure(&long_call(true), &long_marks());
+        assert_eq!(measured[0].is_lingering, Some(true));
+    }
+
+    #[test]
+    fn it_does_not_measure_lingering_without_a_watch() {
+        let ticks = call_ticks(&[false, true, true, false]);
+        let marks = vec![mark(0, "zoom", Event::Join), mark(2, "zoom", Event::Leave)];
+        assert_eq!(measure(&ticks, &marks)[0].is_lingering, None);
     }
 
     #[test]

@@ -2,9 +2,17 @@
 #[path = "../../src/platform/audio_process.rs"]
 mod audio_process;
 #[cfg(target_os = "macos")]
+mod guide;
+#[cfg(target_os = "macos")]
 mod probe;
 #[cfg(target_os = "macos")]
+mod report;
+#[cfg(target_os = "macos")]
+mod speaker;
+#[cfg(target_os = "macos")]
 mod summary;
+#[cfg(target_os = "macos")]
+mod verdict;
 
 #[cfg(target_os = "macos")]
 fn main() {

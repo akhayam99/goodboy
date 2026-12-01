@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>probe: waiting</title>
+</head>
+<body>
+<p>call probe, mic page</p>
+<script>
+const plan = new URLSearchParams(location.search).get("plan");
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const mark = (text) => {
+  document.title = "probe: " + text;
+};
+let stream = null;
+const grab = async () => {
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+};
+const release = () => {
+  if (stream !== null) {
+    stream.getTracks().forEach((track) => track.stop());
+  }
+};
+const setEnabled = (isEnabled) => {
+  stream.getTracks().forEach((track) => {
+    track.enabled = isEnabled;
+  });
+};
+
+const bracket = async ({ label, isByTrackStop }) => {
+  mark(label + " join");
+  await grab();
+  await sleep(8000);
+  mark(label + " mute");
+  if (isByTrackStop) {
+    release();
+  } else {
+    setEnabled(false);
+  }
+  await sleep(15000);
+  mark(label + " unmute");
+  if (isByTrackStop) {
+    await grab();
+  } else {
+    setEnabled(true);
+  }
+  await sleep(6000);
+  mark(label + " leave");
+  release();
+  await sleep(16000);
+};
+
+const main = async () => {
+  await sleep(2000);
+  await bracket({ label: "chrome-enabled", isByTrackStop: false });
+  await bracket({ label: "chrome-stop", isByTrackStop: true });
+  mark("chrome-close join");
+  await grab();
+  await sleep(8000);
+  mark("chrome-close close");
+};
+
+const dictate = async () => {
+  await sleep(1000);
+  mark("dictate join");
+  await grab();
+  await sleep(8000);
+  mark("dictate leave");
+  release();
+};
+
+const run = plan === "dictate" ? dictate : main;
+run().catch((error) => mark("error " + error.name));
+</script>
+</body>
+</html>
