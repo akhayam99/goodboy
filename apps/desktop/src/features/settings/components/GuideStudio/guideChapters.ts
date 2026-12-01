@@ -219,7 +219,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'The Lead',
-        desc: 'Leads each new run: plans, answers what it can and starts the agents it needs, the narrowest role that fits, on a model it picks, under a limit. Fine-tune this run sets one row per decision.',
+        desc: 'Leads each new run: reads the code, sizes the work and starts the agents it needs, under a limit. A small change gets one Implement agent. Fine-tune this run sets one row per decision.',
       },
       {
         term: NAMES.letAutoTakeIt,

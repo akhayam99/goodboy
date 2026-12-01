@@ -1,7 +1,14 @@
 import { useMemo } from 'react';
-import type { Agent, AgentId, Message, SessionId, TelemetryRecord } from '@goodboy/types';
+import type {
+  Agent,
+  AgentId,
+  Message,
+  SessionId,
+  TelemetryRecord,
+  TurnEvent,
+} from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { lastUserMessageMsOf } from '../../timeline/lastUserMessageMsOf';
+import { lastHumanInputMsOf } from '../../timeline/lastHumanInputMsOf';
 import { leadSpendOf, type LeadSpend } from '../../timeline/leadSpendOf';
 import { useSessionRunHistory } from '../../../../shared/hooks/useSessionRunHistory';
 
@@ -14,11 +21,20 @@ type Params = {
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 const NO_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
 const NO_MESSAGES: ReadonlyArray<Message> = [];
+const NO_EVENTS: ReadonlyArray<TurnEvent> = [];
 
 export const useAgentSpend = ({ sessionId, agentId, isLead = false }: Params): LeadSpend => {
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
   const telemetry = useAppStore((state) => state.sessionTelemetry[sessionId] ?? NO_TELEMETRY);
-  const messages = useAppStore((state) => state.messages[sessionId] ?? NO_MESSAGES);
+  const sinceMs = useAppStore((state) =>
+    isLead
+      ? lastHumanInputMsOf({
+          events: state.transcripts[agentId] ?? NO_EVENTS,
+          messages: state.messages[sessionId] ?? NO_MESSAGES,
+          agentId,
+        })
+      : null,
+  );
   const agentRunHistory = useSessionRunHistory({ sessionId });
   return useMemo(
     () =>
@@ -27,8 +43,8 @@ export const useAgentSpend = ({ sessionId, agentId, isLead = false }: Params): L
         agents,
         agentRunHistory,
         agentId,
-        sinceMs: isLead ? lastUserMessageMsOf({ messages, agentId }) : null,
+        sinceMs,
       }),
-    [agentId, agentRunHistory, agents, isLead, messages, telemetry],
+    [agentId, agentRunHistory, agents, sinceMs, telemetry],
   );
 };

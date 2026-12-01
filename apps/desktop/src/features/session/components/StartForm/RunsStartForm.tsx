@@ -133,9 +133,9 @@ export const RunsStartForm = ({
         sessionId === null ? null : (
           <StartRunBranchChip
             sessionId={sessionId}
-            branch={run.branch}
+            mountId={run.mountId}
             isDisabled={isStarting || isBranchLocked}
-            onChange={run.setBranch}
+            onChange={run.setMountId}
           />
         ),
       names: null,

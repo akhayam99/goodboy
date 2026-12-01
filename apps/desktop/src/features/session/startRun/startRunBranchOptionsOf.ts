@@ -1,8 +1,9 @@
 import type { ListboxOption } from '@goodboy/ui';
+import type { MountId, SessionMountView } from '@goodboy/types';
 
 type Params = {
-  readonly branches: ReadonlyArray<string>;
-  readonly picked: string | null;
+  readonly mounts: ReadonlyArray<SessionMountView>;
+  readonly picked: MountId | null;
 };
 
 export type StartRunBranchChoice = Readonly<{
@@ -16,29 +17,32 @@ const ANY_VALUE = '';
 
 const ANY_LABEL = 'Any branch';
 
+const GONE_LABEL = 'Branch no longer in this session';
+
 export const startRunBranchOptionsOf = ({
-  branches,
+  mounts,
   picked,
 }: Params): StartRunBranchChoice | null => {
-  const named = [...new Set([...branches, ...(picked === null ? [] : [picked])])].filter(
-    (branch) => branch.trim() !== '',
-  );
-  const [only] = named;
+  const named = mounts.filter((mount) => mount.isAttached && mount.branch.trim() !== '');
+  const entries = named.map((mount) => ({
+    value: mount.id,
+    label:
+      named.filter((other) => other.branch === mount.branch).length > 1
+        ? `${mount.mountName}: ${mount.branch}`
+        : mount.branch,
+  }));
+  const isGone = picked !== null && !entries.some((entry) => entry.value === picked);
+  const known = isGone ? [...entries, { value: picked, label: GONE_LABEL }] : entries;
+  const [only] = known;
   if (only === undefined) {
     return null;
   }
-  const options =
-    named.length === 1
-      ? [{ value: only, label: only }]
-      : [
-          { value: ANY_VALUE, label: ANY_LABEL },
-          ...named.map((branch) => ({ value: branch, label: branch })),
-        ];
-  const value = picked ?? (named.length === 1 ? only : ANY_VALUE);
+  const options = known.length === 1 ? [only] : [{ value: ANY_VALUE, label: ANY_LABEL }, ...known];
+  const value = picked ?? (known.length === 1 ? only.value : ANY_VALUE);
   return {
     options,
     value,
-    label: value === ANY_VALUE ? ANY_LABEL : value,
+    label: options.find((option) => option.value === value)?.label ?? ANY_LABEL,
     anyValue: ANY_VALUE,
   };
 };
