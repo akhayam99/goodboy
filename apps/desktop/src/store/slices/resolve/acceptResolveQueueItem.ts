@@ -11,15 +11,15 @@ import {
   setResolveQueueItemApproval,
 } from '@goodboy/db';
 import type { ResolveCandidate, ResolveQueueItemWithThread, ResolveThread } from '@goodboy/types';
-import { formatError } from '@goodboy/ui';
-import {
-  integrateWorktreeCandidate,
-  worktreeCommitRange,
-} from '../../../features/worktree/worktree';
+import { worktreeCommitRange, worktreeIsAncestor } from '../../../features/worktree/worktree';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { advanceResolveStage } from './advanceResolveStage';
-import { withCandidateLock } from './candidateLock';
 import { closeResolvedNote } from './closeResolvedNote';
+import { clearFixNotApplied, markFixNotApplied, readFixNotApplied } from './landing/fixNotApplied';
+import { integrateFollowingTheBranch } from './landing/integrateFollowingTheBranch';
+import { pinThreadShasToBranch } from './landing/pinThreadShasToBranch';
+import { markWorkingTreeLanding } from './landing/workingTreeLanding';
 import { hashResolveReply } from './hashResolveReply';
 import { loadResolveCandidatesInto } from './loadResolveCandidatesInto';
 import { loadResolveQueueItemsInto } from './loadResolveQueueItemsInto';
@@ -50,8 +50,14 @@ export const PARTIAL_ACCEPTANCE =
   'This change also answers comments you left for later. Resolve them together, or take those back up first';
 const ACCEPT_CONFLICT =
   'The branch moved under this fix and it no longer applies on top of it. Fix it again';
-const NO_LONGER_APPLIES = 'the fix no longer applies on the branch';
-const BRANCH_MOVED = 'the branch moved';
+const ACCEPT_CONFLICT_CHANGED =
+  'Files of yours changed since this fix was made and it no longer applies on top of them. Fix it again';
+const NOT_APPLIED =
+  "I made this fix but couldn't apply it because the branch moved. Apply it again to try it on the branch as it is now";
+const NOT_APPLIED_CHANGED =
+  "I made this fix but couldn't apply it because lines or files of yours changed since. Apply it again to try it on them as they are now";
+const SUPERSEDED_APPLY = 'A newer apply of this fix is running, so this answer was dropped';
+const acceptRequests = createLatestOnly();
 const WAITING_FOR_REBUILD =
   'This fix is waiting to be rebuilt on top of the fixes before it. Accept it when it is ready';
 const EARLIER_SET_ASIDE =
@@ -315,26 +321,50 @@ const acceptDecidedItem = async ({
   }
   assertAcceptable({ steps, targetId: candidate.id });
   const expectedHead = steps[0]?.candidate.baseSha ?? candidate.baseSha;
-  const integrated = await withCandidateLock({
-    worktreePath: candidate.worktreePath,
-    holder: `accept:${candidate.id}`,
-    run: () =>
-      integrateWorktreeCandidate({
-        worktreePath: candidate.worktreePath,
-        candidateId: candidate.id,
-        candidateSha: candidate.candidateSha,
-        expectedHead,
-      }),
-  }).catch((error: unknown) => {
-    const text = formatError(error);
-    if (!text.includes(NO_LONGER_APPLIES) && !text.includes(BRANCH_MOVED)) {
-      throw error;
-    }
-    return null;
+  const claim = acceptRequests.claim({ key: candidate.id });
+  const startedAt = Date.now();
+  const attempt = await integrateFollowingTheBranch({
+    candidate,
+    expectedHead,
   });
-  if (integrated === null) {
-    await markAcceptConflict({ set, get, sessionId, steps });
-    throw new Error(ACCEPT_CONFLICT);
+  const isStillReady = async (): Promise<boolean> =>
+    claim.isCurrent() &&
+    (await getReadyResolveCandidateForItem({ db, queueItemId: itemId }))?.id === candidate.id;
+  if (attempt.kind === 'conflict') {
+    if (!(await isStillReady())) {
+      throw new Error(SUPERSEDED_APPLY);
+    }
+    const earlier = await readFixNotApplied({ candidateId: candidate.id });
+    if (earlier !== null && earlier.markedAt <= startedAt) {
+      await markAcceptConflict({ set, get, sessionId, steps });
+      await clearFixNotApplied({ candidateId: candidate.id });
+      throw new Error(attempt.isMoved ? ACCEPT_CONFLICT : ACCEPT_CONFLICT_CHANGED);
+    }
+    await markFixNotApplied({
+      candidateId: candidate.id,
+      why: attempt.isMoved ? 'moved' : 'changed',
+    });
+    await loadResolveCandidatesInto({ set, sessionId });
+    throw new Error(attempt.isMoved ? NOT_APPLIED : NOT_APPLIED_CHANGED);
+  }
+  if (!claim.isCurrent()) {
+    throw new Error(SUPERSEDED_APPLY);
+  }
+  const integrated = attempt.value.sha;
+  const isOnBranch =
+    attempt.value.landing === 'workingTree' ||
+    (await worktreeIsAncestor({
+      worktreePath: candidate.worktreePath,
+      sha: integrated,
+      head: 'HEAD',
+    }));
+  if (!isOnBranch) {
+    if (!(await isStillReady())) {
+      throw new Error(SUPERSEDED_APPLY);
+    }
+    await markFixNotApplied({ candidateId: candidate.id, why: 'moved' });
+    await loadResolveCandidatesInto({ set, sessionId });
+    throw new Error(NOT_APPLIED);
   }
   const landed = await landedShasOf({
     worktreePath: candidate.worktreePath,
@@ -342,6 +372,32 @@ const acceptDecidedItem = async ({
     expectedHead,
     integrated,
   });
+  if (!claim.isCurrent()) {
+    throw new Error(SUPERSEDED_APPLY);
+  }
+  if (attempt.value.landing === 'commits') {
+    await pinThreadShasToBranch({
+      sessionId,
+      worktreePath: candidate.worktreePath,
+      threads: steps.flatMap((step) =>
+        step.covered.flatMap(({ entry }) =>
+          entry === undefined
+            ? []
+            : [
+                {
+                  threadId: entry.thread.threadId,
+                  landedSha: landed.get(step.candidate.id) ?? integrated,
+                },
+              ],
+        ),
+      ),
+    });
+  }
+  if (attempt.value.landing === 'workingTree') {
+    for (const step of steps) {
+      await markWorkingTreeLanding({ candidateId: step.candidate.id });
+    }
+  }
   for (const step of steps) {
     const approvals = await Promise.all(
       step.covered.map(async ({ queueItemId, itemRevision, entry }) => ({
@@ -370,6 +426,7 @@ const acceptDecidedItem = async ({
       covered.flatMap(({ entry }) => (entry === undefined ? [] : [entry.thread])),
     ),
   }).catch(() => undefined);
+  await clearFixNotApplied({ candidateId: candidate.id });
   await advanceResolveStage({
     set,
     sessionId,

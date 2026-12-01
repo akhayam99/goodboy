@@ -1,4 +1,4 @@
-import { Chip, ICON_SIZE } from '@goodboy/ui';
+import { Button, Chip, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 
@@ -24,9 +24,19 @@ export const AutoArtifactRow = ({ link, onOpen }: Props) => (
       {link.revision !== null && link.revision > 1 ? (
         <span className="shrink-0 text-muted-foreground">v{link.revision}</span>
       ) : null}
-      {link.approval?.state === 'approved' ? (
+      {link.replacedBy === null && link.approval?.state === 'approved' ? (
         <span className="shrink-0 text-success">{link.approval.word}</span>
       ) : null}
+      {link.replacedBy === null ? null : (
+        <Button
+          variant="quiet"
+          size="xs"
+          aria-label={`Open the latest ${link.kindLabel.toLowerCase()}, v${link.replacedBy.version}`}
+          onClick={() => onOpen(link.replacedBy?.artifactId ?? link.artifactId)}
+        >
+          {`Replaced by v${link.replacedBy.version}. Open it`}
+        </Button>
+      )}
     </span>
     {link.lead === null ? null : (
       <p className="min-w-0 truncate text-meta text-muted-foreground">{link.lead}</p>

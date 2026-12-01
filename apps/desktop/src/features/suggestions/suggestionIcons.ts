@@ -16,8 +16,6 @@ export const SUGGESTION_ICONS: Record<SuggestionKind, IconGlyph> = {
   'fix-checks': CONCEPT_ICONS.errors,
   'push-branch': CONCEPT_ICONS.push,
   'open-pr': CONCEPT_ICONS.pr,
-  'mark-ready': CONCEPT_ICONS.checks,
-  'merge-pr': CONCEPT_ICONS.merge,
   'merge-series': CONCEPT_ICONS.merge,
   'check-changes': CONCEPT_ICONS.review,
   'move-tracker-item': CONCEPT_ICONS.issues,

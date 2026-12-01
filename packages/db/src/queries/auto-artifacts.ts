@@ -7,7 +7,13 @@ import {
   type AutoDelegationId,
   type AutoTreeId,
 } from '@goodboy/types';
-import type { Database, GuardedStatement, PlainStatement } from '../client';
+import type {
+  Database,
+  GuardedStatement,
+  PlainStatement,
+  Statement,
+  TransactionOutcome,
+} from '../client';
 
 export const AUTO_APPROVAL_STATES = ['needs_approval', 'approved', 'revising'] as const;
 
@@ -155,8 +161,14 @@ export const registerAutoArtifact = async ({
   return { artifact: stored, isCreated: result.rowsAffected === 1 };
 };
 
+export type AutoStoppedRevise = Readonly<{
+  delegationId: AutoDelegationId;
+  childAgentId: AgentId;
+  isRunning: boolean;
+}>;
+
 export type AutoApproveOutcome =
-  | Readonly<{ kind: 'approved'; revision: number }>
+  | Readonly<{ kind: 'approved'; revision: number; stoppedRevise: AutoStoppedRevise | null }>
   | Readonly<{ kind: 'already_approved'; revision: number }>
   | Readonly<{ kind: 'unknown' }>
   | Readonly<{ kind: 'revising'; revision: number }>
@@ -168,6 +180,66 @@ type ApproveAutoArtifactParams = {
   readonly db: Database;
   readonly artifactId: ArtifactId;
   readonly expectedRevision: number;
+  readonly nowMs?: number;
+  readonly stopReason?: string;
+};
+
+type OpenReviseRow = {
+  readonly id: string;
+  readonly tree_id: string;
+  readonly state: string;
+  readonly child_agent_id: string;
+  readonly first_attempt_id: string;
+};
+
+const NOT_STARTED_STATES: ReadonlyArray<string> = ['accepted', 'awaiting_confirm'];
+
+const REVISE_MOVED = 'revise_state_changed';
+const MAX_REVISE_RETRIES = 2;
+
+const STOP_REASON = 'You approved the plan as it was.';
+
+type StopReviseParams = {
+  readonly open: OpenReviseRow;
+  readonly nowMs: number;
+  readonly reason: string;
+};
+
+const stopReviseStatements = ({
+  open,
+  nowMs,
+  reason,
+}: StopReviseParams): ReadonlyArray<PlainStatement> => {
+  const bump: PlainStatement = {
+    sql: 'UPDATE auto_trees SET phase_rev = phase_rev + 1, updated_at = ? WHERE id = ?',
+    params: [nowMs, open.tree_id],
+  };
+  if (!NOT_STARTED_STATES.includes(open.state)) {
+    return [
+      {
+        sql: `UPDATE auto_delegations SET is_stopping = 1, reason = ?
+          WHERE id = ? AND state <> 'settled'`,
+        params: [reason, open.id],
+      },
+      bump,
+    ];
+  }
+  return [
+    {
+      sql: `UPDATE auto_delegations
+        SET state = 'settled', outcome = 'stopped', reason = 'declined', result_json = ?,
+            settled_at = ?, is_stopping = 0
+        WHERE id = ? AND state IN ('accepted', 'awaiting_confirm')`,
+      params: [JSON.stringify({ reason: 'declined', outcome: 'stopped' }), nowMs, open.id],
+    },
+    {
+      sql: `UPDATE auto_reservations
+        SET state = 'released', released_reason = 'declined', updated_at = ?
+        WHERE tree_id = ? AND owner_kind = 'attempt' AND owner_id = ? AND state = 'reserved'`,
+      params: [nowMs, open.tree_id, open.first_attempt_id],
+    },
+    bump,
+  ];
 };
 
 export type AutoArtifactLiveState = {
@@ -197,33 +269,157 @@ export const approveAutoArtifact = async ({
   db,
   artifactId,
   expectedRevision,
+  nowMs = Date.now(),
+  stopReason = STOP_REASON,
 }: ApproveAutoArtifactParams): Promise<AutoApproveOutcome> => {
-  const outcome = await db.transaction({
-    statements: [
-      {
-        sql: `UPDATE auto_artifacts
-          SET approval_state = 'approved', approved_revision = ?, rev = rev + 1
-          WHERE artifact_id = ?
-            AND (approval_state = 'needs_approval'
-              OR (approval_state = 'approved' AND approved_revision IS NOT ?))
-            AND open_revise_delegation_id IS NULL
-            AND (SELECT revision FROM session_artifacts WHERE id = auto_artifacts.artifact_id) = ?
-            AND (SELECT status FROM session_artifacts WHERE id = auto_artifacts.artifact_id) = 'active'`,
-        params: [expectedRevision, artifactId, expectedRevision, expectedRevision],
-        abortWhen: 'noChanges',
-        abortCode: 'approve_refused',
-      },
-    ],
-  });
-  if (outcome.status === 'committed') {
-    return { kind: 'approved', revision: expectedRevision };
+  let attempt = await approveOnce({ db, artifactId, expectedRevision, nowMs, stopReason });
+  for (
+    let retry = 0;
+    retry < MAX_REVISE_RETRIES &&
+    attempt.outcome.status === 'aborted' &&
+    attempt.outcome.abortCode === REVISE_MOVED;
+    retry += 1
+  ) {
+    attempt = await approveOnce({ db, artifactId, expectedRevision, nowMs, stopReason });
   }
+  const { outcome, openId, open } = attempt;
+  if (outcome.status === 'committed') {
+    return {
+      kind: 'approved',
+      revision: expectedRevision,
+      stoppedRevise:
+        open === null
+          ? null
+          : {
+              delegationId: brandId<AutoDelegationId>({ value: open.id }),
+              childAgentId: brandId<AgentId>({ value: open.child_agent_id }),
+              isRunning: !NOT_STARTED_STATES.includes(open.state),
+            },
+    };
+  }
+  if (outcome.abortCode === REVISE_MOVED) {
+    const live = await readAutoArtifactLiveState({ db, artifactId });
+    return live === null ? { kind: 'unknown' } : { kind: 'revising', revision: live.revision };
+  }
+  return refusedApproveOutcome({ db, artifactId, expectedRevision, openId });
+};
+
+type ApproveOnceParams = {
+  readonly db: Database;
+  readonly artifactId: ArtifactId;
+  readonly expectedRevision: number;
+  readonly nowMs: number;
+  readonly stopReason: string;
+};
+
+type ApproveAttempt = {
+  readonly outcome: TransactionOutcome;
+  readonly openId: string | null;
+  readonly open: OpenReviseRow | null;
+};
+
+const approveOnce = async ({
+  db,
+  artifactId,
+  expectedRevision,
+  nowMs,
+  stopReason,
+}: ApproveOnceParams): Promise<ApproveAttempt> => {
+  const before = await getAutoArtifact({ db, artifactId });
+  const openId = before?.openReviseDelegationId ?? null;
+  const open = await openReviseOf({ db, openId });
+  const outcome = await db.transaction({
+    statements: approveStatements({
+      artifactId,
+      expectedRevision,
+      openId,
+      open,
+      nowMs,
+      stopReason,
+    }),
+  });
+  return { outcome, openId, open };
+};
+
+type OpenReviseParams = {
+  readonly db: Database;
+  readonly openId: string | null;
+};
+
+const openReviseOf = async ({ db, openId }: OpenReviseParams): Promise<OpenReviseRow | null> =>
+  openId === null
+    ? null
+    : ((
+        await db.select<OpenReviseRow>(
+          `SELECT id, tree_id, state, child_agent_id, first_attempt_id
+            FROM auto_delegations WHERE id = ?`,
+          [openId],
+        )
+      )[0] ?? null);
+
+type ApproveStatementsParams = {
+  readonly artifactId: ArtifactId;
+  readonly expectedRevision: number;
+  readonly openId: string | null;
+  readonly open: OpenReviseRow | null;
+  readonly nowMs: number;
+  readonly stopReason: string;
+};
+
+const approveStatements = ({
+  artifactId,
+  expectedRevision,
+  openId,
+  open,
+  nowMs,
+  stopReason,
+}: ApproveStatementsParams): ReadonlyArray<Statement> => [
+  ...(open === null
+    ? []
+    : [
+        {
+          sql: 'SELECT 1 FROM auto_delegations WHERE id = ? AND state = ?',
+          params: [open.id, open.state],
+          abortWhen: 'noRows' as const,
+          abortCode: REVISE_MOVED,
+        },
+      ]),
+  {
+    sql: `UPDATE auto_artifacts
+      SET approval_state = 'approved', approved_revision = ?, open_revise_delegation_id = NULL,
+          rev = rev + 1
+      WHERE artifact_id = ?
+        AND (approval_state IN ('needs_approval', 'revising')
+          OR (approval_state = 'approved' AND approved_revision IS NOT ?))
+        AND open_revise_delegation_id IS ?
+        AND (SELECT revision FROM session_artifacts WHERE id = auto_artifacts.artifact_id) = ?
+        AND (SELECT status FROM session_artifacts WHERE id = auto_artifacts.artifact_id) = 'active'`,
+    params: [expectedRevision, artifactId, expectedRevision, openId, expectedRevision],
+    abortWhen: 'noChanges',
+    abortCode: 'approve_refused',
+  },
+  ...(open === null ? [] : stopReviseStatements({ open, nowMs, reason: stopReason })),
+];
+
+type RefusedApproveParams = {
+  readonly db: Database;
+  readonly artifactId: ArtifactId;
+  readonly expectedRevision: number;
+  readonly openId: string | null;
+};
+
+const refusedApproveOutcome = async ({
+  db,
+  artifactId,
+  expectedRevision,
+  openId,
+}: RefusedApproveParams): Promise<AutoApproveOutcome> => {
   const registered = await getAutoArtifact({ db, artifactId });
   const live = await readAutoArtifactLiveState({ db, artifactId });
   if (registered === null || live === null) {
     return { kind: 'unknown' };
   }
-  if (registered.openReviseDelegationId !== null) {
+  if (registered.openReviseDelegationId !== openId) {
     return { kind: 'revising', revision: live.revision };
   }
   const isApprovedHere =

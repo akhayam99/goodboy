@@ -30,6 +30,7 @@ export type TranscribeView =
       elapsedMs: number;
       runningSince: number | null;
       autoStopAt: number | null;
+      canReturn: boolean;
       line: string | null;
       pane: MeetingSettingsPane | null;
     }>
@@ -46,6 +47,5 @@ export type TranscribeAction =
   | Readonly<{ kind: 'model-cancel' }>
   | Readonly<{ kind: 'close-saved' }>
   | Readonly<{ kind: 'recorder'; op: RecorderOp; meetingKey: string }>
-  | Readonly<{ kind: 'stop-and-delete'; meetingKey: string }>
   | Readonly<{ kind: 'open-meeting'; meetingKey: string }>
   | Readonly<{ kind: 'open-settings'; pane: MeetingSettingsPane }>;

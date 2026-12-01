@@ -12,7 +12,8 @@ type Props = {
   readonly planner: AutoDelegation | null;
   readonly reason: string;
   readonly openPlan: ReactNode;
-  readonly isApproveHidden: boolean;
+  readonly isBusy: boolean;
+  readonly onApprove: () => void;
 };
 
 const PLANNER_WORD = {
@@ -30,7 +31,8 @@ export const AutoDockPlanUpdating = ({
   planner,
   reason,
   openPlan,
-  isApproveHidden,
+  isBusy,
+  onApprove,
 }: Props) => (
   <div
     data-dock-plan="updating"
@@ -52,10 +54,14 @@ export const AutoDockPlanUpdating = ({
       Ask for changes
     </Button>
     {openPlan}
-    {isApproveHidden ? null : (
-      <Button variant="primary" size="sm" disabled title={reason}>
-        {AUTO_PLAN_APPROVE_LABEL}
-      </Button>
-    )}
+    <Button
+      variant="primary"
+      size="sm"
+      disabled={isBusy}
+      title={`Approve v${version} as it is and stop the update`}
+      onClick={onApprove}
+    >
+      {AUTO_PLAN_APPROVE_LABEL}
+    </Button>
   </div>
 );

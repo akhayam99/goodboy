@@ -30,13 +30,19 @@ The Transcript tab shows the lines in the order they were said, with the time in
 
 **Copy as Markdown** copies the title, the report, the notes and the transcript as text. Nothing is sent anywhere.
 
-A transcript stays until you delete it. **Delete transcript** asks first. It says what stays: your notes, the todos and sessions made from action items, a copy a provider may keep, and the database backups made before an update. Delete removes the transcript, the speaker names and the report. Another window that has the page open then says This meeting was deleted.
+A transcript stays until you delete it. **Delete transcript** is only here, on the meeting page. The call chip never deletes.
+
+Delete works at once and shows an **Undo** for 30 seconds. It removes the transcript, the speaker names and the report. **Undo** brings all of it back, with the notes linked again. After 30 seconds, or when you quit the app, the delete is final, and the page says so. **Delete all transcripts** in Settings also ends any Undo still waiting.
+
+The line beside Undo says what stays, and the page keeps saying it after Undo is gone. Your notes stay. So do the todos and sessions made from action items. A provider may keep a copy, and the database backups made before an update may hold the text.
+
+A meeting that is still being transcribed cannot be deleted. The page hides Delete and says to press Stop on the call chip first. Another window that has the page open says This meeting was deleted, with no Undo.
 
 Disconnecting your calendars never deletes a meeting.
 
 ### Settings
 
-Settings has a Meetings group with two rows. The first is the speech model, described in [transcription](transcription.md). The second counts the transcripts and their minutes, or says there are none yet. **Delete all transcripts** removes every transcript after the same confirm. A meeting that is still recording keeps its transcript.
+Settings has a Meetings group with two rows. The first is the speech model, described in [transcription](transcription.md). The second counts the transcripts and their minutes, or says there are none yet. **Delete all transcripts** removes every transcript after a confirm that names what stays. It has no Undo. A meeting that is still recording keeps its transcript.
 
 ## Under the hood
 
@@ -44,8 +50,10 @@ Settings has a Meetings group with two rows. The first is the speech model, desc
 - Marks and chips: `meetingMarksOf` returns at most three marks in a fixed order, and `meetingChipsOf` builds the numbers of the card. `meetingStateOf` is the one view model of a row, the card and the page. `EventMeetingRow` draws the card part inside `CalendarEventDetail`.
 - The route: the studio kind is `calendarMeeting` (`FramePage` `calendarMeeting`, a `column` page) and it renders `MeetingsStudio`, which hosts `MeetingsHost`. `showMeetingList` and `showMeeting` call `enterMeetingsStudio`, so every opener lands on the page once. `railPlaceOf` keeps the Calendar door lit.
 - Grid marks: `WeekGrid` takes `renderMarks` and draws what it returns after the time of a block, inside a container query that hides it under 60px. `EventMarks` in `apps/desktop/src/features/meetings/EventMarks.tsx` loads the list and maps `eventMarksOf` onto the blocks. `MeetingGridMarks` keeps the first mark and hides the others under 110px.
-- The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts` and `meetingPage`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. A write names its meeting, applies state only after it succeeded, and reloads the page after.
+- The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts`, `meetingPage` and `meetingUndos`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. A write names its meeting, applies state only after it succeeded, and reloads the page after.
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
-- The actions: `MeetingActions.tsx` draws the three head actions in the `actions` slot of `PaneShell`. The delete confirm is an `InlineConfirm` under the head, and the header primary steps down to secondary while it is open. `deleteMeetingForGood` removes one meeting; `deleteAllMeetingTranscripts` removes every idle one through `deleteMeetingIfIdle` (`packages/db/src/queries/meetingText.ts`), one statement that checks for a live capture again.
+- The actions: `MeetingActions.tsx` draws the three head actions in the `actions` slot of `PaneShell`. Delete transcript has no confirm. `deleteAllMeetingTranscripts` removes every idle one through `deleteMeetingIfIdle` (`packages/db/src/queries/meetingText.ts`), one statement that checks for a live capture again.
+- Delete: `deleteMeetingWithUndo` calls `deleteMeetingWithSnapshot` (`packages/db/src/queries/meetingSnapshot.ts`). It is one transaction. It reads the meeting, `meeting_captures`, `meeting_segments`, `meeting_speakers`, `meeting_reports` and the ids of the reminders linked to it. Then it deletes the meeting only if no capture is live.
+- Undo: the rows are kept in `meetingUndos`, in memory, one entry per meeting, dropped after 30 seconds. `MeetingDeleted` shows `deletedLineOf` and Undo. `restoreMeeting` calls `restoreMeetingSnapshot`, one transaction. It refuses when a meeting for the same call exists. It inserts the rows back and links the reminders that are still unlinked through `reminders.meeting_id`.
 - Settings: `MeetingsBand/index.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` holds two rows. `MeetingsTranscriptsRow.tsx` beside it counts transcripts from `meetingsFacts` and minutes from `meetingsList`, and holds Delete all transcripts. `ModelSettingsRow` draws the speech model from [transcription](transcription.md).
 - Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts` and `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` run on the real store.

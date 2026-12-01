@@ -7,12 +7,13 @@ type Params = {
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
   readonly now: number;
+  readonly graceMs?: number;
 };
 
-export const callsOf = ({ events, roles, now }: Params): ReadonlyArray<ChipCall> =>
+export const callsOf = ({ events, roles, now, graceMs = 0 }: Params): ReadonlyArray<ChipCall> =>
   eventsWithRoles({ events, roles }).flatMap((event) => {
     const { callLink } = event;
-    if (callLink === null || event.isAllDay || event.isBusyOnly || event.end <= now) {
+    if (callLink === null || event.isAllDay || event.isBusyOnly || event.end + graceMs <= now) {
       return [];
     }
     if (event.status === 'cancelled') {

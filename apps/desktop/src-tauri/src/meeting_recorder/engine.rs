@@ -47,6 +47,7 @@ pub(crate) mod fake {
     use std::sync::Mutex;
 
     use super::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
+    use crate::meeting_recorder::capture::Channel;
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub(crate) enum Behavior {
@@ -60,6 +61,7 @@ pub(crate) mod fake {
         is_ready: bool,
         calls: AtomicUsize,
         ended: Mutex<Vec<String>>,
+        said: Mutex<Vec<(Channel, String)>>,
     }
 
     impl FakeEngine {
@@ -69,6 +71,7 @@ pub(crate) mod fake {
                 is_ready: true,
                 calls: AtomicUsize::new(0),
                 ended: Mutex::new(Vec::new()),
+                said: Mutex::new(Vec::new()),
             }
         }
 
@@ -78,7 +81,15 @@ pub(crate) mod fake {
                 is_ready: false,
                 calls: AtomicUsize::new(0),
                 ended: Mutex::new(Vec::new()),
+                said: Mutex::new(Vec::new()),
             }
+        }
+
+        pub(crate) fn say(&self, channel: Channel, text: &str) {
+            self.said
+                .lock()
+                .expect("lock")
+                .push((channel, text.to_string()));
         }
 
         pub(crate) fn behave(&self, behavior: Behavior) {
@@ -102,15 +113,36 @@ pub(crate) mod fake {
         fn transcribe(&self, window: &AudioWindow) -> Result<Vec<Utterance>, EngineError> {
             self.calls.fetch_add(1, Ordering::SeqCst);
             let behavior = *self.behavior.lock().expect("lock");
+            let said = self
+                .said
+                .lock()
+                .expect("lock")
+                .iter()
+                .find(|(channel, _)| *channel == window.channel)
+                .map(|(_, text)| text.clone());
+            if let (Behavior::Echo, Some(text)) = (behavior, said) {
+                return Ok(vec![Utterance {
+                    start_ms: 0,
+                    end_ms: 1_000,
+                    text,
+                }]);
+            }
             match behavior {
                 Behavior::Echo => Ok(vec![Utterance {
                     start_ms: 0,
                     end_ms: 1_000,
-                    text: format!(
-                        "{} words from {} samples",
-                        window.start_ms,
-                        window.samples.len()
-                    ),
+                    text: match window.channel {
+                        Channel::Mic => format!(
+                            "{} words from {} samples",
+                            window.start_ms,
+                            window.samples.len()
+                        ),
+                        Channel::System => format!(
+                            "{} voice over {} frames",
+                            window.start_ms,
+                            window.samples.len()
+                        ),
+                    },
                 }]),
                 Behavior::Fail => Err(EngineError::Failed(
                     "the model could not decode".to_string(),

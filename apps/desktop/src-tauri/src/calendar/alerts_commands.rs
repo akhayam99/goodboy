@@ -41,6 +41,7 @@ pub(crate) enum ChipAction {
     Snooze,
     Hide,
     Return,
+    NotNow,
     Joined {
         call: Value,
     },
@@ -55,10 +56,6 @@ pub(crate) enum ChipAction {
     #[serde(rename_all = "camelCase")]
     Recorder {
         op: RecorderOp,
-        meeting_key: String,
-    },
-    #[serde(rename_all = "camelCase")]
-    StopAndDelete {
         meeting_key: String,
     },
     #[serde(rename_all = "camelCase")]
@@ -95,21 +92,6 @@ async fn run_recorder_op(
         result
             .map(|_| ())
             .map_err(|error| CalendarError::Failed(error.to_string()))
-    })
-    .await
-    .map_err(|error| CalendarError::Failed(error.to_string()))?
-}
-
-async fn stop_and_delete(recorder: &Recorder, meeting_key: String) -> Result<(), CalendarError> {
-    let recorder = recorder.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        recorder
-            .stop(&meeting_key)
-            .map_err(|error| CalendarError::Failed(error.to_string()))?;
-        recorder
-            .discard(&meeting_key)
-            .map_err(|error| CalendarError::Failed(error.to_string()))?;
-        Ok(())
     })
     .await
     .map_err(|error| CalendarError::Failed(error.to_string()))?
@@ -195,14 +177,8 @@ pub async fn calendar_chip_act(
     recorder: State<'_, Recorder>,
     action: ChipAction,
 ) -> Result<(), CalendarError> {
-    match &action {
-        ChipAction::StopAndDelete { meeting_key } => {
-            stop_and_delete(&recorder, meeting_key.clone()).await?;
-        }
-        ChipAction::Recorder { op, meeting_key } => {
-            run_recorder_op(&recorder, *op, meeting_key.clone()).await?;
-        }
-        _ => {}
+    if let ChipAction::Recorder { op, meeting_key } = &action {
+        run_recorder_op(&recorder, *op, meeting_key.clone()).await?;
     }
     app.emit_to(MAIN_WINDOW, CHIP_ACTION_EVENT, action)
         .map_err(failed)
@@ -220,6 +196,7 @@ mod tests {
             (json!({ "kind": "snooze" }), ChipAction::Snooze),
             (json!({ "kind": "hide" }), ChipAction::Hide),
             (json!({ "kind": "return" }), ChipAction::Return),
+            (json!({ "kind": "not-now" }), ChipAction::NotNow),
             (
                 json!({ "kind": "joined", "call": { "id": "northwind-sync" } }),
                 ChipAction::Joined {
@@ -255,12 +232,6 @@ mod tests {
                     pane: "microphone".to_string(),
                 },
             ),
-            (
-                json!({ "kind": "stop-and-delete", "meetingKey": "harborline-sync" }),
-                ChipAction::StopAndDelete {
-                    meeting_key: "harborline-sync".to_string(),
-                },
-            ),
         ] {
             assert_eq!(
                 serde_json::from_value::<ChipAction>(wire.clone()).unwrap(),
@@ -274,13 +245,20 @@ mod tests {
     fn a_chip_action_refuses_an_unknown_kind() {
         assert!(serde_json::from_value::<ChipAction>(json!({ "kind": "merge" })).is_err());
         assert!(serde_json::from_value::<ChipAction>(json!({ "kind": "open" })).is_err());
-        assert!(
-            serde_json::from_value::<ChipAction>(json!({ "kind": "stop-and-delete" })).is_err()
-        );
         assert!(serde_json::from_value::<ChipAction>(
             json!({ "kind": "recorder", "op": "discard", "meetingKey": "acme" })
         )
         .is_err());
+    }
+
+    #[test]
+    fn a_chip_action_has_no_delete() {
+        for kind in ["stop-and-delete", "delete", "discard"] {
+            assert!(serde_json::from_value::<ChipAction>(
+                json!({ "kind": kind, "meetingKey": "harborline-sync" })
+            )
+            .is_err());
+        }
     }
 
     #[test]

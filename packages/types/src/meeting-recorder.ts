@@ -50,6 +50,29 @@ export type MeetingRecorderSnapshot = Readonly<{
   isCaptureAvailable: boolean;
 }>;
 
+export type CallPresencePhase = 'present' | 'gone';
+
+export type CallPresenceKind = 'app' | 'browser';
+
+export type CallPresenceFamily = Readonly<{
+  family: string;
+  label: string;
+  kind: CallPresenceKind;
+  phase: CallPresencePhase;
+  episode: number;
+  startedAtMs: number;
+  goneAtMs: number | null;
+  isMeasured: boolean;
+  canEndByPresence: boolean;
+  canFollowMute: boolean;
+}>;
+
+export type CallPresenceSnapshot = Readonly<{
+  revision: number;
+  isWatching: boolean;
+  families: ReadonlyArray<CallPresenceFamily>;
+}>;
+
 export type MeetingTranscriptSegment = Readonly<{
   channel: MeetingChannel;
   startMs: number;

@@ -266,7 +266,7 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
   });
   const baseClusters = base?.kind === 'plan' ? (base.metadata.clusters?.length ?? 0) : 0;
   const refusal = ended.exit === 'ok' ? attribution.refusal : null;
-  const parsed =
+  const written =
     ended.exit === 'ok' && refusal === null
       ? parseRevisionFromTurn({
           assistantText: ended.assistantText,
@@ -274,6 +274,9 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
           baseClusterCount: baseClusters,
         })
       : ({ kind: 'failed', reason: refusal === null ? 'no_new_version' : 'ended' } as const);
+  const isUnchanged =
+    written.kind === 'ok' && base !== null && written.sourceText.trim() === base.sourceText.trim();
+  const parsed = isUnchanged ? ({ kind: 'failed', reason: 'no_new_version' } as const) : written;
   const isReturned =
     refusal === null &&
     ended.exit === 'ok' &&

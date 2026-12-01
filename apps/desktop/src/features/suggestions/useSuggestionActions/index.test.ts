@@ -17,7 +17,12 @@ import type {
 } from '@goodboy/types';
 import type { RunPlanResult } from '../../../store/slices/plans/types';
 import type { BranchPushResult } from '../../../store/slices/github/branchPushResult';
-import { SUGGESTION_KINDS, type SessionSuggestion, type SuggestionKind } from '../types';
+import {
+  SUGGESTION_KINDS,
+  type ScribeRequestState,
+  type SessionSuggestion,
+  type SuggestionKind,
+} from '../types';
 import { brandId, type PrSeriesId } from '@goodboy/types';
 import { aSession, anAgent } from '@goodboy/types/testing';
 import { aTrackerMove } from '../../../store/slices/tracker-moves/testing/aTrackerMove';
@@ -46,8 +51,9 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   const pushBranch = vi.fn(async (): Promise<BranchPushResult> => ({ ok: true }));
   const openRewriteHistory = vi.fn();
   const createPrForSession = vi.fn(async () => undefined);
-  const markPrReady = vi.fn(async () => undefined);
-  const mergePr = vi.fn(async () => undefined);
+  const requestScribe = vi.fn(async (_params: unknown) => 'scribe-key');
+  const openScribePullRequest = vi.fn(async (_params: unknown) => undefined);
+  const stopScribe = vi.fn(async (_params: unknown) => undefined);
   const resolveMountCleanup = vi.fn(async () => undefined);
   const removeMountWorktree = vi.fn(
     async (_params: unknown): Promise<{ kind: string; reason: string | null }> => ({
@@ -95,8 +101,9 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     pushBranch,
     openRewriteHistory,
     createPrForSession,
-    markPrReady,
-    mergePr,
+    requestScribe,
+    openScribePullRequest,
+    stopScribe,
     resolveMountCleanup,
     removeMountWorktree,
     sendAgentMessage,
@@ -880,7 +887,7 @@ describe('useSuggestionActions', () => {
     const openPrSuggestion = ({
       scribe,
     }: {
-      readonly scribe?: 'writing' | 'ready' | 'creating' | null;
+      readonly scribe?: ScribeRequestState | null;
     }): SessionSuggestion => ({
       ...suggestionBase,
       id: 'open-pr:mount-web',
@@ -894,6 +901,7 @@ describe('useSuggestionActions', () => {
         worktreePath: '/tmp/web',
         ahead: 7,
         scribe: scribe ?? null,
+        scribeError: null,
         targets: [],
       },
     });
@@ -912,76 +920,77 @@ describe('useSuggestionActions', () => {
       };
     });
 
-    it('opens the create form for the named mount and never creates blind', () => {
+    it('asks Scribe for the text of the named mount and opens a ready pull request', async () => {
       const actions = actionsFor({ suggestion: openPrSuggestion({}) });
 
-      expect(actions.primary?.label).toBe('Create pull request');
-      void actions.primary?.run();
+      expect(actions.primary?.label).toBe('Open pull request');
+      await actions.primary?.run();
 
-      expect(spies.navigate).toHaveBeenCalledWith({
-        to: branchPlace({ sessionId: SESSION_ID, mountPath: '/tmp/web', tab: 'pr' }),
+      expect(spies.requestScribe).toHaveBeenCalledWith({
+        sessionId: SESSION_ID,
+        mountId: WEB_MOUNT_ID,
+        task: { kind: 'pr', closedPrNumber: null, references: [], isDraft: false, base: null },
       });
+      expect(spies.navigate).not.toHaveBeenCalled();
       expect(spies.createPrForSession).not.toHaveBeenCalled();
     });
 
-    it('offers Review text once Scribe wrote it and still never creates', () => {
+    it('opens the pull request with the text Scribe already wrote', async () => {
       const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'ready' }) });
 
-      expect(actions.primary?.label).toBe('Review text');
-      void actions.primary?.run();
+      expect(actions.primary?.label).toBe('Open pull request');
+      await actions.primary?.run();
 
-      expect(spies.navigate).toHaveBeenCalledWith({
-        to: branchPlace({ sessionId: SESSION_ID, mountPath: '/tmp/web', tab: 'pr' }),
-      });
-      expect(spies.createPrForSession).not.toHaveBeenCalled();
+      expect(spies.openScribePullRequest).toHaveBeenCalledWith({ key: `pr:${WEB_MOUNT_ID}` });
+      expect(spies.requestScribe).not.toHaveBeenCalled();
     });
 
-    it.each(['writing', 'creating'] as const)('has no button while the job is %s', (scribe) => {
-      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe }) });
+    it('offers Stop and no button while Scribe writes, and stops that writing', async () => {
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'writing' }) });
 
       expect(actions.primary).toBeNull();
-    });
-  });
+      expect(actions.stop?.label).toBe('Stop');
+      await actions.stop?.run();
 
-  it('marks the named pull request ready for review', () => {
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'mark-ready:mount-web',
-        kind: 'mark-ready',
-        band: 2,
-        payload: { mountId: WEB_MOUNT_ID, projectName: 'web', prNumber: 618 },
-      },
+      expect(spies.stopScribe).toHaveBeenCalledWith({ key: `pr:${WEB_MOUNT_ID}` });
     });
 
-    expect(actions.primary?.label).toBe('Mark ready');
-    actions.primary?.run();
+    it('asks Scribe again on Retry after a failed try, never opening with text it does not have', async () => {
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'failed' }) });
 
-    expect(spies.markPrReady).toHaveBeenCalledWith(SESSION_ID, 618, { mountId: WEB_MOUNT_ID });
-  });
+      expect(actions.primary?.label).toBe('Open pull request');
+      await actions.primary?.run();
 
-  it('merges the named pull request behind a confirm', () => {
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'merge-pr:mount-web',
-        kind: 'merge-pr',
-        band: 2,
-        payload: {
-          mountId: WEB_MOUNT_ID,
-          projectName: 'web',
-          prNumber: 618,
-          defaultMethod: 'squash',
-        },
-      },
+      expect(spies.requestScribe).toHaveBeenCalledTimes(1);
+      expect(spies.openScribePullRequest).not.toHaveBeenCalled();
     });
 
-    expect(actions.primary?.label).toBe('Merge');
-    expect(actions.primary?.requiresConfirm).toBe(true);
-    actions.primary?.run();
+    it('lets a Scribe request that fails to start reach the failure line', async () => {
+      spies.requestScribe.mockRejectedValueOnce(new Error('No provider is connected.'));
+      const actions = actionsFor({ suggestion: openPrSuggestion({}) });
 
-    expect(spies.mergePr).toHaveBeenCalledWith(SESSION_ID, 618, 'squash', {
-      mountId: WEB_MOUNT_ID,
+      await expect(actions.primary?.run()).rejects.toThrow('No provider is connected.');
+    });
+
+    it('lets a failed open of the ready text reach the failure line', async () => {
+      spies.openScribePullRequest.mockRejectedValueOnce(new Error('The push was rejected.'));
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'ready' }) });
+
+      await expect(actions.primary?.run()).rejects.toThrow('The push was rejected.');
+    });
+
+    it('lets a stop that fails reach the failure line', async () => {
+      spies.stopScribe.mockRejectedValueOnce(new Error('The agent would not stop.'));
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'writing' }) });
+
+      await expect(actions.stop?.run()).rejects.toThrow('The agent would not stop.');
+    });
+
+    it('has no button and no Stop once the pull request is being opened', () => {
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'creating' }) });
+
+      expect(actions.primary).toBeNull();
+      expect(actions.stop).toBeUndefined();
     });
   });
 

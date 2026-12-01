@@ -20,6 +20,7 @@ const SCRIBE_DETAIL = {
   writing: 'Scribe is writing the text',
   creating: 'Opening the pull request',
   ready: 'Scribe wrote the text, review it',
+  failed: 'Opening the pull request failed',
 } as const satisfies Readonly<Record<ScribeRequestState, string>>;
 
 const fingerprintOf = ({ target }: TargetParams): string =>

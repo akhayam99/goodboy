@@ -76,6 +76,7 @@ describe('chipLinesOf', () => {
       joinedAt: START,
       heldCount: 1,
       canTranscribe: false,
+      canReturn: true,
     } satisfies ChipView;
     const lines = chipLinesOf({ view, now: START + 3 * MINUTE + 12 * SECOND });
     expect(lines.title).toBe('In call · Northwind sync');
@@ -84,6 +85,43 @@ describe('chipLinesOf', () => {
     expect(chipLinesOf({ view: { ...view, heldCount: 0 }, now: START }).sub).toBe(
       `Goodboy is quiet until ${AT_END}`,
     );
+  });
+
+  it('says in the first person what Goodboy hears, and whether it matched an event', () => {
+    const view = {
+      kind: 'offered',
+      app: 'Slack',
+      startedAt: START,
+      matchedTitle: null,
+    } satisfies ChipView;
+
+    const bare = chipLinesOf({ view, now: START });
+    expect(bare.title).toBe('I hear a call in Slack');
+    expect(bare.sub).toBe(`Started ${AT_START}. It's not on your calendar.`);
+    const matched = chipLinesOf({
+      view: { ...view, app: 'Chrome', matchedTitle: 'Harborline weekly sync' },
+      now: START,
+    });
+    expect(matched.title).toBe('I hear a call in Chrome');
+    expect(matched.sub).toBe('Matched to Harborline weekly sync');
+  });
+
+  it('says a call with no event is not on the calendar instead of when Goodboy is quiet', () => {
+    const lines = chipLinesOf({
+      view: {
+        kind: 'in-call',
+        title: 'Slack huddle, 14:05',
+        end: null,
+        joinedAt: START,
+        heldCount: 0,
+        canTranscribe: true,
+        canReturn: false,
+      },
+      now: START + MINUTE,
+    });
+
+    expect(lines.title).toBe('In call · Slack huddle, 14:05');
+    expect(lines.sub).toBe('Not on your calendar');
   });
 
   it('sums up the call after it ends', () => {

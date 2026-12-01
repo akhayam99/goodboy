@@ -139,7 +139,7 @@ describe('a message to the Lead while its plan waits for approval', () => {
     await waitFor(() => expect(store.getState().agentQueue[AUTO_ROOT_ID] ?? []).toEqual([]));
   });
 
-  it('says plan v1 is updating to v2, and blocks Approve while the Lead reads the change', async () => {
+  it('says plan v1 is updating to v2 for an explicit change, and keeps Approve on v1 open', async () => {
     mount({ id: 'c07-auto-plan' });
     within(await dock()).getByRole('button', { name: APPROVE });
 
@@ -148,12 +148,28 @@ describe('a message to the Lead while its plan waits for approval', () => {
     const line = await within(await dock()).findByText('Updating plan v1 to v2');
     expect(line.getAttribute('role')).toBe('status');
     const approve = screen.getByRole('button', { name: APPROVE });
-    expect(approve.hasAttribute('disabled')).toBe(true);
-    expect(approve.getAttribute('title')).toBe('The Lead is reading your changes to plan v1');
+    expect(approve.hasAttribute('disabled')).toBe(false);
+    expect(approve.getAttribute('title')).toBe('Approve v1 as it is and stop the update');
     expect(screen.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
       true,
     );
     expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message Lead');
+  });
+
+  it('records a bare message without opening an update, and keeps Approve open', async () => {
+    const port = vi.fn<AutoUserTurnPort>(async () => 'queued');
+    registerAutoUserTurnPort({ port });
+    mount({ id: 'c07-auto-plan' });
+
+    await send({ box: await leadBox() });
+
+    await waitFor(() => expect(port).toHaveBeenCalledTimes(1), WAIT);
+    const plan = within(await dock());
+    expect(plan.queryByText('Updating plan v1 to v2')).toBeNull();
+    expect(plan.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
+    expect(plan.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
+      false,
+    );
   });
 
   it('asks again for v2 once it lands, and a late change for v1 says nothing', async () => {
@@ -210,10 +226,10 @@ describe('a message to the Lead while its plan waits for approval', () => {
     expect(port).not.toHaveBeenCalled();
   });
 
-  it('c07-auto-plan-changes shows every window the same line from the stored message', async () => {
+  it('c07-auto-plan-changes shows every window the same line from the stored explicit change', async () => {
     mount({ id: 'c07-auto-plan-changes' });
 
     await within(await dock()).findByText('Updating plan v1 to v2', undefined, WAIT);
-    expect(screen.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
   });
 });

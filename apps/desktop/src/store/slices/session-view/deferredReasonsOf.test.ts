@@ -21,10 +21,10 @@ describe('deferredReasonsOf', () => {
     ]).toEqual(['ci-failed']);
   });
 
-  it('defers the approval once Merge was put away for this pull request', () => {
-    expect([
-      ...deferredReasonsOf({ dismissed: dismissed('merge-pr:mount-1:318'), pr: PR }),
-    ]).toEqual(['pr-approved']);
+  it('never defers the approval, since Next no longer offers a merge to put away', () => {
+    expect(deferredReasonsOf({ dismissed: dismissed('merge-pr:mount-1:318'), pr: PR }).size).toBe(
+      0,
+    );
   });
 
   it('returns when the situation changes: another pull request, or a new stage of the fix', () => {

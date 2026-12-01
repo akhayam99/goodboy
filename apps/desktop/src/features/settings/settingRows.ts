@@ -5,6 +5,7 @@ import { STOPS_LEVEL_COPY } from '../workflows/stopsLevelCopy';
 import { RUN_DEFAULTS_SECTION } from './openRunDefaults';
 import type { WorkspaceSettingField } from './pageKeys';
 import type { SettingsPageScope, SettingsStudioScope } from './settingsFocus';
+import { CALL_CHIP_HELP } from './callChipHelp';
 import { fieldDef } from './workspaceSettings/fields';
 
 export type SettingRowPage = {
@@ -98,7 +99,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'call-chip',
     label: 'Show the call chip',
-    help: 'A small window over every app before a call with a link.',
+    help: CALL_CHIP_HELP,
     page: GENERAL,
     band: 'Notifications',
   }),

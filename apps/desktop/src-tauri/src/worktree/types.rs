@@ -225,6 +225,8 @@ pub struct IntegrateCandidateArgs {
     pub candidate_id: String,
     pub candidate_sha: String,
     pub expected_head: String,
+    #[serde(default)]
+    pub should_rebase: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -263,9 +265,17 @@ pub struct SplitCandidate {
     pub sha: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum IntegrationLanding {
+    Commits,
+    WorkingTree,
+}
+
 #[derive(Debug, Serialize)]
 pub struct IntegratedCandidate {
     pub sha: String,
+    pub landing: IntegrationLanding,
 }
 
 #[derive(Debug, Serialize)]

@@ -217,14 +217,14 @@ describe('useNextStepOutcomes', () => {
 
 describe('recordNextStepOutcome', () => {
   it('writes a settled next-step event', async () => {
-    await recordNextStepOutcome({ sessionId, kind: 'merge-pr', outcome: 'accepted' });
+    await recordNextStepOutcome({ sessionId, kind: 'open-pr', outcome: 'accepted' });
 
     expect(insertNudgeEvent).toHaveBeenCalledTimes(1);
     const call = insertNudgeEvent.mock.calls[0];
     const event = call?.[1];
     expect(event).toMatchObject({
       sessionId,
-      kind: 'next:merge-pr',
+      kind: 'next:open-pr',
       outcome: 'accepted',
     });
     expect(event?.outcomeTs).not.toBeNull();
@@ -250,7 +250,7 @@ describe('recordNextStepOutcome', () => {
   });
 
   it('hands back the id of the written event', async () => {
-    const id = await recordNextStepOutcome({ sessionId, kind: 'merge-pr', outcome: 'dismissed' });
+    const id = await recordNextStepOutcome({ sessionId, kind: 'open-pr', outcome: 'dismissed' });
 
     expect(id).toBe(insertNudgeEvent.mock.calls[0]?.[1].id);
   });

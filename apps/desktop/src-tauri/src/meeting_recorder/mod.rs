@@ -9,6 +9,7 @@ pub(crate) mod events;
 mod failures;
 #[cfg(target_os = "macos")]
 mod mac_backend;
+pub(crate) mod presence;
 mod recorder;
 #[cfg(any(target_os = "macos", test))]
 mod resample;
@@ -45,6 +46,15 @@ fn saved_transcripts() -> Arc<dyn transcript::TranscriptStore> {
         Err(error) => log::warn!("[meeting_recorder] captures_not_reconciled reason={error:?}"),
     }
     Arc::new(store)
+}
+
+pub(crate) fn start_presence(app: &AppHandle) -> presence::PresenceService {
+    let service = presence::PresenceService::new(
+        presence::system_reader(),
+        Arc::new(events::TauriEvents(app.clone())),
+    );
+    presence::spawn(service.clone());
+    service
 }
 
 pub(crate) fn start_recorder(
