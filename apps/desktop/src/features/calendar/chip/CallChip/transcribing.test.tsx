@@ -68,7 +68,6 @@ describe('the call chip while transcribing', () => {
       app: 'Slack',
       startedAt: NOW,
       matchedTitle: null,
-      offeredAt: NOW,
     });
     screen.getByText('I hear a call in Slack');
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));

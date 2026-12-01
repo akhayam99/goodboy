@@ -103,6 +103,47 @@ describe('reduceCallChip, the offer', () => {
     expect(other.state).toBe(OFFERED);
   });
 
+  it('demotes an offer nobody answered to the quiet in-call view, with no silence and no decline', () => {
+    const lapsed = run({ state: OFFERED, input: { kind: 'lapsed', callId: HUDDLE.id } });
+    expect(lapsed).toEqual({
+      state: { kind: 'in-call', call: HUDDLE, joinedAt: START },
+      effects: [],
+    });
+
+    const matched: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
+    expect(run({ state: matched, input: { kind: 'lapsed', callId: SYNC.id } }).effects).toEqual([
+      { kind: 'quiet', eventId: SYNC.id, until: SYNC.end },
+    ]);
+  });
+
+  it('ignores a lapse for another call and when nothing is offered', () => {
+    expect(run({ state: OFFERED, input: { kind: 'lapsed', callId: 'adhoc:zoom:1:1' } }).state).toBe(
+      OFFERED,
+    );
+    const inCall: ChipState = { kind: 'in-call', call: HUDDLE, joinedAt: START };
+    expect(run({ state: inCall, input: { kind: 'lapsed', callId: HUDDLE.id } })).toEqual({
+      state: inCall,
+      effects: [],
+    });
+  });
+
+  it('lets a call from another app replace a quiet in-call view of a call with no event', () => {
+    const zoom: ChipCall = { ...HUDDLE, id: 'adhoc:zoom:1:1', title: 'Zoom call, 14:20' };
+    const quiet: ChipState = { kind: 'in-call', call: HUDDLE, joinedAt: START };
+
+    const offered = run({ state: quiet, input: { kind: 'detected', call: zoom, app: 'Zoom' } });
+
+    expect(offered.state).toEqual({ kind: 'offered', call: zoom, app: 'Zoom', offeredAt: START });
+  });
+
+  it('keeps the in-call view of a calendar event when another call is heard', () => {
+    const held: ChipState = { kind: 'in-call', call: SYNC, joinedAt: START };
+
+    const other = run({ state: held, input: { kind: 'detected', call: HUDDLE, app: 'Slack' } });
+
+    expect(other.state).toBe(held);
+  });
+
   it('hides an offer on Hide and when the call ends, and a late alert for the same call does not cover it', () => {
     expect(run({ state: OFFERED, input: { kind: 'hide' } }).state).toEqual(HIDDEN);
     expect(run({ state: OFFERED, input: { kind: 'ended', call: HUDDLE, held: [] } }).state).toEqual(

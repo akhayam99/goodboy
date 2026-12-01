@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   ensure: vi.fn(),
   report: vi.fn(),
   open: vi.fn(),
+  discard: vi.fn(),
 }));
 
 vi.mock('../../meeting-recorder/meetingRecorderCommands', () => ({
@@ -23,6 +24,7 @@ vi.mock('../../transcribe/transcribeCommands', () => ({
 vi.mock('./ensureMeetingOfCall', () => ({ ensureMeetingOfCall: mocks.ensure }));
 vi.mock('./reportChipError', () => ({ reportChipError: mocks.report }));
 vi.mock('./openChipMeeting', () => ({ openChipMeeting: mocks.open }));
+vi.mock('./discardEmptyAdHocMeeting', () => ({ discardEmptyAdHocMeeting: mocks.discard }));
 
 import { useCallChipStore } from './callChipStore';
 import { useCallChipTranscribeStore } from './callChipTranscribeStore';
@@ -85,6 +87,7 @@ beforeEach(() => {
   mocks.retry.mockResolvedValue(undefined);
   mocks.cancel.mockResolvedValue(undefined);
   mocks.open.mockResolvedValue(undefined);
+  mocks.discard.mockResolvedValue(undefined);
   useCallChipStore.setState({ state: IN_CALL });
   useCallChipTranscribeStore.setState({
     intent: { kind: 'none' },
@@ -190,6 +193,66 @@ describe('runTranscribeAction', () => {
     await run({ action: { kind: 'transcribe' } });
     expect(mocks.report).toHaveBeenCalledOnce();
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('keeps the offer, removes the row and reports when the start of an offered call fails', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    mocks.start.mockRejectedValue(new Error('capture unavailable'));
+    const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
+    const offered: ChipState = { kind: 'offered', call: huddle, app: 'Slack', offeredAt: 1_000 };
+    useCallChipStore.setState({ state: offered });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(useCallChipStore.getState().state).toBe(offered);
+    expect(mocks.discard).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
+    expect(mocks.report).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the offer, drops the model intent and removes the row when the download cannot start', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'idle' }));
+    mocks.retry.mockRejectedValue(new Error('offline'));
+    const huddle: ChipCall = { ...CALL, id: 'adhoc:slack:1:1', title: 'Slack huddle', link: null };
+    const offered: ChipState = { kind: 'offered', call: huddle, app: 'Slack', offeredAt: 1_000 };
+    useCallChipStore.setState({ state: offered });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(useCallChipStore.getState().state).toBe(offered);
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+    expect(mocks.discard).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
+  });
+
+  it('moves the offer to the in-call view only after the start went through', async () => {
+    mocks.status.mockResolvedValue(modelOf({ state: 'ready' }));
+    const seen: string[] = [];
+    mocks.start.mockImplementation(async () => {
+      seen.push(useCallChipStore.getState().state.kind);
+    });
+    useCallChipStore.setState({
+      state: { kind: 'offered', call: CALL, app: 'Chrome', offeredAt: 1_000 },
+    });
+
+    await run({ action: { kind: 'transcribe' } });
+
+    expect(seen).toEqual(['offered']);
+    expect(useCallChipStore.getState().state.kind).toBe('in-call');
+  });
+
+  it('removes the empty row of a call with no event when the model download is cancelled', async () => {
+    useCallChipTranscribeStore.setState({
+      intent: { kind: 'model', meetingKey: 'meeting-1', title: 'Slack huddle' },
+    });
+
+    await run({ action: { kind: 'model-cancel' } });
+
+    expect(mocks.discard).toHaveBeenCalledWith({ meetingKey: 'meeting-1' });
+  });
+
+  it('removes no row on a cancel that holds no model intent', async () => {
+    await run({ action: { kind: 'model-cancel' } });
+
+    expect(mocks.discard).not.toHaveBeenCalled();
   });
 
   it('retries the download on the model Retry button and drops the intent on Cancel', async () => {

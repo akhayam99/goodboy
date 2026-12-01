@@ -47,7 +47,6 @@ describe('callChipViewOf, a heard call', () => {
       app: 'Slack',
       startedAt: START,
       matchedTitle: null,
-      offeredAt: START,
     });
   });
 

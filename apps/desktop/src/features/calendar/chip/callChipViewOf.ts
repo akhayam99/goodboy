@@ -49,7 +49,6 @@ export const callChipViewOf = ({
       app: state.app,
       startedAt: call.start,
       matchedTitle: call.link === null ? null : call.title,
-      offeredAt: state.offeredAt,
     };
   }
   if (state.kind === 'soon') {

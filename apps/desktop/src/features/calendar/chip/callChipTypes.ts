@@ -53,7 +53,7 @@ export type ChipInput =
   | Readonly<{ kind: 'snoozed'; eventId: string; until: number }>
   | Readonly<{ kind: 'joined'; call: ChipCall }>
   | Readonly<{ kind: 'detected'; call: ChipCall; app: string }>
-  | Readonly<{ kind: 'accepted'; callId: string }>
+  | Readonly<{ kind: 'accepted' | 'lapsed'; callId: string }>
   | Readonly<{ kind: 'join' | 'snooze' | 'hide' | 'return' | 'not-now' }>;
 
 export type ChipEffect =
@@ -93,7 +93,6 @@ export type ChipView =
       app: string;
       startedAt: number;
       matchedTitle: string | null;
-      offeredAt: number;
     }>
   | Readonly<{
       kind: 'in-call';

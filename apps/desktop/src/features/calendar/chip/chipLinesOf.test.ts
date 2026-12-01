@@ -93,7 +93,6 @@ describe('chipLinesOf', () => {
       app: 'Slack',
       startedAt: START,
       matchedTitle: null,
-      offeredAt: START,
     } satisfies ChipView;
 
     const bare = chipLinesOf({ view, now: START });

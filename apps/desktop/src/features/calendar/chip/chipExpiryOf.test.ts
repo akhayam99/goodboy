@@ -35,16 +35,15 @@ describe('chipExpiryOf', () => {
     expect(chipExpiryOf({ view, shownAt: START + 24 * 60 * 60_000 })).toBeNull();
   });
 
-  it('hides an offer nobody answered five minutes after it opened, and not a minute earlier', () => {
+  it('never hides an offer on its own, the main window demotes it', () => {
     const view: ChipView = {
       kind: 'offered',
       app: 'Zoom',
       startedAt: START,
       matchedTitle: null,
-      offeredAt: START + 1_000,
     };
 
-    expect(chipExpiryOf({ view, shownAt: START + 90_000 })).toBe(START + 1_000 + 5 * 60_000);
+    expect(chipExpiryOf({ view, shownAt: START + 90_000 })).toBeNull();
   });
 
   it('still lets a snooze note and a started countdown go', () => {

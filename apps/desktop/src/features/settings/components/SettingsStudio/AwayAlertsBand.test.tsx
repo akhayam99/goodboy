@@ -52,6 +52,7 @@ describe('the Notifications band', () => {
 
     screen.getByText(CALL_CHIP_HELP);
     expect(CALL_CHIP_HELP).toContain('On by default');
+    expect(CALL_CHIP_HELP).toContain('On a Mac that can transcribe, it also opens when');
     expect(CALL_CHIP_HELP).toContain("each app's id and two on or off flags");
     expect(CALL_CHIP_HELP).toContain('keeps only the call apps and browsers it knows');
     expect(CALL_CHIP_HELP).toContain('drops the rest');

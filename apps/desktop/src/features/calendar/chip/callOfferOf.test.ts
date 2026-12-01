@@ -98,8 +98,9 @@ describe('callOfferOf', () => {
       [SYNC.end + 15 * MINUTE, true],
       [SYNC.end + 15 * MINUTE + 1, false],
     ];
+    const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
     for (const [now, isMatched] of edges) {
-      const offer = offerOf({ calls: [SYNC], now });
+      const offer = offerOf({ snapshot: snapshotOf([chrome]), calls: [SYNC], now });
       expect(offer?.call.id === SYNC.id).toBe(isMatched);
     }
   });
@@ -107,8 +108,33 @@ describe('callOfferOf', () => {
   it('picks the live event that started last when two overlap', () => {
     const later: ChipCall = { ...SYNC, id: 'northwind-sync', start: NOW - 2 * MINUTE };
 
-    expect(offerOf({ calls: [SYNC, later] })?.call.id).toBe('northwind-sync');
-    expect(offerOf({ calls: [later, SYNC] })?.call.id).toBe('northwind-sync');
+    const snapshot = snapshotOf([familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' })]);
+
+    expect(offerOf({ snapshot, calls: [SYNC, later] })?.call.id).toBe('northwind-sync');
+    expect(offerOf({ snapshot, calls: [later, SYNC] })?.call.id).toBe('northwind-sync');
+  });
+
+  it('never gives a Slack huddle the name of a Meet event, and gives Zoom the name of a Zoom event', () => {
+    const slack = offerOf({ calls: [SYNC] });
+    expect(slack?.call.id.startsWith('adhoc:')).toBe(true);
+    expect(slack?.call.link).toBeNull();
+
+    const zoomEvent: ChipCall = { ...SYNC, id: 'acme-review', link: 'https://acme.zoom.us/j/123' };
+    const zoom = familyOf({ family: 'zoom', label: 'Zoom' });
+    expect(offerOf({ snapshot: snapshotOf([zoom]), calls: [zoomEvent] })?.call).toBe(zoomEvent);
+    expect(offerOf({ snapshot: snapshotOf([zoom]), calls: [SYNC] })?.call.link).toBeNull();
+  });
+
+  it('matches the event of the family that holds the call even when another event is live', () => {
+    const zoomEvent: ChipCall = { ...SYNC, id: 'acme-review', link: 'https://acme.zoom.us/j/123' };
+    const zoom = familyOf({ family: 'zoom', label: 'Zoom' });
+
+    const offer = offerOf({
+      snapshot: snapshotOf([zoom]),
+      calls: [{ ...SYNC, start: NOW }, zoomEvent],
+    });
+
+    expect(offer?.call).toBe(zoomEvent);
   });
 
   it('offers nothing while the family is gone, the snapshot is off or missing, or an episode was handled', () => {

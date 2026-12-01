@@ -2,6 +2,7 @@ import type { CallPresenceFamily, CallPresenceSnapshot } from '@goodboy/types';
 import { adhocCallOf } from './adhocCallOf';
 import type { ActiveOffer } from './callOfferStore';
 import type { ChipCall, ChipState } from './callChipTypes';
+import { isCallOfFamily } from './isCallOfFamily';
 import { liveCallOf } from './liveCallOf';
 import { offerKeyOf } from './offerKeyOf';
 
@@ -43,7 +44,10 @@ const offerOfFamily = ({
   silencedUntil,
   now,
 }: FamilyParams): CallOffer | null => {
-  const event = liveCallOf({ calls, now });
+  const event = liveCallOf({
+    calls: calls.filter((call) => isCallOfFamily({ call, family })),
+    now,
+  });
   const isSilenced = event === null && family.kind === 'browser' && now < silencedUntil;
   if (isSilenced) {
     return null;

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
-import { meetingRecorderCommands } from '../../../../meeting-recorder/meetingRecorderCommands';
 import { PROVIDER_LABEL } from '../../../../providers/providerLabel';
 import { isMainWindow } from '../../../../workspace/window';
 import { callChipEvents } from '../../callChipEvents';
@@ -11,6 +10,7 @@ import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { TranscribeView } from '../../callChipTranscribeTypes';
 import type { ChipAction } from '../../callChipTypes';
 import { reportChipError } from '../../reportChipError';
+import { resumeTranscribeAfterModel } from '../../resumeTranscribeAfterModel';
 import { runTranscribeAction } from '../../runTranscribeAction';
 import { transcribeActionOf } from '../../transcribeActionOf';
 import { transcribeViewOf } from '../../transcribeViewOf';
@@ -99,9 +99,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
       return;
     }
     isResuming.current = true;
-    useCallChipTranscribeStore.setState({ intent: { kind: 'none' } });
-    meetingRecorderCommands
-      .start({ meetingKey: wantedKey, hasConsent: false })
+    resumeTranscribeAfterModel({ meetingKey: wantedKey })
       .catch((error: unknown) => reportChipError({ title: "Couldn't start transcribing", error }))
       .finally(() => {
         isResuming.current = false;

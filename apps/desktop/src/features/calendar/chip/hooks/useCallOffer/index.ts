@@ -7,6 +7,7 @@ import { callOfferOf, type CallOffer } from '../../callOfferOf';
 import { useCallOfferStore, type ActiveOffer } from '../../callOfferStore';
 import { useCallPresenceStore } from '../../callPresenceStore';
 import { isOfferedCallOver } from '../../isOfferedCallOver';
+import { OFFER_SHOWN_MS } from '../../offerShownMs';
 
 const HANDLED_KEPT = 24;
 
@@ -26,7 +27,8 @@ type EndParams = {
 
 const endOffer = ({ active, now }: EndParams): void => {
   const chip = useCallChipStore.getState().state;
-  if (chip.kind !== 'hidden' && chip.call.id === active.callId) {
+  const isOwnedByCalendar = chip.kind === 'in-call' && chip.call.link !== null;
+  if (chip.kind !== 'hidden' && chip.call.id === active.callId && !isOwnedByCalendar) {
     applyChipInput({ input: { kind: 'ended', call: chip.call, held: [] }, now });
   }
   useCallOfferStore.setState({ active: null });
@@ -48,6 +50,25 @@ export const useCallOffer = ({ canOffer }: Params): void => {
   const snapshot = useCallPresenceStore((state) => state.snapshot);
   const chipKind = useCallChipStore((state) => state.state.kind);
   const calls = useCallChipTranscribeStore((state) => state.live);
+  const offeredCallId = useCallChipStore((state) =>
+    state.state.kind === 'offered' ? state.state.call.id : null,
+  );
+  const offeredAt = useCallChipStore((state) =>
+    state.state.kind === 'offered' ? state.state.offeredAt : null,
+  );
+
+  useEffect(() => {
+    if (!isMainWindow() || offeredCallId === null || offeredAt === null) {
+      return;
+    }
+    const timer = setTimeout(
+      () => {
+        applyChipInput({ input: { kind: 'lapsed', callId: offeredCallId }, now: Date.now() });
+      },
+      Math.max(0, offeredAt + OFFER_SHOWN_MS - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [offeredCallId, offeredAt]);
 
   useEffect(() => {
     if (!isMainWindow()) {

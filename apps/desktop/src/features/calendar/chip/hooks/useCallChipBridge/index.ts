@@ -32,6 +32,7 @@ import { callsOf } from '../../callsOf';
 import { LIVE_AFTER_END_MS } from '../../liveCallOf';
 import { reducerActionOf } from '../../reducerActionOf';
 import { reportChipError } from '../../reportChipError';
+import { upcomingCallsOf } from '../../upcomingCallsOf';
 
 const LOAD_EVERY_MS = 5 * 60_000;
 const LOOK_BACK_MS = 60 * 60_000;
@@ -232,7 +233,7 @@ export const useCallChipBridge = (): CallChipBridge => {
         return;
       }
       const live = callsOf({ events: listed, roles, now, graceMs: LIVE_AFTER_END_MS });
-      const found = live.filter((call) => call.end > now);
+      const found = upcomingCallsOf({ live, now });
       calls.current = new Map(found.map((call) => [call.id, call]));
       useCallChipTranscribeStore.setState({ upcoming: found, live });
       await callChipCommands.arm({

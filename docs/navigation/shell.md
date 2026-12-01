@@ -384,8 +384,8 @@ The only window that is not a workspace window. What it says is in
 - The offer is a view too. `useCallOffer` in the main window turns a `call-presence`
   family into the `detected` input of `reduceCallChip`, which makes the `offered`
   state, and `callChipViewOf` makes the `offered` view. The window opens through
-  `calendar_chip_show` like any view and never takes focus. `chipExpiryOf` hides it
-  five minutes after it opened. Only the main window calls `call_presence_watch`.
+  `calendar_chip_show` like any view and never takes focus. `useCallOffer` demotes it to the quiet in-call view with the `lapsed` input
+  five minutes after it opened, and `chipExpiryOf` never hides it. Only the main window calls `call_presence_watch`.
 - `capabilities/call-chip.json` grants it only event listening.
 
 ## Auto in the shell

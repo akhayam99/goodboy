@@ -2,6 +2,8 @@ import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
 import { parsedModelStatusOf } from '../../transcribe/parsedModelStatusOf';
 import { transcribeCommands } from '../../transcribe/transcribeCommands';
+import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import { abandonTranscribeStart } from './abandonTranscribeStart';
 import { applyChipInput } from './applyChipInput';
 import type { TranscribeAction } from './callChipTranscribeTypes';
 import { useCallChipStore } from './callChipStore';
@@ -44,6 +46,23 @@ const callOfChip = (): ChipCall | null => {
 
 const clearIntent = (): void => setIntent({ intent: { kind: 'none' } });
 
+type CaptureParams = {
+  readonly status: ModelStatus;
+  readonly meetingKey: string;
+  readonly title: string;
+};
+
+const startCapture = async ({ status, meetingKey, title }: CaptureParams): Promise<void> => {
+  if (status.state === 'ready') {
+    await meetingRecorderCommands.start({ meetingKey, hasConsent: false });
+    return;
+  }
+  setIntent({ intent: { kind: 'model', meetingKey, title } });
+  if (status.state === 'idle' || status.state === 'failed') {
+    await transcribeCommands.retry();
+  }
+};
+
 const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
   const call = callOfChip();
   if (call === null) {
@@ -64,15 +83,13 @@ const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
       adhocMeetingKeys: [...current.adhocMeetingKeys, meetingKey],
     }));
   }
+  try {
+    await startCapture({ status, meetingKey, title: call.title });
+  } catch (error: unknown) {
+    await abandonTranscribeStart({ meetingKey });
+    throw error;
+  }
   applyChipInput({ input: { kind: 'accepted', callId: call.id }, now });
-  if (status.state === 'ready') {
-    await meetingRecorderCommands.start({ meetingKey, hasConsent: false });
-    return;
-  }
-  setIntent({ intent: { kind: 'model', meetingKey, title: call.title } });
-  if (status.state === 'idle' || status.state === 'failed') {
-    await transcribeCommands.retry();
-  }
 };
 
 const keepSaved = ({ snapshot, meetingKey, title }: SavedParams): void => {
