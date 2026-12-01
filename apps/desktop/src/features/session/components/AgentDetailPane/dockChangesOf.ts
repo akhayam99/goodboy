@@ -8,7 +8,7 @@ type Params = {
 
 export type DockChanges = {
   readonly sentence: string;
-  readonly isBlocked: boolean;
+  readonly hasConflicts: boolean;
 };
 
 export const dockChangesOf = ({ status }: Params): DockChanges | null => {
@@ -17,12 +17,12 @@ export const dockChangesOf = ({ status }: Params): DockChanges | null => {
   }
   const unmerged = unmergedCount({ workingTree: status.workingTree }) ?? 0;
   if (unmerged > 0) {
-    return { sentence: pluralize(unmerged, 'conflict'), isBlocked: true };
+    return { sentence: pluralize(unmerged, 'conflict'), hasConflicts: true };
   }
   const changed = changedCount({ workingTree: status.workingTree }) ?? 0;
   if (changed > 0) {
-    return { sentence: `${pluralize(changed, 'file')} changed`, isBlocked: false };
+    return { sentence: `${pluralize(changed, 'file')} changed`, hasConflicts: false };
   }
   const ahead = distanceAhead({ distance: status.mainDistance }) ?? 0;
-  return ahead > 0 ? { sentence: pluralize(ahead, 'commit'), isBlocked: false } : null;
+  return ahead > 0 ? { sentence: pluralize(ahead, 'commit'), hasConflicts: false } : null;
 };

@@ -10,7 +10,7 @@ vi.mock('../../../../worktree/worktree', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   brandId,
   type Agent,
@@ -199,22 +199,87 @@ describe('AgentDockChanges', () => {
     });
   });
 
-  it('fills one Resolve conflicts, on the first branch that waits on the owner', async () => {
+  it('marks a branch with conflicts by its row alone, with no button added', async () => {
     seedMounts([
       mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
       mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
-      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
     ]);
-    seedStatuses({ [OWN_PATH]: dirty(1), [OTHER_PATH]: conflicted(), [THIRD_PATH]: conflicted() });
+    seedStatuses({ [OWN_PATH]: dirty(1), [OTHER_PATH]: conflicted() });
     renderChanges({ agent: aLead() });
 
-    await screen.findByRole('button', { name: 'ak/notify-relay, 2 conflicts' });
-    const actions = screen.getAllByRole('button', { name: 'Resolve conflicts' });
-    expect(actions).toHaveLength(2);
-    expect(actions.map((action) => action.getAttribute('data-variant'))).toEqual([
-      'primary',
-      'secondary',
+    const row = await screen.findByRole('button', { name: 'ak/notify-relay, 2 conflicts' });
+    expect(row.hasAttribute('data-has-conflicts')).toBe(true);
+    expect(
+      screen
+        .getByRole('button', { name: 'ak/payments-api, 1 file changed' })
+        .hasAttribute('data-has-conflicts'),
+    ).toBe(false);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /resolve/i })).toBeNull();
+    expect(document.querySelector('[data-variant="primary"]')).toBeNull();
+
+    fireEvent.click(row);
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith({
+      to: branchPlace({ sessionId: SESSION, mountPath: OTHER_PATH, tab: 'files' }),
+    });
+  });
+
+  it('does not list a mount that is detached or whose worktree is gone', async () => {
+    seedMounts([
+      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
+      { ...mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'), diskState: 'missing' },
+      { ...mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'), isAttached: false },
     ]);
+    seedStatuses({ [OWN_PATH]: dirty(2), [OTHER_PATH]: dirty(7), [THIRD_PATH]: dirty(1) });
+    renderChanges({ agent: aLead() });
+
+    await screen.findByRole('button', { name: 'ak/payments-api, 2 files changed' });
+    expect(screen.queryByText('ak/notify-relay')).toBeNull();
+    expect(screen.queryByText('ak/ledger-core')).toBeNull();
+    expect(storySpies.worktreeStatus).not.toHaveBeenCalledWith(
+      expect.objectContaining({ worktreePath: OTHER_PATH }),
+    );
+    expect(storySpies.worktreeStatus).not.toHaveBeenCalledWith(
+      expect.objectContaining({ worktreePath: THIRD_PATH }),
+    );
+  });
+
+  it('folds back to three rows when the set of branches changes', async () => {
+    const four = [
+      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
+      mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
+      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
+      mountOf(FOURTH_MOUNT, FOURTH_PATH, 'northwind-web'),
+    ];
+    seedMounts(four);
+    seedStatuses({
+      [OWN_PATH]: dirty(1),
+      [OTHER_PATH]: dirty(2),
+      [THIRD_PATH]: dirty(3),
+      [FOURTH_PATH]: dirty(4),
+    });
+    renderChanges({ agent: aLead() });
+    fireEvent.click(await screen.findByRole('button', { name: '+1 more' }));
+    await screen.findByRole('button', { name: 'ak/northwind-web, 4 files changed' });
+
+    seedStatuses({
+      [OWN_PATH]: dirty(1),
+      [OTHER_PATH]: dirty(2),
+      [THIRD_PATH]: dirty(3),
+      [FOURTH_PATH]: dirty(4),
+      '/work/fifth': dirty(5),
+    });
+    act(() =>
+      seedMounts([
+        ...four,
+        mountOf(brandId<MountId>({ value: 'mount-fifth' }), '/work/fifth', 'fifth'),
+      ]),
+    );
+
+    await screen.findByRole('button', { name: '+2 more' });
+    expect(screen.queryByText('ak/northwind-web')).toBeNull();
   });
 
   it('offers nothing to an agent with no project, never another one first in the list', async () => {

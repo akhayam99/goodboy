@@ -11,15 +11,12 @@ export type DockBranch = {
   readonly worktreePath: string;
   readonly branch: string;
   readonly sentence: string;
-  readonly isBlocked: boolean;
+  readonly hasConflicts: boolean;
 };
 
 export const dockBranchesOf = ({ mounts, statuses }: Params): ReadonlyArray<DockBranch> =>
   mounts.flatMap((mount) => {
     const { worktreePath } = mount;
-    if (worktreePath === null) {
-      return [];
-    }
     const changes = dockChangesOf({ status: statuses.get(worktreePath) });
     if (changes === null) {
       return [];
@@ -28,9 +25,9 @@ export const dockBranchesOf = ({ mounts, statuses }: Params): ReadonlyArray<Dock
       {
         mountId: mount.mountId,
         worktreePath,
-        branch: mount.branch ?? mount.mountName,
+        branch: mount.branch,
         sentence: changes.sentence,
-        isBlocked: changes.isBlocked,
+        hasConflicts: changes.hasConflicts,
       },
     ];
   });

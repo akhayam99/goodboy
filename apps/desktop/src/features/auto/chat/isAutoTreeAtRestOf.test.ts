@@ -13,13 +13,13 @@ describe('isAutoTreeAtRestOf', () => {
     expect(isAutoTreeAtRestOf({ view: aView({ phase: 'waiting' }) })).toBe(false);
   });
 
-  it('does not rest while a plan waits for approval, so the changes list stays out', () => {
+  it('does not rest while a plan waits for approval, so Review changes stays out', () => {
     const view = aView({ phase: 'answering', artifacts: [aPlanRow()] });
 
     expect(isAutoTreeAtRestOf({ view })).toBe(false);
   });
 
-  it('does not rest while a project ask is open, so the changes list stays out', () => {
+  it('does not rest while a project ask is open, so Review changes stays out', () => {
     const view = aView({
       phase: 'answering',
       pendingRefusal: { action: 'delegate', code: 'mount_missing', roles: ['implementer'] },
@@ -28,7 +28,7 @@ describe('isAutoTreeAtRestOf', () => {
     expect(isAutoTreeAtRestOf({ view })).toBe(false);
   });
 
-  it('does not rest while a next step waits for your go, so the changes list stays out', () => {
+  it('does not rest while a next step waits for your go, so Review changes stays out', () => {
     const view = aView({
       phase: 'answering',
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'awaiting_confirm' })],

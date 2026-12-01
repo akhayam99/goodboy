@@ -216,7 +216,8 @@ Everything that needs you sits in one block joined to the box you type in. The h
 - The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
 - After three rows, **+2 more** shows the rest. A branch with nothing is not listed, and the dock says nothing when nothing changed.
-- A button shows only when a branch waits on you, as **Resolve conflicts** on a branch with conflicts.
+- The dock has no button of its own. A branch with conflicts reads **2 conflicts** in a warning tone, and its row opens that branch's changes.
+- A branch that is detached or whose worktree is gone is not listed.
 - A wait elsewhere in the session stays in the agents rail and in **Needs you** at the top, never in this dock.
 
 #### Writing while a permission waits
