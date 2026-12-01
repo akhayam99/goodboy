@@ -97,6 +97,8 @@ describe('the header line', () => {
         last: GUIDE_HINTS.at(-1),
         isRecovering: true,
       }),
-    ).toBe("Press the plan's title to open it again and go on.");
+    ).toBe(
+      "Press the plan's title, or **Review plan** in **Needs you**, to open it again and go on.",
+    );
   });
 });

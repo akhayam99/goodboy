@@ -195,7 +195,7 @@ describe('starting the story workflow', () => {
     expect(store.getState().activeLens[STORY_SESSION_ID] ?? null).toBeNull();
   });
 
-  it('leaves a visitor who went to another run where they are when the question is asked', async () => {
+  it('brings a visitor on another run to the Overview when the question is asked', async () => {
     await startSession();
     playTo({ ms: 3400 });
     store.getState().navigate({
@@ -203,7 +203,16 @@ describe('starting the story workflow', () => {
     });
     playTo({ ms: 8500 });
     expect(openQuestions()).toHaveLength(1);
-    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_ROOT_ID);
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
+  });
+
+  it('leaves a visitor who left the session where they are when the question is asked', async () => {
+    await startSession();
+    playTo({ ms: 3400 });
+    store.getState().navigate({ to: { at: 'home' } });
+    playTo({ ms: 8500 });
+    expect(openQuestions()).toHaveLength(1);
+    expect(store.getState().currentSessionId).not.toBe(STORY_SESSION_ID);
   });
 
   it('stops playing when the visitor leaves the run', async () => {

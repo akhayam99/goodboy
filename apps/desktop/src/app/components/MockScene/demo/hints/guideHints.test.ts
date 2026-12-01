@@ -25,6 +25,7 @@ import {
   seedStoryWorld,
 } from '../../scenes/story/storyWorld';
 import { applyStoryAnswer } from '../director/applyStoryAnswer';
+import { APPROVAL_PREFIX } from '../director/approvalPrefix';
 import { createHintEngine } from '../director/createHintEngine';
 import type { DemoHintReport } from '../director/demoProtocol';
 import { installStoryPlan } from '../director/installStoryPlan';
@@ -200,6 +201,27 @@ describe('closing the plan drawer in the middle of chapter 3', () => {
     engine.dispose();
   });
 
+  it('points at Review plan in Needs you when the visitor went up to the Overview', () => {
+    document.body.innerHTML = moveOf({ verb: 'Review plan' }) + OTHER;
+    const { engine, lit, blocked } = run({ settledIds: ['plan-open'] });
+    settle();
+    expect(lit()).toBe('plan-mark');
+    expect(visitorClick({ selector: '[data-move-verb]' })).toBe(false);
+    expect(visitorClick({ selector: '#other' })).toBe(true);
+    expect(blocked()).toEqual(['plan-mark']);
+    engine.dispose();
+  });
+
+  it('points at Review plan on later steps while a comment waits to be sent', async () => {
+    document.body.innerHTML = moveOf({ verb: 'Review plan' });
+    await addDraft();
+    const { engine, lit } = run({ settledIds: ['plan-open', 'plan-mark', 'plan-comment'] });
+    settle();
+    expect(lit()).toBe('plan-send');
+    expect(visitorClick({ selector: '[data-move-verb]' })).toBe(false);
+    engine.dispose();
+  });
+
   it('goes back to the comment control once the drawer is open again', () => {
     document.body.innerHTML = PLAN_ROW;
     const { engine, lit } = run({ settledIds: ['plan-open'] });
@@ -250,7 +272,7 @@ describe('closing the plan drawer in the middle of chapter 3', () => {
     await store.getState().sendTurn({
       sessionId: STORY_SESSION_ID,
       agentId: STORY_ROOT_ID,
-      content: 'Approved plan v2.',
+      content: `${APPROVAL_PREFIX}2.`,
     });
     const { engine, lit } = run({
       settledIds: ['plan-open', 'plan-mark', 'plan-comment', 'plan-send'],

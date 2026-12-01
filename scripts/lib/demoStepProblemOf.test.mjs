@@ -36,6 +36,34 @@ describe('demoStepProblemOf', () => {
     );
   });
 
+  it('fails a step whose ring never held still on a usable control', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, isSettled: false } }),
+      'ring never held still on a usable control',
+    );
+  });
+
+  it('fails a step that pressed a fallback control', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, id: 'story-answer', isSettled: true, usedFallback: true } }),
+      'ring centre is not a control; pressed another control inside the ring',
+    );
+  });
+
+  it('passes the plan replay step that presses a fallback control by design', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, id: 'plan-mark', isSettled: true, usedFallback: true } }),
+      undefined,
+    );
+  });
+
+  it('fails a step whose brief never reached its full text', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, hasBrief: false } }),
+      'brief never reached its full text',
+    );
+  });
+
   it('fails a step whose callout covers its target', () => {
     assert.equal(
       demoStepProblemOf({ entry: { ...STEP, calloutCoversTarget: true } }),

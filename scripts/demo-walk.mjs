@@ -13,9 +13,9 @@ const ADVANCE_WAIT_MS = 10_000;
 const EVALUATE_WAIT_MS = 15_000;
 const SETTLE_WAIT_MS = 12_000;
 const ANCHOR_FALLBACK_MS = 3_000;
-const BRIEF_WAIT_MS = 15_000;
-const BRIEF_STEADY_MS = 1_500;
+const BRIEF_WAIT_MS = 20_000;
 const BRIEF_STEP = 'bring-start';
+const STORY_WORLD_MODULE = '/src/app/components/MockScene/scenes/story/storyWorld.ts';
 const LOAD_ATTEMPTS = 4;
 const WALK_LIMIT_MS = 8 * 60 * 1000;
 
@@ -150,7 +150,7 @@ const targetSource = ({ x, y }) => `(() => {
 const CONTROLS =
   'button, a, [role=radio], [role=button], [role=option], [role=tab], input, textarea';
 
-const controlInRingSource = ({ ring }) => `(() => {
+const controlInRingSource = ({ ring, anchor }) => `(() => {
   const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app');
   if (frame === undefined || frame.contentDocument === null) {
     return null;
@@ -159,6 +159,7 @@ const controlInRingSource = ({ ring }) => `(() => {
   const scale = box.width / frame.offsetWidth;
   const centers = [...frame.contentDocument.querySelectorAll('${CONTROLS}')]
     .filter((item) => item.disabled !== true && item.getAttribute('aria-disabled') !== 'true')
+    .filter((item) => item.closest('[data-demo-anchor]')?.dataset.demoAnchor === ${JSON.stringify(anchor)})
     .map((item) => {
       const rect = item.getBoundingClientRect();
       return {
@@ -172,15 +173,13 @@ const controlInRingSource = ({ ring }) => `(() => {
   return centers.length === 0 ? null : { x: Math.round(centers[0].x), y: Math.round(centers[0].y) };
 })()`;
 
-const briefLengthSource = `(() => {
+const briefTextSource = `(() => {
   const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app');
   if (frame === undefined || frame.contentDocument === null) {
-    return 0;
+    return null;
   }
-  return [...frame.contentDocument.querySelectorAll('textarea, [contenteditable=true]')].reduce(
-    (longest, item) => Math.max(longest, (item.value ?? item.textContent ?? '').length),
-    0,
-  );
+  const field = frame.contentDocument.querySelector('textarea[placeholder^="Describe the goal"]');
+  return field === null ? null : field.value;
 })()`;
 
 const showControlSource = `(() => {
@@ -228,22 +227,15 @@ const createPage = ({ send }) => {
     }
     return { state, ms: -1 };
   };
-  const waitForBrief = async () => {
+  const waitForBrief = async ({ brief }) => {
     const start = Date.now();
-    let length = 0;
-    let steadySince = Date.now();
     while (Date.now() - start < BRIEF_WAIT_MS) {
-      const next = (await evaluate({ expression: briefLengthSource })) ?? 0;
-      if (next !== length) {
-        length = next;
-        steadySince = Date.now();
-      }
-      if (length > 0 && Date.now() - steadySince >= BRIEF_STEADY_MS) {
-        return length;
+      if ((await evaluate({ expression: briefTextSource })) === brief) {
+        return true;
       }
       await sleep(100);
     }
-    return length;
+    return false;
   };
   const sameRing = ({ left, right }) =>
     left !== null &&
@@ -255,7 +247,7 @@ const createPage = ({ send }) => {
   const settle = async ({ hint, isShown }) => {
     const start = Date.now();
     let previous = null;
-    let latest = { state: null, target: null, click: null };
+    let latest = { state: null, target: null, click: null, isSettled: false };
     while (Date.now() - start < SETTLE_WAIT_MS) {
       const state = await evaluate({ expression: stateSource });
       if (state === null || !isShown({ state })) {
@@ -267,22 +259,29 @@ const createPage = ({ send }) => {
       const isStill = sameRing({ left: previous, right: ring });
       previous = ring;
       if (hint.offer !== null) {
-        latest = { state, target: null, click: null };
+        latest = { state, target: null, click: null, isSettled: false };
         if (isStill && offerButton !== null) {
-          return latest;
+          return { ...latest, isSettled: true };
         }
         await sleep(150);
         continue;
       }
       const target = await evaluate({ expression: targetSource(center) });
-      latest = { state, target, click: null };
+      latest = { state, target, click: null, isSettled: false };
       if (isStill && target?.isControl === true && target.isDisabled === false) {
-        return latest;
+        return { ...latest, isSettled: true };
       }
-      if (isStill && Date.now() - start > ANCHOR_FALLBACK_MS && target?.isControl !== true) {
-        const click = await evaluate({ expression: controlInRingSource({ ring }) });
+      if (
+        isStill &&
+        Date.now() - start > ANCHOR_FALLBACK_MS &&
+        target?.isControl !== true &&
+        target?.anchor != null
+      ) {
+        const click = await evaluate({
+          expression: controlInRingSource({ ring, anchor: target.anchor }),
+        });
         if (click !== null) {
-          return { state, target, click };
+          return { state, target, click, isSettled: true };
         }
       }
       await sleep(150);
@@ -293,7 +292,7 @@ const createPage = ({ send }) => {
   return { evaluate, click, waitFor, waitForBrief, settle };
 };
 
-const walkStep = async ({ page, chapter, hint, index, shoot }) => {
+const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   const entry = { group: chapter.title, id: hint.id, copy: hint.copy };
   const isShown = ({ state }) =>
     (hint.offer === null ? state.coachCopy === hint.copy : state.coachTitle === hint.offer.title) &&
@@ -315,9 +314,11 @@ const walkStep = async ({ page, chapter, hint, index, shoot }) => {
   }
   await sleep(500);
   if (hint.id === BRIEF_STEP) {
-    await page.waitForBrief();
+    entry.hasBrief = await page.waitForBrief({ brief });
   }
   const settled = await page.settle({ hint, isShown });
+  entry.isSettled = settled.isSettled;
+  entry.usedFallback = settled.click !== null;
   const { ring, callout, chrome } = settled.state;
   const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
   entry.target = settled.target;
@@ -392,6 +393,13 @@ const main = async () => {
     chrome.close();
     throw new Error(`no demo chapters at ${base}; start the mock dev server first`);
   }
+  const brief = await page.evaluate({
+    expression: `import('${STORY_WORLD_MODULE}').then((module) => module.STORY_BRIEF)`,
+  });
+  if (typeof brief !== 'string') {
+    chrome.close();
+    throw new Error(`no story brief at ${base}`);
+  }
   const log = [];
   const save = ({ closing = null }) =>
     writeFileSync(
@@ -422,7 +430,7 @@ const main = async () => {
           Buffer.from(shot.result.data, 'base64'),
         );
       };
-      const entry = { n: step, ...(await walkStep({ page, chapter, hint, index, shoot })) };
+      const entry = { n: step, ...(await walkStep({ page, chapter, hint, index, shoot, brief })) };
       log.push(entry);
       save({});
       console.log(
@@ -443,7 +451,11 @@ const main = async () => {
   }
   save({ closing });
   const failed = log.filter((entry) => entry.problem !== undefined);
-  console.log(`walk ${tag}: ${log.length - failed.length} of ${log.length} steps ok`);
+  const fallbacks = log.filter((entry) => entry.usedFallback === true).map((entry) => entry.id);
+  const named = fallbacks.length === 0 ? '' : ` (${fallbacks.join(', ')})`;
+  console.log(
+    `walk ${tag}: ${log.length - failed.length} of ${log.length} steps ok, ${fallbacks.length} fallback presses${named}`,
+  );
   chrome.close();
   process.exit(failed.length === 0 ? 0 : 1);
 };

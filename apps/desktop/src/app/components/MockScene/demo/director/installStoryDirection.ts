@@ -6,7 +6,6 @@ import { createStoryAnswer } from './createStoryAnswer';
 import { demoRuns } from './demoRunRegistry';
 import type { DirectorStore } from './directorTypes';
 import { installDemoWorld } from './installDemoWorld';
-import { installPlanReview } from './installPlanReview';
 import { scheduleCues } from './scheduleCues';
 import { storyBriefCues } from './storyBriefCues';
 import { storyStartCues } from './storyStartCues';
@@ -61,7 +60,6 @@ export const installStoryDirection = ({ store }: Params): void => {
     if (session === null) {
       throw new Error('The story workspace is missing');
     }
-    installPlanReview({ store });
     const cancelStart = scheduleCues({
       store,
       now: () => nowIso({}),

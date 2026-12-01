@@ -1,14 +1,21 @@
-import { APPROVAL_PREFIX } from './approvalPrefix';
+import { keepToolDrawer } from '../../../../../store/slices/drawer/keepToolDrawer';
+import { canonicalLocation } from '../../../../../store/slices/navigation/canonicalLocation';
 import type { AppStore } from '../../../../../store/store';
 import { STORY_PLAN_ID, STORY_ROOT_ID, STORY_SESSION_ID } from '../../scenes/story/storyWorld';
+import { APPROVAL_PREFIX } from './approvalPrefix';
 import type { DirectorStore } from './directorTypes';
 
 type Params = {
   readonly store: DirectorStore;
 };
 
+const installed = new WeakSet<AppStore['navigate']>();
+
 export const installPlanReview = ({ store }: Params): void => {
   const navigate = store.getState().navigate;
+  if (installed.has(navigate)) {
+    return;
+  }
   const reviewNavigate = (({ to, mode, drawer }) => {
     const state = store.getState();
     const isLead =
@@ -18,6 +25,11 @@ export const installPlanReview = ({ store }: Params): void => {
       (event) => event.kind === 'user_text' && event.text.startsWith(APPROVAL_PREFIX),
     );
     if (!isLead || !hasPlan || isApproved || (drawer !== undefined && drawer !== null)) {
+      navigate({ to, mode, drawer });
+      return;
+    }
+    const { place } = canonicalLocation({ state, request: to });
+    if (keepToolDrawer({ state, place }) !== null) {
       navigate({ to, mode, drawer });
       return;
     }
@@ -31,5 +43,6 @@ export const installPlanReview = ({ store }: Params): void => {
       },
     });
   }) satisfies AppStore['navigate'];
+  installed.add(reviewNavigate);
   store.setState({ navigate: reviewNavigate });
 };

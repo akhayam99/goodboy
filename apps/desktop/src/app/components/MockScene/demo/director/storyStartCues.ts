@@ -170,7 +170,7 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
             [STORY_SESSION_ID]: [storyQuestionOf({ at })],
           },
         }));
-        showOverview({ store, from: STORY_PLANNER_ID });
+        showOverview({ store });
       },
     },
   ];
