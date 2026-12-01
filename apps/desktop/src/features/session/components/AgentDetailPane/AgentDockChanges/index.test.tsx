@@ -10,7 +10,7 @@ vi.mock('../../../../worktree/worktree', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   brandId,
   type Agent,
@@ -29,13 +29,18 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeStatuses/cache';
+import { branchPlace } from '../../../../../store/slices/navigation/place';
 import { AgentDockChanges } from './index';
 
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 const OWN_MOUNT = brandId<MountId>({ value: 'mount-payments-api' });
 const OTHER_MOUNT = brandId<MountId>({ value: 'mount-notify-relay' });
+const THIRD_MOUNT = brandId<MountId>({ value: 'mount-ledger-core' });
+const FOURTH_MOUNT = brandId<MountId>({ value: 'mount-northwind-web' });
 const OWN_PATH = '/work/payments-api';
 const OTHER_PATH = '/work/notify-relay';
+const THIRD_PATH = '/work/ledger-core';
+const FOURTH_PATH = '/work/northwind-web';
 
 const mountOf = (mountId: MountId, worktreePath: string, name: string): SessionProjectMount => ({
   mountId,
@@ -66,6 +71,22 @@ const dirty = (changed: number): WorktreeStatus => ({
 
 const clean = (): WorktreeStatus => dirty(0);
 
+const ahead = (commits: number): WorktreeStatus => ({
+  ...clean(),
+  mainDistance: { kind: 'known', ahead: commits, behind: 0 },
+});
+
+const conflicted = (): WorktreeStatus => ({
+  ...clean(),
+  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 2, changed: 2 },
+});
+
+type Target = {
+  readonly worktreePath: string;
+};
+
+const navigate = vi.fn();
+
 let useAppStore: StoryStore;
 let seedStatus: Awaited<ReturnType<typeof storySpies.worktreeStatus>>;
 
@@ -73,22 +94,30 @@ beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
+const seedMounts = (list: ReadonlyArray<SessionProjectMount>) =>
+  useAppStore.setState({ sessionProjectMounts: { [SESSION]: list } });
+
+const seedStatuses = (byPath: Readonly<Record<string, WorktreeStatus>>) =>
+  storySpies.worktreeStatus.mockImplementation(async (target: string | Target) =>
+    Object.assign(
+      {},
+      seedStatus,
+      byPath[typeof target === 'string' ? target : target.worktreePath] ?? clean(),
+    ),
+  );
+
 beforeEach(async () => {
   await resetStoryStore();
   resetWorktreeStatusCache();
-  useAppStore.setState({
-    sessionProjectMounts: {
-      [SESSION]: [
-        mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
-        mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
-      ],
-    },
-  });
+  seedMounts([
+    mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
+    mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
+  ]);
   seedStatus = await storySpies.worktreeStatus(OWN_PATH);
-  storySpies.worktreeStatus.mockImplementation(async (path: string) =>
-    Object.assign({}, seedStatus, path === OTHER_PATH ? dirty(7) : dirty(2)),
-  );
+  seedStatuses({ [OTHER_PATH]: dirty(7), [OWN_PATH]: dirty(2) });
   storySpies.worktreeStatus.mockClear();
+  navigate.mockClear();
+  useAppStore.setState({ navigate });
 });
 
 afterEach(() => {
@@ -99,40 +128,114 @@ afterEach(() => {
 const renderChanges = ({ agent }: { readonly agent: Agent }) =>
   render(<AgentDockChanges sessionId={SESSION} agent={agent} />);
 
+const aLead = (): Agent => anAgent({ sessionId: SESSION, kind: 'auto' });
+
 describe('AgentDockChanges', () => {
-  it('offers Review changes for the project the agent works in', async () => {
+  it('lists the branch an agent works in, with no button beside it', async () => {
     renderChanges({
       agent: anAgent({ sessionId: SESSION, kind: 'implementer', mountId: OWN_MOUNT }),
     });
 
-    await screen.findByText('2 files changed on ak/payments-api');
-    screen.getByRole('button', { name: 'Review changes' });
+    await screen.findByRole('button', { name: 'ak/payments-api, 2 files changed' });
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByText(/notify-relay/)).toBeNull();
+  });
+
+  it('lists every branch a Lead works on, one row per mount with changes', async () => {
+    seedMounts([
+      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
+      mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
+      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
+    ]);
+    seedStatuses({ [OWN_PATH]: ahead(10), [OTHER_PATH]: dirty(7), [THIRD_PATH]: dirty(1) });
+    renderChanges({ agent: aLead() });
+
+    await screen.findByRole('button', { name: 'ak/payments-api, 10 commits' });
+    screen.getByRole('button', { name: 'ak/notify-relay, 7 files changed' });
+    screen.getByRole('button', { name: 'ak/ledger-core, 1 file changed' });
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('does not list a branch with nothing on it', async () => {
+    seedStatuses({ [OWN_PATH]: ahead(3) });
+    renderChanges({ agent: aLead() });
+
+    await screen.findByRole('button', { name: 'ak/payments-api, 3 commits' });
+    expect(screen.queryByText('ak/notify-relay')).toBeNull();
+  });
+
+  it('shows three branches and +1 more, and the rest after pressing it', async () => {
+    seedMounts([
+      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
+      mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
+      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
+      mountOf(FOURTH_MOUNT, FOURTH_PATH, 'northwind-web'),
+    ]);
+    seedStatuses({
+      [OWN_PATH]: dirty(1),
+      [OTHER_PATH]: dirty(2),
+      [THIRD_PATH]: dirty(3),
+      [FOURTH_PATH]: dirty(4),
+    });
+    renderChanges({ agent: aLead() });
+
+    await screen.findByRole('button', { name: '+1 more' });
+    expect(screen.queryByText('ak/northwind-web')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+1 more' }));
+    screen.getByRole('button', { name: 'ak/northwind-web, 4 files changed' });
+    expect(screen.queryByRole('button', { name: '+1 more' })).toBeNull();
+  });
+
+  it('opens the changes of that branch when its row is pressed', async () => {
+    renderChanges({ agent: aLead() });
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'ak/notify-relay, 7 files changed' }),
+    );
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith({
+      to: branchPlace({ sessionId: SESSION, mountPath: OTHER_PATH, tab: 'files' }),
+    });
+  });
+
+  it('fills one Resolve conflicts, on the first branch that waits on the owner', async () => {
+    seedMounts([
+      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
+      mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
+      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
+    ]);
+    seedStatuses({ [OWN_PATH]: dirty(1), [OTHER_PATH]: conflicted(), [THIRD_PATH]: conflicted() });
+    renderChanges({ agent: aLead() });
+
+    await screen.findByRole('button', { name: 'ak/notify-relay, 2 conflicts' });
+    const actions = screen.getAllByRole('button', { name: 'Resolve conflicts' });
+    expect(actions).toHaveLength(2);
+    expect(actions.map((action) => action.getAttribute('data-variant'))).toEqual([
+      'primary',
+      'secondary',
+    ]);
   });
 
   it('offers nothing to an agent with no project, never another one first in the list', async () => {
     renderChanges({ agent: anAgent({ sessionId: SESSION, kind: 'implementer' }) });
 
     await waitFor(() => expect(storySpies.worktreeStatus).not.toHaveBeenCalled());
-    expect(screen.queryByRole('button', { name: 'Review changes' })).toBeNull();
-    expect(screen.queryByText(/files changed/)).toBeNull();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('offers nothing to an agent that only reads, even on a dirty project', async () => {
     renderChanges({ agent: anAgent({ sessionId: SESSION, kind: 'planner', mountId: OWN_MOUNT }) });
 
     await waitFor(() => expect(storySpies.worktreeStatus).not.toHaveBeenCalled());
-    expect(screen.queryByRole('button', { name: 'Review changes' })).toBeNull();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('offers nothing when the project has no change to review', async () => {
-    storySpies.worktreeStatus.mockImplementation(async () =>
-      Object.assign({}, seedStatus, clean()),
-    );
-    renderChanges({
-      agent: anAgent({ sessionId: SESSION, kind: 'implementer', mountId: OWN_MOUNT }),
-    });
+  it('offers nothing when no project has a change to review', async () => {
+    seedStatuses({});
+    renderChanges({ agent: aLead() });
 
     await waitFor(() => expect(storySpies.worktreeStatus).toHaveBeenCalled());
-    expect(screen.queryByRole('button', { name: 'Review changes' })).toBeNull();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });

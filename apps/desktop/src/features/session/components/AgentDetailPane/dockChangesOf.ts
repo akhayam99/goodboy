@@ -1,20 +1,28 @@
 import type { WorktreeStatus } from '@goodboy/types';
-import { changedCount, distanceAhead } from '../../../../shared/lib/gitStatus';
+import { changedCount, distanceAhead, unmergedCount } from '../../../../shared/lib/gitStatus';
 import { pluralize } from '../../../../shared/utils/pluralize';
 
 type Params = {
   readonly status: WorktreeStatus | undefined;
-  readonly branch: string;
 };
 
-export const dockChangesOf = ({ status, branch }: Params): string | null => {
+export type DockChanges = {
+  readonly sentence: string;
+  readonly isBlocked: boolean;
+};
+
+export const dockChangesOf = ({ status }: Params): DockChanges | null => {
   if (status === undefined) {
     return null;
   }
+  const unmerged = unmergedCount({ workingTree: status.workingTree }) ?? 0;
+  if (unmerged > 0) {
+    return { sentence: pluralize(unmerged, 'conflict'), isBlocked: true };
+  }
   const changed = changedCount({ workingTree: status.workingTree }) ?? 0;
   if (changed > 0) {
-    return `${pluralize(changed, 'file')} changed on ${branch}`;
+    return { sentence: `${pluralize(changed, 'file')} changed`, isBlocked: false };
   }
   const ahead = distanceAhead({ distance: status.mainDistance }) ?? 0;
-  return ahead > 0 ? `${pluralize(ahead, 'commit')} on ${branch}` : null;
+  return ahead > 0 ? { sentence: pluralize(ahead, 'commit'), isBlocked: false } : null;
 };

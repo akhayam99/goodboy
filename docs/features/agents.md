@@ -214,7 +214,9 @@ Everything that needs you sits in one block joined to the box you type in. The h
 - A failed turn keeps **Retry** in the dock and **Failed here** in the chat. The latter opens its explanation in Steps, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
 - The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
-- When a run ends with changes, the dock reads **2 files changed on hl/reinstall-deps** with **Review changes**. It says nothing when nothing changed.
+- When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
+- After three rows, **+2 more** shows the rest. A branch with nothing is not listed, and the dock says nothing when nothing changed.
+- A button shows only when a branch waits on you, as **Resolve conflicts** on a branch with conflicts.
 - A wait elsewhere in the session stays in the agents rail and in **Needs you** at the top, never in this dock.
 
 #### Writing while a permission waits
