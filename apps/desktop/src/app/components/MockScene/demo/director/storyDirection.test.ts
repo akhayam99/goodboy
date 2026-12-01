@@ -347,4 +347,17 @@ describe('answering the planner question', () => {
     );
     expect(sent).toBeDefined();
   });
+
+  it('opens the plan drawer when Review plan lands on the Lead after Start reseeded the session', async () => {
+    await answer();
+    vi.advanceTimersByTime(6500);
+    expect(store.getState().drawer).toBeNull();
+    store.getState().navigate({
+      to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID }),
+    });
+    expect(store.getState().drawer).toMatchObject({
+      kind: 'artifact-document',
+      sessionId: STORY_SESSION_ID,
+    });
+  });
 });

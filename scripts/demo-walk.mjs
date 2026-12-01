@@ -15,7 +15,7 @@ const SETTLE_WAIT_MS = 12_000;
 const ANCHOR_FALLBACK_MS = 3_000;
 const BRIEF_WAIT_MS = 20_000;
 const BRIEF_STEP = 'bring-start';
-const STORY_WORLD_MODULE = '/src/app/components/MockScene/scenes/story/storyWorld.ts';
+const STORY_CONTENT_MODULE = '/src/app/components/MockScene/scenes/story/storyContent.ts';
 const LOAD_ATTEMPTS = 4;
 const WALK_LIMIT_MS = 8 * 60 * 1000;
 
@@ -394,7 +394,7 @@ const main = async () => {
     throw new Error(`no demo chapters at ${base}; start the mock dev server first`);
   }
   const brief = await page.evaluate({
-    expression: `import('${STORY_WORLD_MODULE}').then((module) => module.STORY_BRIEF)`,
+    expression: `import('${STORY_CONTENT_MODULE}').then((module) => ['[' + module.STORY_ISSUE.identifier + '] ' + module.STORY_ISSUE.title, '', module.STORY_ISSUE.description].join('\\n'))`,
   });
   if (typeof brief !== 'string') {
     chrome.close();
