@@ -44,9 +44,9 @@ const keepLedgerMount = (): void => {
   });
 };
 
-const pressedKind = (name: string): Promise<void> =>
+const sayingKind = (words: string): Promise<void> =>
   waitFor(() => {
-    expect(screen.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(words);
   }, WAIT);
 
 export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
@@ -385,7 +385,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     open: () => openPalette(/^New workflow session$/),
     lands: both(
       () => heading('New session'),
-      () => pressedKind('The Lead plans it'),
+      () => sayingKind('Lead plans it'),
     ),
   },
   {
@@ -394,7 +394,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     open: () => openPalette(/^New agent session$/),
     lands: both(
       () => heading('New session'),
-      () => pressedKind('The Lead plans it'),
+      () => sayingKind('Lead plans it'),
     ),
   },
   {

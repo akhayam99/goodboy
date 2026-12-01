@@ -47,6 +47,39 @@ describe('StartSettingsRow', () => {
     expect(screen.queryByText('limit chip')).toBeNull();
   });
 
+  it('leads with who works, keeps only the shown settings and ends on the model', () => {
+    render(
+      <StartSettingsRow
+        items={ITEMS}
+        lead={[{ lead: '', value: 'Lead plans it' }]}
+        tail={[{ lead: '', value: 'Sonnet 5.5' }]}
+        shown={['asks', 'limit', 'where']}
+      />,
+    );
+
+    expect(line()).toBe(
+      'Lead plans it · Stops after the plan · Limit $8.00 · harbor-portal · Sonnet 5.5',
+    );
+  });
+
+  it('opens the plan above the controls and the model line below them', () => {
+    render(
+      <StartSettingsRow
+        items={ITEMS}
+        before={<span>plan row</span>}
+        after={<span>model line</span>}
+      />,
+    );
+
+    expect(screen.queryByText('plan row')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+
+    const panel = screen.getByText('plan row').parentElement;
+    const order = Array.from(panel?.children ?? []).map((child) => child.textContent ?? '');
+    expect(order[0]).toBe('plan row');
+    expect(order[order.length - 2]).toBe('model line');
+  });
+
   it('draws nothing when no setting applies', () => {
     render(<StartSettingsRow items={[]} />);
 

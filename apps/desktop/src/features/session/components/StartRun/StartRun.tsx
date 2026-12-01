@@ -44,6 +44,7 @@ type Props = {
   readonly blockedReason?: string | null;
   readonly minRows?: number;
   readonly isFromSources?: boolean;
+  readonly isQuiet?: boolean;
   readonly between?: (params: SlotParams) => ReactNode;
   readonly actions?: (params: SlotParams) => ReactNode;
   readonly onStarted?: () => void;
@@ -69,6 +70,7 @@ export const StartRun = ({
   blockedReason = null,
   minRows,
   isFromSources = false,
+  isQuiet = false,
   between,
   actions,
   onStarted,
@@ -186,6 +188,7 @@ export const StartRun = ({
         canDiscard={!isFromSources}
         isBranchLocked={isFromSources}
         isSectioned={isFromSources}
+        isQuiet={isQuiet}
         actions={actions === undefined ? null : actions(slot)}
       />
     </section>

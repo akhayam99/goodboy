@@ -45,7 +45,6 @@ import type { SessionDraftMount } from '../../../../../store/slices/sessionDraft
 import { askOnBranchOf } from '../../../startRun/askOnBranchOf';
 import { askWithFileOf } from '../../../startRun/askWithFileOf';
 import { draftStartOf } from '../../../startRun/draftStartOf';
-import { rememberLastStart } from '../../../startKind/rememberLastStart';
 import type { StartRunFile } from '../../../startRun/startRunFileOf';
 import type { StartRunSources } from '../../../startRun/startRunSources';
 
@@ -444,9 +443,6 @@ export const useStartRun = ({
               }),
             }),
           ));
-      if (sessionId === null) {
-        rememberLastStart({ workspaceId, last: 'auto' });
-      }
       onLaunched?.();
       if (claim.isCurrent()) {
         clearAsked({ asked });

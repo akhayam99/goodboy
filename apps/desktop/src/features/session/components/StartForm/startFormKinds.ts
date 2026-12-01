@@ -14,6 +14,13 @@ export const START_SENTENCE_ORDER: ReadonlyArray<StartSettingKey> = [
   'where',
 ];
 
+export const START_QUIET_SETTINGS: ReadonlyArray<StartSettingKey> = [
+  'asks',
+  'limit',
+  'guidance',
+  'where',
+];
+
 const START_KIND_SETTINGS = {
   lead: ['where', 'asks', 'edits', 'limit', 'replies', 'guidance'],
   preset: ['where', 'asks', 'edits', 'limit', 'replies', 'guidance'],

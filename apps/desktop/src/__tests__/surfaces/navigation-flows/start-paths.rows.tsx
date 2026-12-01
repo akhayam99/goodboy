@@ -178,18 +178,10 @@ const openFullRecord = async (): Promise<void> => {
 
 type StartOnParams = {
   readonly ctx: Ctx;
-  readonly lastStart?: string | null;
 };
 
-const openTasksAndStartOn = async ({ ctx, lastStart = null }: StartOnParams): Promise<void> => {
+const openTasksAndStartOn = async ({ ctx }: StartOnParams): Promise<void> => {
   installFakes(ctx);
-  if (lastStart !== null) {
-    const fallback = useAppStore.getState().loadSetting;
-    useAppStore.setState({
-      loadSetting: async (key) =>
-        key.startsWith('newSession.lastStart.') ? lastStart : fallback(key),
-    });
-  }
   clicks = 0;
   await clickButton('Tasks');
   await visible('listbox', 'Starred');
@@ -261,27 +253,30 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
       const draft = useAppStore.getState().sessionDrafts[workspaceId];
       expect(draft?.pickedIssues[0]?.identifier).toBe('HBL-415');
       expect(screen.getByRole('textbox', { name: 'Goal' })).toBeDefined();
-      screen.getByRole('tablist', { name: 'Plan' });
+      expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(
+        'Lead plans it',
+      );
       expect(startCalls.briefs).toHaveLength(0);
       expect(startCalls.sessions).toHaveLength(0);
       expect(screen.queryByRole('dialog', { name: 'Start a session' })).toBeNull();
     },
   },
   {
-    name: 'New session door: the Plan row and one settings row, with Where in the row and not under the task',
+    name: 'New session door: one settings line, with Plan and Where behind Change and not under the task',
     covers: ['navigate'],
-    open: (ctx) => openTasksAndStartOn({ ctx, lastStart: 'auto' }),
+    open: (ctx) => openTasksAndStartOn({ ctx }),
     lands: async () => {
       await screen.findByRole('list', { name: 'Picked issues' }, WAIT);
+      const group = screen.getByRole('group', { name: 'Run settings' });
+      expect(group.textContent).toContain('Lead plans it');
+      expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+      const task = within(screen.getByRole('region', { name: 'Goal' }));
+      expect(task.queryByRole('combobox', { name: 'Projects' })).toBeNull();
+      const settings = startSettingsRowOf({ group });
       expect(
         screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
       ).toBe('true');
       expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
-      const task = within(screen.getByRole('region', { name: 'Goal' }));
-      expect(task.queryByRole('combobox', { name: 'Projects' })).toBeNull();
-      const settings = startSettingsRowOf({
-        group: screen.getByRole('group', { name: 'Run settings' }),
-      });
       settings.getByRole('combobox', { name: 'Projects' });
       settings.getByRole('button', { name: /^Stops:/ });
       settings.getByRole('button', { name: /^Edits:/ });
@@ -289,10 +284,10 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'Start from the draft, on the kind started last, creates the session and the run, with no toast and three clicks',
+    name: 'Start from the draft creates the session and the Lead run, with no toast and three clicks',
     covers: ['navigate', 'toast:follow'],
     open: async (ctx) => {
-      await openTasksAndStartOn({ ctx, lastStart: 'orchestrated' });
+      await openTasksAndStartOn({ ctx });
       await screen.findByRole('list', { name: 'Picked issues' }, WAIT);
       counted(await screen.findByRole('button', { name: 'Start' }, WAIT));
       await settle(6);

@@ -9,6 +9,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { startSettingsRowOf } from '../../../../../__tests__/helpers/startSettingsRowOf';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -93,10 +94,12 @@ describe('the c10 New session scenes', () => {
     }
   });
 
-  it('c10-start-task puts HBL-412 above the task and opens the Plan row on the Lead', async () => {
+  it('c10-start-task puts HBL-412 above the task and keeps the Plan row on the Lead behind Change', async () => {
     await mount({ id: 'c10-start-task' });
 
     expect(screen.getByRole('list', { name: 'Picked issues' }).textContent).toContain('HBL-412');
+    expect(settingsLine()).toContain('Lead plans it');
+    startSettingsRowOf({ group: screen.getByRole('group', { name: 'Run settings' }) });
     expect(
       screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
     ).toBe('true');
