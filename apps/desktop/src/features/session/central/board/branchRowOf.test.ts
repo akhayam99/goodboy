@@ -241,7 +241,7 @@ describe('branchRowOf', () => {
     ).toMatchObject({ rung: 'permission', word: null, action: { kind: 'none' } });
   });
 
-  it('keeps Ready to merge and Open pull request on an approved pull request under Needs you', () => {
+  it('keeps Ready to merge and Open on an approved pull request under Needs you', () => {
     expect(
       rowFor({
         branch: branchOf({ checks: 'success', reviewDecision: 'approved' }),
@@ -251,7 +251,7 @@ describe('branchRowOf', () => {
     ).toMatchObject({
       rung: 'ready',
       word: { word: 'Approved' },
-      action: { kind: 'open', label: NAMES.openPullRequest },
+      action: { kind: 'open', label: NAMES.open },
     });
   });
 
@@ -314,17 +314,17 @@ describe('branchRowOf', () => {
     });
   });
 
-  it('rung 8: says Ready to merge with Open pull request, never a merge card', () => {
+  it('rung 8: says Ready to merge with Open, never a merge card', () => {
     expect(
       rowFor({ branch: branchOf({ checks: 'success' }), cards: ['push-branch'] }),
     ).toMatchObject({
       rung: 'ready',
       word: { word: 'Ready to merge', tone: 'success' },
-      action: { kind: 'open', label: NAMES.openPullRequest },
+      action: { kind: 'open', label: NAMES.open },
     });
   });
 
-  it('rung 9: says Not pushed with Push, No pull request with Open PR, Draft with Open pull request', () => {
+  it('rung 9: says Not pushed with Push, No pull request with Open PR, Draft with Open', () => {
     expect(
       rowFor({ branch: branchOf({ hasRequest: false }), cards: ['push-branch'] }),
     ).toMatchObject({
@@ -337,7 +337,7 @@ describe('branchRowOf', () => {
     ).toMatchObject({ word: { word: NAMES.noPullRequest }, action: { kind: 'card', index: 0 } });
     expect(rowFor({ branch: branchOf({ isDraft: true }) })).toMatchObject({
       word: { word: 'Draft' },
-      action: { kind: 'open', label: NAMES.openPullRequest, fact: 'draft' },
+      action: { kind: 'open', label: NAMES.open, fact: 'draft' },
     });
   });
 
@@ -401,7 +401,7 @@ describe('branchRowOf', () => {
     ]);
     const mergeRow = rows[7];
     const pushRow = rows[8];
-    expect(mergeRow?.row.action).toMatchObject({ kind: 'open', label: NAMES.openPullRequest });
+    expect(mergeRow?.row.action).toMatchObject({ kind: 'open', label: NAMES.open });
     expect(pushRow?.row.action).toEqual({ kind: 'card', index: 1 });
   });
 });

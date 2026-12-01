@@ -144,6 +144,7 @@ export const everySuggestionKind = ({
         worktreePath: '/tmp/web',
         ahead: 1,
         scribe: null,
+        scribeError: null,
         targets: [],
       },
     },

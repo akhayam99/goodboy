@@ -467,7 +467,9 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
     const failureKey = [...failures.keys()].find(
       (key) => key === suggestion.id || key.startsWith(`${suggestion.id}:choice:`),
     );
-    const failure = failureKey === undefined ? null : (failures.get(failureKey) ?? null);
+    const storedFailure = suggestion.kind === 'open-pr' ? suggestion.payload.scribeError : null;
+    const failure =
+      failureKey === undefined ? storedFailure : (failures.get(failureKey) ?? storedFailure);
     const visibleLabel = primary?.shortLabel ?? primary?.label ?? '';
     const retryTitle = primary?.label ?? '';
     const agentKind = primary?.agentKind ?? null;

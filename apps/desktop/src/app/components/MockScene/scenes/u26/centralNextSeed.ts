@@ -87,6 +87,7 @@ const OPEN_PR: SessionSuggestion = {
     worktreePath: '/mock/payments-api',
     ahead: 3,
     scribe: null,
+    scribeError: null,
     targets: [],
   },
 };

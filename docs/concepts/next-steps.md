@@ -207,12 +207,19 @@ diverged from origin` with `Review history` instead of a push when origin
   branch name, skips a branch put away with **Not now**, and lists every branch
   without a pull request in **⋯** once there are two.
 - Next ships a branch in two steps and no more: **Push**, then **Open pull
-  request**. The pull request card appears only once the branch is pushed
-  (`deriveNextSteps` skips a mount that still has a push to offer). It asks
-  Scribe for the text and opens the pull request ready for review, never as a
-  draft, so there is no mark-ready step (`openPrActions`). **Edit text** opens the
-  branch's pull request tab, where the Scribe text is editable. While Scribe
-  writes, the card shows **Stop**, which stops that writing and keeps nothing.
+  request**. The pull request card appears only for a branch known to be
+  pushed: its push state is in sync or behind origin, so a dirty tree, an
+  unloaded status, a check fix still on the local branch and a folder that is
+  gone offer none (`deriveNextSteps`). It asks Scribe for the text and opens the
+  pull request ready for review, never as a draft, so there is no mark-ready
+  step (`openPrActions`). **Edit text** opens the branch's pull request tab,
+  where the Scribe text is editable. While Scribe writes, the card shows
+  **Stop**, which stops that writing and keeps nothing; a stop during the start
+  of the agent also stops that agent and sends it nothing (`requestScribe`). A
+  failed text or a failed create keeps the card, shows the reason on its failure
+  line and relabels the button **Retry**, which asks Scribe again
+  (`scribeRequestOf`). Push and the pull request create have no Stop yet:
+  `git_push` and `gh_run` cannot be cancelled.
 - Merging is not a Next step. It happens on the pull request page, when the
   user chooses, and no kind merges by itself. Once the pull request is merged,
   **Remove the worktree** and **Archive this session** stay optional

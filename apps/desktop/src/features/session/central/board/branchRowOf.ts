@@ -107,7 +107,7 @@ const CARD_KINDS_OF_STATE: Readonly<Partial<Record<BranchState, ReadonlyArray<st
 const OPEN_LABEL_OF_STATE: Readonly<Partial<Record<BranchState, string>>> = {
   'checks-failing': 'Open check',
   'changes-requested': 'Open comments',
-  draft: NAMES.openPullRequest,
+  draft: NAMES.open,
 };
 
 const NONE: BranchRowAction = { kind: 'none' };
@@ -244,7 +244,7 @@ const entryResultOf = ({ ...params }: RungParams): RungResult => {
     return {
       rung,
       word: story,
-      action: { kind: 'open', label: NAMES.openPullRequest, fact: state },
+      action: { kind: 'open', label: NAMES.open, fact: state },
     };
   }
   if (rung === 'your-move') {

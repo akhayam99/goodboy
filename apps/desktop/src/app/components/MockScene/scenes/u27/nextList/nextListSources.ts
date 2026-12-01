@@ -304,6 +304,7 @@ const SUGGESTIONS: ReadonlyArray<SessionSuggestion> = [
       worktreePath: pricing.worktreePath,
       ahead: 5,
       scribe: null,
+      scribeError: null,
       targets: [],
     },
   },

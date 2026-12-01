@@ -142,7 +142,7 @@ Know the moves that unblock the task, such as answering a question, fixing a fai
 
 #### Ship a branch
 
-A finished branch has two moves in **Next**: **Push**, then **Open pull request**. The pull request opens ready for review with the text Scribe writes. **Edit text** opens the branch's pull request tab to change it first, and **Stop** ends the writing while Scribe is at it. Next never merges. You merge on the pull request page when you choose. After the merge, removing the worktree and archiving the session are optional suggestions that run only when you click them.
+A finished branch has two moves in **Next**: **Push**, then **Open pull request**. The pull request opens ready for review with the text Scribe writes. **Edit text** opens the branch's pull request tab to change it first, and **Stop** ends the writing while Scribe is at it. If the text or the pull request fails, the card says why and **Retry** tries again. The pull request card shows only for a branch that is already pushed. Next never merges. You merge on the pull request page when you choose. After the merge, removing the worktree and archiving the session are optional suggestions that run only when you click them.
 
 #### Dismiss a move
 

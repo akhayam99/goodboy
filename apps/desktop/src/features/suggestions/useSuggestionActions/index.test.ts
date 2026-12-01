@@ -17,7 +17,12 @@ import type {
 } from '@goodboy/types';
 import type { RunPlanResult } from '../../../store/slices/plans/types';
 import type { BranchPushResult } from '../../../store/slices/github/branchPushResult';
-import { SUGGESTION_KINDS, type SessionSuggestion, type SuggestionKind } from '../types';
+import {
+  SUGGESTION_KINDS,
+  type ScribeRequestState,
+  type SessionSuggestion,
+  type SuggestionKind,
+} from '../types';
 import { brandId, type PrSeriesId } from '@goodboy/types';
 import { aSession, anAgent } from '@goodboy/types/testing';
 import { aTrackerMove } from '../../../store/slices/tracker-moves/testing/aTrackerMove';
@@ -882,7 +887,7 @@ describe('useSuggestionActions', () => {
     const openPrSuggestion = ({
       scribe,
     }: {
-      readonly scribe?: 'writing' | 'ready' | 'creating' | null;
+      readonly scribe?: ScribeRequestState | null;
     }): SessionSuggestion => ({
       ...suggestionBase,
       id: 'open-pr:mount-web',
@@ -896,6 +901,7 @@ describe('useSuggestionActions', () => {
         worktreePath: '/tmp/web',
         ahead: 7,
         scribe: scribe ?? null,
+        scribeError: null,
         targets: [],
       },
     });
@@ -947,6 +953,37 @@ describe('useSuggestionActions', () => {
       await actions.stop?.run();
 
       expect(spies.stopScribe).toHaveBeenCalledWith({ key: `pr:${WEB_MOUNT_ID}` });
+    });
+
+    it('asks Scribe again on Retry after a failed try, never opening with text it does not have', async () => {
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'failed' }) });
+
+      expect(actions.primary?.label).toBe('Open pull request');
+      await actions.primary?.run();
+
+      expect(spies.requestScribe).toHaveBeenCalledTimes(1);
+      expect(spies.openScribePullRequest).not.toHaveBeenCalled();
+    });
+
+    it('lets a Scribe request that fails to start reach the failure line', async () => {
+      spies.requestScribe.mockRejectedValueOnce(new Error('No provider is connected.'));
+      const actions = actionsFor({ suggestion: openPrSuggestion({}) });
+
+      await expect(actions.primary?.run()).rejects.toThrow('No provider is connected.');
+    });
+
+    it('lets a failed open of the ready text reach the failure line', async () => {
+      spies.openScribePullRequest.mockRejectedValueOnce(new Error('The push was rejected.'));
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'ready' }) });
+
+      await expect(actions.primary?.run()).rejects.toThrow('The push was rejected.');
+    });
+
+    it('lets a stop that fails reach the failure line', async () => {
+      spies.stopScribe.mockRejectedValueOnce(new Error('The agent would not stop.'));
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'writing' }) });
+
+      await expect(actions.stop?.run()).rejects.toThrow('The agent would not stop.');
     });
 
     it('has no button and no Stop once the pull request is being opened', () => {

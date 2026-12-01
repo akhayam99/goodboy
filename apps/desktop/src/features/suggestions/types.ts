@@ -57,7 +57,7 @@ export type FixChecksProgress = {
   readonly outcome: CheckOutcome | null;
 };
 
-export type ScribeRequestState = 'writing' | 'ready' | 'creating';
+export type ScribeRequestState = 'writing' | 'ready' | 'creating' | 'failed';
 
 export type SuggestionQuestion = {
   readonly id: OpenQuestionId;
@@ -182,6 +182,7 @@ export type OpenPrTarget = {
   readonly worktreePath: string;
   readonly ahead: number;
   readonly scribe: ScribeRequestState | null;
+  readonly scribeError: string | null;
 };
 
 export type SessionSuggestion =

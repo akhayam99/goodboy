@@ -237,6 +237,48 @@ describe('scribe slice', () => {
     expect(built.read().createPrForSession).not.toHaveBeenCalled();
   });
 
+  it('sends nothing and links no agent when the person stops while the agent is still starting', async () => {
+    const built = harness({ prBody: '', hasPr: false });
+    let release: (agentId: AgentId) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent).mockImplementationOnce(
+      () =>
+        new Promise<AgentId>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const requesting = built.slice.requestScribe({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      task: { kind: 'pr', closedPrNumber: null, references: [], isDraft: false, base: null },
+    });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    expect(built.read().scribeWork[PR_KEY]).toBeUndefined();
+    release(AGENT_ID);
+    await requesting;
+
+    expect(built.read().sendTurn).not.toHaveBeenCalled();
+    expect(built.read().scribeAgents[AGENT_ID]).toBeUndefined();
+    expect(built.read().scribeWork[PR_KEY]).toBeUndefined();
+  });
+
+  it('keeps the job as failed with the reason when the first turn cannot be sent', async () => {
+    const built = harness({ prBody: '', hasPr: false });
+    vi.mocked(built.read().sendTurn).mockRejectedValueOnce(new Error('The provider refused.'));
+
+    await built.slice.requestScribe({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      task: { kind: 'pr', closedPrNumber: null, references: [], isDraft: false, base: null },
+    });
+    await vi.waitFor(() => {
+      expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+        status: 'failed',
+        error: 'The provider refused.',
+      });
+    });
+  });
+
   it('keeps the job with a note when the agent cannot be confirmed stopped, then clears it on a retry', async () => {
     const built = harness({ prBody: '', hasPr: false });
     await built.slice.requestScribe({

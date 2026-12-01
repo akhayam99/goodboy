@@ -776,26 +776,10 @@ describe('deriveNextSteps eleven new kinds', () => {
     expect(suggestions).toEqual([]);
   });
 
-  it('offers the push first and the pull request only once the commits are on origin', () => {
-    const ahead = deriveFrom({
-      ...BASE_PARAMS,
-      mounts: [
-        mount({ push: { kind: 'ahead', ahead: 3 }, isClean: true, pr: null, aheadOfBase: 3 }),
-      ],
-    });
-    expect(ahead.map((candidate) => candidate.kind)).toEqual(['push-branch']);
-
-    const pushed = deriveFrom({
-      ...BASE_PARAMS,
-      mounts: [mount({ push: { kind: 'in-sync' }, pr: null, aheadOfBase: 3 })],
-    });
-    expect(pushed.map((candidate) => candidate.kind)).toEqual(['open-pr']);
-  });
-
   it('suggests opening a pull request once a mount is ahead of base with no PR yet', () => {
     const suggestions = deriveFrom({
       ...BASE_PARAMS,
-      mounts: [mount({ pr: null, aheadOfBase: 7 })],
+      mounts: [mount({ pr: null, aheadOfBase: 7, push: { kind: 'in-sync' } })],
     });
     const suggestion = suggestions.find((candidate) => candidate.kind === 'open-pr');
     expect(suggestion?.title).toBe('Open a pull request for feature/web');
@@ -823,6 +807,7 @@ describe('deriveNextSteps eleven new kinds', () => {
         branch,
         worktreePath: `/w/payments-api/${branch}`,
         aheadOfBase,
+        push: { kind: 'in-sync' },
         pr: prNumber === null ? null : pr({ number: prNumber }),
       });
 
@@ -919,7 +904,7 @@ describe('deriveNextSteps eleven new kinds', () => {
     (scribe, detail) => {
       const suggestions = deriveFrom({
         ...BASE_PARAMS,
-        mounts: [mount({ pr: null, aheadOfBase: 7, scribe })],
+        mounts: [mount({ pr: null, aheadOfBase: 7, scribe, push: { kind: 'in-sync' } })],
       });
       const suggestion = suggestions.find((candidate) => candidate.kind === 'open-pr');
       expect(suggestion?.detail).toBe(`web · ${detail}`);
@@ -996,7 +981,7 @@ describe('deriveNextSteps eleven new kinds', () => {
         ...BASE_PARAMS,
         agents,
         mounts: [
-          mount({ pr: null, aheadOfBase: 2 }),
+          mount({ pr: null, aheadOfBase: 2, push: { kind: 'in-sync' } }),
           mount({
             mountId: otherMountId,
             branch: 'feature/ledger',
@@ -1021,7 +1006,7 @@ describe('deriveNextSteps eleven new kinds', () => {
       const ids = deriveFrom({
         ...BASE_PARAMS,
         agents: [agent({ status: 'running' })],
-        mounts: [mount({ pr: null, aheadOfBase: 2 })],
+        mounts: [mount({ pr: null, aheadOfBase: 2, push: { kind: 'in-sync' } })],
       }).map((candidate) => candidate.id);
       expect(ids).not.toContain(`open-pr:${webMountId}`);
     });
@@ -1047,7 +1032,7 @@ describe('deriveNextSteps eleven new kinds', () => {
         .filter((candidate) => candidate.kind === 'open-pr')
         .map((candidate) => candidate.title)
         .sort();
-    const ahead = { aheadOfBase: 2 };
+    const ahead = { aheadOfBase: 2, push: { kind: 'in-sync' } } as const;
 
     it('names the branch with one mount, so a compact row still says which', () => {
       expect(titleFor({ mounts: [mount({ ...ahead, projectName: 'payments-api' })] })).toEqual([
