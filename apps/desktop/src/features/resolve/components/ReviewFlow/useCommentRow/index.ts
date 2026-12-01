@@ -59,12 +59,21 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
   const isApplying = pending.pendingKeys.has(applyKey);
   const isDiscarding = pending.pendingKeys.has(discardKey);
   const attempt = entry.row.attempt;
+  const isNotApplied = useMemo(
+    () =>
+      candidates.some(
+        (item) =>
+          item.isNotApplied === true && item.items.some((member) => member.queueItemId === itemId),
+      ),
+    [candidates, itemId],
+  );
   const result = commentRowResultOf({
     state: entry.state,
     resolveWord: entry.resolveWord,
     fix: entry.fix,
     isStopped: causeOfAttempt({ attempt }) === 'stopped',
     isPushing: entry.row.thread.stage === 'publishing',
+    isNotApplied,
   });
   const fix = (): void =>
     void pending.run({

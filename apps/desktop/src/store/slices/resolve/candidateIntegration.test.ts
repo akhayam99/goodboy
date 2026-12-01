@@ -12,6 +12,8 @@ import {
   listResolveCandidates,
   listResolveQueueItems,
   listResolveThreads,
+  setResolveCandidateState,
+  setResolveThreadCommitShas,
   upsertResolveThread,
   type Database,
 } from '@goodboy/db';
@@ -26,7 +28,11 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { acceptResolveQueueItem } from './acceptResolveQueueItem';
-import { integrateWorktreeCandidate } from '../../../features/worktree/worktree';
+import {
+  integrateWorktreeCandidate,
+  worktreeIsAncestor,
+} from '../../../features/worktree/worktree';
+import { isFixNotApplied } from './landing/fixNotApplied';
 import { LANE_REBUILD_HINT } from '../../../features/resolve/laneCopy';
 import { createResolveSlice } from './index';
 import { loadResolveCandidatesInto } from './loadResolveCandidatesInto';
@@ -143,11 +149,13 @@ vi.mock('../../../features/worktree/worktree', () => {
         candidateId,
         candidateSha,
         expectedHead,
+        shouldRebase = false,
       }: {
         readonly worktreePath: string;
         readonly candidateId: string;
         readonly candidateSha: string;
         readonly expectedHead: string;
+        readonly shouldRebase?: boolean;
       }) => {
         const expected = git(worktreePath, ['rev-parse', expectedHead]);
         const candidate = git(worktreePath, ['rev-parse', candidateSha]);
@@ -162,13 +170,13 @@ vi.mock('../../../features/worktree/worktree', () => {
             throw new Error('the integration journal holds a different commit for this candidate');
           }
           if (isAncestor(worktreePath, landed, actual)) {
-            return landed;
+            return { sha: landed, landing: 'commits' as const };
           }
         }
         if (!isAncestor(worktreePath, expected, candidate)) {
           throw new Error('the candidate is not based on the expected branch head');
         }
-        if (!isAncestor(worktreePath, expected, actual)) {
+        if (!shouldRebase && !isAncestor(worktreePath, expected, actual)) {
           throw new Error(`the branch moved: expected head ${expected}, found ${actual}`);
         }
         if (git(worktreePath, ['status', '--porcelain', '--untracked-files=no']) !== '') {
@@ -181,7 +189,7 @@ vi.mock('../../../features/worktree/worktree', () => {
           writeFileSync(journal, `${candidate}\n`);
           git(worktreePath, ['update-ref', 'HEAD', candidate, expected]);
           git(worktreePath, ['reset', '--hard', '--quiet', candidate]);
-          return candidate;
+          return { sha: candidate, landing: 'commits' as const };
         }
         const pending = git(worktreePath, ['cherry', actual, candidate, expected])
           .split('\n')
@@ -194,7 +202,7 @@ vi.mock('../../../features/worktree/worktree', () => {
             .at(-1);
           if (landed !== undefined) {
             writeFileSync(journal, `${candidate}\n${landed}\n`);
-            return landed;
+            return { sha: landed, landing: 'commits' as const };
           }
         }
         try {
@@ -210,7 +218,7 @@ vi.mock('../../../features/worktree/worktree', () => {
         }
         const integrated = git(worktreePath, ['rev-parse', 'HEAD']);
         writeFileSync(journal, `${candidate}\n${integrated}\n`);
-        return integrated;
+        return { sha: integrated, landing: 'commits' as const };
       },
     ),
     acquireWorktreeWriter: vi.fn(
@@ -1036,7 +1044,7 @@ describe('resolve candidates keep the branch tip approved', () => {
     await expectNoAncestryLeak();
   });
 
-  it('treats a branch rewritten under the fix as a conflict and tells the comment to fix it again', async () => {
+  it('lands a fix on a branch rewritten under it by picking it onto the new head', async () => {
     const live = makeHarness();
     const itemA = await seedItem({ threadId: 'thread-a' });
     await startAttempt({ harness: live, attemptId: 'attempt-1', createdAt: 10 });
@@ -1048,61 +1056,29 @@ describe('resolve candidates keep the branch tip approved', () => {
     });
     git(worktreePath, ['commit', '--amend', '--no-verify', '-m', 'base rewritten']);
     const rewritten = git(worktreePath, ['rev-parse', 'HEAD']);
-
-    await expect(
-      live.actions.acceptResolveQueueItem({
-        sessionId: SESSION_ID,
-        itemId: itemA,
-        revision: 0,
-        reply: 'Reply for thread-a',
-      }),
-    ).rejects.toThrow('The branch moved under this fix');
-
-    expect(git(worktreePath, ['rev-parse', 'HEAD'])).toBe(rewritten);
-    const [thread] = await listResolveThreads({ db, sessionId: SESSION_ID });
-    expect(thread?.state).toBe('failed');
-    const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
-    expect(candidate?.state).toBe('stale');
-    const attempts = await listResolveAttempts({ db, sessionId: SESSION_ID });
-    expect(attempts.find((attempt) => attempt.id === 'attempt-1')?.failureCause).toBe(
-      'accept_conflict',
-    );
-  });
-
-  it('rolls a fix back at accept when the branch moved under it and tells the comment to fix it again', async () => {
-    const live = makeHarness();
-    const itemA = await seedItem({ threadId: 'thread-a' });
-    await startAttempt({ harness: live, attemptId: 'attempt-1', createdAt: 10 });
-    agentWrites({ files: [['a.txt', 'a\n']], message: 'fix a' });
-    await live.actions.captureResolveCandidate({
+    const [proposed] = await listResolveCandidates({ db, sessionId: SESSION_ID });
+    await setResolveThreadCommitShas({
+      db,
       sessionId: SESSION_ID,
-      attemptId: 'attempt-1',
-      threadIds: ['thread-a'],
+      threadId: 'thread-a',
+      commitShas: [proposed?.candidateSha ?? ''],
     });
+
+    await live.actions.acceptResolveQueueItem({
+      sessionId: SESSION_ID,
+      itemId: itemA,
+      revision: 0,
+      reply: 'Reply for thread-a',
+    });
+
+    expect(git(worktreePath, ['rev-parse', 'HEAD~1'])).toBe(rewritten);
     const head = git(worktreePath, ['rev-parse', 'HEAD']);
-    vi.mocked(integrateWorktreeCandidate).mockRejectedValueOnce({
-      kind: 'git',
-      message: 'git failed: the fix no longer applies on the branch',
-    });
-
-    await expect(
-      live.actions.acceptResolveQueueItem({
-        sessionId: SESSION_ID,
-        itemId: itemA,
-        revision: 0,
-        reply: 'Reply for thread-a',
-      }),
-    ).rejects.toThrow('The branch moved under this fix');
-
-    expect(git(worktreePath, ['rev-parse', 'HEAD'])).toBe(head);
-    const [thread] = await listResolveThreads({ db, sessionId: SESSION_ID });
-    expect(thread?.state).toBe('failed');
-    const attempts = await listResolveAttempts({ db, sessionId: SESSION_ID });
-    expect(attempts.find((attempt) => attempt.id === 'attempt-1')?.failureCause).toBe(
-      'accept_conflict',
-    );
     const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
-    expect(candidate?.state).toBe('stale');
+    expect(candidate?.state).toBe('integrated');
+    expect(candidate?.integratedSha).toBe(head);
+    expect(isAncestor(worktreePath, candidate?.integratedSha ?? '', 'HEAD')).toBe(true);
+    const [item] = await listResolveQueueItems({ db, sessionId: SESSION_ID });
+    expect(item?.thread.commitShas?.at(-1)).toBe(head);
   });
 
   it('recovers from a crash between the git operation and the database write', async () => {
@@ -1546,16 +1522,24 @@ describe('a lane keeps one chain of fixes on a branch', () => {
   it('rebuilds the fixes after a conflict, and records the cause on the run that made the split fix', async () => {
     const live = makeHarness();
     await seedChain({ live, ids: ['thread-a', 'thread-b', 'thread-c'] });
-    git(worktreePath, ['commit', '--amend', '--no-verify', '-m', 'base rewritten']);
-
-    await expect(
+    const conflict = {
+      kind: 'git',
+      message: 'git failed: the fix no longer applies on the branch',
+    };
+    vi.mocked(integrateWorktreeCandidate)
+      .mockRejectedValueOnce(conflict)
+      .mockRejectedValueOnce(conflict);
+    const acceptB = async () =>
       live.actions.acceptResolveQueueItem({
         sessionId: SESSION_ID,
         itemId: 'item-thread-b',
         revision: await revisionOfItem({ itemId: 'item-thread-b' }),
         reply: 'Reply for thread-b',
-      }),
-    ).rejects.toThrow('The branch moved under this fix');
+      });
+    await expect(acceptB()).rejects.toThrow("couldn't apply it");
+    expect(h.startBatch).not.toHaveBeenCalled();
+
+    await expect(acceptB()).rejects.toThrow('The branch moved under this fix');
 
     expect(await readyCandidateIds()).toEqual([]);
     expect(h.startBatch).toHaveBeenCalledTimes(1);

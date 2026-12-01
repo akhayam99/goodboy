@@ -50,6 +50,11 @@ type ShaParams = {
 
 export const fixedInLine = ({ sha }: ShaParams): string => `Fixed in ${sha}`;
 
+export const APPLIED_IN_TREE_DETAIL = 'Applied to your working tree, not committed yet';
+
+export const NOT_APPLIED_DETAIL =
+  "I made this fix but couldn't apply it because the branch moved. Apply again tries it on the branch as it is now";
+
 type SummaryParams = {
   readonly fixes: number;
   readonly questions: number;

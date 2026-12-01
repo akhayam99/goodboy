@@ -4,6 +4,7 @@ import {
   listResolveCheckRuns,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { isFixNotApplied } from './landing/fixNotApplied';
 import type { ResolveCandidateWithItems } from './state';
 import type { CurrentParams, SessionParams, SetFn } from './types';
 
@@ -17,10 +18,15 @@ export const loadResolveCandidatesInto = async ({
   const db = tauriDatabase;
   const candidates = await listResolveCandidates({ db, sessionId });
   const withItems: ReadonlyArray<ResolveCandidateWithItems> = await Promise.all(
-    candidates.map(async (candidate) => ({
-      candidate,
-      items: await listResolveCandidateItems({ db, candidateId: candidate.id }),
-    })),
+    candidates.map(async (candidate) => {
+      const isNotApplied =
+        candidate.state === 'ready' && (await isFixNotApplied({ candidateId: candidate.id }));
+      return {
+        candidate,
+        items: await listResolveCandidateItems({ db, candidateId: candidate.id }),
+        ...(isNotApplied && { isNotApplied }),
+      };
+    }),
   );
   const checkRuns = await listResolveCheckRuns({ db, sessionId });
   if (!isCurrent()) {

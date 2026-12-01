@@ -407,6 +407,7 @@ pub(super) struct OwnerTreeIntegration<'a> {
     pub(super) expected: &'a str,
     pub(super) candidate: &'a str,
     pub(super) target: &'a BranchTarget,
+    pub(super) should_rebase: bool,
 }
 
 fn fixes_of(plan: &OwnerTreeIntegration<'_>) -> Result<Vec<String>, WorktreeError> {
@@ -506,7 +507,7 @@ pub(super) fn integrate_onto_owner_tree(
         ));
     }
     let actual = plan.target.head.as_str();
-    if !is_ancestor(plan.path, plan.expected, actual) {
+    if !plan.should_rebase && !is_ancestor(plan.path, plan.expected, actual) {
         return Err(git_failure(format!(
             "the branch moved: expected head {}, found {}",
             short_of(plan.expected),
@@ -543,7 +544,17 @@ pub(super) fn integrate_onto_owner_tree(
     if land(&plan, &owner, &entry).is_err() {
         return settle_failed_landing(&plan, &entry);
     }
+    ensure_landed(&plan, &entry)?;
     finish(&plan, entry)
+}
+
+fn ensure_landed(plan: &OwnerTreeIntegration<'_>, entry: &Journal) -> Result<(), WorktreeError> {
+    let paths = paths_between(plan.path, &entry.pre, &entry.post)?;
+    let (_, current) = owner_tree_now(plan.path, &plan.target.head, &paths)?;
+    if landing_of(plan.path, &current, entry, &paths)? != Landing::Done {
+        return Err(git_failure(PARTLY_LANDED));
+    }
+    Ok(())
 }
 
 fn settle_failed_landing(

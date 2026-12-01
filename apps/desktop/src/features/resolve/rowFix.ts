@@ -9,6 +9,7 @@ export type RowFix =
       readonly sha: string;
       readonly commit: string;
       readonly isReview: boolean;
+      readonly isInWorkingTree?: boolean;
     }
   | { readonly kind: 'failed'; readonly sentence: string };
 
@@ -49,7 +50,16 @@ export const rowFixOf = ({ state, row, projection }: Params): RowFix | null => {
     commitShas: row.thread.commitShas,
     integratedSha: row.item.integratedSha,
   });
-  return sha === null
-    ? null
-    : { kind: 'fixed', sha: shortShaOf({ sha }), commit: sha, isReview: REVIEW_STATES.has(state) };
+  if (sha === null) {
+    return null;
+  }
+  const isReview = REVIEW_STATES.has(state);
+  const isInWorkingTree = !isReview && row.thread.originKind === 'diff_comment';
+  return {
+    kind: 'fixed',
+    sha: shortShaOf({ sha }),
+    commit: sha,
+    isReview,
+    ...(isInWorkingTree && { isInWorkingTree }),
+  };
 };

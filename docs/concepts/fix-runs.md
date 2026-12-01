@@ -23,9 +23,14 @@ that rewrote an earlier fix as `· replaces 4f21c8b`.
   Apply or Push in Edit commits.
 
 Approving a fix fast-forwards the branch to it. When the branch moved on since
-the fix started, the fix is cherry-picked onto the new head and that commit
-becomes the sha on the branch. If it no longer applies, the pick is aborted and
-the branch stays as it was.
+the fix started, the fix is cherry-picked onto the new head, also when the
+branch was rewritten, and that commit becomes the sha on the branch. A thread
+is marked fixed only after that commit is reachable from the branch head. If
+the fix no longer applies, the pick is aborted and the branch stays as it was.
+The thread stays open, the fix stays ready, and the row says in the first
+person that the fix could not be applied because the branch moved, with one
+**Apply again**. Apply again picks it onto the current head; when it still
+conflicts, the fix goes stale and the lane starts a run on the current head.
 
 - An approval interrupted after the pick landed finds the same change on the
   next try and records that commit instead of picking it twice.

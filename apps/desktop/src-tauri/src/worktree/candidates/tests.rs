@@ -5,7 +5,8 @@ use super::{
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::git;
 use crate::worktree::types::{
-    IntegrateCandidateArgs, QuarantineCandidateArgs, SplitCandidatePick, SplitCandidatesArgs,
+    IntegrateCandidateArgs, IntegratedCandidate, IntegrationLanding, QuarantineCandidateArgs,
+    SplitCandidatePick, SplitCandidatesArgs,
 };
 use std::path::{Path, PathBuf};
 
@@ -79,13 +80,23 @@ fn integrate(
     candidate: &str,
     expected: &str,
 ) -> Result<String, WorktreeError> {
+    integrate_with(root, id, candidate, expected, false).map(|done| done.sha)
+}
+
+fn integrate_with(
+    root: &Path,
+    id: &str,
+    candidate: &str,
+    expected: &str,
+    should_rebase: bool,
+) -> Result<IntegratedCandidate, WorktreeError> {
     worktree_integrate_candidate_blocking(IntegrateCandidateArgs {
         worktree_path: root.to_string_lossy().into_owned(),
         candidate_id: id.to_string(),
         candidate_sha: candidate.to_string(),
         expected_head: expected.to_string(),
+        should_rebase,
     })
-    .map(|done| done.sha)
 }
 
 #[test]
@@ -447,6 +458,78 @@ fn integration_refuses_when_the_branch_was_rewritten_under_the_candidate() {
 
     assert!(outcome.is_err(), "{outcome:?}");
     assert_eq!(head(&root), rewritten, "the branch was moved anyway");
+}
+
+#[test]
+fn a_fix_reported_as_landed_on_commits_is_always_reachable_from_the_branch() {
+    let root = init_repo("candidate-landing-reachable");
+    let base = commit(&root, "base.txt", "base", "base");
+    commit(&root, "fix.txt", "fix", "fix");
+    let still = quarantine(&root, "cand-still", &base).unwrap();
+    let forward = integrate_with(&root, "cand-still", &still, &base, false).unwrap();
+    assert_eq!(forward.landing, IntegrationLanding::Commits);
+    assert!(crate::worktree::git::is_ancestor(
+        &root,
+        &forward.sha,
+        "HEAD"
+    ));
+
+    let moved_base = head(&root);
+    commit(&root, "second.txt", "second", "second fix");
+    let moved = quarantine(&root, "cand-moved", &moved_base).unwrap();
+    commit(&root, "other.txt", "other", "external");
+    let picked = integrate_with(&root, "cand-moved", &moved, &moved_base, false).unwrap();
+    assert_eq!(picked.landing, IntegrationLanding::Commits);
+    assert_ne!(picked.sha, moved, "the unreachable candidate was named");
+    assert!(crate::worktree::git::is_ancestor(
+        &root,
+        &picked.sha,
+        "HEAD"
+    ));
+}
+
+#[test]
+fn a_branch_rewritten_under_the_fix_takes_it_again_when_asked_to_rebase() {
+    let root = init_repo("candidate-rebase-clean");
+    let base = commit(&root, "base.txt", "base", "base");
+    commit(&root, "fix.txt", "fix", "fix");
+    let candidate = quarantine(&root, "cand-1", &base).unwrap();
+    git_ok(
+        &root,
+        &["commit", "--amend", "--no-verify", "-m", "base rewritten"],
+    );
+    let rewritten = head(&root);
+    assert!(integrate_with(&root, "cand-1", &candidate, &base, false).is_err());
+
+    let landed = integrate_with(&root, "cand-1", &candidate, &base, true).unwrap();
+
+    assert_eq!(landed.landing, IntegrationLanding::Commits);
+    assert_eq!(git_ok(&root, &["rev-parse", "HEAD~1"]), rewritten);
+    assert_eq!(head(&root), landed.sha);
+    assert!(root.join("fix.txt").exists(), "the fix is not in the tree");
+    assert_eq!(git_ok(&root, &["status", "--porcelain=v1"]), "");
+}
+
+#[test]
+fn a_rebase_that_conflicts_leaves_the_rewritten_branch_and_files_alone() {
+    let root = init_repo("candidate-rebase-conflict");
+    let base = commit(&root, "shared.txt", "base\n", "base");
+    commit(&root, "shared.txt", "fix\n", "fix");
+    let candidate = quarantine(&root, "cand-1", &base).unwrap();
+    git_ok(&root, &["reset", "--hard", "--quiet", &base]);
+    commit(&root, "shared.txt", "other work\n", "another run");
+    let moved = head(&root);
+
+    let outcome = integrate_with(&root, "cand-1", &candidate, &base, true);
+
+    let message = format!("{outcome:?}");
+    assert!(message.contains("no longer applies"), "{message}");
+    assert_eq!(head(&root), moved);
+    assert_eq!(git_ok(&root, &["status", "--porcelain=v1"]), "");
+    assert_eq!(
+        std::fs::read_to_string(root.join("shared.txt")).unwrap(),
+        "other work\n"
+    );
 }
 
 #[test]

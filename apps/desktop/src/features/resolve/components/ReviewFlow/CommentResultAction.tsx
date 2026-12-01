@@ -78,6 +78,24 @@ export const CommentResultAction = ({
       </>
     );
   }
+  if (action === 'applyAgain') {
+    return (
+      <>
+        <Button variant="ghost" size="sm" aria-expanded={isReviewOpen} onClick={onToggleReview}>
+          {ITEM_WORK_WORDS.verb.review}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          isBusy={row.isApplying}
+          disabled={row.isDiscarding}
+          onClick={row.apply}
+        >
+          {ITEM_WORK_WORDS.verb.applyAgain}
+        </Button>
+      </>
+    );
+  }
   if (action === 'retry') {
     return (
       <>

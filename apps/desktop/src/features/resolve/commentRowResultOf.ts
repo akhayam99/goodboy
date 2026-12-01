@@ -1,10 +1,10 @@
 import type { ItemWorkState } from '../live-state/itemWork/itemWorkWords';
-import { fixedInLine } from './commentOutcomeCopy';
+import { APPLIED_IN_TREE_DETAIL, fixedInLine, NOT_APPLIED_DETAIL } from './commentOutcomeCopy';
 import type { ResolveWord } from './commentProjection';
 import type { ReviewCommentState } from './reviewCommentState';
 import type { RowFix } from './rowFix';
 
-export type CommentRowAction = 'reviewApply' | 'retry' | 'openChanges';
+export type CommentRowAction = 'reviewApply' | 'applyAgain' | 'retry' | 'openChanges';
 
 export type CommentRowResult = {
   readonly state: ItemWorkState;
@@ -18,6 +18,7 @@ type Params = {
   readonly fix: RowFix | null;
   readonly isStopped: boolean;
   readonly isPushing: boolean;
+  readonly isNotApplied?: boolean;
 };
 
 const APPLIED_DETAIL = 'the next push sends it';
@@ -28,9 +29,18 @@ export const commentRowResultOf = ({
   fix,
   isStopped,
   isPushing,
+  isNotApplied = false,
 }: Params): CommentRowResult | null => {
   if (fix === null) {
     return null;
+  }
+  if (
+    isNotApplied &&
+    fix.kind === 'fixed' &&
+    resolveWord === 'to_review' &&
+    (state === 'ready' || state === 'edited')
+  ) {
+    return { state: 'fixReady', detail: NOT_APPLIED_DETAIL, action: 'applyAgain' };
   }
   if (fix.kind === 'failed') {
     return resolveWord === 'couldnt_fix'
@@ -43,7 +53,10 @@ export const commentRowResultOf = ({
   if (resolveWord === 'ready' && state === 'accepted' && !isPushing) {
     return {
       state: 'appliedNotPushed',
-      detail: `${fixedInLine({ sha: fix.sha })}, ${APPLIED_DETAIL}`,
+      detail:
+        fix.isInWorkingTree === true
+          ? APPLIED_IN_TREE_DETAIL
+          : `${fixedInLine({ sha: fix.sha })}, ${APPLIED_DETAIL}`,
       action: 'openChanges',
     };
   }

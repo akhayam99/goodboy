@@ -1,7 +1,7 @@
 import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { fixedInLine, OUTCOME_ACTION } from '../../commentOutcomeCopy';
+import { APPLIED_IN_TREE_DETAIL, fixedInLine, OUTCOME_ACTION } from '../../commentOutcomeCopy';
 import { replyOf } from '../../reviewRows';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
 import { useOutcomeRun } from './useOutcomeRun';
@@ -22,7 +22,9 @@ export const OutcomeFixed = ({ sessionId, entry, sha, isNote }: Props) => {
   const canPost = !isNote && hasReply && !isPosted;
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <p className="text-meta text-muted-foreground">{fixedInLine({ sha })}</p>
+      <p className="text-meta text-muted-foreground">
+        {isNote ? APPLIED_IN_TREE_DETAIL : fixedInLine({ sha })}
+      </p>
       {canPost && (
         <div className="flex items-center gap-2">
           <Button

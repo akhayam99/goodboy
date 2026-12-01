@@ -7,7 +7,8 @@ use super::{snapshot_owner_tree, TempIndex, OWNER_TREE_SUBJECT};
 use crate::worktree::diff::worktree_diff_range_blocking;
 use crate::worktree::git::git;
 use crate::worktree::types::{
-    IntegrateCandidateArgs, QuarantineCandidateArgs, SplitCandidatePick, SplitCandidatesArgs,
+    IntegrateCandidateArgs, IntegratedCandidate, IntegrationLanding, QuarantineCandidateArgs,
+    SplitCandidatePick, SplitCandidatesArgs,
 };
 use std::path::{Path, PathBuf};
 
@@ -126,13 +127,23 @@ fn quarantine(
 }
 
 fn integrate(path: &Path, id: &str, candidate: &str, expected: &str) -> Result<String, String> {
+    integrate_with(path, id, candidate, expected, false).map(|done| done.sha)
+}
+
+fn integrate_with(
+    path: &Path,
+    id: &str,
+    candidate: &str,
+    expected: &str,
+    should_rebase: bool,
+) -> Result<IntegratedCandidate, String> {
     worktree_integrate_candidate_blocking(IntegrateCandidateArgs {
         worktree_path: path.to_string_lossy().into_owned(),
         candidate_id: id.to_string(),
         candidate_sha: candidate.to_string(),
         expected_head: expected.to_string(),
+        should_rebase,
     })
-    .map(|done| done.sha)
     .map_err(|error| error.to_string())
 }
 
@@ -841,4 +852,146 @@ fn a_landing_cut_short_is_finished_after_git_gc() {
         git_ok(&owner.root, &["for-each-ref", "refs/goodboy/recovery"]),
         ""
     );
+}
+
+fn owner_work_is_whole(owner: &Owner, fix_lines: usize) {
+    let ledger = read(&owner.root, "ledger.ts");
+    assert!(
+        ledger.contains("Harborline"),
+        "the owner work is gone: {ledger}"
+    );
+    assert_eq!(ledger.matches("layout").count(), fix_lines, "{ledger}");
+    assert_eq!(
+        read(&owner.root, "notify-relay.ts"),
+        "export const relay = true;\n"
+    );
+}
+
+#[test]
+fn a_note_fix_lands_in_the_working_tree_and_is_never_named_as_a_branch_commit() {
+    let landed = two_file_note_fix("owner-tree-landing-kind");
+    let owner = &landed.owner;
+
+    let done = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        false,
+    )
+    .unwrap();
+
+    assert_eq!(done.landing, IntegrationLanding::WorkingTree);
+    assert!(!crate::worktree::git::is_ancestor(
+        &owner.root,
+        &done.sha,
+        "HEAD"
+    ));
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), owner.base);
+    owner_work_is_whole(owner, 1);
+}
+
+#[test]
+fn a_note_fix_lands_once_on_a_branch_another_run_moved_and_keeps_the_owner_work() {
+    let landed = two_file_note_fix("owner-tree-moved-clean");
+    let owner = &landed.owner;
+    write(&owner.root, "docs.txt", "Cascadia\n");
+    git_ok(&owner.root, &["add", "--", "docs.txt"]);
+    git_ok(&owner.root, &["commit", "--no-verify", "-m", "another run"]);
+    let moved = git_ok(&owner.root, &["rev-parse", "HEAD"]);
+
+    let done = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        false,
+    )
+    .unwrap();
+
+    assert_eq!(done.landing, IntegrationLanding::WorkingTree);
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), moved);
+    owner_work_is_whole(owner, 1);
+    assert_eq!(
+        read(&owner.root, "payments-api.ts"),
+        "export const api = 2;\n"
+    );
+    let again = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        false,
+    )
+    .unwrap();
+    assert_eq!(again.sha, done.sha);
+    owner_work_is_whole(owner, 1);
+}
+
+#[test]
+fn a_note_fix_that_conflicts_with_a_run_that_moved_the_branch_changes_nothing() {
+    let landed = two_file_note_fix("owner-tree-moved-conflict");
+    let owner = &landed.owner;
+    write(&owner.root, "payments-api.ts", "export const api = 3;\n");
+    git_ok(&owner.root, &["add", "--", "payments-api.ts"]);
+    git_ok(&owner.root, &["commit", "--no-verify", "-m", "another run"]);
+    let moved = git_ok(&owner.root, &["rev-parse", "HEAD"]);
+    let before = status(&owner.root);
+
+    let outcome = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        true,
+    );
+
+    assert!(outcome
+        .unwrap_err()
+        .contains("the fix no longer applies on the branch"));
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), moved);
+    assert_eq!(status(&owner.root), before);
+    owner_work_is_whole(owner, 0);
+    assert!(!journal_path(&owner.root, "two-files").unwrap().exists());
+}
+
+#[test]
+fn a_note_fix_follows_a_rewritten_branch_only_when_asked_to_rebase() {
+    let landed = two_file_note_fix("owner-tree-rewritten");
+    let owner = &landed.owner;
+    git_ok(
+        &owner.root,
+        &[
+            "commit",
+            "--amend",
+            "--no-verify",
+            "--allow-empty",
+            "-m",
+            "rewritten",
+        ],
+    );
+    let rewritten = git_ok(&owner.root, &["rev-parse", "HEAD"]);
+
+    let refused = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        false,
+    );
+    assert!(refused.unwrap_err().contains("the branch moved"));
+    owner_work_is_whole(owner, 0);
+
+    let done = integrate_with(
+        &owner.root,
+        "two-files",
+        &landed.candidate,
+        &owner.base,
+        true,
+    )
+    .unwrap();
+
+    assert_eq!(done.landing, IntegrationLanding::WorkingTree);
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), rewritten);
+    owner_work_is_whole(owner, 1);
 }

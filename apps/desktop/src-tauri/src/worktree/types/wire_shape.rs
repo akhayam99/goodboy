@@ -198,8 +198,16 @@ fn wire_shape_integrated_candidate() {
     assert_wire_value(
         &IntegratedCandidate {
             sha: "abc".to_string(),
+            landing: IntegrationLanding::Commits,
         },
-        json!({ "sha": "abc" }),
+        json!({ "sha": "abc", "landing": "commits" }),
+    );
+    assert_wire_value(
+        &IntegratedCandidate {
+            sha: "abc".to_string(),
+            landing: IntegrationLanding::WorkingTree,
+        },
+        json!({ "sha": "abc", "landing": "workingTree" }),
     );
 }
 
@@ -336,6 +344,7 @@ fn wire_shape_inputs_read_camel_case() {
     }))
     .unwrap();
     assert_eq!(integrate.expected_head, "h");
+    assert!(!integrate.should_rebase);
 
     let quarantine: QuarantineCandidateArgs = serde_json::from_value(json!({
         "worktreePath": "/w",
