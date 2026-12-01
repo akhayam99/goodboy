@@ -126,6 +126,7 @@
     "calendar_list_calendars",
     "calendar_list_events",
     "calendar_request_access",
+    "call_presence_snapshot",
     "changelog_image",
     "chat_attachment_read",
     "chat_attachment_write",
@@ -508,5 +509,5 @@
     "worktree_writer_release",
     "worktree_writer_status"
   ],
-  "main-only": ["bridge_link_qr", "bridge_publish"]
+  "main-only": ["bridge_link_qr", "bridge_publish", "call_presence_watch"]
 }

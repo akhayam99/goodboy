@@ -36,7 +36,7 @@ import type {
   Session,
 } from '@goodboy/types';
 import { GH_STATUS_ABSENT } from './ghStatusAbsent';
-import { IDLE_RECORDER_SNAPSHOT } from './idleRecorderSnapshot';
+import { IDLE_MEETING_HANDLERS } from './idleMeetingHandlers';
 
 export const STORY_NOW: IsoDateTime = TEST_NOW;
 
@@ -140,7 +140,7 @@ const storyInvokeHandlers = {
   gh_status: GH_STATUS_ABSENT,
   query_bridge_serving: false,
   bridge_phones: [],
-  meeting_recorder_state: IDLE_RECORDER_SNAPSHOT,
+  ...IDLE_MEETING_HANDLERS,
   bridge_link_hint: { priorPhoneCount: 0, fault: null },
   worktree_deps_check: {
     state: 'not-applicable',
