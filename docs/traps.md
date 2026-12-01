@@ -15,22 +15,22 @@ Before you change something that looks wrong:
 
 ## Pages
 
-| Page                               | Open it when you change                                         |
-| ---------------------------------- | --------------------------------------------------------------- |
-| [rust.md](traps/rust.md)           | a Rust command, the phone bridge, credentials, the window close |
-| [providers.md](traps/providers.md) | how a provider CLI is spawned, signed in, read or stopped       |
-| [git.md](traps/git.md)             | branch reads, commit counts, pushes, rebases, stashes           |
-| [review.md](traps/review.md)       | pull requests per mount, hosts, review sources, CI fixes        |
-| [resolve.md](traps/resolve.md)     | resolve threads, note fixes, the resolver lane, accepts         |
-| [auto.md](traps/auto.md)           | the Auto runtime, its gate, admission, money and publishes      |
-| [store.md](traps/store.md)         | selectors, sends, attention counts, the session overview        |
-| [folders.md](traps/folders.md)     | plain-folder sessions, saved versions, attachments              |
-| [launch.md](traps/launch.md)       | launch reads, the first paint, lazy drawers                     |
-| [ui.md](traps/ui.md)               | drawers, the dock, keys and mouse, timelines, Markdown          |
-| [scroll.md](traps/scroll.md)       | long scrollers, the chat scroll pin, the text reveal            |
-| [browser.md](traps/browser.md)     | browser tabs, capabilities, profiles, injected scripts          |
-| [toolchain.md](traps/toolchain.md) | hooks, test runs, CI, the build                                 |
-| [database.md](traps/database.md)   | migrations, table rebuilds, the SQL authorizer, Impact          |
+| Page                               | Open it when you change                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| [rust.md](traps/rust.md)           | a Rust command, the phone bridge, credentials, the window close, the call audio reader |
+| [providers.md](traps/providers.md) | how a provider CLI is spawned, signed in, read or stopped                              |
+| [git.md](traps/git.md)             | branch reads, commit counts, pushes, rebases, stashes                                  |
+| [review.md](traps/review.md)       | pull requests per mount, hosts, review sources, CI fixes                               |
+| [resolve.md](traps/resolve.md)     | resolve threads, note fixes, the resolver lane, accepts                                |
+| [auto.md](traps/auto.md)           | the Auto runtime, its gate, admission, money and publishes                             |
+| [store.md](traps/store.md)         | selectors, sends, attention counts, the session overview                               |
+| [folders.md](traps/folders.md)     | plain-folder sessions, saved versions, attachments                                     |
+| [launch.md](traps/launch.md)       | launch reads, the first paint, lazy drawers                                            |
+| [ui.md](traps/ui.md)               | drawers, the dock, keys and mouse, timelines, Markdown                                 |
+| [scroll.md](traps/scroll.md)       | long scrollers, the chat scroll pin, the text reveal                                   |
+| [browser.md](traps/browser.md)     | browser tabs, capabilities, profiles, injected scripts                                 |
+| [toolchain.md](traps/toolchain.md) | hooks, test runs, CI, the build                                                        |
+| [database.md](traps/database.md)   | migrations, table rebuilds, the SQL authorizer, Impact                                 |
 
 ## Rust commands and the phone bridge
 
@@ -43,6 +43,7 @@ Before you change something that looks wrong:
 - [A shared file is replaced, never rewritten](traps/rust.md#a-shared-file-is-replaced-never-rewritten)
 - [Rust returns a kind, never a sentence](traps/rust.md#rust-returns-a-kind-and-its-numbers-never-a-sentence)
 - [A window close goes through one guard](traps/rust.md#a-window-close-goes-through-one-guard-with-a-rust-fallback)
+- [Which app holds the mic is measured, not assumed](traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)
 
 ## Provider CLIs and processes
 

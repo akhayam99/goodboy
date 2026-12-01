@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>probe: tone</title>
+</head>
+<body>
+<p>call probe, tone page</p>
+<script>
+const context = new AudioContext();
+const oscillator = context.createOscillator();
+const gain = context.createGain();
+gain.gain.value = 0.02;
+oscillator.frequency.value = 440;
+oscillator.connect(gain).connect(context.destination);
+oscillator.start();
+context.resume();
+</script>
+</body>
+</html>

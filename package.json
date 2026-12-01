@@ -32,6 +32,7 @@
     "check:tauri-commands": "node scripts/check-tauri-commands.mjs",
     "check:rules": "node scripts/check-rules.mjs",
     "check:baselines": "node scripts/check-baselines.mjs",
+    "probe:call": "bash scripts/call-probe.sh",
     "gate": "bash scripts/gate.sh",
     "gate:quick": "bash scripts/gate.sh --quick",
     "check:doc-refs": "node scripts/check-doc-refs.mjs && node scripts/check-feature-docs.mjs && node scripts/check-feature-anchors.mjs && node scripts/check-figure-versions.mjs && node scripts/check-event-names.mjs && node scripts/check-doc-budget.mjs",

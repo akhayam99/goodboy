@@ -80,7 +80,7 @@ counts of the original rules over files they did not scan before (tests, CSS,
 | `unused-import`                              | an imported name nothing in the file reads                        | own      |
 | `entity-keyed-setting`                       | a `settings` key built with a workspace, project or session id    | own      |
 | `raw-color`                                  | a hex or `oklch(`, `rgb(`, `hsl(` colour in product TS and TSX    | own      |
-| `rust-else`                                  | `} else` in `apps/desktop/src-tauri/src`                          | guards   |
+| `rust-else`                                  | `} else` in `src-tauri/src` and `src-tauri/examples`              | guards   |
 | `sibling-margin`                             | `m*-` and `ml-auto` classes in TSX and CSS (`mx-auto` is allowed) | guards   |
 | `optical-nudge`                              | a `mt-0.5` or `-mt-px` nudge, counted apart from `sibling-margin` | guards   |
 | `hook-folder`                                | a `useFoo.ts` file outside `useFoo/index.ts`                      | guards   |
