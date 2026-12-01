@@ -69,17 +69,27 @@ const REBASE: SessionSuggestion = {
   },
 };
 
-const MARK_READY: SessionSuggestion = {
-  id: 'mark-ready:mock-central',
-  kind: 'mark-ready',
+const OPEN_PR: SessionSuggestion = {
+  id: 'open-pr:mock-central',
+  kind: 'open-pr',
   priority: 30,
   band: 2,
-  title: 'Mark #309 ready for review',
-  detail: 'All checks passed on payments-api',
+  title: 'Open a pull request for acme/tenant-limits',
+  detail: 'payments-api · 3 commits ahead',
   sessionId: SESSION_ID,
-  fingerprint: 'mark-ready:mock-central',
+  fingerprint: 'open-pr:mock-central',
   targetKey: `pr:${MOUNT_ID}`,
-  payload: { mountId: MOUNT_ID, projectName: 'payments-api', prNumber: 309 },
+  payload: {
+    mountId: MOUNT_ID,
+    projectId: PROJECT_ID,
+    projectName: 'payments-api',
+    branch: 'acme/tenant-limits',
+    worktreePath: '/mock/payments-api',
+    ahead: 3,
+    scribe: null,
+    scribeError: null,
+    targets: [],
+  },
 };
 
 const FIXER_NEVER_STARTED: AutoActionTarget = {
@@ -114,7 +124,7 @@ export const centralNextCards = ({ moment }: MomentParams): ReadonlyArray<Action
         autoTargets: [FIXER_NEVER_STARTED],
       });
     case 'done':
-      return actionCardsOf({ owners: [], suggestions: [MARK_READY], autoTargets: [] });
+      return actionCardsOf({ owners: [], suggestions: [OPEN_PR], autoTargets: [] });
     default: {
       const exhaustive: never = moment;
       return exhaustive;

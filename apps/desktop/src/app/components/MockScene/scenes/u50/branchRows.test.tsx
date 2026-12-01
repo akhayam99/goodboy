@@ -82,7 +82,7 @@ describe('the u50 branch rows scene', () => {
       ['Open'],
       ['Open rebase'],
       [],
-      ['Merge'],
+      ['Open'],
     ]);
   });
 });

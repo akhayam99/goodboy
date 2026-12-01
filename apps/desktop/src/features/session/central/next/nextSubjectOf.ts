@@ -17,8 +17,6 @@ type MountParams = {
 const PR_KINDS: ReadonlySet<ActionCardModel['kind']> = new Set([
   'fix-checks',
   'resolve-threads',
-  'mark-ready',
-  'merge-pr',
   'fixRun',
 ]);
 

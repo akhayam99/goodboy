@@ -51,7 +51,7 @@ describe('cardRowIdOf', () => {
     ).toBe('mount-a');
   });
 
-  it.each(['rebase-project', 'rebase', 'push-branch', 'open-pr', 'merge-pr'] as const)(
+  it.each(['rebase-project', 'rebase', 'push-branch', 'open-pr'] as const)(
     'never gives the not-on-a-branch row the branch verb %s',
     (kind) => {
       expect(

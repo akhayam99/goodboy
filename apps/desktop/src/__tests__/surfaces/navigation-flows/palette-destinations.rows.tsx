@@ -15,6 +15,7 @@ import {
   lens,
   openCrumb,
   openPalette,
+  setBranchPushed,
   settingsPage,
   useAppStore,
   visible,
@@ -24,6 +25,7 @@ import {
 
 let pushed = vi.fn(async () => ({ ok: true }));
 let opened = vi.fn(async () => undefined);
+let asked = vi.fn(async () => 'scribe-key');
 let spawned = vi.fn(async () => undefined);
 const openDiffHistory = async (): Promise<void> => {
   await openWorktreeMenu();
@@ -215,16 +217,23 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette next step: Open a pull request',
-    covers: ['navigate', 'palette:Open a pull request for hl/reconcile-settlement-export'],
+    covers: ['requestScribe', 'palette:Open a pull request for hl/reconcile-settlement-export'],
     seed: 'pr',
+    setup: () => setBranchPushed({ isPushed: true }),
     open: async () => {
       opened = vi.fn(async () => undefined);
-      useAppStore.setState({ createPrForSession: opened } as never);
+      asked = vi.fn(async () => 'scribe-key');
+      useAppStore.setState({ createPrForSession: opened, requestScribe: asked } as never);
       await openPalette(/^Open a pull request for hl\/reconcile-settlement-export/);
     },
     lands: async () => {
       await waitFor(
-        () => expect(getSection(/^Conversation/).getAttribute('aria-selected')).toBe('true'),
+        () =>
+          expect(asked).toHaveBeenCalledWith(
+            expect.objectContaining({
+              task: expect.objectContaining({ kind: 'pr', isDraft: false }),
+            }),
+          ),
         WAIT,
       );
       expect(opened).not.toHaveBeenCalled();

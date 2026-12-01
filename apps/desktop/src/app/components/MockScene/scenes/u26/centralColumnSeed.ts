@@ -134,6 +134,22 @@ const CURRENT_STATUS: WorktreeStatus = {
   mainDistance: { kind: 'known', ahead: 3, behind: 0 },
 };
 
+const UNPUSHED_STATUS: WorktreeStatus = {
+  ...CURRENT_STATUS,
+  upstreamDistance: { kind: 'known', ahead: 2, behind: 0 },
+};
+
+type StatusParams = {
+  readonly kind: ColumnKind;
+};
+
+const statusOf = ({ kind }: StatusParams): WorktreeStatus => {
+  if (kind === 'mid' || kind === 'branches') {
+    return BEHIND_STATUS;
+  }
+  return kind === 'finished' ? UNPUSHED_STATUS : CURRENT_STATUS;
+};
+
 const WORKFLOW_ID = brandId<WorkflowId>({ value: 'mock-central-workflow-build' });
 const RUN_ID = brandId<WorkflowRunId>({ value: 'mock-central-run-build' });
 const ORCH_WORKFLOW_ID = brandId<WorkflowId>({ value: 'mock-central-workflow-orchestrated' });
@@ -810,7 +826,7 @@ export const seedCentralColumn = ({ kind }: SeedParams): void => {
     ...parts.extraSpans,
   ];
   const session = sessionOf({ kind, runs: parts.runs });
-  const status = kind === 'mid' || kind === 'branches' ? BEHIND_STATUS : CURRENT_STATUS;
+  const status = statusOf({ kind });
   mockSceneIpc((command, payload) => {
     if (command !== 'worktree_status') {
       return null;

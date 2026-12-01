@@ -25,13 +25,13 @@ const nudgeEvent = (overrides: Partial<NudgeEvent> = {}): NudgeEvent => ({
 
 describe('nextStepNudgeKind', () => {
   it('prefixes the suggestion kind', () => {
-    expect(nextStepNudgeKind({ kind: 'merge-pr' })).toBe('next:merge-pr');
+    expect(nextStepNudgeKind({ kind: 'open-pr' })).toBe('next:open-pr');
   });
 });
 
 describe('suggestionKindFromNudgeKind', () => {
   it('strips the prefix for a known suggestion kind', () => {
-    expect(suggestionKindFromNudgeKind({ kind: 'next:merge-pr' })).toBe('merge-pr');
+    expect(suggestionKindFromNudgeKind({ kind: 'next:open-pr' })).toBe('open-pr');
   });
 
   it('returns null for a kind without the prefix', () => {

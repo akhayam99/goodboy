@@ -107,8 +107,7 @@ A dismissal that carries an outside decision (`onDismiss`: a project proposal,
 
 ### Per-branch gating
 
-The pull request cards (fix checks, open PR, push, mark ready, merge) wait per
-branch: `isMountBusyOf` hides a card only while an agent with that
+The pull request cards (fix checks, open PR, push) wait per branch: `isMountBusyOf` hides a card only while an agent with that
 `Agent.mountId` runs. An agent without a mount gates them only when the session
 has exactly one mount; with two or more it gates none, because nothing proves
 where it writes. The rebase title names the folder, or the branch when mounts
@@ -131,7 +130,7 @@ share a folder (`mountLabelOf`); the open-pr title always names the branch.
 
 ## The kinds
 
-Twenty-six kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
+Twenty-four kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 ### You and the agents
 
@@ -181,9 +180,7 @@ The `checks-log` slice reads a failed check's log once per check
   `branchPushStateOf`: `Not pushed yet` when origin has no copy, and `Branch
 diverged from origin` with `Review history` instead of a push when origin
   moved on its own
-- open a pull request once a mount is ahead with none yet
-- mark a green draft ready
-- merge an approved and green pull request
+- open a pull request once a mount is pushed, ahead and with none yet
 - **Merge … in order** for a series of two or more open pull requests on hosts
   that let Goodboy pick the merge method (`merge-series`,
   `seriesMergeSuggestionOf`)
@@ -208,13 +205,28 @@ diverged from origin` with `Review history` instead of a push when origin
   with the branch because a compact row hides the why. It leads with the branch
   whose Scribe text is under way, then the most commits ahead, then project and
   branch name, skips a branch put away with **Not now**, and lists every branch
-  without a pull request in **⋯** once there are two. **Create pull request** opens the worktree the payload
-  names, never one looked up at click time.
-- Merge and close-worktree arm a confirm on the row; every other kind runs on one
-  click.
-- Push, open-pr, mark-ready and merge-pr act on the mount their suggestion names
-  (`markPrReady` and `mergePr` take a `mountId`), never the session's active
-  mount.
+  without a pull request in **⋯** once there are two.
+- Next ships a branch in two steps and no more: **Push**, then **Open pull
+  request**. The pull request card appears only for a branch known to be
+  pushed: its push state is in sync or behind origin, so a dirty tree, an
+  unloaded status, a check fix still on the local branch and a folder that is
+  gone offer none (`deriveNextSteps`). It asks Scribe for the text and opens the
+  pull request ready for review, never as a draft, so there is no mark-ready
+  step (`openPrActions`). **Edit text** opens the branch's pull request tab,
+  where the Scribe text is editable. While Scribe writes, the card shows
+  **Stop**, which stops that writing and keeps nothing; a stop during the start
+  of the agent also stops that agent and sends it nothing (`requestScribe`). A
+  failed text or a failed create keeps the card, shows the reason on its failure
+  line and relabels the button **Retry**, which asks Scribe again
+  (`scribeRequestOf`). Push and the pull request create have no Stop yet:
+  `git_push` and `gh_run` cannot be cancelled.
+- Merging is not a Next step. It happens on the pull request page, when the
+  user chooses, and no kind merges by itself. Once the pull request is merged,
+  **Remove the worktree** and **Archive this session** stay optional
+  suggestions: each runs only on its own click and none chains into another.
+- close-worktree arms a confirm on the row; every other kind runs on one click.
+- Push and open-pr act on the mount their suggestion names, never the session's
+  active mount.
 
 ### Command safety
 

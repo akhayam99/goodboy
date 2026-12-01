@@ -1,5 +1,6 @@
 import type { AgentId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { stopAgentForDelete } from '../agents/stopAgentForDelete';
 import { scribeModelConfig } from './scribeModelConfig';
 import { selectMountById } from '../project-mounts/selectors';
 import { scribeKeyOf } from './scribeKeyOf';
@@ -84,6 +85,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
       ),
       ...(hint !== undefined && { hint }),
     });
+    const requestId = crypto.randomUUID();
     set((current) => ({
       scribeAgents: Object.fromEntries(
         Object.entries(current.scribeAgents).filter(([, agentKey]) => agentKey !== key),
@@ -92,6 +94,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
         ...current.scribeWork,
         [key]: {
           key,
+          requestId,
           sessionId,
           mountId,
           agentId: null,
@@ -118,6 +121,10 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
     } catch (error) {
       patchScribeWork({ set, key, patch: { status: 'failed', error: formatError(error) } });
       throw error;
+    }
+    if (get().scribeWork[key]?.requestId !== requestId) {
+      await stopAgentForDelete({ get, agentId }).catch(() => false);
+      return key;
     }
     set((current) => ({ scribeAgents: { ...current.scribeAgents, [agentId]: key } }));
     patchScribeWork({ set, key, patch: { agentId } });

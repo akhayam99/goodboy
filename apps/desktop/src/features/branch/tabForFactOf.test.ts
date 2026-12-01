@@ -34,7 +34,6 @@ const CASES: ReadonlyArray<readonly [BranchFact, BranchTab]> = [
   ['push-branch', 'commits'],
   ['in-review', 'pr'],
   ['approved', 'pr'],
-  ['merge-pr', 'pr'],
   ['open-pr', 'pr'],
 ];
 
