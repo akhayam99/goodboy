@@ -19,7 +19,6 @@ type Props = {
   readonly sessionId: SessionId;
   readonly dockPlan: DockPlan;
   readonly onOpen: (artifactId: string) => void;
-  readonly isApproveHidden: boolean;
   readonly isSettledHidden: boolean;
   readonly discardAsk: PlanDiscardAsk | null;
 };
@@ -37,7 +36,6 @@ export const AutoDockPlan = ({
   sessionId,
   dockPlan,
   onOpen,
-  isApproveHidden,
   isSettledHidden,
   discardAsk,
 }: Props) => {
@@ -102,7 +100,8 @@ export const AutoDockPlan = ({
         planner={dockPlan.planner}
         reason={planBlockedReasonOf({ plan: dockPlan }) ?? ''}
         openPlan={openPlan}
-        isApproveHidden={isApproveHidden}
+        isBusy={model.isBusy}
+        onApprove={() => void model.approve()}
       />
     );
   }
@@ -156,7 +155,7 @@ export const AutoDockPlan = ({
       </div>
     );
   }
-  if (state === 'needs_approval' && !isApproveHidden && plan !== null && hasUnsentComments) {
+  if (state === 'needs_approval' && plan !== null && hasUnsentComments) {
     return (
       <AutoDockPlanComments
         sessionId={sessionId}
@@ -168,7 +167,7 @@ export const AutoDockPlan = ({
       />
     );
   }
-  if (state === 'needs_approval' && !isApproveHidden) {
+  if (state === 'needs_approval') {
     return (
       <div
         data-dock-plan={state}

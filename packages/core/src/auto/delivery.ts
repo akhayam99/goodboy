@@ -198,7 +198,7 @@ const refusalsBlock = ({ payloads }: RefusalsBlockParams): string | null => {
       : [
           'REFUSED, NOT DONE',
           ...lines,
-          'Nothing in these blocks was started. Choose again and do not send the same block. Do not mention this to the user unless they must act.',
+          'Nothing in these blocks was started. Choose again and do not send the same block. If your last reply told the user an agent started, tell them now that it did not and what happens next.',
         ]),
   ].join('\n');
 };
@@ -220,6 +220,21 @@ const changeLineOf = ({ change, rowId }: ChangeLineParams): string => {
   return `  this asks for changes to ${artifactId} v${baseRevision}${comments}: delegate one child ${child} (no role: the role that made it takes it), then show the new version for approval`;
 };
 
+type WaitingPlanLineParams = {
+  readonly plan: NonNullable<UserFacts['waitingPlan']>;
+  readonly rowId: string;
+};
+
+const waitingPlanLineOf = ({ plan, rowId }: WaitingPlanLineParams): string => {
+  const approve = JSON.stringify({
+    action: 'approve',
+    artifact: plan.artifactId,
+    revision: plan.revision,
+    message: rowId,
+  });
+  return `  a plan waits for the user's approval: ${plan.artifactId} v${plan.revision}. Read what the user wrote and decide: if it approves the plan in any words or language, or tells you to run it, end your turn with ${approve}; if it asks a question, answer it and change nothing; only if it asks for changes, delegate a revise`;
+};
+
 type FactsLinesParams = {
   readonly facts: UserFacts;
   readonly rowId: string;
@@ -237,6 +252,9 @@ const factsLines = ({ facts, rowId }: FactsLinesParams): ReadonlyArray<string> =
   }
   if (facts.explicitChange !== null) {
     lines.push(changeLineOf({ change: facts.explicitChange, rowId }));
+  }
+  if (facts.waitingPlan != null) {
+    lines.push(waitingPlanLineOf({ plan: facts.waitingPlan, rowId }));
   }
   if (facts.lastResultArtifactIds.length > 0) {
     lines.push(`  artifacts in the last results: ${facts.lastResultArtifactIds.join(', ')}`);
@@ -263,6 +281,7 @@ const userBlock = ({ users }: UserBlockParams): string | null => {
   const lines = users.flatMap(({ id, payload }, index) => [
     `${index + 1}. The user wrote:`,
     payload.text,
+    `  message id: ${id}`,
     ...factsLines({ facts: payload.facts, rowId: id }),
   ]);
   return ['MESSAGES FROM THE USER, OLDEST FIRST', ...lines].join('\n');

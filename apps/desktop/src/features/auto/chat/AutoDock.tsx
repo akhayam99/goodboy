@@ -59,12 +59,11 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
       {!isHoldShown ? null : (
         <AutoDockHold sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
       )}
-      {plan === null || hasAskAbove || isHoldShown ? null : (
+      {plan === null || isHoldShown ? null : (
         <AutoDockPlan
           sessionId={sessionId}
           dockPlan={plan}
           onOpen={onOpenArtifact}
-          isApproveHidden={isRevisionAsked}
           isSettledHidden={AT_REST.has(view.tree.phase)}
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />

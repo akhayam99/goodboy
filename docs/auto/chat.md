@@ -88,9 +88,9 @@ word of the loudest child, then flat rows (`AutoChildCard`,
 
 The plan and Auto's state live in the **dock**, the top of the message box
 (`ConversationDock`, filled by `AutoDock` and `AutoDockPlan`), never in the
-transcript. It shows one ask: an open permission or question hides the plan row,
-a next step that revises the plan hides **Approve**, a project ask waits behind a
-plan. A subagent's permission ask reaches the dock, oldest first, with `1 of 2`
+transcript. A plan that waits always keeps its row and its **Approve**, beside an
+open permission, question or next step; only the hold card replaces it. A project
+ask waits behind a plan. A subagent's permission ask reaches the dock, oldest first, with `1 of 2`
 and **Open Implementer**. Push, pull request and grant asks are in
 [permissions.md](permissions.md#action-bar-asks).
 
@@ -102,7 +102,7 @@ read it too.
 | State     | Line                                                                                                                                                              |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Waits     | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan** |
-| Updating  | "Updating plan v1 to v2" with the planner's state; Approve and Ask for changes disabled                                                                           |
+| Updating  | "Updating plan v1 to v2" with the planner's state; **Approve** stays live and stops the update, Ask for changes is disabled                                       |
 | Failed    | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                             |
 | Approved  | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                  |
 | Used      | "Plan v1 used"                                                                                                                                                    |
@@ -113,11 +113,16 @@ read it too.
 - Approval saved but Auto not told: the plan view and the dock offer **Resend
   approval**, which sends "Approved plan v1." again.
 - A discarded or superseded plan never asks; used and no approval are not asks.
-- A planner delegated after a waiting plan replaces it (`planLineOf`): disabled
-  buttons say why (`planBlockedReasonOf`), and Approve is left out when the Next
-  step asks for that revision. v1 reads Superseded. An open revise and a change
-  sent for v1 read the same way. A planner still at `awaiting_confirm` does not
-  replace it.
+- A planner delegated after a waiting plan replaces it (`planLineOf`): Ask for
+  changes says why it is disabled (`planBlockedReasonOf`), and Approve stays
+  live. v1 reads Superseded. An open revise, even one that waits for its Next
+  step, reads Updating (`dockPlanOf`), so the owner can still approve v1. A
+  planner still at `awaiting_confirm` does not replace it.
+- A plan card in the chat that was delivered before a newer version says
+  "Replaced by v3. Open it" and opens the latest version, whose Approve works.
+  It never offers a dead Approve (`replacedBy` in `artifactLinksOf`). A plan that
+  waits shows no card in the chat only while the dock shows it
+  (`delegationArtifactsOf`), so one is always reachable.
 - **Keep plan v1** stores `request.keptBase` (`keepAutoPlanBase`, refused once v1
   is not current); only then does v1 ask again. A late failure or change for an
   older version says nothing.

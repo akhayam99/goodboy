@@ -2,7 +2,7 @@ import {
   EMPTY_USER_FACTS,
   isResultsPayload,
   storedResultOf,
-  waitingPlanChangeOf,
+  waitingPlanOf,
   type UserFacts,
   type UserOrigin,
 } from '@goodboy/core/auto';
@@ -68,20 +68,21 @@ const factsOf = async ({ ctx, tree, given }: FactsParams): Promise<UserFacts> =>
   const focus = given?.focusArtifactId ?? null;
   const attached = given?.attachedArtifacts ?? [];
   const isBare = focus === null && attached.length === 0;
-  const explicit =
-    given?.explicitChange ??
-    (isBare
-      ? waitingPlanChangeOf({
+  const explicit = given?.explicitChange ?? null;
+  const waiting =
+    isBare && explicit === null
+      ? waitingPlanOf({
           entries,
           level: await readAutoLevel({ db: ctx.db, target: { sessionId: tree.sessionId } }),
         })
-      : null);
-  const hasFact = focus !== null || attached.length > 0 || explicit !== null;
+      : null;
+  const hasFact = focus !== null || attached.length > 0 || explicit !== null || waiting !== null;
   return {
     ...EMPTY_USER_FACTS,
     focusArtifactId: focus,
     attachedArtifacts: attached,
     explicitChange: explicit,
+    waitingPlan: waiting,
     lastResultArtifactIds: lastArtifactIds,
     isAmbiguous: !hasFact && live.length > 1,
   };

@@ -1,9 +1,11 @@
+import { isRefusalPayload } from '@goodboy/core/auto';
 import {
   getAutoTree,
   listAutoDelegations,
   listAutoOutbox,
   listOpenAutoDelegations,
   reconcileAutoReservationStatement,
+  type AutoOutboxRow,
   type AutoPhase,
 } from '@goodboy/db';
 import { applyAutoBlock } from './applyAutoBlock';
@@ -80,13 +82,23 @@ type AttemptParams = {
   readonly ctx: AgentVerbContext;
   readonly ended: AutoTurnEnded;
   readonly isRefused: boolean;
+  readonly isStartRefused: boolean;
   readonly isClosing: boolean;
 };
+
+type OwnRefusalParams = {
+  readonly row: AutoOutboxRow;
+  readonly runId: string;
+};
+
+const isRefusalOfRun = ({ row, runId }: OwnRefusalParams): boolean =>
+  row.kind === 'refusal' && isRefusalPayload(row.payload) && row.payload.runId === runId;
 
 const settleOnce = async ({
   ctx,
   ended,
   isRefused,
+  isStartRefused,
   isClosing,
 }: AttemptParams): Promise<SettleAutoTurnOutcome | 'retry'> => {
   const tree = await getAutoTree({ db: ctx.db, treeId: ended.treeId });
@@ -128,7 +140,11 @@ const settleOnce = async ({
     : closedPhaseOf({
         phase: nextPhaseOf({
           pendingCount: pending.length,
-          wakingCount: pending.filter((row) => row.kind !== 'refusal').length,
+          wakingCount: pending.filter(
+            (row) =>
+              row.kind !== 'refusal' ||
+              (isStartRefused && isRefusalOfRun({ row, runId: ended.runId })),
+          ).length,
           openCount: open.length,
           hasDelegations: all.length > 0,
         }),
@@ -160,12 +176,14 @@ export const settleAutoTurn = async ({
   await reconcileTurnCost({ ctx, ended });
   const applied = await applyAutoBlock({ ctx, ended });
   const isRefused = applied.kind === 'refused';
+  const isStartRefused =
+    applied.kind === 'refused' && (applied.action === 'delegate' || applied.action === 'propose');
   const isClosing =
     applied.kind === 'applied' &&
     applied.action === 'finish' &&
     (await readIsLeadClosing({ db: ctx.db, treeId: ended.treeId }));
   for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
-    const outcome = await settleOnce({ ctx, ended, isRefused, isClosing });
+    const outcome = await settleOnce({ ctx, ended, isRefused, isStartRefused, isClosing });
     if (outcome !== 'retry') {
       return outcome;
     }

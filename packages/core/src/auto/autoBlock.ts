@@ -23,6 +23,7 @@ export const AUTO_BLOCK_ACTIONS = [
   'stop',
   'close',
   'finish',
+  'approve',
   'follow',
   'hold',
   'deviate',
@@ -52,6 +53,7 @@ export type AutoBlock =
   | Readonly<{ action: 'stop'; delegation: string; reason: string }>
   | Readonly<{ action: 'close'; target: string; as: AutoCloseAs; reason: string }>
   | Readonly<{ action: 'finish'; summary: string }>
+  | Readonly<{ action: 'approve'; artifact: string; revision: number; message: string }>
   | Readonly<{ action: 'follow'; check: string }>
   | Readonly<{ action: 'hold'; reason: string; suggest: string | null }>
   | Readonly<{
@@ -262,6 +264,25 @@ const finishOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   return { kind: 'block', block: { action: 'finish', summary } };
 };
 
+export const AUTO_APPROVE_SHAPE =
+  '{"action":"approve","artifact":"<plan id>","revision":<version>,"message":"<user message id>"}';
+
+const approveOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
+  const artifact = clippedTextOf({ value: fields['artifact'], max: FIELD_CHARS });
+  const message = clippedTextOf({ value: fields['message'], max: FIELD_CHARS });
+  const revision = fields['revision'];
+  if (
+    artifact === null ||
+    message === null ||
+    typeof revision !== 'number' ||
+    !Number.isInteger(revision) ||
+    revision < 1
+  ) {
+    return invalid({ reason: `write an approve block as ${AUTO_APPROVE_SHAPE}` });
+  }
+  return { kind: 'block', block: { action: 'approve', artifact, revision, message } };
+};
+
 const followOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   const check = clippedTextOf({ value: fields['check'], max: FIELD_CHARS });
   if (check === null) {
@@ -325,6 +346,8 @@ export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome
       return closeOf({ fields: parsed });
     case 'finish':
       return finishOf({ fields: parsed });
+    case 'approve':
+      return approveOf({ fields: parsed });
     case 'follow':
       return followOf({ fields: parsed });
     case 'hold':

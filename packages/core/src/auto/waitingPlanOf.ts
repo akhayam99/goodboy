@@ -7,20 +7,16 @@ type Params = {
   readonly level: AutoLevel;
 };
 
-export const waitingPlanChangeOf = ({ entries, level }: Params): UserFacts['explicitChange'] => {
+export const waitingPlanOf = ({ entries, level }: Params): UserFacts['waitingPlan'] => {
   if (level === 'run') {
     return null;
   }
   const waiting = entries.filter(
-    (entry) =>
-      entry.kind === 'plan' &&
-      entry.status === 'active' &&
-      entry.approval === 'needs_approval' &&
-      entry.openReviseDelegationId === null,
+    (entry) => entry.kind === 'plan' && entry.status === 'active' && entry.approval !== 'approved',
   );
   const plan = waiting[0];
   if (waiting.length !== 1 || plan === undefined) {
     return null;
   }
-  return { artifactId: plan.artifactId, baseRevision: plan.revision, commentIds: [] };
+  return { artifactId: plan.artifactId, revision: plan.revision };
 };

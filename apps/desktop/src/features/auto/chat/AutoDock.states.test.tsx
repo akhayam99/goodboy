@@ -93,7 +93,7 @@ describe('AutoDock', () => {
     expect(screen.queryByText('Plan v1 used')).toBeNull();
   });
 
-  it('says plan v1 is updating to v2 while the plan is revised, with Approve blocked', () => {
+  it('says plan v1 is updating to v2 while the plan is revised, with Approve still live', () => {
     renderDock({
       view: aView({
         phase: 'waiting',
@@ -103,8 +103,8 @@ describe('AutoDock', () => {
 
     screen.getByText('Updating plan v1 to v2');
     const approve = screen.getByRole('button', { name: 'Approve and start Build' });
-    expect(approve.hasAttribute('disabled')).toBe(true);
-    expect(approve.getAttribute('title')).toBe('The Planner is writing plan v2');
+    expect(approve.hasAttribute('disabled')).toBe(false);
+    expect(approve.getAttribute('title')).toBe('Approve v1 as it is and stop the update');
     screen.getByRole('button', { name: 'Open plan Retry-safe credit retries' });
   });
 
@@ -192,7 +192,7 @@ describe('AutoDock', () => {
     registerTreeRetryPort({ port: null });
   });
 
-  it('shows one ask: an open permission hides the plan row and its filled button', () => {
+  it('keeps the plan row and its Approve reachable while a permission is open', () => {
     const run = brandId<ProviderRunId>({ value: 'run-1' });
     const at = brandId<IsoDateTime>({ value: '2026-11-06T10:00:00.000Z' });
     useAppStore.setState({
@@ -213,7 +213,7 @@ describe('AutoDock', () => {
 
     renderDock({ view: aView({ phase: 'waiting', artifacts: [aPlanRow()] }) });
 
-    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    screen.getByRole('button', { name: 'Approve and start Build' });
   });
 
   it('fills Send to planner while comments wait, and keeps Approve anyway in the menu', async () => {
@@ -243,7 +243,7 @@ describe('AutoDock', () => {
     screen.getByRole('menuitem', { name: 'Discard your comments' });
   });
 
-  it('hides Approve while the next step revises that plan', () => {
+  it('keeps Approve beside the next step that revises that plan', () => {
     renderDock({
       view: aView({
         phase: 'waiting',
@@ -257,7 +257,7 @@ describe('AutoDock', () => {
       }),
     });
 
-    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    screen.getByRole('button', { name: 'Approve and start Build' });
     screen.getByRole('region', { name: 'Next step' });
   });
 

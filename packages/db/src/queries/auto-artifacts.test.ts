@@ -4,7 +4,9 @@ import {
   type AgentId,
   type ArtifactId,
   type AutoAttemptId,
+  type AutoBatchId,
   type AutoDelegationId,
+  type AutoRequestId,
   type AutoTreeId,
 } from '@goodboy/types';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
@@ -25,6 +27,7 @@ import {
   registerAutoArtifact,
 } from './auto-artifacts';
 import { setArtifactStatus } from './artifact';
+import { getAutoDelegation, insertAutoDelegationStatement } from './auto-delegations';
 
 const treeId = brandId<AutoTreeId>({ value: 'tree-1' });
 const planId = brandId<ArtifactId>({ value: 'plan-1' });
@@ -83,10 +86,126 @@ describe('auto artifacts', () => {
     expect(await approveAutoArtifact({ db, artifactId: planId, expectedRevision: 1 })).toEqual({
       kind: 'approved',
       revision: 1,
+      stoppedRevise: null,
     });
     expect(await getAutoArtifact({ db, artifactId: planId })).toMatchObject({
       approvalState: 'approved',
       approvedRevision: 1,
+    });
+  });
+
+  type ReviseParams = {
+    readonly state: 'awaiting_confirm' | 'running';
+  };
+
+  const openRevise = async ({ state }: ReviseParams) => {
+    const db = await world();
+    await db.transaction({
+      statements: [
+        insertAutoDelegationStatement({
+          delegation: {
+            id: brandId<AutoDelegationId>({ value: 'delegation-9' }),
+            treeId,
+            generation: 1,
+            requestId: brandId<AutoRequestId>({ value: 'request-9' }),
+            requestHash: 'hash-9',
+            batchId: brandId<AutoBatchId>({ value: 'batch-9' }),
+            slot: 0,
+            childAgentId: brandId<AgentId>({ value: 'agent-planner' }),
+            firstAttemptId: brandId<AutoAttemptId>({ value: 'attempt-9' }),
+            role: 'planner',
+            request: { task: 'republish identical' },
+            target: {},
+            routing: {},
+            state: state === 'running' ? 'accepted' : state,
+            retryOf: null,
+            reviseOf: planId,
+            baseRevision: 1,
+            isAdopted: false,
+            deadlineAt: AUTO_SEED_NOW + 1_800_000,
+            nowMs: AUTO_SEED_NOW,
+          },
+        }),
+      ],
+    });
+    await db.execute("UPDATE auto_delegations SET state = ? WHERE id = 'delegation-9'", [state]);
+    await db.execute(
+      "UPDATE auto_artifacts SET approval_state = 'revising', open_revise_delegation_id = 'delegation-9' WHERE artifact_id = ?",
+      [planId],
+    );
+    return db;
+  };
+
+  it('approves the latest version while a revise waits for its confirm, and settles that revise', async () => {
+    const db = await openRevise({ state: 'awaiting_confirm' });
+
+    const outcome = await approveAutoArtifact({ db, artifactId: planId, expectedRevision: 1 });
+
+    expect(outcome).toMatchObject({
+      kind: 'approved',
+      revision: 1,
+      stoppedRevise: { delegationId: 'delegation-9', isRunning: false },
+    });
+    expect(await getAutoArtifact({ db, artifactId: planId })).toMatchObject({
+      approvalState: 'approved',
+      approvedRevision: 1,
+      openReviseDelegationId: null,
+    });
+    expect(
+      await getAutoDelegation({
+        db,
+        delegationId: brandId<AutoDelegationId>({ value: 'delegation-9' }),
+      }),
+    ).toMatchObject({
+      state: 'settled',
+      outcome: 'stopped',
+    });
+  });
+
+  it('approves the latest version while a revise runs, and marks that revise as stopping', async () => {
+    const db = await openRevise({ state: 'running' });
+
+    const outcome = await approveAutoArtifact({ db, artifactId: planId, expectedRevision: 1 });
+
+    expect(outcome).toMatchObject({
+      kind: 'approved',
+      stoppedRevise: { delegationId: 'delegation-9', isRunning: true },
+    });
+    expect(
+      await getAutoDelegation({
+        db,
+        delegationId: brandId<AutoDelegationId>({ value: 'delegation-9' }),
+      }),
+    ).toMatchObject({
+      state: 'running',
+      isStopping: true,
+    });
+    expect(await getAutoArtifact({ db, artifactId: planId })).toMatchObject({
+      approvalState: 'approved',
+      openReviseDelegationId: null,
+    });
+  });
+
+  it('refuses an older version even while a revise is open, and keeps the revise', async () => {
+    const db = await openRevise({ state: 'running' });
+    await writeArtifactRevision({
+      db,
+      artifactId: planId,
+      expectedRevision: 1,
+      author: 'agent',
+      ask: null,
+      sourceTurnId: null,
+      title: 'Plan v2',
+      sourceText: '# Plan v2',
+      metadata: {},
+      nowMs: AUTO_SEED_NOW + 10,
+    });
+
+    const outcome = await approveAutoArtifact({ db, artifactId: planId, expectedRevision: 1 });
+
+    expect(outcome).toEqual({ kind: 'stale_revision', revision: 2 });
+    expect(await getAutoArtifact({ db, artifactId: planId })).toMatchObject({
+      openReviseDelegationId: 'delegation-9',
     });
   });
 
@@ -101,20 +220,8 @@ describe('auto artifacts', () => {
     expect(await getAutoArtifact({ db, artifactId: planId })).toEqual(before);
   });
 
-  it('refuses to approve while a revise is open, after a discard, and for an unknown artifact', async () => {
+  it('refuses to approve after a discard and for an unknown artifact', async () => {
     const db = await world();
-    await db.execute(
-      "UPDATE auto_artifacts SET approval_state = 'revising', open_revise_delegation_id = 'delegation-9' WHERE artifact_id = ?",
-      [planId],
-    );
-    expect(await approveAutoArtifact({ db, artifactId: planId, expectedRevision: 1 })).toEqual({
-      kind: 'revising',
-      revision: 1,
-    });
-    await db.execute(
-      "UPDATE auto_artifacts SET approval_state = 'needs_approval', open_revise_delegation_id = NULL WHERE artifact_id = ?",
-      [planId],
-    );
     await setArtifactStatus({ db, artifactId: planId, status: 'discarded', kind: 'plan' });
     expect(await approveAutoArtifact({ db, artifactId: planId, expectedRevision: 1 })).toEqual({
       kind: 'discarded',

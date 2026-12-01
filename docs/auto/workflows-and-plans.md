@@ -94,12 +94,30 @@ approval**, **Approved** or **Revising to v2**, the version, **Ask for changes**
 and **Approve and start Build**.
 
 Approval is a compare and swap on the version the drawer shows, then Auto is told
-once ("Approved plan v1."). A newer version, a revise in progress, a used or a
-discarded plan refuse it with a sentence and the drawer stays open. A second
-click or window on an approved version does not tell Auto again. **Ask for
-changes** opens Auto's chat, where a change makes Auto rework the plan into the
-next version. The dock shows the newest waiting plan, never a discarded one
-(`planAwaitsYou` reads only `active` plans).
+once ("Approved plan v1."). A newer version, a used or a discarded plan refuse it
+with a sentence and the drawer stays open. A revise in progress does not refuse
+it: approving the latest version clears the revise and stops it (a waiting one
+settles as declined, a running one is cancelled), and a late landing of that
+revise is dropped. A second click or window on an approved version does not tell
+Auto again. **Ask for changes** opens Auto's chat, where a change in words makes
+Auto rework the plan into the next version. The dock shows the newest waiting
+plan, never a discarded one (`planAwaitsYou` reads only `active` plans).
+
+A revise whose text equals its base publishes no version: it fails as `no new
+version`.
+
+### A message while a plan waits
+
+A bare message sent while one plan waits is never a change request. The Lead gets
+the plan, its version and the message id as a neutral fact, and reads the
+intent: an approval, a question or a change. Only an explicit change action sets
+`explicitChange`, which orders a revise.
+
+On "approve", "go" or "run it yourself" in any language the Lead sends the
+`approve` block ([blocks.md](blocks.md#approve)). The app checks the cited message
+and records the approval as the owner's with the line "Approved v3 from your
+message". It writes what the button writes, so the writers start as after a
+press. There is no undo once a writer took the plan.
 
 ### The plan gate
 
@@ -109,6 +127,11 @@ needs its current revision approved while Approve the plan reads Ask
 The admission snapshot reads the rows for every handoff, and the rows read the stored `agents.autoPlanApproval` through
 `isAutoPlanApprovalRequired`; only the exact value `false` turns it off, and no
 screen sets it yet.
+
+A writer the gate refuses never starts, and the Lead is woken at once with the
+refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells the
+owner when it had said the writer started, and with the owner's word in chat it
+approves and starts the writer in the next turn.
 
 ### A used plan
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { brandId, type ArtifactId } from '@goodboy/types';
 import type { AutoDeliveredArtifact, AutoTreeView } from '../../../store/slices/auto-view/state';
 import { anArtifactRow, aPlanRow, aView } from '../testing/autoViewFixtures';
 import { artifactLinksOf, type ArtifactLinkModel } from './artifactLinksOf';
@@ -52,6 +53,7 @@ describe('artifactLinksOf', () => {
       revision: 2,
       lead: 'Safe to merge ledger-core once the unique index lands.',
       approval: null,
+      replacedBy: null,
     });
     expect(isAwaitingApproval({ link })).toBe(false);
   });
@@ -117,7 +119,52 @@ describe('artifactLinksOf', () => {
       revision: 3,
       lead: null,
       approval: null,
+      replacedBy: null,
     });
+  });
+
+  it('says an older version of a plan was replaced and points at the latest one', () => {
+    const link = oneLinkOf({
+      view: aView({ artifacts: [aPlanRow({ revision: 3 })] }),
+      artifact: { artifactId: 'artifact-plan', kind: 'plan', title: 'x', revision: 2 },
+    });
+
+    expect(link.replacedBy).toEqual({ artifactId: 'artifact-plan', version: 3 });
+  });
+
+  it('says a plan that a newer plan replaced points at the newer plan', () => {
+    const older = { ...aPlanRow(), status: 'superseded' };
+    const newest = aPlanRow({ revision: 1 });
+    const view = aView({
+      artifacts: [
+        older,
+        {
+          ...newest,
+          artifact: {
+            ...newest.artifact,
+            artifactId: brandId<ArtifactId>({ value: 'artifact-plan-2' }),
+            createdAt: newest.artifact.createdAt + 10,
+          },
+        },
+      ],
+    });
+
+    const link = oneLinkOf({
+      view,
+      artifact: { artifactId: 'artifact-plan', kind: 'plan', title: 'x', revision: 1 },
+    });
+
+    expect(link.approval?.state).toBe('superseded');
+    expect(link.replacedBy).toEqual({ artifactId: 'artifact-plan-2', version: 1 });
+  });
+
+  it('points a current plan at nothing', () => {
+    const link = oneLinkOf({
+      view: aView({ artifacts: [aPlanRow({ revision: 2 })] }),
+      artifact: { artifactId: 'artifact-plan', kind: 'plan', title: 'x', revision: 2 },
+    });
+
+    expect(link.replacedBy).toBeNull();
   });
 
   it('names an unknown kind Artifact', () => {

@@ -8,6 +8,8 @@ type Props = {
   readonly model: AutoPlanApprovalModel;
 };
 
+const REVISING_APPROVE_TITLE = 'Approve this version as it is and stop the update';
+
 export const AutoPlanToolbar = ({ model }: Props) => {
   const blockedReason =
     model.blockedReason ?? (model.approval.state === 'revising' ? PLAN_REVISING_REASON : null);
@@ -51,10 +53,13 @@ export const AutoPlanToolbar = ({ model }: Props) => {
           </Button>
           <Button
             size="sm"
-            disabled={isBlocked || model.isBusy}
+            disabled={model.approveBlockedReason !== null || model.isBusy}
             isBusy={model.isBusy}
             busyLabel="Approving"
-            title={blockedReason ?? undefined}
+            title={
+              model.approveBlockedReason ??
+              (model.approval.state === 'revising' ? REVISING_APPROVE_TITLE : undefined)
+            }
             onClick={() => void model.approve()}
           >
             <Check size={ICON_SIZE.control} aria-hidden />
