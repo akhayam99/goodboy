@@ -7,9 +7,9 @@ import { useRowReturn } from '../../../../../shared/hooks/useRowReturn';
 import { useAppStore } from '../../../../../store';
 import { branchRunNeedOf } from '../../../branchRunNeedOf';
 import type { BranchGroup } from '../../../branchGroupsOf';
+import { branchGroupRunsOf } from '../../../branchGroupRunsOf';
 import { openQuestion } from '../../../openQuestion';
 import type { SessionRun } from '../../../sessionRunsOf';
-import { branchGroupRunsOf } from '../../SessionWorkspace/parts/RunsGrid/branchGroupRunsOf';
 import { openSessionRun } from '../../SessionWorkspace/parts/RunsGrid/openSessionRun';
 import { useRunVerbPress } from '../../SessionWorkspace/parts/RunsGrid/useRunVerbPress';
 import { BRANCH_WORK_COLUMNS } from '../branchWorkColumns';
@@ -26,6 +26,13 @@ type RowParams = {
   readonly run: SessionRun;
 };
 
+type FoldParams = {
+  readonly runs: ReadonlyArray<SessionRun>;
+  readonly isOpen: boolean;
+  readonly word: string;
+  readonly onToggle: () => void;
+};
+
 const WORK_LABEL = 'Runs on this branch';
 
 export const BranchWorkRuns = ({ session, group, questions, onLeave }: Props) => {
@@ -33,11 +40,15 @@ export const BranchWorkRuns = ({ session, group, questions, onLeave }: Props) =>
   const now = useNow(30_000);
   const verbPress = useRunVerbPress({ sessionId });
   const [isFinishedOpen, setIsFinishedOpen] = useState(false);
-  const { active, finished } = useMemo(() => branchGroupRunsOf({ runs: group.runs }), [group.runs]);
+  const [isArchivedOpen, setIsArchivedOpen] = useState(false);
+  const { active, finished, archived } = useMemo(
+    () => branchGroupRunsOf({ runs: group.runs }),
+    [group.runs],
+  );
   const rowKeyOf = ({ run }: RowParams): string => `${group.key}/${run.id}`;
   const rowIds = useMemo(
-    () => [...active, ...finished].map((run) => `${group.key}/${run.id}`),
-    [active, finished, group.key],
+    () => [...active, ...finished, ...archived].map((run) => `${group.key}/${run.id}`),
+    [active, finished, archived, group.key],
   );
   const { remember, returnRowId } = useRowReturn({
     listKey: 'branch-work-runs',
@@ -46,12 +57,20 @@ export const BranchWorkRuns = ({ session, group, questions, onLeave }: Props) =>
   });
   const isReturnFinished =
     returnRowId !== null && finished.some((run) => rowKeyOf({ run }) === returnRowId);
+  const isReturnArchived =
+    returnRowId !== null && archived.some((run) => rowKeyOf({ run }) === returnRowId);
 
   useEffect(() => {
     if (isReturnFinished) {
       setIsFinishedOpen(true);
     }
   }, [isReturnFinished]);
+
+  useEffect(() => {
+    if (isReturnArchived) {
+      setIsArchivedOpen(true);
+    }
+  }, [isReturnArchived]);
 
   const renderRow = ({ run }: RowParams) => {
     const rowKey = rowKeyOf({ run });
@@ -67,6 +86,7 @@ export const BranchWorkRuns = ({ session, group, questions, onLeave }: Props) =>
       }
       remember({ rowId: rowKey });
       openQuestion({ state: useAppStore.getState(), sessionId, questionId: need.question.id });
+      onLeave();
     };
     return (
       <BranchWorkRunRow
@@ -84,25 +104,39 @@ export const BranchWorkRuns = ({ session, group, questions, onLeave }: Props) =>
     );
   };
 
-  const Chevron = isFinishedOpen ? ChevronDown : ChevronRight;
+  const renderFold = ({ runs, isOpen, word, onToggle }: FoldParams) => {
+    if (runs.length === 0) {
+      return null;
+    }
+    const Chevron = isOpen ? ChevronDown : ChevronRight;
+    return (
+      <>
+        <li className="col-span-full flex h-8 items-center">
+          <Button variant="quiet" size="xs" aria-expanded={isOpen} onClick={onToggle}>
+            <Chevron size={ICON_SIZE.row} aria-hidden />
+            {isOpen ? `Hide ${word}` : `${runs.length} ${word}`}
+          </Button>
+        </li>
+        {isOpen ? runs.map((run) => renderRow({ run })) : null}
+      </>
+    );
+  };
 
   return (
     <ListGrid label={WORK_LABEL} columns={BRANCH_WORK_COLUMNS}>
       {active.map((run) => renderRow({ run }))}
-      {finished.length === 0 ? null : (
-        <li className="col-span-full flex h-8 items-center">
-          <Button
-            variant="quiet"
-            size="xs"
-            aria-expanded={isFinishedOpen}
-            onClick={() => setIsFinishedOpen((wasOpen) => !wasOpen)}
-          >
-            <Chevron size={ICON_SIZE.row} aria-hidden />
-            {isFinishedOpen ? 'Hide finished' : `${finished.length} finished`}
-          </Button>
-        </li>
-      )}
-      {isFinishedOpen ? finished.map((run) => renderRow({ run })) : null}
+      {renderFold({
+        runs: finished,
+        isOpen: isFinishedOpen,
+        word: 'finished',
+        onToggle: () => setIsFinishedOpen((wasOpen) => !wasOpen),
+      })}
+      {renderFold({
+        runs: archived,
+        isOpen: isArchivedOpen,
+        word: 'archived',
+        onToggle: () => setIsArchivedOpen((wasOpen) => !wasOpen),
+      })}
     </ListGrid>
   );
 };

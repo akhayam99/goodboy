@@ -1,4 +1,4 @@
-import type { SessionRun } from '../../../../sessionRunsOf';
+import type { SessionRun } from './sessionRunsOf';
 
 export type BranchGroupRuns = Readonly<{
   active: ReadonlyArray<SessionRun>;

@@ -53,10 +53,7 @@ export const BranchWorkRunRow = ({
                 />
               </span>
               {line === null ? null : (
-                <TruncatedText
-                  className={cn('min-w-0 cursor-pointer text-meta', TEXT_ROLE.secondary)}
-                  onClick={onOpen}
-                >
+                <TruncatedText className={cn('min-w-0 text-meta', TEXT_ROLE.secondary)}>
                   {line}
                 </TruncatedText>
               )}

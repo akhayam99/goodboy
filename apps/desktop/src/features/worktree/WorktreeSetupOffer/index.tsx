@@ -100,6 +100,22 @@ export const WorktreeSetupOffer = ({
     );
   }, [key, loadSetting, reportError, sessionId]);
 
+  useEffect(() => {
+    const stored = setupOfferOf({ raw });
+    if (!hasAgentWorked || stored === null || stored.state !== 'offered') {
+      return;
+    }
+    saveSetting(key, setupOfferValueOf({ offer: { ...stored, state: 'done' } })).catch(
+      (error: unknown) =>
+        reportError({
+          recovery: NOTHING_CHANGED,
+          title: "Couldn't save the setup offer",
+          error,
+          sessionId,
+        }),
+    );
+  }, [hasAgentWorked, key, raw, reportError, saveSetting, sessionId]);
+
   if (offer === null || offer.state === 'dismissed') {
     return null;
   }

@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { OpenQuestion } from '@goodboy/types';
-import { useSessionOpenQuestions } from '../../../../store';
+import { useAppStore, useSessionOpenQuestions } from '../../../../store';
 import { useMountRows } from '../../../../shared/hooks/useMountRows';
 import type { BranchWork, BranchWorkParams } from '../../../branch/branchWorkTab';
 import { branchGroupKeyOfMount, branchGroupsOf, type BranchGroup } from '../../branchGroupsOf';
@@ -23,6 +23,16 @@ export const useBranchWork = ({
   const runs = useSessionRuns({ session });
   const mountGroups = useMountRows({ sessionId });
   const questions = useSessionOpenQuestions(sessionId);
+  const isQuestionsLoaded = useAppStore(
+    (state) => state.sessionOpenQuestions[sessionId] !== undefined,
+  );
+  const loadSessionOpenQuestions = useAppStore((state) => state.loadSessionOpenQuestions);
+  useEffect(() => {
+    if (isQuestionsLoaded) {
+      return;
+    }
+    void loadSessionOpenQuestions(sessionId);
+  }, [isQuestionsLoaded, loadSessionOpenQuestions, sessionId]);
   const mounts = useMemo(
     () => mountGroups.flatMap((group) => [...group.rows, ...group.finishedRows]),
     [mountGroups],

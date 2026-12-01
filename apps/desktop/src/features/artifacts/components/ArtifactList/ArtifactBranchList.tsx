@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
-import { useGroupArrival } from '../../../../shared/hooks/useGroupArrival';
+import { useRevealRow } from '../../../../shared/hooks/useRevealRow';
 import type { MountRowView } from '../../../../store/slices/project-mounts/mountRowModel';
 import { artifactBranchRowKeyOf } from '../../artifactBranchRowKeys';
 import type { ArtifactBranchGroup, ArtifactBranchView } from '../../artifactListRows';
@@ -12,10 +12,6 @@ import { ArtifactWorkGroup } from './ArtifactWorkGroup';
 
 type OpenBranchParams = {
   readonly mountId: MountId;
-};
-
-type ArriveParams = {
-  readonly groupKey: string;
 };
 
 type ToggleParams = {
@@ -94,29 +90,7 @@ export const ArtifactBranchList = ({
           .map((group) => group.key),
       ),
   );
-  const arrivalGroups = useMemo(
-    () =>
-      view.groups.map((group) => {
-        const first = group.items[0];
-        return {
-          key: group.key,
-          firstRowKey:
-            first === undefined
-              ? null
-              : artifactBranchRowKeyOf({ groupKey: group.key, rowId: first.row.id }),
-        };
-      }),
-    [view.groups],
-  );
-  const onArrive = useCallback(({ groupKey }: ArriveParams) => {
-    setOpenGroups((open) => new Set([...open, groupKey]));
-  }, []);
-  const { revealRow } = useGroupArrival({
-    isActive: true,
-    rowAttribute: 'data-row-key',
-    groups: arrivalGroups,
-    onArrive,
-  });
+  const { revealRow } = useRevealRow({ rowAttribute: 'data-row-key' });
 
   const toggle = ({ key }: ToggleParams) => {
     setOpenGroups((open) => {

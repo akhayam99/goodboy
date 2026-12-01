@@ -18,7 +18,8 @@ const isWorkItemPlace = ({ place }: PlaceParams): boolean =>
   place.at === 'session' &&
   (place.view.agentId !== null ||
     place.view.target?.kind === 'run' ||
-    place.view.target?.kind === 'artifact');
+    place.view.target?.kind === 'artifact' ||
+    place.view.target?.kind === 'question');
 
 export const useMarkBranchWorkLeave = ({ groupKey, mountPath }: Params): void => {
   const leaveRef = useRef({ groupKey, mountPath });

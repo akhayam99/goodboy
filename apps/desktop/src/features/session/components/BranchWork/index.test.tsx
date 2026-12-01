@@ -212,6 +212,31 @@ describe('the Runs tab of a branch', () => {
     await screen.findByRole('list', { name: 'Runs on this branch' });
   });
 
+  it('loads the open questions when the store has none and then reads the Answer verb', async () => {
+    const loaded = questionOf({ id: 'on-dup', askerId: IMPLEMENTER.id });
+    const loadSessionOpenQuestions = vi.fn(async () => {
+      useAppStore.setState({ sessionOpenQuestions: { [SESSION.id]: [loaded] } });
+    });
+    useAppStore.setState({ sessionOpenQuestions: {}, loadSessionOpenQuestions });
+
+    renderWork();
+
+    await screen.findByRole('list', { name: 'Runs on this branch' });
+    expect(loadSessionOpenQuestions).toHaveBeenCalledWith(SESSION.id);
+    const row = (await screen.findByRole('button', { name: /^Open Implementer/ })).closest('li');
+    await within(row ?? document.body).findByRole('button', { name: 'Answer' });
+  });
+
+  it('does not load the open questions again once the store holds them', async () => {
+    const loadSessionOpenQuestions = vi.fn(async () => undefined);
+    useAppStore.setState({ loadSessionOpenQuestions });
+
+    renderWork();
+
+    await screen.findByRole('list', { name: 'Runs on this branch' });
+    expect(loadSessionOpenQuestions).not.toHaveBeenCalled();
+  });
+
   it('reads a run that waits on a question as the Answer verb with the question under its title', async () => {
     useAppStore.setState({
       sessionOpenQuestions: {
@@ -340,6 +365,35 @@ describe('a Lead on the Runs tab', () => {
     expect(row.closest('li')?.textContent).toContain('Running');
     expect(screen.queryByRole('tree')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Leads' })).toBeNull();
+  });
+
+  it('reads the Answer verb on the Lead row when a child of the Lead asked the question', async () => {
+    useAppStore.setState({
+      sessionOpenQuestions: {
+        [SESSION.id]: [questionOf({ id: 'from-child', askerId: CHILD_ON_DUP.id })],
+      },
+      autoTreeViews: {
+        [SESSION.id]: [
+          aView({
+            phase: 'delegating',
+            delegations: [
+              {
+                ...aDelegation({ key: 'dup', role: 'implementer', state: 'paused' }),
+                childAgentId: CHILD_ON_DUP.id,
+                target: { mountId: DUP.id },
+              },
+            ],
+            rootAsk: 'Stop retried webhooks posting a second credit',
+          }),
+        ],
+      },
+    });
+
+    renderWork();
+
+    const row = (await screen.findByRole('button', { name: /^Open Stop retried/ })).closest('li');
+    expect(row?.textContent).toContain('Question from-child');
+    within(row ?? document.body).getByRole('button', { name: 'Answer' });
   });
 
   it('leads Back from the Lead page to the Runs tab', async () => {

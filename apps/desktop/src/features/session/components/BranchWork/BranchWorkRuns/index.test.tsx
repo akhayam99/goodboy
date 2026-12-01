@@ -14,13 +14,14 @@ vi.mock('../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
   type IsoDateTime,
   type OpenQuestion,
   type OpenQuestionId,
+  type WorkflowRunId,
 } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../shared/components/Toast';
@@ -158,7 +159,6 @@ describe('BranchWorkRuns', () => {
     expect(within(list).getAllByRole('button', { name: /^Open / })).toHaveLength(2);
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.queryByRole('button', { name: 'All runs' })).toBeNull();
-    expect(screen.queryByText(/archived/i)).toBeNull();
     expect(screen.queryByText(/also on/i)).toBeNull();
   });
 
@@ -188,7 +188,7 @@ describe('BranchWorkRuns', () => {
     expect(placeTargetOf()).not.toMatchObject({ kind: 'question' });
   });
 
-  it('folds the finished runs and leaves the archived ones out', () => {
+  it('folds the finished runs and keeps the archived ones in their own fold', () => {
     renderRuns();
 
     expect(screen.queryByRole('button', { name: /^Open Draft the template/ })).toBeNull();
@@ -197,6 +197,74 @@ describe('BranchWorkRuns', () => {
     screen.getByRole('button', { name: /^Open Draft the template/ });
     expect(screen.queryByRole('button', { name: /^Open Old archived run/ })).toBeNull();
     screen.getByRole('button', { name: 'Hide finished' });
+    screen.getByRole('button', { name: '1 archived' });
+  });
+
+  it('lists an archived run from its fold with no verb on its row', () => {
+    renderRuns();
+
+    fireEvent.click(screen.getByRole('button', { name: '1 archived' }));
+
+    const row = screen.getByRole('button', { name: /^Open Old archived run/ });
+    expect(row.closest('li')?.textContent).not.toContain('Review');
+    screen.getByRole('button', { name: 'Hide archived' });
+  });
+
+  it('draws only the archived fold for a branch whose runs are all archived', () => {
+    renderRuns({ runs: FINISHED.filter((run) => run.isArchived) });
+
+    screen.getByRole('button', { name: '1 archived' });
+    expect(screen.queryByRole('button', { name: /finished/ })).toBeNull();
+  });
+
+  it('presses Start on a run that offers Start from its row', () => {
+    const startWorkflowRun = vi.fn(async () => undefined);
+    useAppStore.setState({ startWorkflowRun });
+    const run = aSessionRun({
+      id: 'queued',
+      title: 'Queued run',
+      branches: [BRANCH],
+      verb: { kind: 'startRun', runId: brandId<WorkflowRunId>({ value: 'queued' }) },
+    });
+    renderRuns({ runs: [run], questions: [] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+    expect(startWorkflowRun).toHaveBeenCalledWith(NOW_SESSION, 'queued');
+  });
+
+  it('presses Continue on a stopped run that offers Continue from its row', () => {
+    const retryWorkflowOrchestration = vi.fn(async () => undefined);
+    useAppStore.setState({ retryWorkflowOrchestration });
+    const run = aSessionRun({
+      id: 'stalled',
+      title: 'Stalled run',
+      dot: 'failed',
+      stateWord: 'Failed',
+      branches: [BRANCH],
+      verb: { kind: 'continueRun', runId: brandId<WorkflowRunId>({ value: 'stalled' }) },
+    });
+    renderRuns({ runs: [run], questions: [] });
+
+    expect(screen.queryByRole('button', { name: 'Review' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(retryWorkflowOrchestration).toHaveBeenCalledWith(NOW_SESSION, 'stalled');
+  });
+
+  it('leads Back to the Runs tab from the question opened with Answer', () => {
+    renderRuns();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    cleanup();
+    act(() => useAppStore.getState().up());
+
+    const { place } = captureLocation({ state: useAppStore.getState() });
+    expect(place.at === 'session' ? place.view.target : null).toMatchObject({
+      kind: 'branch',
+      tab: 'work',
+      mountPath: DUP.worktreePath,
+    });
   });
 
   it('shows the finished run again on Back after it was opened from the finished fold', () => {

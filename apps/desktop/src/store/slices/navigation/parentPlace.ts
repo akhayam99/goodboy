@@ -5,7 +5,6 @@ import { branchPlace, sessionPlace } from './place';
 import { placeBeforeDraft } from './placeBeforeDraft';
 import { runGroupFocusOf } from './runGroupFocusOf';
 import { SESSION_TAB_LENSES } from './sessionTabLenses';
-import type { LensKind } from '../session-view/types';
 import type { Place, SessionView } from './types';
 
 type Params = {
@@ -13,18 +12,15 @@ type Params = {
   readonly place: Place;
 };
 
-const BRANCH_WORK_LENSES: ReadonlySet<LensKind | null> = new Set<LensKind | null>([
-  'workflows',
-  'activity',
-  'plans',
-]);
-
 type ItemParams = {
   readonly view: SessionView;
 };
 
 const isBranchWorkItem = ({ view }: ItemParams): boolean =>
-  view.agentId !== null || view.target?.kind === 'run' || view.target?.kind === 'artifact';
+  view.agentId !== null ||
+  view.target?.kind === 'run' ||
+  view.target?.kind === 'artifact' ||
+  view.target?.kind === 'question';
 
 export const parentPlace = ({ state, place }: Params): Place | null => {
   if (place.at === 'home' || place.at === 'board') {
@@ -103,9 +99,6 @@ export const parentPlace = ({ state, place }: Params): Place | null => {
   }
   if (view.target?.kind === 'diff' && view.target.focus !== null) {
     return { ...place, view: { ...view, target: { ...view.target, focus: null } } };
-  }
-  if (BRANCH_WORK_LENSES.has(view.lens) && view.target === null && fromBranch !== null) {
-    return branchPlace({ sessionId, mountPath: fromBranch.mountPath, tab: 'work' });
   }
   if (view.lens !== null && !SESSION_TAB_LENSES.has(view.lens)) {
     return sessionPlace({ sessionId });

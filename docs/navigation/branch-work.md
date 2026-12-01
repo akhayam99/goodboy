@@ -35,11 +35,16 @@ runs alone: it waits for no question and no artifact.
   then the ones working, newest first.
 - A run that needs you shows its reason as the verb (`BranchWorkRunVerb`, from
   `branchRunNeedOf`): `Answer` when an open question of that run waits, with the
-  question text as a second line under the title, `Continue` or `Start` when the
-  run offers one, else `Review`.
-- Finished runs fold under `N finished`. Archived runs, artifacts and questions
-  are not on this tab: archived runs live on the run page and the timeline,
-  artifacts on their page.
+  question text as a second line under the title, else the run's own verb
+  (`Continue` or `Start`, whatever `SessionRun.verb` holds) when it offers one,
+  else `Review`.
+- Finished runs fold under `N finished`, and archived runs fold apart under
+  `N archived`, last (`branchGroupRunsOf`, which also feeds the group counts and
+  `branchGroupShownCountOf`). An archived row keeps its row menu, so `Restore`
+  is on it. A branch whose runs are all archived shows only that fold. Artifacts
+  and questions are not on this tab.
+- The tab loads the session's open questions when the store has none
+  (`useBranchWork`), so a reload on this page still reads `Answer`.
 - The tab has no story line, no `Leads` block, no cost, model, origin or progress
   column, no `also on` chip, no branch chip and no `All runs` button, since the tab
   already is the branch.
@@ -74,10 +79,10 @@ The tab body comes from one registration module of the session feature,
   entry as it lands, not through `amendFocus`, which would sync that entry to the
   page still showing). So its parent crumb and Esc lead to this tab
   (`parentPlace`), even after Back from a child agent.
-- A question opened from `Answer` opens its drawer over the Overview, whose `Close`
-  goes back here.
-- Back also reopens the `N finished` fold that held the row you left and scrolls to
-  it (`useRowReturn`).
+- A question opened from `Answer` marks its entry the same way, so `Close` and Back
+  lead here (`isBranchWorkItem` counts a question).
+- Back also reopens the `N finished` or `N archived` fold that held the row you
+  left and scrolls to it (`useRowReturn`).
 
 ### Other branches
 

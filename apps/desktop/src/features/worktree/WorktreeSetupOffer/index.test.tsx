@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { brandId, type MountId } from '@goodboy/types';
 import { TEST_NOW, aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import {
@@ -95,6 +95,36 @@ describe('WorktreeSetupOffer', () => {
     show();
 
     expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+  });
+
+  it('saves the offer as done when an agent worked there, so deleting the agent never reopens it', async () => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [SESSION]: [anAgent({ sessionId: SESSION, mountId: MOUNT, startedAt: TEST_NOW })],
+      },
+    });
+    const view = show();
+
+    await waitFor(() =>
+      expect(saveSetting).toHaveBeenCalledWith(KEY, expect.stringContaining('"done"')),
+    );
+    act(() => {
+      useAppStore.setState({
+        settings: { [KEY]: offerJson({ state: 'done' }) },
+        sessionPhaseRuns: { [SESSION]: [] },
+      });
+    });
+    view.rerender(
+      <WorktreeSetupOffer
+        sessionId={SESSION}
+        mountId={MOUNT}
+        worktreePath={PATH}
+        projectName="payments-api"
+        branch="retry-webhook"
+      />,
+    );
+
     expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
   });
 

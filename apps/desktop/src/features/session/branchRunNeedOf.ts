@@ -17,10 +17,6 @@ type AskedParams = {
   readonly question: OpenQuestion;
 };
 
-type VerbParams = {
-  readonly verb: SessionRunVerb;
-};
-
 const isAskedByRun = ({ run, question }: AskedParams): boolean => {
   if (question.createdByAgentId !== undefined && run.agentIds.includes(question.createdByAgentId)) {
     return true;
@@ -39,9 +35,6 @@ export const waitingQuestionOf = ({ run, questions }: Params): OpenQuestion | nu
   return asked.find((question) => question.isBlocking) ?? asked[0] ?? null;
 };
 
-const isContinueVerb = ({ verb }: VerbParams): boolean =>
-  verb.kind === 'continue' || verb.kind === 'continueRun';
-
 export const branchRunNeedOf = ({ run, questions }: Params): BranchRunNeed | null => {
   if (run.isArchived) {
     return null;
@@ -51,7 +44,7 @@ export const branchRunNeedOf = ({ run, questions }: Params): BranchRunNeed | nul
     if (question !== null) {
       return { kind: 'answer', question };
     }
-    if (run.verb !== null && isContinueVerb({ verb: run.verb })) {
+    if (run.verb !== null) {
       return { kind: 'verb', verb: run.verb };
     }
     return { kind: 'review' };
