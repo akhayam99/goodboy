@@ -1,7 +1,11 @@
 import type { ChildNeeds } from './closing';
 import { substepNeedsLine } from './digest';
 import { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
-import { AUTO_TREE_LIMITS } from './limits';
+import {
+  AUTO_DELIVERY_REPORT_CHARS,
+  AUTO_DELIVERY_REPORT_TAIL_CHARS,
+  AUTO_TREE_LIMITS,
+} from './limits';
 import { oneLine } from './oneLine';
 import {
   isQuestionPayload,
@@ -39,6 +43,7 @@ export type BuildDeliveryParams = Readonly<{
   budgetLine: string;
   mountsLine: string;
   digestBlock: string;
+  exchangesBlock?: string;
   artifactsBlock: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
@@ -90,7 +95,7 @@ const waitingLinesOf = ({ entry, childLabels }: WaitingLinesParams): ReadonlyArr
     `- ${who}, delegation ${result.delegationId}, came back ${times}:`,
     ...(request === null ? [] : [`  it asks: ${oneLine({ text: request })}`]),
     ...(needs === null ? [] : [`  it needs: ${needsTextOf({ needs })}`]),
-    `  its report: ${report === '' ? 'none' : oneLine({ text: report })}`,
+    `  its report: ${report === '' ? 'none' : oneLine({ text: report, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
     ...(entry.isClosed
       ? [
           `  it came back more than ${AUTO_TREE_LIMITS.returnsPerDelegation} times, so it cannot be continued: hand the task to another role with "replaces" or ask the user with a propose block whose child names it with "retryOf" or "replaces"`,
@@ -272,7 +277,6 @@ type NewsPartParams = {
 
 const newsPart = ({ name, text }: NewsPartParams): LeadDeliveryPart => ({
   name,
-  kind: 'news',
   text: text ?? '',
 });
 
@@ -281,6 +285,7 @@ export const buildDeliveryParts = ({
   budgetLine,
   mountsLine,
   digestBlock,
+  exchangesBlock = '',
   artifactsBlock,
   rows,
   childLabels,
@@ -314,10 +319,11 @@ export const buildDeliveryParts = ({
   return [
     newsPart({ name: 'restart', text: isRestart ? AUTO_RESTART_NOTICE : null }),
     newsPart({ name: 'waiting', text: waitingBlock({ waiting, childLabels }) }),
-    { name: 'ledger', kind: 'list', text: ledgerBlock },
-    { name: 'budget', kind: 'state', text: budgetLine },
-    { name: 'mounts', kind: 'state', text: mountsLine },
-    { name: 'digest', kind: 'list', text: digestBlock },
+    { name: 'ledger', text: ledgerBlock },
+    { name: 'budget', text: budgetLine },
+    { name: 'mounts', text: mountsLine },
+    { name: 'digest', text: digestBlock },
+    { name: 'exchanges', text: exchangesBlock },
     newsPart({ name: 'refusals', text: refusalsBlock({ payloads: refusals }) }),
     newsPart({ name: 'results', text: resultsBlock({ payloads: results, childLabels }) }),
     newsPart({ name: 'artifacts', text: artifactsBlock }),

@@ -33,8 +33,8 @@ results, "MESSAGES FROM THE USER") is stored with `deliveredBy: 'auto'` on its
 `user_text` event, set by `startTurnRun` when the turn's origin is `delegation`
 (the root's deliveries and a child's first brief). It draws as one collapsed row,
 **What the Lead was told**, never a bubble. An event with no origin is a bubble:
-there is no text sniffing. The row keeps the whole delivery; a resumed Lead may
-read only what changed ([blocks.md](blocks.md#only-what-changed)).
+there is no text sniffing. The row keeps the whole delivery, which is all the
+Lead reads ([blocks.md](blocks.md#every-turn-is-whole)).
 
 Another window forwards the message over the bridge with an id that stays the
 same until taken, so sending the same words again reuses it. Main remembers each

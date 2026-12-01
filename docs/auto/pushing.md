@@ -58,7 +58,7 @@ the branch moved ([results.md](results.md#remote-watch)).
 A delegate child of role implementer or CI fixer may carry `publish`: `"push"`,
 `"force"` or `{"mode","reviewer","changesContent"}` (`parseDelegatePublish`,
 `packages/core/src/auto/publish.ts`). A scribe or read-only role is
-`spec_invalid`; a retry cannot set it. It is stored in `request_json.publish`.
+`spec_invalid`; a retry drops it and keeps the push of its first attempt. It is stored in `request_json.publish`.
 At the settle `planPublish` writes `result_json.verified.publish`
 (`ResultPublish`), outcome still `completed`.
 

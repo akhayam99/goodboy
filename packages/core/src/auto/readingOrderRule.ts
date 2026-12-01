@@ -2,8 +2,11 @@ import { OUTCOME_MAX_CHARS } from './outcome';
 
 export const OUTCOME_MARKER_EXAMPLE = '<<outcome>>Changes needed: 1 blocker, 4 major.<</outcome>>';
 
+const DECIDE_LINE_MAX_CHARS = 120;
+
 export const READING_ORDER_RULE = [
-  `Start every message that ends your turn with one \`<<outcome>>...<</outcome>>\` line of at most ${OUTCOME_MAX_CHARS} characters: the state and the result in one sentence, for example ${OUTCOME_MARKER_EXAMPLE}`,
-  'Write the outcome line only from facts you checked. Goodboy replaces it when checks are red or a push failed.',
-  'After the outcome line keep the text short, at most three sentences, and put files, plans and reports in an artifact block instead of prose.',
+  `A turn that only decides, because results came back and the user wrote nothing new, is one line of at most ${DECIDE_LINE_MAX_CHARS} characters that says what you decided next, for example "Implementer fixes the retry limit in ledger-core." No marker, no bullets, no headings and nothing about what an agent reported: its card says it.`,
+  'A turn that answers the user is at most 5 lines. Write a link as [label](url).',
+  'The message that finishes the work is one line of what changed and the links, the pull request included.',
+  `Write an outcome line only for a user question about the state of the work: one \`<<outcome>>...<</outcome>>\` line of at most ${OUTCOME_MAX_CHARS} characters from facts you checked, for example ${OUTCOME_MARKER_EXAMPLE}`,
 ].join(' ');

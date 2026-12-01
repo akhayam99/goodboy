@@ -9,6 +9,7 @@ import {
   type AutoTree,
 } from '@goodboy/db';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
+import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
 import { queuedStartableOf } from './slots/queuedStartableOf';
 import { readFreeSlots } from './slots/readFreeSlots';
 import { readLiveDelegationIds } from './slots/readLiveDelegationIds';
@@ -38,7 +39,11 @@ const targetPhaseOf = ({
   hasDelegations,
   soloPhase,
 }: TargetParams): AutoPhase | null => {
+  const isSoloDone = soloPhase !== null && openCount === 0;
   const idle = (): AutoPhase => {
+    if (isSoloDone) {
+      return soloPhase;
+    }
     if (pendingCount > 0) {
       return 'merging';
     }
@@ -52,14 +57,14 @@ const targetPhaseOf = ({
       if (tree.activeRunId !== null || launchableCount > 0) {
         return null;
       }
-      return pendingResultsCount > 0 ? 'merging' : idle();
+      return pendingResultsCount > 0 && !isSoloDone ? 'merging' : idle();
     case 'waiting':
-      if (pendingResultsCount > 0) {
+      if (pendingResultsCount > 0 && !isSoloDone) {
         return 'merging';
       }
       return openCount === 0 ? idle() : null;
     case 'merging':
-      return pendingCount === 0 ? idle() : null;
+      return pendingCount === 0 || isSoloDone ? idle() : null;
     case 'answering':
     case 'deciding':
     case 'done':
@@ -138,9 +143,12 @@ export const advancePhase = async ({ ctx, treeId }: AdvancePhaseParams): Promise
   }
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId });
   const all = await listAutoDelegations({ db: ctx.db, treeId });
-  const pending = (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
-    (row) => row.generation === tree.generation,
-  );
+  const pending = rowsOfSettledStep({
+    pending: (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
+      (row) => row.generation === tree.generation,
+    ),
+    isRunning: isStepRunning({ open }),
+  });
   const target = targetPhaseOf({
     tree,
     openCount: open.length,

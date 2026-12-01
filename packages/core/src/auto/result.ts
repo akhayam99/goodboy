@@ -1,6 +1,7 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
 import { oneLine } from './oneLine';
+import { AUTO_DELIVERY_REPORT_CHARS, AUTO_DELIVERY_REPORT_TAIL_CHARS } from './limits';
 import type { ChildClosing, ChildCompletion, ChildReturn } from './closing';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
@@ -373,7 +374,9 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     return lines.join('\n');
   }
   if (result.declared.summary !== '') {
-    lines.push(`  it said: ${oneLine({ text: result.declared.summary })}`);
+    lines.push(
+      `  it said: ${oneLine({ text: result.declared.summary, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
+    );
   }
   const needs = result.returned?.needs ?? null;
   if (needs !== null && needs.kind === 'role') {

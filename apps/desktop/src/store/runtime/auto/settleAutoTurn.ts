@@ -7,6 +7,7 @@ import {
   type AutoPhase,
 } from '@goodboy/db';
 import { applyAutoBlock } from './applyAutoBlock';
+import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
 import { repeatReturnStatements } from './returns/repeatReturnStatements';
 import { requeueStatements } from './requeueStatements';
@@ -117,8 +118,11 @@ const settleOnce = async ({
       statements: repeatReturnStatements({ ctx, tree, returns: undecided }),
     });
   }
-  const pending = await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] });
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const pending = rowsOfSettledStep({
+    pending: await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] }),
+    isRunning: isStepRunning({ open }),
+  });
   const phase = isYield
     ? ('delegating' as const)
     : closedPhaseOf({

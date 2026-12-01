@@ -1,4 +1,5 @@
 import type { SessionMountView } from '@goodboy/types';
+import { listBranchNames } from '../../../features/worktree/worktree';
 import { isBranchDeletedEverywhere } from './isBranchDeletedEverywhere';
 import { withoutMountBranchGone } from './mountBranchGone';
 import { sessionMountViews } from './mountRowModel';
@@ -29,10 +30,20 @@ export const checkMountBranchGone = ({ set, get }: SliceDeps) => {
       }));
       return false;
     }
-    const isGone = await isBranchDeletedEverywhere({
-      repoRoot: view.repoRoot,
-      branch: view.branch,
-    });
+    const kept = Object.values(get().deletedBranches)
+      .flat()
+      .find(
+        (entry) =>
+          entry.repoRoot === view.repoRoot &&
+          entry.branch === view.branch &&
+          entry.restoredAt === null,
+      );
+    const isDeletedHere =
+      kept !== undefined &&
+      !(await listBranchNames({ repoPath: view.repoRoot })).includes(view.branch);
+    const isGone =
+      isDeletedHere ||
+      (await isBranchDeletedEverywhere({ repoRoot: view.repoRoot, branch: view.branch }));
     const current = closedViewOf({ state: get(), sessionId, mountId });
     if (
       current === null ||
@@ -48,14 +59,6 @@ export const checkMountBranchGone = ({ set, get }: SliceDeps) => {
       }));
       return false;
     }
-    const kept = Object.values(get().deletedBranches)
-      .flat()
-      .find(
-        (entry) =>
-          entry.repoRoot === view.repoRoot &&
-          entry.branch === view.branch &&
-          entry.restoredAt === null,
-      );
     set((state) => ({
       mountBranchGone: {
         ...state.mountBranchGone,

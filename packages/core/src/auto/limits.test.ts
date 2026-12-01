@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUTO_BATCH_MIN_CHILDREN,
   AUTO_AUX_RESERVATION_USD,
+  AUTO_DELIVERY_REPORT_CHARS,
   AUTO_GATES,
+  AUTO_LEAD_EXCHANGE_CHARS,
+  AUTO_LEAD_EXCHANGES,
   AUTO_LEDGER_CHAR_BUDGET,
   AUTO_LEDGER_MAX_ARTIFACTS,
   AUTO_MAX_RUNNING_CHILDREN,
@@ -28,8 +30,13 @@ describe('Auto limits', () => {
     expect(AUTO_RETURNS_WINDOW_MS).toBe(30 * 60_000);
   });
 
-  it('batches one child or more, runs four at once, one level deep', () => {
-    expect(AUTO_BATCH_MIN_CHILDREN).toBe(1);
+  it('keeps a Lead turn small: a capped report and the last three exchanges', () => {
+    expect(AUTO_DELIVERY_REPORT_CHARS).toBe(400);
+    expect(AUTO_LEAD_EXCHANGES).toBe(3);
+    expect(AUTO_LEAD_EXCHANGE_CHARS).toBe(1_500);
+  });
+
+  it('runs four at once, one level deep', () => {
     expect(AUTO_MAX_RUNNING_CHILDREN).toBe(4);
     expect(AUTO_TREE_DEPTH).toBe(2);
     expect(AUTO_SUBSTEPS_PER_PARENT).toBe(2);

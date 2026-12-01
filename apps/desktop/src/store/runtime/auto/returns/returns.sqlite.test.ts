@@ -43,6 +43,8 @@ const NOTIFY = {
   mount: 'mount-notify-relay',
 };
 
+const GATED_NOTIFY = { ...NOTIFY, confirm: true };
+
 type ChildTextParams = {
   readonly childAgentId: string;
 };
@@ -140,42 +142,60 @@ const fillReturnWindow = async ({
   );
 };
 
-describe('a returned child reaches Auto at once', () => {
-  it('wakes Auto while a sibling still runs, with the return under WAITING FOR YOUR DECISION', async () => {
+describe('a returned child reaches Auto once the step settles', () => {
+  it('waits while a sibling still runs, then wakes Auto once with the return under WAITING FOR YOUR DECISION', async () => {
     const world = await startWith({ children: [LEDGER, NOTIFY] });
     expect(world.state.ports.childTurns).toHaveLength(2);
 
     const returned = await childReturns({ world, index: 0 });
 
-    expect(world.state.ports.autoTurns).toHaveLength(2);
-    expect(lastAutoText({ world })).toContain('WAITING FOR YOUR DECISION');
-    expect(lastAutoText({ world })).toContain(`delegation ${returned}, came back once`);
-    expect(lastAutoText({ world })).toContain('it asks: Should archived rows be exported?');
+    expect(world.state.ports.autoTurns).toHaveLength(1);
     const sibling = world.state.ports.childTurns[1];
     expect((await delegationById({ world, id: sibling?.delegationId ?? '' })).state).toBe(
       'running',
     );
-    expect(world.errors).toEqual([]);
-  });
-
-  it('leaves the returned child out of the batch result once the sibling ends', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
-    const returned = await childReturns({ world, index: 0 });
-    await autoTurnEndsWithBlock({
-      world,
-      block: { action: 'release', delegation: returned, reason: 'the export can wait' },
-    });
-    const sibling = world.state.ports.childTurns[1];
     await childTurnEnds({
       world,
       index: 1,
       text: DONE_TEXT({ childAgentId: sibling?.childAgentId ?? '' }),
     });
 
-    const text = lastAutoText({ world });
-    expect(text).toContain('RESULTS FROM YOUR AGENTS');
-    expect(text).not.toContain(`${returned})`);
-    expect(text).not.toContain('WAITING FOR YOUR DECISION');
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(lastAutoText({ world })).toContain('WAITING FOR YOUR DECISION');
+    expect(lastAutoText({ world })).toContain(`delegation ${returned}, came back once`);
+    expect(lastAutoText({ world })).toContain('it asks: Should archived rows be exported?');
+    expect(lastAutoText({ world })).toContain('RESULTS FROM YOUR AGENTS');
+    expect(world.errors).toEqual([]);
+  });
+
+  it('wakes Auto at once on a return when no sibling is running', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    expect(world.state.ports.childTurns).toHaveLength(1);
+
+    const returned = await childReturns({ world, index: 0 });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(lastAutoText({ world })).toContain(`delegation ${returned}, came back once`);
+  });
+
+  it('leaves the returned child out of the batch result once the sibling ends', async () => {
+    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const returned = await childReturns({ world, index: 0 });
+    const sibling = world.state.ports.childTurns[1];
+    await childTurnEnds({
+      world,
+      index: 1,
+      text: DONE_TEXT({ childAgentId: sibling?.childAgentId ?? '' }),
+    });
+    await autoTurnEndsWithBlock({
+      world,
+      block: { action: 'release', delegation: returned, reason: 'the export can wait' },
+    });
+
+    expect(
+      await waitingReturnsOf({ db: world.state.world.db, tree: await treeOf({ world }) }),
+    ).toEqual([]);
+    expect(lastAutoText({ world })).toContain('RESULTS FROM YOUR AGENTS');
   });
 
   it('drops a return that ends after the generation moved on', async () => {
@@ -193,7 +213,7 @@ describe('a returned child reaches Auto at once', () => {
   });
 
   it('lets only the owning window join and deliver the return', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     await world.state.world.db.execute(
       `UPDATE auto_attempts SET state = 'ended', outcome = 'blocked', end_reason = 'needs_decision'
         WHERE delegation_id = ?`,
@@ -210,7 +230,7 @@ describe('a returned child reaches Auto at once', () => {
 
 describe('Auto must decide about every return', () => {
   it('repeats an unanswered return next turn and counts it as a turn without progress', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
 
     await autoTurnEnds({ world, text: 'I will look at this later.' });
@@ -229,7 +249,7 @@ describe('Auto must decide about every return', () => {
   });
 
   it('release marks the return done with the reason and stops the repeat', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
 
     await autoTurnEndsWithBlock({
@@ -250,7 +270,7 @@ describe('Auto must decide about every return', () => {
   });
 
   it('keeps a return saved while the tree is paused across stop and resume', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     await dropLimit({ world });
     await fillReturnWindow({ world });
     const returned = await childReturns({ world, index: 0 });
@@ -286,7 +306,7 @@ describe('Auto must decide about every return', () => {
   });
 
   it('carries a return joined while Stop is saving and shows it after resume', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = world.state.ports.childTurns[0]?.delegationId ?? '';
     const { db } = world.state.world;
     await db.execute(
@@ -328,7 +348,7 @@ describe('Auto must decide about every return', () => {
   });
 
   it('treats a replayed release of the same turn as applied, with no refusal and no new wake', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
     const turn = world.state.ports.autoTurns.at(-1);
     const block = { action: 'release', delegation: returned, reason: 'the notify hook covers it' };
@@ -350,7 +370,7 @@ describe('Auto must decide about every return', () => {
   });
 
   it('refuses a second release of the same return', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
     const first = await autoCommand({
       world,
@@ -368,7 +388,7 @@ describe('Auto must decide about every return', () => {
   });
 
   it('continue with retryOf decides the return and starts the same agent again', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
 
     await autoTurnEndsWithBlock({
@@ -382,11 +402,11 @@ describe('Auto must decide about every return', () => {
     const delegations = await delegationsOf({ world });
     expect(delegations.some((row) => row.retryOf === returned)).toBe(true);
     expect((await treeOf({ world })).noProgressStreak).toBe(0);
-    expect(world.state.ports.childTurns).toHaveLength(3);
+    expect(world.state.ports.childTurns).toHaveLength(2);
   });
 
   it('replaces marks the old delegation decided and stores the link', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
 
     await autoTurnEndsWithBlock({
@@ -497,7 +517,7 @@ describe('Auto must decide about every return', () => {
     expect(await waitingReturnsOf({ db, tree })).toEqual([]);
     const rows = await listAutoOutbox({ db, treeId: world.treeId, kinds: ['results'] });
     expect(rows.filter((row) => row.joinKey.includes(returned))).toEqual([]);
-    expect((await treeOf({ world })).noProgressStreak).toBe(0);
+    expect(world.state.ports.autoTurns).toHaveLength(2);
   });
 
   it('never redelivers a return from before the upgrade that nothing replaced', async () => {
@@ -576,7 +596,7 @@ describe('Auto must decide about every return', () => {
 
 describe('the caps on returns', () => {
   it('closes a delegation on its third return: continue is refused with return_limit', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });
     for (let round = 0; round < AUTO_TREE_LIMITS.returnsPerDelegation; round += 1) {
       await autoTurnEndsWithBlock({
@@ -604,7 +624,7 @@ describe('the caps on returns', () => {
   });
 
   it('still takes a person message as a continue on a return Auto released', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
       world,
@@ -624,7 +644,7 @@ describe('the caps on returns', () => {
   });
 
   it('still takes a person message as a continue on a return capped at three', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });
     for (let round = 0; round < AUTO_TREE_LIMITS.returnsPerDelegation; round += 1) {
       await autoTurnEndsWithBlock({
@@ -651,7 +671,7 @@ describe('the caps on returns', () => {
   });
 
   it('refuses the fourth re-brief along the replaces chain with task_rebrief_limit', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });
     for (let round = 0; round < AUTO_TREE_LIMITS.rebriefsPerTask; round += 1) {
       await autoTurnEndsWithBlock({
@@ -678,7 +698,7 @@ describe('the caps on returns', () => {
   });
 
   it('splits a return between two children of one block and counts it as one re-brief', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
 
     const split = await autoCommand({
@@ -705,7 +725,7 @@ describe('the caps on returns', () => {
   });
 
   it('refuses two children of one block that continue the same return', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
     const before = (await delegationsOf({ world })).length;
 
@@ -728,7 +748,7 @@ describe('the caps on returns', () => {
   });
 
   it('refuses a retryOf that names a return already continued, and continues the latest one', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const original = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
       world,
@@ -765,7 +785,7 @@ describe('the caps on returns', () => {
   });
 
   it('refuses a replace that names a return already replaced', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const original = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
       world,
@@ -798,7 +818,7 @@ describe('the caps on returns', () => {
   });
 
   it('lets a propose block that names a capped return ask the user, and decides the return', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });
     for (let round = 0; round < AUTO_TREE_LIMITS.rebriefsPerTask; round += 1) {
       await autoTurnEndsWithBlock({
@@ -834,7 +854,7 @@ describe('the caps on returns', () => {
   });
 
   it('lets seven returns in 30 minutes reach the Lead when the run has a limit', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     await fillReturnWindow({ world, count: AUTO_TREE_LIMITS.returnsPerTreeWindow });
 
     await childReturns({ world, index: 0 });
@@ -847,7 +867,7 @@ describe('the caps on returns', () => {
   });
 
   it('pauses a run with no limit on the sixth return in 30 minutes and Retry delivers it', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     await dropLimit({ world });
     await fillReturnWindow({ world });
 
@@ -866,7 +886,7 @@ describe('the caps on returns', () => {
   });
 
   it('moves a spend pause to the returns pause when the limit is removed, and Retry delivers it', async () => {
-    const world = await startWith({ children: [LEDGER, NOTIFY] });
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     await fillReturnWindow({ world });
     await world.state.world.db.execute(`UPDATE auto_trees SET cap_usd = 0.0001`);
 
