@@ -425,9 +425,9 @@ describe('AGENT_KIND_DEFAULTS', () => {
     }
   });
 
-  it('planner → opus, high effort', () => {
+  it('planner → sonnet, high effort (the hard rung for a normal step)', () => {
     expect(kindRouting({ kind: 'planner' }).effort).toBe('high');
-    expect(kindRouting({ kind: 'planner' }).model).toMatch(/opus/i);
+    expect(kindRouting({ kind: 'planner' }).model).toMatch(/sonnet/i);
   });
 
   it('every kind names a model its provider actually ships', () => {

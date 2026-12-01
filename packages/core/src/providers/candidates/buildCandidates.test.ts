@@ -221,6 +221,23 @@ describe('buildCandidates', () => {
     ]);
   });
 
+  it('keeps the top model for a planner and a reviewer pinned to it', () => {
+    for (const role of ['planner', 'reviewer'] as const) {
+      const list = build({
+        inputs: candidateInputsOf({
+          on: ['anthropic'],
+          rolePins: { [role]: { providerId: 'anthropic', model: 'opus-5.5', effort: 'high' } },
+        }),
+        need: { role, size: 'medium', scope: 'helper' },
+      });
+      expect(list.isPinned, role).toBe(true);
+      expect(
+        list.rows.map((row) => [row.model, row.effort]),
+        role,
+      ).toEqual([['opus-5.5', 'high']]);
+    }
+  });
+
   it('falls back to every candidate when no pinned model can run', () => {
     const list = build({
       inputs: candidateInputsOf({

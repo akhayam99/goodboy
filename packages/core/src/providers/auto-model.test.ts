@@ -10,7 +10,9 @@ describe('autoModelForRole', () => {
 
   describe('with the role default provider available', () => {
     it('keeps the curated default for a high-tier role', () => {
-      expect(autoModelForRole({ role: 'planner', providers: ['anthropic'] })).toEqual({
+      expect(
+        autoModelForRole({ role: 'planner', providers: ['anthropic'], size: 'large' }),
+      ).toEqual({
         provider: 'anthropic',
         model: 'opus-5.5',
       });
@@ -24,7 +26,9 @@ describe('autoModelForRole', () => {
     });
 
     it('treats the first provider as the default, even when Claude is also enabled', () => {
-      expect(autoModelForRole({ role: 'planner', providers: ['gemini', 'anthropic'] })).toEqual({
+      expect(
+        autoModelForRole({ role: 'planner', providers: ['gemini', 'anthropic'], size: 'large' }),
+      ).toEqual({
         provider: 'gemini',
         model: 'gemini-4-neon',
       });
@@ -33,7 +37,7 @@ describe('autoModelForRole', () => {
 
   describe('when the default provider is not available', () => {
     it('picks the matching expensive-tier model for a high-tier role', () => {
-      expect(autoModelForRole({ role: 'planner', providers: ['gemini'] })).toEqual({
+      expect(autoModelForRole({ role: 'planner', providers: ['gemini'], size: 'large' })).toEqual({
         provider: 'gemini',
         model: 'gemini-4-neon',
       });
@@ -57,7 +61,7 @@ describe('autoModelForRole', () => {
     });
 
     it('picks the expensive codex model for a high-tier role', () => {
-      expect(autoModelForRole({ role: 'planner', providers: ['codex'] })).toEqual({
+      expect(autoModelForRole({ role: 'planner', providers: ['codex'], size: 'large' })).toEqual({
         provider: 'codex',
         model: 'gpt-6.2-astra',
       });
@@ -104,7 +108,9 @@ describe('autoModelForRole', () => {
       const prefs = {
         planner: { providerId: 'cursor' as const, model: 'gpt-5.6', effort: 'high' as const },
       };
-      expect(autoModelForRole({ role: 'planner', providers: ['anthropic'], prefs })).toEqual({
+      expect(
+        autoModelForRole({ role: 'planner', providers: ['anthropic'], prefs, size: 'large' }),
+      ).toEqual({
         provider: 'anthropic',
         model: 'opus-5.5',
       });
