@@ -105,10 +105,10 @@ describe('RoleRow', () => {
     const trigger = row({ preference: OPUS_PIN, policy: CODEX_ONLY });
 
     const summary = trigger.querySelector<HTMLElement>('[data-role-summary]');
-    expect(summary?.textContent).toContain('GPT-6.2 Astra');
+    expect(summary?.textContent).toContain('GPT-6.2 Sol');
     expect(summary?.textContent).not.toContain('Opus');
     expect(trigger.textContent).toContain('Pinned');
-    const skipped = 'Pinned Opus 5.5 is skipped: Claude is Off. Using GPT-6.2 Astra.';
+    const skipped = 'Pinned Opus 5.5 is skipped: Claude is Off. Using GPT-6.2 Sol.';
     expect(screen.getByRole('img', { name: skipped })).toBeDefined();
     expect(screen.queryByText(skipped)).toBeNull();
   });

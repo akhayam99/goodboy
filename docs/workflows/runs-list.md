@@ -44,17 +44,30 @@ list, from one place.
 
 ## Which branches a row names
 
-`workBranchesOf` (`features/session`) names a row's work from the run's agents
-(`Agent.mountId`), the mount a step inherits from the step before
-(`inheritedMountIdOf`, shared with `selectRunStepMountId`), and the Auto tree
-(`placedAgentsOf`: the Lead takes the tree's `primaryMountId`, a child its
-delegation target; the Overview board reads it too). In a session with one
-mount on a branch, an agent that recorded none files there (`soleMountIdOf`),
-so older rows need no migration. New rows record it (`soleTurnMountIdOf` in
-`startRoutedRun`, `createAutoChild`). A read only agent counts.
+A run has one branch, written when it starts. `agents.branch` and
+`agents.project_id` (m249) are copied from the mount at insert, with `mount_id`
+(`insertAgent`, and the first turn of a step through `recordAgentStatus`, which
+never overwrites them). `startRoutedRun` takes the mount the Branch chip
+names (`startRunMountIdOf`), `spawnAgent` falls back to the only writable mount
+of the session, `createSession` names the project's mount, and a Lead's tree
+takes `primaryMountId` from the Lead's own mount (`primaryMountIdOf`).
+`prepareTurn` aims every agent at its own mount, not the active one.
 
-A detached mount or a removed worktree moves its branch to
-`SessionRun.goneBranches`, so the run keeps its group.
+`workBranchesOf` (`features/session`) reads the head agent of a row: the
+branch it recorded, found again through its project and branch name on the
+session's mounts, so a mount that switched branch or left the session does not
+move the run. Only the head counts, so a Lead whose child works on another
+branch still sits on one. A row whose head recorded no branch falls back to
+its agents' mounts (`Agent.mountId`), the mount a step inherits from the step
+before (`inheritedMountIdOf`, shared with `selectRunStepMountId`) and the Auto
+tree (`placedAgentsOf`: the Lead takes the tree's `primaryMountId`, a child its
+delegation target; the Overview board reads it too). Rows from before m249 that
+named no mount stay under **No branch**: nothing guesses a branch from the only
+mount. A read only agent counts.
+
+A detached mount, a removed worktree or a branch the mount left moves the
+branch to `SessionRun.goneBranches` (its mount id is `gone:<project>:<branch>`
+when no mount holds the name), so the run keeps its group.
 `SessionRun.branches` carries the attached result, which the row chips read.
 The groups, the count behind the switch and the **Also on** chip read both
 lists (`runBranchMembershipOf`), so a removed branch keeps its group even when

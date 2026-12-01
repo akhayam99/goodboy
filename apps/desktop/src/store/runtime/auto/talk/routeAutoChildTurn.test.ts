@@ -212,7 +212,7 @@ describe('a message typed to a child Auto started', () => {
 
     await expect(
       routeAutoChildTurn({ get, input: inputOf({ agentId: CHILD_AGENT }) }),
-    ).rejects.toThrow('still working for Auto');
+    ).rejects.toThrow('still working for the Lead');
 
     expect(port).toHaveBeenCalledWith(expect.objectContaining({ isBusy: true }));
     expect(reportError).toHaveBeenCalledWith(

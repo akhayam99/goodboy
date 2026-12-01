@@ -8,7 +8,9 @@ Goodboy downloads the speech model once, in the background, the first time it st
 
 A second model, about 27 MB, comes down the same way. It tells the voices on a call apart. Without it the call stays **Call**.
 
-A quiet line shows the progress in Settings and on the meeting page. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far. Goodboy tries again the next time it starts.
+A quiet line shows the progress on the meeting page and in **Settings › Meetings**. It says the percent and the size. Settings adds **Cancel download**, which deletes what was fetched so far. Goodboy tries again the next time it starts.
+
+Settings › Meetings always shows the speech model. When it is ready, the row says so with the model name and its size on disk. After a cancelled download it offers **Start download**, which runs the same download as **Retry download**.
 
 A download that stops picks up where it left off. After three tries the line says what went wrong and offers **Retry download**. When the disk is too full, the line says so before anything is fetched.
 
@@ -23,6 +25,8 @@ The call is never sent anywhere to be turned into text. The only network calls a
 ### What it writes
 
 Your microphone and the call are decoded apart, in windows of 30 seconds. Inside a window the speech is cut at the pauses, with a little overlap. A channel with no voice makes no lines, even after ten silent minutes. A line the model repeats is dropped.
+
+The transcript reads in the order the lines were said, even though each channel is written as it finishes. A tie goes to **You** before **Call**. A call you paused and resumed keeps its parts in the order they were recorded.
 
 When the call comes out of your speakers and your microphone hears it, the echo is not written a second time. Your own voice over the call is still written.
 
@@ -51,7 +55,8 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The disk: the space needed is the model size minus the part already held, plus 256 MB. `storage::disk_free_blocking` reads it.
 - The status: `ModelSnapshot` has a `revision` that only goes up, a state, a failure kind and the bytes. The states are `not-offered`, `unpublished`, `idle`, `verifying`, `downloading`, `ready` and `failed`. The kinds are `low-disk`, `network`, `checksum`, `corrupt` and `disk`.
 - The wire: the status goes out as the `transcribe-model` event and comes back from `transcribe_model_status`. `transcribe_model_retry` and `transcribe_model_cancel` change it. The webview keeps the highest revision in `useModelStatus`.
-- The line: `ModelStatusLine` in `apps/desktop/src/features/transcribe/` is drawn by `MeetingsModelSlot` in Settings and by `MeetingPage`. `modelStatusLineOf` writes the sentence from the failure kind.
+- The line: `ModelStatusLine` in `apps/desktop/src/features/transcribe/` is drawn by `MeetingPage`. `modelStatusLineOf` writes the sentence from the failure kind.
+- The Settings row: `ModelSettingsRow` in `apps/desktop/src/features/transcribe/` reads `useModelStatus` and takes its copy from `modelSettingsRowOf`. The Meetings band in Settings draws it. That function reuses `modelStatusLineOf` for downloading, failed and cancelled, and writes the ready row. The row is empty outside the desktop app. The cancelled action calls the same `retry` as the meeting page.
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.
@@ -59,6 +64,7 @@ Transcription works on a Mac with Apple silicon. Every other system does not off
 - The cuts: `vad.rs` finds speech by frame level against a floor measured on the window. It merges gaps under 600 ms, drops spans under 200 ms and pads 400 ms on each side. A span past 28 seconds is split at its quietest frame.
 - The guard: `guard.rs` drops noise markers, short lines the model doubts and a repeat on the same channel.
 - The echo gate: `echo.rs` drops a microphone span when the call is active for 60 percent of it. The microphone must also be under 80 percent of the call level. Both numbers are constants to tune on a signed build with speakers.
+- The order: `seq` is only the insert order. `SqliteTranscript::segments` and `readMeetingTranscript` in `packages/db/src/queries/meetingText.ts` both read by capture start, capture id, start, end, channel (`mic` first) and `seq`, and `Segment::time_key` and `MemoryTranscript` follow the same key. Views never sort; a line is addressed by its segment id.
 - The language: `transcribe_set_language` takes `auto` or a two letter code. With `auto`, the first span decides. A window that starts at or before the last one of its channel begins a new meeting, and `pipeline.rs` forgets the language.
 - The bundle: `tauri.conf.json` copies `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. `release.yml` builds it per slice, joins the slices with `lipo` and signs it before `tauri-action` runs.
 - A local build: `tauri build` needs the helper built first. In a debug build `GOODBOY_TRANSCRIBE_HELPER` names the helper to use.

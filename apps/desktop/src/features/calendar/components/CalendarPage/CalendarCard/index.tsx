@@ -8,7 +8,8 @@ import {
   type RefObject,
 } from 'react';
 import { CAL_CARD_PX, Popover, useEscapeLayer } from '@goodboy/ui';
-import { cardPlaceOf, type CardPlace } from '../../cardPlaceOf';
+import { cardPlaceOf, type CardPlace } from '../../../cardPlaceOf';
+import { visibleRectOf } from '../../../visibleRectOf';
 
 type Props = {
   readonly anchor: HTMLElement;
@@ -18,10 +19,24 @@ type Props = {
   readonly children: ReactNode;
 };
 
+type SamePlaceParams = {
+  readonly current: CardPlace | null;
+  readonly next: CardPlace;
+};
+
 const OPENER = '[data-week-block],[data-week-all-day],[data-week-more]';
+
+const isSameCardPlace = ({ current, next }: SamePlaceParams): boolean =>
+  current !== null &&
+  current.left === next.left &&
+  current.top === next.top &&
+  current.width === next.width &&
+  current.maxHeight === next.maxHeight &&
+  current.isPinned === next.isPinned;
 
 export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<CardPlace | null>(null);
   useEscapeLayer(onClose);
 
@@ -36,19 +51,25 @@ export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Pr
       return;
     }
     const frame = bounds.getBoundingClientRect();
+    const visible = visibleRectOf({ element: bounds });
     const box = anchor.getBoundingClientRect();
-    setPlace(
-      cardPlaceOf({
-        anchor: {
-          left: box.left - frame.left,
-          top: box.top - frame.top,
-          width: box.width,
-          height: box.height,
-        },
-        bounds: { width: frame.width, height: frame.height },
-        cardHeight: card.scrollHeight,
-      }),
-    );
+    const viewport = viewportRef.current;
+    const cardHeight =
+      viewport === null
+        ? card.scrollHeight
+        : card.offsetHeight - viewport.clientHeight + viewport.scrollHeight;
+    const next = cardPlaceOf({
+      anchor: {
+        left: box.left - frame.left,
+        top: box.top - frame.top,
+        width: box.width,
+        height: box.height,
+      },
+      bounds: { width: visible.width, height: visible.height },
+      origin: { left: visible.left - frame.left, top: visible.top - frame.top },
+      cardHeight,
+    });
+    setPlace((current) => (isSameCardPlace({ current, next }) ? current : next));
   }, [anchor, boundsRef, onClose]);
 
   useLayoutEffect(() => {
@@ -57,11 +78,47 @@ export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Pr
 
   useEffect(() => {
     const bounds = boundsRef.current;
-    if (bounds === null) {
+    const card = cardRef.current;
+    if (bounds === null || card === null) {
       return;
     }
-    bounds.addEventListener('scroll', measure, true);
-    return () => bounds.removeEventListener('scroll', measure, true);
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frame: number | null = null;
+    const measureNextFrame = () => {
+      if (frame !== null) {
+        return;
+      }
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        measure();
+      });
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(card);
+    resize.observe(bounds);
+    window.addEventListener('resize', measure, { signal });
+    window.addEventListener(
+      'scroll',
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Node) || card.contains(target)) {
+          return;
+        }
+        if (!target.contains(bounds) && !bounds.contains(target)) {
+          return;
+        }
+        measureNextFrame();
+      },
+      { capture: true, signal },
+    );
+    return () => {
+      resize.disconnect();
+      controller.abort();
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+      }
+    };
   }, [boundsRef, measure]);
 
   useEffect(() => {
@@ -95,6 +152,7 @@ export const CalendarCard = ({ anchor, boundsRef, label, onClose, children }: Pr
       ariaLabel={label}
       tabIndex={-1}
       innerRef={cardRef}
+      viewportRef={viewportRef}
       className={place === null ? 'invisible absolute z-30' : 'absolute z-30'}
       style={
         place === null

@@ -42,7 +42,7 @@ import { useAutoLevel } from '../../../../../shared/hooks/useAutoLevel';
 import { useRunModel, type RunModelModel } from '../useRunModel';
 import type { IssueCandidate } from '../../../../integrations/fetchIssueCandidates';
 import type { SessionDraftMount } from '../../../../../store/slices/sessionDraft/startSessionFromDraft';
-import { askOnBranchOf } from '../../../startRun/askOnBranchOf';
+import { startRunMountIdOf } from '../../../startRun/startRunMountIdOf';
 import { askWithFileOf } from '../../../startRun/askWithFileOf';
 import { draftStartOf } from '../../../startRun/draftStartOf';
 import type { StartRunFile } from '../../../startRun/startRunFileOf';
@@ -390,10 +390,14 @@ export const useStartRun = ({
               relPath: file.relPath,
               absolutePath: file.absolutePath,
             });
-      const result = {
-        ...routed,
-        ask: askOnBranchOf({ ask: fileAsk, branch: sessionId === null ? null : branch }),
-      };
+      const result = { ...routed, ask: fileAsk };
+      const branchMountId =
+        sessionId === null
+          ? null
+          : startRunMountIdOf({ mounts: state.sessionMounts[sessionId] ?? EMPTY_ARRAY, branch });
+      if (sessionId !== null && branch !== null && branchMountId === null) {
+        throw new Error('This branch is no longer part of the session');
+      }
       const pin: RunModelPin | null =
         role === null ? pinFor({ slot: runModelSlotOf({ result }) }) : null;
       const pinned = pinnedRoutingOf({ result, pin });
@@ -436,6 +440,7 @@ export const useStartRun = ({
               limit,
               ...(guidanceNow !== null && { guidance: guidanceNow }),
               ...pinned,
+              mountId: branchMountId,
               ...(sources !== null && {
                 sourceThreadIds: sources.threadIds,
                 sourceMountId: sources.mountId,

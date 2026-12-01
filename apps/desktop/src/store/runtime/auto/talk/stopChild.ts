@@ -15,7 +15,7 @@ export type StopChildParams = Readonly<{
 const WORKING_STATES: ReadonlyArray<string> = ['starting', 'running'];
 
 const CANCEL_FAILED =
-  'Goodboy could not stop that agent, so it keeps working. Try the stop again, or wait for its result.';
+  'That agent could not be stopped, so it keeps working. Try the stop again, or wait for its result.';
 
 const ALREADY_ENDED =
   'That agent had already ended, so nothing was stopped. Its result is in your messages.';

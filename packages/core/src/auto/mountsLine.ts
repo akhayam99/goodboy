@@ -1,7 +1,7 @@
 import { isUsableMount, type PickableMount } from './mountPick';
 
 export const NO_MOUNTS_LINE =
-  'MOUNTS: none attached yet. This does not stop any work: delegate a role that changes files as usual and Goodboy attaches the project the task names or asks the user which folder, or send a mount block to attach a project yourself.';
+  'MOUNTS: none attached yet. This does not stop any work: delegate a role that changes files as usual: the project the task names is attached, or the user picks the folder. You can also send a mount block to attach a project yourself.';
 
 type MountsLineParams = {
   readonly mounts: ReadonlyArray<PickableMount>;

@@ -18,7 +18,7 @@ export const AUTO_DEFAULT_DONE_WHEN = {
     'A verdict (approve or changes needed) with findings ordered by severity, on the named snapshot.',
   docs: 'The documentation change is made and nothing else changed.',
   scribe:
-    'The pull request title and description are written from the diff of the branch. Goodboy opens or updates the pull request from them.',
+    'The pull request title and description are written from the diff of the branch. The pull request is opened or updated from them.',
   'ci-fixer':
     'The failing check passes locally, or its failure is explained, and the fix is committed. Nothing is pushed.',
   rewriter:
@@ -40,7 +40,7 @@ export const AUTO_DEFAULT_EXPECTED = {
   reviewer: artifactBlock('report'),
   docs: `A short text summary and the results of the checks you ran.${LONG_REPORT_NOTE}`,
   scribe:
-    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. Do not run gh or git push: Goodboy opens the pull request.',
+    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. Do not run gh or git push: the pull request is opened for you.',
   'ci-fixer': `A short text summary, the commit you made and the checks you ran.${LONG_REPORT_NOTE}`,
   rewriter: 'The new commit list (sha and subject) and the checks you ran.',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
@@ -88,7 +88,7 @@ export const launchGuardBriefOf = ({ guard, childAgentId }: GuardBriefParams): s
 };
 
 export const AUTO_KICKOFF_HEADER =
-  'You were started by Auto and report back to Auto. A question you ask goes to Auto first. Never emit `<<fan-out>>`, `<<scout-split>>` or `<<handoff>>` markers and never start other agents yourself: Auto does that.';
+  'The Lead started you and reads your report. A question you ask goes to the Lead first. Never emit `<<fan-out>>`, `<<scout-split>>` or `<<handoff>>` markers and never start other agents yourself: the Lead does that.';
 
 const GUIDANCE_HEADING = '**Guidance**\n';
 
@@ -187,7 +187,7 @@ const reviseSection = ({ revise }: ReviseSectionParams): string => {
     parts.push(['**The user wrote (verbatim)**', ...revise.userWords].join('\n'));
   }
   if (revise.autoReading !== null) {
-    parts.push(`**Auto's reading** ${revise.autoReading}`);
+    parts.push(`**The Lead's reading** ${revise.autoReading}`);
   }
   parts.push(
     `**Rules** Write the full updated ${revise.kind} as one ${revise.kind} block, never a patch. Keep every part and sentence the change did not touch. Keep the structured metadata of the ${revise.kind}.`,
@@ -214,22 +214,22 @@ type ReturnContractParams = {
 };
 
 const NEEDS_RULE =
-  'When you cannot finish without a scout or an investigator, add `needs="scout"` or `needs="investigator"` to that question block: Auto may start one and answers you with its report.';
+  'When you cannot finish without a scout or an investigator, add `needs="scout"` or `needs="investigator"` to that question block: the Lead may start one and answers you with its report.';
 
 const RETURN_NEEDS_RULE =
-  '`needs` is one of: `shell` (a command must run), `writer` (files must change), `role:<role>` (another role must do a part, for example `role:planner`), `decision` (Auto must choose between options) or `user` (only the user can give it).';
+  '`needs` is one of: `shell` (a command must run), `writer` (files must change), `role:<role>` (another role must do a part, for example `role:planner`), `decision` (the Lead must choose between options) or `user` (only the user can give it).';
 
 const READING_REPORT_RULE =
   'You read only: write your report in this reply, as the expected output above, also when you return. Never write it to a plan file.';
 
 const returnContract = ({ role, childAgentId, isSubstep }: ReturnContractParams): string =>
   [
-    `**Return** When the work is done, end your last message with \`<<step-done id="${childAgentId}">>\` on its own line. If you cannot finish, do what you can, write your report, then end with \`<<step-done id="${childAgentId}" status="returned" needs="shell">>\` and one line after it: what you need. Goodboy keeps your work and your report.`,
+    `**Return** When the work is done, end your last message with \`<<step-done id="${childAgentId}">>\` on its own line. If you cannot finish, do what you can, write your report, then end with \`<<step-done id="${childAgentId}" status="returned" needs="shell">>\` and one line after it: what you need. Your work and your report are kept.`,
     RETURN_NEEDS_RULE,
     ...(isAutoWriterRole({ role }) ? [] : [READING_REPORT_RULE]),
-    `When only the user or Auto can decide something, ask it in one \`<<ctx-question blocking="true">>the question<</ctx-question>>\` block and stop. ${DECISION_FIRST_RULE}`,
+    `When only the user or the Lead can decide something, ask it in one \`<<ctx-question blocking="true">>the question<</ctx-question>>\` block and stop. ${DECISION_FIRST_RULE}`,
     ...(isSubstep ? [] : [NEEDS_RULE]),
-    'Do not hand the work to another agent, do not split it into several agents, and do not start subagents. If the result needs more work, say so and Auto decides.',
+    'Do not hand the work to another agent, do not split it into several agents, and do not start subagents. If the result needs more work, say so and the Lead decides.',
   ].join('\n');
 
 export type AnswerKickoffParams = Readonly<{
@@ -247,7 +247,7 @@ export const composeAnswerKickoff = ({
   memory = null,
   report = null,
 }: AnswerKickoffParams): string => {
-  const sections = ['Auto answered the question you asked.'];
+  const sections = ['The Lead answered the question you asked.'];
   if (memory !== null && memory.brief !== '') {
     sections.push(
       'Your session was not kept, so here is what you were given and where you stopped.',

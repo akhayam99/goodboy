@@ -29,6 +29,7 @@ import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
 import { briefSlotsOf } from './briefSlotsOf';
 import { confinedRoleOf } from './confinedRoleOf';
+import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
@@ -92,13 +93,14 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const earlyAgentKind = turnAgentKind;
   const turnRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
   const audience = await resolveTurnAudience({ sessionId, role: turnRole });
+  const confinedRole = confinedRoleOf({
+    input: ctx.input,
+    agent: agentRowEarly,
+    childTurn: ctx.childTurn,
+  });
   const slotFilter = briefSlotsOf({
     input: ctx.input,
-    confinedRole: confinedRoleOf({
-      input: ctx.input,
-      agent: agentRowEarly,
-      childTurn: ctx.childTurn,
-    }),
+    confinedRole,
     childTurn: ctx.childTurn,
     slots: audience.slots,
   });
@@ -110,25 +112,32 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     }),
   });
 
-  const childRoutingBlock = composeChildRoutingPrompt({
-    role: turnRole,
-    hidden: selectBlockedModels({ state: get() }),
-    availability: workflowAvailabilitySnapshot({
-      providers: get().providers,
-      cooldowns: get().providerCooldowns,
-      alerts: get().budgetAlerts ?? [],
-      hidden: selectBlockedModels({ state: get() }),
-      sessionId,
-      isRunBudgetBlocked: false,
-      nowMs: Date.now(),
-      ...workspacePolicyAvailability({ state: get(), sessionId }),
-      providerPool: runProviderPool({
-        sessions: get().sessions,
-        sessionId,
-        workflowRunId: agentRowEarly?.workflowRunId,
-      }),
-    }),
+  const isLeadChild = isAutoChildTurn({
+    input: ctx.input,
+    confinedRole,
+    childTurn: ctx.childTurn,
   });
+  const childRoutingBlock = isLeadChild
+    ? ''
+    : composeChildRoutingPrompt({
+        role: turnRole,
+        hidden: selectBlockedModels({ state: get() }),
+        availability: workflowAvailabilitySnapshot({
+          providers: get().providers,
+          cooldowns: get().providerCooldowns,
+          alerts: get().budgetAlerts ?? [],
+          hidden: selectBlockedModels({ state: get() }),
+          sessionId,
+          isRunBudgetBlocked: false,
+          nowMs: Date.now(),
+          ...workspacePolicyAvailability({ state: get(), sessionId }),
+          providerPool: runProviderPool({
+            sessions: get().sessions,
+            sessionId,
+            workflowRunId: agentRowEarly?.workflowRunId,
+          }),
+        }),
+      });
 
   const isClusterChild =
     agentRowEarly !== null &&

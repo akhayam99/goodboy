@@ -164,7 +164,7 @@ describe('what happens when an Auto turn ends', () => {
     expect((await tree(state))?.noProgressStreak).toBe(1);
 
     await deliverNext({ ctx: state.ctx, treeId: WORLD_TREE, onEnded: state.onEnded });
-    expect(state.ports.autoTurns[1]?.text).toContain('Goodboy restarted while you were answering');
+    expect(state.ports.autoTurns[1]?.text).toContain('The app restarted while you were answering');
     expect(state.ports.autoTurns[1]?.deliveryId).toBe(pending[0]?.id);
   });
 

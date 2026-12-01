@@ -128,8 +128,8 @@ describe('resolveStepRouting', () => {
     });
     const byKind = resolveStepRouting({ step: null, kind: 'generic', roleModels: null });
 
-    expect(byRole.model).not.toBe(byKind.model);
     expect(byRole.effort).toBe('high');
+    expect(byKind.effort).not.toBe('high');
   });
 
   it('falls back to the agent pin when the step carries no routing', () => {

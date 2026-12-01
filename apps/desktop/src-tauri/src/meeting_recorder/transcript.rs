@@ -14,6 +14,16 @@ pub(crate) struct Segment {
     pub text: String,
 }
 
+impl Segment {
+    pub(crate) fn time_key(&self) -> (u64, u64, u8) {
+        let channel_rank = match self.channel {
+            Channel::Mic => 0,
+            Channel::System => 1,
+        };
+        (self.start_ms, self.end_ms, channel_rank)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CaptureState {
     Recording,

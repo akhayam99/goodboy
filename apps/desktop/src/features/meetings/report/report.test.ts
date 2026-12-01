@@ -46,11 +46,11 @@ describe('reportPartsOf', () => {
     expect(reportPartsOf({ lines })).toHaveLength(1);
   });
 
-  it('splits by time in order and never loses a line', () => {
+  it('splits in the order it is given and never loses a line', () => {
     const lines = [
-      lineOf({ index: 2, text: 'e f' }),
       lineOf({ index: 0, text: 'a b' }),
       lineOf({ index: 1, text: 'c d' }),
+      lineOf({ index: 2, text: 'e f' }),
     ];
     const parts = reportPartsOf({ lines, maxWords: 4 });
     expect(parts.map((part) => part.map((line) => line.text))).toEqual([['a b', 'c d'], ['e f']]);

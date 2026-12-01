@@ -126,7 +126,8 @@ export const ROLE_REGISTRY = {
     description: 'design the change; produce an ordered plan',
     explain: {
       does: 'Designs the change and writes an ordered plan.',
-      autoReason: 'Strongest model. A weak plan costs every step that follows it.',
+      autoReason:
+        'Strong model, the strongest for a large step. A weak plan costs every step that follows it.',
       splitNote: 'It works as one agent, so the plan stays coherent.',
       launchNote: 'Nothing. It hands the plan to the steps that follow.',
     },

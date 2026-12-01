@@ -31,7 +31,8 @@ a live turn already wrote wins.
 ## What the prompt carries
 
 `renderHandoff` (`@goodboy/core`) owns the stacking. From the composed message
-out it adds the context slots, the child routing menu, the cluster boundary,
+out it adds the context slots, the child routing menu (never for a Lead
+child), the cluster boundary,
 the goal attachments, the prior turns and the verbosity line, then places the
 guards and the kind prompt per provider.
 

@@ -1,4 +1,4 @@
-import { autoTreeCapUsd, isUsableMount } from '@goodboy/core/auto';
+import { autoTreeCapUsd, primaryMountIdOf } from '@goodboy/core/auto';
 import {
   listAutoAgentsWithoutTree,
   type AutoAgentWithoutTree,
@@ -48,7 +48,7 @@ export const startAutoTree = async ({
     id: brandId<AutoTreeId>({ value: ctx.ports.newId() }),
     rootAgentId: agent.agentId,
     sessionId: agent.sessionId,
-    primaryMountId: mounts.find((mount) => isUsableMount({ mount }))?.id ?? null,
+    primaryMountId: primaryMountIdOf({ agentMountId: agent.mountId ?? null, mounts }),
     capUsd: autoTreeCapUsd({
       sessionCapUsd: sessionCapUsd({ sessionId: agent.sessionId }),
       workspaceLimitUsd: limitUsd,

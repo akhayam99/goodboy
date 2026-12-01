@@ -24,6 +24,7 @@ import {
   type AgentId,
   type AutoDelegationId,
   type AutoTreeId,
+  type MountId,
   type ProviderId,
   type SessionId,
 } from '@goodboy/types';
@@ -259,6 +260,9 @@ export const adoptAgent = async ({
             modelOverride: autoRouting.model,
             providerOverride: autoRouting.provider,
             ...effortOf({ value: autoRouting.effort }),
+            ...(primaryMountId !== null && {
+              mountId: brandId<MountId>({ value: primaryMountId }),
+            }),
           },
           treeId,
           primaryMountId,

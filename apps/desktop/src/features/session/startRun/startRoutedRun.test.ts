@@ -212,7 +212,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
     expect(options?.stepLocks).toEqual([{ role: 'implementer', routingLock: lock }]);
   });
 
-  it('keeps the process text and the step briefs of a workflow in the first message', async () => {
+  it('keeps the process text of a workflow in the first message and leaves the step briefs to the guide', async () => {
     const engines = mockEngines();
     const briefed: Workflow = {
       ...LAYOUT,
@@ -230,11 +230,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
     await startRoutedRun({ sessionId: SESSION.id, result });
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]?.initialPrompt).toBe(
-      [
-        'the totals table',
-        '1. Find: Read the failing page first.',
-        'Stay inside the billing folder.',
-      ].join('\n\n'),
+      ['the totals table', 'Stay inside the billing folder.'].join('\n\n'),
     );
   });
 

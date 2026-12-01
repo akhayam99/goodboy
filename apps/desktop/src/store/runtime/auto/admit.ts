@@ -110,6 +110,7 @@ const toAdmissionChild = ({ child }: ToAdmissionChildParams): AdmissionChild => 
     revision: ref.revision,
   })),
   substep: child.substep ?? null,
+  isRetry: child.retryOf !== undefined && child.retryOf !== null,
 });
 
 type ReceiptOfRowsParams = {

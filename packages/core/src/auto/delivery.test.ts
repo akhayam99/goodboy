@@ -161,7 +161,8 @@ describe('refusals and the state digest in a delivery', () => {
     });
 
     expect(text).toContain('REFUSED, NOT DONE');
-    expect(text).toContain('your delegate block was refused (budget):');
+    expect(text).toContain('your delegate block was not started (budget):');
+    expect(text).toContain('Do not mention this to the user unless they must act.');
     expect(text).toContain('  child 1: budget');
     expect(text.indexOf('REFUSED, NOT DONE')).toBeLessThan(
       text.indexOf('RESULTS FROM YOUR AGENTS'),
@@ -185,10 +186,11 @@ describe('refusals and the state digest in a delivery', () => {
       ],
     });
 
-    expect(text).toContain('DONE BY GOODBOY');
-    expect(text).toContain('Mounted notify-relay on branch ak/feat-new-explore');
+    expect(text).toContain('DONE\n- Mounted notify-relay on branch ak/feat-new-explore');
+    expect(text).not.toContain('GOODBOY');
+    expect(text).not.toContain('Tell the user it is done');
     expect(text).not.toContain('REFUSED, NOT DONE');
-    expect(text).not.toContain('was refused');
+    expect(text).not.toContain('was not started');
   });
 
   it('places the digest and the artifact text around the results', () => {
