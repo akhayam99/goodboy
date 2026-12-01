@@ -190,6 +190,46 @@ mod tests {
     }
 
     #[test]
+    fn a_resumed_capture_reads_after_the_first_one_whatever_its_times() {
+        let store = MemoryTranscript::default();
+        let first = store.open("harborline", 0).expect("opens");
+        store
+            .append(
+                &first,
+                vec![
+                    segment(Channel::System, 50_000, "first call late"),
+                    segment(Channel::Mic, 40_000, "first mic late"),
+                ],
+            )
+            .expect("appends");
+        let retry = store.open("harborline", 100_000).expect("opens");
+        store
+            .append(
+                &retry,
+                vec![
+                    segment(Channel::Mic, 0, "retry mic early"),
+                    segment(Channel::System, 5_000, "retry call early"),
+                ],
+            )
+            .expect("appends");
+        let texts: Vec<String> = store
+            .segments("harborline")
+            .expect("reads")
+            .into_iter()
+            .map(|segment| segment.text)
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                "first mic late",
+                "first call late",
+                "retry mic early",
+                "retry call early"
+            ]
+        );
+    }
+
+    #[test]
     fn an_unknown_capture_drops_the_write() {
         let store = MemoryTranscript::default();
         assert_eq!(
