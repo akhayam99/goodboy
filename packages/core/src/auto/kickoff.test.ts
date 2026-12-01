@@ -183,6 +183,26 @@ describe('the kickoff of a delegated child', () => {
     expect(text).toContain('# Plan\n\n- step one');
   });
 
+  it('hands a scout report to the next agent whole, past the brief limit', () => {
+    const body = `# Findings\n\n${'The retry limit is read in payments-api. '.repeat(120)}`;
+    const text = composeDelegationKickoff(
+      base({
+        role: 'implementer',
+        inputs: [
+          {
+            artifactId: 'artifact-report-1',
+            kind: 'report',
+            title: 'Retry limit in payments-api',
+            revision: 1,
+            body,
+          },
+        ],
+      }),
+    );
+    expect(text).toContain('**Earlier report** Retry limit in payments-api (artifact-report-1');
+    expect(text).toContain(body);
+  });
+
   it('builds a revise request in the order the design fixes', () => {
     const text = composeDelegationKickoff(
       base({

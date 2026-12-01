@@ -64,6 +64,7 @@ const refusedAdmit = ({ outcome }: RefusedAdmitParams): BridgeOutcome =>
       slot: entry.slot,
       code: entry.code,
       latestRevision: entry.latestRevision,
+      ...(entry.message === undefined ? {} : { message: entry.message }),
     })),
   });
 

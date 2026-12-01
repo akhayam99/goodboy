@@ -5,6 +5,7 @@ import {
   isAutoWriterRole,
   LEAD_PERMISSION_PRESETS,
   parseAutoDelegationRole,
+  type AdmissionArtifactRef,
   type AdmissionChild,
   type AdmissionParentFacts,
   type AdmissionSnapshot,
@@ -12,6 +13,7 @@ import {
 import {
   getAutoArtifact,
   getAutoTree,
+  listAutoArtifactLedger,
   listAutoAttemptsOfDelegation,
   listAutoDelegations,
   listOpenAutoDelegations,
@@ -69,6 +71,28 @@ const openWriterRolesOf = ({ open, artifactId }: OpenWriterRolesParams): Readonl
       );
     })
     .map((delegation) => delegation.role);
+
+type ApprovedPlansParams = {
+  readonly db: Database;
+  readonly treeId: AutoTreeId;
+};
+
+const approvedPlansOf = async ({
+  db,
+  treeId,
+}: ApprovedPlansParams): Promise<ReadonlyArray<AdmissionArtifactRef>> => {
+  const rows = await listAutoArtifactLedger({ db, treeId });
+  return rows
+    .filter(
+      (row) =>
+        row.artifact.kind === 'plan' &&
+        row.status === 'active' &&
+        row.artifact.approvalState === 'approved' &&
+        row.artifact.approvedRevision === row.revision &&
+        row.artifact.openReviseDelegationId === null,
+    )
+    .map((row) => ({ artifactId: row.artifact.artifactId, revision: row.revision }));
+};
 
 type ParentFactsParams = {
   readonly db: Database;
@@ -140,6 +164,7 @@ export const readAdmissionSnapshot = async ({
       };
     }),
   );
+  const approvedPlans = await approvedPlansOf({ db, treeId });
   const parents = await parentFactsOf({ db, treeId, children });
   const permissions =
     tree === null
@@ -154,6 +179,7 @@ export const readAdmissionSnapshot = async ({
     expectedGeneration,
     expectedRunId,
     parents,
+    approvedPlans,
     openChildAgentIds: open.map((delegation) => delegation.childAgentId),
     remainingUsd: autoRemainingForGates({ spend }),
     artifacts,
