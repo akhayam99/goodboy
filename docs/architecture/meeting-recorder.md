@@ -23,9 +23,9 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
-- `discard` removes the text of a meeting that is not being captured. It is not
-  a registered command: the chip's **Stop and delete** is the only caller
-  (`calendar_chip_act`), which stops, then discards, in one Rust call.
+- The recorder never deletes text. **Stop** keeps it. Deleting a meeting is a
+  database write from the meeting page (`deleteMeetingWithSnapshot`), which
+  refuses a meeting that still has a live capture.
 - Every command names its meeting (`meetingKey`). A command for another meeting
   is refused. One recorder serves every window.
 - A permission refused on one channel keeps the other recording and sets a

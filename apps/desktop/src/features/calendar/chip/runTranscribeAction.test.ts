@@ -170,7 +170,7 @@ describe('runTranscribeAction', () => {
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 
-  it('shows no saved view for another meeting, for a pause, or after Stop and delete', async () => {
+  it('shows no saved view for another meeting, for a pause, or after Close', async () => {
     await run({
       action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-2' },
       snapshot: snapshotOf({}),
@@ -183,7 +183,7 @@ describe('runTranscribeAction', () => {
     useCallChipTranscribeStore.setState({
       intent: { kind: 'saved', meetingKey: 'meeting-1', title: 'x', minutes: 3 },
     });
-    await run({ action: { kind: 'stop-and-delete', meetingKey: 'meeting-1' } });
+    await run({ action: { kind: 'close-saved' } });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 

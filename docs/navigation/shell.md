@@ -371,9 +371,9 @@ The only window that is not a workspace window. What it says is in
   no shell. It reads its view from `calendar_chip_view` and `calendar-chip-view`,
   and every click goes through `calendar_chip_act`.
 - `calendar_chip_act` runs the recorder actions itself (`recorder` with `start`,
-  `pause`, `resume` or `stop`, and `stop-and-delete`, which stops and discards the
-  text in one Rust call), so a reloaded or closed main window never leaves a click
-  dead. It then sends the action to the main window as `calendar-chip-action`,
+  `pause`, `resume` or `stop`), so a reloaded or closed main window never leaves a
+  click dead. The chip has no delete action: `ChipAction` has no variant that
+  deletes text, and a `stop-and-delete` kind is refused. It then sends the action to the main window as `calendar-chip-action`,
   which handles the rest (`transcribe`, the model buttons, `open-meeting`,
   `open-settings`, `close-saved`).
 - The main window builds every view. A recording view comes from the recorder

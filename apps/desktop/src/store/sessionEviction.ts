@@ -440,6 +440,7 @@ export const NON_SESSION_STATE_KEYS = [
   'meetingsList',
   'meetingsFacts',
   'meetingPage',
+  'meetingUndos',
   'captureEntries',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 

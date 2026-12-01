@@ -3,7 +3,6 @@ export const TRANSCRIBE_CHIP_COPY = {
   pauseLabel: 'Pause',
   resumeLabel: 'Resume',
   stopLabel: 'Stop',
-  stopAndDeleteLabel: 'Stop and delete',
   retryLabel: 'Retry',
   closeLabel: 'Close',
   openMeetingLabel: 'Open meeting',
