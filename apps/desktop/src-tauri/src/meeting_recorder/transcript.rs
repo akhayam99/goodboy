@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use super::capture::Channel;
 
+pub(crate) mod echo_text;
 #[cfg(test)]
 pub(crate) mod memory;
 

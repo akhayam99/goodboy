@@ -47,6 +47,7 @@ pub(crate) mod fake {
     use std::sync::Mutex;
 
     use super::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
+    use crate::meeting_recorder::capture::Channel;
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub(crate) enum Behavior {
@@ -106,11 +107,18 @@ pub(crate) mod fake {
                 Behavior::Echo => Ok(vec![Utterance {
                     start_ms: 0,
                     end_ms: 1_000,
-                    text: format!(
-                        "{} words from {} samples",
-                        window.start_ms,
-                        window.samples.len()
-                    ),
+                    text: match window.channel {
+                        Channel::Mic => format!(
+                            "{} words from {} samples",
+                            window.start_ms,
+                            window.samples.len()
+                        ),
+                        Channel::System => format!(
+                            "{} voice over {} frames",
+                            window.start_ms,
+                            window.samples.len()
+                        ),
+                    },
                 }]),
                 Behavior::Fail => Err(EngineError::Failed(
                     "the model could not decode".to_string(),

@@ -1,5 +1,6 @@
 use std::sync::Mutex;
 
+use super::echo_text::dedupe;
 use super::{CaptureState, Segment, StoreError, TranscriptStore, Written};
 
 #[derive(Debug, Clone)]
@@ -73,7 +74,13 @@ impl TranscriptStore for MemoryTranscript {
         };
         let mut batch = segments;
         batch.sort_by_key(Segment::time_key);
-        capture.segments.extend(batch);
+        let plan = dedupe(&capture.segments, batch);
+        let mut index = 0;
+        capture.segments.retain(|_| {
+            index += 1;
+            !plan.removed.contains(&(index - 1))
+        });
+        capture.segments.extend(plan.kept);
         Ok(Written::Done)
     }
 
