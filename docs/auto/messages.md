@@ -31,10 +31,10 @@ text either way.
 The text Auto builds for its own agent (the ledger, the budget line, the
 results, "MESSAGES FROM THE USER") is stored with `deliveredBy: 'auto'` on its
 `user_text` event, set by `startTurnRun` when the turn's origin is `delegation`
-(the root's deliveries and a child's first brief). It draws as one collapsed row,
-**What the Lead was told**, never a bubble. An event with no origin is a bubble:
-there is no text sniffing. The row keeps the whole delivery, which is all the
-Lead reads ([blocks.md](blocks.md#every-turn-is-whole)).
+(the root's deliveries and a child's first brief). It is never a bubble and
+never a row: the `auto_delivery` item only starts a turn. An event with no
+origin is a bubble: there is no text sniffing. The delivery keeps the whole
+text, which is all the Lead reads ([blocks.md](blocks.md#every-turn-is-whole)).
 
 Another window forwards the message over the bridge with an id that stays the
 same until taken, so sending the same words again reuses it. Main remembers each
@@ -59,14 +59,15 @@ The claim stores the turn number (`turns_used + 1`), read back as
 (`noteWordOf`). Remove is the undo until it is read. A note the runtime could
 not deliver keeps "Not read yet" in the tree and stays editable.
 
-The tree places a note under the latest agent that started before it (`leadTreeOf`), so
-it reads as a quiet line under that agent. A turn shows two read notes (`NOTES_PER_TURN`);
-the rest become one `more` row, and a queued note is never folded.
+The tree places a queued note under the latest agent that started before it
+(`leadTreeOf`), so it reads as a quiet line under that agent. A note the Lead
+has read is not a row: `useLeadTree` passes no read messages to `noteNodesOf`.
+A queued note is never folded.
 
-Permissions and artifacts are marks, not rows of text. `markersOf` groups the decisions
-you made (`decidedBy` user, matched to an agent by `runId`) into one allowed and one denied
-mark per agent, and turns each artifact the agent owns into a `Plan v7 approved` or
-`Report v2` row (`leadTreeItemsOf`, kind `mark`) that opens it in Artifacts.
+Permissions are marks, not rows of text. `markersOf` groups the decisions you made
+(`decidedBy` user, matched to an agent by `runId`) into one allowed and one denied
+mark per agent. An artifact has no row in the tree: it opens from its chip on the
+agent's line in the chat.
 
 ## What a note is
 

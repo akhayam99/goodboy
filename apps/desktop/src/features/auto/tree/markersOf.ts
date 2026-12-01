@@ -1,5 +1,3 @@
-import type { AutoArtifactLedgerRow } from '@goodboy/db';
-
 export type PermissionFact = Readonly<{
   agentId: string;
   toolName: string;
@@ -12,41 +10,14 @@ export type PermissionMark = Readonly<{
   tools: ReadonlyArray<string>;
 }>;
 
-export type LabelledMark = Readonly<{
-  id: string;
-  artifactId: string;
-  label: string;
-}>;
-
 export type AgentMarks = Readonly<{
   permissions: ReadonlyArray<PermissionMark>;
-  labelled: ReadonlyArray<LabelledMark>;
 }>;
 
-export const NO_MARKS: AgentMarks = { permissions: [], labelled: [] };
+export const NO_MARKS: AgentMarks = { permissions: [] };
 
 type Params = {
   readonly permissions: ReadonlyArray<PermissionFact>;
-  readonly artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
-};
-
-type LabelParams = {
-  readonly row: AutoArtifactLedgerRow;
-};
-
-const KIND_WORD = {
-  plan: 'Plan',
-  report: 'Report',
-  wireframe: 'Wireframe',
-} as const;
-
-export const markLabelOf = ({ row }: LabelParams): string => {
-  const word = KIND_WORD[row.artifact.kind];
-  const { approvalState, approvedRevision } = row.artifact;
-  if (row.artifact.kind === 'plan' && approvalState === 'approved' && approvedRevision !== null) {
-    return `${word} v${approvedRevision} approved`;
-  }
-  return `${word} v${row.revision}`;
 };
 
 type FactsParams = {
@@ -68,11 +39,8 @@ const permissionMarksOf = ({ facts }: FactsParams): ReadonlyArray<PermissionMark
     ];
   });
 
-export const markersOf = ({ permissions, artifacts }: Params): ReadonlyMap<string, AgentMarks> => {
-  const agentIds = new Set([
-    ...permissions.map((fact) => fact.agentId),
-    ...artifacts.map((row) => row.artifact.ownerAgentId),
-  ]);
+export const markersOf = ({ permissions }: Params): ReadonlyMap<string, AgentMarks> => {
+  const agentIds = new Set(permissions.map((fact) => fact.agentId));
   return new Map(
     [...agentIds].map((agentId): [string, AgentMarks] => [
       agentId,
@@ -80,14 +48,6 @@ export const markersOf = ({ permissions, artifacts }: Params): ReadonlyMap<strin
         permissions: permissionMarksOf({
           facts: permissions.filter((fact) => fact.agentId === agentId),
         }),
-        labelled: artifacts
-          .filter((row) => row.artifact.ownerAgentId === agentId)
-          .sort((left, right) => left.artifact.createdAt - right.artifact.createdAt)
-          .map((row) => ({
-            id: `mark:${row.artifact.artifactId}`,
-            artifactId: row.artifact.artifactId,
-            label: markLabelOf({ row }),
-          })),
       },
     ]),
   );

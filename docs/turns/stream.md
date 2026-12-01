@@ -121,9 +121,9 @@ behavior beyond rendering:
 
 - `user_text` with `deliveredBy: 'auto'` covers Auto's deliveries and a child's
   first brief (origin `delegation`). Resume, the preamble and retry still send
-  it as written. Only the chat draws it as the collapsed `auto_delivery` row,
-  which keeps its `runId`; the child result cards that run read sit under it
-  (`AutoDeliveryResults`, see [../auto.md](../auto.md), The chat).
+  it as written. The chat keeps it as the `auto_delivery` item, which keeps its
+  `runId` and starts a turn but draws nothing (see [../auto.md](../auto.md), The
+  chat).
 - `operator_text` is written when Auto takes the message. Nothing that resumes
   or counts turns reads it, and the question ordinals ignore it
   (`isOperatorEcho`). Its `attachments` are the images already written.

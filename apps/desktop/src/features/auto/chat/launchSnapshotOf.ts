@@ -9,32 +9,30 @@ export type LaunchSnapshotItem = Readonly<{
   detail: string | null;
 }>;
 
-const KINDS: ReadonlyArray<LaunchSnapshotKind> = [
-  'note',
-  'result',
-  'guidance',
-  'image',
-  'artifact',
-];
+export type GivenSnapshotKind = Exclude<LaunchSnapshotKind, 'note' | 'guidance'>;
+
+export type GivenSnapshotItem = Readonly<
+  Omit<LaunchSnapshotItem, 'kind'> & { kind: GivenSnapshotKind }
+>;
+
+const GIVEN_KINDS: ReadonlyArray<GivenSnapshotKind> = ['result', 'image', 'artifact'];
 
 type KindParams = {
   readonly value: string | null;
 };
 
-const snapshotKindOf = ({ value }: KindParams): LaunchSnapshotKind | null =>
-  KINDS.find((kind) => kind === value) ?? null;
+const snapshotKindOf = ({ value }: KindParams): GivenSnapshotKind | null =>
+  GIVEN_KINDS.find((kind) => kind === value) ?? null;
 
 type Params = {
   readonly snapshot: unknown;
 };
 
-export const launchSnapshotOf = ({
-  snapshot,
-}: Params): ReadonlyArray<LaunchSnapshotItem> | null => {
+export const launchSnapshotOf = ({ snapshot }: Params): ReadonlyArray<GivenSnapshotItem> | null => {
   if (!isJsonRecord(snapshot) || !Array.isArray(snapshot['items'])) {
     return null;
   }
-  const items: Array<LaunchSnapshotItem> = [];
+  const items: Array<GivenSnapshotItem> = [];
   for (const [index, entry] of listField({ source: snapshot, key: 'items' }).entries()) {
     const kind = snapshotKindOf({ value: textField({ source: entry, key: 'kind' }) });
     const label = textField({ source: entry, key: 'label' });

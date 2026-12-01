@@ -3,8 +3,10 @@ import type { Agent, AgentId, SessionId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { autoChildLabelsOf } from '../autoChildLabelsOf';
 import { isAutoDelegationReplaced } from '../isAutoDelegationReplaced';
+import { AutoArtifactRow } from './AutoArtifactRow';
 import { AutoChildCard } from './AutoChildCard';
 import { cardTitleOf } from './cardTitleOf';
+import { delegationArtifactsOf } from './delegationArtifactsOf';
 import { delegationCardOf } from './delegationCardOf';
 import { revisionWordOf } from './revisionWordOf';
 import { publishRowsOf } from './publishRowsOf';
@@ -17,6 +19,7 @@ type Props = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly agents: ReadonlyArray<Agent>;
   readonly onOpenChild: (agentId: AgentId) => void;
+  readonly onOpenArtifact: (artifactId: string) => void;
 };
 
 export const AutoDelegationLines = ({
@@ -25,6 +28,7 @@ export const AutoDelegationLines = ({
   delegations,
   agents,
   onOpenChild,
+  onOpenArtifact,
 }: Props) => {
   const publishing = usePublishAct();
   const labels = autoChildLabelsOf({ delegations: view.delegations });
@@ -41,6 +45,7 @@ export const AutoDelegationLines = ({
         const title = cardTitleOf({ card });
         const name = labels.get(card.childAgentId) ?? card.task ?? title;
         const revision = revisionWordOf({ card });
+        const artifacts = delegationArtifactsOf({ view, delegationId: delegation.id });
         return (
           <li key={delegation.id} data-delegation={delegation.id} className="flex flex-col gap-2">
             <AutoChildCard
@@ -51,6 +56,15 @@ export const AutoDelegationLines = ({
               revision={revision}
               onOpen={onOpenChild}
             />
+            {artifacts.length === 0 ? null : (
+              <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1 px-3">
+                {artifacts.map((link) => (
+                  <li key={link.artifactId} className="min-w-0">
+                    <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         );
       })}

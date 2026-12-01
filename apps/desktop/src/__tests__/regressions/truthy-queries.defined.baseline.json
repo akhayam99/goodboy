@@ -207,8 +207,6 @@
   "apps/desktop/src/features/chat/components/RightSizeCard/index.test.tsx": 4,
   "apps/desktop/src/features/chat/components/SkillInvocationCard/index.test.tsx": 3,
   "apps/desktop/src/features/chat/components/TranscriptCards/AssistantText.test.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoDeliveryResults.test.tsx": 2,
-  "apps/desktop/src/features/chat/components/TranscriptCards/AutoResultCards.test.tsx": 6,
   "apps/desktop/src/features/chat/components/TranscriptShell/index.test.tsx": 1,
   "apps/desktop/src/features/chat/components/TurnChangesCard/index.test.tsx": 2,
   "apps/desktop/src/features/chat/components/TurnFooter/TurnFooterDetail.test.tsx": 2,

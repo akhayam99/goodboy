@@ -13,6 +13,7 @@ vi.mock('../HandoffChip', () => ({ HandoffChip: () => null }));
 vi.mock('../PlanChip', () => ({ PlanChip: () => null }));
 vi.mock('../ResolverThreadsCard', () => ({ ResolverThreadsCard: () => null }));
 vi.mock('../ScribeTextCard', () => ({ ScribeTextCard: () => null }));
+import { LeadVoiceContext } from '../../leadVoiceContext';
 import { AssistantText } from './AssistantText';
 
 afterEach(cleanup);
@@ -35,6 +36,19 @@ describe('AssistantText with an outcome marker', () => {
     render(<AssistantText text="Both packages build." sessionId={null} />);
 
     expect(screen.queryByTestId('outcome-line')).toBeNull();
+  });
+
+  it('draws a Lead line as plain text with no outcome heading', () => {
+    const { container } = render(
+      <LeadVoiceContext.Provider value>
+        <AssistantText text={WITH_OUTCOME} sessionId={null} />
+      </LeadVoiceContext.Provider>,
+    );
+
+    expect(screen.queryByTestId('outcome-line')).toBeNull();
+    screen.getByText('Both packages build.');
+    expect(container.textContent).not.toContain('<<outcome>>');
+    expect(screen.queryByRole('button', { name: /show more/i })).toBeNull();
   });
 
   it('waits for the message to finish before drawing the outcome line', () => {

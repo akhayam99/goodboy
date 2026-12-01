@@ -32,9 +32,9 @@ export const AutoTurnCard = ({ delegations, replies = [], children }: Props) => 
       role="group"
       data-soft-card=""
       aria-label={head.name}
-      className="flex min-w-0 flex-col gap-3 rounded-lg bg-subtle p-4"
+      className="flex min-w-0 flex-col gap-2"
     >
-      <div className="flex min-h-6 min-w-0 items-center gap-2">
+      <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">
         <span className="text-row text-foreground">{head.name}</span>
         <span className="min-w-0 truncate text-meta text-faint-foreground">{head.meta}</span>
         <span className="flex-1" />

@@ -25,6 +25,7 @@ const SECOND_REVIEWER_ID = brandId<AgentId>({ value: 'mock-results-reviewer-2' }
 const FIRST_REVIEW = 'Review the retry fix in payments-api';
 const SECOND_REVIEW = 'Review the ledger-core side of the retry fix';
 const TESTS = 'Run the retry tests in payments-api';
+const REPORT = 'Open report Certify the ledger-core retry fix, branch vs main';
 
 beforeAll(async () => {
   await importStore();
@@ -55,9 +56,6 @@ const mount = ({ id }: MountParams) => {
   );
 };
 
-const isBefore = (first: Element, second: Element): boolean =>
-  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-
 describe('the u26 p11 Auto result scenes', () => {
   it('registers a light and a dark shot', () => {
     expect(Object.keys(U26_P11_SCENES)).toEqual([
@@ -69,42 +67,31 @@ describe('the u26 p11 Auto result scenes', () => {
     }
   });
 
-  it('draws each child report in its card between the delivery and the synthesis of Auto', async () => {
+  it('draws each child result once, on its row in the turn card', async () => {
     mount({ id: 'u26-auto-results-light' });
 
-    const cards = await screen.findByRole('list', { name: 'What the agents reported' }, WAIT);
-    const named = within(cards)
-      .getAllByRole('article')
-      .map((card) => card.getAttribute('aria-label'));
-    expect(named).toEqual([`${FIRST_REVIEW}, Done`, `${SECOND_REVIEW}, Done`, `${TESTS}, Failed`]);
-    const delivery = screen.getByTestId('auto-delivery-row');
-    const synthesis = screen.getByText(/agree the retry fix is right/);
-    expect(isBefore(delivery, cards)).toBe(true);
-    expect(isBefore(cards, synthesis)).toBe(true);
-    const first = within(cards).getByRole('article', { name: `${FIRST_REVIEW}, Done` });
-    expect(within(first).getByText(/built once per credit/)).toBeDefined();
-    const second = within(cards).getByRole('article', { name: `${SECOND_REVIEW}, Done` });
-    expect(within(second).queryByRole('button', { name: 'Show more' })).toBeNull();
-    within(second).getByRole('button', {
-      name: 'Open report Certify the ledger-core retry fix, branch vs main',
-    });
-    within(second).getByText(/One race left in ledger-core/);
-    within(second).getByRole('button', { name: /^Earlier in this reply, \d+ lines?$/ });
-    expect(within(second).queryByText(/Comparing the ledger-core branch/)).toBeNull();
-    const tester = within(cards).getByRole('article', { name: `${TESTS}, Failed` });
-    expect(tester.querySelector('[data-clamped]')).toBeNull();
-    expect(tester.textContent).not.toContain('Show more');
+    const lists = await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
+    const [first] = lists;
+    if (first === undefined) {
+      throw new Error('no delegation list');
+    }
+    const lines = within(first);
+    expect(screen.queryByRole('list', { name: 'What the agents reported' })).toBeNull();
+    expect(screen.queryByTestId('auto-delivery-row')).toBeNull();
+    expect(screen.queryByText('What the Lead was told')).toBeNull();
+    lines.getByRole('button', { name: `Open ${FIRST_REVIEW}, Done` });
+    lines.getByRole('button', { name: `Open ${SECOND_REVIEW}, Done` });
+    lines.getByRole('button', { name: `Open ${TESTS}, Failed` });
+    expect(screen.getAllByText(/agree the retry fix is right/)).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: REPORT })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
   });
 
-  it('opens the report of a reviewer from its card', async () => {
+  it('opens the report of a reviewer from its row', async () => {
     mount({ id: 'u26-auto-results-light' });
 
-    const cards = await screen.findByRole('list', { name: 'What the agents reported' }, WAIT);
-    fireEvent.click(
-      within(cards).getByRole('button', {
-        name: 'Open report Certify the ledger-core retry fix, branch vs main',
-      }),
-    );
+    await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
+    fireEvent.click(screen.getByRole('button', { name: REPORT }));
 
     expect(useAppStore.getState().drawer).toMatchObject({
       kind: 'artifact-document',
@@ -112,13 +99,13 @@ describe('the u26 p11 Auto result scenes', () => {
     });
   });
 
-  it('opens the page of the child that wrote a report from its card', async () => {
+  it('opens the page of the child that wrote a report from its row', async () => {
     mount({ id: 'u26-auto-results-dark' });
 
-    const cards = await screen.findByRole('list', { name: 'What the agents reported' }, WAIT);
+    await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
     const navigate = vi.fn();
     act(() => useAppStore.setState({ navigate }));
-    fireEvent.click(within(cards).getByRole('button', { name: `Open ${SECOND_REVIEW}` }));
+    fireEvent.click(screen.getByRole('button', { name: `Open ${SECOND_REVIEW}, Done` }));
 
     expect(navigate).toHaveBeenCalledWith({
       to: agentPlace({ sessionId: RESULTS_SESSION.id, agentId: SECOND_REVIEWER_ID }),
@@ -128,7 +115,7 @@ describe('the u26 p11 Auto result scenes', () => {
 
   it.each(Object.keys(U26_P11_SCENES))('%s has no accessibility violations', async (id) => {
     const { container } = mount({ id });
-    await screen.findByRole('list', { name: 'What the agents reported' }, WAIT);
+    await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
     const { violations } = await runA11yCheck(container);
     expect(violations.map((violation) => violation.id)).toEqual([]);
   });

@@ -27,7 +27,6 @@ const scout: LeadTreeItem = {
   node: 'done',
   word: 'Done',
   isSettled: true,
-  spendUsd: 0.31,
   permissions: [],
 };
 

@@ -63,23 +63,20 @@ describe('the chat reading scene', () => {
   it('frames the capture on one element that holds the pane and nothing else', async () => {
     const { container } = mount();
 
-    await screen.findByText('Fixed: one credit per retry', undefined, WAIT);
+    await screen.findByText(/The retry loop built a new idempotency key/, undefined, WAIT);
     const frames = container.querySelectorAll<HTMLElement>('[data-shot]');
     expect(frames).toHaveLength(1);
     expect(frames[0]?.children).toHaveLength(1);
-    expect(within(frames[0] ?? container).getAllByTestId('outcome-line')).toHaveLength(3);
+    expect(within(frames[0] ?? container).queryAllByTestId('outcome-line')).toHaveLength(0);
   });
 
-  it('opens a turn at each message of the person, with the outcome of each answer as a heading', async () => {
+  it('opens a turn at each message of the person, with no outcome heading on a Lead answer', async () => {
     const { container } = mount();
 
-    await screen.findByText('Fixed: one credit per retry', undefined, WAIT);
+    await screen.findByText(/The retry loop built a new idempotency key/, undefined, WAIT);
     expect(container.querySelectorAll('[data-turn]')).toHaveLength(2);
-    expect(screen.getAllByTestId('outcome-line').map((line) => line.textContent)).toEqual([
-      'Planning first, because the change touches ledger code',
-      'Plan v1 approved, the Implementer is starting',
-      'Fixed: one credit per retry',
-    ]);
+    expect(screen.queryAllByTestId('outcome-line')).toHaveLength(0);
+    expect(container.textContent).not.toContain('<<outcome>>');
   });
 
   it('shows the delegated cards and the tool groups of the exchange between the messages', async () => {
@@ -95,7 +92,7 @@ describe('the chat reading scene', () => {
   it('clamps the long answer at 12 lines behind Show more and opens it whole', async () => {
     const { container } = mount();
 
-    await screen.findByText('Fixed: one credit per retry', undefined, WAIT);
+    await screen.findByText(/The retry loop built a new idempotency key/, undefined, WAIT);
     expect(container.querySelectorAll('[data-clamped="true"]')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     expect(container.querySelectorAll('[data-clamped="true"]')).toHaveLength(0);
@@ -105,7 +102,7 @@ describe('the chat reading scene', () => {
   it('gives each answer one Copy that takes no row of its own', async () => {
     const { container } = mount();
 
-    await screen.findByText('Fixed: one credit per retry', undefined, WAIT);
+    await screen.findByText(/The retry loop built a new idempotency key/, undefined, WAIT);
     const metas = [...container.querySelectorAll<HTMLElement>('[data-message-meta]')];
     expect(metas).toHaveLength(3);
     for (const meta of metas) {

@@ -74,8 +74,7 @@ written; the message tells Auto to send it to that role or keep the implementer
 with a one line `roleReason`.
 
 - A resend with `roleReason` passes. Admission stores `roleFit` and `roleReason`
-  in `request_json`, and the child page shows "Why not Tester: <reason>"
-  (`roleKept` in `delegationCardOf`, `AutoChildBrief`).
+  in `request_json`. The child page does not show them.
 - A retry, a continue and a revise keep their role and are never scanned; a retry
   and a continue copy `roleFit` and `roleReason`.
 - While Auto cannot start a Rewriter (`AUTO_CLOSED_ROLES` in `roles.ts`), history
