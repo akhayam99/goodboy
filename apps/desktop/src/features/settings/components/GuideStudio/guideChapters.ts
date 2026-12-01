@@ -1,9 +1,11 @@
 import type { GuideLink } from './guideTarget';
+import { PLACE_CHAPTERS } from './placeChapters';
 import { START_CHAPTERS } from './startChapters';
+import type { RailPlaceId } from '../../../../shared/navigation/destinations';
 import { NAMES } from '../../../../shared/utils/names';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
 
-export type GuideGroup = 'start' | 'daily' | 'housekeeping' | 'reference';
+export type GuideGroup = 'start' | 'places' | 'daily' | 'housekeeping' | 'reference';
 
 export type GuideExtra = 'stages' | 'shortcuts' | 'listens' | 'legend';
 
@@ -15,6 +17,7 @@ type GuidePoint = {
 export type GuideChapter = {
   readonly id: string;
   readonly group: GuideGroup;
+  readonly place?: RailPlaceId;
   readonly title: string;
   readonly lead: string;
   readonly note?: GuidePoint;
@@ -25,6 +28,7 @@ export type GuideChapter = {
 
 export const GUIDE_GROUP_ORDER: ReadonlyArray<GuideGroup> = [
   'start',
+  'places',
   'daily',
   'housekeeping',
   'reference',
@@ -32,6 +36,7 @@ export const GUIDE_GROUP_ORDER: ReadonlyArray<GuideGroup> = [
 
 export const GUIDE_GROUP_LABEL: Readonly<Record<GuideGroup, string>> = {
   start: 'Start here',
+  places: 'Places',
   daily: 'Daily work',
   housekeeping: 'Housekeeping',
   reference: 'Reference',
@@ -39,6 +44,7 @@ export const GUIDE_GROUP_LABEL: Readonly<Record<GuideGroup, string>> = {
 
 export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   ...START_CHAPTERS,
+  ...PLACE_CHAPTERS,
   {
     id: 'folders',
     group: 'daily',
@@ -124,52 +130,6 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
   },
   {
-    id: 'providers',
-    group: 'daily',
-    title: 'Providers and limits',
-    lead: 'Each provider connects with a sign in you already have or an API key. Goodboy watches your plan windows and your spend.',
-    points: [
-      {
-        term: NAMES.connections,
-        desc: `${NAMES.connections} has a tile per provider. Its page shows usage, picker models, permissions and your account.`,
-      },
-      {
-        term: 'Usage in the top bar',
-        desc: 'Each provider shows its mark and one bar, the tighter of the 5-hour window and the week, with a percent past 70%. Rest on it for the reset time.',
-      },
-      {
-        term: 'Provider order',
-        desc: 'Models lists the providers in order, each On, Backup only or Off. Drag a row, or press Alt and an arrow, to move it. Provider priority, By order or By load, decides when several fit.',
-      },
-      {
-        term: 'Auto in Models',
-        desc: 'The model setting, not the Lead: each role runs on a rung of one ladder per provider, moved by step size. Models shows the pick. A model turned off is left out.',
-      },
-      {
-        term: 'Fallback',
-        desc: 'When a provider runs out, the turn can move to the next provider the order allows, and the chat says where it went.',
-      },
-      {
-        term: 'Use reset',
-        desc: 'When Codex offers a free reset, its page shows the expiry and Use reset.',
-      },
-      {
-        term: NAMES.spendCap,
-        desc: "A session's limit sits on the spend at the foot of its rail. A provider's Monthly limit, with Warn at for the warning, sits in Impact, Spend.",
-      },
-    ],
-    links: [
-      {
-        label: `Open ${NAMES.connections}`,
-        target: { kind: 'studio', studio: { kind: 'connections', focus: null } },
-      },
-      {
-        label: 'Open Impact, Spend',
-        target: { kind: 'studio', studio: { kind: 'impact', scope: { kind: 'spend' } } },
-      },
-    ],
-  },
-  {
     id: 'kickoff',
     group: 'daily',
     title: 'New session',
@@ -199,50 +159,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         term: 'Start blank',
         desc: 'Opens the session on its Overview, to add the goal, folders and work later.',
       },
-      {
-        term: 'Chat',
-        desc: 'A place on the rail that answers questions about the workspace and never changes a file. Start work from chat drafts a session from an answer.',
-      },
     ],
     links: [{ label: 'Start a new session', target: { kind: 'newSession' } }],
-  },
-  {
-    id: 'board',
-    group: 'daily',
-    title: 'Board',
-    lead: 'The Board sets each session in a lane, and what waits on you comes first.',
-    points: [
-      {
-        term: 'Needs you',
-        desc: 'One card per session that waits on you; a click opens it where it waits.',
-      },
-      {
-        term: 'Lanes and Sessions',
-        desc: 'In review merges what is ready, in order. Sessions in the top bar lists the same sessions; the funnel in the Board header sorts and narrows them.',
-      },
-      {
-        term: 'Session card',
-        desc: 'The title, the folder and one signal: an open question, a failed check, the pull request in its state color or what the agent is doing right now. Rest on it for age, issues and cost.',
-      },
-      {
-        term: 'Done and archived',
-        desc: 'Lanes of their own, after the others. Restore reopens an archived session and brings back the worktree of each open pull request. Delete removes the transcript and files for good; its cost still counts in Impact.',
-      },
-      {
-        term: 'Archive',
-        desc: 'Asks first and says when agents still run: they keep running. Branches, worktrees and history stay on disk.',
-      },
-      {
-        term: 'Select many',
-        desc: 'Shift or Option click, or Select in a card menu, then Archive, Restore or Delete from the bar.',
-      },
-      {
-        term: 'Now chip',
-        desc: 'Counts running sessions and scripts from any screen, and a click lists them. Sessions that need you put an amber number on Board in the rail.',
-      },
-    ],
-    links: [{ label: 'Open board', target: { kind: 'board' } }],
-    extra: 'stages',
   },
   {
     id: 'shell',
@@ -252,7 +170,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, Home, Board, Tasks, Workflows, Chat, Calendar, Connections (Connect on the rail) and Impact. Settings and the bug icon sit at the foot, the Goodboy mark under them. An amber number on Board says sessions need you; Monitor on the right rail says when a pinned port is down.',
+        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat and Calendar; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; Ports on the right rail says when a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -264,7 +182,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session pages',
-        desc: 'Tabs under the title: Overview, Runs, Artifacts, Questions while one is open, and Context. Runs holds every run and the agents you started. Context holds the Projects and Linked cards. Under a tab, Esc goes one up.',
+        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview. Runs holds every run and the agents you started. Context holds the Projects and Linked cards. Under a tab, Esc goes one up.',
       },
       {
         term: 'Session actions',
@@ -276,7 +194,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Tools rail',
-        desc: "Terminal, Browser, Scripts, Ask and Monitor, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Open full page makes one a page.",
+        desc: "Terminal, Browser, Scripts, Ports and Ask, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Open full page makes one a page.",
       },
     ],
     links: [],
@@ -301,7 +219,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'The Lead',
-        desc: 'Leads each new run: plans, answers what it can and starts the agents it needs, the narrowest role that fits, on a model it picks, under a limit. Fine-tune this run sets one row per decision.',
+        desc: 'Leads each new run: reads the code, sizes the work and starts the agents it needs, under a limit. A small change gets one Implement agent. Fine-tune this run sets one row per decision.',
       },
       {
         term: NAMES.letAutoTakeIt,
@@ -313,39 +231,6 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
     ],
     links: [],
-  },
-  {
-    id: 'workflows',
-    group: 'daily',
-    title: 'Workflows',
-    lead: 'A workflow is a guide the Lead follows: a first check, a stop rule and the usual steps.',
-    points: [
-      {
-        term: 'Built in and your own',
-        desc: 'Refactor, Plan and ship and Fix a bug come with the app; New workflow or Duplicate workflow builds your own, and Restore built-in workflows restores one.',
-      },
-      {
-        term: 'Run page',
-        desc: 'A run lists its steps, with Add step under them. The line at the end says what it waits for, with the button that moves it on. A halted step reads Needs you, with Open step N.',
-      },
-      {
-        term: 'Older runs',
-        desc: 'A run started on the orchestrator before keeps its row, tagged older run, and finishes there. Hint the orchestrator queues a hint, and Send now reads it at once. New runs always have a Lead.',
-      },
-      {
-        term: 'Stops for your OK and pause',
-        desc: 'Every step, After the plan or Never sets how often workflows and the Lead stop for you, in Every run on Workflows.',
-      },
-      {
-        term: 'First check and stop',
-        desc: 'The Lead reports the first check before any agent writes. A failed check offers Switch to, Continue with or Stop the run.',
-      },
-      {
-        term: 'Open questions',
-        desc: 'Each question is one card: pick an answer by its number and press Enter, or write your own. Send as message frees a blocked step, and Let an agent decide passes the question to an agent.',
-      },
-    ],
-    links: [{ label: 'Open Workflows', target: { kind: 'studio', studio: { kind: 'workflow' } } }],
   },
   {
     id: 'context',
@@ -381,48 +266,6 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     links: [],
   },
   {
-    id: 'tasks',
-    group: 'daily',
-    title: 'Tasks and integrations',
-    lead: 'Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack once. Agents on any provider can use them, and their work lands in Tasks.',
-    points: [
-      {
-        term: 'Agents use your tools',
-        desc: 'Goodboy makes the call for the agent, so your keys never reach it. They stay in your system credential store.',
-      },
-      {
-        term: NAMES.tasks,
-        desc: 'Issues, pull requests, threads and errors in one list, opening on For you: assigned to you, starred or linked to your sessions. Filters narrows by source, type and folder, and a row opens in the pane on the right.',
-      },
-      {
-        term: 'Find any issue',
-        desc: 'Paste a code like HBL-412 or a link in the search to open any issue.',
-      },
-      {
-        term: 'Start from anything',
-        desc: `${NAMES.startSession} on an issue or an error opens a draft with its brief, and Review pull request starts a read-only reviewer. Link to a session attaches an item to an existing one.`,
-      },
-      {
-        term: 'Task links',
-        desc: `A Linked row in the rail opens its task. Its right click menu holds Move to, Remove from this branch and ${NAMES.unlink}, each with Undo; the Log keeps Re-link.`,
-      },
-      {
-        term: 'Integration pages',
-        desc: `Each tool has a page in ${NAMES.connections}, and a missing key gets Paste a new key. On Slack's, pick the channels and what agents may do; replies default to Ask first.`,
-      },
-    ],
-    links: [
-      {
-        label: `Open ${NAMES.tasks}`,
-        target: { kind: 'studio', studio: { kind: 'inbox', focus: null } },
-      },
-      {
-        label: `Open ${NAMES.connections}`,
-        target: { kind: 'studio', studio: { kind: 'connections', focus: null } },
-      },
-    ],
-  },
-  {
     id: 'review',
     group: 'daily',
     title: 'Review and the Branch page',
@@ -430,7 +273,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Branch page',
-        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Conversation, Changes, Commits, Checks, Runs and Comments. Its header opens a terminal, the browser or a new run there.',
+        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Conversation, Changes, Commits, Checks, Runs and Review. Its header opens a terminal, the browser or a new run there.',
       },
       {
         term: 'Conversation',
@@ -438,10 +281,10 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Runs',
-        desc: 'Runs, questions and artifacts of the branch, with a count of what waits for you.',
+        desc: 'The runs of the branch in one list, a waiting run first, and a count of what waits.',
       },
       {
-        term: 'Comments',
+        term: NAMES.review,
         desc: 'Threads and your notes in one list, grouped Needs you, Working and Done. Fixes report on their row. A row opens a drawer with the code, the thread and Fix, Reply and Skip on F, R and S. A rework comment offers Start a run.',
       },
       {
@@ -550,43 +393,9 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     links: [],
   },
   {
-    id: 'impact',
-    group: 'daily',
-    title: 'Impact',
-    lead: 'What got done and what it cost, over 7 days, 30 days or All time.',
-    points: [
-      {
-        term: 'Overview',
-        desc: 'Sessions, merged pull requests, resolved reviews and runs by workflows, then the top sessions.',
-      },
-      {
-        term: 'Shipped',
-        desc: 'Open and merged pull requests, review throughput, hot files and the issues your sessions linked.',
-      },
-      {
-        term: 'Flow',
-        desc: 'How long agents take, how long work waits on you, and where it blocks.',
-      },
-      {
-        term: 'Spend',
-        desc: "What each provider, model and session cost, deleted sessions included, with each provider's Monthly limit. Agents shows which roles did the work, on which models and effort, and the share you pinned.",
-      },
-      {
-        term: 'How cost is counted',
-        desc: 'Cost is estimated from the tokens each turn used. Tokens and cost, in Reference, explains them, and Spend links there.',
-      },
-    ],
-    links: [
-      {
-        label: 'Open Impact',
-        target: { kind: 'studio', studio: { kind: 'impact', scope: null } },
-      },
-    ],
-  },
-  {
     id: 'monitoring',
     group: 'daily',
-    title: 'Monitoring',
+    title: NAMES.ports,
     lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',
     points: [
       {
@@ -595,7 +404,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'A pinned port down',
-        desc: 'When a pinned port stops listening, Monitor on the right rail names the port when you rest on it.',
+        desc: 'When a pinned port stops listening, Ports on the right rail names the port when you rest on it.',
       },
       {
         term: 'Rows',
@@ -615,7 +424,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
     ],
     links: [
-      { label: 'Open Monitoring', target: { kind: 'studio', studio: { kind: 'monitoring' } } },
+      { label: `Open ${NAMES.ports}`, target: { kind: 'studio', studio: { kind: 'monitoring' } } },
     ],
   },
   {
@@ -663,81 +472,6 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
   },
   {
-    id: 'settings',
-    group: 'housekeeping',
-    title: 'Settings and backup',
-    lead: 'This Mac settings apply everywhere and workspace settings to one workspace. Your whole setup can move to another Mac.',
-    points: [
-      {
-        term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens as a page beside the rail, on the page you used last. Its rail groups This Mac and the workspace; providers and integrations moved to ${NAMES.connections}. Search settings finds any setting, and a dot marks a page that needs you.`,
-      },
-      {
-        term: 'Copy and restore',
-        desc: 'Copy from another workspace, or Restore defaults, previews every change before it applies. A field that differs from its default has a dot and a Reset.',
-      },
-      {
-        term: 'This Mac pages',
-        desc: `${NAMES.lookAndAlerts}, with Updates at its end, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}. ${NAMES.iphone} shows once a phone is paired.`,
-      },
-      {
-        term: 'Open with',
-        desc: `In ${NAMES.editorTerminalGit}, pick the editor worktrees open in and the browser for links and artifacts.`,
-      },
-      {
-        term: 'Export and import',
-        desc: `${NAMES.backupAndReset} exports in groups such as workspaces and workflows, and Never included lists what stays behind, keys first. Import shows what it adds before writing and never deletes.`,
-      },
-      {
-        term: 'Backup before a data update',
-        desc: 'Before an update changes your data, Goodboy makes a full copy and keeps the last two. An older Goodboy on newer data offers Restore backup or Quit.',
-      },
-    ],
-    links: [
-      {
-        label: 'Open Settings',
-        target: { kind: 'studio', studio: { kind: 'settings', focus: { scope: 'home' } } },
-      },
-      {
-        label: `Open ${NAMES.backupAndReset}`,
-        target: {
-          kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'app', section: 'backup' } },
-        },
-      },
-    ],
-  },
-  {
-    id: 'updates',
-    group: 'housekeeping',
-    title: 'Updates',
-    lead: "Updates download in the background, and What's new shows what changed.",
-    points: [
-      {
-        term: 'Update ready',
-        desc: 'The Update mark at the foot of the rail opens the update card: Update now downloads, then Restart now installs. With agents running, Restart when they finish waits for them. A failed update offers Retry.',
-      },
-      {
-        term: 'Check for Updates',
-        desc: `In the Goodboy menu of the macOS menu bar, or Check for updates on Settings, ${NAMES.lookAndAlerts}, it looks for an update now.`,
-      },
-      {
-        term: NAMES.whatsNew,
-        desc: 'Release notes in Help, beside the Guide. The Goodboy mark on the rail opens them. After an update, one page covers skipped releases, and a release that changes your data in one direction carries a mark.',
-      },
-      {
-        term: 'Report a bug',
-        desc: `The bug icon at the foot of the rail, or ${shortcutGlyphs('report.open')}, opens Report a bug from any screen, and What gets sent shows exactly what leaves.`,
-      },
-    ],
-    links: [
-      {
-        label: `Open ${NAMES.whatsNew}`,
-        target: { kind: 'studio', studio: { kind: 'changelog' } },
-      },
-    ],
-  },
-  {
     id: 'keyboard',
     group: 'housekeeping',
     title: 'Keyboard shortcuts',
@@ -757,7 +491,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column. ${shortcutGlyphs('nav.back')} goes Back, ${shortcutGlyphs('nav.up')} goes up. In a session, ${shortcutGlyphs('lens.explore')} opens Changes on All files, ${shortcutGlyphs('lens.context')} Context, ${shortcutGlyphs('ask.open')} Ask, ${shortcutGlyphs('session.spawned')} Runs and ${shortcutGlyphs('lens.scripts')} Scripts. ${shortcutGlyphs('browser.address')} focuses the Browser address, ${shortcutGlyphs('browser.find')} finds in its page. ${shortcutGlyphs('panel.focusNext')} walks the panels, ${shortcutGlyphs('slot.close')} closes the focused one.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column. ${shortcutGlyphs('nav.back')} goes Back, ${shortcutGlyphs('nav.up')} goes up. In a session, ${shortcutGlyphs('lens.explore')} opens Changes on All files, ${shortcutGlyphs('lens.context')} Context, ${shortcutGlyphs('ask.open')} Ask, ${shortcutGlyphs('session.spawned')} Runs and ${shortcutGlyphs('lens.scripts')} Scripts. ${shortcutGlyphs('panel.focusNext')} walks the panels, ${shortcutGlyphs('slot.close')} closes the focused one.`,
       },
       {
         term: 'Terminal',

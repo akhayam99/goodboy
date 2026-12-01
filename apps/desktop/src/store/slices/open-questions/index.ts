@@ -1,11 +1,13 @@
 import { answerOpenQuestions } from './answerOpenQuestions';
 import { clearOpenQuestionScroll } from './clearOpenQuestionScroll';
+import { clearQuestionFocus } from './clearQuestionFocus';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
 import { flagUndeliveredAnswers } from './flagUndeliveredAnswers';
 import { loadSessionAnsweredQuestions } from './loadSessionAnsweredQuestions';
 import { loadSessionDismissedQuestions } from './loadSessionDismissedQuestions';
 import { loadSessionOpenQuestions } from './loadSessionOpenQuestions';
 import { requestOpenQuestionScroll } from './requestOpenQuestionScroll';
+import { requestQuestionFocus } from './requestQuestionFocus';
 import { resolveQuestionDelegate } from './resolveQuestionDelegate';
 import { restoreDismissedOpenQuestion } from './restoreDismissedOpenQuestion';
 import { retryOpenQuestionDelivery } from './retryOpenQuestionDelivery';
@@ -21,6 +23,8 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     loadSessionDismissedQuestions: loadSessionDismissedQuestions(set),
     requestOpenQuestionScroll: requestOpenQuestionScroll(set),
     clearOpenQuestionScroll: clearOpenQuestionScroll(set),
+    requestQuestionFocus: requestQuestionFocus({ set }),
+    clearQuestionFocus: clearQuestionFocus({ set }),
     answerOpenQuestions: answerOpenQuestions(set, get),
     retryOpenQuestionDelivery: retryOpenQuestionDelivery({ set, get }),
     flagUndeliveredAnswers: flagUndeliveredAnswers({ set, get }),

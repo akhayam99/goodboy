@@ -123,7 +123,7 @@ const pushFailedNotices = ({
       kind: 'error',
       severity: 'error',
       title: attentionWordsOf({ reason: 'push-failed', counts: { pushFailedCount: count } }),
-      body: 'Nothing was sent. Retry from the Comments tab.',
+      body: 'Nothing was sent. Retry from the Review tab.',
       sessionId,
       action: { kind: 'open-place', sessionId, reason: 'push-failed', mountId, subject: 'comment' },
       coalesceKey:
@@ -171,7 +171,7 @@ export const resolveAttentionNotices = ({
             reason: 'fix-couldnt-fix',
             counts: { fixCouldntFixCount: after.couldntFix },
           }),
-          body: 'Retry it in the run or start over from the Comments tab.',
+          body: 'Retry it in the run or start over from the Review tab.',
           sessionId,
           action: {
             kind: 'open-place',

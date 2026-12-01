@@ -200,13 +200,13 @@ const proposalsOf = ({ sizeBytes }: ProposalsParams): ReadonlyArray<MountCleanup
     createdAt: brandId<IsoDateTime>({ value: '2026-10-18T10:00:00.000Z' }),
   }));
 
+const deleteButtons = (): ReadonlyArray<HTMLElement> =>
+  screen.queryAllByRole('button', { name: /^Delete local branch(?:es)?/ });
+
 const groupDeleteButton = (): HTMLElement => {
-  const heads = [...document.querySelectorAll<HTMLElement>('[data-board-project-head]')];
-  const [first] = heads.flatMap((head) =>
-    within(head).queryAllByRole('button', { name: /^Delete local branch(?:es)?/ }),
-  );
+  const [first] = deleteButtons();
   if (first === undefined) {
-    throw new Error('A project head must offer Delete local branches.');
+    throw new Error('The board must offer Delete local branch.');
   }
   return first;
 };
@@ -298,23 +298,17 @@ describe('the project blocks on the Overview', () => {
     expect(board.textContent?.split('payments-api')).toHaveLength(2);
   });
 
-  it('puts the waiting question in Needs you with a filled Answer, never on its tile', async () => {
+  it('puts the waiting question in Needs you as a tile to answer in place, never on a branch tile', async () => {
     seedCentralColumn({ kind: 'branches' });
-    const navigate = vi.fn();
-    act(() => {
-      useAppStore.setState({ navigate });
-    });
     await show();
 
     expect(verbsOf({ tile: tileOf({ branch: TENANT }) })).toHaveLength(0);
     expect(verbsOf({ tile: tileOf({ branch: LEDGER }) })).toHaveLength(0);
     const needsYou = screen.getByRole('region', { name: 'Needs you' });
-    const answer = within(needsYou).getByRole('button', { name: 'Answer' });
-    expect(answer.getAttribute('data-variant')).toBe('primary');
-
-    fireEvent.click(answer);
-    const [call] = navigate.mock.calls;
-    expect(call?.[0]).toMatchObject({ to: { view: { lens: 'questions' } } });
+    const question = needsYou.querySelector<HTMLElement>('[data-needs-you-question]');
+    expect(question).not.toBeNull();
+    expect(within(question!).getAllByRole('radio').length).toBeGreaterThan(0);
+    within(question!).getByRole('button', { name: 'Answer' });
   });
 
   it('shows the first move in Next and gives the row only the action of its own state', async () => {
@@ -677,6 +671,7 @@ describe('the project blocks on the Overview', () => {
     });
     await show();
 
+    expect(deleteButtons()).toHaveLength(1);
     fireEvent.click(groupDeleteButton());
 
     const mergedIds = Object.keys(useAppStore.getState().mountGithub);

@@ -156,6 +156,9 @@ describe('main flows on the real store', () => {
       resumeSetup({ step: 'first-session', hasWorkspace: true });
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+      target: { value: 'Retry failed payouts with backoff in ledger-core' },
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(startSessionFromDraft).toHaveBeenCalledOnce());
@@ -163,7 +166,7 @@ describe('main flows on the real store', () => {
       workspaceId: SETTINGS_WORKSPACE.id,
       start: expect.objectContaining({
         kind: 'workflow-run',
-        goal: expect.stringContaining('Explain how'),
+        goal: expect.stringContaining('Retry failed payouts'),
       }),
     });
     const projectId = useAppStore.getState().projects[0]?.id ?? null;
@@ -306,7 +309,7 @@ describe('main flows on the real store', () => {
     expectNoRenderLoop();
   });
 
-  it('walks from Search settings to one provider page in Connections', async () => {
+  it('walks from Search settings to one provider page in Accounts', async () => {
     seedSettingsBase();
 
     await mountFlow(
@@ -319,12 +322,12 @@ describe('main flows on the real store', () => {
     );
     expect(screen.queryByRole('list', { name: 'Providers settings' })).toBeNull();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    expect(within(rail).queryByRole('button', { name: /Connections/ })).toBeNull();
+    expect(within(rail).queryByRole('button', { name: /Accounts/ })).toBeNull();
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search settings' }), {
       target: { value: 'Providers' },
     });
     const results = await screen.findByRole('listbox', { name: 'Matching settings' });
-    fireEvent.click(within(results).getByRole('option', { name: 'Go to Connections' }));
+    fireEvent.click(within(results).getByRole('option', { name: 'Go to Accounts' }));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
     cleanup();
 

@@ -86,7 +86,8 @@ export const ShellRailItem = ({
           busy={isBusy}
           tooltipSide="right"
           isTooltipSuppressed={
-            isExpanded === true || (form === 'wide' && shortcut === undefined && word === label)
+            isExpanded === true ||
+            (form === 'wide' && shortcut === undefined && word === label && tooltip === undefined)
           }
           size="md"
           {...(tint !== undefined && { tone: tint, 'data-tint': tint })}

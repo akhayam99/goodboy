@@ -97,7 +97,7 @@ const spySend = () => {
 };
 
 describe('the Ask foot of the Overview', () => {
-  it('sits under the Activity with the chips and one hint while the pane is closed', async () => {
+  it('sits under the Activity as the Ask button alone, with no suggested questions', async () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
     const foot = askFoot();
@@ -108,18 +108,20 @@ describe('the Ask foot of the Overview', () => {
     }
 
     expect(all.indexOf(foot)).toBeGreaterThan(all.indexOf(activity));
-    within(foot).getByRole('group', { name: 'Try asking' });
-    within(foot).getByPlaceholderText('Ask about this session');
+    expect(within(foot).queryByRole('group', { name: 'Try asking' })).toBeNull();
+    expect(within(foot).getAllByRole('button')).toHaveLength(1);
+    within(foot).getByRole('button', { name: 'Ask about this session' });
   });
 
-  it('keeps the field to one line: the hint and Send, with no model picker', async () => {
+  it('is no second field: no composer, no Send, no model picker', async () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
     const foot = askFoot();
 
-    within(foot).getByRole('button', { name: 'Send' });
+    expect(within(foot).queryByRole('textbox')).toBeNull();
+    expect(within(foot).queryByRole('button', { name: 'Send' })).toBeNull();
     expect(within(foot).queryByText(/Sonnet/)).toBeNull();
-    expect(foot.querySelector('[data-testid="ask-composer"]')).not.toBeNull();
+    expect(foot.querySelector('[data-testid="ask-composer"]')).toBeNull();
   });
 
   it('hides while the pane is open and returns when it closes', async () => {
@@ -132,43 +134,18 @@ describe('the Ask foot of the Overview', () => {
     askFoot();
   });
 
-  it('opens the pane for its session and asks the chip there', async () => {
+  it('opens Ask for its session and asks nothing on its own', async () => {
     seedCentralColumn({ kind: 'branches' });
     const sendAskQuestion = spySend();
     await show();
-    const chip = within(askFoot()).getAllByRole('button')[0];
-    if (chip === undefined) {
-      throw new Error('no chip to try');
-    }
-    fireEvent.click(chip);
-
-    expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: COLUMN_SESSION_ID })).toBe(
-      true,
-    );
-    expect(sendAskQuestion).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: COLUMN_SESSION_ID, question: chip.textContent }),
-    );
-  });
-
-  it('opens the pane for its session and asks the field there', async () => {
-    seedCentralColumn({ kind: 'branches' });
-    const sendAskQuestion = spySend();
-    await show();
-    const field = within(askFoot()).getByPlaceholderText('Ask about this session');
-    fireEvent.change(field, { target: { value: 'What is left on notify-relay?' } });
     await act(async () => {
-      fireEvent.click(within(askFoot()).getByRole('button', { name: 'Send' }));
+      fireEvent.click(within(askFoot()).getByRole('button', { name: 'Ask about this session' }));
     });
 
     expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: COLUMN_SESSION_ID })).toBe(
       true,
     );
-    expect(sendAskQuestion).toHaveBeenCalledWith(
-      expect.objectContaining({
-        sessionId: COLUMN_SESSION_ID,
-        question: 'What is left on notify-relay?',
-      }),
-    );
+    expect(sendAskQuestion).not.toHaveBeenCalled();
   });
 
   it('is not shown on an archived session', async () => {

@@ -3,7 +3,6 @@ import { studioKey, type StudioPlace } from './studio';
 import type { Place, SessionTarget, SessionView } from './types';
 
 const LENS_ADDRESS: Record<LensKind, string> = {
-  questions: 'questions',
   workflows: 'workflows',
   orchestrated: 'orchestrated',
   review: 'review',

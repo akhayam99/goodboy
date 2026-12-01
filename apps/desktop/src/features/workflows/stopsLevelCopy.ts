@@ -8,7 +8,7 @@ type SplitParams = {
 };
 
 export const STOPS_LEVEL_COPY = {
-  label: 'Stops for your OK',
+  label: 'Stops',
   help: `When a new workflow or ${NAMES.lead} run waits for your go.`,
   shared: `Workflows and the ${NAMES.lead} follow it.`,
   split: ({ workflow, lead }: SplitParams): string =>

@@ -115,6 +115,7 @@ const linesOf = ({ view }: LinesParams) => (
     delegations={view.delegations}
     agents={[]}
     onOpenChild={vi.fn()}
+    onOpenArtifact={vi.fn()}
   />
 );
 

@@ -147,12 +147,12 @@ describe('Overview capabilities from the session Overview', () => {
     expect(action.querySelector('svg')).not.toBeNull();
   });
 
-  it('turns a mount cleanup proposal into Delete local branch on the merged row and one button on the project head', async () => {
+  it('turns a single mount cleanup proposal into exactly one Delete local branch control on the merged row', async () => {
     await mountScene({ name: 'c05-overview-merged-next' });
     const projects = screen.getByRole('region', { name: 'Projects' });
 
     expect(within(projects).getAllByRole('button', { name: /^Delete local branch/ })).toHaveLength(
-      2,
+      1,
     );
   });
 
@@ -307,29 +307,19 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('button', { name: /^Start$/ })).toBeNull();
   });
 
-  it('keeps the exact ask one press away: Answer on the Needs you row navigates to the question', async () => {
+  it('keeps the exact ask in front: the Needs you tile holds the question and its Answer, no drawer', async () => {
     await mountScene({ name: 'c05-overview-running' });
-    const target = useAppStore.getState().navigate;
-    const places: Array<unknown> = [];
-    act(() => {
-      useAppStore.setState({
-        navigate: (request) => {
-          places.push(request.to);
-          return target(request);
-        },
-      });
-    });
 
     const column = present({
       value: document.querySelector<HTMLElement>('[data-central-column]'),
       what: 'the column',
     });
-    const [answer] = within(column).getAllByRole('button', { name: 'Answer' });
-    fireEvent.click(present({ value: answer, what: 'Answer' }));
-    await advance();
-
-    expect(places).toHaveLength(1);
-    expect(places[0]).toMatchObject({ at: expect.stringMatching(/^(session|agent)$/) });
+    const tile = present({
+      value: column.querySelector<HTMLElement>('[data-needs-you-question]'),
+      what: 'the question tile',
+    });
+    within(tile).getByRole('button', { name: 'Answer' });
+    expect(useAppStore.getState().drawer ?? null).toBeNull();
   });
 
   it('keeps the full log with its search one press away under Activity, and the spend once in the facts row', async () => {

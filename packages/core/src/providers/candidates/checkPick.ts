@@ -66,13 +66,16 @@ type SameProviderParams = MatchParams & {
   readonly cause: CandidateCause;
 };
 
-const sameProviderBest = ({ list, pick, batch, cause }: SameProviderParams): Candidate | null =>
-  cause === 'no-access'
-    ? bestCandidate({
-        list: { ...list, rows: list.rows.filter((row) => row.provider === pick.provider) },
-        batch,
-      })
-    : null;
+const sameProviderBest = ({ list, pick, batch, cause }: SameProviderParams): Candidate | null => {
+  if (cause !== 'no-access') {
+    return null;
+  }
+  const best = bestCandidate({
+    list: { ...list, rows: list.rows.filter((row) => row.provider === pick.provider) },
+    batch,
+  });
+  return best?.isLighter === true ? null : best;
+};
 
 export const checkPick = ({ list, pick, batch = [] }: Params): CheckedPick => {
   const match = matchPick({ list, pick });

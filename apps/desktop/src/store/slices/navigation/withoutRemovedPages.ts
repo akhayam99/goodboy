@@ -33,7 +33,7 @@ const REMOVED_TARGETS: ReadonlySet<string> = new Set(['terminal', 'explore', 'sc
 
 const REMOVED_DRAWERS: ReadonlySet<string> = new Set(['auto-child', 'run-step']);
 
-const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask']);
+const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask', 'question']);
 
 const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
   'goal',
@@ -134,6 +134,9 @@ const foldOfRemovedLens = ({ lens, sessionId }: LensFoldParams): LensFold | null
   const section = contextSectionOf({ lens });
   if (section !== null) {
     return { lens: 'context', pane: null, rows: { [PLACE_ROWS.contextSection]: section } };
+  }
+  if (lens === 'questions') {
+    return { lens: null, pane: null, rows: NO_ROWS };
   }
   if (lens === 'explore') {
     return { lens: 'files', pane: null, rows: ALL_FILES };

@@ -218,11 +218,11 @@ describe('the c08 preset run scenes', () => {
     expect(document.querySelector('[data-run-tail]')).toBeNull();
   });
 
-  it('c08-run-menu holds Skip step 2 and Stop run, Asks you sits on its chip, Pause run alone in the header', async () => {
+  it('c08-run-menu holds Skip step 2 and Stop run, Stops sits on its chip, Pause run alone in the header', async () => {
     await mount('c08-run-menu');
 
     const menu = screen.getByRole('menu');
-    expect(within(menu).queryByText('Asks you')).toBeNull();
+    expect(within(menu).queryByText('Stops')).toBeNull();
     expect(within(menu).getByText('Stop run')).toBeDefined();
     const live = within(
       document.querySelector<HTMLElement>('[data-run-live-verbs]') ?? document.body,

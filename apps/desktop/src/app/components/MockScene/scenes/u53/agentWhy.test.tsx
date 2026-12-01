@@ -54,17 +54,17 @@ const mountBrief = async ({ Scene }: MountParams): Promise<HTMLElement> => {
     await vi.advanceTimersByTimeAsync(SETTLE_MS);
   });
   expect(screen.queryByText('Something went wrong')).toBeNull();
-  return screen.getByRole('region', { name: 'Why the Lead started it' });
+  return screen.getByRole('region', { name: 'The task' });
 };
 
 describe('an agent names its provider, model and why', () => {
-  it("names Codex, the step size and the Lead's words, and lists the candidates it weighed", async () => {
+  it("names Codex and the step size, keeps the Lead's words out, and lists the candidates it weighed", async () => {
     const brief = await mountBrief({ Scene: U53_AGENT_WHY_SCENES['u53-agent-lead-pick'] });
 
     within(brief).getByText('Codex');
     within(brief).getByText('· Standard step');
-    within(brief).getByText('Why the Lead chose Codex:', { exact: false });
-    within(brief).getByText(/Claude is at 62%, so I keep it for the review/);
+    expect(within(brief).queryByText('Why the Lead chose Codex:', { exact: false })).toBeNull();
+    expect(within(brief).queryByText(/Claude is at 62%, so I keep it for the review/)).toBeNull();
     expect(within(brief).queryByRole('list', { name: 'Candidates it weighed' })).toBeNull();
 
     fireEvent.click(within(brief).getByRole('button', { name: 'Candidates it weighed' }));
@@ -83,16 +83,17 @@ describe('an agent names its provider, model and why', () => {
     ]);
   });
 
-  it("says why the pick changed, with the Lead's own line under it", async () => {
+  it('says why the pick changed inside the fold, and never in the Lead words', async () => {
     const brief = await mountBrief({ Scene: U53_AGENT_WHY_SCENES['u53-agent-moved-pick'] });
 
     within(brief).getByText('Claude');
-    within(brief).getByText('Why Claude:', { exact: false });
-    within(brief).getByText(/The Lead asked for Cursor Sonnet 5.5: cannot block Cursor/);
-    within(brief).getByText('The Lead said: "Cursor has room and Sonnet fits a standard test."');
-    expect(within(brief).queryByText(/used Sonnet 5.5/)).toBeNull();
+    expect(within(brief).queryByText('Why Claude:', { exact: false })).toBeNull();
 
     fireEvent.click(within(brief).getByRole('button', { name: 'Candidates it weighed' }));
+    within(brief).getByText('Why Claude:', { exact: false });
+    within(brief).getByText(/The Lead asked for Cursor Sonnet 5.5: cannot block Cursor/);
+    expect(within(brief).queryByText(/^The Lead said:/)).toBeNull();
+    expect(within(brief).queryByText(/used Sonnet 5.5/)).toBeNull();
     within(brief).getByText(
       /asked by the Lead · cannot block Cursor's pushes yet, so read-only jobs only/,
     );

@@ -19,16 +19,17 @@ const LIGHT_READER: SlotRung = { small: 'light', normal: 'light', large: 'standa
 const BUILDER: SlotRung = { small: 'light', normal: 'standard', large: 'hard' };
 const WRITER: SlotRung = { small: 'standard', normal: 'standard', large: 'hard' };
 const CHECKER: SlotRung = { small: 'standard', normal: 'hard', large: 'top' };
+const REVIEWER: SlotRung = { small: 'standard', normal: 'hard', large: 'hard' };
 
 export const SLOT_RUNGS: Readonly<Record<AutoSlotId, SlotRung>> = {
   scout: LIGHT_READER,
   investigator: CHECKER,
-  planner: { small: 'hard', normal: 'top', large: 'top' },
+  planner: { small: 'hard', normal: 'hard', large: 'top' },
   implementer: BUILDER,
   tester: BUILDER,
   resolver: BUILDER,
   'ci-fixer': BUILDER,
-  reviewer: CHECKER,
+  reviewer: REVIEWER,
   'ci-debugger': CHECKER,
   docs: LIGHT_READER,
   scribe: LIGHT_READER,

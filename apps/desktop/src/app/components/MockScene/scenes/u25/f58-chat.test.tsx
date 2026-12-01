@@ -74,7 +74,7 @@ describe('the f58 chat scenes', () => {
   });
 
   it.each(['f58-chat-room', 'f58-chat-1100'] as const)(
-    '%s shows the started session under its answer and the hidden provider marks',
+    '%s shows the started session under its answer and the nearest limit in the Now pill',
     async (name) => {
       await mount({ name });
 
@@ -85,7 +85,7 @@ describe('the f58 chat scenes', () => {
           FIND,
         ),
       ).toBeDefined();
-      expect(document.querySelector('[data-limits-overflow-marks]')).not.toBeNull();
+      expect(document.querySelector('[data-now-limit]')).not.toBeNull();
     },
   );
 

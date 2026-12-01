@@ -170,7 +170,7 @@ describe('a plain push when its row says Ask', () => {
     expect(ask).toMatchObject({ kind: 'push', subject: 'ak/ledger-export' });
     expect(ask.id).toContain(':abc123');
     expect(world.state.ports.autoTurns.at(-1)?.text).toContain(
-      'Waiting for you to confirm the push of ak/ledger-export at abc123',
+      'Waiting for the user to confirm the push of ak/ledger-export at abc123',
     );
   });
 
@@ -610,7 +610,7 @@ describe('a held pull request and the rows of now', () => {
     });
 
     await expect(answererOf(world)({ askId: ask.id, answer: 'allow' })).rejects.toThrow(
-      'Pull request #421 is open at https://github.com/harborline/ledger-core/pull/421, but Goodboy could not save that',
+      'Pull request #421 is open at https://github.com/harborline/ledger-core/pull/421, but that could not be saved',
     );
     spy.mockRestore();
     expect(await pullRequestRecordOf(world)).toMatchObject({ state: 'opening' });

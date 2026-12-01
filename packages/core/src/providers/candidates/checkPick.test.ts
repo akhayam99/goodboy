@@ -72,6 +72,31 @@ describe('checkPick', () => {
     expect(checked).toMatchObject({ kind: 'moved', cause: 'not-listed' });
   });
 
+  it('moves a pick that is not listed up, not down, when only a lighter row has room', () => {
+    const inputs = candidateInputsOf({
+      rule: 'load',
+      room: {
+        anthropic: { usedPercent: 41, isEstimated: false },
+        codex: { usedPercent: 9, isEstimated: false },
+      },
+      load: { anthropic: 7, codex: 4 },
+    });
+    const list = buildCandidates({ inputs, need: IMPLEMENTER });
+    const lighterOnCodex = {
+      ...list,
+      rows: list.rows.map((row) => (row.provider === 'codex' ? { ...row, isLighter: true } : row)),
+    };
+    const checked = checkPick({
+      list: lighterOnCodex,
+      pick: { provider: 'anthropic', model: 'opus-5.5' },
+    });
+    expect(checked).toMatchObject({
+      kind: 'moved',
+      cause: 'not-listed',
+      candidate: { provider: 'anthropic', isLighter: false },
+    });
+  });
+
   it('moves a pick whose effort is not on the list instead of changing the effort', () => {
     const checked = check({ pick: { provider: 'anthropic', model: 'sonnet-5.5', effort: 'max' } });
     expect(checked).toMatchObject({ kind: 'moved', cause: 'not-listed' });

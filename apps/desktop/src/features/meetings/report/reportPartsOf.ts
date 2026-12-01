@@ -12,11 +12,10 @@ export const reportPartsOf = ({
   lines,
   maxWords = REPORT_WORDS_PER_CALL,
 }: Params): ReadonlyArray<ReadonlyArray<MeetingTranscriptLine>> => {
-  const ordered = [...lines].sort((left, right) => left.startMs - right.startMs);
   const parts: Array<Array<MeetingTranscriptLine>> = [];
   let current: Array<MeetingTranscriptLine> = [];
   let currentWords = 0;
-  for (const line of ordered) {
+  for (const line of lines) {
     const words = reportWordsOf({ lines: [line] });
     if (current.length > 0 && currentWords + words > maxWords) {
       parts.push(current);

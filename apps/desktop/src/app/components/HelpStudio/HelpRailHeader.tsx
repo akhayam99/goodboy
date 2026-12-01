@@ -2,6 +2,8 @@ import { SegmentedTabs } from '@goodboy/ui';
 import { RailSearch, type RailSearchStep } from '../../../shared/components/RailSearch';
 import { HELP_TABS, type HelpTab } from './helpTabs';
 import { NAMES } from '../../../shared/utils/names';
+import { PlaceMeaning } from '../../../shared/components/PlaceMeaning';
+import { openPlaceChapter } from '../../../features/settings/openPlaceChapter';
 
 type Props = {
   readonly tab: HelpTab;
@@ -21,6 +23,7 @@ export const HelpRailHeader = ({
   onStep,
 }: Props) => (
   <div className="flex shrink-0 flex-col gap-2 px-3 pt-3">
+    <PlaceMeaning place="help" onOpenGuide={openPlaceChapter} />
     <SegmentedTabs
       ariaLabel={NAMES.help}
       size="xs"

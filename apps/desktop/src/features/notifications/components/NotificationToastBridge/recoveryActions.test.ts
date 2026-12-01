@@ -93,15 +93,15 @@ describe('recovery actions of a reported error', () => {
     expect(opened).toEqual([{ scope: 'app', section: 'general' }]);
   });
 
-  it('open-settings: a stored providers action opens Connections', () => {
+  it('open-settings: a stored providers action opens Accounts', () => {
     const toastAction = mapAction({ kind: 'open-settings', scope: 'providers' });
-    expect(toastAction?.label).toBe('Open Connections');
+    expect(toastAction?.label).toBe('Open Accounts');
     toastAction?.onClick();
     expect(opened).toEqual([]);
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });
 
-  it('open-settings: a stored provider action opens its page in Connections', () => {
+  it('open-settings: a stored provider action opens its page in Accounts', () => {
     mapAction({ kind: 'open-settings', scope: 'providers', provider: 'codex' })?.onClick();
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
@@ -109,7 +109,7 @@ describe('recovery actions of a reported error', () => {
     });
   });
 
-  it('open-settings: names the tool to reconnect and opens its page in Connections', () => {
+  it('open-settings: names the tool to reconnect and opens its page in Accounts', () => {
     const toastAction = mapAction({ kind: 'open-settings', scope: 'tools', tool: 'gitlab' });
     expect(toastAction?.label).toBe('Reconnect GitLab');
     toastAction?.onClick();

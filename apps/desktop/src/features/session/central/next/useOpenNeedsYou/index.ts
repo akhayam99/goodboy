@@ -51,7 +51,7 @@ export const useOpenNeedsYou = ({ sessionId, openTargetFor }: Params): OpenNeeds
         return;
       }
       if (owner.kind === 'question') {
-        navigate({ to: sessionPlace({ sessionId, lens: 'questions' }) });
+        navigate({ to: sessionPlace({ sessionId }) });
         return;
       }
       if (owner.item !== null) {

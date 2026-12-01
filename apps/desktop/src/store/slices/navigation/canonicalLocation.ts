@@ -78,11 +78,6 @@ type PlaceParams = {
   readonly request: Place;
 };
 
-type SessionParams = {
-  readonly state: AppState;
-  readonly sessionId: SessionId;
-};
-
 const hasMount = ({
   state,
   sessionId,
@@ -221,28 +216,16 @@ const canonicalPlace = ({ state, request: asked }: PlaceParams): Place => {
   return changesOnBranch({ state, request });
 };
 
-const isAskHandOver = ({ state, sessionId }: SessionParams): boolean => {
-  const drawer = state.drawer ?? null;
-  if (drawer === null || drawer.sessionId !== sessionId) {
-    return false;
-  }
-  return drawer.kind === 'question' && drawer.payload.from === 'ask';
-};
-
 const canonicalQuestion = ({ state, request }: PlaceParams): CanonicalPlace | null => {
   if (request.at !== 'session' || request.view.target?.kind !== 'question') {
     return null;
   }
-  const { sessionId } = request;
-  const { questionId } = request.view.target;
-  const from = isAskHandOver({ state, sessionId }) ? 'ask' : null;
   return {
-    place: canonicalPlace({ state, request }),
-    drawer: {
-      kind: 'question',
-      sessionId,
-      payload: from === null ? { questionId } : { questionId, from },
-    },
+    place: canonicalPlace({
+      state,
+      request: { ...request, view: { ...request.view, lens: null, target: null } },
+    }),
+    drawer: null,
   };
 };
 

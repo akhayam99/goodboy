@@ -92,12 +92,10 @@ export const App = () => {
     openPalette,
     openSettings,
     openShortcutHelp,
-    openSpend,
     openWorkflows,
     openNewChat,
     openMonitoring,
     openImpact,
-    connectionsProviderId,
     studio,
     layers,
   } = useAppOverlays({
@@ -231,13 +229,7 @@ export const App = () => {
         <RowActionsCueBridge />
         <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
         <AppShell
-          topBar={
-            <AppTopBar
-              onOpenSpend={openSpend}
-              onOpenScript={(run) => void openRunningScript({ run })}
-              openProviderId={connectionsProviderId}
-            />
-          }
+          topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
           leftRail={
             <ShellLeft
               arrangement={arrangement}

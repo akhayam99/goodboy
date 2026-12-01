@@ -1,7 +1,7 @@
 {
   "version": "0.46.0",
   "date": "2026-11-29",
-  "summary": "The calendar becomes a week you can work in, the pen captures a thought from anywhere, and every meeting keeps your notes and a transcript you can ask about.",
+  "summary": "The calendar becomes a week you can work in, the pen captures a thought, and every meeting keeps your notes and a transcript you can turn into a report.",
   "new": [
     {
       "title": "A week and a day you can work in",
@@ -26,12 +26,12 @@
     {
       "title": "Who said what",
       "area": "app",
-      "copy": "A transcript names the people on the call, and you can remove a speaker's lines or a whole channel from it."
+      "copy": "A transcript names the people on the call, and you can name a voice on its first line."
     },
     {
-      "title": "Prepare report and Ask on a meeting",
+      "title": "Prepare report on a meeting",
       "area": "app",
-      "copy": "Prepare report turns a meeting into a summary, decisions and actions with the provider you choose."
+      "copy": "Prepare report turns a meeting into a summary, decisions and actions with the agent you pick."
     },
     {
       "title": "Photos for guests",
@@ -2027,23 +2027,16 @@
           "isNew": false
         },
         {
-          "id": "who-can-read-it",
-          "title": "Who can read it",
-          "copy": "Ask reads a meeting only after you allow it on that meeting's page.",
-          "image": null,
-          "isNew": false
-        },
-        {
           "id": "keeping-and-deleting",
           "title": "Keeping and deleting",
-          "copy": "Transcripts and reports are deleted 90 days after the call.",
+          "copy": "A transcript stays until you delete it, on its meeting or with Delete all transcripts in Settings.",
           "image": null,
           "isNew": false
         },
         {
           "id": "settings",
           "title": "Settings",
-          "copy": "Settings has a Meetings group for how long transcripts stay.",
+          "copy": "Settings has a Meetings group with two rows: the speech model and your transcripts.",
           "image": null,
           "isNew": false
         }

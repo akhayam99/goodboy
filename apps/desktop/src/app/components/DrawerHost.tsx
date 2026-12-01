@@ -6,7 +6,6 @@ import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
 import { LazyExploreFileDrawer } from '../../features/explore/components/LazyExploreFileDrawer';
 import { LazyArtifactDocumentDrawer } from '../../features/artifacts/components/ArtifactDocumentDrawer/LazyArtifactDocumentDrawer';
 import { LazyScriptRunDrawer } from '../../features/scripts/components/LazyScriptRunDrawer';
-import { QuestionDrawer } from '../../features/session/components/QuestionDrawer';
 import { WritePanel } from '../../features/artifacts/components/WritePanel';
 import { NewDrawer } from '../../features/session/components/NewDrawer';
 import { LazyFixCommentsDrawer } from '../../features/resolve/components/LazyFixCommentsDrawer';
@@ -31,17 +30,10 @@ type RenderParams = {
   readonly drawer: DrawerRequest;
   readonly isReading: boolean;
   readonly closeDrawer: () => void;
-  readonly closeQuestion: () => void;
   readonly openDrawer: (request: DrawerRequest) => void;
 };
 
-const renderDrawer = ({
-  drawer,
-  isReading,
-  closeDrawer,
-  closeQuestion,
-  openDrawer,
-}: RenderParams): ReactNode => {
+const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderParams): ReactNode => {
   switch (drawer.kind) {
     case 'explore-file':
       return (
@@ -112,16 +104,6 @@ const renderDrawer = ({
           onClose={closeDrawer}
         />
       );
-    case 'question':
-      return (
-        <QuestionDrawer
-          key={drawerKey(drawer)}
-          sessionId={drawer.sessionId}
-          questionId={drawer.payload.questionId}
-          from={drawer.payload.from ?? null}
-          onClose={closeQuestion}
-        />
-      );
     case 'new':
       return (
         <NewDrawer
@@ -164,7 +146,6 @@ const renderDrawer = ({
     case 'lead-details':
     case 'monitoring':
     case 'plan-part':
-    case 'pull-request':
     case 'scripts':
     case 'terminal':
       return renderRegisteredDrawer({ drawer, closeDrawer, openDrawer });
@@ -191,16 +172,13 @@ const hostedDrawerOf = ({ state, slot, tool }: HostParams): DrawerRequest | null
 export const DrawerHost = ({ slot = 'top' }: Props) => {
   const tool = useContext(DockCellContext);
   const drawer = useAppStore((state) => hostedDrawerOf({ state, slot, tool }));
-  const isTop = useAppStore((state) => drawer !== null && state.drawer === drawer);
   const closeEntry = useAppStore((s) => s.closeDrawerEntry);
-  const closeTopQuestion = useAppStore((s) => s.closeQuestion);
   const openDrawer = useAppStore((s) => s.openDrawer);
   const closeDrawer = () => {
     if (drawer !== null) {
       closeEntry({ entry: drawer });
     }
   };
-  const closeQuestion = isTop ? closeTopQuestion : closeDrawer;
   const isReading = useAppStore((s) => {
     const open = hostedDrawerOf({ state: s, slot, tool });
     return (
@@ -219,7 +197,7 @@ export const DrawerHost = ({ slot = 'top' }: Props) => {
   return (
     <PanelBoundary key={drawerKey(drawer)} leaveLabel="Close drawer" onLeave={closeDrawer}>
       <div className="contents" data-browser-session={drawer.sessionId}>
-        {renderDrawer({ drawer, isReading, closeDrawer, closeQuestion, openDrawer })}
+        {renderDrawer({ drawer, isReading, closeDrawer, openDrawer })}
       </div>
     </PanelBoundary>
   );

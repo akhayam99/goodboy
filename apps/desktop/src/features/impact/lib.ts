@@ -2,7 +2,7 @@ import type { ProviderName, SessionId } from '@goodboy/types';
 import type { PageTabOption, SegmentedTabOption } from '@goodboy/ui';
 
 export type ImpactWindowId = 'last7' | 'last30' | 'all';
-export type ImpactTab = 'overview' | 'shipped' | 'flow' | 'spend' | 'agents';
+export type ImpactTab = 'overview' | 'spend' | 'agents';
 export type ImpactMetricGroup = 'overview' | 'shipped' | 'flow' | 'efficiency';
 
 export type ImpactScope =
@@ -25,8 +25,6 @@ export const IMPACT_WINDOW_OPTIONS: ReadonlyArray<SegmentedTabOption<ImpactWindo
 
 export const IMPACT_TAB_OPTIONS: ReadonlyArray<PageTabOption<ImpactTab>> = [
   { value: 'overview', label: 'Overview' },
-  { value: 'shipped', label: 'Shipped' },
-  { value: 'flow', label: 'Flow' },
   { value: 'spend', label: 'Spend' },
   { value: 'agents', label: 'Agents' },
 ];

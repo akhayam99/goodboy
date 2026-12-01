@@ -452,16 +452,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsTooltip.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    }
-  },
   "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -2181,11 +2171,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/chat/components/ChatView/OpenQuestionCluster.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
   "apps/desktop/src/features/chat/components/ChatView/OpenQuestionInlineCard.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 25
@@ -2908,11 +2893,6 @@
   "apps/desktop/src/features/impact/components/ImpactStudio/TrendStatCard/index.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/features/impact/components/ImpactStudio/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
     }
   },
   "apps/desktop/src/features/impact/hooks/useImpactMetrics/index.test.tsx": {
@@ -3822,11 +3802,6 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/onboarding/OnboardingWizard/startFirstSession.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/onboarding/OnboardingWizard/useOnboardingWizard/index.test.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -4260,11 +4235,6 @@
       "count": 7
     }
   },
-  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/cliRow.test.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -4273,11 +4243,6 @@
   "apps/desktop/src/features/providers/hooks/useProviderStanding/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/providers/limits/limitsChipHeadline.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/providers/policy/policyRows.ts": {
@@ -5194,7 +5159,7 @@
   },
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/questionsLensModel.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
+      "count": 7
     }
   },
   "apps/desktop/src/features/session/components/TaskPlacement/taskLinkControls.sqlite.test.tsx": {
@@ -9775,11 +9740,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/store/slices/turn/collectTouchedMounts.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
   "apps/desktop/src/store/slices/turn/completeResolvedAgent.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 20
@@ -9993,11 +9953,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/turn/snapshotMountChanges.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
     }
   },
   "apps/desktop/src/store/slices/turn/startTurnRun.ts": {

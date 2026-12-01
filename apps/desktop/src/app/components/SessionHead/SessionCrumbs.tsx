@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { ChevronRight } from '@goodboy/ui/icons';
+import { ArrowLeft, ChevronRight } from '@goodboy/ui/icons';
 import { useShallow } from 'zustand/react/shallow';
 import { Button, ICON_SIZE, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
@@ -73,9 +73,12 @@ export const SessionCrumbs = ({ session }: Props) => {
                   variant="quiet"
                   size="xs"
                   data-crumb={index}
+                  data-session-back={index === 0 ? '' : undefined}
+                  aria-label={index === 0 ? `Back to ${label}` : undefined}
                   className={cn('min-w-0 max-w-full', index === 0 ? 'pl-0 pr-1' : 'px-1')}
                   onClick={() => open({ index })}
                 >
+                  {index === 0 ? <ArrowLeft size={ICON_SIZE.row} aria-hidden /> : null}
                   <span className="min-w-0 truncate">{label}</span>
                 </Button>
               )}

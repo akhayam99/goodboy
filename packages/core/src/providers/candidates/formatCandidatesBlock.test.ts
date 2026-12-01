@@ -89,6 +89,16 @@ describe('formatCandidatesBlock', () => {
     }
   });
 
+  it('prints the rung of the planner and the reviewer for a light, a standard and a heavy step', () => {
+    const text = block({
+      inputs: candidateInputsOf({ on: ['anthropic', 'codex'] }),
+      roles: ['planner', 'reviewer', 'investigator'],
+    });
+    expect(text).toContain(
+      'Rung by role for a light, standard or heavy step: planner hard/hard/top; reviewer standard/hard/hard; investigator standard/hard/top.',
+    );
+  });
+
   it('asks a workflow orchestrator for the next step, not for each child', () => {
     const inputs = candidateInputsOf({ on: ['anthropic', 'codex'] });
     const step = formatCandidatesBlock({ inputs, roles: STEP_ROLES, scope: 'step' });

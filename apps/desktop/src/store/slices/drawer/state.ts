@@ -4,7 +4,6 @@ import type {
   AutoTreeId,
   FileDiff,
   MountId,
-  OpenQuestionId,
   ProjectId,
   SessionId,
   WorkspaceId,
@@ -19,8 +18,6 @@ export type ContextDrawerSection = 'goal' | 'decisions' | 'summary' | 'explanati
 export type ContextDrawerView = 'current' | 'versions';
 
 export type NewDrawerForm = 'report' | 'wireframe';
-
-export type PullRequestDrawerTab = 'checks' | 'conversation';
 
 export type NewDrawerPayload = {
   readonly form: NewDrawerForm;
@@ -74,10 +71,6 @@ export type DrawerContent =
       readonly payload: { readonly threadId: string };
     }
   | {
-      readonly kind: 'question';
-      readonly payload: { readonly questionId: OpenQuestionId; readonly from?: 'ask' };
-    }
-  | {
       readonly kind: 'new';
       readonly payload: NewDrawerPayload;
     }
@@ -87,14 +80,6 @@ export type DrawerContent =
         readonly agentId: AgentId;
         readonly turn?: number;
         readonly toolUseId?: string;
-      };
-    }
-  | {
-      readonly kind: 'pull-request';
-      readonly payload: {
-        readonly mountId: MountId;
-        readonly tab: PullRequestDrawerTab;
-        readonly check?: string;
       };
     }
   | {

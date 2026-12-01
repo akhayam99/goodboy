@@ -27,7 +27,6 @@ const scout: LeadTreeItem = {
   node: 'done',
   word: 'Done',
   isSettled: true,
-  spendUsd: 0.31,
   permissions: [],
 };
 
@@ -43,7 +42,6 @@ const implementer: LeadTreeItem = {
   node: 'running',
   word: 'Running',
   isSettled: false,
-  spendUsd: 0,
   permissions: [],
 };
 
@@ -177,9 +175,10 @@ describe('LeadTree', () => {
     );
   });
 
-  it('shows spend once settled', () => {
+  it('shows no cost on a settled row', () => {
     render(<Harness items={[scout, implementer]} />);
-    screen.getByText('$0.31');
+    expect(screen.queryByText('$0.31')).toBeNull();
+    expect(screen.queryByText(/^\$/)).toBeNull();
   });
 
   it('keeps the role name out of the visible text and the number out of the row, and the cost in one right column', () => {
@@ -294,32 +293,5 @@ describe('LeadTree', () => {
       '2 Implementer, Key the guard on the event id, Running, Allowed Grep, Bash, Denied Read',
     );
     expect(container.textContent).not.toMatch(/Denied Read\./);
-  });
-
-  it('opens a plan or report marker with a click and with Enter', async () => {
-    const user = userEvent.setup();
-    const onOpenArtifact = vi.fn();
-    const planMark: LeadTreeItem = {
-      kind: 'mark',
-      id: 'mark:plan-1:d2',
-      depth: 1,
-      artifactId: 'plan-1',
-      label: 'Plan v7 approved',
-    };
-    render(
-      <LeadTree
-        items={[implementer, planMark]}
-        selectedAgentId={null}
-        onSelect={() => undefined}
-        onOpenArtifact={onOpenArtifact}
-        onEditNote={() => undefined}
-        onRemoveNote={() => undefined}
-      />,
-    );
-    await user.click(screen.getByRole('treeitem', { name: 'Plan v7 approved' }));
-    expect(onOpenArtifact).toHaveBeenLastCalledWith('plan-1');
-    screen.getByTestId('lead-tree').focus();
-    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
-    expect(onOpenArtifact).toHaveBeenCalledTimes(2);
   });
 });

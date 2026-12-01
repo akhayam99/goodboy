@@ -18,14 +18,10 @@ export const drawerKey = (content: DrawerContent): string => {
       return 'scripts';
     case 'conversation':
       return `conversation:${content.payload.threadId}`;
-    case 'question':
-      return `question:${content.payload.questionId}`;
     case 'new':
       return 'new';
     case 'transcript':
       return `transcript:${content.payload.agentId}`;
-    case 'pull-request':
-      return `pull-request:${content.payload.mountId}`;
     case 'fix-comments':
       return `fix-comments:${content.payload.mountId ?? ''}`;
     case 'terminal':

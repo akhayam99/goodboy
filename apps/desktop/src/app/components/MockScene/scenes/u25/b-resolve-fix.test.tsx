@@ -53,13 +53,13 @@ const mount = async ({ name }: MountParams): Promise<void> => {
       <Scene />
     </ToastProvider>,
   );
-  await screen.findByRole('navigation', { name: 'Comments' });
+  await screen.findByRole('navigation', { name: 'Review' });
 };
 
 const toolbarText = (): string =>
   document.querySelector('[data-slot="review-scope-bar"]')?.textContent ?? '';
 
-const commentList = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
+const commentList = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
 
 const counter = (): HTMLElement | null => document.querySelector('[data-fix-run-count]');
 

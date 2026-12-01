@@ -92,6 +92,9 @@ const isActionButton = ({ button }: ButtonParams): boolean =>
   button.closest('[data-overview-ask]') === null &&
   (button.hasAttribute('data-variant') || button.closest('[data-action-card]') !== null);
 
+const isTileCardControl = ({ button }: ButtonParams): boolean =>
+  button.closest('[data-needs-you-question]') !== null && button.dataset.variant === 'ghost';
+
 const buttonsOf = ({ root }: RootParams): ReadonlyArray<HTMLElement> =>
   [...root.querySelectorAll<HTMLElement>('button')].filter(
     (button) => button.closest('[data-central-column]') !== null && isActionButton({ button }),
@@ -118,6 +121,7 @@ describe('the CTA rule of the central column', () => {
     const { container } = show(params);
 
     const variants = buttonsOf({ root: container })
+      .filter((button) => !isTileCardControl({ button }))
       .map((button) => button.dataset.variant)
       .filter((variant): variant is string => variant !== undefined);
 
@@ -139,8 +143,10 @@ describe('the CTA rule of the central column', () => {
       for (const primary of primaries) {
         const isOnMove = move?.contains(primary) === true;
         const isFirstNext = firstNext?.contains(primary) === true;
-        expect(isOnMove || isFirstNext).toBe(true);
+        const isOnTile = primary.closest('[data-needs-you-question]') !== null;
+        expect(isOnMove || isFirstNext || isOnTile).toBe(true);
         expect(isFirstNext && move !== null && move !== undefined).toBe(false);
+        expect(isOnTile && move !== null && move !== undefined).toBe(false);
       }
     },
   );

@@ -159,25 +159,3 @@ export const selectLimitsChips = ({
     ...chips.filter((chip) => chip.state === 'none'),
   ];
 };
-
-const CHIP_SEVERITY: Readonly<Record<LimitsChipState, number>> = {
-  none: 0,
-  waiting: 0,
-  reset: 0,
-  stale: 0,
-  normal: 0,
-  warning: 1,
-  out: 2,
-};
-
-type WorstParams = {
-  readonly chips: ReadonlyArray<LimitsChip>;
-};
-
-export const worstLimitsChip = ({ chips }: WorstParams): LimitsChip | null =>
-  chips.reduce<LimitsChip | null>((worst, chip) => {
-    if (CHIP_SEVERITY[chip.state] === 0) {
-      return worst;
-    }
-    return worst === null || CHIP_SEVERITY[chip.state] > CHIP_SEVERITY[worst.state] ? chip : worst;
-  }, null);

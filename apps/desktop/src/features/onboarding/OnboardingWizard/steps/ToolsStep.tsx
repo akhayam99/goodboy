@@ -7,6 +7,7 @@ import { FORM_BODIES } from '../../../integrations/formBodies';
 import { useToolConnections } from '../../../integrations/useToolConnections';
 
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { NAMES } from '../../../../shared/utils/names';
 import { hostFromRemote, hostsInOrder, type CodeHost } from '../hostFromRemote';
 import { InstantToolConnectContext } from '../instantToolConnectContext';
 import { isStepEnter } from '../stepEnter';
@@ -91,7 +92,6 @@ export const ToolsStep = ({
     step: 'tools',
     mode,
     readyCount: 0,
-    isIssuePick: false,
     hasFailed: false,
   });
   useEscapeLayer(() => setOpenTool(null), openTool !== null);
@@ -218,7 +218,7 @@ export const ToolsStep = ({
           <span className="flex items-center gap-1 text-meta text-faint-foreground">
             More tools in
             <Button size="xs" variant="quiet" onClick={onOpenConnections}>
-              Connections
+              {NAMES.accounts}
             </Button>
           </span>
         }

@@ -28,7 +28,7 @@ const inWorkspace =
   };
 
 type DestinationActionParams = {
-  readonly id: PageDestinationId;
+  readonly id: PageDestinationId | 'home';
   readonly isGuarded?: boolean;
 };
 
@@ -66,6 +66,7 @@ export const MENU_ACTIONS = {
     label: 'New workspace',
     run: () => dispatchWindowEvent({ name: 'goodboy:add-workspace' }),
   },
+  'menu.home': destinationAction({ id: 'home' }),
   'menu.tasks': destinationAction({ id: 'inbox' }),
   'menu.chat': destinationAction({ id: 'chat' }),
   'menu.calendar': destinationAction({ id: 'calendar' }),
@@ -73,7 +74,6 @@ export const MENU_ACTIONS = {
   'menu.workflows': destinationAction({ id: 'workflows' }),
   'menu.impact': destinationAction({ id: 'impact' }),
   'menu.notifications': destinationAction({ id: 'notifications' }),
-  'menu.monitoring': destinationAction({ id: 'monitoring' }),
   'menu.browser': {
     label: 'Show or hide Browser',
     run: inWorkspace({ run: () => toggleBrowserDock({ isToggle: true }) }),

@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../../../shared/utils/names';
 import { PROVIDERS_REPORTING_LIMITS, sortLimitWindows } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import {
@@ -52,7 +53,7 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
   const usage = billing === 'token' ? null : usageNotice({ chip, nowMs, detour });
   const isShareless = billing === 'plan' && chip.state === 'none';
   const notice = usage !== null && usage.tone === 'info' && !isShareless ? usage : null;
-  const reports = PROVIDERS_REPORTING_LIMITS.includes(providerId);
+  const isReporting = PROVIDERS_REPORTING_LIMITS.includes(providerId);
   const isChecking = probe?.isChecking === true;
   const hasFailed = (probe?.failures ?? 0) >= PROBE_FAILURE_LIMIT;
   const lastAge =
@@ -66,10 +67,10 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
   return (
     <div id={USAGE_SECTION_ID} className="flex scroll-mt-4 flex-col gap-2">
       <Band
-        label="Usage"
-        ariaLabel="Usage"
+        label={NAMES.usage}
+        ariaLabel={NAMES.usage}
         action={
-          billing === 'token' || !reports ? undefined : (
+          billing === 'token' || !isReporting ? undefined : (
             <div className="flex items-center gap-1">
               {isFirstCheck ? <Skeleton className="h-3 w-20 rounded-sm" /> : null}
               {status === null ? null : (
@@ -136,7 +137,7 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
         )}
         <SpendInGoodboy providerId={providerId} hasImpactLink={!isShareless} />
       </Band>
-      {billing === 'plan' && reports ? (
+      {billing === 'plan' && isReporting ? (
         <p className="px-2 text-meta text-faint-foreground">
           {`Your ${planLabel ?? label} plan covers this. Goodboy asks the ${label} CLI for these numbers and never reads your sign-in.`}
         </p>

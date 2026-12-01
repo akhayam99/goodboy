@@ -8,9 +8,11 @@
 
 ## Where a limit comes from
 
-A limit exists only when a person sets one. The workspace default is the Limit of
-Workflows › **Every run**, and a start never stores a limit: an amount typed on
-the form is for that run only.
+A workspace that never saved run rules starts every run on
+`DEFAULT_RUN_LIMIT_USD` (5 USD) with a pause. Saving rules with no amount is the
+explicit **No limit** (`runDefaultLimitOf`, `useWorkflowRules`). The workspace
+default is the Limit of Workflows › **Every run**, and a start never stores a
+limit: an amount typed on the form is for that run only.
 
 - The **Limit** chip of **Start a run** (`useAutoTreeLimit`) starts on the
   workspace's **Every run** default (`runDefaultLimitOf`), or on the session
@@ -61,8 +63,8 @@ resumes after a raise.
 ## No limit
 
 A blank amount is **No limit**, a NULL `cap_usd` (m231), never a sentinel. A tree
-is created with NULL when the run picks No limit, or when neither a session
-budget that pauses nor a workspace Limit applies (`autoTreeCapUsd`). No limit is
+is created with NULL when the run picks No limit, or when the workspace saved
+rules with no amount and no session budget that pauses applies (`autoTreeCapUsd`). No limit is
 refused while a session budget that pauses exists.
 
 - The chip reads what is spent; the prompt says "no cap" and prints no left.
@@ -113,11 +115,14 @@ background summaries left out. One function owns each number.
 - `agentSpendById` adds every agent under it. Timeline rows and run costs read it.
 - `leadSpendOf` gives one agent both, and `leadSpendTextsOf` words the head of its
   page: **Lead** $x and **Run total** $y for a Lead that has helpers, one amount
-  otherwise.
+  otherwise. For a Lead the page counts only the records since the last human
+  input to it, a request or a follow up and never an automatic helper delivery
+  (`lastHumanInputMsOf`, `isForRequest`), and says **this request**;
+  the run rows and the transcript footer stay lifetime figures.
 - `leadShareOf` is the Lead's share of that run total, in whole percent. It flags
   a share above 25% on a run above 0.50 USD, read from the percent on screen.
   `leadSpendTextsOf` words it **Lead share** n%, or **Lead used** n% **of this
-  run** when flagged.
+  request** (**of this run** on a lifetime figure) when flagged.
 - The earlier runs load with the session (`loadSessionRunHistory`, merged by
   `mergeRunHistory`). A failed load keeps what is there and says so, and the next
   open tries again. An answer that arrives after a workspace switch is dropped.

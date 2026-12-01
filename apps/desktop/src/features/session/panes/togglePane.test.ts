@@ -33,16 +33,25 @@ beforeEach(async () => {
 const shownKind = (): string | null => selectDrawerPanel(store.getState())?.kind ?? null;
 
 describe('togglePane', () => {
-  it('opens the terminal of the branch for the Scripts chord, and leaves the page it was pressed on', async () => {
+  it('opens the Scripts panel for the Scripts chord, and leaves the page it was pressed on', async () => {
     store.getState().openStudio({ studio: { kind: 'impact', scope: null } });
 
     togglePane({ sessionId: SESSION_ID, pane: 'scripts' });
 
     expect(store.getState().appStudio).toBeNull();
     await vi.waitFor(() =>
-      expect(selectGridTool({ state: store.getState(), kind: 'terminal' })).not.toBeNull(),
+      expect(selectGridTool({ state: store.getState(), kind: 'scripts' })).not.toBeNull(),
     );
-    expect(shownKind()).toBe('terminal');
+    expect(shownKind()).toBe('scripts');
+    expect(selectGridTool({ state: store.getState(), kind: 'terminal' })).toBeNull();
+  });
+
+  it('closes the Scripts panel on a second press', () => {
+    togglePane({ sessionId: SESSION_ID, pane: 'scripts' });
+    expect(shownKind()).toBe('scripts');
+
+    togglePane({ sessionId: SESSION_ID, pane: 'scripts' });
+    expect(shownKind()).toBeNull();
   });
 
   it('keeps a panel of the grid beside a page that is not its own', () => {

@@ -1,12 +1,5 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import type {
-  Agent,
-  AgentId,
-  MountId,
-  OpenQuestion,
-  OpenQuestionId,
-  SessionId,
-} from '@goodboy/types';
+import { useCallback, useEffect, useState } from 'react';
+import type { Agent, AgentId, MountId, OpenQuestionId, SessionId } from '@goodboy/types';
 import { ListGrid } from '@goodboy/ui';
 import { GroupBySwitch } from '../../../../../../shared/components/GroupBySwitch';
 import { useNow } from '../../../../../../shared/hooks/useNow';
@@ -15,7 +8,6 @@ import type { GroupBy } from '../../../../../../store/slices/session-grouping/st
 import type { AgentKind } from '../../../../agent-kind';
 import { questionMetaOf } from '../questionMetaOf';
 import type { QuestionBranchGroup, QuestionGroups, QuestionRow } from '../questionsLensModel';
-import { QuestionInlineAnswer } from './QuestionInlineAnswer';
 import { QuestionsAnswered } from './QuestionsAnswered';
 import { QuestionsByBranch, type QuestionBranchRowParams } from './QuestionsByBranch';
 import { QuestionsByState } from './QuestionsByState';
@@ -40,10 +32,6 @@ type GroupByParams = {
   readonly groupBy: GroupBy;
 };
 
-type DismissedParams = {
-  readonly question: OpenQuestion;
-};
-
 type Props = {
   readonly sessionId: SessionId;
   readonly groups: QuestionGroups;
@@ -55,7 +43,6 @@ type Props = {
   readonly kindOverrides: Readonly<Record<AgentId, AgentKind>>;
   readonly selectedId: OpenQuestionId | null;
   readonly onOpen: (params: OpenQuestionParams) => void;
-  readonly onDismissed: (params: DismissedParams) => void;
   readonly onOpenBranch: (params: OpenBranchParams) => void;
   readonly canOpenBranch: (params: OpenBranchParams) => boolean;
   readonly onGroupByChange: (params: GroupByParams) => void;
@@ -87,14 +74,12 @@ export const QuestionsGrid = ({
   kindOverrides,
   selectedId,
   onOpen,
-  onDismissed,
   onOpenBranch,
   canOpenBranch,
   onGroupByChange,
 }: Props) => {
   const now = useNow(30_000);
   const [isAnsweredShownByUser, setIsAnsweredShownByUser] = useState<boolean | null>(null);
-  const [inlineKey, setInlineKey] = useState<string | null>(null);
   const [pickedRowKey, setPickedRowKey] = useState<string | null>(null);
   const view = useQuestionsView({ groups, branchGroups });
   const isBranchView = groupBy === 'branch';
@@ -114,49 +99,31 @@ export const QuestionsGrid = ({
     );
   }, [selectedId]);
 
-  const showAnswered = useCallback(() => setIsAnsweredShownByUser(true), []);
   const pickRow = useCallback(({ rowKey }: PickRowParams) => setPickedRowKey(rowKey), []);
   const { openGroups, toggleGroup, revealQuestion } = useQuestionsReveal({
     branchGroups,
-    isBranchView,
     onPickRow: pickRow,
-    onArrived: showAnswered,
   });
 
   const renderRow = ({ row, rowKey, isSelected, titleSuffix }: RowParams) => {
     const { question } = row;
     const meta = questionMetaOf({ row, agents, kindOverrides, now });
-    const isAnswerable = row.kind === 'waiting';
-    const isInline = isAnswerable && inlineKey === rowKey;
     return (
-      <Fragment key={rowKey}>
-        <QuestionsGridRow
-          sessionId={sessionId}
-          row={row}
-          rowKey={rowKey}
-          titleSuffix={titleSuffix}
-          runLine={questionRunLine({ askerKind: meta.askerKind, runName: meta.runName })}
-          age={meta.age}
-          isSelected={isSelected}
-          actionLabel={isAnswerable ? (isInline ? 'Close' : 'Answer') : undefined}
-          onOpen={() => {
-            if (isAnswerable) {
-              setInlineKey(isInline ? null : rowKey);
-              return;
-            }
-            setPickedRowKey(rowKey);
-            onOpen({ questionId: question.id });
-          }}
-        />
-        {isInline ? (
-          <QuestionInlineAnswer
-            sessionId={sessionId}
-            question={question}
-            onDismissed={onDismissed}
-            onDone={() => setInlineKey(null)}
-          />
-        ) : null}
-      </Fragment>
+      <QuestionsGridRow
+        key={rowKey}
+        sessionId={sessionId}
+        row={row}
+        rowKey={rowKey}
+        titleSuffix={titleSuffix}
+        runLine={questionRunLine({ askerKind: meta.askerKind, runName: meta.runName })}
+        age={meta.age}
+        isSelected={isSelected}
+        actionLabel={row.kind === 'waiting' ? 'Answer' : undefined}
+        onOpen={() => {
+          setPickedRowKey(rowKey);
+          onOpen({ questionId: question.id });
+        }}
+      />
     );
   };
 

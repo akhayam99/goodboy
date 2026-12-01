@@ -34,6 +34,19 @@ describe('PageHeader', () => {
     expect(header.querySelector('[data-slot="pane-title-row"]')?.className).toContain('h-8');
   });
 
+  it('draws the description under the title row and before the meta line', () => {
+    render(
+      <PaneShell page="impact" title="Impact" description="What got done." meta="30 days">
+        <div />
+      </PaneShell>,
+    );
+
+    const block = headerOf('Impact').querySelector('[data-slot="pane-title-block"]');
+    const slots = [...(block?.children ?? [])].map((child) => child.getAttribute('data-slot'));
+    expect(slots).toEqual(['pane-title-row', 'pane-description', 'pane-meta']);
+    screen.getByText('What got done.');
+  });
+
   it('puts the header on the measure of its page kind', () => {
     render(<PageHeader page="chat" title="New chat" />);
 

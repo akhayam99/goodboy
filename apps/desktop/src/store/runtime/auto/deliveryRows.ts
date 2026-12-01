@@ -23,7 +23,11 @@ const isKindAllowed = ({ phase, kind, isIdle, isAtOnce }: KindAllowedParams): bo
     case 'done':
       return true;
     case 'waiting':
-      return kind === 'question' || kind === 'refusal' || ((isIdle || isAtOnce) && kind === 'user');
+      return (
+        kind === 'question' ||
+        ((isIdle || isAtOnce) && kind === 'user') ||
+        (isIdle && kind === 'refusal')
+      );
     case 'finished':
       return kind === 'user';
     case 'deciding':
@@ -70,8 +74,19 @@ export const chooseDeliveryRows = ({
   if (primary === undefined) {
     return [];
   }
+  const riders =
+    phase === 'waiting'
+      ? pending
+          .filter(
+            (row) =>
+              row.kind === 'refusal' && row.generation === generation && !eligible.includes(row),
+          )
+          .sort((a, b) => a.createdAt - b.createdAt)
+      : [];
   const fresh =
-    phase === 'waiting' && !(isAtOnce && primary.kind === 'user') ? [primary] : eligible;
+    phase === 'waiting' && !(isAtOnce && primary.kind === 'user')
+      ? [primary, ...riders]
+      : [...eligible, ...riders];
   const stored = storedDeliveryOf({ value: primary.payload });
   if (stored === null) {
     return fresh;

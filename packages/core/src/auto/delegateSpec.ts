@@ -47,6 +47,7 @@ export type DelegateChildSpec = Readonly<{
   retryOf: string | null;
   replaces: string | null;
   shouldConfirm: boolean;
+  isSolo: boolean;
 }>;
 
 export type DelegateChildRefusal = Readonly<{
@@ -159,7 +160,6 @@ const refuse = ({ slot, code, message }: DelegateChildRefusal): ChildOutcome => 
 });
 
 const RETRY_EXCLUSIVE_KEYS = [
-  'role',
   'title',
   'doneWhen',
   'expected',
@@ -167,8 +167,6 @@ const RETRY_EXCLUSIVE_KEYS = [
   'mount',
   'revises',
   'changeFrom',
-  'publish',
-  'facts',
   'decisions',
   'forQuestion',
   'taskType',
@@ -191,7 +189,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
     return refuse({
       slot,
       code: 'spec_invalid',
-      message: `child ${slot + 1}: a retry continues the same agent in its role and worktree, so ${clash} cannot be set. Put new instructions in "task", drop "${clash}", or drop "retryOf"`,
+      message: `child ${slot + 1}: a continue keeps the agent's role, folder and push setting, so "${clash}" cannot be set. Put the new instructions in "task" and leave "${clash}" out`,
     });
   }
   const task = clippedTextOf({ value: raw['task'], max: DELEGATE_TASK_CHARS });
@@ -230,6 +228,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       retryOf,
       replaces: null,
       shouldConfirm: raw['confirm'] === true,
+      isSolo: false,
     },
   };
 };
@@ -319,6 +318,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       retryOf: null,
       replaces: clippedTextOf({ value: raw['replaces'], max: DELEGATE_FIELD_CHARS }),
       shouldConfirm: raw['confirm'] === true,
+      isSolo: raw['solo'] === true,
     },
   };
 };
@@ -379,6 +379,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.roleReason === null ? [] : [['roleReason', child.roleReason]]),
         ...(child.modelReason === null ? [] : [['modelReason', child.modelReason]]),
         ...(child.shouldConfirm ? [['confirm', true]] : []),
+        ...(child.isSolo ? [['solo', true]] : []),
       ]),
     ),
   );

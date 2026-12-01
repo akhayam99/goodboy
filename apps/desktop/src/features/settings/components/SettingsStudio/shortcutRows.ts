@@ -1,4 +1,5 @@
-import { SHORTCUTS, SHORTCUT_FAMILY_LABEL } from '../../../../shared/keyboard/registry';
+import { SHORTCUTS } from '../../../../shared/keyboard/registry';
+import { SHORTCUT_FAMILY_LABEL } from '../../../../shared/keyboard/shortcutFamilyLabel';
 import { SHORTCUT_SCOPE_LABEL } from '../../../../shared/keyboard/shortcutScopeLabel';
 import type {
   ShortcutEntry,

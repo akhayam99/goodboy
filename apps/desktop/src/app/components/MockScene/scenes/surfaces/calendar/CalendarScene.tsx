@@ -23,6 +23,7 @@ type Click = {
 const CLICKS: Readonly<Record<CalendarSceneVariant, Click>> = {
   day: { labels: [], selector: 'button' },
   open: { labels: ['Northwind sync'], selector: '[data-week-block] button' },
+  late: { labels: ['Cascadia launch call'], selector: '[data-week-block] button' },
   week: { labels: [], selector: 'button' },
   empty: { labels: [], selector: 'button' },
   busy: { labels: [], selector: 'button' },

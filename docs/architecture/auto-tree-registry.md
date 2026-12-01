@@ -33,7 +33,7 @@ partial index `idx_agents_auto_roots` on `agents(session_id, ordinal)` serves
   `ci-fixer` and `rewriter`.
 - **m243** adds `auto_trees.permissions` (JSON, `{}` follows the workspace
   default, one writer: `setAutoTreePermissionsIfUnchanged`, compare and swap),
-  `auto_attempts.launch_snapshot` (written once, NULL shows no Went in line)
+  `auto_attempts.launch_snapshot` (written once, NULL shows no Given line)
   and `auto_grants`.
 - **m246** adds `auto_trees.guide`, the workflow a Lead follows:
   `ensureRunGuide` fills it once, `changeRunGuide` writes it only over the

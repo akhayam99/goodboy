@@ -109,7 +109,7 @@ export const useLeadTree = ({ sessionId, rootAgentId, queue, queued }: Params): 
     const notes = noteNodesOf({
       rows: shownNoteRowsOf({ rows, pending: view.pendingMessages }),
       createdAtById,
-      read: view.readMessages ?? NO_READ,
+      read: NO_READ,
     });
     const facts = leadTreeDelegationsOf({
       delegations: view.delegations,
@@ -133,7 +133,7 @@ export const useLeadTree = ({ sessionId, rootAgentId, queue, queued }: Params): 
         tree,
         agentsById: facts.agentsById,
         notes: notes.nodes,
-        marks: markersOf({ permissions, artifacts: view.artifacts }),
+        marks: markersOf({ permissions }),
       }),
     };
   }, [view, rows, queue, agents, ownSpendByAgentId, rootAgentId, permissions]);

@@ -107,9 +107,9 @@ export const SIDEBAR_STATE_ROWS: ReadonlyArray<Row> = [
       await pressNextNeedsYou();
       await waitFor(() => {
         expect(useAppStore.getState().currentSessionId).toBe('sidebar-states-running');
-        expect(useAppStore.getState().activeLens['sidebar-states-running' as SessionId]).toBe(
-          'questions',
-        );
+        expect(
+          useAppStore.getState().activeLens['sidebar-states-running' as SessionId] ?? null,
+        ).toBeNull();
       }, WAIT);
 
       await pressNextNeedsYou();

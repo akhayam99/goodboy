@@ -34,7 +34,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
   stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 });
@@ -103,134 +103,17 @@ describe('the u28 run page scenes', () => {
     expect(header().textContent).not.toContain('Restart step');
   });
 
-  it('u28-run-needs-answer shows the question as a card and sends the pick to the asking step', async () => {
-    await mount('u28-run-needs-answer');
-    const answerOpenQuestions = vi.fn(async () => undefined);
-    act(() => {
-      useAppStore.setState({ answerOpenQuestions });
-    });
+  it.each(['u28-run-needs-answer', 'u28-run-needs-answers'] as const)(
+    '%s shows the question as a read-only line with Answer and no answer box',
+    async (name) => {
+      await mount(name);
 
-    expect(tail().getAttribute('data-orchestrated-tail')).toBe('needs-answer');
-    expect(tail().textContent).toContain('Which export size should the benchmark treat');
-    expect(within(tail()).queryByRole('button', { name: 'Retry step' })).toBeNull();
-    const answer = within(tail()).getByRole('button', { name: 'Answer' });
-    expect(answer.hasAttribute('disabled')).toBe(true);
-    within(tail()).getByText('Recommended');
-
-    fireEvent.click(within(tail()).getByRole('radio', { name: '12,000 rows' }));
-    await act(async () => {
-      fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-    });
-
-    expect(answerOpenQuestions).toHaveBeenCalledWith(
-      C09_SESSION_ID,
-      [
-        {
-          id: 'mock-c09-question',
-          text: 'Which export size should the benchmark treat as the target: 12,000 rows or 50,000?',
-          answer: '12,000 rows',
-        },
-      ],
-      C09_TESTER_ID,
-    );
-  });
-
-  it('u28-run-needs-answer keeps the pick and says why when the send fails', async () => {
-    await mount('u28-run-needs-answer');
-    const reportError = vi.fn(async () => undefined);
-    act(() => {
-      useAppStore.setState({
-        reportError,
-        answerOpenQuestions: vi.fn(async () => {
-          throw new Error('Could not save the answer.');
-        }),
-      });
-    });
-    fireEvent.click(within(tail()).getByRole('radio', { name: '12,000 rows' }));
-
-    await act(async () => {
-      fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-    });
-
-    expect(reportError).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Couldn't send your answers" }),
-    );
-    expect(
-      within(tail()).getByRole('radio', { name: '12,000 rows' }).getAttribute('aria-checked'),
-    ).toBe('true');
-    expect(within(tail()).getByRole('button', { name: 'Answer' }).hasAttribute('disabled')).toBe(
-      false,
-    );
-  });
-
-  it('u28-run-needs-answers waits for every question, then sends one batch', async () => {
-    await mount('u28-run-needs-answers');
-    const answerOpenQuestions = vi.fn(async () => undefined);
-    act(() => {
-      useAppStore.setState({ answerOpenQuestions });
-    });
-    within(tail()).getByText('1 of 3');
-
-    fireEvent.click(within(tail()).getByRole('radio', { name: '12,000 rows' }));
-    await act(async () => {
-      fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-    });
-    within(tail()).getByText('2 of 3');
-    within(tail()).getByRole('button', { name: '2 left, go to the next unanswered question' });
-    fireEvent.click(within(tail()).getByRole('radio', { name: 'Northwind fixtures' }));
-    await act(async () => {
-      fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-    });
-    expect(answerOpenQuestions).not.toHaveBeenCalled();
-    within(tail()).getByText('3 of 3');
-
-    fireEvent.click(within(tail()).getByRole('radio', { name: 'yes' }));
-    await act(async () => {
-      fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-    });
-
-    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
-    expect(answerOpenQuestions).toHaveBeenCalledWith(
-      C09_SESSION_ID,
-      [
-        expect.objectContaining({ id: 'mock-c09-question', answer: '12,000 rows' }),
-        expect.objectContaining({ id: 'mock-c09-question-2', answer: 'Northwind fixtures' }),
-        expect.objectContaining({ id: 'mock-c09-question-3', answer: 'yes' }),
-      ],
-      C09_TESTER_ID,
-    );
-  });
-
-  it('u28-run-needs-answers keeps every pick when the send fails and the last Answer resends the batch', async () => {
-    await mount('u28-run-needs-answers');
-    const answerOpenQuestions = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('Could not save the answers.'))
-      .mockResolvedValue(undefined);
-    const reportError = vi.fn(async () => undefined);
-    act(() => {
-      useAppStore.setState({ answerOpenQuestions, reportError });
-    });
-    for (const pick of ['12,000 rows', 'Northwind fixtures', 'yes']) {
-      fireEvent.click(within(tail()).getByRole('radio', { name: pick }));
-      await act(async () => {
-        fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-      });
-    }
-
-    expect(reportError).toHaveBeenCalledTimes(1);
-    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
-    expect(within(tail()).getByRole('radio', { name: 'yes' }).getAttribute('aria-checked')).toBe(
-      'true',
-    );
-
-    await act(async () => {
-      fireEvent.click(within(tail()).getByRole('button', { name: 'Answer' }));
-    });
-
-    expect(answerOpenQuestions).toHaveBeenCalledTimes(2);
-    expect(answerOpenQuestions.mock.calls[1]).toEqual(answerOpenQuestions.mock.calls[0]);
-  });
+      expect(tail().querySelectorAll('[data-open-question-link]').length).toBeGreaterThan(0);
+      expect(within(tail()).getAllByRole('button', { name: 'Answer' }).length).toBeGreaterThan(0);
+      expect(within(tail()).queryAllByRole('radio')).toHaveLength(0);
+      expect(within(tail()).queryAllByRole('textbox')).toHaveLength(0);
+    },
+  );
 
   it('u28-run-step-blocked shows a roleless Left item as a note, not a step, and a repeated step once', async () => {
     await mount('u28-run-step-blocked');

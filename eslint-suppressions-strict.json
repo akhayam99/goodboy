@@ -229,11 +229,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/features/context/components/QuestionsTab/useOpenQuestions.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/diff/components/DiffView/CommentThread.tsx": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 6

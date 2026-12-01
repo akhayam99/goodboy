@@ -14,8 +14,6 @@ export type DoorSignal = {
 type InboxParams = {
   readonly kind: 'inbox';
   readonly count: number;
-  readonly inUse?: undefined;
-  readonly downPins?: undefined;
   readonly hasUnread?: undefined;
   readonly reasons?: undefined;
   readonly tone?: undefined;
@@ -27,20 +25,6 @@ type ChatParams = {
   readonly kind: 'chat';
   readonly count: number;
   readonly hasUnread: boolean;
-  readonly inUse?: undefined;
-  readonly downPins?: undefined;
-  readonly reasons?: undefined;
-  readonly tone?: undefined;
-  readonly quietCount?: undefined;
-  readonly quietReasons?: undefined;
-};
-
-type MonitoringParams = {
-  readonly kind: 'monitoring';
-  readonly count?: undefined;
-  readonly inUse: number;
-  readonly downPins: ReadonlyArray<number>;
-  readonly hasUnread?: undefined;
   readonly reasons?: undefined;
   readonly tone?: undefined;
   readonly quietCount?: undefined;
@@ -54,8 +38,6 @@ type BoardParams = {
   readonly reasons: ReadonlyArray<string>;
   readonly quietCount: number;
   readonly quietReasons: ReadonlyArray<string>;
-  readonly inUse?: undefined;
-  readonly downPins?: undefined;
   readonly hasUnread?: undefined;
 };
 
@@ -63,15 +45,13 @@ type ConnectionsParams = {
   readonly kind: 'connections';
   readonly reasons: ReadonlyArray<string>;
   readonly count?: undefined;
-  readonly inUse?: undefined;
-  readonly downPins?: undefined;
   readonly hasUnread?: undefined;
   readonly tone?: undefined;
   readonly quietCount?: undefined;
   readonly quietReasons?: undefined;
 };
 
-type Params = InboxParams | ChatParams | MonitoringParams | BoardParams | ConnectionsParams;
+type Params = InboxParams | ChatParams | BoardParams | ConnectionsParams;
 
 type FactParams = {
   readonly lead: string;
@@ -84,8 +64,6 @@ const factOf = ({ lead, reasons }: FactParams): string =>
 export const doorSignalOf = ({
   kind,
   count,
-  inUse,
-  downPins,
   hasUnread,
   reasons,
   tone,
@@ -137,35 +115,11 @@ export const doorSignalOf = ({
     }
     return { count, isWarning: false, isUnread: true, fact: `${count} new` };
   }
-  if (kind === 'chat') {
-    if (count > 0) {
-      return { count, isWarning: false, isUnread: false, fact: `${count} running` };
-    }
-    if (hasUnread) {
-      return { count: 0, isWarning: false, isUnread: true, fact: 'unread' };
-    }
-    return undefined;
+  if (count > 0) {
+    return { count, isWarning: false, isUnread: false, fact: `${count} running` };
   }
-  if (downPins.length > 0) {
-    const ports = downPins.map((port) => `:${port}`).join(', ');
-    const fact =
-      downPins.length === 1 ? `pinned port ${ports} is down` : `pinned ports ${ports} are down`;
-    return {
-      count: inUse,
-      isWarning: true,
-      isUnread: false,
-      fact,
-      ...(inUse > 0 && { countText: countTextOf({ count: inUse }) }),
-    };
+  if (hasUnread) {
+    return { count: 0, isWarning: false, isUnread: true, fact: 'unread' };
   }
-  if (inUse === 0) {
-    return undefined;
-  }
-  return {
-    count: inUse,
-    isWarning: false,
-    isUnread: false,
-    fact: `${inUse} in use`,
-    countText: countTextOf({ count: inUse }),
-  };
+  return undefined;
 };

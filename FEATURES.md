@@ -6,7 +6,7 @@ New here? [Your first task](docs/first-session.md) walks from install to a merge
 
 Most pictures follow one team and one task. Harborline keeps three repos, payments-api, ledger-core and notify-relay, and issue HBL-412 says retried webhooks post a second credit. The pictures show that fix from the first brief to pull request #318.
 
-<a id="welcome-to-goodboy"></a><a id="your-agents"></a><a id="provider-connection"></a><a id="your-first-workspace"></a><a id="workspaces"></a><a id="one-page-per-provider"></a><a id="update-the-provider-cli"></a><a id="permissions-for-each-provider"></a><a id="integrations"></a><a id="about-you"></a><a id="settings-home"></a><a id="settings"></a>
+<a id="welcome-to-goodboy"></a><a id="your-agents"></a><a id="provider-connection"></a><a id="your-first-workspace"></a><a id="workspaces"></a><a id="one-page-per-provider"></a><a id="update-the-provider-cli"></a><a id="permissions-for-each-provider"></a><a id="integrations"></a><a id="about-you"></a><a id="iphone"></a><a id="settings-home"></a><a id="settings"></a>
 
 ## Set up
 
@@ -15,7 +15,8 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 - **Your agents**: Setup opens on your agents, step one of three from install to a first agent reading your code.
 - **Your first workspace**: A workspace is what you work on: one repository, or a folder that holds several.
 - **Workspaces**: A window with no workspace open shows Workspaces, which lists your workspaces with their folder count and where their folders live.
-- **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Connections, and see the account behind each.
+- **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Accounts, and see the account behind each.
+- **iPhone**: Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network.
 
 [More on set up](docs/features/setup.md)
 
@@ -73,7 +74,7 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 
 [More on the board](docs/features/board.md)
 
-<a id="session-list"></a><a id="sessions"></a><a id="pin-a-session-to-keep-it-at-the-top"></a><a id="now-chip"></a><a id="notifications"></a><a id="open-in-new-window"></a>
+<a id="session-list"></a><a id="sessions"></a><a id="pin-a-session-to-keep-it-at-the-top"></a><a id="now-chip"></a><a id="now-pill"></a><a id="notifications"></a><a id="open-in-new-window"></a>
 
 ## Switch between tasks
 
@@ -81,7 +82,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 
 - **Sessions**: Sessions in the top bar opens the list of the workspace's sessions, from any screen.
 - **Pin a session to keep it at the top**: Keep the sessions you return to at the top of the list.
-- **Now chip**: Know what runs from any screen.
+- **Now pill**: Know what runs from any screen.
 - **Notifications**: Catch up in one place.
 
 [More on switching between tasks](docs/features/switching.md)
@@ -93,7 +94,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 The Branch page holds one branch: its pull request, review comments, changed files, commits and checks. Use it to read your own diff, let an agent turn review comments into commits and send everything back with one push. It works the same on GitHub, GitLab and Bitbucket.
 
 - **Resolve**: Turn review comments into commits without writing the fixes yourself.
-- **Review sources**: Read pull request comments and your own notes in one list in the Comments section.
+- **Review sources**: Read pull request comments and your own notes in one list in the Review section.
 - **Run from a comment**: A comment that asks for a rework starts a run instead of a quick fix.
 - **Push fixes and replies**: Finish a review with Push N commits in the Branch header.
 - **Read the code**: Read the branch against its base in Changes, unified or split.
@@ -112,7 +113,7 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 
 [More on commits and history](docs/features/branch-history.md)
 
-<a id="start-a-workflow"></a><a id="run-a-preset"></a><a id="workflow-builder"></a><a id="orchestrated"></a><a id="older-runs"></a><a id="a-preset-as-the-plan-a-run-starts-from"></a><a id="the-lead-follows-the-workflow"></a><a id="preset-and-custom"></a><a id="built-in-workflows"></a><a id="runs-of-a-workflow"></a><a id="create-and-edit-a-workflow"></a><a id="saved-steps"></a><a id="model-per-step"></a><a id="when-to-ask"></a><a id="autonomy"></a><a id="asks-you"></a><a id="pause-resume-and-skip"></a><a id="steps-that-cannot-finish"></a><a id="run-defaults"></a><a id="runs-in-settings"></a><a id="every-run"></a><a id="workflow-rules"></a><a id="spend-cap"></a><a id="limit"></a><a id="chained-starts"></a><a id="workflow-run"></a><a id="hints-to-the-orchestrator"></a><a id="why-each-step-and-the-run-recap"></a><a id="step-handoff-summary"></a><a id="open-questions"></a><a id="let-an-agent-decide"></a><a id="import-workflows"></a>
+<a id="start-a-workflow"></a><a id="run-a-preset"></a><a id="workflow-builder"></a><a id="orchestrated"></a><a id="older-runs"></a><a id="a-preset-as-the-plan-a-run-starts-from"></a><a id="the-lead-follows-the-workflow"></a><a id="preset-and-custom"></a><a id="built-in-workflows"></a><a id="runs-of-a-workflow"></a><a id="create-and-edit-a-workflow"></a><a id="saved-steps"></a><a id="model-per-step"></a><a id="when-to-ask"></a><a id="autonomy"></a><a id="asks-you"></a><a id="stops"></a><a id="pause-resume-and-skip"></a><a id="steps-that-cannot-finish"></a><a id="run-defaults"></a><a id="runs-in-settings"></a><a id="every-run"></a><a id="workflow-rules"></a><a id="spend-cap"></a><a id="limit"></a><a id="chained-starts"></a><a id="workflow-run"></a><a id="hints-to-the-orchestrator"></a><a id="why-each-step-and-the-run-recap"></a><a id="step-handoff-summary"></a><a id="open-questions"></a><a id="let-an-agent-decide"></a><a id="import-workflows"></a>
 
 ## Workflows
 
@@ -181,7 +182,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 [More on providers, limits and cost](docs/features/providers.md)
 
-<a id="start-from-scratch"></a><a id="start-a-project-from-nothing"></a><a id="track-a-folder-with-git-later"></a><a id="workspace-with-several-folders"></a><a id="workspace-with-several-projects"></a><a id="starred-folders-descriptions-and-base-branch"></a><a id="starred-projects-descriptions-and-base-branch"></a><a id="worktrees"></a><a id="several-branches-per-repo"></a><a id="several-branches-per-project"></a><a id="workspace-switcher-and-reconnect"></a><a id="sessions-in-the-bar"></a><a id="overview-and-desk"></a><a id="tools-beside-the-page"></a><a id="repo-status-across-folders"></a><a id="repo-status-across-projects"></a><a id="repository-status"></a><a id="locate-moved-folders"></a><a id="locate-moved-projects"></a><a id="keep-goodboy-out-of-git"></a><a id="branch-names"></a><a id="new-runs-start-as"></a><a id="copy-settings-from-another-workspace"></a><a id="monitoring"></a><a id="workspace-and-projects"></a><a id="new-worktrees-start-usable"></a><a id="auto-asks-you"></a><a id="lead-asks-you"></a><a id="stops-for-your-ok"></a>
+<a id="start-from-scratch"></a><a id="start-a-project-from-nothing"></a><a id="track-a-folder-with-git-later"></a><a id="workspace-with-several-folders"></a><a id="workspace-with-several-projects"></a><a id="starred-folders-descriptions-and-base-branch"></a><a id="starred-projects-descriptions-and-base-branch"></a><a id="worktrees"></a><a id="several-branches-per-repo"></a><a id="several-branches-per-project"></a><a id="workspace-switcher-and-reconnect"></a><a id="sessions-in-the-bar"></a><a id="overview-and-desk"></a><a id="tools-beside-the-page"></a><a id="repo-status-across-folders"></a><a id="repo-status-across-projects"></a><a id="repository-status"></a><a id="locate-moved-folders"></a><a id="locate-moved-projects"></a><a id="keep-goodboy-out-of-git"></a><a id="branch-names"></a><a id="new-runs-start-as"></a><a id="copy-settings-from-another-workspace"></a><a id="monitoring"></a><a id="ports"></a><a id="workspace-and-projects"></a><a id="new-worktrees-start-usable"></a><a id="auto-asks-you"></a><a id="lead-asks-you"></a><a id="stops-for-your-ok"></a>
 
 ## Workspaces and folders
 
@@ -191,7 +192,7 @@ A workspace keeps your folders together, and one session can work across several
 - **Worktrees**: Let agents edit in parallel without touching your checkout.
 - **New worktrees start usable**: A new worktree is a clean checkout, so the folder settings carry what it lacks.
 - **Repo status across folders**: See which repos have something to pull, right next to the workspace switcher.
-- **Monitoring**: See which ports are taken and by whom.
+- **Ports**: See which ports are taken and by whom.
 
 [More on workspaces and folders](docs/features/workspace.md)
 
@@ -227,7 +228,7 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
 
-- **Places rail**: Move between Board, Tasks, Workflows, Chat, Calendar, Connect and Impact from the places rail on the left.
+- **Places rail**: Move between your places from the rail on the left, in three groups: every day, reference and set up.
 - **Go anywhere**: Reach any screen without the mouse.
 - **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you are looking at.
 - **Search**: Find a message, a plan, a decision, an issue or a branch with ⌘F.
@@ -270,7 +271,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
 - **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
-- **Settings**: Settings has a Meetings group.
+- **Settings**: Settings has a Meetings group with two rows.
 
 [More on meetings](docs/features/meetings.md)
 

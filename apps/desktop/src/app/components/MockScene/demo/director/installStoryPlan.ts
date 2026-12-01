@@ -5,15 +5,15 @@ import type { AppStore } from '../../../../../store/store';
 import { STORY_PLANNER } from '../../scenes/story/storyContent';
 import { STORY_PLANNER_ID, STORY_ROOT_ID, STORY_SESSION_ID } from '../../scenes/story/storyWorld';
 import { appendTurnEvents } from './appendTurnEvents';
+import { APPROVAL_PREFIX } from './approvalPrefix';
 import type { DirectorStore } from './directorTypes';
 import { installDemoWorld } from './installDemoWorld';
 import { installPlanCommentPrefill } from './installPlanCommentPrefill';
+import { installPlanReview } from './installPlanReview';
 import { scheduleCues } from './scheduleCues';
 import { startAgentTurn } from './startAgentTurn';
 import { storyRevisionCues } from './storyRevisionCues';
 import { storyWorkCues } from './storyWorkCues';
-
-const APPROVAL_PREFIX = 'Approved plan v';
 
 type Params = {
   readonly store: DirectorStore;
@@ -29,6 +29,7 @@ const runOf = ({ label }: RunParams): ProviderRunId =>
 export const installStoryPlan = ({ store }: Params): void => {
   installDemoWorld({ store });
   installPlanCommentPrefill({ store });
+  installPlanReview({ store });
   const simulatedSend = store.getState().sendTurn;
   const sendTurn = (async (input) => {
     if (input.sessionId !== STORY_SESSION_ID) {

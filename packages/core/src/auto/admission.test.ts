@@ -431,6 +431,85 @@ describe('diagnoseAdmission', () => {
       },
     );
 
+    describe('a writer without the approved plan', () => {
+      const bare = (patch: Partial<AdmissionChild> = {}): AdmissionChild => ({
+        childAgentId: 'agent-impl',
+        role: 'implementer',
+        reviseOf: null,
+        inputArtifacts: [],
+        ...patch,
+      });
+      const approved = [{ artifactId: 'plan-1', revision: 2 }];
+
+      it('is refused with the plan id to cite', () => {
+        const verdict = diagnoseAdmission({
+          snapshot: snapshot({ approvedPlans: approved }),
+          children: [bare()],
+        });
+
+        expect(codeOf(verdict)).toBe('plan_input_missing');
+        expect(verdict.kind === 'refused' ? verdict.perChild[0]?.message : '').toContain(
+          '"artifacts":["plan-1"]',
+        );
+      });
+
+      it('is refused when it cites a report but not the plan', () => {
+        const report = {
+          artifactId: 'report-1',
+          registered: registered({
+            artifactId: brandId<ArtifactId>({ value: 'report-1' }),
+            kind: 'report',
+            ownerRole: 'scout',
+          }),
+          live: { revision: 1, status: 'active', sourceText: '# Report\n' },
+        };
+        const verdict = diagnoseAdmission({
+          snapshot: snapshot({ approvedPlans: approved, artifacts: [report] }),
+          children: [bare({ inputArtifacts: [{ artifactId: 'report-1', revision: 1 }] })],
+        });
+
+        expect(codeOf(verdict)).toBe('plan_input_missing');
+      });
+
+      it.each([
+        ['cites the plan', bare({ inputArtifacts: [{ artifactId: 'plan-1', revision: 2 }] })],
+        ['is a retry', bare({ isRetry: true })],
+        ['is a reader', bare({ role: 'scout' })],
+      ])('lets a writer through when it %s', (_name, child) => {
+        const approvedFacts = planFacts({
+          artifact: { approvalState: 'approved', approvedRevision: 2 },
+        });
+
+        expect(
+          codeOf(
+            diagnoseAdmission({
+              snapshot: snapshot({ approvedPlans: approved, artifacts: [approvedFacts] }),
+              children: [child],
+            }),
+          ),
+        ).toBe('ok');
+      });
+
+      it('starts without a plan when the tree has none approved or the level skips approval', () => {
+        expect(
+          codeOf(
+            diagnoseAdmission({ snapshot: snapshot({ approvedPlans: [] }), children: [bare()] }),
+          ),
+        ).toBe('ok');
+        expect(
+          codeOf(
+            diagnoseAdmission({
+              snapshot: snapshot({
+                approvedPlans: approved,
+                permissions: LEAD_PERMISSION_PRESETS.run,
+              }),
+              children: [bare()],
+            }),
+          ),
+        ).toBe('ok');
+      });
+    });
+
     it('lets a writer take a plan only at the revision that was approved', () => {
       const approved = planFacts({ artifact: { approvalState: 'approved', approvedRevision: 2 } });
       expect(

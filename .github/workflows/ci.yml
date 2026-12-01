@@ -66,18 +66,22 @@ jobs:
             turbo-${{ runner.os }}-
 
       - name: typecheck
+        if: ${{ !cancelled() }}
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm turbo run typecheck
 
       - name: website deps
+        if: ${{ !cancelled() }}
         run: pnpm install --ignore-workspace --dir website --frozen-lockfile
 
       - name: lint scope
         id: lint
+        if: ${{ !cancelled() }}
         run: node scripts/ci-changes.mjs --lint
 
       - name: typed lint
+        if: ${{ !cancelled() }}
         env:
           LINT: ${{ steps.lint.outputs.lint }}
           FILES: ${{ steps.lint.outputs.files }}
@@ -89,6 +93,7 @@ jobs:
           printf '%s\n' "$FILES" | grep -v '^$' | tr '\n' '\0' | xargs -0 -r node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored
 
       - name: typed lint, strict pass
+        if: ${{ !cancelled() }}
         env:
           LINT: ${{ steps.lint.outputs.lint }}
           FILES: ${{ steps.lint.outputs.files }}
@@ -100,42 +105,54 @@ jobs:
           printf '%s\n' "$FILES" | grep -v '^$' | tr '\n' '\0' | xargs -0 -r node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js -c eslint.strict.config.mjs --suppressions-location eslint-suppressions-strict.json --no-warn-ignored
 
       - name: website token and icon drift
+        if: ${{ !cancelled() }}
         run: pnpm --dir website run sync:tokens -- --check && pnpm --dir website exec node scripts/sync-icons.mjs --check
 
       - name: tauri commands
+        if: ${{ !cancelled() }}
         run: pnpm run check:tauri-commands
 
       - name: doc refs
+        if: ${{ !cancelled() }}
         run: pnpm run check:doc-refs
 
       - name: formatting of changed files
+        if: ${{ !cancelled() }}
         run: |
           files=$(git diff --name-only --diff-filter=ACMR HEAD^1 HEAD | grep -E '\.(ts|tsx|js|jsx|json|md|yml|yaml)$' | grep -v 'pnpm-lock.yaml$' || true)
           [ -z "$files" ] || echo "$files" | tr '\n' '\0' | xargs -0 pnpm exec prettier --check
 
       - name: forbidden patterns on the diff
+        if: ${{ !cancelled() }}
         run: git fetch --no-tags --depth=1 origin +main:refs/remotes/origin/main && pnpm run check:rules
 
       - name: baselines only fall
+        if: ${{ !cancelled() }}
         run: pnpm run check:baselines
 
       - name: script tests
+        if: ${{ !cancelled() }}
         run: pnpm run test:scripts
 
       - name: knip
+        if: ${{ !cancelled() }}
         run: pnpm knip --include files,duplicates,unlisted,dependencies,devDependencies
 
       - name: knip production
+        if: ${{ !cancelled() }}
         run: pnpm run knip:production
 
       - name: test shards cover every file
+        if: ${{ !cancelled() }}
         run: node scripts/check-test-shards.mjs
 
       - name: build
+        if: ${{ !cancelled() }}
         run: pnpm --filter @goodboy/desktop exec vite build
 
       - name: lockfile changed
         id: lockfile
+        if: ${{ !cancelled() }}
         run: |
           if git diff --name-only HEAD^1 HEAD | grep -qx pnpm-lock.yaml; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -144,7 +161,7 @@ jobs:
           fi
 
       - name: audit
-        if: github.event_name == 'pull_request' && steps.lockfile.outputs.changed == 'true'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.lockfile.outputs.changed == 'true' }}
         timeout-minutes: 3
         run: node scripts/audit-gate.mjs
 
@@ -174,7 +191,8 @@ jobs:
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/pr-header.mjs "$PR_TITLE" "$PR_NUMBER" | pnpm exec commitlint
 
   test-desktop:
     name: desktop tests ${{ matrix.shard }}

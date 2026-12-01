@@ -44,17 +44,30 @@ list, from one place.
 
 ## Which branches a row names
 
-`workBranchesOf` (`features/session`) names a row's work from the run's agents
-(`Agent.mountId`), the mount a step inherits from the step before
-(`inheritedMountIdOf`, shared with `selectRunStepMountId`), and the Auto tree
-(`placedAgentsOf`: the Lead takes the tree's `primaryMountId`, a child its
-delegation target; the Overview board reads it too). In a session with one
-mount on a branch, an agent that recorded none files there (`soleMountIdOf`),
-so older rows need no migration. New rows record it (`soleTurnMountIdOf` in
-`startRoutedRun`, `createAutoChild`). A read only agent counts.
+A run has one branch, written when it starts. `agents.branch` and
+`agents.project_id` (m249) are copied from the mount at insert, with `mount_id`
+(`insertAgent`, and the first turn of a step through `recordAgentStatus`, which
+never overwrites them). `startRoutedRun` takes the mount the Branch chip
+names (`startRunMountIdOf`), `spawnAgent` falls back to the only writable mount
+of the session, `createSession` names the project's mount, and a Lead's tree
+takes `primaryMountId` from the Lead's own mount (`primaryMountIdOf`).
+`prepareTurn` aims every agent at its own mount, not the active one.
 
-A detached mount or a removed worktree moves its branch to
-`SessionRun.goneBranches`, so the run keeps its group.
+`workBranchesOf` (`features/session`) reads the head agent of a row: the
+branch it recorded, found again through its project and branch name on the
+session's mounts, so a mount that switched branch or left the session does not
+move the run. Only the head counts, so a Lead whose child works on another
+branch still sits on one. A row whose head recorded no branch falls back to
+its agents' mounts (`Agent.mountId`), the mount a step inherits from the step
+before (`inheritedMountIdOf`, shared with `selectRunStepMountId`) and the Auto
+tree (`placedAgentsOf`: the Lead takes the tree's `primaryMountId`, a child its
+delegation target; the Overview board reads it too). Rows from before m249 that
+named no mount stay under **No branch**: nothing guesses a branch from the only
+mount. A read only agent counts.
+
+A detached mount, a removed worktree or a branch the mount left moves the
+branch to `SessionRun.goneBranches` (its mount id is `gone:<project>:<branch>`
+when no mount holds the name), so the run keeps its group.
 `SessionRun.branches` carries the attached result, which the row chips read.
 The groups, the count behind the switch and the **Also on** chip read both
 lists (`runBranchMembershipOf`), so a removed branch keeps its group even when
@@ -83,23 +96,31 @@ request series (`store/slices/pr-series`), and **No branch**.
 
 ### The Branch page Runs tab
 
-The Branch page draws the same group on its **Runs** tab (`RunsByBranch`).
-Archived runs fold apart and come last (`branchGroupRunsOf`), and the tab
-counts what the group header counts (`branchGroupShownCountOf`).
+The Branch page draws the runs of the same group as one flat list on its **Runs**
+tab (`BranchWorkRuns`, see [branch-work.md](../navigation/branch-work.md#work)),
+and the tab counts what the group header counts (`branchGroupShownCountOf`).
+Its rows are the session page's rows without the cost, model, origin, progress and
+chip columns (`BranchWorkRunRow`). Finished and archived runs fold apart
+(`branchGroupRunsOf`, the one split behind the fold labels, `counts.finished`
+and the shown count), so an archived run is still listed there and can be
+restored.
 
-- **All runs** lands on Runs with that group open, or reveals its runs under By
-  state (`openBranchWork`, which never calls `setGroupBy`). `useRunsFolds`
-  unfolds what hides the row before it scrolls and focuses it.
+- A run that waits shows its reason as the row's verb (`branchRunNeedOf`):
+  **Answer** for an open question of that run (the asker or one of its agents),
+  whose text is a second line under the title, else the run's own verb
+  (**Continue** or **Start**), else **Review**.
+- The list draws from the runs alone, with no wait on questions or artifacts.
+- The tab loads the open questions when the store has none.
 - Back returns to the tab and the row you left (`Focus.runGroup` on the history
-  entry). **Open branch** on a group lands on that tab (`openBranchWorkTab`).
+  entry, also for a question opened with **Answer**). **Open branch** on a group
+  lands on that tab (`openBranchWorkTab`).
 
 ### Questions and artifacts by branch
 
 Questions and Artifacts group by the same function (`branchKeyedGroupsOf` in
-`branchGroupsOf.ts`), switch (`useGroupBy`, `GroupBySwitch`) and address
-(`Focus.runGroup`, read by `useGroupArrival`). Under By state the Artifacts
-list reads that address too and focuses the first artifact of the branch,
-leaving the switch alone.
+`branchGroupsOf.ts`) and switch (`useGroupBy`, `GroupBySwitch`). Nothing opens
+them on a given branch group any more; the Runs tab of the Branch page is the
+way in from a branch.
 
 - A question finds its branches through its asker and the asker's
   descendants, else its run (`questionBranchesOf`). `questionBranchGroupsOf`
@@ -112,12 +133,7 @@ leaving the switch alone.
 - A replicated row has one key per group (`artifactBranchRowKeyOf`,
   `questionBranchRowKeyOf`). The open question is marked only in its first
   group.
-- The Runs tab draws the question and artifact groups of the branch the same
-  way. Its **All questions** and **All artifacts** go through
-  `openBranchWork`, and Back from Questions or Artifacts returns to Work
-  (`parentPlace`).
-- The artifacts section of the Runs tab is registered by the artifacts feature
-  (`branchWorkArtifactsRegistration`), so no cross feature import grows.
+- The Runs tab of the Branch page draws no question or artifact group.
 
 ## Starting a run
 

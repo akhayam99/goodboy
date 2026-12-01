@@ -28,7 +28,7 @@ export const StudioFrame = ({ target, main, columnPlace }: StudioFrameProps) => 
   return (
     <ToastProvider>
       <AppShell
-        topBar={<AppTopBar onOpenSpend={noop} onOpenScript={noop} />}
+        topBar={<AppTopBar onOpenScript={noop} />}
         leftRail={
           <ShellLeft
             arrangement={arrangement}

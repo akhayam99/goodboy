@@ -9,13 +9,8 @@ const SRC = join(__dirname, '..', '..', '..');
 const CONTROL_SOURCES: ReadonlyArray<string> = [
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
   'app/components/AppTopBar/CommandCenter.tsx',
-  'app/components/AppTopBar/SpendButton.tsx',
-  'app/components/AppTopBar/NowChip/index.tsx',
-  'app/components/AppTopBar/LimitsStrip/LimitsChip.tsx',
-  'app/components/AppTopBar/LimitsStrip/LimitsOverflowPopover.tsx',
-  'app/components/AppTopBar/LimitsStrip/LimitsProvidersMenu.tsx',
+  'app/components/AppTopBar/NowChip/NowPill.tsx',
   'features/notifications/components/NotificationCenter/BellButton.tsx',
-  'features/companion/components/IphoneEntry/index.tsx',
 ];
 
 const BAR_SIZES = /(?<![\w-])(?:h|size)-(?:5|6|8|9)(?![\w.-])/;

@@ -55,10 +55,14 @@ describe('the u27 start page scenes', () => {
     expect(Object.keys(U27_START_PAGE_SCENES)).toHaveLength(8);
   });
 
-  it('opens on the Plan row with the Lead picked, and says what the Lead does', async () => {
+  it('says the Lead plans it in one line, and opens the Plan row with the Lead picked on Change', async () => {
     mount({ id: 'u27-start-page-after-choice' });
 
-    const kinds = await screen.findByRole('tablist', { name: 'Plan' }, WAIT);
+    const group = await screen.findByRole('group', { name: 'Run settings' }, WAIT);
+    expect(group.textContent).toContain('Lead plans it');
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    startSettingsRowOf({ group });
+    const kinds = screen.getByRole('tablist', { name: 'Plan' });
     expect(
       within(kinds)
         .getAllByRole('tab')
@@ -68,7 +72,6 @@ describe('the u27 start page scenes', () => {
       within(kinds).getByRole('tab', { name });
     }
     expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toContain('Auto');
-    screen.getByText('The Lead writes a plan first, then starts the agents it needs.');
   });
 
   it('gives the agent a role, Edits and no limit, and its model on the Where it runs line', async () => {
@@ -78,7 +81,7 @@ describe('the u27 start page scenes', () => {
       group: await screen.findByRole('group', { name: 'Run settings' }, WAIT),
     });
     expect(screen.getByRole('combobox', { name: 'Role' }).textContent).toContain('Scout');
-    expect(row.queryByRole('button', { name: /^Change the .* model/ })).toBeNull();
+    expect(row.getAllByRole('button', { name: /^Change the .* model/ })).toHaveLength(1);
     const goal = screen.getByRole('textbox', { name: START_KIND_COPY.goal });
     const box = goal.closest<HTMLElement>('[data-prompt-field]');
     expect(
@@ -95,6 +98,7 @@ describe('the u27 start page scenes', () => {
   it('shows the workflow with its steps, Keep its steps as written, and the task attached', async () => {
     mount({ id: 'u27-start-page-after-preset-form' });
 
+    startSettingsRowOf({ group: await screen.findByRole('group', { name: 'Run settings' }, WAIT) });
     const preset = await screen.findByRole('combobox', { name: 'Workflow' }, WAIT);
     expect(preset.textContent).toContain('Fix a layout');
     expect(
@@ -114,6 +118,7 @@ describe('the u27 start page scenes', () => {
   it('keeps Lead as the unpicked state of the same form', async () => {
     mount({ id: 'u27-start-page-after-auto-picks' });
 
+    startSettingsRowOf({ group: await screen.findByRole('group', { name: 'Run settings' }, WAIT) });
     const kinds = await screen.findByRole('tablist', { name: 'Plan' }, WAIT);
     const lead = within(kinds).getByRole('tab', { name: 'The Lead plans it' });
     expect(lead.getAttribute('aria-selected')).toBe('true');

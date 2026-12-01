@@ -9,10 +9,10 @@ describe('screenLabel', () => {
     ['board', 'Board'],
     ['new', 'New session'],
     [`s/${SESSION_ID}`, 'Session'],
-    [`s/${SESSION_ID}/review`, 'Session › Comments'],
-    [`s/${SESSION_ID}/review/t/thread-9`, 'Session › Comments'],
+    [`s/${SESSION_ID}/review`, 'Session › Review'],
+    [`s/${SESSION_ID}/review/t/thread-9`, 'Session › Review'],
     [`s/${SESSION_ID}/branch/pr`, 'Session › Branch › Conversation'],
-    [`s/${SESSION_ID}/branch/comments`, 'Session › Branch › Comments'],
+    [`s/${SESSION_ID}/branch/comments`, 'Session › Branch › Review'],
     [
       `s/${SESSION_ID}/branch/files:/Users/rowan/harborline@commit:fc2f0899#src/App.tsx`,
       'Session › Branch › Changes',

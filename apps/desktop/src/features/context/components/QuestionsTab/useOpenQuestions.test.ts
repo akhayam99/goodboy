@@ -9,7 +9,7 @@ const qid = 'q1' as OpenQuestionId;
 const other = 'q2' as OpenQuestionId;
 
 beforeEach(() => {
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
 });
 
 describe('useOpenQuestions.toggleSuggestion', () => {

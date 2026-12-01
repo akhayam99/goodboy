@@ -89,7 +89,7 @@ const groupsOf = ({
   sessionMounts = [DUP, RETRY],
 }: GroupsParams) =>
   questionBranchGroupsOf({
-    model: buildQuestionsLens({ open, answered, agents: AGENTS, staged: [], dismissed: null }),
+    model: buildQuestionsLens({ open, answered, agents: AGENTS, staged: [] }),
     agents: AGENTS,
     sessionMounts,
     projects: PROJECTS,

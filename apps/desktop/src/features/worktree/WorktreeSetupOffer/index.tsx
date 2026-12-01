@@ -6,7 +6,7 @@ import {
   type ErrorRecovery,
 } from '../../../store/slices/notifications/errorRecovery';
 import { useEffect, useState } from 'react';
-import type { MountId, SessionId } from '@goodboy/types';
+import type { Agent, MountId, SessionId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { pluralize } from '../../../shared/utils/pluralize';
@@ -29,6 +29,8 @@ type Props = {
 export type SetupOfferLayout = 'card' | 'row';
 
 const ROW_CLASS = 'py-2';
+
+const NO_AGENTS: ReadonlyArray<Agent> = [];
 
 type SaveParams = {
   readonly next: SetupOffer;
@@ -75,6 +77,11 @@ export const WorktreeSetupOffer = ({
   const scriptId = `setup:${mountId}`;
   const raw = useAppStore((state) => state.settings[key]);
   const record = useAppStore((state) => state.scriptRuns[sessionId]?.[scriptId]);
+  const hasAgentWorked = useAppStore((state) =>
+    (state.sessionPhaseRuns[sessionId] ?? NO_AGENTS).some(
+      (agent) => agent.mountId === mountId && agent.startedAt != null,
+    ),
+  );
   const loadSetting = useAppStore((state) => state.loadSetting);
   const saveSetting = useAppStore((state) => state.saveSetting);
   const runDiscoveredScript = useAppStore((state) => state.runDiscoveredScript);
@@ -92,6 +99,22 @@ export const WorktreeSetupOffer = ({
       }),
     );
   }, [key, loadSetting, reportError, sessionId]);
+
+  useEffect(() => {
+    const stored = setupOfferOf({ raw });
+    if (!hasAgentWorked || stored === null || stored.state !== 'offered') {
+      return;
+    }
+    saveSetting(key, setupOfferValueOf({ offer: { ...stored, state: 'done' } })).catch(
+      (error: unknown) =>
+        reportError({
+          recovery: NOTHING_CHANGED,
+          title: "Couldn't save the setup offer",
+          error,
+          sessionId,
+        }),
+    );
+  }, [hasAgentWorked, key, raw, reportError, saveSetting, sessionId]);
 
   if (offer === null || offer.state === 'dismissed') {
     return null;
@@ -177,6 +200,9 @@ export const WorktreeSetupOffer = ({
         }
       />
     );
+  }
+  if (hasAgentWorked) {
+    return null;
   }
   const carried = carriedLine({ offer });
   const proposed = command === null ? '' : `Setup proposed: ${command}.`;

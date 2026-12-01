@@ -53,7 +53,13 @@ callback takes it, so this never deadlocks.
 ## Profiles
 
 Each workspace has its own browser profile: cookies, local storage and every
-other site datum, so a sign-in never crosses workspaces. `browser_tab_open`
+other site datum, so a sign-in never crosses workspaces. The profile is also
+apart from the user's own browser: nothing is imported from Safari or Chrome, so
+a local app the user is signed in to there starts signed out here. When a page
+answers 401, 403 or `UNAUTHENTICATED`, the pane says so once per site and
+workspace (`BrowserSignInNotice`, Dismiss kept in
+`goodboy:browser-sign-in-notice:v1`) and offers Open in your browser.
+`browser_tab_open`
 takes the tab's `workspaceId` and refuses a blank one with
 `invalid-workspace`. A popup uses its opener's profile; a closed tab returns in
 the profile it left.

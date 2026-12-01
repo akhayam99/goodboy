@@ -2,11 +2,11 @@
 
 Goodboy runs the agents you already pay for. You sign in to each from the app, or paste its key, and keys stay in your system's password store. Copilot is billed in premium requests, so its turns show that count in place of a cost.
 
-Watch how much of each plan is left, keep work moving when a provider runs out, and see what it all costs. Goodboy shows limits in the top bar and spend in one place, so you decide where work goes before a limit stops it.
+Watch how much of each plan is left, keep work moving when a provider runs out, and see what it all costs. Goodboy shows the limit closest to its cap in the top bar and spend in Impact. Decide where work goes before a limit stops it.
 
 ### Usage limits chip
 
-See how much of your Claude and Codex plans is left before a run stops. Each provider gets a chip in the top bar with one bar, the tighter of the 5-hour window and the week, and its percent once it passes 70%. Hover it for the plan and reset time, or click it to open the providers menu. When the bar has no room for every chip, the rest sit behind a count such as **+2** with each hidden provider's mark beside it.
+See how much of your Claude and Codex plans is left before a run stops. The **Now** pill in the top bar shows the provider closest to its cap. One bar draws the tighter of the 5-hour window and the week, and its percent shows once it passes 70%. Click the pill to read every provider's usage with its reset time. A row opens that provider's page in **Accounts**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">
@@ -81,7 +81,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 ### Impact
 
-See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, and **Shipped**, **Flow**, **Spend** and **Agents** go deeper. The cost in the top bar opens **Spend**. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
+See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below; a tile jumps to the section it counts. The top bar does not show the cost: **Spend** is here. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
 
 **Agents** shows which roles did the work, on which models, at which effort and for what cost; open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 

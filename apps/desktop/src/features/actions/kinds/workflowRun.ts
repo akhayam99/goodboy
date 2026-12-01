@@ -303,9 +303,7 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
           });
           return;
         }
-        env
-          .getState()
-          .navigate({ to: sessionPlace({ sessionId: facts.sessionId, lens: 'questions' }) });
+        env.getState().navigate({ to: sessionPlace({ sessionId: facts.sessionId }) });
       },
     },
     {
@@ -458,7 +456,7 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
     },
     {
       id: 'workflowRun.autonomy',
-      label: NAMES.asksYou,
+      label: NAMES.stops,
       icon: SlidersHorizontal,
       group: 'act',
       when: ({ facts }) => isWorkflowRunLive({ facts }),

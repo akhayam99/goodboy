@@ -34,4 +34,22 @@ describe('QuestionWaitingPill', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
     expect(document.activeElement).toBe(screen.getByRole('article', { name: 'the card' }));
   });
+
+  it('focuses the Answer button when the question is a line with a link', () => {
+    render(
+      <>
+        <div data-oq-anchor="oq-1" data-open-question-link="oq-1">
+          <span>Use Postgres or SQLite?</span>
+          <button type="button">Answer</button>
+        </div>
+        <QuestionWaitingPill count={1} questionId={QUESTION_ID} />
+      </>,
+    );
+    const anchor = document.querySelector<HTMLElement>('[data-oq-anchor="oq-1"]')!;
+    const scrollIntoView = vi.fn();
+    anchor.scrollIntoView = scrollIntoView;
+    fireEvent.click(screen.getByRole('button', { name: '1 question waiting' }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Answer' }));
+  });
 });

@@ -11,7 +11,6 @@ export const FRAME_SCENES = [
   { scene: 'step-rows-runs', rail: FRAME_RAIL_QUERY },
   { scene: 'run-header-failed', rail: FRAME_RAIL_QUERY },
   { scene: 'agentlead', rail: FRAME_RAIL_QUERY },
-  { scene: 'frame-questions', rail: null },
   { scene: 'tasks-rail', rail: null, isBare: true },
   { scene: 'drawer-split-tasks', rail: FRAME_RAIL_QUERY },
   { scene: 'notifications', rail: null },
@@ -91,9 +90,7 @@ export const frameProbe = async () => {
       const overflow = axis === 'x' ? style.overflowX : style.overflowY;
       const isScroller = overflow === 'auto' || overflow === 'scroll';
       const isOverflowing =
-        axis === 'x'
-          ? node.scrollWidth > node.clientWidth
-          : node.scrollHeight > node.clientHeight;
+        axis === 'x' ? node.scrollWidth > node.clientWidth : node.scrollHeight > node.clientHeight;
       if (isScroller && isOverflowing) {
         return true;
       }

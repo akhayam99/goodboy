@@ -31,7 +31,6 @@ import type {
   AutoTreeId,
   IsoDateTime,
   MountId,
-  OpenQuestionId,
   ReportArtifact,
   SessionId,
   WorkspaceId,
@@ -60,7 +59,6 @@ const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 const REPORT = brandId<ArtifactId>({ value: 'artifact-report' });
 const AGENT = brandId<AgentId>({ value: 'agent-resolver' });
 const TERMINAL = brandedId<TerminalTabId>({ value: `${SESSION}::t1` });
-const QUESTION = brandedId<OpenQuestionId>({ value: 'question-retry-queue' });
 const AT = brandId<IsoDateTime>({ value: '2026-10-05T10:00:00.000Z' });
 
 const REPORT_ARTIFACT: ReportArtifact = {
@@ -116,18 +114,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
     },
   },
   {
-    kind: 'question',
-    region: 'Question',
-    seed: () => {
-      seedSession();
-      useAppStore.setState({
-        sessionOpenQuestions: { [SESSION]: [] },
-        sessionAnsweredQuestions: { [SESSION]: [] },
-      });
-    },
-    drawer: { kind: 'question', sessionId: SESSION, payload: { questionId: QUESTION } },
-  },
-  {
     kind: 'new',
     region: 'Write a report',
     seed: seedSession,
@@ -138,16 +124,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
     region: 'Transcript',
     seed: seedSession,
     drawer: { kind: 'transcript', sessionId: SESSION, payload: { agentId: AGENT } },
-  },
-  {
-    kind: 'pull-request',
-    region: 'Pull request',
-    seed: seedSession,
-    drawer: {
-      kind: 'pull-request',
-      sessionId: SESSION,
-      payload: { mountId: MOUNT_ID, tab: 'checks' },
-    },
   },
   {
     kind: 'explore-file',
@@ -340,7 +316,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'monitoring',
-    region: 'Monitoring',
+    region: 'Ports',
     seed: seedSession,
     drawer: { kind: 'monitoring', sessionId: null, payload: null },
   },

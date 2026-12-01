@@ -3,7 +3,7 @@ import type { ShortcutScope } from './shortcutScopes';
 export const SHORTCUT_SCOPE_LABEL: Readonly<Record<ShortcutScope, string>> = {
   list: 'In the Tasks and Notifications lists',
   selection: 'In a list with checkboxes',
-  review: 'On the Comments tab',
+  review: 'On the Review tab',
   commits: 'On the Commits tab',
   pullRequest: 'On the Pull request tab',
   diff: 'On the Changes tab',

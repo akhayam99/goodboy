@@ -24,7 +24,6 @@ const agent = ({ id }: AgentParams): LeadTreeItem => ({
   node: 'done',
   word: 'Done',
   isSettled: true,
-  spendUsd: 0.4,
   permissions: [],
 });
 

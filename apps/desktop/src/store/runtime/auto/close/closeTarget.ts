@@ -115,7 +115,6 @@ type ArtifactParams = {
   readonly ctx: AgentVerbContext;
   readonly command: AgentCommand;
   readonly artifactId: ArtifactId;
-  readonly as: AutoCloseAs;
   readonly reason: string;
 };
 
@@ -123,16 +122,9 @@ const closeArtifact = async ({
   ctx,
   command,
   artifactId,
-  as,
   reason,
 }: ArtifactParams): Promise<BridgeOutcome> => {
   const { grant } = command;
-  if (as !== 'discarded') {
-    return refuseOutcome({
-      code: 'spec_invalid',
-      message: `an artifact can only be discarded: send "as":"discarded" for ${artifactId}`,
-    });
-  }
   const registered = await getAutoArtifact({ db: ctx.db, artifactId });
   const live = await readAutoArtifactLiveState({ db: ctx.db, artifactId });
   if (registered === null || live === null || registered.treeId !== grant.treeId) {
@@ -163,7 +155,7 @@ const closeArtifact = async ({
       isOk: true,
       data: {
         asked: artifactId,
-        next: 'The user approves plans, so Goodboy asked them to drop it. It stays until they do.',
+        next: 'The user approves plans, so they were asked to drop it. It stays until they do.',
       },
     };
   }
@@ -219,7 +211,7 @@ export const closeTarget = async ({ ctx, command }: CloseTargetParams): Promise<
   }
   const artifactId = brandId<ArtifactId>({ value: target });
   if ((await getAutoArtifact({ db: ctx.db, artifactId })) !== null) {
-    return closeArtifact({ ctx, command, artifactId, as, reason });
+    return closeArtifact({ ctx, command, artifactId, reason });
   }
   return refuseOutcome({
     code: 'delegation_unknown',

@@ -23,47 +23,50 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the seven places, no tool, no Monitoring and no Work door', () => {
+  it('lists the eight places in rail order, no tool, no Ports and no Work door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
       'Home',
       'Board',
       'Tasks',
-      'Workflows',
       'Chat',
       'Calendar',
-      'Connections',
+      'Workflows',
       'Impact',
+      'Accounts',
     ]);
   });
 
-  it('marks Impact as the one quiet reference door, last', () => {
-    expect(
-      COLUMN_DOORS.filter((entry) => entry.isReference === true).map((entry) => entry.id),
-    ).toEqual(['impact']);
-    expect(COLUMN_DOORS.at(-1)?.id).toBe('impact');
-  });
-
-  it('gives Connections the short rail word Connect and keeps every other word the label', () => {
-    expect(COLUMN_DOORS.map((entry) => entry.word ?? entry.label)).toEqual([
-      'Home',
-      'Board',
-      'Tasks',
-      'Workflows',
-      'Chat',
-      'Calendar',
-      'Connect',
-      'Impact',
+  it('puts every day first, then reference, then set up', () => {
+    expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
+      'daily',
+      'daily',
+      'daily',
+      'daily',
+      'daily',
+      'reference',
+      'reference',
+      'setup',
     ]);
   });
 
-  it('puts Calendar between Chat and Connections with its own glyph and no mark', () => {
+  it('gives every door a non-empty meaning of fewer than twelve words', () => {
+    COLUMN_DOORS.forEach((entry) => {
+      expect(entry.meaning.length).toBeGreaterThan(0);
+      expect(entry.meaning.split(/\s+/).length).toBeLessThan(12);
+    });
+  });
+
+  it('draws the full name on every door, with no short rail word', () => {
+    expect(COLUMN_DOORS.every((entry) => !('word' in entry))).toBe(true);
+  });
+
+  it('puts Calendar after Chat with its own glyph, in the daily group', () => {
     const ids = COLUMN_DOORS.map((entry) => entry.id);
     const door = COLUMN_DOORS.find((entry) => entry.id === 'calendar');
 
     expect(ids.indexOf('calendar')).toBe(ids.indexOf('chat') + 1);
-    expect(ids.indexOf('connections')).toBe(ids.indexOf('calendar') + 1);
     expect(door?.icon).toBe(CONCEPT_ICONS.calendar);
-    expect(door?.isReference).toBeUndefined();
+    expect(door?.group).toBe('daily');
   });
 
   it('opens the Calendar door through its own action', () => {
@@ -88,13 +91,25 @@ describe('the column doors', () => {
     expect(actions.openConnections).not.toHaveBeenCalled();
   });
 
-  it('draws Connections at full weight with the plug glyph, right after Calendar', () => {
-    const ids = COLUMN_DOORS.map((entry) => entry.id);
+  it('draws Accounts at full weight with the plug glyph, last of the doors, in set up', () => {
     const door = COLUMN_DOORS.find((entry) => entry.id === 'connections');
 
-    expect(ids.indexOf('connections')).toBe(ids.indexOf('calendar') + 1);
+    expect(COLUMN_DOORS.at(-1)?.id).toBe('connections');
     expect(door?.icon).toBe(CONCEPT_ICONS.connections);
-    expect(door?.isReference).toBeUndefined();
-    expect(door?.shortcutId).toBeUndefined();
+    expect(door?.group).toBe('setup');
+    expect(door?.shortcutId).toBe('place.8');
+  });
+
+  it('gives each door the place chord of its position in the rail', () => {
+    expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
+      'place.1',
+      'place.2',
+      'place.3',
+      'place.4',
+      'place.5',
+      'place.6',
+      'place.7',
+      'place.8',
+    ]);
   });
 });

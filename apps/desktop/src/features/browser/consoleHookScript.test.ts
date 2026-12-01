@@ -957,6 +957,29 @@ describe('the page runtime', () => {
     ]);
   });
 
+  it('records the refusal of a command the page itself called', () => {
+    const tab = page();
+    const declined = vi.fn();
+
+    tab.fire({
+      type: 'unhandledrejection',
+      event: { reason: 'Command read_token not allowed by ACL', preventDefault: declined },
+    });
+    tab.fire({
+      type: 'unhandledrejection',
+      event: {
+        reason: 'harborline.read_token not allowed on window "browse-0f1e"',
+        preventDefault: declined,
+      },
+    });
+
+    expect(declined).not.toHaveBeenCalled();
+    expect(tab.entries().map((entry) => entry.text)).toEqual([
+      'Unhandled rejection: Command read_token not allowed by ACL',
+      'Unhandled rejection: harborline.read_token not allowed on window "browse-0f1e"',
+    ]);
+  });
+
   it('does not record a log written while it describes another one', () => {
     const tab = page();
     const noisy = {

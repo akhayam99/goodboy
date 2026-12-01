@@ -396,37 +396,36 @@ stay until the phone ships the start form.
   minute) and always when it closes. A time of an earlier day reads "yesterday,
   18:20", then a weekday, then a date. Removed is the phone's word for a phone the
   Mac forgot; the Mac simply no longer lists it. One function owns each word
-  (`linkWordOf`, `phoneStateTextOf`, `phoneSyncTextOf`): the bar name, its
-  tooltip, the panel and the page rows say the same thing.
+  (`linkWordOf`, `phoneStateTextOf`, `phoneSyncTextOf`): the Now row and the
+  page rows say the same thing.
 - **One read of the link.** `store/slices/companion-link/` holds the status and
-  the phones that `bridge_status` and `bridge_phones` return; the page and the bar
-  read it, and one poll (3 seconds, `retainCompanionLinkPoll`) fills it while any
+  the phones that `bridge_status` and `bridge_phones` return; the page and the Now
+  pill read it, and one poll (3 seconds, `retainCompanionLinkPoll`) fills it while any
   of them needs it. A late answer for an older read is dropped. A read that fails
   keeps the last good state: after two misses the page says it could not refresh;
-  the bar keeps its dot. Before any good read the page shows only that it could not
+  the Now row keeps its word. Before any good read the page shows only that it could not
   read the link, never the before-a-phone moment.
-- **Top bar.** A phone glyph sits just before the bell, with a 6px status dot
-  beside it (never on top): green Live, yellow Offline, red when pairing is broken
-  (a fault) for a paired phone, no dot when no phone is paired, a fault included.
-  The glyph is a 28 by 28 square without a dot and takes the bell's shape with
-  one. With no phone a click opens the iPhone page; with one it opens a compact
-  panel: the phone's name (or "Pairing is not available" in a fault), State with
-  its dot and since when, Last sync, Rights, and a pinned row Open iPhone
-  settings. With several phones the panel shows the live one, else the one seen
-  last. Only the main window shows the icon and reads the Mac. It reads the phone
-  list once, and starts the 3 second poll only while a phone is paired or the
-  iPhone page is open, so someone who never paired never has the Keychain asked
-  about pairing from the bar. The first read (`bridge_phones` and the cheap
+- **Now pill.** The iPhone sits in the Now popover, under This Mac, as one row:
+  a phone glyph, "iPhone", a status dot and the state word. The dot is green
+  Live, yellow Offline, red when pairing is broken (a fault) for a paired phone,
+  and absent when no phone is paired, a fault included. The word is Live,
+  "Offline" with the time since the phone was seen, the short fault name
+  (`faultStateOf`) or Not paired. A click closes the popover and opens the iPhone
+  page. Only the main window shows the row and reads the Mac. `useCompanionLink`
+  runs from the Now pill, so it reads the phone list once whether or not the
+  popover is open, and starts the 3 second poll only while a phone is paired or
+  the iPhone page is open, so someone who never paired never has the Keychain
+  asked about pairing from the bar. The first read (`bridge_phones` and the cheap
   `bridge_link_hint`, which never asks the Keychain) is retried every 5 seconds
   until it answers. When the keys cannot be read, the identity holds no phones;
   the hint and `bridge_status` carry `priorPhoneCount`, the phones the file held,
   so a person who had phones keeps the poll and a red dot and sees the recovery,
-  while a person who never paired still gets no dot. The offline age in the
-  tooltip keeps counting while a phone is paired. While pairing is broken the page rows say "Can't
-  connect" and the Listener line says the Mac is not listening, in step with the
-  bar. The switch Show iPhone in the top bar, under Top bar on the page, hides the
-  icon in every window: the choice is kept in local storage, which windows share,
-  and each window follows a change through the `storage` event.
+  while a person who never paired still gets no dot. The offline age keeps
+  counting while a phone is paired. While pairing is broken the page rows say
+  "Can't connect" and the Listener line says the Mac is not listening, in step
+  with the row. The switch Show iPhone in the top bar, under Top bar on the page,
+  hides the row in every window: the choice is kept in local storage, which
+  windows share, and each window follows a change through the `storage` event.
 
 ## What the phone sees
 

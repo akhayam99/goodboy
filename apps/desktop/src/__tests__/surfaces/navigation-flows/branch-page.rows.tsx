@@ -77,7 +77,7 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
     open: async (ctx) => {
       seedReviewComment(ctx);
       await settle();
-      await openWorktreeEntry(/^Comments/);
+      await openWorktreeEntry(/^Review/);
     },
     lands: branchTab('comments'),
   },
@@ -90,7 +90,7 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
   {
     name: 'door: Comments lands on the Branch Comments tab',
     covers: ['navigate', 'sidebar:comments-door'],
-    open: () => openPalette(/^Open comments/),
+    open: () => openPalette(/^Open review/),
     lands: both(branchTab('comments'), branchPageReady),
   },
   {
@@ -101,7 +101,7 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
       const depth = stackDepth();
       await click(await findSection(/^Commits/));
       await click(await findSection(/^Checks/));
-      await click(await findSection(/^Comments/));
+      await click(await findSection(/^Review/));
       expect(stackDepth()).toBe(depth);
       await clickBackArrow();
     },

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { joinDeliveryParts } from '@goodboy/core/auto';
 import { getAutoTree, listAutoOutbox } from '@goodboy/db';
 import { deliverNext } from './deliver';
 import { settleAutoTurn } from './settleAutoTurn';
@@ -29,8 +28,8 @@ const addResultsRow = ({ state, id, batchId }: ResultsRowParams) =>
     payload: { kind: 'results', batchId, results: [] },
   });
 
-describe('the parts a delivery hands to the Lead turn', () => {
-  it('join into its text, and a stored text sent again comes with no parts', async () => {
+describe('the text a delivery hands to the Lead turn', () => {
+  it('is the same when a stored text is sent again', async () => {
     const state = await makeDeliveryWorld();
     await addUserRow({ world: state.world, id: 'outbox-user-1', text: 'hello' });
     state.ports.setAutoTurnOutcome({ kind: 'refused', message: 'offline' });
@@ -41,9 +40,40 @@ describe('the parts a delivery hands to the Lead turn', () => {
     await deliver(state);
 
     const [first, again] = state.ports.autoTurns;
-    expect(joinDeliveryParts({ parts: first?.parts ?? [] })).toBe(first?.text);
+    expect(first?.text).toContain('hello');
     expect(again?.text).toBe(first?.text);
-    expect(again?.parts).toBeUndefined();
+  });
+
+  it('carries the last three exchanges, and not the message of this delivery twice', async () => {
+    const state = await makeDeliveryWorld();
+    for (const [index, text] of ['one', 'two', 'three', 'four'].entries()) {
+      await addUserRow({
+        world: state.world,
+        id: `outbox-user-${index}`,
+        text: `question ${text}`,
+        atMs: 1_000 + index,
+      });
+      await state.world.db.execute(
+        `UPDATE auto_outbox SET state = 'accepted', accepted_run_id = ? WHERE id = ?`,
+        [`run-${index}`, `outbox-user-${index}`],
+      );
+    }
+    await addUserRow({
+      world: state.world,
+      id: 'outbox-user-9',
+      text: 'question now',
+      atMs: 2_000,
+    });
+
+    await deliver(state);
+
+    const text = state.ports.autoTurns[0]?.text ?? '';
+    expect(text).toContain('EARLIER IN THIS CONVERSATION, OLDEST FIRST');
+    expect(text).not.toContain('question one');
+    expect(text).toContain('question two');
+    expect(text).toContain('question three');
+    expect(text).toContain('question four');
+    expect(text.split('question now')).toHaveLength(2);
   });
 });
 

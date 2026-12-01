@@ -36,7 +36,6 @@ const api = mount({
   parallelIndex: 2,
 });
 const mounts = [web, nested, api];
-const NONE = new Map<MountId, string>();
 
 describe('touchedMountIds', () => {
   it('maps relative and absolute edited paths to the worktree that holds them', () => {
@@ -45,9 +44,6 @@ describe('touchedMountIds', () => {
         mounts,
         workingDir: web.worktreePath,
         editedPaths: ['src/cart.ts', '/repo/acme-api/routes/promo.ts'],
-        before: NONE,
-        after: NONE,
-        isShared: false,
       }),
     ).toEqual([web.mountId, api.mountId]);
   });
@@ -58,9 +54,6 @@ describe('touchedMountIds', () => {
         mounts,
         workingDir: web.worktreePath,
         editedPaths: ['./.goodboy/worktrees/second/src/a.ts'],
-        before: NONE,
-        after: NONE,
-        isShared: false,
       }),
     ).toEqual([nested.mountId]);
   });
@@ -71,56 +64,22 @@ describe('touchedMountIds', () => {
         mounts,
         workingDir: web.worktreePath,
         editedPaths: ['../acme-api/index.ts', '/tmp/scratch.txt', '../acme-api-old/x.ts'],
-        before: NONE,
-        after: NONE,
-        isShared: false,
       }),
     ).toEqual([api.mountId]);
   });
 
-  it('counts a worktree whose change set moved during the turn', () => {
-    expect(
-      touchedMountIds({
-        mounts,
-        workingDir: web.worktreePath,
-        editedPaths: [],
-        before: new Map([
-          [web.mountId, '1\t0\ta.ts'],
-          [api.mountId, ''],
-        ]),
-        after: new Map([
-          [web.mountId, '1\t0\ta.ts'],
-          [api.mountId, '4\t1\tpromo.ts'],
-        ]),
-        isShared: false,
-      }),
-    ).toEqual([api.mountId]);
-  });
-
-  it('trusts only reported edits while another agent of the session was running', () => {
+  it('does not attribute an outside change during the turn', () => {
     expect(
       touchedMountIds({
         mounts,
         workingDir: web.worktreePath,
         editedPaths: ['src/cart.ts'],
-        before: new Map([[api.mountId, '']]),
-        after: new Map([[api.mountId, '4\t1\tpromo.ts']]),
-        isShared: true,
       }),
     ).toEqual([web.mountId]);
   });
 
-  it('skips a worktree it could not read at one of the two ends', () => {
-    expect(
-      touchedMountIds({
-        mounts,
-        workingDir: web.worktreePath,
-        editedPaths: [],
-        before: new Map([[api.mountId, '']]),
-        after: NONE,
-        isShared: false,
-      }),
-    ).toEqual([]);
+  it('attributes nothing when the turn reported no edit', () => {
+    expect(touchedMountIds({ mounts, workingDir: web.worktreePath, editedPaths: [] })).toEqual([]);
   });
 
   it('reads Windows paths with backslashes', () => {
@@ -129,9 +88,6 @@ describe('touchedMountIds', () => {
         mounts: [mount({ worktreePath: 'C:\\repo\\acme-web' })],
         workingDir: 'C:\\repo\\acme-web',
         editedPaths: ['src\\cart.ts'],
-        before: NONE,
-        after: NONE,
-        isShared: false,
       }),
     ).toEqual([web.mountId]);
   });

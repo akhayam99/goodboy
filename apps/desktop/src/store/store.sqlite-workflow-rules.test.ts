@@ -461,12 +461,31 @@ describe('store on sqlite: the limit a run starts with', () => {
     expect(stored?.spendLimitUsd).toBe(shown);
   });
 
-  it('reads no Run defaults limit for a workspace without rules or with an unusable one', () => {
+  it('gives a new run $5 when the workspace never set a limit', () => {
     useAppStore.setState({ workspaceOverrides: {} });
+    expect(runDefaultLimitOf({ state: useAppStore.getState(), workspaceId: WORKSPACE_ID })).toBe(5);
+
+    useAppStore.setState({
+      workspaceOverrides: { [WORKSPACE_ID]: { ...EMPTY_OVERRIDES } },
+    });
+    expect(runDefaultLimitOf({ state: useAppStore.getState(), workspaceId: WORKSPACE_ID })).toBe(5);
+  });
+
+  it('keeps No limit when the workspace saved rules without an amount', () => {
+    useAppStore.setState({
+      workspaceOverrides: {
+        [WORKSPACE_ID]: {
+          ...EMPTY_OVERRIDES,
+          workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: null },
+        },
+      },
+    });
     expect(
       runDefaultLimitOf({ state: useAppStore.getState(), workspaceId: WORKSPACE_ID }),
     ).toBeNull();
+  });
 
+  it('reads no Run defaults limit for an unusable amount', () => {
     useAppStore.setState({
       workspaceOverrides: {
         [WORKSPACE_ID]: {

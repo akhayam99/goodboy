@@ -15,7 +15,7 @@ export const ConnectionsStudio = ({ currentWorkspace, focus = null, onClose }: P
   <StudioShell
     icon={CONCEPT_ICONS.connections}
     tone={CONCEPT_TONE.connections}
-    title={NAMES.connections}
+    title={NAMES.accounts}
     onClose={onClose}
   >
     {() => <ConnectionsFocusView currentWorkspace={currentWorkspace} focus={focus} />}

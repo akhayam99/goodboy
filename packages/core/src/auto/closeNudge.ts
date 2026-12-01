@@ -5,7 +5,7 @@ import { NO_CLOSING_REASON, type ProcessExit } from './result';
 import { AUTO_ROLE_ARTIFACT, type AutoDelegationRole } from './roles';
 
 const REMINDER =
-  'Your last turn ended without the closing block, so Goodboy cannot tell whether the work is done. This is the only reminder. Do not start new work. If something you started is still running, wait for it or say it did not finish.';
+  'Your last turn ended without the closing block, so nobody can tell whether the work is done. This is the only reminder. Do not start new work. If something you started is still running, wait for it or say it did not finish.';
 
 const LOST_SESSION =
   'Your session was not kept, so here is what you were given and where you stopped.';
@@ -32,7 +32,7 @@ type RoleParams = {
 const owedOutputOf = ({ role }: RoleParams): ReadonlyArray<string> =>
   AUTO_ROLE_ARTIFACT[role] === null && role !== 'scribe'
     ? []
-    : [`**Expected output** Goodboy reads it from this reply only. ${AUTO_DEFAULT_EXPECTED[role]}`];
+    : [`**Expected output** Only this reply is read. ${AUTO_DEFAULT_EXPECTED[role]}`];
 
 export type CloseNudgeAnswered = Readonly<{
   question: string;

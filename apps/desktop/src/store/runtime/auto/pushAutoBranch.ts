@@ -10,7 +10,7 @@ type PushAutoBranchParams = {
   readonly params: PushBranchParams;
 };
 
-const NO_BRANCH = 'This mount has no branch Goodboy can push from.';
+const NO_BRANCH = 'This mount has no branch to push from.';
 const NO_CHECKED_SHA = 'The checked commit is unknown, so nothing was force pushed.';
 
 export const pushAutoBranch = async ({

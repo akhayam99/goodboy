@@ -87,7 +87,7 @@ describe('answering the question of a child', () => {
     const turns = world.state.ports.childTurns;
     expect(turns).toHaveLength(2);
     expect(turns[1]?.childAgentId).toBe(turns[0]?.childAgentId);
-    expect(turns[1]?.text).toContain('Auto answered the question you asked.');
+    expect(turns[1]?.text).toContain('The Lead answered the question you asked.');
     expect(turns[1]?.text).toContain('Which export format?');
     expect(turns[1]?.text).toContain('Use json lines.');
     expect(turns[1]?.mountTarget).toEqual(turns[0]?.mountTarget);

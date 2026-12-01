@@ -22,6 +22,7 @@ export type AdmissionChild = Readonly<{
   reviseOf: AdmissionArtifactRef | null;
   inputArtifacts: ReadonlyArray<AdmissionArtifactRef>;
   substep?: AdmissionSubstep | null;
+  isRetry?: boolean;
 }>;
 
 export type AdmissionLiveArtifact = Readonly<{
@@ -49,6 +50,7 @@ export type AdmissionSnapshot = Readonly<{
   isPlanApprovalRequired: boolean;
   permissions: AdmissionPermissions;
   parents?: ReadonlyArray<AdmissionParentFacts>;
+  approvedPlans?: ReadonlyArray<AdmissionArtifactRef>;
   guide?: GuideRecord | null;
 }>;
 
@@ -56,6 +58,7 @@ export type AdmissionChildRefusal = Readonly<{
   slot: number;
   code: AutoRefusalCode;
   latestRevision: number | null;
+  message?: string;
 }>;
 
 export type AdmissionVerdict =

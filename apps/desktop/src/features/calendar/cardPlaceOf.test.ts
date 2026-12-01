@@ -100,6 +100,111 @@ describe('cardPlaceOf', () => {
     expect(place).toMatchObject({ left: 12, top: 288, width: 456, isPinned: true });
   });
 
+  it('slides a side card up so it ends inside the bottom of the visible area', () => {
+    const place = cardPlaceOf({
+      anchor: anchorAt({ left: 100, top: 560 }),
+      bounds: BOUNDS,
+      cardHeight: 300,
+    });
+
+    expect(place.left).toBe(228);
+    expect(place.top).toBe(BOUNDS.height - CARD_INSET_PX - 300);
+  });
+
+  it('opens above a bottom meeting when neither side has room', () => {
+    const bounds: CardSize = { width: 600, height: 700 };
+    const place = cardPlaceOf({
+      anchor: { left: 20, top: 640, width: 560, height: 40 },
+      bounds,
+      cardHeight: 300,
+    });
+
+    expect(place.top).toBe(640 - 8 - 300);
+    expect(place.top + 300).toBeLessThanOrEqual(bounds.height - CARD_INSET_PX);
+  });
+
+  it('keeps a card at the top of the visible area below its inset', () => {
+    const place = cardPlaceOf({
+      anchor: anchorAt({ left: 100, top: 0 }),
+      bounds: BOUNDS,
+      cardHeight: 300,
+    });
+
+    expect(place.top).toBe(CARD_INSET_PX);
+  });
+
+  it('clamps a card taller than the space with a max height for its own scroll', () => {
+    const bounds: CardSize = { width: 600, height: 500 };
+    const place = cardPlaceOf({
+      anchor: { left: 20, top: 440, width: 560, height: 40 },
+      bounds,
+      cardHeight: 900,
+    });
+
+    expect(place.maxHeight).toBe(476);
+    expect(place.top).toBe(CARD_INSET_PX);
+  });
+
+  it('places inside a visible rectangle that starts below and right of the origin', () => {
+    const origin = { left: 40, top: 80 };
+    const bounds: CardSize = { width: 800, height: 400 };
+    const place = cardPlaceOf({
+      anchor: anchorAt({ left: 140, top: 500 }),
+      bounds,
+      cardHeight: 300,
+      origin,
+    });
+
+    expect(place.left).toBeGreaterThanOrEqual(origin.left + CARD_INSET_PX);
+    expect(place.top).toBe(origin.top + bounds.height - CARD_INSET_PX - 300);
+    expect(place.maxHeight).toBe(376);
+  });
+
+  it('pins inside a narrow visible rectangle that starts below and right of the origin', () => {
+    const origin = { left: 40, top: 80 };
+    const bounds: CardSize = { width: 400, height: 500 };
+    const place = cardPlaceOf({
+      anchor: anchorAt({ left: 100, top: 120 }),
+      bounds,
+      cardHeight: 200,
+      origin,
+    });
+
+    expect(place.isPinned).toBe(true);
+    expect(place.left).toBe(origin.left + CARD_INSET_PX);
+    expect(place.width).toBe(bounds.width - 2 * CARD_INSET_PX);
+    expect(place.top).toBe(origin.top + bounds.height - CARD_INSET_PX - 200);
+  });
+
+  it('never leaves an offset visible rectangle, whatever the anchor or width', () => {
+    const origin = { left: 60, top: 90 };
+    const outside: Array<string> = [];
+    for (const width of [400, 480, 700]) {
+      const bounds: CardSize = { width, height: 420 };
+      for (let left = -100; left <= 900; left += 50) {
+        for (let top = -100; top <= 700; top += 50) {
+          const place = cardPlaceOf({
+            anchor: anchorAt({ left, top }),
+            bounds,
+            cardHeight: 380,
+            origin,
+          });
+          const isInside =
+            place.left >= origin.left + CARD_INSET_PX &&
+            place.left + place.width <= origin.left + bounds.width - CARD_INSET_PX &&
+            place.top >= origin.top + CARD_INSET_PX &&
+            place.top + Math.min(380, place.maxHeight) <=
+              origin.top + bounds.height - CARD_INSET_PX;
+          if (!isInside) {
+            outside.push(`${width}:${left},${top}`);
+          }
+        }
+      }
+    }
+
+    expect(outside).toEqual([]);
+  });
+
   it('caps the card at the page height minus its insets', () => {
     const place = cardPlaceOf({
       anchor: anchorAt({ left: 10, top: 10 }),

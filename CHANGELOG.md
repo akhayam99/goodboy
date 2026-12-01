@@ -12,9 +12,127 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.48.0
+
+A calmer map with the rail in three groups and one Now pill, and a Lead that reads the code, sizes the work and wakes once a step.
+
+This version updates your data in one direction. To go back to 0.46, restore the backup Goodboy made before updating.
+
+### New
+
+#### A left rail in three groups
+<!-- gb area=app -->
+
+Home, Board, Tasks, Chat and Calendar sit on top, Workflows and Impact in the middle, then Accounts, Settings and Help. Hover a place to read what it is for. Connections is now Accounts.
+
+#### Ctrl+1 to 9 for places
+<!-- gb area=app -->
+
+Press Ctrl and a number to open a place, in the order of the rail. Cmd and a number still switch workspaces. Each place shows its shortcut on hover.
+
+#### One Now pill
+<!-- gb area=app -->
+
+The top bar has one pill with what is running and the limit closest to its cap. Open it to see running sessions, scripts, usage, ports and your iPhone. Today's spend now lives in Impact.
+
+#### Help in one menu
+<!-- gb area=app -->
+
+The dog at the bottom of the rail opens Guide, What's new, Keyboard shortcuts and Report a bug.
+
+### Improved
+
+#### Tools in one order
+<!-- gb area=app -->
+
+Terminal, Browser, Scripts, Ports and Ask, in that order. Monitor is now Ports, and each tool opens as a page and says what it looks at.
+
+#### Ask joins Chat
+<!-- gb area=app -->
+
+Ask in the side panel is a Chat conversation, so every question you asked sits in one list.
+
+#### Four session tabs
+<!-- gb area=sessions -->
+
+A session has Overview, Runs, Artifacts and Context. The first crumb takes you back.
+
+#### Answer every question on its tile
+<!-- gb area=sessions pr=2552 -->
+
+Each open question has a tile in Needs you on the Overview, and you answer it there. Anywhere else a question shows its text with Answer, which takes you to the tile. Dismiss a question and Undo brings it back.
+
+#### A quieter start form
+<!-- gb area=sessions pr=2550 -->
+
+New session shows the goal, Pick from Tasks, files and Start. One line under the goal says who works, when it stops and its limit, and Change opens the rest. A new session always starts on the Lead.
+
+#### Setup ends on your first task
+<!-- gb area=app pr=2550 -->
+
+The last step of setup is Write your first task: type what you want and a Lead plans it. With a task tool connected, pick an issue above the field to write its goal in.
+
+#### The Runs tab is one list
+<!-- gb area=sessions pr=2553 -->
+
+A branch's Runs tab lists its runs, live ones first, and folds the finished ones under their count. A run that needs you says what to do on its row: Answer, Continue or Start. The tab count shows the runs that need you.
+
+#### Impact in three tabs
+<!-- gb area=app -->
+
+Overview, Spend and Agents. Shipped and Flow are now sections of Overview, with the same numbers.
+
+#### The Guide follows the rail
+<!-- gb area=app -->
+
+Each place has its chapter, in rail order, and the chapter opens with what the place is for.
+
+#### The Lead sizes the work itself
+<!-- gb area=agents pr=2540 -->
+
+The Lead reads the code before it starts anyone. A small change goes to one Implement agent with no plan and no review, and the run ends when that agent is done.
+
+#### A shorter Lead in the first person
+<!-- gb area=agents pr=2541,2545 -->
+
+The Lead says "I", keeps a decision to one line and an answer to five. It wakes once a step has settled, not after every helper.
+
+#### One card per result
+<!-- gb area=agents pr=2543 -->
+
+A result sits on its row in the turn card with its artifacts under it, and the Lead adds one line per step. The rail shows one row per task. An agent's page shows its task, its model, what it was given and Candidates it weighed. Plain web addresses open as links.
+
+#### Spend for this request
+<!-- gb area=agents pr=2539 -->
+
+The Lead page shows what the current request has cost, counted from your last message. A workspace that never set run rules starts each run with a $5 limit, where the run pauses.
+
+#### Runs stay on their branch
+<!-- gb area=sessions pr=2546,2535 -->
+
+A run belongs to the branch you picked when it started. Switching or forgetting that branch keeps its earlier runs under it, and a run counts on a branch only when it edited files there.
+
+#### Lighter models for planning and review
+<!-- gb area=agents pr=2547 -->
+
+A normal planning step and a large review run one rung below the top model, so they cost less. A model you pinned to a role still wins.
+
+### Fixed
+
+- Deleting a merged branch on the Overview takes it out of the session at once, with Undo, and leaves no Reopen or rebase suggestion for it. <!-- gb area=sessions pr=2537 -->
+- A step that can't run on the model asked for moves to another of the same strength instead of a lighter one. <!-- gb area=agents pr=2536 -->
+- Meeting reports suggest a standard model instead of the quickest one. <!-- gb area=app pr=2536 -->
+- With After the plan on, a writer starts from the approved plan, and helpers get the whole report or plan instead of a retyped summary. <!-- gb area=agents pr=2548 -->
+- The browser panel says when a page wants you to sign in there, since it keeps its own sign-ins for each workspace, and offers Open in your browser. <!-- gb area=app pr=2538 -->
+- Meeting transcripts read in the order the lines were said. <!-- gb area=app pr=2542 -->
+- Meetings in Settings shows the speech model and your transcripts, with Download speech model and Delete all transcripts. <!-- gb area=settings pr=2544 -->
+- The calendar card opens fully in view, also for a late event at the bottom of the week. <!-- gb area=app pr=2549 -->
+- The choice of when a run stops for your go reads Stops on every screen: Settings, the Lead page and the run menu. <!-- gb area=workflows pr=2552 -->
+- The folder setup offer goes away for good once an agent has worked in that folder. <!-- gb area=sessions pr=2553 -->
+
 ## Goodboy v0.46.0
 
-The calendar becomes a week you can work in, the pen captures a thought from anywhere, and every meeting keeps your notes and a transcript you can ask about.
+The calendar becomes a week you can work in, the pen captures a thought, and every meeting keeps your notes and a transcript you can turn into a report.
 
 This version updates your data in one direction. To go back to 0.45, restore the backup Goodboy made before updating.
 

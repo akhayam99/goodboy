@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aProject, nextSessionId } from '@goodboy/types/testing';
 import type { MountRowView } from '../../store/slices/project-mounts/mountRowModel';
 import { aMountRow, aRequest } from './central/branches/testing/aMountRow';
+import { branchGroupRunsOf } from './branchGroupRunsOf';
 import {
   alsoOnOf,
   branchGroupShownCountOf,
@@ -217,6 +218,23 @@ describe('branchGroupsOf', () => {
     const [group] = branchGroupsOf({ runs, mounts: MOUNTS });
 
     expect(group === undefined ? -1 : branchGroupShownCountOf({ group })).toBe(2);
+  });
+
+  it('derives the finished count, the shown count and the folds from one partition', () => {
+    const runs = [
+      aSessionRun({ id: 'live', branches: [DUP] }),
+      aSessionRun({ id: 'done', branches: [DUP], isFinished: true }),
+      aSessionRun({ id: 'done-too', branches: [DUP], isFinished: true }),
+      aSessionRun({ id: 'old', branches: [DUP], isFinished: true, isArchived: true }),
+    ];
+    const [group] = branchGroupsOf({ runs, mounts: MOUNTS });
+    const parts = branchGroupRunsOf({ runs: group?.runs ?? [] });
+
+    expect(group?.counts.finished).toBe(parts.finished.length);
+    expect(group === undefined ? -1 : branchGroupShownCountOf({ group })).toBe(
+      parts.active.length + parts.finished.length,
+    );
+    expect(parts.archived).toHaveLength(1);
   });
 
   it('counts the parts of one series as a single group', () => {

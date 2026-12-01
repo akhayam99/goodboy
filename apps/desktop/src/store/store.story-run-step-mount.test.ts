@@ -190,6 +190,31 @@ describe('story: a run step stays on the mount it was pinned to', () => {
     );
   });
 
+  it('keeps a hand agent on its own mount after the active mount moved', async () => {
+    await seed();
+    const hand: Agent = {
+      ...buildStoryAgent({
+        id: brandId<AgentId>({ value: 'agent-hand-7' }),
+        sessionId: SESSION_ID,
+        name: 'agent-hand-7',
+      }),
+      mountId: MOUNT_A,
+    };
+    placeAgents({ agents: [hand] });
+
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      agentId: hand.id,
+      content: 'continue',
+      origin: 'operator',
+    });
+
+    expect(useAppStore.getState().sessionActiveMount[SESSION_ID]).toBe(MOUNT_B);
+    expect(storySpies.runTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ workingDir: pathOf({ mountId: MOUNT_A }), mountId: MOUNT_A }),
+    );
+  });
+
   it('keeps an explicit mount over the pin so the user can pick another branch', async () => {
     await seed();
     const step = stepAgent({ id: 'agent-step-33', ordinal: 33, mountId: MOUNT_A });

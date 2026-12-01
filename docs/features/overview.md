@@ -14,15 +14,15 @@ Every page of a session shares one head. The title row holds the session name, w
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**. Runs, Artifacts and Questions carry a count. There is no Changes tab: changes belong to a branch and its pull request, so they open from the pull request row under **Projects**.
 
-**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps a few suggestions and one field: pick one or send a question and the pane opens and answers there. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes one crumb up.
+**New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. While the pane is closed, the foot of the Overview keeps one **Ask about this session** button. It opens the pane for you to type. Your Ask conversations also show in Chat. A branch, a pull request, an artifact or a run opens under the same head, and crumbs such as **Overview › Artifacts › Plan** replace the tabs. Each crumb is a link, and Esc goes one crumb up.
 
 #### What the Overview shows
 
 The goal sits above the page when it says more than the title. The Overview then reads top to bottom, always in this order:
 
 - **The facts.** One quiet line: the ticket the session came from, the spend, which opens its limit, and the agent time. The ticket opens the task, and its **⋯** holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. **Summary, 5m ago** opens the written summary in Context.
-- **Notices**, when a branch needs a decision. Examples: a branch that moved, a branch off its pull request's commits, a project not yet published, a stopped rebase. A closed worktree shows a notice with **Reopen**.
-- **Needs you** is a yellow dot and one row per item, like Projects. A row gives what happened, one quiet line with who, where and when, and its verbs. The first verb is filled. An open question sits there too, with **Answer**. A Lead that waits on a permission gets one row, with **Allow and continue**. The row goes once you answer, and **Show full request** reads the whole call before you allow it. The project row of that Lead stays quiet about it.
+- **Notices**, when a branch needs a decision. Examples: a branch that moved, a branch off its pull request's commits, a project not yet published, a stopped rebase. A closed worktree shows a notice with **Reopen**. A branch you deleted here leaves the session instead, and a folder that is gone is never suggested for a rebase or a push.
+- **Needs you** is a yellow dot and one row per item, like Projects. A row gives what happened, one quiet line with who, where and when, and its verbs. The first verb is filled. An open question sits there too, as a tile you answer in place. Elsewhere it reads **Answer**, which brings you here. A Lead that waits on a permission gets one row, with **Allow and continue**. The row goes once you answer, and **Show full request** reads the whole call before you allow it. The project row of that Lead stays quiet about it.
 - **Now** lists each agent once, with a live turn: who, the project, what it does right now and for how long. It shows three rows and **N more**. A click on a row opens that agent.
 - **Next** holds up to three moves.
 - **Projects**: one block per project with its branches inside.
@@ -32,7 +32,7 @@ A session with no agent, no run and no branch shows the start form and nothing e
 
 #### Projects
 
-The head of a project block carries the project name, one door, the worktrees and their size, **New branch** and **Unmount**. The door is **Merge in order** for a series, or else **Delete local branches** for merged ones. It asks first: keep the files or remove the worktree. The toast offers Undo.
+The head of a project block carries the project name, one door, the worktrees and their size, **New branch** and **Unmount**. The door is **Merge in order** for a series, or else **Delete local branches** for two or more merged ones. One merged branch has its own **Delete local branch** on its row and no door. It asks first. The branch leaves the session in the same step, and the toast offers Undo, which brings the branch, its row and its folder back.
 
 **Unmount** stays off while a branch of the project is attached. Its tooltip says "You can't unmount a project while branches are attached. Close them first."
 
@@ -155,7 +155,7 @@ Know the moves that unblock the task, such as answering a question, fixing a fai
 #### Pull requests and cleanup
 
 - **Open a pull request** names the branch it opens. With several branches still without one, the row of the branch furthest ahead offers it.
-- Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). A worktree a running agent or a live Lead still works in is never offered.
+- Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). A worktree a running agent or a working Lead still uses is never offered. A Lead that answered and waits for you, or is done, does not count, and neither does a finished agent.
 - When the last branch is merged or closed and a linked Linear or Jira item is not done, **Move HBL-412 to Done** is offered. The toast has **Undo**.
 - **Archive this session** shows with the reason "All branches merged". It needs every branch merged or closed and nothing running, waiting or asking. The toast offers **Undo**.
 - A folder no turn touched for 7 days offers **Unmount**. A clean worktree with nothing to push, no pull request and no change for 7 days offers **Remove the ledger-core worktree**.
@@ -177,7 +177,7 @@ A stopped rebase sits in Fix, first, above **Rerun**, and says how many files co
 
 - A stuck agent or a plan opens the Lead step.
 - A check, review conversations or a pull request open that tab of the branch.
-- Questions open the Questions tab.
+- Questions open on the Overview, under Needs you.
 
 ### Time left
 
@@ -246,7 +246,7 @@ This part is for contributors and agents who change the feature.
 - Tile facts: `BoardTileFacts` leads with the request number (`requestShortOf`, PR or MR) and reads the lines from `useMountDiffStats`, the Changes tab owner. Runs come from `branchWorkCountsOf`, the Runs tab badge. The branch page header carries **Start a run on this branch**, **Open a terminal here** and **Open the browser here** (`BranchTools`), so a tile needs no doors.
 - Tile button: `cardsByRowId` gives each tile the cards of its branch; `cardRowIdOf` puts a question card with no branch on the tile that holds its ask. `branchRowOf` picks one from the rung. For an ask it is the answer card, or **Answer** on the first open question that Needs you does not show (`questionPlace`). Otherwise it is the card of the rung's state. A closed tile takes no button. A merged tile takes **Remove worktree** (`BoardRemoveButton` for its one mount). `BoardTileAction` draws it through `BoardRowAction`, with its confirm and its failure.
 - Tile cleanup: a card that fits no tile sits in Next. `BoardMergeInOrder` is the series merge verb. `useRemoveWorktrees` removes the merged worktrees one by one through `resolveMountCleanup`. It keeps a failed one with its reason and offers a retry for what is left.
-- Archive: `ArchivePrimary` is the header button when `isArchivePrimaryOf` holds (every branch merged, no live agent, no open question). In every other case Archive stays in the session menu with the same guards.
+- Archive: lives only in the session menu (`sessionMenuOf`), with its guards. The head draws no Archive button.
 - Loading skeleton: `SessionOverviewSkeleton` draws its cards from `overviewCardsOf` and the same surface (`OVERVIEW_CARD_SURFACE`). `SessionWorkspace` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms. The notices slot animates its height with `HeightMotion` and `PANE_GROUPS_GAP_REM`.
 - `liveGroupsOf` orders the live groups that feed the board and Now.
 - Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. `runningByRowIdOf` counts the running agents and Leads of each row. A question on one branch leaves the others alone. `boardRowCellsOf` names a tile with no branch by its next step. `sessionKpisOf` reads the board for the agent time of the facts line and counts Leads, agents and asks by id. Spend comes from `leadSpendByBranchOf`.

@@ -13,10 +13,10 @@ are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → S
 or 44px with icons and tooltips in a window under 1100px. The rail pads its
 top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
 gutter `DrawerColumn` keeps under the content sheet plus one rail edge, so the
-last tile ends 4px above the sheet's bottom edge. The brand mark at the foot fills one rail tile
-(`SHELL_RAIL_TILE`, the size of an item's button), so its glyph lines up with
-the icons above it. `ShellRailItem`
-keeps the full accessible name when a shorter word is shown. The rail never
+last tile ends 4px above the sheet's bottom edge. The brand mark at the foot is the
+glyph of the Help item, so it lines up with the icons above it. `ShellRailItem`
+keeps the full accessible name when a shorter word is shown, and shows its
+`tooltip` in the wide form when it has one. The rail never
 folds, never resizes and saves no width. `App.tsx` supplies neither a top bar
 fold toggle nor a peek overlay.
 
@@ -113,9 +113,12 @@ their own row under the meta line, at the column's left. A glyph never indents t
 title: `PaneShell` has no `icon`, `glyph` or `tone`, the concept lives in the crumb. The
 crumb names the structure and the `h1` the object, and a report's document title is an
 `h2`.
-There is no description line and no divider under the header: the text that
-teaches goes in the empty state, and the `ScrollFade` edge marks the seam. A
-session tab has no intro line either, Runs included.
+A place page (a door of the left rail) has one description line under its
+title, the `description` slot of `PaneShell` and `PageHeader`: the place's
+meaning from `destinations.ts` with Read the guide (`PlaceMeaning`). No other
+page has one, and there is no divider under the header: the text that teaches
+goes in the empty state, and the `ScrollFade` edge marks the seam. A session tab
+has no intro line either, Runs included.
 
 **Two rows at the head of a list page.** The title row holds the title (a word
 from `NAMES`), the meta on one line, at most one primary action and the `⋯`.
@@ -260,8 +263,8 @@ title row in the header's 8px gap, on the title's left edge, with no band,
 border or background. `PaneShell` clears the context for its body, so only the
 page's own header draws it. The last trail crumb names the kind and carries
 `aria-current="page"`; a link crumb may carry a `tooltip` and a `shortcut`. A
-session page has no trail and no back row: its head draws a back button before
-the title and the crumbs under it
+session page has no trail and no back row: its head draws crumbs whose first,
+Board, carries the back arrow
 ([session-rail.md](../../../docs/navigation/session-rail.md#crumbs)).
 
 **Crumb menus.** Every trail segment with siblings opens one `CrumbMenu`: a
@@ -288,7 +291,7 @@ Which action goes in which zone is decided in [DESIGN.md](../../../DESIGN.md#act
 - The New session page picks who plans the run with one `SegmentedTabs` pair, The Lead plans it or One agent (`StartPlanRow`, words from `START_KIND_COPY.plan`), and keeps one primary. A grid of tiles is not an action zone.
 - The session overview's actions are one secondary `New` button that opens a menu of every start: Start a run, then Report and Wireframe. It is the one control of its kind on the page, so nothing sits beside it.
 - An overflow menu that has to confirm one of its items in place gives the entry a `confirm` (`MenuList` swaps the list for a plain `InlineConfirm` in its own popover) and swaps to a plain `InlineConfirm`, as the orchestrator strip does for **Stop now**.
-- An on or off setting is a `Switch`: the label names the setting and the knob says its state, so the label never reads "on" or "off". A page header holds no switch: the session's Asks you is a menu verb, Start next steps without asking or Ask before starting each step, in the session `⋯`.
+- An on or off setting is a `Switch`: the label names the setting and the knob says its state, so the label never reads "on" or "off". A page header holds no switch: the session's Stops is the Never stops checkbox in the limit popover.
 
 **Header actions.** Every page header and drawer header draws its actions through `HeaderActions` (`packages/ui/src/components/HeaderActions.tsx`), one slot in one order, left to right: secondary controls (a segmented control, a filter, the Details toggle), at most one secondary button, at most one filled primary, the overflow. An empty slot draws nothing, and an overflow with fewer than two drawn items draws nothing and, outside production, logs `OverflowMenu needs two items`, so a page with no actions shows no lone `...` and a lone action is a visible quiet control (`GuardedObjectOverflowMenu` and `BranchOverflow` count what is left after `omit`; `handBuiltMenus.test.ts` bans a literal `items={[` with one item). Every child is 28 tall (`Button` `sm`, `MenuTriggerButton size="control"`), and the last child ends on the column edge. An overflow, like every menu the app draws, holds five rows at most in any state; more becomes a page, a submenu or a list (`overflowRows.test.ts` and `overflowRows.drawer.test.tsx` measure each state, `menu-row-budget.test.ts` counts the rows of the hand written menus). The overflow glyph is `Ellipsis` (`CONCEPT_ICONS.more`) everywhere and the vertical dots glyph is imported nowhere (`moreVertical-banned.test.ts`). The trigger is one `size` prop: `control` is a 28 square in a page header or a drawer header, `compact` is a 24 square in a list row, and a trigger never takes padding classes to find its size. Delete and Archive are never icons at rest in a header: they are overflow items, and Delete asks in a `ConfirmPopover` anchored to the overflow trigger (focus lands on Cancel, Escape and Cancel close it and give focus back to the trigger). When a page has no second rare verb, so its overflow would hold one item, the verb stays a quiet text button instead (`ObjectActionVerb` over its registry kind, which keeps the confirm, now anchored to the word): Notifications' **Delete all** after **Mark all read**, and **Discard request** in the Auto project ask. A row or strip whose registry kind may resolve to one action wraps its `⋯` in `ObjectMenuOrVerb`, which draws the menu from two actions and the lone action as a quiet word: the diff file header and the terminal tab strip. A header button keeps its word at every width; below 560px the one secondary button folds into the overflow instead of turning into an icon with no word.
 
@@ -464,7 +467,7 @@ flow or stretches), pass `anchorClassName`. Do not hand-roll a wrapper, because
 a wrapper between `Tooltip` and the control hides the `disabled` the primitive
 checks. Keyboard focus still cannot reach the control while it is `disabled`.
 `Tooltip` has one look, the label on `FLOATING_SURFACE`, and no `variant`. A
-tooltip that has to show several facts (the top bar Limits chips) is a
+tooltip that has to show several facts (a provider limits card) is a
 `FactCard`, not a `Tooltip`.
 A card that must not open while the pointer only passes over a dense list
 passes `restDelayMs` (the Activity feed uses 800): the pointer has to rest, each
@@ -579,7 +582,7 @@ it:
   pairs with the primary's `aria-describedby` through `reasonId`; `error` does
   the same for a failure: the cause in default text after a 14px danger glyph
   (never a red sentence), and the caller relabels the primary "Retry" while the
-  draft stays. Leading holds the options (Model, Limit, Asks you, Starts);
+  draft stays. Leading holds the options (Model, Limit, Stops, Starts);
   trailing is "Discard" (ghost) then the primary, and an empty estimate slot
   collapses so Discard always touches the primary.
 - **`FieldError`** is the error of one field, under it: the same 14px danger

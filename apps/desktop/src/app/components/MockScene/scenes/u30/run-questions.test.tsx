@@ -32,7 +32,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  useOpenQuestions.setState({ drafts: {}, staged: [], pendingUndo: null });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
   stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 });
@@ -80,50 +80,12 @@ describe('the u30 run questions scene', () => {
     expect(frame?.querySelector('[data-run-open-question]')).not.toBeNull();
   });
 
-  it('shows the first question as the designed card, with suggestions and the recommended one', async () => {
+  it('shows the questions as read-only lines with Answer, and no answer box', async () => {
     const open = await mount();
 
-    within(open).getByRole('heading', {
-      name: 'Should the export skip deliveries older than seven days?',
-    });
-    within(open).getByRole('radiogroup', { name: 'Pick one answer' });
-    expect(
-      within(open)
-        .getAllByRole('radio')
-        .map((radio) => radio.getAttribute('aria-label')),
-    ).toEqual(expect.arrayContaining(['Skip them', 'Include them', 'Ask me on every run']));
-    expect(within(open).getAllByText('Recommended')).toHaveLength(1);
+    expect(open.querySelectorAll('[data-open-question-link]').length).toBeGreaterThan(0);
+    within(open).getAllByRole('button', { name: 'Answer' });
+    expect(within(open).queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryByPlaceholderText('Answer the question')).toBeNull();
-  });
-
-  it('holds the second, different question for the same batch and sends both together', async () => {
-    const open = await mount();
-    const answerOpenQuestions = vi.fn(async () => undefined);
-    act(() => {
-      useAppStore.setState({ answerOpenQuestions });
-    });
-    within(open).getByText('1 of 2');
-
-    fireEvent.click(within(open).getByRole('radio', { name: 'Skip them' }));
-    await act(async () => {
-      fireEvent.click(within(open).getByRole('button', { name: 'Answer' }));
-    });
-    expect(answerOpenQuestions).not.toHaveBeenCalled();
-    within(open).getByRole('group', { name: 'Pick one or more answers' });
-    within(open).getByText('1 left');
-
-    fireEvent.click(within(open).getByRole('checkbox', { name: 'Payments' }));
-    await act(async () => {
-      fireEvent.click(within(open).getByRole('button', { name: 'Answer' }));
-    });
-
-    expect(answerOpenQuestions).toHaveBeenCalledExactlyOnceWith(
-      C09_SESSION_ID,
-      [
-        expect.objectContaining({ id: 'mock-u30-question-window', answer: 'Skip them' }),
-        expect.objectContaining({ id: 'mock-u30-question-accounts', answer: 'Payments' }),
-      ],
-      C09_TESTER_ID,
-    );
   });
 });

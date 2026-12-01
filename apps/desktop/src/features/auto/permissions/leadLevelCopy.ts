@@ -21,7 +21,7 @@ const detailsOf = ({ differ }: Pick<WordParams, 'differ'>): string =>
 
 export const LEAD_LEVEL_COPY = {
   chip: 'Stops',
-  menu: 'Stops for your OK',
+  menu: 'Stops',
   custom: 'Custom',
   fineTuneRun: 'Fine-tune this run',
   fineTuneRunLine: `Opens the ${NAMES.lead}'s details beside the chat.`,

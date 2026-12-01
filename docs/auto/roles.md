@@ -1,7 +1,7 @@
 # Which role the Lead picks
 
 > **Read this when** you change how a Lead chooses a role for a child: the
-> routing table and the role rows in its prompt, the role fit check, the
+> capability table in its prompt, the role fit check, the
 > Scribe and the Rewriter, what a read-only role may be asked to run, or the
 > branch facts a scout gets. **Not for** what a role is
 > ([concepts.md](../concepts.md)) or which provider a child runs on
@@ -12,39 +12,31 @@
 These are prompt rules: a test proves the prompt holds each row, not that the
 model follows it. Role fit and the shell check are what the code enforces.
 
-### WHICH ROLE FOR WHICH WORK
+### CAPABILITY TABLE
 
-The system prompt (`packages/core/src/auto/prompt.ts`) carries the role list and
-a routing table generated from `AUTO_ROLE_WHEN`, one line per Auto role, so no
-role joins without one: diagnosing a failure to an Investigator, tests to a
-Tester, text about code to Docs, code changes to an Implementer when no narrower
-role fits, the pull request to a Scribe, a failing check to a CI fixer, the
-branch's commit history to a Rewriter. It names a child's `mount` field and the
-MOUNTS line it comes from.
+The system prompt (`packages/core/src/auto/prompt.ts`) carries one table of the
+roles the Lead can start (`autoCapabilityTable`, `packages/core/src/auto/capabilityTable.ts`),
+generated from `AUTO_ROLE_WHEN`, one line per role, so no role joins without one:
+diagnosing a failure to an Investigator, tests to a Tester, text about code to
+Docs, code changes to an Implementer when no narrower role fits, the pull request
+to a Scribe, a failing check to a CI fixer. A role the Lead cannot start yet (the
+Rewriter, `AUTO_CLOSED_ROLES`) has no row. The lines above the rows say which
+roles change files and which have a shell (`AUTO_COMMAND_ROLES`), that the
+narrowest role wins, that an implementer is the fallback and comes back once
+when a narrower role fits (`roleReason` keeps it), and that a reviewer always
+joins a force push. The prompt stays under 1,500 words at every level, which
+`leadVoice.test.ts` holds.
 
-Auto never reads code: a question that needs it goes to a Scout
+The Lead reads the code itself and sends a small change to one solo Implementer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
 happens next it names the hand over and the role ("I asked an implementer to
-reinstall the dependencies"), never an action of its own.
+reinstall the dependencies"). It writes as "I" and follows the five rules of the
+Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice)). The role fit
+check below enforces the narrower rows.
 
-### WHEN TO ADD A ROLE
-
-After the table the prompt renders **WHEN TO ADD A ROLE** from
-`packages/core/src/roleNeeds.ts` (`roleNeedsSection`, driver `auto`): per role a
-trigger and a "do not add it when". Auto picks the narrowest row whose trigger
-it sees in the goal or a result: history words for a Rewriter, a red check for a
-CI fixer, a pull request for a Scribe, a behavior with no test or a regression
-for a Tester, README, docs or changelog for Docs.
-
-- The Implementer row is last, the fallback. It also takes a check that must run
-  commands and changes nothing while no reading role has git.
-- A "do not" beats a reason, and a force push always brings a reviewer.
-- The rewriter, scribe, CI fixer and implementer rows are Auto's only; the
-  investigator row sends a red check to a CI fixer (`autoDoNot`). The
-  Orchestrated prompt renders the table filtered to its roles
-  ([workflows.md](../workflows.md) → Step sequencing).
-- "Decide once before you fan out": when two or more writers would get the same
-  task on different branches, one writer or a planner decides first.
+The orchestrator keeps its own table, **WHEN TO ADD A ROLE**
+(`packages/core/src/roleNeeds.ts`), filtered to the roles it may pick
+([workflows.md](../workflows.md) → Step sequencing).
 
 ### Dependencies in the brief
 
@@ -74,8 +66,7 @@ written; the message tells Auto to send it to that role or keep the implementer
 with a one line `roleReason`.
 
 - A resend with `roleReason` passes. Admission stores `roleFit` and `roleReason`
-  in `request_json`, and the child page shows "Why not Tester: <reason>"
-  (`roleKept` in `delegationCardOf`, `AutoChildBrief`).
+  in `request_json`. The child page does not show them.
 - A retry, a continue and a revise keep their role and are never scanned; a retry
   and a continue copy `roleFit` and `roleReason`.
 - While Auto cannot start a Rewriter (`AUTO_CLOSED_ROLES` in `roles.ts`), history
@@ -169,7 +160,7 @@ request number).
   `limits.ts`. A read slower than `AUTO_FACTS_FETCH_MS` (30 s) is cut and
   marked, and a late answer is dropped.
 - An unknown mount id refuses `mount_missing`; `facts` on any role but a scout is
-  `spec_invalid`.
+  dropped.
 - The ids live in `request_json.facts`, so a retry reads the facts again. They
   are the state at that moment, never a live view. The scout argv does not
   change.

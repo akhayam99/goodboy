@@ -1,10 +1,4 @@
 {
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsOverflowPopover.tsx": {
-    "top bar right cluster: the end edge stays on the trigger": 1
-  },
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsProvidersMenu.tsx": {
-    "top bar right cluster: the end edge stays on the trigger": 1
-  },
   "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": {
     "top bar right cluster: the end edge stays on the trigger": 1
   },

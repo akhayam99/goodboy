@@ -68,7 +68,7 @@ describe('settingsPaletteEntries', () => {
   });
 
   it.each([{ workspaceName: 'Harborline' }, { workspaceName: null }])(
-    'answers Providers and Integrations with Go to Connections ($workspaceName)',
+    'answers Providers and Integrations with Go to Accounts ($workspaceName)',
     ({ workspaceName }) => {
       const entries = settingsPaletteEntries({
         groups: settingsDirectory({ status: QUIET_STATUS, workspaceName }),
@@ -76,7 +76,7 @@ describe('settingsPaletteEntries', () => {
       });
       const connections = entries.find((candidate) => candidate.key === CONNECTIONS_SETTING_KEY);
 
-      expect(connections?.label).toBe('Go to Connections');
+      expect(connections?.label).toBe('Go to Accounts');
       expect(connections?.secondary).toEqual(['Providers', 'Integrations']);
       expect(entries.filter((entry) => /^(Providers|Integrations):/.test(entry.label))).toEqual([]);
     },

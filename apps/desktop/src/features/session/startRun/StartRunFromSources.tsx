@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '@goodboy/ui';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { StartRun } from '../components/StartRun/StartRun';
 import type { StartRunSources } from './startRunSources';
 
@@ -16,7 +16,7 @@ type Props = {
   readonly label: string;
   readonly fieldLabel: string;
   readonly seedText: string;
-  readonly seedBranch: string | null;
+  readonly seedMountId: MountId | null;
   readonly sources: StartRunSources;
   readonly header: ReactNode;
   readonly note: string;
@@ -36,7 +36,7 @@ export const StartRunFromSources = ({
   label,
   fieldLabel,
   seedText,
-  seedBranch,
+  seedMountId,
   sources,
   header,
   note,
@@ -54,7 +54,7 @@ export const StartRunFromSources = ({
     fieldLabel={fieldLabel}
     hint={null}
     seedText={seedText}
-    seedBranch={seedBranch}
+    seedMountId={seedMountId}
     sources={sources}
     header={header}
     note={note}

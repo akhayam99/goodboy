@@ -135,7 +135,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 const RUNS_ROWS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
-  ['When a run stops for you', ['Stops for your OK']],
+  ['When a run stops for you', ['Stops']],
   ['Spending', [NAMES.spendCap]],
   ['Agents', ['Reply length']],
 ];
@@ -162,7 +162,7 @@ const expectRunsRows = () => {
     }
   }
   screen.getByRole('textbox', { name: 'Guidance' });
-  expect(screen.queryByRole('region', { name: NAMES.asksYou })).toBeNull();
+  expect(screen.queryByRole('region', { name: NAMES.stops })).toBeNull();
 };
 
 describe('WorkspaceScopePanel pages', () => {
@@ -205,7 +205,7 @@ describe('WorkspaceScopePanel pages', () => {
     renderEveryRun();
 
     expect(screen.getAllByRole('tablist').map((row) => row.getAttribute('aria-label'))).toEqual([
-      'Stops for your OK',
+      'Stops',
       'At the limit',
       'Reply length',
     ]);

@@ -1,6 +1,6 @@
 # The session tools and the Scripts pane
 
-> **Read this when** you change the right rail (Terminal, Browser, Scripts, Ask, Monitor), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
+> **Read this when** you change the right rail (Terminal, Browser, Scripts, Ports, Ask), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
 
 ## The right rail
 
@@ -11,14 +11,19 @@ under a 1100px window) at the window's right edge on every workspace screen,
 
 - It lives in the drawer container, never the page container, and every panel opens
   inward of it ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
-- It holds Terminal, Browser, Scripts, Ask and Monitor (`RAIL_TOOLS`, each with its
-  pane id and optional shortcut), with no heading. All five stay visible on every
+- It holds Terminal, Browser, Scripts, Ports and Ask, in that order: what runs on
+  the Mac first, then the question (`RAIL_TOOLS`, each with its pane id, its one
+  sentence `meaning` and optional shortcut), with no heading. All five stay visible on every
   workspace page and belong to the window: a tool open on Home stays open in a
-  session and back ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)). Ask with no session
-  asks about the workspace: the question starts a Chat thread (`askInWorkspaceChat`,
-  `WorkspaceAskPane`) that shows in Chat and never in a session, and **Open in Chat**
-  goes to it. `toggleRailTool` toggles each panel to the rail's left. Explore, Agents and Context open from their pages and
+  session and back ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)). Ask is Chat in
+  the panel and shares its list: with no session it asks about the workspace and the
+  question starts a Chat thread (`askInWorkspaceChat`, `WorkspaceAskPane`); in a
+  session its threads are Chat rows tied to the session, listed in Chat too
+  ([session-ask.md](../turns/session-ask.md#storage-and-mock)). `toggleRailTool` toggles each panel to the rail's left. Explore, Agents and Context open from their pages and
   keys.
+- Every tool head names what the tool looks at, the session's title or the
+  workspace name (`useToolScope`, in the `count` slot of `DockPanelHead`). Ports
+  keeps its snapshot line there: it reads the whole Mac.
 - Tasks, Chat and Workflows fade their content while the rail stays still
   (`StudioFrame` animates its `data-studio-motion` nodes); a record panel open with
   the page fades with it, one opened later keeps the drawer's motion. Moving between
@@ -33,7 +38,7 @@ under a 1100px window) at the window's right edge on every workspace screen,
   their contrast in light mode. One grid cell each, icon over label on one centre
   column; the open tool is a quiet filled tile (`bg-selected`, no border).
 - Under a 480px tall window all captions hide together. Every tooltip gives the
-  name, the shortcut and any signal reason.
+  name, any signal reason, the tool's `meaning` and the shortcut.
 - Ask draws the Chat bubble (`CONCEPT_ICONS.ask`), the glyph of `message` and
   `comments`, and reads **Ask this session** with ⌘L on hover.
 
@@ -41,18 +46,18 @@ under a 1100px window) at the window's right edge on every workspace screen,
 
 `toolStateOf`:
 
-| State   | When                                             | Drawn                                                 |
-| ------- | ------------------------------------------------ | ----------------------------------------------------- |
-| at rest | closed                                           | the icon                                              |
-| pressed | it holds the slot                                | `bg-selected`                                         |
-| current | its page is open (Terminal, Browser, Monitoring) | selected, `aria-current="page"`, a click does nothing |
+| State   | When                                        | Drawn                                                 |
+| ------- | ------------------------------------------- | ----------------------------------------------------- |
+| at rest | closed                                      | the icon                                              |
+| pressed | it holds the slot                           | `bg-selected`                                         |
+| current | its page is open (Terminal, Browser, Ports) | selected, `aria-current="page"`, a click does nothing |
 
 ### Signals
 
 - Terminal names its running terminals (`Terminal, 2 running`) and Browser its tabs
   (`Browser, 3 tabs`), from `toolFactOf` over `runningTerminalCount` and
   `selectBrowserTabCount`, in the tooltip.
-- Monitor shows ports in use as a `CountBadge` (`toolCountOf`, `ToolCountMark`),
+- Ports shows ports in use as a `CountBadge` (`toolCountOf`, `ToolCountMark`),
   warning when a pinned port is down; with no port in use a down pin shows a warning
   `StatusDot` instead (`tool-warning`), since a zero badge draws nothing. Count and
   fact come from `monitoringSignalOf`, on the same `monitoringSignal` as the left
@@ -71,9 +76,9 @@ under a 1100px window) at the window's right edge on every workspace screen,
 
 ## Opening the tools
 
-- **Terminal, Browser and Monitor open on every page.** In a session Terminal and
-  Browser belong to it; Monitor always shows the workspace.
-- **Monitor** opens `MonitoringDrawer` with `sessionId: null` through
+- **Terminal, Browser and Ports open on every page.** In a session Terminal and
+  Browser belong to it; Ports always shows the workspace.
+- **Ports** opens `MonitoringDrawer` with `sessionId: null` through
   `toggleRailTool`; its header has Open full page, and `UNSAVED_DRAWER_KINDS` keeps
   it out of the saved layout.
 - **Terminal and Browser** toggle with `toggleTerminalDock` and `toggleBrowserDock`
@@ -81,7 +86,8 @@ under a 1100px window) at the window's right edge on every workspace screen,
   the session's terminal or tabs, elsewhere on the workspace's (for Browser, the
   session the Browser page would pick, with an empty state when there is none).
 - **Open full page** in the dock header grows a tool into its page
-  (`openTerminalOnPage`, `promoteBrowserTab`, a push). While the page is open the
+  (`openTerminalOnPage`, `promoteBrowserTab`, a push). Ask's opens its thread in
+  Chat; Scripts has no page of its own yet, so its head has none. While the page is open the
   dock stays in the store but is not mounted, so Back brings it back on the same tab;
   Dock on the page moves it back (`dockTerminalPage`, `demoteBrowserTab`).
 - **Browser** opens a page beside the work (kind `browser`, `features/browser/`):
@@ -91,9 +97,10 @@ under a 1100px window) at the window's right edge on every workspace screen,
   is one; `DrawerHost` renders `ScriptsPanel` and `AskPane` in a `DrawerFrame` grid
   cell. With no session Scripts lists the scripts of every project of the workspace,
   grouped by project (`WorkspaceScriptsDrawer`), and `Run` opens a shell on the
-  project folder with the command typed (`runWorkspaceScript`). The Scripts chord, the palette's Open Scripts, toasts and
-  stored notifications (`open-lens` scripts) still open Terminal through
-  `openToolPane`.
+  project folder with the command typed (`runWorkspaceScript`). The Scripts chord
+  (`togglePane`), the palette's Open Scripts, toasts and stored notifications
+  (`open-lens` scripts, through `openToolPane`) open the Scripts panel, never a
+  terminal.
 - **Ask** opens the session's Ask panel (`openAsk` and `closeAsk` name the session);
   a second press closes it. It stays while the tabs change. ⌘L (`ask.open`) opens it
   and focuses its box; Close or Esc hides it. Ask keeps its conversation and starts
@@ -102,7 +109,7 @@ under a 1100px window) at the window's right edge on every workspace screen,
   Explore and Context read one session, and ⌘L is bound only while one is visible.
   Explore is **All files** on Changes; Context is its tab.
 - **One dock and one detail together.** `panelsOf` pairs Terminal, Browser or
-  Monitor with a detail (`isWorkspaceTool`, `isPairedSlot`). A second click closes
+  Ports with a detail (`isWorkspaceTool`, `isPairedSlot`). A second click closes
   the selected panel; another panel in the same slot replaces it. Esc closes through
   `DrawerFrame`.
 

@@ -329,14 +329,7 @@ const factsOf = (): ReadonlyMap<string, LeadTreeAgentFact> =>
 const MARKS: ReadonlyMap<string, AgentMarks> = new Map([
   [
     idOf({ key: 'scout-1' }),
-    { permissions: [{ decision: 'allow', count: 2, tools: ['Grep', 'Read'] }], labelled: [] },
-  ],
-  [
-    idOf({ key: 'planner' }),
-    {
-      permissions: [],
-      labelled: [{ id: 'mark:plan-7', artifactId: 'plan-7', label: 'Plan v7 approved' }],
-    },
+    { permissions: [{ decision: 'allow', count: 2, tools: ['Grep', 'Read'] }] },
   ],
   [
     idOf({ key: 'implementer-1' }),
@@ -345,19 +338,11 @@ const MARKS: ReadonlyMap<string, AgentMarks> = new Map([
         { decision: 'allow', count: 1, tools: ['Bash'] },
         { decision: 'deny', count: 1, tools: ['Read'] },
       ],
-      labelled: [],
     },
   ],
   [
     idOf({ key: 'implementer-2' }),
-    { permissions: [{ decision: 'deny', count: 2, tools: ['Bash'] }], labelled: [] },
-  ],
-  [
-    idOf({ key: 'tester' }),
-    {
-      permissions: [],
-      labelled: [{ id: 'mark:report-2', artifactId: 'report-2', label: 'Report v2' }],
-    },
+    { permissions: [{ decision: 'deny', count: 2, tools: ['Bash'] }] },
   ],
 ]);
 

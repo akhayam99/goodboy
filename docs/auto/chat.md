@@ -82,7 +82,7 @@ word of the loudest child, then flat rows (`AutoChildCard`,
   Approved plan v1**, never a bubble: an insertion with `claimsReply` takes the
   replies `claimedRepliesOf` gives it, text from `approvedPlanReply`. A message
   you write stays a bubble.
-- **What the Lead was told** shows once, on the first delivery.
+- The text Auto built for its Lead is never drawn.
 
 ## The dock
 

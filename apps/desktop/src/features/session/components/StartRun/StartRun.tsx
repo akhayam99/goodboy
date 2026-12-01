@@ -1,11 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { QuickActionsPopover } from '../../../quick-actions/QuickActionsPopover';
 import type { AgentKind } from '../../agent-kind';
+import type { RunAs } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
-import { startRunBranchOf } from '../../startRun/startRunBranchOf';
+import { startRunMountOf } from '../../startRun/startRunMountOf';
 import { startRunDetailOf } from '../../startRun/startRunDetailOf';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { startRunFileOf } from '../../startRun/startRunFileOf';
@@ -37,13 +38,15 @@ type Props = {
   readonly hint?: string | null;
   readonly demoAnchor?: string;
   readonly seedText?: string;
-  readonly seedBranch?: string | null;
+  readonly seedMountId?: MountId | null;
+  readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly header?: ReactNode;
   readonly note?: string | null;
   readonly blockedReason?: string | null;
   readonly minRows?: number;
   readonly isFromSources?: boolean;
+  readonly isQuiet?: boolean;
   readonly between?: (params: SlotParams) => ReactNode;
   readonly actions?: (params: SlotParams) => ReactNode;
   readonly onStarted?: () => void;
@@ -62,13 +65,15 @@ export const StartRun = ({
   hint = RUN_ROUTE_COPY.hint,
   demoAnchor,
   seedText,
-  seedBranch,
+  seedMountId,
+  startRunAs,
   sources = null,
   header,
   note,
   blockedReason = null,
   minRows,
   isFromSources = false,
+  isQuiet = false,
   between,
   actions,
   onStarted,
@@ -82,7 +87,8 @@ export const StartRun = ({
     mount,
     role,
     seedText,
-    seedBranch,
+    seedMountId,
+    startRunAs,
     sources,
     onStarted,
     onLaunched,
@@ -97,7 +103,7 @@ export const StartRun = ({
     setText: run.setText,
     onPick: run.setRunAs,
   });
-  const { setText, setFile, setBranch } = run;
+  const { setText, setFile, setMountId } = run;
   const textRef = useRef(run.text);
   textRef.current = run.text;
   const leaveRef = useRef(onLeave);
@@ -118,9 +124,9 @@ export const StartRun = ({
       if (file !== null) {
         setFile(file);
       }
-      const branch = startRunBranchOf({ event });
-      if (branch !== null) {
-        setBranch(branch);
+      const pickedMountId = startRunMountOf({ event });
+      if (pickedMountId !== null) {
+        setMountId(pickedMountId);
       }
       window.requestAnimationFrame(() =>
         sectionRef.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus(),
@@ -129,7 +135,7 @@ export const StartRun = ({
     const name = startRunEventName({ sessionId });
     window.addEventListener(name, onOpen);
     return () => window.removeEventListener(name, onOpen);
-  }, [isFromSources, sessionId, setBranch, setFile, setText]);
+  }, [isFromSources, sessionId, setFile, setMountId, setText]);
 
   const slot: SlotParams = { isStarting: run.isStarting, text: run.text, setText: run.setText };
 
@@ -186,6 +192,7 @@ export const StartRun = ({
         canDiscard={!isFromSources}
         isBranchLocked={isFromSources}
         isSectioned={isFromSources}
+        isQuiet={isQuiet}
         actions={actions === undefined ? null : actions(slot)}
       />
     </section>

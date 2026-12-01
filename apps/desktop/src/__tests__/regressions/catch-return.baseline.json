@@ -40,7 +40,6 @@
   "apps/desktop/src/store/slices/terminal/savedTerminalTabs.ts": 1,
   "apps/desktop/src/store/slices/turn/applyHeuristicTitle/index.ts": 1,
   "apps/desktop/src/store/slices/turn/restartMarker.ts": 1,
-  "apps/desktop/src/store/slices/turn/snapshotMountChanges.ts": 1,
   "apps/desktop/src/store/slices/workflows/holdForUserQuestion.ts": 1,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1,
   "apps/desktop/src/store/slices/worktrees/reconcileOrphanWorktrees.ts": 3,

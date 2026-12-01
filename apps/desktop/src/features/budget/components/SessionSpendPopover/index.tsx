@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../shared/utils/names';
 import { Button, Eyebrow, PopoverPin, formatUsd, formatUsdPrecise, Tooltip } from '@goodboy/ui';
 import type { SessionBudget, SessionId } from '@goodboy/types';
 import type { SessionSpendBreakdown } from '../../sessionSpendByAgent';
@@ -24,7 +25,7 @@ export const SessionSpendPopover = ({
   <>
     <PopoverPin edge="start" className="flex items-end justify-between gap-2 px-4 pb-1 pt-4">
       <div className="flex flex-col gap-1">
-        <Eyebrow label="Spend" />
+        <Eyebrow label={NAMES.spend} />
         <Tooltip content={formatUsdPrecise(spend.totalUsd)}>
           <span className="text-title tabular-nums text-foreground">
             {formatUsd(spend.totalUsd)}

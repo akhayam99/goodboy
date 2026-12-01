@@ -31,7 +31,7 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
   return (
     <DrawerFrame
       isDock
-      title={NAMES.monitoring}
+      title={NAMES.ports}
       icon={CONCEPT_ICONS.monitoring}
       meta={monitoringMetaOf({
         isReady,

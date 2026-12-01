@@ -130,7 +130,11 @@ const openMore = (): void => {
   }
 };
 
-const openPage = async (): Promise<void> => {
+type OpenParams = {
+  readonly isOpened?: boolean;
+};
+
+const openPage = async ({ isOpened = true }: OpenParams = {}): Promise<void> => {
   useAppStore.getState().navigate({ to: sessionPlace({ sessionId: cameFrom.id }) });
   useAppStore.getState().openSessionDraft();
   render(
@@ -139,7 +143,9 @@ const openPage = async (): Promise<void> => {
     </ToastProvider>,
   );
   await settle();
-  openMore();
+  if (isOpened) {
+    openMore();
+  }
 };
 
 const textBox = (name: string): HTMLTextAreaElement => {
@@ -225,8 +231,6 @@ const renderPage = async (): Promise<void> => {
 
 const PLAN = 'Plan';
 
-const LEAD_LINE = 'The Lead writes a plan first, then starts the agents it needs.';
-
 const PLAN_CHOICES: Readonly<Record<string, string>> = {
   '^Lead': 'The Lead plans it',
   '^Agent': 'One agent',
@@ -236,12 +240,17 @@ type KindParams = {
   readonly name: RegExp;
 };
 
-const planTab = ({ name }: KindParams): HTMLElement =>
-  within(screen.getByRole('tablist', { name: PLAN })).getByRole('tab', {
+const planTab = ({ name }: KindParams): HTMLElement => {
+  openMore();
+  return within(screen.getByRole('tablist', { name: PLAN })).getByRole('tab', {
     name: PLAN_CHOICES[name.source] ?? name,
   });
+};
 
-const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
+const workflowPill = (): HTMLElement | null => {
+  openMore();
+  return screen.queryByRole('combobox', { name: 'Workflow' });
+};
 
 const isAuto = (): boolean => workflowPill()?.textContent?.includes('Auto') === true;
 
@@ -288,9 +297,16 @@ describe('New session page', () => {
     screen.getByText('Write the goal first.');
   });
 
-  it('shows a Plan row of two kinds and a Workflow pill, the Lead on Auto, and says what the Lead does', async () => {
-    await openPage();
+  it('says who works in one line, and keeps the Plan row of two kinds and the Workflow pill behind Change', async () => {
+    await openPage({ isOpened: false });
 
+    expect(screen.queryByRole('tablist', { name: PLAN })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Workflow' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(
+      'Lead plans it',
+    );
+    expect(screen.queryByText('Write the goal first.')).not.toBeNull();
+    openMore();
     const kinds = within(screen.getByRole('tablist', { name: PLAN }));
     expect(kinds.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'The Lead plans it',
@@ -302,7 +318,6 @@ describe('New session page', () => {
       'true',
       'false',
     ]);
-    screen.getByText(LEAD_LINE);
     expect(screen.queryByRole('button', { name: /^How: / })).toBeNull();
   });
 
@@ -331,7 +346,6 @@ describe('New session page', () => {
     expect(isPicked({ name: /^Preset/ })).toBe(true);
     await pickKind({ name: /^Lead/ });
     expect(isPicked({ name: /^Preset/ })).toBe(false);
-    screen.getByText(LEAD_LINE);
   });
 
   it('keeps the goal and the values that still apply when you switch kind', async () => {
@@ -357,7 +371,7 @@ describe('New session page', () => {
   it('keeps the Limit chip under Auto picks, and drops it once the route is an agent', async () => {
     await openPage();
 
-    screen.getByRole('button', { name: 'Limit: none' });
+    screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
 
     typeGoal('@Scout list every page that uses the old layout');
     await settle();
@@ -383,19 +397,9 @@ describe('New session page', () => {
     expect(screen.getByRole('combobox', { name: 'Projects' }).textContent).toContain('Auto picks');
   });
 
-  it('opens on the kind you started last in this workspace', async () => {
+  it('opens on the Lead on Auto, whatever kind was started last in this workspace', async () => {
     const loadSetting: AppStore['loadSetting'] = async (key) =>
       key === `newSession.lastStart.${WORKSPACE_ID}` ? 'agent' : null;
-    useAppStore.setState({ loadSetting });
-
-    await openPage();
-
-    expect(isPicked({ name: /^Agent/ })).toBe(true);
-  });
-
-  it('opens a remembered workflow start on Auto, since a workflow is not remembered', async () => {
-    const loadSetting: AppStore['loadSetting'] = async (key) =>
-      key === `newSession.lastStart.${WORKSPACE_ID}` ? 'preset' : null;
     useAppStore.setState({ loadSetting });
 
     await openPage();
@@ -404,14 +408,10 @@ describe('New session page', () => {
     expect(workflowPill()?.textContent).toBe('WorkflowAuto');
   });
 
-  it('keeps the pick of this window when another window starts something else', async () => {
-    let last: string | null = null;
-    const loadSetting: AppStore['loadSetting'] = async () => last;
-    useAppStore.setState({ loadSetting });
+  it('keeps the pick of this window when the page opens again', async () => {
     await openPage();
     await pickKind({ name: /^Agent/ });
 
-    last = 'preset';
     cleanup();
     render(
       <ToastProvider>

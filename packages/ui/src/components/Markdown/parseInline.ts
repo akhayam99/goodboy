@@ -13,6 +13,7 @@ export type InlineNode =
 
 type Params = {
   readonly text: string;
+  readonly isInLink?: boolean;
 };
 
 const CTX_TAG_RE = /^([a-zA-Z][a-zA-Z0-9_-]*)(?::[^\S\n]*([^<>\n]{1,48}?))?[^\S\n]*$/;
@@ -20,7 +21,36 @@ const CTX_CODE_RE = /^<<([a-zA-Z][a-zA-Z0-9_-]*)>>$/;
 const EM_BOUNDARY_RE = /\s|[(\[{,.!?]/;
 const SAFE_LINK_RE = /^https?:/i;
 
-export const parseInline = ({ text }: Params): ReadonlyArray<InlineNode> => {
+const BARE_LINK_START_RE = /^https?:\/\/[^\s<>"'`]/i;
+const BARE_LINK_BEFORE_RE = /\s|[(\[{:]/;
+const BARE_LINK_STOP_RE = /[\s<>"'`]/;
+const BARE_LINK_TRAIL = '.,;:)!?';
+
+type BareLinkParams = {
+  readonly text: string;
+  readonly index: number;
+};
+
+const isBareLinkStart = ({ text, index }: BareLinkParams): boolean => {
+  const prev = text[index - 1];
+  if (prev !== undefined && !BARE_LINK_BEFORE_RE.test(prev)) {
+    return false;
+  }
+  return BARE_LINK_START_RE.test(text.slice(index, index + 9));
+};
+
+const bareLinkEndOf = ({ text, index }: BareLinkParams): number => {
+  let end = index;
+  while (end < text.length && !BARE_LINK_STOP_RE.test(text[end] ?? ' ')) {
+    end++;
+  }
+  while (end > index && BARE_LINK_TRAIL.includes(text[end - 1] ?? '')) {
+    end--;
+  }
+  return end;
+};
+
+export const parseInline = ({ text, isInLink = false }: Params): ReadonlyArray<InlineNode> => {
   const out: InlineNode[] = [];
   let buf = '';
   let i = 0;
@@ -137,13 +167,22 @@ export const parseInline = ({ text }: Params): ReadonlyArray<InlineNode> => {
           flush();
           out.push(
             SAFE_LINK_RE.test(url)
-              ? { kind: 'link', url, children: parseInline({ text: label }) }
+              ? { kind: 'link', url, children: parseInline({ text: label, isInLink: true }) }
               : { kind: 'text', value: label },
           );
           i = closeParen + 1;
           continue;
         }
       }
+    }
+
+    if (ch === 'h' && !isInLink && isBareLinkStart({ text, index: i })) {
+      const end = bareLinkEndOf({ text, index: i });
+      const url = text.slice(i, end);
+      flush();
+      out.push({ kind: 'link', url, children: [{ kind: 'text', value: url }] });
+      i = end;
+      continue;
     }
 
     buf += ch;

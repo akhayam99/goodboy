@@ -119,7 +119,7 @@ describe('workBranchesOf', () => {
     expect(branches).toEqual([]);
   });
 
-  it('files an agent without a mount under the only mount of the session', () => {
+  it('leaves an agent without a mount under no branch even when the session has one mount', () => {
     const older = anAgent({ sessionId: SESSION });
     const branches = workBranchesOf({
       agentIds: [older.id],
@@ -127,6 +127,85 @@ describe('workBranchesOf', () => {
       mounts: [DUP],
       projects: PROJECTS,
     });
+    expect(branches).toEqual([]);
+  });
+
+  it('names the branch the agent recorded, not the branch its mount holds now', () => {
+    const switched = { ...DUP, branch: 'fix/credit-v2' };
+    const agent = anAgent({
+      sessionId: SESSION,
+      mountId: DUP.id,
+      branch: 'fix/duplicate-credit',
+      projectId: PAYMENTS.id,
+    });
+    const params = {
+      agentIds: [agent.id],
+      agents: [agent],
+      mounts: [switched],
+      projects: PROJECTS,
+    };
+
+    expect(workBranchesOf(params)).toEqual([]);
+    const [gone] = workBranchesOf({ ...params, isDetachedIncluded: true });
+    expect(gone).toMatchObject({
+      branch: 'fix/duplicate-credit',
+      projectId: PAYMENTS.id,
+      projectName: 'payments-api',
+      worktreePath: null,
+    });
+    expect(gone?.mountId).not.toBe(DUP.id);
+  });
+
+  it('keeps the runs of a forgotten mount off the mount that is left', () => {
+    const agent = anAgent({
+      sessionId: SESSION,
+      branch: 'fix/duplicate-credit',
+      projectId: PAYMENTS.id,
+    });
+    const params = {
+      agentIds: [agent.id],
+      agents: [agent],
+      mounts: [RETRY],
+      projects: PROJECTS,
+    };
+
+    expect(workBranchesOf(params)).toEqual([]);
+    expect(
+      workBranchesOf({ ...params, isDetachedIncluded: true }).map((branch) => branch.branch),
+    ).toEqual(['fix/duplicate-credit']);
+  });
+
+  it('follows the mount that holds the recorded branch again', () => {
+    const agent = anAgent({
+      sessionId: SESSION,
+      branch: 'feat/retry-budget',
+      projectId: NOTIFY.id,
+    });
+    const branches = workBranchesOf({
+      agentIds: [agent.id],
+      agents: [agent],
+      mounts: [DUP, RETRY],
+      projects: PROJECTS,
+    });
+
+    expect(branches.map((branch) => branch.mountId)).toEqual([RETRY.id]);
+  });
+
+  it('gives a run one branch: the one its head recorded', () => {
+    const lead = anAgent({
+      sessionId: SESSION,
+      mountId: DUP.id,
+      branch: 'fix/duplicate-credit',
+      projectId: PAYMENTS.id,
+    });
+    const child = anAgent({ sessionId: SESSION, mountId: RETRY.id, parentAgentId: lead.id });
+    const branches = workBranchesOf({
+      agentIds: [lead.id, child.id],
+      agents: [lead, child],
+      mounts: [DUP, RETRY],
+      projects: PROJECTS,
+    });
+
     expect(branches.map((branch) => branch.branch)).toEqual(['fix/duplicate-credit']);
   });
 

@@ -15,7 +15,7 @@ model of a tree's agents, notes and plans, a pure function over rows that
 - Agents are numbered by launch (1, 2, 2.1). A retry folds into the agent it
   retries and keeps its number: a `retryOf` chain is one row, the latest attempt.
 - Two or more settled siblings fold to one line when the caller allows
-  (`canFold`: the Runs tab does, the Lead page never does).
+  (`canFold`; the Lead page never does).
 - Notes and plans are unnumbered rows placed by time among the top agents.
 - Spend counts each agent once: a row carries that agent's own spend
   ([limits.md](limits.md#spend-on-screen)). Only `leadSpendByBranchOf` splits it:
@@ -33,8 +33,15 @@ agent stream. The Lead is the header row, then a hairline, then each agent on on
   working, warning Needs you, danger Failed, faint Stopped and Queued);
 - the brief as title, cut at a word edge (`briefFitOf`, `useBriefFit`), whole on
   hover;
-- the state word unless done, then the clock while working or the agent's own
-  spend once settled, in tabular figures.
+- the state word unless done, then the clock while working, in tabular figures.
+  A settled row shows no cost: the total sits in the head
+  (`RunAgentsRailHead`).
+
+One row is one task. A task the Lead retried or handed to another agent is one
+row with the latest attempt's state: a settled failure that a later delegation
+replaced is left out (`leadTreeDelegationsOf`, `isAutoDelegationReplaced`), and a
+completed task is always kept. There are no rows for artifacts and none for notes
+the Lead has read.
 
 A child is indented under its parent with a faint 1px guide per level
 (`LeadTreeGuides`). A failed or stopped row is faint except its state word. State
@@ -58,13 +65,9 @@ same `onSelect`.
 
 ### A branch's Runs tab
 
-`branchLeadsOf` (through `useBranchLeads`) reads the model per branch. Each Auto
-run of the branch is one Lead line: glyph, the word Auto, title, state word and
-its spend on this branch (from `leadSpendByBranchOf`). Below it the compact
-`LeadTree` lists only the agents it ran on this branch, flat. A Lead that also
-worked elsewhere says `also on` with that branch, which opens its Runs tab when
-the mount is known. The line opens the Lead page. A Lead is never listed on a
-branch it has no run on.
+A Lead is one row of the tab like any other run: dot, title, state word, age and a
+verb. It carries no tree and no spend there; the tree is on the Lead page. See
+[branch-work.md](../navigation/branch-work.md#work).
 
 ## The Lead page
 
@@ -99,7 +102,7 @@ A Lead reads a word of the shared table (`NAMES`): **Running**, **Needs you**,
 2. `leadStopWordOf` (`features/session/leadStopWordOf.ts`) is the one desktop
    function that turns it into a word.
 3. `autoTreeWordOf` calls both for every reader: `LeadHeaderWord`,
-   `sessionRunsOf`, `branchLeadsOf`.
+   `sessionRunsOf`.
 
 An ask, the limit and a failed turn are the reason beside **Needs you**; Stopping
 reads **Stopped** with reason `stopping`. `leadStopReaders.test.tsx` checks every

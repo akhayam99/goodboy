@@ -56,6 +56,22 @@ caught earlier runs.
 
 Below, `X` is the new version and `X-1` is the current latest.
 
+## One integration flow
+
+- There is one integration branch, `ak/release-next`. A unit branch is cut
+  from it and its PR targets it. A unit never stacks on another unit or on an
+  unmerged release branch, and a release is never cut from an unmerged one.
+- A unit merges into `ak/release-next` with a squash once its gate
+  `lint + typecheck + test + build` is green. The PR title has at most 62
+  characters, because the squash adds ` (#N)` and the header limit is 72;
+  `commits` in CI lints the header with the number added.
+- A unit PR carries its own docs, site text, figures and Guide lines
+  ([AGENTS.md](../AGENTS.md) → Docs move with the code). The release PR does
+  not.
+- When a release lands on `main` as a squash, merge `main` into
+  `ak/release-next` against the real base with
+  `git merge-tree --merge-base`. Never rebase it and never force push it.
+
 ## Process
 
 1. Apply the version bump in the five places listed in
@@ -65,14 +81,18 @@ Below, `X` is the new version and `X-1` is the current latest.
    is left unbumped.
    In the same commit, add the `## Goodboy vX` section to `CHANGELOG.md` (see
    "Release notes" below). The build reads its body from there, and fails if
-   the section is missing. In the same commit, align the in-app Guide with the
-   release (see "Align the in-app Guide" below).
+   the section is missing. The release PR holds the version, the changelog, its
+   pictures and the feature snapshot, and nothing else: the docs, the site, the
+   figures and the in-app Guide moved with each unit (see "One integration
+   flow" below).
    Give the main visible changes before/after pictures in the same PR. Mount
    the `X-1` tag for `before` and the release branch for `after`, shoot each
    scene with `scripts/changelog-shots.mjs`, and add `image=<name>` to the
    entries. How to shoot, name and cap them is in
    [mock-screenshots.md](mock-screenshots.md) → Pictures for the changelog.
-   Then align the public pages with the release, in the same PR:
+   Each unit PR aligns the public pages with its own change, in that PR, as
+   below. At release, check that nothing is stale and fix it in a unit-sized
+   PR before the release PR:
    - Update `README.md`, the relevant `docs/features/<area>.md`, its index
      entry in `FEATURES.md`, and `website/`: drop what is no longer true and
      add what is new. Edit them in place, never rewrite them from scratch.
@@ -106,7 +126,7 @@ Below, `X` is the new version and `X-1` is the current latest.
      version's page under `/changelog` and, for a minor or major release, its
      sitemap entry (a patch page is `noindex`). Run it after the
      edits above, so the snapshot matches what shipped.
-   - Commit the edits and the new JSON in the release PR.
+   - Commit the new JSON in the release PR.
 2. Create the release branch following the branch-naming rule in
    [CONVENTIONS.md](../CONVENTIONS.md). Commit
    `chore(repo): bump version to X`, push, open PR. Before the merge,
@@ -167,7 +187,9 @@ and never edited onto the release after the build.
 - Get the ACTUAL merged PRs since `X-1`:
   `gh pr list --state merged --base main --json number,title,mergedAt`, keeping
   only PRs whose `mergedAt` is after the `X-1` release timestamp
-  (`gh release view vX-1`).
+  (`gh release view vX-1`). Unit PRs merged into the integration branch
+  count too: `gh pr list --state merged --base ak/release-next --json number,title,mergedAt`,
+  with the same `mergedAt` filter.
 - READ EACH app-facing PR body (`gh pr view <n> --json title,body`) and write
   ONLY from what those bodies say. NOT commit messages, NOT private memory
   notes (they hold in-flight or planned work, and they WILL be wrong). If a PR
@@ -315,9 +337,12 @@ theme=<light|dark> pr=<numbers> -->` (`area` required, the rest optional, no spa
 
 ## Align the in-app Guide
 
+Each unit PR does this for its own change; the release only checks it.
+
 The Guide (Help in the menu bar, Search or run) explains Goodboy chapter by
 chapter, in the order a task lives. Its text is in
-`apps/desktop/src/features/settings/components/GuideStudio/guideChapters.ts`.
+`apps/desktop/src/features/settings/components/GuideStudio/guideChapters.ts`,
+and `placeChapters.ts` beside it for the place chapters, which follow the rail.
 
 - For each app-facing PR in the release notes, find the chapter it touches.
   Remove what the release made false, add what it made new, and keep each

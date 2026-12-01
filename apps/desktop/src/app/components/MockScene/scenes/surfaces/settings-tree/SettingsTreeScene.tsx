@@ -23,6 +23,8 @@ const seedPaired = seedOf({ moment: 'paired' });
 const seedOffline = seedOf({ moment: 'offline' });
 const seedFault = seedOf({ moment: 'fault' });
 
+const NOW_PILL = /^(Idle|\d+ sessions? running)/;
+
 const IPHONE_FOCUS = { scope: 'app', section: 'iphone' } as const;
 const GENERAL_FOCUS = { scope: 'app', section: 'general' } as const;
 
@@ -48,12 +50,28 @@ export const U26S_SETTINGS_TREE_SCENES = {
   ),
   'u26s-settings-iphone-get': IphoneGetScene,
   'u26s-settings-iphone-fault': () => <SettingsFrame focus={IPHONE_FOCUS} seed={seedFault} />,
-  'u26s-bar-iphone-none': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedEmpty} />,
-  'u26s-bar-iphone-live': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedPaired} />,
-  'u26s-bar-iphone-offline': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedOffline} />,
-  'u26s-bar-iphone-fault': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedFault} />,
+  'u26s-bar-iphone-none': () => (
+    <PressWhenReady name={NOW_PILL}>
+      <SettingsFrame focus={GENERAL_FOCUS} seed={seedEmpty} />
+    </PressWhenReady>
+  ),
+  'u26s-bar-iphone-live': () => (
+    <PressWhenReady name={NOW_PILL}>
+      <SettingsFrame focus={GENERAL_FOCUS} seed={seedPaired} />
+    </PressWhenReady>
+  ),
+  'u26s-bar-iphone-offline': () => (
+    <PressWhenReady name={NOW_PILL}>
+      <SettingsFrame focus={GENERAL_FOCUS} seed={seedOffline} />
+    </PressWhenReady>
+  ),
+  'u26s-bar-iphone-fault': () => (
+    <PressWhenReady name={NOW_PILL}>
+      <SettingsFrame focus={GENERAL_FOCUS} seed={seedFault} />
+    </PressWhenReady>
+  ),
   'u26s-bar-iphone-open': () => (
-    <PressWhenReady name="iPhone, Live">
+    <PressWhenReady name={NOW_PILL}>
       <SettingsFrame focus={GENERAL_FOCUS} seed={seedPaired} />
     </PressWhenReady>
   ),

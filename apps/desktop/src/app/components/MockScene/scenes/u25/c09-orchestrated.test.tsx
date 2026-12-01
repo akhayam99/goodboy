@@ -111,11 +111,11 @@ describe('the c09 orchestrated scenes', () => {
     expect(screen.getByText(/times out over 10k rows/)).toBeDefined();
     const facts = nodeOf('[data-orchestrated-facts]');
     const settings = within(facts).getByRole('group', { name: 'Run settings' });
-    const autonomy = within(settings).getByRole('button', { name: /^Asks you: After the plan/ });
+    const autonomy = within(settings).getByRole('button', { name: /^Stops: After the plan/ });
     act(() => {
       autonomy.click();
     });
-    const asks = screen.getByRole('dialog', { name: 'Asks you' });
+    const asks = screen.getByRole('dialog', { name: 'Stops' });
     expect(
       within(asks)
         .getAllByRole('tab')
@@ -358,7 +358,7 @@ describe('the c09 orchestrated scenes', () => {
     await mount('c09-orch-menu');
 
     const menu = screen.getByRole('menu');
-    expect(within(menu).queryByText('Asks you')).toBeNull();
+    expect(within(menu).queryByText('Stops')).toBeNull();
     expect(within(menu).getByText('Step routing')).toBeDefined();
     expect(within(menu).getByText('Skip step 3')).toBeDefined();
     expect(within(menu).getAllByRole('menuitem').length).toBeLessThanOrEqual(5);

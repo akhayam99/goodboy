@@ -41,8 +41,8 @@ const DOORS: ReadonlyArray<Door> = [
   { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: true },
   { name: 'Settings', kind: 'settings', isSidebarPage: false, isRailPlace: true },
   { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
-  { name: 'Monitoring', kind: 'monitoring', isSidebarPage: true, isRailPlace: false },
-  { name: 'Connections', kind: 'connections', isSidebarPage: true, isRailPlace: true },
+  { name: 'Ports', kind: 'monitoring', isSidebarPage: true, isRailPlace: false },
+  { name: 'Accounts', kind: 'connections', isSidebarPage: true, isRailPlace: true },
 ];
 
 const historyButton = (verb: 'Back' | 'Forward'): HTMLElement => {
@@ -186,7 +186,9 @@ describe('doors replace the open studio and content links stack', () => {
     await openDoor({
       door: { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: true },
     });
-    await clickButton(/^Spend today/);
+    await openDoor({
+      door: { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: true },
+    });
     await openDoor({
       door: { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
     });
@@ -220,7 +222,7 @@ describe('doors replace the open studio and content links stack', () => {
     expect(appStudioKind()).toBe('inbox');
   });
 
-  it('sends an old provider settings link to its page in Connections, and back returns', async () => {
+  it('sends an old provider settings link to its page in Accounts, and back returns', async () => {
     await boot({ seed: 'pr' });
 
     await clickButton('Tasks');
@@ -235,7 +237,7 @@ describe('doors replace the open studio and content links stack', () => {
     expect(appStudioKind()).toBe('inbox');
   });
 
-  it('sends an old integrations link to the tool page in Connections', async () => {
+  it('sends an old integrations link to the tool page in Accounts', async () => {
     await boot({ seed: 'pr' });
 
     await fireOpenSettings({ scope: 'tools', tool: 'gitlab' });

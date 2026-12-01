@@ -7,12 +7,14 @@ import { OverviewEmpty } from './OverviewEmpty';
 afterEach(cleanup);
 
 describe('OverviewEmpty', () => {
-  it('says what fills Impact in one line and never names a spend', () => {
+  it('opens on what Impact is for, says what fills it and never names a spend', () => {
     render(<OverviewEmpty onStartSession={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'No finished sessions yet' })).toBeDefined();
     expect(
-      screen.getByText('Each finished session shows what shipped, how long it took and its cost.'),
+      screen.getByText(
+        'What got done, and what it cost. Each finished session adds what it shipped and how long it took.',
+      ),
     ).toBeDefined();
     expect(screen.queryByText(/spent today/)).toBeNull();
   });

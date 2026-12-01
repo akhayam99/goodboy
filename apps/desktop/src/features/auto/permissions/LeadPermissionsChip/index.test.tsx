@@ -63,7 +63,7 @@ type OpenParams = {
 const openMenu = async ({ target, word }: OpenParams) => {
   render(<LeadPermissionsChip target={target} />);
   fireEvent.click(await screen.findByRole('button', { name: word }));
-  return within(screen.getByRole('menu', { name: 'Stops for your OK' }));
+  return within(screen.getByRole('menu', { name: 'Stops' }));
 };
 
 describe('LeadPermissionsChip', () => {
@@ -71,7 +71,7 @@ describe('LeadPermissionsChip', () => {
     useAppStore.setState({
       readLeadPermissions: vi.fn().mockResolvedValue(permissionsFor({ leadRows: {} })),
     });
-    const menu = await openMenu({ target: LEAD, word: /^Stops for your OK: After the plan$/ });
+    const menu = await openMenu({ target: LEAD, word: /^Stops: After the plan$/ });
 
     const levels = menu.getAllByRole('menuitemradio');
     expect(levels).toHaveLength(3);
@@ -92,7 +92,7 @@ describe('LeadPermissionsChip', () => {
     });
     const menu = await openMenu({
       target: LEAD,
-      word: /^Stops for your OK: Custom, 2 details$/,
+      word: /^Stops: Custom, 2 details$/,
     });
 
     const checked = menu
@@ -114,7 +114,7 @@ describe('LeadPermissionsChip', () => {
       changeAutoLevel,
       changeLeadPermission: change,
     });
-    const menu = await openMenu({ target: LEAD, word: /^Stops for your OK: Custom, 1 detail$/ });
+    const menu = await openMenu({ target: LEAD, word: /^Stops: Custom, 1 detail$/ });
 
     fireEvent.click(menu.getByRole('menuitem', { name: 'Reset to After the plan' }));
 
@@ -129,7 +129,7 @@ describe('LeadPermissionsChip', () => {
       target: { treeId: TREE },
       change: { key: 'push', value: null },
     });
-    await screen.findByRole('button', { name: 'Stops for your OK: After the plan' });
+    await screen.findByRole('button', { name: 'Stops: After the plan' });
   });
 
   it('keeps the level and says why when the write fails', async () => {
@@ -138,20 +138,20 @@ describe('LeadPermissionsChip', () => {
       changeAutoLevel: vi.fn().mockRejectedValue(new Error('disk full')),
       changeLeadPermission: vi.fn(),
     });
-    const menu = await openMenu({ target: LEAD, word: /^Stops for your OK: After the plan$/ });
+    const menu = await openMenu({ target: LEAD, word: /^Stops: After the plan$/ });
 
     fireEvent.click(menu.getByRole('menuitemradio', { name: /^Never/ }));
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('disk full');
-    screen.getByRole('button', { name: 'Stops for your OK: After the plan' });
+    screen.getByRole('button', { name: 'Stops: After the plan' });
   });
 
   it('Fine-tune this run opens the Lead details beside the chat', async () => {
     useAppStore.setState({
       readLeadPermissions: vi.fn().mockResolvedValue(permissionsFor({ leadRows: {} })),
     });
-    const menu = await openMenu({ target: LEAD, word: /^Stops for your OK: After the plan$/ });
+    const menu = await openMenu({ target: LEAD, word: /^Stops: After the plan$/ });
 
     fireEvent.click(menu.getByRole('menuitem', { name: /^Fine-tune this run/ }));
 
@@ -168,7 +168,7 @@ describe('LeadPermissionsChip', () => {
     });
     const menu = await openMenu({
       target: { workspaceId: WORKSPACE, sessionId: SESSION, treeId: null },
-      word: /^Stops for your OK: After the plan$/,
+      word: /^Stops: After the plan$/,
     });
 
     menu.getByRole('menuitem', { name: /^Fine-tune in Settings/ });

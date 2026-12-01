@@ -7,7 +7,6 @@ import {
   type AgentId,
   type ArtifactId,
   type MountId,
-  type OpenQuestionId,
   type ProjectId,
   type ResolveAttempt,
   type SessionId,
@@ -164,9 +163,9 @@ describe('restoring a saved window location', () => {
       }),
     });
     before.getState().openDrawer({
-      kind: 'question',
+      kind: 'conversation',
       sessionId: S1,
-      payload: { questionId: brandId<OpenQuestionId>({ value: 'question-restore' }) },
+      payload: { threadId: 'thread-restore' },
     });
     before.getState().amendFocus({ patch: { scroll: { plans: 320 } } });
     const saved = parseLocation({
@@ -773,7 +772,7 @@ describe('navigation slice', () => {
     expect(store.getState().drawer).toEqual(ask);
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
     expect(store.getState().drawer).toEqual(ask);
-    store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'questions' }) });
+    store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'context' }) });
     expect(store.getState().drawer).toEqual(ask);
   });
 

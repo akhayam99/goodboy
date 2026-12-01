@@ -510,10 +510,10 @@ wears the count as a `CountBadge` on its glyph (`railMarkOf`), in `warning`, or
 `danger` as soon as one counted session has a danger reason (`agent-error`,
 `run-stopped`, `push-failed`, `ci-failed`); with only quiet sessions it wears no
 mark. The tooltip and the label keep the
-reasons ("3 need you: Checks failing, 1 question for you"). The top bar has no count of its own. The Sessions door wears a `warning`
-`StatusDot` when any session of the workspace needs you, and its tooltip says
-how many ("Sessions, 2 sessions need you"). The Now chip holds only running sessions and
-scripts: no needs you segment, group or Next button (`NowChip/index.test.tsx`).
+reasons ("3 need you: Checks failing, 1 question for you"). The top bar has no count of its own, and the Sessions control wears no dot:
+the Board badge is the one source of Needs you. The Now pill holds only running
+sessions and scripts: no needs you segment, group or Next button
+(`NowChip/index.test.tsx`).
 The next session that needs you is the `session.nextNeedsYou` shortcut
 (`goToNextNeedsYou`). `NeedsYouFeedback` is the inline status line in the top
 bar: it says "Nothing needs you in <workspace>", "This is the only one" or

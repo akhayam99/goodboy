@@ -356,7 +356,7 @@ const openPage = async (label: string): Promise<void> => {
     }
     return;
   }
-  const sessionCrumb = shown('[data-session-crumbs] [data-crumb="0"]');
+  const sessionCrumb = shown('[data-session-crumbs] [data-crumb="1"]');
   if (label === 'Overview' && shown(SESSION_TABS) === null && sessionCrumb instanceof HTMLElement) {
     await click(sessionCrumb);
     return;
@@ -546,7 +546,7 @@ describe('moving across every place keeps one frame', () => {
       [() => door('inbox'), 'inbox'],
       [() => door('chat'), 'chat'],
       [() => door('workflows'), 'workflow'],
-      [() => screen.getByRole('button', { name: /^Spend today/ }), 'impact'],
+      [() => door('impact'), 'impact'],
     ];
     for (const [control, kind] of doors) {
       await click(control());
@@ -701,7 +701,7 @@ describe('moving across every place keeps one frame', () => {
 
     expect(studio()).toBeNull();
     expect(useAppStore.getState().currentSessionId).toBe(sessionId);
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expectHealthy();
   });
@@ -716,7 +716,7 @@ describe('moving across every place keeps one frame', () => {
     await press('lens.scripts');
 
     expect(studio()).toBeNull();
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expectHealthy();
   });
@@ -917,7 +917,7 @@ describe('moving across every place keeps one frame', () => {
       }
 
       await openPage('Branch');
-      for (const tab of ['Changes', 'Comments'] as const) {
+      for (const tab of ['Changes', 'Review'] as const) {
         await click(getSection(new RegExp(`^${tab}`)));
         expect(useAppStore.getState().branchTab[sessionId]).toBe(
           tab === 'Changes' ? 'files' : 'comments',
@@ -938,7 +938,7 @@ describe('moving across every place keeps one frame', () => {
       expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
       await escape();
       await openPage('Branch');
-      await click(getSection(/^Comments/));
+      await click(getSection(/^Review/));
       expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
 
       const edge = leftEdge();

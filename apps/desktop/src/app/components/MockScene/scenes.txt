@@ -403,6 +403,7 @@ calendar-day
 calendar-empty
 calendar-open
 calendar-open-1280-dock
+calendar-open-late
 calendar-quiet
 calendar-week
 calendar-week-1280
@@ -597,7 +598,6 @@ foreign-stranded
 forms
 frame
 frame-first-lap-notice
-frame-questions
 frame-studio-guide
 frame-studio-impact
 frame-studio-inbox
@@ -817,7 +817,6 @@ push-fix-working
 push-fixing
 push-stale-deps-installing
 push-stale-deps-linked
-questions-empty
 queue-composer-primary
 queue-read-finished
 queue-stopped-resume
@@ -848,7 +847,6 @@ r4-layout-terminal
 r4-layout-workflows
 r4-overview-title
 r4-questions
-r4-questions-drawer
 r4-rail-cards-folded
 r4-rail-delete
 r4-rail-narrow
@@ -970,7 +968,6 @@ session-head-branch-light
 session-head-context
 session-head-overview
 session-head-overview-light
-session-head-questions
 session-head-runs
 session-hover
 session-marks
@@ -1442,8 +1439,6 @@ u36-p6-gone-run-dark
 u36-p6-gone-run-light
 u36-p6-step-back-dark
 u36-p6-step-back-light
-u36-p8-question-dark
-u36-p8-question-light
 u36-p9-always-stopped
 u36-p9-auto-asks
 u36-p9-auto-failed

@@ -11,7 +11,7 @@ import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { weekRangeOf } from '../../../../../../features/calendar/weekRangeOf';
 
-export type CalendarSceneVariant = 'day' | 'open' | 'week' | 'empty' | 'busy' | 'quiet';
+export type CalendarSceneVariant = 'day' | 'open' | 'late' | 'week' | 'empty' | 'busy' | 'quiet';
 
 type ReminderRow = {
   readonly id: string;
@@ -305,6 +305,17 @@ const weekEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => {
   ];
 };
 
+const lateEventOf = ({ now }: NowParams): CalendarEvent =>
+  eventOf({
+    id: 'scene-late-launch',
+    calendarId: WORK,
+    title: 'Cascadia launch call',
+    start: clockOf({ monday: weekRangeOf({ now }).from, day: 2, hour: 22, minute: 30 }),
+    minutes: 45,
+    callLink: 'https://meet.google.com/lat-eeve-nts',
+    attendees: ['Lea Moro', 'Teo Brand', 'Ines Kova'],
+  });
+
 const sourceRows = [
   { id: SOURCE_ID, kind: 'eventkit', label: 'This Mac', host: null, created_at: 1 },
 ];
@@ -396,7 +407,13 @@ const eventsOf = ({ variant, now }: VariantNowParams): ReadonlyArray<CalendarEve
   if (variant === 'quiet' || variant === 'empty') {
     return [];
   }
-  return variant === 'day' ? dayEventsOf({ now }) : weekEventsOf({ now });
+  if (variant === 'day') {
+    return dayEventsOf({ now });
+  }
+  if (variant === 'late') {
+    return [...weekEventsOf({ now }), lateEventOf({ now })];
+  }
+  return weekEventsOf({ now });
 };
 
 export const calendarSceneAnswerOf = ({ variant }: Params): IpcHandler => {

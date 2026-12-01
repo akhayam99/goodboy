@@ -144,8 +144,8 @@ type UnsavedParams = {
 
 const unsavedMessageOf = ({ published }: UnsavedParams): string =>
   published.kind === 'opened'
-    ? `Pull request #${published.number} is open at ${published.url}, but Goodboy could not save that, so Auto still shows it as opening.`
-    : `The pull request was not opened (${published.message}), and Goodboy could not save that, so Auto still shows it as opening.`;
+    ? `Pull request #${published.number} is open at ${published.url}, but that could not be saved, so the chat still shows it as opening.`
+    : `The pull request was not opened (${published.message}), and that could not be saved, so the chat still shows it as opening.`;
 
 export const publishHeldPullRequest = async ({
   ctx,

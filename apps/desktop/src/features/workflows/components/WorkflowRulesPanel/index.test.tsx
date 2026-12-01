@@ -94,12 +94,12 @@ const stopsBand = () => within(screen.getByRole('region', { name: 'When a run st
 const spendingBand = () => within(screen.getByRole('region', { name: 'Spending' }));
 
 const asksTab = ({ name }: { readonly name: RegExp }) =>
-  within(stopsBand().getByRole('tablist', { name: 'Stops for your OK' })).getByRole('tab', {
+  within(stopsBand().getByRole('tablist', { name: 'Stops' })).getByRole('tab', {
     name,
   });
 
 const selectedLevels = () =>
-  within(stopsBand().getByRole('tablist', { name: 'Stops for your OK' }))
+  within(stopsBand().getByRole('tablist', { name: 'Stops' }))
     .getAllByRole('tab')
     .filter((tab) => tab.getAttribute('aria-selected') === 'true')
     .map((tab) => tab.textContent);
@@ -221,7 +221,7 @@ describe('WorkflowRulesPanel', () => {
       screen.getByRole('heading', { level: 2, name: 'When a run stops for you' }),
     ).toBeDefined();
     expect(selectedLevels()).toEqual([]);
-    expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('');
+    expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('5');
     expect(screen.queryAllByRole('button', { name: /^(Asks you|Limit|Models):/ })).toEqual([]);
     expect(screen.getByRole('textbox', { name: 'Guidance' })).toBeDefined();
   });
@@ -230,7 +230,7 @@ describe('WorkflowRulesPanel', () => {
     panel();
 
     expect(
-      within(stopsBand().getByRole('tablist', { name: 'Stops for your OK' }))
+      within(stopsBand().getByRole('tablist', { name: 'Stops' }))
         .getAllByRole('tab')
         .map((tab) => tab.textContent),
     ).toEqual(RUN_AUTONOMY_OPTIONS.map((option) => option.label));
@@ -246,12 +246,12 @@ describe('WorkflowRulesPanel', () => {
 
     expect(
       stopsBand()
-        .getAllByText(/^(Stops for your OK|Limit|Models)$/)
+        .getAllByText(/^(Stops|Limit|Models)$/)
         .map((node) => node.textContent),
-    ).toEqual(['Stops for your OK']);
+    ).toEqual(['Stops']);
     expect(
       spendingBand()
-        .getAllByText(/^(Stops for your OK|Limit|Models)$/)
+        .getAllByText(/^(Stops|Limit|Models)$/)
         .map((node) => node.textContent),
     ).toEqual(['Limit']);
     expect(screen.queryByText('Start as')).toBeNull();
@@ -375,9 +375,7 @@ describe('WorkflowRulesPanel', () => {
 
     await stopsBand().findByText(/^Custom: 1 detail differs from After the plan\.$/);
     expect(selectedLevels()).toEqual([]);
-    fireEvent.click(
-      stopsBand().getByRole('button', { name: 'Reset Stops for your OK to default' }),
-    );
+    fireEvent.click(stopsBand().getByRole('button', { name: 'Reset Stops to default' }));
 
     await waitFor(() =>
       expect(change).toHaveBeenCalledWith({

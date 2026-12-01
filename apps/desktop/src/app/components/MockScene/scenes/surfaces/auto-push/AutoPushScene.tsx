@@ -28,6 +28,7 @@ export const AutoPushScene = ({ variant }: Props) => {
           delegations={view.delegations}
           agents={[]}
           onOpenChild={() => undefined}
+          onOpenArtifact={() => undefined}
         />
       </div>
     </PageSheet>

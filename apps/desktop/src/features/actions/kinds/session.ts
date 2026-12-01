@@ -14,7 +14,6 @@ import {
   Pencil,
   Pin,
   PinOff,
-  Rocket,
 } from '@goodboy/ui/icons';
 import type {
   MountId,
@@ -153,7 +152,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   },
   {
     id: 'session.review',
-    label: NAMES.comments,
+    label: NAMES.review,
     icon: CONCEPT_ICONS.review,
     group: 'open',
     shortcut: 'lens.review',
@@ -268,24 +267,6 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
         reportError: state.reportError,
       });
     },
-  },
-  {
-    id: 'session.asksNever',
-    label: NAMES.startStepsWithoutAsking,
-    icon: Rocket,
-    group: 'act',
-    placement: 'palette',
-    when: ({ facts }) => isUnarchived({ facts }) && !facts.session.autoRun,
-    run: ({ facts, env }) => env.getState().setSessionAutoRun(facts.sessionId, true),
-  },
-  {
-    id: 'session.asksEveryStep',
-    label: NAMES.askBeforeEachStep,
-    icon: Rocket,
-    group: 'act',
-    placement: 'palette',
-    when: ({ facts }) => isUnarchived({ facts }) && facts.session.autoRun,
-    run: ({ facts, env }) => env.getState().setSessionAutoRun(facts.sessionId, false),
   },
   {
     id: 'session.pinnedUp',

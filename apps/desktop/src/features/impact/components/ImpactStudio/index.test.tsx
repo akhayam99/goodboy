@@ -43,16 +43,16 @@ import {
   purgeSessionForDelete,
   type Database,
 } from '@goodboy/db';
-import type {
-  IsoDateTime,
-  ProviderRunId,
-  SessionId,
-  TelemetryKind,
-  TelemetryRecordId,
-  WorkspaceId,
+import {
+  brandId,
+  type IsoDateTime,
+  type ProviderRunId,
+  type SessionId,
+  type TelemetryKind,
+  type TelemetryRecordId,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
-import { SpendButton } from '../../../../app/components/AppTopBar/SpendButton';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryWorkspace,
@@ -68,17 +68,18 @@ import {
 import { peekGuideChapter } from '../../../settings/components/GuideStudio/guideChapterRequest';
 import { ImpactStudio } from './index';
 
-const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
-const LIVE = 'session-payout-hold' as SessionId;
-const ARCHIVED = 'session-export-cron' as SessionId;
-const GONE = 'session-ledger-export' as SessionId;
-const GONE_TODAY = 'session-refund-split' as SessionId;
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const LIVE = brandId<SessionId>({ value: 'session-payout-hold' });
+const ARCHIVED = brandId<SessionId>({ value: 'session-export-cron' });
+const GONE = brandId<SessionId>({ value: 'session-ledger-export' });
+const GONE_TODAY = brandId<SessionId>({ value: 'session-refund-split' });
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const NOW = Date.now();
 const TODAY = Math.max(new Date(NOW).setHours(0, 0, 0, 0) + 60_000, NOW - HOUR_MS);
 
-const iso = (ms: number): IsoDateTime => new Date(ms).toISOString() as IsoDateTime;
+const iso = (ms: number): IsoDateTime =>
+  brandId<IsoDateTime>({ value: new Date(ms).toISOString() });
 
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
 
@@ -119,8 +120,8 @@ const seedSpend = async ({ db, sessionId, id, at, cost, kind = 'turn' }: SpendPa
     [`run-${id}`, sessionId, at],
   );
   await insertTelemetry(db, {
-    id: `telemetry-${id}` as TelemetryRecordId,
-    runId: `run-${id}` as ProviderRunId,
+    id: brandId<TelemetryRecordId>({ value: `telemetry-${id}` }),
+    runId: brandId<ProviderRunId>({ value: `run-${id}` }),
     sessionId,
     kind,
     provider: 'anthropic',
@@ -253,28 +254,15 @@ describe('ImpactStudio on the real database', () => {
     renderStudio();
     fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
 
-    const row = await screen.findByText('Reconcile the ledger export');
-    const list = row.closest('li');
+    const rows = await screen.findAllByText('Reconcile the ledger export');
+    const list = rows.map((row) => row.closest('li')).find((item) => item !== null) ?? null;
 
-    expect(list).not.toBeNull();
-    within(list as HTMLElement).getByText('Deleted');
-    expect(within(list as HTMLElement).queryByRole('button')).toBeNull();
-  });
-
-  it('says the same spend in the Spend tab and the top bar chip', async () => {
-    render(
-      <>
-        <SpendButton onOpenSpend={vi.fn()} />
-        <ImpactStudio workspaceId={WORKSPACE_ID} onClose={vi.fn()} />
-      </>,
-    );
-    fireEvent.click(screen.getByRole('tab', { name: '7 days' }));
-    await waitFor(async () => expect(await tile('Sessions')).toContain('1 deleted'));
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Spend' }));
-
-    await waitFor(() => expect(screen.getByText(/^7 days · .* · \$5\.50 spent$/)).toBeDefined());
-    within(screen.getByRole('button', { name: /^Spend today/ })).getByText('$5.50');
+    if (list === null) {
+      throw new Error('The deleted session has no row');
+    }
+    within(list).getByText('Deleted');
+    expect(within(list).queryByRole('button')).toBeNull();
+    expect(rows.filter((row) => row.closest('button') !== null)).toEqual([]);
   });
 
   it('links the Spend tab, and only it, to how cost is counted', async () => {
@@ -290,14 +278,40 @@ describe('ImpactStudio on the real database', () => {
     expect(peekGuideChapter()).toBe('tokens');
   });
 
+  it('has three tabs, with Shipped and Flow as sections of Overview', async () => {
+    renderStudio();
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(
+      expect.arrayContaining(['Overview', 'Spend', 'Agents']),
+    );
+    expect(screen.queryByRole('tab', { name: 'Shipped' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Flow' })).toBeNull();
+    await screen.findByRole('region', { name: 'Shipped' });
+    screen.getByRole('region', { name: 'Flow' });
+  });
+
+  it('says what Impact is for and opens its Guide chapter', () => {
+    renderStudio();
+
+    screen.getByText('What got done, and what it cost.');
+    fireEvent.click(screen.getByRole('button', { name: 'Read the guide' }));
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'guide' });
+    expect(peekGuideChapter()).toBe('impact');
+  });
+
   it('opens a live session from its row and closes the studio', async () => {
     const onClose = vi.fn();
     renderStudio(onClose);
-    fireEvent.click(screen.getByRole('tab', { name: 'Flow' }));
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Warn merchants before a payout hold/ }),
-    );
+    const rows = await screen.findAllByRole('button', {
+      name: /Warn merchants before a payout hold/,
+    });
+    const first = rows[0];
+    if (first === undefined) {
+      throw new Error('The merged session has no row');
+    }
+    fireEvent.click(first);
 
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
@@ -309,9 +323,9 @@ describe('ImpactStudio on the real database', () => {
       <ImpactStudio workspaceId={WORKSPACE_ID} onClose={vi.fn()} onScopeChange={onScopeChange} />,
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Flow' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
 
-    expect(onScopeChange).toHaveBeenCalledWith({ kind: 'flow' });
+    expect(onScopeChange).toHaveBeenCalledWith({ kind: 'agents' });
   });
 
   it('counts comments sent to an agent apart from the resolved ones', async () => {
@@ -323,8 +337,6 @@ describe('ImpactStudio on the real database', () => {
       [LIVE, TODAY, TODAY + 60_000, LIVE, TODAY, TODAY + 60_000],
     );
     renderStudio();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Shipped' }));
 
     await screen.findByText('Sent to agent: 1');
     screen.getByText('Pushed resolutions: 0');

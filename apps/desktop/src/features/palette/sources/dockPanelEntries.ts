@@ -38,7 +38,7 @@ type StepParams = ToolParams & {
 const PANEL_NAMES: Readonly<Record<WorkspaceToolKind, string>> = {
   terminal: NAMES.terminal,
   browser: NAMES.browser,
-  monitoring: NAMES.monitor,
+  monitoring: NAMES.ports,
   scripts: NAMES.scripts,
   ask: 'Ask',
 };

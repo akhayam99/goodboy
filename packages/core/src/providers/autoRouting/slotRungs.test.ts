@@ -33,9 +33,16 @@ describe('SLOT_RUNGS', () => {
     }
   });
 
-  it('keeps the planner on Hard or Top', () => {
+  it('keeps the planner on Hard and gives Top only to a large step', () => {
     expect(SLOT_RUNGS.planner.small).toBe('hard');
-    expect(SLOT_RUNGS.planner.normal).toBe('top');
+    expect(SLOT_RUNGS.planner.normal).toBe('hard');
+    expect(SLOT_RUNGS.planner.large).toBe('top');
+  });
+
+  it('keeps the reviewer on Hard for a normal or large step and the investigator on Top for a large one', () => {
+    expect(SLOT_RUNGS.reviewer).toEqual({ small: 'standard', normal: 'hard', large: 'hard' });
+    expect(SLOT_RUNGS.investigator).toEqual({ small: 'standard', normal: 'hard', large: 'top' });
+    expect(SLOT_RUNGS['ci-debugger']).toEqual(SLOT_RUNGS.investigator);
   });
 
   it('keeps a background task on one rung whatever the size of the step', () => {
@@ -69,5 +76,8 @@ describe('rungForStep', () => {
     expect(rungForStep({ slot: 'implementer', size: 'small' })).toBe('light');
     expect(rungForStep({ slot: 'implementer', size: 'large' })).toBe('hard');
     expect(rungForStep({ slot: 'investigator', size: 'large' })).toBe('top');
+    expect(rungForStep({ slot: 'planner', size: null })).toBe('hard');
+    expect(rungForStep({ slot: 'planner', size: 'large' })).toBe('top');
+    expect(rungForStep({ slot: 'reviewer', size: 'large' })).toBe('hard');
   });
 });

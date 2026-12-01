@@ -454,7 +454,7 @@ describe('the session rail top row and its menu', () => {
     }
     expect(
       labels.some((label) =>
-        /^(Set limit|Asks you|Stop running|Rename|Ask about|Refresh)/.test(label),
+        /^(Set limit|Stops|Stop running|Rename|Ask about|Refresh)/.test(label),
       ),
     ).toBe(false);
   });

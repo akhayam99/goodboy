@@ -37,11 +37,10 @@ const walk = ({ dir }: WalkParams): ReadonlyArray<string> =>
 
 describe('names', () => {
   it('feeds the lens, role, handoff, stage, Asks you and reply length labels', () => {
-    expect(RUN_AUTONOMY_HEADER).toBe(NAMES.asksYou);
+    expect(RUN_AUTONOMY_HEADER).toBe(NAMES.stops);
     expect(ROLE_LABEL).toEqual(NAMES.role);
-    expect(LENS_LABEL.questions).toBe(NAMES.questions);
     expect(LENS_LABEL.workflows).toBe(NAMES.runs);
-    expect(LENS_LABEL.review).toBe(NAMES.comments);
+    expect(LENS_LABEL.review).toBe(NAMES.review);
     expect(LENS_LABEL.plans).toBe(NAMES.artifacts);
     expect(HANDOFF_SECTION_LABEL.goal).toBe(NAMES.goal);
     expect(HANDOFF_SECTION_LABEL.plan).toBe(NAMES.plan);
@@ -250,18 +249,24 @@ describe('names', () => {
   });
 
   it('names when a run asks you Every step, After the plan or Never, and finds the old words', () => {
-    expect([NAMES.asksYou, NAMES.everyStep, NAMES.afterThePlan, NAMES.asksNever]).toEqual([
-      'Asks you',
+    expect([NAMES.stops, NAMES.everyStep, NAMES.afterThePlan, NAMES.asksNever]).toEqual([
+      'Stops',
       'Every step',
       'After the plan',
       'Never',
     ]);
-    expect(formerNamesOf(NAMES.asksYou)).toEqual(['Autonomy', 'When to ask']);
+    expect(formerNamesOf(NAMES.stops)).toEqual([
+      'Autonomy',
+      'When to ask',
+      'Stops for your OK',
+      'Start next steps without asking',
+      'Ask before starting each step',
+      'Turn on Autopilot',
+      'Turn off Autopilot',
+    ]);
     expect(formerNamesOf(NAMES.everyStep)).toEqual(['Ask me', 'Ask before each step']);
     expect(formerNamesOf(NAMES.afterThePlan)).toEqual(['Balanced', 'Ask after the plan']);
     expect(formerNamesOf(NAMES.asksNever)).toEqual(['Autopilot', 'Autorun', 'Run on its own']);
-    expect(formerNamesOf(NAMES.startStepsWithoutAsking)).toEqual(['Turn on Autopilot']);
-    expect(formerNamesOf(NAMES.askBeforeEachStep)).toEqual(['Turn off Autopilot']);
   });
 
   it.each([
@@ -375,7 +380,7 @@ describe('names', () => {
       searchFiles: 'Search files',
       clearFilter: 'Clear filter',
       escAgainToStop: 'Esc again to stop',
-      monitor: 'Monitor',
+      ports: 'Ports',
       unlink: 'Unlink',
     });
   });
