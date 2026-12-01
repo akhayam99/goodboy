@@ -304,7 +304,7 @@ describe('NeedsYouCards', () => {
     expect(within(frame).getAllByRole('button')).toHaveLength(1);
   });
 
-  it('opens a question card at its question', async () => {
+  it('takes a question card to its tile on the Overview', async () => {
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
     const question = questionOf({
       session: asking,
@@ -319,12 +319,12 @@ describe('NeedsYouCards', () => {
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
         sessionId: asking.id,
-        view: { lens: null, target: { kind: 'question', questionId: question.id } },
+        view: { lens: null, target: null },
       }),
     );
   });
 
-  it('opens the question the card shows when the newer question is stored first', async () => {
+  it('takes the card with the older question to the Overview when the newer is stored first', async () => {
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
     const older = questionOf({ session: asking, text: 'Round half up or half even?', minute: 1 });
     const newer = questionOf({
@@ -342,12 +342,12 @@ describe('NeedsYouCards', () => {
 
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
-        view: { lens: null, target: { kind: 'question', questionId: older.id } },
+        view: { lens: null, target: null },
       }),
     );
   });
 
-  it('shows and opens the next waiting question when the older one is staged', async () => {
+  it('shows the next waiting question on the card when the older one is staged', async () => {
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
     const older = questionOf({ session: asking, text: 'Round half up or half even?', minute: 1 });
     const newer = questionOf({
@@ -366,7 +366,7 @@ describe('NeedsYouCards', () => {
 
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
-        view: { lens: null, target: { kind: 'question', questionId: newer.id } },
+        view: { lens: null, target: null },
       }),
     );
   });

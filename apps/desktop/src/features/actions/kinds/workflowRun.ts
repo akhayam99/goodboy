@@ -456,7 +456,7 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
     },
     {
       id: 'workflowRun.autonomy',
-      label: NAMES.asksYou,
+      label: NAMES.stops,
       icon: SlidersHorizontal,
       group: 'act',
       when: ({ facts }) => isWorkflowRunLive({ facts }),

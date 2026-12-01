@@ -23,20 +23,19 @@ what a screen reads. `locationKey` prints the text form for tests and logs:
 | `s/{session}/workflows/{run}`            | a run                                                       |
 | `s/{session}/agents/agent/{agent}`       | an agent                                                    |
 | `s/{session}/branch/comments/t/{thread}` | a thread, with a fix run transcript in the drawer when open |
-| `s/{session}/q/{question}`               | a question open over the Overview                           |
 
 A window an older build saved with an agent tab, an Explore folder, the Explore or
 Scripts lens, a selection or revealed rows still loads: `withoutRemovedPages` folds
 those parts (see Stored places), and an unknown lens opens the Overview, never a
 blank page.
 
-**An open item is named by the address.** A question (`question` target,
-`questionPlace`) and a thread (the Branch target's `threadId`) are items: the
-address names them while their panel is open, read by `captureLocation` from the one
-open drawer. Closing the panel (Esc, the X, ⌘W, or a tool pressed over it) clears the
-address too, and a reload reopens the same item. An item is not depth: Up from it
-leaves the page. Close on a question goes back through history to where it was
-opened (`closeQuestion`).
+**An open item is named by the address.** A thread (the Branch target's
+`threadId`) is an item: the address names it while its panel is open, read by
+`captureLocation` from the one open drawer. Closing the panel (Esc, the X, ⌘W, or a
+tool pressed over it) clears the address too, and a reload reopens the same item. An
+item is not depth: Up from it leaves the page. A question is not an item: it is
+answered on its Overview tile, so `questionPlace` opens the Overview with no drawer
+and no address of its own.
 
 ## One door
 

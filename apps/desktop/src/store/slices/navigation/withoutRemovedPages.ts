@@ -33,7 +33,7 @@ const REMOVED_TARGETS: ReadonlySet<string> = new Set(['terminal', 'explore', 'sc
 
 const REMOVED_DRAWERS: ReadonlySet<string> = new Set(['auto-child', 'run-step']);
 
-const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask']);
+const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask', 'question']);
 
 const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
   'goal',

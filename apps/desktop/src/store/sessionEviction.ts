@@ -339,6 +339,7 @@ export const NON_SESSION_STATE_KEYS = [
   'hasOlderNotifications',
   'planConsumptions',
   'openQuestionScrollTarget',
+  'questionFocusTarget',
   'boardReady',
   'sessionViewPrefs',
   'updaterStatus',

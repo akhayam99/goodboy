@@ -129,7 +129,7 @@ describe('the auto-child-returned scenes', () => {
     expect(screen.queryByText(`Returned to the Lead: ${REQUEST}`)).toBeNull();
   });
 
-  it('Asks you: Needs you is on Auto, never on the returned child', async () => {
+  it('Stops: Needs you is on Auto, never on the returned child', async () => {
     mount({ id: 'auto-child-returned-asks' });
 
     await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);

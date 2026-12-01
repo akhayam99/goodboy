@@ -169,7 +169,6 @@ const STORED_PLACES: ReadonlyArray<Row> = [
     [
       ['an artifact', 'artifact-document', { artifactId: 'artifact-plan', revision: null }],
       ['a transcript', 'transcript', { agentId: 'agent-scout' }],
-      ['a question', 'question', { questionId: 'question-1' }],
       [
         'a file diff',
         'file-diff',
@@ -183,6 +182,11 @@ const STORED_PLACES: ReadonlyArray<Row> = [
     panel({ kind, payload }),
     { lens: 'workflows', drawer: { kind, sessionId: S1, payload } },
   ]),
+  [
+    'the reading panel of a question, now answered on the Overview tile',
+    panel({ kind: 'question', payload: { questionId: 'question-1' } }),
+    { lens: 'workflows', drawer: null },
+  ],
   ['an unknown page', stored({ lens: 'timeline' }), { lens: null, target: null }],
   [
     'an unknown page on an agent',

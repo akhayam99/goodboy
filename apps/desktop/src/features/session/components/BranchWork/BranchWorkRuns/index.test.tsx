@@ -171,12 +171,13 @@ describe('BranchWorkRuns', () => {
     within(row.closest('li') ?? document.body).getByRole('button', { name: 'Answer' });
   });
 
-  it('opens the question to answer from the Answer verb', () => {
+  it('lands the Answer verb on the question tile of the Overview', () => {
     renderRuns();
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
 
-    expect(placeTargetOf()).toMatchObject({ kind: 'question', questionId: QUESTION.id });
+    expect(placeTargetOf()).toBeNull();
+    expect(useAppStore.getState().questionFocusTarget).toBe(QUESTION.id);
   });
 
   it('offers Review on a run that needs you with no question', () => {
@@ -252,12 +253,12 @@ describe('BranchWorkRuns', () => {
     expect(retryWorkflowOrchestration).toHaveBeenCalledWith(NOW_SESSION, 'stalled');
   });
 
-  it('leads Back to the Runs tab from the question opened with Answer', () => {
+  it('leads Back to the Runs tab from the tile reached with Answer', () => {
     renderRuns();
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
     cleanup();
-    act(() => useAppStore.getState().up());
+    act(() => useAppStore.getState().back());
 
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.target : null).toMatchObject({

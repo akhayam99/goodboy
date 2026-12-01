@@ -160,7 +160,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'A run lists its steps, with Add step under them. The line at the end says what it waits for, with the button that moves it on. A halted step reads Needs you, with Open step N.',
       },
       {
-        term: 'Stops for your OK and pause',
+        term: 'Stops and pause',
         desc: 'Every step, After the plan or Never sets how often workflows and the Lead stop for you, in Every run on Workflows.',
       },
       {

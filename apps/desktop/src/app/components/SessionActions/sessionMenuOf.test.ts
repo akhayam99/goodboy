@@ -28,8 +28,6 @@ describe('sessionMenuOf', () => {
       'session.refresh',
       'session.writeFromWork',
       'session.spend',
-      'session.asksNever',
-      'session.asksEveryStep',
       'session.stopAll',
       'session.rename',
       'session.open',

@@ -143,7 +143,7 @@ describe('the session Ask scene', () => {
     expect(within(screen.getByTestId('ask-actions')).getByText(/^Answer: /)).toBeDefined();
   });
 
-  it('opens the question a chip names beside the pane, and the answer stays', async () => {
+  it('takes the question a chip names to the Overview tile, and the answer stays', async () => {
     await renderState('answer');
     const answer = await screen.findByTestId('ask-answer');
     const questionChip = answer.querySelector<HTMLElement>('[data-ask-kind="question"] button');
@@ -153,14 +153,7 @@ describe('the session Ask scene', () => {
     act(() => {
       fireEvent.click(questionChip);
     });
-    expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'question',
-      sessionId: SESSION.id,
-    });
-    expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: SESSION.id })).toBe(true);
-    act(() => {
-      useAppStore.getState().closeQuestion();
-    });
+    expect(useAppStore.getState().drawer?.kind).toBe('ask');
     expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: SESSION.id })).toBe(true);
     screen.getByTestId('ask-answer');
   });
@@ -185,10 +178,7 @@ describe('the session Ask scene', () => {
         'Stop after 5 attempts, then move the message to the dead-letter queue.',
       ),
     ).toBeDefined();
-    expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'question',
-      payload: { questionId },
-    });
+    expect(useAppStore.getState().drawer?.kind).toBe('ask');
   });
 
   it('opens a plan from its chip in the plan panel, and the answer stays in the pane', async () => {

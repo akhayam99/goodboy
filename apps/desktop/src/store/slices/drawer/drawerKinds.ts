@@ -46,7 +46,6 @@ export const DRAWER_KINDS = {
   ask: { ...TOOL, rowMin: 260, pane: null },
   'explore-file': WIDE_READER,
   scriptRun: { ...READER, surface: 'tool', openerPane: 'scripts' },
-  question: { ...READER, surface: 'item', openerPane: null },
   new: { ...WIDE_READER, surface: 'form' },
   'fix-comments': { ...READER, surface: 'form' },
   artifact: READER,

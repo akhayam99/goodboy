@@ -108,14 +108,11 @@ describe('an open thread is held once, by the address', () => {
 });
 
 describe('the close key and a question', () => {
-  it('goes back to where the question was opened from', () => {
+  it('opens no drawer for a question, so the close key has nothing of it to close', () => {
     state().navigate({ to: sessionPlace({ sessionId: SESSION }) });
     state().navigate({ to: questionPlace({ sessionId: SESSION, questionId: QUESTION }) });
-    expect(state().drawer).toMatchObject({ kind: 'question' });
 
-    closeCurrentLevel({});
-
-    expect(state().drawer).toBeNull();
+    expect(state().drawer ?? null).toBeNull();
     expect(state().activeLens[SESSION] ?? null).toBeNull();
   });
 });

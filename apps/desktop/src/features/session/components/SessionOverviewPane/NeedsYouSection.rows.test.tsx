@@ -8,7 +8,14 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { brandId, type AgentId, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type IsoDateTime,
+  type OpenQuestion,
+  type OpenQuestionId,
+  type SessionId,
+} from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -114,6 +121,63 @@ const show = () => {
   );
   return cards;
 };
+
+const QUESTIONS: ReadonlyArray<OpenQuestion> = ['oq-1', 'oq-2'].map((id): OpenQuestion => ({
+  id: brandId<OpenQuestionId>({ value: id }),
+  sessionId: SESSION_ID,
+  text: `Which queue does ${id} use?`,
+  suggestedAnswers: ['payments-api', 'notify-relay'],
+  isBlocking: false,
+  userAnswer: null,
+  status: 'open',
+  createdAt: brandId<IsoDateTime>({ value: '2026-10-30T09:00:00.000Z' }),
+}));
+
+type ShowQuestionsParams = {
+  readonly hasMove: boolean;
+};
+
+const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
+  const cards = hasMove
+    ? actionCardsOf({ owners: [], suggestions: [], autoTargets: [targetOf('failed')] })
+    : [];
+  render(
+    <NeedsYouSection
+      sessionId={SESSION_ID}
+      cards={cards}
+      questions={QUESTIONS}
+      permission={null}
+      actionsFor={actionsFor}
+      kickerById={new Map()}
+    />,
+  );
+};
+
+describe('NeedsYouSection, questions as the front of the section', () => {
+  it('focuses the first question tile from a cold Overview so a number key and Enter answer it', () => {
+    showQuestions({ hasMove: false });
+
+    const first = document.querySelector('[data-needs-you-question="oq-1"] [data-question-card]');
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('leaves focus where it is when something already holds it', () => {
+    const holder = document.createElement('button');
+    document.body.append(holder);
+    holder.focus();
+
+    showQuestions({ hasMove: false });
+
+    expect(document.activeElement).toBe(holder);
+    holder.remove();
+  });
+
+  it('leaves the front to a Move when one waits', () => {
+    showQuestions({ hasMove: true });
+
+    expect(document.activeElement).toBe(document.body);
+  });
+});
 
 describe('NeedsYouSection', () => {
   it('is a section head like Next and Projects with a tone dot and no side bar', () => {

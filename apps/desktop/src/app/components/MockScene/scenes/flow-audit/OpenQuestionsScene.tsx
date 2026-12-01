@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { PaneShell } from '@goodboy/ui';
-import type { OpenQuestionId } from '@goodboy/types';
 import { QuestionsPane } from '../../../../../features/session/components/SessionWorkspace/parts/QuestionsPane';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
-import { questionPlace, useAppStore } from '../../../../../store';
+import { useAppStore } from '../../../../../store';
 import { ShellFrame, seedShellChrome } from '../shellChrome';
 import {
   ANSWERED_QUESTIONS,
@@ -16,16 +15,11 @@ import {
 import { seedChatSurfaces } from './seeds';
 
 type Props = {
-  readonly drawerQuestionId?: OpenQuestionId | null;
   readonly theme?: 'light' | 'dark';
   readonly isAllAnswered?: boolean;
 };
 
-export const OpenQuestionsScene = ({
-  drawerQuestionId = null,
-  theme,
-  isAllAnswered = false,
-}: Props) => {
+export const OpenQuestionsScene = ({ theme, isAllAnswered = false }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -51,15 +45,8 @@ export const OpenQuestionsScene = ({
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
     });
-    if (drawerQuestionId !== null) {
-      const { navigate } = useAppStore.getInitialState();
-      useAppStore.setState({ navigate });
-      navigate({
-        to: questionPlace({ sessionId: CHAT_SESSION_ID, questionId: drawerQuestionId }),
-      });
-    }
     setIsReady(true);
-  }, [drawerQuestionId, isAllAnswered, theme]);
+  }, [isAllAnswered, theme]);
 
   if (!isReady) {
     return null;

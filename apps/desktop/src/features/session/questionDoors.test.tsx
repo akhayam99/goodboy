@@ -82,13 +82,9 @@ const seed = () => {
 
 const state = () => useAppStore.getState();
 
-const landedOn = ({ questionId }: { readonly questionId: OpenQuestionId }): void => {
+const landedOnOverview = (): void => {
   expect(state().activeLens[SESSION] ?? null).toBeNull();
-  expect(state().drawer).toEqual({
-    kind: 'question',
-    sessionId: SESSION,
-    payload: { questionId },
-  });
+  expect(state().drawer ?? null).toBeNull();
 };
 
 const searchHit = ({ questionId }: { readonly questionId: OpenQuestionId }): SearchHit => ({
@@ -116,6 +112,8 @@ type Door = {
   readonly name: string;
   readonly open: ({ questionId }: { readonly questionId: OpenQuestionId }) => Promise<void> | void;
 };
+
+const BOARD_DOOR = 'the board, the banner and the Now chip';
 
 const DOORS: ReadonlyArray<Door> = [
   {
@@ -161,7 +159,7 @@ const DOORS: ReadonlyArray<Door> = [
     open: ({ questionId }) => focusQuestionAnswer({ sessionId: SESSION, questionId }),
   },
   {
-    name: 'the board, the banner and the Now chip',
+    name: BOARD_DOOR,
     open: ({ questionId }) => {
       const place = attentionPlace({
         state: {
@@ -193,114 +191,46 @@ afterEach(() => {
 
 describe('every door to a question', () => {
   for (const door of DOORS) {
-    it(`lands on the question address from ${door.name}`, async () => {
+    it(`lands on the Overview from ${door.name}`, async () => {
       await door.open({ questionId: FIRST });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(60);
       });
 
-      landedOn({ questionId: FIRST });
+      landedOnOverview();
     });
   }
 
-  it('keeps the way back: Close returns to the page the door was pressed on', async () => {
+  for (const door of DOORS.filter((candidate) => candidate.name !== BOARD_DOOR)) {
+    it(`asks the tile of that question to take focus from ${door.name}`, async () => {
+      await door.open({ questionId: SECOND });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60);
+      });
+
+      expect(state().questionFocusTarget).toBe(SECOND);
+    });
+  }
+
+  it('opens no drawer, so the answer is given on the tile', async () => {
     await act(async () => {
       openQuestion({ state: state(), sessionId: SESSION, questionId: FIRST });
     });
-    landedOn({ questionId: FIRST });
 
-    await act(async () => {
-      state().closeQuestion();
-    });
-
-    expect(state().activeLens[SESSION] ?? null).toBeNull();
-    expect(state().drawer).toBeNull();
+    expect(state().drawer ?? null).toBeNull();
   });
 
-  it('replaces the entry when the next question opens, so Close skips the answered ones', async () => {
+  it('keeps the Ask panel open when a chip names a question', async () => {
     await act(async () => {
-      openQuestion({ state: state(), sessionId: SESSION, questionId: FIRST });
-      openQuestion({ state: state(), sessionId: SESSION, questionId: SECOND });
-    });
-    landedOn({ questionId: SECOND });
-    const entries = state().navigation[state().currentWorkspaceId ?? '']?.entries ?? [];
-
-    await act(async () => {
-      state().closeQuestion();
+      state().openAsk({ sessionId: SESSION });
+      focusQuestionAnswer({ sessionId: SESSION, questionId: FIRST });
     });
 
-    expect(entries).toHaveLength(2);
-    expect(state().activeLens[SESSION] ?? null).toBeNull();
-  });
-
-  it('replaces the entry when an attention action reopens a question, so Close returns to the page', async () => {
-    const attend = ({ questionId }: { readonly questionId: OpenQuestionId }) =>
-      state().navigate({
-        to: attentionPlace({
-          state: {
-            ...state(),
-            sessionOpenQuestions: { [SESSION]: [questionOf({ id: questionId })] },
-          },
-          sessionId: SESSION,
-          reason: 'open-question',
-        }),
-      });
-
-    await act(async () => {
-      attend({ questionId: FIRST });
-      attend({ questionId: SECOND });
-      attend({ questionId: FIRST });
-    });
-    landedOn({ questionId: FIRST });
-    const entries = state().navigation[state().currentWorkspaceId ?? '']?.entries ?? [];
-
-    await act(async () => {
-      state().closeQuestion();
-    });
-
-    expect(entries).toHaveLength(2);
-    expect(state().activeLens[SESSION] ?? null).toBeNull();
-  });
-
-  it('closes in place when the address was the only entry, as after a reload', async () => {
-    await act(async () => {
-      state().navigate({
-        to: questionPlace({ sessionId: SESSION, questionId: FIRST }),
-        mode: 'replace',
-      });
-    });
-    landedOn({ questionId: FIRST });
-
-    await act(async () => {
-      state().closeQuestion();
-    });
-
-    expect(state().drawer).toBeNull();
-    expect(state().activeLens[SESSION] ?? null).toBeNull();
-  });
-
-  it('goes back to the Ask panel when a reload left no entry behind a question opened from Ask', async () => {
-    await act(async () => {
-      state().navigate({
-        to: questionPlace({ sessionId: SESSION, questionId: FIRST }),
-        mode: 'replace',
-      });
-      state().openDrawer({
-        kind: 'question',
-        sessionId: SESSION,
-        payload: { questionId: FIRST, from: 'ask' },
-      });
-    });
-
-    await act(async () => {
-      state().closeQuestion();
-    });
-
-    expect(selectDetailDrawer({ state: state() })).toBeNull();
     expect(selectIsAskOpen({ state: state(), sessionId: SESSION })).toBe(true);
+    expect(selectDetailDrawer({ state: state() })).toBeNull();
   });
 
-  it('reopens the question a saved window addressed, by its id', async () => {
+  it('opens a saved question address on the Overview with no drawer', async () => {
     const saved: Location = {
       workspaceId: state().currentWorkspaceId,
       place: questionPlace({ sessionId: SESSION, questionId: SECOND }),
@@ -312,10 +242,10 @@ describe('every door to a question', () => {
       await state().restoreLocation({ location: saved });
     });
 
-    landedOn({ questionId: SECOND });
+    landedOnOverview();
   });
 
-  it('puts the question in the address the window saves', async () => {
+  it('saves the Overview as the address, not a question', async () => {
     await act(async () => {
       openQuestion({ state: state(), sessionId: SESSION, questionId: FIRST });
     });
@@ -323,6 +253,6 @@ describe('every door to a question', () => {
     const stack = state().navigation[state().currentWorkspaceId ?? ''];
     const top = stack?.entries[stack.index];
 
-    expect(top?.place).toEqual(questionPlace({ sessionId: SESSION, questionId: FIRST }));
+    expect(top?.place).toEqual(sessionPlace({ sessionId: SESSION }));
   });
 });

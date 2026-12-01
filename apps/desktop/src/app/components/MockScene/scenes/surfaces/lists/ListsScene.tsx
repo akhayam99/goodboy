@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArtifactStudio } from '../../../../../../features/artifacts/components/ArtifactStudio';
-import { OpenQuestionCluster } from '../../../../../../features/chat/components/ChatView/OpenQuestionCluster';
+import { NeedsYouQuestion } from '../../../../../../features/session/components/SessionOverviewPane/NeedsYouQuestion';
 import { QuestionsPane } from '../../../../../../features/session/components/SessionWorkspace/parts/QuestionsPane';
 import { seedListsPage, type ListsPage, type ListsSeeded } from './listsSeed';
 
@@ -23,7 +23,13 @@ const bodyOf = ({ page, seeded }: BodyParams): ReactNode => {
   if (page === 'artifacts') {
     return <ArtifactStudio sessionId={seeded.sessionId} />;
   }
-  return <OpenQuestionCluster questions={seeded.questions} sessionId={seeded.sessionId} />;
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {seeded.questions.map((question) => (
+        <NeedsYouQuestion key={question.id} sessionId={seeded.sessionId} question={question} />
+      ))}
+    </div>
+  );
 };
 
 export const ListsScene = ({ page }: Props) => {

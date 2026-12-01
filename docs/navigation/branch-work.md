@@ -79,8 +79,8 @@ The tab body comes from one registration module of the session feature,
   entry as it lands, not through `amendFocus`, which would sync that entry to the
   page still showing). So its parent crumb and Esc lead to this tab
   (`parentPlace`), even after Back from a child agent.
-- A question opened from `Answer` marks its entry the same way, so `Close` and Back
-  lead here (`isBranchWorkItem` counts a question).
+- `Answer` goes to the question's tile on the Overview, scrolled into view and
+  focused (`openQuestion`, `questionFocusTarget`), and Back returns to this tab.
 - Back also reopens the `N finished` or `N archived` fold that held the row you
   left and scrolls to it (`useRowReturn`).
 

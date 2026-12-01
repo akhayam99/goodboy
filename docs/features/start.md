@@ -137,7 +137,7 @@ A Lead's autonomy is nine rows you can read and change.
 
 #### As a default
 
-- **Stops for your OK** on **Workflows › Every run** sets the level for workflows and the Lead.
+- **Stops** on **Workflows › Every run** sets the level for workflows and the Lead.
 - **Fine-tune what the Lead does alone** opens the details for new runs in the page. Picking a level there clears the details, and Reset does the same.
 - A run never changes the workspace default.
 - A row saves the moment you change it. A failed save keeps the old value and shows the error under the row.

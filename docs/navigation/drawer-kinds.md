@@ -79,9 +79,9 @@ entry, `selectIsAskOpen` reads it ([session-tools.md](session-tools.md#opening-t
 3. The turns.
 
 An answer chip that targets a page navigates (the drawer stays), except a question
-chip, which opens the question on its address (`openQuestion`) under **Back to Ask**
-(`question` drawer, `from: 'ask'`), and a plan or artifact chip, which opens inside
-the drawer under **Back to answer** (Escape goes back first). Buttons come only from
+chip, which goes to the question's tile on the Overview (`openQuestion`, no drawer),
+and a plan or artifact chip, which opens inside the drawer under **Back to answer**
+(Escape goes back first). Buttons come only from
 verbs the registry offers now (`askVerb`, `useAskActions`): **Answer: {the
 question}** prefills and focuses the field, **Review N ready** runs
 `session.review`, **Tell {agent}…** prefills the agent's box and runs

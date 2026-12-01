@@ -141,7 +141,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
-  act(() => useOpenQuestions.setState({ staged: [], pendingUndo: null }));
+  act(() => useOpenQuestions.setState({ staged: [] }));
   useAppStore.setState({
     currentSessionId: SESSION.id,
     sessions: [SESSION],
@@ -195,25 +195,6 @@ describe('Questions by branch', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Show' }));
     expect(rowsTitled('Should the limit apply per endpoint\\?')).toHaveLength(2);
-  });
-
-  it('marks the open question in its first group only', async () => {
-    useAppStore.setState({
-      drawer: {
-        kind: 'question',
-        sessionId: SESSION.id,
-        payload: { questionId: SHARED.id },
-      },
-    });
-    render(<QuestionsPane session={SESSION} />);
-
-    await waitFor(() =>
-      expect(rowsTitled('Should the limit apply per endpoint\\?')).toHaveLength(2),
-    );
-    const current = rowsTitled('Should the limit apply per endpoint\\?').filter(
-      (row) => row.getAttribute('aria-current') === 'true',
-    );
-    expect(current).toHaveLength(1);
   });
 
   it('reads as it does today with one work branch', async () => {

@@ -19,7 +19,7 @@ that kind has. A step opens one way for every kind, as its page
 The header holds the run title and one primary (`runHeaderPrimaryOf`), picked
 in this order:
 
-1. An open question: **Answer** (it opens the drawer).
+1. An open question: **Answer** (it goes to the question's tile on the Overview).
 2. A run paused at the limit: **Raise limit**.
 3. The `runPrimaryOf` verb, such as **Review plan**, **Approve and continue**,
    **Decide next step**, **Start step 2**, **Retry** or **Restore**. Every verb
@@ -216,7 +216,7 @@ carry, five rows at most (`RunPageActions`).
 - The rest stays on the right click of the title, which takes focus, so ⇧F10
   opens it.
 - An ended run never offers Stop run, also when its steps are done but a helper
-  failed. Asks you is left out: its chip holds it.
+  failed. Stops is left out: its chip holds it.
 
 What Stop run, Archive run and Delete run do is in
 [advancing.md](advancing.md#closing-a-run).
