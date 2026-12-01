@@ -2,6 +2,7 @@ import type {
   AgentId,
   IsoDateTime,
   MountId,
+  ProjectId,
   ProviderRunId,
   SessionId,
   StepDefId,
@@ -163,6 +164,8 @@ export type Agent = Readonly<{
   sourceCommentUrl?: string;
   sourceKind?: AgentSourceKind;
   mountId?: MountId;
+  branch?: string;
+  projectId?: ProjectId;
   domains?: ReadonlyArray<string>;
   routingLock?: WorkflowRoutingLock | null;
   routingDecision?: WorkflowRoutingDecision | null;

@@ -54,8 +54,7 @@ const NOT_READABLE = 'it could not be read.';
 const NOTHING_CHANGED = "Couldn't undo the force push. Nothing changed on origin or here:";
 const LOCAL_LEFT = 'The local branch was left as it is:';
 const NOT_SAVED = 'The push was not saved on the card because the result moved on.';
-const STORAGE_FAILED =
-  'The push ran but the card could not save its result. Goodboy keeps trying to save it';
+const STORAGE_FAILED = 'The push ran but the card could not save its result. Saving it is retried';
 const SETTLE_RETRY_MS: ReadonlyArray<number> = [2_000, 10_000, 30_000, 120_000, 600_000];
 const UNKNOWN_RESULT =
   'The push ran but its result was not saved. Retry the push to check the branch online';

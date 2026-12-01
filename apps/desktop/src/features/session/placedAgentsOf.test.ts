@@ -51,10 +51,17 @@ describe('placedAgentsOf', () => {
     expect(placed.map((agent) => agent.mountId)).toEqual([API.id, BOOKS.id]);
   });
 
-  it('places an agent with no mount on the only mount of the session', () => {
+  it('leaves an agent with no mount unplaced even when the session has one mount', () => {
     const placed = placedAgentsOf({ agents: [anAgent({})], autoViews: [], mounts: [API] });
 
-    expect(placed[0]?.mountId).toBe(API.id);
+    expect(placed[0]?.mountId).toBeUndefined();
+  });
+
+  it('leaves an agent that recorded a branch to the branch it recorded', () => {
+    const recorded = anAgent({ branch: 'feat/retry', projectId: API.projectId });
+    const placed = placedAgentsOf({ agents: [recorded], autoViews: [], mounts: [API] });
+
+    expect(placed[0]).toBe(recorded);
   });
 
   it('keeps a recorded mount and leaves an unknown target alone', () => {

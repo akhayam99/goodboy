@@ -301,6 +301,8 @@ Run a plan part by part. An implementer given a plan splits into one sub-agent p
 
 A Lead plans a run, hands the work to helpers and asks you only for what your [permission rows](start.md#permission-rows) say. It answers a question itself and reads the code itself. A small change goes to one helper with no review, and the Lead does not wake up after it.
 
+The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself and speaks up only when you must act, naming your setting and the button.
+
 When there is something to make, it hands the work to the narrowest role that fits:
 
 - a CI fixer for a red check

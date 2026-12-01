@@ -460,6 +460,7 @@ describe('resolveSlot auto passes over what cannot run', () => {
   it('an installed CLI too old for the first pick moves down the column and says which', () => {
     const resolution = resolveSlot({
       slot: { kind: 'role', id: 'planner' },
+      size: 'large',
       context: { cliVersions: { anthropic: '2.1.200' } },
     });
 

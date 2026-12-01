@@ -29,7 +29,7 @@ CLI that is too old.
 | Hard     | Sonnet High                                  | GPT-6.2 Sol High   | Carbon High (Hydrogen with Carbon hidden)       | Sonnet High                                   |
 | Top      | Opus High (Opus 5.5, Opus 5 on an older CLI) | Astra High         | Neon High (Hydrogen Very high with Neon hidden) | Opus High (Sonnet Very high without Max Mode) |
 
-The Planner sits on Top, the Debugger and the Reviewer on Hard, Scout, Docs,
+The Planner sits on Hard (Top for a large step), the Debugger and the Reviewer on Hard, Scout, Docs,
 Scribe and re-checks on Light, the five small writing jobs (step summaries,
 learnings, prose polish, agent naming, issue briefs) on Quick, and the
 Implementer, Tester, Resolver, plan drafting, Generalist, Report and the other

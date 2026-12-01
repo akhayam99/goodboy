@@ -456,7 +456,7 @@
         },
         {
           "title": "Settings",
-          "text": "Settings has a Meetings group for how long transcripts stay.",
+          "text": "Settings has a Meetings group with two rows.",
           "group": "Meetings",
           "also": "settings"
         },

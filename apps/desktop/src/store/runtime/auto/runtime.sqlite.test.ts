@@ -101,7 +101,7 @@ describe('the whole round trip of a delegation', () => {
       mountRevision: 3,
       worktreePath: '/work/harborline/ledger-core',
     });
-    expect(turns[0]?.text).toContain('You were started by Auto and report back to Auto.');
+    expect(turns[0]?.text).toContain('The Lead started you and reads your report.');
     expect(world.state.ports.ensuredChildren).toHaveLength(2);
     expect(await phaseOf(world)).toBe('waiting');
     const attempts = await listAutoAttemptsOfTree({

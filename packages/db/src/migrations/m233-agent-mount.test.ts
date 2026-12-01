@@ -31,6 +31,7 @@ const seed = async () => {
   );
   const result = await migrateThrough({ db, version: 233 });
   expect(result.applied).toEqual([233]);
+  await migrateThrough({ db, version: Number.MAX_SAFE_INTEGER });
   return db;
 };
 

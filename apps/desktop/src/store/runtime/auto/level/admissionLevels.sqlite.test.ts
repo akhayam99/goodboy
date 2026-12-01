@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AutoLevel } from '@goodboy/core/auto';
 import {
+  approveAutoArtifact,
   getAutoDelegation,
   readAutoArtifactLiveState,
   listAutoDelegations,
@@ -115,6 +116,42 @@ describe('Auto level admission', () => {
     expect(
       (await world.scheduler.admit(batchInput({ requestId: 'request-latest', children }))).kind,
     ).toBe('accepted');
+  });
+
+  it('stops a writer that leaves out the approved plan and names the plan to cite', async () => {
+    const world = await makeAutoWorld({
+      agentIds: ['agent-planner'],
+      planIds: [{ id: 'plan-acme', agentId: 'agent-planner' }],
+    });
+    await registerPlan({ world, id: 'plan-acme', agentId: 'agent-planner' });
+    await writeAutoLevel({ db: world.db, target, level: 'plan' });
+    const approved = await approveAutoArtifact({
+      db: world.db,
+      artifactId: brandId<ArtifactId>({ value: 'plan-acme' }),
+      expectedRevision: 1,
+    });
+    expect(approved.kind).toBe('approved');
+
+    const bare = await world.scheduler.admit(
+      batchInput({ children: [childInput({ key: 'implementer', role: 'implementer' })] }),
+    );
+    expect(bare).toMatchObject({ kind: 'refused', code: 'plan_input_missing' });
+    expect(bare.kind === 'refused' ? bare.perChild[0]?.message : '').toContain('plan-acme');
+    expect(await listAutoDelegations({ db: world.db, treeId: WORLD_TREE })).toHaveLength(0);
+
+    const cited = await world.scheduler.admit(
+      batchInput({
+        requestId: 'request-cited',
+        children: [
+          childInput({
+            key: 'implementer',
+            role: 'implementer',
+            inputArtifacts: [planRef({ id: 'plan-acme', revision: 1 })],
+          }),
+        ],
+      }),
+    );
+    expect(cited.kind).toBe('accepted');
   });
 
   it('rereads the global off switch at admission without a runtime tick', async () => {

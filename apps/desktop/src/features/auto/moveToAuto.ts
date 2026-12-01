@@ -1,5 +1,11 @@
 import { CHECK_STATE } from '../../store/slices/notifications/errorRecovery';
-import { AUTO_GATES, autoTreeCapUsd, isUsableMount, type PickableMount } from '@goodboy/core/auto';
+import {
+  AUTO_GATES,
+  autoTreeCapUsd,
+  isUsableMount,
+  primaryMountIdOf,
+  type PickableMount,
+} from '@goodboy/core/auto';
 import type { Database } from '@goodboy/db';
 import {
   brandId,
@@ -126,7 +132,7 @@ export const moveToAuto = async ({
     },
     instruction,
     autoRouting: routing,
-    primaryMountId: mounts.find((mount) => isUsableMount({ mount }))?.id ?? null,
+    primaryMountId: primaryMountIdOf({ agentMountId: agent.mountId ?? null, mounts }),
     capUsd,
     nowMs: Date.now(),
     newId: () => crypto.randomUUID(),

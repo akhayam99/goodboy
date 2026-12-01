@@ -13,6 +13,8 @@ export type GuideChange = (typeof GUIDE_CHANGES)[number];
 export type GuideStep = Readonly<{
   name: string;
   role: string | null;
+  brief?: string;
+  pin?: string | null;
 }>;
 
 export type GuideChoice = Readonly<{
@@ -43,6 +45,7 @@ export type GuideRecord = Readonly<{
 }>;
 
 export const GUIDE_TEXT_CHARS = 400;
+export const GUIDE_BRIEF_CHARS = 300;
 export const GUIDE_STEPS_MAX = 12;
 export const GUIDE_CHOICES_MAX = 8;
 export const GUIDE_DEVIATIONS_MAX = 20;
@@ -88,7 +91,12 @@ const guideStepOfValue = ({ value }: ChoiceParams): GuideStep | null => {
   if (name === null) {
     return null;
   }
-  return { name, role: clippedTextOf({ value: value['role'], max: GUIDE_TEXT_CHARS }) };
+  return {
+    name,
+    role: clippedTextOf({ value: value['role'], max: GUIDE_TEXT_CHARS }),
+    brief: clippedTextOf({ value: value['brief'], max: GUIDE_BRIEF_CHARS }) ?? '',
+    pin: clippedTextOf({ value: value['pin'], max: GUIDE_TEXT_CHARS }),
+  };
 };
 
 const deviationOf = ({ value }: ChoiceParams): GuideDeviation | null => {
@@ -200,9 +208,12 @@ export const startGuideRecord = ({
     stopRule: stop,
     suggestion,
     isOrderKept,
-    steps: steps
-      .slice(0, GUIDE_STEPS_MAX)
-      .map((step) => ({ ...step, name: clippedGuideText({ value: step.name }) })),
+    steps: steps.slice(0, GUIDE_STEPS_MAX).map((step) => ({
+      ...step,
+      name: clippedGuideText({ value: step.name }),
+      brief: (step.brief ?? '').trim().slice(0, GUIDE_BRIEF_CHARS),
+      pin: step.pin ?? null,
+    })),
     choices: choices.slice(0, GUIDE_CHOICES_MAX),
     check: isUnderway || (check === '' && stop === '') ? 'passed' : 'pending',
     checkNote: '',
@@ -323,10 +334,22 @@ type OptionalParams = {
 const optional = ({ label, value }: OptionalParams): ReadonlyArray<string> =>
   value === '' ? [] : [`${label}: ${value}`];
 
+type StepLineParams = {
+  readonly step: GuideStep;
+  readonly index: number;
+};
+
+const stepLineOf = ({ step, index }: StepLineParams): string => {
+  const brief = step.brief ?? '';
+  const tags = [
+    ...(step.role === null ? [] : [step.role]),
+    ...(step.pin == null ? [] : [`model ${step.pin}`]),
+  ];
+  return `${index + 1}. ${step.name}${tags.length === 0 ? '' : ` (${tags.join(', ')})`}${brief === '' ? '' : `: ${brief}`}`;
+};
+
 export const guideSectionOf = ({ guide }: RecordParams): string => {
-  const steps = guide.steps.map(
-    (step, index) => `${index + 1}. ${step.name}${step.role === null ? '' : ` (${step.role})`}`,
-  );
+  const steps = guide.steps.map((step, index) => stepLineOf({ step, index }));
   const suggestion = guide.suggestion === null ? [] : [`Then suggest: ${guide.suggestion.name}`];
   const choices =
     guide.choices.length === 0

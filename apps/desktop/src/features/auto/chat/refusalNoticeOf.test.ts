@@ -49,7 +49,7 @@ describe('the notice of a refused hand over', () => {
     }
     expect(
       refusalNoticeOf({ refusal: { action: 'delegate', code: 'not_a_code', roles: [] } }),
-    ).toContain('Not started: Goodboy refused the request.');
+    ).toContain("Not started: the request wasn't valid.");
   });
 
   it('never reads a mounted row as a refusal in the wait strip', () => {

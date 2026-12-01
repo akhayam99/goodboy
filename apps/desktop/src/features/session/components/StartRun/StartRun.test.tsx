@@ -1097,7 +1097,8 @@ describe('StartRun branch', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      initialPrompt: `${QUESTION}\n\nWork on the branch ${REPLAY_BRANCH}.`,
+      initialPrompt: QUESTION,
+      mountId: `mount-${REPLAY_BRANCH}`,
     });
     await waitFor(() => expect(branchChip().textContent).toContain('Any branch'));
   });
@@ -1119,7 +1120,8 @@ describe('StartRun branch', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
     expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({
-      initialPrompt: `${QUESTION}\n\nWork on the branch ${RETRY_BRANCH}.`,
+      initialPrompt: QUESTION,
+      mountId: `mount-${RETRY_BRANCH}`,
     });
   });
 });

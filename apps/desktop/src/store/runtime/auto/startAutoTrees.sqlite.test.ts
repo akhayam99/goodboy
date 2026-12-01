@@ -4,6 +4,7 @@ import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type AgentId, type WorkspaceId } from '@goodboy/types';
 import { writeRunLimit } from '../runLimit/writeRunLimit';
 import { startAutoTrees } from './startAutoTrees';
+import { NOTIFY_MOUNT } from './testing/fakePorts';
 import { makeDeliveryWorld } from './testing/deliveryWorld';
 
 const AUTO_AGENT = brandId<AgentId>({ value: 'agent-auto-2' });
@@ -146,6 +147,26 @@ describe('starting the tree of an Auto agent', () => {
       'SELECT COUNT(*) AS n FROM auto_trees',
     );
     expect(rows[0]?.n).toBe(2);
+  });
+
+  it('gives a Lead started on notify-relay notify-relay as its primary mount, not the oldest one', async () => {
+    const state = await worldWithAutoAgent();
+    await state.world.db.execute(
+      'INSERT INTO session_worktrees (id, session_id, branch, created_at) VALUES (?, ?, ?, ?)',
+      [NOTIFY_MOUNT.id, AUTO_SEED_SESSION, NOTIFY_MOUNT.branch, 1],
+    );
+    await state.world.db.execute('UPDATE agents SET mount_id = ? WHERE id = ?', [
+      NOTIFY_MOUNT.id,
+      AUTO_AGENT,
+    ]);
+
+    await startAutoTrees({
+      ctx: state.ctx,
+      sessionCapUsd: () => null,
+      workspaceLimitUsd: async () => null,
+    });
+
+    expect((await treeOf(state))?.primaryMountId).toBe(NOTIFY_MOUNT.id);
   });
 
   it('gives the tree no mount when the session has none it can use', async () => {

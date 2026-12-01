@@ -106,6 +106,7 @@ export const publishGateOf = ({
 
 type PublishTextParams = {
   readonly publish: ResultPublish;
+  readonly reader?: 'user' | 'lead';
 };
 
 type ShaParams = {
@@ -121,16 +122,17 @@ type BranchParams = {
 
 const nameOf = ({ branch }: BranchParams): string => (branch === null ? 'the branch' : branch);
 
-export const publishTextOf = ({ publish }: PublishTextParams): string => {
+export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): string => {
   const branch = nameOf({ branch: publish.branch });
   const short = shortOf({ sha: publish.sha });
+  const who = reader === 'lead' ? 'the user' : 'you';
   switch (publish.state) {
     case 'pushing':
       return `Pushing ${branch} at ${short}`;
     case 'awaiting_confirm':
       return publish.mode === 'force'
-        ? `Waiting for you to confirm the force push of ${branch}`
-        : `Waiting for you to confirm the push of ${branch} at ${short}`;
+        ? `Waiting for ${who} to confirm the force push of ${branch}`
+        : `Waiting for ${who} to confirm the push of ${branch} at ${short}`;
     case 'pushed':
       if (publish.mode === 'push') {
         return `Pushed ${branch} at ${short}`;
@@ -139,7 +141,7 @@ export const publishTextOf = ({ publish }: PublishTextParams): string => {
         ? `Force pushed ${branch} at ${short}, it wasn't on origin before`
         : `Force pushed ${branch} at ${short}, the earlier origin version is kept as a backup`;
     case 'declined':
-      return `Not pushed: you declined the push of ${branch}`;
+      return `Not pushed: ${who} declined the push of ${branch}`;
     case 'put_back':
       return publish.message === null
         ? `Force push undone: origin has ${branch} as it was before the agent started`

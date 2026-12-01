@@ -465,7 +465,7 @@ describe('the block of an Auto turn, on the real store', () => {
     );
     const refusals = await refusalsOf(booted);
     const text = storedDeliveryOf({ value: refusals[0]?.payload })?.text ?? '';
-    expect(text).toContain('your delegate block was refused (mount_missing)');
+    expect(text).toContain('your delegate block was not started (mount_missing)');
     expect(text).toContain('mount-ledger-core');
     expect(text).toContain('STATE OF THIS CONVERSATION');
   });

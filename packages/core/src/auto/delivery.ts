@@ -52,7 +52,7 @@ export type BuildDeliveryParams = Readonly<{
 }>;
 
 export const AUTO_RESTART_NOTICE =
-  'Goodboy restarted while you were answering. Your last answer was cut short. Read the results below again and continue from them.';
+  'The app restarted while you were answering. Your last answer was cut short. Read the results below again and continue from them.';
 
 const NEEDS_TEXT = {
   shell: 'an agent that can run commands',
@@ -188,19 +188,17 @@ const refusalsBlock = ({ payloads }: RefusalsBlockParams): string | null => {
   const refused = payloads.filter((payload) => !isAutoMountedCode({ code: payload.code }));
   const doneLines = done.flatMap((payload) => payload.text.split('\n').map((line) => `- ${line}`));
   const lines = refused.flatMap((payload) => [
-    `- your ${payload.action} block was refused (${payload.code}):`,
+    `- your ${payload.action} block was not started (${payload.code}):`,
     ...payload.text.split('\n').map((line) => `  ${line}`),
   ]);
   return [
-    ...(doneLines.length === 0
-      ? []
-      : ['DONE BY GOODBOY', ...doneLines, 'Tell the user it is done and go on with the request.']),
+    ...(doneLines.length === 0 ? [] : ['DONE', ...doneLines]),
     ...(lines.length === 0
       ? []
       : [
           'REFUSED, NOT DONE',
           ...lines,
-          'Nothing in the refused blocks was started. Choose again; do not send the same block.',
+          'Nothing in these blocks was started. Choose again and do not send the same block. Do not mention this to the user unless they must act.',
         ]),
   ].join('\n');
 };
@@ -219,7 +217,7 @@ const changeLineOf = ({ change, rowId }: ChangeLineParams): string => {
     task: '<what to change>',
     reason: '<why>',
   });
-  return `  this asks for changes to ${artifactId} v${baseRevision}${comments}: delegate one child ${child} (no role, Goodboy sends it to the role that made it), then show the new version for approval`;
+  return `  this asks for changes to ${artifactId} v${baseRevision}${comments}: delegate one child ${child} (no role: the role that made it takes it), then show the new version for approval`;
 };
 
 type FactsLinesParams = {
