@@ -2,7 +2,11 @@ import type { CallPresenceSnapshot } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { keepNewerPresence } from './keepNewerPresence';
 
-const snapshotOf = (revision: number): CallPresenceSnapshot => ({
+type SnapshotParams = {
+  readonly revision: number;
+};
+
+const snapshotOf = ({ revision }: SnapshotParams): CallPresenceSnapshot => ({
   revision,
   isWatching: true,
   families: [],
@@ -10,16 +14,21 @@ const snapshotOf = (revision: number): CallPresenceSnapshot => ({
 
 describe('keepNewerPresence', () => {
   it('takes the first snapshot and any higher revision', () => {
-    expect(keepNewerPresence({ held: null, incoming: snapshotOf(4) })).toEqual(snapshotOf(4));
-    expect(keepNewerPresence({ held: snapshotOf(4), incoming: snapshotOf(5) })).toEqual(
-      snapshotOf(5),
+    expect(keepNewerPresence({ held: null, incoming: snapshotOf({ revision: 4 }) })).toEqual(
+      snapshotOf({ revision: 4 }),
     );
+    expect(
+      keepNewerPresence({
+        held: snapshotOf({ revision: 4 }),
+        incoming: snapshotOf({ revision: 5 }),
+      }),
+    ).toEqual(snapshotOf({ revision: 5 }));
   });
 
   it('drops a late older snapshot and a repeat of the same revision', () => {
-    const held = snapshotOf(6);
+    const held = snapshotOf({ revision: 6 });
 
-    expect(keepNewerPresence({ held, incoming: snapshotOf(5) })).toBe(held);
-    expect(keepNewerPresence({ held, incoming: snapshotOf(6) })).toBe(held);
+    expect(keepNewerPresence({ held, incoming: snapshotOf({ revision: 5 }) })).toBe(held);
+    expect(keepNewerPresence({ held, incoming: snapshotOf({ revision: 6 }) })).toBe(held);
   });
 });

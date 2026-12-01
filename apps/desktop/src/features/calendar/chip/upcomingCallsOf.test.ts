@@ -5,7 +5,12 @@ import { upcomingCallsOf } from './upcomingCallsOf';
 const NOW = Date.UTC(2026, 10, 27, 10, 0);
 const MINUTE = 60_000;
 
-const callOf = (id: string, end: number): ChipCall => ({
+type CallParams = {
+  readonly id: string;
+  readonly end: number;
+};
+
+const callOf = ({ id, end }: CallParams): ChipCall => ({
   id,
   title: `Northwind ${id}`,
   start: end - 30 * MINUTE,
@@ -18,9 +23,9 @@ const callOf = (id: string, end: number): ChipCall => ({
 
 describe('upcomingCallsOf', () => {
   it('keeps a call that has not ended and drops one that ended, even inside the live grace', () => {
-    const running = callOf('running', NOW + MINUTE);
-    const ending = callOf('ending', NOW);
-    const over = callOf('over', NOW - 5 * MINUTE);
+    const running = callOf({ id: 'running', end: NOW + MINUTE });
+    const ending = callOf({ id: 'ending', end: NOW });
+    const over = callOf({ id: 'over', end: NOW - 5 * MINUTE });
 
     expect(upcomingCallsOf({ live: [running, ending, over], now: NOW })).toEqual([running]);
   });
