@@ -135,8 +135,26 @@ describe('lastHumanInputMsOf', () => {
     );
   });
 
+  it('falls back to the first request when the transcript holds only helper deliveries', () => {
+    expect(
+      lastHumanInputMsOf({ events: [HELPER_DELIVERY], messages: MESSAGES, agentId: LEAD }),
+    ).toBe(Date.parse('2026-11-25T16:40:00.000Z'));
+  });
+
   it('has no time for an agent nobody wrote to', () => {
     expect(lastHumanInputMsOf({ events: [], messages: [], agentId: LEAD })).toBeNull();
+  });
+
+  it('still counts every known cost when no human input marker exists anywhere', () => {
+    const spend = leadSpendOf({
+      records: RECORDS,
+      agents: AGENTS,
+      agentRunHistory: {},
+      agentId: LEAD,
+      sinceMs: lastHumanInputMsOf({ events: [HELPER_DELIVERY], messages: [], agentId: LEAD }),
+    });
+
+    expect(spend).toEqual({ ownUsd: 6.5, runUsd: 8.75, hasHelpers: true, isForRequest: false });
   });
 });
 

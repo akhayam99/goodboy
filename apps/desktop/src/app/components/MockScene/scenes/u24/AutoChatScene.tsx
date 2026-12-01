@@ -88,7 +88,7 @@ export const AutoChatScene = ({
         sessionId: AUTO_SESSION.id,
         leadId: AUTO_ROOT_ID,
         view,
-        recordedAt: TRAY_TURN.createdAt,
+        events: scene.events,
       }),
       agentKindOverride: { [AUTO_ROOT_ID]: 'auto' },
       agentProviderOverride: { [AUTO_ROOT_ID]: 'anthropic' },
