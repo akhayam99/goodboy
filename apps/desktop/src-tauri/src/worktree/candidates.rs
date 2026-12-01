@@ -1,10 +1,11 @@
 use super::error::WorktreeError;
-use super::git::{git, is_ancestor, resolve_commit, short_of};
+use super::git::{git, is_ancestor, resolve_commit};
 use super::slug::sanitize_slug;
 use super::status::read_working_tree;
 use super::types::{
-    GitWorkingTree, IntegrateCandidateArgs, IntegratedCandidate, QuarantineCandidateArgs,
-    QuarantinedCandidate, SplitCandidate, SplitCandidatePick, SplitCandidatesArgs,
+    GitWorkingTree, IntegrateCandidateArgs, IntegratedCandidate, IntegrationLanding,
+    QuarantineCandidateArgs, QuarantinedCandidate, SplitCandidate, SplitCandidatePick,
+    SplitCandidatesArgs,
 };
 use branch_move::{move_branch, BranchMove, BranchTarget};
 use std::path::{Path, PathBuf};
@@ -13,6 +14,19 @@ const FIX_IN_THE_WAY: &str =
     "the fix no longer applies on the branch: a file in your working tree is in its way";
 const KEPT_IN_THE_WAY: &str =
     "your uncommitted changes touch the files of the fix, so the branch was left as the agent left it";
+const NOT_ON_BRANCH: &str = "the fix commit is not on your branch, so nothing was marked as landed";
+
+fn landed_on_branch(path: &Path, sha: String) -> Result<IntegratedCandidate, WorktreeError> {
+    if !is_ancestor(path, &sha, "HEAD") {
+        return Err(WorktreeError::Git {
+            message: NOT_ON_BRANCH.to_string(),
+        });
+    }
+    Ok(IntegratedCandidate {
+        sha,
+        landing: IntegrationLanding::Commits,
+    })
+}
 
 fn candidate_ref(candidate_id: &str) -> String {
     format!("refs/goodboy/candidates/{}", sanitize_slug(candidate_id))
@@ -83,8 +97,12 @@ fn worktree_integrate_candidate_blocking(
             expected: &expected,
             candidate: &candidate,
             target: &target,
+            should_rebase: args.should_rebase,
         })?;
-        return Ok(IntegratedCandidate { sha });
+        return Ok(IntegratedCandidate {
+            sha,
+            landing: IntegrationLanding::WorkingTree,
+        });
     }
     if journal.exists() {
         let recorded = std::fs::read_to_string(&journal)?;
@@ -97,7 +115,7 @@ fn worktree_integrate_candidate_blocking(
         }
         let integrated = lines.next().unwrap_or(candidate.as_str()).to_string();
         if is_ancestor(path, &integrated, &actual) {
-            return Ok(IntegratedCandidate { sha: integrated });
+            return landed_on_branch(path, integrated);
         }
     }
     if !is_ancestor(path, &expected, &candidate) {
@@ -106,13 +124,10 @@ fn worktree_integrate_candidate_blocking(
         });
     }
     if !is_ancestor(path, &expected, &actual) {
-        return Err(WorktreeError::Git {
-            message: format!(
-                "the branch moved: expected head {}, found {}",
-                short_of(&expected),
-                short_of(&actual)
-            ),
-        });
+        if !args.should_rebase {
+            return Err(rebase_guard::moved_error(&journal, &target, &expected)?);
+        }
+        rebase_guard::ensure_same_branch(path, &journal, &expected, &target)?;
     }
     ensure_integrable_tree(path)?;
     let journal_dir = journal.parent().ok_or_else(|| WorktreeError::Git {
@@ -127,11 +142,11 @@ fn worktree_integrate_candidate_blocking(
             to: &candidate,
             in_the_way: FIX_IN_THE_WAY,
         })?;
-        return Ok(IntegratedCandidate { sha: candidate });
+        return landed_on_branch(path, candidate);
     }
     if let Some(integrated) = landed_equivalent(path, &expected, &candidate, &actual)? {
         write_journal(&journal, &[&candidate, &integrated])?;
-        return Ok(IntegratedCandidate { sha: integrated });
+        return landed_on_branch(path, integrated);
     }
     std::fs::write(&picking, format!("{candidate}\n"))?;
     let range = format!("{expected}..{candidate}");
@@ -149,7 +164,7 @@ fn worktree_integrate_candidate_blocking(
     let integrated = resolve_commit(path, "HEAD")?;
     write_journal(&journal, &[&candidate, &integrated])?;
     std::fs::remove_file(&picking)?;
-    Ok(IntegratedCandidate { sha: integrated })
+    landed_on_branch(path, integrated)
 }
 
 pub(crate) fn landed_equivalent(
@@ -404,6 +419,7 @@ fn split_one(
 
 mod branch_move;
 mod owner_tree;
+mod rebase_guard;
 mod scrub;
 
 pub(crate) use owner_tree::{owner_tree_base, owner_tree_on};

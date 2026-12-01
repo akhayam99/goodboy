@@ -43,7 +43,7 @@
   "apps/desktop/src/features/workspace-chat/components/ChatList/index.tsx": 348,
   "apps/desktop/src/features/workspace-chat/components/TurnIntoWorkPanel/index.tsx": 373,
   "apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx": 256,
-  "apps/desktop/src/features/worktree/worktree.ts": 968,
+  "apps/desktop/src/features/worktree/worktree.ts": 965,
   "apps/desktop/src/shared/components/GenericTerminalPanel/index.tsx": 346,
   "apps/desktop/src/shared/components/PromptField/index.tsx": 298,
   "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 461,

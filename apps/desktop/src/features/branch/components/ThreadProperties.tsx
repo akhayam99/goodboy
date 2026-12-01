@@ -21,7 +21,10 @@ export const ThreadProperties = ({ sessionId, entry }: Props) => {
     () => attempts.filter((attempt) => attempt.threadIds.includes(threadId)).length,
     [attempts, threadId],
   );
-  const sha = conversationSha({ row });
+  const sha = conversationSha({
+    row,
+    isInWorkingTree: entry.fix?.kind === 'fixed' && entry.fix.isInWorkingTree === true,
+  });
   const isNote = row.thread.originKind === 'diff_comment';
   if (!isNote && attemptCount < MIN_ATTEMPTS && sha === null) {
     return null;

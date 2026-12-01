@@ -8,6 +8,7 @@ import {
 } from '@goodboy/db';
 import type { ResolveThread } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
+import { clearFixNotApplied } from '../landing/fixNotApplied';
 import { loadResolveCandidatesInto } from '../loadResolveCandidatesInto';
 import { loadResolveQueueItemsInto } from '../loadResolveQueueItemsInto';
 import { projectResolveRows } from '../projectResolveRows';
@@ -108,6 +109,9 @@ export const discardProposedFix = async ({
   });
   if (!isDiscarded) {
     throw new Error(STALE_APPROVAL);
+  }
+  if (candidate !== null) {
+    await clearFixNotApplied({ candidateId: candidate.id });
   }
   projectResolveRows({
     set,

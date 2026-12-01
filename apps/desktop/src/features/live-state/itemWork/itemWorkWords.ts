@@ -36,6 +36,7 @@ export const ITEM_WORK_WORDS = {
     review: 'Review',
     applyFix: NAMES.applyFix,
     apply: 'Apply',
+    applyAgain: 'Apply again',
     push: NAMES.push,
     retry: NAMES.retry,
     retryWithHint: 'Retry with a hint',

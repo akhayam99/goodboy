@@ -23,9 +23,22 @@ that rewrote an earlier fix as `· replaces 4f21c8b`.
   Apply or Push in Edit commits.
 
 Approving a fix fast-forwards the branch to it. When the branch moved on since
-the fix started, the fix is cherry-picked onto the new head and that commit
-becomes the sha on the branch. If it no longer applies, the pick is aborted and
-the branch stays as it was.
+the fix started, the fix is cherry-picked onto the new head, also when the
+branch was rewritten, and that commit becomes the sha on the branch. The pick
+follows a moved branch only while the working copy is on the same branch and
+that branch still holds the head the fix was made on. A comment is marked fixed
+with a commit only after that commit is reachable from the local branch head;
+it is on the remote after you push, so push first and post the reply after. A
+run that carries a note lands in your working tree instead, uncommitted: every
+thread of that run reads **Applied to your working tree, not committed yet**,
+names no commit and posts no reply until you commit. Before the apply, a ready
+fix still reads Fixed in with the sha of the fix you are reviewing, which opens
+in Changes. If the fix no longer applies, the pick is aborted and the branch
+stays as it was. The thread stays open, the fix stays ready, and the row says in
+the first person that the fix could not be applied, because the branch moved or
+because lines or files of yours changed, with one **Apply again**. Apply again
+tries it on the current head; when it still conflicts, the fix goes stale and
+the thread fails so that Fix it again starts a run on the current head.
 
 - An approval interrupted after the pick landed finds the same change on the
   next try and records that commit instead of picking it twice.
