@@ -316,16 +316,6 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Impact'),
   },
   {
-    name: 'palette: Impact: Spend',
-    covers: ['openStudio', 'studio:impact', 'palette:Impact: Spend'],
-    door: 'palette',
-    open: () => openPalette(/^Impact: Spend/, 'impact spend'),
-    lands: both(
-      () => studio('Impact'),
-      () => heading('Spend'),
-    ),
-  },
-  {
     name: "palette: What's new",
     covers: ['openStudio', 'studio:changelog', "palette:What's new"],
     door: 'palette',
@@ -387,24 +377,6 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     covers: ['openSessionDraft', 'palette:New session'],
     open: () => openPalette(/^New session/),
     lands: () => heading('New session'),
-  },
-  {
-    name: 'palette: New workflow session',
-    covers: ['openSessionDraft', 'palette:New workflow session'],
-    open: () => openPalette(/^New workflow session$/),
-    lands: both(
-      () => heading('New session'),
-      () => sayingKind('Lead plans it'),
-    ),
-  },
-  {
-    name: 'palette: New agent session',
-    covers: ['openSessionDraft', 'palette:New agent session'],
-    open: () => openPalette(/^New agent session$/),
-    lands: both(
-      () => heading('New session'),
-      () => sayingKind('Lead plans it'),
-    ),
   },
   {
     name: 'sidebar: New opens the kickoff',
@@ -511,9 +483,9 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('textbox', 'Session title'),
   },
   {
-    name: 'palette verb: Start a run',
-    covers: ['navigate', 'palette:Start a run'],
-    open: () => openPalette(/^Start a run$/),
+    name: 'palette verb: Start…',
+    covers: ['navigate', 'palette:Start…'],
+    open: () => openPalette(/^Start…$/),
     lands: both(lens('workflows'), () => heading('Runs')),
   },
   {

@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -153,12 +153,13 @@ describe('the Home place scenes', () => {
       </ToastProvider>,
     );
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Customize' }, WAIT));
     await screen.findByRole('button', { name: 'Show workspace setup' }, WAIT);
     screen.getByRole('button', { name: 'Show long running' });
     screen.getByRole('button', { name: 'Show spend' });
-    expect(document.querySelector('[data-home-widget="nextUp"]')).not.toBeNull();
+    expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
     const cells = document.querySelectorAll('[data-home-cell]');
-    expect(cells.length).toBeGreaterThanOrEqual(5);
+    expect(cells.length).toBeGreaterThanOrEqual(4);
     expect(document.querySelectorAll('[data-widget-grip]')).toHaveLength(cells.length);
     expect(document.querySelectorAll('[data-widget-resize]').length).toBeGreaterThan(0);
   });

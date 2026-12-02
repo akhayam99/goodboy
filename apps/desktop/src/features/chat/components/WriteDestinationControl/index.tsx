@@ -232,7 +232,7 @@ export const WriteDestinationControl = ({
               disabled={!canApply || isApplying}
               onClick={() => void applyPending()}
             >
-              {isApplying ? 'Applying…' : 'Start replies here'}
+              {isApplying ? 'Applying…' : 'Make this the working folder'}
             </Button>
           </div>
         </div>

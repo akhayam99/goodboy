@@ -100,7 +100,7 @@ export const useRecordFrame = ({
           />
         );
       case 'kickoff':
-        return <StartButton label={NAMES.startSession} onClick={startKickoff} />;
+        return <StartButton label={NAMES.start} onClick={startKickoff} />;
       case 'review':
         return (
           <StartButton

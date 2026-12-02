@@ -5,8 +5,8 @@ export type HistoryKeyHint = {
 
 export const HISTORY_KEYS: ReadonlyArray<HistoryKeyHint> = [
   { keys: ['Alt ↑', 'Alt ↓'], label: 'Move the commit' },
-  { keys: ['C'], label: 'Fixup down' },
-  { keys: ['S'], label: 'Squash down' },
+  { keys: ['C'], label: 'Combine, drop message' },
+  { keys: ['S'], label: 'Combine, keep message' },
   { keys: ['R'], label: 'Reword' },
   { keys: ['⌫'], label: 'Drop commit' },
 ];

@@ -175,7 +175,7 @@ place (`RunLiveVerbs`, the `workflowRun` registry's own `when`).
 - The tail says the state and keeps only its own step verbs.
 - The `⋯` follows See, Steer, Settings, Copy, End: View diff, Skip step N (and Pause
   or Continue while the header holds another primary), Step routing (orchestrated),
-  Save as preset, Copy run summary, **Stop run** (asks first), Archive run, Delete
+  Save as workflow, Copy run summary, **Stop run** (asks first), Archive run, Delete
   run, never the approve button.
 - A failed Pause, Continue or Stop leaves the run as it was, reports the error and
   keeps the word, so pressing again is the retry.

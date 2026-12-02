@@ -308,7 +308,7 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
     },
     {
       id: 'workflowRun.start',
-      label: 'Start run',
+      label: NAMES.start,
       icon: Play,
       group: 'act',
       when: ({ facts }) => facts.state === 'queued' && facts.run.triggerMode === 'manual',
@@ -477,11 +477,11 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
     },
     {
       id: 'workflowRun.saveAsPreset',
-      label: 'Save as preset',
+      label: 'Save as workflow',
       icon: ListChecks,
       group: 'act',
       when: ({ facts }) => facts.canSaveAsPreset,
-      pendingLabel: () => 'Saving preset',
+      pendingLabel: () => 'Saving workflow',
       run: async ({ facts, env }) => {
         const preset = await env.getState().saveRunAsPreset({
           sessionId: facts.sessionId,

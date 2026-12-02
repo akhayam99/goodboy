@@ -1,3 +1,5 @@
+import { NAMES } from '../../../shared/utils/names';
+
 export const REPORT_COPY = {
   failedLabel: 'Report failed',
   noAgentLine: "That agent isn't connected. Connect it or pick another.",
@@ -8,7 +10,7 @@ export const REPORT_COPY = {
   noReportLine: 'No report yet.',
   noActionsLine: 'No actions in this report.',
   addTodoLabel: 'Add as todo',
-  startSessionLabel: 'Start session',
+  startSessionLabel: NAMES.start,
   createSessionLabel: 'Create session',
   cancelLabel: 'Cancel',
   todoAddedLine: 'Added to your todos',

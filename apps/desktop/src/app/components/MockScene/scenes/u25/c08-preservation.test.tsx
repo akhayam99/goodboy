@@ -223,8 +223,8 @@ describe('run rows stay reachable from the preset run level', () => {
     await mount('c08-runs');
     await press(screen.getByRole('button', { name: /^Open Document the export batching/ }));
     expect(tail().getByText('Ready')).toBeDefined();
-    expect(header().getByRole('button', { name: 'Start run' })).toBeDefined();
-    expect(tail().queryByRole('button', { name: 'Start run' })).toBeNull();
+    expect(header().getByRole('button', { name: 'Start' })).toBeDefined();
+    expect(tail().queryByRole('button', { name: 'Start' })).toBeNull();
   });
 
   it('Pause run is the one header button; Stop run sits in the run menu and asks nothing', async () => {

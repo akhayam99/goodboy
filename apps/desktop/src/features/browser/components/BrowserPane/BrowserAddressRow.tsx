@@ -114,7 +114,7 @@ export const BrowserAddressRow = ({
         <BrowserTabStrip model={model} field={field} page={page} isNarrow={isNarrow} />
         <BrowserToolsCapsule tools={tools} pick={pick} hasTab={canStep} />
         {onDock === undefined ? null : (
-          <DockButton tooltip={NAMES.dockBesideThePage} onDock={onDock} />
+          <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />
         )}
         {model.isLoading ? <BrowserLoadLine /> : null}
         {field.isOpen ? <BrowserCommandPanel model={model} field={field} /> : null}

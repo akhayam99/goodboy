@@ -2167,19 +2167,15 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'diff.fileDown',
-    also: ['diff.nextFile'],
-    note: 'the bracket key is the same move',
     open: async () => {
       await openDiff();
       await pressed('diff.fileDown', document.body);
-      await pressed('diff.nextFile', document.body);
+      await pressed('diff.fileDown', document.body);
     },
     lands: async () => expect(await activeTreeFile()).toContain('notify.ts'),
   }),
   keyRow({
     id: 'diff.fileUp',
-    also: ['diff.previousFile'],
-    note: 'the bracket key is the same move',
     open: async () => {
       await openDiff();
       for (const id of [
@@ -2190,8 +2186,6 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
       ] as const) {
         await pressed(id, document.body);
       }
-      await pressed('diff.previousFile', document.body);
-      await pressed('diff.nextFile', document.body);
     },
     lands: async () => expect(await activeTreeFile()).toContain('notify.ts'),
   }),
@@ -2259,11 +2253,9 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'diff.focusFilter',
-    also: ['diff.focusFilterAlias'],
-    note: 'T is the same action as the slash',
     open: async () => {
       await openDiff();
-      await pressed('diff.focusFilterAlias', document.body);
+      await pressed('diff.focusFilter', document.body);
     },
     lands: async () => {
       const field = await screen.findByRole('searchbox', { name: 'Search files' });

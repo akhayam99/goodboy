@@ -1,5 +1,6 @@
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { Plus } from '@goodboy/ui/icons';
+import { NAMES } from '../../shared/utils/names';
 import { requestNewSession } from '../session/requestNewSession';
 
 export const StartFirstSession = () => (
@@ -10,7 +11,7 @@ export const StartFirstSession = () => (
     <span className="min-w-0 truncate text-row text-foreground">Start your first session</span>
     <Button size="sm" onClick={requestNewSession}>
       <Plus size={ICON_SIZE.row} aria-hidden />
-      Start session
+      {NAMES.start}
     </Button>
   </section>
 );

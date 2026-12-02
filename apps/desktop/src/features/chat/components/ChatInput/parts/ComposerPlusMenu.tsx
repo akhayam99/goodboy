@@ -15,7 +15,7 @@ type Props = {
 
 const GROUP_LABEL: Partial<Record<QuickActionGroup, string>> = {
   script: 'Run a script',
-  workflow: NAMES.startRun,
+  workflow: NAMES.workflows,
   agent: NAMES.messageAnAgent,
 };
 

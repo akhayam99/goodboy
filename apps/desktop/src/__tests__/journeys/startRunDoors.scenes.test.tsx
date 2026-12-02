@@ -22,7 +22,7 @@ describe('journey: the New menu starts a run inside the session', () => {
     const sessionId = journey.store().getState().currentSessionId;
 
     await journey.clickButton({ name: /^New/ });
-    const item = screen.getByRole('menuitem', { name: 'Start a run' });
+    const item = screen.getByRole('menuitem', { name: 'Start…' });
     await act(async () => {
       item.click();
       await vi.advanceTimersByTimeAsync(400);

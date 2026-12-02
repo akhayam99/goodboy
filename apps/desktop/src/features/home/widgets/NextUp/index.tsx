@@ -7,7 +7,7 @@ import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { dayStartOf } from '../../../calendar/dayStartOf';
 import { joinMeeting } from '../../../calendar/joinMeeting';
-import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
+import { HOME_WIDGETS } from '../../grid/homeWidgets';
 import type { HomeFacts } from '../../hooks/useHomeFacts';
 import { EmptyLine } from '../../WidgetCard/EmptyLine';
 import { WidgetCard } from '../../WidgetCard';
@@ -18,24 +18,21 @@ import { openCalendarDay } from './openCalendarDay';
 
 type Props = {
   readonly facts: HomeFacts;
-  readonly size: WidgetSize;
 };
 
 const CLOCK_MS = 30_000;
 const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
 const JOIN_KEY = 'join-call';
 
-export const NextUp = ({ facts, size }: Props) => {
+export const NextUp = ({ facts }: Props) => {
   const now = useNow(CLOCK_MS);
   const today = dayStartOf({ at: now });
   const roles = useAppStore((state) => state.calendarRoles);
   const { pendingKeys, run } = usePendingAction();
   const { isConnected, loaded, retry } = useNextUpEvents({ today });
-  const needsYou = facts.counts.needsYou;
   const next = useMemo(
-    () =>
-      loaded.status === 'ready' ? nextUpOf({ events: loaded.events, roles, now, needsYou }) : null,
-    [loaded, roles, now, needsYou],
+    () => (loaded.status === 'ready' ? nextUpOf({ events: loaded.events, roles, now }) : null),
+    [loaded, roles, now],
   );
   const meeting = next !== null && next.kind === 'meeting' ? next : null;
   const call = meeting === null ? null : meeting.call;
@@ -81,8 +78,6 @@ export const NextUp = ({ facts, size }: Props) => {
     >
       {isLoading ? (
         <WidgetSkeleton label="Loading your next meeting" />
-      ) : !isConnected ? (
-        <EmptyLine text="Connect a calendar to see your next meeting." action={openCalendar} />
       ) : isFailed ? (
         <EmptyLine
           text="Couldn't load your meetings."
@@ -107,9 +102,6 @@ export const NextUp = ({ facts, size }: Props) => {
           <span className="truncate text-meta text-muted-foreground tabular-nums">
             {meeting.when}
           </span>
-          {size === 'S' ? null : (
-            <span className="truncate text-meta text-faint-foreground">{meeting.needs}</span>
-          )}
         </div>
       )}
     </WidgetCard>

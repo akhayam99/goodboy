@@ -64,13 +64,6 @@ describe('useDiffKeys', () => {
     expect(jumpTo).not.toHaveBeenCalled();
   });
 
-  it('keeps the bracket keys as aliases of j and k', () => {
-    const { stepTo } = mount({ activePath: 'api/b.ts' });
-    pressShortcut({ id: 'diff.nextFile' });
-    pressShortcut({ id: 'diff.previousFile' });
-    expect(stepTo.mock.calls.map(([path]) => path)).toEqual(['web/c.ts', 'api/a.ts']);
-  });
-
   it('visits the files of a closed folder, going down and going up', () => {
     const down = mount({ activePath: 'api/b.ts', collapsed: ['dir:web'] });
     pressShortcut({ id: 'diff.fileDown' });
@@ -138,9 +131,8 @@ describe('useDiffKeys', () => {
     const { onFocusTree, onFocusFilter } = mount({ activePath: null });
     pressShortcut({ id: 'diff.focusTree' });
     pressShortcut({ id: 'diff.focusFilter' });
-    pressShortcut({ id: 'diff.focusFilterAlias' });
     expect(onFocusTree).toHaveBeenCalledTimes(1);
-    expect(onFocusFilter).toHaveBeenCalledTimes(2);
+    expect(onFocusFilter).toHaveBeenCalledTimes(1);
   });
 
   it('ignores the keys while typing in a field', () => {

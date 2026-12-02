@@ -143,15 +143,15 @@ layout="row"`), never a card; every other branch notice stays above the diff.
 
 `useDiffKeys` in `ChangesPage`, in tree order, never while typing in a field:
 
-| Key      | Does                                                                                                  |
-| -------- | ----------------------------------------------------------------------------------------------------- |
-| `J`, `K` | next and previous file, skipping closed folders; `[` and `]` are aliases                              |
-| `H`, `L` | close and open the folder of the file in view                                                         |
-| `V`      | mark the file viewed and go to the next unviewed                                                      |
-| `N`      | next unviewed file, wrapping                                                                          |
-| `F`      | focus the tree                                                                                        |
-| `/`, `T` | one action (`diff.focusFilter`): focus the rail's one `data-diff-filter` input, opening a folded rail |
-| ⌥⌘B      | fold and open the rail                                                                                |
+| Key      | Does                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------- |
+| `J`, `K` | next and previous file, skipping closed folders                                          |
+| `H`, `L` | close and open the folder of the file in view                                            |
+| `V`      | mark the file viewed and go to the next unviewed                                         |
+| `N`      | next unviewed file, wrapping                                                             |
+| `F`      | focus the tree                                                                           |
+| `/`      | `diff.focusFilter`: focus the rail's one `data-diff-filter` input, opening a folded rail |
+| ⌥⌘B      | fold and open the rail                                                                   |
 
 ## Loading
 

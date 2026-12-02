@@ -403,14 +403,10 @@ describe('ChangesPage selection and keys', () => {
     expect(treeOf().contains(document.activeElement)).toBe(true);
   });
 
-  it('focuses the filter with the slash and with T', () => {
+  it('focuses the filter with the slash', () => {
     renderPage({ diff: diffOf(FILES) });
 
     pressShortcut({ id: 'diff.focusFilter' });
-    expect(document.activeElement).toBe(filterField());
-    filterField().blur();
-
-    pressShortcut({ id: 'diff.focusFilterAlias' });
     expect(document.activeElement).toBe(filterField());
   });
 });

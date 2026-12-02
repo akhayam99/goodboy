@@ -222,7 +222,7 @@ address yet.
 - ⌘⌥W opens Runs and clears its filter (`clearRunsFilter`); below Runs (a run, a
   step, an agent, an Auto conversation) it lands on the list, and on the list it
   stays. ⌘↑ is the key that leaves.
-- ⌘⌥A (`session.spawned`, Runs › Running), also a palette row, opens Runs on what
+- ⌘⌥A (`session.spawned`, Running agents), also a palette row, opens Runs on what
   is running (`runs.filter` in `focus.returnRows`). `RunsGrid` reads it through
   `useRunsFilter`, shows a Running chip with Clear filter, and says Nothing is
   running when the group is empty.

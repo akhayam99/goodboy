@@ -10,7 +10,7 @@ type Props = {
 
 export const DockTerminalButton = ({ selected }: Props) => (
   <DockButton
-    tooltip={NAMES.dockBesideThePage}
+    tooltip={NAMES.showBesideThePage}
     onDock={() => {
       if (selected === null) {
         dockEmptyTerminalPage({});

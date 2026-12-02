@@ -32,13 +32,13 @@ read the same list, so a verb never lives on one surface only.
 
 ## What each object offers
 
-| Object           | Verbs                                                                                                                                                                                                                                                                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A session        | Open, Comments, Changes, Open in Terminal (one per worktree in ⌘K, the first in the menu), Open in editor; Rename (inline, in the row that opened the menu); Start a run; Link work (L on the Overview); copy the title, worktree path, branch and pull request link; Archive (confirm, Undo); Delete (confirm); Restore once archived |
-| Several sessions | Copy titles, Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                            |
-| An agent         | Open agent, Show its changes; Message this agent (not on its own page); Interrupt while a turn runs; Close or Reopen; Let the Lead take it from here (an old standalone agent of a standard role); Detach from the Lead (a moved agent); Change model; copy the name; Delete agent                                                     |
-| A workflow run   | Open run, Open in Changes; Answer, Start run, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                                |
-| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                            |
+| Object           | Verbs                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A session        | Open, Comments, Changes, Open in Terminal (one per worktree in ⌘K, the first in the menu), Open in editor; Rename (inline, in the row that opened the menu); Start…; Link work (L on the Overview); copy the title, worktree path, branch and pull request link; Archive (confirm, Undo); Delete (confirm); Restore once archived |
+| Several sessions | Copy titles, Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                       |
+| An agent         | Open agent, Show its changes; Message this agent (not on its own page); Interrupt while a turn runs; Close or Reopen; Send to Lead, read only (an old standalone agent of a standard role); Take over from the Lead (a moved agent); Change model; copy the name; Delete agent                                                    |
+| A workflow run   | Open run, Open in Changes; Answer, Start, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                               |
+| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                       |
 
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
@@ -85,7 +85,7 @@ Its right click (and ⇧F10) opens the session kind's menu:
 
 1. **Open**: Overview, Comments, Changes, Log, Editor, Terminal, External terminal;
    a verb that cannot run stays with its reason as a tooltip.
-2. Rename, Pin session or Unpin session, Mark as read, Start a run, Link work,
+2. Rename, Pin session or Unpin session, Mark as read, Start…, Link work,
    **Set limit…**.
 3. **Copy**: Title, Branch name, Worktree path, the pull request link (named by
    `requestNounLabel`).

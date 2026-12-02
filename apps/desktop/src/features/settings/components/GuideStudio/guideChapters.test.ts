@@ -274,8 +274,8 @@ describe('the labels the Guide cites', () => {
   });
 
   it('cites the button on an issue as it is drawn', () => {
-    expect(pointOf('kickoff', 'Start from Tasks')).toContain(NAMES.startSession);
-    expect(pointOf('tasks', 'Start from anything')).toContain(NAMES.startSession);
+    expect(pointOf('kickoff', 'Start from Tasks')).toContain(NAMES.start);
+    expect(pointOf('tasks', 'Start from anything')).toContain(NAMES.start);
   });
 
   it('cites no name that the retired names guard flags', () => {
@@ -369,7 +369,7 @@ describe('the start, agent and workflow chapters', () => {
       'The Lead plans it, with a Workflow pill, or One agent',
     );
     expect(pointOf('kickoff', 'Plan')).not.toMatch(/Orchestrated|Preset/);
-    expect(pointOf('kickoff', NAMES.startARun)).toContain('a Lead plans the run');
+    expect(pointOf('kickoff', NAMES.start)).toContain('a Lead plans the run');
     expect(pointOf('kickoff', 'Start from Tasks')).toContain('Pick from Tasks');
     expect(pointOf('kickoff', 'Pin folders')).toContain('Auto picks');
     expect(pointOf('kickoff', 'Pin folders')).toContain('Starred, Recent or All projects');

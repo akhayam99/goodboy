@@ -39,8 +39,8 @@ const eventOf = ({ id, startsIn, lasts = 30, patch = {} }: EventParams): Calenda
 
 const NO_ROLES: ReadonlyArray<CalendarRoleEntry> = [];
 
-const read = (events: ReadonlyArray<CalendarEvent>, needsYou = 0) =>
-  nextUpOf({ events, roles: NO_ROLES, now: NOW, needsYou });
+const read = (events: ReadonlyArray<CalendarEvent>) =>
+  nextUpOf({ events, roles: NO_ROLES, now: NOW });
 
 describe('nextUpOf', () => {
   it('picks the earliest meeting that has not ended and says when it starts', () => {
@@ -92,12 +92,11 @@ describe('nextUpOf', () => {
     expect(none).toMatchObject({ call: null });
   });
 
-  it('counts the sessions that need you with one wording each', () => {
-    const events = [eventOf({ id: 'Acme planning', startsIn: 20 })];
+  it('carries the meeting only, with no line about the sessions that need you', () => {
+    const next = read([eventOf({ id: 'Acme planning', startsIn: 20 })]);
 
-    expect(read(events, 0)).toMatchObject({ needs: 'Nothing needs you' });
-    expect(read(events, 1)).toMatchObject({ needs: '1 session needs you' });
-    expect(read(events, 3)).toMatchObject({ needs: '3 sessions need you' });
+    expect(next).toMatchObject({ kind: 'meeting', id: 'Acme planning' });
+    expect(Object.keys(next)).not.toContain('needs');
   });
 
   it('skips all day rows, cancelled meetings, busy blocks and focus time', () => {
@@ -114,7 +113,6 @@ describe('nextUpOf', () => {
       ],
       roles,
       now: NOW,
-      needsYou: 0,
     });
 
     expect(next).toMatchObject({ kind: 'meeting', id: 'payments-api review' });

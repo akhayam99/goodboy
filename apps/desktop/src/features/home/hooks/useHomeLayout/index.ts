@@ -318,7 +318,7 @@ export const useHomeLayout = ({ workspaceId }: Params): HomeLayoutState => {
 
   return {
     entries,
-    tray: trayWidgetsOf({ entries }),
+    tray: trayWidgetsOf({ entries, hasCalendar }),
     isLoaded,
     isSaveFailed: failedFor === workspaceId,
     hide,

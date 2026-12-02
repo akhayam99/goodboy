@@ -51,9 +51,6 @@ describe('shortcutRows', () => {
       'diff.nextUnviewed',
       'diff.focusTree',
       'diff.focusFilter',
-      'diff.previousFile',
-      'diff.nextFile',
-      'diff.focusFilterAlias',
     ]);
   });
 
