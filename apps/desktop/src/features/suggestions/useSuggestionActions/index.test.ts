@@ -853,6 +853,7 @@ describe('useSuggestionActions', () => {
       sessionId: SESSION_ID,
       mountId: WEB_MOUNT_ID,
       mode: 'plain',
+      cancelKey: `push:${WEB_MOUNT_ID}`,
     });
   });
 
@@ -986,11 +987,12 @@ describe('useSuggestionActions', () => {
       await expect(actions.stop?.run()).rejects.toThrow('The agent would not stop.');
     });
 
-    it('has no button and no Stop once the pull request is being opened', () => {
+    it('has no button but a Stop once the pull request is being opened', () => {
       const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'creating' }) });
 
       expect(actions.primary).toBeNull();
-      expect(actions.stop).toBeUndefined();
+      expect(actions.stop?.label).toBe('Stop');
+      expect(actions.stop?.ariaLabel).toBe('Stop opening the pull request');
     });
   });
 

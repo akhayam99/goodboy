@@ -36,6 +36,27 @@ the caller gets a `timeout` error that carries its class.
 | write   | 10 minutes | every verb not named in the other rows                                                     |
 | network | 30 minutes | `fetch`, `push`, `pull`, `ls-remote`, `clone`, `submodule`, `lfs` and `remote`             |
 
+### Stopping a push or a create
+
+`git_push` and `gh_run` take an optional `cancel_id` from the webview. The command
+registers the id (`proc::cancel::watch`) before it starts the child and drops it
+when the child ends. `proc_cancel` flags a registered id and answers `true`, and
+answers `false` for an id that is not running, so a late Stop is a no-op. The wait
+loop in `proc::git` polls the flag every 25 ms, kills the child's whole process
+group the way a timeout does and returns `GitError::Cancelled`, which the wire
+shows as kind `cancelled` (`GithubError::Cancelled`). A child that exits with
+success while the kill lands counts as finished, never as cancelled.
+
+A cancel cannot leave half a state: git moves the remote ref in its last step, so a
+killed push leaves the remote as it was or fully pushed, and the webview reads the
+worktree status and the pull request again after a stop
+(`pushSessionBranch`, `openScribePullRequest`). One key covers both steps of the
+create. A Stop between the push and `gh pr create` stops the next step before it
+starts (`cancelIdOf` throws `CancelledError`). Tests: `proc::git::tests`
+(a long fake child and its grandchild are killed, an early cancel still kills, a
+late cancel is a no-op), `proc::cancel::tests`, `pushBranch.stop.test.ts`,
+`processCancel.test.ts`.
+
 `spawn_streaming` is the exception: the history predictor keeps one
 `git merge-tree --stdin` process open for a whole plan, so its caller owns the
 lifetime.

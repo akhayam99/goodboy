@@ -47,6 +47,7 @@ vi.mock('@goodboy/db', async () =>
   }),
 );
 
+import { CancelledError } from '../../../shared/lib/processCancel/CancelledError';
 import { createPrForSession } from './createPrForSession';
 import type { GetFn, SetFn } from './types';
 
@@ -570,6 +571,66 @@ describe('createPrForSession, pushing the branch first', () => {
         body: 'remote: Permission to acme/web.git denied',
       }),
     );
+  });
+
+  it('hands the cancel key to the push and to gh, so one Stop reaches either process', async () => {
+    const state = buildState();
+
+    await buildCreate(state)({
+      sessionId: SESSION_ID,
+      title: 'Fix cards',
+      body: '',
+      cancelKey: 'pr:mount-1',
+    });
+
+    expect(state.pushBranch).toHaveBeenCalledExactlyOnceWith({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      mode: 'plain',
+      cancelKey: 'pr:mount-1',
+    });
+    expect(createOpts()).toMatchObject({ cancelKey: 'pr:mount-1' });
+  });
+
+  it('opens nothing and says nothing when the push was stopped', async () => {
+    const state = buildState({
+      pushBranch: vi.fn(async () => ({
+        ok: false,
+        error: 'The push was stopped.',
+        reason: 'cancelled',
+      })),
+    });
+
+    await expect(
+      buildCreate(state)({
+        sessionId: SESSION_ID,
+        title: 'Fix cards',
+        body: '',
+        cancelKey: 'pr:mount-1',
+      }),
+    ).rejects.toBeInstanceOf(CancelledError);
+
+    expect(h.run).not.toHaveBeenCalled();
+    expect(state.emitNotification).not.toHaveBeenCalled();
+  });
+
+  it('reports a stopped gh create as a stop, with no failure notification', async () => {
+    h.run.mockImplementation(async () => {
+      throw new CancelledError();
+    });
+    const state = buildState();
+
+    await expect(
+      buildCreate(state)({
+        sessionId: SESSION_ID,
+        title: 'Fix cards',
+        body: '',
+        cancelKey: 'pr:mount-1',
+      }),
+    ).rejects.toBeInstanceOf(CancelledError);
+
+    expect(state.emitNotification).not.toHaveBeenCalled();
+    expect(h.upsertMountPullRequestLink).not.toHaveBeenCalled();
   });
 
   it('hands back the number and address of the request it opened', async () => {

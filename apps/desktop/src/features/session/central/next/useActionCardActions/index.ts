@@ -503,7 +503,7 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
         : null;
     const stopAction = actions.stop;
     const stop =
-      stopAction === undefined
+      stopAction === undefined || (stopAction.isWhileBusy === true && !isPending)
         ? null
         : verbOf({
             label: stopAction.label,

@@ -3,7 +3,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const NON_INTERACTIVE_EDITOR: &str = "true";
 const BATCH_SSH_COMMAND: &str = "ssh -oBatchMode=yes";
@@ -45,6 +45,7 @@ const READ_VERBS: [&str; 24] = [
     "reflog",
 ];
 const KILL_GRACE: Duration = Duration::from_secs(1);
+const CANCEL_POLL: Duration = Duration::from_millis(25);
 
 pub(crate) const READ_TIMEOUT: Duration = Duration::from_secs(180);
 pub(crate) const WRITE_TIMEOUT: Duration = Duration::from_secs(600);
@@ -87,6 +88,8 @@ pub(crate) enum GitError {
     },
     #[error("{message}")]
     Failed { message: String },
+    #[error("git was stopped before it finished")]
+    Cancelled,
     #[error("invalid utf-8 in git output")]
     InvalidUtf8,
 }
@@ -97,6 +100,7 @@ impl GitError {
             GitError::Spawn(_) => "spawn",
             GitError::Timeout { .. } => "timeout",
             GitError::Failed { .. } => "failed",
+            GitError::Cancelled => "cancelled",
             GitError::InvalidUtf8 => "invalid_utf8",
         }
     }
@@ -137,8 +141,16 @@ impl GitOutput {
 }
 
 pub(crate) fn run_with_timeout(command: Command, timeout: Duration) -> Result<GitOutput, GitError> {
+    run_cancellable(command, timeout, None)
+}
+
+pub(crate) fn run_cancellable(
+    command: Command,
+    timeout: Duration,
+    cancel_id: Option<&str>,
+) -> Result<GitOutput, GitError> {
     let label = command.get_program().to_string_lossy().into_owned();
-    execute(command, None, timeout).ok_or_timeout(label, timeout, GitClass::Network)
+    execute(command, None, timeout, cancel_id).ok_or_timeout(label, timeout, GitClass::Network)
 }
 
 pub(crate) struct Git {
@@ -153,6 +165,7 @@ pub(crate) struct Git {
     index_file: Option<PathBuf>,
     timeout: Option<Duration>,
     input: Option<Vec<u8>>,
+    cancel_id: Option<String>,
 }
 
 impl Git {
@@ -173,6 +186,7 @@ impl Git {
             index_file: None,
             timeout: None,
             input: None,
+            cancel_id: None,
         }
     }
 
@@ -234,6 +248,11 @@ impl Git {
 
     pub(crate) fn timeout(mut self, timeout: Duration) -> Self {
         self.timeout = Some(timeout);
+        self
+    }
+
+    pub(crate) fn cancel_id(mut self, id: Option<&str>) -> Self {
+        self.cancel_id = id.map(str::to_string);
         self
     }
 
@@ -325,7 +344,8 @@ impl Git {
         let slow_label = self.slow_label();
         let command = self.build();
         crate::logging::timed(&slow_label, || {
-            execute(command, self.input, timeout).ok_or_timeout(label, timeout, class)
+            execute(command, self.input, timeout, self.cancel_id.as_deref())
+                .ok_or_timeout(label, timeout, class)
         })
     }
 
@@ -362,6 +382,7 @@ fn is_subcommand_name(verb: &str) -> bool {
 enum Executed {
     Done(Result<GitOutput, std::io::Error>),
     TimedOut,
+    Cancelled,
 }
 
 impl Executed {
@@ -373,6 +394,7 @@ impl Executed {
     ) -> Result<GitOutput, GitError> {
         match self {
             Executed::Done(result) => result.map_err(GitError::Spawn),
+            Executed::Cancelled => Err(GitError::Cancelled),
             Executed::TimedOut => Err(GitError::Timeout {
                 args: label,
                 secs: timeout.as_secs(),
@@ -382,7 +404,12 @@ impl Executed {
     }
 }
 
-fn execute(mut command: Command, input: Option<Vec<u8>>, timeout: Duration) -> Executed {
+fn execute(
+    mut command: Command,
+    input: Option<Vec<u8>>,
+    timeout: Duration,
+    cancel_id: Option<&str>,
+) -> Executed {
     crate::process_group::isolate(&mut command);
     command
         .stdin(match input {
@@ -416,16 +443,34 @@ fn execute(mut command: Command, input: Option<Vec<u8>>, timeout: Duration) -> E
             input_error,
         }));
     });
-    match receiver.recv_timeout(timeout) {
-        Ok(result) => Executed::Done(result),
-        Err(mpsc::RecvTimeoutError::Timeout) => {
+    let deadline = Instant::now() + timeout;
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        let slice = match cancel_id {
+            Some(_) => remaining.min(CANCEL_POLL),
+            None => remaining,
+        };
+        match receiver.recv_timeout(slice) {
+            Ok(result) => return Executed::Done(result),
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                return Executed::Done(Err(std::io::Error::other(
+                    "git wait thread stopped before reporting",
+                )));
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+        }
+        if cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
+            crate::process_group::terminate(pid);
+            return match receiver.recv_timeout(KILL_GRACE) {
+                Ok(Ok(output)) if output.status.success() => Executed::Done(Ok(output)),
+                _ => Executed::Cancelled,
+            };
+        }
+        if remaining <= slice {
             crate::process_group::terminate(pid);
             let _ = receiver.recv_timeout(KILL_GRACE);
-            Executed::TimedOut
+            return Executed::TimedOut;
         }
-        Err(mpsc::RecvTimeoutError::Disconnected) => Executed::Done(Err(std::io::Error::other(
-            "git wait thread stopped before reporting",
-        ))),
     }
 }
 
@@ -788,6 +833,109 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         assert!(!alive, "the grandchild of a timed-out git must not survive");
+    }
+
+    fn sleeper_of(fake: &FakeCli) -> libc::pid_t {
+        fake.work_file("fake-git-sleeper.pid")
+            .expect("sleeper pid")
+            .trim()
+            .parse()
+            .unwrap()
+    }
+
+    fn is_gone(pid: libc::pid_t) -> bool {
+        for _ in 0..60 {
+            if !is_alive(pid) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        false
+    }
+
+    #[test]
+    fn a_running_push_is_killed_with_its_children_when_it_is_cancelled() {
+        let fake = FakeCli::stage("hang");
+        let id = "proc-git-cancel-running";
+        let _watch = crate::proc::cancel::watch(id);
+        let work = fake.work_dir();
+        let canceller = std::thread::spawn(move || {
+            let pid_file = Path::new(&work).join("fake-git-sleeper.pid");
+            for _ in 0..200 {
+                if std::fs::read_to_string(&pid_file).is_ok_and(|text| !text.trim().is_empty()) {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            crate::proc::cancel::request(id)
+        });
+        let started = Instant::now();
+
+        let error = Git::with_binary(fake.binary("git"))
+            .cwd(fake.work_dir())
+            .args(["push", "origin", "main"])
+            .cancel_id(Some(id))
+            .output()
+            .unwrap_err();
+
+        assert!(canceller.join().unwrap());
+        assert!(matches!(error, GitError::Cancelled), "{error:?}");
+        assert!(started.elapsed() < Duration::from_secs(5));
+        assert!(
+            is_gone(sleeper_of(&fake)),
+            "the grandchild of a cancelled push must not survive"
+        );
+    }
+
+    #[test]
+    fn a_cancel_that_lands_before_the_child_starts_still_stops_it() {
+        let fake = FakeCli::stage("hang");
+        let id = "proc-git-cancel-early";
+        let _watch = crate::proc::cancel::watch(id);
+        assert!(crate::proc::cancel::request(id));
+        let started = Instant::now();
+
+        let error = Git::with_binary(fake.binary("git"))
+            .cwd(fake.work_dir())
+            .args(["push"])
+            .cancel_id(Some(id))
+            .output()
+            .unwrap_err();
+
+        assert!(matches!(error, GitError::Cancelled), "{error:?}");
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_cancel_after_the_push_ended_is_a_no_op() {
+        let fake = FakeCli::stage("ok");
+        let id = "proc-git-cancel-late";
+        let watch = crate::proc::cancel::watch(id);
+
+        let output = Git::with_binary(fake.binary("git"))
+            .cwd(fake.work_dir())
+            .args(["push"])
+            .cancel_id(Some(id))
+            .output()
+            .unwrap();
+        drop(watch);
+
+        assert!(output.success());
+        assert!(!crate::proc::cancel::request(id));
+        assert!(!crate::proc::cancel::is_cancelled(id));
+    }
+
+    #[test]
+    fn a_push_without_a_cancel_id_keeps_running_to_its_end() {
+        let fake = FakeCli::stage("ok");
+
+        let output = Git::with_binary(fake.binary("git"))
+            .cwd(fake.work_dir())
+            .args(["push"])
+            .output()
+            .unwrap();
+
+        assert_eq!(output.stdout_lossy(), "fake git ok\n");
     }
 
     #[test]

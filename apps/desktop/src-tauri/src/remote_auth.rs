@@ -44,7 +44,17 @@ pub(crate) fn run_git_authenticated_within(
     token: Option<&str>,
     timeout: Option<Duration>,
 ) -> Result<GhRunResult, GitError> {
-    let mut git = Git::new().login_env();
+    run_git_authenticated_cancellable(args, cwd, token, timeout, None)
+}
+
+pub(crate) fn run_git_authenticated_cancellable(
+    args: &[&str],
+    cwd: &str,
+    token: Option<&str>,
+    timeout: Option<Duration>,
+    cancel_id: Option<&str>,
+) -> Result<GhRunResult, GitError> {
+    let mut git = Git::new().login_env().cancel_id(cancel_id);
     if let Some(limit) = timeout {
         git = git.timeout(limit);
     }

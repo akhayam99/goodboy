@@ -145,12 +145,15 @@ pub enum GithubError {
     Timeout,
     #[error("{0}")]
     Git(String),
+    #[error("Stopped before it finished.")]
+    Cancelled,
 }
 
 impl From<GitError> for GithubError {
     fn from(error: GitError) -> Self {
         match error {
             GitError::Spawn(inner) => GithubError::Spawn(inner),
+            GitError::Cancelled => GithubError::Cancelled,
             other => GithubError::Git(other.to_string()),
         }
     }
@@ -167,6 +170,7 @@ impl GithubError {
             GithubError::TokenRejected(_) => "token_rejected",
             GithubError::Timeout => "timeout",
             GithubError::Git(_) => "git",
+            GithubError::Cancelled => "cancelled",
         }
     }
 }
@@ -211,6 +215,17 @@ fn run_binary(
     cwd: Option<&str>,
     token: Option<&str>,
 ) -> Result<GhRunResult, GithubError> {
+    run_binary_cancellable(binary, timeout, args, cwd, token, None)
+}
+
+fn run_binary_cancellable(
+    binary: &str,
+    timeout: Duration,
+    args: &[&str],
+    cwd: Option<&str>,
+    token: Option<&str>,
+    cancel_id: Option<&str>,
+) -> Result<GhRunResult, GithubError> {
     let mut cmd = crate::path_env::command(binary);
     cmd.args(args);
     if let Some(dir) = cwd {
@@ -224,7 +239,7 @@ fn run_binary(
             cmd.env("GITHUB_TOKEN", t);
         }
     }
-    match run_with_timeout(cmd, timeout) {
+    match run_with_timeout_cancellable(cmd, timeout, cancel_id) {
         Err(GithubError::Spawn(err)) if err.kind() == std::io::ErrorKind::NotFound => {
             Err(GithubError::NotFound)
         }
@@ -241,13 +256,22 @@ pub(crate) fn run_gh(
 }
 
 fn run_with_timeout(cmd: Command, timeout: Duration) -> Result<GhRunResult, GithubError> {
-    match crate::proc::git::run_with_timeout(cmd, timeout) {
+    run_with_timeout_cancellable(cmd, timeout, None)
+}
+
+fn run_with_timeout_cancellable(
+    cmd: Command,
+    timeout: Duration,
+    cancel_id: Option<&str>,
+) -> Result<GhRunResult, GithubError> {
+    match crate::proc::git::run_cancellable(cmd, timeout, cancel_id) {
         Ok(output) => Ok(GhRunResult {
             stdout: String::from_utf8_lossy(&output.stdout).to_string(),
             stderr: String::from_utf8_lossy(&output.stderr).to_string(),
             exit_code: output.status.code().unwrap_or(-1),
         }),
         Err(crate::proc::git::GitError::Timeout { .. }) => Err(GithubError::Timeout),
+        Err(crate::proc::git::GitError::Cancelled) => Err(GithubError::Cancelled),
         Err(crate::proc::git::GitError::Spawn(error)) => Err(GithubError::Spawn(error)),
         Err(other) => Err(GithubError::Spawn(std::io::Error::other(other))),
     }
@@ -425,6 +449,7 @@ pub async fn gh_run(
     cwd: Option<String>,
     workspace_id: Option<String>,
     project_id: Option<String>,
+    cancel_id: Option<String>,
 ) -> Result<GhRunResult, GithubError> {
     gh_allowlist::check_args(&args).map_err(GithubError::Validation)?;
     let roots = {
@@ -436,10 +461,19 @@ pub async fn gh_run(
             .map_err(|error| GithubError::Validation(error.to_string()))?
     };
     gh_allowlist::check_cwd(cwd.as_deref(), &roots).map_err(GithubError::Validation)?;
+    let watch = cancel_id.as_deref().map(crate::proc::cancel::watch);
     tauri::async_runtime::spawn_blocking(move || {
+        let _watch = watch;
         let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
         let arg_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
-        run_gh(&arg_refs, cwd.as_deref(), token.as_deref())
+        run_binary_cancellable(
+            GH_BIN,
+            GH_TIMEOUT,
+            &arg_refs,
+            cwd.as_deref(),
+            token.as_deref(),
+            cancel_id.as_deref(),
+        )
     })
     .await
     .map_err(|e| GithubError::Spawn(std::io::Error::other(e.to_string())))?
@@ -478,13 +512,22 @@ pub async fn git_push(
     sha: Option<String>,
     workspace_id: Option<String>,
     project_id: Option<String>,
+    cancel_id: Option<String>,
 ) -> Result<GhRunResult, GithubError> {
+    let watch = cancel_id.as_deref().map(crate::proc::cancel::watch);
     tauri::async_runtime::spawn_blocking(move || {
+        let _watch = watch;
         let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
         let owned =
             push_args(branch.as_deref(), sha.as_deref()).map_err(GithubError::Validation)?;
         let args: Vec<&str> = owned.iter().map(String::as_str).collect();
-        let result = crate::remote_auth::run_git_authenticated(&args, &cwd, token.as_deref())?;
+        let result = crate::remote_auth::run_git_authenticated_cancellable(
+            &args,
+            &cwd,
+            token.as_deref(),
+            None,
+            cancel_id.as_deref(),
+        )?;
         Ok(redacted_push_result(result))
     })
     .await
@@ -737,6 +780,27 @@ mod tests {
         let started = Instant::now();
         let result = run_with_timeout(cmd, Duration::from_millis(150));
         assert!(matches!(result, Err(GithubError::Timeout)));
+        assert!(started.elapsed() < Duration::from_secs(10));
+    }
+
+    #[test]
+    fn a_gh_call_that_is_cancelled_is_killed_and_reports_cancelled() {
+        let id = "github-cancel-create";
+        let _watch = crate::proc::cancel::watch(id);
+        let canceller = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(200));
+            crate::proc::cancel::request(id)
+        });
+        let mut cmd = Command::new("sleep");
+        cmd.arg("30");
+        let started = Instant::now();
+
+        let result = super::run_with_timeout_cancellable(cmd, GH_TIMEOUT, Some(id));
+
+        assert!(canceller.join().unwrap());
+        let error = result.unwrap_err();
+        assert!(matches!(error, GithubError::Cancelled), "{error:?}");
+        assert_eq!(error.kind(), "cancelled");
         assert!(started.elapsed() < Duration::from_secs(10));
     }
 

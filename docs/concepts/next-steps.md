@@ -218,8 +218,19 @@ diverged from origin` with `Review history` instead of a push when origin
   of the agent also stops that agent and sends it nothing (`requestScribe`). A
   failed text or a failed create keeps the card, shows the reason on its failure
   line and relabels the button **Retry**, which asks Scribe again
-  (`scribeRequestOf`). Push and the pull request create have no Stop yet:
-  `git_push` and `gh_run` cannot be cancelled.
+  (`scribeRequestOf`).
+- Every action that takes time has a **Stop**. **Push** shows it while the push
+  runs (`pushActions`). **Open pull request** shows it while the push and the
+  `gh pr create` run (`openPrActions`, status `creating`). Both hold one key
+  (`push:<mount>` or the Scribe key) from `beginCancellable`; Stop sends its id to
+  `proc_cancel`, which kills the process group of the running `git_push` or
+  `gh_run` ([architecture/git.md](../architecture/git.md) → Stopping a push or a
+  create). A stopped push leaves the branch as it was on the remote or fully
+  pushed, and a stopped create returns the card to **Open pull request** with the
+  text kept. Both read the real state afterwards, so a pull request that was
+  created before the kill lands shows as opened. A Stop that lands after the
+  process ended does nothing. A stop starts no other action, and it is not a
+  failure, so no failure line shows.
 - Merging is not a Next step. It happens on the pull request page, when the
   user chooses, and no kind merges by itself. Once the pull request is merged,
   **Remove the worktree** and **Archive this session** stay optional

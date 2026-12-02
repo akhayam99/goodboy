@@ -36,6 +36,7 @@ import { fixChecksActions } from './fixChecksActions';
 import { mergeSeriesAction } from './mergeSeriesAction';
 import { openPrActions } from './openPrActions';
 import { planReadyAction } from './planReadyAction';
+import { pushActions } from './pushActions';
 import { moveTrackerAction } from './moveTrackerAction';
 import { askAgentAction } from './askAgentAction';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
@@ -75,6 +76,7 @@ export type SuggestionStop = {
   readonly label: string;
   readonly ariaLabel: string;
   readonly failureTitle: string;
+  readonly isWhileBusy?: boolean;
   readonly run: () => Promise<void>;
 };
 
@@ -427,24 +429,7 @@ export const useSuggestionActions = ({
       };
     }
     if (suggestion.kind === 'push-branch') {
-      return {
-        primary: {
-          label: 'Push',
-          isDisabled: false,
-          failureTitle: "Couldn't push the branch",
-          run: async () => {
-            const result = await pushBranch({
-              sessionId,
-              mountId: suggestion.payload.mountId,
-              mode: 'plain',
-            });
-            if (!result.ok) {
-              throw new Error(result.error);
-            }
-          },
-        },
-        onDismiss: null,
-      };
+      return pushActions({ sessionId, mountId: suggestion.payload.mountId, pushBranch });
     }
     if (suggestion.kind === 'open-pr') {
       return openPrActions({

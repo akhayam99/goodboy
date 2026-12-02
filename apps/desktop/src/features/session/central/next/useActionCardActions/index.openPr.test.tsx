@@ -227,4 +227,147 @@ describe('the Next card for opening a pull request', () => {
     expect(actions.failure).toBeNull();
     expect(actions.main?.label).toBe('Open pull request');
   });
+
+  it('shows Stop while the pull request is being created, and runs it', async () => {
+    const stopRun = vi.fn(async () => undefined);
+    shape.current = () => ({
+      primary: null,
+      onDismiss: null,
+      stop: {
+        label: 'Stop',
+        ariaLabel: 'Stop opening the pull request',
+        failureTitle: "Couldn't stop opening the pull request",
+        run: stopRun,
+      },
+    });
+    const { result } = renderHook(() => useActionCardActions({ session: SESSION }), { wrapper });
+    const card = cardOf({ suggestion: openPrOf({ scribe: 'creating' }) });
+
+    const actions = result.current.actionsFor({ card });
+    await act(async () => {
+      actions.stop?.run();
+    });
+
+    expect(actions.stop?.ariaLabel).toBe('Stop opening the pull request');
+    expect(actions.main).toBeNull();
+    expect(stopRun).toHaveBeenCalledTimes(1);
+  });
+});
+
+const pushOf = (): SessionSuggestion => ({
+  id: 'push-branch:mount-ledger',
+  kind: 'push-branch',
+  priority: 40,
+  band: 2,
+  title: 'Push hl/postings',
+  sessionId: FIXTURE_SESSION,
+  fingerprint: 'push-branch:mount-ledger:3',
+  targetKey: 'push:mount-ledger',
+  payload: {
+    mountId: brandId<MountId>({ value: 'mount-ledger' }),
+    projectId: brandId<ProjectId>({ value: 'project-ledger' }),
+    projectName: 'ledger-core',
+    branch: 'hl/postings',
+    worktreePath: WORKTREE,
+    state: 'ahead',
+    ahead: 3,
+    behind: 0,
+  },
+});
+
+type Deferred = {
+  readonly promise: Promise<void>;
+  readonly resolve: () => void;
+};
+
+const deferredRun = (): Deferred => {
+  const handlers: { resolve: () => void } = { resolve: () => undefined };
+  const promise = new Promise<void>((resolve) => {
+    handlers.resolve = () => resolve();
+  });
+  return { promise, resolve: () => handlers.resolve() };
+};
+
+describe('the Next card for pushing', () => {
+  it('shows Stop only while the push runs, and takes it away when the push ends', async () => {
+    const push = deferredRun();
+    const stopRun = vi.fn(async () => undefined);
+    shape.current = () => ({
+      primary: {
+        label: 'Push',
+        isDisabled: false,
+        failureTitle: "Couldn't push the branch",
+        run: () => push.promise,
+      },
+      onDismiss: null,
+      stop: {
+        label: 'Stop',
+        ariaLabel: 'Stop pushing the branch',
+        failureTitle: "Couldn't stop the push",
+        isWhileBusy: true,
+        run: stopRun,
+      },
+    });
+    const { result } = renderHook(() => useActionCardActions({ session: SESSION }), { wrapper });
+    const card = cardOf({ suggestion: pushOf() });
+
+    expect(result.current.actionsFor({ card }).stop).toBeNull();
+
+    await act(async () => {
+      result.current.actionsFor({ card }).main?.run();
+    });
+    const running = result.current.actionsFor({ card });
+    await act(async () => {
+      running.stop?.run();
+    });
+
+    expect(running.stop?.ariaLabel).toBe('Stop pushing the branch');
+    expect(stopRun).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      push.resolve();
+      await push.promise;
+    });
+
+    expect(result.current.actionsFor({ card }).stop).toBeNull();
+  });
+
+  it('shows why the stop failed and never starts another action', async () => {
+    const push = deferredRun();
+    const primaryRun = vi.fn(() => push.promise);
+    shape.current = () => ({
+      primary: {
+        label: 'Push',
+        isDisabled: false,
+        failureTitle: "Couldn't push the branch",
+        run: primaryRun,
+      },
+      onDismiss: null,
+      stop: {
+        label: 'Stop',
+        ariaLabel: 'Stop pushing the branch',
+        failureTitle: "Couldn't stop the push",
+        isWhileBusy: true,
+        run: async () => {
+          throw new Error('The push would not stop.');
+        },
+      },
+    });
+    const { result } = renderHook(() => useActionCardActions({ session: SESSION }), { wrapper });
+    const card = cardOf({ suggestion: pushOf() });
+
+    await act(async () => {
+      result.current.actionsFor({ card }).main?.run();
+    });
+    await act(async () => {
+      result.current.actionsFor({ card }).stop?.run();
+    });
+
+    expect(result.current.actionsFor({ card }).failure).toBe('The push would not stop.');
+    expect(primaryRun).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      push.resolve();
+      await push.promise;
+    });
+  });
 });
