@@ -191,12 +191,24 @@ describe('the call chip while transcribing', () => {
     expect(screen.queryByText('The meeting ended. Stop transcript?')).toBeNull();
   });
 
-  it('shows no ended question on my own pause, where only Resume and Stop belong', () => {
+  it('asks the ended question on my own pause too, with Resume and Stop and no Keep going', () => {
     const stopAt = NOW + 10 * 60_000;
     const callEnd: CallEnd = { reason: 'over', hintAt: NOW, warnAt: stopAt - 60_000, stopAt };
     renderChip(liveOf('paused', null, callEnd), NOW + 60_000);
+    screen.getByText('The meeting ended. Stop transcript?');
     expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
     screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+  });
+
+  it('asks nothing while the text is written after Stop, even with an end clock set', () => {
+    const stopAt = NOW + 10 * 60_000;
+    const callEnd: CallEnd = { reason: 'over', hintAt: NOW, warnAt: stopAt - 60_000, stopAt };
+    renderChip(liveOf('writing', null, callEnd), NOW + 60_000);
+    expect(screen.queryByText('The meeting ended. Stop transcript?')).toBeNull();
+    renderChip(liveOf('writing', null, callEnd), stopAt - 30_000);
+    expect(screen.queryByText(/I'm stopping in/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
   });
 
   it('lets a decision close the window when the window says it may, and not otherwise', () => {

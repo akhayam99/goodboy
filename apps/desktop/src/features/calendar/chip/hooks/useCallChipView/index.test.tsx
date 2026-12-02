@@ -128,6 +128,44 @@ describe('the call chip view sync', () => {
     expect(shows()[0]?.decision?.key).toContain('offered:Chrome');
   });
 
+  it('sends no decision when an offer the owner closed lapses to the quiet in-call view', async () => {
+    useCallChipStore.setState({
+      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW },
+    });
+    mount(null);
+    await act(async () => undefined);
+    expect(shows().at(-1)?.decision?.key).toContain('offered:Chrome');
+
+    act(() => {
+      useCallChipStore.setState({
+        state: { kind: 'in-call', call: SYNC, joinedAt: NOW, isOfferAnswered: true },
+      });
+    });
+    await act(async () => undefined);
+
+    expect(shows().at(-1)?.view.kind).toBe('in-call');
+    expect(shows().at(-1)?.decision).toBeNull();
+  });
+
+  it('sends no decision for a snoozed call or the held notices after a call', async () => {
+    useCallChipStore.setState({
+      state: { kind: 'snoozed', call: SYNC, until: NOW + 5 * MINUTE },
+    });
+    const view = mount(null);
+    await act(async () => undefined);
+    expect(shows().at(-1)?.view.kind).toBe('snoozed');
+    expect(shows().at(-1)?.decision).toBeNull();
+
+    act(() => {
+      useCallChipStore.setState({
+        state: { kind: 'after', call: SYNC, joinedAt: NOW, held: [] },
+      });
+    });
+    view.rerender({ transcribe: null });
+    await act(async () => undefined);
+    expect(shows().at(-1)?.decision).toBeNull();
+  });
+
   it('turns a quiet transcript into a decision the second the meeting ended passes', async () => {
     const hintAt = NOW + 2 * MINUTE;
     const callEnd: CallEnd = {

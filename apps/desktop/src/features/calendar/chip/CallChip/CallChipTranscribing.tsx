@@ -49,8 +49,9 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
   const recorder = ({ op }: OpParams): void =>
     onAct({ action: { kind: 'recorder', op, meetingKey } });
   const isRunning = phase === 'live' || phase === 'waiting';
-  const stopLine = autoStopLineOf({ callEnd: view.callEnd, now });
-  const hintLine = endHintLineOf({ callEnd: view.callEnd, now });
+  const callEnd = phase === 'writing' ? null : view.callEnd;
+  const stopLine = autoStopLineOf({ callEnd, now });
+  const hintLine = endHintLineOf({ callEnd, now });
   const leaveLine = leaveLineOf({
     pauseCause: view.pauseCause,
     callEnd: view.callEnd,

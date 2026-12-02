@@ -50,7 +50,7 @@ describe('chipDecisionOf', () => {
     expect(chipDecisionOf({ view: transcribing({ callEnd: OVER }), now: END - 1 })).toBeNull();
   });
 
-  it('asks once the meeting ended, and again as the automatic cut nears', () => {
+  it('asks once the meeting ended, and again as the automatic cut nears, which stays on until answered', () => {
     const view = transcribing({ callEnd: OVER });
     expect(chipDecisionOf({ view, now: END + MINUTE })).toEqual({
       key: `ended:northwind-sync:${END}`,
@@ -58,8 +58,23 @@ describe('chipDecisionOf', () => {
     });
     expect(chipDecisionOf({ view, now: END + 9 * MINUTE })).toEqual({
       key: `cut:northwind-sync:${END + 10 * MINUTE}`,
-      canClose: true,
+      canClose: false,
     });
+  });
+
+  it('asks nothing while the text is written after Stop, whatever the end clock says', () => {
+    for (const now of [END + MINUTE, END + 9 * MINUTE]) {
+      expect(
+        chipDecisionOf({ view: transcribing({ phase: 'writing', callEnd: OVER }), now }),
+      ).toBeNull();
+    }
+  });
+
+  it('asks about the end at once for a transcript started after the meeting ended', () => {
+    const view = transcribing({ callEnd: OVER, runningSince: END + 2 * MINUTE });
+    expect(chipDecisionOf({ view, now: END + 2 * MINUTE })?.key).toBe(
+      `ended:northwind-sync:${END}`,
+    );
   });
 
   it('asks when a call app reports the call over and I left', () => {
@@ -148,6 +163,14 @@ describe('chipDecisionOf', () => {
         people: [],
       },
       { kind: 'check-link', title: 'Northwind sync', host: 'meet.google.com' },
+    ];
+    for (const view of views) {
+      expect(chipDecisionOf({ view, now: START })?.canClose).toBe(true);
+    }
+  });
+
+  it('is no decision for the quiet in-call view, a snoozed call or the notices held after a call', () => {
+    const views: ReadonlyArray<ChipView> = [
       { kind: 'snoozed', start: START, until: START + 5 * MINUTE },
       {
         kind: 'in-call',
@@ -161,7 +184,7 @@ describe('chipDecisionOf', () => {
       { kind: 'after', start: START, end: END, rows: [] },
     ];
     for (const view of views) {
-      expect(chipDecisionOf({ view, now: START })?.canClose).toBe(true);
+      expect(chipDecisionOf({ view, now: START })).toBeNull();
     }
   });
 

@@ -17,6 +17,9 @@ const FAULT_PHASES: ReadonlySet<string> = new Set(['failed', 'mic-only', 'call-o
 
 const transcribingDecisionOf = ({ view, now }: TranscribingParams): ChipDecision | null => {
   const { meetingKey, phase, pauseCause, callEnd } = view;
+  if (phase === 'writing') {
+    return null;
+  }
   if (FAULT_PHASES.has(phase)) {
     return { key: `error:${meetingKey}:${phase}`, canClose: true };
   }
@@ -25,7 +28,7 @@ const transcribingDecisionOf = ({ view, now }: TranscribingParams): ChipDecision
     return { key: `left:${meetingKey}:${leftAt}`, canClose: true };
   }
   if (autoStopLineOf({ callEnd, now }) !== null && callEnd !== null) {
-    return { key: `cut:${meetingKey}:${callEnd.stopAt}`, canClose: true };
+    return { key: `cut:${meetingKey}:${callEnd.stopAt}`, canClose: false };
   }
   if (endHintLineOf({ callEnd, now }) !== null && callEnd?.hintAt !== undefined) {
     return { key: `ended:${meetingKey}:${callEnd.hintAt}`, canClose: true };
@@ -55,11 +58,5 @@ export const chipDecisionOf = ({ view, now }: Params): ChipDecision | null => {
   if (view.kind === 'check-link') {
     return { key: `check-link:${view.title}`, canClose: true };
   }
-  if (view.kind === 'snoozed') {
-    return { key: `snoozed:${view.until}`, canClose: true };
-  }
-  if (view.kind === 'in-call') {
-    return { key: `in-call:${view.joinedAt}`, canClose: true };
-  }
-  return { key: `after:${view.start}`, canClose: true };
+  return null;
 };
