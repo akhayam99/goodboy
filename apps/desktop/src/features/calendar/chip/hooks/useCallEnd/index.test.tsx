@@ -34,6 +34,9 @@ const SNAPSHOT: MeetingRecorderSnapshot = {
   engine: 'ready',
   segmentCount: 0,
   isCaptureAvailable: true,
+  pauseCause: null,
+  leaveEndAt: null,
+  keepGoingUntil: null,
 };
 
 const LAST_ACTIVE = { current: SNAPSHOT };
@@ -44,6 +47,7 @@ type HookParams = {
   readonly isAdHoc: boolean;
   readonly segmentCount: number;
   readonly isCounting: boolean;
+  readonly snapshot?: MeetingRecorderSnapshot;
 };
 
 const START: HookParams = {
@@ -56,9 +60,10 @@ const START: HookParams = {
 
 const mount = (initial: HookParams) =>
   renderHook(
-    (params: HookParams) =>
+    ({ snapshot = SNAPSHOT, ...params }: HookParams) =>
       useCallEnd({
         ...params,
+        snapshot,
         title: 'Harborline weekly sync',
         lastActive: LAST_ACTIVE,
       }),
@@ -68,6 +73,11 @@ const mount = (initial: HookParams) =>
 const stops = (): ReadonlyArray<unknown> =>
   storySpies.tauriInvoke.mock.calls
     .filter((call) => call[0] === 'meeting_recorder_stop')
+    .map((call) => call[1]);
+
+const chipActs = (): ReadonlyArray<unknown> =>
+  storySpies.tauriInvoke.mock.calls
+    .filter((call) => call[0] === 'calendar_chip_act')
     .map((call) => call[1]);
 
 const tick = async (ms: number): Promise<void> => {
@@ -85,20 +95,47 @@ type FeedParams = {
   readonly rerender: (params: HookParams) => void;
   readonly endAt: number;
   readonly withinMs: number;
+  readonly everyMs?: number;
+  readonly from?: number;
 };
 
 const LINE_EVERY_MS = 7_000;
 
-const feedLines = async ({ rerender, endAt, withinMs }: FeedParams): Promise<number> => {
-  let count = 1;
+const feedLines = async ({
+  rerender,
+  endAt,
+  withinMs,
+  everyMs = LINE_EVERY_MS,
+  from = 1,
+}: FeedParams): Promise<number> => {
+  let count = from;
   const began = Date.now();
   while (stops().length === 0 && Date.now() - began < withinMs) {
-    await tick(LINE_EVERY_MS);
+    await tick(everyMs);
     count += 1;
     rerender({ ...START, endAt, segmentCount: count });
   }
   return Date.now() - began;
 };
+
+const here = (families: ReadonlyArray<CallPresenceFamily>): void => {
+  act(() => {
+    useCallPresenceStore.setState({
+      snapshot: { revision: Date.now(), isWatching: true, families },
+    });
+  });
+};
+
+const pausedBy = (cause: 'me' | 'left', overrides: Partial<MeetingRecorderSnapshot> = {}) => ({
+  ...SNAPSHOT,
+  state: 'paused' as const,
+  revision: 4,
+  mic: 'off' as const,
+  system: 'off' as const,
+  pauseCause: cause,
+  leaveEndAt: cause === 'left' ? NOW + 2 * MINUTE : null,
+  ...overrides,
+});
 
 const callAt = (start: number): ChipCall => ({
   id: `call-${start}`,
@@ -129,12 +166,20 @@ const MEASURED: CallPresenceFamily = {
   canFollowMute: false,
 };
 
+const SLACK: CallPresenceFamily = { ...MEASURED, family: 'slack', label: 'Slack' };
+
+const GONE: CallPresenceFamily = { ...MEASURED, phase: 'gone', goneAtMs: NOW };
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
   resetStorySpies();
-  stubStoryInvoke({ ...DB_STUBS, meeting_recorder_stop: () => SNAPSHOT });
-  useCallChipTranscribeStore.setState({ upcoming: [], live: [] });
+  stubStoryInvoke({
+    ...DB_STUBS,
+    meeting_recorder_stop: () => SNAPSHOT,
+    calendar_chip_act: () => undefined,
+  });
+  useCallChipTranscribeStore.setState({ upcoming: [], live: [], note: null });
   useCallPresenceStore.setState({ snapshot: null });
 });
 
@@ -154,31 +199,77 @@ describe('useCallEnd', () => {
     expect(stops()).toEqual([{ meetingKey: KEY }]);
   });
 
-  it('never stops a transcript started after the event end, however quiet it is', async () => {
-    const { result } = mount({ ...START, endAt: NOW - 15 * MINUTE });
+  it('never stops a transcript started after the event end while lines keep coming', async () => {
+    const endAt = NOW - 15 * MINUTE;
+    const { result, rerender } = mount({ ...START, endAt });
 
-    expect(result.current).toBeNull();
+    expect(result.current?.reason).toBe('no-line');
+    await feedLines({ rerender, endAt, withinMs: 3 * HOUR, everyMs: 10 * MINUTE });
+    expect(stops()).toEqual([]);
+  });
+
+  it('warns after twenty minutes with no line and stops two minutes later', async () => {
+    const { result } = mount({ ...START, endAt: NOW + 5 * HOUR });
+
+    expect(result.current).toEqual({
+      reason: 'no-line',
+      warnAt: NOW + 20 * MINUTE,
+      stopAt: NOW + 22 * MINUTE,
+    });
+    await tick(21 * MINUTE + 45_000);
+    expect(stops()).toEqual([]);
+    await tick(15_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('keeps a call going while lines land inside the twenty minutes', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+
+    await feedLines({ rerender, endAt, withinMs: 2 * HOUR, everyMs: 10 * MINUTE });
+    expect(stops()).toEqual([]);
+  });
+
+  it('does not count the minutes a transcript is paused as silence', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('me') });
     await tick(3 * HOUR);
     expect(stops()).toEqual([]);
   });
 
-  it('does not stop a quiet call for silence while the no line end is off', async () => {
-    const { result } = mount({ ...START, endAt: NOW + 5 * HOUR });
-
-    expect(result.current?.reason).toBe('over');
-    await tick(2 * HOUR);
-    expect(stops()).toEqual([]);
-  });
-
-  it('stops at the first check after the floor while a line lands every seven seconds', async () => {
+  it('holds the floor while people still talk and ends the call after they stop', async () => {
     const endAt = NOW + 5 * MINUTE;
     const { rerender } = mount({ ...START, endAt, segmentCount: 1 });
 
-    const stoppedAfter = await feedLines({ rerender, endAt, withinMs: 20 * MINUTE });
+    const talked = await feedLines({ rerender, endAt, withinMs: 30 * MINUTE, everyMs: 60_000 });
+    expect(talked).toBe(30 * MINUTE);
+    expect(stops()).toEqual([]);
 
-    expect(stoppedAfter).toBeGreaterThanOrEqual(15 * MINUTE);
-    expect(stoppedAfter).toBeLessThan(15 * MINUTE + 15_000 + 7_000);
-    expect(stops()[0]).toEqual({ meetingKey: KEY });
+    await tick(21 * MINUTE + 45_000);
+    expect(stops()).toEqual([]);
+    await tick(15_000);
+    expect(stops()).toHaveLength(1);
+  });
+
+  it('still stops at the floor when the last line was written minutes before it', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    const { rerender } = mount({ ...START, endAt, segmentCount: 1 });
+
+    await feedLines({ rerender, endAt, withinMs: 8 * MINUTE, everyMs: 60_000 });
+    await tick(7 * MINUTE);
+    expect(stops()).toHaveLength(1);
+  });
+
+  it('does not stop at the floor while a line lands every seven seconds', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    const { rerender } = mount({ ...START, endAt, segmentCount: 1 });
+
+    const talked = await feedLines({ rerender, endAt, withinMs: 20 * MINUTE });
+
+    expect(talked).toBeGreaterThanOrEqual(20 * MINUTE);
+    expect(stops()).toEqual([]);
   });
 
   it('stops when the next call starts while lines keep coming, not into its transcript', async () => {
@@ -208,12 +299,11 @@ describe('useCallEnd', () => {
 
   it('does not stop a call at once when the Mac wakes after hours of sleep', async () => {
     const { result } = mount({ ...START, endAt: NOW + 12 * HOUR });
-    const before = result.current;
 
     await jump(3 * HOUR);
     await tick(15_000);
     expect(stops()).toEqual([]);
-    expect(result.current).toEqual(before);
+    expect(result.current?.warnAt).toBeGreaterThan(Date.now());
   });
 
   it('leaves a transcript the owner restarted after the floor to Stop', async () => {
@@ -226,7 +316,7 @@ describe('useCallEnd', () => {
     rerender({ ...START, endAt, meetingKey: null });
     await tick(2 * MINUTE);
     rerender({ ...START, endAt });
-    await tick(60 * MINUTE);
+    await feedLines({ rerender, endAt, withinMs: 60 * MINUTE, everyMs: 5 * MINUTE });
 
     expect(stops()).toHaveLength(1);
   });
@@ -238,7 +328,8 @@ describe('useCallEnd', () => {
     rerender({ ...START, endAt, meetingKey: null });
     await tick(2 * MINUTE);
     rerender({ ...START, endAt });
-    await tick(37 * MINUTE);
+    await feedLines({ rerender, endAt, withinMs: 30 * MINUTE, everyMs: 5 * MINUTE });
+    await tick(7 * MINUTE);
     expect(stops()).toEqual([]);
 
     await tick(MINUTE);
@@ -288,7 +379,7 @@ describe('useCallEnd', () => {
   });
 
   it('stops a call with no event when a calendar call starts, even inside its four hours', async () => {
-    const next = NOW + 25 * MINUTE;
+    const next = NOW + 15 * MINUTE;
     useCallChipTranscribeStore.setState({ upcoming: [callAt(next)] });
     const { result } = mount({ ...START, endAt: NOW + 4 * HOUR, isAdHoc: true });
 
@@ -297,7 +388,7 @@ describe('useCallEnd', () => {
       warnAt: next,
       stopAt: next + 30_000,
     });
-    await tick(25 * MINUTE + 15_000);
+    await tick(15 * MINUTE + 15_000);
     expect(stops()).toEqual([]);
     await tick(15_000);
     expect(stops()).toEqual([{ meetingKey: KEY }]);
@@ -307,7 +398,7 @@ describe('useCallEnd', () => {
     useCallChipTranscribeStore.setState({ upcoming: [callAt(NOW - 10 * MINUTE)] });
     const { result } = mount({ ...START, endAt: NOW + 4 * HOUR, isAdHoc: true });
 
-    expect(result.current?.reason).toBe('long');
+    expect(result.current?.reason).not.toBe('next-call');
   });
 
   it('drops an event deadline already passed when the window is reloaded', async () => {
@@ -318,8 +409,13 @@ describe('useCallEnd', () => {
     await jump(20 * MINUTE);
     const second = mount({ ...START, endAt });
 
-    expect(second.result.current).toBeNull();
-    await tick(HOUR);
+    expect(second.result.current?.reason).toBe('no-line');
+    await feedLines({
+      rerender: second.rerender,
+      endAt,
+      withinMs: HOUR,
+      everyMs: 10 * MINUTE,
+    });
     expect(stops()).toEqual([]);
   });
 
@@ -350,9 +446,9 @@ describe('useCallEnd', () => {
       });
     });
     expect(result.current).toEqual({
-      reason: 'long',
-      warnAt: end + 60 * MINUTE,
-      stopAt: end + 62 * MINUTE,
+      reason: 'no-line',
+      warnAt: NOW + 20 * MINUTE,
+      stopAt: NOW + 22 * MINUTE,
     });
 
     act(() => {
@@ -394,5 +490,282 @@ describe('useCallEnd', () => {
     expect(result.current).toBeNull();
     await tick(6 * HOUR);
     expect(stops()).toEqual([]);
+  });
+});
+
+describe('useCallEnd when I leave the call', () => {
+  it('asks to pause with the end allowed when a measured app is gone', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([MEASURED]);
+
+    here([GONE]);
+    await tick(0);
+
+    expect(chipActs()).toEqual([{ action: { kind: 'left-call', meetingKey: KEY, canEnd: true } }]);
+  });
+
+  it('asks to pause without an end for a pause only app', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([{ ...MEASURED, canEndByPresence: false }]);
+
+    here([{ ...GONE, canEndByPresence: false }]);
+    await tick(0);
+
+    expect(chipActs()).toEqual([{ action: { kind: 'left-call', meetingKey: KEY, canEnd: false } }]);
+  });
+
+  it('does nothing for an app the measured list does not hold', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    const unmeasured = { ...MEASURED, isMeasured: false, canEndByPresence: false };
+    here([unmeasured]);
+
+    here([{ ...unmeasured, phase: 'gone', goneAtMs: NOW }]);
+    await tick(0);
+
+    expect(chipActs()).toEqual([]);
+    expect(stops()).toEqual([]);
+  });
+
+  it('does nothing before any presence is read', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+
+    await tick(0);
+
+    expect(chipActs()).toEqual([]);
+  });
+
+  it('asks once for the same recorder revision, then again after it changes', async () => {
+    const { rerender } = mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([MEASURED]);
+    here([GONE]);
+    await tick(0);
+    await tick(15_000);
+    expect(chipActs()).toHaveLength(1);
+
+    rerender({ ...START, endAt: NOW + 5 * HOUR, snapshot: pausedBy('left') });
+    await tick(0);
+    expect(chipActs()).toHaveLength(1);
+  });
+
+  it('asks again on the next check when the pause failed', async () => {
+    let isFirst = true;
+    stubStoryInvoke({
+      ...DB_STUBS,
+      meeting_recorder_stop: () => SNAPSHOT,
+      calendar_chip_act: () => {
+        if (isFirst) {
+          isFirst = false;
+          throw new Error('recorder busy');
+        }
+        return undefined;
+      },
+    });
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([MEASURED]);
+    here([GONE]);
+    await tick(0);
+    expect(chipActs()).toHaveLength(1);
+
+    await tick(15_000);
+    expect(chipActs()).toHaveLength(2);
+  });
+
+  it('does not pause again inside the time kept going, and does after it', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const kept = { ...SNAPSHOT, revision: 5, keepGoingUntil: NOW + 10 * MINUTE };
+    const { rerender } = mount({ ...START, endAt, snapshot: kept });
+    here([MEASURED]);
+    here([GONE]);
+    await tick(9 * MINUTE);
+    expect(chipActs()).toEqual([]);
+
+    rerender({ ...START, endAt, snapshot: kept, segmentCount: 9 });
+    await tick(MINUTE + 15_000);
+    expect(chipActs()).toHaveLength(1);
+  });
+
+  it('shifts a coming cut after the time kept going and warns again', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const kept = { ...SNAPSHOT, revision: 5, keepGoingUntil: NOW + 30 * MINUTE };
+    const { result } = mount({ ...START, endAt, snapshot: kept });
+
+    expect(result.current).toEqual({
+      reason: 'no-line',
+      warnAt: NOW + 30 * MINUTE,
+      stopAt: NOW + 32 * MINUTE,
+    });
+    await tick(31 * MINUTE);
+    expect(stops()).toEqual([]);
+  });
+});
+
+describe('useCallEnd when I come back or do not', () => {
+  it('asks to resume when the same app holds the call again', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+    await tick(0);
+    expect(chipActs()).toEqual([]);
+
+    here([{ ...MEASURED, episode: 2, startedAtMs: NOW + MINUTE }]);
+    await tick(0);
+
+    expect(chipActs()).toEqual([{ action: { kind: 'back-in-call', meetingKey: KEY } }]);
+    expect(useCallChipTranscribeStore.getState().note).toEqual({
+      kind: 'rejoined',
+      until: Date.now() + 20_000,
+    });
+  });
+
+  it('never resumes a pause of mine when the app comes back', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    here([MEASURED]);
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('me') });
+    here([GONE]);
+    here([MEASURED]);
+    await tick(0);
+    await tick(15_000);
+
+    expect(chipActs()).toEqual([]);
+    expect(stops()).toEqual([]);
+  });
+
+  it('stops through the Stop path when the two minutes pass', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+
+    await tick(MINUTE + 45_000);
+    expect(stops()).toEqual([]);
+
+    await tick(15_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('shows the two minutes as the earliest end of a call I left', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { result, rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+
+    expect(result.current).toEqual({
+      reason: 'left',
+      warnAt: NOW,
+      stopAt: NOW + 2 * MINUTE,
+    });
+  });
+
+  it('keeps the remaining grace when the window is reloaded during the leave', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const left = pausedBy('left');
+    const first = mount({ ...START, endAt, isCounting: false, snapshot: left });
+    first.unmount();
+
+    await jump(MINUTE);
+    const second = mount({ ...START, endAt, isCounting: false, snapshot: left });
+    here([GONE]);
+
+    expect(second.result.current).toEqual({
+      reason: 'left',
+      warnAt: NOW,
+      stopAt: NOW + 2 * MINUTE,
+    });
+    await tick(30_000);
+    expect(stops()).toEqual([]);
+    await tick(30_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('never ends a call by presence for a pause only app', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const only = { ...MEASURED, canEndByPresence: false };
+    const { rerender } = mount({ ...START, endAt });
+    here([only]);
+    rerender({
+      ...START,
+      endAt,
+      isCounting: false,
+      snapshot: pausedBy('left', { leaveEndAt: null }),
+    });
+    here([{ ...only, phase: 'gone', goneAtMs: NOW }]);
+
+    await tick(3 * HOUR);
+
+    expect(stops()).toEqual([]);
+  });
+
+  it('ends at once when another measured call app starts after I left', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+    await tick(0);
+    expect(stops()).toEqual([]);
+
+    here([GONE, { ...SLACK, startedAtMs: NOW + 20_000 }]);
+    await tick(0);
+
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('does not end for a call app that was already open before I left', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE, { ...SLACK, startedAtMs: NOW - HOUR }]);
+    await tick(0);
+
+    expect(stops()).toEqual([]);
+  });
+});
+
+describe('useCallEnd after the Mac wakes', () => {
+  it('ends once when both reads five seconds apart say the app is gone', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+    await tick(0);
+
+    await jump(3 * HOUR);
+    await tick(15_000);
+    expect(stops()).toEqual([]);
+
+    await tick(5_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+
+    rerender({ ...START, endAt, meetingKey: null });
+    await tick(HOUR);
+    expect(stops()).toHaveLength(1);
+  });
+
+  it('changes nothing when one read says gone and the next says present', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+    await tick(0);
+
+    await jump(3 * HOUR);
+    await tick(15_000);
+    here([{ ...MEASURED, episode: 2, startedAtMs: NOW + 3 * HOUR }]);
+    await tick(5_000);
+
+    expect(stops()).toEqual([]);
+    expect(chipActs()).toEqual([{ action: { kind: 'back-in-call', meetingKey: KEY } }]);
+  });
+
+  it('does not hold an end for a call with no measured app after a wake', async () => {
+    const { rerender } = mount({ ...START, endAt: NOW + 5 * MINUTE });
+
+    await jump(3 * HOUR);
+    await tick(15_000);
+    rerender({ ...START, endAt: NOW + 5 * MINUTE, segmentCount: 5 });
+    await tick(15_000);
+
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
   });
 });

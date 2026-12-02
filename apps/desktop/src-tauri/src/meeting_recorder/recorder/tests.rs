@@ -11,11 +11,13 @@ use crate::meeting_recorder::engine::fake::{Behavior, FakeEngine};
 use crate::meeting_recorder::error::RecorderError;
 use crate::meeting_recorder::events::collect::Collected;
 use crate::meeting_recorder::state::{
-    ChannelStatus, EngineStatus, FailureKind, RecorderState, SettingsPane,
+    ChannelStatus, EngineStatus, FailureKind, PauseCause, RecorderState, SettingsPane,
+    KEEP_GOING_MS, LEAVE_GRACE_MS,
 };
 use crate::meeting_recorder::store::tests::{Fixture, HARBORLINE};
 use crate::meeting_recorder::transcript::memory::MemoryTranscript;
 use crate::meeting_recorder::transcript::{CaptureState, TranscriptStore};
+use crate::util::now_ms;
 use rusqlite::types::Value;
 
 const KEY: &str = "harborline-standup-2026-11-30";
@@ -811,4 +813,252 @@ fn a_fake_capture_is_saved_to_the_database_and_the_typescript_query_reads_it_bac
             other => panic!("capture id is text, got {other:?}"),
         })
     );
+}
+
+fn start_times(harness: &Harness, key: &str) -> Vec<u64> {
+    harness
+        .recorder
+        .segments(key)
+        .expect("reads")
+        .iter()
+        .map(|segment| segment.start_ms)
+        .collect()
+}
+
+#[test]
+fn leaving_pauses_with_its_cause_and_holds_the_end_in_the_snapshot() {
+    let harness = recording();
+    let before = now_ms();
+    let paused = harness.recorder.leave(KEY, true).expect("leaves");
+    let after = now_ms();
+    assert_eq!(paused.state, RecorderState::Paused);
+    assert_eq!(paused.pause_cause, Some(PauseCause::Left));
+    let end = paused.leave_end_at.expect("holds an end");
+    assert!(end >= before + LEAVE_GRACE_MS && end <= after + LEAVE_GRACE_MS);
+    assert!(!harness.backend.is_live(Channel::Mic));
+    assert_eq!(harness.store.states(KEY), [CaptureState::Paused]);
+}
+
+#[test]
+fn a_pause_only_leave_holds_no_end() {
+    let harness = recording();
+    let paused = harness.recorder.leave(KEY, false).expect("leaves");
+    assert_eq!(paused.pause_cause, Some(PauseCause::Left));
+    assert_eq!(paused.leave_end_at, None);
+}
+
+#[test]
+fn my_own_pause_has_no_end_and_is_never_resumed_by_a_rejoin() {
+    let harness = recording();
+    let paused = harness.recorder.pause(KEY).expect("pauses");
+    assert_eq!(paused.pause_cause, Some(PauseCause::Me));
+    assert_eq!(paused.leave_end_at, None);
+    assert!(matches!(
+        harness.recorder.rejoin(KEY),
+        Err(RecorderError::Refused(_))
+    ));
+    assert_eq!(harness.recorder.state().state, RecorderState::Paused);
+    assert!(!harness.backend.is_live(Channel::Mic));
+}
+
+#[test]
+fn a_rejoin_resumes_a_leave_and_clears_its_cause_without_holding() {
+    let harness = recording();
+    harness.recorder.leave(KEY, true).expect("leaves");
+    let back = harness.recorder.rejoin(KEY).expect("rejoins");
+    assert_eq!(back.state, RecorderState::Recording);
+    assert_eq!(back.pause_cause, None);
+    assert_eq!(back.leave_end_at, None);
+    assert_eq!(back.keep_going_until, None);
+    assert!(harness.backend.is_live(Channel::Mic));
+    let again = harness.recorder.leave(KEY, true).expect("leaves again");
+    assert_eq!(again.pause_cause, Some(PauseCause::Left));
+}
+
+#[test]
+fn a_rejoin_after_the_stop_is_refused_and_changes_nothing() {
+    let harness = recording();
+    harness.recorder.leave(KEY, true).expect("leaves");
+    harness.recorder.stop(KEY).expect("stops");
+    assert!(matches!(
+        harness.recorder.rejoin(KEY),
+        Err(RecorderError::Refused(_))
+    ));
+    let idle = harness.recorder.state();
+    assert_eq!(idle.state, RecorderState::Idle);
+    assert_eq!(idle.pause_cause, None);
+    assert_eq!(idle.leave_end_at, None);
+}
+
+#[test]
+fn a_leave_rejoin_and_keep_going_name_their_meeting() {
+    let harness = recording();
+    harness.recorder.leave(KEY, true).expect("leaves");
+    assert!(matches!(
+        harness.recorder.rejoin(OTHER_KEY),
+        Err(RecorderError::Refused(_))
+    ));
+    assert!(matches!(
+        harness.recorder.keep_going(OTHER_KEY),
+        Err(RecorderError::Refused(_))
+    ));
+    assert!(matches!(
+        harness.recorder.leave(OTHER_KEY, true),
+        Err(RecorderError::Refused(_))
+    ));
+    assert_eq!(harness.recorder.state().state, RecorderState::Paused);
+}
+
+#[test]
+fn a_reload_during_a_leave_reads_back_the_same_end() {
+    let harness = recording();
+    let paused = harness.recorder.leave(KEY, true).expect("leaves");
+    std::thread::sleep(Duration::from_millis(20));
+    let reloaded = harness.recorder.state();
+    assert_eq!(reloaded.leave_end_at, paused.leave_end_at);
+    assert_eq!(reloaded.pause_cause, Some(PauseCause::Left));
+    assert_eq!(reloaded.elapsed_ms, paused.elapsed_ms);
+}
+
+#[test]
+fn keep_going_after_a_leave_resumes_now_and_refuses_the_next_leave() {
+    let harness = recording();
+    harness.recorder.leave(KEY, true).expect("leaves");
+    let before = now_ms();
+    let kept = harness.recorder.keep_going(KEY).expect("keeps going");
+    assert_eq!(kept.state, RecorderState::Recording);
+    assert_eq!(kept.pause_cause, None);
+    assert_eq!(kept.leave_end_at, None);
+    let until = kept.keep_going_until.expect("holds a time");
+    assert!(until >= before + KEEP_GOING_MS);
+    assert!(harness.backend.is_live(Channel::System));
+    assert!(matches!(
+        harness.recorder.leave(KEY, true),
+        Err(RecorderError::Refused(_))
+    ));
+    assert_eq!(harness.recorder.state().state, RecorderState::Recording);
+}
+
+#[test]
+fn keep_going_while_recording_only_holds_the_time() {
+    let harness = recording();
+    let kept = harness.recorder.keep_going(KEY).expect("keeps going");
+    assert_eq!(kept.state, RecorderState::Recording);
+    assert!(kept.keep_going_until.is_some());
+    assert_eq!(harness.store.states(KEY), [CaptureState::Recording]);
+}
+
+#[test]
+fn keep_going_refuses_a_pause_of_mine() {
+    let harness = recording();
+    harness.recorder.pause(KEY).expect("pauses");
+    assert!(matches!(
+        harness.recorder.keep_going(KEY),
+        Err(RecorderError::Refused(_))
+    ));
+    assert_eq!(harness.recorder.state().state, RecorderState::Paused);
+}
+
+#[test]
+fn resuming_a_leave_by_hand_holds_like_keep_going() {
+    let harness = recording();
+    harness.recorder.leave(KEY, true).expect("leaves");
+    let resumed = harness.recorder.resume(KEY).expect("resumes");
+    assert!(resumed.keep_going_until.is_some());
+    assert!(matches!(
+        harness.recorder.leave(KEY, true),
+        Err(RecorderError::Refused(_))
+    ));
+}
+
+#[test]
+fn resuming_my_own_pause_holds_nothing() {
+    let harness = recording();
+    harness.recorder.pause(KEY).expect("pauses");
+    let resumed = harness.recorder.resume(KEY).expect("resumes");
+    assert_eq!(resumed.keep_going_until, None);
+}
+
+#[test]
+fn a_new_capture_forgets_the_hold_and_the_cause() {
+    let harness = recording();
+    harness.recorder.keep_going(KEY).expect("keeps going");
+    harness.recorder.stop(KEY).expect("stops");
+    let started = harness.recorder.start(KEY, true).expect("starts again");
+    assert_eq!(started.keep_going_until, None);
+    assert_eq!(started.pause_cause, None);
+    harness.recorder.leave(KEY, true).expect("leaves");
+    harness.recorder.stop(KEY).expect("stops");
+    let idle = harness.recorder.state();
+    assert_eq!(idle.pause_cause, None);
+    assert_eq!(idle.leave_end_at, None);
+}
+
+#[test]
+fn a_rejoin_that_cannot_capture_fails_with_no_cause_and_no_end() {
+    let harness = recording();
+    harness.recorder.leave(KEY, true).expect("leaves");
+    harness.backend.refuse(Channel::Mic, CaptureFault::Denied);
+    harness
+        .backend
+        .refuse(Channel::System, CaptureFault::Denied);
+    let failed = harness.recorder.rejoin(KEY).expect("answers");
+    assert_eq!(failed.state, RecorderState::Failed);
+    assert_eq!(failed.pause_cause, None);
+    assert_eq!(failed.leave_end_at, None);
+}
+
+#[test]
+fn a_first_capture_starts_its_clock_at_zero() {
+    let harness = recording();
+    harness.backend.speak(Channel::Mic, WINDOW);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
+    assert_eq!(start_times(&harness, KEY), [0]);
+}
+
+#[test]
+fn a_second_capture_of_the_same_meeting_continues_from_the_first_start() {
+    let harness = harness();
+    let hour_ms = 3_600_000;
+    harness
+        .store
+        .open(KEY, now_ms() - hour_ms)
+        .expect("an earlier capture");
+    harness.recorder.start(KEY, true).expect("starts");
+    harness.backend.speak(Channel::Mic, WINDOW);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
+    let times = start_times(&harness, KEY);
+    assert_eq!(times.len(), 1);
+    let hour = u64::try_from(hour_ms).expect("positive");
+    assert!(times[0] >= hour && times[0] < hour + 10_000);
+}
+
+#[test]
+fn a_retry_of_a_failed_capture_keeps_the_gap_and_its_own_elapsed_time() {
+    let harness = harness();
+    let hour_ms = 3_600_000;
+    harness
+        .store
+        .open(KEY, now_ms() - hour_ms)
+        .expect("an earlier capture");
+    harness.recorder.start(KEY, true).expect("starts");
+    harness.recorder.watch(false, 0);
+    harness.recorder.watch(false, 40_000);
+    assert_eq!(harness.recorder.state().state, RecorderState::Failed);
+    harness.recorder.start(KEY, true).expect("retries");
+    harness.backend.speak(Channel::Mic, WINDOW);
+    wait_until(|| harness.store.count(KEY) == Ok(1));
+    let hour = u64::try_from(hour_ms).expect("positive");
+    let times = start_times(&harness, KEY);
+    assert!(times[0] >= hour && times[0] < hour + 10_000);
+}
+
+#[test]
+fn another_meeting_after_a_stop_starts_its_clock_at_zero() {
+    let harness = recording();
+    harness.recorder.stop(KEY).expect("stops");
+    harness.recorder.start(OTHER_KEY, true).expect("starts");
+    harness.backend.speak(Channel::Mic, WINDOW);
+    wait_until(|| harness.store.count(OTHER_KEY) == Ok(1));
+    assert_eq!(start_times(&harness, OTHER_KEY), [0]);
 }

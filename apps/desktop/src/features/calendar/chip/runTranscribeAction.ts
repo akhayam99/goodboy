@@ -33,6 +33,7 @@ type SavedParams = {
   readonly snapshot: MeetingRecorderSnapshot | null;
   readonly meetingKey: string;
   readonly title: string;
+  readonly isAuto: boolean;
 };
 
 const setIntent = ({ intent }: IntentParams): void => {
@@ -92,7 +93,7 @@ const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
   applyChipInput({ input: { kind: 'accepted', callId: call.id }, now });
 };
 
-const keepSaved = ({ snapshot, meetingKey, title }: SavedParams): void => {
+const keepSaved = ({ snapshot, meetingKey, title, isAuto }: SavedParams): void => {
   if (snapshot === null || snapshot.meetingKey !== meetingKey) {
     return;
   }
@@ -102,8 +103,10 @@ const keepSaved = ({ snapshot, meetingKey, title }: SavedParams): void => {
       meetingKey,
       title,
       minutes: Math.max(1, Math.round(snapshot.elapsedMs / MINUTE_MS)),
+      isLeft: isAuto && snapshot.pauseCause === 'left',
     },
   });
+  useCallChipTranscribeStore.setState({ note: null });
 };
 
 const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
@@ -130,9 +133,21 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
   }
   if (action.kind === 'recorder') {
     if (action.op === 'stop') {
-      keepSaved({ snapshot, meetingKey: action.meetingKey, title });
+      keepSaved({
+        snapshot,
+        meetingKey: action.meetingKey,
+        title,
+        isAuto: action.isAuto === true,
+      });
       await discardEmptyAdHocMeeting({ meetingKey: action.meetingKey });
     }
+    return;
+  }
+  if (
+    action.kind === 'left-call' ||
+    action.kind === 'back-in-call' ||
+    action.kind === 'keep-going'
+  ) {
     return;
   }
   if (action.kind === 'open-settings') {

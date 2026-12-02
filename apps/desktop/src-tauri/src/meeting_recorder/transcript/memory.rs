@@ -7,6 +7,7 @@ use super::{CaptureState, Segment, StoreError, TranscriptStore, Written};
 struct Capture {
     id: String,
     meeting_key: String,
+    started_at_ms: i64,
     state: CaptureState,
     segments: Vec<Segment>,
 }
@@ -41,12 +42,13 @@ impl MemoryTranscript {
 }
 
 impl TranscriptStore for MemoryTranscript {
-    fn open(&self, meeting_key: &str, _at_ms: i64) -> Result<String, StoreError> {
+    fn open(&self, meeting_key: &str, at_ms: i64) -> Result<String, StoreError> {
         let mut captures = self.locked();
         let id = format!("capture-{}", captures.len());
         captures.push(Capture {
             id: id.clone(),
             meeting_key: meeting_key.to_string(),
+            started_at_ms: at_ms,
             state: CaptureState::Recording,
             segments: Vec::new(),
         });
@@ -110,6 +112,15 @@ impl TranscriptStore for MemoryTranscript {
             .filter(|capture| capture.meeting_key == meeting_key)
             .map(|capture| capture.segments.len())
             .sum())
+    }
+
+    fn first_started_at(&self, meeting_key: &str) -> Result<Option<i64>, StoreError> {
+        Ok(self
+            .locked()
+            .iter()
+            .filter(|capture| capture.meeting_key == meeting_key)
+            .map(|capture| capture.started_at_ms)
+            .min())
     }
 }
 

@@ -35,6 +35,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
   const receivedAt = useCallChipRecorderStore((state) => state.receivedAt);
   const model = useCallChipRecorderStore((state) => state.model);
   const intent = useCallChipTranscribeStore((state) => state.intent);
+  const note = useCallChipTranscribeStore((state) => state.note);
   const canReturn = useCallChipStore(
     (state) => state.state.kind !== 'hidden' && state.state.call.link !== null,
   );
@@ -55,6 +56,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
     title,
     segmentCount: snapshot?.segmentCount ?? 0,
     isCounting: snapshot?.state === 'recording',
+    snapshot,
     lastActive,
   });
 
@@ -119,9 +121,10 @@ export const useChipTranscribe = (): ChipTranscribe => {
         intent,
         providerLabel: NOTICE_PROVIDER,
         callEnd,
+        note,
         canReturn,
       }),
-    [snapshot, receivedAt, title, model, intent, callEnd, canReturn],
+    [snapshot, receivedAt, title, model, intent, callEnd, note, canReturn],
   );
   const isModelOffered =
     model !== null && model.state !== 'not-offered' && model.state !== 'unpublished';

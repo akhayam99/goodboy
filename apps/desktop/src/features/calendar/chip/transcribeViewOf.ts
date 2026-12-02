@@ -3,7 +3,7 @@ import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
 import { modelStatusLineOf } from '../../transcribe/modelStatusLineOf';
 import type { ModelStatus } from '../../transcribe/transcribeTypes';
 import type { CallEnd } from './callEndOf';
-import type { TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
+import type { TranscribeNote, TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { transcribePhaseOf } from './transcribePhaseOf';
@@ -16,11 +16,13 @@ type Params = {
   readonly intent: TranscribeIntent;
   readonly providerLabel: string;
   readonly callEnd: CallEnd | null;
+  readonly note: TranscribeNote | null;
   readonly canReturn: boolean;
 };
 
 type SnapshotParams = {
   readonly callEnd: CallEnd | null;
+  readonly note: TranscribeNote | null;
   readonly canReturn: boolean;
   readonly snapshot: MeetingRecorderSnapshot;
   readonly receivedAt: number;
@@ -51,7 +53,8 @@ const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
     return { line: TRANSCRIBE_CHIP_COPY.waitingLine, pane: null };
   }
   if (phase === 'paused') {
-    return { line: TRANSCRIBE_CHIP_COPY.pausedLine, pane: null };
+    const line = snapshot.pauseCause === 'left' ? null : TRANSCRIBE_CHIP_COPY.pausedLine;
+    return { line, pane: null };
   }
   if (phase === 'writing') {
     return { line: TRANSCRIBE_CHIP_COPY.writingLine, pane: null };
@@ -79,6 +82,7 @@ const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
 
 const transcribingOf = ({
   callEnd,
+  note,
   canReturn,
   snapshot,
   receivedAt,
@@ -95,6 +99,9 @@ const transcribingOf = ({
     elapsedMs: snapshot.elapsedMs,
     runningSince: snapshot.state === 'recording' ? receivedAt : null,
     callEnd,
+    pauseCause: snapshot.pauseCause,
+    keepGoingUntil: snapshot.keepGoingUntil,
+    note,
     canReturn,
     line,
     pane,
@@ -137,6 +144,7 @@ export const transcribeViewOf = ({
   intent,
   providerLabel,
   callEnd,
+  note,
   canReturn,
 }: Params): TranscribeView | null => {
   const meetingKey = snapshot?.meetingKey ?? null;
@@ -153,6 +161,7 @@ export const transcribeViewOf = ({
     if (phase !== null) {
       return transcribingOf({
         callEnd,
+        note,
         canReturn,
         snapshot,
         receivedAt,
@@ -168,6 +177,7 @@ export const transcribeViewOf = ({
       title: intent.title,
       meetingKey: intent.meetingKey,
       minutes: intent.minutes,
+      isLeft: intent.isLeft,
     };
   }
   if (intent.kind === 'model') {

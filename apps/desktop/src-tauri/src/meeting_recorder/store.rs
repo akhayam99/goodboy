@@ -250,6 +250,16 @@ where
         )?;
         Ok(usize::try_from(count).unwrap_or(0))
     }
+
+    fn first_started_at(&self, meeting_key: &str) -> Result<Option<i64>, StoreError> {
+        let conn = (self.open)()?;
+        let first: Option<i64> = conn.query_row(
+            "SELECT MIN(started_at) FROM meeting_captures WHERE meeting_id = ?1",
+            [meeting_key],
+            |row| row.get(0),
+        )?;
+        Ok(first)
+    }
 }
 
 #[cfg(test)]

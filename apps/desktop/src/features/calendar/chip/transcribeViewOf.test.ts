@@ -21,6 +21,9 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   engine: 'ready',
   segmentCount: 0,
   isCaptureAvailable: true,
+  pauseCause: null,
+  leaveEndAt: null,
+  keepGoingUntil: null,
   ...overrides,
 });
 
@@ -50,6 +53,7 @@ const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
     intent,
     providerLabel: 'Claude',
     callEnd: null,
+    note: null,
     canReturn: true,
   });
 
@@ -94,6 +98,29 @@ describe('transcribeViewOf', () => {
       elapsedMs: 724_000,
       runningSince: 5_000,
     });
+  });
+
+  it('carries the pause cause, the kept time and the note, and drops the paused line when I left', () => {
+    const note = { kind: 'rejoined' as const, until: 9_000 };
+    const mine = transcribeViewOf({
+      snapshot: snapshotOf({ state: 'paused', pauseCause: 'me', keepGoingUntil: 7_000 }),
+      receivedAt: 5_000,
+      title: 'Harborline weekly sync',
+      model: null,
+      intent: NONE,
+      providerLabel: 'Claude',
+      callEnd: null,
+      note,
+      canReturn: true,
+    });
+    expect(mine).toMatchObject({
+      pauseCause: 'me',
+      keepGoingUntil: 7_000,
+      note,
+      line: 'Nothing is heard while paused. The gap shows in the transcript.',
+    });
+    const left = viewOf({ snapshot: snapshotOf({ state: 'paused', pauseCause: 'left' }) });
+    expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left', line: null });
   });
 
   it('stops the clock while paused and while the text is written', () => {
@@ -162,12 +189,14 @@ describe('transcribeViewOf', () => {
       meetingKey: 'harborline-sync',
       title: 'Harborline weekly sync',
       minutes: 41,
+      isLeft: false,
     };
     expect(viewOf({ intent })).toEqual({
       kind: 'saved',
       title: 'Harborline weekly sync',
       meetingKey: 'harborline-sync',
       minutes: 41,
+      isLeft: false,
     });
     expect(viewOf({ intent, snapshot: snapshotOf({}) })).toMatchObject({ kind: 'transcribing' });
   });

@@ -15,6 +15,9 @@ const snapshotOf = (revision: number): MeetingRecorderSnapshot => ({
   segmentCount: 0,
   hasHeardCall: false,
   isCaptureAvailable: true,
+  pauseCause: null,
+  leaveEndAt: null,
+  keepGoingUntil: null,
 });
 
 describe('newerSnapshotOf', () => {

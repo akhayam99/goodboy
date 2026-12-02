@@ -288,7 +288,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 [More on meeting report](docs/features/meeting-report.md)
 
-<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="when-it-ends"></a><a id="where-it-works"></a>
+<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="when-it-ends"></a><a id="when-you-leave-the-call"></a><a id="where-it-works"></a>
 
 ## Transcription
 

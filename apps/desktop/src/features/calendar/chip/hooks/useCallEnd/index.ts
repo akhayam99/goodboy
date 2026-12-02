@@ -1,18 +1,26 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
-import type { MeetingRecorderSnapshot } from '@goodboy/types';
+import type { CallPresenceFamily, MeetingRecorderSnapshot } from '@goodboy/types';
 import { startPoll } from '../../../../../shared/lib/usePoll/startPoll';
 import { meetingRecorderCommands } from '../../../../meeting-recorder/meetingRecorderCommands';
+import { callChipCommands } from '../../callChipCommands';
+import type { TranscribeAction } from '../../callChipTranscribeTypes';
 import { callEndOf, type CallEnd } from '../../callEndOf';
 import { CALL_END_LIMITS } from '../../callEndLimits';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import { useCallPresenceStore } from '../../callPresenceStore';
 import { isCallHeldOf } from '../../isCallHeldOf';
+import { isTrackedGoneOf } from '../../isTrackedGoneOf';
+import { isWakeEndOf } from '../../isWakeEndOf';
+import { leaveOf, type LeaveStep, type TrackedFamily } from '../../leaveOf';
 import { lineClockOf, type LineClock } from '../../lineClockOf';
 import { nextCallStartOf } from '../../nextCallStartOf';
 import { reportChipError } from '../../reportChipError';
 import { runTranscribeAction } from '../../runTranscribeAction';
+import { trackedFamilyOf } from '../../trackedFamilyOf';
 
 const CHECK_EVERY_MS = 15_000;
+const REJOINED_NOTE_MS = 20_000;
+const NO_FAMILIES: ReadonlyArray<CallPresenceFamily> = [];
 
 type Params = {
   readonly meetingKey: string | null;
@@ -21,10 +29,16 @@ type Params = {
   readonly title: string;
   readonly segmentCount: number;
   readonly isCounting: boolean;
+  readonly snapshot: MeetingRecorderSnapshot | null;
   readonly lastActive: MutableRefObject<MeetingRecorderSnapshot | null>;
 };
 
 type Counting = Pick<Params, 'segmentCount' | 'isCounting'>;
+
+type Acted = Readonly<{
+  kind: LeaveStep['kind'];
+  revision: number;
+}>;
 
 export const useCallEnd = ({
   meetingKey,
@@ -33,20 +47,34 @@ export const useCallEnd = ({
   title,
   segmentCount,
   isCounting,
+  snapshot,
   lastActive,
 }: Params): CallEnd | null => {
   const upcoming = useCallChipTranscribeStore((state) => state.upcoming);
-  const isHeld = useCallPresenceStore((state) =>
-    isCallHeldOf({ families: state.snapshot?.families ?? [] }),
-  );
+  const families = useCallPresenceStore((state) => state.snapshot?.families ?? NO_FAMILIES);
+  const isHeld = useMemo(() => isCallHeldOf({ families }), [families]);
   const [clock, setClock] = useState<LineClock | null>(null);
   const latestTitle = useRef(title);
   const latestCounting = useRef<Counting>({ segmentCount, isCounting });
   const latestCallEnd = useRef<CallEnd | null>(null);
+  const latestRecorder = useRef(snapshot);
+  const latestFamilies = useRef(families);
+  const tracked = useRef<TrackedFamily | null>(null);
+  const acted = useRef<Acted | null>(null);
+  const wakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seenAt = useRef(Date.now());
   const isStopping = useRef(false);
+  const isActing = useRef(false);
+  const isWakeHeld = useRef(false);
+  const step = useRef<() => void>(() => undefined);
   latestTitle.current = title;
   latestCounting.current = { segmentCount, isCounting };
+  latestRecorder.current = snapshot;
+  latestFamilies.current = families;
+  const recorderState = snapshot?.state ?? 'idle';
+  const pauseCause = snapshot?.pauseCause ?? null;
+  const leaveEndAt = snapshot?.leaveEndAt ?? null;
+  const keepGoingUntil = snapshot?.keepGoingUntil ?? null;
 
   useEffect(() => {
     if (meetingKey === null) {
@@ -74,18 +102,100 @@ export const useCallEnd = ({
           : nextCallStartOf({ calls: upcoming, endAt: isAdHoc ? clock.since : endAt }),
       lastLineAt: clock.isCounting ? clock.lastLineAt : null,
       since: clock.since,
+      leaveEndAt,
+      keptUntil: keepGoingUntil,
     });
-  }, [meetingKey, endAt, isAdHoc, isHeld, upcoming, clock]);
+  }, [meetingKey, endAt, isAdHoc, isHeld, upcoming, clock, leaveEndAt, keepGoingUntil]);
   latestCallEnd.current = callEnd;
+
+  useEffect(() => {
+    if (meetingKey === null) {
+      tracked.current = null;
+      acted.current = null;
+      return;
+    }
+    const isLeft = recorderState === 'paused' && pauseCause === 'left';
+    if (tracked.current === null && (recorderState === 'recording' || isLeft)) {
+      tracked.current = trackedFamilyOf({ families, isLeft });
+    }
+  }, [meetingKey, recorderState, pauseCause, families]);
 
   useEffect(() => {
     if (meetingKey === null) {
       return;
     }
+    const stopNow = (): void => {
+      if (isStopping.current) {
+        return;
+      }
+      isStopping.current = true;
+      meetingRecorderCommands
+        .stop({ meetingKey })
+        .then(() =>
+          runTranscribeAction({
+            action: { kind: 'recorder', op: 'stop', meetingKey, isAuto: true },
+            snapshot: lastActive.current,
+            title: latestTitle.current,
+            now: Date.now(),
+          }),
+        )
+        .catch((error: unknown) => reportChipError({ title: "Couldn't stop transcribing", error }))
+        .finally(() => {
+          isStopping.current = false;
+        });
+    };
+    step.current = (): void => {
+      const recorder = latestRecorder.current;
+      if (recorder === null || isActing.current) {
+        return;
+      }
+      const next = leaveOf({
+        families: latestFamilies.current,
+        tracked: tracked.current,
+        state: recorder.state,
+        pauseCause: recorder.pauseCause,
+        leaveEndAt: recorder.leaveEndAt,
+        keepGoingUntil: recorder.keepGoingUntil,
+        isWakeHeld: isWakeHeld.current,
+        now: Date.now(),
+      });
+      if (next.kind === 'none') {
+        return;
+      }
+      if (next.kind === 'end') {
+        stopNow();
+        return;
+      }
+      if (acted.current?.kind === next.kind && acted.current.revision === recorder.revision) {
+        return;
+      }
+      isActing.current = true;
+      const action: TranscribeAction =
+        next.kind === 'left-call'
+          ? { kind: 'left-call', meetingKey, canEnd: next.canEnd }
+          : { kind: 'back-in-call', meetingKey };
+      callChipCommands
+        .act({ action })
+        .then(() => {
+          acted.current = { kind: next.kind, revision: recorder.revision };
+          if (next.kind === 'back-in-call') {
+            useCallChipTranscribeStore.setState({
+              note: { kind: 'rejoined', until: Date.now() + REJOINED_NOTE_MS },
+            });
+          }
+        })
+        .catch((error: unknown) =>
+          reportChipError({ title: "Couldn't follow the call on the chip", error }),
+        )
+        .finally(() => {
+          isActing.current = false;
+        });
+    };
     seenAt.current = Date.now();
     const check = (): void => {
       const now = Date.now();
-      const wasAsleep = now - seenAt.current > CALL_END_LIMITS.asleepGapMs;
+      const gapMs = now - seenAt.current;
+      const wasAsleep = gapMs > CALL_END_LIMITS.asleepGapMs;
       seenAt.current = now;
       if (wasAsleep) {
         const latest = latestCounting.current;
@@ -99,30 +209,53 @@ export const useCallEnd = ({
             now,
           }),
         );
+        const watched = tracked.current;
+        if (watched === null) {
+          return;
+        }
+        isWakeHeld.current = true;
+        const isFirstGone = isTrackedGoneOf({ families: latestFamilies.current, tracked: watched });
+        wakeTimer.current = setTimeout(() => {
+          isWakeHeld.current = false;
+          const isSecondGone = isTrackedGoneOf({
+            families: latestFamilies.current,
+            tracked: watched,
+          });
+          if (isWakeEndOf({ isFirstGone, isSecondGone, gapMs })) {
+            stopNow();
+            return;
+          }
+          step.current();
+        }, CALL_END_LIMITS.wakeReadGapMs);
         return;
       }
+      step.current();
       const due = latestCallEnd.current;
-      if (due === null || now < due.stopAt || isStopping.current) {
+      if (due === null || now < due.stopAt || isWakeHeld.current) {
         return;
       }
-      isStopping.current = true;
-      meetingRecorderCommands
-        .stop({ meetingKey })
-        .then(() =>
-          runTranscribeAction({
-            action: { kind: 'recorder', op: 'stop', meetingKey },
-            snapshot: lastActive.current,
-            title: latestTitle.current,
-            now: Date.now(),
-          }),
-        )
-        .catch((error: unknown) => reportChipError({ title: "Couldn't stop transcribing", error }))
-        .finally(() => {
-          isStopping.current = false;
-        });
+      stopNow();
     };
-    return startPoll({ run: check, everyMs: CHECK_EVERY_MS, gate: 'always', isImmediate: false });
+    const stopPoll = startPoll({
+      run: check,
+      everyMs: CHECK_EVERY_MS,
+      gate: 'always',
+      isImmediate: false,
+    });
+    return () => {
+      stopPoll();
+      isWakeHeld.current = false;
+      if (wakeTimer.current !== null) {
+        clearTimeout(wakeTimer.current);
+        wakeTimer.current = null;
+      }
+      step.current = () => undefined;
+    };
   }, [meetingKey, lastActive]);
+
+  useEffect(() => {
+    step.current();
+  }, [meetingKey, families, recorderState, pauseCause, leaveEndAt, keepGoingUntil]);
 
   return callEnd;
 };

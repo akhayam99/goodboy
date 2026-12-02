@@ -16,6 +16,13 @@ pub(crate) enum RecorderState {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
+pub(crate) enum PauseCause {
+    Me,
+    Left,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub(crate) enum ChannelStatus {
     Off,
     Capturing,
@@ -71,6 +78,9 @@ pub(crate) struct RecorderSnapshot {
     pub engine: EngineStatus,
     pub segment_count: usize,
     pub is_capture_available: bool,
+    pub pause_cause: Option<PauseCause>,
+    pub leave_end_at: Option<i64>,
+    pub keep_going_until: Option<i64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,7 +124,13 @@ pub(crate) struct Machine {
     failure: Option<Failure>,
     notice: Option<Failure>,
     has_heard_call: bool,
+    pause_cause: Option<PauseCause>,
+    leave_end_at_ms: Option<i64>,
+    keep_going_until_ms: Option<i64>,
 }
+
+pub(crate) const LEAVE_GRACE_MS: i64 = 120_000;
+pub(crate) const KEEP_GOING_MS: i64 = 600_000;
 
 fn refuse(action: &str, state: RecorderState) -> RecorderError {
     RecorderError::Refused(format!(
@@ -145,6 +161,9 @@ impl Machine {
             failure: None,
             notice: None,
             has_heard_call: false,
+            pause_cause: None,
+            leave_end_at_ms: None,
+            keep_going_until_ms: None,
         }
     }
 
@@ -157,9 +176,24 @@ impl Machine {
     }
 
     pub(crate) fn carried_elapsed_ms(&self, meeting_key: &str) -> u64 {
-        let is_retry =
-            self.state == RecorderState::Failed && self.meeting_key.as_deref() == Some(meeting_key);
-        self.elapsed_before_ms * u64::from(is_retry)
+        self.elapsed_before_ms * u64::from(self.is_retry(meeting_key))
+    }
+
+    pub(crate) fn is_retry(&self, meeting_key: &str) -> bool {
+        self.state == RecorderState::Failed && self.meeting_key.as_deref() == Some(meeting_key)
+    }
+
+    pub(crate) fn pause_cause(&self) -> Option<PauseCause> {
+        self.pause_cause
+    }
+
+    fn is_kept(&self, now_ms: i64) -> bool {
+        self.keep_going_until_ms.is_some_and(|until| now_ms < until)
+    }
+
+    fn clear_leave(&mut self) {
+        self.pause_cause = None;
+        self.leave_end_at_ms = None;
     }
 
     fn changed(&mut self, state: RecorderState) {
@@ -175,6 +209,8 @@ impl Machine {
         self.failure = None;
         self.notice = None;
         self.has_heard_call = false;
+        self.clear_leave();
+        self.keep_going_until_ms = None;
         self.changed(RecorderState::Idle);
     }
 
@@ -214,17 +250,40 @@ impl Machine {
         self.notice = live.notice;
         self.failure = None;
         self.has_heard_call = false;
+        self.clear_leave();
+        self.keep_going_until_ms = None;
         self.changed(RecorderState::Recording);
         Ok(())
     }
 
     pub(crate) fn pause(&mut self, now_ms: i64) -> Result<(), RecorderError> {
+        self.pause_for(PauseCause::Me, None, now_ms)
+    }
+
+    pub(crate) fn leave(&mut self, can_end: bool, now_ms: i64) -> Result<(), RecorderError> {
+        if self.is_kept(now_ms) {
+            return Err(RecorderError::Refused(
+                "the owner asked to keep going".to_string(),
+            ));
+        }
+        let end_at = can_end.then(|| now_ms.saturating_add(LEAVE_GRACE_MS));
+        self.pause_for(PauseCause::Left, end_at, now_ms)
+    }
+
+    fn pause_for(
+        &mut self,
+        cause: PauseCause,
+        end_at_ms: Option<i64>,
+        now_ms: i64,
+    ) -> Result<(), RecorderError> {
         match self.state {
             RecorderState::Recording => {
                 self.elapsed_before_ms += since(self.running_since_ms, now_ms);
                 self.running_since_ms = None;
                 self.channels = Channels::OFF;
                 self.notice = None;
+                self.pause_cause = Some(cause);
+                self.leave_end_at_ms = end_at_ms;
                 self.changed(RecorderState::Paused);
                 Ok(())
             }
@@ -232,9 +291,25 @@ impl Machine {
         }
     }
 
+    pub(crate) fn keep_going(&mut self, now_ms: i64) -> Result<(), RecorderError> {
+        match self.state {
+            RecorderState::Recording => {
+                self.hold(now_ms);
+                self.revision += 1;
+                Ok(())
+            }
+            other => Err(refuse("keep going", other)),
+        }
+    }
+
+    pub(crate) fn hold(&mut self, now_ms: i64) {
+        self.keep_going_until_ms = Some(now_ms.saturating_add(KEEP_GOING_MS));
+    }
+
     pub(crate) fn resume(&mut self, live: Live, now_ms: i64) -> Result<(), RecorderError> {
         match self.state {
             RecorderState::Paused if live.channels.is_capturing_any() => {
+                self.clear_leave();
                 self.running_since_ms = Some(now_ms);
                 self.channels = live.channels;
                 self.notice = live.notice;
@@ -253,6 +328,8 @@ impl Machine {
                 self.running_since_ms = None;
                 self.channels = Channels::OFF;
                 self.has_heard_call = false;
+                self.clear_leave();
+                self.keep_going_until_ms = None;
                 self.changed(RecorderState::Stopping);
                 Ok(())
             }
@@ -280,6 +357,8 @@ impl Machine {
         self.channels = Channels::OFF;
         self.notice = None;
         self.has_heard_call = false;
+        self.clear_leave();
+        self.keep_going_until_ms = None;
         self.failure = Some(failure);
         self.changed(RecorderState::Failed);
     }
@@ -333,6 +412,9 @@ impl Machine {
             engine: extras.engine,
             segment_count: extras.segment_count,
             is_capture_available: extras.is_capture_available,
+            pause_cause: self.pause_cause,
+            leave_end_at: self.leave_end_at_ms,
+            keep_going_until: self.keep_going_until_ms,
         }
     }
 }

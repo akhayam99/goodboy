@@ -27,6 +27,9 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   segmentCount: 0,
   hasHeardCall: false,
   isCaptureAvailable: true,
+  pauseCause: null,
+  leaveEndAt: null,
+  keepGoingUntil: null,
   ...overrides,
 });
 

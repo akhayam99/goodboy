@@ -18,7 +18,7 @@ const liveOf = (
   line: string | null = null,
   callEnd: CallEnd | null = null,
   canReturn = true,
-): ChipView => ({
+): Extract<ChipView, { kind: 'transcribing' }> => ({
   kind: 'transcribing',
   title: 'Harborline weekly sync',
   meetingKey: KEY,
@@ -26,6 +26,9 @@ const liveOf = (
   elapsedMs: 724_000,
   runningSince: phase === 'live' || phase === 'waiting' ? NOW : null,
   callEnd,
+  pauseCause: null,
+  keepGoingUntil: null,
+  note: null,
   canReturn,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : null,
@@ -172,6 +175,75 @@ describe('the call chip while transcribing', () => {
     screen.getByText("Your next call started. I'm stopping in 0:30.");
   });
 
+  it('offers Keep going beside Stop while a cut is coming, and sends the action with the meeting', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    const onAct = renderChip(liveOf('live', null, callEnd), warnAt);
+    screen.getByRole('button', { name: 'Stop' });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'keep-going', meetingKey: KEY } });
+  });
+
+  it('shows no Keep going while no cut is coming', () => {
+    renderChip(liveOf('live'));
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    cleanup();
+    renderChip(liveOf('paused'));
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    screen.getByRole('button', { name: 'Resume' });
+  });
+
+  it('says I paused when I left, with the time left, Keep going and Stop, and no Resume', () => {
+    const stopAt = NOW + 120_000;
+    const view = {
+      ...liveOf('paused', 'Nothing is heard while paused.'),
+      pauseCause: 'left' as const,
+      callEnd: { reason: 'left' as const, warnAt: NOW, stopAt },
+    };
+    const onAct = renderChip(view, NOW + 30_000);
+    screen.getByText("You left the call. I paused, and I'm stopping in 1:30.");
+    expect(screen.queryByRole('button', { name: 'Resume' })).toBeNull();
+    screen.getByRole('button', { name: 'Stop' });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'keep-going', meetingKey: KEY } });
+  });
+
+  it('says only that I paused for an app that holds no end, with Keep going and Stop', () => {
+    renderChip({ ...liveOf('paused'), pauseCause: 'left' });
+    screen.getByText('You left the call. I paused.');
+    expect(screen.queryByText(/I'm stopping in/)).toBeNull();
+    screen.getByRole('button', { name: 'Keep going' });
+    screen.getByRole('button', { name: 'Stop' });
+  });
+
+  it('says I resumed after a rejoin and that I kept going after Keep going', () => {
+    renderChip({ ...liveOf('live'), note: { kind: 'rejoined', until: NOW + 1_000 } });
+    screen.getByText('You rejoined. I resumed.');
+    cleanup();
+    renderChip({ ...liveOf('live'), keepGoingUntil: NOW + 600_000 });
+    screen.getByText("Kept going. I'll ignore the call for 10 minutes.");
+    cleanup();
+    renderChip({ ...liveOf('live'), note: { kind: 'rejoined', until: NOW - 1 } });
+    expect(screen.queryByText('You rejoined. I resumed.')).toBeNull();
+  });
+
+  it('never shows a delete next to Keep going', () => {
+    renderChip({ ...liveOf('paused'), pauseCause: 'left' });
+    expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
+  });
+
+  it('says the transcript was stopped and saved when I left', () => {
+    renderChip({
+      kind: 'saved',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      minutes: 41,
+      isLeft: true,
+    });
+    screen.getByText('You left the call. I stopped and saved the transcript.');
+    screen.getByRole('button', { name: 'Open meeting' });
+  });
+
   it('pauses, stops quietly and returns to the call from the live state', () => {
     const onAct = renderChip(liveOf('live'));
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
@@ -217,6 +289,7 @@ describe('the call chip while transcribing', () => {
       title: 'Harborline weekly sync',
       meetingKey: KEY,
       minutes: 41,
+      isLeft: false,
     });
     expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
   });
@@ -289,6 +362,7 @@ describe('the call chip while transcribing', () => {
       title: 'Harborline weekly sync',
       meetingKey: KEY,
       minutes: 41,
+      isLeft: false,
     });
     screen.getByText('Transcript saved');
     screen.getByText('Harborline weekly sync · 41 minutes');
