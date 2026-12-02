@@ -36,10 +36,22 @@ const SNAPSHOT: MeetingRecorderSnapshot = {
   isCaptureAvailable: true,
   pauseCause: null,
   leaveEndAt: null,
+  leftAt: null,
+  rejoinUntil: null,
   keepGoingUntil: null,
 };
 
 const LAST_ACTIVE = { current: SNAPSHOT };
+const RUST = { current: SNAPSHOT };
+
+const setWindow = (label: string): void => {
+  Object.defineProperty(window, '__TAURI_INTERNALS__', {
+    configurable: true,
+    value: {
+      metadata: { currentWindow: { label }, currentWebview: { label, windowLabel: label } },
+    },
+  });
+};
 
 type HookParams = {
   readonly meetingKey: string | null;
@@ -60,13 +72,15 @@ const START: HookParams = {
 
 const mount = (initial: HookParams) =>
   renderHook(
-    ({ snapshot = SNAPSHOT, ...params }: HookParams) =>
-      useCallEnd({
+    ({ snapshot = SNAPSHOT, ...params }: HookParams) => {
+      RUST.current = snapshot;
+      return useCallEnd({
         ...params,
         snapshot,
         title: 'Harborline weekly sync',
         lastActive: LAST_ACTIVE,
-      }),
+      });
+    },
     { initialProps: initial },
   );
 
@@ -133,6 +147,8 @@ const pausedBy = (cause: 'me' | 'left', overrides: Partial<MeetingRecorderSnapsh
   mic: 'off' as const,
   system: 'off' as const,
   pauseCause: cause,
+  leftAt: cause === 'left' ? NOW : null,
+  rejoinUntil: cause === 'left' ? NOW + 2 * MINUTE : null,
   leaveEndAt: cause === 'left' ? NOW + 2 * MINUTE : null,
   ...overrides,
 });
@@ -174,8 +190,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
   resetStorySpies();
+  RUST.current = SNAPSHOT;
   stubStoryInvoke({
     ...DB_STUBS,
+    meeting_recorder_state: () => RUST.current,
     meeting_recorder_stop: () => SNAPSHOT,
     calendar_chip_act: () => undefined,
   });
@@ -186,6 +204,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
 describe('useCallEnd', () => {
@@ -467,6 +486,7 @@ describe('useCallEnd', () => {
     let isFirst = true;
     stubStoryInvoke({
       ...DB_STUBS,
+      meeting_recorder_state: () => RUST.current,
       meeting_recorder_stop: () => {
         if (isFirst) {
           isFirst = false;
@@ -742,7 +762,7 @@ describe('useCallEnd after the Mac wakes', () => {
     expect(stops()).toHaveLength(1);
   });
 
-  it('changes nothing when one read says gone and the next says present', async () => {
+  it('never resumes a transcript left hours ago when the app is back at the wake', async () => {
     const endAt = NOW + 12 * HOUR;
     const { rerender } = mount({ ...START, endAt });
     rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
@@ -754,8 +774,77 @@ describe('useCallEnd after the Mac wakes', () => {
     here([{ ...MEASURED, episode: 2, startedAtMs: NOW + 3 * HOUR }]);
     await tick(5_000);
 
+    expect(chipActs()).toEqual([]);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('gives a recording that wakes with the app gone its own pause and grace, not a stop', async () => {
+    const endAt = NOW + 12 * HOUR;
+    mount({ ...START, endAt });
+    here([MEASURED]);
+
+    vi.setSystemTime(Date.now() + 3 * HOUR);
+    here([GONE]);
+    await tick(15_000);
+    await tick(5_000);
+
+    expect(chipActs()).toEqual([{ action: { kind: 'left-call', meetingKey: KEY, canEnd: true } }]);
     expect(stops()).toEqual([]);
-    expect(chipActs()).toEqual([{ action: { kind: 'back-in-call', meetingKey: KEY } }]);
+  });
+
+  it('never ends a pause of mine at the wake, with the app gone', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    here([MEASURED]);
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('me') });
+    here([GONE]);
+    await tick(0);
+
+    await jump(3 * HOUR);
+    await tick(15_000);
+    await tick(5_000);
+
+    expect(stops()).toEqual([]);
+    expect(chipActs()).toEqual([]);
+  });
+
+  it('never ends a pause only app at the wake, with the app gone', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const only = { ...MEASURED, canEndByPresence: false };
+    const { rerender } = mount({ ...START, endAt });
+    here([only]);
+    rerender({
+      ...START,
+      endAt,
+      isCounting: false,
+      snapshot: pausedBy('left', { leaveEndAt: null }),
+    });
+    here([{ ...only, phase: 'gone', goneAtMs: NOW }]);
+    await tick(0);
+
+    await jump(3 * HOUR);
+    await tick(15_000);
+    await tick(5_000);
+
+    expect(stops()).toEqual([]);
+  });
+
+  it('leaves the two reads of a wake to the main window', async () => {
+    setWindow('call-chip');
+    const endAt = NOW + 12 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    here([MEASURED]);
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+    await tick(0);
+
+    await jump(3 * HOUR);
+    await tick(15_000);
+    await tick(5_000);
+    await tick(HOUR);
+
+    expect(stops()).toEqual([]);
+    expect(chipActs()).toEqual([]);
   });
 
   it('does not hold an end for a call with no measured app after a wake', async () => {
@@ -766,6 +855,147 @@ describe('useCallEnd after the Mac wakes', () => {
     rerender({ ...START, endAt: NOW + 5 * MINUTE, segmentCount: 5 });
     await tick(15_000);
 
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+});
+
+describe('useCallEnd when the presence watcher or the rejoin bound say otherwise', () => {
+  it('does not read the watcher going off as leaving the call', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([MEASURED]);
+
+    act(() => {
+      useCallPresenceStore.setState({ snapshot: null });
+    });
+    await tick(0);
+    await tick(10 * MINUTE);
+
+    expect(chipActs()).toEqual([]);
+    expect(stops()).toEqual([]);
+  });
+
+  it('does not read a snapshot that says it stopped watching as leaving the call', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([MEASURED]);
+
+    act(() => {
+      useCallPresenceStore.setState({ snapshot: { revision: 9, isWatching: false, families: [] } });
+    });
+    await tick(10 * MINUTE);
+
+    expect(chipActs()).toEqual([]);
+  });
+
+  it('still pauses when the watcher is on again and the app is gone', async () => {
+    mount({ ...START, endAt: NOW + 5 * HOUR });
+    here([MEASURED]);
+    act(() => {
+      useCallPresenceStore.setState({ snapshot: null });
+    });
+    await tick(0);
+
+    here([GONE]);
+    await tick(0);
+
+    expect(chipActs()).toEqual([{ action: { kind: 'left-call', meetingKey: KEY, canEnd: true } }]);
+  });
+
+  it('never resumes a pause only transcript when a call of that app starts hours later', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const only = { ...MEASURED, canEndByPresence: false };
+    const { rerender } = mount({ ...START, endAt });
+    rerender({
+      ...START,
+      endAt,
+      isCounting: false,
+      snapshot: pausedBy('left', { leaveEndAt: null }),
+    });
+    here([{ ...only, phase: 'gone', goneAtMs: NOW }]);
+    await tick(3 * HOUR);
+
+    here([{ ...only, episode: 2, startedAtMs: Date.now() }]);
+    await tick(0);
+    await tick(HOUR);
+
+    expect(chipActs()).toEqual([]);
+    expect(stops()).toEqual([]);
+    expect(useCallChipTranscribeStore.getState().note).toBeNull();
+  });
+
+  it('resumes a pause only transcript when the app is back inside the two minutes', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const only = { ...MEASURED, canEndByPresence: false };
+    const { rerender } = mount({ ...START, endAt });
+    rerender({
+      ...START,
+      endAt,
+      isCounting: false,
+      snapshot: pausedBy('left', { leaveEndAt: null }),
+    });
+    here([{ ...only, phase: 'gone', goneAtMs: NOW }]);
+    await tick(MINUTE);
+
+    here([{ ...only, episode: 2, startedAtMs: Date.now() }]);
+    await tick(0);
+
+    expect(chipActs()).toEqual([{ action: { kind: 'back-in-call', meetingKey: KEY } }]);
+  });
+
+  it('does not end for an app already open when the own family was forgotten', async () => {
+    const endAt = NOW + 12 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    here([MEASURED]);
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([{ ...SLACK, startedAtMs: NOW - HOUR }]);
+    await tick(0);
+
+    expect(stops()).toEqual([]);
+  });
+
+  it('drops a stop when Keep going reached Rust before the webview heard of it', async () => {
+    const endAt = NOW + 5 * MINUTE;
+    mount({ ...START, endAt });
+    RUST.current = { ...SNAPSHOT, revision: 9, keepGoingUntil: NOW + 3 * HOUR };
+
+    await tick(16 * MINUTE);
+    expect(stops()).toEqual([]);
+
+    RUST.current = SNAPSHOT;
+    await tick(15_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('drops the end of a leave when the transcript was already resumed in Rust', async () => {
+    const endAt = NOW + 5 * HOUR;
+    const { rerender } = mount({ ...START, endAt });
+    rerender({ ...START, endAt, isCounting: false, snapshot: pausedBy('left') });
+    here([GONE]);
+    RUST.current = { ...SNAPSHOT, revision: 9 };
+
+    await tick(5 * MINUTE);
+
+    expect(stops()).toEqual([]);
+  });
+
+  it('asks again on the next check when the recorder cannot be read', async () => {
+    let isFirst = true;
+    stubStoryInvoke({
+      ...DB_STUBS,
+      meeting_recorder_state: () => {
+        if (isFirst) {
+          isFirst = false;
+          throw new Error('recorder busy');
+        }
+        return RUST.current;
+      },
+      meeting_recorder_stop: () => SNAPSHOT,
+    });
+    mount({ ...START, endAt: NOW + 1 * MINUTE });
+
+    await tick(11 * MINUTE);
+    expect(stops()).toEqual([]);
+
+    await tick(15_000);
     expect(stops()).toEqual([{ meetingKey: KEY }]);
   });
 });

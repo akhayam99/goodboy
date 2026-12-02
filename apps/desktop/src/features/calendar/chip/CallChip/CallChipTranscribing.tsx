@@ -50,7 +50,8 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
     now,
   });
   const isLeft = phase === 'paused' && view.pauseCause === 'left';
-  const canKeepGoing = isLeft || stopLine !== null;
+  const isRecording = isRunning || phase === 'mic-only' || phase === 'call-only';
+  const canKeepGoing = isLeft || (isRecording && stopLine !== null);
 
   return (
     <div className="flex min-w-0 flex-col gap-2">

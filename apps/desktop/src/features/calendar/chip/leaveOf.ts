@@ -14,8 +14,11 @@ export type LeaveStep =
 type Params = {
   readonly families: ReadonlyArray<CallPresenceFamily>;
   readonly tracked: TrackedFamily | null;
+  readonly isWatching: boolean;
   readonly state: MeetingRecorderState;
   readonly pauseCause: MeetingPauseCause | null;
+  readonly leftAt: number | null;
+  readonly rejoinUntil: number | null;
   readonly leaveEndAt: number | null;
   readonly keepGoingUntil: number | null;
   readonly isWakeHeld: boolean;
@@ -26,10 +29,11 @@ const NONE: LeaveStep = { kind: 'none' };
 
 type OtherParams = Pick<Params, 'families'> & {
   readonly tracked: TrackedFamily;
-  readonly goneAt: number;
+  readonly goneAt: number | null;
 };
 
 const isOtherCallStarted = ({ families, tracked, goneAt }: OtherParams): boolean =>
+  goneAt !== null &&
   families.some(
     (family) =>
       family.family !== tracked.family &&
@@ -41,14 +45,17 @@ const isOtherCallStarted = ({ families, tracked, goneAt }: OtherParams): boolean
 export const leaveOf = ({
   families,
   tracked,
+  isWatching,
   state,
   pauseCause,
+  leftAt,
+  rejoinUntil,
   leaveEndAt,
   keepGoingUntil,
   isWakeHeld,
   now,
 }: Params): LeaveStep => {
-  if (tracked === null) {
+  if (tracked === null || !isWatching) {
     return NONE;
   }
   const own = families.find((family) => family.family === tracked.family);
@@ -60,10 +67,11 @@ export const leaveOf = ({
   if (state !== 'paused' || pauseCause !== 'left') {
     return NONE;
   }
-  if (isHere) {
+  const isRejoinOpen = rejoinUntil !== null && now <= rejoinUntil;
+  if (isHere && isRejoinOpen) {
     return { kind: 'back-in-call' };
   }
-  if (isOtherCallStarted({ families, tracked, goneAt: own?.goneAtMs ?? 0 })) {
+  if (isOtherCallStarted({ families, tracked, goneAt: own?.goneAtMs ?? leftAt })) {
     return { kind: 'end' };
   }
   if (leaveEndAt !== null && now >= leaveEndAt && !isWakeHeld) {

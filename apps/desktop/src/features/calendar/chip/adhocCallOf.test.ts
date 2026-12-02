@@ -52,6 +52,7 @@ describe('adhocCallOf', () => {
         isHeld: false,
         isNoLineEndOn: false,
         leaveEndAt: null,
+        leftAt: null,
         keptUntil: null,
         nextStart: null,
         lastLineAt: null,

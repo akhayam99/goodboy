@@ -27,8 +27,11 @@ const stepOf = (overrides: Overrides) =>
   leaveOf({
     families: [familyOf({})],
     tracked: { family: 'zoom', canEnd: true },
+    isWatching: true,
     state: 'recording',
     pauseCause: null,
+    leftAt: null,
+    rejoinUntil: NOW + 2 * MINUTE,
     leaveEndAt: null,
     keepGoingUntil: null,
     isWakeHeld: false,
@@ -124,6 +127,80 @@ describe('leaveOf', () => {
         state: 'paused',
         pauseCause: 'left',
         families: [GONE, early, unmeasured],
+        leaveEndAt: NOW + 1,
+      }),
+    ).toEqual({ kind: 'none' });
+  });
+
+  it('does nothing while the presence watcher is off, whatever the families say', () => {
+    expect(stepOf({ isWatching: false, families: [] })).toEqual({ kind: 'none' });
+    expect(stepOf({ isWatching: false, families: [GONE] })).toEqual({ kind: 'none' });
+    expect(
+      stepOf({
+        isWatching: false,
+        state: 'paused',
+        pauseCause: 'left',
+        families: [],
+        leaveEndAt: NOW - MINUTE,
+      }),
+    ).toEqual({ kind: 'none' });
+  });
+
+  it('rejoins up to the bound and not one millisecond after it', () => {
+    const paused = { state: 'paused', pauseCause: 'left' } as const;
+    expect(stepOf({ ...paused, rejoinUntil: NOW })).toEqual({ kind: 'back-in-call' });
+    expect(stepOf({ ...paused, rejoinUntil: NOW - 1 })).toEqual({ kind: 'none' });
+  });
+
+  it('never rejoins a pause only app hours later, and never ends it either', () => {
+    const paused = {
+      state: 'paused',
+      pauseCause: 'left',
+      tracked: { family: 'slack', canEnd: false },
+      families: [familyOf({ family: 'slack', startedAtMs: NOW - MINUTE })],
+      leaveEndAt: null,
+      rejoinUntil: NOW - 3 * 60 * MINUTE,
+    } as const;
+    expect(stepOf(paused)).toEqual({ kind: 'none' });
+  });
+
+  it('never rejoins with no bound held', () => {
+    expect(stepOf({ state: 'paused', pauseCause: 'left', rejoinUntil: null })).toEqual({
+      kind: 'none',
+    });
+  });
+
+  it('ends a measured app when the held end passes even if the app came back late', () => {
+    expect(
+      stepOf({
+        state: 'paused',
+        pauseCause: 'left',
+        leaveEndAt: NOW - 1,
+        rejoinUntil: NOW - 1,
+      }),
+    ).toEqual({ kind: 'end' });
+  });
+
+  it('with the own family forgotten, counts only an app started after the leave time', () => {
+    const open = familyOf({ family: 'slack', startedAtMs: NOW - 20 * MINUTE });
+    const fresh = familyOf({ family: 'slack', startedAtMs: NOW - 10_000 });
+    const paused = { state: 'paused', pauseCause: 'left', leaveEndAt: NOW + 1 } as const;
+    expect(stepOf({ ...paused, families: [open], leftAt: NOW - MINUTE })).toEqual({
+      kind: 'none',
+    });
+    expect(stepOf({ ...paused, families: [fresh], leftAt: NOW - MINUTE })).toEqual({
+      kind: 'end',
+    });
+  });
+
+  it('with the own family forgotten and no leave time held, ends on no other app', () => {
+    const open = familyOf({ family: 'slack', startedAtMs: NOW - 20 * MINUTE });
+    expect(
+      stepOf({
+        state: 'paused',
+        pauseCause: 'left',
+        families: [open],
+        leftAt: null,
         leaveEndAt: NOW + 1,
       }),
     ).toEqual({ kind: 'none' });

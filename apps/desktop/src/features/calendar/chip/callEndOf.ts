@@ -16,6 +16,7 @@ type Params = {
   readonly nextStart: number | null;
   readonly lastLineAt: number | null;
   readonly since: number;
+  readonly leftAt: number | null;
   readonly leaveEndAt: number | null;
   readonly keptUntil: number | null;
 };
@@ -101,6 +102,7 @@ export const callEndOf = ({
   nextStart,
   lastLineAt,
   since,
+  leftAt,
   leaveEndAt,
   keptUntil,
 }: Params): CallEnd | null => {
@@ -125,11 +127,11 @@ export const callEndOf = ({
     .filter((candidate): candidate is CallEnd => candidate !== null && candidate.stopAt > since)
     .map((candidate) => keptOf({ candidate, keptUntil }));
   const left: CallEnd | null =
-    leaveEndAt === null
+    leaveEndAt === null || leftAt === null
       ? null
       : {
           reason: 'left',
-          warnAt: leaveEndAt - CALL_END_LIMITS.graceMs,
+          warnAt: leftAt,
           stopAt: leaveEndAt,
         };
   return firstEndOf({ candidates: [...upcoming, left] });

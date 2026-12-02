@@ -193,6 +193,26 @@ describe('the call chip while transcribing', () => {
     screen.getByRole('button', { name: 'Resume' });
   });
 
+  it('shows no Keep going on my own pause while a cut is coming, only Resume and Stop', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    renderChip({ ...liveOf('paused', null, callEnd), pauseCause: 'me' }, warnAt);
+    screen.getByText("I haven't heard anything for 20 minutes. I'm stopping in 2:00.");
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    screen.getByRole('button', { name: 'Resume' });
+    screen.getByRole('button', { name: 'Stop' });
+  });
+
+  it('keeps Keep going on a mic only or call only recording while a cut is coming', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    renderChip(liveOf('mic-only', null, callEnd), warnAt);
+    screen.getByRole('button', { name: 'Keep going' });
+    cleanup();
+    renderChip(liveOf('call-only', null, callEnd), warnAt);
+    screen.getByRole('button', { name: 'Keep going' });
+  });
+
   it('says I paused when I left, with the time left, Keep going and Stop, and no Resume', () => {
     const stopAt = NOW + 120_000;
     const view = {
