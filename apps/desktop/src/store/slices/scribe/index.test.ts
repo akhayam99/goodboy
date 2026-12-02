@@ -300,6 +300,74 @@ describe('scribe slice', () => {
     });
   });
 
+  it('keeps a newer request writing when a stopped one fails to start its agent', async () => {
+    const SECOND_AGENT_ID = brandId<AgentId>({ value: 'agent-scribe-2' });
+    const built = harness({ prBody: '', hasPr: false });
+    let reject: (error: Error) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent)
+      .mockImplementationOnce(
+        () =>
+          new Promise<AgentId>((_resolve, fail) => {
+            reject = fail;
+          }),
+      )
+      .mockResolvedValueOnce(SECOND_AGENT_ID);
+    const task = {
+      kind: 'pr',
+      closedPrNumber: null,
+      references: [],
+      isDraft: false,
+      base: null,
+    } as const;
+    const first = built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+    reject(new Error('The provider refused.'));
+
+    await expect(first).resolves.toBe(PR_KEY);
+    expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'writing',
+      error: null,
+      agentId: SECOND_AGENT_ID,
+    });
+  });
+
+  it('keeps a newer request writing when a stopped one fails to send its first turn', async () => {
+    const SECOND_AGENT_ID = brandId<AgentId>({ value: 'agent-scribe-2' });
+    const built = harness({ prBody: '', hasPr: false });
+    let reject: (error: Error) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent)
+      .mockResolvedValueOnce(AGENT_ID)
+      .mockResolvedValueOnce(SECOND_AGENT_ID);
+    vi.mocked(built.read().sendTurn).mockImplementationOnce(
+      () =>
+        new Promise((_resolve, fail) => {
+          reject = fail;
+        }),
+    );
+    const task = {
+      kind: 'pr',
+      closedPrNumber: null,
+      references: [],
+      isDraft: false,
+      base: null,
+    } as const;
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+    reject(new Error('The provider refused.'));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'writing',
+      error: null,
+      agentId: SECOND_AGENT_ID,
+    });
+  });
+
   it('keeps the job as failed with the reason when the first turn cannot be sent', async () => {
     const built = harness({ prBody: '', hasPr: false });
     vi.mocked(built.read().sendTurn).mockRejectedValueOnce(new Error('The provider refused.'));
