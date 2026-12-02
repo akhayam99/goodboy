@@ -46,14 +46,14 @@ fn auth_action_refusal(action: &str, version: Option<&str>) -> Option<String> {
     }
     let Some(version) = version else {
         return Some(format!(
-            "The Claude Code version is unreadable, so Goodboy did not start the {action}. Update Claude Code to {CLAUDE_AUTH_MIN_VERSION} or later, then try again."
+            "The Claude Code version is unreadable, so the {action} did not start. Update Claude Code to {CLAUDE_AUTH_MIN_VERSION} or later, then try again."
         ));
     };
     if has_auth_subcommand(version) {
         return None;
     }
     Some(format!(
-        "Claude Code {version} has no {action} command Goodboy can call. Update Claude Code to {CLAUDE_AUTH_MIN_VERSION} or later, then try again."
+        "Claude Code {version} has no {action} command. Update Claude Code to {CLAUDE_AUTH_MIN_VERSION} or later, then try again."
     ))
 }
 

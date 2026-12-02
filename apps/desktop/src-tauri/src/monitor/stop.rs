@@ -64,7 +64,7 @@ pub(crate) fn refusal(context: &Context, pid: u32) -> Option<&'static str> {
         return Some("This process started Goodboy.");
     }
     let Some(uid) = context.known.get(&pid) else {
-        return Some("Goodboy does not see this process anymore.");
+        return Some("This process is not in the list anymore.");
     };
     if *uid != context.app_uid {
         return Some("This process belongs to another user.");

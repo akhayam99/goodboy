@@ -20,13 +20,13 @@ const READY_FIX_FIRST: &str =
 const ONE_AT_A_TIME: &str =
     "this fix is built on another fix that waits for review: apply or skip the ready fix first";
 const SUBMODULE: &str =
-    "the fix changes a submodule, and Goodboy never lands a submodule in your working tree: nothing was changed";
+    "the fix changes a submodule, which never lands in your working tree: nothing was changed";
 const MERGED: &str =
-    "the fix holds a merge commit, and Goodboy never lands a merge in your working tree: nothing was changed";
+    "the fix holds a merge commit, which never lands in your working tree: nothing was changed";
 const MOVED_WHILE_LANDING: &str =
-    "your branch changed while Goodboy was landing the fix, so nothing more was changed";
+    "your branch changed while the fix was landing, so nothing more was changed";
 const CHANGED_WHILE_LANDING: &str =
-    "files of the fix changed while Goodboy was landing it, so they were left as they are";
+    "files of the fix changed while it was landing, so they were left as they are";
 const LANDED_THEN_CHANGED: &str =
     "the fix landed in your working tree, but your branch or its files changed since: check them before you accept again";
 const PARTLY_LANDED: &str =

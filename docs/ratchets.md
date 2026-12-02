@@ -146,6 +146,7 @@ test file, unless its row above says otherwise.
 | `loading-is-a-skeleton.baseline.json`                    | a visible Loading, or a bare Checking, Reading, Fetching or Searching word, where a skeleton belongs      |
 | `empty-before-loaded.baseline.json`                      | a file with an empty state, a data read and no loaded flag                                                |
 | `rust-reason-copy.baseline.json`                         | a failure sentence written in Rust instead of a reason code                                               |
+| `rust-goodboy-subject.test.ts`                           | a Rust string with Goodboy as the subject, outside `query_bridge`; no baseline, it stays at zero          |
 | `eslint-suppressions.json` (root)                        | the seven typed lint rules                                                                                |
 | `eslint-suppressions-strict.json` (root)                 | the strict pass: bare conditions and loose compares                                                       |
 | `hand-made-chips.baseline.json`                          | hand-rolled status pills                                                                                  |

@@ -713,8 +713,7 @@ fn permalink_of(envelope: &Value) -> Result<String, SlackError> {
 fn reject_bot_token(token: &str) -> Result<(), SlackError> {
     if token.starts_with("xoxb-") {
         return Err(SlackError::Auth(
-            "this is a bot token. goodboy needs the user token, the one that starts with xoxp-"
-                .to_string(),
+            "this is a bot token. use the user token, the one that starts with xoxp-".to_string(),
         ));
     }
     Ok(())
