@@ -51,6 +51,7 @@ export type MeetingRecorderSnapshot = Readonly<{
   engine: MeetingEngineStatus;
   segmentCount: number;
   isCaptureAvailable: boolean;
+  isMicPaused: boolean;
   pauseCause: MeetingPauseCause | null;
   leaveEndAt: number | null;
   leftAt: number | null;

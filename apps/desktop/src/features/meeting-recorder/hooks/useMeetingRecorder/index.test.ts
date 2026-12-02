@@ -14,6 +14,10 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 const KEY = 'harborline-standup-2026-11-30';
 
+type SetMicParams = {
+  readonly isPaused: boolean;
+};
+
 const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorderSnapshot => ({
   state: 'idle',
   revision: 1,
@@ -27,6 +31,7 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   segmentCount: 0,
   hasHeardCall: false,
   isCaptureAvailable: true,
+  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,
@@ -161,6 +166,47 @@ describe('useMeetingRecorder', () => {
     expect(callsTo('meeting_recorder_pause')).toEqual([{ meetingKey: KEY }]);
     expect(callsTo('meeting_recorder_resume')).toEqual([{ meetingKey: KEY }]);
     expect(callsTo('meeting_recorder_stop')).toEqual([{ meetingKey: KEY }]);
+  });
+
+  it('pauses and resumes my mic for the meeting it names, keeping the recording going', async () => {
+    const recording = { state: 'recording', meetingKey: KEY, mic: 'capturing' } as const;
+    stubStoryInvoke({
+      meeting_recorder_state: () => snapshotOf({ ...recording, revision: 4 }),
+      meeting_recorder_set_mic: ({ isPaused }: SetMicParams) =>
+        snapshotOf({ ...recording, revision: isPaused ? 5 : 6, isMicPaused: isPaused }),
+    });
+    const { result } = renderHook(() => useMeetingRecorder());
+    await settle();
+
+    await act(async () => result.current.setMic({ meetingKey: KEY, isPaused: true }));
+    expect(result.current.snapshot?.isMicPaused).toBe(true);
+    expect(result.current.snapshot?.state).toBe('recording');
+    await act(async () => result.current.setMic({ meetingKey: KEY, isPaused: false }));
+    expect(result.current.snapshot?.isMicPaused).toBe(false);
+
+    expect(callsTo('meeting_recorder_set_mic')).toEqual([
+      { meetingKey: KEY, isPaused: true },
+      { meetingKey: KEY, isPaused: false },
+    ]);
+  });
+
+  it('keeps the mic as it was and shows the error when Pause me is refused', async () => {
+    stubStoryInvoke({
+      meeting_recorder_state: () =>
+        snapshotOf({ state: 'recording', revision: 4, meetingKey: KEY, isMicPaused: false }),
+      meeting_recorder_set_mic: () => {
+        throw { kind: 'refused', message: 'the recorder is working on another meeting' };
+      },
+    });
+    const { result } = renderHook(() => useMeetingRecorder());
+    await settle();
+
+    await act(async () =>
+      result.current.setMic({ meetingKey: 'northwind-review-2026-12-01', isPaused: true }),
+    );
+
+    expect(result.current.snapshot?.isMicPaused).toBe(false);
+    expect(result.current.error?.kind).toBe('refused');
   });
 
   it('keeps the old state and shows the error when a command is refused', async () => {

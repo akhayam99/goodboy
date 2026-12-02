@@ -56,7 +56,10 @@ A browser can look like a call when you dictate in one tab while another tab pla
 
 In the call the chip also offers **Transcribe this call**. Nothing is captured until you start it, for this call only. If the speech model is not on this Mac yet, the chip shows the download first. Then it asks you to tell the others: copy the notice into the call chat, press **Start transcribing**, or **Cancel** and nothing is stored. Pressing Start records that you told them, not their consent.
 
-While it transcribes, the chip shows a red dot and the time, never the text, and the window is hidden from screen sharing and recordings. It cannot be hidden until the transcript is saved, and it comes back if it is closed. The same dot and time show in the top bar, with the word Transcribing in a wide window. The chip offers **Pause**, **Resume** and **Stop**, and Stop keeps the transcript. The chip never deletes. To delete, open the meeting. If only the mic or only the call is heard, the chip says so and opens System Settings. When the text is saved the chip offers **Open meeting**.
+While it transcribes, the chip shows a red dot and the time, never the text, and the window is hidden from screen sharing and recordings. It cannot be hidden until the transcript is saved, and it comes back if it is closed. The same dot and time show in the top bar, with the word Transcribing in a wide window. The chip offers **Pause**, **Resume** and **Stop**, and Stop keeps the transcript.
+Two more buttons mute only you. **Pause me** stops writing your voice while the call goes on, and **Resume me** brings it back.
+
+The chip never deletes. To delete, open the meeting. If only the mic or only the call is heard, the chip says so and opens System Settings. When the text is saved the chip offers **Open meeting**.
 
 The transcript also ends by itself. The chip shows the time left first, with **Keep going** beside **Stop**. When it ends is in Transcription.
 

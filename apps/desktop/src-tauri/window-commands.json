@@ -305,6 +305,7 @@
     "meeting_recorder_pause",
     "meeting_recorder_resume",
     "meeting_recorder_segments",
+    "meeting_recorder_set_mic",
     "meeting_recorder_start",
     "meeting_recorder_state",
     "meeting_recorder_stop",

@@ -35,6 +35,7 @@ const IDLE: MeetingRecorderSnapshot = {
   engine: 'ready',
   segmentCount: 0,
   isCaptureAvailable: true,
+  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,
@@ -162,5 +163,70 @@ describe('the transcribe offer after a lapsed pause', () => {
     });
     const live = renderHook(() => useChipTranscribe());
     expect(live.result.current.canTranscribe).toBe(false);
+  });
+});
+
+const LIVE: MeetingRecorderSnapshot = {
+  ...IDLE,
+  state: 'recording',
+  revision: 8,
+  meetingKey: KEY,
+  elapsedMs: 5 * MINUTE,
+  mic: 'capturing',
+  system: 'capturing',
+  hasHeardCall: true,
+};
+
+describe('the chip while my mic is paused', () => {
+  it('says I am not writing the mic and keeps the live phase with no mic lost line', () => {
+    feed({ snapshot: { ...LIVE, isMicPaused: true } });
+
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toMatchObject({
+      kind: 'transcribing',
+      phase: 'live',
+      isMicPaused: true,
+      micLine: "I'm not writing your mic. I'm still transcribing the call.",
+      line: null,
+      pane: null,
+    });
+  });
+
+  it('shows no mic line while my mic is on', () => {
+    feed({ snapshot: LIVE });
+
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toMatchObject({ isMicPaused: false, micLine: null });
+  });
+
+  it('keeps my pause and drops the mic line while the transcript is paused', () => {
+    feed({ snapshot: { ...LIVE, state: 'paused', pauseCause: 'me', isMicPaused: true } });
+
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toMatchObject({
+      phase: 'paused',
+      isMicPaused: true,
+      micLine: null,
+    });
+  });
+
+  it('keeps the real mic lost line when the mic really goes away', () => {
+    feed({
+      snapshot: {
+        ...LIVE,
+        mic: 'unavailable',
+        notice: { kind: 'device-lost', message: 'The microphone went away.', pane: null },
+      },
+    });
+
+    const { result } = renderHook(() => useChipTranscribe());
+
+    expect(result.current.transcribe).toMatchObject({
+      phase: 'call-only',
+      line: 'The microphone went away.',
+    });
   });
 });

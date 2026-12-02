@@ -5,6 +5,7 @@ import type { ChipAction } from '../callChipTypes';
 import { autoStopLineOf } from '../autoStopLineOf';
 import { LEAVE_CHIP_COPY } from '../leaveChipCopy';
 import { leaveLineOf } from '../leaveLineOf';
+import { MIC_CHIP_COPY } from '../micChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from '../transcribeChipCopy';
 
 type ActParams = {
@@ -33,6 +34,8 @@ const KEEP_GOING = actionButtonLookOf({
   variant: 'primary',
 });
 const PAUSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.pauseLabel, variant: 'ghost' });
+const PAUSE_ME = actionButtonLookOf({ verb: MIC_CHIP_COPY.pauseLabel, variant: 'ghost' });
+const RESUME_ME = actionButtonLookOf({ verb: MIC_CHIP_COPY.resumeLabel, variant: 'secondary' });
 const STOP = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.stopLabel, variant: 'ghost' });
 const CLOSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.closeLabel, variant: 'ghost' });
 
@@ -61,6 +64,9 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
           {leaveLine}
         </p>
       )}
+      {view.micLine === null ? null : (
+        <p className="text-meta text-muted-foreground">{view.micLine}</p>
+      )}
       {stopLine === null ? null : <p className="text-meta text-warning">{stopLine}</p>}
       {phase === 'writing' ? null : (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -72,6 +78,26 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               onClick={() => recorder({ op: 'pause' })}
             >
               {TRANSCRIBE_CHIP_COPY.pauseLabel}
+            </Button>
+          ) : null}
+          {isRunning && !view.isMicPaused ? (
+            <Button
+              variant={PAUSE_ME.variant}
+              intent={PAUSE_ME.intent}
+              size="sm"
+              onClick={() => recorder({ op: 'pause-me' })}
+            >
+              {MIC_CHIP_COPY.pauseLabel}
+            </Button>
+          ) : null}
+          {isRunning && view.isMicPaused ? (
+            <Button
+              variant={RESUME_ME.variant}
+              intent={RESUME_ME.intent}
+              size="sm"
+              onClick={() => recorder({ op: 'resume-me' })}
+            >
+              {MIC_CHIP_COPY.resumeLabel}
             </Button>
           ) : null}
           {phase === 'failed' ? (

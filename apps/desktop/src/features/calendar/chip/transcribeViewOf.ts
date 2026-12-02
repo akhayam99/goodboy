@@ -5,6 +5,7 @@ import type { ModelStatus } from '../../transcribe/transcribeTypes';
 import type { CallEnd } from './callEndOf';
 import type { TranscribeNote, TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
+import { MIC_CHIP_COPY } from './micChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { transcribePhaseOf } from './transcribePhaseOf';
 
@@ -47,6 +48,11 @@ type DetailParams = {
 };
 
 const NO_DETAIL: Detail = { line: null, pane: null };
+
+const micLineOf = ({ snapshot, phase }: DetailParams): string | null => {
+  const isRunning = phase === 'live' || phase === 'waiting';
+  return isRunning && snapshot.isMicPaused ? MIC_CHIP_COPY.pausedLine : null;
+};
 
 const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
   if (phase === 'waiting') {
@@ -100,6 +106,8 @@ const transcribingOf = ({
     runningSince: snapshot.state === 'recording' ? receivedAt : null,
     callEnd,
     pauseCause: snapshot.pauseCause,
+    isMicPaused: snapshot.isMicPaused,
+    micLine: micLineOf({ snapshot, phase }),
     keepGoingUntil: snapshot.keepGoingUntil,
     note,
     canReturn,

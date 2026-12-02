@@ -67,6 +67,7 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   engine: 'ready',
   segmentCount: 12,
   isCaptureAvailable: true,
+  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,
@@ -330,6 +331,20 @@ describe('runTranscribeAction', () => {
     await run({ action: { kind: 'left-call', meetingKey: 'meeting-1', canEnd: true } });
     await run({ action: { kind: 'back-in-call', meetingKey: 'meeting-1' } });
     await run({ action: { kind: 'keep-going', meetingKey: 'meeting-1' } });
+    expect(mocks.open).not.toHaveBeenCalled();
+    expect(mocks.start).not.toHaveBeenCalled();
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('leaves Pause me and Resume me to Rust, with no saved view and nothing discarded', async () => {
+    await run({
+      action: { kind: 'recorder', op: 'pause-me', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
+    await run({
+      action: { kind: 'recorder', op: 'resume-me', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
     expect(mocks.open).not.toHaveBeenCalled();
     expect(mocks.start).not.toHaveBeenCalled();
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });

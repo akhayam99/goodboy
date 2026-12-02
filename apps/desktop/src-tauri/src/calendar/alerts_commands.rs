@@ -86,6 +86,8 @@ pub(crate) enum RecorderOp {
     Start,
     Pause,
     Resume,
+    PauseMe,
+    ResumeMe,
     Stop,
 }
 
@@ -121,6 +123,8 @@ async fn run_recorder_step(
             Step::Op(RecorderOp::Start) => recorder.start(&meeting_key, true),
             Step::Op(RecorderOp::Pause) => recorder.pause(&meeting_key),
             Step::Op(RecorderOp::Resume) => recorder.resume(&meeting_key),
+            Step::Op(RecorderOp::PauseMe) => recorder.set_mic(&meeting_key, true),
+            Step::Op(RecorderOp::ResumeMe) => recorder.set_mic(&meeting_key, false),
             Step::Op(RecorderOp::Stop) => recorder.stop(&meeting_key),
             Step::Left { can_end } => recorder.leave(&meeting_key, can_end),
             Step::Back => recorder.rejoin(&meeting_key),
@@ -258,6 +262,20 @@ mod tests {
                 },
             ),
             (
+                json!({ "kind": "recorder", "op": "pause-me", "meetingKey": "harborline-sync" }),
+                ChipAction::Recorder {
+                    op: RecorderOp::PauseMe,
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "recorder", "op": "resume-me", "meetingKey": "harborline-sync" }),
+                ChipAction::Recorder {
+                    op: RecorderOp::ResumeMe,
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
                 json!({ "kind": "open-meeting", "meetingKey": "harborline-sync" }),
                 ChipAction::OpenMeeting {
                     meeting_key: "harborline-sync".to_string(),
@@ -334,6 +352,13 @@ mod tests {
             step_of(&stop),
             Some((Step::Op(RecorderOp::Stop), "harborline-sync"))
         );
+        for op in [RecorderOp::PauseMe, RecorderOp::ResumeMe] {
+            let mic = ChipAction::Recorder {
+                op,
+                meeting_key: "harborline-sync".to_string(),
+            };
+            assert_eq!(step_of(&mic), Some((Step::Op(op), "harborline-sync")));
+        }
         assert_eq!(step_of(&ChipAction::Hide), None);
         assert_eq!(step_of(&ChipAction::Transcribe), None);
     }

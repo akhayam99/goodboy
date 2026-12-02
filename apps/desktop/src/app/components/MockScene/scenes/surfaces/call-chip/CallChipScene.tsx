@@ -80,6 +80,8 @@ const liveOf = ({ phase, line }: LiveParams): ChipView => ({
   runningSince: null,
   callEnd: null,
   pauseCause: null,
+  isMicPaused: false,
+  micLine: null,
   keepGoingUntil: null,
   note: null,
   canReturn: true,

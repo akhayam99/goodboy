@@ -39,6 +39,24 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `keep_going` takes the gate before it reads the state, so a leave that lands at
   the same time never turns it into a refusal.
 - A stop, a failure and a new capture clear the cause and every time.
+- **Pause me** is not a pause. It closes a gate on the `mic` channel and leaves
+  the transcript recording. `set_mic` (the command `meeting_recorder_set_mic`, or
+  the chip ops `pause-me` and `resume-me`) flips `isMicPaused` in the machine and
+  `MicGate` in `capture.rs`. `gated` wraps the sink of every channel start: while
+  the gate is closed a `mic` sample buffer is replaced by zeros of the same
+  length, so no sample is dropped and both channels keep the same timeline
+  (`Windower` cuts by per channel sample count, `windower.rs`). A zero window is
+  skipped as silent, so it makes no line. The `system` channel, `Heard` and the
+  faults pass untouched. The captures stay open, so `mic` stays `capturing`, no
+  `notice` is raised and the macOS microphone indicator stays on. Speech said
+  before the press is written; the gate acts on the next buffer.
+- The gate state is the owner's choice and survives every capture restart:
+  Pause, Resume, a `left` pause, a rejoin and Keep going all stop and start the
+  captures, and each new sink reads the same gate. `set_mic` works while
+  `recording` or `paused`, takes the recorder gate like `pause`, changes nothing
+  and publishes nothing when the value is the same, and is refused otherwise. A
+  new capture (`start`, a retry after a failure), a stop and a failure open the
+  mic again.
 - The clock of a capture continues the meeting. A second capture of the same
   meeting starts its `base_ms` at its start minus the start of the first capture
   (`TranscriptStore::first_started_at`), so its lines never overlap the first

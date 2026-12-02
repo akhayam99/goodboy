@@ -23,6 +23,8 @@ const RECORDING_VIEWS: ReadonlyArray<ChipView> = [
     runningSince: START,
     callEnd: null,
     pauseCause: null,
+    isMicPaused: false,
+    micLine: null,
     keepGoingUntil: null,
     note: null,
     canReturn: true,

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
+import { MIC_CHIP_COPY } from '../../calendar/chip/micChipCopy';
 import { callNoticeOf } from './callNoticeOf';
 import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
@@ -110,6 +111,19 @@ describe('meetings copy deck', () => {
       expect(RETIRED_LABELS).not.toContain(label);
       expect(label).not.toMatch(/[.…]$/);
     }
+  });
+
+  it('allows me in a label only for Pause me and Resume me, on the call chip', () => {
+    const chipLabels = [MIC_CHIP_COPY.pauseLabel, MIC_CHIP_COPY.resumeLabel];
+    expect(chipLabels).toEqual(['Pause me', 'Resume me']);
+    for (const label of chipLabels) {
+      expect(label).toMatch(FIRST_PERSON);
+      expect(label.split(' ').length).toBeGreaterThanOrEqual(2);
+      expect(LABELS).not.toContain(label);
+    }
+    expect(MIC_CHIP_COPY.pausedLine).toMatch(/^I'm not writing your mic\. I'm still/);
+    expect(MIC_CHIP_COPY.pausedLine).not.toMatch(NO_CONTRACTION);
+    expect(MIC_CHIP_COPY.pausedLine).not.toMatch(BANNED_WORDS);
   });
 
   it('writes every label as a verb and an object', () => {

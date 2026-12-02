@@ -1200,3 +1200,244 @@ fn another_meeting_after_a_stop_starts_its_clock_at_zero() {
     wait_until(|| harness.store.count(OTHER_KEY) == Ok(1));
     assert_eq!(start_times(&harness, OTHER_KEY), [0]);
 }
+
+fn starts_of(harness: &Harness, key: &str, channel: Channel) -> Vec<u64> {
+    harness
+        .recorder
+        .segments(key)
+        .expect("reads")
+        .iter()
+        .filter(|segment| segment.channel == channel)
+        .map(|segment| segment.start_ms)
+        .collect()
+}
+
+#[test]
+fn pause_me_writes_zeros_for_the_mic_and_the_call_keeps_being_written() {
+    let harness = recording();
+    let paused = harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    assert!(paused.is_mic_paused);
+    assert_eq!(paused.state, RecorderState::Recording);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.backend.speak(Channel::System, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), Vec::<u64>::new());
+    assert_eq!(starts_of(&harness, KEY, Channel::System), [0]);
+}
+
+#[test]
+fn pause_me_keeps_both_captures_open_and_raises_no_notice() {
+    let harness = recording();
+    let paused = harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    assert_eq!(paused.mic, ChannelStatus::Capturing);
+    assert_eq!(paused.system, ChannelStatus::Capturing);
+    assert!(paused.notice.is_none());
+    assert!(harness.backend.is_live(Channel::Mic));
+    assert!(harness.backend.is_live(Channel::System));
+}
+
+#[test]
+fn speech_said_before_pause_me_is_still_written() {
+    let harness = recording();
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), [0]);
+}
+
+#[test]
+fn resume_me_brings_the_mic_back() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.speak(Channel::Mic, WINDOW);
+    let resumed = harness
+        .recorder
+        .set_mic(KEY, false)
+        .expect("resumes the mic");
+    assert!(!resumed.is_mic_paused);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), [ms_of(WINDOW)]);
+}
+
+#[test]
+fn a_mic_muted_for_thirty_seconds_keeps_the_time_of_later_lines_against_the_call() {
+    let harness = recording();
+    let muted = 30 * 16_000;
+    harness.backend.speak(Channel::System, WINDOW);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.speak(Channel::Mic, muted);
+    harness.backend.stay_silent(Channel::System, muted);
+    harness
+        .recorder
+        .set_mic(KEY, false)
+        .expect("resumes the mic");
+    harness.backend.speak(Channel::System, WINDOW);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    let mic = starts_of(&harness, KEY, Channel::Mic);
+    let call = starts_of(&harness, KEY, Channel::System);
+    assert_eq!(mic.len(), 2);
+    assert_eq!(call.len(), 2);
+    assert_eq!(mic[0], 0);
+    assert_eq!(call[0], 0);
+    assert_eq!(mic[1], call[1]);
+    assert_eq!(mic[1], ms_of(WINDOW + muted));
+}
+
+#[test]
+fn what_i_say_muted_to_someone_in_the_room_never_reaches_the_transcript() {
+    let harness = recording();
+    harness
+        .engine
+        .say(Channel::Mic, "the Northwind invoice is wrong");
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    for _ in 0..5 {
+        harness.backend.speak(Channel::Mic, WINDOW);
+    }
+    harness.backend.speak(Channel::System, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    let segments = harness.recorder.segments(KEY).expect("reads");
+    assert_eq!(segments.len(), 1);
+    assert_eq!(segments[0].channel, Channel::System);
+}
+
+#[test]
+fn the_mic_gate_survives_pause_transcript_and_resume_transcript() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let paused = harness.recorder.pause(KEY).expect("pauses");
+    assert!(paused.is_mic_paused);
+    let resumed = harness.recorder.resume(KEY).expect("resumes");
+    assert!(resumed.is_mic_paused);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.backend.speak(Channel::System, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), Vec::<u64>::new());
+    assert_eq!(starts_of(&harness, KEY, Channel::System).len(), 1);
+}
+
+#[test]
+fn the_mic_gate_survives_a_leave_and_an_automatic_rejoin() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.recorder.leave(KEY, true).expect("leaves");
+    let back = harness.recorder.rejoin(KEY).expect("rejoins");
+    assert!(back.is_mic_paused);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), Vec::<u64>::new());
+}
+
+#[test]
+fn the_mic_gate_survives_keep_going_after_a_leave() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.recorder.leave(KEY, false).expect("leaves");
+    let kept = harness.recorder.keep_going(KEY).expect("keeps going");
+    assert!(kept.is_mic_paused);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), Vec::<u64>::new());
+}
+
+#[test]
+fn the_mic_can_be_paused_while_the_transcript_is_paused_and_stays_off_after_resume() {
+    let harness = recording();
+    harness.recorder.pause(KEY).expect("pauses");
+    let paused = harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    assert_eq!(paused.state, RecorderState::Paused);
+    assert!(paused.is_mic_paused);
+    harness.recorder.resume(KEY).expect("resumes");
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), Vec::<u64>::new());
+}
+
+#[test]
+fn a_new_capture_opens_the_mic_again() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let stopped = harness.recorder.stop(KEY).expect("stops");
+    assert!(!stopped.is_mic_paused);
+    let again = harness.recorder.start(KEY, true).expect("starts again");
+    assert!(!again.is_mic_paused);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops again");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic).len(), 1);
+}
+
+#[test]
+fn a_retry_after_a_failure_opens_the_mic_again() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.break_channel(
+        Channel::Mic,
+        CaptureFault::DeviceLost("headset".to_string()),
+    );
+    harness
+        .backend
+        .break_channel(Channel::System, CaptureFault::Failed("tap".to_string()));
+    wait_until(|| harness.recorder.state().state == RecorderState::Failed);
+    assert!(!harness.recorder.state().is_mic_paused);
+    let again = harness.recorder.start(KEY, true).expect("retries");
+    assert!(!again.is_mic_paused);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic).len(), 1);
+}
+
+#[test]
+fn pausing_the_mic_names_its_meeting_and_refuses_another() {
+    let harness = recording();
+    assert!(matches!(
+        harness.recorder.set_mic(OTHER_KEY, true),
+        Err(RecorderError::Refused(_))
+    ));
+    assert!(!harness.recorder.state().is_mic_paused);
+}
+
+#[test]
+fn pausing_the_mic_of_an_idle_recorder_is_refused() {
+    let harness = harness();
+    assert!(matches!(
+        harness.recorder.set_mic(KEY, true),
+        Err(RecorderError::Refused(_))
+    ));
+}
+
+#[test]
+fn a_second_pause_me_changes_nothing_and_publishes_nothing() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let published = harness.events.all().len();
+    let revision = harness.recorder.state().revision;
+    let again = harness.recorder.set_mic(KEY, true).expect("pauses again");
+    assert!(again.is_mic_paused);
+    assert_eq!(again.revision, revision);
+    assert_eq!(harness.events.all().len(), published);
+}
+
+#[test]
+fn pause_me_and_resume_me_each_raise_the_revision_and_publish() {
+    let harness = recording();
+    let before = harness.recorder.state().revision;
+    let paused = harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let resumed = harness
+        .recorder
+        .set_mic(KEY, false)
+        .expect("resumes the mic");
+    assert!(paused.revision > before);
+    assert!(resumed.revision > paused.revision);
+    let last = harness.events.all().pop().expect("published");
+    assert!(!last.is_mic_paused);
+}
+
+#[test]
+fn a_reload_reads_back_the_paused_mic_from_rust() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    assert!(harness.recorder.state().is_mic_paused);
+}
