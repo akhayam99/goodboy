@@ -1,4 +1,6 @@
 import type { MountId, SessionId } from '@goodboy/types';
+import { hasCancellable } from '../../../shared/lib/processCancel/hasCancellable';
+import { stopCancellable } from '../../../shared/lib/processCancel/stopCancellable';
 import { NAMES } from '../../../shared/utils/names';
 import { scribeKeyOf } from '../../../store/slices/scribe/scribeKeyOf';
 import type {
@@ -18,8 +20,6 @@ type Params = {
   readonly stopScribe: (input: StopScribeInput) => Promise<void>;
 };
 
-const NO_ACTIONS: SuggestionActions = { primary: null, onDismiss: null };
-
 export const openPrActions = ({
   sessionId,
   mountId,
@@ -29,8 +29,22 @@ export const openPrActions = ({
   stopScribe,
 }: Params): SuggestionActions => {
   const key = scribeKeyOf({ mountId, kind: 'pr' });
+  if (scribe === 'creating' && !hasCancellable({ key })) {
+    return { primary: null, onDismiss: null };
+  }
   if (scribe === 'creating') {
-    return NO_ACTIONS;
+    return {
+      primary: null,
+      onDismiss: null,
+      stop: {
+        label: 'Stop',
+        ariaLabel: 'Stop opening the pull request',
+        failureTitle: "Couldn't stop opening the pull request",
+        run: async () => {
+          await stopCancellable({ key });
+        },
+      },
+    };
   }
   if (scribe === 'writing') {
     return {

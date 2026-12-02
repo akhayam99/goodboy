@@ -59,6 +59,14 @@ export type FixChecksProgress = {
 
 export type ScribeRequestState = 'writing' | 'ready' | 'creating' | 'failed';
 
+export type SuggestionStop = {
+  readonly label: string;
+  readonly ariaLabel: string;
+  readonly failureTitle: string;
+  readonly isWhileBusy?: boolean;
+  readonly run: () => Promise<void>;
+};
+
 export type SuggestionQuestion = {
   readonly id: OpenQuestionId;
   readonly createdByAgentId: AgentId | null;

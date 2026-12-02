@@ -14,6 +14,10 @@ type StartParams = TargetParams & {
   readonly hasConsent: boolean;
 };
 
+type SetMicParams = TargetParams & {
+  readonly isPaused: boolean;
+};
+
 type OpenSettingsParams = {
   readonly pane: MeetingSettingsPane;
 };
@@ -29,6 +33,7 @@ type MeetingRecorderControls = {
   readonly start: (params: StartParams) => Promise<void>;
   readonly pause: (params: TargetParams) => Promise<void>;
   readonly resume: (params: TargetParams) => Promise<void>;
+  readonly setMic: (params: SetMicParams) => Promise<void>;
   readonly stop: (params: TargetParams) => Promise<void>;
   readonly openSettings: (params: OpenSettingsParams) => Promise<void>;
 };
@@ -105,6 +110,10 @@ export const useMeetingRecorder = (): MeetingRecorderControls => {
     (params: TargetParams) => run({ call: () => meetingRecorderCommands.resume(params) }),
     [run],
   );
+  const setMic = useCallback(
+    (params: SetMicParams) => run({ call: () => meetingRecorderCommands.setMic(params) }),
+    [run],
+  );
   const stop = useCallback(
     (params: TargetParams) => run({ call: () => meetingRecorderCommands.stop(params) }),
     [run],
@@ -120,5 +129,5 @@ export const useMeetingRecorder = (): MeetingRecorderControls => {
     [fail],
   );
 
-  return { snapshot, receivedAt, error, start, pause, resume, stop, openSettings };
+  return { snapshot, receivedAt, error, start, pause, resume, setMic, stop, openSettings };
 };

@@ -306,7 +306,7 @@ describe('cloning a repository on the Workspace step', () => {
     await pressClone();
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain("couldn't reach GitHub");
+    expect(alert.textContent).toContain("Couldn't reach GitHub");
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     });

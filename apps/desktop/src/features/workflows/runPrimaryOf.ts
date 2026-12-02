@@ -63,7 +63,7 @@ const LABELS = {
   hint: 'Add a hint and continue',
   'raise-cap': 'Raise limit',
   'decide-next': 'Decide next step',
-  'start-run': 'Start run',
+  'start-run': NAMES.start,
   restore: 'Restore',
 } as const satisfies Record<
   Exclude<RunPrimaryKind, 'start-step' | 'open-step' | 'approve-plan'>,

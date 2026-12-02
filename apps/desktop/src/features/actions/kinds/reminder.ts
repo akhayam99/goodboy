@@ -53,7 +53,7 @@ export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderF
     },
     {
       id: 'reminder.snoozeHour',
-      label: 'Snooze for an hour',
+      label: 'Snooze 1 hour',
       icon: Clock,
       group: 'act',
       when: () => true,

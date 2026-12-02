@@ -362,7 +362,7 @@ describe('NewWorkspaceForm', () => {
     renderFirstRun();
     await chooseFolder({ path: DENIED });
 
-    expect(screen.getByText("Goodboy can't read ~/Documents/acme-web.")).toBeDefined();
+    expect(screen.getByText('Allow access to ~/Documents/acme-web.')).toBeDefined();
     expect(screen.getByText('Allow access or choose another folder.')).toBeDefined();
     expect(screen.getByRole('button', { name: /create workspace/i })).toHaveProperty(
       'disabled',

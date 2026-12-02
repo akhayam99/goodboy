@@ -10,11 +10,6 @@ type Params = {
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
   readonly now: number;
-  readonly needsYou: number;
-};
-
-type NeedsParams = {
-  readonly count: number;
 };
 
 export type NextUp =
@@ -26,17 +21,9 @@ export type NextUp =
       when: string;
       day: number;
       call: ChipCall | null;
-      needs: string;
     }>;
 
-const needsLineOf = ({ count }: NeedsParams): string => {
-  if (count === 0) {
-    return 'Nothing needs you';
-  }
-  return count === 1 ? '1 session needs you' : `${count} sessions need you`;
-};
-
-export const nextUpOf = ({ events, roles, now, needsYou }: Params): NextUp => {
+export const nextUpOf = ({ events, roles, now }: Params): NextUp => {
   const visible = eventsWithRoles({ events, roles });
   const row = calendarRowsOf({ events: visible, roles, now }).find(
     (candidate) => candidate.kind === 'event' && !candidate.event.isAllDay && !candidate.isEnded,
@@ -52,6 +39,5 @@ export const nextUpOf = ({ events, roles, now, needsYou }: Params): NextUp => {
     when: joinFacts({ facts: [row.state, row.start] }),
     day: dayStartOf({ at: row.event.start }),
     call: call !== undefined && call.isLinkTrusted ? call : null,
-    needs: needsLineOf({ count: needsYou }),
   };
 };

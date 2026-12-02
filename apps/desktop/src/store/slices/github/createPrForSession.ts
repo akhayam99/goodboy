@@ -17,6 +17,7 @@ import { partOfReferences } from '../../../features/integrations/github/partOfRe
 import { requestBaseBranchOf } from '../../../features/integrations/shared/requestBaseBranchOf';
 import { seriesReferenceLines } from '../pr-series/seriesReferences';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { CancelledError } from '../../../shared/lib/processCancel/CancelledError';
 import { isScribeWriting } from '../scribe/isScribeWriting';
 import { signScribeBody } from '../scribe/scribeSignature';
 import { readOnlineRemoteSha } from '../../runtime/worktreeStatuses/onlyOnline';
@@ -45,6 +46,7 @@ export type CreatePrInput = {
   readonly forcePush?: { readonly confirmedOnlyOnline: ReadonlyArray<string> | null };
   readonly pushSha?: string;
   readonly onPushed?: () => void;
+  readonly cancelKey?: string;
 };
 
 export type CreatedPr = {
@@ -117,6 +119,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     forcePush,
     pushSha,
     onPushed,
+    cancelKey,
   }: CreatePrInput): Promise<CreatedPr> => {
     const target = resolveSessionPrFetch({
       state: get(),
@@ -207,6 +210,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
       args.push('--draft');
     }
 
+    const stopKey = forcePush === undefined ? cancelKey : undefined;
     const pushed = await get().pushBranch(
       forcePush === undefined
         ? {
@@ -214,6 +218,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
             mountId: mount.id,
             mode: 'plain',
             ...(pushSha === undefined ? {} : { sha: pushSha, expectedBranch: mount.branch }),
+            ...(stopKey === undefined ? {} : { cancelKey: stopKey }),
           }
         : {
             sessionId,
@@ -226,6 +231,9 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
             },
           },
     );
+    if (!pushed.ok && pushed.reason === 'cancelled') {
+      throw new CancelledError();
+    }
     if (!pushed.ok) {
       void get().emitNotification({
         kind: 'error',
@@ -246,7 +254,10 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     if (isBlockedByScribe()) {
       throw new ScribeWritingError();
     }
-    const res = await tauriGhRunner.run(args, ghOptions);
+    const res = await tauriGhRunner.run(
+      args,
+      stopKey === undefined ? ghOptions : { ...ghOptions, cancelKey: stopKey },
+    );
     const existingUrl = res.exitCode === 0 ? null : existingPrUrlOf({ stderr: res.stderr });
     const isAdopted = existingUrl !== null;
     if (res.exitCode !== 0 && !isAdopted) {
@@ -311,7 +322,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
       void get().emitNotification({
         kind: 'error',
         severity: 'warning',
-        title: `Opened #${number}, but Goodboy couldn't save the link`,
+        title: `Opened #${number}, but the link wasn't saved`,
         body: `Refresh to pick it up. ${formatError(unrecorded.error)}`,
         sessionId,
         workspaceId: workspace.id,

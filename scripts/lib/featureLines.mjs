@@ -119,3 +119,23 @@ export const indexProblemsOf = ({ index, docs }) =>
       ? []
       : [`FEATURES.md ${title}: the line differs from the first sentence of its item`];
   });
+
+export const guideHeadingsOf = ({ body }) =>
+  body
+    .split('\n')
+    .filter((line) => line.startsWith('### '))
+    .map((line) => line.slice(4).trim());
+
+export const unlistedGuideEntriesOf = ({ items, area, body }) =>
+  guideHeadingsOf({ body })
+    .filter((title) => !items.some((item) => item.title === title))
+    .map((title) => `guide entry "${title}" of ${area}.md is not an item`);
+
+export const clusterGuideProblemsOf = ({ data, docs }) =>
+  data.clusters.flatMap((cluster) =>
+    cluster.guides.flatMap(({ area }) =>
+      unlistedGuideEntriesOf({ items: cluster.items, area, body: docs.get(area) ?? '' }).map(
+        (problem) => `cluster ${cluster.id}: ${problem}`,
+      ),
+    ),
+  );

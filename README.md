@@ -4,7 +4,9 @@
 
 <br>
 
-Goodboy runs coding agents side by side on your own repositories, one session for each goal.
+One goal in, a reviewed branch out.
+
+Goodboy pushes nothing until you say so. The app has no servers of ours. See [Your data](./SECURITY.md#your-data).
 
 **Download for** [**macOS**](https://github.com/akhayam99/goodboy/releases/latest) &nbsp;&bull;&nbsp; [**Linux**](https://github.com/akhayam99/goodboy/releases/latest)
 

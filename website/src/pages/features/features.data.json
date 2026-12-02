@@ -509,6 +509,24 @@
           "also": "who said what"
         },
         {
+          "title": "When it ends",
+          "text": "A transcript ends by itself, so a call that ran late does not keep writing. Stop on the chip works at any time.",
+          "group": "Transcription",
+          "also": "when it ends"
+        },
+        {
+          "title": "When you leave the call",
+          "text": "Goodboy pauses the transcript when you leave a call and stops it after two minutes.",
+          "group": "Transcription",
+          "also": "leaving a call"
+        },
+        {
+          "title": "Pause me",
+          "text": "Pause me on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
+          "group": "Transcription",
+          "also": "pause me"
+        },
+        {
           "title": "Where it works",
           "text": "Transcription works on a Mac with Apple silicon.",
           "group": "Transcription",

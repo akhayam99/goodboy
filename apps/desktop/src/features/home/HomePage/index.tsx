@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
-import { EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
+import { useEffect, useMemo, useState } from 'react';
+import { Button, EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
+import { useAppStore } from '../../../store';
 import { NAMES } from '../../../shared/utils/names';
 import { PlaceMeaning } from '../../../shared/components/PlaceMeaning';
 import { openPlaceChapter } from '../../settings/openPlaceChapter';
@@ -36,6 +37,11 @@ type Props = {
 
 export const HomePage = ({ workspaceId }: Props) => {
   const layout = useHomeLayout({ workspaceId });
+  const [isCustomizing, setIsCustomizing] = useState(false);
+  const hasCalendar = useAppStore((state) => state.calendarSources.length > 0);
+  useEffect(() => {
+    void useAppStore.getState().loadCalendarSources();
+  }, []);
   const { tip, failedTipId, dismiss } = useHomeTip();
   const { focusAfter } = useFocusAfterGesture();
   const layoutIds = useMemo(() => layout.entries.map((entry) => entry.id), [layout.entries]);
@@ -49,6 +55,7 @@ export const HomePage = ({ workspaceId }: Props) => {
     layout: layoutIds,
     mergedCount: merged.rows.length,
     longRunningCount: long.length,
+    hasCalendar,
   });
   const isLongShown = ids.includes('longRunning');
   const isEmpty = !facts.isLoading && !facts.hasSessions;
@@ -60,19 +67,24 @@ export const HomePage = ({ workspaceId }: Props) => {
       scroll="body"
       title={NAMES.home}
       description={<PlaceMeaning place="home" onOpenGuide={openPlaceChapter} />}
+      actions={
+        <Button size="sm" variant="quiet" onClick={() => setIsCustomizing((isOn) => !isOn)}>
+          {isCustomizing ? 'Done' : 'Customize'}
+        </Button>
+      }
     >
       <ScrollFade viewportClassName="flex flex-col gap-3 pb-6">
         {isEmpty ? <StartFirstSession /> : null}
-        {tip === null ? null : (
+        {isCustomizing && tip !== null ? (
           <HomeTipBar tip={tip} isFailed={failedTipId === tip.id} onDismiss={dismiss} />
-        )}
-        {layout.isLoaded && layout.entries.length === 0 ? (
-          <EmptyLine>Nothing on Home. Show a card from the Hidden list.</EmptyLine>
+        ) : null}
+        {layout.isLoaded && ids.length === 0 ? (
+          <EmptyLine>Nothing on Home. Choose Customize to show a card.</EmptyLine>
         ) : null}
         <HomeGrid
           ids={ids}
           sizes={sizes}
-          editing={layout.isLoaded ? editing : undefined}
+          editing={layout.isLoaded && isCustomizing ? editing : undefined}
           render={({ id, size }) => {
             switch (id) {
               case 'sessionsToFinish':
@@ -103,7 +115,7 @@ export const HomePage = ({ workspaceId }: Props) => {
               case 'workspaceSetup':
                 return <WorkspaceSetup facts={facts} size={size} />;
               case 'nextUp':
-                return <NextUp facts={facts} size={size} />;
+                return <NextUp facts={facts} />;
               default: {
                 const exhaustive: never = id;
                 return exhaustive;
@@ -111,7 +123,7 @@ export const HomePage = ({ workspaceId }: Props) => {
             }
           }}
         />
-        {layout.isLoaded ? (
+        {layout.isLoaded && (isCustomizing || layout.isSaveFailed) ? (
           <HiddenTray
             tray={layout.tray}
             isSaveFailed={layout.isSaveFailed}

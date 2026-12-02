@@ -29,6 +29,14 @@ moves. So the split is by what the command does.
   `window-commands.json`: it is a process wide switch, so no other window can
   flip it. The Core Audio read never runs in a command: the service's own thread
   does it.
+- **The recorder: `async fn`, `spawn_blocking`.** `meeting_recorder_start`,
+  `_pause`, `_resume` and `_stop` take the recorder gate and may stop or open a
+  capture, so they run off the main thread. `meeting_recorder_set_mic` never
+  takes the recorder gate: it only closes or opens the mic gate under the
+  machine lock, so a stop or a rejoin in flight never delays it. It is
+  `every-window` in `window-commands.json`.
+  The chip reaches the same call through `calendar_chip_act` with the ops
+  `pause-me` and `resume-me`.
 - **Terminal and login input: plain `fn`, on purpose.** `terminal_write` and `provider_lifecycle_write` send keystrokes,
   and the main thread keeps them in the order they were typed; two async calls
   could finish out of order. The command never writes to the pty itself: it

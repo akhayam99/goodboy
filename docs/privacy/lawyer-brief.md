@@ -13,8 +13,10 @@ report or the release candidate merge:
 1. The notice and the Start transcribing step, in
    [meetings-copy.md](./meetings-copy.md). The step ends with the way to object:
    press Cancel. Once it runs, press Stop on the call chip, then delete the
-   transcript on the meeting page. The way to object takes three steps (Stop on
-   the chip, open the meeting, Delete transcript), not one press.
+   transcript on the meeting page. The legal string keeps the word Stop and
+   the chip button is Stop transcript, so tell the lawyer the label changed.
+   The way to object takes three steps (Stop transcript on the chip, open the
+   meeting, Delete transcript), not one press.
 2. What a delete says: the Undo line on the meeting page, which names what
    stays and says Undo works for 30 seconds, the line that stays after that
    and says the delete is final, and the confirm of Delete all transcripts in
@@ -49,7 +51,7 @@ report or the release candidate merge:
   GitHub release tags. GitHub sees the IP address and the app version.
 - No voiceprint is stored. Speakers are told apart in memory for one run.
 - The transcript stays until the user deletes it. Goodboy sets no timer. The
-  call chip only pauses, resumes or stops, and Stop keeps the text. Delete
+  call chip only pauses, resumes or stops, and Stop transcript keeps the text. Delete
   transcript is on the meeting page only. It deletes at once and shows an Undo
   for 30 seconds. The deleted rows are held in memory for that time and never
   written anywhere, so closing the app makes the delete final.

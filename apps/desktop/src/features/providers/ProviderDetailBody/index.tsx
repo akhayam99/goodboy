@@ -109,7 +109,7 @@ export const ProviderDetailBody = ({
       {hasDetectionError ? (
         <ErrorStrip
           labels={[`the ${info.label} CLI`]}
-          error={new Error(info.error ?? `Goodboy couldn't detect the ${info.label} CLI.`)}
+          error={new Error(info.error ?? `Check that the ${info.label} CLI is installed.`)}
           isBusy={isChecking}
           onRetry={onRefresh}
         />

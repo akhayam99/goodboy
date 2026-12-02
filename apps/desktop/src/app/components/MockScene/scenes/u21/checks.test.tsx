@@ -67,7 +67,7 @@ describe('the checks scenes', () => {
   it('branch-checks-denied says what the access cannot read and keeps the command', async () => {
     draw({ name: 'branch-checks-denied' });
 
-    expect(await screen.findByText("Goodboy can't read checks for payments-api")).toBeDefined();
+    expect(await screen.findByText('Allow checks access for payments-api')).toBeDefined();
     expect(screen.getByText('gh auth refresh -s repo')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Check again' })).toBeDefined();
   });

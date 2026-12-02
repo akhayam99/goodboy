@@ -67,6 +67,12 @@ const snapshotOf = (overrides: Partial<MeetingRecorderSnapshot>): MeetingRecorde
   engine: 'ready',
   segmentCount: 12,
   isCaptureAvailable: true,
+  isMicPaused: false,
+  pauseCause: null,
+  leaveEndAt: null,
+  leftAt: null,
+  rejoinUntil: null,
+  keepGoingUntil: null,
   ...overrides,
 });
 
@@ -91,6 +97,7 @@ beforeEach(() => {
   useCallChipStore.setState({ state: IN_CALL });
   useCallChipTranscribeStore.setState({
     intent: { kind: 'none' },
+    note: null,
     upcoming: [],
     live: [],
     adhocMeetingKeys: [],
@@ -276,8 +283,70 @@ describe('runTranscribeAction', () => {
       meetingKey: 'meeting-1',
       title: 'Harborline weekly sync',
       minutes: 41,
+      isLeft: false,
     });
     await run({ action: { kind: 'close-saved' } });
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('says I stopped for a call I left only when the end was automatic', async () => {
+    const left = snapshotOf({ state: 'paused', pauseCause: 'left' });
+    await run({
+      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1', isAuto: true },
+      snapshot: left,
+    });
+    expect(useCallChipTranscribeStore.getState().intent).toMatchObject({
+      kind: 'saved',
+      isLeft: true,
+    });
+    await run({ action: { kind: 'close-saved' } });
+    await run({
+      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1' },
+      snapshot: left,
+    });
+    expect(useCallChipTranscribeStore.getState().intent).toMatchObject({
+      kind: 'saved',
+      isLeft: false,
+    });
+  });
+
+  it('says nothing special for an automatic end of a call I never left', async () => {
+    await run({
+      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1', isAuto: true },
+      snapshot: snapshotOf({ pauseCause: null }),
+    });
+    expect(useCallChipTranscribeStore.getState().intent).toMatchObject({ isLeft: false });
+  });
+
+  it('clears the rejoin note when the transcript is saved', async () => {
+    useCallChipTranscribeStore.setState({ note: { kind: 'rejoined', until: 99_000 } });
+    await run({
+      action: { kind: 'recorder', op: 'stop', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
+    expect(useCallChipTranscribeStore.getState().note).toBeNull();
+  });
+
+  it('leaves the left, back and keep going actions to Rust and opens nothing', async () => {
+    await run({ action: { kind: 'left-call', meetingKey: 'meeting-1', canEnd: true } });
+    await run({ action: { kind: 'back-in-call', meetingKey: 'meeting-1' } });
+    await run({ action: { kind: 'keep-going', meetingKey: 'meeting-1' } });
+    expect(mocks.open).not.toHaveBeenCalled();
+    expect(mocks.start).not.toHaveBeenCalled();
+    expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
+  });
+
+  it('leaves Pause me and Resume me to Rust, with no saved view and nothing discarded', async () => {
+    await run({
+      action: { kind: 'recorder', op: 'pause-me', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
+    await run({
+      action: { kind: 'recorder', op: 'resume-me', meetingKey: 'meeting-1' },
+      snapshot: snapshotOf({}),
+    });
+    expect(mocks.open).not.toHaveBeenCalled();
+    expect(mocks.start).not.toHaveBeenCalled();
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 
@@ -292,7 +361,7 @@ describe('runTranscribeAction', () => {
     });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
     useCallChipTranscribeStore.setState({
-      intent: { kind: 'saved', meetingKey: 'meeting-1', title: 'x', minutes: 3 },
+      intent: { kind: 'saved', meetingKey: 'meeting-1', title: 'x', minutes: 3, isLeft: false },
     });
     await run({ action: { kind: 'close-saved' } });
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });

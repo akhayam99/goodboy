@@ -13,7 +13,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'First cards',
-        desc: 'A new Home shows Sessions to finish, Needs you, Next up and Tasks for you.',
+        desc: 'Home starts with Sessions to finish, Needs you and Tasks for you. A calendar adds Next up.',
       },
       {
         term: 'More cards',
@@ -70,7 +70,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Start from anything',
-        desc: `${NAMES.startSession} on an issue or an error opens a draft with its brief, and Review pull request starts a read-only reviewer. Link to a session attaches an item to an existing one.`,
+        desc: `${NAMES.start} on an issue or an error opens a draft with its brief, and Review pull request starts a read-only reviewer. Link to a session attaches an item to an existing one.`,
       },
       {
         term: 'Task links',

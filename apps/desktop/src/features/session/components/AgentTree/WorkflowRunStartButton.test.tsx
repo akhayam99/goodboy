@@ -58,7 +58,7 @@ const renderButton = ({ onStart, blockReason = null }: RenderParams) =>
 
 const pressStart = async () => {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Start run' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
   });
 };
 
@@ -195,18 +195,14 @@ describe('WorkflowRunStartButton', () => {
 
     await pressStart();
 
-    expect(screen.getByRole('button', { name: 'Start run' }).getAttribute('aria-busy')).toBe(
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Start' }).getAttribute('aria-busy')).toBe('true');
 
     await act(async () => {
       gate.open();
     });
 
     await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Start run' }).getAttribute('aria-busy'),
-      ).toBeNull(),
+      expect(screen.getByRole('button', { name: 'Start' }).getAttribute('aria-busy')).toBeNull(),
     );
   });
 

@@ -14,9 +14,10 @@ type Known = Readonly<{
 type Facts = Readonly<{
   title: string;
   endAt: number | null;
+  isAdHoc: boolean;
 }>;
 
-const FALLBACK: Facts = { title: 'This call', endAt: null };
+const FALLBACK: Facts = { title: 'This call', endAt: null, isAdHoc: false };
 
 export const useMeetingFacts = ({ meetingKey }: Params): Facts => {
   const [known, setKnown] = useState<Known | null>(null);

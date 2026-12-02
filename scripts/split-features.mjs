@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   bulletTitleOf,
   cardProblemsOf,
+  clusterGuideProblemsOf,
   indexProblemsOf,
   rewriteCards,
   rewriteIndex,
@@ -250,14 +251,22 @@ const checkCurrent = () => {
     if (globs.has(row[1])) throw new Error(`source glob ${row[1]} has more than one feature area`);
     globs.add(row[1]);
   }
-  const problems = [
-    ...indexProblemsOf({ index, docs }),
-    ...cardProblemsOf({ data: JSON.parse(readFileSync(CARDS, 'utf8')), docs }),
-  ];
-  if (problems.length > 0) {
-    throw new Error(
-      `One sentence per entry:\n${problems.join('\n')}\nRun node scripts/split-features.mjs --write for the lines it can write.`,
-    );
+  const data = JSON.parse(readFileSync(CARDS, 'utf8'));
+  const guideProblems = clusterGuideProblemsOf({ data, docs });
+  const problems = [...indexProblemsOf({ index, docs }), ...cardProblemsOf({ data, docs })];
+  if (guideProblems.length > 0 || problems.length > 0) {
+    const lines = [
+      ...guideProblems,
+      ...(guideProblems.length > 0 ? ['Add the item to features.data.json.'] : []),
+      ...(problems.length > 0
+        ? [
+            'One sentence per entry:',
+            ...problems,
+            'Run node scripts/split-features.mjs --write for the lines it can write.',
+          ]
+        : []),
+    ];
+    throw new Error(lines.join('\n'));
   }
   console.log(
     `Feature doc contract OK: ${entries.length} index entries, ${files.length} area files, ${globs.size} ownership globs`,

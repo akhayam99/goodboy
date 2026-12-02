@@ -17,7 +17,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 #### The Terminal page
 
-- **Open full page** in the dock's **⋯** makes the terminal full size, with every terminal of the workspace beside it. **Dock** puts it back on the same tab, and so does Back.
+- **Open full page** in the dock's **⋯** makes the terminal full size, with every terminal of the workspace beside it. **Show beside** puts it back on the same tab, and so does Back.
 - It says **No terminal yet** until you open one.
 - Terminals are grouped by session. One line per worktree shows the project, the branch and a dot while a shell runs a process.
 - The line names the command that runs. When it ends, the line says it passed, or that it failed with its exit code.
@@ -230,7 +230,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 - **Browser** at the foot of the right rail, or Go › **Show or Hide Browser**, shows or hides the browser beside the work, on any page. Its tooltip counts the open tabs.
 - In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then lies over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
-- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs; the name keeps their count. **Dock**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
+- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs; the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
 - Pick a tab on the Browser page to show it there. The trail at the top goes back to its session.
 
 #### The address bar
@@ -340,7 +340,7 @@ This part is for contributors and agents who change the feature.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.
 - Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `MessageComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.
-- Runs › Running: ⌘⌥A writes `runs.filter` (`openToolPane`), `useRunsFilter` reads it on the Runs page, and ⌘⌥W and Clear filter drop it (`clearRunsFilter`).
+- Running agents: ⌘⌥A writes `runs.filter` (`openToolPane`), `useRunsFilter` reads it on the Runs page, and ⌘⌥W and Clear filter drop it (`clearRunsFilter`).
 - Reload where you are: `view.reload` runs `reloadWhereYouAre`, which picks one surface registered with `useReloadSurface` (`pickReloadSurface`). `app.reload` reloads the window. `scopedReload.test.tsx` pins both.
 - Service usage: `serviceUsageCardOf` builds the card with CPU and memory.
 - Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule. The page is the `browser` studio kind (`BrowserStudio`), and [browser.md](../browser.md#the-page) owns its groups, its route and the view owner rule. `promoteBrowserTab` and `demoteBrowserTab` move a tab between them ([browser.md](../browser.md#moves)).

@@ -41,7 +41,7 @@ describe('previousAttemptsOf', () => {
 
     const previous = previousAttemptsOf({ attempts, threadId: 'PRRT_1', activeAttemptId: 'a2' });
 
-    expect(previous[0]).toMatchObject({ outcome: 'failed', reason: "Goodboy didn't record why" });
+    expect(previous[0]).toMatchObject({ outcome: 'failed', reason: 'No reason was recorded' });
   });
 
   it('marks a stopped attempt and a finished one', () => {

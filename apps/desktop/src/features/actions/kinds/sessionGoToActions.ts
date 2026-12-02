@@ -12,7 +12,6 @@ const OPEN_IDS: ReadonlyArray<string> = [
   'session.open',
   'session.review',
   'session.diff',
-  'session.changes',
   'session.openLog',
   'session.editor',
   'session.openWorktreeTerminal',

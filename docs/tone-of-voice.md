@@ -105,7 +105,7 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   cannot select where it is shown. Search or run always shows a verb with its
   object ("Pin session"); a bare verb fits only the menu of its own object (a
   chat's "Pin").
-- **An ellipsis means an input comes next.** "Set limit…", "Choose a folder…"
+- **An ellipsis means an input comes next.** "Set limit…", "Choose a folder…", "Start…"
   and "Send to Lead…" open a field or a picker before anything runs; a label
   that acts at once has none. A progress word keeps its ellipsis: "Starting…", "Closing…".
 - **In a tab or an app, on a host.** "Open in Terminal", "Open in external
@@ -119,10 +119,16 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   not" or "cannot" in a string the reader sees. `contractions-copy.test.ts`
   scans the rendered copy for could not, cannot, do not, does not, is not, are
   not, will not and have not, and its baseline only falls.
-- **One sentence says what Goodboy is.** "Goodboy runs coding agents side by
-  side on your own repositories, one session for each goal." opens the README,
-  the website hero lead and the Agents step, and `one-sentence.test.ts` keeps
-  the three equal. ADE is spelled out once, where the site defines it, and
+- **Say what happens next, not what Goodboy can't do.** A failure or a limit
+  names the way forward or the owner's action: "Allow checks access for
+  payments-api", "Relink this folder in workspace settings". Never "Goodboy
+  can't read" or "Goodboy didn't". A text the agent reads is the one exception.
+- **One sentence says what Goodboy is.** "One goal in, a reviewed branch
+  out." opens the README, the website hero lead, the Agents step and the Guide
+  chapter What is Goodboy, and `one-sentence.test.ts` keeps them equal. The
+  claims beside it, that Goodboy pushes nothing until you say so and that the
+  app has no servers of ours, keep the same words in the README, the hero and
+  the Agents step, and the README and the hero link Your data. ADE is spelled out once, where the site defines it, and
   never stands in for that sentence.
 - **The product name keeps its capital.** Goodboy, never goodboy, in running
   text; only a code span, a path or an event name stays lowercase.

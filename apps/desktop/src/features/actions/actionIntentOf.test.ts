@@ -44,6 +44,13 @@ describe('actionButtonLookOf', () => {
     }
   });
 
+  it('gives Stop transcript on the call chip the same quiet destructive look as Stop', () => {
+    expect(actionButtonLookOf({ verb: 'Stop transcript', variant: 'ghost' })).toEqual({
+      intent: 'destructive',
+      variant: 'quiet',
+    });
+  });
+
   it('fills the next step and outlines the rest', () => {
     expect(actionButtonLookOf({ verb: 'Push', variant: 'primary' })).toEqual({
       intent: 'primary',

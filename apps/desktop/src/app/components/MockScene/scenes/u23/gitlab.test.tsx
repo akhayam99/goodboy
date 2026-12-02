@@ -114,7 +114,7 @@ describe('the gitlab page scenes', () => {
   it('branch-pr-gitlab-denied warns that the token lacks the scope and offers the settings', async () => {
     draw({ name: 'branch-pr-gitlab-denied' });
 
-    expect(await screen.findByText("Goodboy can't read this merge request")).toBeDefined();
+    expect(await screen.findByText('This merge request needs more GitLab access')).toBeDefined();
     expect(screen.getByText(/Give it the `api` scope/)).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Open GitLab in Accounts' }));
     expect(store.getState().appStudio).toEqual({

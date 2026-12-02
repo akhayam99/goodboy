@@ -25,13 +25,11 @@ import { switchTheme, type ThemePreference } from '../../../../shared/lib/theme'
 import { classifyAgent } from '../../../session/agent-kind';
 import { useLensDestinations } from '../../../session/hooks/useLensDestinations';
 import { requestNewSession } from '../../../session/requestNewSession';
-import { openNewSessionAs } from '../../../session/startKind/openNewSessionAs';
 import { openReportSheet } from '../../../bug-report/openReportSheet';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { openSettings } from '../../../settings/openSettings';
 import { openSessionTerminalHere } from '../../../terminal/openSessionTerminalHere';
 import { openWorkspaceTerminal } from '../../../terminal/openWorkspaceTerminal';
-import { openImpactStudio } from '../../../impact/openImpactStudio';
 import { openNewWorkspace } from '../../../workspace/openNewWorkspace';
 import { useIsMainWindow } from '../../../workspace/useIsMainWindow';
 import { getWizardState, resumeSetup } from '../../../onboarding/onboardingSettings';
@@ -79,11 +77,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { openProjectWorktrees } from '../../../storage/openProjectWorktrees';
 import { worktreesPaletteEntries } from '../../../storage/worktreesPaletteEntries';
 import { useHomeEntries } from '../useHomeEntries';
-
-const NEW_SESSION_WITH = {
-  workflow: 'New workflow session',
-  agent: 'New agent session',
-} as const;
 
 const THEME_CHOICES = ['dark', 'light', 'system'] as const satisfies ReadonlyArray<ThemePreference>;
 
@@ -221,17 +214,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       });
     }
 
-    if (sessionId === null) {
-      out.push({
-        key: 'action:start-run-auto-picks',
-        label: NAMES.startARun,
-        kind: 'create',
-        group: 'action',
-        icon: CONCEPT_ICONS.autoRouting,
-        run: () => openNewSessionAs({ startKind: 'auto' }),
-      });
-    }
-
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
     out.push(...dockPanelEntries({ grid: dockGrid, sessionId: dockSessionId }));
     if (currentWorkspace !== null) {
@@ -306,14 +288,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
             navigate({ to: agentPlace({ sessionId: leadSessionId, agentId }) }),
         }),
         {
-          key: 'goto:impact-spend',
-          label: 'Impact: Spend',
-          kind: 'page',
-          group: null,
-          icon: CONCEPT_ICONS.budget,
-          run: () => openImpactStudio({ scope: { kind: 'spend' }, door: true }),
-        },
-        {
           key: 'action:new-session',
           label: 'New session',
           kind: 'create',
@@ -321,24 +295,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           icon: Plus,
           shortcut: 'session.new',
           run: requestNewSession,
-        },
-        {
-          key: 'action:new-session-workflow',
-          label: NEW_SESSION_WITH.workflow,
-          kind: 'create',
-          group: 'action',
-          icon: CONCEPT_ICONS.workflows,
-          secondary: ['New workflow', NAMES.runKind.orchestrated, NAMES.runKind.preset],
-          run: () => openNewSessionAs({ startKind: 'workflow', startShape: 'orchestrated' }),
-        },
-        {
-          key: 'action:new-session-agent',
-          label: NEW_SESSION_WITH.agent,
-          kind: 'create',
-          group: 'action',
-          icon: CONCEPT_ICONS.agents,
-          secondary: ['New agent', NAMES.lead],
-          run: () => openNewSessionAs({ startKind: 'agent', startShape: 'autoAgent' }),
         },
         {
           key: 'action:new-chat',

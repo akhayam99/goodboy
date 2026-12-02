@@ -14,7 +14,7 @@ const FAILURE_CAUSE_SENTENCE: Readonly<Record<ResolveFailureCause, string>> = {
   needs_a_run: 'The fix agent stopped: this is bigger than one change',
 };
 
-const UNRECORDED_CAUSE_SENTENCE = "Goodboy didn't record why";
+const UNRECORDED_CAUSE_SENTENCE = 'No reason was recorded';
 
 export const causeOfAttempt = ({
   attempt,

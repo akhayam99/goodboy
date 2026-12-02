@@ -187,7 +187,7 @@ const openTasksAndStartOn = async ({ ctx }: StartOnParams): Promise<void> => {
   await visible('listbox', 'Starred');
   counted(inboxRowButton('HBL-415'));
   await settle();
-  counted(await screen.findByRole('button', { name: 'Start session' }, WAIT));
+  counted(await screen.findByRole('button', { name: 'Start' }, WAIT));
   await settle(6);
 };
 

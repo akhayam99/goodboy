@@ -94,7 +94,10 @@ describe('driveChatWork', () => {
     mount('<button id="start">Start work from chat</button>');
     document.getElementById('start')?.addEventListener('click', () => {
       clicked.push('start work');
-      mount('<button id="go" disabled>Start session</button>');
+      mount(
+        '<button id="decoy">Start</button><aside aria-label="Start work from chat"><button id="go" disabled>Start</button></aside>',
+      );
+      document.getElementById('decoy')?.addEventListener('click', () => clicked.push('decoy'));
       document.getElementById('go')?.addEventListener('click', () => clicked.push('start session'));
     });
 
@@ -111,7 +114,9 @@ describe('driveChatWork', () => {
     mount('<button id="start">Start work from chat</button>');
     document.getElementById('start')?.addEventListener('click', () => {
       clicked.push('start work');
-      mount('<button id="go">Start session</button>');
+      mount(
+        '<button id="decoy">Start</button><aside aria-label="Start work from chat"><button id="go">Start</button></aside>',
+      );
       document.getElementById('go')?.addEventListener('click', () => {
         clicked.push('start session');
         document.body.innerHTML = '<button aria-label="Back to Chat" id="back">Back</button>';

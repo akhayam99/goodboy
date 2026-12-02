@@ -186,7 +186,7 @@ export const mergeInOrder =
         });
       const port = portFor({ get, sessionId, mountId, prNumber });
       if (port === null) {
-        return stopAt({ stop: 'unreachable', reason: "Goodboy can't reach its host from here" });
+        return stopAt({ stop: 'unreachable', reason: 'Connect the host to continue' });
       }
       const project = projectOf({ get, entry });
       const handOver = async (): Promise<MergeInOrderResult> => {

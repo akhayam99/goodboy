@@ -41,7 +41,7 @@ const openChecks = async (ctx: Ctx): Promise<void> => {
 };
 
 const deniedNotice = async (): Promise<void> => {
-  expect(await screen.findByText(/^Goodboy can't read checks for /, undefined, WAIT)).toBeDefined();
+  expect(await screen.findByText(/^Allow checks access for /, undefined, WAIT)).toBeDefined();
   expect(screen.getByText("The GitHub access Goodboy uses can't read checks.")).toBeDefined();
   expect(screen.queryByText(/No checks have reported/)).toBeNull();
 };
@@ -52,7 +52,7 @@ const rowsAppear = async (): Promise<void> => {
     WAIT,
   );
   expect(screen.getByRole('list', { name: 'Failing checks' })).toBeDefined();
-  expect(screen.queryByText(/^Goodboy can't read checks for /)).toBeNull();
+  expect(screen.queryByText(/^Allow checks access for /)).toBeNull();
 };
 
 const reviewersStayListed = async (): Promise<void> => {

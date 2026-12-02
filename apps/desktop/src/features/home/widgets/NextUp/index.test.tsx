@@ -83,15 +83,15 @@ const listed = ({
   failedSources: [],
 });
 
-const factsOf = ({ needsYou }: { readonly needsYou: number }): HomeFacts => ({
+const FACTS: HomeFacts = {
   isLoading: false,
   workspaceId: WS,
   hasSessions: true,
   needsYou: [],
   running: [],
-  counts: { needsYou, open: 0, running: 0, review: 0 },
-  toFinish: needsYou,
-});
+  counts: { needsYou: 2, open: 0, running: 0, review: 0 },
+  toFinish: 2,
+};
 
 let store: StoryStore;
 
@@ -116,15 +116,15 @@ const connect = async (): Promise<void> => {
   await store.getState().addCalendarSource({ source: MAC });
 };
 
-const mount = ({ needsYou = 0 }: { readonly needsYou?: number } = {}) =>
-  render(<NextUp facts={factsOf({ needsYou })} size="M" />);
+const mount = () => render(<NextUp facts={FACTS} />);
 
 describe('NextUp', () => {
-  it('offers Open Calendar when no calendar is connected', async () => {
-    stubStoryInvoke({});
+  it('opens Calendar from the empty line', async () => {
+    await connect();
+    stubStoryInvoke({ calendar_list_events: () => listed({ items: [] }) });
     mount();
 
-    await screen.findByText('Connect a calendar to see your next meeting.');
+    await screen.findByText('No meeting left today.');
     fireEvent.click(screen.getByRole('button', { name: 'Open Calendar' }));
 
     expect(store.getState().calendarShownDay).toBe(TODAY);
@@ -137,20 +137,19 @@ describe('NextUp', () => {
     mount();
 
     await screen.findByText('No meeting left today.');
-    expect(screen.queryByText('Connect a calendar to see your next meeting.')).toBeNull();
   });
 
-  it('shows the next meeting, when it starts and how many sessions need you', async () => {
+  it('shows the next meeting and when it starts, with no line about sessions', async () => {
     await connect();
     stubStoryInvoke({
       calendar_list_events: () =>
         listed({ items: [eventOf({ id: 'ledger-core sync', startsIn: 120 }), REVIEW] }),
     });
-    mount({ needsYou: 2 });
+    mount();
 
     await screen.findByText('payments-api review');
     screen.getByText('in 25m · 10:25');
-    screen.getByText('2 sessions need you');
+    expect(screen.queryByText(/need you/)).toBeNull();
     screen.getByRole('button', { name: 'Join call' });
   });
 

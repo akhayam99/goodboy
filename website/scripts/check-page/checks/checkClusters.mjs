@@ -1,4 +1,5 @@
 import { FEATURE_DOCS_DIRECTORY } from '../constants.mjs';
+import { guideHeadingsOf, unlistedGuideEntriesOf } from '../../../../scripts/lib/featureLines.mjs';
 import { readDoc } from '../readers/readDoc.mjs';
 
 const guideEntries = ({ area }) => {
@@ -7,13 +8,12 @@ const guideEntries = ({ area }) => {
     return null;
   }
   const lines = source.split('\n');
-  const headings = lines
-    .filter((line) => line.startsWith('### '))
-    .map((line) => line.slice(4).trim());
+  const headings = guideHeadingsOf({ body: source });
   const rows = lines
     .filter((line) => /^\| /.test(line) && !/^\| (-|Feature)/.test(line))
     .map((line) => line.split('|')[1].trim());
   return {
+    source,
     h1: (lines.find((line) => line.startsWith('# ')) ?? '').slice(2).trim(),
     headings,
     rows,
@@ -70,9 +70,11 @@ export const checkClusters = ({ clusters }) => {
       }
       [...entries.headings, ...entries.rows].forEach((title) => known.add(title));
       (index.get(guide.label) ?? []).forEach((title) => indexed.add(title));
-      entries.headings
-        .filter((title) => !cluster.items.some((item) => item.title === title))
-        .forEach((title) => fail(`guide entry "${title}" of ${guide.area}.md is not an item`));
+      unlistedGuideEntriesOf({
+        items: cluster.items,
+        area: guide.area,
+        body: entries.source,
+      }).forEach(fail);
     });
     cluster.items
       .filter((item) => !known.has(item.title))

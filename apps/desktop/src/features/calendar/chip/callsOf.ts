@@ -28,6 +28,7 @@ export const callsOf = ({ events, roles, now, graceMs = 0 }: Params): ReadonlyAr
         key: meetingKeyOf({ event }),
         link: callLink,
         isLinkTrusted: event.isCallLinkTrusted,
+        isDeclined: event.attendees.some((guest) => guest.isYou && guest.status === 'declined'),
         people: event.attendees.map((guest) => guest.name),
       },
     ];

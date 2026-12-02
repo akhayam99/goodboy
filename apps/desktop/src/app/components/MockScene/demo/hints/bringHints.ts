@@ -4,6 +4,7 @@ import {
 } from '../../../../../features/onboarding/OnboardingWizard/wizardSteps';
 import { STORY_SESSION_ID } from '../../scenes/story/storyWorld';
 import type { AppStore } from '../../../../../store/store';
+import { NAMES } from '../../../../../shared/utils/names';
 import type { BlockParams, DemoHint, HintCheck, HintProbe } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isAnyControl } from './isAnyControl';
@@ -225,9 +226,9 @@ export const BRING_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'bring-session',
-    label: 'Start session',
+    label: NAMES.start,
     copy: 'Hand it to your agents',
-    instruction: 'Press **Start session** to hand HBL-412 to your agents.',
+    instruction: `Press **${NAMES.start}** to hand HBL-412 to your agents.`,
     result: 'A new session opens, and the brief is written from HBL-412.',
     beat: 0,
     anchor: ({ root }) => startSessionAnchorOf({ root }),

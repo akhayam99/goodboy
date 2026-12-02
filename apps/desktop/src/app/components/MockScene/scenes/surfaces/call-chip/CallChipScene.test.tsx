@@ -2,6 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import { TRANSCRIBE_CHIP_COPY } from '../../../../../../features/calendar/chip/transcribeChipCopy';
 import { CALL_CHIP_SCENES } from './CallChipScene';
 
 afterEach(cleanup);
@@ -28,9 +29,9 @@ describe('the call chip scenes', () => {
   it('draws every transcribing state with its one filled button and never any text lines', () => {
     for (const [id, filled] of [
       ['call-chip-notice', 'Start transcribing'],
-      ['call-chip-waiting', 'Return to call'],
-      ['call-chip-transcribing', 'Return to call'],
-      ['call-chip-paused', 'Resume'],
+      ['call-chip-waiting', TRANSCRIBE_CHIP_COPY.pauseLabel],
+      ['call-chip-transcribing', TRANSCRIBE_CHIP_COPY.pauseLabel],
+      ['call-chip-paused', TRANSCRIBE_CHIP_COPY.resumeLabel],
       ['call-chip-mic-only', 'Open System Settings'],
       ['call-chip-call-only', 'Open System Settings'],
       ['call-chip-saved', 'Open meeting'],

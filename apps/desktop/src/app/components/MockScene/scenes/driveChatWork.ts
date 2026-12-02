@@ -1,3 +1,9 @@
+import { NAMES } from '../../../../shared/utils/names';
+
+type PanelButtonParams = {
+  readonly text: string;
+};
+
 type Step = {
   readonly find: () => HTMLElement | null;
   readonly isDone: (element: HTMLElement) => boolean;
@@ -23,6 +29,19 @@ const visibleText = (element: HTMLElement): string => {
 const buttonWithText = (text: string): Step => ({
   find: () =>
     Array.from(document.querySelectorAll('button')).find(
+      (button) => visibleText(button) === text,
+    ) ?? null,
+  isDone: isExpanded,
+});
+
+const panelOf = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(
+    `aside[aria-label="${NAMES.startWorkFromChat}"], [role="complementary"][aria-label="${NAMES.startWorkFromChat}"]`,
+  );
+
+const buttonInPanelWithText = ({ text }: PanelButtonParams): Step => ({
+  find: () =>
+    Array.from(panelOf()?.querySelectorAll('button') ?? []).find(
       (button) => visibleText(button) === text,
     ) ?? null,
   isDone: isExpanded,
@@ -64,10 +83,10 @@ const STEPS: Readonly<Record<ChatWorkStage, ReadonlyArray<Step>>> = {
     tabWithText('Add to a session'),
     comboboxLabelled('Session'),
   ],
-  started: [buttonWithText('Start work from chat'), buttonWithText('Start session')],
+  started: [buttonWithText('Start work from chat'), buttonInPanelWithText({ text: NAMES.start })],
   back: [
     buttonWithText('Start work from chat'),
-    buttonWithText('Start session'),
+    buttonInPanelWithText({ text: NAMES.start }),
     landedButtonStartingWith('Back to '),
   ],
 };

@@ -325,7 +325,7 @@ describe('merge in order', () => {
       kind: 'stopped',
       merged: 0,
       partLabel: '1',
-      reason: "Goodboy can't reach its host from here",
+      reason: 'Connect the host to continue',
     });
   });
 

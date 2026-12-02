@@ -39,7 +39,7 @@ describe('the chip where an agent suggests Auto', () => {
 
     expect(await screen.findByText('Agent suggests: the Lead')).toBeDefined();
     expect(screen.getByText('Needs a tester and a reviewer')).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Let the Lead take it from here' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Lead' }));
     window.removeEventListener(MOVE_TO_AUTO_EVENT, listen);
 
     await waitFor(() => expect(heard).toEqual([{ agentId: AGENT }]));

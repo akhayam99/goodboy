@@ -211,7 +211,7 @@ carry, five rows at most (`RunPageActions`).
 
 - While a run lives: **Skip step N**, Rename, Step routing
   (`OrchestratedRouting`), Stop run, Archive run.
-- Once it ended: Rename, Open in Changes, Save as preset, Archive run, Delete
+- Once it ended: Rename, Open in Changes, Save as workflow, Archive run, Delete
   run.
 - The rest stays on the right click of the title, which takes focus, so ⇧F10
   opens it.

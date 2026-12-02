@@ -11,7 +11,7 @@ export const DockButton = ({ tooltip, onDock }: Props) => (
   <Tooltip content={tooltip} side="top">
     <Button variant="ghost" size="sm" onClick={onDock}>
       <PanelRight size={ICON_SIZE.control} aria-hidden />
-      {NAMES.dock}
+      {NAMES.showBeside}
     </Button>
   </Tooltip>
 );

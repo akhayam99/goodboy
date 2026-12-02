@@ -9,8 +9,7 @@ Write what you want done and press Start. A Lead runs it: it plans first, then s
 #### Where the field is
 
 - On a session's Runs page, the **Start a run** field is the page while it has no run. With runs, **New** in the head starts one.
-- **Start a run** in a session's New menu and ⌘K opens the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
-- Outside a session, ⌘K **Start a run** opens the New session page on Auto picks.
+- **Start** in a session's New menu and ⌘K opens the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
 - Setup's last step draws this field too, for a first task the Lead plans, so the first start teaches the second.
 
@@ -50,7 +49,7 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 ### One start form
 
-Every door draws the same form: the New session page, a session's Runs page (and so the New menu's **Start a run**), ⌘K, and the setup first task. The comment drawer of the Branch page draws it too.
+Every door draws the same form: the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K, and the setup first task. The comment drawer of the Branch page draws it too.
 
 The New session page and the setup first task show the goal, Pick from Tasks, files and Start, and one line under the goal. Everything else waits behind **Change**. A new session always opens on the Lead. It does not reopen on the plan or workflow you used last.
 
@@ -203,7 +202,7 @@ Open **Projects** to pin folders yourself, and clear it to give the choice back.
 Under the task sits [one start form](#one-start-form).
 
 - The page opens on Lead every time. It does not remember the kind you started last.
-- ⌘K **New workflow session**, **New agent session** and **Start a run** open the page on Lead.
+- ⌘K **New session** opens the page on Lead.
 - The goal is required on every kind. If the start fails, the page keeps everything and Start becomes **Retry**.
 - Start sends the kind you pressed, so the router does not guess. The run's line says "you picked it".
 - After a start, if the new worktree reads its dependencies from another folder, a warning says to reinstall before the agent runs checks. The Branch page keeps its own notice.
@@ -215,7 +214,7 @@ Under the task sits [one start form](#one-start-form).
 
 ### Start from a task
 
-Start a session from an issue in Tasks, with the issue linked and its goal written in. **Start session** on an issue (or **Start from HBL-412** in its menu) opens the New session page. The issue sits above the goal field, and you can remove it with its ×. The goal is written in, and the Lead plans it.
+Start a session from an issue in Tasks, with the issue linked and its goal written in. **Start** on an issue (or **Start from HBL-412** in its menu) opens the New session page. The issue sits above the goal field, and you can remove it with its ×. The goal is written in, and the Lead plans it.
 
 A task is never a kind: **Pick from Tasks** works the same on every kind. Press Start. The session is created with the issue linked. The run starts as the kind you picked, or is routed like any other from Auto picks. If the start fails, the page keeps the issue and your text and Start becomes **Retry**.
 
@@ -235,13 +234,13 @@ A pull request waiting on you in Tasks shows **Review pull request** in place of
 
 ### Start more work in a session
 
-**New** in a session opens a menu: **Start a run**, **Write a report** and **Draw a wireframe**.
+**New** in a session opens a menu: **Start**, **Write a report** and **Draw a wireframe**.
 
-- **Start a run** opens Runs with the field focused.
+- **Start** opens Runs with the field focused.
 - Report and Wireframe draft one from the session in the drawer.
 - Inside a session the field keeps routing on its own. Write the ask, or type `@Scout` or `~Fix a layout` in the field.
-- ⌘K offers the same **Start a run** and **Start from** each preset.
-- A run you like can be kept from its page with **Save as preset**.
+- ⌘K offers the same **Start** and **Start from** each preset.
+- A run you like can be kept from its page with **Save as workflow**.
 - While a run lives, **Pause run** (then **Continue** in its place) and **Stop run** sit as buttons in its header.
 
 #### Tools beside the page
@@ -258,7 +257,7 @@ The other views of a session open from its head and from the keyboard:
 | -------------------- | --- |
 | **Ask**              | ⌘L  |
 | **Context** tab      | ⌘⌥C |
-| **Runs › Running**   | ⌘⌥A |
+| **Running agents**   | ⌘⌥A |
 | Changes on All files | ⌘⌥X |
 | **Scripts**          | ⌘⌥S |
 
