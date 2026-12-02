@@ -4,7 +4,7 @@ import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { RETIRED_NAMES } from './retiredNames';
 import { COPY_PROPS } from './copyProps';
-import { scanCopy } from './scanCopy';
+import { scanCopy, scanSubjectCopy } from './scanCopy';
 import type { CopyString } from './scanCopySource';
 
 const BASELINE_PATH = join(__dirname, 'copy-budget.baseline.json');
@@ -22,6 +22,136 @@ const SENTENCE_PROPS: ReadonlySet<string> = new Set([
 const POSITION_PHRASE =
   /\b(shows? up here|lands? here|land here|appears? here|(?:is|are) (?:kept|listed|recorded|shown) here|moves? to the left|moves? to the right|above|below)\b/i;
 const FIRST_PERSON = /\b(I|I'm|I'll|I've|we|we're|we'll|our|let's)\b|\b(?:We|Our|Let's)\b/;
+const GOODBOY_VERBS = [
+  'is',
+  'are',
+  'was',
+  'were',
+  'will',
+  'can',
+  'could',
+  'did',
+  'does',
+  'has',
+  'had',
+  'never',
+  'only',
+  'still',
+  'also',
+  'already',
+  'always',
+  'cannot',
+  'adds',
+  'asks',
+  'builds',
+  'checks',
+  'cleans',
+  'closed',
+  'commits',
+  'copies',
+  'detects',
+  'drops',
+  'estimates',
+  'fetches',
+  'finds',
+  'found',
+  'follows',
+  'gives',
+  'handles',
+  'hands',
+  'hears',
+  'hides',
+  'hit',
+  'keeps',
+  'knew',
+  'knows',
+  'left',
+  'lets',
+  'links',
+  'listens',
+  'lists',
+  'loads',
+  'looks',
+  'made',
+  'makes',
+  'marks',
+  'merges',
+  'moves',
+  'needs',
+  'notices',
+  'offers',
+  'opens',
+  'pauses',
+  'picks',
+  'places',
+  'posts',
+  'publishes',
+  'pushes',
+  'puts',
+  'quit',
+  'reads',
+  'rebases',
+  'reconnects',
+  'removes',
+  'replies',
+  'reports',
+  'resolves',
+  'restores',
+  'retries',
+  'reviews',
+  'runs',
+  'saves',
+  'scans',
+  'searches',
+  'sees',
+  'sends',
+  'shares',
+  'shows',
+  'skips',
+  'sounds',
+  'stashes',
+  'started',
+  'starts',
+  'stays',
+  'stopped',
+  'stops',
+  'stores',
+  'switches',
+  'syncs',
+  'takes',
+  'tells',
+  'treats',
+  'tries',
+  'turns',
+  'updates',
+  'uses',
+  'waits',
+  'warns',
+  'watches',
+  'writes',
+];
+const GOODBOY_SUBJECT = new RegExp(
+  `(?<!\\bWhat )\\bGoodboy (?:${GOODBOY_VERBS.join('|')}|[a-z]+n(?:'|&apos;)t)\\b`,
+);
+const GOODBOY_SUBJECT_ALLOWED_PATHS =
+  /^(?:features\/(?:chat\/spawn-from-comment|history\/pushFixBrief|resolve\/pendingPublicationBrief|session\/ask\/buildAskSystemPrompt|artifacts\/artifactConversationAttachment)|store\/slices\/(?:project-mounts\/scopeGuard|turn\/integrationsGuard))\.tsx?$/;
+const GOODBOY_SUBJECT_ALLOWED_SENTENCES: ReadonlyArray<{
+  readonly path: string;
+  readonly sentence: string;
+}> = [
+  {
+    path: 'features/onboarding/OnboardingWizard/steps/AgentsStep.tsx',
+    sentence: 'Goodboy pushes nothing until you say so.',
+  },
+  {
+    path: 'features/session/agent-kind.ts',
+    sentence: 'a Goodboy plan is a short document',
+  },
+  {
+    path: 'features/session/mountQueryBridge/index.ts',
+    sentence: 'the request was created but Goodboy could not read it back',
+  },
+];
 const OPTION_PROPS: ReadonlySet<string> = new Set([
   'label',
   'actionLabel',
@@ -65,6 +195,16 @@ const RULES: ReadonlyArray<Rule> = [
       (copy.prop !== null && OPTION_PROPS.has(copy.prop) && OPTION_FIRST_PERSON.test(copy.text)),
   },
   {
+    id: 'goodboy-subject',
+    fix: 'say what happens or what the user can do, with the app or nobody as the subject',
+    matches: (copy) =>
+      !GOODBOY_SUBJECT_ALLOWED_PATHS.test(copy.path) &&
+      !GOODBOY_SUBJECT_ALLOWED_SENTENCES.some(
+        ({ path, sentence }) => path === copy.path && copy.text.includes(sentence),
+      ) &&
+      GOODBOY_SUBJECT.test(copy.text),
+  },
+  {
     id: 'lowercase-start',
     fix: 'open the sentence with a capital',
     matches: (copy) =>
@@ -101,20 +241,28 @@ const RULES: ReadonlyArray<Rule> = [
 
 type Counts = Record<string, Record<string, number>>;
 
-const measure = (): Counts => {
-  const strings = scanCopy().flatMap((copy): ReadonlyArray<CopyString> => {
+const SUBJECT_RULE_ID = 'goodboy-subject';
+
+const branchesOf = (copies: ReadonlyArray<CopyString>): ReadonlyArray<CopyString> =>
+  copies.flatMap((copy): ReadonlyArray<CopyString> => {
     if (copy.isConditionalBranch !== true) {
       return [copy];
     }
     return [/\s/.test(copy.text) ? { ...copy, prop: null } : copy];
   });
+
+const measure = (): Counts => {
+  const strings = branchesOf(scanCopy());
+  const subjectStrings = branchesOf(scanSubjectCopy());
   return Object.fromEntries(
     RULES.map((rule) => [
       rule.id,
-      strings.filter(rule.matches).reduce<Record<string, number>>((byPath, copy) => {
-        byPath[copy.path] = (byPath[copy.path] ?? 0) + 1;
-        return byPath;
-      }, {}),
+      (rule.id === SUBJECT_RULE_ID ? subjectStrings : strings)
+        .filter(rule.matches)
+        .reduce<Record<string, number>>((byPath, copy) => {
+          byPath[copy.path] = (byPath[copy.path] ?? 0) + 1;
+          return byPath;
+        }, {}),
     ]),
   );
 };
@@ -171,6 +319,86 @@ describe('on-screen copy stays short and plain', () => {
   it.each(['Resolve myself', 'Fix it myself'])('catches the self verb in an option: %s', (text) => {
     const rule = RULES.find(({ id }) => id === 'first-person');
     expect(rule?.matches({ path: 'Harborline.ts', line: 1, prop: 'label', text })).toBe(true);
+  });
+
+  it.each([
+    'Goodboy pushes, agents never do.',
+    'Goodboy is still resolving this pull request.',
+    "Goodboy can't read this checkout",
+    'Fires while Goodboy is open.',
+    'Goodboy found git in Harborline.',
+  ])('catches Goodboy as the subject: %s', (text) => {
+    const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+    expect(rule?.matches({ path: 'features/Harborline.tsx', line: 1, prop: 'body', text })).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    'Open Goodboy on your iPhone.',
+    "Restart Goodboy if `cursor-agent` isn't found after install.",
+    'Goodboy for iPhone is in private testing.',
+    '% from Goodboy sessions',
+    'Allow Goodboy in System Settings.',
+    'What Goodboy sends',
+  ])('leaves Goodboy as an object or a name alone: %s', (text) => {
+    const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+    expect(rule?.matches({ path: 'features/Harborline.tsx', line: 1, prop: 'body', text })).toBe(
+      false,
+    );
+  });
+
+  it('allows one sentence in the Agents step and no other Goodboy subject there', () => {
+    const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+    const path = 'features/onboarding/OnboardingWizard/steps/AgentsStep.tsx';
+    const allowed = 'One goal in, a reviewed branch out. Goodboy pushes nothing until you say so.';
+    expect(rule?.matches({ path, line: 1, prop: 'line', text: allowed })).toBe(false);
+    expect(
+      rule?.matches({ path, line: 2, prop: 'line', text: 'Goodboy reads every file you open.' }),
+    ).toBe(true);
+  });
+
+  it.each(['shared/utils/Harborline.ts', 'store/slices/storage/Harborline.ts'])(
+    'scans a Goodboy subject outside the component folders: %s',
+    (path) => {
+      expect(scanSubjectCopy().length).toBeGreaterThan(scanCopy().length);
+      const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+      expect(rule?.matches({ path, line: 1, prop: 'body', text: 'Goodboy can free 4 GB.' })).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each(['shared/utils/afterMergeCopy.ts', 'store/slices/storage/evaluateStorageNudge.ts'])(
+    'reads a string of %s in the subject scan',
+    (path) => {
+      expect(scanSubjectCopy().some((copy) => copy.path === path)).toBe(true);
+      expect(scanCopy().some((copy) => copy.path === path)).toBe(false);
+    },
+  );
+
+  it('narrows the agent-read allow-list to one sentence in the files that mix', () => {
+    const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+    const path = 'features/session/agent-kind.ts';
+    expect(
+      rule?.matches({
+        path,
+        line: 1,
+        prop: 'label',
+        text: 'a Goodboy plan is a short document a person approves in one read.',
+      }),
+    ).toBe(false);
+    expect(
+      rule?.matches({ path, line: 2, prop: 'label', text: 'Goodboy reads every file you open.' }),
+    ).toBe(true);
+  });
+
+  it('leaves a text the agent reads alone', () => {
+    const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+    const text = 'Goodboy pushes again with its lease checks when you finish.';
+    expect(
+      rule?.matches({ path: 'features/history/pushFixBrief.ts', line: 1, prop: null, text }),
+    ).toBe(false);
   });
 
   it.each(['Move my work', 'For me', 'All my repositories'])(

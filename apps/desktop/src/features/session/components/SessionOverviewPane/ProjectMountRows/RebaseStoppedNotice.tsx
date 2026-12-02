@@ -85,7 +85,7 @@ export const RebaseStoppedNotice = ({
             role="danger"
             icon={<Undo2 size={ICON_SIZE.row} aria-hidden />}
             title="Abort the rebase?"
-            description="The branch returns to where it was before the rebase. Conflict fixes are lost."
+            description="The branch returns to its state before the rebase. Conflict fixes are lost."
             confirmLabel="Abort rebase"
             isOpen={isConfirming}
             onConfirm={abort}

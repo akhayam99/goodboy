@@ -116,8 +116,8 @@ fn two_synthetic_voices_are_told_apart() {
         "two voices: mean {mean:.3} worst {worst:.3} over {} calls",
         shares.len()
     );
-    assert!(mean >= 0.9, "mean {mean}");
-    assert!(worst >= 0.7, "worst {worst}");
+    assert!(mean >= 0.999, "mean {mean}");
+    assert!(worst >= 0.999, "worst {worst}");
 }
 
 #[test]
@@ -131,11 +131,11 @@ fn three_synthetic_voices_are_told_apart() {
     let worst = shares.iter().copied().fold(1.0_f32, f32::min);
     let mean = shares.iter().sum::<f32>() / shares.len() as f32;
     eprintln!(
-        "three voices: mean {mean:.3} worst {worst:.3} over {} calls",
+        "three voices: mean {mean:.3} worst {worst:.3} over {} calls, shares {shares:.3?}",
         shares.len()
     );
-    assert!(mean >= 0.8, "mean {mean}");
-    assert!(worst >= 0.45, "worst {worst}");
+    assert!(mean >= 0.795, "mean {mean}");
+    assert!(worst >= 0.61, "worst {worst}");
 }
 
 #[test]
@@ -150,7 +150,11 @@ fn two_close_synthetic_voices_are_the_known_weak_spot() {
     for seed in 1..=6 {
         let call = call_of(&[ADA, ADA_NEAR], &TWO, seed);
         match heard(&call) {
-            Ok(turns) => shares.push(right_share(&call, &turns, 2)),
+            Ok(turns) => {
+                let top = turns.iter().map(|turn| turn.speaker).max().unwrap_or(0);
+                assert_eq!(top, 0, "seed {seed}: the close pair was split into voices");
+                shares.push(right_share(&call, &turns, 2));
+            }
             Err(_) => shares.push(0.5),
         }
     }

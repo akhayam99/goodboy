@@ -415,10 +415,12 @@ calendar-week-1728-dock
 call-chip-after
 call-chip-call-only
 call-chip-countdown
+call-chip-ended
 call-chip-in-call
 call-chip-mic-only
 call-chip-model
 call-chip-notice
+call-chip-offered
 call-chip-paused
 call-chip-saved
 call-chip-soon

@@ -20,7 +20,7 @@ export const LimitContinueAction = ({ runId }: Props) => {
     return (
       <>
         <span className="text-meta text-muted-foreground">
-          {`Continues at ${at} if Goodboy stays open`}
+          {`Continues at ${at} while the app stays open`}
         </span>
         <Button size="sm" variant="ghost" onClick={() => cancelLimitContinue({ runId })}>
           Cancel

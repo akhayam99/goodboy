@@ -85,7 +85,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'away-banner',
     label: NAMES.bannerWhenAway,
-    help: 'When an agent needs you and Goodboy is in the background.',
+    help: 'When an agent needs you and the app is in the background.',
     page: GENERAL,
     band: 'Notifications',
   }),
@@ -141,7 +141,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'check-origin',
     label: 'Check origin',
-    help: 'How often base branches are fetched. Goodboy never pulls.',
+    help: 'How often base branches are fetched. Nothing is pulled.',
     page: DEVTOOLS,
     band: 'Git',
     formerNames: ['Fetch'],
@@ -334,7 +334,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   fieldRow({
     key: 'reply-voice',
     field: 'replyVoice',
-    help: 'How Goodboy sounds when it replies to a review.',
+    help: 'The tone of your replies to a review.',
     band: 'Replies',
   }),
   fieldRow({

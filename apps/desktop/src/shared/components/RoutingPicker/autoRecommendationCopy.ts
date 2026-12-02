@@ -7,5 +7,5 @@ type AutoRecommendationCopy = {
 
 export const AUTO_RECOMMENDATION_COPY = {
   label: 'Auto',
-  reason: 'Follows the workspace default provider. Goodboy picks the model this task needs.',
+  reason: 'Follows the workspace default provider. The model is chosen per task.',
 } satisfies AutoRecommendationCopy;

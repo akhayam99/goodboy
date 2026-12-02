@@ -71,7 +71,7 @@ export const BitbucketFormBody = ({
             id: 'bitbucket-workspace',
             label: 'Workspace slug',
             placeholder: 'your-team',
-            hint: 'The segment right after bitbucket.org in a repository url. Pasting a full url works too.',
+            hint: 'The segment after bitbucket.org in a repository url. A full url works too.',
             value: workspaceSlug,
             onValueChange: setWorkspaceSlug,
           },
@@ -88,7 +88,15 @@ export const BitbucketFormBody = ({
       isConfigComplete={normalizedSlug !== '' && trimmedEmail !== ''}
       note={{
         label: 'Bitbucket Cloud only',
-        body: "Data Center and Server aren't supported; an older app password works in the same field. The secret carries your own Bitbucket permissions, is stored encrypted in your operating system keychain, and is sent directly to Bitbucket over HTTPS; it never touches Goodboy's own servers.",
+        body: (
+          <>
+            <p>An older app password works too. Data Center and Server aren&apos;t supported.</p>
+            <p>
+              The secret is kept in your keychain and sent only to Bitbucket. It never touches
+              Goodboy&apos;s own servers.
+            </p>
+          </>
+        ),
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

@@ -1,8 +1,11 @@
 use std::sync::Arc;
 
-use super::diarize::{match_speakers, DiarizeError, Diarizer, MatchParams, Outcome, SpeakerTurn};
+use super::diarize::{
+    match_speakers, DiarizeError, Diarizer, Heard, MatchParams, Outcome, SpeakerTurn,
+};
 use super::engine::{TurnsFault, WhisperEngine};
 use super::speaker_store::SpeakerStore;
+use super::wire::WireTurn;
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
 
 pub(crate) trait SpeakersEvents: Send + Sync {
@@ -20,17 +23,24 @@ impl HelperDiarizer {
 }
 
 impl Diarizer for HelperDiarizer {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
-        match self.engine.speaker_turns() {
-            Ok(turns) if turns.is_empty() => Err(DiarizeError::TooShort),
-            Ok(turns) => Ok(turns
-                .into_iter()
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
+        let turns_of = |wire: Vec<WireTurn>| -> Vec<SpeakerTurn> {
+            wire.into_iter()
                 .map(|turn| SpeakerTurn {
                     start_ms: turn.start_ms,
                     end_ms: turn.end_ms,
                     speaker: turn.speaker,
                 })
-                .collect()),
+                .collect()
+        };
+        match self.engine.speaker_turns() {
+            Ok(heard) if heard.turns.is_empty() && heard.room.is_empty() => {
+                Err(DiarizeError::TooShort)
+            }
+            Ok(heard) => Ok(Heard {
+                turns: turns_of(heard.turns),
+                room: turns_of(heard.room),
+            }),
             Err(TurnsFault::Unavailable) => Err(DiarizeError::Unavailable),
             Err(TurnsFault::Failed(message)) => Err(DiarizeError::Failed(message)),
         }

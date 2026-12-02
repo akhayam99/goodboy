@@ -10,8 +10,10 @@ use goodboy_transcribe::diarize::session::Embedder;
 use support::cli::{
     exit_code_of, note_of, options_of, verdict_of, word_of, Measured, Options, Verdict,
 };
-use support::fixtures::{speaker_a_b, you_vs_call};
-use support::measure::{load, measure, save, Fixture, PASS_SHARE, PASS_SPAN_MS, SPAN_LENGTHS_MS};
+use support::fixtures::{speaker_a_b, you_alone, you_vs_call, you_vs_room};
+use support::measure::{
+    load, measure, measure_room, save, Fixture, PASS_SHARE, PASS_SPAN_MS, SPAN_LENGTHS_MS,
+};
 use support::pieces::from_folder;
 use support::standin::Cepstrum;
 
@@ -84,6 +86,17 @@ fn run(args: &[String]) -> Result<Verdict, String> {
             if span_ms == PASS_SPAN_MS {
                 gate.push(measured);
             }
+        }
+    }
+    if options.wavs.is_empty() && options.pieces.is_empty() {
+        for fixture in [you_vs_room(), you_alone()] {
+            let score = measure_room(&embedder, &fixture);
+            println!(
+                "{} mic: owner kept {:.3}, room found {:.3} info",
+                fixture.name,
+                score.owner_share(),
+                score.room_share()
+            );
         }
     }
     let verdict = verdict_of(options.is_stand_in, &gate);

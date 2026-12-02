@@ -516,7 +516,7 @@ primary button on the right, cancel and alternates as ghost or secondary.
 ## One way to ask
 
 Four rules keep the same intent in the same shape. `apps/desktop/src/shared/lib/interactionRules.ts`
-holds the constants, the guide chapter How Goodboy listens prints them, and
+holds the constants, the guide chapter How the app listens prints them, and
 `apps/desktop/src/__tests__/regressions/interaction-rules.test.ts` checks the code.
 
 - **One verb per intent, one button variant per verb.** **Done** finishes an

@@ -216,7 +216,7 @@ describe('TerminalPane after a restart', () => {
     render(<TerminalPane tab={tab} isActive />);
     await waitFor(() => expect(h.open).toHaveBeenCalled());
 
-    expect(screen.getAllByText('pnpm dev ended when Goodboy quit')).toHaveLength(1);
+    expect(screen.getAllByText('pnpm dev ended when the app quit')).toHaveLength(1);
     expect(h.write).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Run it again' }));
 
@@ -224,7 +224,7 @@ describe('TerminalPane after a restart', () => {
     const [id, data = ''] = h.write.mock.calls[0] ?? [];
     expect(id).toBe(TAB_ID);
     expect(atob(data)).toBe('pnpm dev\r');
-    expect(screen.queryByText('pnpm dev ended when Goodboy quit')).toBeNull();
+    expect(screen.queryByText('pnpm dev ended when the app quit')).toBeNull();
     expect(store.getState().endedWork?.terminals).toEqual({});
   });
 
@@ -238,7 +238,7 @@ describe('TerminalPane after a restart', () => {
     render(<TerminalPane tab={tab} isActive />);
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
 
-    expect(screen.queryByText('pnpm dev ended when Goodboy quit')).toBeNull();
+    expect(screen.queryByText('pnpm dev ended when the app quit')).toBeNull();
     expect(h.write).not.toHaveBeenCalled();
     expect(store.getState().endedWork?.terminals).toEqual({});
   });
@@ -253,6 +253,6 @@ describe('TerminalPane after a restart', () => {
     render(<TerminalPane tab={tab} isActive />);
     await waitFor(() => expect(h.open).toHaveBeenCalled());
 
-    expect(screen.queryByText('pnpm dev ended when Goodboy quit')).toBeNull();
+    expect(screen.queryByText('pnpm dev ended when the app quit')).toBeNull();
   });
 });

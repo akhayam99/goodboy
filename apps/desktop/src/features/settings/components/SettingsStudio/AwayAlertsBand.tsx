@@ -8,7 +8,7 @@ import { settingRowKey } from '../../settingRowKey';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const BANNER_HELP = 'When an agent needs you and Goodboy is in the background.';
+const BANNER_HELP = 'When an agent needs you and the app is in the background.';
 const BADGE_HELP = 'Sessions that need you, on the app icon.';
 const CALL_CHIP_LABEL = 'Show the call chip';
 

@@ -64,10 +64,62 @@ describe('reduceCallChip, the offer', () => {
     }
   });
 
+  it('leaves Join call for the offer when the call starts in the event app', () => {
+    for (const state of [
+      { kind: 'soon', call: SYNC } satisfies ChipState,
+      { kind: 'countdown', call: SYNC } satisfies ChipState,
+      { kind: 'check-link', call: SYNC } satisfies ChipState,
+      { kind: 'snoozed', call: SYNC, until: START } satisfies ChipState,
+    ]) {
+      const matched = run({ state, input: { kind: 'detected', call: SYNC, app: 'Chrome' } });
+      expect(matched).toEqual({
+        state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START },
+        effects: [],
+      });
+    }
+  });
+
+  it('goes straight to the offer when I joined from the chip and the call is then heard', () => {
+    const joined: ChipState = { kind: 'in-call', call: SYNC, joinedAt: START - MINUTE };
+
+    const matched = run({ state: joined, input: { kind: 'detected', call: SYNC, app: 'Chrome' } });
+
+    expect(matched).toEqual({
+      state: { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START },
+      effects: [],
+    });
+  });
+
+  it('does not offer again to a call whose offer I already answered', () => {
+    const answered: ChipState = {
+      kind: 'in-call',
+      call: SYNC,
+      joinedAt: START,
+      isOfferAnswered: true,
+    };
+
+    const heard = run({ state: answered, input: { kind: 'detected', call: SYNC, app: 'Chrome' } });
+
+    expect(heard.state).toBe(answered);
+  });
+
+  it('keeps the quiet view of another call when a joined call is heard', () => {
+    const joined: ChipState = { kind: 'in-call', call: SYNC, joinedAt: START - MINUTE };
+
+    const other = run({ state: joined, input: { kind: 'detected', call: HUDDLE, app: 'Slack' } });
+
+    expect(other.state).toBe(joined);
+  });
+
   it('demotes Not now to the quiet in-call view, with no quiet hold for a call with no event', () => {
     const declined = run({ state: OFFERED, input: { kind: 'not-now' } });
 
-    expect(declined.state).toEqual({ kind: 'in-call', call: HUDDLE, joinedAt: START });
+    expect(declined.state).toEqual({
+      kind: 'in-call',
+      call: HUDDLE,
+      joinedAt: START,
+      isOfferAnswered: true,
+    });
     expect(declined.effects).toEqual([{ kind: 'declined', call: HUDDLE, at: START }]);
   });
 
@@ -95,7 +147,7 @@ describe('reduceCallChip, the offer', () => {
   it('moves an accepted offer to the in-call view only for the call that was accepted', () => {
     const accepted = run({ state: OFFERED, input: { kind: 'accepted', callId: HUDDLE.id } });
     expect(accepted).toEqual({
-      state: { kind: 'in-call', call: HUDDLE, joinedAt: START },
+      state: { kind: 'in-call', call: HUDDLE, joinedAt: START, isOfferAnswered: true },
       effects: [],
     });
 
@@ -106,13 +158,13 @@ describe('reduceCallChip, the offer', () => {
   it('demotes an offer nobody answered to the quiet in-call view, with no silence and no decline', () => {
     const lapsed = run({ state: OFFERED, input: { kind: 'lapsed', callId: HUDDLE.id } });
     expect(lapsed).toEqual({
-      state: { kind: 'in-call', call: HUDDLE, joinedAt: START },
+      state: { kind: 'in-call', call: HUDDLE, joinedAt: START, isOfferAnswered: true },
       effects: [],
     });
 
     const matched: ChipState = { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: START };
     expect(run({ state: matched, input: { kind: 'lapsed', callId: SYNC.id } })).toEqual({
-      state: { kind: 'in-call', call: SYNC, joinedAt: START },
+      state: { kind: 'in-call', call: SYNC, joinedAt: START, isOfferAnswered: true },
       effects: [],
     });
   });

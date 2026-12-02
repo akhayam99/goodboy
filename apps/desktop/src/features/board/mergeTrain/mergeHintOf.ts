@@ -6,4 +6,4 @@ type Params = {
 };
 
 export const mergeHintOf = ({ method }: Params): string =>
-  `${MERGE_METHOD_LABEL[method]}, in this order. You merge: Goodboy never merges on its own.`;
+  `${MERGE_METHOD_LABEL[method]}, in this order. You merge. Nothing merges on its own.`;

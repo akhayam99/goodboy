@@ -20,7 +20,6 @@ vi.mock('../../../../../../../store', () => ({
 }));
 
 import { ResetCreditRow } from './index';
-
 const NOW = Date.parse('2026-09-26T14:00:00.000Z');
 const EXPIRES_AT = '2026-10-03T12:00:00.000Z';
 const EXPIRY_DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(
@@ -76,6 +75,7 @@ describe('ResetCreditRow', () => {
 
     await waitFor(() => expect(screen.getByText('Reset used')).toBeDefined());
     expect(state.consumeCodexResetCredit).toHaveBeenCalledTimes(1);
+    screen.getByText(/^Codex is at 0% for both windows\. Next weekly refill: \S.*\.$/);
   });
 
   it('stops hard when most of the week is left, with keep as the default', () => {

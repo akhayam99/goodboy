@@ -70,7 +70,7 @@ describe('ProviderConnect', () => {
     expect(state.connectProvider).toHaveBeenCalledWith('anthropic');
     expect(screen.queryByRole('button', { name: /details/i })).toBeNull();
     expect(screen.queryByText('live terminal')).toBeNull();
-    expect(screen.getByText(/credentials never pass through it/i)).toBeDefined();
+    expect(screen.getByText(/credentials never pass through the app/i)).toBeDefined();
   });
 
   it('names the install step and swaps the action for cancel', () => {

@@ -38,9 +38,9 @@ attaches it.
 ### After a crash the app could not show
 
 An uncaught window error or a panic leaves `~/.goodboy/last-crash.json`. The next
-launch shows one persistent toast with when and where (Goodboy closed unexpectedly
-last time, after a panic; Goodboy hit an error last time, when the window kept
-running). Report it opens the sheet as Report this crash or Report this error with
+launch shows one persistent toast with when and where ("The app closed unexpectedly
+last time, after a panic" or "The app hit an error last time, when the window kept
+running"). Report it opens the sheet as Report this crash or Report this error with
 the error and the last action names attached; Dismiss deletes the record.
 `LastCrashBridge` claims the record, so one window shows it.
 

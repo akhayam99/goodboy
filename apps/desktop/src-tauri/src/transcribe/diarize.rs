@@ -1,4 +1,4 @@
-use super::speaker_store::{Applied, CallLine, Piece, SpeakerStore};
+use super::speaker_store::{Applied, CallLine, Piece, RoomSpan, SpeakerStore};
 
 const SPLIT_MIN_MS: u64 = 1_500;
 const SPLIT_MIN_WORDS: usize = 4;
@@ -12,6 +12,12 @@ pub(crate) struct SpeakerTurn {
     pub speaker: u8,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub(crate) struct Heard {
+    pub turns: Vec<SpeakerTurn>,
+    pub room: Vec<SpeakerTurn>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum DiarizeError {
     Unavailable,
@@ -20,7 +26,7 @@ pub(crate) enum DiarizeError {
 }
 
 pub(crate) trait Diarizer: Send + Sync {
-    fn turns(&self, capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError>;
+    fn turns(&self, capture_id: &str) -> Result<Heard, DiarizeError>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -292,20 +298,34 @@ pub(crate) fn match_speakers(params: MatchParams) -> Outcome {
         Ok(None) => return Outcome::Dropped,
         Err(error) => return Outcome::StoreFailed(error.0),
     };
-    if lines.is_empty() {
-        return Outcome::Kept(DiarizeError::TooShort);
-    }
-    let turns = match diarizer.turns(capture_id) {
-        Ok(turns) => turns,
+    let Heard { turns, room } = match diarizer.turns(capture_id) {
+        Ok(heard) => heard,
         Err(error) => return Outcome::Kept(error),
     };
+    let turns = match lines.is_empty() {
+        true => Vec::new(),
+        false => turns,
+    };
+    if turns.is_empty() && room.is_empty() {
+        return Outcome::Kept(DiarizeError::TooShort);
+    }
     if is_shifted(&lines, &turns) {
         return Outcome::Kept(DiarizeError::Failed(
             "the voice timeline does not match the transcript".to_string(),
         ));
     }
-    let pieces = align(&lines, &turns);
-    match store.apply(capture_id, &pieces) {
+    let pieces = match turns.is_empty() {
+        true => Vec::new(),
+        false => align(&lines, &turns),
+    };
+    let spans: Vec<RoomSpan> = room
+        .iter()
+        .map(|turn| RoomSpan {
+            start_ms: turn.start_ms,
+            end_ms: turn.end_ms,
+        })
+        .collect();
+    match store.apply(capture_id, &pieces, &spans) {
         Ok(Applied::Done) => Outcome::Matched {
             speakers: speakers_in(&pieces),
         },

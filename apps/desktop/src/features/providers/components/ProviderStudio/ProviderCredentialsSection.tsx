@@ -133,7 +133,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
                 role="danger"
                 icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
                 title={`Remove "${c.label}"?`}
-                description="Deletes this API key from Goodboy. A key a workspace still uses is kept."
+                description="Removes this API key from this Mac. A key in use is kept."
                 confirmLabel={`Remove ${c.label}`}
                 isOpen={armedId === c.id}
                 onConfirm={() => onDelete(c.id)}

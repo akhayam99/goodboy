@@ -61,7 +61,7 @@ describe('checkStorageNudge', () => {
       expect.objectContaining({
         kind: 'storage-reclaimable',
         severity: 'info',
-        title: 'Goodboy can free 12 GB',
+        title: '12 GB can be freed',
         action: { kind: 'open-storage', filter: 'review' },
         coalesceKey: 'storage-reclaimable',
       }),

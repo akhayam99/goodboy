@@ -58,7 +58,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 #### What a tab runs
 
 - A tab whose shell runs a process shows it next to its title, such as `pnpm test` or `vite --port 4310`. The question when you close that tab names the same process.
-- When Goodboy quits with a process running in a terminal, the tab comes back with a strip above it, "pnpm dev ended when Goodboy quit". A crash or an update that ends Goodboy does the same.
+- When Goodboy quits with a process running in a terminal, the tab comes back with a strip above it, "pnpm dev ended when the app quit". A crash or an update that ends Goodboy does the same.
 - **Run it again** on the strip types the command and presses Enter. **Dismiss** closes it. The strip shows on the first launch after the quit only.
 - **Restart** on a tab that exited by itself runs the command typed in it again. A tab that failed to open, or whose last command was `exit`, restarts empty.
 

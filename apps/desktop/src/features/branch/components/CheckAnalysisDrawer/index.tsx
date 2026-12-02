@@ -174,7 +174,7 @@ export const CheckAnalysisDrawer = ({ sessionId, mountId, checkUrl, onClose }: P
           <DrawerSection label="What it was given" isCollapsible>
             {given === null ? (
               <p className="text-body text-muted-foreground">
-                Goodboy didn&apos;t keep what this run was given.
+                What this run was given wasn&apos;t kept.
               </p>
             ) : (
               <GivenFacts text={given} />

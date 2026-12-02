@@ -135,6 +135,7 @@ describe('runTranscribeAction', () => {
       kind: 'in-call',
       call: huddle,
       joinedAt: 1_000,
+      isOfferAnswered: true,
     });
     expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual(['meeting-1']);
     expect(mocks.start).toHaveBeenCalledWith({ meetingKey: 'meeting-1', hasConsent: false });

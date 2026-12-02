@@ -28,7 +28,7 @@ const forceLineOf = ({ branches }: LineParams): string => {
 const plainLineOf = ({ branches }: LineParams): string => {
   const count = branches.length;
   const what = count === 1 ? 'Push 1 branch' : `Push ${count} branches`;
-  return `${what}? ${branches.join(', ')}. Goodboy pushes, agents never do.`;
+  return `${what}? ${branches.join(', ')}. Agents never push.`;
 };
 
 export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {

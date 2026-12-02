@@ -200,10 +200,10 @@ describe('pull request, a write in flight', () => {
   it('blocks every write with the claim, and leaves the doors open', () => {
     const matrix = matrixOf({
       definitions,
-      facts: facts({ review: 'approved', writeInFlight: 'Goodboy is already merging #318' }),
+      facts: facts({ review: 'approved', writeInFlight: 'Already merging #318' }),
     });
-    expect(matrix).toContain('pullRequest.merge secondary (Goodboy is already merging #318.)');
-    expect(matrix).toContain('pullRequest.convertToDraft menu (Goodboy is already merging #318.)');
+    expect(matrix).toContain('pullRequest.merge secondary (Already merging #318.)');
+    expect(matrix).toContain('pullRequest.convertToDraft menu (Already merging #318.)');
     expect(matrix).toContain('pullRequest.openOnGithub secondary');
   });
 });

@@ -78,6 +78,28 @@ describe('the pen in the top bar', () => {
     expect(trigger).toContain("'shrink-0 gap-1 px-2'");
   });
 
+  it.each(BAR_WIDTHS)(
+    'keeps the dot and the time at %i px beside three transcript buttons, since the right column never shrinks',
+    () => {
+      const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
+      const controls = sourceOf({
+        path: 'app/components/AppTopBar/TranscribeControls/index.tsx',
+      });
+      const segment = sourceOf({
+        path: 'app/components/AppTopBar/NowChip/NowTranscribingSegment.tsx',
+      });
+      const right = bar.slice(bar.indexOf('col-start-3'));
+
+      expect(bar).toContain('grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]');
+      expect(right.indexOf('<TranscribeControls />')).toBeGreaterThan(-1);
+      expect(right.indexOf('<NowChip')).toBeGreaterThan(right.indexOf('<TranscribeControls />'));
+      expect(controls).toContain("'shrink-0 px-2 font-normal'");
+      expect(segment).toContain('<StatusDot');
+      expect(segment).toContain('{clock}');
+      expect(segment).not.toMatch(/hidden[^\n]*\{clock\}/);
+    },
+  );
+
   it('puts the call in the right zone as a state of the now chip, never a second pill beside the pen', () => {
     const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
     const right = bar.slice(bar.indexOf('col-start-3'));

@@ -113,7 +113,7 @@ describe('a provider that cannot be checked', () => {
     expect(screen.getByRole('region', { name: 'Usage for cursor' })).toBeDefined();
     expect(screen.getByRole('region', { name: 'Models in the picker' })).toBeDefined();
     expect(screen.getByText("Can't reach Cursor right now")).toBeDefined();
-    expect(screen.getByText('Showing what Goodboy last knew, from 2m ago.')).toBeDefined();
+    expect(screen.getByText('Showing the last known state, from 2m ago.')).toBeDefined();
   });
 
   it('keeps Usage visible even when nothing was ever confirmed', () => {

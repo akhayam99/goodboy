@@ -62,7 +62,7 @@ const AREAS = [
       'Monthly cap and budget alert',
     ],
   ],
-  ['storage', 'Storage', ['Worktree folders', 'Branches', 'Goodboy can free N GB']],
+  ['storage', 'Storage', ['Worktree folders', 'Branches', 'N GB can be freed']],
   [
     'security',
     'Security, backup and updates',

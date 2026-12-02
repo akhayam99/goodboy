@@ -89,7 +89,7 @@ export const ProfileAccessPopover = () => {
         </tbody>
       </table>
       <span className="text-meta text-muted-foreground">
-        Never included in anything Goodboy posts to GitHub, Linear or Slack.
+        Never included in anything posted to GitHub, Linear or Slack.
       </span>
     </AnchoredPopover>
   );

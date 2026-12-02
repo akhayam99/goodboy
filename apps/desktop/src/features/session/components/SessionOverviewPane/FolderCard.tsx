@@ -86,7 +86,7 @@ export const FolderCard = ({ sessionId }: Props) => {
               <dd className="text-foreground">In the folder itself, one session at a time</dd>
               <dt className="text-muted-foreground">Before each reply</dt>
               <dd className="text-foreground">
-                Goodboy saves the files it may change, so any turn can be restored
+                Files that may change are saved first, so any turn can be restored
               </dd>
               <dt className="text-muted-foreground">Changes so far</dt>
               <dd className="flex min-w-0 flex-wrap items-center gap-2 text-foreground">
