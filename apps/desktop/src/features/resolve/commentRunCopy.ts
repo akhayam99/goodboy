@@ -89,7 +89,7 @@ export const COMMENT_RUN_COPY = {
   stoppedBody: 'The comment is open again. The run keeps its plan and its transcript.',
   resolvedByRun: ({ title }: TitleParams): string => `Resolved by the run ${title}`,
   notPushed: "The run's commits aren't on origin yet, so nothing was posted. Push them first.",
-  statusUnread: "Goodboy couldn't read the branch, so nothing was posted. Try again.",
+  statusUnread: "The branch status didn't load, so nothing was posted. Try again.",
   changedTitle: 'The comment changed after the run started.',
   changedBody: 'The run still works from the text it started with.',
   sendChange: 'Send the new text to the run',

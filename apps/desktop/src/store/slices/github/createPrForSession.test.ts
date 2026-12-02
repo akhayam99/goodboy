@@ -862,7 +862,7 @@ describe('createPrForSession, a create whose outcome was uncertain', () => {
     expect(state.emitNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'warning',
-        title: "Opened #7, but Goodboy couldn't save the link",
+        title: "Opened #7, but the link wasn't saved",
       }),
     );
     expect(state.refreshSessionPr).toHaveBeenCalledWith(SESSION_ID, {

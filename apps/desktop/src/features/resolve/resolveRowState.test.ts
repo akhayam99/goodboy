@@ -8,7 +8,7 @@ const base = {
   isLeftOpen: false,
   pushedSha: null,
   pushError: null,
-  runFailure: "Goodboy didn't record why",
+  runFailure: 'No reason was recorded',
 } as const;
 
 const EXPECTED: Record<ResolveStage, ResolveUiState> = {

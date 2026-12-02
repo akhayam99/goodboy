@@ -154,7 +154,7 @@ export const BranchChecks = ({ sessionId, mountId = null, remoteHost = 'github' 
           size="page"
           icon={CONCEPT_ICONS.checks}
           title={`No ${label} ${HOST_NOUN[view.host]} here yet`}
-          description={`Goodboy doesn't read ${label} ${HOST_NOUN[view.host]} yet.`}
+          description={`Open the branch on ${label} to read its ${HOST_NOUN[view.host]}.`}
           action={
             url === null ? undefined : (
               <Button

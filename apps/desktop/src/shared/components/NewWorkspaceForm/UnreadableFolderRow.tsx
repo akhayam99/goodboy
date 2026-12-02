@@ -63,7 +63,7 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
         return (
           <FolderNotice
             tone="danger"
-            title={`Goodboy can't read ${shown}.`}
+            title={`Allow access to ${shown}.`}
             body={`Access to ${protectedPlace({ shown })} was turned down in macOS.`}
             actions={
               <>
@@ -95,7 +95,7 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
         return (
           <FolderNotice
             tone="danger"
-            title={`Goodboy can't find ${shown}.`}
+            title={`${shown} isn't there.`}
             body="It may have moved or been deleted."
             actions={
               <>

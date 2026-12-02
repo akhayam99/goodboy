@@ -229,7 +229,7 @@ describe('runAfterMergeCleanup', () => {
 
     expect(await run(context)).toEqual({
       kind: 'ask',
-      keptBecause: `Kept ${BRANCH}: Goodboy didn't create it.`,
+      keptBecause: `Kept ${BRANCH}: it was made outside Goodboy.`,
     });
   });
 

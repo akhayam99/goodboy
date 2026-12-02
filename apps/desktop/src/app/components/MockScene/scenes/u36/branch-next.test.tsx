@@ -143,7 +143,7 @@ describe('the u36 branch next step scenes', () => {
     const store = await importStore();
     const runAfterMergeCleanup = vi.fn<StoreState['runAfterMergeCleanup']>(async () => ({
       kind: 'ask',
-      keptBecause: "Kept hl/fix-duplicate-credit: Goodboy didn't create it.",
+      keptBecause: 'Kept hl/fix-duplicate-credit: it was made outside Goodboy.',
     }));
     const bulkArchiveTask = vi.fn(async () => ({ succeeded: [SESSION.id], failed: [] }));
     mount({ id: 'u36-p16-merged-remove' });
@@ -154,7 +154,7 @@ describe('the u36 branch next step scenes', () => {
     const panel = confirmPanel({ title: await screen.findByText('Remove the worktree?') });
     fireEvent.click(within(panel).getByRole('button', { name: 'Remove worktree' }));
 
-    await screen.findByText(/Goodboy didn't create it/);
+    await screen.findByText(/it was made outside Goodboy/);
     expect(headerStep()?.textContent).toBe('Remove worktree');
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Archive session/ }));

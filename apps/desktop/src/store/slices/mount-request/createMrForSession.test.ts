@@ -200,7 +200,7 @@ describe('createMrForSession, a create whose outcome was uncertain', () => {
       url: 'https://gitlab.com/acme/notify-relay/-/merge_requests/12',
     });
     await vi.waitFor(() => {
-      expect(warnings()).toEqual(["Opened !12, but Goodboy couldn't save the link"]);
+      expect(warnings()).toEqual(["Opened !12, but the link wasn't saved"]);
     });
     expect(invokes({ command: 'gitlab_create_mr' })).toHaveLength(1);
   });

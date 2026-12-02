@@ -515,7 +515,7 @@ describe('merge in order across sessions', () => {
     [
       'unreadable-checks',
       { checks: { read: 'failed' as const, error: 'HTTP 502', runs: [] } },
-      "#76 has checks Goodboy can't read",
+      '#76 has checks that need read access',
     ],
     [
       'failing',

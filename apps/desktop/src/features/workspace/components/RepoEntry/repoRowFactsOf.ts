@@ -139,7 +139,7 @@ const reportFacts = ({ report }: ReportParams): RepoRowFacts => {
     case 'missing':
       return quiet({
         word: 'Folder missing',
-        tooltip: "Goodboy can't reach this folder.",
+        tooltip: 'Relink this folder in workspace settings.',
         tone: 'danger',
       });
     default: {

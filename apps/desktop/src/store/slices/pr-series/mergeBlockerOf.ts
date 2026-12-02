@@ -43,7 +43,7 @@ export const mergeBlockerOf = ({ view }: Params): MergeBlocker | null => {
     return { kind: 'review-required', text: 'still needs an approving review' };
   }
   if (view.checks.read === 'failed' || view.checks.read === 'denied') {
-    return { kind: 'unreadable-checks', text: "has checks Goodboy can't read" };
+    return { kind: 'unreadable-checks', text: 'has checks that need read access' };
   }
   if (view.checks.runs.some((run) => FAILED.has(run.conclusion))) {
     return { kind: 'failing', text: 'has failing checks' };

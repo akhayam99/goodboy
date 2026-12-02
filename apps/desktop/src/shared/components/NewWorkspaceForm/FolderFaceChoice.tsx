@@ -44,7 +44,7 @@ export const FolderFaceChoice = ({ folder, draft, isBusy }: Props) => {
       ) : folder.isSignalsUnreadable ? (
         <p role="status" className="flex items-center gap-2">
           <CircleAlert size={ICON_SIZE.row} aria-hidden className={tintClasses('warning').icon} />
-          <span className="min-w-0">Goodboy couldn't look inside {folder.name}.</span>
+          <span className="min-w-0">The contents of {folder.name} didn't load.</span>
         </p>
       ) : null}
       <ChoiceCards

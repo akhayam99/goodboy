@@ -96,7 +96,7 @@ const INSTALL_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
       },
       {
         title: 'Then connect it outside Goodboy',
-        body: "Antigravity ships no auth subcommand, so Goodboy can't sign you in. Sign in from the Antigravity app, or set a Gemini API key as a credential.",
+        body: 'Antigravity has no sign-in command. Sign in from the Antigravity app, or set a Gemini API key as a credential.',
       },
     ],
     docsUrl: GEMINI_DOCS,
@@ -214,7 +214,7 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
         body: 'It opens your browser, or prints a device code on a remote shell.',
       },
       {
-        title: "Goodboy can't check the sign-in",
+        title: "The sign-in isn't checked",
         body: 'Copilot has no status command, so Goodboy shows it as connected.',
       },
       {

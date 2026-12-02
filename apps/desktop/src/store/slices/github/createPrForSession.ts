@@ -322,7 +322,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
       void get().emitNotification({
         kind: 'error',
         severity: 'warning',
-        title: `Opened #${number}, but Goodboy couldn't save the link`,
+        title: `Opened #${number}, but the link wasn't saved`,
         body: `Refresh to pick it up. ${formatError(unrecorded.error)}`,
         sessionId,
         workspaceId: workspace.id,

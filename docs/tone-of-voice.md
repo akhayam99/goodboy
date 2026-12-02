@@ -119,6 +119,10 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   not" or "cannot" in a string the reader sees. `contractions-copy.test.ts`
   scans the rendered copy for could not, cannot, do not, does not, is not, are
   not, will not and have not, and its baseline only falls.
+- **Say what happens next, not what Goodboy can't do.** A failure or a limit
+  names the way forward or the owner's action: "Allow checks access for
+  payments-api", "Relink this folder in workspace settings". Never "Goodboy
+  can't read" or "Goodboy didn't". A text the agent reads is the one exception.
 - **One sentence says what Goodboy is.** "Goodboy runs coding agents side by
   side on your own repositories, one session for each goal." opens the README,
   the website hero lead and the Agents step, and `one-sentence.test.ts` keeps

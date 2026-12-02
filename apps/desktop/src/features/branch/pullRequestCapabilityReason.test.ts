@@ -22,10 +22,10 @@ describe('capabilityReasonOf', () => {
 
   it('names the noun and the host for a write that is not built', () => {
     expect(capabilityReasonOf({ kind: 'local', capability: 'canEditTitle' })).toMatch(
-      /^Goodboy can't edit the title of a .+ yet$/,
+      /^To edit the title of a .+, open it on .+$/,
     );
     expect(capabilityReasonOf({ kind: 'local', capability: 'canRequestReviewers' })).toMatch(
-      /^Goodboy can't request reviewers for a .+ yet$/,
+      /^To request reviewers for a .+, open it on .+$/,
     );
   });
 
