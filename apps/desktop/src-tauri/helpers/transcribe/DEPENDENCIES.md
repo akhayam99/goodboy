@@ -36,7 +36,7 @@ measured: the weights are not in the repository and CI does not download them.
 
 ## Spike C: synthetic voices
 
-`tests/synthetic_voices.rs` builds calls of 2 and 3 generated voices. A voice is a harmonic source with its own pitch
+`tests/synthetic_voices.rs` (its voices and stand-in embedder live in `tests/support/`) builds calls of 2 and 3 generated voices. A voice is a harmonic source with its own pitch
 and vocal tract scale, five vowel shapes that change every 120 to 300 ms, a 5 Hz pitch wobble, syllable swell and noise.
 Each call has 14 or 18 utterances of 2.5 to 9 seconds with 0.4 to 1.6 second pauses. The stand-in embedder is the mean
 of the first 12 cepstral coefficients of `fbank.rs`, minus the mean of a 12 voice population. It goes through `Session`
@@ -54,6 +54,82 @@ voices. So the numbers show that the features, the session, the clustering and t
 the stand-in breaks (close voices). They say nothing about the accuracy of the real model on real calls, and the
 clustering threshold of 0.6 was not tuned on them. The five recorded mixed calls of the original plan are still needed
 for that, and the real model must be run on them before `isPublished` is set.
+
+## Speaker measure (unit 9a)
+
+One question: can the speaker model tell two voices apart on spans of 1 to 3 seconds? The answer decides whether the
+Room label (unit 9b) is built.
+
+**Pass number, written before any run: 90 percent of 2 second spans labelled to the right voice**, on two fixtures and
+on one real two voice run. If the real model is under it, 9b is not built and the plan says so. The number is the
+pass constant in `tests/support/measure.rs`, and a test fails if it moves.
+
+How it is measured. Each labelled utterance is cut into back to back spans of 1, 2 and 3 seconds (a remainder shorter
+than the span is dropped, a span never crosses two utterances). Every span goes through `Session` and `cluster.rs`
+unchanged, so the production embedder path and clustering rules are what is scored. A span is right when the turn that
+holds its middle belongs to the cluster that best matches its true voice. No diarization code changed.
+
+Two fixtures, 18 utterances each, 2.5 to 9 seconds, about two minutes a call:
+
+| Fixture       | Voices                         | Reads as                              |
+| ------------- | ------------------------------ | ------------------------------------- |
+| `you_vs_call` | You (105 Hz) and Call (210 Hz) | the owner against a guest on the call |
+| `speaker_a_b` | Speaker A (120 Hz), B (195 Hz) | two guests on the call, a closer pair |
+
+Both are generated in code (`tests/support/fixtures.rs`, the harmonic voices of Spike C), seeded, with mock voices
+only. They are not macOS `say` recordings and no file was downloaded. Nothing binary is committed:
+`cargo run --features speaker --example measure_speakers -- --stand-in --write <folder>` writes them as 16 kHz mono WAV
+with a labels JSON, for listening or for another tool.
+
+Floors pinned by `tests/speaker_measure.rs`, on the stand-in embedder of Spike C (the real weights are not in the
+repository and CI does not download them):
+
+| Fixture       | 1 s spans | 2 s spans | 3 s spans | Floor at 2 s |
+| ------------- | --------- | --------- | --------- | ------------ |
+| `you_vs_call` | 0.475     | 1.000     | 1.000     | 0.95         |
+| `speaker_a_b` | 0.239     | 0.732     | 0.652     | 0.65         |
+
+The floors guard the measure and the stand-in. They are not the pass number. The stand-in reaches 90 percent only on the
+wide pair, and under 1 second of speech per span it is no better than chance. Real model result: not measured yet.
+
+### Run sheet
+
+The agent step needs no human and no model weights:
+
+```
+cargo test --locked --test speaker_measure
+cargo run --locked --features speaker --example measure_speakers -- --stand-in
+```
+
+With the real model, `--model` takes the file named in `speaker-model-manifest.json` (`voxceleb_resnet34.onnx`, checked against its hash):
+
+```
+cargo run --release --features speaker --example measure_speakers -- --model <voxceleb_resnet34.onnx>
+```
+
+It prints the pass number, one line per fixture and span length, then `PASS` or `FAIL`, and exits 0, 1 or 2 (a bad
+argument or a file it cannot read). Only the 2 second line counts.
+
+Fixtures from two macOS `say` voices. Make 12 or more pieces of 5 seconds or more, named `NN_<speaker>.wav`, in a
+folder of their own. The part after the first underscore is the speaker, and pieces join in name order with 0.6 second
+gaps:
+
+```
+mkdir pieces
+say -v Samantha --file-format=WAVE --data-format=LEI16@16000 -o pieces/01_you.wav "Harborline is on track for Thursday, and the ledger-core migration finished without a single error last night."
+say -v Daniel --file-format=WAVE --data-format=LEI16@16000 -o pieces/02_call.wav "Good to hear. Northwind asked whether the notify-relay retries are capped, so I will check the config today."
+cargo run --release --features speaker --example measure_speakers -- --model <voxceleb_resnet34.onnx> --pieces pieces
+```
+
+Real voices, 3 minutes, one other person speaking short phrases. Record the call or the room as one file, convert it
+with `afconvert -f WAVE -d LEI16@16000 -c 1 call.m4a call.wav`, listen through once and write the labels file:
+
+```
+{"speakers":["You","Call"],"said":[{"start_ms":1200,"end_ms":6400,"who":0},{"start_ms":7100,"end_ms":11800,"who":1}]}
+```
+
+`who` is the index in `speakers`. Run it with `--wav call.wav --labels call.json`. A label outside the audio, an
+unknown speaker or a file that is not mono 16 kHz 16 bit is refused. Never commit a real person's recording.
 
 ## Features
 
