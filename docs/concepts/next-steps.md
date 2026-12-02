@@ -233,8 +233,10 @@ diverged from origin` with `Review history` instead of a push when origin
   warning says so. The card still returns to **Open pull request** and never to
   **Retry**, so a stop never costs a new Scribe run. After the first click the **Stop** reads busy until the
   stop settles. A Stop that lands before the process started is sent again until it
-  is heard, and one that lands after the process ended does nothing. When another
-  window runs the create, **Stop** here says so on the failure line. A stop starts
+  is heard, and one that lands after the process ended does nothing. **Stop**
+  shows only where this window holds something to stop, so it is absent while
+  the card edits an existing pull request and in a window that does not run the
+  create. A stop before the remote has the branch raises no warning. A stop starts
   no other action, and it is not a failure, so no failure line shows. A failed stop
   says "Couldn't stop" and why. On Windows the Stop cannot end the process: the
   push or the create finishes as usual.

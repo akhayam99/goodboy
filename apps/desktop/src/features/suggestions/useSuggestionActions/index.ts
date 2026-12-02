@@ -431,8 +431,6 @@ export const useSuggestionActions = ({
         requestScribe,
         openScribePullRequest,
         stopScribe,
-        isScribeCreating: ({ key }) =>
-          useAppStore.getState().scribeWork[key]?.status === 'creating',
       });
     }
     if (suggestion.kind === 'merge-series') {

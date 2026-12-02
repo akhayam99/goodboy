@@ -197,6 +197,7 @@ vi.mock('../../session/sessionArchive', () => ({ archiveSessions: spies.archiveS
 
 import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';
 import { HISTORY_FOCUS_BASE_EVENT, diffEventName } from '../../actions/kinds/diff';
+import { beginCancellable } from '../../../shared/lib/processCancel/beginCancellable';
 import { everySuggestionKind } from './testing/everySuggestionKind';
 import { useSuggestionActions } from './index';
 
@@ -988,11 +989,21 @@ describe('useSuggestionActions', () => {
     });
 
     it('has no button but a Stop once the pull request is being opened', () => {
+      const running = beginCancellable({ key: `pr:${WEB_MOUNT_ID}` });
+
       const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'creating' }) });
 
       expect(actions.primary).toBeNull();
       expect(actions.stop?.label).toBe('Stop');
       expect(actions.stop?.ariaLabel).toBe('Stop opening the pull request');
+      running.end();
+    });
+
+    it('has no Stop while this window holds nothing to stop, as when a live pull request is edited', () => {
+      const actions = actionsFor({ suggestion: openPrSuggestion({ scribe: 'creating' }) });
+
+      expect(actions.primary).toBeNull();
+      expect(actions.stop).toBeUndefined();
     });
   });
 

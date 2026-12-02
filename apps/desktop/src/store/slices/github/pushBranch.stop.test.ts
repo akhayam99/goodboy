@@ -199,6 +199,19 @@ describe('Stop on the Push card', () => {
     expect(store.getState().refreshSessionPr).toHaveBeenCalledTimes(1);
   });
 
+  it('raises no warning when the branch never reached the remote, so the stop ended a push that started nothing', async () => {
+    const run = actions().primary?.run();
+    await untilPushStarted();
+
+    await actions().stop?.run();
+    pushCall.reject({ kind: 'cancelled', message: 'Stopped before it finished.' });
+
+    await expect(run).resolves.toBeUndefined();
+    expect(callsOf({ command: 'worktree_sync_branch_ref' })).toHaveLength(1);
+    expect(store.getState().reportError).not.toHaveBeenCalled();
+    expect(store.getState().refreshSessionPr).toHaveBeenCalledTimes(1);
+  });
+
   it('shows why the stop failed when Rust cannot take it, and the push keeps its own result', async () => {
     stubStoryInvoke({
       git_push: (args: unknown) => {

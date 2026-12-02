@@ -60,7 +60,9 @@ killed push leaves the remote as it was or fully pushed. The tracking ref in the
 worktree can lag that, so after a stopped push the webview fetches the branch ref
 once (`worktree_sync_branch_ref`, waited for 10 seconds at most), then reads the
 worktree status and the pull request again (`pushSessionBranch`,
-`syncBranchRefAfterStop`). After a stopped create it reads the pull request again
+`syncBranchRefAfterStop`). A branch the remote does not have yet (`couldn't find
+remote ref`) is `Unchanged`, never `Failed`, so a stop before the server took
+anything raises no warning. After a stopped create it reads the pull request again
 (`openScribePullRequest`). One key covers both steps of the
 create. A Stop between the push and `gh pr create` stops the next step before it
 starts (`cancelIdOf` throws `CancelledError`). A create that force pushes
