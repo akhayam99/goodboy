@@ -967,6 +967,27 @@ describe('useCallEnd when the presence watcher or the rejoin bound say otherwise
     expect(stops()).toEqual([{ meetingKey: KEY }]);
   });
 
+  it('drops a stop when a line reached Rust while the recorder was read, and moves the cut', async () => {
+    const heard = { ...SNAPSHOT, segmentCount: 3 };
+    const { result } = mount({ ...START, endAt: NOW + 5 * HOUR, snapshot: heard });
+    await tick(21 * MINUTE + 45_000);
+    RUST.current = { ...heard, revision: 9, segmentCount: 4 };
+
+    await tick(15_000);
+    const readAt = Date.now();
+    expect(stops()).toEqual([]);
+    expect(result.current).toEqual({
+      reason: 'no-line',
+      warnAt: readAt + 20 * MINUTE,
+      stopAt: readAt + 22 * MINUTE,
+    });
+
+    await tick(21 * MINUTE + 45_000);
+    expect(stops()).toEqual([]);
+    await tick(15_000);
+    expect(stops()).toEqual([{ meetingKey: KEY }]);
+  });
+
   it('drops the end of a leave when the transcript was already resumed in Rust', async () => {
     const endAt = NOW + 5 * HOUR;
     const { rerender } = mount({ ...START, endAt });

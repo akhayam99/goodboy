@@ -59,7 +59,7 @@ Four clocks run, and the first to run out wins. Each shows a line on the chip wi
 - **Nothing is written for 20 minutes.** The line says it, and the transcript stops two minutes later. Music with words can keep it going, so the event end, plus an hour, stays the limit.
 
 - **A call with no event** stops four hours after it started, with two minutes of warning.
-- **You leave the call.** The next section tells it.
+- **You leave the call.** Today this ends nothing, as the next section tells.
 
 A window reload drops an event deadline that has already passed, so a reload never stops a call at once.
 
@@ -67,7 +67,9 @@ A window reload drops an event deadline that has already passed, so a reload nev
 
 ### When you leave the call
 
-When Goodboy knows the app of your call, it pauses the transcript 15 seconds after you leave. The chip says **You left the call. I paused, and I'm stopping in 2:00.** If you come back inside the two minutes, it resumes by itself and says so. If you do not, it stops and saves the text, as **Stop transcript** does. **Keep going** resumes now and ignores the leave for ten minutes.
+Today leaving a call does not pause or stop the transcript, in any app. Use **Pause transcript** or **Stop transcript** on the chip. The time limits above still end a call.
+
+Goodboy follows a leave only for an app it measures, and no app is measured yet. For such an app it pauses the transcript 15 seconds after you leave. The chip says **You left the call. I paused, and I'm stopping in 2:00.** If you come back inside the two minutes, it resumes by itself and says so. If you do not, it stops and saves the text, as **Stop transcript** does. **Keep going** resumes now and ignores the leave for ten minutes.
 
 After the two minutes a call that starts is a new call. It gets its own offer and its own notice, and the old text never grows with it.
 
@@ -76,8 +78,6 @@ A transcript you paused yourself is never resumed by a rejoin. If another call a
 After your Mac wakes from sleep with the app gone, a live transcript is paused first and gets the two minutes, with **Keep going** on screen. Goodboy ends a paused one at once only when two reads five seconds apart both say you are gone. A transcript you paused yourself, and an app that only pauses, are never ended this way.
 
 Turning the call detection off, or a model state that flickers, never reads as leaving the call.
-
-Today no app is measured, so Goodboy offers to transcribe a call it hears and never pauses or stops it by leaving. The time limits above still stop a call.
 
 A second part of the same meeting, started after a stop, continues the times of the first part, so the lines never overlap. Time spent paused counts too: after a rejoin, the lines carry the minutes you were away.
 
@@ -115,12 +115,12 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The leave guards: `leaveOf` answers `none` while the presence watcher is off (`isWatching`) and rejoins only before `rejoinUntil`.
 - Another app: it counts as started after the leave from the own `goneAtMs` or, when the service forgot the family, from `leftAt`.
 - The wake: `isWakeEndOf` is the two reads after a wake and ends only a `left` pause of an app that can end. Only the main window holds the leave and the wake.
-- The late stop: before any automatic stop, `isAutoStopDueOf` reads the recorder again and drops the stop when Keep going already landed in Rust. `leaveLineOf` and `leaveChipCopy` word the chip. The saved view says `endedLine` when `isAuto` stopped a `left` pause.
+- The late stop: before any automatic stop, `isAutoStopDueOf` reads the recorder again and drops the stop when Keep going already landed in Rust. `useCallEnd` moves the line clock when the fresh `segmentCount` grew. It then recomputes the deadline with `callEndOfClock` from the fresh snapshot, so a line that landed during the read cancels the stop. `leaveLineOf` and `leaveChipCopy` word the chip. The saved view says `endedLine` when `isAuto` stopped a `left` pause.
 - Declined: `callsOf` sets `isDeclined` when the guest who is you declined, and `nextCallStartOf` skips it.
 - The hold: `isCallHeldOf` says a presence family the measured table allows still holds the call, and the event deadline then moves to the cap, 60 minutes after the end. The table is empty, so it is always false.
 - The line clock: `useCallEnd` reads `segmentCount` from the recorder snapshot, which counts the store. `lineClockOf` restarts the clock on a new line, on Resume transcript and after a gap of five minutes between two checks.
 - The stop: `useCallEnd` runs one 15 second check for as long as a meeting records, reads the latest deadline from a ref, stops through `meeting_recorder_stop` and writes no line. The check never restarts when a line lands. The line clock is cleared when the transcript ends, so a restart on the same meeting begins a new watch. A window reload restarts the clock, so a deadline already passed is dropped and the end never comes earlier. The event deadlines come from the meeting row. `autoStopLineOf` words the chip line from the reason.
-- The ad hoc call: `readMeetingFacts` says `isAdHoc` when the meeting row has no calendar source, so a reload keeps the rule. `useCallEnd` then takes the next calendar call from the start of the transcript, not from its four hour end.
+- The ad hoc call: `readMeetingFacts` says `isAdHoc` through `isAdHocMeetingOf`: the row has no calendar source and its event id starts with `AD_HOC_UID_PREFIX`. A reload keeps the rule, and a meeting whose calendar was disconnected keeps the calendar rules. `useCallEnd` then takes the next calendar call from the start of the transcript, not from its four hour end.
 - Pause me: `Recorder::set_mic` flips `isMicPaused` in the snapshot and `MicGate`, which `gated` in `capture.rs` reads at the sink. A closed gate zero fills `mic` buffers and never drops a sample, so line times stay right. `recorder/tests.rs` mutes 30 seconds and checks a later `mic` line against a `system` line. `set_mic` never takes the recorder gate. A stop, a failure and a quit reset the machine only. `MicGate` stays closed until the next capture starts, so a late buffer stays zero filled. The buttons are the ops `pause-me` and `resume-me` of `calendar_chip_act`, and `meeting_recorder_set_mic` with `useMeetingRecorder.setMic` is the same call for a window.
 - Pause me on the chip: `transcribeViewOf` writes `micLine` from `MIC_CHIP_COPY` in every phase but `writing` and `failed`, with its own line for `mic-only` and for `paused`. The phase never changes for a closed gate. `CallChipTranscribing` keeps Resume me in the same phases.
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.

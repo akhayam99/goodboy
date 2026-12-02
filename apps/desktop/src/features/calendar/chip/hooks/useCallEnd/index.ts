@@ -4,8 +4,10 @@ import { startPoll } from '../../../../../shared/lib/usePoll/startPoll';
 import { meetingRecorderCommands } from '../../../../meeting-recorder/meetingRecorderCommands';
 import { callChipCommands } from '../../callChipCommands';
 import type { TranscribeAction } from '../../callChipTranscribeTypes';
-import { callEndOf, type CallEnd } from '../../callEndOf';
+import type { ChipCall } from '../../callChipTypes';
+import type { CallEnd } from '../../callEndOf';
 import { CALL_END_LIMITS } from '../../callEndLimits';
+import { callEndOfClock } from '../../callEndOfClock';
 import { isMainWindow } from '../../../../workspace/window';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import { useCallPresenceStore } from '../../callPresenceStore';
@@ -15,7 +17,6 @@ import { isTrackedGoneOf } from '../../isTrackedGoneOf';
 import { isWakeEndOf } from '../../isWakeEndOf';
 import { leaveOf, type LeaveStep, type TrackedFamily } from '../../leaveOf';
 import { lineClockOf, type LineClock } from '../../lineClockOf';
-import { nextCallStartOf } from '../../nextCallStartOf';
 import { reportChipError } from '../../reportChipError';
 import { runTranscribeAction } from '../../runTranscribeAction';
 import { trackedFamilyOf } from '../../trackedFamilyOf';
@@ -46,6 +47,13 @@ type StopParams = {
   readonly isLeaveEnd: boolean;
 };
 
+type EndInputs = Readonly<{
+  endAt: number | null;
+  isAdHoc: boolean;
+  isHeld: boolean;
+  upcoming: ReadonlyArray<ChipCall>;
+}>;
+
 export const useCallEnd = ({
   meetingKey,
   endAt,
@@ -64,6 +72,8 @@ export const useCallEnd = ({
   const latestTitle = useRef(title);
   const latestCounting = useRef<Counting>({ segmentCount, isCounting });
   const latestCallEnd = useRef<CallEnd | null>(null);
+  const latestClock = useRef<LineClock | null>(null);
+  const latestEndInputs = useRef<EndInputs>({ endAt, isAdHoc, isHeld, upcoming });
   const latestRecorder = useRef(snapshot);
   const latestFamilies = useRef(families);
   const latestWatching = useRef(isWatching);
@@ -80,6 +90,7 @@ export const useCallEnd = ({
   latestRecorder.current = snapshot;
   latestFamilies.current = families;
   latestWatching.current = isWatching;
+  latestEndInputs.current = { endAt, isAdHoc, isHeld, upcoming };
   const recorderState = snapshot?.state ?? 'idle';
   const pauseCause = snapshot?.pauseCause ?? null;
   const leftAt = snapshot?.leftAt ?? null;
@@ -102,23 +113,19 @@ export const useCallEnd = ({
     if (meetingKey === null || clock === null || clock.meetingKey !== meetingKey) {
       return null;
     }
-    return callEndOf({
+    return callEndOfClock({
+      clock,
       endAt,
       isAdHoc,
       isHeld,
-      isNoLineEndOn: CALL_END_LIMITS.isNoLineEndOn,
-      nextStart:
-        endAt === null
-          ? null
-          : nextCallStartOf({ calls: upcoming, endAt: isAdHoc ? clock.since : endAt }),
-      lastLineAt: clock.isCounting ? clock.lastLineAt : null,
-      since: clock.since,
+      upcoming,
       leftAt,
       leaveEndAt,
       keptUntil: keepGoingUntil,
     });
   }, [meetingKey, endAt, isAdHoc, isHeld, upcoming, clock, leftAt, leaveEndAt, keepGoingUntil]);
   latestCallEnd.current = callEnd;
+  latestClock.current = clock;
 
   useEffect(() => {
     if (meetingKey === null) {
@@ -147,7 +154,33 @@ export const useCallEnd = ({
       meetingRecorderCommands
         .state()
         .then((fresh) => {
-          if (!isAutoStopDueOf({ fresh, meetingKey, isLeaveEnd, now: Date.now() })) {
+          const now = Date.now();
+          const known = latestClock.current;
+          const clockNow =
+            known === null || known.meetingKey !== meetingKey || fresh.segmentCount <= known.count
+              ? known
+              : lineClockOf({
+                  clock: known,
+                  meetingKey,
+                  segmentCount: fresh.segmentCount,
+                  isCounting: fresh.state === 'recording',
+                  wasAsleep: false,
+                  now,
+                });
+          if (clockNow !== known) {
+            setClock((current) => (current === known ? clockNow : current));
+          }
+          const callEndNow =
+            clockNow === null || clockNow.meetingKey !== meetingKey
+              ? null
+              : callEndOfClock({
+                  ...latestEndInputs.current,
+                  clock: clockNow,
+                  leftAt: fresh.leftAt,
+                  leaveEndAt: fresh.leaveEndAt,
+                  keptUntil: fresh.keepGoingUntil,
+                });
+          if (!isAutoStopDueOf({ fresh, meetingKey, isLeaveEnd, callEnd: callEndNow, now })) {
             return undefined;
           }
           return meetingRecorderCommands.stop({ meetingKey }).then(() =>
