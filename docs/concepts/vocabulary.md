@@ -117,6 +117,11 @@ went away.
 - A tool runs **in** a tab or an app (**Open in Terminal**); a pull request
   lives **on** a host (**Open on GitHub**). The link of a request is named by
   `copyRequestLinkLabelOf`, never by a literal.
+- **Pause me** and **Resume me** are the one exception to verb and object: they
+  are the owner's own words for their own voice, and they live on the call chip
+  only. They are the only labels that may say me (`MIC_CHIP_COPY`,
+  `meetingsCopy.test.ts`). **Pause** stops the transcript, **Pause me** stops
+  only the microphone.
 - A copy action exists only where the content is not already selectable.
 - An ellipsis follows a label only when an input comes before the action runs
   (**Set limit…**), and a `NAMES` value never carries it, so aliases keep

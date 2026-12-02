@@ -75,6 +75,14 @@ Today no app is measured, so Goodboy offers to transcribe a call it hears and ne
 
 A second part of the same meeting, started after a stop, continues the times of the first part, so the lines never overlap. Time spent paused counts too: after a rejoin, the lines carry the minutes you were away.
 
+### Pause me
+
+On a call you may mute yourself and talk to someone in the room. **Pause me** on the chip keeps that speech out of the transcript. It acts at once. The call goes on being transcribed, and the chip says **I'm not writing your mic. I'm still transcribing the call.** **Resume me** brings your voice back. It stays on the chip while the call audio is lost or the transcript is paused, so a muted mic is never stuck. If only your mic is left, the chip says nothing is being written.
+
+Your choice stays until you change it. Pausing the transcript, resuming it, leaving the call and coming back never turn your voice on again. A new transcript starts with it on.
+
+Goodboy does not follow the mute of the call app. **Pause me** is the control. Words said before you press it are written. macOS keeps its microphone dot on, because Goodboy still holds the microphone.
+
 ### Where it works
 
 Transcription works on a Mac with Apple silicon. Every other system does not offer it, and the line says why.
@@ -106,6 +114,8 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The line clock: `useCallEnd` reads `segmentCount` from the recorder snapshot, which counts the store. `lineClockOf` restarts the clock on a new line, on Resume and after a gap of five minutes between two checks.
 - The stop: `useCallEnd` runs one 15 second check for as long as a meeting records, reads the latest deadline from a ref, stops through `meeting_recorder_stop` and writes no line. The check never restarts when a line lands. The line clock is cleared when the transcript ends, so a restart on the same meeting begins a new watch. A window reload restarts the clock, so a deadline already passed is dropped and the end never comes earlier. The event deadlines come from the meeting row. `autoStopLineOf` words the chip line from the reason.
 - The ad hoc call: `readMeetingFacts` says `isAdHoc` when the meeting row has no calendar source, so a reload keeps the rule. `useCallEnd` then takes the next calendar call from the start of the transcript, not from its four hour end.
+- Pause me: `Recorder::set_mic` flips `isMicPaused` in the snapshot and `MicGate`, which `gated` in `capture.rs` reads at the sink. A closed gate zero fills `mic` buffers and never drops a sample, so line times stay right. `recorder/tests.rs` mutes 30 seconds and checks a later `mic` line against a `system` line. `set_mic` never takes the recorder gate. A stop, a failure and a quit reset the machine only. `MicGate` stays closed until the next capture starts, so a late buffer stays zero filled. The buttons are the ops `pause-me` and `resume-me` of `calendar_chip_act`, and `meeting_recorder_set_mic` with `useMeetingRecorder.setMic` is the same call for a window.
+- Pause me on the chip: `transcribeViewOf` writes `micLine` from `MIC_CHIP_COPY` in every phase but `writing` and `failed`, with its own line for `mic-only` and for `paused`. The phase never changes for a closed gate. `CallChipTranscribing` keeps Resume me in the same phases.
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.

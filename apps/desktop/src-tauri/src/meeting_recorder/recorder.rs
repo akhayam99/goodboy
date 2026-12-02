@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
 use super::capture::{
-    Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel, CHANNELS,
-    SAMPLE_RATE,
+    gated, Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel, MicGate,
+    CHANNELS, SAMPLE_RATE,
 };
 use super::engine::{AudioWindow, TranscriptionEngine};
 use super::error::RecorderError;
@@ -67,6 +67,7 @@ struct Shared {
     events: Arc<dyn EventSink>,
     window_samples: usize,
     clock: Clock,
+    mic_gate: Arc<MicGate>,
     gate: Mutex<()>,
     inner: Mutex<Inner>,
 }
@@ -173,6 +174,10 @@ impl Shared {
         (self.clock)()
     }
 
+    fn sync_mic_gate(&self, inner: &Inner) {
+        self.mic_gate.set_closed(inner.machine.is_mic_paused());
+    }
+
     fn count_of(&self, meeting_key: Option<&str>) -> usize {
         let Some(key) = meeting_key else {
             return 0;
@@ -254,7 +259,7 @@ impl Shared {
     }
 
     fn start_channels(&self, tx: &SyncSender<Message>) -> Started {
-        let sink = sink_for(tx);
+        let sink = gated(sink_for(tx), Arc::clone(&self.mic_gate));
         let mut channels = Channels::OFF;
         let mut captures: Captures = Vec::new();
         let mut faults = Vec::new();
@@ -468,6 +473,7 @@ impl Recorder {
                 events,
                 window_samples,
                 clock,
+                mic_gate: Arc::new(MicGate::default()),
                 gate: Mutex::new(()),
                 inner: Mutex::new(Inner {
                     machine: Machine::new(),
@@ -560,6 +566,7 @@ impl Recorder {
         let base_ms = shared.base_of(meeting_key, opened_at);
         let capture_id = shared.store.open(meeting_key, opened_at)?;
         let worker = shared.spawn_worker(&capture_id, base_ms);
+        shared.mic_gate.set_closed(false);
         let started = shared.start_channels(&worker.tx);
         if started.captures.is_empty() {
             finish(worker, false);
@@ -596,6 +603,25 @@ impl Recorder {
 
     pub(crate) fn pause(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
         self.pause_by(meeting_key, None)
+    }
+
+    pub(crate) fn set_mic(
+        &self,
+        meeting_key: &str,
+        is_paused: bool,
+    ) -> Result<RecorderSnapshot, RecorderError> {
+        let shared = &self.shared;
+        let is_changed = {
+            let mut inner = shared.lock();
+            require_target(&inner, meeting_key)?;
+            let is_changed = inner.machine.set_mic_paused(is_paused)?;
+            shared.sync_mic_gate(&inner);
+            is_changed
+        };
+        if is_changed {
+            shared.publish();
+        }
+        Ok(shared.snapshot())
     }
 
     pub(crate) fn leave(

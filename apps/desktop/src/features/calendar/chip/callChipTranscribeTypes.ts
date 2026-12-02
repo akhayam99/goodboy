@@ -6,7 +6,7 @@ export type TranscribePhase =
 
 export type ModelAction = 'cancel' | 'retry';
 
-export type RecorderOp = 'start' | 'pause' | 'resume' | 'stop';
+export type RecorderOp = 'start' | 'pause' | 'resume' | 'pause-me' | 'resume-me' | 'stop';
 
 export type TranscribeNote = Readonly<{
   kind: 'rejoined';
@@ -37,6 +37,8 @@ export type TranscribeView =
       runningSince: number | null;
       callEnd: CallEnd | null;
       pauseCause: MeetingPauseCause | null;
+      isMicPaused: boolean;
+      micLine: string | null;
       keepGoingUntil: number | null;
       note: TranscribeNote | null;
       canReturn: boolean;

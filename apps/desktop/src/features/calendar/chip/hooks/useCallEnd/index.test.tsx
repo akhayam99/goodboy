@@ -34,6 +34,7 @@ const SNAPSHOT: MeetingRecorderSnapshot = {
   engine: 'ready',
   segmentCount: 0,
   isCaptureAvailable: true,
+  isMicPaused: false,
   pauseCause: null,
   leaveEndAt: null,
   leftAt: null,

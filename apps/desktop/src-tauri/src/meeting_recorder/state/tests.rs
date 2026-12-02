@@ -321,6 +321,7 @@ fn the_snapshot_wire_shape_is_camel_case_with_kebab_states() {
             "engine": "ready",
             "segmentCount": 0,
             "isCaptureAvailable": true,
+            "isMicPaused": false,
             "pauseCause": null,
             "leaveEndAt": null,
             "leftAt": null,
@@ -328,6 +329,72 @@ fn the_snapshot_wire_shape_is_camel_case_with_kebab_states() {
             "keepGoingUntil": null,
         }),
     );
+}
+
+#[test]
+fn a_paused_mic_is_in_the_snapshot_and_bumps_the_revision() {
+    let mut machine = recording();
+    let before = machine.snapshot(2_000, EXTRAS).revision;
+    assert!(machine.set_mic_paused(true).expect("pauses the mic"));
+    let snapshot = machine.snapshot(2_000, EXTRAS);
+    assert!(snapshot.is_mic_paused);
+    assert_eq!(snapshot.revision, before + 1);
+    assert_eq!(snapshot.mic, ChannelStatus::Capturing);
+}
+
+#[test]
+fn pausing_a_paused_mic_changes_nothing() {
+    let mut machine = recording();
+    machine.set_mic_paused(true).expect("pauses the mic");
+    let revision = machine.snapshot(2_000, EXTRAS).revision;
+    assert!(!machine.set_mic_paused(true).expect("pauses again"));
+    assert_eq!(machine.snapshot(2_000, EXTRAS).revision, revision);
+}
+
+#[test]
+fn the_mic_can_be_paused_while_recording_or_paused_and_nowhere_else() {
+    let mut machine = Machine::new();
+    assert!(machine.set_mic_paused(true).is_err());
+    machine.begin_consent(KEY).expect("asks");
+    assert!(machine.set_mic_paused(true).is_err());
+    machine.start(KEY, live(BOTH), 0).expect("starts");
+    assert!(machine.set_mic_paused(true).is_ok());
+    machine.pause(1_000).expect("pauses");
+    assert!(machine.set_mic_paused(false).expect("resumes the mic"));
+    machine.resume(live(BOTH), 2_000).expect("resumes");
+    machine.begin_stop(3_000).expect("stops");
+    assert!(machine.set_mic_paused(true).is_err());
+}
+
+#[test]
+fn a_paused_mic_survives_a_pause_a_leave_and_a_resume() {
+    let mut machine = recording();
+    machine.set_mic_paused(true).expect("pauses the mic");
+    machine.pause(2_000).expect("pauses");
+    assert!(machine.snapshot(2_500, EXTRAS).is_mic_paused);
+    machine.resume(live(BOTH), 3_000).expect("resumes");
+    machine.leave(true, 4_000).expect("leaves");
+    assert!(machine.snapshot(4_500, EXTRAS).is_mic_paused);
+    machine.resume(live(BOTH), 5_000).expect("rejoins");
+    assert!(machine.snapshot(5_500, EXTRAS).is_mic_paused);
+}
+
+#[test]
+fn a_new_capture_a_stop_and_a_failure_reset_the_paused_mic() {
+    let mut machine = recording();
+    machine.set_mic_paused(true).expect("pauses the mic");
+    machine.fail(failure(), 2_000);
+    assert!(!machine.snapshot(2_000, EXTRAS).is_mic_paused);
+    machine.start(KEY, live(BOTH), 3_000).expect("retries");
+    machine.set_mic_paused(true).expect("pauses the mic");
+    machine.begin_stop(4_000).expect("stops");
+    assert!(!machine.snapshot(4_000, EXTRAS).is_mic_paused);
+    machine.finish_stop().expect("finishes");
+    machine.start(KEY, live(BOTH), 5_000).expect("starts again");
+    machine.set_mic_paused(true).expect("pauses the mic");
+    machine.pause(6_000).expect("pauses");
+    machine.start(KEY, live(BOTH), 7_000).expect_err("refused");
+    assert!(machine.snapshot(6_000, EXTRAS).is_mic_paused);
 }
 
 #[test]
@@ -349,6 +416,7 @@ fn a_leave_wire_shape_carries_the_cause_and_the_deadline() {
             "engine": "ready",
             "segmentCount": 0,
             "isCaptureAvailable": true,
+            "isMicPaused": false,
             "pauseCause": "left",
             "leaveEndAt": 125000,
             "leftAt": 5000,
