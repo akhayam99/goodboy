@@ -134,7 +134,7 @@ const GOODBOY_SUBJECT = new RegExp(
   `(?<!\\bWhat )\\bGoodboy (?:${GOODBOY_VERBS.join('|')}|[a-z]+n(?:'|&apos;)t)\\b`,
 );
 const GOODBOY_SUBJECT_ALLOWED_PATHS =
-  /^(?:features\/(?:chat\/spawn-from-comment|history\/pushFixBrief|resolve\/pendingPublicationBrief|session\/agent-kind|session\/ask\/buildAskSystemPrompt|session\/mountQueryBridge\/index|artifacts\/artifactConversationAttachment)|store\/slices\/(?:project-mounts\/scopeGuard|turn\/integrationsGuard))\.tsx?$/;
+  /^(?:features\/(?:chat\/spawn-from-comment|history\/pushFixBrief|resolve\/pendingPublicationBrief|session\/ask\/buildAskSystemPrompt|artifacts\/artifactConversationAttachment)|store\/slices\/(?:project-mounts\/scopeGuard|turn\/integrationsGuard))\.tsx?$/;
 const GOODBOY_SUBJECT_ALLOWED_SENTENCES: ReadonlyArray<{
   readonly path: string;
   readonly sentence: string;
@@ -142,6 +142,14 @@ const GOODBOY_SUBJECT_ALLOWED_SENTENCES: ReadonlyArray<{
   {
     path: 'features/onboarding/OnboardingWizard/steps/AgentsStep.tsx',
     sentence: 'Goodboy pushes nothing until you say so.',
+  },
+  {
+    path: 'features/session/agent-kind.ts',
+    sentence: 'a Goodboy plan is a short document',
+  },
+  {
+    path: 'features/session/mountQueryBridge/index.ts',
+    sentence: 'the request was created but Goodboy could not read it back',
   },
 ];
 const OPTION_PROPS: ReadonlySet<string> = new Set([
@@ -360,6 +368,30 @@ describe('on-screen copy stays short and plain', () => {
       );
     },
   );
+
+  it.each(['shared/utils/afterMergeCopy.ts', 'store/slices/storage/evaluateStorageNudge.ts'])(
+    'reads a string of %s in the subject scan',
+    (path) => {
+      expect(scanSubjectCopy().some((copy) => copy.path === path)).toBe(true);
+      expect(scanCopy().some((copy) => copy.path === path)).toBe(false);
+    },
+  );
+
+  it('narrows the agent-read allow-list to one sentence in the files that mix', () => {
+    const rule = RULES.find(({ id }) => id === 'goodboy-subject');
+    const path = 'features/session/agent-kind.ts';
+    expect(
+      rule?.matches({
+        path,
+        line: 1,
+        prop: 'label',
+        text: 'a Goodboy plan is a short document a person approves in one read.',
+      }),
+    ).toBe(false);
+    expect(
+      rule?.matches({ path, line: 2, prop: 'label', text: 'Goodboy reads every file you open.' }),
+    ).toBe(true);
+  });
 
   it('leaves a text the agent reads alone', () => {
     const rule = RULES.find(({ id }) => id === 'goodboy-subject');
