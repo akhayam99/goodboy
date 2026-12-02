@@ -15,7 +15,7 @@ pub enum GoodboyIgnoreError {
     UnknownTarget(String),
     #[error("refusing to write through a symlinked .gitignore")]
     SymlinkRefused,
-    #[error("the ignore file is read only, so Goodboy left it alone")]
+    #[error("the ignore file is read only, so nothing was changed")]
     ReadOnly,
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),

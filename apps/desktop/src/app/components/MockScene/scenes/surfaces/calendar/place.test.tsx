@@ -197,7 +197,7 @@ describe('the Calendar place scenes', () => {
     }
     fireEvent.click(first);
     const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
-    within(card).getByText(/Goodboy never reads its title/);
+    within(card).getByText(/The title is never read/);
     expect(within(card).queryByRole('button', { name: 'Join call' })).toBeNull();
   });
 

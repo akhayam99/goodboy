@@ -236,7 +236,7 @@ describe('meetings copy deck', () => {
   });
 
   it('says Contacts is read for a thumbnail only', () => {
-    expect(CONTACTS_LINE).toContain('only a guest');
+    expect(CONTACTS_LINE).toContain('Only a guest');
     expect(CONTACTS_LINE).toContain('thumbnail');
   });
 

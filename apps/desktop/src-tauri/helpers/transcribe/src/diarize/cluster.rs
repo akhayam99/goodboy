@@ -3,6 +3,7 @@ pub const JOIN_SIMILARITY: f32 = 0.6;
 pub const MIN_VOICES: usize = 4;
 pub const MIN_CALL_MS: u64 = 60_000;
 pub const MIN_TURN_MS: u64 = 1_500;
+const REFINE_ROUNDS: usize = 4;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Voice {
@@ -40,6 +41,7 @@ fn dot(left: &[f32], right: &[f32]) -> f32 {
     left.iter().zip(right).map(|(a, b)| a * b).sum()
 }
 
+#[derive(Clone)]
 struct Centroid {
     sum: Vec<f32>,
     count: usize,
@@ -66,6 +68,83 @@ impl Centroid {
             None => -1.0,
         }
     }
+
+    fn absorb(&mut self, other: Centroid) {
+        for (slot, value) in self.sum.iter_mut().zip(&other.sum) {
+            *slot += value;
+        }
+        self.count += other.count;
+    }
+
+    fn likeness(&self, other: &Centroid) -> f32 {
+        match unit(&other.sum) {
+            Some(center) => self.similarity(&center),
+            None => -1.0,
+        }
+    }
+}
+
+fn closest_pair(centroids: &[Centroid]) -> Option<(usize, usize)> {
+    let mut best: Option<(usize, usize, f32)> = None;
+    for left in 0..centroids.len() {
+        for right in left + 1..centroids.len() {
+            let likeness = centroids[left].likeness(&centroids[right]);
+            if best.is_none_or(|(_, _, top)| likeness > top) {
+                best = Some((left, right, likeness));
+            }
+        }
+    }
+    best.map(|(left, right, _)| (left, right))
+}
+
+fn silhouette_of(vectors: &[Vec<f32>], centroids: &[Centroid]) -> f32 {
+    let centers: Vec<Option<Vec<f32>>> = centroids.iter().map(|c| unit(&c.sum)).collect();
+    let mut total = 0.0;
+    for vector in vectors {
+        let mut sims: Vec<f32> = centers
+            .iter()
+            .map(|center| center.as_ref().map_or(-1.0, |center| dot(center, vector)))
+            .collect();
+        sims.sort_by(|left, right| right.total_cmp(left));
+        let own = 1.0 - sims[0];
+        let next = 1.0 - sims[1];
+        let widest = own.max(next);
+        if widest > f32::EPSILON {
+            total += (next - own) / widest;
+        }
+    }
+    total / vectors.len().max(1) as f32
+}
+
+fn chosen(vectors: &[Vec<f32>], first: Vec<Centroid>) -> Vec<Centroid> {
+    let mut current = refined(vectors, first);
+    let mut best: Option<(f32, Vec<Centroid>)> = None;
+    while current.len() >= 2 {
+        let score = silhouette_of(vectors, &current);
+        if best.as_ref().is_none_or(|(top, _)| score >= *top) {
+            best = Some((score, current.clone()));
+        }
+        let Some((left, right)) = closest_pair(&current) else {
+            break;
+        };
+        let mut next = current;
+        let other = next.remove(right);
+        next[left].absorb(other);
+        current = refined(vectors, next);
+    }
+    without_twins(best.map_or(current, |(_, centroids)| centroids))
+}
+
+fn without_twins(first: Vec<Centroid>) -> Vec<Centroid> {
+    let mut centroids = first;
+    while let Some((left, right)) = closest_pair(&centroids) {
+        if centroids[left].likeness(&centroids[right]) < JOIN_SIMILARITY {
+            break;
+        }
+        let other = centroids.remove(right);
+        centroids[left].absorb(other);
+    }
+    centroids
 }
 
 fn nearest(centroids: &[Centroid], vector: &[f32]) -> Option<(usize, f32)> {
@@ -97,6 +176,31 @@ fn second_pass(vectors: &[Vec<f32>], centroids: &[Centroid]) -> Vec<usize> {
         .iter()
         .map(|vector| nearest(centroids, vector).map_or(0, |(index, _)| index))
         .collect()
+}
+
+fn rebuilt(vectors: &[Vec<f32>], labels: &[usize], clusters: usize) -> Vec<Centroid> {
+    let mut centroids: Vec<Option<Centroid>> = (0..clusters).map(|_| None).collect();
+    for (vector, label) in vectors.iter().zip(labels) {
+        match &mut centroids[*label] {
+            Some(centroid) => centroid.add(vector),
+            slot => *slot = Some(Centroid::new(vector)),
+        }
+    }
+    centroids.into_iter().flatten().collect()
+}
+
+fn refined(vectors: &[Vec<f32>], first: Vec<Centroid>) -> Vec<Centroid> {
+    let mut centroids = first;
+    let mut last: Vec<usize> = Vec::new();
+    for _ in 0..REFINE_ROUNDS {
+        let labels = second_pass(vectors, &centroids);
+        if labels == last {
+            break;
+        }
+        centroids = rebuilt(vectors, &labels, centroids.len());
+        last = labels;
+    }
+    centroids
 }
 
 fn in_order_of_appearance(labels: &[usize]) -> Vec<u8> {
@@ -163,24 +267,28 @@ fn absorb_short(turns: Vec<Turn>) -> Vec<Turn> {
     }
 }
 
-pub fn turns_of(voices: &[Voice]) -> Result<Vec<Turn>, ClusterError> {
+fn usable_of(voices: &[Voice]) -> Vec<(&Voice, Vec<f32>)> {
     let mut usable: Vec<(&Voice, Vec<f32>)> = voices
         .iter()
         .filter(|voice| voice.end_ms > voice.start_ms)
         .filter_map(|voice| unit(&voice.embedding).map(|vector| (voice, vector)))
         .collect();
     usable.sort_by_key(|(voice, _)| (voice.start_ms, voice.end_ms));
-    let span_ms = match (usable.first(), usable.last()) {
+    usable
+}
+
+fn span_of(usable: &[(&Voice, Vec<f32>)]) -> u64 {
+    match (usable.first(), usable.last()) {
         (Some((first, _)), Some((last, _))) => last.end_ms.saturating_sub(first.start_ms),
         _ => 0,
-    };
-    if usable.len() < MIN_VOICES || span_ms < MIN_CALL_MS {
-        return Err(ClusterError::TooShort);
     }
+}
+
+fn spans_by_voice(usable: &[(&Voice, Vec<f32>)]) -> Vec<Turn> {
     let vectors: Vec<Vec<f32>> = usable.iter().map(|(_, vector)| vector.clone()).collect();
-    let centroids = first_pass(&vectors);
+    let centroids = chosen(&vectors, first_pass(&vectors));
     let labels = in_order_of_appearance(&second_pass(&vectors, &centroids));
-    let spans: Vec<Turn> = usable
+    usable
         .iter()
         .zip(&labels)
         .map(|((voice, _), speaker)| Turn {
@@ -188,8 +296,19 @@ pub fn turns_of(voices: &[Voice]) -> Result<Vec<Turn>, ClusterError> {
             end_ms: voice.end_ms,
             speaker: *speaker,
         })
-        .collect();
-    let turns = absorb_short(merged(spans));
+        .collect()
+}
+
+pub fn labelled(voices: &[Voice]) -> Vec<Turn> {
+    spans_by_voice(&usable_of(voices))
+}
+
+pub fn turns_of(voices: &[Voice]) -> Result<Vec<Turn>, ClusterError> {
+    let usable = usable_of(voices);
+    if usable.len() < MIN_VOICES || span_of(&usable) < MIN_CALL_MS {
+        return Err(ClusterError::TooShort);
+    }
+    let turns = absorb_short(merged(spans_by_voice(&usable)));
     let speakers = turns
         .iter()
         .map(|turn| turn.speaker)
@@ -297,6 +416,39 @@ mod tests {
         let speakers: Vec<u8> = turns.iter().map(|turn| turn.speaker).collect();
         assert_eq!(speakers, [0, 1]);
         assert_eq!(turns[0].end_ms, 60_000);
+    }
+
+    #[test]
+    fn a_voice_that_wanders_along_an_arc_is_one_speaker_and_not_the_two_ends_of_it() {
+        let arc = [0.0_f32, 60.0, 30.0, 15.0, 45.0, 5.0, 55.0, 20.0, 40.0];
+        let mut voices = Vec::new();
+        for (index, degrees) in arc.iter().enumerate() {
+            let radians = degrees.to_radians();
+            let start_ms = index as u64 * 20_000;
+            voices.push(Voice {
+                start_ms,
+                end_ms: start_ms + 10_000,
+                embedding: vec![radians.cos(), radians.sin(), 0.0, 0.0],
+            });
+            voices.push(Voice {
+                start_ms: start_ms + 10_000,
+                end_ms: start_ms + 20_000,
+                embedding: vec![0.0, 0.0, 1.0, 0.1],
+            });
+        }
+        let turns = turns_of(&voices).unwrap();
+        let top = turns.iter().map(|turn| turn.speaker).max().unwrap();
+        assert_eq!(top, 1);
+        assert_eq!(turns.len(), 18);
+    }
+
+    #[test]
+    fn labelled_gives_every_voice_its_cluster_even_in_a_short_run() {
+        let voices = vec![voice(0, 5, ADA), voice(5, 10, TEO), voice(10, 15, ADA)];
+        let spans = super::labelled(&voices);
+        let speakers: Vec<u8> = spans.iter().map(|span| span.speaker).collect();
+        assert_eq!(speakers, [0, 1, 0]);
+        assert!(super::labelled(&[]).is_empty());
     }
 
     #[test]

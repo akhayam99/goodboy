@@ -129,7 +129,7 @@ export const useAwayAlerts = (): void => {
         kind: 'info',
         persist: true,
         title: "Banners while you're away",
-        message: 'Goodboy can tell you when an agent needs you.',
+        message: 'Get a banner when an agent needs you.',
         action: {
           label: 'Turn on',
           onClick: () => useAwayAlertsStore.getState().setBannerChoice({ choice: 'on' }),

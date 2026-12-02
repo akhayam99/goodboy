@@ -106,8 +106,8 @@ export const orchestratedTailOf = ({
       state: 'stopped',
       phrase:
         restartStoppedCount === 1
-          ? '1 agent stopped when Goodboy closed'
-          : `${restartStoppedCount} agents stopped when Goodboy closed`,
+          ? '1 agent stopped when the app closed'
+          : `${restartStoppedCount} agents stopped when the app closed`,
       stepAgentId: null,
       blockedAgentId: null,
       verbs: [{ kind: 'resumeAll', count: restartStoppedCount }],

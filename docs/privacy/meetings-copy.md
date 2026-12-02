@@ -108,6 +108,7 @@ This table shows the words and is never a second source.
 | Hidden                       | I'm hidden from screen sharing and recordings. I show the state and time, never the text.                       |
 | Saved                        | I kept the text and no audio. Open the meeting to name voices and prepare a report.                             |
 | Leave, rejoin, end, backstop | In `LEAVE_CHIP_COPY` and `autoStopLineOf`, for example `You left the call. I paused, and I'm stopping in 2:00.` |
+| Meeting ended                | In `END_HINT_CHIP_COPY`: `The meeting ended. Stop transcript?`                                                  |
 
 The chip words around the notice changed. The notice, the consent line and the
 Start transcribing step did not. The consent line still says `press Stop on the

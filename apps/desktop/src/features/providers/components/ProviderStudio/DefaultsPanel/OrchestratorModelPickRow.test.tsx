@@ -48,11 +48,11 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('OrchestratorModelPickRow', () => {
-  it('ships off and says Goodboy picks the model from the difficulty', () => {
+  it('ships off and says the model follows your provider order', () => {
     render(<OrchestratorModelPickRow workspaceId={WORKSPACE.id} />);
 
     expect(toggle().getAttribute('aria-checked')).toBe('false');
-    expect(screen.queryByText(/Goodboy picks the model on your provider order/)).not.toBeNull();
+    expect(screen.queryByText(/the model follows your provider order/)).not.toBeNull();
   });
 
   it('saves the rule on the workspace and says the orchestrator names the model once on', async () => {

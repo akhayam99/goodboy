@@ -78,8 +78,7 @@ export const usePrVerbs = ({
       blockedReason: busy === 'merge' ? null : writeReason,
       confirm: {
         title: 'Merge this pull request?',
-        description:
-          "Bitbucket merges it with the strategy the repository is set to. It can't be undone from here.",
+        description: "Merges with the repository's strategy. This can't be undone from here.",
         confirmLabel: 'Confirm merge',
       },
     };

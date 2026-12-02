@@ -197,7 +197,7 @@ describe('AgentRow', () => {
 
     const claude = () => rowOf({ id: 'anthropic' });
     await waitFor(() => claude().getByText('Update needed'));
-    claude().getByText('Claude Code 2.1.37 found. Goodboy needs 2.1.41 or later');
+    claude().getByText('Claude Code 2.1.37 found. Needs 2.1.41 or later');
     expect(claude().queryByRole('button', { name: 'Sign in to Claude' })).toBeNull();
 
     fireEvent.click(claude().getByRole('button', { name: 'Update Claude Code' }));
@@ -221,7 +221,7 @@ describe('AgentRow', () => {
 
     const claude = () => rowOf({ id: 'anthropic' });
     await waitFor(() => claude().getByText('Update needed'));
-    claude().getByText('Claude Code 2.1.37 · dana@northwind.dev. Goodboy needs 2.1.41 or later');
+    claude().getByText('Claude Code 2.1.37 · dana@northwind.dev. Needs 2.1.41 or later');
     await screen.findByText('1 ready · checks again when you come back');
   });
 });

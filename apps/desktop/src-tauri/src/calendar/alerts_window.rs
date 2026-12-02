@@ -1,10 +1,14 @@
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, LogicalSize, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
 
+use super::alerts_place::{is_on_a_screen, place_file_in, ChipPlace, Place};
+use super::alerts_runner::CallAlerts;
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
 
 pub(crate) const CHIP_LABEL: &str = "call-chip";
 pub(crate) const CHIP_WIDTH: f64 = 384.0;
+const MAIN_LABEL: &str = "main";
 const CHIP_TOP_INSET: f64 = 44.0;
 const MIN_HEIGHT: f64 = 48.0;
 const MAX_HEIGHT: f64 = 480.0;
@@ -14,6 +18,23 @@ pub(crate) struct Screen {
     pub x: f64,
     pub y: f64,
     pub width: f64,
+    pub height: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ChipDecision {
+    pub key: String,
+    pub can_close: bool,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct DueParams<'a> {
+    pub has_view: bool,
+    pub decision: Option<&'a ChipDecision>,
+    pub dismissed: Option<&'a str>,
+    pub state: RecorderState,
+    pub is_main_frontmost: bool,
 }
 
 pub(crate) fn chip_origin(screen: Screen) -> (f64, f64) {
@@ -35,8 +56,51 @@ pub(crate) fn is_indicator_required(state: RecorderState) -> bool {
     )
 }
 
-pub(crate) fn is_chip_wanted(state: RecorderState) -> bool {
-    state == RecorderState::Consenting || is_indicator_required(state)
+pub(crate) fn is_indicator_needed(state: RecorderState, is_main_frontmost: bool) -> bool {
+    is_indicator_required(state) && !is_main_frontmost
+}
+
+pub(crate) fn is_chip_wanted(state: RecorderState, is_main_frontmost: bool) -> bool {
+    state == RecorderState::Consenting || is_indicator_needed(state, is_main_frontmost)
+}
+
+pub(crate) fn is_chip_due(due: DueParams) -> bool {
+    if !due.has_view {
+        return false;
+    }
+    if is_indicator_needed(due.state, due.is_main_frontmost) {
+        return true;
+    }
+    let Some(decision) = due.decision else {
+        return false;
+    };
+    due.dismissed != Some(decision.key.as_str())
+}
+
+pub(crate) fn can_close_chip(
+    decision: &ChipDecision,
+    state: RecorderState,
+    is_main_frontmost: bool,
+) -> bool {
+    decision.can_close && !is_chip_wanted(state, is_main_frontmost)
+}
+
+pub(crate) fn is_chip_focusable() -> bool {
+    false
+}
+
+pub(crate) fn is_window_frontmost(is_visible: bool, is_minimized: bool, is_focused: bool) -> bool {
+    is_visible && !is_minimized && is_focused
+}
+
+pub(crate) fn is_main_frontmost(app: &AppHandle) -> bool {
+    app.get_window(MAIN_LABEL).is_some_and(|window| {
+        is_window_frontmost(
+            window.is_visible().unwrap_or(false),
+            window.is_minimized().unwrap_or(false),
+            window.is_focused().unwrap_or(false),
+        )
+    })
 }
 
 pub(crate) fn is_chip_open(app: &AppHandle) -> bool {
@@ -52,6 +116,7 @@ fn screen_of(monitor: &Monitor) -> Screen {
         x: f64::from(monitor.position().x) / scale,
         y: f64::from(monitor.position().y) / scale,
         width: f64::from(monitor.size().width) / scale,
+        height: f64::from(monitor.size().height) / scale,
     }
 }
 
@@ -65,17 +130,93 @@ fn active_screen(app: &AppHandle) -> Option<Screen> {
         .map(|monitor| screen_of(&monitor))
 }
 
+fn all_screens(app: &AppHandle) -> Vec<Screen> {
+    app.available_monitors()
+        .map(|monitors| monitors.iter().map(screen_of).collect())
+        .unwrap_or_default()
+}
+
 fn failed(error: tauri::Error) -> CalendarError {
     CalendarError::Failed(error.to_string())
+}
+
+fn place_file_of(app: &AppHandle) -> Option<std::path::PathBuf> {
+    app.path()
+        .app_data_dir()
+        .ok()
+        .map(|dir| place_file_in(&dir))
+}
+
+pub(crate) fn chip_spot(kept: Option<Place>, screens: &[Screen], fallback: Place) -> Place {
+    kept.filter(|place| is_on_a_screen(*place, screens))
+        .unwrap_or(fallback)
+}
+
+pub(crate) fn logical_place(x: i32, y: i32, scale: f64) -> Place {
+    let scale = match scale {
+        value if value > 0.0 => value,
+        _ => 1.0,
+    };
+    Place {
+        x: f64::from(x) / scale,
+        y: f64::from(y) / scale,
+    }
+}
+
+pub(crate) fn on_main_focus_changed(window: &tauri::Window) {
+    if window.label() != MAIN_LABEL {
+        return;
+    }
+    if let Some(alerts) = window.app_handle().try_state::<CallAlerts>() {
+        alerts.wake_chip();
+    }
+}
+
+pub(crate) fn on_chip_moved(window: &tauri::Window, position: &tauri::PhysicalPosition<i32>) {
+    let scale = window.scale_factor().unwrap_or(1.0);
+    remember_move(
+        window.app_handle(),
+        logical_place(position.x, position.y, scale),
+        crate::util::now_ms(),
+    );
+}
+
+fn remember_move(app: &AppHandle, place: Place, now_ms: i64) {
+    let Some(book) = app.try_state::<ChipPlace>() else {
+        return;
+    };
+    let Some(to_write) = book.moved(place, now_ms) else {
+        return;
+    };
+    let Some(file) = place_file_of(app) else {
+        return;
+    };
+    if let Err(error) = super::alerts_place::write_place(&file, to_write) {
+        log::warn!("[calendar] chip_place_not_kept reason={error}");
+    }
 }
 
 pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarError> {
     if app.get_window(CHIP_LABEL).is_some() {
         return Ok(false);
     }
-    let (x, y) = active_screen(app)
+    let default = active_screen(app)
         .map(chip_origin)
         .unwrap_or((0.0, CHIP_TOP_INSET));
+    let fallback = Place {
+        x: default.0,
+        y: default.1,
+    };
+    let book = app.try_state::<ChipPlace>();
+    if let (Some(book), Some(file)) = (book.as_ref(), place_file_of(app)) {
+        book.load_once(&file);
+    }
+    let kept = book.as_ref().and_then(|book| book.kept());
+    let spot = chip_spot(kept, &all_screens(app), fallback);
+    if let Some(book) = book.as_ref() {
+        book.ask(spot);
+    }
+    let (x, y) = (spot.x, spot.y);
     WebviewWindowBuilder::new(app, CHIP_LABEL, WebviewUrl::App("index.html".into()))
         .title("Goodboy call")
         .inner_size(CHIP_WIDTH, chip_height(height))
@@ -90,6 +231,7 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
         .skip_taskbar(true)
         .shadow(true)
         .focused(false)
+        .focusable(is_chip_focusable())
         .accept_first_mouse(true)
         .visible(false)
         .build()
@@ -104,14 +246,34 @@ pub(crate) fn resize_chip(app: &AppHandle, height: f64) -> Result<(), CalendarEr
     window
         .set_size(LogicalSize::new(CHIP_WIDTH, chip_height(height)))
         .map_err(failed)?;
-    window.show().map_err(failed)
+    window.show().map_err(failed)?;
+    if let Some(book) = app.try_state::<ChipPlace>() {
+        book.settle();
+    }
+    Ok(())
 }
 
 pub(crate) fn hide_chip(app: &AppHandle) -> Result<(), CalendarError> {
     let Some(window) = app.get_window(CHIP_LABEL) else {
         return Ok(());
     };
+    keep_place(app);
     window.destroy().map_err(failed)
+}
+
+pub(crate) fn keep_place(app: &AppHandle) {
+    let Some(place) = app
+        .try_state::<ChipPlace>()
+        .and_then(|book| book.take_unwritten())
+    else {
+        return;
+    };
+    let Some(file) = place_file_of(app) else {
+        return;
+    };
+    if let Err(error) = super::alerts_place::write_place(&file, place) {
+        log::warn!("[calendar] chip_place_not_kept reason={error}");
+    }
 }
 
 #[cfg(test)]
@@ -124,6 +286,7 @@ mod tests {
             x: 0.0,
             y: 0.0,
             width: 1440.0,
+            height: 900.0,
         });
         assert_eq!(origin, (528.0, 44.0));
     }
@@ -134,6 +297,7 @@ mod tests {
             x: -1920.0,
             y: -120.0,
             width: 1920.0,
+            height: 1080.0,
         });
         assert_eq!(origin, (-1152.0, -76.0));
     }
@@ -144,6 +308,7 @@ mod tests {
             x: 100.0,
             y: 0.0,
             width: 300.0,
+            height: 600.0,
         });
         assert_eq!(origin.0, 100.0);
     }
@@ -163,11 +328,175 @@ mod tests {
     }
 
     #[test]
-    fn the_notice_step_wants_a_chip_as_much_as_a_recording() {
-        assert!(is_chip_wanted(RecorderState::Consenting));
-        assert!(is_chip_wanted(RecorderState::Recording));
-        assert!(!is_chip_wanted(RecorderState::Idle));
-        assert!(!is_chip_wanted(RecorderState::Failed));
+    fn the_notice_step_always_wants_a_chip_and_a_recording_wants_one_when_goodboy_is_not_in_front()
+    {
+        assert!(is_chip_wanted(RecorderState::Consenting, true));
+        assert!(is_chip_wanted(RecorderState::Consenting, false));
+        assert!(is_chip_wanted(RecorderState::Recording, false));
+        assert!(!is_chip_wanted(RecorderState::Recording, true));
+        assert!(is_chip_wanted(RecorderState::Paused, false));
+        assert!(!is_chip_wanted(RecorderState::Paused, true));
+        assert!(!is_chip_wanted(RecorderState::Idle, false));
+        assert!(!is_chip_wanted(RecorderState::Failed, false));
+    }
+
+    fn decision(key: &str, can_close: bool) -> ChipDecision {
+        ChipDecision {
+            key: key.to_string(),
+            can_close,
+        }
+    }
+
+    #[test]
+    fn a_quiet_view_shows_only_when_goodboy_is_not_in_front_and_a_capture_runs() {
+        let quiet = |state, is_main_frontmost| {
+            is_chip_due(DueParams {
+                has_view: true,
+                decision: None,
+                dismissed: None,
+                state,
+                is_main_frontmost,
+            })
+        };
+        assert!(!quiet(RecorderState::Recording, true));
+        assert!(quiet(RecorderState::Recording, false));
+        assert!(quiet(RecorderState::Paused, false));
+        assert!(quiet(RecorderState::Stopping, false));
+        assert!(!quiet(RecorderState::Idle, false));
+    }
+
+    #[test]
+    fn a_decision_shows_over_other_apps_even_when_goodboy_is_in_front() {
+        let offer = decision("offered:acme-sync", true);
+        let due = |dismissed| {
+            is_chip_due(DueParams {
+                has_view: true,
+                decision: Some(&offer),
+                dismissed,
+                state: RecorderState::Idle,
+                is_main_frontmost: true,
+            })
+        };
+        assert!(due(None));
+        assert!(due(Some("offered:northwind-standup")));
+    }
+
+    #[test]
+    fn a_closed_decision_stays_closed_until_the_next_decision() {
+        let cut = decision("cut:harborline-sync:1000", true);
+        let due = |dismissed| {
+            is_chip_due(DueParams {
+                has_view: true,
+                decision: Some(&cut),
+                dismissed,
+                state: RecorderState::Recording,
+                is_main_frontmost: true,
+            })
+        };
+        assert!(!due(Some("cut:harborline-sync:1000")));
+        assert!(due(Some("ended:harborline-sync:900")));
+    }
+
+    #[test]
+    fn a_closed_decision_comes_back_when_it_is_the_only_indicator() {
+        let cut = decision("cut:harborline-sync:1000", true);
+        assert!(is_chip_due(DueParams {
+            has_view: true,
+            decision: Some(&cut),
+            dismissed: Some("cut:harborline-sync:1000"),
+            state: RecorderState::Recording,
+            is_main_frontmost: false,
+        }));
+    }
+
+    #[test]
+    fn no_view_means_no_chip() {
+        let offer = decision("offered:acme-sync", true);
+        assert!(!is_chip_due(DueParams {
+            has_view: false,
+            decision: Some(&offer),
+            dismissed: None,
+            state: RecorderState::Recording,
+            is_main_frontmost: false,
+        }));
+    }
+
+    #[test]
+    fn only_a_closable_decision_closes_and_never_while_it_is_the_indicator() {
+        let offer = decision("offered:acme-sync", true);
+        let notice = decision("notice:acme-sync", false);
+        assert!(can_close_chip(&offer, RecorderState::Idle, true));
+        assert!(can_close_chip(&offer, RecorderState::Recording, true));
+        assert!(!can_close_chip(&offer, RecorderState::Recording, false));
+        assert!(!can_close_chip(&offer, RecorderState::Consenting, true));
+        assert!(!can_close_chip(&notice, RecorderState::Idle, true));
+    }
+
+    #[test]
+    fn the_chip_never_takes_focus_from_the_window_in_front() {
+        assert!(!is_chip_focusable());
+    }
+
+    #[test]
+    fn goodboy_is_in_front_only_when_its_window_is_visible_not_minimized_and_focused() {
+        assert!(is_window_frontmost(true, false, true));
+        assert!(!is_window_frontmost(false, false, true));
+        assert!(!is_window_frontmost(true, true, true));
+        assert!(!is_window_frontmost(true, false, false));
+    }
+
+    #[test]
+    fn a_visible_window_behind_another_app_gets_the_chip_and_cannot_close_it() {
+        let is_main_frontmost = is_window_frontmost(true, false, false);
+        let offer = decision("offered:acme-sync", true);
+        assert!(is_chip_due(DueParams {
+            has_view: true,
+            decision: None,
+            dismissed: None,
+            state: RecorderState::Recording,
+            is_main_frontmost,
+        }));
+        assert!(!can_close_chip(
+            &offer,
+            RecorderState::Recording,
+            is_main_frontmost
+        ));
+        assert!(is_indicator_needed(
+            RecorderState::Recording,
+            is_main_frontmost
+        ));
+    }
+
+    #[test]
+    fn a_kept_spot_wins_only_while_it_is_on_a_screen() {
+        let screens = [Screen {
+            x: 0.0,
+            y: 0.0,
+            width: 1440.0,
+            height: 900.0,
+        }];
+        let fallback = Place { x: 528.0, y: 44.0 };
+        let kept = Place { x: 100.0, y: 200.0 };
+        assert_eq!(chip_spot(Some(kept), &screens, fallback), kept);
+        assert_eq!(
+            chip_spot(Some(Place { x: 9_000.0, y: 0.0 }), &screens, fallback),
+            fallback
+        );
+        assert_eq!(chip_spot(None, &screens, fallback), fallback);
+    }
+
+    #[test]
+    fn a_dragged_position_is_read_in_logical_pixels() {
+        assert_eq!(logical_place(1056, 88, 2.0), Place { x: 528.0, y: 44.0 });
+        assert_eq!(logical_place(300, 40, 0.0), Place { x: 300.0, y: 40.0 });
+    }
+
+    #[test]
+    fn a_decision_reads_its_wire_shape() {
+        let wire = serde_json::json!({ "key": "offered:acme-sync", "canClose": true });
+        let parsed: ChipDecision = serde_json::from_value(wire.clone()).unwrap();
+        assert_eq!(parsed, decision("offered:acme-sync", true));
+        assert_eq!(serde_json::to_value(&parsed).unwrap(), wire);
     }
 
     #[test]

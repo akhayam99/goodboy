@@ -284,7 +284,7 @@ describe('Checks tab when the access cannot read checks', () => {
     await show();
 
     expect(screen.getByText('Allow checks access for payments-api')).toBeDefined();
-    expect(screen.getByText("The GitHub access Goodboy uses can't read checks.")).toBeDefined();
+    expect(screen.getByText("This GitHub access can't read checks.")).toBeDefined();
     expect(screen.queryByText(/No checks have reported/)).toBeNull();
   });
 

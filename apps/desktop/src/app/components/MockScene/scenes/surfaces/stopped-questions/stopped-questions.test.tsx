@@ -380,7 +380,7 @@ const mountPreset = async ({ status }: PresetParams): Promise<void> => {
 describe('the open questions of a paused preset run', () => {
   it.each([
     ['a step finishing its turn', 'running'],
-    ['an agent stopped when Goodboy closed', 'stopped'],
+    ['an agent stopped when the app closed', 'stopped'],
   ] as const)('show on the run page with %s', async (_name, status) => {
     await mountPreset({ status });
 

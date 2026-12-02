@@ -132,8 +132,8 @@ pub(crate) fn version_cached(binary: &str) -> Option<String> {
 
 pub(crate) fn ensure_confinement(binary: &str, role: &str) -> Verdict {
     let access = role_access(role).ok_or_else(|| format!("role {role} is not a confined role"))?;
-    let cli =
-        Cli::of_binary(binary).ok_or_else(|| format!("{binary} is not a binary Goodboy drives"))?;
+    let cli = Cli::of_binary(binary)
+        .ok_or_else(|| format!("{binary} is not a supported agent binary"))?;
     if access == RoleAccess::ReadOnly && cli == Cli::Opencode {
         return Err(format!(
             "A read-only {role} turn does not run on OpenCode, because OpenCode can still run shell commands there. Use Claude or Codex for it."
@@ -170,7 +170,7 @@ pub(crate) fn ensure_auto_child(binary: &str, role: Option<&str>) -> Verdict {
         Some(Cli::Claude) | Some(Cli::Codex) => Ok(()),
         Some(Cli::Cursor) | Some(Cli::Agy) | Some(Cli::Copilot) if is_reading => Ok(()),
         _ if is_reading => Err(format!(
-            "A reading agent that works for Auto does not run on {binary}, because Goodboy has no way to keep it read-only there, so this {role} turn did not start. Ask Auto to continue it."
+            "A reading agent that works for Auto does not run on {binary}, because it has no read-only mode there, so this {role} turn did not start. Ask Auto to continue it."
         )),
         _ => Err(format!(
             "An agent that writes code for Auto runs only on Claude or Codex, so this {role} turn on {binary} did not start. Ask Auto to continue it."
@@ -329,7 +329,7 @@ mod tests {
         }
         for binary in ["opencode", "openrouter"] {
             let refusal = ensure_auto_child(binary, Some("scout")).expect_err("refused");
-            assert!(refusal.contains("no way to keep it read-only"), "{refusal}");
+            assert!(refusal.contains("no read-only mode there"), "{refusal}");
         }
         for role in [None, Some("auto")] {
             let refusal = ensure_auto_child("claude", role).expect_err("refused");
@@ -348,7 +348,10 @@ mod tests {
     fn a_binary_that_is_not_one_of_ours_is_refused_before_any_probe_runs() {
         for binary in ["openrouter", "moonshot", "/nonexistent/goodboy-cli"] {
             let refusal = ensure_confinement(binary, "scout").expect_err("refused");
-            assert!(refusal.contains("not a binary Goodboy drives"), "{refusal}");
+            assert!(
+                refusal.contains("not a supported agent binary"),
+                "{refusal}"
+            );
         }
     }
 

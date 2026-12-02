@@ -67,13 +67,48 @@ const seedCallLines = async ({ meetingId }: { readonly meetingId: MeetingId }): 
   );
 };
 
-const openTranscript = async (): Promise<MeetingId> => {
+const seedMicLines = async ({ meetingId }: { readonly meetingId: MeetingId }): Promise<void> => {
+  const db = storySqlite();
+  await db.execute(
+    `INSERT INTO meeting_captures (id, meeting_id, state, started_at, ended_at, created_at, updated_at)
+     VALUES ('cap-1', ?, 'stopped', ?, ?, 1, 1)`,
+    [meetingId, START, START + 60_000],
+  );
+  await db.execute(
+    `INSERT INTO meeting_segments (id, capture_id, seq, channel, start_ms, end_ms, text, speaker_key, created_at, updated_at)
+     VALUES ('seg-1', 'cap-1', 1, 'mic', 0, 5000, 'Is ledger-core ready for Harborline', NULL, 1, 1),
+            ('seg-2', 'cap-1', 2, 'mic', 6000, 9000, 'Acme asked about the invoice', 'room', 1, 1),
+            ('seg-3', 'cap-1', 3, 'call', 9000, 12000, 'Ship notify-relay on Friday', 'A', 1, 1)`,
+  );
+};
+
+const seedRoomOnly = async ({ meetingId }: { readonly meetingId: MeetingId }): Promise<void> => {
+  const db = storySqlite();
+  await db.execute(
+    `INSERT INTO meeting_captures (id, meeting_id, state, started_at, ended_at, created_at, updated_at)
+     VALUES ('cap-1', ?, 'stopped', ?, ?, 1, 1)`,
+    [meetingId, START, START + 60_000],
+  );
+  await db.execute(
+    `INSERT INTO meeting_segments (id, capture_id, seq, channel, start_ms, end_ms, text, speaker_key, created_at, updated_at)
+     VALUES ('seg-1', 'cap-1', 1, 'mic', 0, 5000, 'Is ledger-core ready for Harborline', NULL, 1, 1),
+            ('seg-2', 'cap-1', 2, 'mic', 6000, 9000, 'Acme asked about the invoice', 'room', 1, 1)`,
+  );
+};
+
+type OpenParams = {
+  readonly seed: (params: { readonly meetingId: MeetingId }) => Promise<void>;
+};
+
+const openTranscript = async (
+  { seed }: OpenParams = { seed: seedCallLines },
+): Promise<MeetingId> => {
   const opened = await useAppStore.getState().viewMeetingOfEvent({ event: EVENT, now: NOW });
   if (!opened.isOk) {
     throw new Error('the meeting did not open');
   }
   const meetingId = opened.value.id;
-  await seedCallLines({ meetingId });
+  await seed({ meetingId });
   useAppStore.setState({
     calendarDay: {
       range: { from: START, to: START + 1 },
@@ -116,6 +151,24 @@ describe('who said what on the meeting page', () => {
     screen.getByText('Speaker B');
     expect(screen.getAllByText('automatic')).toHaveLength(2);
     screen.getByText(/matched automatically/);
+  });
+
+  it('shows You for my own voice and Room for a voice on my mic that is not mine', async () => {
+    await openTranscript({ seed: seedMicLines });
+
+    expect(await screen.findByText('You')).toBeTruthy();
+    screen.getByText('Room');
+    screen.getByText('Speaker A');
+    expect(screen.queryByRole('button', { name: 'Name this speaker: Room' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Name this speaker: You' })).toBeNull();
+    screen.getByText(/matched automatically/);
+  });
+
+  it('shows Room without the automatic note when no call line was labelled', async () => {
+    await openTranscript({ seed: seedRoomOnly });
+
+    expect(await screen.findByText('Room')).toBeTruthy();
+    expect(screen.queryByText(/matched automatically/)).toBeNull();
   });
 
   it('names a speaker from the invite list, then Undo gives the automatic label back', async () => {

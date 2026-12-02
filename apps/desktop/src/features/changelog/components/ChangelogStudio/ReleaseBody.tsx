@@ -44,7 +44,7 @@ export const ReleaseBody = ({
           tone="warning"
           placement="inline"
           title="This version updates your data in one direction"
-          body={`To go back to ${release.oneWayFrom}, restore the backup Goodboy made before updating.`}
+          body={`To go back to ${release.oneWayFrom}, restore the backup made before updating.`}
         />
       ) : null}
       {release.shape === 'v2' && release.sections.new.length > 0 ? (

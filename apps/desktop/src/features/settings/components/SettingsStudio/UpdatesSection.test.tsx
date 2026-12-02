@@ -51,7 +51,7 @@ afterEach(() => {
 describe('checkedLine', () => {
   it('says when Goodboy last looked and whether this is the latest version', () => {
     expect(checkedLine({ status: 'idle', failure: null, checkedAt: null, now: 0 })).toBe(
-      'Not checked yet. Goodboy looks for a new version every hour.',
+      'Not checked yet. Updates are checked every hour.',
     );
     expect(
       checkedLine({

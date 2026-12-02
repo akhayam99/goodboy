@@ -39,7 +39,7 @@ pub(super) fn is_consistent(cwd: &Path) -> bool {
 
 fn pending_notice(journal: &Path, detail: &str) -> String {
     format!(
-        "An earlier rewrite here was interrupted and {detail} Goodboy changes nothing until it is settled: check git status, then delete {} to go on.",
+        "An earlier rewrite here was interrupted and {detail} Nothing changes until it is settled: check git status, then delete {} to go on.",
         journal.display()
     )
 }

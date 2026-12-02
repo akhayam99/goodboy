@@ -164,6 +164,93 @@ describe('the call chip while transcribing', () => {
     screen.getByText("The call is over. I'm stopping in 0:30.");
   });
 
+  it('asks "The meeting ended. Stop transcript?" with Stop transcript and Keep going, then counts down', () => {
+    const stopAt = NOW + 10 * 60_000;
+    const callEnd: CallEnd = { reason: 'over', hintAt: NOW, warnAt: stopAt - 60_000, stopAt };
+    const onAct = renderChip(liveOf('live', null, callEnd), NOW + 60_000);
+    screen.getByText('The meeting ended. Stop transcript?');
+    expect(screen.queryByText(/I'm stopping in/)).toBeNull();
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'keep-going', meetingKey: KEY } });
+    cleanup();
+    renderChip(liveOf('live', null, callEnd), stopAt - 30_000);
+    expect(screen.queryByText('The meeting ended. Stop transcript?')).toBeNull();
+    screen.getByText("The call is over. I'm stopping in 0:30.");
+  });
+
+  it('stays quiet before the meeting ends and after Keep going', () => {
+    const stopAt = NOW + 10 * 60_000;
+    const callEnd: CallEnd = { reason: 'over', hintAt: NOW, warnAt: stopAt - 60_000, stopAt };
+    renderChip(liveOf('live', null, callEnd), NOW - 1);
+    expect(screen.queryByText('The meeting ended. Stop transcript?')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    cleanup();
+    const kept: CallEnd = { reason: 'over', warnAt: stopAt + 60_000, stopAt: stopAt + 120_000 };
+    renderChip(liveOf('live', null, kept), NOW + 60_000);
+    expect(screen.queryByText('The meeting ended. Stop transcript?')).toBeNull();
+  });
+
+  it('asks the ended question on my own pause too, with Resume and Stop and no Keep going', () => {
+    const stopAt = NOW + 10 * 60_000;
+    const callEnd: CallEnd = { reason: 'over', hintAt: NOW, warnAt: stopAt - 60_000, stopAt };
+    renderChip(liveOf('paused', null, callEnd), NOW + 60_000);
+    screen.getByText('The meeting ended. Stop transcript?');
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+  });
+
+  it('asks nothing while the text is written after Stop, even with an end clock set', () => {
+    const stopAt = NOW + 10 * 60_000;
+    const callEnd: CallEnd = { reason: 'over', hintAt: NOW, warnAt: stopAt - 60_000, stopAt };
+    renderChip(liveOf('writing', null, callEnd), NOW + 60_000);
+    expect(screen.queryByText('The meeting ended. Stop transcript?')).toBeNull();
+    renderChip(liveOf('writing', null, callEnd), stopAt - 30_000);
+    expect(screen.queryByText(/I'm stopping in/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+  });
+
+  it('lets a decision close the window when the window says it may, and not otherwise', () => {
+    const onClose = vi.fn();
+    const onAct = vi.fn();
+    render(
+      <CallChip
+        view={liveOf('live')}
+        now={NOW}
+        hasFailed={false}
+        onAct={onAct}
+        canClose
+        onClose={onClose}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onAct).not.toHaveBeenCalled();
+    cleanup();
+    render(
+      <CallChip
+        view={liveOf('live')}
+        now={NOW}
+        hasFailed={false}
+        onAct={onAct}
+        canClose={false}
+        onClose={onClose}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
+  });
+
+  it('makes the title row a drag region and leaves the buttons clickable', () => {
+    renderChip(liveOf('live'));
+    const region = document.querySelector('[data-tauri-drag-region]');
+    expect(region).not.toBeNull();
+    expect(region?.textContent).toContain('Harborline weekly sync');
+    expect(
+      region?.contains(screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel })),
+    ).toBe(false);
+  });
+
   it('counts down the two minutes before a silent call is stopped, with Stop still there', () => {
     const warnAt = NOW + 20 * 60_000;
     const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };

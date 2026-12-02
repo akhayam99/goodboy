@@ -165,7 +165,7 @@ export const ProviderPanel = ({
       <CapEditor
         key={provider}
         label="Monthly limit"
-        hint="At the share you pick, Goodboy warns you and tries another provider."
+        hint="At that share you get a warning, then another provider is tried."
         currentCapUsd={rule?.capUsd ?? null}
         currentThresholdPct={rule?.alertThresholdPct ?? null}
         onSave={onSaveLimit}

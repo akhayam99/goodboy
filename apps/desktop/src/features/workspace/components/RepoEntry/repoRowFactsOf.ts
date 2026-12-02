@@ -104,11 +104,11 @@ const reportFacts = ({ report }: ReportParams): RepoRowFacts => {
       return {
         ...quiet({
           word: `Diverged ↑${report.ahead} ↓${report.behind}`,
-          tooltip: `Local ${base} has ${countNoun({ count: report.ahead, one: 'commit' })} of its own and ${upstream} has ${countNoun({ count: report.behind, one: 'new commit' })}. Goodboy only fast-forwards, so it leaves ${base} as it is: merge or rebase it yourself.`,
+          tooltip: `Local ${base} has ${countNoun({ count: report.ahead, one: 'commit' })} of its own and ${upstream} has ${countNoun({ count: report.behind, one: 'new commit' })}. Only fast-forwards are applied, so ${base} is left as it is: merge or rebase it yourself.`,
           tone: 'warning',
         }),
         glyph: 'diverged',
-        note: `${base} and ${upstream} both moved. Goodboy only fast-forwards: merge or rebase it yourself.`,
+        note: `${base} and ${upstream} both moved. Only fast-forwards are applied: merge or rebase it yourself.`,
       };
     case 'no-upstream':
       return quiet({

@@ -9,8 +9,8 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
     title: 'What is Goodboy',
     lead: 'One goal in, a reviewed branch out. Each session has one goal, with its own agents, branches and history.',
     note: {
-      term: "Goodboy runs each provider's own CLI",
-      desc: 'It runs each CLI as a subprocess and streams its events, so your sign in, usage and plan stay inside it. Goodboy adds the workspace, the board and the orchestration.',
+      term: "Each provider's own CLI does the work",
+      desc: 'Each CLI runs as a subprocess and its events stream in, so your sign in, usage and plan stay inside it. The workspace, the board and the orchestration sit on top.',
     },
     points: [
       {
@@ -28,7 +28,7 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'words',
     group: 'start',
     title: 'Words',
-    lead: 'The words Goodboy uses, one sentence each.',
+    lead: 'The words used here, one sentence each.',
     points: [
       {
         term: 'Workspace',

@@ -12,7 +12,7 @@ export const NoProvidersNotice = () => {
       size="section"
       icon={Boxes}
       title="No providers connected"
-      description="Keep editing and saving this workflow. Writing its steps with an agent needs a connected provider."
+      description="Keep editing and saving. Writing steps with an agent needs a connected provider."
       action={
         <Button size="sm" onClick={openProviderSettings}>
           Open providers

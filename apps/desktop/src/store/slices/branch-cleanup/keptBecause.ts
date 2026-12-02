@@ -35,7 +35,7 @@ type ErrorParams = {
 export const keptBecauseOfError = ({ branch, error }: ErrorParams): string => {
   switch (error?.kind) {
     case 'sha-moved':
-      return `Kept ${branch}: it moved while Goodboy checked it.`;
+      return `Kept ${branch}: it moved during the check.`;
     case 'held-by-worktree':
       return `Kept ${branch}: another worktree has it checked out. Remove that worktree first.`;
     case 'branch-missing':
@@ -46,7 +46,7 @@ export const keptBecauseOfError = ({ branch, error }: ErrorParams): string => {
 };
 
 export const keptBecauseNotCreated = ({ branch }: { readonly branch: string }): string =>
-  `Kept ${branch}: it isn't one of the branches Goodboy made here.`;
+  `Kept ${branch}: it isn't one of the branches a session made here.`;
 
 const DIRTY_REASONS: ReadonlyArray<string> = [
   'staged-changes',

@@ -10,7 +10,7 @@ const MESSAGES: Readonly<Record<TurnRefusal, string>> = {
   turn_running:
     "This agent is already running a turn from another window, so this one didn't start. Send it again once that turn ends.",
   auto_child_unread:
-    "Goodboy couldn't check whether this agent works for Auto, so the turn didn't start. Try again in a moment.",
+    "Couldn't check whether this agent works for Auto, so the turn didn't start. Try again in a moment.",
   auto_child_off_route:
     "This agent works for Auto and runs only on the model Auto chose for it, so the turn didn't start. Ask Auto to continue it.",
   auto_child_changed:

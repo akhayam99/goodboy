@@ -119,16 +119,25 @@ describe('AutoLimitChip', () => {
   });
 
   it.each(['orchestrated', 'preset', 'autoAgent'] as const)(
-    'speaks of Runs in Settings for the %s kind',
+    'says the limit pauses the run for the %s kind',
     (kind) => {
       render(chip({ usd: 8, kind }));
 
       fireEvent.click(screen.getByRole('button', { name: 'Limit: $8.00' }));
 
-      screen.getByText(/Runs in Settings sets where new runs start\./);
+      screen.getByText('Pauses the run at its limit. Applies to this run only.');
       expect(screen.queryByText(/Other runs in this workspace/)).toBeNull();
     },
   );
+
+  it('says only the session and provider limits apply when there is no limit', () => {
+    render(chip({ usd: null }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limit: none' }));
+
+    screen.getByText('No limit: only your session and provider usage limits apply.');
+    expect(screen.queryByText(/Pauses the run/)).toBeNull();
+  });
 
   it('offers Change default when it can open the Runs page', () => {
     const onChangeDefault = vi.fn();

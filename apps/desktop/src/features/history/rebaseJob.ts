@@ -346,7 +346,7 @@ const copyOf = ({
       return {
         tone: 'warn',
         title: dirtyTitleOf({ count: run.dirtyChoice?.dirtyCount ?? null }),
-        line: `${run.dirtyChoice?.files.length ?? 0} of them are also changed on ${baseBranch}. Goodboy stashes them and restores them after the rebase.`,
+        line: `${run.dirtyChoice?.files.length ?? 0} of them are also changed on ${baseBranch}. They are stashed and restored after the rebase.`,
       };
     case 'restore-conflict':
       return {

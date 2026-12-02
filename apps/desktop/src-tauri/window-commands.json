@@ -114,6 +114,7 @@
     "calendar_alerts_arm",
     "calendar_alerts_snooze",
     "calendar_chip_act",
+    "calendar_chip_dismiss",
     "calendar_chip_hide",
     "calendar_chip_resize",
     "calendar_chip_show",
@@ -511,5 +512,5 @@
     "worktree_writer_release",
     "worktree_writer_status"
   ],
-  "main-only": ["bridge_link_qr", "bridge_publish", "call_presence_watch"]
+  "main-only": ["bridge_link_qr", "bridge_publish", "calendar_chip_header", "call_presence_watch"]
 }

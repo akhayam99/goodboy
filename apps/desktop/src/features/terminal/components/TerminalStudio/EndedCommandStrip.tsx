@@ -11,7 +11,7 @@ export const EndedCommandStrip = ({ command, onRunAgain, onDismiss }: Props) => 
     tone="info"
     placement="inline"
     role="status"
-    title={`${command} ended when Goodboy quit`}
+    title={`${command} ended when the app quit`}
     actions={
       <div className="flex items-center gap-2">
         <Button variant="secondary" size="sm" onClick={onRunAgain}>

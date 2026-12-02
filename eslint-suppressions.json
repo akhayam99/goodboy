@@ -176,11 +176,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/__tests__/regressions/release-workflow-invariants.test.ts": {
-    "regexp/no-super-linear-backtracking": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/__tests__/regressions/scale-rules.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2

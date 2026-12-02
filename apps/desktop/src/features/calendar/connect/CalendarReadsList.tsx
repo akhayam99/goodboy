@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const CalendarReadsList = ({ kind }: Props) => (
-  <ConnectSection label="What Goodboy reads">
+  <ConnectSection label="What is read">
     <ul className="flex flex-col gap-1">
       {CALENDAR_CONNECT_COPY[kind].reads.map((read) => {
         const Icon = read.isRead ? Check : X;

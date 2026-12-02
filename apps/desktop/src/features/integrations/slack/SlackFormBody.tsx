@@ -48,14 +48,14 @@ export const SlackFormBody = ({
       credentialProvider="slack"
       guide={<SlackConnectGuide manifestUrl={MANIFEST_URL} />}
       note={{
-        label: 'What Goodboy does with the token',
+        label: 'What happens to the token',
         body: (
           <div className="flex min-w-0 flex-col gap-2">
             <p>
-              Goodboy reads the public channels you have joined; private channels and direct
-              messages stay out. Replies and reactions go out under your own name. The token is
-              checked against Slack over HTTPS, then kept encrypted in your OS keychain; it never
-              touches Goodboy&apos;s own servers.
+              The public channels you have joined are read; private channels and direct messages
+              stay out. Replies and reactions go out under your own name. The token is checked
+              against Slack over HTTPS, then kept encrypted in your OS keychain; it never touches
+              Goodboy&apos;s own servers.
             </p>
             <p>It asks Slack for these five scopes, granted as User Token Scopes:</p>
             <ul className="flex min-w-0 flex-wrap gap-2">
@@ -75,7 +75,7 @@ export const SlackFormBody = ({
       onSubmit={async ({ token, credentialId }) => {
         if (credentialId === null && token.startsWith('xoxb-')) {
           throw new Error(
-            'This is a bot token. Goodboy needs your user token, the one that starts with xoxp-.',
+            'This is a bot token. Use your user token, the one that starts with xoxp-.',
           );
         }
         await connectSlack({ workspaceId, userToken: token, credentialId });

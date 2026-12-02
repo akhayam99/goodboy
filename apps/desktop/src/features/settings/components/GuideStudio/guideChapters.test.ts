@@ -131,7 +131,7 @@ describe('the chapter list', () => {
         'Ports',
       ],
       ['Storage and cleanup', 'Keyboard shortcuts'],
-      ['How Goodboy listens', 'Tokens and cost', 'Tips', 'Legend'],
+      ['How the app listens', 'Tokens and cost', 'Tips', 'Legend'],
     ]);
     expect(GUIDE_CHAPTERS.map((chapter) => chapter.group)).toEqual(
       GUIDE_GROUP_ORDER.flatMap((group) =>

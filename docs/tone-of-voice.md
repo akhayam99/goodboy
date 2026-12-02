@@ -96,9 +96,9 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   here", "appears here", "is listed here", "above", "below") and never speaks in
   the first person. An empty state says what the thing is, not where it lands:
   "Finished sessions show what shipped", not "Finished sessions appear here". A Settings rail
-  row is 24 characters or fewer, without a period. `copy-budget.test.ts` counts
-  what is left and lets the number fall and never grow. A sentence of 14 words
-  that carries a fact is fine: raise the baseline in a change that says why.
+  row is 24 characters or fewer, without a period. `copy-budget.test.ts` fails on
+  a help text over 13 words, with no baseline left to spend. A sentence of 14
+  words that carries a fact is not an exception: cut it to one fact.
 - **A button or menu label is a verb and an object.** Use the developer's
   word: "Rebase on their commits", "Abort rebase", "Restore stashed files",
   not "Bring them in" or "Keep". Offer a copy action only for content the user
@@ -122,7 +122,14 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
 - **Say what happens next, not what Goodboy can't do.** A failure or a limit
   names the way forward or the owner's action: "Allow checks access for
   payments-api", "Relink this folder in workspace settings". Never "Goodboy
-  can't read" or "Goodboy didn't". A text the agent reads is the one exception.
+  can't read" or "Goodboy didn't", and never "Goodboy pushes", "Goodboy runs" or
+  "Goodboy reads": say the state or the action, with the app or nobody as the
+  subject. `copy-budget.test.ts` keeps that count at zero in `features`,
+  `app/components`, `shared/components`, `shared/utils` and `store/slices`. The
+  strings in Rust that the user reads, such as the errors the GitHub form shows,
+  follow the same rule, and `rust-goodboy-subject.test.ts` keeps them at zero.
+  Copy in other folders is not scanned yet. A text the agent reads (the Rust
+  `query_bridge` folder included) and the one sentence below are the exceptions.
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
   out." opens the README, the website hero lead, the Agents step and the Guide
   chapter What is Goodboy, and `one-sentence.test.ts` keeps them equal. The

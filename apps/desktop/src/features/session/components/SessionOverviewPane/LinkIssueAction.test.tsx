@@ -269,7 +269,7 @@ describe('LinkIssueAction', () => {
 
     fireEvent.change(search(), { target: { value: 'https://example.test/some/page' } });
 
-    expect(screen.getByText(/^Goodboy links Linear, Sentry/)).toBeDefined();
+    expect(screen.getByText(/^Supported links: Linear, Sentry/)).toBeDefined();
     expect(optionNames()).toEqual([]);
   });
 

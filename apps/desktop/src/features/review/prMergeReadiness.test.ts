@@ -186,9 +186,9 @@ const ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'a write already in flight',
-    facts: factsOf({ writeInFlight: 'Goodboy is already merging #248' }),
+    facts: factsOf({ writeInFlight: 'Already merging #248' }),
     status: 'blocked',
-    reason: 'Goodboy is already merging #248.',
+    reason: 'Already merging #248.',
     word: 'Ready to merge',
     isClear: false,
   },

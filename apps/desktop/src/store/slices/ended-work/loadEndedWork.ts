@@ -25,7 +25,7 @@ export const loadEndedWork = ({ set, get }: SliceDeps) => {
     } catch (error) {
       void get().reportError({
         recovery: CHECK_STATE,
-        title: 'Could not read what was running when Goodboy quit',
+        title: 'Could not read what was running when the app quit',
         error,
         severity: 'warning',
       });
