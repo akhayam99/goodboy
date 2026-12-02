@@ -10,10 +10,11 @@ To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~
 
 A run started before every run had a Lead stays as it was.
 
-- On an orchestrated run a model picks each next step, with its role, model, effort and a reason. It keeps its row, its page and its line, "Workflow · Orchestrated" with a gray "older run". **Continue** and **Start** finish it on the orchestrator.
-- A preset run started before keeps its line, such as "Workflow · Preset Fix a layout", and its steps.
+- An older run is read only. The first launch of 0.49.0 retires each one that was open and skips the steps that had not started. A step that failed, stopped or waited for you keeps that status. The row stays in **Runs** with its page and its steps. Its line reads "Workflow · Orchestrated" or "Workflow · Preset Fix a layout", with a gray "older run", and its state reads "Older run, read only", never "Closed by you".
+- It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the old one.
+- A run whose step is still working at that launch is left alone, and it retires on a later launch once the step is over. A run you start after that launch is never touched.
 - New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
-- The orchestrator stays while such a run can still be open, then goes. The rows stay readable after that.
+- The orchestrator engine goes in a later release, and the rows stay readable after that.
 
 ### A preset as the plan a run starts from
 
@@ -254,7 +255,6 @@ Steer a run while it goes with a markdown hint, images included. A run that only
 
 - **Queue** keeps the hint for the next decision. On a finished run, **Read 2 queued** reads them all in one new turn.
 - **Send now** stops the step in flight, keeps what it wrote and decides again.
-- A complete orchestrated run keeps a field at its end, **Continue with a hint**. Send one and the run reopens, and the orchestrator picks the next step from the goal and your hint.
 
 The orchestrator picks the steps, so an orchestrated run has no **Add step**. When the project has more than one mount, it sees each one and sends a step to the mount whose repository the step changes. It also says how hard each step is, and Goodboy picks the model for that role and difficulty on your preferred provider. **Models in older plan runs** in **Every run**, shown while such a run exists, lets the orchestrator name the model itself.
 
@@ -283,13 +283,6 @@ When the orchestrator reads a queued hint, it moves to the steps. An image you a
 ### Why each step, and the run recap
 
 See why each step was picked. A short **Recap** says what is done and what is left, and it is rewritten after each decision.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-recap-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-recap-light.webp" alt="The page of a finished orchestrated run: its goal with Done, 4 steps done and $1.21 spent, four steps with the hint read at step 3 and step 4, the closing summary and a Recap with Done and Left lists, then Create report and Create wireframe above a Continue with a hint box">
-</picture>
-
-<sub>Screenshot from Goodboy 0.40.1</sub>
 
 ### Step handoff summary
 
@@ -342,11 +335,16 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 ## Under the hood
 
 - Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. `orchestratedRun.sqlite.test.tsx` covers a Copilot step starting and Retry after its agent write failed. Stored rows need no repair.
-- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`packages/db/src/migrations/m091-workflow-execution-mode.ts`), and no migration touches them. `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `RunsGridRow` adds the gray `NAMES.runKind.olderRun` tag. The orchestrator engine is removed no earlier than two minor releases after 0.38.0, the first release where new runs never start it ([versioning.md](../versioning.md)).
+- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`), and no migration touches them. `retireOlderRuns` runs `retireOpenWorkflowRuns` after the migrations at boot (`retire-open-workflow-runs.test.ts`, `boot/index.test.ts`).
+  - It stores a cutoff once (`workflow.older-runs-cutoff`) and retires only rows created before it.
+  - It writes the stop kind `retired`, keeps the stored error and reason, and skips the pending steps.
+  - It leaves a run whose step holds a live turn (`turn_is_live`).
+  - `isRunReadOnly` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
+  - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `RunsGridRow` adds the `NAMES.runKind.olderRun` tag.
+  - The read of the old shape and its row in [versioning.md](../versioning.md) end in 0.51.0.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
 - Run transcript doors: `workflowRun.stepTranscript` and `OrchestratedTailVerb` navigate to the step agent page and close the drawer, keeping one composer (`workflowRun.subagent.test.ts`, `run-pages.test.tsx`, `failure-links.test.tsx`).
 - Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). **Models** pins steps through `pinRoleSteps` and reads them with `rolePinOf`, so a pin reaches step routing as a step pin (`stepRouting.test.tsx`). Scenes: `u52-workflow-create-*`.
-- Older runs: an orchestrated run stopped halfway keeps its "Workflow · Orchestrated" row in Runs, and **Continue** finishes it on the Orchestrator with no Lead tree (`olderRunsResume.sqlite.test.tsx`).
 
 This part is for contributors and agents who change the feature.
 
@@ -362,7 +360,7 @@ This part is for contributors and agents who change the feature.
 - `OrchestratedChecklist` draws the **Steps** label with `SectionLabel` and counts the top-level agents once.
 - Hint node: `OrchestratedHintRow` draws a queued, reading or read hint as `ActivityMessage` `density="feed"`. The quiet message `WorkNode` sits in the `OrchestratedPlanSlot` column, and `OrchestratedHintByline` writes the byline (`hintRows.test.tsx`). `OrchestratedChecklist` draws all three states: read ones before their step or in `trailing`, queued and reading ones through `OrchestratedQueue` in `trailing`, after the read ones. `OrchestratedComposer` holds only the input and the `data-hint-queue-line` with **Show**, which scrolls `[data-hint-queue]` into view. The line floats over the input in `AnchoredLayer`.
 - Hint thumbnails: the row gives `AttachmentStrip` `size="compact"` (24px, from `stripLayout`) right after the bubble. `GoalAttachmentsStrip` leaves out ids in any `hint.attachmentIds` of the run (`useRunHintAttachmentIds`).
-- Hint draft: `OrchestratedComposer` keeps the unsent text in `orchestratorHintDrafts` (slice `store/slices/orchestratorHintDrafts`), keyed by run id and evicted with the run, and hands it to `OrchestratorHintComposer` as `draft`. `OrchestratedContinue`, the box on a done or blocked run, shares that entry. Text typed before the swap carries over. It empties the entry only after a successful send. The composer empties it on send. If the save fails, it calls `restoreOrchestratorHintDraft`. That writes the text only while the entry for the submitted run is empty. A newer draft is never overwritten. Staged files stay in `usePromptFiles` local state and do not survive a remount.
+- Hint draft: `OrchestratedComposer` keeps the unsent text in `orchestratorHintDrafts` (slice `store/slices/orchestratorHintDrafts`), keyed by run id and evicted with the run, and hands it to `OrchestratorHintComposer` as `draft`. Text typed before the swap carries over. It empties the entry only after a successful send. The composer empties it on send. If the save fails, it calls `restoreOrchestratorHintDraft`. That writes the text only while the entry for the submitted run is empty. A newer draft is never overwritten. Staged files stay in `usePromptFiles` local state and do not survive a remount.
 - Hint state: `HintRowStateProvider` in `OrchestratedRunPage` keeps its expansion and open image by run and hint id. `useHintRowState` moves focus to the same control when the row moves.
 - Hint line: `RunTreeRows` hands each hint the ink of the segment above it (`railInkAbove`), and `OrchestratedHintRow` draws it through the row with `railThroughOf` and `TimelineRail`, at the height `useMeasuredNode` measures. The last hint gets no line below.
 - Hint text: `useMeasuredNode` measures the bubble. Open, the body shows the lines after the first, or the whole text of a one line hint. `hintIsLong` adds the newline rule to decide when **Show more** shows.

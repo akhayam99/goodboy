@@ -172,6 +172,19 @@ describe('isWorkflowRunComplete', () => {
     );
   });
 
+  it('ends a retired run and offers no Close on it, even with a failed step left behind', () => {
+    const retired = run({
+      orchestrationOutcome: 'done',
+      orchestrationStop: { kind: 'retired', message: 'Older runs are read only now.' },
+    });
+    expect(isWorkflowRunComplete({ run: retired, workflow, agents: [stepAgent('failed')] })).toBe(
+      true,
+    );
+    expect(isWorkflowRunClosable({ run: retired, workflow, agents: [stepAgent('failed')] })).toBe(
+      false,
+    );
+  });
+
   it('leaves a static run unsettled while a step agent is pending', () => {
     expect(isWorkflowRunComplete({ run: run(), workflow, agents: [stepAgent('pending')] })).toBe(
       false,

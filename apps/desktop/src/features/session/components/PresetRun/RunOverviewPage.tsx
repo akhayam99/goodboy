@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { PANE_RHYTHM, PaneShell, TERMINAL_DIM, cn } from '@goodboy/ui';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 import type { Session } from '@goodboy/types';
+import { isRunRetired } from '../../../workflows/isRunRetired';
 import { RunAddStep } from '../AgentTree/RunAddStep';
 import { RunWriteDestination } from '../AgentTree/RunWriteDestination';
 import type { RunView } from '../AgentTree/useRunView';
@@ -20,6 +21,7 @@ type Props = {
 export const RunOverviewPage = ({ session, view }: Props) => {
   const { run, workflow, isDiscarded, isCompleted } = view;
   const sessionId = session.id;
+  const isAddStepHidden = isDiscarded || isRunRetired({ run });
   const isInHead = useContext(SessionHeadSlotsContext) !== null;
   const runningStep =
     view.agents.find((agent) => agent.parentAgentId == null && agent.status === 'running') ?? null;
@@ -48,7 +50,7 @@ export const RunOverviewPage = ({ session, view }: Props) => {
             <div className="w-full min-w-0">
               <OrchestratedChecklist session={session} view={view} />
             </div>
-            {isDiscarded ? null : (
+            {isAddStepHidden ? null : (
               <div data-run-add-step="" className="flex w-full min-w-0">
                 <RunAddStep
                   sessionId={sessionId}

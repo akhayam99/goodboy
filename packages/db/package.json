@@ -16,6 +16,10 @@
       "types": "./src/queries/mount-pr-link.ts",
       "default": "./src/queries/mount-pr-link.ts"
     },
+    "./retire-open-workflow-runs": {
+      "types": "./src/queries/retire-open-workflow-runs.ts",
+      "default": "./src/queries/retire-open-workflow-runs.ts"
+    },
     "./session-error-repair": {
       "types": "./src/queries/session-error-repair.ts",
       "default": "./src/queries/session-error-repair.ts"

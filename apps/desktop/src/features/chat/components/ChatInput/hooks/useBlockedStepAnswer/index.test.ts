@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { brandId, type Agent, type TurnProviderOverride, type WorkflowRunId } from '@goodboy/types';
-import { aSession, anAgent } from '@goodboy/types/testing';
+import { aSession, aWorkflowRun, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -85,6 +85,33 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.clearAllMocks();
+});
+
+describe('useBlockedStepAnswer on a read only run', () => {
+  it.each(['retired', 'closed'] as const)(
+    'offers no answer and no Retry for a blocked step of a %s run',
+    (kind) => {
+      const run = aWorkflowRun({
+        id: blockedAgent.workflowRunId!,
+        orchestrationStop: { kind, message: 'Done' },
+      });
+      useAppStore.setState({ sessions: [{ ...session, workflowRuns: [run] }] });
+
+      const { view } = setup();
+
+      expect(view.result.current.step).toBeNull();
+      expect(view.result.current.placeholder).toBe('Message');
+    },
+  );
+
+  it('still offers the answer on an open run', () => {
+    const run = aWorkflowRun({ id: blockedAgent.workflowRunId! });
+    useAppStore.setState({ sessions: [{ ...session, workflowRuns: [run] }] });
+
+    const { view } = setup();
+
+    expect(view.result.current.step?.agentId).toBe(blockedAgent.id);
+  });
 });
 
 describe('useBlockedStepAnswer', () => {

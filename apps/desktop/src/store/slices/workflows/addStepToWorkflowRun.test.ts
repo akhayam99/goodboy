@@ -599,6 +599,43 @@ describe('addStepToWorkflowRun', () => {
     expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
   });
 
+  it.each(['static', 'dynamic'] as const)(
+    'refuses a retired %s run and leaves it retired',
+    async (executionMode) => {
+      const state = baseState();
+      const current = makeSession();
+      const retired = [
+        {
+          ...current,
+          workflowRuns: current.workflowRuns.map((run) => ({
+            ...run,
+            executionMode,
+            orchestrationOutcome: 'done' as const,
+            orchestrationStop: { kind: 'retired' as const, message: 'Older run' },
+          })),
+        },
+      ];
+      state['sessions'] = retired;
+      const { add } = harness(state);
+
+      const result = await add({
+        sessionId: SESSION_ID,
+        workflowRunId: RUN_ID,
+        name: 'Review',
+        role: 'reviewer',
+      });
+
+      expect(result).toEqual({ kind: 'refused', reason: 'this run is read only' });
+      expect(state['sessions']).toEqual(retired);
+      expect(updateOrchestrationStopSpy).not.toHaveBeenCalled();
+      expect(updateOrchestrationOutcomeSpy).not.toHaveBeenCalled();
+      expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
+      expect(invokeAgentInsertSpy).not.toHaveBeenCalled();
+      expect(preSpawnSpy).not.toHaveBeenCalled();
+      expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
+    },
+  );
+
   it('appends to a settled static run and the run reads as in progress', async () => {
     const state = baseState();
     const { add } = harness(state);

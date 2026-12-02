@@ -1,4 +1,6 @@
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
+import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
+import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorCopy';
 import { persistOrchestrationStop } from '../workflows/orchestrateNextStep';
 import { sessionById } from '../sessions/sessionIndex';
 import { autoRetryRouteOf } from './autoRetryRouteOf';
@@ -42,6 +44,12 @@ const releaseOperatorStop = async ({ set, get, sessionId, agent }: ReleaseParams
 export const continueStoppedAgent = (set: SetFn, get: GetFn) => {
   return async ({ sessionId, agentId }: Params): Promise<void> => {
     const runs = get().sessionPhaseRuns[sessionId] ?? [];
+    const owner = runs.find((candidate) => candidate.id === agentId);
+    if (
+      isRunReadOnlyIn({ sessions: get().sessions, sessionId, workflowRunId: owner?.workflowRunId })
+    ) {
+      throw new Error(READ_ONLY_RUN_MESSAGE);
+    }
     const autoRoute = autoRetryRouteOf({
       views: get().autoTreeViews[sessionId] ?? [],
       runs,

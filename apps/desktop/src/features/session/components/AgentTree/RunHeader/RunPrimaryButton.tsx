@@ -15,7 +15,7 @@ import type { RunPrimaryVariant } from './RunPrimaryAction';
 
 type RunButtonKind = Exclude<
   RunPrimaryKind,
-  'start-run' | 'start-step' | 'open-step' | 'raise-cap' | 'hint'
+  'start-run' | 'start-step' | 'open-step' | 'raise-cap' | 'needs-you'
 >;
 
 type Props = {

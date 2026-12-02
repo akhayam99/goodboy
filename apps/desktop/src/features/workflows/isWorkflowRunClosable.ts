@@ -1,5 +1,5 @@
 import type { Agent, Workflow, WorkflowRun } from '@goodboy/types';
-import { isWorkflowRunClosedByUser } from './isWorkflowRunClosedByUser';
+import { isRunReadOnly } from './isRunReadOnly';
 import { isWorkflowRunComplete } from './isWorkflowRunComplete';
 
 type Params = {
@@ -9,7 +9,7 @@ type Params = {
 };
 
 export const isWorkflowRunClosable = ({ run, workflow, agents }: Params): boolean => {
-  if (run.discardedAt != null || isWorkflowRunClosedByUser({ run })) {
+  if (run.discardedAt != null || isRunReadOnly({ run })) {
     return false;
   }
   const isQueued = run.triggerMode !== 'immediate' && agents.length === 0;

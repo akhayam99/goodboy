@@ -43,7 +43,7 @@ describe('runGlanceOf', () => {
     ['approve-plan', 'waiting'],
     ['answer', 'waiting'],
     ['retry', 'failed'],
-    ['hint', 'waiting'],
+    ['needs-you', 'waiting'],
     ['raise-cap', 'paused'],
     ['resume', 'paused'],
     ['start-step', 'ready'],
@@ -54,7 +54,7 @@ describe('runGlanceOf', () => {
 
   it.each([
     ['retry', 'Failed', "Couldn't pick the next step"],
-    ['hint', 'Needs you', 'The run needs a hint'],
+    ['needs-you', 'Needs you', 'The run needs you'],
     ['raise-cap', 'Paused', 'At the limit'],
     ['resume', 'Paused', 'Nothing new starts until you continue'],
     ['start-step', 'Ready', 'Next step is ready'],

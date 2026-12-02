@@ -2,6 +2,7 @@ import type { IsoDateTime, SessionId, WorkflowRunId } from '@goodboy/types';
 import { updateSessionWorkflowTriggerMode } from '@goodboy/db';
 import { runsForWorkflowRun } from '@goodboy/core/workflows';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { activateWorkflowAgentOrNotify } from './activateWorkflowAgentOrNotify';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
@@ -13,7 +14,7 @@ export const startWorkflowRun = (set: SetFn, get: GetFn) => {
       return;
     }
     const run = session.workflowRuns.find((r) => r.id === workflowRunId);
-    if (!run || run.discardedAt || run.triggerMode === 'immediate') {
+    if (!run || run.discardedAt || run.triggerMode === 'immediate' || isRunReadOnly({ run })) {
       return;
     }
 

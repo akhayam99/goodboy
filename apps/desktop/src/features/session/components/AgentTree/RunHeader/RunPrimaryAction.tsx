@@ -50,7 +50,7 @@ export const RunPrimaryAction = ({ session, view, primary, variant = 'primary' }
       );
     case 'raise-cap':
       return <RaiseCapPrimary session={session} view={view} variant={variant} />;
-    case 'hint':
+    case 'needs-you':
       return null;
     case 'review-plan':
     case 'approve-plan':

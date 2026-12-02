@@ -19,7 +19,7 @@ import { workflowKindName } from '../../../../workflows/workflowKindName';
 import type { WorkflowBlockReason } from '../../../../workflows/advanceGate';
 import { isRunPaused } from '../../../../workflows/isRunPaused';
 import { isRunQueuedManual } from '../../../../workflows/isRunQueuedManual';
-import { isWorkflowRunClosedByUser } from '../../../../workflows/isWorkflowRunClosedByUser';
+import { isRunReadOnly } from '../../../../workflows/isRunReadOnly';
 import {
   runPrimaryOf,
   type RunFlow,
@@ -115,7 +115,7 @@ export const useRunView = ({ session, run, workflow }: Params): RunView => {
   const isDiscarded = run.discardedAt != null;
   const stepCount = workflow.steps.length;
   const doneCount = runStepCountOf({ run, workflow, agents }).done;
-  const isClosed = isWorkflowRunClosedByUser({ run });
+  const isClosed = isRunReadOnly({ run });
   const isCompleted =
     !isDiscarded &&
     (isClosed ||

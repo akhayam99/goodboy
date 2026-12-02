@@ -27,8 +27,8 @@ in this order:
 4. Else **Pause run**, or **Continue** once paused (`workflowRun.resume`), as a
    quiet word (`RunLiveVerbs`). The tail then says Paused by you with no verb.
 
-- A run the orchestrator stopped on a human call has no header button: its
-  action is the docked field **Add a hint and continue**.
+- A run the orchestrator stopped on a human call has no header button and no
+  field.
 - A halted step (failed, or blocked on a question or an ended turn) makes the
   primary **Open step 3** (`runPrimaryOf` kind `open-step`, the number from
   `OrchestratorState.haltedStepNumber`, or `haltedStepOf` on a preset run).
@@ -170,25 +170,23 @@ and the recap, or the last finished step's summary on a preset run
 (`runOutcomeTextOf`), then the report, wireframe and branch actions. A finished run hides Settings.
 
 An orchestrated run never offers **Add step**: the orchestrator picks the
-steps. **Add step** stays on preset runs, finished ones too.
+steps. **Add step** stays on preset runs, finished ones too, but not on a
+retired one: `addStepToWorkflowRun` refuses it (`isRunRetired`) so the run
+stays retired.
 
-## Continue with a hint
+## A finished or blocked run
 
-`OrchestratedContinue` docks in place of the composer once the run is
-complete, or as **Add a hint and continue** once the orchestrator stopped on a
-human call.
-
-1. `continueWithHint` (store `workflows`) saves the hint as a queued hint.
-2. `clearOrchestrationOutcome` reopens the run and clears the block (the same
-   reopen `continueWorkflowRun` and Add step use).
-3. The orchestrator decides the next step from the goal, the decisions and the
-   hint.
-
-A failed reopen removes the hint again, keeps the text and says "Couldn't
-continue the run" with **Retry**; the run stays complete. When another window
-reopened the run first, the hint is only queued. A hint is marked read only
-once a step started with it, so a blocked decision, a step that was not created
-and a next step the routing refused all leave the hints unread.
+Nothing docks on a complete run or on one the orchestrator stopped on a human
+call. Boot retires every older run that was open (`retireOpenWorkflowRuns`).
+Its steps keep the statuses they had, and the page says "Older run, read only".
+A retired or closed run (`isRunReadOnly`) offers no restart: the header has no
+button, the dock has no step line or answer field (`useBlockedStepAnswer`), a
+step row has no **Skip and go on** or **Keep working** (`stuckActionOf`), and
+`continueWorkflowRun`, `retryWorkflowOrchestration`, `startWorkflowRun`,
+`recoverStuckStep`, `skipStuckStepAndAdvance`, `readNow`,
+`continueStoppedAgent`, `answerBlockedStep` and the phone's Continue handlers
+refuse it (`readOnlyRun.test.ts`). A hint is marked read only once a step
+started with it.
 
 ## The composer
 

@@ -28,6 +28,7 @@ export {
   tauriEventModuleMock,
   dbLibModuleMock,
   dbBootModuleMock,
+  retireRunsModuleMock,
   onboardingStoreModuleMock,
   turnModuleMock,
   permissionsModuleMock,

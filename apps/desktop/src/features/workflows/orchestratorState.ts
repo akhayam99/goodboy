@@ -9,7 +9,7 @@ import type {
   WorkflowRun,
 } from '@goodboy/types';
 import { isRunHeldForPlan } from '../../store/slices/workflows/workflowPlanApproval';
-import { ORCHESTRATOR_DECIDING_SENTENCE } from './orchestratorCopy';
+import { OLDER_RUN_SENTENCE, ORCHESTRATOR_DECIDING_SENTENCE } from './orchestratorCopy';
 import { isRunPaused } from './isRunPaused';
 import { AGENT_KIND_META, classifyAgent, resolveRootAgent } from '../session/agent-kind';
 
@@ -105,6 +105,12 @@ const STOP_PRESENTATION: Record<WorkflowOrchestrationStopKind, StopPresentation>
     tone: 'neutral',
     sentence: 'Closed by you',
     showsMessage: false,
+  },
+  retired: {
+    phase: 'done',
+    tone: 'neutral',
+    sentence: OLDER_RUN_SENTENCE,
+    showsMessage: true,
   },
   'needs-approval': {
     phase: 'needs-approval',
@@ -249,6 +255,15 @@ export const resolveOrchestratorState = ({
       phase: STOP_PRESENTATION.closed.phase,
       tone: STOP_PRESENTATION.closed.tone,
       sentence: STOP_PRESENTATION.closed.sentence,
+    };
+  }
+  if (run.orchestrationStop?.kind === 'retired') {
+    return {
+      ...base,
+      phase: STOP_PRESENTATION.retired.phase,
+      tone: STOP_PRESENTATION.retired.tone,
+      sentence: STOP_PRESENTATION.retired.sentence,
+      detail: run.orchestrationStop.message,
     };
   }
   if (run.orchestrationOutcome === 'done') {

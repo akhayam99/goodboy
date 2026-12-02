@@ -26,7 +26,7 @@ export const runHeaderPrimaryOf = ({ view }: Params): RunHeaderPrimary => {
     primary === null ||
     primary.kind === 'resume' ||
     primary.kind === 'answer' ||
-    primary.kind === 'hint'
+    primary.kind === 'needs-you'
   ) {
     return { kind: 'live' };
   }

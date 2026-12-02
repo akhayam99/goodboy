@@ -4,6 +4,7 @@ import type { AgentId, SessionId, TurnProviderOverride, WorkflowRunId } from '@g
 import { EMPTY_ARRAY, useAppStore } from '../../../../../../store';
 import { useConversationAsks } from '../../../../../../store/hooks/useConversationAsks';
 import { restoreDraftOnFailedSend } from '../../../../../../shared/utils/restoreDraftOnFailedSend';
+import { isRunReadOnlyIn } from '../../../../../workflows/isRunReadOnlyIn';
 import { ORCHESTRATED_COPY } from '../../../../../workflows/orchestratedCopy';
 
 type Params = {
@@ -58,8 +59,16 @@ export const useBlockedStepAnswer = ({
     const kind = agentId === null ? undefined : state.agentTurnState[agentId]?.kind;
     return kind === 'running' || kind === 'starting';
   });
+  const isRunReadOnlyNow = useAppStore((state) =>
+    isRunReadOnlyIn({
+      sessions: state.sessions,
+      sessionId,
+      workflowRunId: agent?.workflowRunId,
+    }),
+  );
   const { permissions, questions } = useConversationAsks({ sessionId, agentId });
-  const isAnswerable = !isTurnLive && permissions.length + questions.length === 0;
+  const isAnswerable =
+    !isTurnLive && !isRunReadOnlyNow && permissions.length + questions.length === 0;
   const target =
     isAnswerable && agent?.status === 'blocked' && agent.parentAgentId == null ? agent : undefined;
   const targetId = target?.id ?? null;

@@ -3,6 +3,8 @@ import type { DecideActionOf } from './decideAction';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
 import { runStateOf, sessionOfAction, workflowRunOf } from './targets';
 import { sessionIdOf } from './ids';
+import { isRunReadOnly } from '../../workflows/isRunReadOnly';
+import { READ_ONLY_RUN_MESSAGE } from '../../workflows/orchestratorCopy';
 
 export const continueRun = async ({
   action,
@@ -18,6 +20,9 @@ export const continueRun = async ({
   const run = session === null ? null : workflowRunOf({ session, runId: action.runId });
   if (run === null) {
     return refusedResult({ code: 'unknown-target', message: "This run isn't on your Mac." });
+  }
+  if (isRunReadOnly({ run })) {
+    return refusedResult({ code: 'invalid-request', message: READ_ONLY_RUN_MESSAGE });
   }
   const state = runStateOf({ store, sessionId, run });
   if (state === 'running') {
