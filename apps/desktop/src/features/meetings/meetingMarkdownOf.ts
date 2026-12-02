@@ -23,7 +23,7 @@ export const meetingMarkdownOf = ({ meeting, notes, lines, names, report }: Para
     parts.push('## Notes', notes.map((note) => `- ${note.text}`).join('\n'));
   }
   if (lines.length > 0) {
-    const isMatched = lines.some((line) => line.speakerKey !== null);
+    const isMatched = lines.some((line) => line.channel === 'call' && line.speakerKey !== null);
     parts.push(
       '## Transcript',
       ...(isMatched ? [`_${SPEAKER_COPY.autoNote}_`] : []),

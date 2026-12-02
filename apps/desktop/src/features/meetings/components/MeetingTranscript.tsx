@@ -16,7 +16,7 @@ export const MeetingTranscript = ({ meeting, lines, speakers, invitees }: Props)
     return <EmptyLine>No transcript for this meeting.</EmptyLine>;
   }
   const names = speakerNamesOf({ speakers });
-  const isMatched = lines.some((line) => line.speakerKey !== null);
+  const isMatched = lines.some((line) => line.channel === 'call' && line.speakerKey !== null);
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {isMatched ? (

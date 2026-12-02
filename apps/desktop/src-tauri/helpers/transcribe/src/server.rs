@@ -27,7 +27,7 @@ pub trait Backend {
 
     fn transcribe(&mut self, window: Window) -> Result<Output, Failure>;
 
-    fn load_speaker(&mut self, model_path: &str) -> Result<String, Failure>;
+    fn load_speaker(&mut self, model_path: &str, can_hear_room: bool) -> Result<String, Failure>;
 
     fn turns(&mut self) -> Result<Heard, Failure>;
 }
@@ -79,10 +79,11 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
             ));
         };
         let channel = window.channel;
-        let heard = self
+        let is_heard = self
             .listener
             .as_ref()
-            .map(|_| (window.start_ms, window.samples.clone()));
+            .is_some_and(|listener| channel == Channel::System || listener.is_hearing_mic());
+        let heard = is_heard.then(|| (window.start_ms, window.samples.clone()));
         let output = pipeline
             .run(window)
             .map_err(|message| Failure::new(FailureReason::Decode, &message))?;
@@ -95,7 +96,7 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
         Ok(output)
     }
 
-    fn load_speaker(&mut self, model_path: &str) -> Result<String, Failure> {
+    fn load_speaker(&mut self, model_path: &str, can_hear_room: bool) -> Result<String, Failure> {
         self.listener = None;
         let Some(loader) = self.load_embedder.as_ref() else {
             return Err(Failure::new(
@@ -104,7 +105,7 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
             ));
         };
         let embedder = loader(model_path)?;
-        self.listener = Some(Listener::new(embedder));
+        self.listener = Some(Listener::new(embedder, can_hear_room));
         Ok(name_of(model_path))
     }
 
@@ -157,7 +158,11 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
                 Err(failure) => failed(id, failure),
             }
         }
-        Request::LoadSpeaker { id, model_path } => match backend.load_speaker(&model_path) {
+        Request::LoadSpeaker {
+            id,
+            model_path,
+            can_hear_room,
+        } => match backend.load_speaker(&model_path, can_hear_room) {
             Ok(model) => Response::SpeakerLoaded { id, model },
             Err(failure) => failed(id, failure),
         },
@@ -407,6 +412,10 @@ mod tests {
     }
 
     fn load_both() -> Vec<(Request, Vec<f32>)> {
+        load_both_with(true)
+    }
+
+    fn load_both_with(can_hear_room: bool) -> Vec<(Request, Vec<f32>)> {
         vec![
             (
                 Request::Load {
@@ -419,6 +428,7 @@ mod tests {
                 Request::LoadSpeaker {
                     id: 2,
                     model_path: "/m/voxceleb_resnet34.onnx".to_string(),
+                    can_hear_room,
                 },
                 Vec::new(),
             ),
@@ -502,6 +512,54 @@ mod tests {
     }
 
     #[test]
+    fn a_paused_mic_arrives_as_silence_and_is_never_heard_as_room() {
+        let mut requests = load_both_with(true);
+        let levels = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.0];
+        for (index, level) in levels.into_iter().enumerate() {
+            requests.push(call_window(
+                10 + index as u64,
+                Channel::Mic,
+                index as u64 * 20_000,
+                level,
+            ));
+        }
+        requests.push((Request::Turns { id: 99 }, Vec::new()));
+        let responses = run(&requests, &mut speaker_backend());
+        assert_eq!(
+            responses.last(),
+            Some(&Response::Turns {
+                id: 99,
+                turns: Vec::new(),
+                room: Vec::new()
+            })
+        );
+    }
+
+    #[test]
+    fn a_voice_on_the_mic_is_not_heard_unless_the_app_asked_for_the_room() {
+        let mut requests = load_both_with(false);
+        let levels = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.1, 0.1];
+        for (index, level) in levels.into_iter().enumerate() {
+            requests.push(call_window(
+                10 + index as u64,
+                Channel::Mic,
+                index as u64 * 20_000,
+                level,
+            ));
+        }
+        requests.push((Request::Turns { id: 99 }, Vec::new()));
+        let responses = run(&requests, &mut speaker_backend());
+        assert_eq!(
+            responses.last(),
+            Some(&Response::Turns {
+                id: 99,
+                turns: Vec::new(),
+                room: Vec::new()
+            })
+        );
+    }
+
+    #[test]
     fn turns_before_a_speaker_load_are_refused() {
         let responses = run(
             &[(Request::Turns { id: 1 }, Vec::new())],
@@ -523,6 +581,7 @@ mod tests {
                 Request::LoadSpeaker {
                     id: 1,
                     model_path: "/m/x.onnx".to_string(),
+                    can_hear_room: false,
                 },
                 Vec::new(),
             )],

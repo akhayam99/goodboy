@@ -5,7 +5,9 @@ use super::{
     SpeakerTurn,
 };
 use crate::transcribe::speaker_store::tests::{Fixture, CAPTURE};
-use crate::transcribe::speaker_store::CallLine;
+use crate::transcribe::speaker_store::{
+    Applied, CallLine, Piece, RoomSpan, SpeakerStore, StoreError,
+};
 
 fn line(id: &str, span: (u64, u64), text: &str) -> CallLine {
     CallLine {
@@ -356,6 +358,68 @@ fn a_meeting_deleted_while_the_room_is_applied_is_dropped() {
         room: vec![turn((0, 3_000), 0)],
     };
     assert_eq!(run(&fixture, &diarizer), Outcome::Dropped);
+}
+
+#[test]
+fn a_mic_only_capture_still_gets_room() {
+    let fixture = Fixture::new();
+    fixture.add(0, "m0", "mic", (0, 4_000), "Is ledger-core ready");
+    fixture.add(
+        1,
+        "m1",
+        "mic",
+        (5_000, 9_000),
+        "Acme asked about the invoice",
+    );
+    let diarizer = WithRoom {
+        turns: Vec::new(),
+        room: vec![turn((5_000, 9_000), 0)],
+    };
+    assert_eq!(run(&fixture, &diarizer), Outcome::Matched { speakers: 0 });
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0], None);
+    assert_eq!(keys[1].as_deref(), Some("room"));
+}
+
+#[test]
+fn a_mic_only_capture_with_turns_and_no_room_stays_as_it_is() {
+    let fixture = Fixture::new();
+    fixture.add(0, "m0", "mic", (0, 4_000), "Is ledger-core ready");
+    let before = fixture.rows();
+    let outcome = run(&fixture, &Fixed(two_speaker_turns()));
+    assert_eq!(outcome, Outcome::Kept(DiarizeError::TooShort));
+    assert_eq!(fixture.rows(), before);
+}
+
+struct BrokenStore;
+
+impl SpeakerStore for BrokenStore {
+    fn call_lines(&self, _capture_id: &str) -> Result<Option<Vec<CallLine>>, StoreError> {
+        Ok(Some(two_speaker_lines()))
+    }
+
+    fn apply(
+        &self,
+        _capture_id: &str,
+        _pieces: &[Piece],
+        _room: &[RoomSpan],
+    ) -> Result<Applied, StoreError> {
+        Err(StoreError("disk full".to_string()))
+    }
+}
+
+#[test]
+fn one_failed_write_gives_back_the_error_and_no_matched_outcome() {
+    let diarizer = WithRoom {
+        turns: two_speaker_turns(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    let outcome = match_speakers(MatchParams {
+        capture_id: CAPTURE,
+        diarizer: &diarizer,
+        store: &BrokenStore,
+    });
+    assert_eq!(outcome, Outcome::StoreFailed("disk full".to_string()));
 }
 
 #[test]

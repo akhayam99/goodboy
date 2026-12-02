@@ -52,7 +52,13 @@ and `cluster.rs` unchanged. Share of speech time labelled right over 6 calls:
 Before unit 9b the three voice mean was 0.833 (worst 0.543) and the close pair gave 0.614 with labels that were wrong
 more often than not. The 9b clustering picks the cluster count by silhouette, so a close or a middle voice is merged
 more often: the 3 voice mean fell by 0.032 and its worst call rose by 0.074, and the close pair now gets no labels
-instead of mixed ones. The test floors (mean 0.8 and worst 0.45 for three voices) still hold.
+instead of mixed ones. Per call, three voices went from 0.907, 0.793, 1.000, 0.877, 0.877, 0.543 to 0.617, 0.846,
+1.000, 0.877, 0.634, 0.835: two calls lost about 0.25 where the middle voice (150 Hz) was merged into a neighbour,
+two calls gained 0.05 and 0.29. The fixtures of unit 9a, the number this unit answers to, rose or held in every cell and the
+You vs Call cells never fell. The mean fall is accepted on the stand-in, whose middle voice sits close to both
+neighbours, and the real model is not measured. The test floors are pinned to the new numbers with a margin of 0.005
+(2 voices: mean and worst 0.999; 3 voices: mean 0.795, worst 0.61), and a test asserts that the close pair is never
+split into two voices.
 
 A synthetic voice has no accent, no breath, no room and no overlap, and the stand-in embedder was written for these
 voices. So the numbers show that the features, the session, the clustering and the turn rules work together and where
@@ -67,7 +73,7 @@ Room label (unit 9b) stays on.
 
 **Pass number, written before any run: 90 percent of 2 second spans labelled to the right voice**, on the real two voice
 run (`--pieces` or `--wav`). The two generated fixtures are not speech: with the real model they are printed as info
-and never decide PASS or FAIL. If the real model is under the number, the Room label of 9b goes off and the plan says so. The number
+and never decide PASS or FAIL. If the real model is under the number, the Room label of 9b stays off and the plan says so. The number
 is the pass constant in `tests/support/measure.rs`, and a test fails if it moves.
 
 How it is measured. Each labelled utterance is cut into back to back spans of 1, 2 and 3 seconds (a remainder shorter
@@ -111,13 +117,20 @@ voices), so the result does not depend on the order of the voices.
 
 The floors guard the measure and the stand-in. They are not the pass number. The stand-in separates the two voices of
 each fixture by a wide margin, which a real model on real calls will not do. Real model result: not measured yet. Unit
-9b was built on the stand-in before that run, so the guided run with `--pieces` or `--wav` is still owed. If it comes
-back under the pass number, turn the Room label off and keep the clustering only if its numbers hold.
+9b was built on the stand-in before that run, so the guided run with `--pieces` or `--wav` is still owed. Room and the
+microphone owner split are therefore off in the app: the helper is told `can_hear_room` on `load_speaker`, and the app
+sends true only when the measured list of `presence/families.rs` is not empty, the same gate the presence pause uses.
+The list is empty, so the helper does not clone or embed a single microphone window and every microphone line stays
+You. The PR that records a real run at or over the pass number fills the list. If a real run comes back under the
+number, the list stays empty and the clustering is kept only if its numbers hold. The added cost of the microphone
+embedding on the 20 second window of the decode path is not measured either, and is zero while the gate is closed:
+record it from the same real run before the gate opens.
 
 ### Room (unit 9b)
 
 `You` means the owner only. The mic channel, after the echo gate, is clustered the same way as the call. `owner.rs`
-takes the cluster with the most speech as the owner when it holds 20 seconds, and marks a span of 2 seconds or more
+takes the cluster with the most speech as the owner when it holds 20 seconds and at least 1.5 times the next cluster
+(two voices close in size, or a tie, give no owner and no Room), and marks a span of 2 seconds or more
 from a cluster with 6 seconds in all as `room`. `tests/speaker_measure.rs` measures it on two generated mic fixtures
 (`you_vs_room`: owner 105 Hz and a colleague at 165 Hz, 4 of 18 lines; `you_alone`: the owner only), by time:
 
@@ -128,7 +141,9 @@ from a cluster with 6 seconds in all as `room`. `tests/speaker_measure.rs` measu
 
 The floors are 1.0 for both numbers. Never calling the owner Room is the one that matters, and a mic with a single
 voice gets no Room at all. A colleague whose voice is close to the owner's is the weak spot, as the close pair of Spike
-C shows: it is read as one voice and stays You.
+C shows: it is read as one voice and stays You. The other limit is a colleague who speaks more than 1.5 times as much
+as the owner (a muted or quiet owner): that voice is read as the owner and the owner's lines become Room. A test
+names this case, and it is one more reason the gate stays closed until a real run.
 
 ### Run sheet
 

@@ -30,6 +30,8 @@ pub enum Request {
     LoadSpeaker {
         id: u64,
         model_path: String,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        can_hear_room: bool,
     },
     Turns {
         id: u64,

@@ -216,7 +216,7 @@ describe('the transcript helpers', () => {
     expect(markdown.endsWith('\n')).toBe(true);
   });
 
-  it('copies Room as Room and carries the automatic note when only the mic was matched', () => {
+  it('copies Room as Room and adds the automatic note only for a labelled call line', () => {
     const markdown = meetingMarkdownOf({
       meeting: MEETING,
       notes: [],
@@ -225,9 +225,23 @@ describe('the transcript helpers', () => {
       report: null,
     });
 
-    expect(markdown).toContain('matched automatically');
+    expect(markdown).not.toContain('matched automatically');
     expect(markdown).toContain('] You: Is ledger-core ready');
     expect(markdown).toContain('] Room: Is ledger-core ready');
+  });
+
+  it('keeps the exact automatic note string of the call audio when a call line is labelled', () => {
+    const markdown = meetingMarkdownOf({
+      meeting: MEETING,
+      notes: [],
+      lines: [{ ...MIC_LINE, id: 'call-line', channel: 'call', speakerKey: 'A' }],
+      names: new Map(),
+      report: null,
+    });
+
+    expect(markdown).toContain(
+      "_Speakers are matched automatically from the call audio and can be wrong. Voices aren't stored._",
+    );
   });
 
   it('adds no automatic note when nothing was matched', () => {

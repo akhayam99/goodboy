@@ -4,6 +4,8 @@ pub const MIN_OWNER_MS: u64 = 20_000;
 pub const MIN_ROOM_SPAN_MS: u64 = 2_000;
 pub const MIN_ROOM_VOICE_MS: u64 = 6_000;
 pub const ROOM_SPEAKER: u8 = 0;
+const OWNER_MARGIN_NUM: u64 = 3;
+const OWNER_MARGIN_DEN: u64 = 2;
 
 fn length_of(span: &Turn) -> u64 {
     span.end_ms - span.start_ms
@@ -23,12 +25,12 @@ fn totals_of(spans: &[Turn]) -> Vec<u64> {
 }
 
 fn owner_of(totals: &[u64]) -> Option<usize> {
-    let (owner, most) = totals
-        .iter()
-        .copied()
-        .enumerate()
-        .max_by_key(|(_, ms)| *ms)?;
-    match most >= MIN_OWNER_MS {
+    let mut ranked: Vec<(usize, u64)> = totals.iter().copied().enumerate().collect();
+    ranked.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
+    let (owner, most) = *ranked.first()?;
+    let next = ranked.get(1).map_or(0, |(_, ms)| *ms);
+    let is_clear = most * OWNER_MARGIN_DEN >= next * OWNER_MARGIN_NUM;
+    match most >= MIN_OWNER_MS && is_clear {
         true => Some(owner),
         false => None,
     }
@@ -128,6 +130,34 @@ mod tests {
             room,
             vec![span(30, 38, ROOM_SPEAKER), span(60, 69, ROOM_SPEAKER)]
         );
+    }
+
+    #[test]
+    fn two_voices_close_in_size_give_no_room_so_nobody_is_called_the_owner() {
+        let spans = [span(0, 30, 0), span(30, 56, 1)];
+        assert!(room_of(&spans).is_empty());
+    }
+
+    #[test]
+    fn a_tie_gives_no_room_whichever_voice_spoke_first() {
+        let spans = [span(0, 30, 1), span(30, 60, 0)];
+        assert!(room_of(&spans).is_empty());
+        let reversed = [span(0, 30, 0), span(30, 60, 1)];
+        assert!(room_of(&reversed).is_empty());
+    }
+
+    #[test]
+    fn the_owner_needs_one_and_a_half_times_the_next_voice() {
+        let just_under = [span(0, 29, 0), span(29, 49, 1)];
+        assert!(room_of(&just_under).is_empty());
+        let exactly = [span(0, 30, 0), span(30, 50, 1)];
+        assert_eq!(room_of(&exactly), vec![span(30, 50, ROOM_SPEAKER)]);
+    }
+
+    #[test]
+    fn a_colleague_who_talks_far_more_than_the_owner_is_read_as_the_owner() {
+        let spans = [span(0, 25, 0), span(25, 85, 1)];
+        assert_eq!(room_of(&spans), vec![span(0, 25, ROOM_SPEAKER)]);
     }
 
     #[test]

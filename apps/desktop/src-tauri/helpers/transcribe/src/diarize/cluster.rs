@@ -4,6 +4,7 @@ pub const MIN_VOICES: usize = 4;
 pub const MIN_CALL_MS: u64 = 60_000;
 pub const MIN_TURN_MS: u64 = 1_500;
 const REFINE_ROUNDS: usize = 4;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Voice {
     pub start_ms: u64,

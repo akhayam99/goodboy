@@ -82,6 +82,20 @@ const seedMicLines = async ({ meetingId }: { readonly meetingId: MeetingId }): P
   );
 };
 
+const seedRoomOnly = async ({ meetingId }: { readonly meetingId: MeetingId }): Promise<void> => {
+  const db = storySqlite();
+  await db.execute(
+    `INSERT INTO meeting_captures (id, meeting_id, state, started_at, ended_at, created_at, updated_at)
+     VALUES ('cap-1', ?, 'stopped', ?, ?, 1, 1)`,
+    [meetingId, START, START + 60_000],
+  );
+  await db.execute(
+    `INSERT INTO meeting_segments (id, capture_id, seq, channel, start_ms, end_ms, text, speaker_key, created_at, updated_at)
+     VALUES ('seg-1', 'cap-1', 1, 'mic', 0, 5000, 'Is ledger-core ready for Harborline', NULL, 1, 1),
+            ('seg-2', 'cap-1', 2, 'mic', 6000, 9000, 'Acme asked about the invoice', 'room', 1, 1)`,
+  );
+};
+
 type OpenParams = {
   readonly seed: (params: { readonly meetingId: MeetingId }) => Promise<void>;
 };
@@ -148,6 +162,13 @@ describe('who said what on the meeting page', () => {
     expect(screen.queryByRole('button', { name: 'Name this speaker: Room' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Name this speaker: You' })).toBeNull();
     screen.getByText(/matched automatically/);
+  });
+
+  it('shows Room without the automatic note when no call line was labelled', async () => {
+    await openTranscript({ seed: seedRoomOnly });
+
+    expect(await screen.findByText('Room')).toBeTruthy();
+    expect(screen.queryByText(/matched automatically/)).toBeNull();
   });
 
   it('names a speaker from the invite list, then Undo gives the automatic label back', async () => {

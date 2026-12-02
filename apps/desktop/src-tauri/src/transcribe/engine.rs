@@ -4,6 +4,7 @@ use super::link::{HelperLauncher, HelperLink, LinkError};
 use super::model::ModelManager;
 use super::wire::{FailureReason, WireHeard, WireUtterance};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
+use crate::meeting_recorder::presence::can_hear_room;
 
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
 const STOPPED: &str = "Speech engine stopped";
@@ -33,6 +34,7 @@ pub(crate) struct WhisperEngine {
     launcher: Arc<dyn HelperLauncher>,
     language: Mutex<String>,
     helper: Mutex<Option<Running>>,
+    can_hear_room: bool,
 }
 
 pub(crate) fn is_language_code(value: &str) -> bool {
@@ -67,7 +69,14 @@ impl WhisperEngine {
             launcher,
             language: Mutex::new(AUTO_LANGUAGE.to_string()),
             helper: Mutex::new(None),
+            can_hear_room: can_hear_room(),
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_room(mut self, can_hear_room: bool) -> Self {
+        self.can_hear_room = can_hear_room;
+        self
     }
 
     pub(crate) fn with_speaker(mut self, speaker: ModelManager) -> Self {
@@ -97,7 +106,7 @@ impl WhisperEngine {
                 return;
             }
         };
-        running.speaker = match running.link.load_speaker(&path) {
+        running.speaker = match running.link.load_speaker(&path, self.can_hear_room) {
             Ok(()) => SpeakerState::Loaded,
             Err(error) => {
                 log::warn!(

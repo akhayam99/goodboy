@@ -77,6 +77,7 @@ pub struct Listener {
     embedder: Rc<dyn Embedder>,
     call: Track,
     mic: Track,
+    can_hear_room: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,12 +92,17 @@ pub struct Heard {
 }
 
 impl Listener {
-    pub fn new(embedder: Rc<dyn Embedder>) -> Self {
+    pub fn new(embedder: Rc<dyn Embedder>, can_hear_room: bool) -> Self {
         Listener {
             call: Track::new(&embedder),
             mic: Track::new(&embedder),
             embedder,
+            can_hear_room,
         }
+    }
+
+    pub fn is_hearing_mic(&self) -> bool {
+        self.can_hear_room
     }
 
     pub fn hear(&mut self, window_start_ms: u64, samples: &[f32], utterances: &[Utterance]) {
@@ -105,6 +111,9 @@ impl Listener {
     }
 
     pub fn hear_mic(&mut self, window_start_ms: u64, samples: &[f32], utterances: &[Utterance]) {
+        if !self.can_hear_room {
+            return;
+        }
         self.mic
             .hear(&self.embedder, window_start_ms, samples, utterances);
     }
@@ -112,25 +121,34 @@ impl Listener {
     pub fn turns(&mut self) -> Result<Heard, ListenerFault> {
         let mic = self.mic.take(&self.embedder);
         let call = self.call.take(&self.embedder);
-        let room = match mic.was_split {
+        let room: Vec<SpeakerTurn> = match mic.was_split {
             true => Vec::new(),
-            false => room_of(&mic.session.spans()),
+            false => room_of(&mic.session.spans())
+                .into_iter()
+                .map(wire_turn)
+                .collect(),
         };
         if call.was_split {
-            return Ok(Heard::default());
+            return Ok(Heard {
+                turns: Vec::new(),
+                room,
+            });
         }
         if let (true, Some(message)) = (call.session.is_empty(), call.error) {
-            return Err(ListenerFault::Embed(message));
+            return match room.is_empty() {
+                true => Err(ListenerFault::Embed(message)),
+                false => Ok(Heard {
+                    turns: Vec::new(),
+                    room,
+                }),
+            };
         }
         let turns = call
             .session
             .finish()
             .map(|turns| turns.into_iter().map(wire_turn).collect())
             .unwrap_or_default();
-        Ok(Heard {
-            turns,
-            room: room.into_iter().map(wire_turn).collect(),
-        })
+        Ok(Heard { turns, room })
     }
 }
 
@@ -176,8 +194,20 @@ mod tests {
         vec![level; 16_000 * 20]
     }
 
+    struct RefusesTheCallLevel;
+
+    impl Embedder for RefusesTheCallLevel {
+        fn embed(&self, samples: &[f32]) -> Result<Vec<f32>, EmbedError> {
+            let level = samples.first().copied().unwrap_or(0.0);
+            match level == 0.5 {
+                true => Err(EmbedError("refused".to_string())),
+                false => Ok(vec![level, 1.0 - level, 0.0]),
+            }
+        }
+    }
+
     fn listener() -> Listener {
-        Listener::new(Rc::new(ByFirstSample))
+        Listener::new(Rc::new(ByFirstSample), true)
     }
 
     fn four_windows(listener: &mut Listener) {
@@ -240,7 +270,7 @@ mod tests {
 
     #[test]
     fn an_embedder_that_always_fails_is_reported_and_not_hidden() {
-        let mut listener = Listener::new(Rc::new(Broken));
+        let mut listener = Listener::new(Rc::new(Broken), true);
         listener.hear(0, &window_of(1.0), &[said(0, 20_000)]);
         assert!(matches!(listener.turns(), Err(ListenerFault::Embed(_))));
         assert!(listener.turns().unwrap().turns.is_empty());
@@ -290,5 +320,44 @@ mod tests {
         let heard = listener.turns().unwrap();
         assert_eq!(heard.turns.len(), 4);
         assert!(heard.room.is_empty());
+    }
+
+    #[test]
+    fn a_call_that_restarts_its_clock_keeps_the_room_it_heard() {
+        let mut listener = listener();
+        four_windows(&mut listener);
+        listener.hear(0, &window_of(1.0), &[said(0, 20_000)]);
+        mic_windows(&mut listener, [1.0, 1.0, 0.0, 1.0]);
+        let heard = listener.turns().unwrap();
+        assert!(heard.turns.is_empty());
+        assert_eq!(heard.room.len(), 1);
+    }
+
+    #[test]
+    fn a_call_embed_fault_keeps_the_room_it_heard() {
+        let mut listener = Listener::new(Rc::new(RefusesTheCallLevel), true);
+        listener.hear(0, &window_of(0.5), &[said(0, 20_000)]);
+        mic_windows(&mut listener, [1.0, 1.0, 0.0, 1.0]);
+        let heard = listener.turns().unwrap();
+        assert!(heard.turns.is_empty());
+        assert_eq!(heard.room.len(), 1);
+    }
+
+    #[test]
+    fn a_call_embed_fault_with_no_room_is_still_reported() {
+        let mut listener = Listener::new(Rc::new(RefusesTheCallLevel), true);
+        listener.hear(0, &window_of(0.5), &[said(0, 20_000)]);
+        assert!(matches!(listener.turns(), Err(ListenerFault::Embed(_))));
+    }
+
+    #[test]
+    fn a_listener_that_cannot_hear_the_room_never_embeds_the_mic() {
+        let mut listener = Listener::new(Rc::new(ByFirstSample), false);
+        four_windows(&mut listener);
+        mic_windows(&mut listener, [1.0, 1.0, 0.0, 1.0]);
+        let heard = listener.turns().unwrap();
+        assert_eq!(heard.turns.len(), 4);
+        assert!(heard.room.is_empty());
+        assert!(!listener.is_hearing_mic());
     }
 }

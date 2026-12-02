@@ -41,7 +41,7 @@ pub(crate) trait HelperLink: Send {
 
     fn transcribe(&mut self, window: &AudioWindow, language: &str) -> Result<Reply, LinkError>;
 
-    fn load_speaker(&mut self, _model_path: &Path) -> Result<(), LinkError> {
+    fn load_speaker(&mut self, _model_path: &Path, _can_hear_room: bool) -> Result<(), LinkError> {
         Err(no_speakers())
     }
 
@@ -239,10 +239,11 @@ impl HelperLink for ProcessLink {
         }
     }
 
-    fn load_speaker(&mut self, model_path: &Path) -> Result<(), LinkError> {
+    fn load_speaker(&mut self, model_path: &Path, can_hear_room: bool) -> Result<(), LinkError> {
         let request = Request::LoadSpeaker {
             id: self.take_id(),
             model_path: model_path.to_string_lossy().into_owned(),
+            can_hear_room,
         };
         match self.call(&request, &[], self.load_timeout)? {
             Response::SpeakerLoaded { .. } => Ok(()),

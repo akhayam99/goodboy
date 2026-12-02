@@ -86,7 +86,7 @@ fn a_damaged_model_is_refused_with_its_reason() {
 #[test]
 fn a_loaded_speaker_model_gives_turns_on_request() {
     let mut link = launcher().launch().expect("launch");
-    link.load_speaker(Path::new("/models/voxceleb_fake.onnx"))
+    link.load_speaker(Path::new("/models/voxceleb_fake.onnx"), true)
         .expect("load speaker");
     let heard = link.turns().expect("turns");
     let turns = heard.turns;
@@ -101,7 +101,7 @@ fn a_loaded_speaker_model_gives_turns_on_request() {
 fn a_damaged_speaker_model_is_refused_with_its_reason() {
     let mut link = launcher().launch().expect("launch");
     let error = link
-        .load_speaker(Path::new("/models/corrupt.onnx"))
+        .load_speaker(Path::new("/models/corrupt.onnx"), false)
         .expect_err("refused");
     assert_eq!(
         error,

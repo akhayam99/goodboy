@@ -10,6 +10,12 @@
       "sample_count": 480000
     },
     { "kind": "load_speaker", "id": 5, "model_path": "/models/voxceleb_resnet34.onnx" },
+    {
+      "kind": "load_speaker",
+      "id": 8,
+      "model_path": "/models/voxceleb_resnet34.onnx",
+      "can_hear_room": true
+    },
     { "kind": "turns", "id": 6 },
     { "kind": "ping", "id": 3 },
     { "kind": "shutdown", "id": 4 }

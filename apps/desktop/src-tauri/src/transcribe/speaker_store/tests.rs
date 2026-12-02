@@ -179,7 +179,10 @@ fn a_split_on_out_of_order_lines_keeps_every_id_and_a_gapless_order() {
         piece("s1", "s1.1", Some("B"), "take the cutover"),
         piece("s2", "s2", Some("B"), "notify-relay needs the webhook"),
     ];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
+    assert_eq!(
+        fixture.store().apply(CAPTURE, &pieces, &[]),
+        Ok(Applied::Done)
+    );
     let rows = fixture.rows();
     let mut ids: Vec<&str> = rows.iter().map(|row| row.1.as_str()).collect();
     let order: Vec<i64> = rows.iter().map(|row| row.0).collect();
@@ -203,7 +206,10 @@ fn applying_labels_sets_the_key_and_leaves_the_text_and_the_mic_alone() {
         piece("s1", "s1", Some("A"), "Northwind can take the cutover"),
         piece("s2", "s2", Some("B"), "notify-relay needs the webhook"),
     ];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
+    assert_eq!(
+        fixture.store().apply(CAPTURE, &pieces, &[]),
+        Ok(Applied::Done)
+    );
     let rows = fixture.rows();
     assert_eq!(rows[0].2, None);
     assert_eq!(rows[1].2.as_deref(), Some("A"));
@@ -219,7 +225,10 @@ fn a_split_rewrites_the_capture_with_unique_ids_and_a_gapless_order() {
         piece("s1", "s1.1", Some("B"), "take the cutover"),
         piece("s2", "s2", Some("B"), "notify-relay needs the webhook"),
     ];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
+    assert_eq!(
+        fixture.store().apply(CAPTURE, &pieces, &[]),
+        Ok(Applied::Done)
+    );
     let rows = fixture.rows();
     let ids: Vec<&str> = rows.iter().map(|row| row.1.as_str()).collect();
     let order: Vec<i64> = rows.iter().map(|row| row.0).collect();
@@ -235,7 +244,7 @@ fn applying_after_the_meeting_was_deleted_writes_nothing() {
     fixture.delete_meeting();
     let pieces = [piece("s1", "s1", Some("A"), "x")];
     assert_eq!(
-        fixture.store().apply(CAPTURE, &pieces),
+        fixture.store().apply(CAPTURE, &pieces, &[]),
         Ok(Applied::Dropped)
     );
     assert_eq!(fixture.rows().len(), 0);
@@ -247,7 +256,7 @@ fn applying_to_a_capture_that_is_not_stopped_is_dropped() {
     fixture.set_state("stopping");
     let pieces = [piece("s1", "s1", Some("A"), "x")];
     assert_eq!(
-        fixture.store().apply(CAPTURE, &pieces),
+        fixture.store().apply(CAPTURE, &pieces, &[]),
         Ok(Applied::Dropped)
     );
     assert_eq!(fixture.rows()[1].2, None);
@@ -265,7 +274,10 @@ fn a_line_removed_in_the_meantime_is_not_brought_back_by_a_split() {
         piece("s1", "s1.1", Some("B"), "take the cutover"),
         piece("s2", "s2", Some("B"), "notify-relay needs the webhook"),
     ];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
+    assert_eq!(
+        fixture.store().apply(CAPTURE, &pieces, &[]),
+        Ok(Applied::Done)
+    );
     let ids: Vec<String> = fixture.rows().into_iter().map(|row| row.1).collect();
     assert_eq!(ids, ["s0", "s1", "s1.1"]);
 }
@@ -304,7 +316,7 @@ fn span(start_ms: u64, end_ms: u64) -> RoomSpan {
 #[test]
 fn a_mic_line_inside_a_room_span_is_marked_room_and_the_rest_stay_you() {
     let fixture = room_seeded();
-    let applied = fixture.store().apply_room(CAPTURE, &[span(9_000, 19_000)]);
+    let applied = fixture.store().apply(CAPTURE, &[], &[span(9_000, 19_000)]);
     assert_eq!(applied, Ok(Applied::Done));
     let keys: Vec<Option<String>> = fixture.rows().into_iter().map(|row| row.2).collect();
     assert_eq!(keys, [None, Some(ROOM_KEY.to_string()), None, None]);
@@ -313,7 +325,7 @@ fn a_mic_line_inside_a_room_span_is_marked_room_and_the_rest_stay_you() {
 #[test]
 fn a_mic_line_with_under_half_its_time_in_the_room_stays_you() {
     let fixture = room_seeded();
-    let applied = fixture.store().apply_room(CAPTURE, &[span(15_000, 18_000)]);
+    let applied = fixture.store().apply(CAPTURE, &[], &[span(15_000, 18_000)]);
     assert_eq!(applied, Ok(Applied::Done));
     assert_eq!(fixture.rows()[1].2, None);
 }
@@ -323,7 +335,7 @@ fn a_room_span_never_touches_a_call_line() {
     let fixture = room_seeded();
     fixture
         .store()
-        .apply_room(CAPTURE, &[span(0, 30_000)])
+        .apply(CAPTURE, &[], &[span(0, 30_000)])
         .unwrap();
     assert_eq!(fixture.rows()[3].2, None);
 }
@@ -333,12 +345,12 @@ fn room_is_dropped_when_the_capture_is_not_stopped_or_is_gone() {
     let fixture = room_seeded();
     fixture.set_state("recording");
     assert_eq!(
-        fixture.store().apply_room(CAPTURE, &[span(0, 30_000)]),
+        fixture.store().apply(CAPTURE, &[], &[span(0, 30_000)]),
         Ok(Applied::Dropped)
     );
     assert_eq!(fixture.rows()[1].2, None);
     assert_eq!(
-        fixture.store().apply_room("cap-acme", &[span(0, 30_000)]),
+        fixture.store().apply("cap-acme", &[], &[span(0, 30_000)]),
         Ok(Applied::Dropped)
     );
 }
@@ -352,11 +364,12 @@ fn room_and_call_letters_land_in_one_capture_without_touching_each_other() {
         Some("A"),
         "notify-relay needs the webhook",
     )];
-    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
-    fixture
-        .store()
-        .apply_room(CAPTURE, &[span(9_000, 19_000)])
-        .unwrap();
+    assert_eq!(
+        fixture
+            .store()
+            .apply(CAPTURE, &pieces, &[span(9_000, 19_000)]),
+        Ok(Applied::Done)
+    );
     let keys: Vec<Option<String>> = fixture.rows().into_iter().map(|row| row.2).collect();
     assert_eq!(
         keys,
@@ -367,4 +380,24 @@ fn room_and_call_letters_land_in_one_capture_without_touching_each_other() {
             Some("A".to_string())
         ]
     );
+}
+
+#[test]
+fn call_letters_and_room_land_together_or_not_at_all() {
+    let fixture = room_seeded();
+    let pieces = [piece(
+        "c0",
+        "c0",
+        Some("A"),
+        "notify-relay needs the webhook",
+    )];
+    fixture.set_state("recording");
+    assert_eq!(
+        fixture
+            .store()
+            .apply(CAPTURE, &pieces, &[span(9_000, 19_000)]),
+        Ok(Applied::Dropped)
+    );
+    let keys: Vec<Option<String>> = fixture.rows().into_iter().map(|row| row.2).collect();
+    assert_eq!(keys, [None, None, None, None]);
 }

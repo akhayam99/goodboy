@@ -46,9 +46,12 @@ pub(crate) enum Applied {
 pub(crate) trait SpeakerStore: Send + Sync {
     fn call_lines(&self, capture_id: &str) -> Result<Option<Vec<CallLine>>, StoreError>;
 
-    fn apply(&self, capture_id: &str, pieces: &[Piece]) -> Result<Applied, StoreError>;
-
-    fn apply_room(&self, capture_id: &str, room: &[RoomSpan]) -> Result<Applied, StoreError>;
+    fn apply(
+        &self,
+        capture_id: &str,
+        pieces: &[Piece],
+        room: &[RoomSpan],
+    ) -> Result<Applied, StoreError>;
 }
 
 pub(crate) struct SqliteSpeakerStore<Open> {
@@ -217,6 +220,24 @@ fn is_in_room(row: &Row, room: &[RoomSpan]) -> bool {
     row.channel == "mic" && length > 0 && overlap_ms(row, room) * 2 > length
 }
 
+fn mark_room(tx: &Transaction, capture_id: &str, room: &[RoomSpan]) -> Result<(), StoreError> {
+    if room.is_empty() {
+        return Ok(());
+    }
+    let now = now_ms();
+    for (_, row) in rows_of(tx, capture_id)? {
+        if !is_in_room(&row, room) {
+            continue;
+        }
+        tx.execute(
+            "UPDATE meeting_segments SET speaker_key = ?1, updated_at = ?2
+             WHERE capture_id = ?3 AND id = ?4 AND channel = 'mic'",
+            params![ROOM_KEY, now, capture_id, row.id],
+        )?;
+    }
+    Ok(())
+}
+
 fn is_split(rows: &[(i64, Row)], pieces: &[Piece]) -> bool {
     rows.iter()
         .any(|(_, row)| pieces_of(pieces, &row.id).len() > 1)
@@ -248,7 +269,12 @@ where
         Ok(Some(lines))
     }
 
-    fn apply(&self, capture_id: &str, pieces: &[Piece]) -> Result<Applied, StoreError> {
+    fn apply(
+        &self,
+        capture_id: &str,
+        pieces: &[Piece],
+        room: &[RoomSpan],
+    ) -> Result<Applied, StoreError> {
         let mut conn = (self.open)()?;
         let tx = conn.transaction()?;
         if !is_stopped(&tx, capture_id)? {
@@ -261,27 +287,7 @@ where
         if !is_split(&rows, pieces) {
             relabel(&tx, capture_id, &rows, pieces)?;
         }
-        tx.commit()?;
-        Ok(Applied::Done)
-    }
-
-    fn apply_room(&self, capture_id: &str, room: &[RoomSpan]) -> Result<Applied, StoreError> {
-        let mut conn = (self.open)()?;
-        let tx = conn.transaction()?;
-        if !is_stopped(&tx, capture_id)? {
-            return Ok(Applied::Dropped);
-        }
-        let now = now_ms();
-        for (_, row) in rows_of(&tx, capture_id)? {
-            if !is_in_room(&row, room) {
-                continue;
-            }
-            tx.execute(
-                "UPDATE meeting_segments SET speaker_key = ?1, updated_at = ?2
-                 WHERE capture_id = ?3 AND id = ?4 AND channel = 'mic'",
-                params![ROOM_KEY, now, capture_id, row.id],
-            )?;
-        }
+        mark_room(&tx, capture_id, room)?;
         tx.commit()?;
         Ok(Applied::Done)
     }

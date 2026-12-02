@@ -138,6 +138,7 @@ fn script(answers: Vec<Result<Reply, LinkError>>) -> Script {
 
 struct Seen {
     speaker_loaded: Mutex<Vec<PathBuf>>,
+    room_asked: Mutex<Vec<bool>>,
     speaker_load: Mutex<Result<(), LinkError>>,
     turns: Mutex<Result<WireHeard, LinkError>>,
     loaded: Mutex<Vec<PathBuf>>,
@@ -172,7 +173,12 @@ impl HelperLink for FakeLink {
             .unwrap_or_else(|| Err(LinkError::Gone("no more answers".to_string())))
     }
 
-    fn load_speaker(&mut self, model_path: &Path) -> Result<(), LinkError> {
+    fn load_speaker(&mut self, model_path: &Path, can_hear_room: bool) -> Result<(), LinkError> {
+        self.seen
+            .room_asked
+            .lock()
+            .expect("lock")
+            .push(can_hear_room);
         self.seen
             .speaker_loaded
             .lock()
@@ -223,9 +229,19 @@ fn rig_with(is_present: bool, scripts: Vec<Script>) -> Rig {
 }
 
 fn build_rig(is_present: bool, scripts: Vec<Script>, speaker: Option<ModelManager>) -> Rig {
+    build_rig_with(is_present, scripts, speaker, None)
+}
+
+fn build_rig_with(
+    is_present: bool,
+    scripts: Vec<Script>,
+    speaker: Option<ModelManager>,
+    room: Option<bool>,
+) -> Rig {
     let (model, scratch) = ready_model();
     let seen = Arc::new(Seen {
         speaker_loaded: Mutex::new(Vec::new()),
+        room_asked: Mutex::new(Vec::new()),
         speaker_load: Mutex::new(Ok(())),
         turns: Mutex::new(Ok(WireHeard::default())),
         loaded: Mutex::new(Vec::new()),
@@ -238,6 +254,10 @@ fn build_rig(is_present: bool, scripts: Vec<Script>, speaker: Option<ModelManage
         seen: Arc::clone(&seen),
     });
     let engine = WhisperEngine::new(model.clone(), launcher);
+    let engine = match room {
+        Some(can_hear_room) => engine.with_room(can_hear_room),
+        None => engine,
+    };
     Rig {
         engine: match speaker {
             Some(speaker) => engine.with_speaker(speaker),
@@ -544,6 +564,26 @@ fn a_ready_speaker_model_is_loaded_into_the_helper_once() {
     let loaded = rig.seen.speaker_loaded.lock().expect("lock").clone();
     assert_eq!(loaded.len(), 1);
     assert!(loaded[0].ends_with(FILE_NAME));
+}
+
+#[test]
+fn the_helper_is_told_not_to_hear_the_room_while_no_app_is_measured() {
+    let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a"))])]);
+    rig.engine.transcribe(&window()).expect("window");
+    assert_eq!(*rig.seen.room_asked.lock().expect("lock"), [false]);
+}
+
+#[test]
+fn the_helper_is_told_to_hear_the_room_once_the_gate_is_open() {
+    let (speaker, _scratch) = ready_model();
+    let rig = build_rig_with(
+        true,
+        vec![script(vec![Ok(heard("a"))])],
+        Some(speaker),
+        Some(true),
+    );
+    rig.engine.transcribe(&window()).expect("window");
+    assert_eq!(*rig.seen.room_asked.lock().expect("lock"), [true]);
 }
 
 #[test]

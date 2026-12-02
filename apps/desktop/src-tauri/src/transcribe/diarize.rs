@@ -298,45 +298,40 @@ pub(crate) fn match_speakers(params: MatchParams) -> Outcome {
         Ok(None) => return Outcome::Dropped,
         Err(error) => return Outcome::StoreFailed(error.0),
     };
-    if lines.is_empty() {
-        return Outcome::Kept(DiarizeError::TooShort);
-    }
     let Heard { turns, room } = match diarizer.turns(capture_id) {
         Ok(heard) => heard,
         Err(error) => return Outcome::Kept(error),
     };
+    let turns = match lines.is_empty() {
+        true => Vec::new(),
+        false => turns,
+    };
     if turns.is_empty() && room.is_empty() {
         return Outcome::Kept(DiarizeError::TooShort);
     }
-    let mut speakers = 0;
-    if !turns.is_empty() {
-        if is_shifted(&lines, &turns) {
-            return Outcome::Kept(DiarizeError::Failed(
-                "the voice timeline does not match the transcript".to_string(),
-            ));
-        }
-        let pieces = align(&lines, &turns);
-        match store.apply(capture_id, &pieces) {
-            Ok(Applied::Done) => speakers = speakers_in(&pieces),
-            Ok(Applied::Dropped) => return Outcome::Dropped,
-            Err(error) => return Outcome::StoreFailed(error.0),
-        }
+    if is_shifted(&lines, &turns) {
+        return Outcome::Kept(DiarizeError::Failed(
+            "the voice timeline does not match the transcript".to_string(),
+        ));
     }
-    if !room.is_empty() {
-        let spans: Vec<RoomSpan> = room
-            .iter()
-            .map(|turn| RoomSpan {
-                start_ms: turn.start_ms,
-                end_ms: turn.end_ms,
-            })
-            .collect();
-        match store.apply_room(capture_id, &spans) {
-            Ok(Applied::Done) => {}
-            Ok(Applied::Dropped) => return Outcome::Dropped,
-            Err(error) => return Outcome::StoreFailed(error.0),
-        }
+    let pieces = match turns.is_empty() {
+        true => Vec::new(),
+        false => align(&lines, &turns),
+    };
+    let spans: Vec<RoomSpan> = room
+        .iter()
+        .map(|turn| RoomSpan {
+            start_ms: turn.start_ms,
+            end_ms: turn.end_ms,
+        })
+        .collect();
+    match store.apply(capture_id, &pieces, &spans) {
+        Ok(Applied::Done) => Outcome::Matched {
+            speakers: speakers_in(&pieces),
+        },
+        Ok(Applied::Dropped) => Outcome::Dropped,
+        Err(error) => Outcome::StoreFailed(error.0),
     }
-    Outcome::Matched { speakers }
 }
 
 #[cfg(test)]
