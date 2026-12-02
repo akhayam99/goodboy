@@ -16,24 +16,21 @@ const OPEN_RUN_FILTER = `discarded_at IS NULL
   AND orchestration_stop_kind NOT IN ('closed', '${RETIRED_RUN_STOP_KIND}')
   AND ${RUN_IS_OLDER}
   AND NOT EXISTS (
-    SELECT 1 FROM agents live
+    SELECT 1 FROM live_agents live
     WHERE live.workflow_run_id = session_workflows.workflow_run_id
-      AND live.deleted_at IS NULL
       AND live.status = 'running'
       AND turn_is_live(live.provider_run_id)
   )
   AND NOT EXISTS (
-    SELECT 1 FROM agents starting
+    SELECT 1 FROM live_agents starting
     WHERE starting.workflow_run_id = session_workflows.workflow_run_id
-      AND starting.deleted_at IS NULL
       AND starting.status = 'running'
       AND starting.provider_run_id IS NULL
   )
   AND (
     EXISTS (
-      SELECT 1 FROM agents a
+      SELECT 1 FROM live_agents a
       WHERE a.workflow_run_id = session_workflows.workflow_run_id
-        AND a.deleted_at IS NULL
         AND a.status IN ${OPEN_STEP_STATUSES}
     )
     OR (execution_mode = 'dynamic' AND COALESCE(orchestration_outcome, '') <> 'done')
