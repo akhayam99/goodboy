@@ -27,6 +27,7 @@ describe('callEndOf', () => {
   it('keeps the floor: ten minutes after the event ends, warned for the last minute', () => {
     expect(endOf({})).toEqual({
       reason: 'over',
+      hintAt: END,
       warnAt: END + 9 * MINUTE,
       stopAt: END + 10 * MINUTE,
     });

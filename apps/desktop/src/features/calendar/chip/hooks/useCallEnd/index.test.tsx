@@ -449,6 +449,7 @@ describe('useCallEnd', () => {
 
     expect(before).toEqual({
       reason: 'over',
+      hintAt: NOW + 5 * MINUTE,
       warnAt: NOW + 14 * MINUTE,
       stopAt: NOW + 15 * MINUTE,
     });

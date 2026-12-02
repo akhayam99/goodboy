@@ -356,20 +356,32 @@ its doors, the crash and freeze records and first-run setup are in
 The only window that is not a workspace window. What it says is in
 [calendar.md](../features/calendar.md#the-call-chip).
 
-- Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) when a call alert
-  fires and the chip is on, or while the recorder is `consenting`, `recording`,
-  `paused` or `stopping`: always on top, on every Space, no decorations, no
-  taskbar entry, never focused on open, content protected (hidden from screen
-  capture), 384 wide, top centre of the screen under the pointer. It stays hidden
-  until its first resize.
-- While the recorder needs an indicator (`is_chip_wanted`), `calendar_chip_hide`
-  does nothing and a Rust thread (`alerts_runner.rs`) recreates a destroyed window
-  every two seconds, showing the last view `ChipView` kept. If five tries in a
-  row fail while capturing, Rust stops the capture. A hide that is allowed destroys
-  the window.
+- Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) when a view is due
+  (`is_chip_due`): always on top, on every Space, no decorations, no taskbar
+  entry, never focusable (`is_chip_focusable`: a click on it keeps Goodboy's
+  window in front), content protected (hidden from screen capture),
+  384 wide, at the place the owner dragged it to (`ChipPlace`) or else the top
+  centre of the screen under the pointer. It stays hidden until its first resize.
+- A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
+  the offer, the calendar prompts, the model and notice steps, a coming automatic
+  end, the meeting ended question, a lost source or a failure), or when the
+  recorder needs an indicator and Goodboy's main window is not the window in
+  front (`is_indicator_needed`, `is_main_frontmost`: visible, not minimized and
+  focused). While Goodboy is the window in front the top bar
+  (`TranscribeControls`) holds the transcript state and a quiet running transcript
+  has no window. `calendar_chip_dismiss` closes a decision until a different one
+  arrives (a lost source that cleared and came back is a different one) and does nothing while the chip is the only indicator (`can_close_chip`).
+  The automatic end is a decision that cannot be closed. A quiet in-call view, a
+  snoozed call and the held notices after a call are no decision.
+- While the recorder needs an indicator, `calendar_chip_hide` does nothing and a
+  Rust thread (`alerts_runner.rs`) recreates a destroyed window every two seconds,
+  showing the last view `ChipView` kept. The same tick hides a window that is no
+  longer due and refreshes `canClose`. If five tries in a row fail while the chip
+  is the only indicator of a capture, Rust stops the capture. A hide that is
+  allowed destroys the window.
 - `main.tsx` renders only `CallChipWindow` for that label: no store, no database,
-  no shell. It reads its view from `calendar_chip_view` and `calendar-chip-view`,
-  and every click goes through `calendar_chip_act`.
+  no shell. It reads its `ChipFrame` (`{ view, canClose }`) from `calendar_chip_view`
+  and `calendar-chip-view`, and every click goes through `calendar_chip_act`.
 - `calendar_chip_act` runs the recorder actions itself (`recorder` with `start`,
   `pause`, `resume` or `stop`), so a reloaded or closed main window never leaves a
   click dead. The chip has no delete action: `ChipAction` has no variant that
@@ -386,7 +398,8 @@ The only window that is not a workspace window. What it says is in
   state, and `callChipViewOf` makes the `offered` view. The window opens through
   `calendar_chip_show` like any view and never takes focus. `useCallOffer` demotes it to the quiet in-call view with the `lapsed` input
   five minutes after it opened, and `chipExpiryOf` never hides it. Only the main window calls `call_presence_watch`.
-- `capabilities/call-chip.json` grants it only event listening.
+- `capabilities/call-chip.json` grants it only event listening and starting a drag
+  of its own window.
 
 ## Auto in the shell
 

@@ -115,7 +115,7 @@ const transcribingOf = ({
     phase,
     elapsedMs: snapshot.elapsedMs,
     runningSince: snapshot.state === 'recording' ? receivedAt : null,
-    callEnd,
+    callEnd: phase === 'writing' ? null : callEnd,
     pauseCause: snapshot.pauseCause,
     isMicPaused: snapshot.isMicPaused,
     micLine: micLineOf({ snapshot, phase }),

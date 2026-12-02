@@ -31,11 +31,15 @@ type HeldParams = {
   readonly call: ChipCall;
 };
 
-const isHeldFor = ({ chip, call }: HeldParams): boolean =>
-  chip.kind !== 'hidden' &&
-  'call' in chip &&
-  chip.call.id === call.id &&
-  (chip.kind === 'in-call' || chip.kind === 'after' || chip.kind === 'offered');
+const isHeldFor = ({ chip, call }: HeldParams): boolean => {
+  if (chip.kind === 'hidden' || chip.call.id !== call.id) {
+    return false;
+  }
+  if (chip.kind === 'in-call') {
+    return chip.call.link === null || chip.isOfferAnswered === true;
+  }
+  return chip.kind === 'after' || chip.kind === 'offered';
+};
 
 const offerOfFamily = ({
   family,

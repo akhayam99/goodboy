@@ -13,10 +13,12 @@ describe('the call chip scenes', () => {
       'call-chip-after',
       'call-chip-call-only',
       'call-chip-countdown',
+      'call-chip-ended',
       'call-chip-in-call',
       'call-chip-mic-only',
       'call-chip-model',
       'call-chip-notice',
+      'call-chip-offered',
       'call-chip-paused',
       'call-chip-saved',
       'call-chip-soon',
@@ -42,6 +44,21 @@ describe('the call chip scenes', () => {
       expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
       cleanup();
     }
+  });
+
+  it('asks whether to stop once the meeting ended, with Stop transcript and Keep going', () => {
+    render(CALL_CHIP_SCENES['call-chip-ended']());
+    screen.getByText('The meeting ended. Stop transcript?');
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+    screen.getByRole('button', { name: 'Keep going' });
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+  });
+
+  it('offers the heard call with Transcribe this call and Not now, matched to the event', () => {
+    render(CALL_CHIP_SCENES['call-chip-offered']());
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.transcribeLabel });
+    screen.getByRole('button', { name: 'Not now' });
+    screen.getByText(/Northwind sync/);
   });
 
   it('shows who waits five minutes before and the seconds one minute before', () => {
