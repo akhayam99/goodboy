@@ -91,7 +91,9 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       group: 'danger',
       hasCustomConfirm: true,
       description: ({ facts }) =>
-        facts.removeIntent === 'untracked' ? "Goodboy can't check this folder for changes" : null,
+        facts.removeIntent === 'untracked'
+          ? 'This folder is removed without a check for changes'
+          : null,
       when: ({ facts }) => facts.removeIntent !== null,
       run: ({ facts }) => {
         if (facts.removeIntent !== null) {

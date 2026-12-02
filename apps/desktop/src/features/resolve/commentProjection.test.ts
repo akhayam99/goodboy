@@ -204,11 +204,11 @@ describe('projectResolveComment', () => {
       projectResolveComment(
         facts({ state: 'failed', attempt: { phase: 'failed', failureCause: null } }),
       ).sentence,
-    ).toBe("Goodboy didn't record why");
+    ).toBe('No reason was recorded');
     expect(projectResolveComment(facts({ state: 'failed' })).sentence).toBe(
-      "Goodboy didn't record why",
+      'No reason was recorded',
     );
-    expect(failureSentence({ cause: null })).toBe("Goodboy didn't record why");
+    expect(failureSentence({ cause: null })).toBe('No reason was recorded');
   });
 
   it("labels a push-side failure Push failed, never Couldn't fix, without a run cause sentence", () => {

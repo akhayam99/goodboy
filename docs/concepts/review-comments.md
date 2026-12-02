@@ -85,7 +85,7 @@ The sentence comes from `resolve_attempts.failure_cause` (m225): the fix didn't
 start, the provider stopped the run, every provider is over its limit, you
 stopped it (shown as Stopped), the app closed while it worked, it conflicts with
 a fix you accepted, the worktree is gone, or the fix couldn't be saved from its
-copy. A comment written before m225 reads "Goodboy didn't record why". A failed
+copy. A comment written before m225 reads "No reason was recorded". A failed
 run also shows the last command it ran with its result and a link to the
 transcript.
 

@@ -62,7 +62,7 @@ export const DatabaseRecovery = ({ error }: Props) => {
     <BootErrorRecovery
       error={error}
       category="database"
-      title="Goodboy can't open its database"
+      title="The database won't open"
       leading={leading}
       notes={notes}
       widthClass="w-96 max-w-full"

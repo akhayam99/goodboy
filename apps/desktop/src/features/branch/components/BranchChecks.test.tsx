@@ -283,7 +283,7 @@ describe('Checks tab when the access cannot read checks', () => {
   it('names the repository and says what the access cannot do', async () => {
     await show();
 
-    expect(screen.getByText("Goodboy can't read checks for payments-api")).toBeDefined();
+    expect(screen.getByText('Allow checks access for payments-api')).toBeDefined();
     expect(screen.getByText("The GitHub access Goodboy uses can't read checks.")).toBeDefined();
     expect(screen.queryByText(/No checks have reported/)).toBeNull();
   });
@@ -435,7 +435,7 @@ describe('Checks tab on Bitbucket', () => {
 
     await show();
 
-    expect(screen.queryByText("Goodboy doesn't show Bitbucket checks yet")).toBeNull();
+    expect(screen.queryByText('Open the branch on Bitbucket to read its checks.')).toBeNull();
     expect(screen.getByText('unit')).toBeDefined();
     expect(screen.getByText('lint')).toBeDefined();
     expect(screen.queryByText(/GitHub/)).toBeNull();
@@ -690,7 +690,7 @@ describe('Checks tab on a host that reads its own checks', () => {
 
     await show();
 
-    expect(screen.queryByText("Goodboy doesn't show GitLab pipelines yet")).toBeNull();
+    expect(screen.queryByText('Open the branch on GitLab to read its pipelines.')).toBeNull();
     expect(screen.getByText('rspec')).toBeDefined();
     expect(screen.getByText('rubocop')).toBeDefined();
   });
@@ -700,7 +700,7 @@ describe('Checks tab on a host that reads its own checks', () => {
 
     await show();
 
-    expect(screen.queryByText("Goodboy doesn't show GitLab pipelines yet")).toBeNull();
+    expect(screen.queryByText('Open the branch on GitLab to read its pipelines.')).toBeNull();
     expect(screen.queryByText('rspec')).toBeNull();
   });
 
@@ -715,7 +715,7 @@ describe('Checks tab on a host that reads its own checks', () => {
     });
     await show();
 
-    expect(screen.getByText("Goodboy can't read pipelines for notify-relay")).toBeDefined();
+    expect(screen.getByText('Allow pipeline access for notify-relay')).toBeDefined();
     expect(screen.getByText(/Give it the `api` scope/)).toBeDefined();
     expect(screen.queryByText(/GitHub/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open GitLab in Accounts' }));
@@ -781,7 +781,7 @@ describe('Checks tab on a host that reads its own checks', () => {
 
     await show();
 
-    expect(screen.getByText("Goodboy doesn't read GitLab pipelines yet.")).toBeDefined();
+    expect(screen.getByText('Open the branch on GitLab to read its pipelines.')).toBeDefined();
     expect(screen.queryByText('rspec')).toBeNull();
   });
 });

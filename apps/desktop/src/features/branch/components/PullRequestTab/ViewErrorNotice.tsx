@@ -22,7 +22,7 @@ export const ViewErrorNotice = ({ host, kind, error, onReload }: Props) => {
       <Notice
         tone="warning"
         placement="inline"
-        title="Goodboy can't read this merge request"
+        title="This merge request needs more GitLab access"
         body="The GitLab token can't reach it. Give it the `api` scope."
         detail={error}
         actions={

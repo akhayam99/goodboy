@@ -43,7 +43,7 @@ export const MacAccessLostNotice = ({ label, onReconnected }: Props) => {
       tone="danger"
       placement="inline"
       role="alert"
-      title={`Goodboy can't read ${label}`}
+      title={`Reconnect ${label}`}
       body="Access is off, so your meetings are hidden. Reconnect to see them."
       detail={error}
       actions={

@@ -20,7 +20,7 @@ export const prActionBlockReason = ({
     return 'Another action on this pull request is still running';
   }
   if (requiresIdentity && vote === 'unknown') {
-    return "Goodboy doesn't know which Bitbucket account is yours in this workspace. Reconnect Bitbucket to record it";
+    return 'Reconnect Bitbucket to record which account is yours in this workspace';
   }
   return null;
 };

@@ -51,7 +51,7 @@ export const CalendarBody = ({
   if (sourcesError !== null && sourceCount === 0) {
     return (
       <CalendarProblem
-        title="Goodboy can't read your calendar connections"
+        title="Couldn't load your calendar connections"
         body={sourcesError}
         onRetry={onRetry}
       />
@@ -70,11 +70,7 @@ export const CalendarBody = ({
     >
       <FailedSourcesNotice onRetry={onRetry} />
       {eventsError !== null ? (
-        <CalendarProblem
-          title="Goodboy can't read your meetings"
-          body={eventsError}
-          onRetry={onRetry}
-        />
+        <CalendarProblem title="Couldn't load your meetings" body={eventsError} onRetry={onRetry} />
       ) : null}
       {isHidden ? <CalendarHiddenNotice count={hiddenCount} onChoose={onChooseCalendars} /> : null}
       {isReading ? <EmptyLine>Reading your calendar</EmptyLine> : null}

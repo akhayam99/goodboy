@@ -126,6 +126,15 @@ describe('useMrVerbs', () => {
     expect(merge?.blockedReason).toMatch(reason);
   });
 
+  it('says where to open the merge request when no project can write to it', () => {
+    const verbs = verbsFor({ canAct: false });
+    const merge = verbs.secondary.find((verb) => verb.key === 'merge');
+
+    expect(merge?.blockedReason).toBe(
+      'Open this merge request from its project in a GitLab workspace to change it.',
+    );
+  });
+
   it('labels the draft toggle by the current draft state', () => {
     expect(verbsFor({ mr: makeMr({ draft: true }) }).overflow[0]?.label).toBe('Mark ready');
     expect(verbsFor({}).overflow[0]?.label).toBe('Convert to draft');

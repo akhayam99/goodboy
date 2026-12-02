@@ -130,11 +130,11 @@ describe('the calendar page after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText("Goodboy can't read This Mac")).toBeTruthy();
+    expect(await screen.findByText('Reconnect This Mac')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();
-    expect(screen.queryByText("Goodboy can't read This Mac")).toBeNull();
+    expect(screen.queryByText('Reconnect This Mac')).toBeNull();
   });
 
   it('points to System Settings when macOS still refuses', async () => {
@@ -167,11 +167,11 @@ describe('the calendar page after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText("Goodboy can't read your meetings")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load your meetings")).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText("Goodboy can't read your meetings")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Couldn't load your meetings")).toBeNull());
   });
 
   it('shows a failed read of the stored connection, not Connect a calendar', async () => {
@@ -186,7 +186,7 @@ describe('the calendar page after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText("Goodboy can't read your calendar connections")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load your calendar connections")).toBeTruthy();
     expect(screen.queryByText('Connect a calendar')).toBeNull();
 
     select.mockRestore();
@@ -307,7 +307,7 @@ describe('every way the week can look empty after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText("Goodboy can't read your meetings")).toBeTruthy();
+    expect(await screen.findByText("Couldn't load your meetings")).toBeTruthy();
     expect(screen.queryByText('Nothing today')).toBeNull();
     expect(screen.queryByText('Reading your calendar')).toBeNull();
   });

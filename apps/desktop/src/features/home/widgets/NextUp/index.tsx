@@ -91,7 +91,7 @@ export const NextUp = ({ facts }: Props) => {
         <EmptyLine
           text={
             loaded.status === 'ready' && loaded.failedSources > 0
-              ? "Goodboy can't read every calendar."
+              ? "Some calendars didn't load."
               : 'No meeting left today.'
           }
           action={openCalendar}

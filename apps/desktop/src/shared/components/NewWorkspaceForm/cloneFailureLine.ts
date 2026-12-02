@@ -31,7 +31,7 @@ export const cloneFailureLine = ({ failure }: Params): string => {
     case 'destination_not_a_folder':
       return `${failure.destination} can't hold a clone. Use a folder path that starts with ~/ or /.`;
     case 'network':
-      return `Goodboy couldn't reach ${label}. Check your connection, then retry.`;
+      return `Couldn't reach ${label}. Check your connection, then retry.`;
     case 'auth_refused':
     case 'not_found':
       return failure.host === null
