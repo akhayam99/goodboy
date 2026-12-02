@@ -591,19 +591,6 @@ fn it_has_an_empty_measured_list_until_the_probe_table_fills_it() {
 }
 
 #[test]
-fn the_room_label_is_off_while_the_measured_list_is_empty() {
-    assert!(!super::can_hear_room());
-    assert!(!super::families::has_measured(super::families::MEASURED));
-}
-
-#[test]
-fn the_room_label_gate_opens_only_once_an_app_is_measured() {
-    assert!(super::families::has_measured(MEASURED_ZOOM));
-    assert!(super::families::has_measured(MEASURED_PAUSE_ONLY));
-    assert!(!super::families::has_measured(&[]));
-}
-
-#[test]
 fn it_serializes_the_snapshot_for_the_webview() {
     let rig = watching_rig();
     run(&rig, in_call(SLACK), 0, OFFER_AFTER_MS);

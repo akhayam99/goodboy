@@ -119,10 +119,10 @@ The floors guard the measure and the stand-in. They are not the pass number. The
 each fixture by a wide margin, which a real model on real calls will not do. Real model result: not measured yet. Unit
 9b was built on the stand-in before that run, so the guided run with `--pieces` or `--wav` is still owed. Room and the
 microphone owner split are therefore off in the app: the helper is told `can_hear_room` on `load_speaker`, and the app
-sends true only when the measured list of `presence/families.rs` is not empty, the same gate the presence pause uses.
-The list is empty, so the helper does not clone or embed a single microphone window and every microphone line stays
-You. The PR that records a real run at or over the pass number fills the list. If a real run comes back under the
-number, the list stays empty and the clustering is kept only if its numbers hold. The added cost of the microphone
+sends the constant `ROOM_MEASURED` of `transcribe/engine.rs`, which is false. It has no link to the presence table.
+The helper does not clone or embed a single microphone window and every microphone line stays
+You. The PR that records a real run at or over the pass number flips the constant. If a real run comes back under the
+number, the constant stays false and the clustering is kept only if its numbers hold. The added cost of the microphone
 embedding on the 20 second window of the decode path is not measured either, and is zero while the gate is closed:
 record it from the same real run before the gate opens.
 

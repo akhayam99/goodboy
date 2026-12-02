@@ -115,10 +115,6 @@ pub(crate) fn family_of(bundle_id: &str) -> Option<&'static Family> {
     })
 }
 
-pub(crate) fn has_measured(measured: &[Measured]) -> bool {
-    !measured.is_empty()
-}
-
 pub(crate) fn measured_of(measured: &[Measured], key: &str) -> Option<Measured> {
     measured.iter().find(|entry| entry.key == key).copied()
 }

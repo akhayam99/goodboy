@@ -17,10 +17,6 @@ use reader::Reader;
 
 pub(crate) use reader::system_reader;
 
-pub(crate) fn can_hear_room() -> bool {
-    families::has_measured(families::MEASURED)
-}
-
 use crate::util::now_ms;
 
 pub(crate) const PRESENCE_EVENT: &str = "call-presence";

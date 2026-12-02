@@ -4,8 +4,8 @@ use super::link::{HelperLauncher, HelperLink, LinkError};
 use super::model::ModelManager;
 use super::wire::{FailureReason, WireHeard, WireUtterance};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
-use crate::meeting_recorder::presence::can_hear_room;
 
+pub(crate) const ROOM_MEASURED: bool = false;
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
 const STOPPED: &str = "Speech engine stopped";
 const MAX_ATTEMPTS: usize = 2;
@@ -69,7 +69,7 @@ impl WhisperEngine {
             launcher,
             language: Mutex::new(AUTO_LANGUAGE.to_string()),
             helper: Mutex::new(None),
-            can_hear_room: can_hear_room(),
+            can_hear_room: ROOM_MEASURED,
         }
     }
 

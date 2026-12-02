@@ -567,7 +567,12 @@ fn a_ready_speaker_model_is_loaded_into_the_helper_once() {
 }
 
 #[test]
-fn the_helper_is_told_not_to_hear_the_room_while_no_app_is_measured() {
+fn the_room_gate_is_closed_until_a_real_voice_run_flips_it() {
+    assert!(!std::hint::black_box(super::ROOM_MEASURED));
+}
+
+#[test]
+fn the_helper_is_told_not_to_hear_the_room_while_the_gate_is_closed() {
     let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a"))])]);
     rig.engine.transcribe(&window()).expect("window");
     assert_eq!(*rig.seen.room_asked.lock().expect("lock"), [false]);
