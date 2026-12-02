@@ -1,4 +1,4 @@
-import { deleteMeetingIfIdle, listMeetingTextFacts } from '@goodboy/db/meetings';
+import { purgeMeetingTranscripts } from '@goodboy/db/meetings';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
   commitAfterConfirm,
@@ -14,22 +14,14 @@ export const deleteAllMeetingTranscripts = ({ set, get }: SliceDeps) => {
       get,
       failureTitle: "Couldn't delete the transcripts",
       target: {},
-      step: async () => {
+      step: () => purgeMeetingTranscripts({ db: tauriDatabase }),
+      commit: () => {
         for (const undo of Object.values(get().meetingUndos)) {
           if (undo !== undefined) {
             forgetMeetingUndo({ set, meetingId: undo.meetingId });
           }
         }
-        const facts = await listMeetingTextFacts({ db: tauriDatabase });
-        let removed = 0;
-        for (const fact of facts.filter((entry) => !entry.isLive)) {
-          if (await deleteMeetingIfIdle({ db: tauriDatabase, meetingId: fact.meetingId })) {
-            removed += 1;
-          }
-        }
-        return removed;
       },
-      commit: () => undefined,
     });
     await refreshMeetings({ get });
     return result;

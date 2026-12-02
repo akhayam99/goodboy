@@ -395,7 +395,11 @@ const acceptDecidedItem = async ({
   }
   if (attempt.value.landing === 'workingTree') {
     for (const step of steps) {
-      await markWorkingTreeLanding({ candidateId: step.candidate.id });
+      await markWorkingTreeLanding({
+        candidateId: step.candidate.id,
+        worktreePath: step.candidate.worktreePath,
+        expectedHead,
+      });
     }
   }
   for (const step of steps) {

@@ -8,7 +8,7 @@ import {
 import type { SliceDeps } from '../../slice-types';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { forgetMeetingUndo } from './forgetMeetingUndo';
-import { MEETING_UNDO_CONFLICT_LINE } from './meetingsErrors';
+import { MEETING_UNDO_CONFLICT_LINE, MEETING_UNDO_PURGED_LINE } from './meetingsErrors';
 import { meetingsWrites } from './meetingsWrites';
 
 type Params = {
@@ -34,6 +34,16 @@ export const restoreMeeting = ({ set, get }: SliceDeps) => {
       });
       if (!result.isOk) {
         return result;
+      }
+      if (result.value.status === 'purged') {
+        forgetMeetingUndo({ set, meetingId });
+        const error = new Error(MEETING_UNDO_PURGED_LINE);
+        await get().reportError({
+          recovery: CHECK_STATE,
+          title: "Couldn't undo the delete",
+          error,
+        });
+        return { isOk: false, error };
       }
       if (result.value.status === 'conflict') {
         const error = new Error(MEETING_UNDO_CONFLICT_LINE);

@@ -11,6 +11,7 @@ export type MeetingSnapshot = Readonly<{
   speakers: ReadonlyArray<MeetingSnapshotRow>;
   reports: ReadonlyArray<MeetingSnapshotRow>;
   reminderIds: ReadonlyArray<string>;
+  purgeMark: string | null;
 }>;
 
 export type DeleteWithSnapshotOutcome =
@@ -18,7 +19,9 @@ export type DeleteWithSnapshotOutcome =
   | Readonly<{ status: 'missing' }>
   | Readonly<{ status: 'busy' }>;
 
-export type RestoreSnapshotOutcome = Readonly<{ status: 'restored' | 'conflict' }>;
+export type RestoreSnapshotOutcome = Readonly<{ status: 'restored' | 'conflict' | 'purged' }>;
+
+export const MEETINGS_PURGE_KEY = 'meetings.transcripts_purge_mark';
 
 type MeetingParams = {
   readonly db: Database;
@@ -53,18 +56,27 @@ const READ_INDEX = {
   speakers: 3,
   reports: 4,
   reminders: 5,
+  purgeMark: 6,
 } as const;
 
 const DELETE_ABORT = 'meeting-is-live';
 const RESTORE_ABORT = 'meeting-is-back';
+const PURGED_ABORT = 'meetings-were-purged';
 
 const NO_LIVE_CAPTURE = `NOT EXISTS (
   SELECT 1 FROM meeting_captures c
   WHERE c.meeting_id = ? AND c.state IN ('recording', 'paused', 'stopping')
 )`;
 
+type PurgeMarkParams = {
+  readonly row: MeetingSnapshotRow | undefined;
+};
+
 const rowsAt = ({ results, index }: ResultsParams): ReadonlyArray<MeetingSnapshotRow> =>
   results[index]?.rows ?? [];
+
+const purgeMarkOf = ({ row }: PurgeMarkParams): string | null =>
+  typeof row?.value === 'string' ? row.value : null;
 
 const insertStatement = ({ table, row }: InsertParams): PlainStatement => {
   const columns = Object.keys(row);
@@ -90,6 +102,7 @@ const readStatements = ({ meetingId }: MeetingIdParams): ReadonlyArray<PlainStat
   { sql: 'SELECT * FROM meeting_speakers WHERE meeting_id = ?', params: [meetingId] },
   { sql: 'SELECT * FROM meeting_reports WHERE meeting_id = ?', params: [meetingId] },
   { sql: 'SELECT id FROM reminders WHERE meeting_id = ?', params: [meetingId] },
+  { sql: 'SELECT value FROM settings WHERE key = ?', params: [MEETINGS_PURGE_KEY] },
 ];
 
 export const deleteMeetingWithSnapshot = async ({
@@ -129,6 +142,7 @@ export const deleteMeetingWithSnapshot = async ({
       reminderIds: rowsAt({ results, index: READ_INDEX.reminders }).flatMap((row) =>
         typeof row.id === 'string' ? [row.id] : [],
       ),
+      purgeMark: purgeMarkOf({ row: rowsAt({ results, index: READ_INDEX.purgeMark })[0] }),
     },
   };
 };
@@ -151,6 +165,12 @@ export const restoreMeetingSnapshot = async ({
 }: SnapshotParams): Promise<RestoreSnapshotOutcome> => {
   const sourceId = await sourceIdOf({ db, snapshot });
   const meeting: MeetingSnapshotRow = { ...snapshot.meeting, source_id: sourceId };
+  const noPurgeSince: GuardedStatement = {
+    sql: 'SELECT 1 FROM settings WHERE key = ? AND value IS NOT ?',
+    params: [MEETINGS_PURGE_KEY, snapshot.purgeMark],
+    abortWhen: 'rows',
+    abortCode: PURGED_ABORT,
+  };
   const noMeetingYet: GuardedStatement = {
     sql: `SELECT 1 FROM meetings
           WHERE id = ? OR (source_id IS ? AND event_uid = ? AND occurrence_date = ?)`,
@@ -170,6 +190,7 @@ export const restoreMeetingSnapshot = async ({
         ];
   const outcome = await db.transaction({
     statements: [
+      noPurgeSince,
       noMeetingYet,
       insertStatement({ table: 'meetings', row: meeting }),
       ...snapshot.captures.map((row) => insertStatement({ table: 'meeting_captures', row })),
@@ -179,5 +200,8 @@ export const restoreMeetingSnapshot = async ({
       ...relink,
     ],
   });
-  return { status: outcome.status === 'committed' ? 'restored' : 'conflict' };
+  if (outcome.status === 'committed') {
+    return { status: 'restored' };
+  }
+  return { status: outcome.abortCode === PURGED_ABORT ? 'purged' : 'conflict' };
 };
