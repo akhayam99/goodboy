@@ -1,8 +1,9 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::alerts::ArmedCall;
 use super::alerts_runner::CallAlerts;
@@ -42,11 +43,22 @@ pub(crate) struct ChipFrame {
 }
 
 #[derive(Default)]
-pub(crate) struct ChipView(Mutex<Held>);
+pub(crate) struct ChipView {
+    held: Mutex<Held>,
+    is_header_shown: AtomicBool,
+}
 
 impl ChipView {
+    pub(crate) fn set_header_shown(&self, is_shown: bool) {
+        self.is_header_shown.store(is_shown, Ordering::SeqCst);
+    }
+
+    pub(crate) fn is_header_shown(&self) -> bool {
+        self.is_header_shown.load(Ordering::SeqCst)
+    }
+
     fn show(&self, view: Value, decision: Option<ChipDecision>) {
-        let mut held = lock_or_recover(&self.0);
+        let mut held = lock_or_recover(&self.held);
         let is_next_decision = match (&decision, &held.dismissed) {
             (Some(next), Some(dismissed)) => &next.key != dismissed,
             _ => false,
@@ -61,28 +73,47 @@ impl ChipView {
     }
 
     fn clear(&self, is_capture_running: bool) {
-        let mut held = lock_or_recover(&self.0);
+        let mut held = lock_or_recover(&self.held);
         let dismissed = held
             .dismissed
             .take()
             .filter(|key| is_capture_running && !is_fault_key(key));
+        let view = held.view.take().filter(|_| is_capture_running);
         *held = Held {
+            view,
             dismissed,
             ..Held::default()
         };
     }
 
     pub(crate) fn note_sent(&self, can_close: bool) {
-        lock_or_recover(&self.0).sent_can_close = Some(can_close);
+        lock_or_recover(&self.held).sent_can_close = Some(can_close);
     }
 
     fn dismiss(&self) {
-        let mut held = lock_or_recover(&self.0);
+        let mut held = lock_or_recover(&self.held);
         held.dismissed = held.decision.as_ref().map(|decision| decision.key.clone());
     }
 
     pub(crate) fn held(&self) -> Held {
-        lock_or_recover(&self.0).clone()
+        lock_or_recover(&self.held).clone()
+    }
+}
+
+pub(crate) fn is_header_in_front(is_header_shown: bool, is_main_frontmost: bool) -> bool {
+    is_header_shown && is_main_frontmost
+}
+
+pub(crate) fn header_in_front(app: &AppHandle, chip: &ChipView) -> bool {
+    is_header_in_front(chip.is_header_shown(), is_main_frontmost(app))
+}
+
+pub(crate) fn on_main_page_load<R: tauri::Runtime>(app: &AppHandle<R>) {
+    if let Some(chip) = app.try_state::<ChipView>() {
+        chip.set_header_shown(false);
+    }
+    if let Some(alerts) = app.try_state::<CallAlerts>() {
+        alerts.wake_chip();
     }
 }
 
@@ -269,7 +300,7 @@ fn sync_chip(
     height: f64,
 ) -> Result<(), CalendarError> {
     let held = chip.held();
-    let is_frontmost = is_main_frontmost(app);
+    let is_frontmost = header_in_front(app, chip);
     if !is_held_due(&held, state, is_frontmost) {
         return hide_chip(app);
     }
@@ -308,7 +339,7 @@ pub async fn calendar_chip_hide(
     recorder: State<'_, Recorder>,
 ) -> Result<(), CalendarError> {
     let state = recorder.state().state;
-    if !is_hide_allowed(state, is_main_frontmost(&app)) {
+    if !is_hide_allowed(state, header_in_front(&app, &chip)) {
         return Ok(());
     }
     chip.clear(is_indicator_required(state));
@@ -323,7 +354,7 @@ pub async fn calendar_chip_dismiss(
 ) -> Result<(), CalendarError> {
     let held = chip.held();
     let state = recorder.state().state;
-    if !is_dismiss_allowed(&held, state, is_main_frontmost(&app)) {
+    if !is_dismiss_allowed(&held, state, header_in_front(&app, &chip)) {
         return Ok(());
     }
     chip.dismiss();
@@ -339,12 +370,27 @@ pub async fn calendar_chip_view(
     let frame = frame_of(
         &chip.held(),
         recorder.state().state,
-        is_main_frontmost(&app),
+        header_in_front(&app, &chip),
     );
     if let Some(frame) = frame.as_ref() {
         chip.note_sent(frame.can_close);
     }
     Ok(frame)
+}
+
+#[tauri::command]
+pub async fn calendar_chip_header(
+    window: tauri::Window,
+    chip: State<'_, ChipView>,
+    alerts: State<'_, CallAlerts>,
+    is_shown: bool,
+) -> Result<(), CalendarError> {
+    if window.label() != MAIN_WINDOW {
+        return Ok(());
+    }
+    chip.set_header_shown(is_shown);
+    alerts.wake_chip();
+    Ok(())
 }
 
 #[tauri::command]
@@ -606,13 +652,33 @@ mod tests {
         );
         chip.dismiss();
         chip.clear(true);
-        assert_eq!(chip.held().view, None);
+        assert_eq!(chip.held().decision, None);
         assert_eq!(
             chip.held().dismissed.as_deref(),
             Some("ended:acme-sync:900")
         );
         chip.clear(false);
+        assert_eq!(chip.held().view, None);
         assert_eq!(chip.held().dismissed, None);
+    }
+
+    #[test]
+    fn a_hide_while_a_capture_runs_keeps_the_indicator_for_when_the_header_goes() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:northwind-sync:900", true),
+        );
+        chip.set_header_shown(true);
+        chip.clear(true);
+        assert!(!is_held_due(
+            &chip.held(),
+            RecorderState::Recording,
+            is_header_in_front(chip.is_header_shown(), true)
+        ));
+        chip.set_header_shown(false);
+        assert_indicator_kept(&chip);
+        assert!(!is_held_due(&chip.held(), RecorderState::Idle, false));
     }
 
     #[test]
@@ -755,5 +821,82 @@ mod tests {
         );
         chip.clear(false);
         assert_eq!(frame_of(&chip.held(), RecorderState::Idle, true), None);
+    }
+
+    #[test]
+    fn goodboy_counts_as_in_front_only_while_its_header_is_on_screen() {
+        assert!(is_header_in_front(true, true));
+        assert!(!is_header_in_front(false, true));
+        assert!(!is_header_in_front(true, false));
+        assert!(!ChipView::default().is_header_shown());
+    }
+
+    fn running_transcript() -> ChipView {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("error:harborline-sync:mic-only", true),
+        );
+        chip
+    }
+
+    fn assert_indicator_kept(chip: &ChipView) {
+        let in_front = is_header_in_front(chip.is_header_shown(), true);
+        assert!(is_held_due(
+            &chip.held(),
+            RecorderState::Recording,
+            in_front
+        ));
+        assert!(!is_hide_allowed(RecorderState::Recording, in_front));
+        assert!(!is_dismiss_allowed(
+            &chip.held(),
+            RecorderState::Recording,
+            in_front
+        ));
+        assert!(
+            !frame_of(&chip.held(), RecorderState::Recording, in_front)
+                .unwrap()
+                .can_close
+        );
+    }
+
+    #[test]
+    fn a_transcript_keeps_its_chip_on_the_launcher_with_goodboy_in_front() {
+        let chip = running_transcript();
+        chip.set_header_shown(true);
+        chip.set_header_shown(false);
+        assert_indicator_kept(&chip);
+    }
+
+    #[test]
+    fn a_transcript_keeps_its_chip_on_the_boot_screen_after_a_reload() {
+        let app = tauri::test::mock_app();
+        app.manage(running_transcript());
+        app.state::<ChipView>().set_header_shown(true);
+        on_main_page_load(app.handle());
+        assert_indicator_kept(&app.state::<ChipView>());
+    }
+
+    #[test]
+    fn a_transcript_keeps_its_chip_on_a_route_with_no_header() {
+        assert_indicator_kept(&running_transcript());
+    }
+
+    #[test]
+    fn the_header_in_front_lets_a_running_transcript_stay_quiet() {
+        let chip = ChipView::default();
+        chip.show(json!({ "kind": "transcribing" }), None);
+        chip.set_header_shown(true);
+        let in_front = is_header_in_front(chip.is_header_shown(), true);
+        assert!(!is_held_due(
+            &chip.held(),
+            RecorderState::Recording,
+            in_front
+        ));
+        assert!(is_held_due(
+            &chip.held(),
+            RecorderState::Recording,
+            is_header_in_front(false, true)
+        ));
     }
 }

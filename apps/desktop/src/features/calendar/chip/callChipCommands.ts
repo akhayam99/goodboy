@@ -16,6 +16,10 @@ type ShowParams = {
   readonly decision: ChipDecision | null;
 };
 
+type HeaderParams = {
+  readonly isShown: boolean;
+};
+
 type ResizeParams = {
   readonly height: number;
 };
@@ -31,6 +35,8 @@ export const callChipCommands = {
     invokeCommand<boolean>('calendar_alerts_snooze', { eventId, at }),
   show: ({ view, height, decision }: ShowParams): Promise<void> =>
     invokeCommand<void>('calendar_chip_show', { view, height, decision }),
+  header: ({ isShown }: HeaderParams): Promise<void> =>
+    invokeCommand<void>('calendar_chip_header', { isShown }),
   hide: (): Promise<void> => invokeCommand<void>('calendar_chip_hide'),
   dismiss: (): Promise<void> => invokeCommand<void>('calendar_chip_dismiss'),
   view: (): Promise<ChipFrame | null> => invokeCommand<ChipFrame | null>('calendar_chip_view'),

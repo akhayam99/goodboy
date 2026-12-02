@@ -214,6 +214,14 @@ pub fn run() {
     let slack_token_cache = slack::SlackTokenCache::new();
 
     let builder = tauri::Builder::default()
+        .on_page_load(|webview, payload| {
+            use tauri::Manager;
+            if webview.label() == "main"
+                && payload.event() == tauri::webview::PageLoadEvent::Started
+            {
+                calendar::alerts_commands::on_main_page_load(webview.app_handle());
+            }
+        })
         .on_window_event(|window, event| {
             use tauri::Manager;
             window
@@ -408,6 +416,7 @@ pub fn run() {
             calendar::alerts_commands::calendar_alerts_arm,
             calendar::alerts_commands::calendar_alerts_snooze,
             calendar::alerts_commands::calendar_chip_show,
+            calendar::alerts_commands::calendar_chip_header,
             calendar::alerts_commands::calendar_chip_hide,
             calendar::alerts_commands::calendar_chip_dismiss,
             calendar::alerts_commands::calendar_chip_view,

@@ -53,13 +53,22 @@ describe('chipDecisionOf', () => {
   it('asks once the meeting ended, and again as the automatic cut nears, which stays on until answered', () => {
     const view = transcribing({ callEnd: OVER });
     expect(chipDecisionOf({ view, now: END + MINUTE })).toEqual({
-      key: `ended:northwind-sync:${END}`,
+      key: `ended:northwind-sync:${END + 10 * MINUTE}`,
       canClose: true,
     });
     expect(chipDecisionOf({ view, now: END + 9 * MINUTE })).toEqual({
       key: `cut:northwind-sync:${END + 10 * MINUTE}`,
       canClose: false,
     });
+  });
+
+  it('keeps one key for the ended question while speech moves when it asks, so a closed question stays closed', () => {
+    const early = transcribing({ callEnd: { ...OVER, hintAt: END + 3 * MINUTE } });
+    const later = transcribing({ callEnd: { ...OVER, hintAt: END + 6 * MINUTE } });
+    expect(chipDecisionOf({ view: early, now: END + MINUTE })).toBeNull();
+    expect(chipDecisionOf({ view: early, now: END + 4 * MINUTE })?.key).toBe(
+      chipDecisionOf({ view: later, now: END + 7 * MINUTE })?.key,
+    );
   });
 
   it('asks nothing while the text is written after Stop, whatever the end clock says', () => {
@@ -73,7 +82,7 @@ describe('chipDecisionOf', () => {
   it('asks about the end at once for a transcript started after the meeting ended', () => {
     const view = transcribing({ callEnd: OVER, runningSince: END + 2 * MINUTE });
     expect(chipDecisionOf({ view, now: END + 2 * MINUTE })?.key).toBe(
-      `ended:northwind-sync:${END}`,
+      `ended:northwind-sync:${END + 10 * MINUTE}`,
     );
   });
 
@@ -105,6 +114,20 @@ describe('chipDecisionOf', () => {
       expect(chipDecisionOf({ view: transcribing({ phase }), now: START })).toEqual({
         key: `error:northwind-sync:${phase}`,
         canClose: true,
+      });
+    }
+  });
+
+  it('puts the automatic end over a lost source, so a closed error never hides the countdown', () => {
+    for (const phase of ['mic-only', 'call-only'] as const) {
+      const view = transcribing({ phase, callEnd: OVER });
+      expect(chipDecisionOf({ view, now: END + MINUTE })).toEqual({
+        key: `error:northwind-sync:${phase}`,
+        canClose: true,
+      });
+      expect(chipDecisionOf({ view, now: END + 9 * MINUTE })).toEqual({
+        key: `cut:northwind-sync:${END + 10 * MINUTE}`,
+        canClose: false,
       });
     }
   });
