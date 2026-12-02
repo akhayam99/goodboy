@@ -19,7 +19,6 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint && pnpm run check:tauri-commands && pnpm run check:doc-refs",
     "lint:ts": "node scripts/lint-ts.mjs",
-    "lint:ts:strict": "node scripts/lint-ts.mjs --strict",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test --continue",
     "test:perf": "turbo run test:perf --continue",

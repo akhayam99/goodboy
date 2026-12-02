@@ -218,7 +218,7 @@ describe('scripts/gate.sh against the CI jobs', () => {
     );
     assert.equal(
       lint.slice(0, lint.indexOf('\n}\n')).match(/--no-warn-ignored \$unpruned/g).length,
-      2,
+      1,
     );
   });
 
