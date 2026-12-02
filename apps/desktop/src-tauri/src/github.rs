@@ -442,6 +442,11 @@ pub async fn gh_clear_token(workspace_id: Option<String>) -> Result<(), GithubEr
     .map_err(|e| GithubError::Spawn(std::io::Error::other(e.to_string())))?
 }
 
+fn watched<T>(watch: Option<crate::proc::cancel::Watch>, work: impl FnOnce() -> T) -> T {
+    let _watch = watch;
+    work()
+}
+
 #[tauri::command]
 pub async fn gh_run(
     state: tauri::State<'_, crate::db::Db>,
@@ -451,6 +456,7 @@ pub async fn gh_run(
     project_id: Option<String>,
     cancel_id: Option<String>,
 ) -> Result<GhRunResult, GithubError> {
+    let watch = cancel_id.as_deref().map(crate::proc::cancel::watch);
     gh_allowlist::check_args(&args).map_err(GithubError::Validation)?;
     let roots = {
         let conn = state
@@ -461,19 +467,19 @@ pub async fn gh_run(
             .map_err(|error| GithubError::Validation(error.to_string()))?
     };
     gh_allowlist::check_cwd(cwd.as_deref(), &roots).map_err(GithubError::Validation)?;
-    let watch = cancel_id.as_deref().map(crate::proc::cancel::watch);
     tauri::async_runtime::spawn_blocking(move || {
-        let _watch = watch;
-        let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
-        let arg_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
-        run_binary_cancellable(
-            GH_BIN,
-            GH_TIMEOUT,
-            &arg_refs,
-            cwd.as_deref(),
-            token.as_deref(),
-            cancel_id.as_deref(),
-        )
+        watched(watch, || {
+            let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
+            let arg_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+            run_binary_cancellable(
+                GH_BIN,
+                GH_TIMEOUT,
+                &arg_refs,
+                cwd.as_deref(),
+                token.as_deref(),
+                cancel_id.as_deref(),
+            )
+        })
     })
     .await
     .map_err(|e| GithubError::Spawn(std::io::Error::other(e.to_string())))?
@@ -516,19 +522,20 @@ pub async fn git_push(
 ) -> Result<GhRunResult, GithubError> {
     let watch = cancel_id.as_deref().map(crate::proc::cancel::watch);
     tauri::async_runtime::spawn_blocking(move || {
-        let _watch = watch;
-        let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
-        let owned =
-            push_args(branch.as_deref(), sha.as_deref()).map_err(GithubError::Validation)?;
-        let args: Vec<&str> = owned.iter().map(String::as_str).collect();
-        let result = crate::remote_auth::run_git_authenticated_cancellable(
-            &args,
-            &cwd,
-            token.as_deref(),
-            None,
-            cancel_id.as_deref(),
-        )?;
-        Ok(redacted_push_result(result))
+        watched(watch, || {
+            let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
+            let owned =
+                push_args(branch.as_deref(), sha.as_deref()).map_err(GithubError::Validation)?;
+            let args: Vec<&str> = owned.iter().map(String::as_str).collect();
+            let result = crate::remote_auth::run_git_authenticated_cancellable(
+                &args,
+                &cwd,
+                token.as_deref(),
+                None,
+                cancel_id.as_deref(),
+            )?;
+            Ok(redacted_push_result(result))
+        })
     })
     .await
     .map_err(|e| GithubError::Spawn(std::io::Error::other(e.to_string())))?
@@ -802,6 +809,45 @@ mod tests {
         assert!(matches!(error, GithubError::Cancelled), "{error:?}");
         assert_eq!(error.kind(), "cancelled");
         assert!(started.elapsed() < Duration::from_secs(10));
+    }
+
+    #[test]
+    fn a_gh_call_run_through_the_binary_runner_honours_its_cancel_id() {
+        let id = "github-cancel-binary";
+        let watch = crate::proc::cancel::watch(id);
+        let canceller = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(200));
+            crate::proc::cancel::request(id)
+        });
+        let started = Instant::now();
+
+        let result = super::watched(Some(watch), || {
+            super::run_binary_cancellable("sleep", GH_TIMEOUT, &["30"], None, None, Some(id))
+        });
+
+        assert!(canceller.join().unwrap());
+        assert!(matches!(result, Err(GithubError::Cancelled)), "{result:?}");
+        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(!crate::proc::cancel::request(id));
+    }
+
+    #[test]
+    fn a_command_keeps_its_cancel_id_registered_until_its_work_ends() {
+        let id = "github-cancel-watched";
+
+        let seen_while_running = super::watched(Some(crate::proc::cancel::watch(id)), || {
+            crate::proc::cancel::request(id)
+        });
+
+        assert!(seen_while_running);
+        assert!(!crate::proc::cancel::request(id));
+    }
+
+    #[test]
+    fn a_command_without_a_cancel_id_registers_nothing() {
+        let ran = super::watched(None, || true);
+
+        assert!(ran);
     }
 
     #[test]

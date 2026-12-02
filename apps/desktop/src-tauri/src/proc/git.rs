@@ -405,10 +405,26 @@ impl Executed {
 }
 
 fn execute(
+    command: Command,
+    input: Option<Vec<u8>>,
+    timeout: Duration,
+    cancel_id: Option<&str>,
+) -> Executed {
+    execute_honouring(
+        command,
+        input,
+        timeout,
+        cancel_id,
+        crate::process_group::CAN_TERMINATE,
+    )
+}
+
+fn execute_honouring(
     mut command: Command,
     input: Option<Vec<u8>>,
     timeout: Duration,
     cancel_id: Option<&str>,
+    can_terminate: bool,
 ) -> Executed {
     crate::process_group::isolate(&mut command);
     command
@@ -447,8 +463,8 @@ fn execute(
     loop {
         let remaining = deadline.saturating_duration_since(Instant::now());
         let slice = match cancel_id {
-            Some(_) => remaining.min(CANCEL_POLL),
-            None => remaining,
+            Some(_) if can_terminate => remaining.min(CANCEL_POLL),
+            _ => remaining,
         };
         match receiver.recv_timeout(slice) {
             Ok(result) => return Executed::Done(result),
@@ -459,7 +475,7 @@ fn execute(
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
         }
-        if cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
+        if can_terminate && cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
             crate::process_group::terminate(pid);
             return match receiver.recv_timeout(KILL_GRACE) {
                 Ok(Ok(output)) if output.status.success() => Executed::Done(Ok(output)),
@@ -904,6 +920,96 @@ mod tests {
 
         assert!(matches!(error, GitError::Cancelled), "{error:?}");
         assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    fn shell(script: &str) -> Command {
+        let mut command = Command::new("/bin/sh");
+        command.arg("-c").arg(script);
+        command
+    }
+
+    #[test]
+    fn a_child_that_exits_with_success_while_the_kill_lands_counts_as_finished() {
+        let id = "proc-git-cancel-clean-exit";
+        let _watch = crate::proc::cancel::watch(id);
+        let canceller = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(400));
+            crate::proc::cancel::request(id)
+        });
+
+        let output = run_cancellable(
+            shell("trap 'exit 0' TERM; echo pushed; while :; do sleep 0.1; done"),
+            Duration::from_secs(30),
+            Some(id),
+        )
+        .expect("a clean exit is a finished run");
+
+        assert!(canceller.join().unwrap());
+        assert!(output.success());
+        assert_eq!(output.stdout_lossy(), "pushed\n");
+    }
+
+    #[test]
+    fn a_cancel_id_that_is_never_cancelled_still_ends_at_the_timeout() {
+        let fake = FakeCli::stage("hang");
+        let id = "proc-git-cancel-timeout-only";
+        let _watch = crate::proc::cancel::watch(id);
+        let started = Instant::now();
+
+        let error = Git::with_binary(fake.binary("git"))
+            .cwd(fake.work_dir())
+            .args(["push"])
+            .timeout(SHORT)
+            .cancel_id(Some(id))
+            .output()
+            .unwrap_err();
+
+        assert!(matches!(error, GitError::Timeout { .. }), "{error:?}");
+        assert!(started.elapsed() < Duration::from_secs(5));
+        assert!(!crate::proc::cancel::is_cancelled(id));
+    }
+
+    #[test]
+    fn a_cancel_that_lands_before_the_timeout_wins_over_it() {
+        let fake = FakeCli::stage("hang");
+        let id = "proc-git-cancel-before-timeout";
+        let _watch = crate::proc::cancel::watch(id);
+        let canceller = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            crate::proc::cancel::request(id)
+        });
+
+        let error = Git::with_binary(fake.binary("git"))
+            .cwd(fake.work_dir())
+            .args(["push"])
+            .timeout(Duration::from_secs(20))
+            .cancel_id(Some(id))
+            .output()
+            .unwrap_err();
+
+        assert!(canceller.join().unwrap());
+        assert!(matches!(error, GitError::Cancelled), "{error:?}");
+    }
+
+    #[test]
+    fn a_platform_that_cannot_kill_lets_the_child_finish_instead_of_reporting_cancelled() {
+        let id = "proc-git-cancel-cannot-kill";
+        let _watch = crate::proc::cancel::watch(id);
+        assert!(crate::proc::cancel::request(id));
+
+        let executed = execute_honouring(
+            shell("sleep 0.5; echo pushed"),
+            None,
+            Duration::from_secs(30),
+            Some(id),
+            false,
+        );
+
+        let Executed::Done(Ok(output)) = executed else {
+            panic!("the child must run to its end when it cannot be killed");
+        };
+        assert!(output.success());
+        assert_eq!(output.stdout_lossy(), "pushed\n");
     }
 
     #[test]
