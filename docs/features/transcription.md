@@ -65,7 +65,7 @@ When Goodboy knows the app of your call, it pauses the transcript 15 seconds aft
 
 After the two minutes a call that starts is a new call. It gets its own offer and its own notice, and the old text never grows with it.
 
-A transcript you paused yourself is never resumed by a rejoin. If another call app starts after you left, the paused transcript stops at once. Some apps only pause: the line says **You left the call. I paused.** and waits for you. It waits for **Keep going**, **Resume** or **Stop**, never for a later call.
+A transcript you paused yourself is never resumed by a rejoin. If another call app starts after you left, the paused transcript stops at once. Some apps only pause: the line says **You left the call. I paused.** and waits for you. It waits for **Keep going**, **Resume** or **Stop**. After the two minutes it still captures nothing, and the next call you start is offered as a new one.
 
 After your Mac wakes from sleep with the app gone, a live transcript is paused first and gets the two minutes, with **Keep going** on screen. Goodboy ends a paused one at once only when two reads five seconds apart both say you are gone. A transcript you paused yourself, and an app that only pauses, are never ended this way.
 

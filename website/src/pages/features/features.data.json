@@ -515,6 +515,12 @@
           "also": "when it ends"
         },
         {
+          "title": "When you leave the call",
+          "text": "Goodboy pauses the transcript when you leave a call and stops it after two minutes.",
+          "group": "Transcription",
+          "also": "leaving a call"
+        },
+        {
           "title": "Where it works",
           "text": "Transcription works on a Mac with Apple silicon.",
           "group": "Transcription",

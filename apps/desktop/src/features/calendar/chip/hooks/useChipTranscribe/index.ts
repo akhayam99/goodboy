@@ -5,6 +5,7 @@ import { isMainWindow } from '../../../../workspace/window';
 import { callChipEvents } from '../../callChipEvents';
 import { useCallChipStore } from '../../callChipStore';
 import { useCallChipRecorderStore } from '../../callChipRecorderStore';
+import { isLapsedLeaveOf } from '../../isLapsedLeaveOf';
 import { isRecorderActive } from '../../isRecorderActive';
 import { useCallChipTranscribeStore } from '../../callChipTranscribeStore';
 import type { TranscribeView } from '../../callChipTranscribeTypes';
@@ -39,6 +40,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
   const canReturn = useCallChipStore(
     (state) => state.state.kind !== 'hidden' && state.state.call.link !== null,
   );
+  const isOfferShown = useCallChipStore((state) => state.state.kind === 'offered');
   const meetingKey = snapshot?.meetingKey ?? (intent.kind === 'none' ? null : intent.meetingKey);
   const { title, endAt, isAdHoc } = useMeetingFacts({ meetingKey });
   const lastActive = useRef<MeetingRecorderSnapshot | null>(null);
@@ -49,6 +51,8 @@ export const useChipTranscribe = (): ChipTranscribe => {
   if (snapshot !== null && isRecording) {
     lastActive.current = snapshot;
   }
+  const isLapsedLeave = snapshot !== null && isLapsedLeaveOf({ snapshot, now: Date.now() });
+  const isLapsedBehindOffer = isLapsedLeave && isOfferShown;
   const callEnd = useCallEnd({
     meetingKey: isRecording ? meetingKey : null,
     endAt,
@@ -114,7 +118,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
   const transcribe = useMemo(
     () =>
       transcribeViewOf({
-        snapshot,
+        snapshot: isLapsedBehindOffer ? null : snapshot,
         receivedAt,
         title,
         model,
@@ -124,12 +128,13 @@ export const useChipTranscribe = (): ChipTranscribe => {
         note,
         canReturn,
       }),
-    [snapshot, receivedAt, title, model, intent, callEnd, note, canReturn],
+    [snapshot, isLapsedBehindOffer, receivedAt, title, model, intent, callEnd, note, canReturn],
   );
   const isModelOffered =
     model !== null && model.state !== 'not-offered' && model.state !== 'unpublished';
   const isTranscribeOffered = isModelOffered && snapshot !== null && snapshot.isCaptureAvailable;
-  const canTranscribe = isTranscribeOffered && snapshot.state === 'idle' && intent.kind === 'none';
+  const canTranscribe =
+    isTranscribeOffered && (snapshot.state === 'idle' || isLapsedLeave) && intent.kind === 'none';
 
   return { transcribe, canTranscribe, isTranscribeOffered, isRecording };
 };
