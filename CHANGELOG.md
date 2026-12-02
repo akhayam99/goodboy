@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.48.3
 
-The call chip steps aside while you work in Goodboy and asks to stop when the meeting ends.
+The call chip steps aside while you work in Goodboy, asks to stop when the meeting ends, and error messages say what happened and what to do next.
 
 ### Improved
 
@@ -32,6 +32,7 @@ When the calendar event ends, the chip asks quietly: The meeting ended. Stop tra
 
 - Help texts in setup, settings and integrations say what happens in a few words. <!-- gb area=app pr=2579 -->
 - Who said what tells two voices on a call apart more reliably. <!-- gb area=app pr=2581 -->
+- Error messages say what happened and what to do next. <!-- gb area=app pr=2584 -->
 
 ## Goodboy v0.48.2
 

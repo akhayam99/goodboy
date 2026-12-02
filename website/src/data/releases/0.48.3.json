@@ -1,7 +1,7 @@
 {
   "version": "0.48.3",
   "date": "2026-12-02",
-  "summary": "The call chip steps aside while you work in Goodboy and asks to stop when the meeting ends.",
+  "summary": "The call chip steps aside while you work in Goodboy, asks to stop when the meeting ends, and error messages say what happened and what to do next.",
   "new": [],
   "groups": [
     {

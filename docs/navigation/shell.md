@@ -365,9 +365,11 @@ The only window that is not a workspace window. What it says is in
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
   the offer, the calendar prompts, the model and notice steps, a coming automatic
   end, the meeting ended question, a lost source or a failure), or when the
-  recorder needs an indicator and Goodboy's main window is not the window in
-  front (`is_indicator_needed`, `is_main_frontmost`: visible, not minimized and
-  focused). While Goodboy is the window in front the top bar
+  recorder needs an indicator and Goodboy's header is not in front
+  (`is_indicator_needed`, `header_in_front`: the main window visible, not
+  minimized and focused, `is_main_frontmost`, with its header on screen, which
+  `calendar_chip_header` reports and a page load forgets). The launcher and the
+  boot screen have no header, so the chip shows there. While the header is in front the top bar
   (`TranscribeControls`) holds the transcript state and a quiet running transcript
   has no window. `calendar_chip_dismiss` closes a decision until a different one
   arrives (a lost source that cleared and came back is a different one) and does nothing while the chip is the only indicator (`can_close_chip`).
