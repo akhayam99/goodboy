@@ -64,7 +64,7 @@ describe('the capture popover', () => {
 
     const preview = document.querySelector('[data-capture-preview]');
     expect(preview?.textContent).toContain('Reminder');
-    expect(preview?.textContent).toContain('Fires while Goodboy is open.');
+    expect(preview?.textContent).toContain('Fires only while the app is open.');
     expect(preview?.textContent).toContain('Ping Teo');
     expect(preview?.querySelector('.line-through')?.textContent).toContain('tomorrow');
   });

@@ -20,9 +20,7 @@ describe('BitbucketNoPullRequest', () => {
       />,
     );
 
-    expect(
-      screen.getByText('Create the pull request on Bitbucket and Goodboy follows it'),
-    ).toBeDefined();
+    expect(screen.getByText('Create the pull request on Bitbucket to follow it')).toBeDefined();
     expect(screen.getByRole('button', { name: /Open Bitbucket/ })).toBeDefined();
   });
 

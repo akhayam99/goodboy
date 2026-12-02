@@ -57,7 +57,7 @@ export const ConnectionHistory = ({ providerId, label, onClose }: Props) => {
         <IconButton icon={X} label="Hide history" onClick={onClose} />
       </div>
       {events.length === 0 ? (
-        <EmptyLine>No changes since Goodboy started.</EmptyLine>
+        <EmptyLine>No changes since the app started.</EmptyLine>
       ) : (
         <ScrollFade className="max-h-80">
           <ol className="flex flex-col gap-3">

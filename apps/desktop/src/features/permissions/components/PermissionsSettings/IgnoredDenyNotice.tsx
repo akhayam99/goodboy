@@ -20,7 +20,7 @@ export const IgnoredDenyNotice = ({ workspaceName, activeProviders }: Props) => 
       tone="warning"
       placement="inline"
       title="Deny rules only stop Claude"
-      body={`In ${workspaceName}, ${joined} also ${names.length === 1 ? 'runs' : 'run'} agents. For work that must never happen, pick Claude for that session, or set the default to Read only.`}
+      body={`${joined} also ${names.length === 1 ? 'runs' : 'run'} agents. For work that must never happen, pick Claude or Read only.`}
     />
   );
 };

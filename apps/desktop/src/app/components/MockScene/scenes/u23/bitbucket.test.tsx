@@ -290,9 +290,7 @@ describe('the Pull request tab on Bitbucket, without a pull request', () => {
     await show('none');
 
     expect(await screen.findByRole('heading', { name: 'No pull request yet' })).toBeDefined();
-    expect(
-      screen.getByText('Create the pull request on Bitbucket and Goodboy follows it'),
-    ).toBeDefined();
+    expect(screen.getByText('Create the pull request on Bitbucket to follow it')).toBeDefined();
     expect(screen.queryByRole('textbox', { name: 'Pull request title' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Create pull request' })).toBeNull();
     act(() => {

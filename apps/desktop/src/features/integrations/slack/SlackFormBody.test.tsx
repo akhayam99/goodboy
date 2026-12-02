@@ -125,7 +125,7 @@ describe('SlackFormBody', () => {
   it('keeps the scope list behind a quiet disclosure and names every scope there', () => {
     render(<SlackFormBody workspaceId={WS_ID} />);
     expect(screen.queryByText('channels:read')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /what Goodboy does with the token/i }));
+    fireEvent.click(screen.getByRole('button', { name: /what happens to the token/i }));
     expect(screen.getByText('channels:read')).toBeDefined();
     expect(screen.getByText('channels:history')).toBeDefined();
     expect(screen.getByText('users:read')).toBeDefined();
@@ -137,7 +137,7 @@ describe('SlackFormBody', () => {
 
   it('promises the channels you are in and says replies go out under your name', () => {
     render(<SlackFormBody workspaceId={WS_ID} />);
-    fireEvent.click(screen.getByRole('button', { name: /what Goodboy does with the token/i }));
+    fireEvent.click(screen.getByRole('button', { name: /what happens to the token/i }));
     expect(screen.getByText(/public channels you have joined/i)).toBeDefined();
     expect(screen.getByText(/under your own name/i)).toBeDefined();
     expect(screen.queryByText(/the bot has joined/i)).toBeNull();

@@ -62,7 +62,7 @@ export const LocateMovedProjects = ({ workspaceId, onChoose, isChoosing = false 
           Locate moved folders
         </h3>
         <p className="text-meta text-muted-foreground">
-          Confirm the folders Goodboy should reconnect. Different repositories stay unchanged.
+          Confirm the folders to reconnect. Different repositories stay unchanged.
         </p>
       </div>
       <ul className="flex flex-col gap-2">

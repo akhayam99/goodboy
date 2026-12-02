@@ -53,7 +53,7 @@ export const CapturePreview = ({ draft, links, now }: Props) => {
         <p className="text-meta text-muted-foreground">{`Linked to ${links.meeting.title}, the call you are in.`}</p>
       ) : null}
       {draft.kind === 'reminder' ? (
-        <p className="text-meta text-faint-foreground">Fires while Goodboy is open.</p>
+        <p className="text-meta text-faint-foreground">Fires only while the app is open.</p>
       ) : null}
       {clockAmbiguity === null || draft.dueAt === null ? null : (
         <p className="text-meta text-warning">

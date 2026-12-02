@@ -27,7 +27,7 @@ const GROUP_ROWS: ReadonlyArray<GroupRow> = [
   {
     key: 'folderPaths',
     label: 'Folder paths',
-    help: 'Contains your username. On this Mac, Goodboy finds them on its own',
+    help: 'Contains your username. Found on this Mac automatically',
   },
   {
     key: 'profile',

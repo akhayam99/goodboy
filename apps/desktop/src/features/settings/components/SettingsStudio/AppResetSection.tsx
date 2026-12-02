@@ -67,7 +67,7 @@ export const AppResetSection = () => {
             role="danger"
             icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
             title="Delete every workspace, session and rule?"
-            description="This can't be undone. Keychain keys stay. The app starts on a fresh schema after a restart."
+            description="This can't be undone. Keychain keys stay. A restart starts fresh."
             confirmLabel="Delete"
             isBusy={wipeState === 'wiping'}
             isOpen={wipeState === 'confirm' || wipeState === 'wiping'}

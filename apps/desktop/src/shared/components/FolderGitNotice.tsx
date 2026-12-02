@@ -47,7 +47,7 @@ export const FolderGitNotice = ({ project, notice }: Props) => {
         };
       case 'ask':
         return {
-          title: `Goodboy found git in ${project.name}.`,
+          title: `Git found in ${project.name}.`,
           body: 'Keep it as documents, or make it a code project with branches.',
           primary: { label: 'Keep as documents', run: () => keepInPlace({ projectId }) },
           secondary: { label: 'Switch to code project', run: () => switchToRepo({ projectId }) },

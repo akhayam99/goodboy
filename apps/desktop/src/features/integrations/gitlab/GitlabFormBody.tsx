@@ -74,7 +74,7 @@ export const GitlabFormBody = ({
       }}
       note={{
         label: 'Where your key goes',
-        body: "The read_api scope is enough. The key is stored encrypted in your operating system keychain and sent directly to GitLab over HTTPS; it never touches Goodboy's own servers.",
+        body: "The read_api scope is enough. The key never touches Goodboy's own servers.",
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

@@ -119,13 +119,13 @@ describe('AutoLimitChip', () => {
   });
 
   it.each(['orchestrated', 'preset', 'autoAgent'] as const)(
-    'speaks of Runs in Settings for the %s kind',
+    'says the limit pauses the run for the %s kind',
     (kind) => {
       render(chip({ usd: 8, kind }));
 
       fireEvent.click(screen.getByRole('button', { name: 'Limit: $8.00' }));
 
-      screen.getByText(/Runs in Settings sets where new runs start\./);
+      screen.getByText('Pauses the run at this limit. The smallest limit applies.');
       expect(screen.queryByText(/Other runs in this workspace/)).toBeNull();
     },
   );

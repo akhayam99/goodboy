@@ -118,7 +118,7 @@ export const SecurityFindingRow = ({
           role="alert"
           icon={<ShieldCheck size={ICON_SIZE.control} aria-hidden />}
           title="Stop flagging this value?"
-          description="Goodboy stops flagging this exact value."
+          description="This exact value stops being flagged."
           confirmLabel="Not a secret"
           isBusy={isBusy}
           isOpen={isConfirming}

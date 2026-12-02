@@ -21,14 +21,6 @@ const TITLE = {
   autoAgent: 'Limit for this run',
 } as const satisfies Record<AutoLimitKind, string>;
 
-const SPENDER = {
-  orchestrated: 'this run and the agents it starts',
-  preset: 'the Lead and the agents it starts',
-  autoAgent: 'the Lead and the agents it starts',
-} as const satisfies Record<AutoLimitKind, string>;
-
-const STARTS_FROM = 'It applies to this run only. Runs in Settings sets where new runs start.';
-
 export const AUTO_LIMIT_COPY = {
   noLimit: NO_LIMIT,
   defaultTag: 'default',
@@ -40,6 +32,5 @@ export const AUTO_LIMIT_COPY = {
   labelOf: ({ usd }: AmountParams): string =>
     usd === null ? LIMIT_NONE : `Limit: ${formatUsd(usd)}`,
   titleOf: ({ kind }: KindParams): string => TITLE[kind],
-  helpOf: ({ kind }: KindParams): string =>
-    `The most ${SPENDER[kind]} may spend. Without a limit, it only stops when the work is done. Your session limit and a provider's monthly limit still apply, whichever comes first. ${STARTS_FROM}`,
+  help: 'Pauses the run at this limit. The smallest limit applies.',
 } as const;

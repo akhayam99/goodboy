@@ -8,7 +8,7 @@ type Props = {
 };
 
 const HELP_OFF =
-  'Off: the orchestrator says how hard each step is and Goodboy picks the model on your provider order.';
+  'Off: the orchestrator says how hard each step is and the model follows your provider order.';
 
 const HELP_ON =
   'On: the orchestrator also names the provider, model and effort of each step, from the models you can use.';

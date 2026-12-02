@@ -27,7 +27,7 @@ describe('limit continue scene', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /^Continue at / }));
 
-    expect(screen.queryByText(/^Continues at .* if Goodboy stays open$/)).not.toBeNull();
+    expect(screen.queryByText(/^Continues at .* while the app stays open$/)).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: /^Continue at / })).not.toBeNull();
   });

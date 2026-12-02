@@ -87,7 +87,7 @@ describe('UsageGroup', () => {
     expect(screen.queryByText('Claude is about to run out.')).toBeNull();
     expect(screen.queryByText('The 5-hour window resets at 14:30.')).toBeNull();
     screen.getByText('Updated 3m ago');
-    screen.getByText(/never reads your sign-in/);
+    screen.getByText(/Your sign-in is never read/);
     await waitFor(() =>
       expect(invokeSpy).toHaveBeenCalledWith(
         'provider_budget_overview',

@@ -27,7 +27,7 @@ export const cloneFailureLine = ({ failure }: Params): string => {
     case 'unknown_source':
       return `That isn't a repository address. ${CLONE_FORMS}`;
     case 'destination_not_empty':
-      return `${failure.destination} already exists and Goodboy never overwrites a folder. Pick another name.`;
+      return `${failure.destination} already exists and no folder is ever overwritten. Pick another name.`;
     case 'destination_not_a_folder':
       return `${failure.destination} can't hold a clone. Use a folder path that starts with ~/ or /.`;
     case 'network':

@@ -27,7 +27,7 @@ import { WorktreeRemoveButton } from './WorktreeRemoveButton';
 import type { ToggleFolderParams } from './types';
 
 const EMPTY_COPY = {
-  review: 'Nothing to review. Every folder Goodboy made is in use or kept.',
+  review: 'Nothing to review. Every folder created here is in use or kept.',
   'in-use': 'No worktree folder is in use right now.',
   kept: "You aren't keeping any folder.",
 } as const satisfies Record<StorageFilter, string>;

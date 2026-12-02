@@ -28,7 +28,7 @@ export const cannotCheckTitle = ({ providerId }: ProviderParams): string =>
 
 export const cannotCheckBody = ({ health, nowMs }: AgeParams): string => {
   const age = formatAge({ from: health.evidence.lastGoodAt, now: nowMs });
-  return age === '' ? 'Nothing confirmed yet.' : `Showing what Goodboy last knew, from ${age}.`;
+  return age === '' ? 'Nothing confirmed yet.' : `Showing the last known state, from ${age}.`;
 };
 
 export const breakerTitle = ({

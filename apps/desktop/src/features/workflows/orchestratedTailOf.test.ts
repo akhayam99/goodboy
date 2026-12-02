@@ -246,7 +246,7 @@ describe('orchestratedTailOf', () => {
       quiet: null,
       restartStoppedCount: 2,
     });
-    expect(tail?.phrase).toBe('2 agents stopped when Goodboy closed');
+    expect(tail?.phrase).toBe('2 agents stopped when the app closed');
     expect(tail?.verbs).toEqual([{ kind: 'resumeAll', count: 2 }]);
   });
 

@@ -14,7 +14,7 @@ export const prActionBlockReason = ({
   vote,
 }: Params): string | null => {
   if (!canAct) {
-    return "Goodboy is still resolving this pull request on Bitbucket, so it can't write to it yet";
+    return "This pull request is still loading from Bitbucket, so it can't be changed yet";
   }
   if (isBusy) {
     return 'Another action on this pull request is still running';

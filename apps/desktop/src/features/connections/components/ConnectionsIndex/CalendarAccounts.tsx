@@ -6,7 +6,7 @@ import { useAppStore } from '../../../../store';
 import { CalendarConnectActions } from '../../../calendar/connect/CalendarConnectActions';
 import { ConnectedCalendarSource } from '../../../calendar/connect/ConnectedCalendarSource';
 
-const NO_CALENDAR = 'See your meetings next to your agents. Goodboy only reads your calendar.';
+const NO_CALENDAR = 'See your meetings next to your agents. Your calendar is read, never changed.';
 
 export const CalendarAccounts = () => {
   const sources = useAppStore((state) => state.calendarSources);

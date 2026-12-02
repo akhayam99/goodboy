@@ -139,7 +139,7 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
       </Band>
       {billing === 'plan' && isReporting ? (
         <p className="px-2 text-meta text-faint-foreground">
-          {`Your ${planLabel ?? label} plan covers this. Goodboy asks the ${label} CLI for these numbers and never reads your sign-in.`}
+          {`Your ${planLabel ?? label} plan covers this. The ${label} CLI supplies these numbers. Your sign-in is never read.`}
         </p>
       ) : null}
     </div>

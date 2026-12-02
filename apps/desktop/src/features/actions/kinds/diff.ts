@@ -155,8 +155,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     doneLabel: () => 'Rebase aborted.',
     confirm: () => ({
       title: 'Abort the rebase?',
-      description:
-        'The branch goes back to where it was before the rebase started. Conflict fixes made so far are lost.',
+      description: 'The branch returns to its state before the rebase. Conflict fixes are lost.',
       confirmLabel: 'Abort rebase',
       role: 'danger',
     }),

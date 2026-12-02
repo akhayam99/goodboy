@@ -83,7 +83,7 @@ export const SentryConnectSteps = ({
     {
       id: 'open-sentry',
       title: 'Create an auth token in Sentry',
-      help: 'Choose Create New Token with Issue & Event: Read, Project: Read and Organization: Read.',
+      help: 'Create New Token with Issue & Event, Project and Organization set to Read.',
       status: step1Done ? 'done' : 'current',
       content: step1Done ? undefined : (
         <Button
@@ -136,7 +136,7 @@ export const SentryConnectSteps = ({
     {
       id: 'pick-project',
       title: 'Pick the organization and project',
-      help: "Goodboy lists the project's unresolved issues.",
+      help: "The project's unresolved issues are listed.",
       status: orgList === null ? 'later' : 'current',
       content: (
         <div className="flex min-w-0 flex-col gap-2">
@@ -188,7 +188,7 @@ export const SentryConnectSteps = ({
     <div className="flex min-w-0 flex-col gap-4">
       <ConnectSteps steps={steps} ariaLabel="Connect Sentry" />
       <WhatGoodboyCanDo
-        title="What Goodboy can do with this"
+        title="What this connection allows"
         lines={[
           {
             icon: <Check size={ICON_SIZE.row} aria-hidden />,
