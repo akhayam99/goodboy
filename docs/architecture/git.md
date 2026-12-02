@@ -61,8 +61,10 @@ worktree can lag that, so after a stopped push the webview fetches the branch re
 once (`worktree_sync_branch_ref`, waited for 10 seconds at most), then reads the
 worktree status and the pull request again (`pushSessionBranch`,
 `syncBranchRefAfterStop`). A branch the remote does not have yet (`couldn't find
-remote ref`) is `Unchanged`, never `Failed`, so a stop before the server took
-anything raises no warning. After a stopped create it reads the pull request again
+remote ref`) with no tracking ref is `Unchanged`, never `Failed`, so a stop before
+the server took anything raises no warning. With a stale tracking ref the same
+error stays a failed fetch (`fetch_branch_ref`), so `origin_ahead` keeps its
+warning instead of reading the cached SHA as fresh. After a stopped create it reads the pull request again
 (`openScribePullRequest`). One key covers both steps of the
 create. A Stop between the push and `gh pr create` stops the next step before it
 starts (`cancelIdOf` throws `CancelledError`). A create that force pushes

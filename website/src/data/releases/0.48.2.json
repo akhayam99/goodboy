@@ -2102,7 +2102,7 @@
         {
           "id": "when-you-leave-the-call",
           "title": "When you leave the call",
-          "copy": "When Goodboy knows the app of your call, it pauses the transcript 15 seconds after you leave.",
+          "copy": "Today leaving a call does not pause or stop the transcript, in any app.",
           "image": null,
           "isNew": false
         },
