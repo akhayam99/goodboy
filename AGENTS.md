@@ -131,7 +131,7 @@ removes or renames a main item, also update its line in `FEATURES.md` and, when
 the item appears on the site, `website/src/pages/features/features.data.json`;
 `node scripts/split-features.mjs --write` writes both lines from the item's first
 sentence.
-`pnpm check:doc-refs` checks the current feature index, area files, legacy anchors and ownership table. Run `node scripts/split-features.mjs --check` to verify the ongoing feature-doc contract. If no owner exists and a reader would break
+`pnpm check:doc-refs` checks the current feature index, area files, legacy anchors, ownership table and that every guide heading of an area has an item in `features.data.json`. Run `node scripts/split-features.mjs --check` to verify the ongoing feature-doc contract. If no owner exists and a reader would break
 something without knowing it, add the line to the nearest owner or to
 [docs/traps.md](./docs/traps.md). Renaming or deleting a symbol, file, or route
 means grepping `*.md` for it first. A lesson learned while working here goes
