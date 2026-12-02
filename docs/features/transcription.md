@@ -44,9 +44,9 @@ Click a label and choose **Name this speaker**. The picker lists the people invi
 
 ### When it ends
 
-A transcript ends by itself, so a call that ran late does not keep writing. **Stop** on the chip stays and works at any time. The text is kept.
+A transcript ends by itself, so a call that ran late does not keep writing. **Stop transcript** on the chip stays and works at any time. The text is kept.
 
-Four clocks run, and the first to run out wins. Each shows a line on the chip with the time left, and **Keep going** beside **Stop**. Paused by you, the chip shows **Resume** instead of **Keep going**.
+Four clocks run, and the first to run out wins. Each shows a line on the chip with the time left, and **Keep going** beside **Stop transcript**. Paused by you, the chip shows **Resume transcript** instead of **Keep going**.
 
 - **The event ends.** Ten minutes after the end of the meeting the transcript stops, and the last minute is shown. While people still talk, it does not stop there. A transcript you start after that point stops after 20 minutes with nothing written.
 - **The next call starts.** The line says the next call started and the transcript stops 30 seconds later, so the next call gets its own notice. A call with no event watches for the next calendar call from the moment it started. A call you declined is never the next call.
@@ -61,11 +61,11 @@ A window reload drops an event deadline that has already passed, so a reload nev
 
 ### When you leave the call
 
-When Goodboy knows the app of your call, it pauses the transcript 15 seconds after you leave. The chip says **You left the call. I paused, and I'm stopping in 2:00.** If you come back inside the two minutes, it resumes by itself and says so. If you do not, it stops and saves the text, as **Stop** does. **Keep going** resumes now and ignores the leave for ten minutes.
+When Goodboy knows the app of your call, it pauses the transcript 15 seconds after you leave. The chip says **You left the call. I paused, and I'm stopping in 2:00.** If you come back inside the two minutes, it resumes by itself and says so. If you do not, it stops and saves the text, as **Stop transcript** does. **Keep going** resumes now and ignores the leave for ten minutes.
 
 After the two minutes a call that starts is a new call. It gets its own offer and its own notice, and the old text never grows with it.
 
-A transcript you paused yourself is never resumed by a rejoin. If another call app starts after you left, the paused transcript stops at once. Some apps only pause: the line says **You left the call. I paused.** and waits for you. It waits for **Keep going**, **Resume** or **Stop**. After the two minutes it still captures nothing, and the next call you start is offered as a new one.
+A transcript you paused yourself is never resumed by a rejoin. If another call app starts after you left, the paused transcript stops at once. Some apps only pause: the line says **You left the call. I paused.** and waits for you. It waits for **Keep going**, **Resume transcript** or **Stop transcript**. After the two minutes it still captures nothing, and the next call you start is offered as a new one.
 
 After your Mac wakes from sleep with the app gone, a live transcript is paused first and gets the two minutes, with **Keep going** on screen. Goodboy ends a paused one at once only when two reads five seconds apart both say you are gone. A transcript you paused yourself, and an app that only pauses, are never ended this way.
 

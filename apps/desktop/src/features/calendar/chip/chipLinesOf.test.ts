@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import type { ChipRow, ChipView } from './callChipTypes';
 import { chipLinesOf } from './chipLinesOf';
+import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
+import { TRANSCRIBING_TITLES } from './transcribingTitles';
 
 const START = new Date(2026, 10, 27, 10, 30).getTime();
 const END = START + 32 * 60_000;
@@ -80,10 +82,11 @@ describe('chipLinesOf', () => {
     } satisfies ChipView;
     const lines = chipLinesOf({ view, now: START + 3 * MINUTE + 12 * SECOND });
     expect(lines.title).toBe('In call · Northwind sync');
-    expect(lines.sub).toBe(`Goodboy is quiet until ${AT_END} · 1 notice waits`);
+    expect(lines.sub).toBe(`I'm holding notices until ${AT_END} · 1 notice waits`);
+    expect(lines.sub).toContain(TRANSCRIBE_CHIP_COPY.holdingLineStart);
     expect(lines.clock).toBe('3m 12s');
     expect(chipLinesOf({ view: { ...view, heldCount: 0 }, now: START }).sub).toBe(
-      `Goodboy is quiet until ${AT_END}`,
+      `I'm holding notices until ${AT_END}`,
     );
   });
 

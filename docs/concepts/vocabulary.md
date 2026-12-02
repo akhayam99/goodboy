@@ -120,8 +120,11 @@ went away.
 - **Pause me** and **Resume me** are the one exception to verb and object: they
   are the owner's own words for their own voice, and they live on the call chip
   only. They are the only labels that may say me (`MIC_CHIP_COPY`,
-  `meetingsCopy.test.ts`). **Pause** stops the transcript, **Pause me** stops
-  only the microphone.
+  `meetingsCopy.test.ts`). **Pause transcript** stops the transcript, **Pause
+  me** stops only the microphone. The other chip buttons name their object too:
+  **Resume transcript**, **Stop transcript** (a stop verb, quiet and never
+  filled) and **Retry** (`TRANSCRIBE_CHIP_COPY`). Chip strings are first
+  person with contractions, meeting strings second person.
 - A copy action exists only where the content is not already selectable.
 - An ellipsis follows a label only when an input comes before the action runs
   (**Set limit…**), and a `NAMES` value never carries it, so aliases keep

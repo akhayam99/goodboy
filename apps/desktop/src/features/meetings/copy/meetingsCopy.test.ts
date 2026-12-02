@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { MIC_CHIP_COPY } from '../../calendar/chip/micChipCopy';
+import { TRANSCRIBE_CHIP_COPY } from '../../calendar/chip/transcribeChipCopy';
 import { callNoticeOf } from './callNoticeOf';
 import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
@@ -79,6 +80,21 @@ describe('meetings copy deck', () => {
 
   it('keeps the call notice the one first person string', () => {
     expect(NOTICE).toMatch(FIRST_PERSON);
+    for (const text of STRINGS) {
+      expect(text).not.toMatch(FIRST_PERSON);
+    }
+  });
+
+  it('keeps the voices apart: chip strings in the first person, meeting strings in the second', () => {
+    for (const line of [
+      TRANSCRIBE_CHIP_COPY.hiddenLine,
+      TRANSCRIBE_CHIP_COPY.savedLine,
+      TRANSCRIBE_CHIP_COPY.micOnlyLine,
+    ]) {
+      expect(line).toMatch(FIRST_PERSON);
+      expect(line).not.toMatch(NO_CONTRACTION);
+    }
+    expect(TRANSCRIBE_CHIP_COPY.stopLabel).toBe('Stop transcript');
     for (const text of STRINGS) {
       expect(text).not.toMatch(FIRST_PERSON);
     }
