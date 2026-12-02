@@ -20,7 +20,7 @@ A failed request shows **Report failed** and the reason, for example that you ar
 
 ### Actions
 
-Each action in the report can become a todo linked to the meeting, or a session. **Start session** shows the session brief before anything starts. The brief is that one action line and nothing else: no transcript and no meeting title. If saving fails, the action stays where it is and the error says why. Goodboy never creates an issue from an action.
+Each action in the report can become a todo linked to the meeting, or a session. **Start** shows the session brief before anything starts. The brief is that one action line and nothing else: no transcript and no meeting title. If saving fails, the action stays where it is and the error says why. Goodboy never creates an issue from an action.
 
 ## Under the hood
 

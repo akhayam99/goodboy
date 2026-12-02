@@ -198,7 +198,7 @@ with no tools and no working folder (`summarizeChatForWork.ts`).
   seconds without an answer falls back to a brief from the last answer
   (`draftWorkBrief`).
 
-**Start session** creates the session with the title, the goal (the brief
+**Start** creates the session with the title, the goal (the brief
 goal, then "What we know" and "Files" as short lists) and the picked projects,
 with no first agent and no kickoff. It records a `new` link and opens **Start a
 run** on the session's Runs with the brief as its text (`openStartRun`),

@@ -245,7 +245,7 @@ Source`. `⋯` in the title row holds Refresh and Manage tools (the `taskList`
 `RecordHeader` puts the tool glyph, the identifier and the state on the identity
 line, with Open in the tool, the `⋯` and, in Tasks, close at its end.
 
-- Under the title, one action row: one primary (Start session, Review pull
+- Under the title, one action row: one primary (Start, Review pull
   request, or Open session once linked) and at most two tool verbs by state.
 - Before a session is linked, Tasks adds Link to a session under the properties
   (`RecordFrame.link`), a searchable list of the workspace's sessions.

@@ -239,7 +239,7 @@ describe('getting back to HBL-412 after the pane moved away', () => {
     vi.restoreAllMocks();
   });
 
-  it('points at the HBL-412 row, blocks the other Start session and accepts the row again', async () => {
+  it('points at the HBL-412 row, blocks the other Start and accepts the row again', async () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(100, 200, 40, 24),
     );
