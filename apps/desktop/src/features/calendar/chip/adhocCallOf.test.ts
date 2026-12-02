@@ -1,7 +1,7 @@
 import type { CallPresenceFamily } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { AD_HOC_SPAN_MS, adhocCallOf } from './adhocCallOf';
-import { AUTO_STOP_GRACE_MS, autoStopAtOf } from './autoStopAtOf';
+import { callEndOf } from './callEndOf';
 
 const STARTED = new Date(2026, 11, 1, 14, 5).getTime();
 
@@ -45,8 +45,20 @@ describe('adhocCallOf', () => {
     const call = adhocCallOf({ family: familyOf({}) });
 
     expect(call.end - call.start).toBe(AD_HOC_SPAN_MS);
-    expect(autoStopAtOf({ endAt: call.end, nextStart: null })).toBe(
-      STARTED + 4 * 60 * 60_000 + AUTO_STOP_GRACE_MS,
-    );
+    expect(
+      callEndOf({
+        endAt: call.end,
+        isAdHoc: true,
+        isHeld: false,
+        isNoLineEndOn: false,
+        nextStart: null,
+        lastLineAt: null,
+        since: STARTED,
+      }),
+    ).toEqual({
+      reason: 'long',
+      warnAt: STARTED + 4 * 60 * 60_000,
+      stopAt: STARTED + 4 * 60 * 60_000 + 2 * 60_000,
+    });
   });
 });

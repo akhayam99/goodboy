@@ -14,7 +14,7 @@ import { resumeTranscribeAfterModel } from '../../resumeTranscribeAfterModel';
 import { runTranscribeAction } from '../../runTranscribeAction';
 import { transcribeActionOf } from '../../transcribeActionOf';
 import { transcribeViewOf } from '../../transcribeViewOf';
-import { useAutoStop } from '../useAutoStop';
+import { useCallEnd } from '../useCallEnd';
 import { useMeetingFacts } from '../useMeetingFacts';
 
 type ActionParams = {
@@ -39,7 +39,7 @@ export const useChipTranscribe = (): ChipTranscribe => {
     (state) => state.state.kind !== 'hidden' && state.state.call.link !== null,
   );
   const meetingKey = snapshot?.meetingKey ?? (intent.kind === 'none' ? null : intent.meetingKey);
-  const { title, endAt } = useMeetingFacts({ meetingKey });
+  const { title, endAt, isAdHoc } = useMeetingFacts({ meetingKey });
   const lastActive = useRef<MeetingRecorderSnapshot | null>(null);
   const latestTitle = useRef(title);
   const isResuming = useRef(false);
@@ -48,10 +48,13 @@ export const useChipTranscribe = (): ChipTranscribe => {
   if (snapshot !== null && isRecording) {
     lastActive.current = snapshot;
   }
-  const autoStopAt = useAutoStop({
+  const callEnd = useCallEnd({
     meetingKey: isRecording ? meetingKey : null,
     endAt,
+    isAdHoc,
     title,
+    segmentCount: snapshot?.segmentCount ?? 0,
+    isCounting: snapshot?.state === 'recording',
     lastActive,
   });
 
@@ -115,10 +118,10 @@ export const useChipTranscribe = (): ChipTranscribe => {
         model,
         intent,
         providerLabel: NOTICE_PROVIDER,
-        autoStopAt,
+        callEnd,
         canReturn,
       }),
-    [snapshot, receivedAt, title, model, intent, autoStopAt, canReturn],
+    [snapshot, receivedAt, title, model, intent, callEnd, canReturn],
   );
   const isModelOffered =
     model !== null && model.state !== 'not-offered' && model.state !== 'unpublished';

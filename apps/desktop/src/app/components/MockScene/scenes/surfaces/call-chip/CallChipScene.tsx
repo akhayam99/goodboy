@@ -78,7 +78,7 @@ const liveOf = ({ phase, line }: LiveParams): ChipView => ({
   phase,
   elapsedMs: 724_000,
   runningSince: null,
-  autoStopAt: null,
+  callEnd: null,
   canReturn: true,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : phase === 'call-only' ? 'microphone' : null,

@@ -2,6 +2,7 @@ import type { MeetingRecorderSnapshot, MeetingSettingsPane } from '@goodboy/type
 import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
 import { modelStatusLineOf } from '../../transcribe/modelStatusLineOf';
 import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import type { CallEnd } from './callEndOf';
 import type { TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
@@ -14,12 +15,12 @@ type Params = {
   readonly model: ModelStatus | null;
   readonly intent: TranscribeIntent;
   readonly providerLabel: string;
-  readonly autoStopAt: number | null;
+  readonly callEnd: CallEnd | null;
   readonly canReturn: boolean;
 };
 
 type SnapshotParams = {
-  readonly autoStopAt: number | null;
+  readonly callEnd: CallEnd | null;
   readonly canReturn: boolean;
   readonly snapshot: MeetingRecorderSnapshot;
   readonly receivedAt: number;
@@ -77,7 +78,7 @@ const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
 };
 
 const transcribingOf = ({
-  autoStopAt,
+  callEnd,
   canReturn,
   snapshot,
   receivedAt,
@@ -93,7 +94,7 @@ const transcribingOf = ({
     phase,
     elapsedMs: snapshot.elapsedMs,
     runningSince: snapshot.state === 'recording' ? receivedAt : null,
-    autoStopAt,
+    callEnd,
     canReturn,
     line,
     pane,
@@ -135,7 +136,7 @@ export const transcribeViewOf = ({
   model,
   intent,
   providerLabel,
-  autoStopAt,
+  callEnd,
   canReturn,
 }: Params): TranscribeView | null => {
   const meetingKey = snapshot?.meetingKey ?? null;
@@ -151,7 +152,7 @@ export const transcribeViewOf = ({
     const phase = transcribePhaseOf({ snapshot });
     if (phase !== null) {
       return transcribingOf({
-        autoStopAt,
+        callEnd,
         canReturn,
         snapshot,
         receivedAt,

@@ -35,7 +35,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
   const recorder = ({ op }: OpParams): void =>
     onAct({ action: { kind: 'recorder', op, meetingKey } });
   const isRunning = phase === 'live' || phase === 'waiting';
-  const stopLine = autoStopLineOf({ autoStopAt: view.autoStopAt, now });
+  const stopLine = autoStopLineOf({ callEnd: view.callEnd, now });
 
   return (
     <div className="flex min-w-0 flex-col gap-2">

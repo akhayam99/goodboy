@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CallChip } from '.';
 import { callNoticeOf } from '../../../meetings/copy/callNoticeOf';
+import type { CallEnd } from '../callEndOf';
 import type { TranscribePhase } from '../callChipTranscribeTypes';
 import type { ChipView } from '../callChipTypes';
 
@@ -15,7 +16,7 @@ const NOW = 1_000_000;
 const liveOf = (
   phase: TranscribePhase,
   line: string | null = null,
-  autoStopAt: number | null = null,
+  callEnd: CallEnd | null = null,
   canReturn = true,
 ): ChipView => ({
   kind: 'transcribing',
@@ -24,7 +25,7 @@ const liveOf = (
   phase,
   elapsedMs: 724_000,
   runningSince: phase === 'live' || phase === 'waiting' ? NOW : null,
-  autoStopAt,
+  callEnd,
   canReturn,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : null,
@@ -148,11 +149,27 @@ describe('the call chip while transcribing', () => {
 
   it('warns a minute before the call is stopped for being over, and not earlier', () => {
     const stopAt = NOW + 10 * 60_000;
-    renderChip(liveOf('live', null, stopAt), stopAt - 90_000);
+    const callEnd: CallEnd = { reason: 'over', warnAt: stopAt - 60_000, stopAt };
+    renderChip(liveOf('live', null, callEnd), stopAt - 90_000);
     expect(screen.queryByText(/The call is over/)).toBeNull();
     cleanup();
-    renderChip(liveOf('live', null, stopAt), stopAt - 30_000);
-    screen.getByText(/Stopping at .*\. The call is over\./);
+    renderChip(liveOf('live', null, callEnd), stopAt - 30_000);
+    screen.getByText("The call is over. I'm stopping in 0:30.");
+  });
+
+  it('counts down the two minutes before a silent call is stopped, with Stop still there', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    renderChip(liveOf('live', null, callEnd), warnAt);
+    screen.getByText("I haven't heard anything for 20 minutes. I'm stopping in 2:00.");
+    screen.getByRole('button', { name: 'Stop' });
+  });
+
+  it('says the next call started with a half minute left', () => {
+    const warnAt = NOW + 60_000;
+    const callEnd: CallEnd = { reason: 'next-call', warnAt, stopAt: warnAt + 30_000 };
+    renderChip(liveOf('live', null, callEnd), warnAt);
+    screen.getByText("Your next call started. I'm stopping in 0:30.");
   });
 
   it('pauses, stops quietly and returns to the call from the live state', () => {
