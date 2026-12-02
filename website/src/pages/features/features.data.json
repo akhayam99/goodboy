@@ -516,7 +516,7 @@
         },
         {
           "title": "When you leave the call",
-          "text": "Goodboy pauses the transcript when you leave a call and stops it after two minutes.",
+          "text": "Today leaving a call does not pause or stop the transcript, in any app. Use Pause transcript or Stop transcript on the chip.",
           "group": "Transcription",
           "also": "leaving a call"
         },

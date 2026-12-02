@@ -110,4 +110,21 @@ describe('the facts of a meeting row', () => {
       isAdHoc: false,
     });
   });
+
+  it('keep a calendar meeting off the ad hoc rules after its calendar is disconnected', async () => {
+    const meetingKey = await meetingIdOf({ call: SYNC });
+    await storySqlite().execute('PRAGMA foreign_keys = ON');
+    await storySqlite().execute('DELETE FROM calendar_sources WHERE id = ?', [SOURCE_ID]);
+    const rows = await storySqlite().select<ReadonlyArray<{ source_id: string | null }>>(
+      'SELECT source_id FROM meetings WHERE id = ?',
+      [meetingKey],
+    );
+
+    expect(rows).toEqual([{ source_id: null }]);
+    expect(await readMeetingFacts({ meetingKey })).toEqual({
+      title: SYNC.title,
+      endAt: SYNC.end,
+      isAdHoc: false,
+    });
+  });
 });

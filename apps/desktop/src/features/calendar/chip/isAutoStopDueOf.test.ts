@@ -1,5 +1,6 @@
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
+import type { CallEnd } from './callEndOf';
 import { isAutoStopDueOf } from './isAutoStopDueOf';
 
 const NOW = 10_000_000;
@@ -26,8 +27,20 @@ const FRESH: MeetingRecorderSnapshot = {
   keepGoingUntil: null,
 };
 
-const dueOf = (fresh: Partial<MeetingRecorderSnapshot>, isLeaveEnd = false): boolean =>
-  isAutoStopDueOf({ fresh: { ...FRESH, ...fresh }, meetingKey: KEY, isLeaveEnd, now: NOW });
+const DUE: CallEnd = { reason: 'no-line', warnAt: NOW - 2 * 60_000, stopAt: NOW };
+
+const dueOf = (
+  fresh: Partial<MeetingRecorderSnapshot>,
+  isLeaveEnd = false,
+  callEnd: CallEnd | null = DUE,
+): boolean =>
+  isAutoStopDueOf({
+    fresh: { ...FRESH, ...fresh },
+    meetingKey: KEY,
+    isLeaveEnd,
+    callEnd,
+    now: NOW,
+  });
 
 describe('isAutoStopDueOf', () => {
   it('stops a live or paused recording of the same meeting', () => {
@@ -44,6 +57,12 @@ describe('isAutoStopDueOf', () => {
   it('drops a stop when Keep going landed in Rust before the webview heard of it', () => {
     expect(dueOf({ keepGoingUntil: NOW + 1 })).toBe(false);
     expect(dueOf({ keepGoingUntil: NOW })).toBe(true);
+  });
+
+  it('drops a stop when the deadline read again after the await is no longer due', () => {
+    expect(dueOf({}, false, { ...DUE, stopAt: NOW + 1 })).toBe(false);
+    expect(dueOf({}, false, null)).toBe(false);
+    expect(dueOf({ state: 'paused', pauseCause: 'left' }, true, null)).toBe(true);
   });
 
   it('ends a leave only while the transcript is still paused by the leave', () => {
