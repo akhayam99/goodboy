@@ -39,9 +39,9 @@ pub enum CloneError {
     UnknownSource,
     #[error("the destination already exists")]
     DestinationNotEmpty,
-    #[error("the destination is not a folder Goodboy can clone into")]
+    #[error("the destination is not a folder a repository can be cloned into")]
     DestinationNotAFolder,
-    #[error("Goodboy could not reach the host")]
+    #[error("the host did not answer, so check your connection and try again")]
     Network,
     #[error("no login for {host} is usable here")]
     AuthRefused { host: &'static str },

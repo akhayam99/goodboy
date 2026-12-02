@@ -8,7 +8,7 @@ const GOODBOY_SPELLINGS: [&str; 4] = [".goodboy/", "/.goodboy/", ".goodboy", "/.
 
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum IgnoreWriteError {
-    #[error("the ignore file is read only, so Goodboy left it alone")]
+    #[error("the ignore file is read only, so nothing was changed")]
     ReadOnly,
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),

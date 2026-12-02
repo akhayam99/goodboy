@@ -523,7 +523,7 @@ pub struct LoadToolImageArgs {
     url: String,
 }
 
-const GITHUB_IMAGE_KEY_NEEDED: &str = "GitHub images need a GitHub key stored for this workspace. Goodboy does not borrow the gh sign-in to load them, so add a key in Settings";
+const GITHUB_IMAGE_KEY_NEEDED: &str = "GitHub images need a GitHub key stored for this workspace. The gh sign-in does not load them, so add a key in Settings";
 
 fn github_image_token(stored: Option<String>) -> Result<String, MessageError> {
     stored

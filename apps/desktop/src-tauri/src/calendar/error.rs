@@ -4,7 +4,7 @@ use thiserror::Error;
 pub(crate) enum CalendarError {
     #[error("{0}")]
     Refused(String),
-    #[error("Goodboy has no access to the calendars on this Mac")]
+    #[error("calendar access is off for Goodboy, so allow it in System Settings")]
     NoAccess,
     #[error("calendars on this Mac are only read on macOS")]
     Unsupported,

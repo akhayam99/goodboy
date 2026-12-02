@@ -18,7 +18,7 @@ const API_BASE: &str = "https://slack.com/api";
 use crate::util::limits::MAX_PAGES;
 const PAGE_LEN: u32 = 200;
 
-const AUTH_HINT: &str = "slack rejected the token. goodboy signs every call with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. check that the app grants channels:read, channels:history, users:read, chat:write and reactions:write under user token scopes";
+const AUTH_HINT: &str = "slack rejected the token. every call is signed with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. check that the app grants channels:read, channels:history, users:read, chat:write and reactions:write under user token scopes";
 
 #[derive(Debug, Error)]
 pub enum SlackError {
@@ -713,8 +713,7 @@ fn permalink_of(envelope: &Value) -> Result<String, SlackError> {
 fn reject_bot_token(token: &str) -> Result<(), SlackError> {
     if token.starts_with("xoxb-") {
         return Err(SlackError::Auth(
-            "this is a bot token. goodboy needs the user token, the one that starts with xoxp-"
-                .to_string(),
+            "this is a bot token. use the user token, the one that starts with xoxp-".to_string(),
         ));
     }
     Ok(())
