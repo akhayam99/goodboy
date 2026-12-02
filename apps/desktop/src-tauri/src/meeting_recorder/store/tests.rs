@@ -534,7 +534,7 @@ fn saved_segments_survive_a_relaunch_and_every_reader_sees_them() {
         text: lines[0].text.clone(),
         speaker_key: Some("A".to_string()),
     };
-    assert_eq!(speakers.apply(&id, &[labelled]), Ok(Applied::Done));
+    assert_eq!(speakers.apply(&id, &[labelled], &[]), Ok(Applied::Done));
     assert_eq!(
         texts(&relaunched, HARBORLINE),
         [

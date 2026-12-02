@@ -20,6 +20,14 @@ pub(crate) struct Piece {
     pub speaker_key: Option<String>,
 }
 
+pub(crate) const ROOM_KEY: &str = "room";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct RoomSpan {
+    pub start_ms: u64,
+    pub end_ms: u64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct StoreError(pub String);
 
@@ -38,7 +46,12 @@ pub(crate) enum Applied {
 pub(crate) trait SpeakerStore: Send + Sync {
     fn call_lines(&self, capture_id: &str) -> Result<Option<Vec<CallLine>>, StoreError>;
 
-    fn apply(&self, capture_id: &str, pieces: &[Piece]) -> Result<Applied, StoreError>;
+    fn apply(
+        &self,
+        capture_id: &str,
+        pieces: &[Piece],
+        room: &[RoomSpan],
+    ) -> Result<Applied, StoreError>;
 }
 
 pub(crate) struct SqliteSpeakerStore<Open> {
@@ -191,6 +204,40 @@ fn rewrite(
     Ok(())
 }
 
+fn overlap_ms(row: &Row, room: &[RoomSpan]) -> u64 {
+    let start = row.start_ms.max(0) as u64;
+    let end = row.end_ms.max(0) as u64;
+    room.iter()
+        .map(|span| {
+            end.min(span.end_ms)
+                .saturating_sub(start.max(span.start_ms))
+        })
+        .sum()
+}
+
+fn is_in_room(row: &Row, room: &[RoomSpan]) -> bool {
+    let length = (row.end_ms.max(0) as u64).saturating_sub(row.start_ms.max(0) as u64);
+    row.channel == "mic" && length > 0 && overlap_ms(row, room) * 2 > length
+}
+
+fn mark_room(tx: &Transaction, capture_id: &str, room: &[RoomSpan]) -> Result<(), StoreError> {
+    if room.is_empty() {
+        return Ok(());
+    }
+    let now = now_ms();
+    for (_, row) in rows_of(tx, capture_id)? {
+        if !is_in_room(&row, room) {
+            continue;
+        }
+        tx.execute(
+            "UPDATE meeting_segments SET speaker_key = ?1, updated_at = ?2
+             WHERE capture_id = ?3 AND id = ?4 AND channel = 'mic'",
+            params![ROOM_KEY, now, capture_id, row.id],
+        )?;
+    }
+    Ok(())
+}
+
 fn is_split(rows: &[(i64, Row)], pieces: &[Piece]) -> bool {
     rows.iter()
         .any(|(_, row)| pieces_of(pieces, &row.id).len() > 1)
@@ -222,7 +269,12 @@ where
         Ok(Some(lines))
     }
 
-    fn apply(&self, capture_id: &str, pieces: &[Piece]) -> Result<Applied, StoreError> {
+    fn apply(
+        &self,
+        capture_id: &str,
+        pieces: &[Piece],
+        room: &[RoomSpan],
+    ) -> Result<Applied, StoreError> {
         let mut conn = (self.open)()?;
         let tx = conn.transaction()?;
         if !is_stopped(&tx, capture_id)? {
@@ -235,6 +287,7 @@ where
         if !is_split(&rows, pieces) {
             relabel(&tx, capture_id, &rows, pieces)?;
         }
+        mark_room(&tx, capture_id, room)?;
         tx.commit()?;
         Ok(Applied::Done)
     }

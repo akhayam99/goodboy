@@ -1,11 +1,13 @@
 use std::sync::Mutex;
 
 use super::{
-    align, match_speakers, speaker_key_of, DiarizeError, Diarizer, MatchParams, Outcome,
+    align, match_speakers, speaker_key_of, DiarizeError, Diarizer, Heard, MatchParams, Outcome,
     SpeakerTurn,
 };
 use crate::transcribe::speaker_store::tests::{Fixture, CAPTURE};
-use crate::transcribe::speaker_store::CallLine;
+use crate::transcribe::speaker_store::{
+    Applied, CallLine, Piece, RoomSpan, SpeakerStore, StoreError,
+};
 
 fn line(id: &str, span: (u64, u64), text: &str) -> CallLine {
     CallLine {
@@ -105,15 +107,18 @@ fn speaker_keys_are_letters_in_order() {
 struct Fixed(Vec<SpeakerTurn>);
 
 impl Diarizer for Fixed {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
-        Ok(self.0.clone())
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
+        Ok(Heard {
+            turns: self.0.clone(),
+            room: Vec::new(),
+        })
     }
 }
 
 struct UnavailableDiarizer;
 
 impl Diarizer for UnavailableDiarizer {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
         Err(DiarizeError::Unavailable)
     }
 }
@@ -121,7 +126,7 @@ impl Diarizer for UnavailableDiarizer {
 struct Failing;
 
 impl Diarizer for Failing {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
         Err(DiarizeError::Failed("the voice model stopped".to_string()))
     }
 }
@@ -132,10 +137,13 @@ struct DeletesMeeting<'a> {
 }
 
 impl Diarizer for DeletesMeeting<'_> {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
         self.fixture.delete_meeting();
         *self.ran.lock().unwrap() = true;
-        Ok(two_speaker_turns())
+        Ok(Heard {
+            turns: two_speaker_turns(),
+            room: Vec::new(),
+        })
     }
 }
 
@@ -280,6 +288,138 @@ fn turns_that_start_after_the_first_line_are_applied_to_the_lines_they_cover() {
     let keys = keys_in(&fixture);
     assert_eq!(keys[0], None);
     assert_eq!(keys[1].as_deref(), Some("A"));
+}
+
+struct WithRoom {
+    turns: Vec<SpeakerTurn>,
+    room: Vec<SpeakerTurn>,
+}
+
+impl Diarizer for WithRoom {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
+        Ok(Heard {
+            turns: self.turns.clone(),
+            room: self.room.clone(),
+        })
+    }
+}
+
+#[test]
+fn a_voice_on_the_mic_that_is_not_the_owner_is_room_and_the_call_keeps_its_letters() {
+    let fixture = seeded();
+    let diarizer = WithRoom {
+        turns: two_speaker_turns(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    let outcome = run(&fixture, &diarizer);
+    assert_eq!(outcome, Outcome::Matched { speakers: 2 });
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0].as_deref(), Some("room"));
+    assert_eq!(keys[1].as_deref(), Some("A"));
+    assert_eq!(keys[2].as_deref(), Some("B"));
+}
+
+#[test]
+fn room_alone_is_applied_when_the_call_has_one_voice() {
+    let fixture = seeded();
+    let diarizer = WithRoom {
+        turns: Vec::new(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    let outcome = run(&fixture, &diarizer);
+    assert_eq!(outcome, Outcome::Matched { speakers: 0 });
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0].as_deref(), Some("room"));
+    assert_eq!(keys[1], None);
+    assert_eq!(keys[2], None);
+}
+
+#[test]
+fn no_turns_and_no_room_is_too_short_and_writes_nothing() {
+    let fixture = seeded();
+    let before = fixture.rows();
+    let outcome = run(
+        &fixture,
+        &WithRoom {
+            turns: Vec::new(),
+            room: Vec::new(),
+        },
+    );
+    assert_eq!(outcome, Outcome::Kept(DiarizeError::TooShort));
+    assert_eq!(fixture.rows(), before);
+}
+
+#[test]
+fn a_meeting_deleted_while_the_room_is_applied_is_dropped() {
+    let fixture = seeded();
+    fixture.set_state("recording");
+    let diarizer = WithRoom {
+        turns: Vec::new(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    assert_eq!(run(&fixture, &diarizer), Outcome::Dropped);
+}
+
+#[test]
+fn a_mic_only_capture_still_gets_room() {
+    let fixture = Fixture::new();
+    fixture.add(0, "m0", "mic", (0, 4_000), "Is ledger-core ready");
+    fixture.add(
+        1,
+        "m1",
+        "mic",
+        (5_000, 9_000),
+        "Acme asked about the invoice",
+    );
+    let diarizer = WithRoom {
+        turns: Vec::new(),
+        room: vec![turn((5_000, 9_000), 0)],
+    };
+    assert_eq!(run(&fixture, &diarizer), Outcome::Matched { speakers: 0 });
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0], None);
+    assert_eq!(keys[1].as_deref(), Some("room"));
+}
+
+#[test]
+fn a_mic_only_capture_with_turns_and_no_room_stays_as_it_is() {
+    let fixture = Fixture::new();
+    fixture.add(0, "m0", "mic", (0, 4_000), "Is ledger-core ready");
+    let before = fixture.rows();
+    let outcome = run(&fixture, &Fixed(two_speaker_turns()));
+    assert_eq!(outcome, Outcome::Kept(DiarizeError::TooShort));
+    assert_eq!(fixture.rows(), before);
+}
+
+struct BrokenStore;
+
+impl SpeakerStore for BrokenStore {
+    fn call_lines(&self, _capture_id: &str) -> Result<Option<Vec<CallLine>>, StoreError> {
+        Ok(Some(two_speaker_lines()))
+    }
+
+    fn apply(
+        &self,
+        _capture_id: &str,
+        _pieces: &[Piece],
+        _room: &[RoomSpan],
+    ) -> Result<Applied, StoreError> {
+        Err(StoreError("disk full".to_string()))
+    }
+}
+
+#[test]
+fn one_failed_write_gives_back_the_error_and_no_matched_outcome() {
+    let diarizer = WithRoom {
+        turns: two_speaker_turns(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    let outcome = match_speakers(MatchParams {
+        capture_id: CAPTURE,
+        diarizer: &diarizer,
+        store: &BrokenStore,
+    });
+    assert_eq!(outcome, Outcome::StoreFailed("disk full".to_string()));
 }
 
 #[test]

@@ -2,6 +2,8 @@ import type { MeetingSpeaker, MeetingTranscriptLine } from '@goodboy/types';
 
 const SELF_LABEL = 'You';
 const CALL_LABEL = 'Call';
+const ROOM_LABEL = 'Room';
+const ROOM_SPEAKER_KEY = 'room';
 
 type NamesParams = {
   readonly speakers: ReadonlyArray<MeetingSpeaker>;
@@ -17,7 +19,7 @@ type LabelParams = {
 
 export const speakerLabelOf = ({ line, names }: LabelParams): string => {
   if (line.channel === 'mic') {
-    return SELF_LABEL;
+    return line.speakerKey === ROOM_SPEAKER_KEY ? ROOM_LABEL : SELF_LABEL;
   }
   if (line.speakerKey === null) {
     return CALL_LABEL;

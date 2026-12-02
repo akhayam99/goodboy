@@ -24,7 +24,7 @@ use crate::transcribe::model::{
     Pause,
 };
 use crate::transcribe::offer::Offer;
-use crate::transcribe::wire::{FailureReason, WireTurn, WireUtterance};
+use crate::transcribe::wire::{FailureReason, WireHeard, WireTurn, WireUtterance};
 
 const FILE_NAME: &str = "ggml-harborline-turbo.bin";
 
@@ -138,8 +138,9 @@ fn script(answers: Vec<Result<Reply, LinkError>>) -> Script {
 
 struct Seen {
     speaker_loaded: Mutex<Vec<PathBuf>>,
+    room_asked: Mutex<Vec<bool>>,
     speaker_load: Mutex<Result<(), LinkError>>,
-    turns: Mutex<Result<Vec<WireTurn>, LinkError>>,
+    turns: Mutex<Result<WireHeard, LinkError>>,
     loaded: Mutex<Vec<PathBuf>>,
     windows: Mutex<Vec<(usize, String)>>,
     launches: AtomicUsize,
@@ -172,7 +173,12 @@ impl HelperLink for FakeLink {
             .unwrap_or_else(|| Err(LinkError::Gone("no more answers".to_string())))
     }
 
-    fn load_speaker(&mut self, model_path: &Path) -> Result<(), LinkError> {
+    fn load_speaker(&mut self, model_path: &Path, can_hear_room: bool) -> Result<(), LinkError> {
+        self.seen
+            .room_asked
+            .lock()
+            .expect("lock")
+            .push(can_hear_room);
         self.seen
             .speaker_loaded
             .lock()
@@ -181,7 +187,7 @@ impl HelperLink for FakeLink {
         self.seen.speaker_load.lock().expect("lock").clone()
     }
 
-    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+    fn turns(&mut self) -> Result<WireHeard, LinkError> {
         self.seen.turns.lock().expect("lock").clone()
     }
 }
@@ -223,11 +229,21 @@ fn rig_with(is_present: bool, scripts: Vec<Script>) -> Rig {
 }
 
 fn build_rig(is_present: bool, scripts: Vec<Script>, speaker: Option<ModelManager>) -> Rig {
+    build_rig_with(is_present, scripts, speaker, None)
+}
+
+fn build_rig_with(
+    is_present: bool,
+    scripts: Vec<Script>,
+    speaker: Option<ModelManager>,
+    room: Option<bool>,
+) -> Rig {
     let (model, scratch) = ready_model();
     let seen = Arc::new(Seen {
         speaker_loaded: Mutex::new(Vec::new()),
+        room_asked: Mutex::new(Vec::new()),
         speaker_load: Mutex::new(Ok(())),
-        turns: Mutex::new(Ok(Vec::new())),
+        turns: Mutex::new(Ok(WireHeard::default())),
         loaded: Mutex::new(Vec::new()),
         windows: Mutex::new(Vec::new()),
         launches: AtomicUsize::new(0),
@@ -238,6 +254,10 @@ fn build_rig(is_present: bool, scripts: Vec<Script>, speaker: Option<ModelManage
         seen: Arc::clone(&seen),
     });
     let engine = WhisperEngine::new(model.clone(), launcher);
+    let engine = match room {
+        Some(can_hear_room) => engine.with_room(can_hear_room),
+        None => engine,
+    };
     Rig {
         engine: match speaker {
             Some(speaker) => engine.with_speaker(speaker),
@@ -547,6 +567,31 @@ fn a_ready_speaker_model_is_loaded_into_the_helper_once() {
 }
 
 #[test]
+fn the_room_gate_is_closed_until_a_real_voice_run_flips_it() {
+    assert!(!std::hint::black_box(super::ROOM_MEASURED));
+}
+
+#[test]
+fn the_helper_is_told_not_to_hear_the_room_while_the_gate_is_closed() {
+    let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a"))])]);
+    rig.engine.transcribe(&window()).expect("window");
+    assert_eq!(*rig.seen.room_asked.lock().expect("lock"), [false]);
+}
+
+#[test]
+fn the_helper_is_told_to_hear_the_room_once_the_gate_is_open() {
+    let (speaker, _scratch) = ready_model();
+    let rig = build_rig_with(
+        true,
+        vec![script(vec![Ok(heard("a"))])],
+        Some(speaker),
+        Some(true),
+    );
+    rig.engine.transcribe(&window()).expect("window");
+    assert_eq!(*rig.seen.room_asked.lock().expect("lock"), [true]);
+}
+
+#[test]
 fn a_speaker_model_that_finishes_downloading_mid_call_is_loaded_on_the_next_window() {
     let (speaker, _speaker_scratch) = idle_model();
     let rig = build_rig(
@@ -586,9 +631,14 @@ fn a_speaker_model_the_helper_refuses_keeps_transcribing_and_is_not_retried() {
 #[test]
 fn turns_come_back_from_the_helper_after_the_call() {
     let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a"))])]);
-    *rig.seen.turns.lock().expect("lock") = Ok(vec![turn(0, 30_000, 0), turn(30_000, 60_000, 1)]);
+    *rig.seen.turns.lock().expect("lock") = Ok(WireHeard {
+        turns: vec![turn(0, 30_000, 0), turn(30_000, 60_000, 1)],
+        room: vec![turn(70_000, 80_000, 0)],
+    });
     rig.engine.transcribe(&window()).expect("window");
-    let turns = rig.engine.speaker_turns().expect("turns");
+    let heard = rig.engine.speaker_turns().expect("turns");
+    let turns = heard.turns;
+    assert_eq!(heard.room, vec![turn(70_000, 80_000, 0)]);
     assert_eq!(turns.len(), 2);
     assert_eq!(turns[1].speaker, 1);
 }

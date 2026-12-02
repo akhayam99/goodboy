@@ -10,6 +10,12 @@
       "sample_count": 480000
     },
     { "kind": "load_speaker", "id": 5, "model_path": "/models/voxceleb_resnet34.onnx" },
+    {
+      "kind": "load_speaker",
+      "id": 8,
+      "model_path": "/models/voxceleb_resnet34.onnx",
+      "can_hear_room": true
+    },
     { "kind": "turns", "id": 6 },
     { "kind": "ping", "id": 3 },
     { "kind": "shutdown", "id": 4 }
@@ -30,6 +36,12 @@
         { "start_ms": 0, "end_ms": 21000, "speaker": 0 },
         { "start_ms": 21000, "end_ms": 40000, "speaker": 1 }
       ]
+    },
+    {
+      "kind": "turns",
+      "id": 7,
+      "turns": [{ "start_ms": 0, "end_ms": 21000, "speaker": 0 }],
+      "room": [{ "start_ms": 50000, "end_ms": 58000, "speaker": 0 }]
     },
     { "kind": "pong", "id": 3 },
     { "kind": "failed", "id": 5, "reason": "bad_model", "message": "the model file is truncated" }
