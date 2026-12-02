@@ -129,7 +129,7 @@ test file, unless its row above says otherwise.
 | `test-casts.baseline.json`                               | casts in tests                                                                                       |
 | `escape-and-keys-use-the-stack.baseline.json`            | `'Escape'` and window key listeners                                                                  |
 | `time-formatting-goes-through-the-module.baseline.json`  | own date and time formatting                                                                         |
-| `copy-budget.baseline.json`, `jargon-copy.baseline.json` | long or internal on-screen copy                                                                      |
+| `copy-budget.baseline.json`, `jargon-copy.baseline.json` | long, internal or Goodboy-as-subject on-screen copy                                                  |
 | `contractions-copy.baseline.json`                        | could not, cannot and other spelled out negations                                                    |
 | `doc-budget.baseline.json`                               | long sentences and paragraphs, long picture text, code names in docs                                 |
 | `website/scripts/site-copy.baseline.json`                | retired names and em or en dashes in the website copy                                                |
