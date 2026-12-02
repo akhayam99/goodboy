@@ -5,7 +5,9 @@ import type { DotState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
 import { workflowRunOpenQuestions } from '../context/openQuestionsGate';
 import { isRunPaused } from './isRunPaused';
-import { isWorkflowRunClosedByUser } from './isWorkflowRunClosedByUser';
+import { isRunReadOnly } from './isRunReadOnly';
+import { isRunRetired } from './isRunRetired';
+import { OLDER_RUN_WORD } from './orchestratorCopy';
 import type { RunPrimaryKind } from './runPrimaryOf';
 import { isRunHeldForPlan } from '../../store/slices/workflows/workflowPlanApproval';
 
@@ -16,6 +18,7 @@ export type RunWait = 'stopped' | 'limit' | 'go';
 export type RunStateKind =
   | 'archived'
   | 'closed'
+  | 'retired'
   | 'done'
   | 'paused'
   | 'plan-hold'
@@ -56,6 +59,7 @@ type Facts = {
 const FACTS = {
   archived: { word: 'Archived', tone: 'idle', primary: 'restore' },
   closed: { word: 'Stopped', tone: 'idle', primary: null },
+  retired: { word: OLDER_RUN_WORD, tone: 'idle', primary: null },
   done: { word: 'Done', tone: 'done', primary: null },
   paused: { word: 'Paused', tone: 'idle', primary: 'resume' },
   'plan-hold': { word: 'Needs approval', tone: 'needsYou', primary: null },
@@ -116,7 +120,7 @@ const kindOfPrimary = ({ primary }: PrimaryParams): RunStateKind => {
     case 'approve-plan':
       return 'plan-hold';
     case 'answer':
-    case 'hint':
+    case 'needs-you':
       return 'question';
     case 'resume':
       return 'paused';
@@ -182,7 +186,10 @@ const runStateKindOf = ({
   if (run.discardedAt != null) {
     return 'archived';
   }
-  if (isWorkflowRunClosedByUser({ run })) {
+  if (isRunRetired({ run })) {
+    return 'retired';
+  }
+  if (isRunReadOnly({ run })) {
     return 'closed';
   }
   if (isRunDone({ run, workflow, agents })) {

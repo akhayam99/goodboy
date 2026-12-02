@@ -65,10 +65,12 @@ read in the code, then delete the row.
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- | ------------------------------- |
 | Older runs: `session_workflows` rows with an unfinished step or an orchestrator with no outcome | open, so Continue and Start finish it on the old engine | 0.49.0                  | 0.51.0                          |
 
-Older runs: boot closes each open one (`retireOpenWorkflowRuns`, called from
-`store/slices/boot/retireOlderRuns.ts`) and skips its pending steps. The row
-stays in the database and reads as closed. Remove the call, the query and this
-row in 0.51.0.
+Older runs: boot retires each open one created before the first 0.49.0 launch
+(`retireOpenWorkflowRuns`, called from `store/slices/boot/retireOlderRuns.ts`)
+and skips its pending steps. The row stays in the database with the stop kind
+`retired`, reads "Older run, read only" and offers no restart. Its steps keep
+the statuses they had, and the stored error and reason stay. Remove the call,
+the query, the `retired` kind and this row in 0.51.0.
 
 Gone already, listed because their rows or keys stay behind:
 

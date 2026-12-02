@@ -1,5 +1,6 @@
 import { runsForWorkflowRun } from '@goodboy/core/workflows';
 import type { SessionId, WorkflowRunId } from '@goodboy/types';
+import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
 import { cancelRunningSteps } from './cancelRunningSteps';
 import { requestDecisionRestart } from './decisionRestart';
 import { readHolding } from './readHolding';
@@ -17,6 +18,9 @@ type Params = DeliverParams & {
 };
 
 const deliverNow = async ({ set, get, sessionId, workflowRunId }: DeliverParams): Promise<void> => {
+  if (isRunReadOnlyIn({ sessions: get().sessions, sessionId, workflowRunId })) {
+    return;
+  }
   if (get().orchestratingWorkflowRuns[workflowRunId] === true) {
     requestDecisionRestart({ set, workflowRunId });
     await get().orchestrateNextStep(sessionId, workflowRunId);

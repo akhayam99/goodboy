@@ -206,6 +206,15 @@ describe('runTailOf', () => {
     ).toMatchObject({ phrase: 'Stopped', verb: null });
   });
 
+  it('says Older run, read only on a retired run and offers no verb', () => {
+    expect(
+      tailOf({
+        run: aWorkflowRun({ orchestrationStop: { kind: 'retired', message: 'Older runs.' } }),
+        restartStoppedCount: 2,
+      }),
+    ).toMatchObject({ phrase: 'Older run, read only', verb: null });
+  });
+
   it('draws no tail on an archived run, whose Restore is in the header', () => {
     expect(
       tailOf({ run: aWorkflowRun({ discardedAt: JSON.parse('"2026-10-16T10:00:00.000Z"') }) }),
@@ -215,7 +224,7 @@ describe('runTailOf', () => {
   it.each([
     ['continue', 'Continue', 'stopped', 'Stopped'],
     ['retry', 'Retry', 'failed', 'Failed'],
-    ['hint', 'Add a hint and continue', 'needsYou', 'Needs you'],
+    ['needs-you', 'Needs you', 'needsYou', 'Needs you'],
     ['decide-next', 'Decide next step', 'idle', 'Ready'],
   ] as const)(
     'reads %s as a state word with one link to the run on a step page',
@@ -293,7 +302,7 @@ describe('runTailOf', () => {
       'open-step',
       'continue',
       'retry',
-      'hint',
+      'needs-you',
       'decide-next',
     ] as const;
     const stops = [

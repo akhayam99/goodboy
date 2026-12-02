@@ -175,10 +175,10 @@ describe('orchestratedTailOf', () => {
     expect(tail.verbs).toEqual([]);
   });
 
-  it('leaves the hint to the run page and offers Open transcript on a human call', () => {
+  it('leaves the call to the run page and offers Open transcript on a human call', () => {
     const tail = tailOf({
       orchestrator: stateOf({ phase: 'blocked', sentence: 'Stopped · needs a human call' }),
-      primary: { kind: 'hint', label: 'Add a hint and continue' },
+      primary: { kind: 'needs-you', label: 'Needs you' },
     });
     expect(tail.state).toBe('failed');
     expect(tail.verbs).toEqual([{ kind: 'viewTranscript', agentId: DONE.id }]);

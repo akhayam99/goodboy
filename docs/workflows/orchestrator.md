@@ -51,17 +51,20 @@ Before the call, the orchestrator checks for a session paused by its limit
 (`sessionBudgetBlockAfterLoad`, which reads `session_budgets.on_exceed`
 first), the run's limit in pause mode, and open questions that block the run.
 
-| Stop        | Saved when                                                                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `budget`    | the session or the run is paused at its limit                                                                                          |
-| `questions` | an open question blocks the run                                                                                                        |
-| `failure`   | the call failed or was unreadable, or the chosen step could not be created (agent row, saved workflow or routing), with a notification |
-| `operator`  | **Stop**: autorun turns off and the running steps are skipped, keeping what they wrote                                                 |
-| `paused`    | **Pause**: the step in flight keeps going and nothing starts                                                                           |
-| `closed`    | **Stop run** (`closeWorkflowRun`), next to the `done` outcome, on static runs too; `isWorkflowRunComplete` reads it as ended           |
+| Stop        | Saved when                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `budget`    | the session or the run is paused at its limit                                                                                                        |
+| `questions` | an open question blocks the run                                                                                                                      |
+| `failure`   | the call failed or was unreadable, or the chosen step could not be created (agent row, saved workflow or routing), with a notification               |
+| `operator`  | **Stop**: autorun turns off and the running steps are skipped, keeping what they wrote                                                               |
+| `paused`    | **Pause**: the step in flight keeps going and nothing starts                                                                                         |
+| `closed`    | **Stop run** (`closeWorkflowRun`), next to the `done` outcome, on static runs too; `isWorkflowRunComplete` reads it as ended                         |
+| `retired`   | boot retired an older open run (`retireOpenWorkflowRuns`), next to the `done` outcome; the stored error and reason stay, and so do the step statuses |
 
 So a paid decision never ends with no step and no stop.
-`isWorkflowRunClosedByUser` is the one test for a closed run. A decision in
+`isRunReadOnly` is the one test for a run nothing restarts: stop `closed` (you
+closed it) or `retired` (boot retired an older run, see `retireOpenWorkflowRuns`).
+Only `closed` reads "Closed by you"; `retired` reads "Older run, read only". A decision in
 flight is thrown away when it returns after an operator stop or a pause.
 Nothing decides again until you continue. Continuing or retrying clears the outcome and the stop; a retry after an
 operator stop turns autorun back on.

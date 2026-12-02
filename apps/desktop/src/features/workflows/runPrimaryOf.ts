@@ -9,7 +9,7 @@ export type RunPrimaryKind =
   | 'resume'
   | 'continue'
   | 'retry'
-  | 'hint'
+  | 'needs-you'
   | 'raise-cap'
   | 'decide-next'
   | 'start-step'
@@ -60,7 +60,7 @@ const LABELS = {
   resume: NAMES.continue,
   continue: NAMES.continue,
   retry: 'Retry',
-  hint: 'Add a hint and continue',
+  'needs-you': NAMES.needsYou,
   'raise-cap': 'Raise limit',
   'decide-next': 'Decide next step',
   'start-run': NAMES.start,
@@ -118,7 +118,7 @@ const dynamicPrimary = ({ flow, hold }: DynamicParams): RunPrimary | null => {
     case 'failed':
       return fixed({ kind: 'retry' });
     case 'blocked':
-      return fixed({ kind: 'hint' });
+      return fixed({ kind: 'needs-you' });
     case 'paused-budget':
       return fixed({ kind: 'raise-cap' });
     case 'ready-first':

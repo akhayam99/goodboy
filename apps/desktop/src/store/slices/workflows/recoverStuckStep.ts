@@ -6,6 +6,7 @@ import {
 } from '@goodboy/core/workflows';
 import { formatError } from '@goodboy/ui';
 import type { SessionId, WorkflowRunId } from '@goodboy/types';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { composeStepBoundary } from '../turn/kickoff';
 import type { GetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
@@ -36,7 +37,7 @@ export const recoverStuckStep = (get: GetFn) => {
         return;
       }
       const run = session.workflowRuns.find((candidate) => candidate.id === workflowRunId);
-      if (run == null || run.discardedAt != null) {
+      if (run == null || run.discardedAt != null || isRunReadOnly({ run })) {
         return;
       }
       const workflows = [

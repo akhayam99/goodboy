@@ -175,9 +175,16 @@ steps. **Add step** stays on preset runs, finished ones too.
 ## A finished or blocked run
 
 Nothing docks on a complete run or on one the orchestrator stopped on a human
-call. Boot closes every older run that was open (`retireOpenWorkflowRuns`), so
-no older run can take a hint. A hint is marked read only once a step started
-with it.
+call. Boot retires every older run that was open (`retireOpenWorkflowRuns`).
+Its steps keep the statuses they had, and the page says "Older run, read only".
+A retired or closed run (`isRunReadOnly`) offers no restart: the header has no
+button, the dock has no step line or answer field (`useBlockedStepAnswer`), a
+step row has no **Skip and go on** or **Keep working** (`stuckActionOf`), and
+`continueWorkflowRun`, `retryWorkflowOrchestration`, `startWorkflowRun`,
+`recoverStuckStep`, `skipStuckStepAndAdvance`, `readNow`,
+`continueStoppedAgent`, `answerBlockedStep` and the phone's Continue handlers
+refuse it (`readOnlyRun.test.ts`). A hint is marked read only once a step
+started with it.
 
 ## The composer
 

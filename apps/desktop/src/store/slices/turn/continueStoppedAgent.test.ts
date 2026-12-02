@@ -216,3 +216,62 @@ describe('continueStoppedAgent on a workflow step', () => {
     expect(content).toContain(`<<step-done id="${stepAgent.id}">>`);
   });
 });
+
+describe('continueStoppedAgent on a read only run', () => {
+  const STOPS = [
+    {
+      kind: 'retired' as const,
+      message: 'Older runs are read only now. Start a new run with the Lead.',
+    },
+    { kind: 'closed' as const, message: 'Closed by you' },
+  ];
+  const STATUSES = ['blocked', 'failed', 'stopped'] as const;
+  const CASES = STOPS.flatMap((stop) => STATUSES.map((status) => ({ stop, status })));
+
+  type SeedParams = {
+    readonly stop: (typeof STOPS)[number];
+    readonly status: (typeof STATUSES)[number];
+    readonly stoppedBy: 'you' | 'app';
+  };
+
+  const seedRun = ({ stop, status, stoppedBy }: SeedParams) => {
+    const run = aWorkflowRun({ orchestrationStop: stop });
+    const stepAgent = anAgent({
+      status,
+      stoppedBy,
+      stepId: brandId<StepId>({ value: 'step-reconcile' }),
+      workflowRunId: run.id,
+    });
+    useAppStore.setState({
+      sessions: [aSession({ id: FIXTURE_SESSION, workflowRuns: [run] })],
+    });
+    const built = buildGet({ agents: [stepAgent], views: [] });
+    const get = () => ({ ...built.get(), sessions: useAppStore.getState().sessions });
+    return { stepAgent, get, sendTurn: built.sendTurn, continueSpy: built.continueSpy };
+  };
+
+  it.each(CASES)(
+    'refuses a $status step of a $stop.kind run and sends no turn',
+    async ({ stop, status }) => {
+      const { stepAgent, get, sendTurn } = seedRun({ stop, status, stoppedBy: 'you' });
+
+      await expect(
+        continueStoppedAgent(
+          useAppStore.setState,
+          get,
+        )({ sessionId: FIXTURE_SESSION, agentId: stepAgent.id }),
+      ).rejects.toThrow('This run is read only');
+
+      expect(sendTurn).not.toHaveBeenCalled();
+    },
+  );
+
+  it('skips a step of a retired run when every stopped agent resumes', async () => {
+    const { get, continueSpy } = seedRun({ stop: STOPS[0]!, status: 'stopped', stoppedBy: 'app' });
+
+    const count = await resumeStoppedAgents(get)({ sessionId: FIXTURE_SESSION });
+
+    expect(count).toBe(0);
+    expect(continueSpy).not.toHaveBeenCalled();
+  });
+});

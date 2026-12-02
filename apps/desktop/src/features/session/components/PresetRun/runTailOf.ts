@@ -5,7 +5,9 @@ import type { TailState } from '../../../live-state/tailFacts';
 import type { NextAction } from '../../../workflows/resolveNextAction';
 import { openStepLabelOf, type RunPrimary } from '../../../workflows/runPrimaryOf';
 import { runStateOfPrimary } from '../../../workflows/runStateOf';
-import { isWorkflowRunClosedByUser } from '../../../workflows/isWorkflowRunClosedByUser';
+import { isRunReadOnly } from '../../../workflows/isRunReadOnly';
+import { isRunRetired } from '../../../workflows/isRunRetired';
+import { OLDER_RUN_SENTENCE } from '../../../workflows/orchestratorCopy';
 import { stepNumberOf } from './stepNumberOf';
 import { stoppedQuestionTailOf } from './stoppedQuestionTailOf';
 
@@ -51,7 +53,7 @@ type DynamicWord = {
 };
 
 type DynamicParams = {
-  readonly kind: 'continue' | 'retry' | 'hint' | 'decide-next';
+  readonly kind: 'continue' | 'retry' | 'needs-you' | 'decide-next';
 };
 
 const dynamicStateOf = ({ kind }: DynamicParams): TailState => {
@@ -111,7 +113,7 @@ const primaryTailOf = ({ run, primary, isStepPage }: PrimaryParams): RunTail => 
       };
     case 'continue':
     case 'retry':
-    case 'hint':
+    case 'needs-you':
     case 'decide-next':
       return {
         ...dynamicWordOf({ kind: primary.kind }),
@@ -147,7 +149,10 @@ export const runTailOf = ({
   if (run.discardedAt != null) {
     return null;
   }
-  if (isWorkflowRunClosedByUser({ run })) {
+  if (isRunRetired({ run })) {
+    return { state: 'stopped', phrase: OLDER_RUN_SENTENCE, stepAgentId: null, verb: null };
+  }
+  if (isRunReadOnly({ run })) {
     return { state: 'stopped', phrase: NAMES.stopped, stepAgentId: null, verb: null };
   }
   if (isCompleted) {

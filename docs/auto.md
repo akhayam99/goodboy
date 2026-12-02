@@ -57,8 +57,9 @@ of work. One map, read it before a rename:
 | Lead asks you, permission rows      | `auto.permissions`, `auto_trees.permissions` (m243)                        |
 | Older run "Workflow · Orchestrated" | `session_workflows` with `execution_mode` (m091), kind `orchestrated`      |
 
-New runs never start the orchestrator. Since 0.49.0 boot closes every open
-older run (`retireOpenWorkflowRuns`), so an older run reads and is not continued
+New runs never start the orchestrator. Since 0.49.0 boot retires every open
+older run (`retireOpenWorkflowRuns`, stop kind `retired`), so an older run reads
+and no button restarts it, a step button included
 ([features/workflows.md](features/workflows.md#older-runs)). The engine code
 goes in a later release. No migration moves a row between the two engines.
 
