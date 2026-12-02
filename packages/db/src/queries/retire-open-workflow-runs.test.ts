@@ -263,6 +263,31 @@ describe('retiring open older runs at boot', () => {
     expect(result.runsRetired).toBe(1);
   });
 
+  it('leaves a run alone while a running step has no provider run id yet', async () => {
+    await seedRun({ id: 'run-starting', mode: 'static' });
+    await seedAgent({ id: 'starting-1', runId: 'run-starting', status: 'running' });
+    await seedAgent({ id: 'starting-2', runId: 'run-starting', status: 'pending' });
+
+    const result = await retireOpenWorkflowRuns({ db, now: NOW });
+
+    expect(result).toEqual({ runsRetired: 0, stepsSkipped: 0 });
+    expect((await runOf('run-starting')).orchestrationStop).toBeUndefined();
+    expect(await statusOf('starting-1')).toBe('running');
+    expect(await statusOf('starting-2')).toBe('pending');
+  });
+
+  it('retires that run on a later boot, once the step has settled', async () => {
+    await seedRun({ id: 'run-starting', mode: 'static' });
+    await seedAgent({ id: 'starting-1', runId: 'run-starting', status: 'running' });
+    await retireOpenWorkflowRuns({ db, now: NOW });
+    await db.execute("UPDATE agents SET status = 'failed' WHERE id = 'starting-1'");
+
+    const later = await retireOpenWorkflowRuns({ db, now: NOW + 5 });
+
+    expect(later.runsRetired).toBe(1);
+    expect((await runOf('run-starting')).orchestrationStop?.kind).toBe('retired');
+  });
+
   it('never touches a run created after the first sweep', async () => {
     await seedRun({ id: 'run-older', mode: 'dynamic', createdAt: NOW - 1000 });
     await seedAgent({ id: 'older-1', runId: 'run-older', status: 'blocked' });

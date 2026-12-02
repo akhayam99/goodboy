@@ -170,7 +170,9 @@ and the recap, or the last finished step's summary on a preset run
 (`runOutcomeTextOf`), then the report, wireframe and branch actions. A finished run hides Settings.
 
 An orchestrated run never offers **Add step**: the orchestrator picks the
-steps. **Add step** stays on preset runs, finished ones too.
+steps. **Add step** stays on preset runs, finished ones too, but not on a
+retired one: `addStepToWorkflowRun` refuses it (`isRunRetired`) so the run
+stays retired.
 
 ## A finished or blocked run
 

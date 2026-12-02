@@ -27,6 +27,7 @@ import { preSpawnWorkflowAgents } from './preSpawnWorkflowAgents';
 import { selectRoutingScope } from '../agents/selectRoutingScope';
 import { clearOrchestrationOutcome } from './clearOrchestrationOutcome';
 import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
+import { isRunRetired } from '../../../features/workflows/isRunRetired';
 import { patchWorkflowRun } from './patchWorkflowRun';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
@@ -115,6 +116,9 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     }
     if (run.discardedAt != null) {
       return { kind: 'refused', reason: 'this run was discarded' };
+    }
+    if (isRunRetired({ run })) {
+      return { kind: 'refused', reason: 'this run is read only' };
     }
     const workflow =
       (get().phaseTemplates[session.workspaceId] ?? []).find(
