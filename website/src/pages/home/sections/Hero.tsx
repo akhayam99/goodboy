@@ -33,11 +33,8 @@ export const Hero = () => {
             Give every task a structure to work in
           </h1>
           <p className="lead rise" style={rise(2)}>
-            One goal in, a reviewed branch out.
-          </p>
-          <p className="lead rise" style={rise(2)}>
-            Goodboy pushes nothing until you say so. The app has no servers of ours. See{' '}
-            <a href={`${SITE.security}#your-data`}>Your data</a>.
+            One goal in, a reviewed branch out. Goodboy pushes nothing until you say so. The app has
+            no servers of ours. <a href={`${SITE.security}#your-data`}>Your data</a>
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <a

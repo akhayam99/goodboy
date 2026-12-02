@@ -13,6 +13,7 @@ import {
 
 const WEBSITE_PATHS_READ_BY_TESTS = [
   'website/src/components/Logo.tsx',
+  'website/src/lib/site.ts',
   'website/src/pages/home/sections/Hero.tsx',
   'website/src/styles/base.css',
   'website/public/favicon.svg',
