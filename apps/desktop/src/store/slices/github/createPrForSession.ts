@@ -210,6 +210,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
       args.push('--draft');
     }
 
+    const stopKey = forcePush === undefined ? cancelKey : undefined;
     const pushed = await get().pushBranch(
       forcePush === undefined
         ? {
@@ -217,7 +218,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
             mountId: mount.id,
             mode: 'plain',
             ...(pushSha === undefined ? {} : { sha: pushSha, expectedBranch: mount.branch }),
-            ...(cancelKey === undefined ? {} : { cancelKey }),
+            ...(stopKey === undefined ? {} : { cancelKey: stopKey }),
           }
         : {
             sessionId,
@@ -255,7 +256,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     }
     const res = await tauriGhRunner.run(
       args,
-      cancelKey === undefined ? ghOptions : { ...ghOptions, cancelKey },
+      stopKey === undefined ? ghOptions : { ...ghOptions, cancelKey: stopKey },
     );
     const existingUrl = res.exitCode === 0 ? null : existingPrUrlOf({ stderr: res.stderr });
     const isAdopted = existingUrl !== null;

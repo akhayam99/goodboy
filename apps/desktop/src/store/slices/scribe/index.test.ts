@@ -14,7 +14,12 @@ vi.mock('../../../features/session/taskModelAgentSpawnConfig', () => ({
 const liveRuns = vi.hoisted((): { ids: Array<string> } => ({ ids: [] }));
 
 vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(async (command: string) => (command === 'turn_list_live' ? liveRuns.ids : null)),
+  invoke: vi.fn(async (command: string) => {
+    if (command === 'proc_cancel') {
+      return true;
+    }
+    return command === 'turn_list_live' ? liveRuns.ids : null;
+  }),
 }));
 
 import { CancelledError } from '../../../shared/lib/processCancel/CancelledError';
@@ -244,6 +249,41 @@ describe('scribe slice', () => {
       status: 'created',
       error: null,
       pullRequest: { number: 418, url: CREATED_URL },
+    });
+  });
+
+  it('keeps the card on Open pull request, not Retry, when the check after a stop fails', async () => {
+    const { slice, read, patch } = await askedForPr({ hasPr: false });
+    const reportError = vi.fn(async () => undefined);
+    patch({
+      reportError,
+      refreshSessionPr: vi.fn(async () => {
+        throw new Error('offline');
+      }),
+      createPrForSession: vi.fn(async () => {
+        throw new CancelledError();
+      }),
+    });
+
+    await slice.settleScribe({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      assistantText: PROPOSAL,
+      hasFailed: false,
+    });
+
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        title: "Couldn't check whether the pull request opened.",
+        severity: 'warning',
+        sessionId: SESSION_ID,
+      }),
+    );
+    expect(read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'ready',
+      error: null,
+      output: { prTitle: 'Guard postings', prBody: 'Body' },
+      pullRequest: null,
     });
   });
 

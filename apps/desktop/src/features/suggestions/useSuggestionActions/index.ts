@@ -25,7 +25,7 @@ import { requestReview } from '../../review/reviewRequest';
 import { useFixableThreadIds } from '../../resolve/useFixableThreadIds';
 import { useMountProposalActions } from '../useMountProposalActions';
 import { useOpenAgentQuestion } from '../../context/hooks/useOpenAgentQuestion';
-import type { RebaseSuggestionTarget, SessionSuggestion } from '../types';
+import type { RebaseSuggestionTarget, SessionSuggestion, SuggestionStop } from '../types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { continueWithRole } from '../../session/startRun/continueWithRole';
 import { openConnection } from '../../connections/openConnection';
@@ -70,14 +70,6 @@ type SuggestionAction = {
   readonly requiresConfirm?: boolean;
   readonly confirm?: UnsentCommentsConfirm;
   readonly shouldOpenPicker?: boolean;
-};
-
-export type SuggestionStop = {
-  readonly label: string;
-  readonly ariaLabel: string;
-  readonly failureTitle: string;
-  readonly isWhileBusy?: boolean;
-  readonly run: () => Promise<void>;
 };
 
 export type SuggestionActions = {
@@ -439,6 +431,8 @@ export const useSuggestionActions = ({
         requestScribe,
         openScribePullRequest,
         stopScribe,
+        isScribeCreating: ({ key }) =>
+          useAppStore.getState().scribeWork[key]?.status === 'creating',
       });
     }
     if (suggestion.kind === 'merge-series') {

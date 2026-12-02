@@ -227,10 +227,17 @@ diverged from origin` with `Review history` instead of a push when origin
   `gh_run` ([architecture/git.md](../architecture/git.md) → Stopping a push or a
   create). A stopped push leaves the branch as it was on the remote or fully
   pushed, and a stopped create returns the card to **Open pull request** with the
-  text kept. Both read the real state afterwards, so a pull request that was
-  created before the kill lands shows as opened. A Stop that lands after the
-  process ended does nothing. A stop starts no other action, and it is not a
-  failure, so no failure line shows.
+  text kept. A stopped push fetches the branch once, so a push the server already
+  took reads as pushed; a stopped create reads the pull request again, so one that
+  was created before the kill lands shows as opened. If either read fails, a
+  warning says so. The card still returns to **Open pull request** and never to
+  **Retry**, so a stop never costs a new Scribe run. After the first click the **Stop** reads busy until the
+  stop settles. A Stop that lands before the process started is sent again until it
+  is heard, and one that lands after the process ended does nothing. When another
+  window runs the create, **Stop** here says so on the failure line. A stop starts
+  no other action, and it is not a failure, so no failure line shows. A failed stop
+  says "Couldn't stop" and why. On Windows the Stop cannot end the process: the
+  push or the create finishes as usual.
 - Merging is not a Next step. It happens on the pull request page, when the
   user chooses, and no kind merges by itself. Once the pull request is merged,
   **Remove the worktree** and **Archive this session** stay optional

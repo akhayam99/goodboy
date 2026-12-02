@@ -70,6 +70,7 @@ const seed = (): void => {
     sessionActiveProject: { [SESSION_ID]: PROJECT_ID },
     sessionMounts: {},
     refreshSessionPr: vi.fn(async () => undefined),
+    reportError: vi.fn(async () => undefined),
     recordLocalCheck: vi.fn(),
     sessionProjectMounts: {
       [SESSION_ID]: [
@@ -126,6 +127,10 @@ beforeEach(async () => {
       calls.push({ command: 'proc_cancel', args: argsOf({ value: args }) });
       return true;
     },
+    worktree_sync_branch_ref: (args: unknown) => {
+      calls.push({ command: 'worktree_sync_branch_ref', args: argsOf({ value: args }) });
+      return { kind: 'unchanged' };
+    },
   });
 });
 
@@ -148,6 +153,70 @@ describe('Stop on the Push card', () => {
       silent: true,
     });
     expect(store.getState().recordLocalCheck).not.toHaveBeenCalled();
+  });
+
+  it('fetches the branch ref after a stop, so a push the server already took reads as pushed', async () => {
+    const run = actions().primary?.run();
+    await untilPushStarted();
+
+    await actions().stop?.run();
+    pushCall.reject({ kind: 'cancelled', message: 'Stopped before it finished.' });
+    await run;
+
+    const [synced] = callsOf({ command: 'worktree_sync_branch_ref' });
+    expect(callsOf({ command: 'worktree_sync_branch_ref' })).toHaveLength(1);
+    expect(synced?.args).toMatchObject({
+      worktreePath: '/worktrees/ledger-core',
+      branch: 'hl/feat-rates',
+      workspaceId: WORKSPACE_ID,
+      projectId: PROJECT_ID,
+    });
+  });
+
+  it('reports a warning and still reads the real state when that fetch fails', async () => {
+    stubStoryInvoke({
+      git_push: (args: unknown) => {
+        calls.push({ command: 'git_push', args: argsOf({ value: args }) });
+        return pushCall.promise;
+      },
+      proc_cancel: () => true,
+      worktree_sync_branch_ref: () => Promise.reject({ kind: 'io', message: 'offline' }),
+    });
+    const run = actions().primary?.run();
+    await untilPushStarted();
+
+    await actions().stop?.run();
+    pushCall.reject({ kind: 'cancelled', message: 'Stopped before it finished.' });
+
+    await expect(run).resolves.toBeUndefined();
+    expect(store.getState().reportError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        title: "Couldn't check whether the push reached the server.",
+        severity: 'warning',
+        sessionId: SESSION_ID,
+      }),
+    );
+    expect(store.getState().refreshSessionPr).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows why the stop failed when Rust cannot take it, and the push keeps its own result', async () => {
+    stubStoryInvoke({
+      git_push: (args: unknown) => {
+        calls.push({ command: 'git_push', args: argsOf({ value: args }) });
+        return pushCall.promise;
+      },
+      proc_cancel: () => Promise.reject({ kind: 'io', message: 'the command is unavailable' }),
+    });
+    const run = actions().primary?.run();
+    await untilPushStarted();
+
+    await expect(actions().stop?.run()).rejects.toBeDefined();
+    pushCall.resolve({ stdout: '', stderr: '', exitCode: 0 });
+    await run;
+
+    expect(store.getState().recordLocalCheck).toHaveBeenCalledWith(
+      expect.objectContaining({ answer: { error: null } }),
+    );
   });
 
   it('is not a failure: the card keeps no error after a stopped push', async () => {
@@ -198,6 +267,10 @@ describe('Stop on the Push card', () => {
     pushCall.reject({ kind: 'cancelled', message: 'Stopped before it finished.' });
     await run;
 
-    expect(calls.map((call) => call.command).sort()).toEqual(['git_push', 'proc_cancel']);
+    expect(calls.map((call) => call.command).sort()).toEqual([
+      'git_push',
+      'proc_cancel',
+      'worktree_sync_branch_ref',
+    ]);
   });
 });

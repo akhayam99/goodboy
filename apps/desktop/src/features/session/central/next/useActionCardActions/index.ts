@@ -24,7 +24,8 @@ import { rebaseStopVerbs } from '../../../../../store/slices/history/rebaseStopV
 import { useIsAutoOn } from '../../../../auto/useIsAutoOn';
 import { pendingChoiceIds } from '../../../../suggestions/pendingChoiceIds';
 import { useSuggestionRunner } from '../../../../suggestions/useSuggestionRunner';
-import type { RebasePick, SessionSuggestion } from '../../../../suggestions/types';
+import type { RebasePick, SessionSuggestion, SuggestionStop } from '../../../../suggestions/types';
+import { stopKeyOf, type StopKeyParams } from './stopKeyOf';
 import type { AgentKind } from '../../../agent-kind';
 import { useTimelineOpen } from '../../../hooks/useTimelineOpen';
 import type { NeedsYouOwner } from '../../../timeline/needsYou';
@@ -172,6 +173,10 @@ type ErrorParams = {
 const messageOf = ({ error }: ErrorParams): string =>
   error instanceof Error ? error.message : String(error);
 
+type StopOnceParams = StopKeyParams & {
+  readonly stopAction: SuggestionStop;
+};
+
 const RETRY_LABEL = 'Retry';
 
 const GONE_REASON = 'This agent is no longer in this session. It was deleted or moved.';
@@ -260,6 +265,27 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
       setBusyIds((current) => {
         const next = new Set(current);
         next.delete(key);
+        return next;
+      });
+    }
+  };
+
+  const stopOnce = async ({ id, stopAction }: StopOnceParams): Promise<void> => {
+    const stopKey = stopKeyOf({ id });
+    if (inFlight.current.has(stopKey)) {
+      return;
+    }
+    inFlight.current.add(stopKey);
+    setBusyIds((current) => new Set(current).add(stopKey));
+    try {
+      await stopAction.run();
+    } catch (error) {
+      setFailure({ key: id, message: `${stopAction.failureTitle}. ${messageOf({ error })}` });
+    } finally {
+      inFlight.current.delete(stopKey);
+      setBusyIds((current) => {
+        const next = new Set(current);
+        next.delete(stopKey);
         return next;
       });
     }
@@ -508,12 +534,8 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
         : verbOf({
             label: stopAction.label,
             ariaLabel: stopAction.ariaLabel,
-            run: () =>
-              void stopAction
-                .run()
-                .catch((error: unknown) =>
-                  setFailure({ key: suggestion.id, message: messageOf({ error }) }),
-                ),
+            isBusy: busyIds.has(stopKeyOf({ id: suggestion.id })),
+            run: () => void stopOnce({ id: suggestion.id, stopAction }),
           });
     const target: SuggestionActionTarget = {
       kind: 'suggestion',

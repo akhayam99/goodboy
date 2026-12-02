@@ -176,7 +176,7 @@ describe('the Next card for opening a pull request', () => {
     });
 
     const after = result.current.actionsFor({ card });
-    expect(after.failure).toBe('The agent would not stop.');
+    expect(after.failure).toBe("Couldn't stop the writing. The agent would not stop.");
     expect(after.stop?.label).toBe('Stop');
   });
 
@@ -363,8 +363,59 @@ describe('the Next card for pushing', () => {
       result.current.actionsFor({ card }).stop?.run();
     });
 
-    expect(result.current.actionsFor({ card }).failure).toBe('The push would not stop.');
+    expect(result.current.actionsFor({ card }).failure).toBe(
+      "Couldn't stop the push. The push would not stop.",
+    );
     expect(primaryRun).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      push.resolve();
+      await push.promise;
+    });
+  });
+
+  it('reads busy after the first Stop click and ignores a second click until the stop settles', async () => {
+    const push = deferredRun();
+    const stopping = deferredRun();
+    const stopRun = vi.fn(() => stopping.promise);
+    shape.current = () => ({
+      primary: {
+        label: 'Push',
+        isDisabled: false,
+        failureTitle: "Couldn't push the branch",
+        run: () => push.promise,
+      },
+      onDismiss: null,
+      stop: {
+        label: 'Stop',
+        ariaLabel: 'Stop pushing the branch',
+        failureTitle: "Couldn't stop the push",
+        isWhileBusy: true,
+        run: stopRun,
+      },
+    });
+    const { result } = renderHook(() => useActionCardActions({ session: SESSION }), { wrapper });
+    const card = cardOf({ suggestion: pushOf() });
+
+    await act(async () => {
+      result.current.actionsFor({ card }).main?.run();
+    });
+    expect(result.current.actionsFor({ card }).stop?.isBusy).toBe(false);
+    await act(async () => {
+      result.current.actionsFor({ card }).stop?.run();
+    });
+    await act(async () => {
+      result.current.actionsFor({ card }).stop?.run();
+    });
+
+    expect(result.current.actionsFor({ card }).stop?.isBusy).toBe(true);
+    expect(stopRun).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      stopping.resolve();
+      await stopping.promise;
+    });
+
+    expect(result.current.actionsFor({ card }).stop?.isBusy).toBe(false);
     await act(async () => {
       push.resolve();
       await push.promise;

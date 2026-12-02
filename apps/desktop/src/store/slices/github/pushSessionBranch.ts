@@ -3,7 +3,9 @@ import { gitPush } from '../../../features/integrations/github/github';
 import { isCancelledFailure } from '../../../shared/lib/processCancel/isCancelledFailure';
 import { pushOutputOf } from '../../../shared/utils/pushOutputOf';
 import { refreshWorktreeStatuses } from '../../runtime/worktreeStatuses/cache';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import { getSessionRepo } from '../worktrees/getSessionRepo';
+import { syncBranchRefAfterStop } from './syncBranchRefAfterStop';
 import type { GetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
 
@@ -65,6 +67,22 @@ export const pushSessionBranch = async ({
   } catch (error) {
     if (!isCancelledFailure({ error })) {
       throw error;
+    }
+    const synced = await syncBranchRefAfterStop({
+      worktreePath: repo.worktreePath,
+      branch,
+      workspaceId: session.workspaceId,
+      projectId: repo.projectId,
+      ...(sha === undefined ? {} : { sha }),
+    });
+    if (synced.kind === 'failed') {
+      await get().reportError({
+        recovery: CHECK_STATE,
+        title: "Couldn't check whether the push reached the server.",
+        error: synced.message,
+        severity: 'warning',
+        sessionId,
+      });
     }
     await readRealState();
     return { ok: false, error: PUSH_STOPPED_MESSAGE, isCancelled: true };

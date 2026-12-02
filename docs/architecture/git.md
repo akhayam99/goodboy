@@ -39,23 +39,37 @@ the caller gets a `timeout` error that carries its class.
 ### Stopping a push or a create
 
 `git_push` and `gh_run` take an optional `cancel_id` from the webview. The command
-registers the id (`proc::cancel::watch`) before it starts the child and drops it
-when the child ends. `proc_cancel` flags a registered id and answers `true`, and
-answers `false` for an id that is not running, so a late Stop is a no-op. The wait
+registers the id (`proc::cancel::watch`) as its first step and drops it when the
+child ends (`watched`). `proc_cancel` flags a registered id and answers `true`, and
+answers `false` for an id that is not running. Rust cannot tell "not started yet"
+from "already ended", so the webview closes that gap: `stopCancellable` sends the
+Stop again every 100 ms while its action still holds the key, and stops sending when
+the action ends. A Stop that lands before Rust registered the id is heard on the
+next send, and a Stop after the end sends nothing. The wait
 loop in `proc::git` polls the flag every 25 ms, kills the child's whole process
 group the way a timeout does and returns `GitError::Cancelled`, which the wire
 shows as kind `cancelled` (`GithubError::Cancelled`). A child that exits with
 success while the kill lands counts as finished, never as cancelled.
 
+Stop kills on unix only (`process_group::CAN_TERMINATE`). Where the group cannot be
+killed, the wait loop ignores the flag and the push or the create runs to its own
+end and reports its own result, never a false `cancelled`.
+
 A cancel cannot leave half a state: git moves the remote ref in its last step, so a
-killed push leaves the remote as it was or fully pushed, and the webview reads the
-worktree status and the pull request again after a stop
-(`pushSessionBranch`, `openScribePullRequest`). One key covers both steps of the
+killed push leaves the remote as it was or fully pushed. The tracking ref in the
+worktree can lag that, so after a stopped push the webview fetches the branch ref
+once (`worktree_sync_branch_ref`, waited for 10 seconds at most), then reads the
+worktree status and the pull request again (`pushSessionBranch`,
+`syncBranchRefAfterStop`). After a stopped create it reads the pull request again
+(`openScribePullRequest`). One key covers both steps of the
 create. A Stop between the push and `gh pr create` stops the next step before it
-starts (`cancelIdOf` throws `CancelledError`). Tests: `proc::git::tests`
-(a long fake child and its grandchild are killed, an early cancel still kills, a
-late cancel is a no-op), `proc::cancel::tests`, `pushBranch.stop.test.ts`,
-`processCancel.test.ts`.
+starts (`cancelIdOf` throws `CancelledError`). A create that force pushes
+(`forcePush`) has no cancel key at all, so no Stop covers only half of it. Tests:
+`proc::git::tests` (a long fake child and its grandchild are killed, an early cancel
+still kills, a clean exit during the kill counts as finished, cancel and timeout
+together, a platform that cannot kill, a late cancel is a no-op),
+`proc::cancel::tests`, `github::tests` (the watch lives as long as the work),
+`pushBranch.stop.test.ts`, `syncBranchRefAfterStop.test.ts`, `processCancel.test.ts`.
 
 `spawn_streaming` is the exception: the history predictor keeps one
 `git merge-tree --stdin` process open for a whole plan, so its caller owns the

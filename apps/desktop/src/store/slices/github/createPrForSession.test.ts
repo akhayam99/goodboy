@@ -512,6 +512,21 @@ describe('createPrForSession, pushing the branch first', () => {
     );
   });
 
+  it('hands no cancel key to a force push or to gh, so a Stop never covers half of it', async () => {
+    const state = buildState();
+
+    await buildCreate(state)({
+      sessionId: SESSION_ID,
+      title: 'Fix cards',
+      body: '',
+      forcePush: { confirmedOnlyOnline: [] },
+      cancelKey: 'pr:mount-1',
+    });
+
+    expect(state.pushBranch.mock.calls[0]?.[0]).not.toHaveProperty('cancelKey');
+    expect(createOpts()).not.toHaveProperty('cancelKey');
+  });
+
   it('opens nothing when the force push is refused because origin moved after the confirm', async () => {
     const state = buildState({
       pushBranch: vi.fn(async () => ({

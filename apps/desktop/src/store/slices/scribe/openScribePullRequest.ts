@@ -3,15 +3,19 @@ import type { PullRequestState } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { beginCancellable } from '../../../shared/lib/processCancel/beginCancellable';
 import { isCancelledFailure } from '../../../shared/lib/processCancel/isCancelledFailure';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import { patchScribeWork } from './requestScribe';
 import { isUntouchedScribeBody, referenceLinesOf, signScribeBody } from './scribeSignature';
 import type { GetFn, OpenScribePullRequestInput, ScribeWork, SetFn } from './types';
 
 const NO_TEXT = 'Scribe wrote no title or description.';
 
-type StoppedParams = {
-  readonly key: string;
+type ReadLiveParams = {
   readonly work: ScribeWork;
+};
+
+type StoppedParams = ReadLiveParams & {
+  readonly key: string;
 };
 
 const liveOf = ({ pr }: { readonly pr: PullRequestState | null }): PullRequestState | null =>
@@ -80,7 +84,7 @@ export const openScribePullRequest = (set: SetFn, get: GetFn) => {
     }
   };
 
-  const settleStopped = async ({ key, work }: StoppedParams): Promise<void> => {
+  const readLiveAfterStop = async ({ work }: ReadLiveParams): Promise<PullRequestState | null> => {
     try {
       await get().refreshSessionPr(work.sessionId, {
         mountId: work.mountId,
@@ -88,17 +92,19 @@ export const openScribePullRequest = (set: SetFn, get: GetFn) => {
         silent: true,
       });
     } catch (error) {
-      patchScribeWork({
-        set,
-        key,
-        patch: {
-          status: 'failed',
-          error: `Stopped. Goodboy could not check whether the pull request opened: ${formatError(error)}`,
-        },
+      await get().reportError({
+        recovery: CHECK_STATE,
+        title: "Couldn't check whether the pull request opened.",
+        error,
+        severity: 'warning',
+        sessionId: work.sessionId,
       });
-      return;
     }
-    const live = liveOf({ pr: get().mountGithub[work.mountId]?.pr ?? null });
+    return liveOf({ pr: get().mountGithub[work.mountId]?.pr ?? null });
+  };
+
+  const settleStopped = async ({ key, work }: StoppedParams): Promise<void> => {
+    const live = await readLiveAfterStop({ work });
     if (live === null) {
       patchScribeWork({ set, key, patch: { status: 'ready', error: null, pullRequest: null } });
       return;

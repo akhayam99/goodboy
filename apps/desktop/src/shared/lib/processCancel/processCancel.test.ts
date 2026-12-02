@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -32,6 +32,10 @@ const record =
 beforeEach(() => {
   calls.length = 0;
   stubStoryInvoke({ proc_cancel: record({ command: 'proc_cancel', result: true }) });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('the cancel key of a long action', () => {
@@ -74,6 +78,86 @@ describe('the cancel key of a long action', () => {
 
     expect(await stopCancellable({ key: 'push:mount-ledger' })).toBe(false);
     expect(calls).toHaveLength(0);
+  });
+
+  it('sends the stop again until Rust has registered the id, so an early stop is not lost', async () => {
+    vi.useFakeTimers();
+    const answers = [false, false, true];
+    stubStoryInvoke({
+      proc_cancel: (args: unknown) => {
+        calls.push({ command: 'proc_cancel', args: argsOf({ value: args }) });
+        return answers.shift() ?? true;
+      },
+    });
+    const running = beginCancellable({ key: 'pr:mount-ledger' });
+    const id = cancelIdOf({ key: 'pr:mount-ledger' });
+
+    const stopped = stopCancellable({ key: 'pr:mount-ledger' });
+    await vi.advanceTimersByTimeAsync(500);
+
+    expect(await stopped).toBe(true);
+    expect(calls).toEqual([
+      { command: 'proc_cancel', args: { id } },
+      { command: 'proc_cancel', args: { id } },
+      { command: 'proc_cancel', args: { id } },
+    ]);
+    running.end();
+    vi.useRealTimers();
+  });
+
+  it('stops sending once the action ended, so a late stop reaches nothing', async () => {
+    vi.useFakeTimers();
+    stubStoryInvoke({
+      proc_cancel: (args: unknown) => {
+        calls.push({ command: 'proc_cancel', args: argsOf({ value: args }) });
+        return false;
+      },
+    });
+    const running = beginCancellable({ key: 'push:mount-ledger' });
+
+    const stopped = stopCancellable({ key: 'push:mount-ledger' });
+    await vi.advanceTimersByTimeAsync(250);
+    const sentWhileRunning = calls.length;
+    running.end();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(sentWhileRunning).toBeGreaterThan(1);
+    expect(await stopped).toBe(true);
+    expect(calls).toHaveLength(sentWhileRunning);
+    vi.useRealTimers();
+  });
+
+  it('stops sending when a newer action took the key', async () => {
+    vi.useFakeTimers();
+    stubStoryInvoke({
+      proc_cancel: (args: unknown) => {
+        calls.push({ command: 'proc_cancel', args: argsOf({ value: args }) });
+        return false;
+      },
+    });
+    const older = beginCancellable({ key: 'push:mount-ledger' });
+    const stopped = stopCancellable({ key: 'push:mount-ledger' });
+    await vi.advanceTimersByTimeAsync(150);
+    const newer = beginCancellable({ key: 'push:mount-ledger' });
+    const sentBeforeNewer = calls.length;
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(await stopped).toBe(true);
+    expect(calls).toHaveLength(sentBeforeNewer);
+    older.end();
+    newer.end();
+    vi.useRealTimers();
+  });
+
+  it('reports a stop that Rust could not take as a failure', async () => {
+    stubStoryInvoke({
+      proc_cancel: () => Promise.reject({ kind: 'io', message: 'the command is unavailable' }),
+    });
+    const running = beginCancellable({ key: 'push:mount-ledger' });
+
+    await expect(stopCancellable({ key: 'push:mount-ledger' })).rejects.toBeDefined();
+
+    running.end();
   });
 
   it('does not let an old action end the key of a newer one', async () => {
