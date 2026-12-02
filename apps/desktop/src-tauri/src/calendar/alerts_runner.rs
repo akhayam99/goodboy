@@ -76,14 +76,14 @@ enum Tick {
     Refresh,
 }
 
-fn tick_of(is_due: bool, is_open: bool, can_close: bool, last_can_close: bool) -> Tick {
+fn tick_of(is_due: bool, is_open: bool, can_close: bool, sent_can_close: Option<bool>) -> Tick {
     if is_due && !is_open {
         return Tick::Show;
     }
     if !is_due && is_open {
         return Tick::Hide;
     }
-    if is_due && can_close != last_can_close {
+    if is_due && sent_can_close.is_some_and(|sent| sent != can_close) {
         return Tick::Refresh;
     }
     Tick::Steady
@@ -92,7 +92,6 @@ fn tick_of(is_due: bool, is_open: bool, can_close: bool, last_can_close: bool) -
 fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
     std::thread::spawn(move || {
         let mut failures: u32 = 0;
-        let mut last_can_close = false;
         loop {
             wait_for_wake(&alerts.chip_wake, KEEPALIVE_TICK);
             let (Some(recorder), Some(chip)) =
@@ -106,7 +105,7 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
             let is_due = is_held_due(&held, snapshot.state, is_open_main);
             let frame = frame_of(&held, snapshot.state, is_open_main);
             let can_close = frame.as_ref().is_some_and(|frame| frame.can_close);
-            match tick_of(is_due, is_chip_open(&app), can_close, last_can_close) {
+            match tick_of(is_due, is_chip_open(&app), can_close, held.sent_can_close) {
                 Tick::Steady => {
                     failures = 0;
                     continue;
@@ -119,10 +118,12 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
                     continue;
                 }
                 Tick::Refresh => {
-                    last_can_close = can_close;
                     if let Some(frame) = frame {
-                        if let Err(error) = app.emit_to(CHIP_LABEL, CHIP_VIEW_EVENT, frame) {
-                            log::warn!("[calendar] chip_not_refreshed reason={error}");
+                        match app.emit_to(CHIP_LABEL, CHIP_VIEW_EVENT, frame) {
+                            Ok(()) => chip.note_sent(can_close),
+                            Err(error) => {
+                                log::warn!("[calendar] chip_not_refreshed reason={error}");
+                            }
                         }
                     }
                     continue;
@@ -132,7 +133,7 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
             match show_chip(&app, KEEPALIVE_HEIGHT) {
                 Ok(_) => {
                     failures = 0;
-                    last_can_close = can_close;
+                    chip.note_sent(can_close);
                 }
                 Err(error) => {
                     failures += 1;
@@ -255,23 +256,39 @@ mod tests {
 
     #[test]
     fn the_tick_shows_a_due_chip_that_is_not_open() {
-        assert_eq!(tick_of(true, false, false, false), Tick::Show);
+        assert_eq!(tick_of(true, false, false, None), Tick::Show);
     }
 
     #[test]
     fn the_tick_hides_an_open_chip_that_is_no_longer_due() {
-        assert_eq!(tick_of(false, true, false, false), Tick::Hide);
+        assert_eq!(tick_of(false, true, false, Some(false)), Tick::Hide);
     }
 
     #[test]
     fn the_tick_leaves_a_chip_alone_when_nothing_changed() {
-        assert_eq!(tick_of(true, true, true, true), Tick::Steady);
-        assert_eq!(tick_of(false, false, false, false), Tick::Steady);
+        assert_eq!(tick_of(true, true, true, Some(true)), Tick::Steady);
+        assert_eq!(tick_of(false, false, false, None), Tick::Steady);
+        assert_eq!(tick_of(true, true, true, None), Tick::Steady);
     }
 
     #[test]
     fn the_tick_refreshes_an_open_chip_when_it_can_no_longer_be_closed() {
-        assert_eq!(tick_of(true, true, false, true), Tick::Refresh);
-        assert_eq!(tick_of(true, true, true, false), Tick::Refresh);
+        assert_eq!(tick_of(true, true, false, Some(true)), Tick::Refresh);
+        assert_eq!(tick_of(true, true, true, Some(false)), Tick::Refresh);
+    }
+
+    #[test]
+    fn the_tick_refreshes_a_chip_opened_by_a_command_whose_frame_went_stale() {
+        let chip = ChipView::default();
+        chip.note_sent(true);
+        assert_eq!(
+            tick_of(true, true, false, chip.held().sent_can_close),
+            Tick::Refresh
+        );
+        chip.note_sent(false);
+        assert_eq!(
+            tick_of(true, true, false, chip.held().sent_can_close),
+            Tick::Steady
+        );
     }
 }

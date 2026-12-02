@@ -25,6 +25,13 @@ pub(crate) struct Held {
     pub view: Option<Value>,
     pub decision: Option<ChipDecision>,
     pub dismissed: Option<String>,
+    pub sent_can_close: Option<bool>,
+}
+
+const FAULT_KEY_PREFIX: &str = "error:";
+
+fn is_fault_key(key: &str) -> bool {
+    key.starts_with(FAULT_KEY_PREFIX)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -44,7 +51,9 @@ impl ChipView {
             (Some(next), Some(dismissed)) => &next.key != dismissed,
             _ => false,
         };
-        if is_next_decision {
+        let is_fault_over =
+            decision.is_none() && held.dismissed.as_deref().is_some_and(is_fault_key);
+        if is_next_decision || is_fault_over {
             held.dismissed = None;
         }
         held.view = Some(view);
@@ -53,11 +62,18 @@ impl ChipView {
 
     fn clear(&self, is_capture_running: bool) {
         let mut held = lock_or_recover(&self.0);
-        let dismissed = held.dismissed.take().filter(|_| is_capture_running);
+        let dismissed = held
+            .dismissed
+            .take()
+            .filter(|key| is_capture_running && !is_fault_key(key));
         *held = Held {
             dismissed,
             ..Held::default()
         };
+    }
+
+    pub(crate) fn note_sent(&self, can_close: bool) {
+        lock_or_recover(&self.0).sent_can_close = Some(can_close);
     }
 
     fn dismiss(&self) {
@@ -260,11 +276,15 @@ fn sync_chip(
     let Some(frame) = frame_of(&held, state, is_frontmost) else {
         return Ok(());
     };
+    let can_close = frame.can_close;
     if show_chip(app, height)? {
+        chip.note_sent(can_close);
         return Ok(());
     }
     app.emit_to(CHIP_LABEL, CHIP_VIEW_EVENT, frame)
-        .map_err(failed)
+        .map_err(failed)?;
+    chip.note_sent(can_close);
+    Ok(())
 }
 
 #[tauri::command]
@@ -316,11 +336,15 @@ pub async fn calendar_chip_view(
     chip: State<'_, ChipView>,
     recorder: State<'_, Recorder>,
 ) -> Result<Option<ChipFrame>, CalendarError> {
-    Ok(frame_of(
+    let frame = frame_of(
         &chip.held(),
         recorder.state().state,
         is_main_frontmost(&app),
-    ))
+    );
+    if let Some(frame) = frame.as_ref() {
+        chip.note_sent(frame.can_close);
+    }
+    Ok(frame)
 }
 
 #[tauri::command]
@@ -589,6 +613,68 @@ mod tests {
         );
         chip.clear(false);
         assert_eq!(chip.held().dismissed, None);
+    }
+
+    #[test]
+    fn a_closed_error_comes_back_when_the_fault_clears_and_returns() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("error:acme-sync:mic-only", true),
+        );
+        chip.dismiss();
+        chip.show(json!({ "kind": "transcribing" }), None);
+        assert_eq!(chip.held().dismissed, None);
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("error:acme-sync:mic-only", true),
+        );
+        assert!(is_held_due(&chip.held(), RecorderState::Recording, true));
+    }
+
+    #[test]
+    fn a_closed_error_stays_closed_while_the_same_fault_lasts() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("error:acme-sync:mic-only", true),
+        );
+        chip.dismiss();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("error:acme-sync:mic-only", true),
+        );
+        assert!(!is_held_due(&chip.held(), RecorderState::Recording, true));
+    }
+
+    #[test]
+    fn a_hide_while_a_capture_runs_forgets_a_closed_error() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("error:acme-sync:call-only", true),
+        );
+        chip.dismiss();
+        chip.clear(true);
+        assert_eq!(chip.held().dismissed, None);
+    }
+
+    #[test]
+    fn the_last_frame_sent_survives_a_new_view_and_is_forgotten_with_the_chip() {
+        let chip = ChipView::default();
+        assert_eq!(chip.held().sent_can_close, None);
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:acme:1", true),
+        );
+        chip.note_sent(true);
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:acme:1", false),
+        );
+        assert_eq!(chip.held().sent_can_close, Some(true));
+        chip.clear(false);
+        assert_eq!(chip.held().sent_can_close, None);
     }
 
     #[test]
