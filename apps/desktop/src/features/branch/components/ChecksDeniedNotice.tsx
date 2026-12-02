@@ -72,7 +72,7 @@ export const ChecksDeniedNotice = ({
       tone="warning"
       placement="inline"
       title={`Allow checks access for ${repoName}`}
-      body="The GitHub access Goodboy uses can't read checks."
+      body="This GitHub access can't read checks."
       detail={error}
       actions={
         <>

@@ -101,7 +101,7 @@ export const REMOTE_LABEL = {
   openCommit: 'Open commit',
   foldedNotPushed: 'It is on this branch and goes out with the next push.',
   nothingToPush: 'Nothing to push for this one.',
-  nothingToPost: 'Goodboy posts nothing here.',
+  nothingToPost: 'Nothing to post for this one.',
 } as const;
 
 export const commitUrlOf = ({

@@ -160,7 +160,9 @@ describe('BitbucketFormBody', () => {
     expect(screen.queryByText(/never touches Goodboy's own servers/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /bitbucket cloud only/i }));
     expect(screen.getByText(/never touches Goodboy's own servers/i)).toBeDefined();
-    expect(screen.getByText(/app password works in the same field/i)).toBeDefined();
+    expect(screen.getByText(/older app password works too/i)).toBeDefined();
+    screen.getByText(/Data Center and Server aren't supported/);
+    screen.getByText(/kept in your keychain and sent only to Bitbucket/);
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });
 });

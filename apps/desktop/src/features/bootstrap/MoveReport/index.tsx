@@ -40,7 +40,7 @@ export const MoveReport = ({ sessionId }: Props) => {
       className="bg-transparent"
       role="status"
       title={`Moved ${report.movedCount} ${nounFor({ count: report.movedCount, one: 'file' })} into this session`}
-      body="The folder is clean on main. Everything from now on starts from the published main."
+      body="The folder is clean on main. New work starts from the published main."
       actions={
         <Button size="sm" variant="ghost" onClick={() => dismiss({ projectId: report.projectId })}>
           Dismiss

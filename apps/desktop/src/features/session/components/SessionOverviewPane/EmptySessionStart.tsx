@@ -7,7 +7,7 @@ type Props = {
 
 const PLACEHOLDER = 'What should it do?';
 
-const HINT = 'Describe what you want done. Goodboy opens a branch for it.';
+const HINT = 'Describe what you want done. A branch opens for it.';
 
 export const EmptySessionStart = ({ session }: Props) => (
   <StartRun

@@ -17,7 +17,7 @@ export const ResetOutcomeNotice = ({ outcome, usedAtMs, onRetry }: Props) => {
         placement="inline"
         role="status"
         title="Reset used"
-        body={`Codex is at 0% for the 5-hour window and the week. Next weekly refill: ${nextWeeklyRefillAfterReset({ nowMs: usedAtMs })}.`}
+        body={`Codex is at 0% for both windows. Next weekly refill: ${nextWeeklyRefillAfterReset({ nowMs: usedAtMs })}.`}
       />
     );
   }

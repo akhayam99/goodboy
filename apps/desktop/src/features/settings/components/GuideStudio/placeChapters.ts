@@ -62,7 +62,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Agents use your tools',
-        desc: 'Goodboy makes the call for the agent, so your keys never reach it. They stay in your system credential store.',
+        desc: 'The call is made for the agent, so your keys never reach it. They stay in your system credential store.',
       },
       {
         term: NAMES.tasks,
@@ -119,7 +119,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     group: 'places',
     place: 'calendar',
     title: NAMES.calendar,
-    lead: `${placeMeaning({ id: 'calendar' })} Goodboy reads your calendar and never changes an event.`,
+    lead: `${placeMeaning({ id: 'calendar' })} Your calendar is read and no event is ever changed.`,
     points: [
       {
         term: 'Day and Week',
@@ -285,7 +285,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Backup before a data update',
-        desc: 'Before an update changes your data, Goodboy makes a full copy and keeps the last two. An older Goodboy on newer data offers Restore backup or Quit.',
+        desc: 'Before an update changes your data, the last two full copies are kept. An older version on newer data offers Restore backup or Quit.',
       },
     ],
     links: [

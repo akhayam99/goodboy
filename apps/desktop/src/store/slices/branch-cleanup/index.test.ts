@@ -229,7 +229,7 @@ describe('runAfterMergeCleanup', () => {
 
     expect(await run(context)).toEqual({
       kind: 'ask',
-      keptBecause: `Kept ${BRANCH}: it isn't one of the branches Goodboy made here.`,
+      keptBecause: `Kept ${BRANCH}: it isn't one of the branches a session made here.`,
     });
   });
 
@@ -477,7 +477,7 @@ describe('runAfterMergeCleanup', () => {
 
     expect(await run(context)).toEqual({
       kind: 'kept',
-      keptBecause: `Kept ${BRANCH}: it moved while Goodboy checked it.`,
+      keptBecause: `Kept ${BRANCH}: it moved during the check.`,
     });
     expect(h.insertDeletedBranch).not.toHaveBeenCalled();
   });

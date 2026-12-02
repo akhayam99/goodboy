@@ -24,9 +24,9 @@ export type LastCrashInput = {
 };
 
 export const LAST_CRASH_TITLE: Readonly<Record<LastCrashKind, string>> = {
-  panic: 'Goodboy closed unexpectedly last time',
-  error: 'Goodboy hit an error last time',
-  freeze: 'Goodboy stopped answering',
+  panic: 'The app closed unexpectedly last time',
+  error: 'The app hit an error last time',
+  freeze: 'The app stopped answering',
 };
 
 export const writeLastCrash = async (crash: LastCrashInput): Promise<void> => {

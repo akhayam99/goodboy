@@ -42,7 +42,7 @@ const openChecks = async (ctx: Ctx): Promise<void> => {
 
 const deniedNotice = async (): Promise<void> => {
   expect(await screen.findByText(/^Allow checks access for /, undefined, WAIT)).toBeDefined();
-  expect(screen.getByText("The GitHub access Goodboy uses can't read checks.")).toBeDefined();
+  expect(screen.getByText("This GitHub access can't read checks.")).toBeDefined();
   expect(screen.queryByText(/No checks have reported/)).toBeNull();
 };
 

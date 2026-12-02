@@ -27,7 +27,7 @@ afterEach(cleanup);
 
 it('shows the empty history sentence', () => {
   render(<ConnectionHistory providerId="cursor" label="Cursor" onClose={vi.fn()} />);
-  expect(screen.getByText('No changes since Goodboy started.')).toBeDefined();
+  expect(screen.getByText('No changes since the app started.')).toBeDefined();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 

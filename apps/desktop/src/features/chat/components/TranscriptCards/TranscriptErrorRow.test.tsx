@@ -86,7 +86,7 @@ describe('the limit panel in a stopped turn', () => {
 
     fireEvent.click(screen.getByRole('button', { name: `Continue at ${AT}` }));
 
-    expect(screen.queryByText(`Continues at ${AT} if Goodboy stays open`)).not.toBeNull();
+    expect(screen.queryByText(`Continues at ${AT} while the app stays open`)).not.toBeNull();
     expect(screen.queryByRole('button', { name: `Continue at ${AT}` })).toBeNull();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(RESET_MS - NOW_MS + 1_000);

@@ -40,7 +40,7 @@ type ReasonParams = {
   readonly count: number;
 };
 
-const SCREEN_HINT = 'Jira asks for extra fields on this move. Goodboy sends it without them.';
+const SCREEN_HINT = 'Jira asks for extra fields on this move. It is sent without them.';
 
 const blockReason = ({ isLoading, error, count }: ReasonParams): string | null => {
   if (isLoading) {

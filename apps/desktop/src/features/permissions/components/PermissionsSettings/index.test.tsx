@@ -134,6 +134,7 @@ describe('PermissionsSettings', () => {
     renderSettings();
 
     expect(await screen.findByText('Deny rules only stop Claude')).toBeDefined();
+    screen.getByText(/Pick Claude, or set the default to Read only\./);
   });
 
   it('stays quiet about deny rules when only Claude runs here', async () => {

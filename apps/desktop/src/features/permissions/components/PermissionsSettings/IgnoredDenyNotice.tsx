@@ -4,11 +4,10 @@ import { PROVIDER_LABEL } from '../../../providers/providerLabel';
 import { splitRuleProviders } from '../../utils/providerSupport';
 
 type Props = {
-  readonly workspaceName: string;
   readonly activeProviders: ReadonlyArray<ProviderId>;
 };
 
-export const IgnoredDenyNotice = ({ workspaceName, activeProviders }: Props) => {
+export const IgnoredDenyNotice = ({ activeProviders }: Props) => {
   const { ignorers } = splitRuleProviders({ providers: activeProviders });
   const names = ignorers.map((provider) => PROVIDER_LABEL[provider]);
   const joined =
@@ -20,7 +19,7 @@ export const IgnoredDenyNotice = ({ workspaceName, activeProviders }: Props) => 
       tone="warning"
       placement="inline"
       title="Deny rules only stop Claude"
-      body={`In ${workspaceName}, ${joined} also ${names.length === 1 ? 'runs' : 'run'} agents. For work that must never happen, pick Claude for that session, or set the default to Read only.`}
+      body={`${joined} also ${names.length === 1 ? 'runs' : 'run'} agents. Pick Claude, or set the default to Read only.`}
     />
   );
 };

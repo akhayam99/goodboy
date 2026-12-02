@@ -108,7 +108,7 @@ export const LinearConnectSteps = ({
     <div className="flex min-w-0 flex-col gap-4">
       <ConnectSteps steps={steps} ariaLabel="Connect Linear" />
       <WhatGoodboyCanDo
-        title="What Goodboy can do with this"
+        title="What this connection allows"
         lines={[
           { icon: <Check size={ICON_SIZE.row} aria-hidden />, text: 'Reads issues and comments' },
           {

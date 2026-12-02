@@ -152,7 +152,7 @@ const lineOf = ({ id, info, status, state, check, authReason }: LineParams): str
         ? `${PRODUCT_NAME[id]} stopped on start`
         : `${product} found, it stopped on start`;
     case 'outdated': {
-      const needs = `Goodboy needs ${minimumVersionOf({ authReason }) ?? 'a newer one'} or later`;
+      const needs = `Needs ${minimumVersionOf({ authReason }) ?? 'a newer one'} or later`;
       return info?.identity === null || info?.identity === undefined
         ? `${product} found. ${needs}`
         : `${product} · ${info.identity}. ${needs}`;

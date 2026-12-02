@@ -50,7 +50,7 @@ export const ToolChoiceField = ({
       ariaLabel={label}
       {...(choices.length < 2 && {
         disabled: true,
-        disabledReason: `Goodboy found only ${choices[0]?.label ?? 'one choice'} on this computer`,
+        disabledReason: `Only ${choices[0]?.label ?? 'one choice'} was found on this computer`,
       })}
     />
   </SettingRow>

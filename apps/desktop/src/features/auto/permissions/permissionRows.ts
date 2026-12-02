@@ -39,13 +39,13 @@ export const PERMISSION_ROWS: ReadonlyArray<PermissionRowCopy> = [
   {
     key: 'push',
     title: 'Push a branch',
-    help: 'Goodboy pushes, and only when checks pass.',
+    help: 'Agents never push. The push waits for passing checks.',
     options: [ASK, { value: 'whenChecksPass', label: 'When checks pass' }],
   },
   {
     key: 'pullRequest',
     title: 'Open or update a pull request',
-    help: 'A Scribe writes it. Goodboy publishes it.',
+    help: 'A Scribe writes it. Ask first waits for your OK.',
     options: [ASK, ALLOW],
   },
   {

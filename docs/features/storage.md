@@ -52,7 +52,7 @@ Clean up this workspace, other workspaces, removed ones or all of them, from the
 
 Decide what to keep from sessions you deleted: their plans, reports and wireframes, with **Keep** or **Delete**.
 
-### Goodboy can free N GB
+### N GB can be freed
 
 Hear about reclaimable space once, when idle safe folders pass 10 GB or the disk runs low. After a notice it waits 14 days and another 10 GB before speaking again.
 

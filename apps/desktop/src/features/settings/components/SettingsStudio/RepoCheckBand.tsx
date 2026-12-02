@@ -10,7 +10,7 @@ import { READ_FAILED } from '../../../../store/slices/notifications/errorRecover
 import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { SettingRow } from './SettingRow';
 
-const HELP = 'How often base branches are fetched. Goodboy never pulls.';
+const HELP = 'How often base branches are fetched. Nothing is pulled.';
 
 const INTERVAL_OPTIONS: ReadonlyArray<SegmentedTabOption<string>> = [
   { value: '0', label: 'Off' },

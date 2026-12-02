@@ -167,9 +167,7 @@ describe('OrchestratorRoutingRow', () => {
     expect(trigger.getAttribute('aria-label')).not.toContain('retired-model');
     openPicker();
     screen.getByRole('button', { name: /^Auto, now / });
-    screen.getByText(
-      'Follows the workspace default provider. Goodboy picks the model this task needs.',
-    );
+    screen.getByText('Follows the workspace default provider. The model is chosen per task.');
   });
 
   it('commits the provider just picked, not the one pinned before', () => {

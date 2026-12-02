@@ -108,7 +108,7 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
     {
       id: 'paste-token',
       title: 'Paste your site, email and API token',
-      help: 'Goodboy checks them as soon as all three are in.',
+      help: 'They are checked once all three are filled in.',
       status: lookup !== null ? 'done' : step1Done ? 'current' : 'later',
       content: (
         <div className="flex min-w-0 flex-col gap-2">
@@ -160,7 +160,7 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
     {
       id: 'pick-project',
       title: 'Pick a project',
-      help: 'Goodboy lists its issues as tasks.',
+      help: 'Its issues become tasks.',
       status: lookup === null ? 'later' : 'current',
       content: (
         <div className="flex min-w-0 flex-col gap-2">
@@ -195,7 +195,7 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
     <div className="flex min-w-0 flex-col gap-4">
       <ConnectSteps steps={steps} ariaLabel="Connect Jira" />
       <WhatGoodboyCanDo
-        title="What Goodboy can do with this"
+        title="What this connection allows"
         lines={[
           { icon: <Check size={ICON_SIZE.row} aria-hidden />, text: 'Reads issues and comments' },
           {

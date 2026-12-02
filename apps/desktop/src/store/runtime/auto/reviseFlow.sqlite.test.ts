@@ -281,7 +281,7 @@ describe('revising an artifact the tree already has', () => {
   it('keeps the sentence of a refused retry as the reason of the failed revise', async () => {
     const world = await revisingWorld();
     const refusal =
-      "Goodboy couldn't check whether this agent works for Auto, so the turn didn't start. Try again in a moment.";
+      "Couldn't check whether this agent works for Auto, so the turn didn't start. Try again in a moment.";
 
     await childTurnEnds({
       world,

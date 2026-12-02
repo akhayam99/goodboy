@@ -328,7 +328,7 @@ describe('orchestrated rows stay reachable from the orchestrated document', () =
     await mount('c09-orch-running');
     patchAgent({ id: C09_TESTER_ID, patch: { status: 'stopped', stoppedBy: 'app' } });
     await settle();
-    expect(tail().getByText(/stopped when Goodboy closed/)).toBeDefined();
+    expect(tail().getByText(/stopped when the app closed/)).toBeDefined();
   });
 
   it('Step page: a checklist row opens the page of the step', async () => {
