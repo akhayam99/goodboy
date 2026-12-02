@@ -19,6 +19,8 @@ export const TRANSCRIBE_CHIP_COPY = {
   writingLine:
     "I've stopped listening. I'm still writing the text, and the dot stays until I save it.",
   failedLine: "I couldn't start transcribing.",
+  noAnswerLine: "I didn't answer. Try again.",
+  unknownLinkLine: "This link isn't from a call app I know.",
   savedTitle: 'Transcript saved',
   savedLine: 'I kept the text and no audio. Open the meeting to name voices and prepare a report.',
   holdingLineStart: "I'm holding notices until",

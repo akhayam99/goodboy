@@ -284,6 +284,48 @@ describe('the call chip while transcribing', () => {
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'return' } });
   });
 
+  it('makes Pause transcript the one strong button while running, with Stop transcript last and quiet', () => {
+    for (const phase of ['live', 'waiting'] as const) {
+      renderChip(liveOf(phase));
+      const pause = screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.pauseLabel });
+      expect(pause.getAttribute('data-variant')).toBe('primary');
+      expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+      const ret = screen.getByRole('button', { name: 'Return to call' });
+      expect(ret.getAttribute('data-variant')).toBe('secondary');
+      const buttons = screen.getAllByRole('button');
+      expect(buttons[0]).toBe(pause);
+      expect(buttons[buttons.length - 1]).toBe(
+        screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel }),
+      );
+      cleanup();
+    }
+  });
+
+  it('makes Resume transcript the one strong button while paused, with Stop transcript last', () => {
+    renderChip(liveOf('paused'));
+    const resume = screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel });
+    expect(resume.getAttribute('data-variant')).toBe('primary');
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons[0]).toBe(resume);
+    expect(buttons.at(-1)?.textContent).toBe(TRANSCRIBE_CHIP_COPY.stopLabel);
+  });
+
+  it('keeps Keep going beside a strong Pause transcript, and strong only when I left', () => {
+    const callEnd: CallEnd = { reason: 'over', warnAt: NOW - 60_000, stopAt: NOW + 120_000 };
+    renderChip(liveOf('live', null, callEnd));
+    expect(screen.getByRole('button', { name: 'Keep going' }).getAttribute('data-variant')).toBe(
+      'secondary',
+    );
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+    cleanup();
+    renderChip({ ...liveOf('paused'), pauseCause: 'left' });
+    expect(screen.getByRole('button', { name: 'Keep going' }).getAttribute('data-variant')).toBe(
+      'primary',
+    );
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+  });
+
   it('resumes from a pause and stands the clock still', () => {
     const onAct = renderChip(liveOf('paused', 'Nothing is heard while paused.'), NOW + 90_000);
     screen.getByText('12:04');

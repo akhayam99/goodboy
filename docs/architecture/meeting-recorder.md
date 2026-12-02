@@ -20,7 +20,7 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
   worked, never before.
 - `pause` stops the capture itself, so the microphone is released. `resume`
   opens it again, and a refused permission at that moment fails the recorder.
-- A pause has a cause in the snapshot, `pauseCause`: `me` for **Pause** and
+- A pause has a cause in the snapshot, `pauseCause`: `me` for **Pause transcript** and
   `left` for a pause because the owner left the call (`leave`). `rejoin` resumes
   only a `left` pause and only until `rejoinUntil`, so a pause of mine is never
   resumed by a rejoin, and a call that starts later is never appended to the old
@@ -34,7 +34,7 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
   `keepGoingUntil` is ten minutes after Keep going (`keep_going`): a `leave` is
   refused until then. Rust holds the times and the webview writes no grace of its
   own. The webview asks for the stop when `leaveEndAt` passes, through the same
-  path as **Stop**, after it reads the recorder again (`isAutoStopDueOf`), so a
+  path as **Stop transcript**, after it reads the recorder again (`isAutoStopDueOf`), so a
   Keep going that Rust took first is never stopped.
 - `keep_going` takes the gate before it reads the state, so a leave that lands at
   the same time never turns it into a refusal.
@@ -75,7 +75,7 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
-- The recorder never deletes text. **Stop** keeps it. Deleting a meeting is a
+- The recorder never deletes text. **Stop transcript** keeps it. Deleting a meeting is a
   database write from the meeting page (`deleteMeetingWithSnapshot`), which
   refuses a meeting that still has a live capture.
 - Every command names its meeting (`meetingKey`). A command for another meeting

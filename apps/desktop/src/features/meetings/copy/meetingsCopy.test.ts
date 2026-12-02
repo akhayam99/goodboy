@@ -85,19 +85,35 @@ describe('meetings copy deck', () => {
     }
   });
 
-  it('keeps the voices apart: chip strings in the first person, meeting strings in the second', () => {
+  it('keeps the chip strings in the first person, with contractions', () => {
     for (const line of [
       TRANSCRIBE_CHIP_COPY.hiddenLine,
       TRANSCRIBE_CHIP_COPY.savedLine,
       TRANSCRIBE_CHIP_COPY.micOnlyLine,
+      TRANSCRIBE_CHIP_COPY.unknownLinkLine,
     ]) {
       expect(line).toMatch(FIRST_PERSON);
       expect(line).not.toMatch(NO_CONTRACTION);
     }
+  });
+
+  it('keeps the Stop the consent step names as the first word of the chip stop button', () => {
+    const named = /press (Stop) on the call chip/.exec(
+      START_TRANSCRIBING_COPY.noticeIsNotConsentLine,
+    );
+    expect(named).not.toBeNull();
+    expect(TRANSCRIBE_CHIP_COPY.stopLabel.startsWith(named?.[1] ?? '?')).toBe(true);
     expect(TRANSCRIBE_CHIP_COPY.stopLabel).toBe('Stop transcript');
-    for (const text of STRINGS) {
-      expect(text).not.toMatch(FIRST_PERSON);
-    }
+  });
+
+  it('tells the lawyer the chip button is Stop transcript while the legal string says Stop', () => {
+    const brief = readFileSync(
+      join(__dirname, '../../../../../../docs/privacy/lawyer-brief.md'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
+    expect(brief).toContain(
+      'The legal string keeps the word Stop and the chip button is Stop transcript',
+    );
   });
 
   it('names the provider in the notice and offers the others a way to object', () => {

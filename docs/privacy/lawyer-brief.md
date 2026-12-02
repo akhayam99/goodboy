@@ -13,10 +13,10 @@ report or the release candidate merge:
 1. The notice and the Start transcribing step, in
    [meetings-copy.md](./meetings-copy.md). The step ends with the way to object:
    press Cancel. Once it runs, press Stop on the call chip, then delete the
-   transcript on the meeting page. The way to object takes three steps (Stop
-   transcript on the chip, open the meeting, Delete transcript), not one press.
-   The step is unchanged by the chip wording pass: the legal strings keep the
-   words the lawyer read, and only the chip strings around them changed.
+   transcript on the meeting page. The legal string keeps the word Stop and
+   the chip button is Stop transcript, so tell the lawyer the label changed.
+   The way to object takes three steps (Stop transcript on the chip, open the
+   meeting, Delete transcript), not one press.
 2. What a delete says: the Undo line on the meeting page, which names what
    stays and says Undo works for 30 seconds, the line that stays after that
    and says the delete is final, and the confirm of Delete all transcripts in

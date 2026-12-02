@@ -68,6 +68,8 @@ describe('chipLinesOf', () => {
       now: START,
     });
     expect(lines.title).toBe('Open calls.harborline.example?');
+    expect(lines.sub).toBe(TRANSCRIBE_CHIP_COPY.unknownLinkLine);
+    expect(lines.sub).toBe("This link isn't from a call app I know.");
   });
 
   it('says how long you have been in the call and how many notices wait', () => {

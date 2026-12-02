@@ -113,7 +113,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
     return {
       ...NO_CLOCK,
       title: `Open ${view.host}?`,
-      sub: "This link isn't from a call app Goodboy knows.",
+      sub: TRANSCRIBE_CHIP_COPY.unknownLinkLine,
     };
   }
   if (view.kind === 'snoozed') {

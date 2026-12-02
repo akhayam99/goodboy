@@ -87,8 +87,9 @@ Chip strings, in `apps/desktop/src/features/calendar/chip/`: `TRANSCRIBE_CHIP_CO
 `TRANSCRIBING_TITLES`, `LEAVE_CHIP_COPY`, `MIC_CHIP_COPY`, `OFFER_CHIP_COPY`
 and the backstop lines of `autoStopLineOf`. They speak as Goodboy in the first
 person with contractions, and `chipCopy.test.ts` checks that. A code file
-imports a string, a test imports it too, and neither retypes it. This table
-shows the words and is never a second source.
+imports a string. A test imports it too for the voice checks and keeps a
+literal only for a row of the plan copy table, which is what that check is for.
+This table shows the words and is never a second source.
 
 | Part                         | String                                                                                                          |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -102,12 +103,20 @@ shows the words and is never a second source.
 | Call only                    | I hear the call but not you. Allow Microphone for Goodboy in System Settings, or plug in an input.              |
 | Writing                      | I've stopped listening. I'm still writing the text, and the dot stays until I save it.                          |
 | Failed                       | I couldn't start transcribing.                                                                                  |
+| No answer to a click         | I didn't answer. Try again.                                                                                     |
+| Link from an unknown app     | This link isn't from a call app I know.                                                                         |
 | Hidden                       | I'm hidden from screen sharing and recordings. I show the state and time, never the text.                       |
 | Saved                        | I kept the text and no audio. Open the meeting to name voices and prepare a report.                             |
 | Leave, rejoin, end, backstop | In `LEAVE_CHIP_COPY` and `autoStopLineOf`, for example `You left the call. I paused, and I'm stopping in 2:00.` |
 
 The chip words around the notice changed. The notice, the consent line and the
-Start transcribing step did not.
+Start transcribing step did not. The consent line still says `press Stop on the
+call chip`, and the button reads **Stop transcript**. `meetingsCopy.test.ts`
+checks that the button starts with the word the line names, and the lawyer is
+told the label changed ([lawyer-brief.md](./lawyer-brief.md)).
+
+The button is **Retry**, not Try again, because `retiredNames.ts` retires Try
+again for the shared retry name.
 
 ## Delete
 

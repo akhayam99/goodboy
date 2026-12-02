@@ -40,6 +40,8 @@ const FIRST_PERSON_LINES: ReadonlyArray<string> = [
   TRANSCRIBE_CHIP_COPY.callOnlyLine,
   TRANSCRIBE_CHIP_COPY.writingLine,
   TRANSCRIBE_CHIP_COPY.failedLine,
+  TRANSCRIBE_CHIP_COPY.noAnswerLine,
+  TRANSCRIBE_CHIP_COPY.unknownLinkLine,
   TRANSCRIBE_CHIP_COPY.savedLine,
   TRANSCRIBE_CHIP_COPY.holdingLineStart,
   LEAVE_CHIP_COPY.leftLine,

@@ -29,8 +29,8 @@ describe('the call chip scenes', () => {
   it('draws every transcribing state with its one filled button and never any text lines', () => {
     for (const [id, filled] of [
       ['call-chip-notice', 'Start transcribing'],
-      ['call-chip-waiting', 'Return to call'],
-      ['call-chip-transcribing', 'Return to call'],
+      ['call-chip-waiting', TRANSCRIBE_CHIP_COPY.pauseLabel],
+      ['call-chip-transcribing', TRANSCRIBE_CHIP_COPY.pauseLabel],
       ['call-chip-paused', TRANSCRIBE_CHIP_COPY.resumeLabel],
       ['call-chip-mic-only', 'Open System Settings'],
       ['call-chip-call-only', 'Open System Settings'],
