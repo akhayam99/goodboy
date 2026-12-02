@@ -12,6 +12,27 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.48.3
+
+The call chip steps aside while you work in Goodboy and asks to stop when the meeting ends.
+
+### Improved
+
+#### The call chip steps aside
+<!-- gb area=app pr=2580 -->
+
+While Goodboy is in front, the top bar holds the transcript with Pause transcript, Stop transcript and Pause me. The chip shows only when you need to decide, and Hide closes it. In another app a small chip with the time stays while a transcript runs, and you can drag it where you like.
+
+#### Stop when the meeting ends
+<!-- gb area=app pr=2580 -->
+
+When the calendar event ends, the chip asks quietly: The meeting ended. Stop transcript? with Keep going beside it. Once the call starts in its app, the chip swaps Join call for the offer to transcribe it.
+
+### Fixed
+
+- Help texts in setup, settings and integrations say what happens in a few words. <!-- gb area=app pr=2579 -->
+- Who said what tells two voices on a call apart more reliably. <!-- gb area=app pr=2581 -->
+
 ## Goodboy v0.48.2
 
 A transcript ends by itself when the call is over, Pause me keeps your voice out, and Push and Open pull request can be stopped.
