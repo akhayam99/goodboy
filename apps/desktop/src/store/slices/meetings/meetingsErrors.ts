@@ -4,4 +4,6 @@ export const MEETING_BUSY_LINE =
 export const MEETING_STOP_FIRST_LINE = 'Press Stop on the call chip first.';
 export const MEETING_UNDO_CONFLICT_LINE =
   'A meeting for this call exists now, so the deleted one stays deleted.';
+export const MEETING_UNDO_PURGED_LINE =
+  'Every transcript was deleted since, so this meeting stays deleted.';
 export const EMPTY_NOTE_LINE = 'Write the note first.';

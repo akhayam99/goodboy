@@ -159,7 +159,7 @@ starts nothing: capture still starts only from `start` with consent.
   and nothing else: nothing follows its mute and nothing ends the transcript by its
   presence. When the family goes `gone` or the switch goes off, the offer closes. A
   call with no event has no link, `adhocCallOf` ends it four hours after it started
-  (the bound `useAutoStop` reads), and its row is unbound (`source_id` null).
+  (the bound `callEndOf` reads), and its row is unbound (`source_id` null).
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two
   flags, never a sound.
 

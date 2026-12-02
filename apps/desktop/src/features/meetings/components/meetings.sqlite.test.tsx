@@ -437,7 +437,12 @@ describe('the marks on the week grid', () => {
       now: NOW,
     });
     await useAppStore.getState().loadMeetings();
-    const events = [SYNC, REVIEW];
+    const quiet = eventOf({
+      uid: 'quiet@northwind',
+      title: 'payments-api review',
+      startedDaysAgo: 2,
+    });
+    const events = [SYNC, quiet];
     const model = calendarViewOf({
       events,
       roles: [],
@@ -463,9 +468,9 @@ describe('the marks on the week grid', () => {
         container.querySelector(`[data-week-block="${SYNC.id}"] [data-meeting-mark="notes"]`),
       ).not.toBeNull(),
     );
-    expect(container.querySelector(`[data-week-block="${REVIEW.id}"]`)).not.toBeNull();
+    expect(container.querySelector(`[data-week-block="${quiet.id}"]`)).not.toBeNull();
     expect(
-      container.querySelector(`[data-week-block="${REVIEW.id}"] [data-meeting-marks]`),
+      container.querySelector(`[data-week-block="${quiet.id}"] [data-meeting-marks]`),
     ).toBeNull();
   });
 });

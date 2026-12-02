@@ -24,7 +24,10 @@ export const loadResolveCandidatesInto = async ({
         candidate.state === 'ready' ? await readFixNotApplied({ candidateId: candidate.id }) : null;
       const isInWorkingTree =
         candidate.state === 'integrated' &&
-        (await isWorkingTreeLanding({ candidateId: candidate.id }));
+        (await isWorkingTreeLanding({
+          candidateId: candidate.id,
+          worktreePath: candidate.worktreePath,
+        }));
       return {
         candidate,
         items: await listResolveCandidateItems({ db, candidateId: candidate.id }),

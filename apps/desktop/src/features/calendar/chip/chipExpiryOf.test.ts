@@ -21,7 +21,7 @@ const RECORDING_VIEWS: ReadonlyArray<ChipView> = [
     phase: 'live',
     elapsedMs: 0,
     runningSince: START,
-    autoStopAt: null,
+    callEnd: null,
     canReturn: true,
     line: null,
     pane: null,

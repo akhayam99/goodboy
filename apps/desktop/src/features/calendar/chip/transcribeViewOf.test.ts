@@ -49,7 +49,7 @@ const viewOf = ({ snapshot = null, model = null, intent = NONE }: ViewParams) =>
     model,
     intent,
     providerLabel: 'Claude',
-    autoStopAt: null,
+    callEnd: null,
     canReturn: true,
   });
 

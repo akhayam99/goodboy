@@ -1,15 +1,32 @@
-import { formatClock } from '../../../shared/utils/time/formatClock';
+import { CALL_END_LIMITS } from './callEndLimits';
+import type { CallEnd, CallEndReason } from './callEndOf';
 
 type Params = {
-  readonly autoStopAt: number | null;
+  readonly callEnd: CallEnd | null;
   readonly now: number;
 };
 
-const WARNING_MS = 60_000;
+type CountdownParams = {
+  readonly remainingMs: number;
+};
 
-export const autoStopLineOf = ({ autoStopAt, now }: Params): string | null => {
-  if (autoStopAt === null || autoStopAt - now > WARNING_MS) {
+const LINE_OF: Readonly<Record<CallEndReason, string>> = {
+  over: 'The call is over.',
+  long: 'This call ran long.',
+  'no-line': `I haven't heard anything for ${CALL_END_LIMITS.noLineAfterMs / 60_000} minutes.`,
+  'next-call': 'Your next call started.',
+};
+
+const countdownOf = ({ remainingMs }: CountdownParams): string => {
+  const total = Math.max(0, Math.ceil(remainingMs / 1_000));
+  const seconds = String(total % 60).padStart(2, '0');
+  return `${Math.floor(total / 60)}:${seconds}`;
+};
+
+export const autoStopLineOf = ({ callEnd, now }: Params): string | null => {
+  if (callEnd === null || now < callEnd.warnAt) {
     return null;
   }
-  return `Stopping at ${formatClock({ at: autoStopAt })}. The call is over.`;
+  const countdown = countdownOf({ remainingMs: callEnd.stopAt - now });
+  return `${LINE_OF[callEnd.reason]} I'm stopping in ${countdown}.`;
 };
