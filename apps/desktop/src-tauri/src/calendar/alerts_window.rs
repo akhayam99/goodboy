@@ -85,6 +85,10 @@ pub(crate) fn can_close_chip(
     decision.can_close && !is_chip_wanted(state, is_main_frontmost)
 }
 
+pub(crate) fn is_chip_focusable() -> bool {
+    false
+}
+
 pub(crate) fn is_window_frontmost(is_visible: bool, is_minimized: bool, is_focused: bool) -> bool {
     is_visible && !is_minimized && is_focused
 }
@@ -227,6 +231,7 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
         .skip_taskbar(true)
         .shadow(true)
         .focused(false)
+        .focusable(is_chip_focusable())
         .accept_first_mouse(true)
         .visible(false)
         .build()
@@ -425,6 +430,11 @@ mod tests {
         assert!(!can_close_chip(&offer, RecorderState::Recording, false));
         assert!(!can_close_chip(&offer, RecorderState::Consenting, true));
         assert!(!can_close_chip(&notice, RecorderState::Idle, true));
+    }
+
+    #[test]
+    fn the_chip_never_takes_focus_from_the_window_in_front() {
+        assert!(!is_chip_focusable());
     }
 
     #[test]

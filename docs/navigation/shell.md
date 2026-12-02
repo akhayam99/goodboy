@@ -358,7 +358,8 @@ The only window that is not a workspace window. What it says is in
 
 - Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) when a view is due
   (`is_chip_due`): always on top, on every Space, no decorations, no taskbar
-  entry, never focused on open, content protected (hidden from screen capture),
+  entry, never focusable (`is_chip_focusable`: a click on it keeps Goodboy's
+  window in front), content protected (hidden from screen capture),
   384 wide, at the place the owner dragged it to (`ChipPlace`) or else the top
   centre of the screen under the pointer. It stays hidden until its first resize.
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
@@ -369,7 +370,7 @@ The only window that is not a workspace window. What it says is in
   focused). While Goodboy is the window in front the top bar
   (`TranscribeControls`) holds the transcript state and a quiet running transcript
   has no window. `calendar_chip_dismiss` closes a decision until a different one
-  arrives and does nothing while the chip is the only indicator (`can_close_chip`).
+  arrives (a lost source that cleared and came back is a different one) and does nothing while the chip is the only indicator (`can_close_chip`).
   The automatic end is a decision that cannot be closed. A quiet in-call view, a
   snoozed call and the held notices after a call are no decision.
 - While the recorder needs an indicator, `calendar_chip_hide` does nothing and a
