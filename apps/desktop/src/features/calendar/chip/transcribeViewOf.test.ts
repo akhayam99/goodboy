@@ -3,6 +3,7 @@ import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
 import type { ModelStatus } from '../../transcribe/transcribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
+import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { transcribePhaseOf } from './transcribePhaseOf';
 import { transcribeViewOf } from './transcribeViewOf';
 
@@ -120,7 +121,7 @@ describe('transcribeViewOf', () => {
       pauseCause: 'me',
       keepGoingUntil: 7_000,
       note,
-      line: 'Nothing is heard while paused. The gap shows in the transcript.',
+      line: TRANSCRIBE_CHIP_COPY.pausedLine,
     });
     const left = viewOf({ snapshot: snapshotOf({ state: 'paused', pauseCause: 'left' }) });
     expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left', line: null });

@@ -86,9 +86,9 @@ describe('CallChip', () => {
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'return' } });
   });
 
-  it("says when Goodboy didn't answer a click, without the raw error", () => {
+  it("says when I didn't answer a click, without the raw error", () => {
     renderChip({ view: COUNTDOWN, hasFailed: true });
-    expect(screen.getByRole('alert').textContent).toBe("Goodboy didn't answer. Try again.");
+    expect(screen.getByRole('alert').textContent).toBe("I didn't answer. Try again.");
   });
 });
 

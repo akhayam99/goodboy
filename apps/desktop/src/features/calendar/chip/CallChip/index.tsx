@@ -156,7 +156,7 @@ export const CallChip = ({ view, now, hasFailed, onAct }: Props) => {
           tone="danger"
           placement="inline"
           role="alert"
-          title="Goodboy didn't answer. Try again."
+          title={TRANSCRIBE_CHIP_COPY.noAnswerLine}
         />
       ) : null}
     </div>

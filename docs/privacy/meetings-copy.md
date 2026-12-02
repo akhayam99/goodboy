@@ -27,8 +27,8 @@ string changes its file, this page and the lawyer read
   the strings of the meeting pages stay second person.
 - `Show` and `Hide`, never `See`. `Cancel`, never `Not now`, with one exception:
   `Not now` is the label that turns down the offer on the call chip, and only
-  there. The notice keeps `Cancel`. `Stop` stays quiet: it is a stop verb, never
-  filled.
+  there. The notice keeps `Cancel`. `Stop transcript` stays quiet: it is a stop
+  verb, never filled.
 - A bare `Remove` or `Delete` is not a label. The object comes with it.
 - Contractions in every string the reader sees. No em dash, no en dash.
 - A number comes from one function: `formatInteger` for words, `countNoun`
@@ -77,14 +77,52 @@ captures nothing.
 | Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel. Once it runs, press Stop on the call chip, then delete the transcript on the meeting page. |
 | Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                                                                                         |
 
-After the start, the call chip says `No audio is kept.` once the text is saved
-(`TRANSCRIBE_CHIP_COPY.savedLine`). The audio is never written to a file, so the
-copy never says it was deleted.
+After the start, the call chip says `I kept the text and no audio.` once the
+text is saved (`TRANSCRIBE_CHIP_COPY.savedLine`). The audio is never written to
+a file, so the copy never says it was deleted.
+
+## The call chip while it transcribes
+
+Chip strings, in `apps/desktop/src/features/calendar/chip/`: `TRANSCRIBE_CHIP_COPY`,
+`TRANSCRIBING_TITLES`, `LEAVE_CHIP_COPY`, `MIC_CHIP_COPY`, `OFFER_CHIP_COPY`
+and the backstop lines of `autoStopLineOf`. They speak as Goodboy in the first
+person with contractions, and `chipCopy.test.ts` checks that. A code file
+imports a string. A test imports it too for the voice checks and keeps a
+literal only for a row of the plan copy table, which is what that check is for.
+This table shows the words and is never a second source.
+
+| Part                         | String                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Buttons                      | Pause transcript, Resume transcript, Stop transcript, Retry                                                     |
+| Titles                       | Waiting for the call, Transcribing, Paused, Saving the transcript                                               |
+| Titles, one channel          | I hear your mic only. I hear the call only. I can't transcribe.                                                 |
+| In the call, sub             | I'm holding notices until 12:30                                                                                 |
+| Waiting                      | I haven't heard the call yet. A waiting room or a silent call is normal.                                        |
+| Paused                       | I hear nothing while paused. The transcript shows the gap.                                                      |
+| Mic only                     | I hear your mic but not the call. Allow System Audio Recording for Goodboy in System Settings.                  |
+| Call only                    | I hear the call but not you. Allow Microphone for Goodboy in System Settings, or plug in an input.              |
+| Writing                      | I've stopped listening. I'm still writing the text, and the dot stays until I save it.                          |
+| Failed                       | I couldn't start transcribing.                                                                                  |
+| No answer to a click         | I didn't answer. Try again.                                                                                     |
+| Link from an unknown app     | This link isn't from a call app I know.                                                                         |
+| Hidden                       | I'm hidden from screen sharing and recordings. I show the state and time, never the text.                       |
+| Saved                        | I kept the text and no audio. Open the meeting to name voices and prepare a report.                             |
+| Leave, rejoin, end, backstop | In `LEAVE_CHIP_COPY` and `autoStopLineOf`, for example `You left the call. I paused, and I'm stopping in 2:00.` |
+
+The chip words around the notice changed. The notice, the consent line and the
+Start transcribing step did not. The consent line still says `press Stop on the
+call chip`, and the button reads **Stop transcript**. `meetingsCopy.test.ts`
+checks that the button starts with the word the line names, and the lawyer is
+told the label changed ([lawyer-brief.md](./lawyer-brief.md)).
+
+The button is **Retry**, not Try again, because `retiredNames.ts` retires Try
+again for the shared retry name.
 
 ## Delete
 
-Delete is never on the call chip, never next to Pause, Resume or Stop, and
-never in a composer. The chip's **Stop** keeps the transcript. **Delete
+Delete is never on the call chip, never next to Pause transcript, Resume
+transcript or Stop transcript, and never in a composer. The chip's **Stop
+transcript** keeps the transcript. **Delete
 transcript** is on the meeting page only. It deletes at once and has no confirm.
 The page shows one Undo line instead, for 30 seconds. The line says what goes
 and what stays, and every sentence about what stays is kept in the line

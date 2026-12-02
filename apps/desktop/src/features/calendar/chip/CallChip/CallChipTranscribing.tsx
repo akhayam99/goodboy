@@ -22,7 +22,7 @@ type OpParams = {
   readonly op: RecorderOp;
 };
 
-const RETURN = actionButtonLookOf({ verb: 'Return to call', variant: 'primary' });
+const RETURN = actionButtonLookOf({ verb: 'Return to call', variant: 'secondary' });
 const RESUME = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.resumeLabel, variant: 'primary' });
 const RETRY = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.retryLabel, variant: 'primary' });
 const SETTINGS = actionButtonLookOf({
@@ -33,7 +33,11 @@ const KEEP_GOING = actionButtonLookOf({
   verb: LEAVE_CHIP_COPY.keepGoingLabel,
   variant: 'primary',
 });
-const PAUSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.pauseLabel, variant: 'ghost' });
+const KEEP_GOING_BESIDE = actionButtonLookOf({
+  verb: LEAVE_CHIP_COPY.keepGoingLabel,
+  variant: 'secondary',
+});
+const PAUSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.pauseLabel, variant: 'primary' });
 const PAUSE_ME = actionButtonLookOf({ verb: MIC_CHIP_COPY.pauseLabel, variant: 'ghost' });
 const RESUME_ME = actionButtonLookOf({ verb: MIC_CHIP_COPY.resumeLabel, variant: 'secondary' });
 const STOP = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.stopLabel, variant: 'ghost' });
@@ -56,6 +60,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
   const isRecording = isRunning || phase === 'mic-only' || phase === 'call-only';
   const canKeepGoing = isLeft || (isRecording && stopLine !== null);
   const canResumeMe = view.isMicPaused && (isRecording || phase === 'paused');
+  const keepGoing = isLeft ? KEEP_GOING : KEEP_GOING_BESIDE;
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -81,6 +86,26 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               {TRANSCRIBE_CHIP_COPY.pauseLabel}
             </Button>
           ) : null}
+          {phase === 'paused' && !isLeft ? (
+            <Button
+              variant={RESUME.variant}
+              intent={RESUME.intent}
+              size="sm"
+              onClick={() => recorder({ op: 'resume' })}
+            >
+              {TRANSCRIBE_CHIP_COPY.resumeLabel}
+            </Button>
+          ) : null}
+          {canKeepGoing ? (
+            <Button
+              variant={keepGoing.variant}
+              intent={keepGoing.intent}
+              size="sm"
+              onClick={() => onAct({ action: { kind: 'keep-going', meetingKey } })}
+            >
+              {LEAVE_CHIP_COPY.keepGoingLabel}
+            </Button>
+          ) : null}
           {isRunning && !view.isMicPaused ? (
             <Button
               variant={PAUSE_ME.variant}
@@ -101,26 +126,6 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               {MIC_CHIP_COPY.resumeLabel}
             </Button>
           ) : null}
-          {phase === 'failed' ? (
-            <Button
-              variant={CLOSE.variant}
-              intent={CLOSE.intent}
-              size="sm"
-              onClick={() => recorder({ op: 'stop' })}
-            >
-              {TRANSCRIBE_CHIP_COPY.closeLabel}
-            </Button>
-          ) : (
-            <Button
-              variant={STOP.variant}
-              intent={STOP.intent}
-              size="sm"
-              onClick={() => recorder({ op: 'stop' })}
-            >
-              {TRANSCRIBE_CHIP_COPY.stopLabel}
-            </Button>
-          )}
-          <span className="flex-1" />
           {isRunning && view.canReturn ? (
             <Button
               variant={RETURN.variant}
@@ -129,26 +134,6 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               onClick={() => onAct({ action: { kind: 'return' } })}
             >
               Return to call
-            </Button>
-          ) : null}
-          {canKeepGoing ? (
-            <Button
-              variant={KEEP_GOING.variant}
-              intent={KEEP_GOING.intent}
-              size="sm"
-              onClick={() => onAct({ action: { kind: 'keep-going', meetingKey } })}
-            >
-              {LEAVE_CHIP_COPY.keepGoingLabel}
-            </Button>
-          ) : null}
-          {phase === 'paused' && !isLeft ? (
-            <Button
-              variant={RESUME.variant}
-              intent={RESUME.intent}
-              size="sm"
-              onClick={() => recorder({ op: 'resume' })}
-            >
-              {TRANSCRIBE_CHIP_COPY.resumeLabel}
             </Button>
           ) : null}
           {phase === 'failed' ? (
@@ -171,6 +156,26 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               {TRANSCRIBE_CHIP_COPY.settingsLabel}
             </Button>
           ) : null}
+          <span className="flex-1" />
+          {phase === 'failed' ? (
+            <Button
+              variant={CLOSE.variant}
+              intent={CLOSE.intent}
+              size="sm"
+              onClick={() => recorder({ op: 'stop' })}
+            >
+              {TRANSCRIBE_CHIP_COPY.closeLabel}
+            </Button>
+          ) : (
+            <Button
+              variant={STOP.variant}
+              intent={STOP.intent}
+              size="sm"
+              onClick={() => recorder({ op: 'stop' })}
+            >
+              {TRANSCRIBE_CHIP_COPY.stopLabel}
+            </Button>
+          )}
         </div>
       )}
       <p className="text-meta text-faint-foreground">{TRANSCRIBE_CHIP_COPY.hiddenLine}</p>
