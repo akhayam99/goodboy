@@ -107,6 +107,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
         },
       },
     }));
+    const isCurrent = (): boolean => get().scribeWork[key]?.requestId === requestId;
     let agentId: AgentId;
     try {
       agentId = await get().spawnAgent(sessionId, {
@@ -119,10 +120,13 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
         focus: 'none',
       });
     } catch (error) {
+      if (!isCurrent()) {
+        return key;
+      }
       patchScribeWork({ set, key, patch: { status: 'failed', error: formatError(error) } });
       throw error;
     }
-    if (get().scribeWork[key]?.requestId !== requestId) {
+    if (!isCurrent()) {
       await stopAgentForDelete({ get, agentId }).catch(() => false);
       return key;
     }
@@ -137,6 +141,9 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
         handoff: { sender: { kind: 'scribe' }, instruction: kickoff, plan: null },
       })
       .catch((error: unknown) => {
+        if (!isCurrent()) {
+          return;
+        }
         patchScribeWork({ set, key, patch: { status: 'failed', error: formatError(error) } });
       });
     return key;

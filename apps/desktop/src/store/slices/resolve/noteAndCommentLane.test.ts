@@ -36,6 +36,7 @@ import {
 } from '../../../features/worktree/worktree';
 import { createResolveSlice } from './index';
 import { markFixNotApplied, readFixNotApplied } from './landing/fixNotApplied';
+import { loadResolveCandidatesInto } from './loadResolveCandidatesInto';
 import { laneChainOf, laneHolderOf, laneQueueOf, lanePathsOf } from './resolveLane';
 import { resolveInitialState } from './state';
 import { git, isAncestor, quarantineCandidate, splitCandidates } from './testing/gitWorktree';
@@ -961,6 +962,48 @@ describe('a comment fix that cannot land because the branch moved', () => {
     for (const { item } of rows) {
       expect(isAncestor(worktreePath, item.integratedSha ?? '', 'HEAD')).toBe(false);
     }
+  });
+
+  it('stops saying not committed yet once the applied changes are committed', async () => {
+    const live = makeHarness();
+    const ids = [NOTE_THREAD, 'thread-b'];
+    await startRun({ harness: live, attemptId: 'run-1', threadIds: ids });
+    const shas = [
+      commitFile({ name: 'a.txt', body: 'a\n' }),
+      commitFile({ name: 'b.txt', body: 'b\n' }),
+    ];
+    await seedNote({ sha: shas[0] ?? '' });
+    const itemB = await seedItem({
+      threadId: 'thread-b',
+      thread: { disposition: 'fix', commitShas: [shas[1] ?? ''] },
+    });
+    await live.actions.captureResolveCandidate({
+      sessionId: SESSION_ID,
+      attemptId: 'run-1',
+      threadIds: ids,
+    });
+    const [candidate] = await listResolveCandidates({ db, sessionId: SESSION_ID });
+    vi.mocked(integrateWorktreeCandidate).mockResolvedValueOnce({
+      sha: candidate?.candidateSha ?? '',
+      landing: 'workingTree',
+    });
+    await acceptItem({ live, itemId: itemB, reply: 'Reply for thread-b' });
+    await loadResolveCandidatesInto({ set: live.store.setState, sessionId: SESSION_ID });
+    expect(live.store.getState().sessionResolveCandidates[SESSION_ID]?.[0]?.isInWorkingTree).toBe(
+      true,
+    );
+
+    git(worktreePath, ['commit', '--allow-empty', '--no-verify', '-m', 'commit the fix']);
+    await loadResolveCandidatesInto({ set: live.store.setState, sessionId: SESSION_ID });
+
+    const [landed] = live.store.getState().sessionResolveCandidates[SESSION_ID] ?? [];
+    expect(landed?.candidate.state).toBe('integrated');
+    expect(landed?.isInWorkingTree).toBeUndefined();
+    git(worktreePath, ['reset', '--soft', 'HEAD~1']);
+    await loadResolveCandidatesInto({ set: live.store.setState, sessionId: SESSION_ID });
+    expect(
+      live.store.getState().sessionResolveCandidates[SESSION_ID]?.[0]?.isInWorkingTree,
+    ).toBeUndefined();
   });
 
   it('picks the fix onto a rewritten branch and names only a commit that is on it', async () => {

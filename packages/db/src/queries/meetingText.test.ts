@@ -1,14 +1,15 @@
 import { brandId, type Meeting, type MeetingId } from '@goodboy/types';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Database } from '../client';
 import { insertRow } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { deleteMeeting, ensureMeeting } from './meeting';
+import { deleteMeetingWithSnapshot, restoreMeetingSnapshot } from './meetingSnapshot';
 import {
-  deleteMeetingIfIdle,
   listMeetingIdsWithReport,
   listMeetingNoteCounts,
   listMeetingTextFacts,
+  purgeMeetingTranscripts,
   readMeetingTranscript,
 } from './meetingText';
 
@@ -188,12 +189,48 @@ describe('meeting text queries', () => {
     await seedTranscript({ db });
     await db.execute("UPDATE meeting_captures SET state = 'paused'");
 
-    expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(false);
+    expect(await purgeMeetingTranscripts({ db })).toBe(0);
     expect(await listMeetingTextFacts({ db })).toHaveLength(1);
 
     await db.execute("UPDATE meeting_captures SET state = 'stopped'");
 
-    expect(await deleteMeetingIfIdle({ db, meetingId: STANDUP.id })).toBe(true);
+    expect(await purgeMeetingTranscripts({ db })).toBe(1);
     expect(await listMeetingTextFacts({ db })).toEqual([]);
+  });
+
+  it('moves the purge mark in the same write, so an Undo taken before it is refused', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedTranscript({ db });
+    const outcome = await deleteMeetingWithSnapshot({ db, meetingId: STANDUP.id });
+    if (outcome.status !== 'deleted') {
+      throw new Error('the meeting was not deleted');
+    }
+
+    await purgeMeetingTranscripts({ db });
+
+    expect(await restoreMeetingSnapshot({ db, snapshot: outcome.snapshot })).toEqual({
+      status: 'purged',
+    });
+    expect(await listMeetingTextFacts({ db })).toEqual([]);
+  });
+
+  it('leaves the purge mark alone when the purge fails, so an Undo still works', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedTranscript({ db });
+    const outcome = await deleteMeetingWithSnapshot({ db, meetingId: STANDUP.id });
+    if (outcome.status !== 'deleted') {
+      throw new Error('the meeting was not deleted');
+    }
+    const transaction = vi
+      .spyOn(db, 'transaction')
+      .mockRejectedValueOnce(new Error('disk unavailable'));
+
+    await expect(purgeMeetingTranscripts({ db })).rejects.toThrow('disk unavailable');
+    transaction.mockRestore();
+
+    expect(await restoreMeetingSnapshot({ db, snapshot: outcome.snapshot })).toEqual({
+      status: 'restored',
+    });
+    expect(await listMeetingTextFacts({ db })).toHaveLength(1);
   });
 });
