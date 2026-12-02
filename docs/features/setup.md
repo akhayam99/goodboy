@@ -4,7 +4,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 
 ### Your agents
 
-Setup opens on your agents, step one of three from install to a first agent reading your code. The steps are **Agents**, **Workspace** and **First session**, and the first one opens with the welcome and the line that nothing is pushed until you say so.
+Setup opens on your agents, step one of three from install to a first agent reading your code. The steps are **Agents**, **Workspace** and **First session**, and the first one opens with the welcome and the line that Goodboy pushes nothing until you say so.
 
 #### Check your agents
 
