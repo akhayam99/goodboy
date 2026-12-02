@@ -371,16 +371,21 @@ The only window that is not a workspace window. What it says is in
   no shell. It reads its view from `calendar_chip_view` and `calendar-chip-view`,
   and every click goes through `calendar_chip_act`.
 - `calendar_chip_act` runs the recorder actions itself (`recorder` with `start`,
-  `pause`, `resume` or `stop`, and `stop-and-delete`, which stops and discards the
-  text in one Rust call), so a reloaded or closed main window never leaves a click
-  dead. It then sends the action to the main window as `calendar-chip-action`,
-  which handles the rest (`transcribe`, the model buttons, `open-meeting`,
-  `open-settings`, `close-saved`).
+  `pause`, `resume` or `stop`), so a reloaded or closed main window never leaves a
+  click dead. The chip has no delete action: `ChipAction` has no variant that
+  deletes text, and a `stop-and-delete` kind is refused. It then sends the action to the main window as `calendar-chip-action`,
+  which handles the rest (`transcribe`, `not-now`, the model buttons,
+  `open-meeting`, `open-settings`, `close-saved`).
 - The main window builds every view. A recording view comes from the recorder
   snapshot alone (`transcribeViewOf`), fed by `ChipRecorderFeed`, so a reload
   rebuilds it; `chipExpiryOf` never expires the model, notice, transcribing or
   saved views. The notice text comes from `meetings/copy` (`callNoticeOf`) and the
   chip never carries transcript text.
+- The offer is a view too. `useCallOffer` in the main window turns a `call-presence`
+  family into the `detected` input of `reduceCallChip`, which makes the `offered`
+  state, and `callChipViewOf` makes the `offered` view. The window opens through
+  `calendar_chip_show` like any view and never takes focus. `useCallOffer` demotes it to the quiet in-call view with the `lapsed` input
+  five minutes after it opened, and `chipExpiryOf` never hides it. Only the main window calls `call_presence_watch`.
 - `capabilities/call-chip.json` grants it only event listening.
 
 ## Auto in the shell

@@ -54,7 +54,7 @@ import { toMountEvents } from '../../../store/slices/project-mounts/materializat
 import { pendingAgentSignal } from '../pendingAgentSignal';
 import { useNextStepOutcomes } from '../useNextStepOutcomes';
 import { shouldDemote } from '../nextStepGates';
-import { scribeRequestStateOf } from '../scribeRequestStateOf';
+import { scribeRequestOf } from '../scribeRequestOf';
 import { SUGGESTION_KINDS, type NextMove, type SuggestionKind } from '../types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { askingAutoRootOf } from '../../auto/askingAutoRootOf';
@@ -464,7 +464,7 @@ export const useNextStepSignalsFrom = ({
                 status == null ? null : isWorkingTreeClean({ workingTree: status.workingTree }),
               pr: githubState?.pr ?? null,
               fetchedAt: githubState?.fetchedAt ?? null,
-              scribe: scribeRequestStateOf({ scribeWork, mountId: mount.mountId }),
+              ...scribeRequestOf({ scribeWork, mountId: mount.mountId }),
               failedChecks: checkSignals.failedChecks[mount.mountId] ?? NO_FAILED_CHECKS,
               checks: checkSignals.checks[mount.mountId] ?? NO_CHECK_OUTCOMES,
             };

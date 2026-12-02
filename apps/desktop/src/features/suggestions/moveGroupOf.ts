@@ -20,7 +20,6 @@ export const moveGroupOf = ({ suggestion }: Params): MoveGroup => {
     case 'rerun-check':
     case 'ask-agent':
     case 'resolve-threads':
-    case 'merge-pr':
     case 'workflow-next-step':
       return 'unblock';
     case 'rebase-project':
@@ -28,7 +27,6 @@ export const moveGroupOf = ({ suggestion }: Params): MoveGroup => {
     case 'plan-ready':
     case 'push-branch':
     case 'open-pr':
-    case 'mark-ready':
     case 'merge-series':
     case 'check-changes':
     case 'move-tracker-item':

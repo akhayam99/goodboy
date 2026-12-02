@@ -87,6 +87,16 @@ describe('callsOf', () => {
     expect(idsOf({ calls: callsOf({ events, roles: [], now: NOW }) })).toEqual(['live']);
   });
 
+  it('keeps a meeting that ended inside the grace and drops one past it', () => {
+    const events = [
+      eventOf({ id: 'just-over', startIn: -40 * MINUTE }),
+      eventOf({ id: 'long-over', startIn: -60 * MINUTE }),
+    ];
+    const ids = idsOf({ calls: callsOf({ events, roles: [], now: NOW, graceMs: 15 * MINUTE }) });
+
+    expect(ids).toEqual(['just-over']);
+  });
+
   it('never alerts for a hidden or busy only calendar', () => {
     const events = [
       eventOf({ id: 'hidden', calendarId: 'personal' }),

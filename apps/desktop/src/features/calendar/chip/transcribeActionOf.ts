@@ -12,7 +12,6 @@ export const transcribeActionOf = ({ action }: Params): TranscribeAction | null 
     action.kind === 'model-cancel' ||
     action.kind === 'close-saved' ||
     action.kind === 'recorder' ||
-    action.kind === 'stop-and-delete' ||
     action.kind === 'open-meeting' ||
     action.kind === 'open-settings'
   ) {

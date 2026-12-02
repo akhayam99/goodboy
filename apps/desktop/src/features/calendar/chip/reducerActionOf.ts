@@ -10,6 +10,7 @@ export const reducerActionOf = ({ action }: Params): ReducerAction | null => {
     action.kind === 'snooze' ||
     action.kind === 'hide' ||
     action.kind === 'return' ||
+    action.kind === 'not-now' ||
     action.kind === 'joined' ||
     action.kind === 'open'
   ) {

@@ -16,20 +16,28 @@ export const RowFixDiffLink = ({ sessionId, entry, commit }: Props) => {
   const navigate = useAppStore((s) => s.navigate);
   const fallbackMountPath = useAppStore((s) => s.diffMountPath[sessionId] ?? null);
   const mountPath = entry.row.attempt?.mountTarget?.worktreePath ?? fallbackMountPath;
+  const isInWorkingTree = entry.fix?.kind === 'fixed' && entry.fix.isInWorkingTree === true;
+  const isLanded = entry.fix?.kind === 'fixed' && !entry.fix.isReview;
   return (
     <Button
       size="sm"
       variant="ghost"
       data-row-fix-diff=""
-      aria-label={`${ROW_FIX_COPY.seeDiffOf} ${shortShaOf({ sha: commit })}`}
+      aria-label={
+        isInWorkingTree
+          ? ROW_FIX_COPY.seeChanges
+          : `${ROW_FIX_COPY.seeDiffOf} ${shortShaOf({ sha: commit })}`
+      }
       onClick={() =>
         navigate({
-          to: branchPlace({
-            sessionId,
-            mountPath,
-            tab: 'files',
-            focus: { kind: 'commit', sha: commit, path: null },
-          }),
+          to: isInWorkingTree
+            ? branchPlace({ sessionId, mountPath, tab: 'files' })
+            : branchPlace({
+                sessionId,
+                mountPath,
+                tab: isLanded ? 'commits' : 'files',
+                focus: { kind: 'commit', sha: commit, path: null },
+              }),
         })
       }
     >

@@ -53,3 +53,6 @@ coverage/
 /*_PLAN.md
 /*_PROMPT.md
 SCOUT_FANOUT_DESIGN.md
+
+# call probe output
+/.call-probe/

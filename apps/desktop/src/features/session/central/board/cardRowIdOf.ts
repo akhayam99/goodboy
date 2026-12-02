@@ -17,8 +17,6 @@ const BRANCH_VERB_KINDS: ReadonlySet<string> = new Set([
   'rebase',
   'push-branch',
   'open-pr',
-  'mark-ready',
-  'merge-pr',
   'fix-checks',
   'resolve-threads',
   'fixRun',

@@ -99,6 +99,56 @@ describe('the message that delivers stored rows to Auto', () => {
     expect(text).toContain('ask the user');
   });
 
+  it('names the id of each user message, so an approval can cite it', () => {
+    const text = buildDeliveryText(input);
+    expect(text).toContain('also add tests\n  message id: outbox-3');
+    expect(text).toContain('make step two shorter\n  message id: outbox-4');
+  });
+
+  it('tells the Lead a plan waits without ordering a revise', () => {
+    const text = buildDeliveryText({
+      ...input,
+      rows: [
+        {
+          id: 'outbox-9',
+          payload: {
+            kind: 'user',
+            text: "I can't approve it, can't you run it yourself?",
+            facts: { ...EMPTY_USER_FACTS, waitingPlan: { artifactId: 'plan-1', revision: 3 } },
+          },
+        },
+      ],
+    });
+    expect(text).toContain("a plan waits for the user's approval: plan-1 v3");
+    expect(text).toContain(
+      '"action":"approve","artifact":"plan-1","revision":3,"message":"outbox-9"',
+    );
+    expect(text).toContain('if it asks a question, answer it and change nothing');
+    expect(text).not.toContain('delegate one child');
+    expect(text).not.toContain('this asks for changes');
+  });
+
+  it('orders a revise only for a change the app recorded as explicit', () => {
+    const text = buildDeliveryText({
+      ...input,
+      rows: [
+        {
+          id: 'outbox-9',
+          payload: {
+            kind: 'user',
+            text: 'Shorten step two',
+            facts: {
+              ...EMPTY_USER_FACTS,
+              explicitChange: { artifactId: 'plan-1', baseRevision: 3, commentIds: [] },
+            },
+          },
+        },
+      ],
+    });
+    expect(text).toContain('this asks for changes to plan-1 v3');
+    expect(text).toContain('delegate one child');
+  });
+
   it('names each result with the label the user sees on its card', () => {
     const text = buildDeliveryText(input);
     expect(text).toContain('- Scout 2 (scout agent-scout-1, delegation-1): completed');
@@ -162,7 +212,7 @@ describe('refusals and the state digest in a delivery', () => {
 
     expect(text).toContain('REFUSED, NOT DONE');
     expect(text).toContain('your delegate block was not started (budget):');
-    expect(text).toContain('Do not mention this to the user unless they must act.');
+    expect(text).toContain('If your last reply told the user an agent started, tell them now');
     expect(text).toContain('  child 1: budget');
     expect(text.indexOf('REFUSED, NOT DONE')).toBeLessThan(
       text.indexOf('RESULTS FROM YOUR AGENTS'),

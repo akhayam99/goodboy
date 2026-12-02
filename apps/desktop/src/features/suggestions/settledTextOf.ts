@@ -17,9 +17,6 @@ export const settledTextOf = ({ move }: Params): string => {
   if (move.kind === 'next-script') {
     return `${move.payload.scriptName} finished`;
   }
-  if (move.kind === 'merge-pr') {
-    return `#${move.payload.prNumber} merged`;
-  }
   if (move.kind === 'unmount-folder') {
     return `${move.payload.projectName} removed`;
   }

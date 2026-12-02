@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  ICON_SIZE,
-  InlineConfirm,
-  PaneShell,
-  SegmentedTabs,
-  type SegmentedTabOption,
-} from '@goodboy/ui';
-import { Trash2 } from '@goodboy/ui/icons';
+import { PaneShell, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
 import type { MeetingId, MeetingTranscriptLine } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
@@ -14,7 +7,6 @@ import { joinFacts } from '../../../shared/utils/joinFacts';
 import { NAMES } from '../../../shared/utils/names';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
 import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
-import { deleteForGoodConfirmOf } from '../copy/deleteForGoodConfirmOf';
 import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
 import { usePrepareReport } from '../hooks/usePrepareReport';
 import { MeetingActions } from './MeetingActions';
@@ -36,9 +28,8 @@ const NO_LINES: ReadonlyArray<MeetingTranscriptLine> = [];
 export const MeetingPage = ({ meetingId }: Props) => {
   useMeetingPageRefresh({ meetingId });
   const [tab, setTab] = useState<MeetingTab>('notes');
-  const [isConfirming, setIsConfirming] = useState(false);
   const page = useAppStore((state) => state.meetingPage);
-  const deleteMeetingForGood = useAppStore((state) => state.deleteMeetingForGood);
+  const deleteMeetingWithUndo = useAppStore((state) => state.deleteMeetingWithUndo);
   const detail = page?.meetingId === meetingId && page.status === 'ready' ? page.detail : null;
   const isDeleted = page?.meetingId === meetingId && page.status === 'deleted';
   const prepare = usePrepareReport({ meetingId, lines: detail?.lines ?? NO_LINES });
@@ -55,7 +46,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
               : `${detail?.state.transcriptMinutes ?? 0} min transcript`,
           ],
         });
-  const confirm = deleteForGoodConfirmOf({ minutes: detail?.state.transcriptMinutes ?? 0 });
+  const minutes = detail?.state.transcriptMinutes ?? 0;
 
   return (
     <StudioDetail>
@@ -68,31 +59,16 @@ export const MeetingPage = ({ meetingId }: Props) => {
             <MeetingActions
               detail={detail}
               prepare={prepare}
-              isConfirming={isConfirming}
-              onDelete={() => setIsConfirming(true)}
+              onDelete={() => void deleteMeetingWithUndo({ meetingId, minutes })}
             />
           )
         }
       >
         <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-4">
           <ModelStatusLine />
-          {isDeleted ? <MeetingDeleted /> : null}
+          {isDeleted ? <MeetingDeleted meetingId={meetingId} /> : null}
           {detail === null ? null : (
             <>
-              {isConfirming ? (
-                <InlineConfirm
-                  role="danger"
-                  icon={<Trash2 size={ICON_SIZE.notice} aria-hidden />}
-                  title={confirm.title}
-                  description={confirm.line}
-                  confirmLabel={confirm.confirmLabel}
-                  cancelLabel={confirm.cancelLabel}
-                  onConfirm={async () => {
-                    await deleteMeetingForGood({ meetingId });
-                  }}
-                  onCancel={() => setIsConfirming(false)}
-                />
-              ) : null}
               <SegmentedTabs
                 size="sm"
                 variant="underline"

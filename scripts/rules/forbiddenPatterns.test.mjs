@@ -39,6 +39,7 @@ describe('classifyPath', () => {
     assert.equal(classifyPath({ path: 'apps/desktop/src/styles.css' }).kind, 'css');
     assert.equal(classifyPath({ path: 'scripts/a.mjs' }).kind, 'script');
     assert.equal(classifyPath({ path: 'apps/desktop/src-tauri/src/a.rs' }).kind, 'rust');
+    assert.equal(classifyPath({ path: 'apps/desktop/src-tauri/examples/a/main.rs' }).kind, 'rust');
     assert.equal(classifyPath({ path: '.github/workflows/ci.yml' }).kind, 'config');
     assert.equal(classifyPath({ path: 'lefthook.yml' }).scope, 'core');
   });

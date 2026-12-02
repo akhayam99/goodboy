@@ -4,6 +4,8 @@ import {
   listResolveCheckRuns,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { readFixNotApplied } from './landing/fixNotApplied';
+import { isWorkingTreeLanding } from './landing/workingTreeLanding';
 import type { ResolveCandidateWithItems } from './state';
 import type { CurrentParams, SessionParams, SetFn } from './types';
 
@@ -17,10 +19,22 @@ export const loadResolveCandidatesInto = async ({
   const db = tauriDatabase;
   const candidates = await listResolveCandidates({ db, sessionId });
   const withItems: ReadonlyArray<ResolveCandidateWithItems> = await Promise.all(
-    candidates.map(async (candidate) => ({
-      candidate,
-      items: await listResolveCandidateItems({ db, candidateId: candidate.id }),
-    })),
+    candidates.map(async (candidate) => {
+      const notApplied =
+        candidate.state === 'ready' ? await readFixNotApplied({ candidateId: candidate.id }) : null;
+      const isInWorkingTree =
+        candidate.state === 'integrated' &&
+        (await isWorkingTreeLanding({
+          candidateId: candidate.id,
+          worktreePath: candidate.worktreePath,
+        }));
+      return {
+        candidate,
+        items: await listResolveCandidateItems({ db, candidateId: candidate.id }),
+        ...(notApplied !== null && { isNotApplied: true, notAppliedWhy: notApplied.why }),
+        ...(isInWorkingTree && { isInWorkingTree }),
+      };
+    }),
   );
   const checkRuns = await listResolveCheckRuns({ db, sessionId });
   if (!isCurrent()) {

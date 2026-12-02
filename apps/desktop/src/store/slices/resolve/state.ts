@@ -19,6 +19,9 @@ import type { ThreadGitFacts } from './threadGitState';
 export type ResolveCandidateWithItems = Readonly<{
   candidate: ResolveCandidate;
   items: ReadonlyArray<ResolveCandidateItem>;
+  isNotApplied?: boolean;
+  notAppliedWhy?: 'moved' | 'changed';
+  isInWorkingTree?: boolean;
 }>;
 
 export type ThreadRecheck = Readonly<{

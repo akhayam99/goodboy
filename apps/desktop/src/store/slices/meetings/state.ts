@@ -1,3 +1,4 @@
+import type { MeetingSnapshot } from '@goodboy/db/meetings';
 import type {
   MeetingId,
   MeetingReport,
@@ -30,11 +31,20 @@ export type MeetingPageState =
       readonly detail: MeetingPageDetail;
     };
 
+export type MeetingUndo = Readonly<{
+  meetingId: MeetingId;
+  snapshot: MeetingSnapshot;
+  minutes: number;
+}>;
+
+export type MeetingUndos = Readonly<Partial<Record<MeetingId, MeetingUndo>>>;
+
 export type MeetingsState = {
   readonly meetingsView: MeetingsView;
   readonly meetingsList: ReadonlyArray<MeetingState> | null;
   readonly meetingsFacts: ReadonlyArray<MeetingTextFact>;
   readonly meetingPage: MeetingPageState | null;
+  readonly meetingUndos: MeetingUndos;
 };
 
 export const meetingsInitialState: MeetingsState = {
@@ -42,4 +52,5 @@ export const meetingsInitialState: MeetingsState = {
   meetingsList: null,
   meetingsFacts: [],
   meetingPage: null,
+  meetingUndos: {},
 };

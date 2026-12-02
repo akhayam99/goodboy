@@ -259,22 +259,91 @@ describe('the Meetings page', () => {
     expect(await screen.findByText(/ship notify-relay on Friday/)).toBeTruthy();
   });
 
-  it('asks before it deletes, says what stays, then shows the page as deleted', async () => {
+  it('deletes at once with no confirm, names what stays in the Undo bar, and Undo brings it back', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
-    screen.getByText(/Todos and sessions made from action items keep their one line/);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(await readMeeting({ db: storySqlite(), meetingId: sync })).not.toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Delete transcript' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete for good' }));
 
     expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete for good' })).toBeNull();
+    screen.getByText(/Deleted 40 minutes of text, the speaker names and the report\./);
+    screen.getByText(/Todos and sessions made from action items keep their one line/);
+    screen.getByText(/The two newest database backups made before an update may hold the text/);
     expect(await readMeeting({ db: storySqlite(), meetingId: sync })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(await screen.findByRole('tab', { name: 'Transcript' })).toBeTruthy();
+    expect(screen.queryByText('This meeting was deleted.')).toBeNull();
+    expect(await readMeeting({ db: storySqlite(), meetingId: sync })).not.toBeNull();
+    screen.getByRole('button', { name: 'Delete transcript' });
+  });
+
+  it('says how long Undo works, then drops it and says the delete is final with what stays', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+
+    await screen.findByText(/Undo works for 30 seconds\./);
+    act(() => {
+      useAppStore.setState({ meetingUndos: {} });
+    });
+
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    screen.getByText(/this delete is final\./);
+    screen.getByText(/The two newest database backups made before an update may hold the text/);
+    screen.getByText(/Todos and sessions made from action items keep their one line/);
+  });
+
+  it('starts the Undo line with the report when a meeting held only a report', async () => {
+    const sync = await openedId({ event: SYNC });
+    await storySqlite().execute(
+      `INSERT INTO meeting_reports (id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json, created_at, updated_at)
+       VALUES (?, ?, 'claude', 'sonnet', 10, 'Ship notify-relay on Friday', '[]', '[]', 1, 1)`,
+      [`rep-${sync}`, sync],
+    );
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+
+    await screen.findByText(/Deleted the report and the speaker names\./);
+    expect(screen.queryByText(/Deleted 0 minutes/)).toBeNull();
+  });
+
+  it('offers no Delete on a meeting that is being transcribed and says where to Stop', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 0 });
+    await storySqlite().execute(
+      "UPDATE meeting_captures SET state = 'recording' WHERE meeting_id = ?",
+      [sync],
+    );
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+
+    await screen.findByText('Press Stop on the call chip first.');
+    expect(screen.queryByRole('button', { name: 'Delete transcript' })).toBeNull();
+  });
+
+  it('shows no Undo for a meeting that another window deleted', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
+    await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [sync]);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
   it('shows This meeting was deleted when another window deleted it and the window gets focus', async () => {
@@ -368,7 +437,12 @@ describe('the marks on the week grid', () => {
       now: NOW,
     });
     await useAppStore.getState().loadMeetings();
-    const events = [SYNC, REVIEW];
+    const quiet = eventOf({
+      uid: 'quiet@northwind',
+      title: 'payments-api review',
+      startedDaysAgo: 2,
+    });
+    const events = [SYNC, quiet];
     const model = calendarViewOf({
       events,
       roles: [],
@@ -394,9 +468,9 @@ describe('the marks on the week grid', () => {
         container.querySelector(`[data-week-block="${SYNC.id}"] [data-meeting-mark="notes"]`),
       ).not.toBeNull(),
     );
-    expect(container.querySelector(`[data-week-block="${REVIEW.id}"]`)).not.toBeNull();
+    expect(container.querySelector(`[data-week-block="${quiet.id}"]`)).not.toBeNull();
     expect(
-      container.querySelector(`[data-week-block="${REVIEW.id}"] [data-meeting-marks]`),
+      container.querySelector(`[data-week-block="${quiet.id}"] [data-meeting-marks]`),
     ).toBeNull();
   });
 });

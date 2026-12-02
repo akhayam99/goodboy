@@ -136,3 +136,12 @@ export const deleteMeeting = async ({ db, meetingId }: ReadParams): Promise<bool
   const result = await db.execute('DELETE FROM meetings WHERE id = ?', [meetingId]);
   return result.rowsAffected > 0;
 };
+
+export const deleteMeetingIfNoCapture = async ({ db, meetingId }: ReadParams): Promise<boolean> => {
+  const result = await db.execute(
+    `DELETE FROM meetings WHERE id = ?
+       AND NOT EXISTS (SELECT 1 FROM meeting_captures c WHERE c.meeting_id = meetings.id)`,
+    [meetingId],
+  );
+  return result.rowsAffected > 0;
+};

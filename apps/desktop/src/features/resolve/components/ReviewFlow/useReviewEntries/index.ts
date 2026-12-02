@@ -123,6 +123,11 @@ export const useReviewEntries = ({
   const commentRuns = useCommentRuns({ sessionId });
   const all = useMemo(() => {
     const failedChecks = checksFailedItemIds({ candidates, checkRuns });
+    const inWorkingTreeItemIds = new Set(
+      candidates
+        .filter((item) => item.isInWorkingTree === true)
+        .flatMap((item) => item.items.map((member) => member.queueItemId)),
+    );
     const ordered = groupConversationsByFile({ rows }).flatMap((group) => group.rows);
     return ordered.map((row): ReviewEntry => {
       const isChanged = changes[row.thread.threadId]?.changed != null;
@@ -178,7 +183,12 @@ export const useReviewEntries = ({
         lane,
         isFixable: lane === 'fix',
         isAcceptable: isBulkAcceptable({ state, remote }),
-        fix: rowFixOf({ state, row, projection }),
+        fix: rowFixOf({
+          state,
+          row,
+          projection,
+          isInWorkingTreeRun: inWorkingTreeItemIds.has(row.item.id),
+        }),
         run,
       };
     });

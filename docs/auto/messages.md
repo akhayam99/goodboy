@@ -16,8 +16,10 @@ A message to the root of an Auto tree is never a plain turn.
 2. Once taken, the user's words go to the transcript as an `operator_text`
    event carrying the outbox row id, drawn once Auto read it
    ([One queue](#one-queue)).
-3. Auto reads the row with the next delivery. Approving a plan takes the same
-   path ("Approved plan v1.").
+3. Auto reads the row with the next delivery, which prints the row id as `message
+id`. Approving a plan takes the same path ("Approved plan v1."). While a plan
+   waits, a bare message adds a neutral line about that plan, never an order to
+   revise ([workflows-and-plans.md](workflows-and-plans.md#a-message-while-a-plan-waits)).
 
 A turn that is neither an operator message nor a child's is left to the plain
 turn.

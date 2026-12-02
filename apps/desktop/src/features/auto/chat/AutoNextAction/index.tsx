@@ -11,12 +11,20 @@ type Props = {
   readonly rootAgentId: AgentId;
   readonly action: NextAction;
   readonly untold: string | null;
+  readonly isSecondary: boolean;
   readonly onUntold: (content: string | null) => void;
 };
 
 const TONE = AUTO_STATE_TONE.waitingOnYou;
 
-export const AutoNextAction = ({ sessionId, rootAgentId, action, untold, onUntold }: Props) => {
+export const AutoNextAction = ({
+  sessionId,
+  rootAgentId,
+  action,
+  untold,
+  isSecondary,
+  onUntold,
+}: Props) => {
   const model = useNextAction({ sessionId, rootAgentId, action, untold, onUntold });
   const cardRef = useRef<HTMLElement>(null);
   const hintRef = useRef<HTMLInputElement>(null);
@@ -119,7 +127,7 @@ export const AutoNextAction = ({ sessionId, rootAgentId, action, untold, onUntol
             }
           >
             <Button
-              variant="primary"
+              variant={isSecondary ? 'secondary' : 'primary'}
               size="sm"
               isBusy={model.isBusy}
               busyLabel={isRetry ? 'Retrying' : 'Sending'}

@@ -12,6 +12,44 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.48.1
+
+Goodboy offers to transcribe a call it hears, the Lead approves a plan when you tell it to, and Next pushes before it opens a pull request.
+
+### New
+
+#### Transcribe a call Goodboy hears
+<!-- gb area=app pr=2561,2565 -->
+
+When a call starts in a call app or browser Goodboy knows, the call chip says it hears a call and offers Transcribe this call, with or without a calendar event. Nothing is captured until you press Start transcribing, and Not now sets the offer aside.
+
+#### Approve a plan from the chat
+<!-- gb area=agents pr=2563 -->
+
+Tell the Lead to go ahead and it approves the plan, with a line in the chat. A question about the plan no longer sends it back to revising, and Approve stays on the plan while an update runs.
+
+### Improved
+
+#### Every branch in the changes dock
+<!-- gb area=agents pr=2562 -->
+
+The dock above the composer lists each branch the Lead works on with its changed files, commits or conflicts, and a row opens that branch's changes. It has no button, and past three branches the rest fold under +N more.
+
+#### Next pushes, then opens a pull request
+<!-- gb area=sessions pr=2564 -->
+
+The Next card offers Push, then Open pull request once the branch is pushed. The pull request opens ready for review, and a failed step shows why with Retry. You merge on the pull request page, when you choose.
+
+#### Stop keeps the call text
+<!-- gb area=app pr=2557 -->
+
+The call chip offers Pause, Resume and Stop, and Stop keeps the text. To delete it, open the meeting and press Delete transcript, with Undo for 30 seconds.
+
+### Fixed
+
+- Call audio playing from your speakers no longer shows up as You in the transcript. <!-- gb area=app pr=2555 -->
+- A fixed review comment names a commit only once it is on the branch, and a fix left in your working tree says it is not committed yet. <!-- gb area=review pr=2559 -->
+
 ## Goodboy v0.48.0
 
 A calmer map with the rail in three groups and one Now pill, and a Lead that reads the code, sizes the work and wakes once a step.

@@ -210,13 +210,13 @@ describe('the plan drawer of an Auto plan', () => {
     await waitFor(() => expect(useAppStore.getState().drawer).toBeNull());
   });
 
-  it('turns the approve label off while the planner revises, with the reason', () => {
+  it('keeps approve open on the latest ready version while the planner revises', () => {
     seedAutoPlan({ approvalState: 'revising', openRevise: 'delegation-revise' });
 
     renderDrawer();
 
     const approve = screen.getByRole('button', { name: /Approve and start Build/ });
-    expect(approve).toHaveProperty('disabled', true);
+    expect(approve).toHaveProperty('disabled', false);
   });
 
   it('shows Approved and no actions once the shown version is approved', () => {

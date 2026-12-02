@@ -85,7 +85,7 @@ const show = async () => {
   });
 };
 
-const MARK_READY = 'suggestion:mark-ready:mock-central-mount-payments-api';
+const PUSH_BRANCH = 'suggestion:push-branch:mock-central-mount-payments-api';
 
 const QUESTION = 'question:mock-central-question-cap';
 
@@ -115,7 +115,7 @@ describe('the keys of the move in front', () => {
   it('runs the primary verb of the move in front on Enter', async () => {
     seedCentralColumn({ kind: 'finished' });
     await show();
-    const move = moveOf(MARK_READY);
+    const move = moveOf(PUSH_BRANCH);
     expect(move?.hasAttribute('data-move-primary')).toBe(true);
     const verbClick = vi.fn();
     move?.querySelector('[data-move-verb]')?.addEventListener('click', verbClick);
@@ -129,7 +129,7 @@ describe('the keys of the move in front', () => {
   it('runs the marked verb on Enter, never a control before it, and declines a disabled one', async () => {
     seedCentralColumn({ kind: 'finished' });
     await show();
-    const move = moveOf(MARK_READY);
+    const move = moveOf(PUSH_BRANCH);
     const chipClick = vi.fn();
     const chip = document.createElement('button');
     chip.addEventListener('click', chipClick);
@@ -156,7 +156,7 @@ describe('the keys of the move in front', () => {
   it('prints the Enter key on the button of the move in front', async () => {
     seedCentralColumn({ kind: 'finished' });
     await show();
-    const verb = screen.getByRole('button', { name: 'Mark ready' });
+    const verb = screen.getByRole('button', { name: 'Push' });
 
     fireEvent.mouseEnter(verb);
 
@@ -167,15 +167,15 @@ describe('the keys of the move in front', () => {
   it('puts a move out of the way on S and brings it back with Undo', async () => {
     seedCentralColumn({ kind: 'finished' });
     await show();
-    expect(moveOf(MARK_READY)).not.toBeNull();
+    expect(moveOf(PUSH_BRANCH)).not.toBeNull();
 
     await press({ id: 'move.notNow' });
 
-    await waitFor(() => expect(moveOf(MARK_READY)).toBeNull());
+    await waitFor(() => expect(moveOf(PUSH_BRANCH)).toBeNull());
     await act(async () => {
       await useAppStore.getState().undoLastOperation({});
     });
-    await waitFor(() => expect(moveOf(MARK_READY)).not.toBeNull());
+    await waitFor(() => expect(moveOf(PUSH_BRANCH)).not.toBeNull());
   });
 
   it('walks the moves with J and K, then S acts on the move with the focus', async () => {
@@ -218,7 +218,7 @@ describe('the keys of the move in front', () => {
       expect(open.defaultPrevented).toBe(false);
     }
 
-    expect(moveOf(MARK_READY)).not.toBeNull();
+    expect(moveOf(PUSH_BRANCH)).not.toBeNull();
     expect(lensNow()).toBeNull();
     field.remove();
     terminal.remove();
@@ -234,6 +234,6 @@ describe('the keys of the move in front', () => {
     const event = await press({ id: 'move.notNow' });
 
     expect(event.defaultPrevented).toBe(false);
-    expect(moveOf(MARK_READY)).not.toBeNull();
+    expect(moveOf(PUSH_BRANCH)).not.toBeNull();
   });
 });

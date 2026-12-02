@@ -4,8 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import {
   approveAutoArtifact,
   getAutoArtifact,
+  getAutoDelegation,
   getAutoTree,
   insertArtifact,
+  insertAutoDelegationStatement,
   insertWorkspace,
   registerAutoArtifact,
   writeArtifactRevision,
@@ -14,7 +16,10 @@ import {
   brandId,
   type Agent,
   type ArtifactId,
+  type AutoAttemptId,
+  type AutoBatchId,
   type AutoDelegationId,
+  type AutoRequestId,
   type AutoTreeId,
   type SessionId,
 } from '@goodboy/types';
@@ -218,6 +223,69 @@ describe('approving an Auto plan, on the real store and database', () => {
       event: AUTO_BRIDGE_EVENT.artifactsChanged,
       payload: { sessionId: world.sessionId },
     });
+  });
+
+  it('approves the shown version while a revise waits, and ends that revise', async () => {
+    const world = await boot();
+    const db = storySqlite();
+    vi.spyOn(tauriAutoBridgeBus, 'emit').mockResolvedValue(undefined);
+    await db.transaction({
+      statements: [
+        insertAutoDelegationStatement({
+          delegation: {
+            id: brandId<AutoDelegationId>({ value: 'delegation-revise' }),
+            treeId: world.treeId,
+            generation: 1,
+            requestId: brandId<AutoRequestId>({ value: 'request-revise' }),
+            requestHash: 'hash-revise',
+            batchId: brandId<AutoBatchId>({ value: 'batch-revise' }),
+            slot: 0,
+            childAgentId: world.rootAgent.id,
+            firstAttemptId: brandId<AutoAttemptId>({ value: 'attempt-revise' }),
+            role: 'planner',
+            request: { task: 'republish identical' },
+            target: {},
+            routing: {},
+            state: 'awaiting_confirm',
+            retryOf: null,
+            reviseOf: PLAN_ID,
+            baseRevision: 1,
+            isAdopted: false,
+            deadlineAt: Date.now() + 1_800_000,
+            nowMs: Date.now(),
+          },
+        }),
+      ],
+    });
+    await db.execute(
+      "UPDATE auto_artifacts SET approval_state = 'revising', open_revise_delegation_id = 'delegation-revise' WHERE artifact_id = ?",
+      [PLAN_ID],
+    );
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+    render(
+      <AutoDockFromStore
+        sessionId={world.sessionId}
+        rootAgent={world.rootAgent}
+        onOpenArtifact={vi.fn()}
+      />,
+    );
+    const approve = await screen.findByRole('button', APPROVE);
+    expect(approve.hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(approve);
+
+    await waitFor(() => expect(world.told).toEqual(['Approved plan v1.']));
+    expect(await getAutoArtifact({ db, artifactId: PLAN_ID })).toMatchObject({
+      approvalState: 'approved',
+      approvedRevision: 1,
+      openReviseDelegationId: null,
+    });
+    expect(
+      await getAutoDelegation({
+        db,
+        delegationId: brandId<AutoDelegationId>({ value: 'delegation-revise' }),
+      }),
+    ).toMatchObject({ state: 'settled', outcome: 'stopped' });
   });
 
   it('tells Auto which plan the dock approved, once, however often it is pressed', async () => {

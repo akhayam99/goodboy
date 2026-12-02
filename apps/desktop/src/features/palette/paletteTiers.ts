@@ -22,12 +22,7 @@ type RunVerbParams = {
 
 const SESSION_VERB_LIMIT = 8;
 
-const SHIP_KINDS: ReadonlySet<SuggestionKind> = new Set<SuggestionKind>([
-  'push-branch',
-  'open-pr',
-  'mark-ready',
-  'merge-pr',
-]);
+const SHIP_KINDS: ReadonlySet<SuggestionKind> = new Set<SuggestionKind>(['push-branch', 'open-pr']);
 
 const RECIPES: Readonly<Record<PaletteTier, ReadonlyArray<string>>> = {
   live: [

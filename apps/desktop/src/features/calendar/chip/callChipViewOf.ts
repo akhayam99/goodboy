@@ -42,7 +42,15 @@ export const callChipViewOf = ({
     return null;
   }
   const { call } = state;
-  const host = linkHostOf({ link: call.link }) ?? call.link;
+  const host = call.link === null ? '' : (linkHostOf({ link: call.link }) ?? call.link);
+  if (state.kind === 'offered') {
+    return {
+      kind: 'offered',
+      app: state.app,
+      startedAt: call.start,
+      matchedTitle: call.link === null ? null : call.title,
+    };
+  }
   if (state.kind === 'soon') {
     return { kind: 'soon', title: call.title, start: call.start, host, rows: waiting };
   }
@@ -66,10 +74,11 @@ export const callChipViewOf = ({
     return {
       kind: 'in-call',
       title: call.title,
-      end: call.end,
+      end: call.link === null ? null : call.end,
       joinedAt: state.joinedAt,
       heldCount,
       canTranscribe,
+      canReturn: call.link !== null,
     };
   }
   if (state.kind !== 'after') {

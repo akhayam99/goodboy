@@ -36,8 +36,5 @@ export const deferredReasonsOf = ({
   if (hasDismissed({ dismissed, kind: 'fix-checks', number: pr.number })) {
     deferred.add('ci-failed');
   }
-  if (hasDismissed({ dismissed, kind: 'merge-pr', number: pr.number })) {
-    deferred.add('pr-approved');
-  }
   return deferred.size === 0 ? NO_DEFERRALS : deferred;
 };

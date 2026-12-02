@@ -26,7 +26,13 @@ type Params = {
   readonly expectedRevision: number;
   readonly send: (params: SendParams) => Promise<void>;
   readonly onWritten: () => Promise<void>;
+  readonly stopRevise?: (params: StopReviseParams) => Promise<void>;
 };
+
+type StopReviseParams = Readonly<{
+  sessionId: SessionId;
+  agentId: AgentId;
+}>;
 
 type RefusalParams = {
   readonly code: AutoRefusalCode;
@@ -57,6 +63,7 @@ export const approveAutoPlan = async ({
   expectedRevision,
   send,
   onWritten,
+  stopRevise,
 }: Params): Promise<AutoPlanApproval> => {
   const outcome = await approveArtifact({ db, artifactId, expectedRevision });
   if (outcome.kind === 'refused') {
@@ -72,6 +79,11 @@ export const approveAutoPlan = async ({
   }
   if (outcome.kind === 'already_approved') {
     return { kind: 'already_approved', revision: outcome.revision };
+  }
+  if (outcome.stoppedRevise?.isRunning === true && stopRevise !== undefined) {
+    await stopRevise({ sessionId, agentId: outcome.stoppedRevise.childAgentId }).catch(
+      (error: unknown) => console.error('[auto] stopping the revise failed', error),
+    );
   }
   await onWritten();
   try {

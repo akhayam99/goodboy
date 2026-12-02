@@ -16,6 +16,7 @@ const liveOf = (
   phase: TranscribePhase,
   line: string | null = null,
   autoStopAt: number | null = null,
+  canReturn = true,
 ): ChipView => ({
   kind: 'transcribing',
   title: 'Harborline weekly sync',
@@ -24,6 +25,7 @@ const liveOf = (
   elapsedMs: 724_000,
   runningSince: phase === 'live' || phase === 'waiting' ? NOW : null,
   autoStopAt,
+  canReturn,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : null,
 });
@@ -43,6 +45,7 @@ describe('the call chip while transcribing', () => {
       joinedAt: NOW,
       heldCount: 0,
       canTranscribe: true,
+      canReturn: true,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Transcribe this call' }));
     expect(onAct).toHaveBeenCalledWith({ action: { kind: 'transcribe' } });
@@ -54,8 +57,45 @@ describe('the call chip while transcribing', () => {
       joinedAt: NOW,
       heldCount: 0,
       canTranscribe: false,
+      canReturn: true,
     });
     expect(screen.queryByRole('button', { name: 'Transcribe this call' })).toBeNull();
+  });
+
+  it('offers a heard call with Transcribe this call and Not now, and no modal', () => {
+    const onAct = renderChip({
+      kind: 'offered',
+      app: 'Slack',
+      startedAt: NOW,
+      matchedTitle: null,
+    });
+    screen.getByText('I hear a call in Slack');
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'not-now' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Transcribe this call' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'transcribe' } });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    screen.getByRole('button', { name: 'Hide' });
+  });
+
+  it('shows no Return to call without a call link, in the quiet view and while transcribing', () => {
+    renderChip({
+      kind: 'in-call',
+      title: 'Slack huddle, 14:05',
+      end: null,
+      joinedAt: NOW,
+      heldCount: 0,
+      canTranscribe: true,
+      canReturn: false,
+    });
+    expect(screen.queryByRole('button', { name: 'Return to call' })).toBeNull();
+    screen.getByRole('button', { name: 'Transcribe this call' });
+    cleanup();
+    renderChip(liveOf('live', null, null, false));
+    expect(screen.queryByRole('button', { name: 'Return to call' })).toBeNull();
+    cleanup();
+    renderChip(liveOf('live'));
+    screen.getByRole('button', { name: 'Return to call' });
   });
 
   it('shows the notice from the copy deck, copies it, and starts or cancels in one click', async () => {
@@ -140,17 +180,38 @@ describe('the call chip while transcribing', () => {
     });
   });
 
-  it('confirms before Stop and delete, and Cancel deletes nothing', () => {
+  it('never shows a delete next to Pause, Resume or Stop, in any phase', () => {
+    const phases: ReadonlyArray<TranscribePhase> = [
+      'waiting',
+      'live',
+      'paused',
+      'mic-only',
+      'call-only',
+      'writing',
+      'failed',
+    ];
+    for (const phase of phases) {
+      renderChip(liveOf(phase));
+      expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
+      cleanup();
+    }
+    renderChip({
+      kind: 'saved',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      minutes: 41,
+    });
+    expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
+  });
+
+  it('stops with Stop, which keeps the transcript and asks for no confirm', () => {
     const onAct = renderChip(liveOf('live'));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
-    screen.getByText('Stop and delete this transcript?');
-    screen.getByText(/Deletes the 12 minutes of text captured so far/);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onAct).not.toHaveBeenCalled();
-    screen.getByRole('button', { name: 'Pause' });
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and delete' }));
-    expect(onAct).toHaveBeenCalledWith({ action: { kind: 'stop-and-delete', meetingKey: KEY } });
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(onAct).toHaveBeenCalledTimes(1);
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'stop', meetingKey: KEY },
+    });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('opens System Settings from Mic only on the pane the recorder named', () => {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentId, MountId, SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type MountId, type SessionId } from '@goodboy/types';
 
 vi.mock('../../../features/session/taskModelAgentSpawnConfig', () => ({
   taskModelAgentSpawnConfig: () => ({
@@ -235,6 +235,154 @@ describe('scribe slice', () => {
     });
     expect(built.read().scribeWork[PR_KEY]).toBeUndefined();
     expect(built.read().createPrForSession).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing and links no agent when the person stops while the agent is still starting', async () => {
+    const built = harness({ prBody: '', hasPr: false });
+    let release: (agentId: AgentId) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent).mockImplementationOnce(
+      () =>
+        new Promise<AgentId>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const requesting = built.slice.requestScribe({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      task: { kind: 'pr', closedPrNumber: null, references: [], isDraft: false, base: null },
+    });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    expect(built.read().scribeWork[PR_KEY]).toBeUndefined();
+    release(AGENT_ID);
+    await requesting;
+
+    expect(built.read().sendTurn).not.toHaveBeenCalled();
+    expect(built.read().scribeAgents[AGENT_ID]).toBeUndefined();
+    expect(built.read().scribeWork[PR_KEY]).toBeUndefined();
+  });
+
+  it('leaves one Scribe agent when the person stops, then asks again, before the first agent starts', async () => {
+    const SECOND_AGENT_ID = brandId<AgentId>({ value: 'agent-scribe-2' });
+    const built = harness({ prBody: '', hasPr: false });
+    let release: (agentId: AgentId) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent)
+      .mockImplementationOnce(
+        () =>
+          new Promise<AgentId>((resolve) => {
+            release = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(SECOND_AGENT_ID);
+    const task = {
+      kind: 'pr',
+      closedPrNumber: null,
+      references: [],
+      isDraft: false,
+      base: null,
+    } as const;
+    const first = built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+    release(AGENT_ID);
+    await first;
+
+    expect(built.read().sendTurn).toHaveBeenCalledTimes(1);
+    expect(built.read().sendTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: SECOND_AGENT_ID }),
+    );
+    expect(built.read().scribeAgents[AGENT_ID]).toBeUndefined();
+    expect(built.read().scribeAgents[SECOND_AGENT_ID]).toBe(PR_KEY);
+    expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'writing',
+      agentId: SECOND_AGENT_ID,
+    });
+  });
+
+  it('keeps a newer request writing when a stopped one fails to start its agent', async () => {
+    const SECOND_AGENT_ID = brandId<AgentId>({ value: 'agent-scribe-2' });
+    const built = harness({ prBody: '', hasPr: false });
+    let reject: (error: Error) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent)
+      .mockImplementationOnce(
+        () =>
+          new Promise<AgentId>((_resolve, fail) => {
+            reject = fail;
+          }),
+      )
+      .mockResolvedValueOnce(SECOND_AGENT_ID);
+    const task = {
+      kind: 'pr',
+      closedPrNumber: null,
+      references: [],
+      isDraft: false,
+      base: null,
+    } as const;
+    const first = built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+    reject(new Error('The provider refused.'));
+
+    await expect(first).resolves.toBe(PR_KEY);
+    expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'writing',
+      error: null,
+      agentId: SECOND_AGENT_ID,
+    });
+  });
+
+  it('keeps a newer request writing when a stopped one fails to send its first turn', async () => {
+    const SECOND_AGENT_ID = brandId<AgentId>({ value: 'agent-scribe-2' });
+    const built = harness({ prBody: '', hasPr: false });
+    let reject: (error: Error) => void = () => undefined;
+    vi.mocked(built.read().spawnAgent)
+      .mockResolvedValueOnce(AGENT_ID)
+      .mockResolvedValueOnce(SECOND_AGENT_ID);
+    vi.mocked(built.read().sendTurn).mockImplementationOnce(
+      () =>
+        new Promise((_resolve, fail) => {
+          reject = fail;
+        }),
+    );
+    const task = {
+      kind: 'pr',
+      closedPrNumber: null,
+      references: [],
+      isDraft: false,
+      base: null,
+    } as const;
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+
+    await built.slice.stopScribe({ key: PR_KEY });
+    await built.slice.requestScribe({ sessionId: SESSION_ID, mountId: MOUNT_ID, task });
+    reject(new Error('The provider refused.'));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'writing',
+      error: null,
+      agentId: SECOND_AGENT_ID,
+    });
+  });
+
+  it('keeps the job as failed with the reason when the first turn cannot be sent', async () => {
+    const built = harness({ prBody: '', hasPr: false });
+    vi.mocked(built.read().sendTurn).mockRejectedValueOnce(new Error('The provider refused.'));
+
+    await built.slice.requestScribe({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      task: { kind: 'pr', closedPrNumber: null, references: [], isDraft: false, base: null },
+    });
+    await vi.waitFor(() => {
+      expect(built.read().scribeWork[PR_KEY]).toMatchObject({
+        status: 'failed',
+        error: 'The provider refused.',
+      });
+    });
   });
 
   it('keeps the job with a note when the agent cannot be confirmed stopped, then clears it on a retry', async () => {

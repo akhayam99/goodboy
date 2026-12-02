@@ -1,7 +1,7 @@
 use super::branch_move::{after_files_moved, ensure_nothing_untracked_in_the_way, BranchTarget};
 use crate::proc::git::Git;
 use crate::worktree::error::WorktreeError;
-use crate::worktree::git::{git, is_ancestor, resolve_commit, short_of};
+use crate::worktree::git::{git, is_ancestor, resolve_commit};
 use crate::worktree::slug::sanitize_slug;
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
@@ -407,6 +407,7 @@ pub(super) struct OwnerTreeIntegration<'a> {
     pub(super) expected: &'a str,
     pub(super) candidate: &'a str,
     pub(super) target: &'a BranchTarget,
+    pub(super) should_rebase: bool,
 }
 
 fn fixes_of(plan: &OwnerTreeIntegration<'_>) -> Result<Vec<String>, WorktreeError> {
@@ -507,11 +508,19 @@ pub(super) fn integrate_onto_owner_tree(
     }
     let actual = plan.target.head.as_str();
     if !is_ancestor(plan.path, plan.expected, actual) {
-        return Err(git_failure(format!(
-            "the branch moved: expected head {}, found {}",
-            short_of(plan.expected),
-            short_of(actual)
-        )));
+        if !plan.should_rebase {
+            return Err(super::rebase_guard::moved_error(
+                plan.journal,
+                plan.target,
+                plan.expected,
+            )?);
+        }
+        super::rebase_guard::ensure_same_branch(
+            plan.path,
+            plan.journal,
+            plan.expected,
+            plan.target,
+        )?;
     }
     let fixes = fixes_of(&plan)?;
     let touched = touched_by(plan.path, &fixes)?;
@@ -543,7 +552,17 @@ pub(super) fn integrate_onto_owner_tree(
     if land(&plan, &owner, &entry).is_err() {
         return settle_failed_landing(&plan, &entry);
     }
+    ensure_landed(&plan, &entry)?;
     finish(&plan, entry)
+}
+
+fn ensure_landed(plan: &OwnerTreeIntegration<'_>, entry: &Journal) -> Result<(), WorktreeError> {
+    let paths = paths_between(plan.path, &entry.pre, &entry.post)?;
+    let (_, current) = owner_tree_now(plan.path, &plan.target.head, &paths)?;
+    if landing_of(plan.path, &current, entry, &paths)? != Landing::Done {
+        return Err(git_failure(PARTLY_LANDED));
+    }
+    Ok(())
 }
 
 fn settle_failed_landing(

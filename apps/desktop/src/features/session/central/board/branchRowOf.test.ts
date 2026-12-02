@@ -197,7 +197,12 @@ describe('branchRowOf', () => {
 
   it('rung 3: says Rebase stopped with Open rebase', () => {
     expect(
-      rowFor({ branch: branchOf({}), isRebaseStopped: true, runningCount: 1, cards: ['merge-pr'] }),
+      rowFor({
+        branch: branchOf({}),
+        isRebaseStopped: true,
+        runningCount: 1,
+        cards: ['rebase-project'],
+      }),
     ).toMatchObject({
       rung: 'stopped',
       word: { word: NAMES.rebaseStopped, tone: 'warning' },
@@ -236,18 +241,17 @@ describe('branchRowOf', () => {
     ).toMatchObject({ rung: 'permission', word: null, action: { kind: 'none' } });
   });
 
-  it('keeps Ready to merge and Merge on an approved pull request grouped under Needs you', () => {
+  it('keeps Ready to merge and Open on an approved pull request under Needs you', () => {
     expect(
       rowFor({
         branch: branchOf({ checks: 'success', reviewDecision: 'approved' }),
-        cards: ['merge-pr'],
         isPermissionShown: true,
         attention: 'pr-approved',
       }),
     ).toMatchObject({
       rung: 'ready',
       word: { word: 'Approved' },
-      action: { kind: 'card', index: 0 },
+      action: { kind: 'open', label: NAMES.open },
     });
   });
 
@@ -310,17 +314,17 @@ describe('branchRowOf', () => {
     });
   });
 
-  it('rung 8: says Ready to merge with Merge', () => {
+  it('rung 8: says Ready to merge with Open, never a merge card', () => {
     expect(
-      rowFor({ branch: branchOf({ checks: 'success' }), cards: ['push-branch', 'merge-pr'] }),
+      rowFor({ branch: branchOf({ checks: 'success' }), cards: ['push-branch'] }),
     ).toMatchObject({
       rung: 'ready',
       word: { word: 'Ready to merge', tone: 'success' },
-      action: { kind: 'card', index: 1 },
+      action: { kind: 'open', label: NAMES.open },
     });
   });
 
-  it('rung 9: says Not pushed with Push, No pull request with Open PR, Draft with Mark ready', () => {
+  it('rung 9: says Not pushed with Push, No pull request with Open PR, Draft with Open', () => {
     expect(
       rowFor({ branch: branchOf({ hasRequest: false }), cards: ['push-branch'] }),
     ).toMatchObject({
@@ -331,9 +335,9 @@ describe('branchRowOf', () => {
     expect(
       rowFor({ branch: branchOf({ hasRequest: false, push: 'pushed' }), cards: ['open-pr'] }),
     ).toMatchObject({ word: { word: NAMES.noPullRequest }, action: { kind: 'card', index: 0 } });
-    expect(rowFor({ branch: branchOf({ isDraft: true }), cards: ['mark-ready'] })).toMatchObject({
+    expect(rowFor({ branch: branchOf({ isDraft: true }) })).toMatchObject({
       word: { word: 'Draft' },
-      action: { kind: 'card', index: 0 },
+      action: { kind: 'open', label: NAMES.open, fact: 'draft' },
     });
   });
 
@@ -377,7 +381,7 @@ describe('branchRowOf', () => {
       { branch: branchOf({ checks: 'failure' }), cards: ['rebase-project', 'fix-checks'] },
       { branch: branchOf({ checks: 'pending' }), runningCount: 1, cards: ['rebase-project'] },
       { branch: branchOf({ checks: 'pending' }), cards: ['rebase-project'] },
-      { branch: branchOf({ checks: 'success', behind: 3 }), cards: ['rebase-project', 'merge-pr'] },
+      { branch: branchOf({ checks: 'success', behind: 3 }), cards: ['rebase-project'] },
       { branch: branchOf({ hasRequest: false }), cards: ['rebase-project', 'push-branch'] },
     ];
     const rows = cases.map((params) => ({
@@ -392,12 +396,12 @@ describe('branchRowOf', () => {
       ['blocked', 'Checks failing', 'card'],
       ['running', 'Running', 'none'],
       ['waiting', 'Checks running', 'none'],
-      ['ready', 'Ready to merge', 'card'],
+      ['ready', 'Ready to merge', 'open'],
       ['your-move', 'Not pushed', 'card'],
     ]);
     const mergeRow = rows[7];
     const pushRow = rows[8];
-    expect(mergeRow?.row.action).toEqual({ kind: 'card', index: 1 });
+    expect(mergeRow?.row.action).toMatchObject({ kind: 'open', label: NAMES.open });
     expect(pushRow?.row.action).toEqual({ kind: 'card', index: 1 });
   });
 });

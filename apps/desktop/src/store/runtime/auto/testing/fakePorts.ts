@@ -24,6 +24,7 @@ import type {
   ReadCommittedFilesParams,
   ReadHostChangesParams,
   ReadRemoteHeadParams,
+  NoteApprovalParams,
   RefreshSessionArtifactsParams,
   RestoreBackupOutcome,
   RestoreBackupParams,
@@ -136,6 +137,7 @@ export type FakePorts = AutoPorts &
     childTurns: Array<StartChildTurnParams>;
     ensuredChildren: Array<EnsureChildAgentParams>;
     refreshes: Array<RefreshSessionArtifactsParams>;
+    approvalNotes: Array<NoteApprovalParams>;
     mountProjectCalls: Array<MountProjectParams>;
     taskFolderCalls: Array<MountTaskFoldersParams>;
     attachMountCalls: Array<AttachMountParams>;
@@ -242,6 +244,7 @@ export const makeFakePorts = ({
   const childTurns: Array<StartChildTurnParams> = [];
   const ensuredChildren: Array<EnsureChildAgentParams> = [];
   const refreshes: Array<RefreshSessionArtifactsParams> = [];
+  const approvalNotes: Array<NoteApprovalParams> = [];
   const cancels: Array<CancelRunParams> = [];
   let cancelSink: ((params: CancelRunParams) => Promise<void>) | null = null;
   const childMessages: Array<QueueChildMessageParams> = [];
@@ -259,6 +262,7 @@ export const makeFakePorts = ({
     childTurns,
     ensuredChildren,
     refreshes,
+    approvalNotes,
     mountProjectCalls,
     taskFolderCalls,
     attachMountCalls,
@@ -347,6 +351,9 @@ export const makeFakePorts = ({
     },
     refreshSessionArtifacts: async (params) => {
       refreshes.push(params);
+    },
+    noteApproval: (params) => {
+      approvalNotes.push(params);
     },
     loadMounts: async () => mounts,
     mountTaskFolders: async (params) => {

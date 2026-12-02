@@ -144,24 +144,8 @@ export const everySuggestionKind = ({
         worktreePath: '/tmp/web',
         ahead: 1,
         scribe: null,
+        scribeError: null,
         targets: [],
-      },
-    },
-    'mark-ready': {
-      ...base,
-      id: 'mark-ready:mount-web',
-      kind: 'mark-ready',
-      payload: { mountId: webMountId, projectName: 'web', prNumber: 618 },
-    },
-    'merge-pr': {
-      ...base,
-      id: 'merge-pr:mount-web',
-      kind: 'merge-pr',
-      payload: {
-        mountId: webMountId,
-        projectName: 'web',
-        prNumber: 618,
-        defaultMethod: 'squash',
       },
     },
     'check-changes': {

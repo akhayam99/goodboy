@@ -23,9 +23,9 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
-- `discard` removes the text of a meeting that is not being captured. It is not
-  a registered command: the chip's **Stop and delete** is the only caller
-  (`calendar_chip_act`), which stops, then discards, in one Rust call.
+- The recorder never deletes text. **Stop** keeps it. Deleting a meeting is a
+  database write from the meeting page (`deleteMeetingWithSnapshot`), which
+  refuses a meeting that still has a live capture.
 - Every command names its meeting (`meetingKey`). A command for another meeting
   is refused. One recorder serves every window.
 - A permission refused on one channel keeps the other recording and sets a
@@ -56,6 +56,13 @@ samples to a sink.
   turns them into the trait and resamples both channels with `resample.rs`.
 - The tap is a whole mix, not one app. A call in a browser and a song in another
   app arrive on the `system` channel together, so the chip says so.
+- `platform/audio_process.rs` reads which apps hold the mic or play sound: pid,
+  bundle id, running input and running output per Core Audio process object. It
+  is read only, asks for no permission and answers unknown when the selectors are
+  missing. The recorder does not call it. The presence service does
+  ([Call presence: the service](#call-presence-the-service)) and so does the dev
+  probe `examples/call_probe`
+  ([traps](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)).
 - The tap needs macOS 14.2. Its class and its two functions are looked up at run
   time (`AnyClass::get`, `dlsym`), never linked, so Goodboy starts on macOS 13
   and the call channel reports `unavailable`.
@@ -87,6 +94,74 @@ samples to a sink.
 - Linux and every other system: `UnavailableBackend`. A start sets `failed` with
   `not-available-here` and `isCaptureAvailable` is `false`. No ALSA or PipeWire
   library is linked, so the deb, the rpm and the AppImage are unchanged.
+
+## Call presence: the service
+
+`meeting_recorder/presence.rs` tells the webview which call app is in a call. It
+starts nothing: capture still starts only from `start` with consent.
+
+- **Off until asked.** The service reads nothing at launch. The webview turns it
+  on with `call_presence_watch { isWatching: true }` and off with `false`. Only
+  the main window may call it (`main-only`), and the service turns itself off
+  when the main window is destroyed. The setting **Show the call chip** is the
+  switch: `useCallPresence` (`features/calendar/chip/hooks/`) calls the watch while
+  that setting is on and the speech model and capture are offered on this Mac, and
+  turns it off when either stops. Off clears every call and sends one event.
+  While it is off the thread sleeps on a condition variable, so it neither wakes
+  nor reads. A read that returns after the switch went off is dropped.
+- **One read a second**, on its own thread, through `platform/audio_process.rs`
+  (`presence/reader.rs` maps it to `Sample`s with `samples_of`, so the machine
+  and its tests never see CoreAudio). A panic in a read is caught, logged once,
+  and the thread keeps running. A list that cannot be read changes nothing.
+  Events go out while the lock is held, so revisions reach the webview in order.
+- **Families, not processes.** `presence/families.rs` maps a bundle id to a call
+  family: Chrome, Edge, Arc, Brave, Firefox, Safari (its helper id is not
+  measured, and `com.apple.WebKit` is never matched, so a Safari call is likely
+  not seen), Zoom, Teams, Slack, Discord,
+  FaceTime and Webex. A bundle id matches when it equals a listed id or starts
+  with it and a dot (`com.google.Chrome.helper`). Nothing matches a bare prefix
+  another app shares: `com.apple.WebKit` would catch Goodboy's own web view. Input
+  and output are merged across every process of a family, because a helper can
+  hold the mic while another plays the sound.
+- **The rule, the same for every app** (`presence/machine.rs`, the only place
+  that holds the numbers). Input and output held together for 8 s: `present`, and
+  a new `episode`. Input and output both idle for 15 s: `gone`, with `goneAtMs`.
+  A `gone` family needs the same 8 s of input and output held to be `present`
+  again, and a rejoin keeps the episode and the start. A `gone` family is
+  forgotten after 10 minutes, so the next call is a new episode. Input alone is
+  dictation and output alone is a video, so neither starts a call in one
+  process. Across the processes of a browser they merge, so dictation in one tab
+  and a video in another count as a call: a known false offer for browsers until
+  unit 1 measures it. The webview answers it with the 30 minute **Not now**
+  silence of browser offers (`silencedUntilOf`).
+  A flag that cannot be read clears its timer. An unreadable list does not move
+  the read clock, so after a gap of more than 5 s between two good reads (the Mac
+  slept, or the list was unreadable) or a clock that goes back, every timer is
+  dropped and one flicker changes nothing.
+- **Only what was measured is promised.** `presence/families.rs` has an empty
+  `MEASURED` list until the guided probe fills it from the
+  [measured table](../traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed).
+  A family not in it has `isMeasured`, `canEndByPresence` and `canFollowMute` all
+  `false`: it gets the offer and nothing else. A measured family with
+  `is_pause_only` set never ends by presence.
+- **The snapshot** (`CallPresenceSnapshot` in `packages/types`) has a `revision`
+  that only goes up, `isWatching` and the families that are `present` or `gone`.
+  It goes out as the `call-presence` event, once per change, and comes back from
+  `call_presence_snapshot`. The webview keeps the highest revision
+  (`keepNewerPresence`, so a late older event is dropped, and an event that comes
+  after the switch went off is dropped too). Deadlines are timestamps in the
+  snapshot, never webview timers.
+- **The offer** (`features/calendar/chip/`). Only a `present` family that was not
+  offered before (key: family, episode and start) is offered, and only while the
+  recorder is idle and no model download waits on a start, so a recording or a
+  pending download never gets one. The offer starts nothing: it opens the chip, and capture
+  still starts only from `start` with consent. An unmeasured family gets the offer
+  and nothing else: nothing follows its mute and nothing ends the transcript by its
+  presence. When the family goes `gone` or the switch goes off, the offer closes. A
+  call with no event has no link, `adhocCallOf` ends it four hours after it started
+  (the bound `useAutoStop` reads), and its row is unbound (`source_id` null).
+- Nothing is stored and nothing leaves the Mac. The read gives an app id and two
+  flags, never a sound.
 
 ## What a signed build needs
 

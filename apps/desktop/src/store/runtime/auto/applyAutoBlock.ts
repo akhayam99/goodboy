@@ -12,6 +12,7 @@ import {
 import { getAutoTree, type AutoTree } from '@goodboy/db';
 import { brandId, type AutoRequestId } from '@goodboy/types';
 import { replayAdmission } from './admit';
+import { applyApproveBlock } from './approve/applyApproveBlock';
 import { applyGuideBlock } from './guide/applyGuideBlock';
 import { applyMountBlock } from './mount/applyMountBlock';
 import type { AgentCommand, AutoTurnEnded } from './ports';
@@ -47,7 +48,10 @@ const workspaceOf = async ({ ctx, tree }: Pick<GrantParams, 'ctx' | 'tree'>): Pr
 };
 
 type CommandParams = {
-  readonly block: Exclude<AutoBlock, { action: 'mount' | 'follow' | 'hold' | 'deviate' }>;
+  readonly block: Exclude<
+    AutoBlock,
+    { action: 'mount' | 'follow' | 'hold' | 'deviate' | 'approve' }
+  >;
   readonly grant: AgentCommand['grant'];
 };
 
@@ -212,6 +216,12 @@ const runBlock = async ({
       return { kind: 'applied', action: 'mount' };
     }
     return { kind: 'refused', action: 'mount', code: 'mount_missing' };
+  }
+  if (block.action === 'approve') {
+    const approved = await applyApproveBlock({ ctx, tree, ended, block });
+    return approved.kind === 'applied'
+      ? { kind: 'applied', action: 'approve' }
+      : { kind: 'refused', action: 'approve', code: approved.code };
   }
   if (block.action === 'follow' || block.action === 'hold' || block.action === 'deviate') {
     const outcome = await applyGuideBlock({ ctx, tree, ended, block });

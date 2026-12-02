@@ -247,15 +247,37 @@ type CurrentChangeParams = {
 };
 
 const withCurrentChange = ({ payload, entries }: CurrentChangeParams): unknown => {
-  if (!isUserPayload(payload) || payload.facts.explicitChange === null) {
+  if (!isUserPayload(payload)) {
     return payload;
   }
-  const { artifactId, baseRevision } = payload.facts.explicitChange;
-  const entry = entries.find((candidate) => candidate.artifactId === artifactId);
-  if (entry !== undefined && entry.revision === baseRevision) {
+  const { explicitChange, waitingPlan } = payload.facts;
+  const isChangeCurrent =
+    explicitChange == null ||
+    entries.some(
+      (entry) =>
+        entry.artifactId === explicitChange.artifactId &&
+        entry.revision === explicitChange.baseRevision,
+    );
+  const isWaitingCurrent =
+    waitingPlan == null ||
+    entries.some(
+      (entry) =>
+        entry.artifactId === waitingPlan.artifactId &&
+        entry.revision === waitingPlan.revision &&
+        entry.status === 'active' &&
+        entry.approval !== 'approved',
+    );
+  if (isChangeCurrent && isWaitingCurrent) {
     return payload;
   }
-  return { ...payload, facts: { ...payload.facts, explicitChange: null } };
+  return {
+    ...payload,
+    facts: {
+      ...payload.facts,
+      ...(isChangeCurrent ? {} : { explicitChange: null }),
+      ...(isWaitingCurrent ? {} : { waitingPlan: null }),
+    },
+  };
 };
 
 export const buildDeliveryMessage = async ({

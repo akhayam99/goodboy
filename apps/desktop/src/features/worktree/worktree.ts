@@ -1,4 +1,5 @@
 import { invokeCommand } from '../../shared/lib/invokeCommand';
+import type { IntegrateCandidateParams, IntegratedWorktreeCandidate } from './integrateTypes';
 import type {
   BranchCommit,
   SessionId,
@@ -35,13 +36,6 @@ export const createWorktree = async (args: CreateWorktreeArgs): Promise<CreatedW
   return invokeCommand<CreatedWorktree>('worktree_create', { args });
 };
 
-type IntegrateCandidateParams = {
-  readonly worktreePath: string;
-  readonly candidateId: string;
-  readonly candidateSha: string;
-  readonly expectedHead: string;
-};
-
 type QuarantineCandidateParams = {
   readonly worktreePath: string;
   readonly candidateId: string;
@@ -55,8 +49,10 @@ export type QuarantinedCandidate = {
   readonly baseSha: string;
 };
 
-export const integrateWorktreeCandidate = async (args: IntegrateCandidateParams): Promise<string> =>
-  (await invokeCommand<{ readonly sha: string }>('worktree_integrate_candidate', { args })).sha;
+export const integrateWorktreeCandidate = async (
+  args: IntegrateCandidateParams,
+): Promise<IntegratedWorktreeCandidate> =>
+  invokeCommand<IntegratedWorktreeCandidate>('worktree_integrate_candidate', { args });
 
 export const quarantineWorktreeCandidate = async (
   args: QuarantineCandidateParams,

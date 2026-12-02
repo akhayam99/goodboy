@@ -49,10 +49,6 @@ export const isMoveDone = ({ completesWhen, signals }: Params): boolean => {
       );
       return quiet === undefined || quiet.quietMs < QUIET_WINDOW_MS.ask;
     }
-    case 'pr-merged': {
-      const mount = mounts.find((candidate) => candidate.mountId === completesWhen.mountId);
-      return mount === undefined || mount.pr?.state === 'merged';
-    }
     case 'rebase-finished':
       return !signals.projects.some(
         (candidate) =>

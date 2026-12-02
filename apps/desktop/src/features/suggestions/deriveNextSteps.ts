@@ -23,7 +23,6 @@ import { cleanupSuggestionOf } from './cleanupSuggestionOf';
 import { trackerMoveSuggestionOf } from './trackerMoveSuggestionOf';
 import { seriesMergeSuggestionOf } from './seriesMergeSuggestionOf';
 import { openPrSuggestionOf } from './openPrSuggestionOf';
-import { readyAndMergeSuggestionsOf } from './readyAndMergeSuggestionsOf';
 import { isOfferedByActivity } from './isOfferedByActivity';
 import { isMountBusyOf } from './isMountBusyOf';
 import { isSettledWorkOf } from './isSettledWorkOf';
@@ -78,6 +77,7 @@ export type SuggestionMount = {
   readonly pr: PullRequestState | null;
   readonly fetchedAt: string | null;
   readonly scribe?: ScribeRequestState | null;
+  readonly scribeError?: string | null;
   readonly failedChecks?: ReadonlyArray<SuggestionFailedCheck>;
   readonly checks?: ReadonlyArray<SuggestionCheckOutcome>;
 };
@@ -451,11 +451,22 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     if (isMountBusyOf({ agents, mountId: mount.mountId, mountCount: mounts.length })) {
       continue;
     }
-    const pr = mount.pr;
-    if (pr != null && pr.state !== 'merged' && pr.state !== 'closed') {
-      suggestions.push(...readyAndMergeSuggestionsOf({ mount, pr, sessionId }));
+    const isPushHeldBack =
+      progressOf({ mountId: mount.mountId })?.chain === 'fixed-local' ||
+      goneMountIds.has(mount.mountId);
+    const push = isPushHeldBack ? null : pushSuggestionOf({ mount, sessionId });
+    if (push !== null) {
+      suggestions.push(push);
+      continue;
     }
-    if (pr == null && mount.aheadOfBase != null && mount.aheadOfBase > 0) {
+    const isPushed = mount.push?.kind === 'in-sync' || mount.push?.kind === 'behind';
+    if (
+      isPushed &&
+      !isPushHeldBack &&
+      mount.pr == null &&
+      mount.aheadOfBase != null &&
+      mount.aheadOfBase > 0
+    ) {
       openPrTargets.push({
         mountId: mount.mountId,
         projectId: mount.projectId,
@@ -464,15 +475,8 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
         worktreePath: mount.worktreePath,
         ahead: mount.aheadOfBase,
         scribe: mount.scribe ?? null,
+        scribeError: mount.scribeError ?? null,
       });
-    }
-    const push =
-      progressOf({ mountId: mount.mountId })?.chain === 'fixed-local' ||
-      goneMountIds.has(mount.mountId)
-        ? null
-        : pushSuggestionOf({ mount, sessionId });
-    if (push !== null) {
-      suggestions.push(push);
     }
   }
   const openPr = openPrSuggestionOf({
