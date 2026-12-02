@@ -1,6 +1,8 @@
 use std::f32::consts::PI;
 
-pub const RATE: f32 = 16_000.0;
+pub const SAMPLE_RATE: u32 = 16_000;
+pub const RATE: f32 = SAMPLE_RATE as f32;
+pub const SAMPLES_PER_MS: u64 = SAMPLE_RATE as u64 / 1_000;
 
 const VOWELS: [[f32; 3]; 5] = [
     [730.0, 1090.0, 2440.0],

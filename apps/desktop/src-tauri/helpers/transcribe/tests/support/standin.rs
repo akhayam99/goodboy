@@ -1,4 +1,5 @@
 use std::f32::consts::PI;
+use std::sync::OnceLock;
 
 use goodboy_transcribe::diarize::fbank::{log_mel, MEL_BINS};
 use goodboy_transcribe::diarize::session::{EmbedError, Embedder};
@@ -7,9 +8,12 @@ use super::voice::{say, Random, Voice};
 
 const COEFFICIENTS: usize = 12;
 
+#[derive(Clone)]
 pub struct Cepstrum {
     population: Vec<f32>,
 }
+
+static POPULATION: OnceLock<Cepstrum> = OnceLock::new();
 
 fn cepstrum_of(samples: &[f32]) -> Result<Vec<f32>, EmbedError> {
     let rows = log_mel(samples);
@@ -36,6 +40,10 @@ fn cepstrum_of(samples: &[f32]) -> Result<Vec<f32>, EmbedError> {
 
 impl Cepstrum {
     pub fn trained_on_a_population() -> Self {
+        POPULATION.get_or_init(Self::trained).clone()
+    }
+
+    fn trained() -> Self {
         let mut random = Random(99);
         let mut total = vec![0.0_f32; COEFFICIENTS];
         let voices = 12;

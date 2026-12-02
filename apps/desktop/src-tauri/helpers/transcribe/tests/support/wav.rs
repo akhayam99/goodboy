@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-const RATE: u32 = 16_000;
+use super::voice::SAMPLE_RATE as RATE;
 
 pub fn write(path: &Path, samples: &[f32]) -> Result<(), String> {
     let bytes = samples.len() as u32 * 2;

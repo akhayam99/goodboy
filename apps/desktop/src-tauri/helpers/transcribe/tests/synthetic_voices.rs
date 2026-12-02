@@ -3,7 +3,7 @@ mod support;
 use goodboy_transcribe::diarize::cluster::Turn;
 use goodboy_transcribe::diarize::session::Session;
 use support::standin::Cepstrum;
-use support::voice::{say, Random, Voice, RATE};
+use support::voice::{say, Random, Voice, RATE, SAMPLES_PER_MS};
 
 const ADA: Voice = Voice {
     pitch_hz: 110.0,
@@ -55,8 +55,8 @@ fn call_of(cast: &[Voice], order: &[usize], seed: u64) -> Call {
 fn heard(call: &Call) -> Result<Vec<Turn>, goodboy_transcribe::diarize::session::SessionError> {
     let mut session = Session::new(Cepstrum::trained_on_a_population());
     for line in &call.spoken {
-        let from = (line.start_ms * 16) as usize;
-        let to = ((line.end_ms * 16) as usize).min(call.audio.len());
+        let from = (line.start_ms * SAMPLES_PER_MS) as usize;
+        let to = ((line.end_ms * SAMPLES_PER_MS) as usize).min(call.audio.len());
         session
             .hear(line.start_ms, &call.audio[from..to])
             .expect("embeds");

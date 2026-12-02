@@ -6,12 +6,20 @@ use goodboy_transcribe::diarize::cluster::Turn;
 use goodboy_transcribe::diarize::session::{Embedder, Session, SessionError};
 use serde::{Deserialize, Serialize};
 
+use super::voice::SAMPLES_PER_MS;
 use super::wav;
 
 pub const PASS_SHARE: f32 = 0.90;
 pub const PASS_SPAN_MS: u64 = 2_000;
 pub const SPAN_LENGTHS_MS: [u64; 3] = [1_000, 2_000, 3_000];
-const SAMPLES_PER_MS: u64 = 16;
+
+pub fn floor_of(name: &str) -> Option<f32> {
+    match name {
+        "you_vs_call" => Some(0.95),
+        "speaker_a_b" => Some(0.65),
+        _ => None,
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Said {
@@ -29,6 +37,7 @@ pub struct Labels {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Fixture {
     pub name: String,
+    pub is_generated: bool,
     pub audio: Vec<f32>,
     pub labels: Labels,
 }
@@ -38,6 +47,7 @@ pub struct Score {
     pub span_ms: u64,
     pub spans: usize,
     pub right: usize,
+    pub unheard: usize,
 }
 
 impl Score {
@@ -47,6 +57,16 @@ impl Score {
         }
         self.right as f32 / self.spans as f32
     }
+
+    pub fn wrong(&self) -> usize {
+        self.spans - self.right - self.unheard
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tally {
+    pub table: Vec<Vec<usize>>,
+    pub unheard: usize,
 }
 
 pub fn spans_of(said: &[Said], span_ms: u64) -> Vec<Said> {
@@ -72,30 +92,43 @@ fn speaker_at(turns: &[Turn], at_ms: u64) -> Option<usize> {
         .map(|turn| turn.speaker as usize)
 }
 
-fn table_of(spans: &[Said], turns: &[Turn], speakers: usize) -> Vec<Vec<usize>> {
-    let mut table = vec![vec![0_usize; 8]; speakers];
+pub fn tally(spans: &[Said], turns: &[Turn], speakers: usize) -> Tally {
+    let clusters = turns
+        .iter()
+        .map(|turn| turn.speaker as usize + 1)
+        .max()
+        .unwrap_or(0);
+    let mut table = vec![vec![0_usize; clusters]; speakers];
+    let mut unheard = 0;
     for span in spans {
         let middle = (span.start_ms + span.end_ms) / 2;
-        if let Some(guess) = speaker_at(turns, middle) {
-            table[span.who][guess] += 1;
+        match speaker_at(turns, middle) {
+            Some(guess) => table[span.who][guess] += 1,
+            None => unheard += 1,
         }
     }
-    table
+    Tally { table, unheard }
 }
 
-fn right_of(table: &[Vec<usize>]) -> usize {
-    let mut taken = [false; 8];
-    let mut right = 0;
-    for row in table {
-        let best = (0..row.len())
-            .filter(|guess| !taken[*guess])
-            .max_by_key(|guess| row[*guess]);
-        if let Some(guess) = best {
-            taken[guess] = true;
-            right += row[guess];
+fn best_from(table: &[Vec<usize>], row: usize, taken: &mut [bool]) -> usize {
+    let Some(counts) = table.get(row) else {
+        return 0;
+    };
+    let mut best = best_from(table, row + 1, taken);
+    for guess in 0..counts.len() {
+        if taken[guess] {
+            continue;
         }
+        taken[guess] = true;
+        best = best.max(counts[guess] + best_from(table, row + 1, taken));
+        taken[guess] = false;
     }
-    right
+    best
+}
+
+pub fn right_of(table: &[Vec<usize>]) -> usize {
+    let clusters = table.first().map_or(0, Vec::len);
+    best_from(table, 0, &mut vec![false; clusters])
 }
 
 pub fn measure(
@@ -111,11 +144,12 @@ pub fn measure(
         session.hear(span.start_ms, &fixture.audio[from..to])?;
     }
     let turns = session.finish()?;
-    let table = table_of(&spans, &turns, fixture.labels.speakers.len());
+    let counted = tally(&spans, &turns, fixture.labels.speakers.len());
     Ok(Score {
         span_ms,
         spans: spans.len(),
-        right: right_of(&table),
+        right: right_of(&counted.table),
+        unheard: counted.unheard,
     })
 }
 
@@ -141,6 +175,7 @@ pub fn load(audio: &Path, labels: &Path) -> Result<Fixture, String> {
         .unwrap_or_default();
     let fixture = Fixture {
         name,
+        is_generated: false,
         audio: wav::read(audio)?,
         labels,
     };

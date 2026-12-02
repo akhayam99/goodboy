@@ -60,9 +60,10 @@ for that, and the real model must be run on them before `isPublished` is set.
 One question: can the speaker model tell two voices apart on spans of 1 to 3 seconds? The answer decides whether the
 Room label (unit 9b) is built.
 
-**Pass number, written before any run: 90 percent of 2 second spans labelled to the right voice**, on two fixtures and
-on one real two voice run. If the real model is under it, 9b is not built and the plan says so. The number is the
-pass constant in `tests/support/measure.rs`, and a test fails if it moves.
+**Pass number, written before any run: 90 percent of 2 second spans labelled to the right voice**, on the real two voice
+run (`--pieces` or `--wav`). The two generated fixtures are not speech: with the real model they are printed as info
+and never decide PASS or FAIL. If the real model is under the number, 9b is not built and the plan says so. The number
+is the pass constant in `tests/support/measure.rs`, and a test fails if it moves.
 
 How it is measured. Each labelled utterance is cut into back to back spans of 1, 2 and 3 seconds (a remainder shorter
 than the span is dropped, a span never crosses two utterances). Every span goes through `Session` and `cluster.rs`
@@ -84,13 +85,22 @@ with a labels JSON, for listening or for another tool.
 Floors pinned by `tests/speaker_measure.rs`, on the stand-in embedder of Spike C (the real weights are not in the
 repository and CI does not download them):
 
-| Fixture       | 1 s spans | 2 s spans | 3 s spans | Floor at 2 s |
-| ------------- | --------- | --------- | --------- | ------------ |
-| `you_vs_call` | 0.475     | 1.000     | 1.000     | 0.95         |
-| `speaker_a_b` | 0.239     | 0.732     | 0.652     | 0.65         |
+| Fixture       | 1 s spans (right of all) | 2 s spans        | 3 s spans        | Floor at 2 s |
+| ------------- | ------------------------ | ---------------- | ---------------- | ------------ |
+| `you_vs_call` | 48 of 101 = 0.475        | 47 of 47 = 1.0   | 28 of 28 = 1.0   | 0.95         |
+| `speaker_a_b` | 55 of 92 = 0.598         | 30 of 41 = 0.732 | 15 of 23 = 0.652 | 0.65         |
+
+Every miss in this table is a wrong voice: `unheard` (a span whose middle no turn covers, because `Session` dropped
+it or the call had no turn there) is 0 in every cell. A real run can differ, so the example prints `wrong voice` and
+`unheard` apart, and an unheard span stays in the denominator. That tells a model that is wrong from one that is
+silent. The 3 second share of `speaker_a_b` sits under its 2 second share because each length cuts a different set of
+spans (41 at 2 s, 23 at 3 s, remainders dropped): 8 wrong of 23 against 11 wrong of 41 is a difference of about two
+spans, noise and not a regression. A voice is matched to the cluster that gives the best total over all voices (an
+exhaustive search, at most 8 voices), so the result does not depend on the order of the voices.
 
 The floors guard the measure and the stand-in. They are not the pass number. The stand-in reaches 90 percent only on the
-wide pair, and under 1 second of speech per span it is no better than chance. Real model result: not measured yet.
+wide pair, and at 1 second it is wrong on more than a third of the spans on both fixtures. Real model result: not
+measured yet.
 
 ### Run sheet
 
@@ -101,14 +111,19 @@ cargo test --locked --test speaker_measure
 cargo run --locked --features speaker --example measure_speakers -- --stand-in
 ```
 
+The second line ends in `stand-in, not the real model: its floors hold` and exits 0. It never prints PASS or FAIL, so
+it says nothing about 9b. If a floor broke it says so and exits 1. CI builds the example with `cargo check --locked
+--features whisper --all-targets`, and `tests/speaker_measure.rs` covers its option parsing, verdict and exit codes.
+
 With the real model, `--model` takes the file named in `speaker-model-manifest.json` (`voxceleb_resnet34.onnx`, checked against its hash):
 
 ```
 cargo run --release --features speaker --example measure_speakers -- --model <voxceleb_resnet34.onnx>
 ```
 
-It prints the pass number, one line per fixture and span length, then `PASS` or `FAIL`, and exits 0, 1 or 2 (a bad
-argument or a file it cannot read). Only the 2 second line counts.
+It prints the pass number, one line per fixture and span length (spans right, wrong voice, unheard), then `PASS` or
+`FAIL`, and exits 0, 1 or 2 (a bad argument, a file it cannot read, or no recording given). Only the 2 second line of a
+`--pieces` or `--wav` fixture counts. With the generated fixtures alone it prints `no verdict` and exits 2.
 
 Fixtures from two macOS `say` voices. Make 12 or more pieces of 5 seconds or more, named `NN_<speaker>.wav`, in a
 folder of their own. The part after the first underscore is the speaker, and pieces join in name order with 0.6 second

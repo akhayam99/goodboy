@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+pub mod cli;
 pub mod fixtures;
 pub mod measure;
 pub mod pieces;

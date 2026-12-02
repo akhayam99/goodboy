@@ -2,6 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use super::measure::{Fixture, Labels, Said};
+use super::voice::SAMPLES_PER_MS;
 use super::wav;
 
 const GAP_MS: u64 = 600;
@@ -50,17 +51,18 @@ pub fn from_folder(folder: &Path, name: &str) -> Result<Fixture, String> {
         if heard.is_empty() {
             return Err(format!("{stem}: the piece is silent"));
         }
-        audio.extend(vec![0.0; (GAP_MS * 16) as usize]);
-        let start_ms = audio.len() as u64 / 16;
+        audio.extend(vec![0.0; (GAP_MS * SAMPLES_PER_MS) as usize]);
+        let start_ms = audio.len() as u64 / SAMPLES_PER_MS;
         audio.extend_from_slice(heard);
         said.push(Said {
             start_ms,
-            end_ms: audio.len() as u64 / 16,
+            end_ms: audio.len() as u64 / SAMPLES_PER_MS,
             who: index,
         });
     }
     Ok(Fixture {
         name: name.to_string(),
+        is_generated: false,
         audio,
         labels: Labels { speakers, said },
     })

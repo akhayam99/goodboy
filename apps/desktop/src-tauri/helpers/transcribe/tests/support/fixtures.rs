@@ -1,3 +1,5 @@
+use std::sync::OnceLock;
+
 use super::measure::{Fixture, Labels, Said};
 use super::voice::{say, Random, Voice, RATE};
 
@@ -38,6 +40,7 @@ fn call_of(name: &str, names: [&str; 2], cast: [Voice; 2], seed: u64) -> Fixture
     }
     Fixture {
         name: name.to_string(),
+        is_generated: true,
         audio,
         labels: Labels {
             speakers: names.iter().map(|name| name.to_string()).collect(),
@@ -46,15 +49,24 @@ fn call_of(name: &str, names: [&str; 2], cast: [Voice; 2], seed: u64) -> Fixture
     }
 }
 
+static YOU_VS_CALL: OnceLock<Fixture> = OnceLock::new();
+static SPEAKER_A_B: OnceLock<Fixture> = OnceLock::new();
+
 pub fn you_vs_call() -> Fixture {
-    call_of("you_vs_call", ["You", "Call"], [OWNER, GUEST], 11)
+    YOU_VS_CALL
+        .get_or_init(|| call_of("you_vs_call", ["You", "Call"], [OWNER, GUEST], 11))
+        .clone()
 }
 
 pub fn speaker_a_b() -> Fixture {
-    call_of(
-        "speaker_a_b",
-        ["Speaker A", "Speaker B"],
-        [FIRST, SECOND],
-        23,
-    )
+    SPEAKER_A_B
+        .get_or_init(|| {
+            call_of(
+                "speaker_a_b",
+                ["Speaker A", "Speaker B"],
+                [FIRST, SECOND],
+                23,
+            )
+        })
+        .clone()
 }
