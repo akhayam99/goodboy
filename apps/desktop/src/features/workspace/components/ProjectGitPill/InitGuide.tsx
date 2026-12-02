@@ -52,7 +52,7 @@ export const InitGuide = ({ rootPath, state, onStart }: Props) => {
         <h3 className="text-meta font-semibold text-foreground">{HEADLINE[state]}</h3>
         <p className="text-meta text-muted-foreground">{LEDE[state]}</p>
         <p className="text-meta text-faint-foreground">
-          Goodboy commits a .gitignore and nothing else. Your files stay as they are.
+          Only a .gitignore is committed. Your files stay as they are.
         </p>
         <div className="flex flex-col items-start gap-2">
           <Button type="button" size="sm" disabled={pending} aria-busy={pending} onClick={start}>

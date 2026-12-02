@@ -39,7 +39,7 @@ const helpOf = ({ estimated }: HelpParams): string => {
   }
   const names = LIST_FORMAT.format(estimated.map((id) => PROVIDER_LABEL[id]));
   const verb = estimated.length === 1 ? 'has' : 'have';
-  return `${lead} ${names} ${verb} no usage reading, so Goodboy estimates it from recent turns and rate limits.`;
+  return `${lead} ${names} ${verb} no usage reading, so it is estimated from recent turns and rate limits.`;
 };
 
 export const RoomNowRow = ({ providers, inputs }: Props) => {

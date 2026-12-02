@@ -533,7 +533,7 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
           ? {
               title: 'Archive this run?',
               description:
-                "Stops the steps still running and detaches the runs chained after it. Restore brings the run back but doesn't restart them.",
+                'Stops running steps and detaches chained runs. Restore brings it back without restarting.',
               confirmLabel: 'Archive',
               role: 'alert',
             }

@@ -29,7 +29,7 @@ A new step that reads agents or projects goes after the group. One that writes w
 
 ### No query runs before the migrations of this build
 
-`App` starts its subscriptions (the resolve drain, the Auto runtime, the polls) in the render that calls `hydrate`, before migrations finish. Without the schema gate ([architecture.md](../architecture.md) → Database migrations) the first launch after an update reads the old schema, crash capture saves the "no such table" or "no such column" rejection, and the next launch says "Goodboy hit an error last time".
+`App` starts its subscriptions (the resolve drain, the Auto runtime, the polls) in the render that calls `hydrate`, before migrations finish. Without the schema gate ([architecture.md](../architecture.md) → Database migrations) the first launch after an update reads the old schema, crash capture saves the "no such table" or "no such column" rejection, and the next launch says "The app hit an error last time".
 
 Only the migration runner and its version probe use `migrationDatabase`, which never waits; elsewhere it can see the old schema, and `tauriDatabase` inside the migration path never returns. The gate covers window SQL only, not a Rust command that reads a table. Tests and the mock entry run with the gate open; a gate test closes and reopens it in `afterEach` (`dbBoot.test.ts`).
 

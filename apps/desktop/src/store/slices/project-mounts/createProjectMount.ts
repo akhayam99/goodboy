@@ -86,7 +86,7 @@ type Params = {
 };
 
 const FOLDER_IN_PLACE_REFUSAL =
-  'A plain folder works in place: Goodboy never makes a session folder inside it.';
+  'A plain folder works in place: no session folder is made inside it.';
 
 export const createProjectMount = async ({
   set,

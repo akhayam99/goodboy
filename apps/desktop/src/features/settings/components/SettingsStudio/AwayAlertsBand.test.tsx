@@ -54,10 +54,10 @@ describe('the Notifications band', () => {
     expect(CALL_CHIP_HELP).toContain('On by default');
     expect(CALL_CHIP_HELP).toContain('On a Mac that can transcribe, it also opens when');
     expect(CALL_CHIP_HELP).toContain("each app's id and two on or off flags");
-    expect(CALL_CHIP_HELP).toContain('keeps only the call apps and browsers it knows');
-    expect(CALL_CHIP_HELP).toContain('drops the rest');
+    expect(CALL_CHIP_HELP).toContain('only the call apps and browsers it knows are kept');
+    expect(CALL_CHIP_HELP).toContain('the rest is dropped');
     expect(CALL_CHIP_HELP).toContain('Nothing is captured until you press Start transcribing');
-    expect(CALL_CHIP_HELP).toContain('Off, Goodboy stops noticing calls');
+    expect(CALL_CHIP_HELP).toContain("Off, calls aren't noticed");
     expect(CALL_CHIP_HELP).not.toMatch(/permission/i);
     expect(SETTING_ROWS.find((row) => row.key === 'call-chip')?.help).toBe(CALL_CHIP_HELP);
   });

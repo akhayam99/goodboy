@@ -33,9 +33,7 @@ export const AgentRowPanel = ({ row, isLocked, onRun, update }: Props) => {
   if (row.state === 'missing' && row.installCommand !== null) {
     return (
       <div className="flex flex-col gap-2 rounded-md bg-background px-3 py-2">
-        <span className="text-meta text-muted-foreground">
-          Goodboy runs this in a terminal here:
-        </span>
+        <span className="text-meta text-muted-foreground">This runs in a terminal:</span>
         <div className="flex items-center justify-between gap-2">
           <code className="min-w-0 truncate rounded-sm bg-fill px-2 py-0.5 text-code text-foreground">
             {row.installCommand}
@@ -87,7 +85,7 @@ export const AgentRowPanel = ({ row, isLocked, onRun, update }: Props) => {
           {row.output ?? 'It stopped without printing a reason.'}
         </span>
         <span className="text-faint-foreground">
-          Fix it in Terminal, then Check again. Goodboy runs the same CLI you run.
+          Fix it in Terminal, then Check again. It is the same CLI you run.
         </span>
       </TerminalLines>
     );

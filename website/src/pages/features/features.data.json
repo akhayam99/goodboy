@@ -1642,7 +1642,7 @@
           "also": "other tools"
         },
         {
-          "title": "Goodboy can free N GB",
+          "title": "N GB can be freed",
           "text": "Hear about reclaimable space once, when idle safe folders pass 10 GB or the disk runs low. After a notice it waits 14 days and another 10 GB.",
           "group": "Storage",
           "also": "disk notice"

@@ -217,7 +217,7 @@ describe('the provider policy has one home', () => {
       '3Cursorabout 50% used, estimated',
     ]);
     screen.getByText(
-      'The Lead sees these numbers when it picks a provider. Codex and Cursor have no usage reading, so Goodboy estimates it from recent turns and rate limits.',
+      'The Lead sees these numbers when it picks a provider. Codex and Cursor have no usage reading, so it is estimated from recent turns and rate limits.',
     );
   });
 

@@ -32,7 +32,7 @@ export const WhatGoodboyCanDo = ({ title, lines, footnote }: Props) => (
     {footnote != null && <p className="text-meta text-muted-foreground">{footnote}</p>}
     <p className="flex items-center gap-1 text-meta text-faint-foreground">
       <Lock size={ICON_SIZE.row} aria-hidden />
-      Stored in your Mac&apos;s keychain. Goodboy has no servers.
+      Stored in your Mac&apos;s keychain. The app has no servers of ours.
     </p>
   </section>
 );

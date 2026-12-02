@@ -24,7 +24,7 @@ type Props = {
   readonly onClose: () => void;
 };
 
-const BUSY_NOTE = 'Shown as busy only. Goodboy never reads its title.';
+const BUSY_NOTE = 'Shown as busy only. The title is never read.';
 const FOCUS_NOTE = 'Agents keep working through this focus block.';
 
 type WhenParams = {

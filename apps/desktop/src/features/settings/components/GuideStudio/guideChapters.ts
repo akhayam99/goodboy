@@ -69,7 +69,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Repositories',
-        desc: 'Beside the workspace name in the top bar, it says which repos have something to pull, such as 3 behind or Diverged. Goodboy fetches every 5 minutes and never moves a local branch.',
+        desc: 'Beside the workspace name in the top bar, it says which repos have something to pull, such as 3 behind or Diverged. Repos are fetched every 5 minutes, no local branch ever moves.',
       },
       {
         term: 'About you',
@@ -240,7 +240,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Decisions',
-        desc: 'Each decision gets a number and a byline, and one Goodboy records keeps why. Click one in Context to edit or remove it, with Undo while the pane is open.',
+        desc: 'Each decision gets a number and a byline, and a recorded one keeps why. Click one in Context to edit or remove it, with Undo while the pane is open.',
       },
       {
         term: 'Running summary',
@@ -431,7 +431,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'storage',
     group: 'housekeeping',
     title: 'Storage and cleanup',
-    lead: 'See what Goodboy keeps on disk, free space safely, and catch a secret before it travels.',
+    lead: 'See what is kept on disk, free space safely, and catch a secret before it travels.',
     points: [
       {
         term: 'Worktrees',
@@ -475,7 +475,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'keyboard',
     group: 'housekeeping',
     title: 'Keyboard shortcuts',
-    lead: 'Most of Goodboy works from the keyboard. One list drives the keys, the shortcut page, the menu bar and the tooltips.',
+    lead: 'Most of the app works from the keyboard. One list drives the keys, the shortcut page, the menu bar and the tooltips.',
     points: [
       {
         term: 'Search or run',
@@ -521,7 +521,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
     id: 'listens',
     group: 'reference',
-    title: 'How Goodboy listens',
+    title: 'How the app listens',
     lead: "The same few rules hold on every screen. This page reads the same constants the app does, so it can't fall behind.",
     points: [],
     links: [],

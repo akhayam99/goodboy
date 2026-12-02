@@ -566,7 +566,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     icon: CONCEPT_ICONS.folderOpen,
     group: 'copy',
     when: isStored,
-    description: () => 'The copy Goodboy keeps on disk for this artifact',
+    description: () => 'The copy kept on disk for this artifact',
     blockedReason: ({ facts }) =>
       portBlocked({ facts, id: 'showInFinder' }) ?? noCopyReason({ facts }),
     run: ported({

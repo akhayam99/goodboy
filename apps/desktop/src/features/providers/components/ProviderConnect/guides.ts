@@ -28,15 +28,15 @@ const INSTALL_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Watch the install run',
-        body: 'npm fetches the Claude Code CLI and registers `claude` on your PATH. Takes 5 to 30 seconds depending on your network.',
+        body: 'npm adds `claude` to your PATH. Takes 5 to 30 seconds.',
       },
       {
         title: 'If it asks for your password',
-        body: "A global npm install can need sudo when node isn't managed by nvm or a similar tool. Click in the terminal and type your password, the prompt accepts input directly.",
+        body: 'Global npm may need sudo. Type your password in the terminal.',
       },
       {
         title: 'After install',
-        body: 'Goodboy moves to the sign-in step on its own, in the same place.',
+        body: 'The sign-in step opens next.',
       },
     ],
     docsUrl: ANTHROPIC_DOCS,
@@ -48,15 +48,15 @@ const INSTALL_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Curl + bash installer',
-        body: "Cursor isn't on npm. The official script downloads the right binary for your OS and drops it into `~/.local/bin` (or equivalent).",
+        body: "Cursor isn't on npm. The official script installs it into `~/.local/bin`.",
       },
       {
         title: 'PATH check',
-        body: "After install, restart Goodboy if `cursor-agent` doesn't show up. Some shells need a new session before the new PATH takes effect.",
+        body: "Restart Goodboy if `cursor-agent` isn't found after install.",
       },
       {
         title: 'Then sign in',
-        body: 'Sign-in opens Cursor in your browser. You authorize once and the CLI keeps a long-lived token.',
+        body: 'Sign-in opens Cursor in your browser. The CLI keeps a long-lived token.',
       },
     ],
     docsUrl: CURSOR_DOCS,
@@ -68,15 +68,15 @@ const INSTALL_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'npm global install',
-        body: 'Pulls `@openai/codex` and exposes the `codex` command. Same caveat as Claude: global npm may need sudo without nvm.',
+        body: 'Installs `@openai/codex` and adds the `codex` command. Global npm may need sudo.',
       },
       {
         title: 'Sign in with ChatGPT',
-        body: 'After install you sign in once. Codex stores an OAuth token under `~/.codex/auth.json` and reuses it across sessions.',
+        body: 'Sign in once. Codex keeps an OAuth token in `~/.codex/auth.json`.',
       },
       {
         title: 'API-key alternative',
-        body: 'If you prefer, you can skip sign-in and set OPENAI_API_KEY in your shell instead. Goodboy will still detect Codex as connected.',
+        body: 'Skip sign-in and set OPENAI_API_KEY in your shell. Codex still shows as connected.',
       },
     ],
     docsUrl: CODEX_DOCS,
@@ -88,15 +88,15 @@ const INSTALL_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Curl installer',
-        body: 'The official script downloads the `agy` binary for your OS and drops it into `~/.local/bin`. Antigravity is the successor to the Gemini CLI.',
+        body: 'The official script installs the `agy` binary into `~/.local/bin`.',
       },
       {
         title: 'PATH check',
-        body: "After install, restart Goodboy if `agy` doesn't show up. Some shells need a new session before the new PATH takes effect.",
+        body: "Restart Goodboy if `agy` isn't found after install.",
       },
       {
         title: 'Then connect it outside Goodboy',
-        body: 'Antigravity has no sign-in command. Sign in from the Antigravity app, or set a Gemini API key as a credential.',
+        body: 'No sign-in command. Use the Antigravity app, or set a Gemini API key.',
       },
     ],
     docsUrl: GEMINI_DOCS,
@@ -132,7 +132,7 @@ const INSTALL_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
       },
       {
         title: 'Then sign in',
-        body: 'Goodboy moves to the login step so you can connect an OpenCode account.',
+        body: 'The login step opens next. Connect an OpenCode account.',
       },
     ],
     docsUrl: OPENCODE_DOCS,
@@ -147,11 +147,11 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Sign in in the browser',
-        body: 'The CLI opens your default browser. Sign in with your Anthropic account and approve the CLI prompt.',
+        body: 'The CLI opens your browser. Sign in with Anthropic and approve.',
       },
       {
         title: 'You can close the browser',
-        body: 'Once the approval page says "you can close this window", come back here. Goodboy detects the new token automatically.',
+        body: 'Return here after approving. The new token is detected.',
       },
     ],
     docsUrl: ANTHROPIC_DOCS,
@@ -167,7 +167,7 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
       },
       {
         title: 'Token is long-lived',
-        body: 'After this you should not need to sign in again unless you log out manually.',
+        body: 'You stay signed in until you log out.',
       },
     ],
     docsUrl: CURSOR_DOCS,
@@ -179,11 +179,11 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Sign in in the browser',
-        body: 'Codex opens your browser on its own. Sign in with ChatGPT and approve. The credentials land in `~/.codex/auth.json`.',
+        body: 'Codex opens your browser. Sign in with ChatGPT and approve.',
       },
       {
         title: 'Signing in again signs you out first',
-        body: 'On a connected Codex, a new sign-in starts by signing you out. Finish it in the browser to stay connected.',
+        body: 'A new sign-in signs you out first. Finish it in the browser.',
       },
     ],
     docsUrl: CODEX_DOCS,
@@ -195,11 +195,11 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Sign in from the Antigravity app',
-        body: '`agy` has no login command, so there is nothing Goodboy can run. The app writes the session to `~/.gemini/antigravity-cli/`, which Goodboy reads as ground truth.',
+        body: '`agy` has no login command. The app keeps the session in `~/.gemini/antigravity-cli/`.',
       },
       {
         title: 'API-key alternative',
-        body: 'Prefer a key? Paste a Gemini API key instead and Goodboy stores it as GEMINI_API_KEY for `agy`. No browser round-trip.',
+        body: 'Or paste a Gemini API key, saved as GEMINI_API_KEY for `agy`.',
       },
     ],
     docsUrl: GEMINI_DOCS,
@@ -215,7 +215,7 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
       },
       {
         title: "The sign-in isn't checked",
-        body: 'Copilot has no status command, so Goodboy shows it as connected.',
+        body: 'Copilot has no status command, so it always shows as connected.',
       },
       {
         title: 'When you are signed out',
@@ -227,7 +227,7 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
       },
       {
         title: 'Classic tokens',
-        body: 'Copilot refuses `ghp_` tokens, so Goodboy leaves them out of a run.',
+        body: 'Copilot refuses `ghp_` tokens, so runs leave them out.',
       },
     ],
     docsUrl: COPILOT_DOCS,
@@ -243,7 +243,7 @@ const LOGIN_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
       },
       {
         title: 'Return when complete',
-        body: 'Goodboy checks the OpenCode runtime again after the login process exits.',
+        body: 'The OpenCode runtime is checked again after the login exits.',
       },
     ],
     docsUrl: OPENCODE_DOCS,
@@ -258,7 +258,7 @@ const LOGOUT_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Local-only',
-        body: '`claude auth logout` clears the token from your machine. Your Anthropic account is untouched.',
+        body: '`claude auth logout` clears the local token. Your Anthropic account stays.',
       },
     ],
     docsUrl: ANTHROPIC_DOCS,
@@ -294,7 +294,7 @@ const LOGOUT_GUIDES: Partial<Record<ProviderId, ProviderGuide>> = {
     steps: [
       {
         title: 'Local-only',
-        body: 'Goodboy removes `~/.gemini/antigravity-cli/`, the session state `agy` reads on startup. Your Google account stays intact.',
+        body: 'Removes `~/.gemini/antigravity-cli/`. Your Google account stays intact.',
       },
     ],
     docsUrl: GEMINI_DOCS,

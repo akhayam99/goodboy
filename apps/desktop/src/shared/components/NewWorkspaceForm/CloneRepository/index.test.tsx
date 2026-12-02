@@ -277,7 +277,7 @@ describe('cloning a repository on the Workspace step', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('~/Developer/ledger-core already exists');
-    expect(alert.textContent).toContain('never overwrites');
+    expect(alert.textContent).toContain('no folder is ever overwritten');
     expect(callsOf({ command: 'clone_free_destination' })).toEqual([{ path: LEDGER }]);
     expect(callsOf({ command: 'clone_repository' })).toHaveLength(0);
 

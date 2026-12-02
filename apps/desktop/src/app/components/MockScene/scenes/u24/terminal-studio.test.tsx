@@ -360,13 +360,13 @@ describe('the terminal studio scenes', () => {
     expect(tabs[0]?.cwd).toBe('/mock/harborline');
   });
 
-  it('offers to run again what ended when Goodboy quit, on the restored tab', async () => {
+  it('offers to run again what ended when the app quit, on the restored tab', async () => {
     renderScene('terminal-studio-restored');
     await settle();
 
-    expect(await screen.findByText('pnpm dev ended when Goodboy quit')).toBeDefined();
+    expect(await screen.findByText('pnpm dev ended when the app quit')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     await settle();
-    expect(screen.queryByText('pnpm dev ended when Goodboy quit')).toBeNull();
+    expect(screen.queryByText('pnpm dev ended when the app quit')).toBeNull();
   });
 });

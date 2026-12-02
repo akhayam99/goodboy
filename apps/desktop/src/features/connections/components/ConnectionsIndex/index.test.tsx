@@ -384,7 +384,7 @@ describe('ConnectionsIndex', () => {
     openTab({ name: 'Calendar' });
 
     await within(screen.getByRole('region', { name: 'Calendar' })).findByText(
-      'See your meetings next to your agents. Goodboy only reads your calendar.',
+      'See your meetings next to your agents. Your calendar is read, never changed.',
     );
     expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
   });

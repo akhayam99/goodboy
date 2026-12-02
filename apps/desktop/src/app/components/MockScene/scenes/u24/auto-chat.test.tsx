@@ -334,6 +334,6 @@ describe('the Auto chat scenes', () => {
     await screen.findByRole('region', { name: 'Projects' }, WAIT);
     expect(screen.queryByText(/Auto needs approval/)).toBeNull();
     expect(screen.queryByText('Ready to implement')).toBeNull();
-    expect(screen.queryByText(/Stopped when Goodboy closed/)).toBeNull();
+    expect(screen.queryByText(/Stopped when the app closed/)).toBeNull();
   });
 });

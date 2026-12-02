@@ -100,8 +100,8 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
           </ul>
           <p className="text-meta text-muted-foreground">
             {plan.hasIgnoreFile
-              ? 'Goodboy adds the left out paths to .gitignore, which is part of the commit.'
-              : 'Goodboy writes the left out paths to a new .gitignore, which is part of the commit.'}{' '}
+              ? 'The left out paths are added to .gitignore, which is part of the commit.'
+              : 'The left out paths are written to a new .gitignore, which is part of the commit.'}{' '}
             A commit stays in the history once it is made.
           </p>
           <FormActions

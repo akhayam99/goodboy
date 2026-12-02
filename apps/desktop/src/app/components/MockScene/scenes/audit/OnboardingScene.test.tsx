@@ -107,7 +107,7 @@ describe('onboarding scene', () => {
       return within(found);
     });
     await row.findByText('Update needed');
-    row.getByText('Claude Code 2.1.37 found. Goodboy needs 2.1.41 or later');
+    row.getByText('Claude Code 2.1.37 found. Needs 2.1.41 or later');
     row.getByRole('button', { name: 'Update Claude Code' });
   });
 

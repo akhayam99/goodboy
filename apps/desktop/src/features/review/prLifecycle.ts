@@ -53,4 +53,4 @@ export const describePrWriteInFlight = ({
   readonly action: PrLifecycleAction;
   readonly prNumber: number;
   readonly nouns?: PrNouns;
-}): string => `Goodboy is already ${PR_LIFECYCLE_GERUND[action]} ${nouns.numberPrefix}${prNumber}`;
+}): string => `Already ${PR_LIFECYCLE_GERUND[action]} ${nouns.numberPrefix}${prNumber}`;

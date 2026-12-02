@@ -150,8 +150,7 @@ export const useMrVerbs = ({
       blockedReason: busy === 'merge' ? null : mergeBlockReason({ mr, canMerge, writeReason }),
       confirm: {
         title: `Merge !${mr.iid}?`,
-        description:
-          "GitLab merges it with the method the project is set to. It can't be undone from here.",
+        description: "Merges with the project's method. This can't be undone from here.",
         confirmLabel: 'Confirm merge',
       },
     };

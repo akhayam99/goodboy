@@ -124,7 +124,7 @@ describe('LinearFormBody', () => {
 
   it('always shows what Goodboy can do with the key', () => {
     render(<LinearFormBody workspaceId={WS_ID} />);
-    expect(screen.getByText('What Goodboy can do with this')).toBeDefined();
+    expect(screen.getByText('What this connection allows')).toBeDefined();
     expect(screen.getByText(/stored in your mac's keychain/i)).toBeDefined();
   });
 

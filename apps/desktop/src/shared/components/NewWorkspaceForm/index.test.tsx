@@ -354,7 +354,7 @@ describe('NewWorkspaceForm', () => {
 
     expect(screen.getByText('Looks like documents: 640 files, most of them video')).toBeDefined();
     expect(screen.getByText('acme-research holds 38 GB, mostly video.')).toBeDefined();
-    expect(screen.getByText(/Goodboy keeps versions of files under 15 MB/)).toBeDefined();
+    expect(screen.getByText(/Versions are kept for files under 15 MB/)).toBeDefined();
   });
 
   it('names why macOS refused a folder, keeps Create off and offers the three ways out', async () => {
