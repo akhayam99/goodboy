@@ -166,6 +166,11 @@ export {
   replaceWorkflowRunRulesIfUnchanged,
   updateUserWorkflowRunTitle,
 } from './queries/session-workflow';
+export {
+  RETIRED_RUN_MESSAGE,
+  retireOpenWorkflowRuns,
+  type RetiredRunsResult,
+} from './queries/retire-open-workflow-runs';
 export { updateGeneratedWorkflowRunTitle } from './queries/generated-workflow-run-title';
 export { cleanWorkflowRunTitle } from './queries/workflow-run-title';
 export { heuristicAgentTitle } from './queries/heuristic-agent-title';

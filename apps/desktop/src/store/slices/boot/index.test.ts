@@ -370,6 +370,25 @@ describe('store contract', () => {
       expect(store.getState().bootPhase).toBe('ready');
     });
 
+    it('closes the open older runs after the migrations and before the workspaces are read', async () => {
+      await useAppStore.getState().hydrate();
+
+      expect(storySpies.retireOpenWorkflowRuns).toHaveBeenCalledOnce();
+      const [retiredAt] = storySpies.retireOpenWorkflowRuns.mock.invocationCallOrder;
+      const [migratedAt] = storySpies.runDbMigrations.mock.invocationCallOrder;
+      const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
+      expect(retiredAt).toBeGreaterThan(migratedAt!);
+      expect(retiredAt).toBeLessThan(readAt!);
+    });
+
+    it('boots on when closing the older runs fails', async () => {
+      storySpies.retireOpenWorkflowRuns.mockRejectedValueOnce(new Error('database is locked'));
+
+      await useAppStore.getState().hydrate();
+
+      expect(useAppStore.getState().bootPhase).toBe('ready');
+    });
+
     it('runs the database migrations once when two hydrations start concurrently', async () => {
       const store = useAppStore;
 
