@@ -123,10 +123,12 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   names the way forward or the owner's action: "Allow checks access for
   payments-api", "Relink this folder in workspace settings". Never "Goodboy
   can't read" or "Goodboy didn't". A text the agent reads is the one exception.
-- **One sentence says what Goodboy is.** "Goodboy runs coding agents side by
-  side on your own repositories, one session for each goal." opens the README,
-  the website hero lead and the Agents step, and `one-sentence.test.ts` keeps
-  the three equal. ADE is spelled out once, where the site defines it, and
+- **One sentence says what Goodboy is.** "One goal in, a reviewed branch
+  out." opens the README, the website hero lead, the Agents step and the Guide
+  chapter What is Goodboy, and `one-sentence.test.ts` keeps them equal. The
+  claims beside it, that Goodboy pushes nothing until you say so and that the
+  app has no servers of ours, keep the same words in the README, the hero and
+  the Agents step, and the README and the hero link Your data. ADE is spelled out once, where the site defines it, and
   never stands in for that sentence.
 - **The product name keeps its capital.** Goodboy, never goodboy, in running
   text; only a code span, a path or an event name stays lowercase.

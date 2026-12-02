@@ -7,7 +7,7 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'overview',
     group: 'start',
     title: 'What is Goodboy',
-    lead: 'A desk for running coding agents side by side. Each session has one goal, with its own agents, branches and history.',
+    lead: 'One goal in, a reviewed branch out. Each session has one goal, with its own agents, branches and history.',
     note: {
       term: "Goodboy runs each provider's own CLI",
       desc: 'It runs each CLI as a subprocess and streams its events, so your sign in, usage and plan stay inside it. Goodboy adds the workspace, the board and the orchestration.',
