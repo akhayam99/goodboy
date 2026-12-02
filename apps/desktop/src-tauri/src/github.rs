@@ -16,15 +16,15 @@ const BAD_CREDENTIALS_MESSAGE: &str =
     "GitHub rejected this personal API key. Check you pasted the whole value, then try again.";
 const EXPIRED_MESSAGE: &str =
     "This personal API key has expired or was revoked. Create a new one on GitHub and paste it here.";
-const MISSING_SCOPE_MESSAGE: &str = "This personal API key is missing the access Goodboy needs. Recreate it with the repo scope, and authorize it for your org if SSO is on.";
-const NETWORK_MESSAGE: &str =
-    "Goodboy can't reach github.com. Check your connection, then try again.";
-const CERTIFICATE_MESSAGE: &str = "Goodboy can't verify the certificate github.com presented. Check your system clock and any proxy or VPN in the way, then try again.";
+const MISSING_SCOPE_MESSAGE: &str = "This personal API key lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on.";
+const NETWORK_MESSAGE: &str = "github.com is unreachable. Check your connection, then try again.";
+const CERTIFICATE_MESSAGE: &str = "The certificate github.com presented is not trusted. Check your system clock and any proxy or VPN in the way, then try again.";
 const RATE_LIMIT_MESSAGE: &str =
     "GitHub is rate limiting this personal API key. Wait a few minutes, then try again.";
-const UNVERIFIED_MESSAGE: &str = "Goodboy could not verify this personal API key.";
+const UNVERIFIED_MESSAGE: &str =
+    "This personal API key was not verified. Check it, then try again.";
 const TIMEOUT_MESSAGE: &str =
-    "The gh CLI stopped responding, so Goodboy gave up waiting. Check your connection, then try again.";
+    "The gh CLI stopped responding, so the check timed out. Check your connection, then try again.";
 
 const GH_BIN: &str = "gh";
 const GH_TIMEOUT: Duration = Duration::from_secs(60);
@@ -127,9 +127,7 @@ fn token_failure_message(stderr: &str, exit_code: i32) -> String {
 
 #[derive(Debug, Error)]
 pub enum GithubError {
-    #[error(
-        "Goodboy cannot find the gh CLI. Install it from cli.github.com, then restart Goodboy."
-    )]
+    #[error("The gh CLI is missing. Install it from cli.github.com, then restart Goodboy.")]
     NotFound,
     #[error("gh command failed: {0}")]
     Spawn(#[from] std::io::Error),
@@ -1009,6 +1007,34 @@ mod tests {
             1,
         );
         assert_eq!(message, MISSING_SCOPE_MESSAGE);
+    }
+
+    #[test]
+    fn the_messages_the_form_pins_match_the_typescript_tests() {
+        assert_eq!(
+            MISSING_SCOPE_MESSAGE,
+            "This personal API key lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on."
+        );
+        assert_eq!(
+            NETWORK_MESSAGE,
+            "github.com is unreachable. Check your connection, then try again."
+        );
+        assert_eq!(
+            CERTIFICATE_MESSAGE,
+            "The certificate github.com presented is not trusted. Check your system clock and any proxy or VPN in the way, then try again."
+        );
+        assert_eq!(
+            GithubError::NotFound.to_string(),
+            "The gh CLI is missing. Install it from cli.github.com, then restart Goodboy."
+        );
+    }
+
+    #[test]
+    fn an_unverified_key_says_what_to_do_next() {
+        assert_eq!(
+            UNVERIFIED_MESSAGE,
+            "This personal API key was not verified. Check it, then try again."
+        );
     }
 
     #[test]

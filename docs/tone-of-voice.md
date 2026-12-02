@@ -125,9 +125,11 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   can't read" or "Goodboy didn't", and never "Goodboy pushes", "Goodboy runs" or
   "Goodboy reads": say the state or the action, with the app or nobody as the
   subject. `copy-budget.test.ts` keeps that count at zero in `features`,
-  `app/components`, `shared/components`, `shared/utils` and `store/slices`. Copy
-  in Rust (the errors the GitHub form shows) and in other folders is not scanned
-  yet. A text the agent reads and the one sentence below are the exceptions.
+  `app/components`, `shared/components`, `shared/utils` and `store/slices`. The
+  strings in Rust that the user reads, such as the errors the GitHub form shows,
+  follow the same rule, and `rust-goodboy-subject.test.ts` keeps them at zero.
+  Copy in other folders is not scanned yet. A text the agent reads (the Rust
+  `query_bridge` folder included) and the one sentence below are the exceptions.
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
   out." opens the README, the website hero lead, the Agents step and the Guide
   chapter What is Goodboy, and `one-sentence.test.ts` keeps them equal. The

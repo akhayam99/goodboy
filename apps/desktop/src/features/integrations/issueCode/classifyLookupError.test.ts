@@ -10,7 +10,7 @@ describe('classifyLookupError', () => {
     expect(
       classifyLookupError({
         kind: 'gh_missing',
-        message: 'Goodboy cannot find the gh CLI. Install it from cli.github.com.',
+        message: 'The gh CLI is missing. Install it from cli.github.com.',
       }),
     ).toBe('unreachable');
   });

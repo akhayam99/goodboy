@@ -453,7 +453,7 @@ fn a_file_changed_after_a_crash_in_a_landing_is_left_alone_and_the_journal_kept(
 
     assert!(refused
         .unwrap_err()
-        .contains("changed while Goodboy was landing"));
+        .contains("changed while it was landing"));
     assert_eq!(
         read(&owner.root, "payments-api.ts"),
         "export const api = 'Northwind';\n"
@@ -813,7 +813,7 @@ fn a_branch_switch_at_the_same_commit_mid_quarantine_moves_neither_branch() {
     assert!(refused
         .unwrap_err()
         .to_string()
-        .contains("changed while Goodboy was moving it"));
+        .contains("changed during the move"));
     assert_eq!(git_ok(&owner.root, &["rev-parse", "main"]), tip);
     assert_eq!(git_ok(&owner.root, &["rev-parse", "acme-other"]), tip);
     assert!(!owner.root.join("payments-api.ts").exists());
