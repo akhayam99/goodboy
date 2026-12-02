@@ -509,6 +509,12 @@
           "also": "who said what"
         },
         {
+          "title": "When it ends",
+          "text": "A transcript ends by itself, so a call that ran late does not keep writing. Stop on the chip works at any time.",
+          "group": "Transcription",
+          "also": "when it ends"
+        },
+        {
           "title": "Where it works",
           "text": "Transcription works on a Mac with Apple silicon.",
           "group": "Transcription",
