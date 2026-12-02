@@ -435,7 +435,7 @@ describe('Checks tab on Bitbucket', () => {
 
     await show();
 
-    expect(screen.queryByText("Goodboy doesn't show Bitbucket checks yet")).toBeNull();
+    expect(screen.queryByText('Open the branch on Bitbucket to read its checks.')).toBeNull();
     expect(screen.getByText('unit')).toBeDefined();
     expect(screen.getByText('lint')).toBeDefined();
     expect(screen.queryByText(/GitHub/)).toBeNull();
@@ -690,7 +690,7 @@ describe('Checks tab on a host that reads its own checks', () => {
 
     await show();
 
-    expect(screen.queryByText("Goodboy doesn't show GitLab pipelines yet")).toBeNull();
+    expect(screen.queryByText('Open the branch on GitLab to read its pipelines.')).toBeNull();
     expect(screen.getByText('rspec')).toBeDefined();
     expect(screen.getByText('rubocop')).toBeDefined();
   });
@@ -700,7 +700,7 @@ describe('Checks tab on a host that reads its own checks', () => {
 
     await show();
 
-    expect(screen.queryByText("Goodboy doesn't show GitLab pipelines yet")).toBeNull();
+    expect(screen.queryByText('Open the branch on GitLab to read its pipelines.')).toBeNull();
     expect(screen.queryByText('rspec')).toBeNull();
   });
 
