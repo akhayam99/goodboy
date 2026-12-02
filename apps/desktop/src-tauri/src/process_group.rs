@@ -8,6 +8,8 @@ const GROUP_DRAIN_POLLS: u32 = 6;
 #[cfg(unix)]
 const GROUP_DRAIN_INTERVAL: Duration = Duration::from_millis(50);
 
+pub const CAN_TERMINATE: bool = cfg!(unix);
+
 #[cfg(unix)]
 pub fn isolate(command: &mut Command) {
     use std::os::unix::process::CommandExt;

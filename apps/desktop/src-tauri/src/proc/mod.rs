@@ -1,3 +1,4 @@
+pub(crate) mod cancel;
 pub(crate) mod detach;
 pub(crate) mod engine_helper;
 #[cfg(windows)]

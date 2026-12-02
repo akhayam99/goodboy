@@ -25,7 +25,7 @@ import { requestReview } from '../../review/reviewRequest';
 import { useFixableThreadIds } from '../../resolve/useFixableThreadIds';
 import { useMountProposalActions } from '../useMountProposalActions';
 import { useOpenAgentQuestion } from '../../context/hooks/useOpenAgentQuestion';
-import type { RebaseSuggestionTarget, SessionSuggestion } from '../types';
+import type { RebaseSuggestionTarget, SessionSuggestion, SuggestionStop } from '../types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { continueWithRole } from '../../session/startRun/continueWithRole';
 import { openConnection } from '../../connections/openConnection';
@@ -36,6 +36,7 @@ import { fixChecksActions } from './fixChecksActions';
 import { mergeSeriesAction } from './mergeSeriesAction';
 import { openPrActions } from './openPrActions';
 import { planReadyAction } from './planReadyAction';
+import { pushActions } from './pushActions';
 import { moveTrackerAction } from './moveTrackerAction';
 import { askAgentAction } from './askAgentAction';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
@@ -69,13 +70,6 @@ type SuggestionAction = {
   readonly requiresConfirm?: boolean;
   readonly confirm?: UnsentCommentsConfirm;
   readonly shouldOpenPicker?: boolean;
-};
-
-export type SuggestionStop = {
-  readonly label: string;
-  readonly ariaLabel: string;
-  readonly failureTitle: string;
-  readonly run: () => Promise<void>;
 };
 
 export type SuggestionActions = {
@@ -427,24 +421,7 @@ export const useSuggestionActions = ({
       };
     }
     if (suggestion.kind === 'push-branch') {
-      return {
-        primary: {
-          label: 'Push',
-          isDisabled: false,
-          failureTitle: "Couldn't push the branch",
-          run: async () => {
-            const result = await pushBranch({
-              sessionId,
-              mountId: suggestion.payload.mountId,
-              mode: 'plain',
-            });
-            if (!result.ok) {
-              throw new Error(result.error);
-            }
-          },
-        },
-        onDismiss: null,
-      };
+      return pushActions({ sessionId, mountId: suggestion.payload.mountId, pushBranch });
     }
     if (suggestion.kind === 'open-pr') {
       return openPrActions({

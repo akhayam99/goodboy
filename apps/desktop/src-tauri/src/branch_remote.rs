@@ -103,6 +103,10 @@ pub(crate) fn branch_remote(
     }
 }
 
+fn is_missing_remote_ref(stderr: &str) -> bool {
+    stderr.contains("find remote ref")
+}
+
 pub(crate) fn fetch_branch_ref(
     cwd: &Path,
     remote: &str,
@@ -117,6 +121,7 @@ pub(crate) fn fetch_branch_ref(
         token,
     ) {
         Ok(result) if result.exit_code == 0 => None,
+        Ok(result) if is_missing_remote_ref(&result.stderr) => None,
         Ok(result) => Some(result.stderr.trim().to_string()),
         Err(error) => Some(error.to_string()),
     }
@@ -443,6 +448,18 @@ mod tests {
                 behind: 0
             }
         );
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn a_branch_the_remote_never_received_reads_as_unchanged_and_never_as_failed() {
+        let fixture = session_branch("never-pushed");
+        let local = commit(&fixture.session, "one");
+
+        let outcome = sync_branch_ref(&fixture.session, "feature", &local, None);
+
+        assert_eq!(outcome, SyncOutcome::Unchanged);
+        assert_eq!(read(&fixture).tracking, None);
         std::fs::remove_dir_all(&fixture.root).unwrap();
     }
 

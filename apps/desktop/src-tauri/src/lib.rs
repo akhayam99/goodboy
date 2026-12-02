@@ -751,6 +751,7 @@ pub fn run() {
             github::gh_run,
             github::git_push,
             github::git_push_with_lease,
+            proc::cancel::proc_cancel,
             remote::git_remote_names,
             github::gh_pr_diff,
             integration_credentials::integration_credentials_adopt,
