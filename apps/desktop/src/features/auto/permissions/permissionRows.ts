@@ -45,7 +45,7 @@ export const PERMISSION_ROWS: ReadonlyArray<PermissionRowCopy> = [
   {
     key: 'pullRequest',
     title: 'Open or update a pull request',
-    help: 'A Scribe writes it. It publishes after your OK.',
+    help: 'A Scribe writes it. Ask first waits for your OK.',
     options: [ASK, ALLOW],
   },
   {

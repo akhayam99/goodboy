@@ -15,6 +15,8 @@ const NO_LIMIT = 'No limit';
 
 const LIMIT_NONE = 'Limit: none';
 
+const NO_LIMIT_HELP = 'No limit: only your session and provider usage limits apply.';
+
 const TITLE = {
   orchestrated: 'Limit for this run',
   preset: 'Limit for this run',
@@ -32,5 +34,6 @@ export const AUTO_LIMIT_COPY = {
   labelOf: ({ usd }: AmountParams): string =>
     usd === null ? LIMIT_NONE : `Limit: ${formatUsd(usd)}`,
   titleOf: ({ kind }: KindParams): string => TITLE[kind],
-  help: 'Pauses the run at this limit. The smallest limit applies.',
+  helpOf: ({ usd }: AmountParams): string =>
+    usd === null ? NO_LIMIT_HELP : 'Pauses the run at its limit. Applies to this run only.',
 } as const;

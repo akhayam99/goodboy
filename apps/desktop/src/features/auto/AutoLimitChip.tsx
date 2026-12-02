@@ -92,7 +92,7 @@ export const AutoLimitChip = ({ limit, kind, isDisabled, onChangeDefault }: Prop
           </Button>
         )}
       </div>
-      <p className="text-meta text-muted-foreground">{AUTO_LIMIT_COPY.help}</p>
+      <p className="text-meta text-muted-foreground">{AUTO_LIMIT_COPY.helpOf({ usd })}</p>
       <AutoLimitChoices
         usd={usd}
         defaultUsd={defaultUsd}

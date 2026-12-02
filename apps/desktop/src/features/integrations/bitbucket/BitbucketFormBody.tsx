@@ -88,7 +88,15 @@ export const BitbucketFormBody = ({
       isConfigComplete={normalizedSlug !== '' && trimmedEmail !== ''}
       note={{
         label: 'Bitbucket Cloud only',
-        body: "An older app password works too. The secret never touches Goodboy's own servers.",
+        body: (
+          <>
+            <p>An older app password works too. Data Center and Server aren&apos;t supported.</p>
+            <p>
+              The secret is kept in your keychain and sent only to Bitbucket. It never touches
+              Goodboy&apos;s own servers.
+            </p>
+          </>
+        ),
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

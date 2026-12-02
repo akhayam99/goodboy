@@ -63,7 +63,7 @@ export const evaluateStorageNudge = ({
       severity: 'warning',
       bytes: canGoBytes,
       title: `${wholeGb({ bytes: diskFreeBytes ?? 0 })} free on this disk`,
-      body: `Goodboy can free ${wholeGb({ bytes: canGoBytes })} of worktree folders nobody uses.`,
+      body: `${wholeGb({ bytes: canGoBytes })} of worktree folders nobody uses can be freed.`,
     };
   }
   if (canGoBytes < NUDGE_MIN_BYTES) {
@@ -82,7 +82,7 @@ export const evaluateStorageNudge = ({
     kind: 'notify',
     severity: 'info',
     bytes: canGoBytes,
-    title: `Goodboy can free ${wholeGb({ bytes: canGoBytes })}`,
+    title: `${wholeGb({ bytes: canGoBytes })} can be freed`,
     body: `${lead} to remove and idle for over ${suggestAfterDays} days.`,
   };
 };

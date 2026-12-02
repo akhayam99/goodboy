@@ -124,8 +124,10 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   payments-api", "Relink this folder in workspace settings". Never "Goodboy
   can't read" or "Goodboy didn't", and never "Goodboy pushes", "Goodboy runs" or
   "Goodboy reads": say the state or the action, with the app or nobody as the
-  subject. `copy-budget.test.ts` keeps that count at zero. A text the agent reads
-  and the one sentence below are the exceptions.
+  subject. `copy-budget.test.ts` keeps that count at zero in `features`,
+  `app/components`, `shared/components`, `shared/utils` and `store/slices`. Copy
+  in Rust (the errors the GitHub form shows) and in other folders is not scanned
+  yet. A text the agent reads and the one sentence below are the exceptions.
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
   out." opens the README, the website hero lead, the Agents step and the Guide
   chapter What is Goodboy, and `one-sentence.test.ts` keeps them equal. The

@@ -263,14 +263,14 @@ describe('StartRun limit by kind', () => {
   it('says the chip limit pauses the run, with a kind and without one', async () => {
     renderField({ sessionId: SESSION.id });
     fireEvent.click(await screen.findByRole('button', { name: RUN_DEFAULT }));
-    screen.getByText('Pauses the run at this limit. The smallest limit applies.');
+    screen.getByText('Pauses the run at its limit. Applies to this run only.');
     expect(screen.queryByText(/Other runs in this workspace/)).toBeNull();
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
 
     pickKind({ name: 'Preset' });
     fireEvent.click(await screen.findByRole('button', { name: RUN_DEFAULT }));
 
-    screen.getByText('Pauses the run at this limit. The smallest limit applies.');
+    screen.getByText('Pauses the run at its limit. Applies to this run only.');
   });
 
   it('opens the Run defaults page from the Change default link of the chip', async () => {

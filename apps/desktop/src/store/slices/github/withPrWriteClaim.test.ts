@@ -72,7 +72,7 @@ describe('withPrWriteClaim', () => {
 
     await expect(
       withPrWriteClaim({ get, ...TARGET, action: 'close', run: async () => undefined }),
-    ).rejects.toThrow('Goodboy is already merging #248');
+    ).rejects.toThrow('Already merging #248');
 
     first.settle();
     await running;
@@ -123,7 +123,7 @@ describe('withPrWriteClaim', () => {
 
     await expect(
       withPrWriteClaim({ get, ...TARGET, action: 'ready', run: async () => undefined }),
-    ).rejects.toThrow('Goodboy is already closing #248');
+    ).rejects.toThrow('Already closing #248');
 
     second.settle();
     await closing;

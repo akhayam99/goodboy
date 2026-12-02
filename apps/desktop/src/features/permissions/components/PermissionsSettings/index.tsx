@@ -118,7 +118,7 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
           </div>
         ) : null}
         {workspaceName !== null && hasIgnoredDeny({ rules: rules.rules, activeProviders }) ? (
-          <IgnoredDenyNotice workspaceName={workspaceName} activeProviders={activeProviders} />
+          <IgnoredDenyNotice activeProviders={activeProviders} />
         ) : null}
       </Band>
 

@@ -9,7 +9,7 @@ export const MissingGithubRemoteEmptyState = ({ compact = false, wrapped = true 
   const panel = (
     <IntegrationConnectPanel
       provider="github"
-      description="This folder isn't on GitHub yet. Publish it from the git pill."
+      description="Not on GitHub yet. Publish from the git pill to review pull requests."
       headingLevel={compact ? undefined : 2}
     >
       <p className="text-meta text-muted-foreground">

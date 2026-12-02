@@ -125,10 +125,19 @@ describe('AutoLimitChip', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Limit: $8.00' }));
 
-      screen.getByText('Pauses the run at this limit. The smallest limit applies.');
+      screen.getByText('Pauses the run at its limit. Applies to this run only.');
       expect(screen.queryByText(/Other runs in this workspace/)).toBeNull();
     },
   );
+
+  it('says only the session and provider limits apply when there is no limit', () => {
+    render(chip({ usd: null }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limit: none' }));
+
+    screen.getByText('No limit: only your session and provider usage limits apply.');
+    expect(screen.queryByText(/Pauses the run/)).toBeNull();
+  });
 
   it('offers Change default when it can open the Runs page', () => {
     const onChangeDefault = vi.fn();

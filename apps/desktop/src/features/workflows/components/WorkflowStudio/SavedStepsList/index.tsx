@@ -251,7 +251,7 @@ export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
               icon={CONCEPT_ICONS.workflows}
               tone={CONCEPT_TONE.workflows}
               title="No saved steps yet"
-              description="Save a step from any workflow, or copy a built-in one."
+              description="Save a step from any workflow, or copy a built-in to change it."
             />
           </li>
         ) : null}
