@@ -36,7 +36,8 @@ export const Hero = () => {
             One goal in, a reviewed branch out.
           </p>
           <p className="lead rise" style={rise(2)}>
-            Nothing is pushed until you say so. No servers of ours.
+            Goodboy pushes nothing until you say so. The app has no servers of ours. See{' '}
+            <a href={`${SITE.security}#your-data`}>Your data</a>.
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <a
