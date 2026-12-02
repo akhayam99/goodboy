@@ -35,15 +35,18 @@ There are two targets, both attached to the same draft release:
   list includes `libc6 (>= 2.39)`, and that is what sets the minimum above.
   Moving the runner to an older Ubuntu is the way to lower it.
 - The `attach` job runs only when both the macOS and the Linux job succeeded
-  (`needs: [macos, linux]`). It reads the draft macOS created by tag with
-  `gh release view` (the REST release list can omit a draft, so it never
-  searches that list), refuses to go on unless that release exists and is
-  still a draft, uploads the three Linux files with `gh release upload --clobber`, and checks
-  that all seven assets are on the draft. macOS alone owns the release: name,
-  body, `latest.json` and the signatures. Nothing here publishes the draft, so a
-  red Linux or macOS job leaves a draft that is missing assets and never a
-  public partial release. A red job means do not publish that draft. Re-run
-  the failed jobs; the attach job is safe to run again.
+  (`needs: [macos, linux]`). It finds the draft macOS created by tag with
+  `gh release view`, because the REST release list can omit a draft, and it
+  counts the releases of that tag with `gh release list`. It refuses to go on
+  unless exactly one release has the tag and that release is still a draft.
+  It then uploads the three Linux files by release id through the REST asset
+  upload endpoint, deleting an asset of the same name first, so nothing
+  resolves the draft through the list. It checks that all seven assets are on
+  the draft. macOS alone owns the release: name, body, `latest.json` and the
+  signatures. Nothing here publishes the draft, so a red Linux or macOS job
+  leaves a draft that is missing assets and never a public partial release. A
+  red job means do not publish that draft. Re-run the failed jobs; the attach
+  job is safe to run again.
 - The Linux job publishes **no `latest.json` and no `.sig`**, so in-app updates
   stay macOS-only. A Linux user takes the next package from the release page.
 - Publishing the draft triggers `.github/workflows/homebrew.yml`, which bumps
@@ -234,11 +237,14 @@ Homebrew removes the quarantine attribute when it installs the cask.
    `packaging/goodboy.rb` and pushes it to `Casks/goodboy.rb` in the tap.
 3. It authenticates with the `HOMEBREW_TAP_TOKEN` secret on `akhayam99/goodboy`
    (fine-grained PAT, `contents: write` on the tap repo).
-4. The `released` event can fail to fire when a draft is published. Recover
-   without editing the cask by hand: run the `homebrew` workflow with
-   `gh workflow run homebrew.yml -f tag=v0.48.2` (use the real tag). The tag
-   must be `v` followed by digits and dots, or the run stops before it
-   downloads anything.
+4. The `released` event has not always fired when a draft was published (it
+   did not for 0.48.2). Recover without editing the cask by hand: run the
+   `homebrew` workflow with `gh workflow run homebrew.yml -f tag=v0.48.2` (use
+   the real tag). `workflow_dispatch` runs only once `homebrew.yml` with the
+   input is on `main`, so an older `main` has to take the release first. The
+   tag must be `v` followed by digits and dots, matched on the whole value,
+   and its release must be published: a draft or a missing release stops the
+   run before it downloads anything.
 
 If `homebrew.yml` fails after publishing, that is a real failure, not an
 expected skip. Check the run, fix it and re-run it before you call the release

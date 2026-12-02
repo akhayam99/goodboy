@@ -54,6 +54,22 @@ const jobBlock = (blocks: Map<string, string>, name: string): string => {
   return block;
 };
 
+type StepBlockParams = {
+  block: string;
+  name: string;
+};
+
+const stepBlock = ({ block, name }: StepBlockParams): string => {
+  const lines = block.split('\n');
+  const starts = lines.flatMap((line, index) => (/^\s*- name:/.test(line) ? [index] : []));
+  const at = starts.findIndex((index) => lines[index]?.trim() === `- name: ${name}`);
+  if (at === -1) {
+    throw new Error(`workflow has no step named "${name}" anymore. Update this guard.`);
+  }
+  const end = starts[at + 1] ?? lines.length;
+  return lines.slice(starts[at], end).join('\n');
+};
+
 const contentsPermission = (block: string): string | null => {
   const lines = block.split('\n');
   const inline = lines.map((line) => /^\s*permissions:\s*(\S.*)$/.exec(line)?.[1]).find(Boolean);
@@ -174,29 +190,67 @@ describe('release workflow guardrails', () => {
   });
 
   it('lets attach upload only the three linux bundles and nothing else', () => {
-    expect(countMatches(workflow, /gh release upload/), 'exactly one gh release upload').toBe(1);
-    expect(/gh release upload/.test(attach), 'the upload must live in attach').toBe(true);
-    expect(/-print0\s*\\\n\s*\|\s*xargs -0 gh release upload/.test(attach)).toBe(true);
-    const find = /find linux-bundles -type f \\\(([^\n]*?)\\\) -print0/.exec(attach);
+    const upload = stepBlock({ block: attach, name: 'attach linux bundles' });
+    expect(/gh release upload/.test(workflow), 'no upload through the tag lookup').toBe(false);
+    expect(countMatches(workflow, /--method POST/), 'exactly one upload call').toBe(1);
+    expect(
+      /--method POST "https:\/\/uploads\.github\.com\/repos\/\$GITHUB_REPOSITORY\/releases\/\$RELEASE_ID\/assets\?name=/.test(
+        upload,
+      ),
+      'the upload goes to the release id',
+    ).toBe(true);
+    expect(/RELEASE_ID:\s*\$\{\{\s*steps\.draft\.outputs\.id\s*\}\}/.test(upload)).toBe(true);
+    const find = /find linux-bundles -type f \\\(([^\n]*?)\\\) -print0/.exec(upload);
     expect(find, 'the upload must be fed by find over linux-bundles').not.toBeNull();
     const names = [...(find?.[1] ?? '').matchAll(/-name '([^']+)'/g)].map((match) => match[1]);
     expect(names.sort()).toEqual(['*.AppImage', '*.deb', '*.rpm']);
   });
 
-  it('makes attach refuse a missing or already published release', () => {
+  it('replaces an asset of the same name before it uploads', () => {
+    const upload = stepBlock({ block: attach, name: 'attach linux bundles' });
+    const listAt = upload.indexOf('releases/$RELEASE_ID/assets?per_page=100');
+    const deleteAt = upload.indexOf(
+      '--method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old_id"',
+    );
+    const postAt = upload.indexOf('--method POST');
+    expect(listAt, 'existing assets are listed by release id').toBeGreaterThan(-1);
+    expect(deleteAt, 'a same-named asset is deleted').toBeGreaterThan(listAt);
+    expect(postAt, 'the upload comes after the delete').toBeGreaterThan(deleteAt);
+    expect(/select\(\.name == env\.ASSET_NAME\)/.test(upload)).toBe(true);
+    expect(/set -euo pipefail/.test(upload)).toBe(true);
+  });
+
+  it('makes attach refuse a missing, duplicate or already published release', () => {
+    const find = stepBlock({ block: attach, name: 'find the draft' });
     expect(
-      /gh release view "\$TAG" --repo "\$GITHUB_REPOSITORY" --json databaseId,isDraft/.test(attach),
+      /gh release view "\$TAG" --repo "\$GITHUB_REPOSITORY" --json databaseId,isDraft/.test(find),
       'attach must read the draft by tag with gh release view',
     ).toBe(true);
-    expect(/no release found for \$TAG/.test(attach), 'attach must name a missing release').toBe(
-      true,
-    );
     expect(
-      /\[ "\$\{release#\* \}" != "true" \]/.test(attach),
+      /could not read the release for \$TAG/.test(find),
+      'attach must name an unreadable release',
+    ).toBe(true);
+    expect(
+      /\[ "\$\{release#\* \}" != "true" \]/.test(find),
       'attach must require the release to be a draft',
     ).toBe(true);
-    expect(/echo "id=\$\{release% \*\}" >> "\$GITHUB_OUTPUT"/.test(attach)).toBe(true);
-    expect(/set -euo pipefail/.test(attach)).toBe(true);
+    expect(/echo "id=\$\{release% \*\}" >> "\$GITHUB_OUTPUT"/.test(find)).toBe(true);
+    expect(/set -euo pipefail/.test(find)).toBe(true);
+  });
+
+  it('counts the releases of the tag without the REST list and needs exactly one', () => {
+    const find = stepBlock({ block: attach, name: 'find the draft' });
+    expect(
+      /gh release list --repo "\$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '\[\.\[\] \| select\(\.tagName == env\.TAG\)\] \| length'/.test(
+        find,
+      ),
+      'the count reads tag names through gh release list',
+    ).toBe(true);
+    expect(
+      /\[ "\$count" != "1" \]; then *\n *echo "expected exactly one release for \$TAG/.test(find),
+      'attach must require exactly one release',
+    ).toBe(true);
+    expect(find.indexOf('gh release list')).toBeLessThan(find.indexOf('gh release view'));
   });
 
   it('never finds the draft through the paginated release list', () => {
@@ -277,13 +331,37 @@ describe('homebrew workflow guardrails', () => {
     expect(/\$\{\{\s*inputs\.tag\s*\}\}/.test(jobs.replace(/TAG:[^\n]*\n/, ''))).toBe(false);
   });
 
-  it('validates the tag shape before it is used', () => {
-    const checkAt = workflow.indexOf("grep -qE '^v[0-9]+(\\.[0-9]+)+$'");
-    const useAt = workflow.indexOf('gh release download "$TAG"');
-    expect(checkAt, 'the tag shape is checked').toBeGreaterThan(-1);
+  it('keeps read-only permissions and no write scope', () => {
+    expect(/^permissions: *\n +contents: *read *$/m.test(header)).toBe(true);
+    expect(/contents:\s*write/.test(workflow)).toBe(false);
+  });
+
+  it('validates the whole tag shape before it is used', () => {
+    const resolve = stepBlock({ block: jobs, name: 'resolve version and sha256' });
+    const checkAt = resolve.indexOf('[[ "$TAG" =~ ^v[0-9]+(\\.[0-9]+)+$ ]]');
+    const useAt = resolve.indexOf('gh release download "$TAG"');
+    expect(checkAt, 'the tag shape is matched on the whole string').toBeGreaterThan(-1);
     expect(useAt, 'the dmg is downloaded by tag').toBeGreaterThan(-1);
     expect(checkAt).toBeLessThan(useAt);
-    expect(/set -euo pipefail/.test(workflow)).toBe(true);
+    expect(/grep -qE/.test(resolve), 'grep matches per line').toBe(false);
+    expect(/set -euo pipefail/.test(resolve)).toBe(true);
+  });
+
+  it('refuses a tag whose release is not published', () => {
+    const resolve = stepBlock({ block: jobs, name: 'resolve version and sha256' });
+    const shapeAt = resolve.indexOf('[[ "$TAG" =~');
+    const draftAt = resolve.indexOf(
+      'gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft',
+    );
+    const useAt = resolve.indexOf('gh release download "$TAG"');
+    expect(draftAt, 'the draft flag is read after the shape check').toBeGreaterThan(shapeAt);
+    expect(draftAt, 'and before the download').toBeLessThan(useAt);
+    expect(/\[ "\$is_draft" != "false" \]/.test(resolve), 'only false passes').toBe(true);
+  });
+
+  it('hands step outputs to later steps through env, never inline in a run block', () => {
+    const inline = jobs.replace(/^\s+[A-Z0-9_]+:\s*\$\{\{[^\n]*\}\}\s*$/gm, '');
+    expect(/\$\{\{\s*steps\.meta\.outputs\./.test(inline)).toBe(false);
   });
 });
 

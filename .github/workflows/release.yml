@@ -268,8 +268,13 @@ jobs:
         id: draft
         run: |
           set -euo pipefail
+          count=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '[.[] | select(.tagName == env.TAG)] | length')
+          if [ "$count" != "1" ]; then
+            echo "expected exactly one release for $TAG, found $count"
+            exit 1
+          fi
           if ! release=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft --jq '"\(.databaseId) \(.isDraft)"'); then
-            echo "no release found for $TAG"
+            echo "could not read the release for $TAG, see the gh error above"
             exit 1
           fi
           if [ "${release#* }" != "true" ]; then
@@ -279,6 +284,8 @@ jobs:
           echo "id=${release% *}" >> "$GITHUB_OUTPUT"
 
       - name: attach linux bundles
+        env:
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
         run: |
           set -euo pipefail
           for pattern in '*.AppImage' '*.deb' '*.rpm'; do
@@ -289,7 +296,16 @@ jobs:
             fi
           done
           find linux-bundles -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print0 \
-            | xargs -0 gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber
+            | while IFS= read -r -d '' file; do
+              name=$(basename "$file")
+              encoded=$(jq -rn --arg name "$name" '$name | @uri')
+              old_ids=$(ASSET_NAME="$name" gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?per_page=100" --jq '.[] | select(.name == env.ASSET_NAME) | .id')
+              for old_id in $old_ids; do
+                gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old_id"
+              done
+              gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=$encoded" \
+                -H "Content-Type: application/octet-stream" --input "$file" --silent
+            done
 
       - name: check the draft holds every asset
         env:
