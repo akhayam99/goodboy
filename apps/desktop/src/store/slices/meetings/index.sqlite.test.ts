@@ -356,6 +356,48 @@ describe('the meetings slice', () => {
     expect(await countOf({ table: 'meeting_segments' })).toBe(0);
   });
 
+  it('keeps every waiting Undo when deleting every transcript fails', async () => {
+    const first = await openedMeetingId();
+    await seedTranscript({ meetingId: first, endedDaysAgo: 3 });
+    await deleteAndWait({ meetingId: first });
+    const transaction = vi
+      .spyOn(storySqlite(), 'transaction')
+      .mockRejectedValueOnce(new Error('disk unavailable'));
+
+    const result = await useAppStore.getState().deleteAllMeetingTranscripts();
+    transaction.mockRestore();
+
+    expect(result.isOk).toBe(false);
+    await vi.waitFor(() => {
+      expect(storedErrors()).toEqual(["Couldn't delete the transcripts"]);
+    });
+    expect(useAppStore.getState().meetingUndos[first]).toBeDefined();
+    const restored = await useAppStore.getState().restoreMeeting({ meetingId: first });
+    expect(restored).toEqual({ isOk: true, value: true });
+    expect(await countOf({ table: 'meeting_segments' })).toBe(1);
+  });
+
+  it('refuses an Undo held by another window once every transcript was deleted', async () => {
+    const first = await openedMeetingId();
+    await seedTranscript({ meetingId: first, endedDaysAgo: 3 });
+    await deleteAndWait({ meetingId: first });
+    const otherWindowUndos = useAppStore.getState().meetingUndos;
+
+    const result = await useAppStore.getState().deleteAllMeetingTranscripts();
+    expect(result.isOk).toBe(true);
+    useAppStore.setState({ meetingUndos: otherWindowUndos });
+
+    const restored = await useAppStore.getState().restoreMeeting({ meetingId: first });
+
+    expect(restored.isOk).toBe(false);
+    expect(useAppStore.getState().meetingUndos[first]).toBeUndefined();
+    expect(await countOf({ table: 'meetings' })).toBe(0);
+    expect(await countOf({ table: 'meeting_segments' })).toBe(0);
+    await vi.waitFor(() => {
+      expect(storedErrors()).toEqual(["Couldn't undo the delete"]);
+    });
+  });
+
   it('adds no second snapshot and keeps the page when Delete is pressed twice', async () => {
     const meetingId = await openedMeetingId();
     await seedTranscript({ meetingId, endedDaysAgo: 3 });

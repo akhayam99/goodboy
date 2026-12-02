@@ -7,6 +7,7 @@ import {
   type MeetingTranscriptLine,
 } from '@goodboy/types';
 import type { Database } from '../client';
+import { MEETINGS_PURGE_KEY } from './meetingSnapshot';
 
 type FactRow = {
   readonly meeting_id: string;
@@ -138,14 +139,21 @@ const HAS_TEXT = `EXISTS (
   WHERE c.meeting_id = meetings.id
 )`;
 
-type IdleParams = DatabaseParams & {
-  readonly meetingId: MeetingId;
-};
-
-export const deleteMeetingIfIdle = async ({ db, meetingId }: IdleParams): Promise<boolean> => {
-  const result = await db.execute(
-    `DELETE FROM meetings WHERE id = ? AND ${NO_LIVE_CAPTURE} AND ${HAS_TEXT}`,
-    [meetingId],
-  );
-  return result.rowsAffected > 0;
+export const purgeMeetingTranscripts = async ({ db }: DatabaseParams): Promise<number> => {
+  const outcome = await db.transaction({
+    statements: [
+      {
+        sql: `INSERT INTO settings (key, value, updated_at) VALUES (?, '1', ?)
+              ON CONFLICT(key) DO UPDATE SET
+                value = CAST(CAST(settings.value AS INTEGER) + 1 AS TEXT),
+                updated_at = excluded.updated_at`,
+        params: [MEETINGS_PURGE_KEY, Date.now()],
+      },
+      { sql: `DELETE FROM meetings WHERE ${NO_LIVE_CAPTURE} AND ${HAS_TEXT}` },
+    ],
+  });
+  if (outcome.status !== 'committed') {
+    throw new Error('the transcripts were not deleted');
+  }
+  return outcome.results[1]?.rowsAffected ?? 0;
 };
