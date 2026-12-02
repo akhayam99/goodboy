@@ -74,8 +74,10 @@ zero when none did. The owner lists a ledger or a section with rule
   counter: a count may not pass the highest one that any of them held on the
   base, and a removed file passes when the files left hold its counts. A new rule
   key in an existing baseline (`forbidden-patterns.baseline.json` gaining
-  `my-rule`) is read as a new ratchet at its first measured count: the key is
-  absent on the base, not zero.
+  `my-rule`) is a section for the guard budget: it ships at zero, or carried by
+  a removed guard, or the owner lists `path#section` with rule `ledger-count`
+  (and `new` for its debt). Above zero and uncarried it fails twice, as a budget
+  line and as `new section above zero`.
 
 ### What `check:baselines` forgives
 

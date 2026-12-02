@@ -707,6 +707,7 @@ describe('findGrowth on a section added to an existing ledger', () => {
 
 describe('discoverBaseFiles', () => {
   let root = '';
+  const savedGitEnv = new Map();
 
   const write = ({ path, text }) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -714,12 +715,27 @@ describe('discoverBaseFiles', () => {
   };
 
   before(() => {
+    for (const key of Object.keys(process.env).filter((name) => name.startsWith('GIT_'))) {
+      savedGitEnv.set(key, process.env[key]);
+      delete process.env[key];
+    }
     root = mkdtempSync(join(tmpdir(), 'goodboy-base-files-'));
     const run = ({ args }) =>
-      execFileSync('git', ['-c', 'user.name=Acme', '-c', 'user.email=ci@acme.test', ...args], {
-        cwd: root,
-        stdio: 'ignore',
-      });
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'user.name=Acme',
+          '-c',
+          'user.email=ci@acme.test',
+          '-c',
+          'commit.gpgsign=false',
+          '-c',
+          'core.hooksPath=/dev/null',
+          ...args,
+        ],
+        { cwd: root, stdio: 'ignore' },
+      );
     run({ args: ['init', '-q', '-b', 'base'] });
     write({ path: 'eslint-suppressions.json', text: '{}\n' });
     write({ path: 'a.baseline.json', text: '{}\n' });
@@ -736,6 +752,16 @@ describe('discoverBaseFiles', () => {
 
   after(() => {
     rmSync(root, { recursive: true, force: true });
+    for (const [key, value] of savedGitEnv) {
+      process.env[key] = value;
+    }
+  });
+
+  it('runs without any git variable of the caller', () => {
+    assert.deepEqual(
+      Object.keys(process.env).filter((name) => name.startsWith('GIT_')),
+      [],
+    );
   });
 
   it('lists every ledger at any depth, the suppression file and each allowlist', () => {

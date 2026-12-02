@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const BASELINE_PATH = join(__dirname, 'test-casts.baseline.json');
-const IS_UPDATING = process.env.GOODBOY_UPDATE_BASELINE === '1';
+const isUpdating = process.env.GOODBOY_UPDATE_BASELINE === '1';
 
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set(['node_modules', 'dist', 'target', 'gen']);
 const TESTING_IMPORT = /from\s*['"]@goodboy\/types\/testing['"]/;
@@ -150,7 +150,7 @@ describe('casts in tests only ever shrink', () => {
 
   it('adds no cast to any test file beyond its baseline', () => {
     const current = measure();
-    if (IS_UPDATING) {
+    if (isUpdating) {
       writeFileSync(BASELINE_PATH, `${JSON.stringify(current, null, 2)}\n`);
       return;
     }
