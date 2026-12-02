@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const REPO_ROOT = join(DESKTOP_SRC, '..', '..', '..');
 const RELEASE_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'release.yml');
+const HOMEBREW_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'homebrew.yml');
 const RELEASE_CACHE_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'release-cache.yml');
 
 const TAURI_ACTION_SHA = '1deb371b0cd8bd54025b384f1cd735e725c4060f';
@@ -182,18 +183,26 @@ describe('release workflow guardrails', () => {
     expect(names.sort()).toEqual(['*.AppImage', '*.deb', '*.rpm']);
   });
 
-  it('makes attach refuse a missing, duplicate or already published release', () => {
-    expect(/select\(\.tag_name == env\.TAG\)/.test(attach)).toBe(true);
+  it('makes attach refuse a missing or already published release', () => {
     expect(
-      /\[ "\$count" != "1" \]; then\s*\n\s*echo "expected exactly one release for \$TAG/.test(
-        attach,
-      ),
-      'attach must require exactly one release',
+      /gh release view "\$TAG" --repo "\$GITHUB_REPOSITORY" --json databaseId,isDraft/.test(attach),
+      'attach must read the draft by tag with gh release view',
     ).toBe(true);
+    expect(/no release found for \$TAG/.test(attach), 'attach must name a missing release').toBe(
+      true,
+    );
     expect(
-      /\[ "\$\{found#\* \}" != "true" \]/.test(attach),
+      /\[ "\$\{release#\* \}" != "true" \]/.test(attach),
       'attach must require the release to be a draft',
     ).toBe(true);
+    expect(/echo "id=\$\{release% \*\}" >> "\$GITHUB_OUTPUT"/.test(attach)).toBe(true);
+    expect(/set -euo pipefail/.test(attach)).toBe(true);
+  });
+
+  it('never finds the draft through the paginated release list', () => {
+    expect(/--paginate/.test(attach), 'the list does not return every draft').toBe(false);
+    expect(/gh api "repos\/\$GITHUB_REPOSITORY\/releases"/.test(attach)).toBe(false);
+    expect(/select\(\.tag_name/.test(attach)).toBe(false);
   });
 
   it('never signs linux bundles and never runs tauri-action in linux', () => {
@@ -241,6 +250,40 @@ describe('release workflow guardrails', () => {
       (match) => match[1],
     );
     expect(uses).toEqual([TAURI_ACTION_SHA]);
+  });
+});
+
+describe('homebrew workflow guardrails', () => {
+  const content = readFileSync(HOMEBREW_WORKFLOW, 'utf8');
+  const workflow = stripComments(content);
+  const { header, jobs } = splitAtJobs(content);
+
+  it('runs on a published release and by hand', () => {
+    expect(/^ {2}release:\s*$/m.test(header)).toBe(true);
+    expect(/^ {4}types:\s*\[\s*released\s*\]\s*$/m.test(header)).toBe(true);
+    expect(/^ {2}workflow_dispatch:\s*$/m.test(header), 'manual run').toBe(true);
+  });
+
+  it('asks the manual run for a required tag input', () => {
+    const input = /^ {6}tag:\s*\n((?: {8}\S[^\n]*\n)+)/m.exec(header);
+    expect(input, 'workflow_dispatch must declare a tag input').not.toBeNull();
+    expect(/^ {8}required:\s*true\s*$/m.test(input?.[1] ?? '')).toBe(true);
+  });
+
+  it('takes the tag from the release event or the input', () => {
+    expect(
+      /TAG:\s*\$\{\{\s*github\.event\.release\.tag_name \|\| inputs\.tag\s*\}\}/.test(jobs),
+    ).toBe(true);
+    expect(/\$\{\{\s*inputs\.tag\s*\}\}/.test(jobs.replace(/TAG:[^\n]*\n/, ''))).toBe(false);
+  });
+
+  it('validates the tag shape before it is used', () => {
+    const checkAt = workflow.indexOf("grep -qE '^v[0-9]+(\\.[0-9]+)+$'");
+    const useAt = workflow.indexOf('gh release download "$TAG"');
+    expect(checkAt, 'the tag shape is checked').toBeGreaterThan(-1);
+    expect(useAt, 'the dmg is downloaded by tag').toBeGreaterThan(-1);
+    expect(checkAt).toBeLessThan(useAt);
+    expect(/set -euo pipefail/.test(workflow)).toBe(true);
   });
 });
 

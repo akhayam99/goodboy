@@ -268,17 +268,15 @@ jobs:
         id: draft
         run: |
           set -euo pipefail
-          found=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.tag_name == env.TAG) | "\(.id) \(.draft)"')
-          count=$(printf '%s' "$found" | grep -c . || true)
-          if [ "$count" != "1" ]; then
-            echo "expected exactly one release for $TAG, found $count"
+          if ! release=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft --jq '"\(.databaseId) \(.isDraft)"'); then
+            echo "no release found for $TAG"
             exit 1
           fi
-          if [ "${found#* }" != "true" ]; then
+          if [ "${release#* }" != "true" ]; then
             echo "the release for $TAG is not a draft"
             exit 1
           fi
-          echo "id=${found% *}" >> "$GITHUB_OUTPUT"
+          echo "id=${release% *}" >> "$GITHUB_OUTPUT"
 
       - name: attach linux bundles
         run: |

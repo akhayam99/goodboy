@@ -35,9 +35,10 @@ There are two targets, both attached to the same draft release:
   list includes `libc6 (>= 2.39)`, and that is what sets the minimum above.
   Moving the runner to an older Ubuntu is the way to lower it.
 - The `attach` job runs only when both the macOS and the Linux job succeeded
-  (`needs: [macos, linux]`). It finds the draft macOS created, refuses to go on
-  unless exactly one release exists for the tag and it is still a draft,
-  uploads the three Linux files with `gh release upload --clobber`, and checks
+  (`needs: [macos, linux]`). It reads the draft macOS created by tag with
+  `gh release view` (the REST release list can omit a draft, so it never
+  searches that list), refuses to go on unless that release exists and is
+  still a draft, uploads the three Linux files with `gh release upload --clobber`, and checks
   that all seven assets are on the draft. macOS alone owns the release: name,
   body, `latest.json` and the signatures. Nothing here publishes the draft, so a
   red Linux or macOS job leaves a draft that is missing assets and never a
@@ -46,7 +47,8 @@ There are two targets, both attached to the same draft release:
 - The Linux job publishes **no `latest.json` and no `.sig`**, so in-app updates
   stay macOS-only. A Linux user takes the next package from the release page.
 - Publishing the draft triggers `.github/workflows/homebrew.yml`, which bumps
-  the cask in the tap.
+  the cask in the tap. If the release event does not fire, run that workflow
+  by hand with the tag (see Homebrew tap).
 - The squash merge of the release PR on `main` redeploys `demo.goodboy-ai.dev`
   from Vercel; no other commit on `main` does, so a broken demo ships with the
   release. Whoever cuts the release checks the demo against the new version
@@ -232,6 +234,11 @@ Homebrew removes the quarantine attribute when it installs the cask.
    `packaging/goodboy.rb` and pushes it to `Casks/goodboy.rb` in the tap.
 3. It authenticates with the `HOMEBREW_TAP_TOKEN` secret on `akhayam99/goodboy`
    (fine-grained PAT, `contents: write` on the tap repo).
+4. The `released` event can fail to fire when a draft is published. Recover
+   without editing the cask by hand: run the `homebrew` workflow with
+   `gh workflow run homebrew.yml -f tag=v0.48.2` (use the real tag). The tag
+   must be `v` followed by digits and dots, or the run stops before it
+   downloads anything.
 
 If `homebrew.yml` fails after publishing, that is a real failure, not an
 expected skip. Check the run, fix it and re-run it before you call the release
