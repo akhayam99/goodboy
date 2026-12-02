@@ -21,7 +21,8 @@ const NETWORK_MESSAGE: &str = "github.com is unreachable. Check your connection,
 const CERTIFICATE_MESSAGE: &str = "The certificate github.com presented is not trusted. Check your system clock and any proxy or VPN in the way, then try again.";
 const RATE_LIMIT_MESSAGE: &str =
     "GitHub is rate limiting this personal API key. Wait a few minutes, then try again.";
-const UNVERIFIED_MESSAGE: &str = "This personal API key was not verified.";
+const UNVERIFIED_MESSAGE: &str =
+    "This personal API key was not verified. Check it, then try again.";
 const TIMEOUT_MESSAGE: &str =
     "The gh CLI stopped responding, so the check timed out. Check your connection, then try again.";
 
@@ -1006,6 +1007,34 @@ mod tests {
             1,
         );
         assert_eq!(message, MISSING_SCOPE_MESSAGE);
+    }
+
+    #[test]
+    fn the_messages_the_form_pins_match_the_typescript_tests() {
+        assert_eq!(
+            MISSING_SCOPE_MESSAGE,
+            "This personal API key lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on."
+        );
+        assert_eq!(
+            NETWORK_MESSAGE,
+            "github.com is unreachable. Check your connection, then try again."
+        );
+        assert_eq!(
+            CERTIFICATE_MESSAGE,
+            "The certificate github.com presented is not trusted. Check your system clock and any proxy or VPN in the way, then try again."
+        );
+        assert_eq!(
+            GithubError::NotFound.to_string(),
+            "The gh CLI is missing. Install it from cli.github.com, then restart Goodboy."
+        );
+    }
+
+    #[test]
+    fn an_unverified_key_says_what_to_do_next() {
+        assert_eq!(
+            UNVERIFIED_MESSAGE,
+            "This personal API key was not verified. Check it, then try again."
+        );
     }
 
     #[test]

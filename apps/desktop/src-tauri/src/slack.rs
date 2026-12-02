@@ -18,7 +18,7 @@ const API_BASE: &str = "https://slack.com/api";
 use crate::util::limits::MAX_PAGES;
 const PAGE_LEN: u32 = 200;
 
-const AUTH_HINT: &str = "slack rejected the token. goodboy signs every call with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. check that the app grants channels:read, channels:history, users:read, chat:write and reactions:write under user token scopes";
+const AUTH_HINT: &str = "slack rejected the token. every call is signed with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. check that the app grants channels:read, channels:history, users:read, chat:write and reactions:write under user token scopes";
 
 #[derive(Debug, Error)]
 pub enum SlackError {

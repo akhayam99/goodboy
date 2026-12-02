@@ -64,7 +64,7 @@ pub(crate) fn refusal(context: &Context, pid: u32) -> Option<&'static str> {
         return Some("This process started Goodboy.");
     }
     let Some(uid) = context.known.get(&pid) else {
-        return Some("This process is not in the list anymore.");
+        return Some("This process is not in the list anymore. Refresh the list.");
     };
     if *uid != context.app_uid {
         return Some("This process belongs to another user.");
@@ -283,6 +283,14 @@ mod tests {
         assert!(platform::is_alive(pid));
         let reaped_pid = reaped(child);
         platform::signal(reaped_pid, true).expect("cleanup");
+    }
+
+    #[test]
+    fn an_unknown_pid_says_what_to_do_next() {
+        assert_eq!(
+            refusal(&context(&[]), 999_999),
+            Some("This process is not in the list anymore. Refresh the list.")
+        );
     }
 
     #[test]

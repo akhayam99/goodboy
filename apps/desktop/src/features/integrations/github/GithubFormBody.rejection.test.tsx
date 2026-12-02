@@ -65,7 +65,7 @@ describe('a rejected token, through the real tauri wrapper', () => {
       'Paste a personal API key first.',
       'GitHub rejected this personal API key. Check you pasted the whole value, then try again.',
       'This personal API key has expired or was revoked. Create a new one on GitHub and paste it here.',
-      'This personal API key is lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on.',
+      'This personal API key lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on.',
       'github.com is unreachable. Check your connection, then try again.',
       'GitHub is rate limiting this personal API key. Wait a few minutes, then try again.',
       'The certificate github.com presented is not trusted. Check your system clock and any proxy or VPN in the way, then try again.',

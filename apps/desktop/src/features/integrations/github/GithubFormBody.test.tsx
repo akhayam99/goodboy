@@ -153,7 +153,7 @@ describe('GithubFormBody', () => {
       const causes = [
         'GitHub rejected this personal API key. Check you pasted the whole value, then try again.',
         'This personal API key has expired or was revoked. Create a new one on GitHub and paste it here.',
-        'This personal API key is lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on.',
+        'This personal API key lacks the access it needs. Recreate it with the repo scope, and authorize it for your org if SSO is on.',
         'github.com is unreachable. Check your connection, then try again.',
       ];
       const shown: string[] = [];
