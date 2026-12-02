@@ -80,6 +80,8 @@ pub(crate) struct RecorderSnapshot {
     pub is_capture_available: bool,
     pub pause_cause: Option<PauseCause>,
     pub leave_end_at: Option<i64>,
+    pub left_at: Option<i64>,
+    pub rejoin_until: Option<i64>,
     pub keep_going_until: Option<i64>,
 }
 
@@ -126,7 +128,24 @@ pub(crate) struct Machine {
     has_heard_call: bool,
     pause_cause: Option<PauseCause>,
     leave_end_at_ms: Option<i64>,
+    left_at_ms: Option<i64>,
+    rejoin_until_ms: Option<i64>,
     keep_going_until_ms: Option<i64>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Hold {
+    left_at_ms: Option<i64>,
+    end_at_ms: Option<i64>,
+    rejoin_until_ms: Option<i64>,
+}
+
+impl Hold {
+    const NONE: Hold = Hold {
+        left_at_ms: None,
+        end_at_ms: None,
+        rejoin_until_ms: None,
+    };
 }
 
 pub(crate) const LEAVE_GRACE_MS: i64 = 120_000;
@@ -163,6 +182,8 @@ impl Machine {
             has_heard_call: false,
             pause_cause: None,
             leave_end_at_ms: None,
+            left_at_ms: None,
+            rejoin_until_ms: None,
             keep_going_until_ms: None,
         }
     }
@@ -191,9 +212,23 @@ impl Machine {
         self.keep_going_until_ms.is_some_and(|until| now_ms < until)
     }
 
+    pub(crate) fn can_rejoin(&self, now_ms: i64) -> bool {
+        self.state == RecorderState::Paused
+            && self.pause_cause == Some(PauseCause::Left)
+            && self.rejoin_until_ms.is_some_and(|until| now_ms <= until)
+    }
+
+    pub(crate) fn is_lapsed_leave(&self, now_ms: i64) -> bool {
+        self.state == RecorderState::Paused
+            && self.pause_cause == Some(PauseCause::Left)
+            && self.rejoin_until_ms.is_some_and(|until| now_ms > until)
+    }
+
     fn clear_leave(&mut self) {
         self.pause_cause = None;
         self.leave_end_at_ms = None;
+        self.left_at_ms = None;
+        self.rejoin_until_ms = None;
     }
 
     fn changed(&mut self, state: RecorderState) {
@@ -257,7 +292,7 @@ impl Machine {
     }
 
     pub(crate) fn pause(&mut self, now_ms: i64) -> Result<(), RecorderError> {
-        self.pause_for(PauseCause::Me, None, now_ms)
+        self.pause_for(PauseCause::Me, Hold::NONE, now_ms)
     }
 
     pub(crate) fn leave(&mut self, can_end: bool, now_ms: i64) -> Result<(), RecorderError> {
@@ -266,14 +301,19 @@ impl Machine {
                 "the owner asked to keep going".to_string(),
             ));
         }
-        let end_at = can_end.then(|| now_ms.saturating_add(LEAVE_GRACE_MS));
-        self.pause_for(PauseCause::Left, end_at, now_ms)
+        let until = now_ms.saturating_add(LEAVE_GRACE_MS);
+        let hold = Hold {
+            left_at_ms: Some(now_ms),
+            end_at_ms: can_end.then_some(until),
+            rejoin_until_ms: Some(until),
+        };
+        self.pause_for(PauseCause::Left, hold, now_ms)
     }
 
     fn pause_for(
         &mut self,
         cause: PauseCause,
-        end_at_ms: Option<i64>,
+        hold: Hold,
         now_ms: i64,
     ) -> Result<(), RecorderError> {
         match self.state {
@@ -283,7 +323,9 @@ impl Machine {
                 self.channels = Channels::OFF;
                 self.notice = None;
                 self.pause_cause = Some(cause);
-                self.leave_end_at_ms = end_at_ms;
+                self.leave_end_at_ms = hold.end_at_ms;
+                self.left_at_ms = hold.left_at_ms;
+                self.rejoin_until_ms = hold.rejoin_until_ms;
                 self.changed(RecorderState::Paused);
                 Ok(())
             }
@@ -414,6 +456,8 @@ impl Machine {
             is_capture_available: extras.is_capture_available,
             pause_cause: self.pause_cause,
             leave_end_at: self.leave_end_at_ms,
+            left_at: self.left_at_ms,
+            rejoin_until: self.rejoin_until_ms,
             keep_going_until: self.keep_going_until_ms,
         }
     }

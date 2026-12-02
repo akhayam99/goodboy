@@ -17,6 +17,8 @@ const snapshotOf = (revision: number): MeetingRecorderSnapshot => ({
   isCaptureAvailable: true,
   pauseCause: null,
   leaveEndAt: null,
+  leftAt: null,
+  rejoinUntil: null,
   keepGoingUntil: null,
 });
 

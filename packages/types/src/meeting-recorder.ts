@@ -53,6 +53,8 @@ export type MeetingRecorderSnapshot = Readonly<{
   isCaptureAvailable: boolean;
   pauseCause: MeetingPauseCause | null;
   leaveEndAt: number | null;
+  leftAt: number | null;
+  rejoinUntil: number | null;
   keepGoingUntil: number | null;
 }>;
 

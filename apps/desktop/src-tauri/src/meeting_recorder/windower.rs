@@ -56,13 +56,37 @@ impl Windower {
         ready
     }
 
+    fn min_tail(&self) -> usize {
+        MIN_TAIL_SAMPLES.min(self.window_samples / 2)
+    }
+
+    pub(crate) fn skip(&mut self, gap_ms: u64) -> Vec<AudioWindow> {
+        let min_tail = self.min_tail();
+        let gap_samples = gap_ms * u64::from(SAMPLE_RATE) / 1_000;
+        let mut ready = Vec::new();
+        for channel in CHANNELS {
+            let pending = self.pending.entry(channel).or_default();
+            let samples = std::mem::take(&mut pending.samples);
+            let first_sample = pending.first_sample;
+            pending.first_sample += samples.len() as u64 + gap_samples;
+            if samples.len() >= min_tail {
+                ready.push(AudioWindow {
+                    channel,
+                    start_ms: ms_of(first_sample),
+                    samples,
+                });
+            }
+        }
+        ready
+    }
+
     pub(crate) fn flush(&mut self) -> Vec<AudioWindow> {
         let mut ready = Vec::new();
         for channel in CHANNELS {
             let Some(pending) = self.pending.remove(&channel) else {
                 continue;
             };
-            if pending.samples.len() >= MIN_TAIL_SAMPLES.min(self.window_samples / 2) {
+            if pending.samples.len() >= self.min_tail() {
                 ready.push(AudioWindow {
                     channel,
                     start_ms: ms_of(pending.first_sample),
@@ -118,6 +142,29 @@ mod tests {
         assert_eq!(flushed[0].channel, Channel::Mic);
         assert_eq!(flushed[0].samples.len(), 8_000);
         assert!(windower.flush().is_empty());
+    }
+
+    #[test]
+    fn a_skip_hands_over_the_tail_and_moves_the_clock_past_the_gap() {
+        let mut windower = Windower::new(160_000);
+        windower.push(Channel::Mic, vec![0.5; 16_000]);
+        let tail = windower.skip(30_000);
+        assert_eq!(tail.len(), 1);
+        assert_eq!(tail[0].start_ms, 0);
+        assert_eq!(tail[0].samples.len(), 16_000);
+        let ready = windower.push(Channel::Mic, vec![0.5; 160_000]);
+        assert_eq!(ready[0].start_ms, 31_000);
+        let call = windower.push(Channel::System, vec![0.5; 160_000]);
+        assert_eq!(call[0].start_ms, 30_000);
+    }
+
+    #[test]
+    fn a_skip_drops_a_tail_too_short_to_transcribe() {
+        let mut windower = Windower::new(160_000);
+        windower.push(Channel::Mic, vec![0.5; 100]);
+        assert!(windower.skip(1_000).is_empty());
+        let ready = windower.push(Channel::Mic, vec![0.5; 160_000]);
+        assert_eq!(ready[0].start_ms, 1_006);
     }
 
     #[test]

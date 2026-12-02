@@ -323,6 +323,8 @@ fn the_snapshot_wire_shape_is_camel_case_with_kebab_states() {
             "isCaptureAvailable": true,
             "pauseCause": null,
             "leaveEndAt": null,
+            "leftAt": null,
+            "rejoinUntil": null,
             "keepGoingUntil": null,
         }),
     );
@@ -349,6 +351,8 @@ fn a_leave_wire_shape_carries_the_cause_and_the_deadline() {
             "isCaptureAvailable": true,
             "pauseCause": "left",
             "leaveEndAt": 125000,
+            "leftAt": 5000,
+            "rejoinUntil": 125000,
             "keepGoingUntil": null,
         }),
     );
@@ -375,6 +379,49 @@ fn a_pause_only_leave_has_no_end_and_a_pause_of_mine_has_the_cause_me() {
     let snapshot = mine.snapshot(5_000, EXTRAS);
     assert_eq!(snapshot.pause_cause, Some(PauseCause::Me));
     assert_eq!(snapshot.leave_end_at, None);
+}
+
+#[test]
+fn every_leave_holds_a_rejoin_bound_even_when_it_cannot_end() {
+    let mut ends = recording();
+    ends.leave(true, 5_000).expect("leaves");
+    let mut pauses = recording();
+    pauses.leave(false, 5_000).expect("leaves");
+    for machine in [&ends, &pauses] {
+        let snapshot = machine.snapshot(5_000, EXTRAS);
+        assert_eq!(snapshot.left_at, Some(5_000));
+        assert_eq!(snapshot.rejoin_until, Some(5_000 + LEAVE_GRACE_MS));
+        assert!(machine.can_rejoin(5_000 + LEAVE_GRACE_MS));
+        assert!(!machine.can_rejoin(5_000 + LEAVE_GRACE_MS + 1));
+        assert!(!machine.is_lapsed_leave(5_000 + LEAVE_GRACE_MS));
+        assert!(machine.is_lapsed_leave(5_000 + LEAVE_GRACE_MS + 1));
+    }
+    assert_eq!(pauses.snapshot(5_000, EXTRAS).leave_end_at, None);
+}
+
+#[test]
+fn a_pause_of_mine_has_no_rejoin_bound_and_is_never_a_lapsed_leave() {
+    let mut mine = recording();
+    mine.pause(5_000).expect("pauses");
+    let snapshot = mine.snapshot(5_000, EXTRAS);
+    assert_eq!(snapshot.left_at, None);
+    assert_eq!(snapshot.rejoin_until, None);
+    assert!(!mine.can_rejoin(5_000));
+    assert!(!mine.is_lapsed_leave(1_000_000_000));
+}
+
+#[test]
+fn a_resume_and_a_stop_forget_the_rejoin_bound() {
+    let mut machine = recording();
+    machine.leave(true, 5_000).expect("leaves");
+    machine.resume(live(BOTH), 6_000).expect("resumes");
+    let snapshot = machine.snapshot(6_000, EXTRAS);
+    assert_eq!(snapshot.left_at, None);
+    assert_eq!(snapshot.rejoin_until, None);
+    assert!(!machine.can_rejoin(6_000));
+    machine.leave(true, 7_000).expect("leaves again");
+    machine.begin_stop(8_000).expect("stops");
+    assert_eq!(machine.snapshot(8_000, EXTRAS).rejoin_until, None);
 }
 
 #[test]

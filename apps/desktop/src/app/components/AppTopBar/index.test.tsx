@@ -327,6 +327,8 @@ describe('AppTopBar', () => {
         isCaptureAvailable: true,
         pauseCause: null,
         leaveEndAt: null,
+        leftAt: null,
+        rejoinUntil: null,
         keepGoingUntil: null,
       };
       const { container } = renderBar();
@@ -357,6 +359,8 @@ describe('AppTopBar', () => {
       isCaptureAvailable: true,
       pauseCause: null,
       leaveEndAt: null,
+      leftAt: null,
+      rejoinUntil: null,
       keepGoingUntil: null,
     };
     const { container } = renderBar();

@@ -15,5 +15,7 @@ export const IDLE_RECORDER_SNAPSHOT: MeetingRecorderSnapshot = {
   isCaptureAvailable: true,
   pauseCause: null,
   leaveEndAt: null,
+  leftAt: null,
+  rejoinUntil: null,
   keepGoingUntil: null,
 };

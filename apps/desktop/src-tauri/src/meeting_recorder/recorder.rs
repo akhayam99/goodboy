@@ -26,8 +26,11 @@ enum Message {
     Samples(Channel, Vec<f32>),
     Heard,
     Fault(Channel, CaptureFault),
+    Gap(u64),
     Finish { is_flushing: bool },
 }
+
+pub(crate) type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 
 type Captures = Vec<(Channel, Box<dyn Capture>)>;
 
@@ -48,6 +51,7 @@ struct Inner {
     is_engine_failed: bool,
     unseen_since_ms: Option<i64>,
     run_base_ms: u64,
+    paused_at_ms: Option<i64>,
 }
 
 struct Started {
@@ -62,6 +66,7 @@ struct Shared {
     store: Arc<dyn TranscriptStore>,
     events: Arc<dyn EventSink>,
     window_samples: usize,
+    clock: Clock,
     gate: Mutex<()>,
     inner: Mutex<Inner>,
 }
@@ -164,6 +169,10 @@ impl Shared {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
+    fn now(&self) -> i64 {
+        (self.clock)()
+    }
+
     fn count_of(&self, meeting_key: Option<&str>) -> usize {
         let Some(key) = meeting_key else {
             return 0;
@@ -184,7 +193,7 @@ impl Shared {
         let is_same_meeting = inner.machine.meeting_key() == key.as_deref();
         let segment_count = counted * usize::from(is_same_meeting);
         inner.machine.snapshot(
-            now_ms(),
+            self.now(),
             SnapshotExtras {
                 engine: engine_status(self.engine.is_ready(), inner.is_engine_failed),
                 segment_count,
@@ -194,7 +203,7 @@ impl Shared {
     }
 
     fn mark(&self, capture_id: &str, state: CaptureState) {
-        if let Err(error) = self.store.mark(capture_id, state, now_ms()) {
+        if let Err(error) = self.store.mark(capture_id, state, self.now()) {
             log::warn!(
                 "[meeting_recorder] capture_state_unsaved state={} reason={error:?}",
                 state.as_str()
@@ -281,7 +290,7 @@ impl Shared {
                 .as_mut()
                 .map(|run| std::mem::take(&mut run.captures))
                 .unwrap_or_default();
-            inner.machine.fail_for(meeting_key, failure, now_ms());
+            inner.machine.fail_for(meeting_key, failure, self.now());
             (captures, capture_id)
         };
         stop_all(captures);
@@ -356,7 +365,7 @@ impl Shared {
                     .machine
                     .lose_channel(channel, status_of(&fault), notice.clone());
             if !is_any_left {
-                inner.machine.fail(notice, now_ms());
+                inner.machine.fail(notice, self.now());
             }
             (stopped, !is_any_left)
         };
@@ -375,6 +384,11 @@ impl Shared {
             match message {
                 Message::Samples(channel, samples) => {
                     for window in windower.push(channel, samples) {
+                        self.transcribe(&capture_id, base_ms, window);
+                    }
+                }
+                Message::Gap(gap_ms) => {
+                    for window in windower.skip(gap_ms) {
                         self.transcribe(&capture_id, base_ms, window);
                     }
                 }
@@ -428,6 +442,24 @@ impl Recorder {
         events: Arc<dyn EventSink>,
         window_samples: usize,
     ) -> Self {
+        Recorder::with_clock(
+            backend,
+            engine,
+            store,
+            events,
+            window_samples,
+            Arc::new(now_ms),
+        )
+    }
+
+    pub(crate) fn with_clock(
+        backend: Arc<dyn CaptureBackend>,
+        engine: Arc<dyn TranscriptionEngine>,
+        store: Arc<dyn TranscriptStore>,
+        events: Arc<dyn EventSink>,
+        window_samples: usize,
+        clock: Clock,
+    ) -> Self {
         Recorder {
             shared: Arc::new(Shared {
                 backend,
@@ -435,6 +467,7 @@ impl Recorder {
                 store,
                 events,
                 window_samples,
+                clock,
                 gate: Mutex::new(()),
                 inner: Mutex::new(Inner {
                     machine: Machine::new(),
@@ -442,6 +475,7 @@ impl Recorder {
                     is_engine_failed: false,
                     unseen_since_ms: None,
                     run_base_ms: 0,
+                    paused_at_ms: None,
                 }),
             }),
         }
@@ -463,6 +497,7 @@ impl Recorder {
         let shared = &self.shared;
         let _gate = shared.gate();
         require_key(meeting_key)?;
+        self.end_lapsed_leave(meeting_key)?;
         {
             let inner = shared.lock();
             let state = inner.machine.state();
@@ -488,6 +523,23 @@ impl Recorder {
         self.begin(meeting_key)
     }
 
+    fn end_lapsed_leave(&self, meeting_key: &str) -> Result<(), RecorderError> {
+        let shared = &self.shared;
+        let lapsed = {
+            let inner = shared.lock();
+            let is_lapsed = inner.machine.is_lapsed_leave(shared.now());
+            inner
+                .machine
+                .meeting_key()
+                .filter(|held| is_lapsed && *held != meeting_key)
+                .map(str::to_string)
+        };
+        if let Some(held) = lapsed {
+            self.stop_gated(&held)?;
+        }
+        Ok(())
+    }
+
     fn ask_consent(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
         let shared = &self.shared;
         {
@@ -504,7 +556,7 @@ impl Recorder {
     fn begin(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
         let shared = &self.shared;
         shared.close_run(true);
-        let opened_at = now_ms();
+        let opened_at = shared.now();
         let base_ms = shared.base_of(meeting_key, opened_at);
         let capture_id = shared.store.open(meeting_key, opened_at)?;
         let worker = shared.spawn_worker(&capture_id, base_ms);
@@ -517,7 +569,7 @@ impl Recorder {
         }
         let result = {
             let mut inner = shared.lock();
-            let result = inner.machine.start(meeting_key, started.live, now_ms());
+            let result = inner.machine.start(meeting_key, started.live, shared.now());
             if result.is_ok() {
                 inner.is_engine_failed = false;
                 inner.unseen_since_ms = None;
@@ -564,10 +616,12 @@ impl Recorder {
         let (captures, capture_id) = {
             let mut inner = shared.lock();
             require_target(&inner, meeting_key)?;
+            let at_ms = shared.now();
             match left {
-                Some(can_end) => inner.machine.leave(can_end, now_ms())?,
-                None => inner.machine.pause(now_ms())?,
+                Some(can_end) => inner.machine.leave(can_end, at_ms)?,
+                None => inner.machine.pause(at_ms)?,
             }
+            inner.paused_at_ms = Some(at_ms);
             let capture_id = inner.run.as_ref().map(|run| run.worker.capture_id.clone());
             let captures = inner
                 .run
@@ -594,6 +648,7 @@ impl Recorder {
 
     pub(crate) fn keep_going(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
         let shared = &self.shared;
+        let _gate = shared.gate();
         let (state, cause) = {
             let inner = shared.lock();
             require_target(&inner, meeting_key)?;
@@ -605,10 +660,9 @@ impl Recorder {
                     "the transcript was paused by the owner".to_string(),
                 ));
             }
-            return self.resume_if(meeting_key, false);
+            return self.resume_gated(meeting_key, false);
         }
-        let _gate = shared.gate();
-        shared.lock().machine.keep_going(now_ms())?;
+        shared.lock().machine.keep_going(shared.now())?;
         shared.publish();
         Ok(shared.snapshot())
     }
@@ -618,9 +672,17 @@ impl Recorder {
         meeting_key: &str,
         is_only_after_leaving: bool,
     ) -> Result<RecorderSnapshot, RecorderError> {
+        let _gate = self.shared.gate();
+        self.resume_gated(meeting_key, is_only_after_leaving)
+    }
+
+    fn resume_gated(
+        &self,
+        meeting_key: &str,
+        is_only_after_leaving: bool,
+    ) -> Result<RecorderSnapshot, RecorderError> {
         let shared = &self.shared;
-        let _gate = shared.gate();
-        let tx = {
+        let (tx, paused_at_ms) = {
             let inner = shared.lock();
             require_target(&inner, meeting_key)?;
             if inner.machine.state() != RecorderState::Paused {
@@ -633,16 +695,30 @@ impl Recorder {
                     "the transcript was paused by the owner".to_string(),
                 ));
             }
-            inner
-                .run
-                .as_ref()
-                .map(|run| (run.worker.capture_id.clone(), run.worker.tx.clone()))
+            if is_only_after_leaving && !inner.machine.can_rejoin(shared.now()) {
+                return Err(RecorderError::Refused(
+                    "the call was left too long ago to rejoin".to_string(),
+                ));
+            }
+            (
+                inner
+                    .run
+                    .as_ref()
+                    .map(|run| (run.worker.capture_id.clone(), run.worker.tx.clone())),
+                inner.paused_at_ms,
+            )
         };
         let Some((capture_id, tx)) = tx else {
             return Err(RecorderError::Failed(
                 "the paused recording has no worker".to_string(),
             ));
         };
+        if let Some(paused_at_ms) = paused_at_ms {
+            let resumed_at_ms = shared.now();
+            let gap_ms = u64::try_from(resumed_at_ms.saturating_sub(paused_at_ms)).unwrap_or(0);
+            let _ = tx.send(Message::Gap(gap_ms));
+            shared.lock().paused_at_ms = Some(resumed_at_ms);
+        }
         let started = shared.start_channels(&tx);
         if started.captures.is_empty() {
             shared.fail_with(meeting_key, failure_of(&started.faults));
@@ -651,7 +727,7 @@ impl Recorder {
         let result = {
             let mut inner = shared.lock();
             let was_left = inner.machine.pause_cause() == Some(PauseCause::Left);
-            let at_ms = now_ms();
+            let at_ms = shared.now();
             let result = inner.machine.resume(started.live, at_ms);
             if result.is_ok() && was_left && !is_only_after_leaving {
                 inner.machine.hold(at_ms);
@@ -675,8 +751,12 @@ impl Recorder {
     }
 
     pub(crate) fn stop(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
+        let _gate = self.shared.gate();
+        self.stop_gated(meeting_key)
+    }
+
+    fn stop_gated(&self, meeting_key: &str) -> Result<RecorderSnapshot, RecorderError> {
         let shared = &self.shared;
-        let _gate = shared.gate();
         let (run, was_live) = {
             let mut inner = shared.lock();
             if inner.machine.state() == RecorderState::Idle {
@@ -688,7 +768,7 @@ impl Recorder {
                 inner.machine.state(),
                 RecorderState::Recording | RecorderState::Paused
             );
-            inner.machine.begin_stop(now_ms())?;
+            inner.machine.begin_stop(shared.now())?;
             (inner.run.take(), was_live)
         };
         shared.publish();
@@ -721,7 +801,7 @@ impl Recorder {
                 inner.machine.state(),
                 RecorderState::Recording | RecorderState::Paused
             );
-            if is_live && inner.machine.begin_stop(now_ms()).is_ok() {
+            if is_live && inner.machine.begin_stop(shared.now()).is_ok() {
                 let _ = inner.machine.finish_stop();
             }
             (inner.run.take(), is_live)
