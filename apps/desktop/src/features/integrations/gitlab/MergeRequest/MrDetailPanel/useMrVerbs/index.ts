@@ -65,7 +65,7 @@ type WriteReasonParams = {
 
 const writeBlockReason = ({ busy, canAct }: WriteReasonParams): string | null => {
   if (!canAct) {
-    return 'Open this merge request from a workspace with GitLab connected to change it.';
+    return 'Open this merge request from its project in a GitLab workspace to change it.';
   }
   if (busy !== null) {
     return 'Another change to this merge request is still running.';

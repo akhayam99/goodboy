@@ -39,6 +39,9 @@ export const capabilityReasonOf = ({ kind, capability }: Params): string | null 
   }
   const noun = PULL_REQUEST_NOUNS[kind].long;
   const verb = VERB[capability];
+  if (kind === 'local') {
+    return `Push this branch to a host to ${verb} a ${noun}`;
+  }
   const host = REVIEW_SOURCE_LABEL[kind];
   return `To ${verb} a ${noun}, open it on ${host}`;
 };

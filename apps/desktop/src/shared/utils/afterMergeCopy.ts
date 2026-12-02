@@ -13,7 +13,7 @@ export const AFTER_MERGE_SHORT_LABEL: Readonly<Record<AfterMergeRule, string>> =
 };
 
 export const AFTER_MERGE_NEVER =
-  'Skips branches made outside Goodboy, or with new commits or uncommitted changes.';
+  "Skips branches Goodboy didn't make here, or with new commits or uncommitted changes.";
 
 export const githubAutoDeleteNote = ({ projectName }: { readonly projectName: string }): string =>
   `GitHub already deletes merged branches in ${projectName} (repository setting).`;

@@ -20,13 +20,45 @@ describe('capabilityReasonOf', () => {
     expect(capabilityReasonOf({ kind: 'gitlab', capability: 'canReopen' })).toBeNull();
   });
 
-  it('names the noun and the host for a write that is not built', () => {
-    expect(capabilityReasonOf({ kind: 'local', capability: 'canEditTitle' })).toMatch(
-      /^To edit the title of a .+, open it on .+$/,
-    );
-    expect(capabilityReasonOf({ kind: 'local', capability: 'canRequestReviewers' })).toMatch(
-      /^To request reviewers for a .+, open it on .+$/,
-    );
+  it.each([
+    ['canEditTitle', 'Push this branch to a host to edit the title of a pull request'],
+    ['canEditBody', 'Push this branch to a host to edit the description of a pull request'],
+    ['canRequestReviewers', 'Push this branch to a host to request reviewers for a pull request'],
+    ['canSetDraft', 'Push this branch to a host to change the draft state of a pull request'],
+    ['canReadChecks', 'Push this branch to a host to read the checks of a pull request'],
+    [
+      'canChooseMergeMethod',
+      'Push this branch to a host to choose a merge method for a pull request',
+    ],
+    ['canClose', 'Push this branch to a host to close a pull request'],
+    ['canReopen', 'Push this branch to a host to reopen a pull request'],
+    ['canCancelAutoMerge', 'Push this branch to a host to cancel auto-merge for a pull request'],
+    [
+      'canMergeWhenGreen',
+      'Push this branch to a host to turn on merge when green for a pull request',
+    ],
+  ] as const)('tells a branch with no host to push it before %s', (capability, reason) => {
+    expect(capabilityReasonOf({ kind: 'local', capability })).toBe(reason);
+  });
+
+  it.each([
+    [
+      'gitlab',
+      'canMergeWhenGreen',
+      'To turn on merge when green for a merge request, open it on GitLab',
+    ],
+    [
+      'bitbucket',
+      'canCancelAutoMerge',
+      'To cancel auto-merge for a pull request, open it on Bitbucket',
+    ],
+    [
+      'bitbucket',
+      'canMergeWhenGreen',
+      'To turn on merge when green for a pull request, open it on Bitbucket',
+    ],
+  ] as const)('names the noun and the host for %s without %s', (kind, capability, reason) => {
+    expect(capabilityReasonOf({ kind, capability })).toBe(reason);
   });
 
   it('says why Bitbucket cannot reopen a declined pull request', () => {
