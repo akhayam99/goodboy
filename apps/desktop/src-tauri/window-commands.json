@@ -512,5 +512,5 @@
     "worktree_writer_release",
     "worktree_writer_status"
   ],
-  "main-only": ["bridge_link_qr", "bridge_publish", "call_presence_watch"]
+  "main-only": ["bridge_link_qr", "bridge_publish", "calendar_chip_header", "call_presence_watch"]
 }

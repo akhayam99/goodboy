@@ -182,7 +182,7 @@ describe('the call chip view sync', () => {
       await vi.advanceTimersByTimeAsync(2 * MINUTE + 2_000);
     });
 
-    expect(shows().at(-1)?.decision?.key).toBe(`ended:harborline-sync:${hintAt}`);
+    expect(shows().at(-1)?.decision?.key).toBe(`ended:harborline-sync:${callEnd.stopAt}`);
   });
 
   it('turns it into the cut decision when the countdown starts, with a key of its own', async () => {
@@ -232,7 +232,7 @@ describe('the call chip view sync', () => {
       await vi.advanceTimersByTimeAsync(MINUTE + 2_000);
     });
 
-    expect(shows().at(-1)?.decision?.key).toBe(`ended:harborline-sync:${hintAt}`);
+    expect(shows().at(-1)?.decision?.key).toBe(`ended:harborline-sync:${callEnd.stopAt}`);
     Reflect.deleteProperty(document, 'visibilityState');
   });
 

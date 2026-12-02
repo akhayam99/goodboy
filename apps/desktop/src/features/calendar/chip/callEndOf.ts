@@ -68,7 +68,15 @@ const eventEndsOf = ({
   if (isStillTalking) {
     return [cap];
   }
-  return [{ reason: 'over', hintAt: endAt, warnAt: stopAt - CALL_END_LIMITS.overWarnMs, stopAt }];
+  const quietAt = lastLineAt === null ? endAt : lastLineAt + CALL_END_LIMITS.stillTalkingMs;
+  return [
+    {
+      reason: 'over',
+      hintAt: Math.max(endAt, quietAt),
+      warnAt: stopAt - CALL_END_LIMITS.overWarnMs,
+      stopAt,
+    },
+  ];
 };
 
 const keptOf = ({ candidate, keptUntil }: KeptParams): CallEnd => {

@@ -20,9 +20,6 @@ const transcribingDecisionOf = ({ view, now }: TranscribingParams): ChipDecision
   if (phase === 'writing') {
     return null;
   }
-  if (FAULT_PHASES.has(phase)) {
-    return { key: `error:${meetingKey}:${phase}`, canClose: true };
-  }
   if (phase === 'paused' && pauseCause === 'left') {
     const leftAt = callEnd?.reason === 'left' ? callEnd.warnAt : 0;
     return { key: `left:${meetingKey}:${leftAt}`, canClose: true };
@@ -30,8 +27,11 @@ const transcribingDecisionOf = ({ view, now }: TranscribingParams): ChipDecision
   if (autoStopLineOf({ callEnd, now }) !== null && callEnd !== null) {
     return { key: `cut:${meetingKey}:${callEnd.stopAt}`, canClose: false };
   }
+  if (FAULT_PHASES.has(phase)) {
+    return { key: `error:${meetingKey}:${phase}`, canClose: true };
+  }
   if (endHintLineOf({ callEnd, now }) !== null && callEnd?.hintAt !== undefined) {
-    return { key: `ended:${meetingKey}:${callEnd.hintAt}`, canClose: true };
+    return { key: `ended:${meetingKey}:${callEnd.stopAt}`, canClose: true };
   }
   return null;
 };

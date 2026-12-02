@@ -71,6 +71,24 @@ describe('endHintLineOf', () => {
     expect(endHintLineOf({ callEnd, now: END + 5 * MINUTE })).toBeNull();
   });
 
+  it('waits for two quiet minutes when someone speaks just after the end, and keeps the automatic end', () => {
+    const lastLineAt = END + MINUTE;
+    const callEnd = endOf({ lastLineAt, isNoLineEndOn: false });
+    expect(callEnd?.reason).toBe('over');
+    expect(callEnd?.stopAt).toBe(END + CALL_END_LIMITS.overAfterMs);
+    expect(endHintLineOf({ callEnd, now: END + MINUTE + 30_000 })).toBeNull();
+    expect(
+      endHintLineOf({ callEnd, now: lastLineAt + CALL_END_LIMITS.stillTalkingMs - 1 }),
+    ).toBeNull();
+    expect(endHintLineOf({ callEnd, now: lastLineAt + CALL_END_LIMITS.stillTalkingMs })).toBe(HINT);
+  });
+
+  it('waits two quiet minutes after a line spoken just before the end', () => {
+    const callEnd = endOf({ lastLineAt: END - 30_000, isNoLineEndOn: false });
+    expect(endHintLineOf({ callEnd, now: END })).toBeNull();
+    expect(endHintLineOf({ callEnd, now: END + 90_000 })).toBe(HINT);
+  });
+
   it('stays quiet when the next call line comes first', () => {
     expect(endHintLineOf({ callEnd: endOf({ nextStart: END }), now: END + 10_000 })).toBeNull();
   });
