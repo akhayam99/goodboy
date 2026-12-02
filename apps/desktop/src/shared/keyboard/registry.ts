@@ -448,7 +448,7 @@ export const SHORTCUTS = {
   },
   'move.notNow': {
     combo: 'KeyS',
-    label: 'Skip this step',
+    label: 'Dismiss this move',
     plane: 'pane',
     group: 'session',
     scope: 'overview',

@@ -46,13 +46,17 @@ const seed = ({ branch }: BranchParams) => {
   });
 };
 
-const idsNow = (): ReadonlyArray<string> => {
+const resolvedNow = () => {
   const facts = SESSION_KIND.facts({ state: useAppStore.getState(), target: TARGET });
   if (facts === null) {
     throw new Error('no facts');
   }
-  return resolveActions({ definitions: SESSION_KIND.actions, facts }).map((action) => action.id);
+  return resolveActions({ definitions: SESSION_KIND.actions, facts });
 };
+
+const idsNow = (): ReadonlyArray<string> => resolvedNow().map((action) => action.id);
+
+const diffNow = () => resolvedNow().find((action) => action.id === 'session.diff');
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -79,5 +83,20 @@ describe('session verbs in a plain folder', () => {
 
     expect(ids).toContain('session.review');
     expect(ids).toContain('session.diff');
+  });
+
+  it('opens Changes for a branchless session and for a branched one with no mount', () => {
+    seed({ branch: '' });
+    expect(diffNow()).toMatchObject({ label: 'Changes', blockedReason: null });
+
+    seed({ branch: 'goodboy/launch-memo' });
+    expect(diffNow()).toMatchObject({ label: 'Changes', blockedReason: null });
+  });
+
+  it('blocks Changes with its reason for a session that has no branch and no mount', () => {
+    seed({ branch: '' });
+    useAppStore.setState({ sessionBranches: {}, sessionProjectMounts: {} });
+
+    expect(diffNow()).toMatchObject({ blockedReason: 'Add a folder to this session first' });
   });
 });

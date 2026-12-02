@@ -170,9 +170,14 @@ describe('names', () => {
     expect(Object.keys(NAMES)).not.toContain('startARun');
     expect(Object.keys(NAMES)).not.toContain('startSession');
     expect(Object.keys(NAMES)).not.toContain('letAutoTakeIt');
-    expect(Object.keys(NAMES)).not.toContain('sendToLeadPick');
+    expect(NAMES.sendToLeadPick).toBe('Send to Lead…');
+    expect([NAMES.startField, NAMES.sendToLeadReadOnly]).toEqual([
+      'Start…',
+      'Send to Lead, read only',
+    ]);
     expect(formerNamesOf(NAMES.start)).toEqual(
       expect.arrayContaining([
+        'Start a workflow',
         'Start an agent',
         'Start another run',
         'Run a workflow',

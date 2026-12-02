@@ -162,7 +162,7 @@ describe('palette verbs follow the session state', () => {
       'Ask about this session',
       'Pin session',
       'Refresh session',
-      'Start',
+      'Start…',
       'Link work',
       'Set limit…',
       'Copy title',
@@ -189,7 +189,7 @@ describe('palette verbs follow the session state', () => {
       'Ask about this session',
       'Pin session',
       'Refresh session',
-      'Start',
+      'Start…',
       'Link work',
       'Set limit…',
       'Copy title',
@@ -269,8 +269,8 @@ describe('palette verbs follow the commit state, in the order of its ⋯ menu', 
       COMMIT,
       [
         'Reword',
-        'Merge into older commit',
-        'Squash down',
+        'Combine, drop message',
+        'Combine, keep message',
         'Move up',
         'Move down',
         'Copy SHA',
@@ -292,8 +292,8 @@ describe('palette verbs follow the commit state, in the order of its ⋯ menu', 
       { ...COMMIT, isRemoved: true },
       [
         'Reword',
-        'Merge into older commit',
-        'Squash down',
+        'Combine, drop message',
+        'Combine, keep message',
         'Move up',
         'Move down',
         'Keep commit',
@@ -308,8 +308,10 @@ describe('palette verbs follow the commit state, in the order of its ⋯ menu', 
   it('shows a blocked verb with its reason once it is searched', () => {
     const facts = { ...COMMIT, canFoldDown: false, canRemove: false };
 
-    expect(commitView({ facts, query: 'squash' })).toEqual(['Squash down (No commit below)']);
-    expect(commitView({ facts, query: 'drop' })).toEqual([
+    expect(commitView({ facts, query: 'keep' })).toEqual([
+      'Combine, keep message (No commit below)',
+    ]);
+    expect(commitView({ facts, query: 'drop commit' })).toEqual([
       'Drop commit (Separate the commits squashed into it first)',
     ]);
   });
@@ -444,7 +446,7 @@ describe('the empty palette ranks the session verbs by state', () => {
 
     expect(titles(screen)).toEqual(['For this session', 'Go to', 'App', 'Help']);
     expect(labelsOf(screen, 'For this session')).toEqual([
-      'Start',
+      'Start…',
       'Link work',
       'Open in Terminal',
       'Open in editor',
@@ -460,7 +462,7 @@ describe('the empty palette ranks the session verbs by state', () => {
     expect(labelsOf(emptyScreen({ tier: 'needs' }), 'For this session').slice(0, 4)).toEqual([
       'Message Implementer',
       'Open review',
-      'Start',
+      'Start…',
       'Open in Terminal',
     ]);
   });
@@ -473,7 +475,7 @@ describe('the empty palette ranks the session verbs by state', () => {
       'Message Implementer',
       'Open changes',
       'Open in Terminal',
-      'Start',
+      'Start…',
     ]);
   });
 

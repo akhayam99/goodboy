@@ -222,8 +222,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Leads each new run: reads the code, sizes the work and starts the agents it needs, under a limit. A small change gets one Implement agent. Fine-tune this run sets one row per decision.',
       },
       {
-        term: NAMES.sendToLead,
-        desc: "Hands the Lead an agent you started; Detach from the Lead takes it back. A Lead that can't decide reads Blocked with Retry.",
+        term: NAMES.sendToLeadReadOnly,
+        desc: "Hands the Lead an agent you started; Take over from the Lead takes it back. A Lead that can't decide reads Blocked with Retry.",
       },
       {
         term: 'Overview',

@@ -71,7 +71,7 @@ half typed form and the scroll stay. A tab cannot move to another window.
   (`ToolTabStrip`, `toolTabClassName`); the Browser's tabs sit in the address
   row, which never wraps, and its head holds only Open full page and Close,
   with the page actions on the chevron beside the address. On a full page the
-  last control of the first row is **Show beside** (`DockButton`, `NAMES.dock`) for
+  last control of the first row is **Show beside** (`DockButton`, `NAMES.showBeside`) for
   both.
 - **Open full page** (`NAMES.openFullPage`, shared with the Terminal dock), in
   the pane head only, pushes the page on the session and the shown tab

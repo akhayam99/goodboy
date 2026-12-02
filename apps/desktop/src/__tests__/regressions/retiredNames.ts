@@ -61,7 +61,7 @@ const SHARED: ReadonlyArray<RetiredName> = [
   {
     id: 'beside-the-session',
     pattern: /^(?:Dock (?:the \w+ )?)?[Bb]eside the session$/,
-    use: NAMES.dockBesideThePage,
+    use: NAMES.showBesideThePage,
   },
   { id: 'autorun', pattern: /\bAutorun\b/i, use: NAMES.stops },
   { id: 'run-on-its-own', pattern: /\bRun on its own\b/i, use: NAMES.stops },

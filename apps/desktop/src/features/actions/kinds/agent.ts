@@ -223,7 +223,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     },
     {
       id: 'agent.moveToAuto',
-      label: NAMES.sendToLead,
+      label: NAMES.sendToLeadReadOnly,
       icon: CONCEPT_ICONS.auto,
       group: 'act',
       description: () => 'The Lead takes over this work and decides what comes next',

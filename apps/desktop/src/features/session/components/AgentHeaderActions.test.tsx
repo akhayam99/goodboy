@@ -262,7 +262,7 @@ describe('AgentHeaderActions', () => {
         .getAllByRole('menuitem')
         .map((item) => item.getAttribute('data-menu-label'));
       const expected = {
-        plain: ['Rename', 'Send to Lead', 'Delete agent'],
+        plain: ['Rename', 'Send to Lead, read only', 'Delete agent'],
         adopted: ['Rename', 'Take over from the Lead', 'Delete agent'],
         autoRoot: ['Rename', 'Mark finished', 'Delete agent'],
       } as const;

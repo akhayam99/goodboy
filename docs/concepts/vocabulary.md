@@ -151,15 +151,20 @@ The retired labels fail the retired names guard.
 - A **Send to X** verb always sends; a verb that only attaches is **Add to
   message**. **Message the Implementer** stays: it writes to a named agent and
   hands no work over.
-- One obvious Lead is one click. **Send to Lead** opens a short choice only
+- One obvious Lead is one click. **Send to Lead…** opens a short choice only
   when several Leads fit and none holds the item; with none it is **Start new
   Lead**, with the item attached and no form.
 - **Stop step** stays: **Continue** resumes it, so it is not a **Skip step**.
   **Keep working** on a skipped step sends a new turn and does not resume the
   cut one.
-- **Start** is the one verb that begins work: on a session it opens the start
-  field, on a queued run it starts that run. **Start work** is a former name of
-  **Start** only. **Send to Lead** is the one verb that hands work to a Lead.
+- **Start** is the one verb that begins work, and a button that reads **Start**
+  starts it now: on a queued run it starts that run, in a start form it begins
+  the work. **Start…** opens the start field of a session and begins nothing.
+  **Start work** is a former name of **Start** only. **Send to Lead** is the one
+  verb that hands work to a Lead and sends it now. **Send to Lead…** opens the
+  short choice of Leads, and **Send to Lead, read only** in an agent's menu
+  opens the hand-off that keeps that agent read only. One screen never holds
+  two buttons with one label for two different acts.
 
 ### One verb per intention
 

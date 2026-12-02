@@ -89,7 +89,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
     const found = resolveActions({ definitions: AGENT_KIND.actions, facts }).find(
       (action) => action.id === 'agent.moveToAuto',
     );
-    expect(found).toMatchObject({ label: 'Send to Lead', blockedReason: null });
+    expect(found).toMatchObject({ label: 'Send to Lead, read only', blockedReason: null });
   });
 
   it('blocks it with a reason while a turn is running', () => {

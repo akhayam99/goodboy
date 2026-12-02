@@ -42,7 +42,7 @@ const formAction = ({ form }: FormParams): ActionDefinition<NewFormFacts> => ({
 
 const START_RUN_ACTION: ActionDefinition<NewFormFacts> = {
   id: 'newForm.startRun',
-  label: NAMES.start,
+  label: NAMES.startField,
   icon: CONCEPT_ICONS.workflows,
   group: 'act',
   when: () => true,

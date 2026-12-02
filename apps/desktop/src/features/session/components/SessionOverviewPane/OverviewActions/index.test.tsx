@@ -59,7 +59,7 @@ describe('OverviewActions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Start',
+      'Start…',
       'Write a report',
       'Draw a wireframe',
     ]);
@@ -90,7 +90,7 @@ describe('OverviewActions', () => {
     render(<OverviewActions session={SESSION} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Start' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Start…' }));
 
     expect(useAppStore.getState().drawer).toBeNull();
     expect(useAppStore.getState().activeLens[SESSION_ID]).toBe('workflows');

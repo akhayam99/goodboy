@@ -483,9 +483,9 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('textbox', 'Session title'),
   },
   {
-    name: 'palette verb: Start',
-    covers: ['navigate', 'palette:Start'],
-    open: () => openPalette(/^Start$/),
+    name: 'palette verb: Start…',
+    covers: ['navigate', 'palette:Start…'],
+    open: () => openPalette(/^Start…$/),
     lands: both(lens('workflows'), () => heading('Runs')),
   },
   {

@@ -410,7 +410,7 @@ describe('PaletteOverlay offers only the verbs the object state allows', () => {
       .getAllByText(/^For this (agent|session)$/)
       .map((node) => node.textContent);
     expect(eyebrows).toEqual(['For this agent', 'For this session']);
-    expect(optionNames()).toContain('Start');
+    expect(optionNames()).toContain('Start…');
   });
 });
 
@@ -681,8 +681,8 @@ describe('PaletteOverlay on a focused commit row', () => {
     expect(screen.getByText('For this commit')).toBeDefined();
     expect(optionNames().slice(0, 7)).toEqual([
       'Reword',
-      'Merge into older commit',
-      'Squash down',
+      'Combine, drop message',
+      'Combine, keep message',
       'Move up',
       'Move down',
       'Copy SHA',
@@ -712,13 +712,13 @@ describe('PaletteOverlay on a focused commit row', () => {
     release();
   });
 
-  it('hides Squash down on the oldest commit until it is searched, then gives the reason', () => {
+  it('hides Combine, keep message on the oldest commit until it is searched, then gives the reason', () => {
     const release = focusCommitRow(commitScope({ canFoldDown: false }));
     const { input } = openIn(PAYOUT);
 
-    expect(optionNames()).not.toContain('Squash down');
-    type(input, 'squash');
-    const blocked = screen.getByRole('option', { name: 'Squash down' });
+    expect(optionNames()).not.toContain('Combine, keep message');
+    type(input, 'keep');
+    const blocked = screen.getByRole('option', { name: 'Combine, keep message' });
     expect(blocked.getAttribute('aria-disabled')).toBe('true');
     expect(blocked.getAttribute('aria-description')).toBe('No commit below');
     release();

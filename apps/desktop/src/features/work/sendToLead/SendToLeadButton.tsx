@@ -38,7 +38,7 @@ const triggerLabelOf = ({ choice }: LabelParams): string => {
     case 'one':
       return NAMES.sendToLead;
     case 'pick':
-      return NAMES.sendToLead;
+      return NAMES.sendToLeadPick;
     case 'none':
       return NAMES.startNewLead;
     default: {

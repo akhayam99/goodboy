@@ -54,7 +54,7 @@ export const COMMIT_KIND: ObjectKindDefinition<CommitActionTarget, CommitFacts> 
     },
     {
       id: 'commit.foldDown',
-      label: 'Merge into older commit',
+      label: 'Combine, drop message',
       icon: GitMerge,
       group: 'act',
       slot: () => 'hover',
@@ -65,7 +65,7 @@ export const COMMIT_KIND: ObjectKindDefinition<CommitActionTarget, CommitFacts> 
     },
     {
       id: 'commit.squashDown',
-      label: 'Squash down',
+      label: 'Combine, keep message',
       icon: Combine,
       group: 'act',
       description: () => 'Squash into the commit below, keep both messages · S',

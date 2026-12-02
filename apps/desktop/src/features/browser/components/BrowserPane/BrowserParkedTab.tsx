@@ -13,11 +13,11 @@ export const BrowserParkedTab = ({ tab, onWake }: Props) => (
   <div className="flex min-h-0 flex-1 items-center justify-center p-6">
     <EmptyState
       icon={Moon}
-      title={`${hostOf({ url: tab.url })} · ${NAMES.browserAsleep}`}
+      title={`${hostOf({ url: tab.url })} · ${NAMES.browserClosed}`}
       description="The page closed while you were away. It reloads at its address."
       action={
         <Button variant="secondary" size="sm" onClick={onWake}>
-          {NAMES.wake}
+          {NAMES.openAgain}
         </Button>
       }
     />

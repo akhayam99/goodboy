@@ -105,7 +105,7 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   cannot select where it is shown. Search or run always shows a verb with its
   object ("Pin session"); a bare verb fits only the menu of its own object (a
   chat's "Pin").
-- **An ellipsis means an input comes next.** "Set limit…", "Choose a folder…"
+- **An ellipsis means an input comes next.** "Set limit…", "Choose a folder…", "Start…"
   and "Send to Lead…" open a field or a picker before anything runs; a label
   that acts at once has none. A progress word keeps its ellipsis: "Starting…", "Closing…".
 - **In a tab or an app, on a host.** "Open in Terminal", "Open in external

@@ -281,7 +281,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   },
   {
     id: 'session.startRun',
-    label: NAMES.start,
+    label: NAMES.startField,
     icon: CONCEPT_ICONS.workflows,
     group: 'act',
     when: isUnarchived,
