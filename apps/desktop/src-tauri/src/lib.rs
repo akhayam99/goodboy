@@ -220,6 +220,12 @@ pub fn run() {
                 .app_handle()
                 .state::<dropped_paths::DroppedPaths>()
                 .record_window_event(event);
+            if let tauri::WindowEvent::Moved(position) = event {
+                if window.label() == calendar::alerts_window::CHIP_LABEL {
+                    calendar::alerts_window::on_chip_moved(window, position);
+                }
+                return;
+            }
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 window_close::arm(window.app_handle(), window.label());
                 return;
@@ -299,6 +305,7 @@ pub fn run() {
         .manage(browser::PageKeys::default())
         .manage(calendar::alerts_runner::CallAlerts::default())
         .manage(calendar::alerts_commands::ChipView::default())
+        .manage(calendar::alerts_place::ChipPlace::default())
         .setup(move |app| {
             use tauri::Manager;
             logging::init(app.handle());
@@ -398,6 +405,7 @@ pub fn run() {
             calendar::alerts_commands::calendar_alerts_snooze,
             calendar::alerts_commands::calendar_chip_show,
             calendar::alerts_commands::calendar_chip_hide,
+            calendar::alerts_commands::calendar_chip_dismiss,
             calendar::alerts_commands::calendar_chip_view,
             calendar::alerts_commands::calendar_chip_resize,
             calendar::alerts_commands::calendar_chip_act,

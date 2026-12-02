@@ -262,6 +262,84 @@ describe('the call offer', () => {
     expect(chip.kind === 'offered' && chip.call.id).toBe('harborline-sync');
   });
 
+  const SYNC_NOW = (): ChipCall => ({
+    id: 'harborline-sync',
+    title: 'Harborline weekly sync',
+    start: Date.now() - MINUTE,
+    end: Date.now() + 29 * MINUTE,
+    key: { sourceId: null, eventUid: 'harborline-sync', occurrenceDate: 1 },
+    link: 'https://meet.google.com/abc-defg-hij',
+    isLinkTrusted: true,
+    people: [],
+  });
+
+  it('leaves Join call for the offer of that event when its call starts, with nobody coming back to the chip', async () => {
+    const sync = SYNC_NOW();
+    useCallChipTranscribeStore.setState({ live: [sync] });
+    useCallChipStore.setState({ state: { kind: 'countdown', call: sync } });
+    mount({ isOn: true, canOffer: true });
+    await act(async () => undefined);
+
+    await emit(snapshotOf(2, [familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' })]));
+
+    const chip = useCallChipStore.getState().state;
+    expect(chip.kind).toBe('offered');
+    expect(chip.kind === 'offered' && chip.call.id).toBe('harborline-sync');
+    expect(chip.kind === 'offered' && chip.call.link).not.toBeNull();
+    expect(callsTo('meeting_recorder_start')).toEqual([]);
+  });
+
+  it('goes to the offer of the event when I joined from the chip and the call is then heard', async () => {
+    const sync = SYNC_NOW();
+    useCallChipTranscribeStore.setState({ live: [sync] });
+    useCallChipStore.setState({ state: { kind: 'in-call', call: sync, joinedAt: Date.now() } });
+    mount({ isOn: true, canOffer: true });
+    await act(async () => undefined);
+
+    await emit(snapshotOf(2, [familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' })]));
+
+    const chip = useCallChipStore.getState().state;
+    expect(chip.kind === 'offered' && chip.call.id).toBe('harborline-sync');
+  });
+
+  it('keeps the offer of the event app only: another app heard in the window is a call with no event', async () => {
+    const sync = SYNC_NOW();
+    useCallChipTranscribeStore.setState({ live: [sync] });
+    useCallChipStore.setState({ state: { kind: 'countdown', call: sync } });
+    mount({ isOn: true, canOffer: true });
+    await act(async () => undefined);
+
+    await emit(snapshotOf(2, [familyOf({ family: 'zoom', label: 'Zoom' })]));
+
+    const chip = useCallChipStore.getState().state;
+    expect(chip.kind).toBe('countdown');
+  });
+
+  it('offers by presence alone while no app is measured, and writes nothing', async () => {
+    const sync = SYNC_NOW();
+    useCallChipTranscribeStore.setState({ live: [sync] });
+    useCallChipStore.setState({ state: { kind: 'soon', call: sync } });
+    mount({ isOn: true, canOffer: true });
+    await act(async () => undefined);
+
+    await emit(
+      snapshotOf(2, [
+        familyOf({
+          family: 'chrome',
+          label: 'Chrome',
+          kind: 'browser',
+          isMeasured: false,
+          canEndByPresence: false,
+          canFollowMute: false,
+        }),
+      ]),
+    );
+
+    expect(useCallChipStore.getState().state.kind).toBe('offered');
+    expect(callsTo('meeting_recorder_start')).toEqual([]);
+    expect(callsTo('meeting_recorder_set_mic')).toEqual([]);
+  });
+
   it('closes the offer when the call is gone and never offers the same episode again', async () => {
     mount({ isOn: true, canOffer: true });
     await act(async () => undefined);

@@ -4,7 +4,10 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::alerts::{wait_until, AlertBook, ArmedCall};
-use super::alerts_window::{is_chip_open, is_chip_wanted, is_indicator_required, show_chip};
+use super::alerts_commands::{frame_of, is_held_due, ChipView, CHIP_VIEW_EVENT};
+use super::alerts_window::{
+    hide_chip, is_chip_open, is_indicator_needed, is_main_open, show_chip, CHIP_LABEL,
+};
 use crate::meeting_recorder::state::RecorderState;
 use crate::meeting_recorder::Recorder;
 use crate::util::now_ms;
@@ -38,31 +41,82 @@ impl CallAlerts {
     }
 }
 
-fn is_capture_without_indicator(state: RecorderState, failures: u32) -> bool {
-    is_indicator_required(state) && failures >= KEEPALIVE_MAX_FAILURES
+fn is_capture_without_indicator(state: RecorderState, is_main_open: bool, failures: u32) -> bool {
+    is_indicator_needed(state, is_main_open) && failures >= KEEPALIVE_MAX_FAILURES
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Tick {
+    Steady,
+    Show,
+    Hide,
+    Refresh,
+}
+
+fn tick_of(is_due: bool, is_open: bool, can_close: bool, last_can_close: bool) -> Tick {
+    if is_due && !is_open {
+        return Tick::Show;
+    }
+    if !is_due && is_open {
+        return Tick::Hide;
+    }
+    if is_due && can_close != last_can_close {
+        return Tick::Refresh;
+    }
+    Tick::Steady
 }
 
 fn keep_chip_alive(app: AppHandle) {
     std::thread::spawn(move || {
         let mut failures: u32 = 0;
+        let mut last_can_close = false;
         loop {
             std::thread::sleep(KEEPALIVE_TICK);
-            let Some(recorder) = app.try_state::<Recorder>() else {
+            let (Some(recorder), Some(chip)) =
+                (app.try_state::<Recorder>(), app.try_state::<ChipView>())
+            else {
                 continue;
             };
             let snapshot = recorder.state();
-            if !is_chip_wanted(snapshot.state) || is_chip_open(&app) {
-                failures = 0;
-                continue;
+            let is_open_main = is_main_open(&app);
+            let held = chip.held();
+            let is_due = is_held_due(&held, snapshot.state, is_open_main);
+            let frame = frame_of(&held, snapshot.state, is_open_main);
+            let can_close = frame.as_ref().is_some_and(|frame| frame.can_close);
+            match tick_of(is_due, is_chip_open(&app), can_close, last_can_close) {
+                Tick::Steady => {
+                    failures = 0;
+                    continue;
+                }
+                Tick::Hide => {
+                    failures = 0;
+                    if let Err(error) = hide_chip(&app) {
+                        log::warn!("[calendar] chip_not_hidden reason={error}");
+                    }
+                    continue;
+                }
+                Tick::Refresh => {
+                    last_can_close = can_close;
+                    if let Some(frame) = frame {
+                        if let Err(error) = app.emit_to(CHIP_LABEL, CHIP_VIEW_EVENT, frame) {
+                            log::warn!("[calendar] chip_not_refreshed reason={error}");
+                        }
+                    }
+                    continue;
+                }
+                Tick::Show => {}
             }
             match show_chip(&app, KEEPALIVE_HEIGHT) {
-                Ok(_) => failures = 0,
+                Ok(_) => {
+                    failures = 0;
+                    last_can_close = can_close;
+                }
                 Err(error) => {
                     failures += 1;
                     log::warn!("[calendar] chip_not_recreated reason={error}");
                 }
             }
-            if !is_capture_without_indicator(snapshot.state, failures) {
+            if !is_capture_without_indicator(snapshot.state, is_open_main, failures) {
                 continue;
             }
             if let Some(meeting_key) = snapshot.meeting_key {
@@ -110,9 +164,14 @@ mod tests {
         ] {
             assert!(!is_capture_without_indicator(
                 state,
+                false,
                 KEEPALIVE_MAX_FAILURES - 1
             ));
-            assert!(is_capture_without_indicator(state, KEEPALIVE_MAX_FAILURES));
+            assert!(is_capture_without_indicator(
+                state,
+                false,
+                KEEPALIVE_MAX_FAILURES
+            ));
         }
     }
 
@@ -123,7 +182,40 @@ mod tests {
             RecorderState::Consenting,
             RecorderState::Failed,
         ] {
-            assert!(!is_capture_without_indicator(state, 99));
+            assert!(!is_capture_without_indicator(state, false, 99));
         }
+    }
+
+    #[test]
+    fn a_capture_is_not_stopped_while_the_app_header_shows_it() {
+        for state in [
+            RecorderState::Recording,
+            RecorderState::Paused,
+            RecorderState::Stopping,
+        ] {
+            assert!(!is_capture_without_indicator(state, true, 99));
+        }
+    }
+
+    #[test]
+    fn the_tick_shows_a_due_chip_that_is_not_open() {
+        assert_eq!(tick_of(true, false, false, false), Tick::Show);
+    }
+
+    #[test]
+    fn the_tick_hides_an_open_chip_that_is_no_longer_due() {
+        assert_eq!(tick_of(false, true, false, false), Tick::Hide);
+    }
+
+    #[test]
+    fn the_tick_leaves_a_chip_alone_when_nothing_changed() {
+        assert_eq!(tick_of(true, true, true, true), Tick::Steady);
+        assert_eq!(tick_of(false, false, false, false), Tick::Steady);
+    }
+
+    #[test]
+    fn the_tick_refreshes_an_open_chip_when_it_can_no_longer_be_closed() {
+        assert_eq!(tick_of(true, true, false, true), Tick::Refresh);
+        assert_eq!(tick_of(true, true, true, false), Tick::Refresh);
     }
 }

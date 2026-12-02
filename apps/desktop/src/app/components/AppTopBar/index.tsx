@@ -11,6 +11,7 @@ import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
 import { NavCluster } from './NavCluster';
 import { PenButton } from './PenButton';
+import { TranscribeControls } from './TranscribeControls';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -44,6 +45,8 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
 
         <div className="col-start-3 flex items-center justify-end gap-1">
           <NeedsYouFeedback />
+
+          <TranscribeControls />
 
           <NowChip onOpenScript={onOpenScript} />
 

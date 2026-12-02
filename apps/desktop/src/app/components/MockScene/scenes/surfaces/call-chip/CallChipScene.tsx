@@ -71,7 +71,9 @@ type LiveParams = {
   readonly line: string | null;
 };
 
-const liveOf = ({ phase, line }: LiveParams): ChipView => ({
+type LiveView = Extract<ChipView, { kind: 'transcribing' }>;
+
+const liveOf = ({ phase, line }: LiveParams): LiveView => ({
   kind: 'transcribing',
   title: 'Northwind sync',
   meetingKey: 'northwind-sync',
@@ -117,21 +119,43 @@ const AFTER: ChipView = {
   ],
 };
 
+const OFFERED: ChipView = {
+  kind: 'offered',
+  app: 'Chrome',
+  startedAt: START,
+  matchedTitle: 'Northwind sync',
+};
+
+const ENDED_AT = END + 4_000;
+
+const ENDED: ChipView = {
+  ...liveOf({ phase: 'live', line: null }),
+  callEnd: {
+    reason: 'over',
+    hintAt: END,
+    warnAt: END + 9 * 60_000,
+    stopAt: END + 10 * 60_000,
+  },
+};
+
 type FrameParams = {
   readonly view: ChipView;
+  readonly at?: number;
 };
 
 const ignore = (): void => undefined;
 
-const frameOf = ({ view }: FrameParams) => (
+const frameOf = ({ view, at = NOW }: FrameParams) => (
   <div className="flex min-h-screen justify-center bg-background p-6">
     <div className={POPOVER_WIDTH_CLASS.wide}>
-      <CallChip view={view} now={NOW} hasFailed={false} onAct={ignore} />
+      <CallChip view={view} now={at} hasFailed={false} onAct={ignore} />
     </div>
   </div>
 );
 
 export const CALL_CHIP_SCENES = {
+  'call-chip-offered': () => frameOf({ view: OFFERED }),
+  'call-chip-ended': () => frameOf({ view: ENDED, at: ENDED_AT }),
   'call-chip-soon': () => frameOf({ view: SOON }),
   'call-chip-countdown': () => frameOf({ view: COUNTDOWN }),
   'call-chip-in-call': () => frameOf({ view: IN_CALL }),

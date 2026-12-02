@@ -8,7 +8,9 @@ import { useCallChipStore } from '../../callChipStore';
 import type { TranscribeView } from '../../callChipTranscribeTypes';
 import type { ChipCall } from '../../callChipTypes';
 import { callChipViewOf } from '../../callChipViewOf';
+import { chipDecisionOf } from '../../chipDecisionOf';
 import { reportChipError } from '../../reportChipError';
+import { useDecisionKey } from '../useDecisionKey';
 
 const FIRST_HEIGHT = 120;
 
@@ -33,6 +35,7 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
   const { needsYou } = useNowSessions({});
   const chip = useCallChipStore((state) => state.state);
   const heldCount = useCallQuietStore((state) => state.held.length);
+  const decisionKey = useDecisionKey({ transcribe });
   const isShown = useRef(false);
   const isMounted = useRef(true);
 
@@ -59,7 +62,7 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
       return;
     }
     callChipCommands
-      .show({ view, height: FIRST_HEIGHT })
+      .show({ view, height: FIRST_HEIGHT, decision: chipDecisionOf({ view, now: Date.now() }) })
       .then(() => {
         if (!isMounted.current) {
           hideChip();
@@ -74,5 +77,5 @@ export const useCallChipView = ({ onShowFailed, transcribe, canTranscribe }: Par
         }
         onShowFailed({ call: chip.call, error });
       });
-  }, [chip, needsYou, heldCount, canTranscribe, transcribe, onShowFailed]);
+  }, [chip, needsYou, heldCount, canTranscribe, transcribe, decisionKey, onShowFailed]);
 };

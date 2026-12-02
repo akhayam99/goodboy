@@ -216,7 +216,16 @@ starts nothing: capture still starts only from `start` with consent.
   goes off mid call never reads as a leave. The measured list is empty today, so
   the step is always `none`. When the family goes `gone` or the switch goes off, the offer closes. A
   call with no event has no link, `adhocCallOf` ends it four hours after it started
-  (the bound `callEndOf` reads), and its row is unbound (`source_id` null).
+  (the bound `callEndOf` reads), and its row is unbound (`source_id` null). A call
+  heard in the app of an event whose chip shows Join call, or after Join call, goes
+  straight to the offer of that event (`detected` replaces those states).
+- **The indicator.** A capture is never unseen. While the main window is open
+  (visible, not minimized) the top bar shows it (`TranscribeControls`) and the chip
+  window is shown only for a decision. When the main window is closed or minimized
+  the chip window must be up (`is_chip_wanted`), `calendar_chip_dismiss` refuses,
+  and `alerts_runner.rs` stops the capture after five failed tries to open it
+  (`is_capture_without_indicator`). Opening the main window again hides the chip
+  within two seconds.
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two
   flags, never a sound.
 

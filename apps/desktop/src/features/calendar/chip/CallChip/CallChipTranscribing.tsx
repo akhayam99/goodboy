@@ -3,6 +3,7 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import type { RecorderOp, TranscribeView } from '../callChipTranscribeTypes';
 import type { ChipAction } from '../callChipTypes';
 import { autoStopLineOf } from '../autoStopLineOf';
+import { endHintLineOf } from '../endHintLineOf';
 import { LEAVE_CHIP_COPY } from '../leaveChipCopy';
 import { leaveLineOf } from '../leaveLineOf';
 import { MIC_CHIP_COPY } from '../micChipCopy';
@@ -49,6 +50,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
     onAct({ action: { kind: 'recorder', op, meetingKey } });
   const isRunning = phase === 'live' || phase === 'waiting';
   const stopLine = autoStopLineOf({ callEnd: view.callEnd, now });
+  const hintLine = endHintLineOf({ callEnd: view.callEnd, now });
   const leaveLine = leaveLineOf({
     pauseCause: view.pauseCause,
     callEnd: view.callEnd,
@@ -58,7 +60,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
   });
   const isLeft = phase === 'paused' && view.pauseCause === 'left';
   const isRecording = isRunning || phase === 'mic-only' || phase === 'call-only';
-  const canKeepGoing = isLeft || (isRecording && stopLine !== null);
+  const canKeepGoing = isLeft || (isRecording && (stopLine !== null || hintLine !== null));
   const canResumeMe = view.isMicPaused && (isRecording || phase === 'paused');
   const keepGoing = isLeft ? KEEP_GOING : KEEP_GOING_BESIDE;
 
@@ -73,6 +75,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
       {view.micLine === null ? null : (
         <p className="text-meta text-muted-foreground">{view.micLine}</p>
       )}
+      {hintLine === null ? null : <p className="text-meta text-foreground">{hintLine}</p>}
       {stopLine === null ? null : <p className="text-meta text-warning">{stopLine}</p>}
       {phase === 'writing' ? null : (
         <div className="flex min-w-0 flex-wrap items-center gap-2">

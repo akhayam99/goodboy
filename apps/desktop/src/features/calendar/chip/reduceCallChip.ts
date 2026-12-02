@@ -48,10 +48,17 @@ const OFFER_REPLACES: ReadonlySet<ChipState['kind']> = new Set([
 const isQuietAdHoc = ({ state, call }: InCallParams): boolean =>
   state.kind === 'in-call' && state.call.link === null && state.call.id !== call.id;
 
+const isJoinedUnasked = ({ state, call }: InCallParams): boolean =>
+  state.kind === 'in-call' &&
+  state.call.id === call.id &&
+  state.call.link !== null &&
+  state.isOfferAnswered !== true;
+
 const offerOf = ({ state, call, now, app }: DetectedParams): Reduced => {
   const isFree =
     state.kind === 'hidden' ||
     isQuietAdHoc({ state, call }) ||
+    isJoinedUnasked({ state, call }) ||
     (OFFER_REPLACES.has(state.kind) && 'call' in state && state.call.id === call.id);
   if (!isFree) {
     return stay({ state });
@@ -75,7 +82,7 @@ const leaveOffer = ({ state, now, isDeclined, isAnswered }: LeaveParams): Reduce
     ? [{ kind: 'declined', call, at: now }]
     : [];
   return {
-    state: { kind: 'in-call', call, joinedAt: state.offeredAt },
+    state: { kind: 'in-call', call, joinedAt: state.offeredAt, isOfferAnswered: true },
     effects: [...quiet, ...declined],
   };
 };

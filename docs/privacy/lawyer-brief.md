@@ -44,9 +44,11 @@ report or the release candidate merge:
   every app that has audio, keeps only the known call apps and drops the rest. It
   reads no audio and stores nothing. On a Mac that cannot transcribe it reads
   nothing. The user turns it off with **Show the call chip**.
-- While it captures, a red dot and the time show in the call chip and the top
-  bar. The chip is hidden from screen sharing, so the others see it only
-  through the notice. Capture stops if the chip cannot be shown.
+- While it captures, a red dot and the time show in the top bar of the Goodboy
+  window. If that window is closed or minimized, they show in the call chip over
+  every app instead, and the chip cannot be closed. The chip is hidden from screen
+  sharing, so the others see it only through the notice. Capture stops if the
+  chip is needed and cannot be shown.
 - The two models (about 600 MB) download in the background from Goodboy's own
   GitHub release tags. GitHub sees the IP address and the app version.
 - No voiceprint is stored. Speakers are told apart in memory for one run.
