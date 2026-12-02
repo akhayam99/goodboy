@@ -33,8 +33,10 @@ export const Hero = () => {
             Give every task a structure to work in
           </h1>
           <p className="lead rise" style={rise(2)}>
-            Goodboy runs coding agents side by side on your own repositories, one session for each
-            goal.
+            One goal in, a reviewed branch out.
+          </p>
+          <p className="lead rise" style={rise(2)}>
+            Nothing is pushed until you say so. No servers of ours.
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <a

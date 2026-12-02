@@ -129,7 +129,7 @@ export const AgentsStep = ({ mode, isLocked, onBack, onDone, setBusy }: Props) =
     <div className="flex flex-col gap-6" onKeyDown={onKeyDown}>
       <StepHeading
         title="Welcome to Goodboy"
-        line="Goodboy runs coding agents side by side on your own repositories, one session for each goal. Nothing is pushed until you say so. It runs the agents already on this Mac, and one ready agent is enough."
+        line="One goal in, a reviewed branch out. Nothing is pushed until you say so. It runs the agents already on this Mac, and one ready agent is enough."
       />
       {isAnswered && readyCount === 0 && rows.every((row) => !row.isFound) ? (
         <Notice

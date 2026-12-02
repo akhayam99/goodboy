@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..', '..', '..', '..', '..');
 
-const SENTENCE =
-  'Goodboy runs coding agents side by side on your own repositories, one session for each goal.';
+const SENTENCE = 'One goal in, a reviewed branch out.';
 
 const PLACES: ReadonlyArray<readonly [string, string]> = [
   ['the README', 'README.md'],
