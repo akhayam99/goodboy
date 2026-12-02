@@ -296,7 +296,6 @@ impl Shared {
                 .map(|run| std::mem::take(&mut run.captures))
                 .unwrap_or_default();
             inner.machine.fail_for(meeting_key, failure, self.now());
-            self.sync_mic_gate(&inner);
             (captures, capture_id)
         };
         stop_all(captures);
@@ -372,7 +371,6 @@ impl Shared {
                     .lose_channel(channel, status_of(&fault), notice.clone());
             if !is_any_left {
                 inner.machine.fail(notice, self.now());
-                self.sync_mic_gate(&inner);
             }
             (stopped, !is_any_left)
         };
@@ -797,7 +795,6 @@ impl Recorder {
                 RecorderState::Recording | RecorderState::Paused
             );
             inner.machine.begin_stop(shared.now())?;
-            shared.sync_mic_gate(&inner);
             (inner.run.take(), was_live)
         };
         shared.publish();
@@ -832,7 +829,6 @@ impl Recorder {
             );
             if is_live && inner.machine.begin_stop(shared.now()).is_ok() {
                 let _ = inner.machine.finish_stop();
-                shared.sync_mic_gate(&inner);
             }
             (inner.run.take(), is_live)
         };

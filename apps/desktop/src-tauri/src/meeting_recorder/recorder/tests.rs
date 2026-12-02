@@ -26,12 +26,19 @@ const WINDOW: usize = 1_000;
 const T0: i64 = 1_800_000_000_000;
 const HOUR_MS: i64 = 3_600_000;
 
+type StopHook = Arc<dyn Fn() + Send + Sync>;
+
 struct FakeCapture {
     is_live: Arc<AtomicBool>,
+    on_stop: Arc<Mutex<Option<StopHook>>>,
 }
 
 impl Capture for FakeCapture {
     fn stop(self: Box<Self>) {
+        let hook = self.on_stop.lock().expect("lock").clone();
+        if let Some(hook) = hook {
+            hook();
+        }
         self.is_live.store(false, Ordering::SeqCst);
     }
 }
@@ -41,6 +48,7 @@ struct FakeBackend {
     faults: Mutex<HashMap<Channel, CaptureFault>>,
     sinks: Mutex<HashMap<Channel, CaptureSink>>,
     live: Mutex<HashMap<Channel, Arc<AtomicBool>>>,
+    on_stop: Arc<Mutex<Option<StopHook>>>,
 }
 
 impl FakeBackend {
@@ -50,7 +58,12 @@ impl FakeBackend {
             faults: Mutex::new(HashMap::new()),
             sinks: Mutex::new(HashMap::new()),
             live: Mutex::new(HashMap::new()),
+            on_stop: Arc::new(Mutex::new(None)),
         }
+    }
+
+    fn when_a_capture_stops(&self, hook: StopHook) {
+        *self.on_stop.lock().expect("lock") = Some(hook);
     }
 
     fn refuse(&self, channel: Channel, fault: CaptureFault) {
@@ -107,7 +120,10 @@ impl CaptureBackend for FakeBackend {
             .lock()
             .expect("lock")
             .insert(channel, Arc::clone(&flag));
-        Ok(Box::new(FakeCapture { is_live: flag }))
+        Ok(Box::new(FakeCapture {
+            is_live: flag,
+            on_stop: Arc::clone(&self.on_stop),
+        }))
     }
 }
 
@@ -1501,52 +1517,80 @@ fn a_window_that_straddles_resume_me_keeps_its_zeros_and_the_next_line_its_time(
 #[test]
 fn the_press_does_not_wait_for_the_recorder_gate_another_call_holds() {
     let harness = recording();
-    let held = harness.recorder.shared.gate();
     let (done, answer) = std::sync::mpsc::channel();
-    std::thread::scope(|scope| {
+    let answered = std::thread::scope(|scope| {
+        let held = harness.recorder.shared.gate();
         scope.spawn(|| {
             let _ = done.send(harness.recorder.set_mic(KEY, true));
         });
-        let paused = answer
-            .recv_timeout(Duration::from_secs(2))
-            .expect("the press returned while the gate was held")
-            .expect("pauses the mic");
-        assert!(paused.is_mic_paused);
+        let answered = answer.recv_timeout(Duration::from_secs(2));
+        if answered.is_ok() {
+            harness.backend.speak(Channel::Mic, WINDOW);
+        }
+        drop(held);
+        answered
     });
-    harness.backend.speak(Channel::Mic, WINDOW);
-    drop(held);
+    let paused = answered
+        .expect("the press returned while the gate was held")
+        .expect("pauses the mic");
+    assert!(paused.is_mic_paused);
     harness.recorder.stop(KEY).expect("stops");
     assert_eq!(harness.engine.windows_of(Channel::Mic), Vec::new());
 }
 
-#[test]
-fn a_stop_opens_the_mic_gate_together_with_the_machine() {
-    let harness = recording();
-    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
-    assert!(harness.recorder.shared.mic_gate.is_closed());
-    harness.recorder.stop(KEY).expect("stops");
-    assert!(!harness.recorder.shared.mic_gate.is_closed());
+fn gate_states_when_a_capture_stops(harness: &Harness) -> Arc<Mutex<Vec<bool>>> {
+    let states = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&states);
+    let gate = Arc::clone(&harness.recorder.shared.mic_gate);
+    let backend = Arc::clone(&harness.backend);
+    harness.backend.when_a_capture_stops(Arc::new(move || {
+        seen.lock().expect("lock").push(gate.is_closed());
+        backend.speak(Channel::Mic, WINDOW);
+    }));
+    states
+}
+
+fn assert_closed_at_every_stop(states: &Arc<Mutex<Vec<bool>>>) {
+    let states = states.lock().expect("lock");
+    assert!(!states.is_empty());
+    assert!(states.iter().all(|is_closed| *is_closed));
 }
 
 #[test]
-fn a_failure_opens_the_mic_gate_together_with_the_machine() {
+fn a_stop_keeps_the_mic_gate_closed_until_the_capture_has_stopped() {
     let harness = recording();
     harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let states = gate_states_when_a_capture_stops(&harness);
+    let stopped = harness.recorder.stop(KEY).expect("stops");
+    assert!(!stopped.is_mic_paused);
+    assert_closed_at_every_stop(&states);
+    assert_eq!(harness.engine.windows_of(Channel::Mic), Vec::new());
+}
+
+#[test]
+fn a_failure_keeps_the_mic_gate_closed_until_the_capture_has_stopped() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let states = gate_states_when_a_capture_stops(&harness);
+    harness
+        .backend
+        .break_channel(Channel::System, CaptureFault::Failed("tap".to_string()));
     harness.backend.break_channel(
         Channel::Mic,
         CaptureFault::DeviceLost("headset".to_string()),
     );
-    harness
-        .backend
-        .break_channel(Channel::System, CaptureFault::Failed("tap".to_string()));
     wait_until(|| harness.recorder.state().state == RecorderState::Failed);
-    assert!(!harness.recorder.shared.mic_gate.is_closed());
+    wait_until(|| !harness.backend.is_live(Channel::Mic));
+    assert!(!harness.recorder.state().is_mic_paused);
+    assert_closed_at_every_stop(&states);
 }
 
 #[test]
-fn quitting_opens_the_mic_gate_together_with_the_machine() {
+fn quitting_keeps_the_mic_gate_closed_until_the_capture_has_stopped() {
     let harness = recording();
     harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    let states = gate_states_when_a_capture_stops(&harness);
     harness.recorder.shutdown();
-    assert!(!harness.recorder.shared.mic_gate.is_closed());
+    assert!(!harness.recorder.state().is_mic_paused);
+    assert_closed_at_every_stop(&states);
 }

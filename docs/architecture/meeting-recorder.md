@@ -57,9 +57,11 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
   is the same, and is refused otherwise. It never takes the recorder gate: a
   `start`, `stop` or `resume` that holds the gate for seconds (a tail flush)
   must not delay the press, so it only takes the machine lock, and the machine
-  and `MicGate` change under that one lock (`sync_mic_gate`). A new capture
-  (`start`, a retry after a failure), a stop and a failure open the mic again,
-  in the machine and in the gate together.
+  and `MicGate` change under that one lock (`sync_mic_gate`). A stop, a failure
+  and a quit open the mic again in the machine only, so the snapshot says open,
+  and leave `MicGate` closed while the capture is still delivering buffers: muted
+  speech never reaches the last window. A new capture (`start`, a retry after a
+  failure) opens `MicGate` before it starts.
 - The clock of a capture continues the meeting. A second capture of the same
   meeting starts its `base_ms` at its start minus the start of the first capture
   (`TranscriptStore::first_started_at`), so its lines never overlap the first
