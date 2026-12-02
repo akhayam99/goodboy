@@ -59,7 +59,9 @@ describe('pull request on Bitbucket', () => {
     const open = definitions.find((definition) => definition.id === 'pullRequest.openOnGithub');
     const label = open?.label;
 
-    expect(typeof label === 'function' ? label({ facts: facts() }) : label).toBe('Open');
+    expect(typeof label === 'function' ? label({ facts: facts() }) : label).toBe(
+      'Open on Bitbucket',
+    );
     expect(open?.shortLabel?.({ facts: facts() })).toBe('Open');
     expect(open?.ariaLabel?.({ facts: facts() })).toBe('Open on Bitbucket');
     expect(open?.iconOf?.({ facts: facts() })).toBe(BitbucketIcon);

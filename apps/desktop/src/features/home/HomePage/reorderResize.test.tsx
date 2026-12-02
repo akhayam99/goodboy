@@ -92,6 +92,7 @@ const mount = async () => {
       <HomePage workspaceId={WS} />
     </ToastProvider>,
   );
+  fireEvent.click(await screen.findByRole('button', { name: 'Customize' }));
   await screen.findByRole('button', { name: 'Hide Spend' });
 };
 

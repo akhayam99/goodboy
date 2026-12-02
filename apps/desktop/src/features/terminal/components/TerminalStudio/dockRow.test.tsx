@@ -47,18 +47,18 @@ afterEach(() => {
 });
 
 describe('the terminal row', () => {
-  it('says Dock beside the page on the dock button', () => {
+  it('says Show beside the page on the dock button', () => {
     render(<DockTerminalButton selected={TAB} />);
 
-    expect(tooltipTextOf({ element: screen.getByRole('button', { name: 'Dock' }) })).toBe(
-      'Dock beside the page',
+    expect(tooltipTextOf({ element: screen.getByRole('button', { name: 'Show beside' }) })).toBe(
+      'Show beside the page',
     );
   });
 
   it('docks the selected terminal', () => {
     render(<DockTerminalButton selected={TAB} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show beside' }));
 
     expect(dockTerminalPage).toHaveBeenCalledWith({ terminalId: TAB.id, sessionId: SESSION_ID });
     expect(dockEmptyTerminalPage).not.toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe('the terminal row', () => {
   it('docks the empty page when no terminal is open', () => {
     render(<DockTerminalButton selected={null} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show beside' }));
 
     expect(dockEmptyTerminalPage).toHaveBeenCalledWith({});
     expect(dockTerminalPage).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe('the terminal row', () => {
     const row = container.firstElementChild;
 
     expect(container.childElementCount).toBe(1);
-    expect(row?.contains(screen.getByRole('button', { name: 'Dock' }))).toBe(true);
+    expect(row?.contains(screen.getByRole('button', { name: 'Show beside' }))).toBe(true);
     expect(row?.contains(screen.getByRole('tab', { name: 'pnpm dev' }))).toBe(true);
   });
 });

@@ -219,7 +219,7 @@ const openPrLens = ({
 const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = [
   {
     id: 'pullRequest.openOnGithub',
-    label: 'Open',
+    label: ({ facts }) => `Open on ${hostLabel({ facts })}`,
     shortLabel: () => 'Open',
     ariaLabel: ({ facts }) => `Open on ${hostLabel({ facts })}`,
     icon: SquareArrowOutUpRight,

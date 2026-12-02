@@ -46,7 +46,7 @@ export const keptBecauseOfError = ({ branch, error }: ErrorParams): string => {
 };
 
 export const keptBecauseNotCreated = ({ branch }: { readonly branch: string }): string =>
-  `Kept ${branch}: Goodboy didn't create it.`;
+  `Kept ${branch}: it isn't one of the branches Goodboy made here.`;
 
 const DIRTY_REASONS: ReadonlyArray<string> = [
   'staged-changes',

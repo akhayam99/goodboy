@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
+import { MIC_CHIP_COPY } from '../../calendar/chip/micChipCopy';
+import { TRANSCRIBE_CHIP_COPY } from '../../calendar/chip/transcribeChipCopy';
 import { callNoticeOf } from './callNoticeOf';
 import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
@@ -83,6 +85,37 @@ describe('meetings copy deck', () => {
     }
   });
 
+  it('keeps the chip strings in the first person, with contractions', () => {
+    for (const line of [
+      TRANSCRIBE_CHIP_COPY.hiddenLine,
+      TRANSCRIBE_CHIP_COPY.savedLine,
+      TRANSCRIBE_CHIP_COPY.micOnlyLine,
+      TRANSCRIBE_CHIP_COPY.unknownLinkLine,
+    ]) {
+      expect(line).toMatch(FIRST_PERSON);
+      expect(line).not.toMatch(NO_CONTRACTION);
+    }
+  });
+
+  it('keeps the Stop the consent step names as the first word of the chip stop button', () => {
+    const named = /press (Stop) on the call chip/.exec(
+      START_TRANSCRIBING_COPY.noticeIsNotConsentLine,
+    );
+    expect(named).not.toBeNull();
+    expect(TRANSCRIBE_CHIP_COPY.stopLabel.startsWith(named?.[1] ?? '?')).toBe(true);
+    expect(TRANSCRIBE_CHIP_COPY.stopLabel).toBe('Stop transcript');
+  });
+
+  it('tells the lawyer the chip button is Stop transcript while the legal string says Stop', () => {
+    const brief = readFileSync(
+      join(__dirname, '../../../../../../docs/privacy/lawyer-brief.md'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
+    expect(brief).toContain(
+      'The legal string keeps the word Stop and the chip button is Stop transcript',
+    );
+  });
+
   it('names the provider in the notice and offers the others a way to object', () => {
     expect(NOTICE).toContain(PROVIDER);
     expect(NOTICE).toContain('tell me and I will stop and delete it');
@@ -109,6 +142,24 @@ describe('meetings copy deck', () => {
       expect(label).not.toMatch(FIRST_PERSON);
       expect(RETIRED_LABELS).not.toContain(label);
       expect(label).not.toMatch(/[.…]$/);
+    }
+  });
+
+  it('allows me in a label only for Pause me and Resume me, on the call chip', () => {
+    const chipLabels = [MIC_CHIP_COPY.pauseLabel, MIC_CHIP_COPY.resumeLabel];
+    expect(chipLabels).toEqual(['Pause me', 'Resume me']);
+    for (const label of chipLabels) {
+      expect(label).toMatch(FIRST_PERSON);
+      expect(label.split(' ').length).toBeGreaterThanOrEqual(2);
+      expect(LABELS).not.toContain(label);
+    }
+    expect(MIC_CHIP_COPY.pausedLine).toMatch(/^I'm not writing your mic\. I'm still/);
+    expect(MIC_CHIP_COPY.pausedLine).not.toMatch(NO_CONTRACTION);
+    expect(MIC_CHIP_COPY.pausedLine).not.toMatch(BANNED_WORDS);
+    for (const line of [MIC_CHIP_COPY.aloneLine, MIC_CHIP_COPY.offWhilePausedLine]) {
+      expect(line).toMatch(/^I'm /);
+      expect(line).not.toMatch(NO_CONTRACTION);
+      expect(line).not.toMatch(BANNED_WORDS);
     }
   });
 

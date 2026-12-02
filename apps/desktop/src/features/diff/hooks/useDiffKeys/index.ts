@@ -80,14 +80,11 @@ export const useDiffKeys = ({ enabled, review, onFocusTree, onFocusFilter }: Par
   const up = useCallback(() => move(-1), [move]);
 
   useShortcut('diff.fileDown', down, enabled);
-  useShortcut('diff.nextFile', down, enabled);
   useShortcut('diff.fileUp', up, enabled);
-  useShortcut('diff.previousFile', up, enabled);
   useShortcut('diff.closeFolder', closeFolder, enabled);
   useShortcut('diff.openFolder', openFolder, enabled);
   useShortcut('diff.markViewed', markViewed, enabled);
   useShortcut('diff.nextUnviewed', goToUnviewed, enabled);
   useShortcut('diff.focusTree', onFocusTree, enabled);
   useShortcut('diff.focusFilter', onFocusFilter, enabled);
-  useShortcut('diff.focusFilterAlias', onFocusFilter, enabled);
 };

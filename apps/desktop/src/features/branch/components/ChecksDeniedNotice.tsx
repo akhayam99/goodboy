@@ -30,7 +30,7 @@ export const ChecksDeniedNotice = ({
       <Notice
         tone="warning"
         placement="inline"
-        title={`Goodboy can't read pipelines for ${repoName}`}
+        title={`Allow pipeline access for ${repoName}`}
         body="The GitLab token can't read pipelines. Give it the `api` scope."
         detail={error}
         actions={
@@ -52,7 +52,7 @@ export const ChecksDeniedNotice = ({
         tone="warning"
         placement="inline"
         role="alert"
-        title={`Goodboy can't read checks for ${repoName}`}
+        title={`Allow checks access for ${repoName}`}
         body={error ?? `${label} did not let Goodboy read checks`}
         actions={
           <>
@@ -71,7 +71,7 @@ export const ChecksDeniedNotice = ({
     <Notice
       tone="warning"
       placement="inline"
-      title={`Goodboy can't read checks for ${repoName}`}
+      title={`Allow checks access for ${repoName}`}
       body="The GitHub access Goodboy uses can't read checks."
       detail={error}
       actions={

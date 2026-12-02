@@ -1,5 +1,6 @@
 import type { CallPresenceFamily } from '@goodboy/types';
 import { formatClock } from '../../../shared/utils/time/formatClock';
+import { AD_HOC_UID_PREFIX } from './adHocUidPrefix';
 import { offerKeyOf } from './offerKeyOf';
 import type { ChipCall } from './callChipTypes';
 
@@ -12,7 +13,7 @@ type Params = {
 const NOUN_OF: Readonly<Record<string, string>> = { slack: 'huddle' };
 
 export const adhocCallOf = ({ family }: Params): ChipCall => {
-  const id = `adhoc:${offerKeyOf({ family })}`;
+  const id = `${AD_HOC_UID_PREFIX}${offerKeyOf({ family })}`;
   const noun = NOUN_OF[family.family] ?? 'call';
   return {
     id,

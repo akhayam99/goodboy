@@ -67,10 +67,10 @@ describe('the start scenes', () => {
     expect(screen.queryByRole('textbox', { name: 'Search issues' })).toBeNull();
   });
 
-  it('starts an Inbox issue with Start session, the key at the left', async () => {
+  it('starts an Inbox issue with Start, the key at the left', async () => {
     draw({ name: 'start-from-inbox' });
 
-    expect(await screen.findByRole('button', { name: 'Start session' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
     expect(screen.queryByRole('button', { name: /Launch session/ })).toBeNull();
   });
 

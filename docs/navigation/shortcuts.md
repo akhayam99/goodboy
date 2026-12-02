@@ -15,8 +15,8 @@ without being documented. The plane is for the dispatcher.
 | lens    | ⌘⌥       | the lens surfaces                                  |
 | `pane`  | none     | plain keys a surface answers while it is on screen |
 
-The diff's `pane` keys are J and K (next and previous file), [ and ] (the same),
-H and L, V, N, F, and / or T (focus the file filter).
+The diff's `pane` keys are J and K (next and previous file),
+H and L, V, N, F, and / (focus the file filter).
 
 ### Plain keys
 

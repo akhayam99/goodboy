@@ -167,7 +167,7 @@ describe('the ux39 right dock scenes', () => {
     await mount('ux39-p11-terminal-page');
 
     await act(async () => {
-      screen.getByRole('button', { name: 'Dock' }).click();
+      screen.getByRole('button', { name: 'Show beside' }).click();
       await vi.advanceTimersByTimeAsync(SETTLE_MS);
     });
 

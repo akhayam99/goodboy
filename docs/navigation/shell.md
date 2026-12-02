@@ -123,7 +123,7 @@ sidebar toggle.
   {workspace}**, one sentence, the composer, up to three suggestions); the first
   message docks the composer. Archiving or deleting the open chat lands on the next
   most recent one. A chat row carries a running dot or a new-reply dot.
-- Start session in a chat's Start work from chat panel creates the session, and
+- Start in a chat's Start work from chat panel creates the session, and
   Add to session picks one; both call `openStartRun` with the brief, which pushes
   that session's Runs and fills **Start a run** (nothing starts until Start). Back
   returns to the chat because `captureLocation` keeps `appStudio`.
@@ -409,7 +409,7 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
   gear on the current-workspace row of the workspace popover.
 - **Impact** is a quiet place of the reference group, with Workflows
   (`group: 'reference'`). It opens its
-  Overview tab; the spend figure and the `Impact: Spend` palette entry open Spend.
+  Overview tab; Spend opens from the spend figure and from Impact.
 - **The Providers menu** is not a door: it changes things in place
   (`app/components/ProvidersMenu`). It lists the same `ProviderPolicyList` as the
   Models row Provider order, writing through `setProviderPolicy`, then Connect for

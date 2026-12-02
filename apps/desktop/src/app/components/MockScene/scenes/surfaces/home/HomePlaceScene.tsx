@@ -34,6 +34,9 @@ export const HomePlaceScene = ({ theme, layout, isCalendarConnected = false }: P
       currentSessionId: null,
       openHomeWorkspaceId: WORKSPACE_ID,
     });
+    if (isCalendarConnected) {
+      void useAppStore.getState().loadCalendarSources();
+    }
     setIsReady(true);
   }, [theme, layout, isCalendarConnected]);
 

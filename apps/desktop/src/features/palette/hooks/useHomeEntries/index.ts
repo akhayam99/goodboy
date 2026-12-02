@@ -22,6 +22,7 @@ export const useHomeEntries = (): ReadonlyArray<PaletteEntry> => {
       isHomeShown
         ? homePaletteEntries({
             entries: parseHomeLayout({ raw }) ?? defaultHomeEntriesOf({ hasCalendar }),
+            hasCalendar,
           })
         : NO_ENTRIES,
     [isHomeShown, raw, hasCalendar],

@@ -4,23 +4,14 @@ import { formatDuration } from '../../../shared/utils/time/formatDuration';
 import { formatRecordingClock } from '../../meeting-recorder/formatRecordingClock';
 import { recordingClockMsOf } from '../../meeting-recorder/recordingClockMsOf';
 import { START_TRANSCRIBING_COPY } from '../../meetings/copy/startTranscribingCopy';
-import type { TranscribePhase } from './callChipTranscribeTypes';
 import type { ChipView } from './callChipTypes';
 import { OFFER_CHIP_COPY } from './offerChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
+import { TRANSCRIBING_TITLES } from './transcribingTitles';
 
 const MINUTE = 60_000;
 const SECOND = 1_000;
 const NAMED_PEOPLE = 2;
-const TRANSCRIBING_TITLE: Readonly<Record<TranscribePhase, string>> = {
-  waiting: 'Listening',
-  live: 'Transcribing',
-  paused: 'Paused',
-  'mic-only': 'Mic only',
-  'call-only': 'Call only',
-  writing: 'Writing the transcript',
-  failed: "Can't transcribe",
-};
 const NOTHING_WAITS = 'Nothing waits for you. Agents keep working during the call.';
 
 export type ChipLines = Readonly<{
@@ -122,7 +113,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
     return {
       ...NO_CLOCK,
       title: `Open ${view.host}?`,
-      sub: "This link isn't from a call app Goodboy knows.",
+      sub: TRANSCRIBE_CHIP_COPY.unknownLinkLine,
     };
   }
   if (view.kind === 'snoozed') {
@@ -151,7 +142,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
         facts: [
           view.end === null
             ? OFFER_CHIP_COPY.notOnCalendarFact
-            : `Goodboy is quiet until ${formatClock({ at: view.end })}`,
+            : `${TRANSCRIBE_CHIP_COPY.holdingLineStart} ${formatClock({ at: view.end })}`,
           countText({ count: view.heldCount, one: 'notice waits', many: 'notices wait' }),
         ],
       }),
@@ -167,7 +158,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
   if (view.kind === 'transcribing') {
     return {
       ...NO_CLOCK,
-      title: TRANSCRIBING_TITLE[view.phase],
+      title: TRANSCRIBING_TITLES[view.phase],
       sub: view.title,
       clock: formatRecordingClock({
         ms: recordingClockMsOf({

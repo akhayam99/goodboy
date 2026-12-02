@@ -137,7 +137,7 @@ export const REVIEW_COMMENT_RUN_ACTIONS: ObjectKindDefinition<
         message: SEND_TO_LEAD_COPY.notReadYet,
         dedupeKey: `follow:${run.agentId}`,
         action: {
-          label: 'Follow',
+          label: NAMES.follow,
           onClick: () =>
             env
               .getState()

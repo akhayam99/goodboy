@@ -387,7 +387,7 @@ describe('the browser page', () => {
     screen.getByRole('button', { name: 'API guides, pinned' });
     expect(screen.queryByRole('navigation', { name: 'Tabs by session' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Browser' })).toBeNull();
-    screen.getByRole('button', { name: 'Dock' });
+    screen.getByRole('button', { name: 'Show beside' });
     screen.getByRole('button', { name: 'New tab' });
   });
 
@@ -658,7 +658,7 @@ describe('the browser page', () => {
     openPage({ tabId: null, sessionId: null });
     await screen.findByText('No page open');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show beside' }));
 
     expect(store.getState().appStudio).toBeNull();
     expect(store.getState().drawer).toEqual({ kind: 'browser', sessionId: null, payload: null });
@@ -695,7 +695,7 @@ describe('moving a tab between the pane and the page', () => {
       }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show beside' }));
 
     expect(store.getState().appStudio).toBeNull();
     expect(store.getState().drawer).toEqual({
@@ -726,7 +726,7 @@ describe('moving a tab between the pane and the page', () => {
     );
     expect(callsOf({ command: 'browser_tab_show' })).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show beside' }));
 
     await waitFor(() => expect(callsOf({ command: 'browser_tab_show' })).toHaveLength(2));
     expect(lastViewCall()).toEqual(['browser_tab_show', 'live-1']);
@@ -743,7 +743,7 @@ describe('moving a tab between the pane and the page', () => {
     await promote();
     await waitFor(() => expect(callsOf({ command: 'browser_tab_show' })).toHaveLength(2));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show beside' }));
     await act(async () => {
       held.release();
     });

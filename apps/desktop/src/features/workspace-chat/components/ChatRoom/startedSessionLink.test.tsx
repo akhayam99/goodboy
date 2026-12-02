@@ -173,7 +173,7 @@ describe('a session started from a chat', () => {
     renderChat();
 
     fireEvent.click(screen.getByRole('button', { name: NAMES.startWorkFromChat }));
-    const start = await screen.findByRole('button', { name: 'Start session' });
+    const start = await screen.findByRole('button', { name: 'Start' });
     await waitFor(() => expect(start.hasAttribute('disabled')).toBe(false));
     await act(async () => {
       fireEvent.click(start);

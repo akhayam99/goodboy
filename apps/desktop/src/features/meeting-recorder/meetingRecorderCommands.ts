@@ -14,6 +14,10 @@ type StartParams = TargetParams & {
   readonly hasConsent: boolean;
 };
 
+type SetMicParams = TargetParams & {
+  readonly isPaused: boolean;
+};
+
 type OpenSettingsParams = {
   readonly pane: MeetingSettingsPane;
 };
@@ -37,6 +41,8 @@ export const meetingRecorderCommands = {
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_start', { meetingKey, hasConsent }),
   pause: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_pause', { meetingKey }),
+  setMic: ({ meetingKey, isPaused }: SetMicParams): Promise<MeetingRecorderSnapshot> =>
+    invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_set_mic', { meetingKey, isPaused }),
   resume: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_resume', { meetingKey }),
   stop: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>

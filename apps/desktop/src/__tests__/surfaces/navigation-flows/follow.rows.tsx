@@ -134,7 +134,10 @@ export const FOLLOW_ROWS: ReadonlyArray<Row> = [
       seedRun(ctx, { isQueued: true });
       act(() => useAppStore.getState().navigate({ to: runPage(ctx) }));
       await settle();
-      fireEvent.click(await screen.findByRole('button', { name: 'Start run' }, WAIT));
+      const starts = await screen.findAllByRole('button', { name: 'Start' }, WAIT);
+      const header = starts.find((button) => button.closest('[aria-label="Runs"]') === null);
+      expect(header).toBeDefined();
+      fireEvent.click(header ?? document.body);
       await settle(6);
     },
     lands: async (ctx) => {

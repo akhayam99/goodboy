@@ -321,9 +321,9 @@ describe('shortcut dispatcher with a bare key', () => {
 
   it('fires a bare key and hands the event to the handler', () => {
     const onJump = vi.fn();
-    bind('diff.nextFile', onJump);
+    bind('diff.fileDown', onJump);
 
-    const event = press({ key: ']', code: 'BracketRight' });
+    const event = press({ key: 'j', code: 'KeyJ' });
 
     expect(onJump).toHaveBeenCalledWith(event);
     expect(event.defaultPrevented).toBe(true);
@@ -331,20 +331,20 @@ describe('shortcut dispatcher with a bare key', () => {
 
   it('never fires a bare key with a modifier held', () => {
     const onJump = vi.fn();
-    bind('diff.nextFile', onJump);
+    bind('diff.fileDown', onJump);
 
-    press({ key: ']', code: 'BracketRight', shiftKey: true });
-    press({ key: ']', code: 'BracketRight', metaKey: true });
+    press({ key: 'j', code: 'KeyJ', shiftKey: true });
+    press({ key: 'j', code: 'KeyJ', metaKey: true });
 
     expect(onJump).not.toHaveBeenCalled();
   });
 
   it.each(['input', 'textarea', 'select'])('leaves a bare key to a focused %s', (tag) => {
     const onJump = vi.fn();
-    bind('diff.nextFile', onJump);
+    bind('diff.fileDown', onJump);
     const field = focusInto(tag);
 
-    const event = typeInto({ target: field, init: { key: ']', code: 'BracketRight' } });
+    const event = typeInto({ target: field, init: { key: 'j', code: 'KeyJ' } });
 
     expect(onJump).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
@@ -352,7 +352,7 @@ describe('shortcut dispatcher with a bare key', () => {
 
   it('leaves a bare key to the terminal', () => {
     const onJump = vi.fn();
-    bind('diff.nextFile', onJump);
+    bind('diff.fileDown', onJump);
     const terminal = document.createElement('div');
     terminal.className = 'xterm';
     const surface = document.createElement('textarea');
@@ -360,7 +360,7 @@ describe('shortcut dispatcher with a bare key', () => {
     document.body.appendChild(terminal);
     surface.focus();
 
-    const event = press({ key: ']', code: 'BracketRight' });
+    const event = press({ key: 'j', code: 'KeyJ' });
 
     expect(onJump).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
@@ -368,24 +368,24 @@ describe('shortcut dispatcher with a bare key', () => {
 
   it('leaves a bare key alone while a modal dialog is open', () => {
     const onJump = vi.fn();
-    bind('diff.nextFile', onJump);
+    bind('diff.fileDown', onJump);
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     document.body.appendChild(dialog);
 
-    press({ key: ']', code: 'BracketRight' });
+    press({ key: 'j', code: 'KeyJ' });
 
     expect(onJump).not.toHaveBeenCalled();
   });
 
   it('leaves a bare key that a handler below already claimed', () => {
     const onJump = vi.fn();
-    bind('diff.nextFile', onJump);
+    bind('diff.fileDown', onJump);
     const button = focusInto('button');
     button.addEventListener('keydown', (event) => event.preventDefault());
 
-    typeInto({ target: button, init: { key: ']', code: 'BracketRight' } });
+    typeInto({ target: button, init: { key: 'j', code: 'KeyJ' } });
 
     expect(onJump).not.toHaveBeenCalled();
   });

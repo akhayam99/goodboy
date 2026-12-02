@@ -2,8 +2,10 @@ import type { MeetingRecorderSnapshot, MeetingSettingsPane } from '@goodboy/type
 import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
 import { modelStatusLineOf } from '../../transcribe/modelStatusLineOf';
 import type { ModelStatus } from '../../transcribe/transcribeTypes';
-import type { TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
+import type { CallEnd } from './callEndOf';
+import type { TranscribeNote, TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
+import { MIC_CHIP_COPY } from './micChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { transcribePhaseOf } from './transcribePhaseOf';
 
@@ -14,12 +16,14 @@ type Params = {
   readonly model: ModelStatus | null;
   readonly intent: TranscribeIntent;
   readonly providerLabel: string;
-  readonly autoStopAt: number | null;
+  readonly callEnd: CallEnd | null;
+  readonly note: TranscribeNote | null;
   readonly canReturn: boolean;
 };
 
 type SnapshotParams = {
-  readonly autoStopAt: number | null;
+  readonly callEnd: CallEnd | null;
+  readonly note: TranscribeNote | null;
   readonly canReturn: boolean;
   readonly snapshot: MeetingRecorderSnapshot;
   readonly receivedAt: number;
@@ -45,12 +49,29 @@ type DetailParams = {
 
 const NO_DETAIL: Detail = { line: null, pane: null };
 
+const micLineOf = ({ snapshot, phase }: DetailParams): string | null => {
+  if (!snapshot.isMicPaused) {
+    return null;
+  }
+  if (phase === 'mic-only') {
+    return MIC_CHIP_COPY.aloneLine;
+  }
+  if (phase === 'paused') {
+    return MIC_CHIP_COPY.offWhilePausedLine;
+  }
+  if (phase === 'writing' || phase === 'failed') {
+    return null;
+  }
+  return MIC_CHIP_COPY.pausedLine;
+};
+
 const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
   if (phase === 'waiting') {
     return { line: TRANSCRIBE_CHIP_COPY.waitingLine, pane: null };
   }
   if (phase === 'paused') {
-    return { line: TRANSCRIBE_CHIP_COPY.pausedLine, pane: null };
+    const line = snapshot.pauseCause === 'left' ? null : TRANSCRIBE_CHIP_COPY.pausedLine;
+    return { line, pane: null };
   }
   if (phase === 'writing') {
     return { line: TRANSCRIBE_CHIP_COPY.writingLine, pane: null };
@@ -77,7 +98,8 @@ const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {
 };
 
 const transcribingOf = ({
-  autoStopAt,
+  callEnd,
+  note,
   canReturn,
   snapshot,
   receivedAt,
@@ -93,7 +115,12 @@ const transcribingOf = ({
     phase,
     elapsedMs: snapshot.elapsedMs,
     runningSince: snapshot.state === 'recording' ? receivedAt : null,
-    autoStopAt,
+    callEnd,
+    pauseCause: snapshot.pauseCause,
+    isMicPaused: snapshot.isMicPaused,
+    micLine: micLineOf({ snapshot, phase }),
+    keepGoingUntil: snapshot.keepGoingUntil,
+    note,
     canReturn,
     line,
     pane,
@@ -135,7 +162,8 @@ export const transcribeViewOf = ({
   model,
   intent,
   providerLabel,
-  autoStopAt,
+  callEnd,
+  note,
   canReturn,
 }: Params): TranscribeView | null => {
   const meetingKey = snapshot?.meetingKey ?? null;
@@ -151,7 +179,8 @@ export const transcribeViewOf = ({
     const phase = transcribePhaseOf({ snapshot });
     if (phase !== null) {
       return transcribingOf({
-        autoStopAt,
+        callEnd,
+        note,
         canReturn,
         snapshot,
         receivedAt,
@@ -167,6 +196,7 @@ export const transcribeViewOf = ({
       title: intent.title,
       meetingKey: intent.meetingKey,
       minutes: intent.minutes,
+      isLeft: intent.isLeft,
     };
   }
   if (intent.kind === 'model') {

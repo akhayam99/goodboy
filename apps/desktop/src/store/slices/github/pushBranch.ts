@@ -15,6 +15,7 @@ type PlainGuard = {
   readonly expectedWorktreePath?: string;
   readonly expectedBranch?: string;
   readonly sha?: string;
+  readonly cancelKey?: string;
 };
 
 type LeaseGuard =
@@ -43,6 +44,7 @@ export type BranchPushParams = {
 
 type FailureParams = {
   readonly error: string;
+  readonly isCancelled?: true;
 };
 
 const MOVED_MESSAGES: ReadonlySet<string> = new Set([
@@ -50,10 +52,20 @@ const MOVED_MESSAGES: ReadonlySet<string> = new Set([
   ONLINE_COPY_CHANGED_MESSAGE,
 ]);
 
-const failureOf = ({ error }: FailureParams): BranchPushResult => ({
+const branchPushReasonOf = ({
+  error,
+  isCancelled,
+}: FailureParams): 'moved' | 'failed' | 'cancelled' => {
+  if (isCancelled === true) {
+    return 'cancelled';
+  }
+  return MOVED_MESSAGES.has(error) ? 'moved' : 'failed';
+};
+
+const failureOf = ({ error, isCancelled }: FailureParams): BranchPushResult => ({
   ok: false,
   error,
-  reason: MOVED_MESSAGES.has(error) ? 'moved' : 'failed',
+  reason: branchPushReasonOf({ error, ...(isCancelled === true ? { isCancelled } : {}) }),
 });
 
 type RunParams = {
@@ -74,8 +86,14 @@ export const pushBranch = ({ set, get }: SliceDeps) => {
         }),
         ...(push.expectedBranch !== undefined && { expectedBranch: push.expectedBranch }),
         ...(push.sha !== undefined && { sha: push.sha }),
+        ...(push.cancelKey !== undefined && { cancelKey: push.cancelKey }),
       });
-      return result.ok ? result : failureOf({ error: result.error });
+      return result.ok
+        ? result
+        : failureOf({
+            error: result.error,
+            ...(result.isCancelled === true && { isCancelled: result.isCancelled }),
+          });
     }
     const { guard } = push;
     if (guard.kind === 'confirmed') {

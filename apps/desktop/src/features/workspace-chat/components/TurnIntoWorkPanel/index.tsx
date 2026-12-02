@@ -60,7 +60,7 @@ const MODE_OPTIONS = [
 
 const MODE_COPY = {
   new: {
-    action: NAMES.startSession,
+    action: NAMES.start,
     hint: 'Creates a session and opens Start a run with this brief.',
   },
   add: {

@@ -223,7 +223,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     },
     {
       id: 'agent.moveToAuto',
-      label: NAMES.letAutoTakeIt,
+      label: NAMES.sendToLeadReadOnly,
       icon: CONCEPT_ICONS.auto,
       group: 'act',
       description: () => 'The Lead takes over this work and decides what comes next',
@@ -239,7 +239,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     },
     {
       id: 'agent.detachFromAuto',
-      label: 'Detach from the Lead',
+      label: 'Take over from the Lead',
       icon: CONCEPT_ICONS.auto,
       group: 'act',
       description: () => 'Stops the Lead from managing this agent',

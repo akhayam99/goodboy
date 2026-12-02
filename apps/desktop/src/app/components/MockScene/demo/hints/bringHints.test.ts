@@ -48,7 +48,7 @@ describe('the bring your work steps', () => {
       'Add the Linear key',
       'Open your tasks',
       'Open HBL-412',
-      'Start session',
+      NAMES.start,
       'Start work',
     ]);
   });
@@ -63,7 +63,7 @@ describe('the bring your work steps', () => {
       'Press **Paste example key** to connect Linear with a demo key.',
       "Press **Continue** to see everything Harborline's tools sent.",
       'Press **HBL-412** to read the duplicate credit bug.',
-      'Press **Start session** to hand HBL-412 to your agents.',
+      `Press **${NAMES.start}** to hand HBL-412 to your agents.`,
       'Press **Start** to begin work on HBL-412.',
     ]);
   });

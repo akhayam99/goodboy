@@ -24,6 +24,7 @@ import { checksViewOf, type ChecksHost, type ChecksHostKind } from '../checksVie
 import { useAnalyzedCheck } from '../hooks/useAnalyzedCheck';
 import { useHeldCheckGroups } from '../hooks/useHeldCheckGroups';
 import { usePullRequestView } from '../hooks/usePullRequestView';
+import { hostChecksDescriptionOf } from '../hostChecksDescriptionOf';
 import { repoNameOf } from '../repoNameOf';
 import { AnalyzedCheckRow } from './AnalyzedCheckRow';
 import { ChecksDeniedNotice } from './ChecksDeniedNotice';
@@ -154,7 +155,7 @@ export const BranchChecks = ({ sessionId, mountId = null, remoteHost = 'github' 
           size="page"
           icon={CONCEPT_ICONS.checks}
           title={`No ${label} ${HOST_NOUN[view.host]} here yet`}
-          description={`Goodboy doesn't read ${label} ${HOST_NOUN[view.host]} yet.`}
+          description={hostChecksDescriptionOf({ label, noun: HOST_NOUN[view.host], url })}
           action={
             url === null ? undefined : (
               <Button

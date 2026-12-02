@@ -1,26 +1,28 @@
 export const TRANSCRIBE_CHIP_COPY = {
   transcribeLabel: 'Transcribe this call',
-  pauseLabel: 'Pause',
-  resumeLabel: 'Resume',
-  stopLabel: 'Stop',
+  pauseLabel: 'Pause transcript',
+  resumeLabel: 'Resume transcript',
+  stopLabel: 'Stop transcript',
   retryLabel: 'Retry',
   closeLabel: 'Close',
   openMeetingLabel: 'Open meeting',
   settingsLabel: 'Open System Settings',
   hiddenLine:
-    'Hidden from screen sharing and recordings. Shows the state and time, never the text.',
+    "I'm hidden from screen sharing and recordings. I show the state and time, never the text.",
   modelChecking: 'Checking the speech model.',
-  waitingLine:
-    'Waiting for call audio. This is normal in a waiting room or while everyone is muted.',
-  pausedLine: 'Nothing is heard while paused. The gap shows in the transcript.',
+  waitingLine: "I haven't heard the call yet. A waiting room or a silent call is normal.",
+  pausedLine: 'I hear nothing while paused. The transcript shows the gap.',
   micOnlyLine:
-    'Goodboy hears your mic but not the call. macOS needs System Audio Recording for Goodboy.',
+    'I hear your mic but not the call. Allow System Audio Recording for Goodboy in System Settings.',
   callOnlyLine:
-    'Goodboy hears the call but not you. Microphone access is off for Goodboy, or this Mac has no input.',
+    'I hear the call but not you. Allow Microphone for Goodboy in System Settings, or plug in an input.',
   writingLine:
-    'Capture stopped. Goodboy keeps writing, and the dot stays in the top bar until the text is saved.',
-  failedLine: "Couldn't start transcribing.",
+    "I've stopped listening. I'm still writing the text, and the dot stays until I save it.",
+  failedLine: "I couldn't start transcribing.",
+  noAnswerLine: "I didn't answer. Try again.",
+  unknownLinkLine: "This link isn't from a call app I know.",
   savedTitle: 'Transcript saved',
-  savedLine: 'No audio is kept. Tell voices apart and prepare a report on the meeting page.',
+  savedLine: 'I kept the text and no audio. Open the meeting to name voices and prepare a report.',
+  holdingLineStart: "I'm holding notices until",
   noticeCopiedLabel: 'Copied',
 } as const;

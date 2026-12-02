@@ -71,4 +71,17 @@ describe('visibleWidgetsOf', () => {
       'nextUp',
     ]);
   });
+
+  it('shows Next up only when a calendar is connected, and keeps it in the saved layout', () => {
+    const layout = ['tasksInbox', 'nextUp'] as const;
+
+    expect(visibleWidgetsOf({ facts: facts({}), layout, hasCalendar: true })).toEqual([
+      'tasksInbox',
+      'nextUp',
+    ]);
+    expect(visibleWidgetsOf({ facts: facts({}), layout, hasCalendar: false })).toEqual([
+      'tasksInbox',
+    ]);
+    expect(layout).toEqual(['tasksInbox', 'nextUp']);
+  });
 });

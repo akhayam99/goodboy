@@ -52,14 +52,14 @@ afterEach(cleanup);
 const openedKind = () => useAppStore.getState().drawer?.kind ?? null;
 
 describe('OverviewActions', () => {
-  it('is a menu of Start a run, Write a report and Draw a wireframe, with no other start', () => {
+  it('is a menu of Start, Write a report and Draw a wireframe, with no other start', () => {
     render(<OverviewActions session={SESSION} />);
 
     expect(screen.getByRole('button', { name: 'New' }).getAttribute('aria-haspopup')).toBe('menu');
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Start a run',
+      'Start…',
       'Write a report',
       'Draw a wireframe',
     ]);
@@ -79,7 +79,7 @@ describe('OverviewActions', () => {
     expect(screen.queryByRole('menuitem')).toBeNull();
   });
 
-  it('opens Start a run on Runs from the menu, with no drawer', async () => {
+  it('opens Start on Runs from the menu, with no drawer', async () => {
     const started = new Promise<unknown>((resolve) => {
       window.addEventListener(
         startRunEventName({ sessionId: SESSION_ID }),
@@ -90,7 +90,7 @@ describe('OverviewActions', () => {
     render(<OverviewActions session={SESSION} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Start a run' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Start…' }));
 
     expect(useAppStore.getState().drawer).toBeNull();
     expect(useAppStore.getState().activeLens[SESSION_ID]).toBe('workflows');

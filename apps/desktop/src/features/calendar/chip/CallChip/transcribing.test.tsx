@@ -4,8 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CallChip } from '.';
 import { callNoticeOf } from '../../../meetings/copy/callNoticeOf';
+import type { CallEnd } from '../callEndOf';
 import type { TranscribePhase } from '../callChipTranscribeTypes';
 import type { ChipView } from '../callChipTypes';
+import { TRANSCRIBE_CHIP_COPY } from '../transcribeChipCopy';
+import { TRANSCRIBING_TITLES } from '../transcribingTitles';
 
 afterEach(cleanup);
 
@@ -15,16 +18,21 @@ const NOW = 1_000_000;
 const liveOf = (
   phase: TranscribePhase,
   line: string | null = null,
-  autoStopAt: number | null = null,
+  callEnd: CallEnd | null = null,
   canReturn = true,
-): ChipView => ({
+): Extract<ChipView, { kind: 'transcribing' }> => ({
   kind: 'transcribing',
   title: 'Harborline weekly sync',
   meetingKey: KEY,
   phase,
   elapsedMs: 724_000,
   runningSince: phase === 'live' || phase === 'waiting' ? NOW : null,
-  autoStopAt,
+  callEnd,
+  pauseCause: null,
+  isMicPaused: false,
+  micLine: null,
+  keepGoingUntil: null,
+  note: null,
   canReturn,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : null,
@@ -148,20 +156,125 @@ describe('the call chip while transcribing', () => {
 
   it('warns a minute before the call is stopped for being over, and not earlier', () => {
     const stopAt = NOW + 10 * 60_000;
-    renderChip(liveOf('live', null, stopAt), stopAt - 90_000);
+    const callEnd: CallEnd = { reason: 'over', warnAt: stopAt - 60_000, stopAt };
+    renderChip(liveOf('live', null, callEnd), stopAt - 90_000);
     expect(screen.queryByText(/The call is over/)).toBeNull();
     cleanup();
-    renderChip(liveOf('live', null, stopAt), stopAt - 30_000);
-    screen.getByText(/Stopping at .*\. The call is over\./);
+    renderChip(liveOf('live', null, callEnd), stopAt - 30_000);
+    screen.getByText("The call is over. I'm stopping in 0:30.");
+  });
+
+  it('counts down the two minutes before a silent call is stopped, with Stop still there', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    renderChip(liveOf('live', null, callEnd), warnAt);
+    screen.getByText("I haven't heard anything for 20 minutes. I'm stopping in 2:00.");
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+  });
+
+  it('says the next call started with a half minute left', () => {
+    const warnAt = NOW + 60_000;
+    const callEnd: CallEnd = { reason: 'next-call', warnAt, stopAt: warnAt + 30_000 };
+    renderChip(liveOf('live', null, callEnd), warnAt);
+    screen.getByText("Your next call started. I'm stopping in 0:30.");
+  });
+
+  it('offers Keep going beside Stop while a cut is coming, and sends the action with the meeting', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    const onAct = renderChip(liveOf('live', null, callEnd), warnAt);
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'keep-going', meetingKey: KEY } });
+  });
+
+  it('shows no Keep going while no cut is coming', () => {
+    renderChip(liveOf('live'));
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    cleanup();
+    renderChip(liveOf('paused'));
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel });
+  });
+
+  it('shows no Keep going on my own pause while a cut is coming, only Resume and Stop', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    renderChip({ ...liveOf('paused', null, callEnd), pauseCause: 'me' }, warnAt);
+    screen.getByText("I haven't heard anything for 20 minutes. I'm stopping in 2:00.");
+    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+  });
+
+  it('keeps Keep going on a mic only or call only recording while a cut is coming', () => {
+    const warnAt = NOW + 20 * 60_000;
+    const callEnd: CallEnd = { reason: 'no-line', warnAt, stopAt: warnAt + 120_000 };
+    renderChip(liveOf('mic-only', null, callEnd), warnAt);
+    screen.getByRole('button', { name: 'Keep going' });
+    cleanup();
+    renderChip(liveOf('call-only', null, callEnd), warnAt);
+    screen.getByRole('button', { name: 'Keep going' });
+  });
+
+  it('says I paused when I left, with the time left, Keep going and Stop, and no Resume', () => {
+    const stopAt = NOW + 120_000;
+    const view = {
+      ...liveOf('paused', 'Nothing is heard while paused.'),
+      pauseCause: 'left' as const,
+      callEnd: { reason: 'left' as const, warnAt: NOW, stopAt },
+    };
+    const onAct = renderChip(view, NOW + 30_000);
+    screen.getByText("You left the call. I paused, and I'm stopping in 1:30.");
+    expect(screen.queryByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel })).toBeNull();
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+    expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'keep-going', meetingKey: KEY } });
+  });
+
+  it('says only that I paused for an app that holds no end, with Keep going and Stop', () => {
+    renderChip({ ...liveOf('paused'), pauseCause: 'left' });
+    screen.getByText('You left the call. I paused.');
+    expect(screen.queryByText(/I'm stopping in/)).toBeNull();
+    screen.getByRole('button', { name: 'Keep going' });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+  });
+
+  it('says I resumed after a rejoin and that I kept going after Keep going', () => {
+    renderChip({ ...liveOf('live'), note: { kind: 'rejoined', until: NOW + 1_000 } });
+    screen.getByText('You rejoined. I resumed.');
+    cleanup();
+    renderChip({ ...liveOf('live'), keepGoingUntil: NOW + 600_000 });
+    screen.getByText("Kept going. I'll ignore the call for 10 minutes.");
+    cleanup();
+    renderChip({ ...liveOf('live'), note: { kind: 'rejoined', until: NOW - 1 } });
+    expect(screen.queryByText('You rejoined. I resumed.')).toBeNull();
+  });
+
+  it('never shows a delete next to Keep going', () => {
+    renderChip({ ...liveOf('paused'), pauseCause: 'left' });
+    expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
+  });
+
+  it('says the transcript was stopped and saved when I left', () => {
+    renderChip({
+      kind: 'saved',
+      title: 'Harborline weekly sync',
+      meetingKey: KEY,
+      minutes: 41,
+      isLeft: true,
+    });
+    screen.getByText('You left the call. I stopped and saved the transcript.');
+    screen.getByRole('button', { name: 'Open meeting' });
   });
 
   it('pauses, stops quietly and returns to the call from the live state', () => {
     const onAct = renderChip(liveOf('live'));
-    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.click(screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.pauseLabel }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'pause', meetingKey: KEY },
     });
-    const stop = screen.getByRole('button', { name: 'Stop' });
+    const stop = screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
     expect(stop.getAttribute('data-variant')).toBe('quiet');
     fireEvent.click(stop);
     expect(onAct).toHaveBeenLastCalledWith({
@@ -171,13 +284,122 @@ describe('the call chip while transcribing', () => {
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'return' } });
   });
 
+  it('makes Pause transcript the one strong button while running, with Stop transcript last and quiet', () => {
+    for (const phase of ['live', 'waiting'] as const) {
+      renderChip(liveOf(phase));
+      const pause = screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.pauseLabel });
+      expect(pause.getAttribute('data-variant')).toBe('primary');
+      expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+      const ret = screen.getByRole('button', { name: 'Return to call' });
+      expect(ret.getAttribute('data-variant')).toBe('secondary');
+      const buttons = screen.getAllByRole('button');
+      expect(buttons[0]).toBe(pause);
+      expect(buttons[buttons.length - 1]).toBe(
+        screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel }),
+      );
+      cleanup();
+    }
+  });
+
+  it('makes Resume transcript the one strong button while paused, with Stop transcript last', () => {
+    renderChip(liveOf('paused'));
+    const resume = screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel });
+    expect(resume.getAttribute('data-variant')).toBe('primary');
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons[0]).toBe(resume);
+    expect(buttons.at(-1)?.textContent).toBe(TRANSCRIBE_CHIP_COPY.stopLabel);
+  });
+
+  it('keeps Keep going beside a strong Pause transcript, and strong only when I left', () => {
+    const callEnd: CallEnd = { reason: 'over', warnAt: NOW - 60_000, stopAt: NOW + 120_000 };
+    renderChip(liveOf('live', null, callEnd));
+    expect(screen.getByRole('button', { name: 'Keep going' }).getAttribute('data-variant')).toBe(
+      'secondary',
+    );
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+    cleanup();
+    renderChip({ ...liveOf('paused'), pauseCause: 'left' });
+    expect(screen.getByRole('button', { name: 'Keep going' }).getAttribute('data-variant')).toBe(
+      'primary',
+    );
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+  });
+
   it('resumes from a pause and stands the clock still', () => {
     const onAct = renderChip(liveOf('paused', 'Nothing is heard while paused.'), NOW + 90_000);
     screen.getByText('12:04');
-    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    fireEvent.click(screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.resumeLabel }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'resume', meetingKey: KEY },
     });
+  });
+
+  it('offers Pause me next to Pause while running, and Pause me never stops the call', () => {
+    const onAct = renderChip(liveOf('live'));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause me' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'pause-me', meetingKey: KEY },
+    });
+    expect(screen.queryByRole('button', { name: 'Resume me' })).toBeNull();
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.pauseLabel });
+    cleanup();
+    renderChip(liveOf('waiting'));
+    screen.getByRole('button', { name: 'Pause me' });
+  });
+
+  it('says I am not writing the mic and offers Resume me while my mic is paused', () => {
+    const onAct = renderChip({
+      ...liveOf('live'),
+      isMicPaused: true,
+      micLine: "I'm not writing your mic. I'm still transcribing the call.",
+    });
+    screen.getByText("I'm not writing your mic. I'm still transcribing the call.");
+    expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Resume me' }));
+    expect(onAct).toHaveBeenLastCalledWith({
+      action: { kind: 'recorder', op: 'resume-me', meetingKey: KEY },
+    });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.pauseLabel });
+    screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel });
+  });
+
+  it('shows neither mic button while paused, writing, failed or on one channel', () => {
+    for (const phase of ['paused', 'writing', 'failed', 'mic-only', 'call-only'] as const) {
+      renderChip(liveOf(phase));
+      expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Resume me' })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('keeps Resume me and hides Pause me on one channel or a paused transcript while my mic is paused', () => {
+    for (const phase of ['paused', 'mic-only', 'call-only'] as const) {
+      const onAct = renderChip({ ...liveOf(phase), isMicPaused: true });
+      expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Resume me' }));
+      expect(onAct).toHaveBeenLastCalledWith({
+        action: { kind: 'recorder', op: 'resume-me', meetingKey: KEY },
+      });
+      cleanup();
+    }
+  });
+
+  it('hides Resume me while the transcript is writing or failed, whatever the mic says', () => {
+    for (const phase of ['writing', 'failed'] as const) {
+      renderChip({ ...liveOf(phase), isMicPaused: true });
+      expect(screen.queryByRole('button', { name: 'Resume me' })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('says nothing is written when my mic is paused and only the mic is left', () => {
+    renderChip({
+      ...liveOf('mic-only', 'Goodboy hears your mic but not the call.'),
+      isMicPaused: true,
+      micLine: "I'm not writing anything. Your mic is paused and I can't hear the call.",
+    });
+    screen.getByText("I'm not writing anything. Your mic is paused and I can't hear the call.");
   });
 
   it('never shows a delete next to Pause, Resume or Stop, in any phase', () => {
@@ -200,13 +422,14 @@ describe('the call chip while transcribing', () => {
       title: 'Harborline weekly sync',
       meetingKey: KEY,
       minutes: 41,
+      isLeft: false,
     });
     expect(screen.queryByRole('button', { name: /delete|discard|remove/i })).toBeNull();
   });
 
   it('stops with Stop, which keeps the transcript and asks for no confirm', () => {
     const onAct = renderChip(liveOf('live'));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    fireEvent.click(screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.stopLabel }));
     expect(onAct).toHaveBeenCalledTimes(1);
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'stop', meetingKey: KEY },
@@ -224,13 +447,13 @@ describe('the call chip while transcribing', () => {
 
   it('keeps writing the transcript with no buttons and no Hide', () => {
     renderChip(liveOf('writing', 'Capture stopped.'));
-    screen.getByText('Writing the transcript');
+    screen.getByText(TRANSCRIBING_TITLES.writing);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('retries a failed start and lets the person close it', () => {
     const onAct = renderChip(liveOf('failed', 'The microphone went away.'));
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.retryLabel }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'start', meetingKey: KEY },
     });
@@ -272,6 +495,7 @@ describe('the call chip while transcribing', () => {
       title: 'Harborline weekly sync',
       meetingKey: KEY,
       minutes: 41,
+      isLeft: false,
     });
     screen.getByText('Transcript saved');
     screen.getByText('Harborline weekly sync · 41 minutes');

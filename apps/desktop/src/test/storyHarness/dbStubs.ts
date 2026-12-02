@@ -30,6 +30,8 @@ export const storyDbStubs = () => ({
   listSessionContextItemsForRole: vi.fn(async () => []),
   listSessionContextItems: vi.fn(async () => []),
   listWorkspaceLearnings: vi.fn(async () => []),
+  listCalendarSources: vi.fn(async () => []),
+  listCalendarRoles: vi.fn(async () => []),
   listReminders: vi.fn(async () => []),
   listReminderEntries: vi.fn(async () => []),
   listStarredIssues: vi.fn(async () => []),

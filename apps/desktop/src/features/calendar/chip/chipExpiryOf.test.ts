@@ -21,12 +21,23 @@ const RECORDING_VIEWS: ReadonlyArray<ChipView> = [
     phase: 'live',
     elapsedMs: 0,
     runningSince: START,
-    autoStopAt: null,
+    callEnd: null,
+    pauseCause: null,
+    isMicPaused: false,
+    micLine: null,
+    keepGoingUntil: null,
+    note: null,
     canReturn: true,
     line: null,
     pane: null,
   },
-  { kind: 'saved', title: 'Northwind sync', meetingKey: 'northwind-sync', minutes: 41 },
+  {
+    kind: 'saved',
+    title: 'Northwind sync',
+    meetingKey: 'northwind-sync',
+    minutes: 41,
+    isLeft: false,
+  },
 ];
 
 describe('chipExpiryOf', () => {

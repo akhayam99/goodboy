@@ -8,6 +8,7 @@ const IN_MEMORY_SYNC_COMMANDS: &[&str] = &[
     "frame_protocol.rs::frame_stage",
     "meeting_report.rs::meeting_report_cancel",
     "planner.rs::planner_cancel",
+    "proc/cancel.rs::proc_cancel",
     "provider_lifecycle.rs::provider_lifecycle_resize",
     "provider_lifecycle.rs::provider_lifecycle_write",
     "qa_preview.rs::qa_deciding_workflow_runs",

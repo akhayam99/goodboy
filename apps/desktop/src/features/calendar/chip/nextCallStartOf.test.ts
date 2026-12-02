@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { ChipCall } from './callChipTypes';
-import { autoStopAtOf } from './autoStopAtOf';
 import { nextCallStartOf } from './nextCallStartOf';
 
 const MINUTE = 60_000;
@@ -17,29 +16,21 @@ const callAt = (start: number): ChipCall => ({
   people: [],
 });
 
-describe('autoStopAtOf', () => {
-  it('stops ten minutes after the meeting ends when nothing follows', () => {
-    expect(autoStopAtOf({ endAt: END, nextStart: null })).toBe(END + 10 * MINUTE);
-  });
-
-  it('lets the start of the next meeting win over the ten minutes', () => {
-    expect(autoStopAtOf({ endAt: END, nextStart: END })).toBe(END);
-    expect(autoStopAtOf({ endAt: END, nextStart: END + 5 * MINUTE })).toBe(END + 5 * MINUTE);
-  });
-
-  it('keeps the ten minutes when the next meeting starts later than that', () => {
-    expect(autoStopAtOf({ endAt: END, nextStart: END + 45 * MINUTE })).toBe(END + 10 * MINUTE);
-  });
-
-  it('ignores a meeting that started before this one ended', () => {
-    expect(autoStopAtOf({ endAt: END, nextStart: END - 15 * MINUTE })).toBe(END + 10 * MINUTE);
-  });
-});
-
 describe('nextCallStartOf', () => {
   it('finds the earliest call starting at or after the end', () => {
     const calls = [callAt(END + 40 * MINUTE), callAt(END), callAt(END - 20 * MINUTE)];
     expect(nextCallStartOf({ calls, endAt: END })).toBe(END);
+  });
+
+  it('never counts a call I declined as the next call', () => {
+    const declined = { ...callAt(END), isDeclined: true };
+    expect(nextCallStartOf({ calls: [declined], endAt: END })).toBeNull();
+    expect(nextCallStartOf({ calls: [declined, callAt(END + 40 * MINUTE)], endAt: END })).toBe(
+      END + 40 * MINUTE,
+    );
+    expect(nextCallStartOf({ calls: [{ ...callAt(END), isDeclined: false }], endAt: END })).toBe(
+      END,
+    );
   });
 
   it('answers nothing when no call follows', () => {

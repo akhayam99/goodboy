@@ -4,6 +4,7 @@ import {
   areaBulletsOf,
   bulletTitleOf,
   cardProblemsOf,
+  clusterGuideProblemsOf,
   firstSentenceOf,
   indexProblemsOf,
   lineFor,
@@ -169,5 +170,30 @@ describe('the site cards', () => {
     assert.equal(parsed.clusters[0].items[1].text, 'Kept as written.');
     assert.deepEqual(cardProblemsOf({ data: parsed, docs }), []);
     assert.equal(written.split('\n').length, raw.split('\n').length);
+  });
+});
+
+describe('the guide entries of a cluster', () => {
+  const clusterOf = ({ titles }) => ({
+    clusters: [
+      {
+        id: 'flows',
+        guides: [{ area: 'workflows', label: 'Workflows' }],
+        items: titles.map((title) => ({ title })),
+      },
+    ],
+  });
+
+  it('reports a guide heading that has no item', () => {
+    assert.deepEqual(clusterGuideProblemsOf({ data: clusterOf({ titles: ['Limit'] }), docs }), [
+      'cluster flows: guide entry "Saved steps" of workflows.md is not an item',
+      'cluster flows: guide entry "Bare list" of workflows.md is not an item',
+      'cluster flows: guide entry "Long one" of workflows.md is not an item',
+    ]);
+  });
+
+  it('passes when every guide heading is an item', () => {
+    const titles = ['Limit', 'Saved steps', 'Bare list', 'Long one'];
+    assert.deepEqual(clusterGuideProblemsOf({ data: clusterOf({ titles }), docs }), []);
   });
 });

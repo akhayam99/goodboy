@@ -210,7 +210,7 @@ describe('WriteDestinationControl', () => {
     fireEvent.click(screen.getByText('web / feature'));
     expect(store.setSessionActiveMount).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Start replies here' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make this the working folder' }));
 
     await waitFor(() => {
       expect(store.setSessionActiveMount).toHaveBeenCalledWith({
@@ -261,7 +261,7 @@ describe('WriteDestinationControl with siblings and no choice', () => {
 
     fireEvent.click(trigger());
     fireEvent.click(screen.getByText('web / feature'));
-    fireEvent.click(screen.getByText('Start replies here'));
+    fireEvent.click(screen.getByText('Make this the working folder'));
 
     await waitFor(() =>
       expect(store.setSessionActiveMount).toHaveBeenCalledWith({

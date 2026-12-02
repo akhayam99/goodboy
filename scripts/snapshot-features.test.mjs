@@ -239,4 +239,26 @@ describe('feature doc contract', () => {
       },
     });
   });
+
+  it('rejects a guide heading with no item in the site data', () => {
+    withFeatureDocs({
+      change: ({ directory }) => {
+        const file = resolve(directory, 'docs/features/board.md');
+        writeFileSync(file, `${readFileSync(file, 'utf8')}\n### New thing\n\nIt does a thing.\n`);
+        const index = resolve(directory, 'FEATURES.md');
+        writeFileSync(index, `${readFileSync(index, 'utf8')}\n<a id="new-thing"></a>\n`);
+      },
+      verify: ({ directory }) => {
+        assert.throws(
+          () =>
+            execFileSync('node', ['scripts/split-features.mjs', '--check'], {
+              cwd: root,
+              env: { ...process.env, FEATURE_DOCS_ROOT: directory },
+              stdio: 'pipe',
+            }),
+          /guide entry "New thing" of board\.md is not an item/,
+        );
+      },
+    });
+  });
 });

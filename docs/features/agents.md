@@ -78,7 +78,7 @@ An agent you or a restart stopped stays under **Idle** as **Stopped** until you 
 
 #### On the agent
 
-The role, the task and the mark of the provider the agent runs on share one row with its menu. The menu holds at most five actions: **Rename**, **Let the Lead take it from here** (or **Detach from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
+The role, the task and the mark of the provider the agent runs on share one row with its menu. The menu holds at most five actions: **Rename**, **Send to Lead, read only** (or **Take over from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
 
 An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. A save that fails keeps the old name and shows the error.
 
@@ -430,11 +430,11 @@ When the work rests, the Lead reads **Idle**. **Mark finished** in its header me
 
 #### Hand an agent to a Lead
 
-Use **Let the Lead take it from here** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that is not part of a Run. Agents that Start a run started never show it.
+Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that is not part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
 The **Continue** cards at the end of a finished agent, such as **Continue with Planner**, do the same. The card says what the Lead should do next, so the next role starts inside that run. A Next card that names a role sends the same message to the Lead run of the session. When there is none, it starts that role at once. Say what the Lead should do next, or leave the field empty and the Lead decides from the chat.
 
-The agent keeps its chat and its files, but you can only read it from then on. **Detach from the Lead** takes it back. Inside a Lead conversation, the other next-step buttons stay out of the way.
+The agent keeps its chat and its files, but you can only read it from then on. **Take over from the Lead** takes it back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 
 #### Checks and push
 

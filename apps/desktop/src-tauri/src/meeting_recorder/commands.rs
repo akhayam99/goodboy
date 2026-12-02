@@ -50,6 +50,18 @@ pub(crate) async fn meeting_recorder_pause(
 }
 
 #[tauri::command]
+pub(crate) async fn meeting_recorder_set_mic(
+    recorder: State<'_, Recorder>,
+    meeting_key: String,
+    is_paused: bool,
+) -> Result<RecorderSnapshot, RecorderError> {
+    blocking(&recorder, move |recorder| {
+        recorder.set_mic(&meeting_key, is_paused)
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn meeting_recorder_resume(
     recorder: State<'_, Recorder>,
     meeting_key: String,

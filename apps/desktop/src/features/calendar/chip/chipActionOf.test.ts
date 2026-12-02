@@ -17,6 +17,8 @@ const TRANSCRIBE: ReadonlyArray<ChipAction> = [
   { kind: 'model-cancel' },
   { kind: 'close-saved' },
   { kind: 'recorder', op: 'pause', meetingKey: 'ledger-core-review' },
+  { kind: 'recorder', op: 'pause-me', meetingKey: 'ledger-core-review' },
+  { kind: 'recorder', op: 'resume-me', meetingKey: 'ledger-core-review' },
   { kind: 'open-meeting', meetingKey: 'ledger-core-review' },
   { kind: 'open-settings', pane: 'microphone' },
 ];

@@ -65,6 +65,19 @@ pub(crate) enum ChipAction {
     OpenSettings {
         pane: String,
     },
+    #[serde(rename_all = "camelCase")]
+    LeftCall {
+        meeting_key: String,
+        can_end: bool,
+    },
+    #[serde(rename_all = "camelCase")]
+    BackInCall {
+        meeting_key: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    KeepGoing {
+        meeting_key: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -73,21 +86,49 @@ pub(crate) enum RecorderOp {
     Start,
     Pause,
     Resume,
+    PauseMe,
+    ResumeMe,
     Stop,
 }
 
-async fn run_recorder_op(
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Step {
+    Op(RecorderOp),
+    Left { can_end: bool },
+    Back,
+    Keep,
+}
+
+fn step_of(action: &ChipAction) -> Option<(Step, &str)> {
+    match action {
+        ChipAction::Recorder { op, meeting_key } => Some((Step::Op(*op), meeting_key)),
+        ChipAction::LeftCall {
+            meeting_key,
+            can_end,
+        } => Some((Step::Left { can_end: *can_end }, meeting_key)),
+        ChipAction::BackInCall { meeting_key } => Some((Step::Back, meeting_key)),
+        ChipAction::KeepGoing { meeting_key } => Some((Step::Keep, meeting_key)),
+        _ => None,
+    }
+}
+
+async fn run_recorder_step(
     recorder: &Recorder,
-    op: RecorderOp,
+    step: Step,
     meeting_key: String,
 ) -> Result<(), CalendarError> {
     let recorder = recorder.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let result = match op {
-            RecorderOp::Start => recorder.start(&meeting_key, true),
-            RecorderOp::Pause => recorder.pause(&meeting_key),
-            RecorderOp::Resume => recorder.resume(&meeting_key),
-            RecorderOp::Stop => recorder.stop(&meeting_key),
+        let result = match step {
+            Step::Op(RecorderOp::Start) => recorder.start(&meeting_key, true),
+            Step::Op(RecorderOp::Pause) => recorder.pause(&meeting_key),
+            Step::Op(RecorderOp::Resume) => recorder.resume(&meeting_key),
+            Step::Op(RecorderOp::PauseMe) => recorder.set_mic(&meeting_key, true),
+            Step::Op(RecorderOp::ResumeMe) => recorder.set_mic(&meeting_key, false),
+            Step::Op(RecorderOp::Stop) => recorder.stop(&meeting_key),
+            Step::Left { can_end } => recorder.leave(&meeting_key, can_end),
+            Step::Back => recorder.rejoin(&meeting_key),
+            Step::Keep => recorder.keep_going(&meeting_key),
         };
         result
             .map(|_| ())
@@ -177,8 +218,8 @@ pub async fn calendar_chip_act(
     recorder: State<'_, Recorder>,
     action: ChipAction,
 ) -> Result<(), CalendarError> {
-    if let ChipAction::Recorder { op, meeting_key } = &action {
-        run_recorder_op(&recorder, *op, meeting_key.clone()).await?;
+    if let Some((step, meeting_key)) = step_of(&action) {
+        run_recorder_step(&recorder, step, meeting_key.to_string()).await?;
     }
     app.emit_to(MAIN_WINDOW, CHIP_ACTION_EVENT, action)
         .map_err(failed)
@@ -221,6 +262,20 @@ mod tests {
                 },
             ),
             (
+                json!({ "kind": "recorder", "op": "pause-me", "meetingKey": "harborline-sync" }),
+                ChipAction::Recorder {
+                    op: RecorderOp::PauseMe,
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "recorder", "op": "resume-me", "meetingKey": "harborline-sync" }),
+                ChipAction::Recorder {
+                    op: RecorderOp::ResumeMe,
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
                 json!({ "kind": "open-meeting", "meetingKey": "harborline-sync" }),
                 ChipAction::OpenMeeting {
                     meeting_key: "harborline-sync".to_string(),
@@ -230,6 +285,25 @@ mod tests {
                 json!({ "kind": "open-settings", "pane": "microphone" }),
                 ChipAction::OpenSettings {
                     pane: "microphone".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "left-call", "meetingKey": "harborline-sync", "canEnd": true }),
+                ChipAction::LeftCall {
+                    meeting_key: "harborline-sync".to_string(),
+                    can_end: true,
+                },
+            ),
+            (
+                json!({ "kind": "back-in-call", "meetingKey": "harborline-sync" }),
+                ChipAction::BackInCall {
+                    meeting_key: "harborline-sync".to_string(),
+                },
+            ),
+            (
+                json!({ "kind": "keep-going", "meetingKey": "harborline-sync" }),
+                ChipAction::KeepGoing {
+                    meeting_key: "harborline-sync".to_string(),
                 },
             ),
         ] {
@@ -249,6 +323,55 @@ mod tests {
             json!({ "kind": "recorder", "op": "discard", "meetingKey": "acme" })
         )
         .is_err());
+    }
+
+    #[test]
+    fn the_recorder_steps_name_their_meeting_and_the_rest_name_none() {
+        let key = "harborline-sync".to_string();
+        let keep = ChipAction::KeepGoing {
+            meeting_key: key.clone(),
+        };
+        assert_eq!(step_of(&keep), Some((Step::Keep, "harborline-sync")));
+        let back = ChipAction::BackInCall {
+            meeting_key: key.clone(),
+        };
+        assert_eq!(step_of(&back), Some((Step::Back, "harborline-sync")));
+        let left = ChipAction::LeftCall {
+            meeting_key: key.clone(),
+            can_end: false,
+        };
+        assert_eq!(
+            step_of(&left),
+            Some((Step::Left { can_end: false }, "harborline-sync"))
+        );
+        let stop = ChipAction::Recorder {
+            op: RecorderOp::Stop,
+            meeting_key: key,
+        };
+        assert_eq!(
+            step_of(&stop),
+            Some((Step::Op(RecorderOp::Stop), "harborline-sync"))
+        );
+        for op in [RecorderOp::PauseMe, RecorderOp::ResumeMe] {
+            let mic = ChipAction::Recorder {
+                op,
+                meeting_key: "harborline-sync".to_string(),
+            };
+            assert_eq!(step_of(&mic), Some((Step::Op(op), "harborline-sync")));
+        }
+        assert_eq!(step_of(&ChipAction::Hide), None);
+        assert_eq!(step_of(&ChipAction::Transcribe), None);
+    }
+
+    #[test]
+    fn a_chip_action_needs_its_meeting_and_its_end_flag() {
+        for wire in [
+            json!({ "kind": "keep-going" }),
+            json!({ "kind": "back-in-call" }),
+            json!({ "kind": "left-call", "meetingKey": "harborline-sync" }),
+        ] {
+            assert!(serde_json::from_value::<ChipAction>(wire).is_err());
+        }
     }
 
     #[test]

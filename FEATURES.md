@@ -29,7 +29,7 @@ Connect your trackers, code hosts and Slack once. Their work lands in one list c
 - **Tasks**: Work from one list instead of seven tabs.
 - **Trackers**: Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and filter them by project.
 - **Code hosts**: Work on GitHub pull requests and issues, GitLab merge requests, and Bitbucket comments, approvals and merges without leaving Goodboy.
-- **Start from any item**: Press Start session on an issue or an error, or Start from HBL-412 from the row's menu.
+- **Start from any item**: Press Start on an issue or an error, or Start from HBL-412 from the row's menu.
 
 [More on tasks and your tools](docs/features/inbox.md)
 
@@ -288,7 +288,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 [More on meeting report](docs/features/meeting-report.md)
 
-<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="where-it-works"></a>
+<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="when-it-ends"></a><a id="when-you-leave-the-call"></a><a id="pause-me"></a><a id="where-it-works"></a>
 
 ## Transcription
 

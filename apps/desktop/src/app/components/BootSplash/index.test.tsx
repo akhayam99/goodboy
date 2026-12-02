@@ -196,7 +196,7 @@ describe('BootSplash error screens', () => {
     render(<BootSplash phase="error" error={DATABASE_UNAVAILABLE_MESSAGE} onRetry={vi.fn()} />);
 
     expect(screen.getByRole('alert')).toBeDefined();
-    expect(screen.getByText("Goodboy can't open its database")).toBeDefined();
+    expect(screen.getByText("The database won't open")).toBeDefined();
     expect(screen.getByText(/Your data is still in ~\/\.goodboy\/data\.db\./)).toBeDefined();
     expect(screen.queryByText(/is moved aside/)).toBeNull();
   });

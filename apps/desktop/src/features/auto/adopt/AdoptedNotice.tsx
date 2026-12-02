@@ -56,7 +56,7 @@ export const AdoptedNotice = ({ sessionId, agentId, isTurnLive, onOpenAuto }: Pr
           title={isTurnLive ? WAIT_REASON : undefined}
           onClick={() => void detach()}
         >
-          Detach from the Lead
+          Take over from the Lead
         </Button>
       </div>
       {error === null ? null : (

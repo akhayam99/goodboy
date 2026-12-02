@@ -23,7 +23,7 @@ export const BrowserStudioBody = ({ sessionId, tabId }: Props) => {
         <BrowserPageHeader
           actions={
             <DockButton
-              tooltip={NAMES.dockBesideThePage}
+              tooltip={NAMES.showBesideThePage}
               onDock={() => demoteBrowserTab({ sessionId: null })}
             />
           }

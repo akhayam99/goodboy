@@ -55,7 +55,7 @@ export const folderRemoveCopyOf = ({ folder, intent }: CopyParams): FolderRemove
   if (intent === 'untracked') {
     const age = formatAge({ from: storageFolderLastChange({ folder }), now: Date.now() });
     return {
-      title: "Remove this folder? Goodboy can't check it for changes.",
+      title: "Remove this folder? Changes in it aren't checked.",
       description:
         age === ''
           ? `${size} goes away from disk.`

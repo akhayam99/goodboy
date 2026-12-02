@@ -12,6 +12,44 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.48.2
+
+A transcript ends by itself when the call is over, Pause me keeps your voice out, and Push and Open pull request can be stopped.
+
+### New
+
+#### A transcript ends when the call is over
+<!-- gb area=app pr=2567,2570 -->
+
+The transcript stops by itself once the meeting is over, when your next call starts, or after 20 minutes with nothing written, and the text is kept. The call chip shows the time left first, and Keep going cancels the cut.
+
+#### Pause me keeps your voice out
+<!-- gb area=app pr=2571 -->
+
+Pause me on the call chip keeps your own voice out of the transcript while the call goes on being written. Resume me brings it back, and pausing or resuming the transcript never turns it on again.
+
+### Improved
+
+#### Pause and Resume lead the call chip
+<!-- gb area=app pr=2574 -->
+
+The lines on the call chip read in the first person, and Pause transcript or Resume transcript is its main button. Stop transcript sits quietly at the far end.
+
+#### Stop a push or a pull request
+<!-- gb area=sessions pr=2568 -->
+
+Push and Open pull request on the Next card show Stop while they run. A stopped step goes back to its button, and the pull request text is kept.
+
+#### Home and its buttons say what they do
+<!-- gb area=app pr=2573 -->
+
+The layout controls of Home wait behind Customize, and Next up shows only while a calendar is connected. Buttons and shortcuts use one verb for one act, such as Start and Send to Lead, and each place shortcut is named after its page.
+
+### Fixed
+
+- The site, setup and the Guide open with one line on what Goodboy does: one goal in, a reviewed branch out. <!-- gb area=app pr=2576 -->
+- Messages that said what Goodboy can't do now say what happens next or what you can do. <!-- gb area=app pr=2577 -->
+
 ## Goodboy v0.48.1
 
 Goodboy offers to transcribe a call it hears, the Lead approves a plan when you tell it to, and Next pushes before it opens a pull request.

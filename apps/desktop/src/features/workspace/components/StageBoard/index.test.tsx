@@ -421,7 +421,7 @@ describe('StageBoard git gate', () => {
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
 
     expect(screen.getByRole('heading', { name: 'The folder is unreachable' })).toBeDefined();
-    expect(screen.getByText(/Relink it in workspace settings/)).toBeDefined();
+    expect(screen.getByText(/Relink this folder in workspace settings/)).toBeDefined();
   });
 });
 

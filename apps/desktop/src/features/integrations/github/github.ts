@@ -1,4 +1,7 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
+import { CancelledError } from '../../../shared/lib/processCancel/CancelledError';
+import { cancelIdOf } from '../../../shared/lib/processCancel/cancelIdOf';
+import { isCancelledFailure } from '../../../shared/lib/processCancel/isCancelledFailure';
 import { formatError } from '@goodboy/ui';
 import {
   createIssueComment,
@@ -97,6 +100,7 @@ type GitPushParams = {
   readonly workspaceId?: string;
   readonly projectId?: string;
   readonly sha?: string;
+  readonly cancelKey?: string;
 };
 
 export const gitPush = async ({
@@ -105,7 +109,9 @@ export const gitPush = async ({
   workspaceId,
   projectId,
   sha,
+  cancelKey,
 }: GitPushParams): Promise<{ stdout: string; stderr: string; exitCode: number }> => {
+  const cancelId = cancelKey === undefined ? undefined : cancelIdOf({ key: cancelKey });
   try {
     const raw = await invokeCommand<RawGhRunResult>('git_push', {
       cwd,
@@ -113,9 +119,13 @@ export const gitPush = async ({
       ...(sha !== undefined ? { sha } : {}),
       workspaceId,
       ...(projectId != null ? { projectId } : {}),
+      ...(cancelId !== undefined ? { cancelId } : {}),
     });
     return { stdout: raw.stdout, stderr: raw.stderr, exitCode: raw.exitCode };
   } catch (err) {
+    if (isCancelledFailure({ error: err })) {
+      throw new CancelledError();
+    }
     const msg = formatError(err);
     throw new Error(`git push failed: ${msg}`, { cause: err });
   }
@@ -337,12 +347,14 @@ export const ghCommitDiff = async (repo: string, sha: string): Promise<string> =
 
 export const tauriGhRunner: GhRunner = {
   async run(args: ReadonlyArray<string>, opts: GhRunOptions = {}): Promise<GhResult> {
+    const cancelId = opts.cancelKey === undefined ? undefined : cancelIdOf({ key: opts.cancelKey });
     try {
       const raw = await invokeCommand<RawGhRunResult>('gh_run', {
         args: [...args],
         cwd: opts.cwd,
         workspaceId: opts.workspaceId,
         ...(opts.projectId != null ? { projectId: opts.projectId } : {}),
+        ...(cancelId !== undefined ? { cancelId } : {}),
       });
       return {
         stdout: raw.stdout,
@@ -350,6 +362,9 @@ export const tauriGhRunner: GhRunner = {
         exitCode: raw.exitCode,
       };
     } catch (err) {
+      if (isCancelledFailure({ error: err })) {
+        throw new CancelledError();
+      }
       const msg = formatError(err);
       throw new Error(`gh run [${args.join(' ')}] failed: ${msg}`, { cause: err });
     }

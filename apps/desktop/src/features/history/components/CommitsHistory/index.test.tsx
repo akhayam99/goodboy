@@ -271,11 +271,11 @@ describe('CommitsHistory toolbar', () => {
     expect(
       screen.queryByText('Drag a commit to move it, drop it on another to fold it in.'),
     ).toBeNull();
-    expect(screen.queryByText('Fixup down')).toBeNull();
+    expect(screen.queryByText('Combine, drop message')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Commits help' }));
     expect(screen.getByText('How to edit commits')).toBeDefined();
     expect(screen.getByText('Keys for this page')).toBeDefined();
-    expect(screen.getByText('Fixup down')).toBeDefined();
+    expect(screen.getByText('Combine, drop message')).toBeDefined();
     expect(screen.getByText('Reword')).toBeDefined();
     expect(screen.getByText('Drop commit')).toBeDefined();
     slot.remove();
@@ -413,7 +413,7 @@ describe('CommitsHistory', () => {
     const actions = setup();
     const taking = within(row(d));
     expect(taking.queryByRole('button', { name: 'Reword' })).toBeNull();
-    expect(taking.queryByRole('button', { name: 'Fixup down' })).toBeNull();
+    expect(taking.queryByRole('button', { name: 'Combine, drop message' })).toBeNull();
     fireEvent.click(within(row(b)).getByRole('button', { name: /More for/ }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Drop commit/ }));
     expect(lastItems(actions)).toEqual(setVerb({ items: BASE, sha: b, verb: 'drop' }));

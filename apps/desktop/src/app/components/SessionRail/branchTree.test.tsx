@@ -871,7 +871,7 @@ describe('the folder cards of the session level', () => {
     await act(async () => fireEvent.click(choose));
     await settle();
 
-    expect(picker.getByRole('alert').textContent).toContain("can't read that folder");
+    expect(picker.getByRole('alert').textContent).toContain('Allow access to that folder');
     expect(picker.getByRole('button', { name: 'Open workspace folders' })).toBeDefined();
     expect(useAppStore.getState().projects).toHaveLength(before);
   });

@@ -20,10 +20,62 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
   worked, never before.
 - `pause` stops the capture itself, so the microphone is released. `resume`
   opens it again, and a refused permission at that moment fails the recorder.
+- A pause has a cause in the snapshot, `pauseCause`: `me` for **Pause transcript** and
+  `left` for a pause because the owner left the call (`leave`). `rejoin` resumes
+  only a `left` pause and only until `rejoinUntil`, so a pause of mine is never
+  resumed by a rejoin, and a call that starts later is never appended to the old
+  text. `resume` by hand of a `left` pause counts as Keep going. A `start` for
+  another meeting stops a `left` pause past its `rejoinUntil` first, so the new
+  call gets its own consent step.
+- Four times are absolute timestamps in the snapshot, never webview timers, so
+  a reload reads the same time back. `leftAt` is the leave. `rejoinUntil` is two
+  minutes after it (`LEAVE_GRACE_MS`), for every app. `leaveEndAt` is the same
+  moment, and it is `null` for a pause only app, which holds no end.
+  `keepGoingUntil` is ten minutes after Keep going (`keep_going`): a `leave` is
+  refused until then. Rust holds the times and the webview writes no grace of its
+  own. The webview asks for the stop when `leaveEndAt` passes, through the same
+  path as **Stop transcript**, after it reads the recorder again (`isAutoStopDueOf`), so a
+  Keep going that Rust took first is never stopped.
+- `keep_going` takes the gate before it reads the state, so a leave that lands at
+  the same time never turns it into a refusal.
+- A stop, a failure and a new capture clear the cause and every time.
+- **Pause me** is not a pause. It closes a gate on the `mic` channel and leaves
+  the transcript recording. `set_mic` (the command `meeting_recorder_set_mic`, or
+  the chip ops `pause-me` and `resume-me`) flips `isMicPaused` in the machine and
+  `MicGate` in `capture.rs`. `gated` wraps the sink of every channel start: while
+  the gate is closed a `mic` sample buffer is replaced by zeros of the same
+  length, so no sample is dropped and both channels keep the same timeline
+  (`Windower` cuts by per channel sample count, `windower.rs`). A zero window is
+  skipped as silent, so it makes no line. The `system` channel, `Heard` and the
+  faults pass untouched. The captures stay open, so `mic` stays `capturing`, no
+  `notice` is raised and the macOS microphone indicator stays on. Speech said
+  before the press is written; the gate acts on the next buffer.
+- The gate state is the owner's choice and survives every capture restart:
+  Pause, Resume, a `left` pause, a rejoin and Keep going all stop and start the
+  captures, and each new sink reads the same gate. `set_mic` works while
+  `recording` or `paused`, changes nothing and publishes nothing when the value
+  is the same, and is refused otherwise. It never takes the recorder gate: a
+  `start`, `stop` or `resume` that holds the gate for seconds (a tail flush)
+  must not delay the press, so it only takes the machine lock, and the machine
+  and `MicGate` change under that one lock (`sync_mic_gate`). A stop, a failure
+  and a quit open the mic again in the machine only, so the snapshot says open,
+  and leave `MicGate` closed while the capture is still delivering buffers: muted
+  speech never reaches the last window. A new capture (`start`, a retry after a
+  failure) opens `MicGate` before it starts.
+- The clock of a capture continues the meeting. A second capture of the same
+  meeting starts its `base_ms` at its start minus the start of the first capture
+  (`TranscriptStore::first_started_at`), so its lines never overlap the first
+  part. A retry of a failed capture keeps its own elapsed time on top of the gap
+  of the run it belongs to. Another meeting starts at zero. A pause keeps its
+  worker, so on resume the worker gets the paused wall time (`Message::Gap`): the
+  windower hands over its tail and moves each channel past the gap
+  (`Windower::skip`), and the lines after a resume carry the time spent away.
+- `Recorder::with_clock` takes the clock as a function, so a test moves time by
+  hand. The app uses `now_ms`.
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
-- The recorder never deletes text. **Stop** keeps it. Deleting a meeting is a
+- The recorder never deletes text. **Stop transcript** keeps it. Deleting a meeting is a
   database write from the meeting page (`deleteMeetingWithSnapshot`), which
   refuses a meeting that still has a live capture.
 - Every command names its meeting (`meetingKey`). A command for another meeting
@@ -156,10 +208,15 @@ starts nothing: capture still starts only from `start` with consent.
   recorder is idle and no model download waits on a start, so a recording or a
   pending download never gets one. The offer starts nothing: it opens the chip, and capture
   still starts only from `start` with consent. An unmeasured family gets the offer
-  and nothing else: nothing follows its mute and nothing ends the transcript by its
-  presence. When the family goes `gone` or the switch goes off, the offer closes. A
+  and nothing else: nothing follows its mute, nothing pauses the transcript when I
+  leave and nothing ends it by presence. A measured family is followed by
+  `trackedFamilyOf`, `leaveOf` says the step (pause with the cause `left`, resume,
+  end) and `useCallEnd` sends it through `calendar_chip_act` as `left-call` or
+  `back-in-call`. The step is `none` while the watcher is off, so a switch that
+  goes off mid call never reads as a leave. The measured list is empty today, so
+  the step is always `none`. When the family goes `gone` or the switch goes off, the offer closes. A
   call with no event has no link, `adhocCallOf` ends it four hours after it started
-  (the bound `useAutoStop` reads), and its row is unbound (`source_id` null).
+  (the bound `callEndOf` reads), and its row is unbound (`source_id` null).
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two
   flags, never a sound.
 

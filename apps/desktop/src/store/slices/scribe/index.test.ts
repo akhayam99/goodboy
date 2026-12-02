@@ -14,9 +14,16 @@ vi.mock('../../../features/session/taskModelAgentSpawnConfig', () => ({
 const liveRuns = vi.hoisted((): { ids: Array<string> } => ({ ids: [] }));
 
 vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(async (command: string) => (command === 'turn_list_live' ? liveRuns.ids : null)),
+  invoke: vi.fn(async (command: string) => {
+    if (command === 'proc_cancel') {
+      return true;
+    }
+    return command === 'turn_list_live' ? liveRuns.ids : null;
+  }),
 }));
 
+import { CancelledError } from '../../../shared/lib/processCancel/CancelledError';
+import { stopCancellable } from '../../../shared/lib/processCancel/stopCancellable';
 import { createScribeSlice } from './index';
 import { scribeInitialState } from './state';
 import { isUntouchedScribeBody, referenceLinesOf, signScribeBody } from './scribeSignature';
@@ -168,6 +175,7 @@ describe('scribe slice', () => {
       body: 'Body',
       draft: true,
       isScribeBody: true,
+      cancelKey: PR_KEY,
     });
     expect(read().scribeWork[PR_KEY]).toMatchObject({
       status: 'created',
@@ -175,6 +183,131 @@ describe('scribe slice', () => {
       output: { prTitle: 'Guard postings', prBody: 'Body' },
       pullRequest: { number: 418, url: CREATED_URL },
     });
+  });
+
+  it('goes back to ready with the text kept when the create is stopped and no pull request exists', async () => {
+    const { slice, read, patch } = await askedForPr({ hasPr: false });
+    const refreshSessionPr = vi.fn(async () => undefined);
+    patch({
+      refreshSessionPr,
+      createPrForSession: vi.fn(async () => {
+        throw new CancelledError();
+      }),
+    });
+
+    await slice.settleScribe({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      assistantText: PROPOSAL,
+      hasFailed: false,
+    });
+
+    expect(refreshSessionPr).toHaveBeenCalledExactlyOnceWith(SESSION_ID, {
+      mountId: MOUNT_ID,
+      force: true,
+      silent: true,
+    });
+    expect(read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'ready',
+      error: null,
+      output: { prTitle: 'Guard postings', prBody: 'Body' },
+      pullRequest: null,
+    });
+  });
+
+  it('reads the real state after a stop: a pull request that got created anyway is kept', async () => {
+    const { slice, read, patch } = await askedForPr({ hasPr: false });
+    patch({
+      refreshSessionPr: vi.fn(async () => {
+        patch({
+          mountGithub: {
+            [MOUNT_ID]: {
+              pr: {
+                number: 418,
+                state: 'open',
+                title: 'Guard postings',
+                url: CREATED_URL,
+                body: '',
+              },
+            },
+          },
+        });
+      }),
+      createPrForSession: vi.fn(async () => {
+        throw new CancelledError();
+      }),
+    });
+
+    await slice.settleScribe({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      assistantText: PROPOSAL,
+      hasFailed: false,
+    });
+
+    expect(read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'created',
+      error: null,
+      pullRequest: { number: 418, url: CREATED_URL },
+    });
+  });
+
+  it('keeps the card on Open pull request, not Retry, when the check after a stop fails', async () => {
+    const { slice, read, patch } = await askedForPr({ hasPr: false });
+    const reportError = vi.fn(async () => undefined);
+    patch({
+      reportError,
+      refreshSessionPr: vi.fn(async () => {
+        throw new Error('offline');
+      }),
+      createPrForSession: vi.fn(async () => {
+        throw new CancelledError();
+      }),
+    });
+
+    await slice.settleScribe({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      assistantText: PROPOSAL,
+      hasFailed: false,
+    });
+
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        title: "Couldn't check whether the pull request opened.",
+        severity: 'warning',
+        sessionId: SESSION_ID,
+      }),
+    );
+    expect(read().scribeWork[PR_KEY]).toMatchObject({
+      status: 'ready',
+      error: null,
+      output: { prTitle: 'Guard postings', prBody: 'Body' },
+      pullRequest: null,
+    });
+  });
+
+  it('lets a stop reach the process while the create runs and forgets it afterwards', async () => {
+    const { slice, read, patch } = await askedForPr({ hasPr: false });
+    const stopped = { value: false };
+    patch({
+      refreshSessionPr: vi.fn(async () => undefined),
+      createPrForSession: vi.fn(async ({ cancelKey }: { readonly cancelKey: string }) => {
+        stopped.value = await stopCancellable({ key: cancelKey });
+        throw new CancelledError();
+      }),
+    });
+
+    await slice.settleScribe({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      assistantText: PROPOSAL,
+      hasFailed: false,
+    });
+
+    expect(stopped.value).toBe(true);
+    expect(read().scribeWork[PR_KEY]).toMatchObject({ status: 'ready' });
+    expect(await stopCancellable({ key: PR_KEY })).toBe(false);
   });
 
   it('stops at the text for a form that only asks Scribe to write', async () => {

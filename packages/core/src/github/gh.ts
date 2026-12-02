@@ -10,6 +10,7 @@ export type GhRunOptions = {
   workspaceId?: string;
   projectId?: string;
   timeoutMs?: number;
+  cancelKey?: string;
 };
 
 export type GhRunner = {

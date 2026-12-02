@@ -21,7 +21,7 @@ const VERB: Readonly<Record<PullRequestCapability, string>> = {
   canClose: 'close',
   canReopen: 'reopen',
   canCancelAutoMerge: 'cancel auto-merge for',
-  canMergeWhenGreen: 'merge when green',
+  canMergeWhenGreen: 'turn on merge when green for',
 };
 
 const isCapabilityOn = ({ kind, capability }: Params): boolean =>
@@ -39,6 +39,9 @@ export const capabilityReasonOf = ({ kind, capability }: Params): string | null 
   }
   const noun = PULL_REQUEST_NOUNS[kind].long;
   const verb = VERB[capability];
+  if (kind === 'local') {
+    return `Push this branch to a host to ${verb} a ${noun}`;
+  }
   const host = REVIEW_SOURCE_LABEL[kind];
-  return `Goodboy can't ${verb} a ${noun} on ${host} yet`;
+  return `To ${verb} a ${noun}, open it on ${host}`;
 };

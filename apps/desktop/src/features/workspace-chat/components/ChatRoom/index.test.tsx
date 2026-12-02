@@ -294,7 +294,7 @@ describe('ChatRoom', () => {
     );
     expect(goal).toBeDefined();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     });
 
     expect(store.createSession).toHaveBeenCalledWith({
@@ -326,7 +326,7 @@ describe('ChatRoom', () => {
     fireEvent.click(startWork());
     await screen.findByDisplayValue('Ask for consent again when the policy version changes.');
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     });
 
     screen.getByText('disk full');
@@ -342,7 +342,7 @@ describe('ChatRoom', () => {
     fireEvent.click(startWork());
     await screen.findByDisplayValue('Ask for consent again when the policy version changes.');
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     });
 
     screen.getByText("Couldn't link the chat to the session");
@@ -377,7 +377,7 @@ describe('ChatRoom', () => {
     screen.getByRole('button', { name: 'Remove ledger-core' });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     });
     expect(store.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -414,7 +414,7 @@ describe('ChatRoom', () => {
     expect(screen.getByRole('combobox', { name: 'Projects' }).textContent).toContain('No project');
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     });
     expect(store.createSession).toHaveBeenCalledTimes(1);
     const input = store.createSession.mock.calls[0]?.[0];
@@ -599,7 +599,7 @@ describe('ChatRoom', () => {
     expect(startAs.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByText('Runs on')).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     });
     expect(store.setSessionConfig).not.toHaveBeenCalled();
   });
