@@ -336,6 +336,7 @@
     "planner_cancel",
     "planner_run",
     "probe_tool_media",
+    "proc_cancel",
     "process_launch_stamp",
     "process_ledger_list",
     "project_branches",
