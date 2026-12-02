@@ -365,9 +365,11 @@ The only window that is not a workspace window. What it says is in
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
   the offer, the calendar prompts, the model and notice steps, a coming automatic
   end, the meeting ended question, a lost source or a failure), or when the
-  recorder needs an indicator and Goodboy's main window is not the window in
-  front (`is_indicator_needed`, `is_main_frontmost`: visible, not minimized and
-  focused). While Goodboy is the window in front the top bar
+  recorder needs an indicator and Goodboy's header is not in front
+  (`is_indicator_needed`, `header_in_front`: the main window visible, not
+  minimized and focused, `is_main_frontmost`, with its header on screen, which
+  `calendar_chip_header` reports and a page load forgets). The launcher and the
+  boot screen have no header, so the chip shows there. While the header is in front the top bar
   (`TranscribeControls`) holds the transcript state and a quiet running transcript
   has no window. `calendar_chip_dismiss` closes a decision until a different one
   arrives (a lost source that cleared and came back is a different one) and does nothing while the chip is the only indicator (`can_close_chip`).
@@ -378,7 +380,10 @@ The only window that is not a workspace window. What it says is in
   showing the last view `ChipView` kept. The same tick hides a window that is no
   longer due and refreshes `canClose`. If five tries in a row fail while the chip
   is the only indicator of a capture, Rust stops the capture. A hide that is
-  allowed destroys the window.
+  allowed destroys the window. During a capture it keeps the last view without
+  its decision, so the chip comes back as the indicator once the header goes.
+  `useHeaderPresence` reports no header when `App` unmounts, so the crash
+  screen of the root `ErrorBoundary` counts as a route with no header.
 - `main.tsx` renders only `CallChipWindow` for that label: no store, no database,
   no shell. It reads its `ChipFrame` (`{ view, canClose }`) from `calendar_chip_view`
   and `calendar-chip-view`, and every click goes through `calendar_chip_act`.

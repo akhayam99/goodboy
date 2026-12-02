@@ -12,8 +12,8 @@ import { useAppShortcuts } from './app/hooks/useAppShortcuts';
 import { useAppOverlays } from './app/hooks/useAppOverlays';
 import { ToastProvider } from './shared/components/Toast';
 import { ObjectMenuProvider } from './features/actions/components/ObjectMenuProvider';
-import { NotificationToastBridge } from './features/notifications/components/NotificationToastBridge';
-import { AwayChipBridges } from './app/components/AwayChipBridges';
+import { ShellBridges } from './app/components/ShellBridges';
+import { useHeaderPresence } from './features/calendar/chip/hooks/useHeaderPresence';
 import { WorkflowFollowToastBridge } from './features/workflows/components/WorkflowFollowToastBridge';
 import { ScriptEndToastBridge } from './features/scripts/components/ScriptEndToastBridge';
 import { NewSessionBridge } from './features/session/components/NewSessionBridge';
@@ -57,8 +57,6 @@ import { shellArrangement } from './app/shellArrangement';
 import { DrawerHost } from './app/components/DrawerHost';
 import { useShellRight } from './app/hooks/useShellRight';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
-import { ReportSheetHost } from './features/bug-report/components/ReportSheetHost';
-import { LastCrashBridge } from './features/bug-report/components/LastCrashBridge';
 
 const KEEP_ALIVE_CAP = 5;
 
@@ -141,6 +139,7 @@ export const App = () => {
   useTitlebarInset();
   useKeepFullScreenOnEscape();
   useUnhandledRejectionNotice();
+  useHeaderPresence({ isShown: isShellShown && !isWorkspaceLauncherBranch });
   useAsyncSubscription({ start: startCompanionBridge });
   useAsyncSubscription({ start: listenOrphansSwept });
   useAsyncSubscription({ start: listenWindowFacts });
@@ -201,9 +200,7 @@ export const App = () => {
         <AnnouncementRegion />
         <NeedsYouAnnouncementBridge />
         <ObjectMenuProvider>
-          <NotificationToastBridge />
-          <ReportSheetHost />
-          <LastCrashBridge />
+          <ShellBridges />
           <Fragment key="layers">{layers}</Fragment>
         </ObjectMenuProvider>
         {splashExit}
@@ -217,10 +214,7 @@ export const App = () => {
       <AnnouncementRegion />
       <NeedsYouAnnouncementBridge />
       <ObjectMenuProvider>
-        <NotificationToastBridge />
-        <AwayChipBridges />
-        <ReportSheetHost />
-        <LastCrashBridge />
+        <ShellBridges />
         <WorkflowFollowToastBridge />
         <ScriptEndToastBridge />
         <NewSessionBridge />

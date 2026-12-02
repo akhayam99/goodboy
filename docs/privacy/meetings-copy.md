@@ -73,7 +73,7 @@ captures nothing.
 | Part              | String                                                                                                                                                                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Title             | Tell the others first                                                                                                                                                                                                                                                                           |
-| Line              | Goodboy turns your mic and the call audio into text on this Mac. It keeps the text, never the audio.                                                                                                                                                                                            |
+| Line              | Your mic and the call audio become text on this Mac. The text is kept, never the audio.                                                                                                                                                                                                         |
 | Under the buttons | Start transcribing records that you told them. It isn't their consent. Some countries, states and workplaces need everyone's consent, and getting it is up to you. If someone objects, press Cancel. Once it runs, press Stop on the call chip, then delete the transcript on the meeting page. |
 | Buttons           | Copy notice, Cancel, Start transcribing                                                                                                                                                                                                                                                         |
 
@@ -110,11 +110,14 @@ This table shows the words and is never a second source.
 | Leave, rejoin, end, backstop | In `LEAVE_CHIP_COPY` and `autoStopLineOf`, for example `You left the call. I paused, and I'm stopping in 2:00.` |
 | Meeting ended                | In `END_HINT_CHIP_COPY`: `The meeting ended. Stop transcript?`                                                  |
 
-The chip words around the notice changed. The notice, the consent line and the
-Start transcribing step did not. The consent line still says `press Stop on the
-call chip`, and the button reads **Stop transcript**. `meetingsCopy.test.ts`
-checks that the button starts with the word the line names, and the lawyer is
-told the label changed ([lawyer-brief.md](./lawyer-brief.md)).
+The chip words around the notice changed, and so did the first line of the
+Start transcribing step: it no longer names Goodboy as the one that turns the
+audio into text. The notice, the title and the consent line did not change. The
+consent line still says `press Stop on the call chip`, and the button reads
+**Stop transcript**. `meetingsCopy.test.ts` checks that the button starts with
+the word the line names and that every quote on this page is the shipped
+string, and the lawyer is told the label and the line changed
+([lawyer-brief.md](./lawyer-brief.md)).
 
 The button is **Retry**, not Try again, because `retiredNames.ts` retires Try
 again for the shared retry name.
@@ -157,7 +160,7 @@ and `Cancel`.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | The session gets this action line and nothing else. The transcript and the meeting title stay out. The line stays in the session's history after you delete the meeting. (`SESSION_BRIEF_LINE`)           | Before a session starts from an action item |
 | Whisper large-v3-turbo is 574 MB, downloaded once from a Goodboy release on GitHub. The request carries nothing from your calls or notes. Nothing is captured while it downloads. (`modelDownloadLineOf`) | Model download state                        |
-| Goodboy reads only a guest's thumbnail from Contacts. No name, number or address leaves Contacts, and nothing is sent anywhere. (`CONTACTS_LINE`)                                                         | Before the Contacts photos switch turns on  |
+| Only a guest's thumbnail is read from Contacts. No name, number or address leaves Contacts, and nothing is sent anywhere. (`CONTACTS_LINE`)                                                               | Before the Contacts photos switch turns on  |
 
 ## Not in the deck
 
