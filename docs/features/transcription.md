@@ -46,14 +46,34 @@ Click a label and choose **Name this speaker**. The picker lists the people invi
 
 A transcript ends by itself, so a call that ran late does not keep writing. **Stop** on the chip stays and works at any time. The text is kept.
 
-Two clocks run, and the first to run out wins. Each shows a line on the chip with the time left.
+Four clocks run, and the first to run out wins. Each shows a line on the chip with the time left, and **Keep going** beside **Stop**. Paused by you, the chip shows **Resume** instead of **Keep going**.
 
-- **The event ends.** Ten minutes after the end of the meeting the transcript stops, and the last minute is shown. A transcript you start after that point is yours to stop, and so is one you start again after it ended.
-- **The next call starts.** The line says the next call started and the transcript stops 30 seconds later, so the next call gets its own notice. A call with no event watches for the next calendar call from the moment it started.
+- **The event ends.** Ten minutes after the end of the meeting the transcript stops, and the last minute is shown. While people still talk, it does not stop there. A transcript you start after that point stops after 20 minutes with nothing written.
+- **The next call starts.** The line says the next call started and the transcript stops 30 seconds later, so the next call gets its own notice. A call with no event watches for the next calendar call from the moment it started. A call you declined is never the next call.
+- **Nothing is written for 20 minutes.** The line says it, and the transcript stops two minutes later. Music with words can keep it going, so the event end, plus an hour, stays the limit.
 
-A call with no event stops four hours after it started, with two minutes of warning. A window reload drops an event deadline that has already passed, so a reload never stops a call at once.
+- **A call with no event** stops four hours after it started, with two minutes of warning.
+- **You leave the call.** The next section tells it.
 
-A long silence does not end a transcript yet. That clock is built and switched off, because ending a call you are still in needs a way to say **Keep going**. Goodboy does not yet know when you leave a call, so leaving is not one of the clocks either.
+A window reload drops an event deadline that has already passed, so a reload never stops a call at once.
+
+**Keep going** cancels the cut that is coming. The same cut can come back ten minutes later, with its own warning.
+
+### When you leave the call
+
+When Goodboy knows the app of your call, it pauses the transcript 15 seconds after you leave. The chip says **You left the call. I paused, and I'm stopping in 2:00.** If you come back inside the two minutes, it resumes by itself and says so. If you do not, it stops and saves the text, as **Stop** does. **Keep going** resumes now and ignores the leave for ten minutes.
+
+After the two minutes a call that starts is a new call. It gets its own offer and its own notice, and the old text never grows with it.
+
+A transcript you paused yourself is never resumed by a rejoin. If another call app starts after you left, the paused transcript stops at once. Some apps only pause: the line says **You left the call. I paused.** and waits for you. It waits for **Keep going**, **Resume** or **Stop**. After the two minutes it still captures nothing, and the next call you start is offered as a new one.
+
+After your Mac wakes from sleep with the app gone, a live transcript is paused first and gets the two minutes, with **Keep going** on screen. Goodboy ends a paused one at once only when two reads five seconds apart both say you are gone. A transcript you paused yourself, and an app that only pauses, are never ended this way.
+
+Turning the call detection off, or a model state that flickers, never reads as leaving the call.
+
+Today no app is measured, so Goodboy offers to transcribe a call it hears and never pauses or stops it by leaving. The time limits above still stop a call.
+
+A second part of the same meeting, started after a stop, continues the times of the first part, so the lines never overlap. Time spent paused counts too: after a rejoin, the lines carry the minutes you were away.
 
 ### Where it works
 
@@ -72,7 +92,16 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The wire: the status goes out as the `transcribe-model` event and comes back from `transcribe_model_status`. `transcribe_model_retry` and `transcribe_model_cancel` change it. The webview keeps the highest revision in `useModelStatus`.
 - The line: `ModelStatusLine` in `apps/desktop/src/features/transcribe/` is drawn by `MeetingPage`. `modelStatusLineOf` writes the sentence from the failure kind.
 - The Settings row: `ModelSettingsRow` in `apps/desktop/src/features/transcribe/` reads `useModelStatus` and takes its copy from `modelSettingsRowOf`. The Meetings band in Settings draws it. That function reuses `modelStatusLineOf` for downloading, failed and cancelled, and writes the ready row. The row is empty outside the desktop app. The cancelled action calls the same `retry` as the meeting page.
-- The end: `callEndOf` in `apps/desktop/src/features/calendar/chip/` owns every number of When it ends, kept in `callEndLimits.ts`. It takes the event end, the next call start and the time of the last line. It answers the earliest `{ reason, warnAt, stopAt }`. A deadline at or before the moment the hook began watching the meeting is dropped. The no line rule (20 minutes, then two) is behind `CALL_END_LIMITS.isNoLineEndOn`, which is `false` until the Keep going action of unit 3b exists.
+- The end: `callEndOf` in `apps/desktop/src/features/calendar/chip/` owns every number of When it ends, kept in `callEndLimits.ts`. It takes the event end, the next call start, the time of the last line, `leftAt`, `leaveEndAt` and `keepGoingUntil` from the recorder snapshot.
+- The left warning: it starts at `leftAt` and the stop is `leaveEndAt`, so the webview writes no second grace. It answers the earliest `{ reason, warnAt, stopAt }`, with the reasons `over`, `long`, `no-line`, `next-call` and `left`. A calendar deadline at or before the moment the hook began watching the meeting is dropped. The `left` deadline is not, so a reload keeps the grace. The no line rule (20 minutes, then two) is on: `CALL_END_LIMITS.isNoLineEndOn` is `true` since Keep going is a button.
+- The floor: a line written in the two minutes before the floor (`stillTalkingMs`) drops it, and the cap, 60 minutes after the end, applies. A floor already passed when the watch began stays dropped.
+- Keep going: `keepGoingUntil` moves every calendar deadline whose warning starts before it to start there, with the same warning. `keep-going` is a `ChipAction`, run by Rust in `Recorder::keep_going` through `calendar_chip_act`, so no command was added.
+- The leave: `trackedFamilyOf` picks the measured app of the call, `leaveOf` answers `left-call`, `back-in-call`, `end` or `none`, and `useCallEnd` sends the first two through `calendar_chip_act`.
+- The leave guards: `leaveOf` answers `none` while the presence watcher is off (`isWatching`) and rejoins only before `rejoinUntil`.
+- Another app: it counts as started after the leave from the own `goneAtMs` or, when the service forgot the family, from `leftAt`.
+- The wake: `isWakeEndOf` is the two reads after a wake and ends only a `left` pause of an app that can end. Only the main window holds the leave and the wake.
+- The late stop: before any automatic stop, `isAutoStopDueOf` reads the recorder again and drops the stop when Keep going already landed in Rust. `leaveLineOf` and `leaveChipCopy` word the chip. The saved view says `endedLine` when `isAuto` stopped a `left` pause.
+- Declined: `callsOf` sets `isDeclined` when the guest who is you declined, and `nextCallStartOf` skips it.
 - The hold: `isCallHeldOf` says a presence family the measured table allows still holds the call, and the event deadline then moves to the cap, 60 minutes after the end. The table is empty, so it is always false.
 - The line clock: `useCallEnd` reads `segmentCount` from the recorder snapshot, which counts the store. `lineClockOf` restarts the clock on a new line, on Resume and after a gap of five minutes between two checks.
 - The stop: `useCallEnd` runs one 15 second check for as long as a meeting records, reads the latest deadline from a ref, stops through `meeting_recorder_stop` and writes no line. The check never restarts when a line lands. The line clock is cleared when the transcript ends, so a restart on the same meeting begins a new watch. A window reload restarts the clock, so a deadline already passed is dropped and the end never comes earlier. The event deadlines come from the meeting row. `autoStopLineOf` words the chip line from the reason.

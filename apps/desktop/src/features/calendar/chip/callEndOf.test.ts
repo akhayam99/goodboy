@@ -17,6 +17,9 @@ const endOf = (overrides: Overrides) =>
     nextStart: null,
     lastLineAt: null,
     since: START,
+    leftAt: null,
+    leaveEndAt: null,
+    keptUntil: null,
     ...overrides,
   });
 
@@ -67,11 +70,100 @@ describe('callEndOf', () => {
     });
   });
 
-  it('ships with the no line end off, so silence alone never ends a call until Keep going exists', () => {
-    expect(CALL_END_LIMITS.isNoLineEndOn).toBe(false);
+  it('ships with the no line end on, because Keep going is a button on the chip', () => {
+    expect(CALL_END_LIMITS.isNoLineEndOn).toBe(true);
+  });
+
+  it('leaves silence alone when the no line end is switched off', () => {
     const quiet = { lastLineAt: END - 25 * MINUTE, isNoLineEndOn: false };
     expect(endOf(quiet)?.reason).toBe('over');
     expect(endOf({ ...quiet, endAt: null })).toBeNull();
+  });
+
+  it('holds the floor while a line was written inside the two minutes before it', () => {
+    const floorAt = END + 10 * MINUTE;
+    const talking = endOf({ lastLineAt: floorAt - MINUTE, isNoLineEndOn: false });
+    expect(talking).toEqual({
+      reason: 'long',
+      warnAt: END + 60 * MINUTE,
+      stopAt: END + 62 * MINUTE,
+    });
+    const quiet = endOf({ lastLineAt: floorAt - 3 * MINUTE, isNoLineEndOn: false });
+    expect(quiet?.reason).toBe('over');
+  });
+
+  it('holds the floor on the edge of the two minutes only when the line is later than it', () => {
+    const floorAt = END + 10 * MINUTE;
+    expect(endOf({ lastLineAt: floorAt - 2 * MINUTE, isNoLineEndOn: false })?.reason).toBe('over');
+    expect(endOf({ lastLineAt: floorAt - 2 * MINUTE + 1, isNoLineEndOn: false })?.reason).toBe(
+      'long',
+    );
+  });
+
+  it('lets silence end a call whose floor was held, twenty minutes after the last line', () => {
+    const lastLineAt = END + 12 * MINUTE;
+    expect(endOf({ lastLineAt })).toEqual({
+      reason: 'no-line',
+      warnAt: lastLineAt + 20 * MINUTE,
+      stopAt: lastLineAt + 22 * MINUTE,
+    });
+  });
+
+  it('answers the two minutes of a call I left from the held end, even after a reload', () => {
+    const leaveEndAt = START + 2 * MINUTE;
+    expect(endOf({ leftAt: START, leaveEndAt, since: START + 5 * MINUTE })).toEqual({
+      reason: 'left',
+      warnAt: START,
+      stopAt: leaveEndAt,
+    });
+  });
+
+  it('warns from the leave time and ends at the held end, whatever the grace between them', () => {
+    expect(endOf({ leftAt: START, leaveEndAt: START + 7 * MINUTE })).toEqual({
+      reason: 'left',
+      warnAt: START,
+      stopAt: START + 7 * MINUTE,
+    });
+  });
+
+  it('holds no left end without the leave time Rust sends with it', () => {
+    expect(endOf({ leftAt: null, leaveEndAt: START + 2 * MINUTE })?.reason).toBe('over');
+    expect(endOf({ leftAt: START, leaveEndAt: null })?.reason).toBe('over');
+  });
+
+  it('reads the earliest of the left end and a calendar end', () => {
+    expect(endOf({ leftAt: END + 9 * MINUTE, leaveEndAt: END + 11 * MINUTE })?.reason).toBe('over');
+    expect(endOf({ leftAt: END + 7 * MINUTE, leaveEndAt: END + 9 * MINUTE })?.reason).toBe('left');
+  });
+
+  it('moves every calendar cut to the end of the time kept going, with its own warning', () => {
+    const keptUntil = END + 30 * MINUTE;
+    expect(endOf({ keptUntil })).toEqual({
+      reason: 'over',
+      warnAt: keptUntil,
+      stopAt: keptUntil + MINUTE,
+    });
+    expect(endOf({ keptUntil, nextStart: END })).toEqual({
+      reason: 'next-call',
+      warnAt: keptUntil,
+      stopAt: keptUntil + 30_000,
+    });
+    expect(endOf({ keptUntil, isHeld: true })).toEqual({
+      reason: 'long',
+      warnAt: END + 60 * MINUTE,
+      stopAt: END + 62 * MINUTE,
+    });
+  });
+
+  it('leaves a cut that starts after the time kept going where it is', () => {
+    expect(endOf({ keptUntil: END })?.warnAt).toBe(END + 9 * MINUTE);
+  });
+
+  it('does not move the end of a call I left, since Keep going resumes it', () => {
+    const leaveEndAt = START + 2 * MINUTE;
+    expect(endOf({ leftAt: START, leaveEndAt, keptUntil: START + 10 * MINUTE })?.reason).toBe(
+      'left',
+    );
   });
 
   it('moves the no line end out when a line is written', () => {

@@ -79,6 +79,9 @@ const liveOf = ({ phase, line }: LiveParams): ChipView => ({
   elapsedMs: 724_000,
   runningSince: null,
   callEnd: null,
+  pauseCause: null,
+  keepGoingUntil: null,
+  note: null,
   canReturn: true,
   line,
   pane: phase === 'mic-only' ? 'screenRecording' : phase === 'call-only' ? 'microphone' : null,
@@ -89,6 +92,7 @@ const SAVED: ChipView = {
   title: 'Northwind sync',
   meetingKey: 'northwind-sync',
   minutes: 41,
+  isLeft: false,
 };
 
 const AFTER: ChipView = {

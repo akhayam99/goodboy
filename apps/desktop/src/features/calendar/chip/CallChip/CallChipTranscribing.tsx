@@ -3,6 +3,8 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import type { RecorderOp, TranscribeView } from '../callChipTranscribeTypes';
 import type { ChipAction } from '../callChipTypes';
 import { autoStopLineOf } from '../autoStopLineOf';
+import { LEAVE_CHIP_COPY } from '../leaveChipCopy';
+import { leaveLineOf } from '../leaveLineOf';
 import { TRANSCRIBE_CHIP_COPY } from '../transcribeChipCopy';
 
 type ActParams = {
@@ -26,6 +28,10 @@ const SETTINGS = actionButtonLookOf({
   verb: TRANSCRIBE_CHIP_COPY.settingsLabel,
   variant: 'primary',
 });
+const KEEP_GOING = actionButtonLookOf({
+  verb: LEAVE_CHIP_COPY.keepGoingLabel,
+  variant: 'primary',
+});
 const PAUSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.pauseLabel, variant: 'ghost' });
 const STOP = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.stopLabel, variant: 'ghost' });
 const CLOSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.closeLabel, variant: 'ghost' });
@@ -36,10 +42,25 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
     onAct({ action: { kind: 'recorder', op, meetingKey } });
   const isRunning = phase === 'live' || phase === 'waiting';
   const stopLine = autoStopLineOf({ callEnd: view.callEnd, now });
+  const leaveLine = leaveLineOf({
+    pauseCause: view.pauseCause,
+    callEnd: view.callEnd,
+    keepGoingUntil: view.keepGoingUntil,
+    note: view.note,
+    now,
+  });
+  const isLeft = phase === 'paused' && view.pauseCause === 'left';
+  const isRecording = isRunning || phase === 'mic-only' || phase === 'call-only';
+  const canKeepGoing = isLeft || (isRecording && stopLine !== null);
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {line === null ? null : <p className="text-meta text-muted-foreground">{line}</p>}
+      {leaveLine === null ? null : (
+        <p className={isLeft ? 'text-meta text-warning' : 'text-meta text-muted-foreground'}>
+          {leaveLine}
+        </p>
+      )}
       {stopLine === null ? null : <p className="text-meta text-warning">{stopLine}</p>}
       {phase === 'writing' ? null : (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -83,7 +104,17 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               Return to call
             </Button>
           ) : null}
-          {phase === 'paused' ? (
+          {canKeepGoing ? (
+            <Button
+              variant={KEEP_GOING.variant}
+              intent={KEEP_GOING.intent}
+              size="sm"
+              onClick={() => onAct({ action: { kind: 'keep-going', meetingKey } })}
+            >
+              {LEAVE_CHIP_COPY.keepGoingLabel}
+            </Button>
+          ) : null}
+          {phase === 'paused' && !isLeft ? (
             <Button
               variant={RESUME.variant}
               intent={RESUME.intent}

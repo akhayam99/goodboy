@@ -1,4 +1,4 @@
-import type { MeetingSettingsPane } from '@goodboy/types';
+import type { MeetingPauseCause, MeetingSettingsPane } from '@goodboy/types';
 import type { CallEnd } from './callEndOf';
 
 export type TranscribePhase =
@@ -7,6 +7,11 @@ export type TranscribePhase =
 export type ModelAction = 'cancel' | 'retry';
 
 export type RecorderOp = 'start' | 'pause' | 'resume' | 'stop';
+
+export type TranscribeNote = Readonly<{
+  kind: 'rejoined';
+  until: number;
+}>;
 
 export type TranscribeView =
   | Readonly<{
@@ -31,6 +36,9 @@ export type TranscribeView =
       elapsedMs: number;
       runningSince: number | null;
       callEnd: CallEnd | null;
+      pauseCause: MeetingPauseCause | null;
+      keepGoingUntil: number | null;
+      note: TranscribeNote | null;
       canReturn: boolean;
       line: string | null;
       pane: MeetingSettingsPane | null;
@@ -40,6 +48,7 @@ export type TranscribeView =
       title: string;
       meetingKey: string;
       minutes: number;
+      isLeft: boolean;
     }>;
 
 export type TranscribeAction =
@@ -47,6 +56,9 @@ export type TranscribeAction =
   | Readonly<{ kind: 'model-retry' }>
   | Readonly<{ kind: 'model-cancel' }>
   | Readonly<{ kind: 'close-saved' }>
-  | Readonly<{ kind: 'recorder'; op: RecorderOp; meetingKey: string }>
+  | Readonly<{ kind: 'recorder'; op: RecorderOp; meetingKey: string; isAuto?: boolean }>
+  | Readonly<{ kind: 'left-call'; meetingKey: string; canEnd: boolean }>
+  | Readonly<{ kind: 'back-in-call'; meetingKey: string }>
+  | Readonly<{ kind: 'keep-going'; meetingKey: string }>
   | Readonly<{ kind: 'open-meeting'; meetingKey: string }>
   | Readonly<{ kind: 'open-settings'; pane: MeetingSettingsPane }>;

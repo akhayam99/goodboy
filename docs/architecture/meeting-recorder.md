@@ -20,6 +20,35 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
   worked, never before.
 - `pause` stops the capture itself, so the microphone is released. `resume`
   opens it again, and a refused permission at that moment fails the recorder.
+- A pause has a cause in the snapshot, `pauseCause`: `me` for **Pause** and
+  `left` for a pause because the owner left the call (`leave`). `rejoin` resumes
+  only a `left` pause and only until `rejoinUntil`, so a pause of mine is never
+  resumed by a rejoin, and a call that starts later is never appended to the old
+  text. `resume` by hand of a `left` pause counts as Keep going. A `start` for
+  another meeting stops a `left` pause past its `rejoinUntil` first, so the new
+  call gets its own consent step.
+- Four times are absolute timestamps in the snapshot, never webview timers, so
+  a reload reads the same time back. `leftAt` is the leave. `rejoinUntil` is two
+  minutes after it (`LEAVE_GRACE_MS`), for every app. `leaveEndAt` is the same
+  moment, and it is `null` for a pause only app, which holds no end.
+  `keepGoingUntil` is ten minutes after Keep going (`keep_going`): a `leave` is
+  refused until then. Rust holds the times and the webview writes no grace of its
+  own. The webview asks for the stop when `leaveEndAt` passes, through the same
+  path as **Stop**, after it reads the recorder again (`isAutoStopDueOf`), so a
+  Keep going that Rust took first is never stopped.
+- `keep_going` takes the gate before it reads the state, so a leave that lands at
+  the same time never turns it into a refusal.
+- A stop, a failure and a new capture clear the cause and every time.
+- The clock of a capture continues the meeting. A second capture of the same
+  meeting starts its `base_ms` at its start minus the start of the first capture
+  (`TranscriptStore::first_started_at`), so its lines never overlap the first
+  part. A retry of a failed capture keeps its own elapsed time on top of the gap
+  of the run it belongs to. Another meeting starts at zero. A pause keeps its
+  worker, so on resume the worker gets the paused wall time (`Message::Gap`): the
+  windower hands over its tail and moves each channel past the gap
+  (`Windower::skip`), and the lines after a resume carry the time spent away.
+- `Recorder::with_clock` takes the clock as a function, so a test moves time by
+  hand. The app uses `now_ms`.
 - `stop` goes through `stopping` while the last window is transcribed, then
   returns to `idle`. A stop with nothing to stop answers `idle`, so a second
   window stopping the same meeting is not an error.
@@ -156,8 +185,13 @@ starts nothing: capture still starts only from `start` with consent.
   recorder is idle and no model download waits on a start, so a recording or a
   pending download never gets one. The offer starts nothing: it opens the chip, and capture
   still starts only from `start` with consent. An unmeasured family gets the offer
-  and nothing else: nothing follows its mute and nothing ends the transcript by its
-  presence. When the family goes `gone` or the switch goes off, the offer closes. A
+  and nothing else: nothing follows its mute, nothing pauses the transcript when I
+  leave and nothing ends it by presence. A measured family is followed by
+  `trackedFamilyOf`, `leaveOf` says the step (pause with the cause `left`, resume,
+  end) and `useCallEnd` sends it through `calendar_chip_act` as `left-call` or
+  `back-in-call`. The step is `none` while the watcher is off, so a switch that
+  goes off mid call never reads as a leave. The measured list is empty today, so
+  the step is always `none`. When the family goes `gone` or the switch goes off, the offer closes. A
   call with no event has no link, `adhocCallOf` ends it four hours after it started
   (the bound `callEndOf` reads), and its row is unbound (`source_id` null).
 - Nothing is stored and nothing leaves the Mac. The read gives an app id and two

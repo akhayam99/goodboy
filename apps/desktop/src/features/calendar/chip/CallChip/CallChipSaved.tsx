@@ -2,6 +2,7 @@ import { Button } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import type { TranscribeView } from '../callChipTranscribeTypes';
 import type { ChipAction } from '../callChipTypes';
+import { LEAVE_CHIP_COPY } from '../leaveChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from '../transcribeChipCopy';
 
 type ActParams = {
@@ -21,7 +22,9 @@ const CLOSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.closeLabel, varian
 
 export const CallChipSaved = ({ view, onAct }: Props) => (
   <div className="flex min-w-0 flex-col gap-2">
-    <p className="text-meta text-muted-foreground">{TRANSCRIBE_CHIP_COPY.savedLine}</p>
+    <p className="text-meta text-muted-foreground">
+      {view.isLeft ? LEAVE_CHIP_COPY.endedLine : TRANSCRIBE_CHIP_COPY.savedLine}
+    </p>
     <div className="flex min-w-0 items-center justify-end gap-2">
       <Button
         variant={CLOSE.variant}

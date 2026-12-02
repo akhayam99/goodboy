@@ -71,9 +71,22 @@ describe('callsOf', () => {
         key: { sourceId: 'mac', eventUid: 'sync', occurrenceDate: NOW + 10 * MINUTE },
         link: MEET,
         isLinkTrusted: true,
+        isDeclined: false,
         people: ['Mara Acme'],
       },
     ]);
+  });
+
+  it('marks a meeting I declined, and only mine', () => {
+    const declinedBy = (isYou: boolean): CalendarEvent => ({
+      ...eventOf({ id: 'sync' }),
+      attendees: [{ name: 'Mara Acme', status: 'declined', isOrganizer: false, isYou }],
+    });
+    const mine = callsOf({ events: [declinedBy(true)], roles: [], now: NOW });
+    const theirs = callsOf({ events: [declinedBy(false)], roles: [], now: NOW });
+
+    expect(mine[0]?.isDeclined).toBe(true);
+    expect(theirs[0]?.isDeclined).toBe(false);
   });
 
   it('never alerts for a meeting without a link, all day, cancelled or already over', () => {

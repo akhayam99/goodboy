@@ -22,6 +22,17 @@ describe('nextCallStartOf', () => {
     expect(nextCallStartOf({ calls, endAt: END })).toBe(END);
   });
 
+  it('never counts a call I declined as the next call', () => {
+    const declined = { ...callAt(END), isDeclined: true };
+    expect(nextCallStartOf({ calls: [declined], endAt: END })).toBeNull();
+    expect(nextCallStartOf({ calls: [declined, callAt(END + 40 * MINUTE)], endAt: END })).toBe(
+      END + 40 * MINUTE,
+    );
+    expect(nextCallStartOf({ calls: [{ ...callAt(END), isDeclined: false }], endAt: END })).toBe(
+      END,
+    );
+  });
+
   it('answers nothing when no call follows', () => {
     expect(nextCallStartOf({ calls: [callAt(END - MINUTE)], endAt: END })).toBeNull();
     expect(nextCallStartOf({ calls: [], endAt: END })).toBeNull();

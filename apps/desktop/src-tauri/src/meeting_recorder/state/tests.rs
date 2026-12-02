@@ -1,6 +1,6 @@
 use super::{
-    ChannelStatus, Channels, EngineStatus, Failure, FailureKind, Live, Machine, RecorderState,
-    SnapshotExtras,
+    ChannelStatus, Channels, EngineStatus, Failure, FailureKind, Live, Machine, PauseCause,
+    RecorderState, SnapshotExtras, KEEP_GOING_MS, LEAVE_GRACE_MS,
 };
 
 fn live(channels: Channels) -> Live {
@@ -321,8 +321,178 @@ fn the_snapshot_wire_shape_is_camel_case_with_kebab_states() {
             "engine": "ready",
             "segmentCount": 0,
             "isCaptureAvailable": true,
+            "pauseCause": null,
+            "leaveEndAt": null,
+            "leftAt": null,
+            "rejoinUntil": null,
+            "keepGoingUntil": null,
         }),
     );
+}
+
+#[test]
+fn a_leave_wire_shape_carries_the_cause_and_the_deadline() {
+    let mut machine = recording();
+    machine.leave(true, 5_000).expect("leaves");
+    assert_wire_value(
+        &machine.snapshot(6_000, EXTRAS),
+        serde_json::json!({
+            "state": "paused",
+            "revision": 2,
+            "meetingKey": KEY,
+            "elapsedMs": 4000,
+            "mic": "off",
+            "system": "off",
+            "failure": null,
+            "notice": null,
+            "hasHeardCall": false,
+            "engine": "ready",
+            "segmentCount": 0,
+            "isCaptureAvailable": true,
+            "pauseCause": "left",
+            "leaveEndAt": 125000,
+            "leftAt": 5000,
+            "rejoinUntil": 125000,
+            "keepGoingUntil": null,
+        }),
+    );
+}
+
+#[test]
+fn a_leave_pauses_with_the_cause_left_and_an_end_two_minutes_away() {
+    let mut machine = recording();
+    machine.leave(true, 5_000).expect("leaves");
+    let snapshot = machine.snapshot(9_000, EXTRAS);
+    assert_eq!(snapshot.state, RecorderState::Paused);
+    assert_eq!(snapshot.pause_cause, Some(PauseCause::Left));
+    assert_eq!(snapshot.leave_end_at, Some(5_000 + LEAVE_GRACE_MS));
+    assert_eq!(snapshot.elapsed_ms, 4_000);
+}
+
+#[test]
+fn a_pause_only_leave_has_no_end_and_a_pause_of_mine_has_the_cause_me() {
+    let mut left = recording();
+    left.leave(false, 5_000).expect("leaves");
+    assert_eq!(left.snapshot(5_000, EXTRAS).leave_end_at, None);
+    let mut mine = recording();
+    mine.pause(5_000).expect("pauses");
+    let snapshot = mine.snapshot(5_000, EXTRAS);
+    assert_eq!(snapshot.pause_cause, Some(PauseCause::Me));
+    assert_eq!(snapshot.leave_end_at, None);
+}
+
+#[test]
+fn every_leave_holds_a_rejoin_bound_even_when_it_cannot_end() {
+    let mut ends = recording();
+    ends.leave(true, 5_000).expect("leaves");
+    let mut pauses = recording();
+    pauses.leave(false, 5_000).expect("leaves");
+    for machine in [&ends, &pauses] {
+        let snapshot = machine.snapshot(5_000, EXTRAS);
+        assert_eq!(snapshot.left_at, Some(5_000));
+        assert_eq!(snapshot.rejoin_until, Some(5_000 + LEAVE_GRACE_MS));
+        assert!(machine.can_rejoin(5_000 + LEAVE_GRACE_MS));
+        assert!(!machine.can_rejoin(5_000 + LEAVE_GRACE_MS + 1));
+        assert!(!machine.is_lapsed_leave(5_000 + LEAVE_GRACE_MS));
+        assert!(machine.is_lapsed_leave(5_000 + LEAVE_GRACE_MS + 1));
+    }
+    assert_eq!(pauses.snapshot(5_000, EXTRAS).leave_end_at, None);
+}
+
+#[test]
+fn a_pause_of_mine_has_no_rejoin_bound_and_is_never_a_lapsed_leave() {
+    let mut mine = recording();
+    mine.pause(5_000).expect("pauses");
+    let snapshot = mine.snapshot(5_000, EXTRAS);
+    assert_eq!(snapshot.left_at, None);
+    assert_eq!(snapshot.rejoin_until, None);
+    assert!(!mine.can_rejoin(5_000));
+    assert!(!mine.is_lapsed_leave(1_000_000_000));
+}
+
+#[test]
+fn a_resume_and_a_stop_forget_the_rejoin_bound() {
+    let mut machine = recording();
+    machine.leave(true, 5_000).expect("leaves");
+    machine.resume(live(BOTH), 6_000).expect("resumes");
+    let snapshot = machine.snapshot(6_000, EXTRAS);
+    assert_eq!(snapshot.left_at, None);
+    assert_eq!(snapshot.rejoin_until, None);
+    assert!(!machine.can_rejoin(6_000));
+    machine.leave(true, 7_000).expect("leaves again");
+    machine.begin_stop(8_000).expect("stops");
+    assert_eq!(machine.snapshot(8_000, EXTRAS).rejoin_until, None);
+}
+
+#[test]
+fn a_leave_is_refused_unless_recording() {
+    let mut idle = Machine::new();
+    assert!(idle.leave(true, 0).is_err());
+    let mut paused = recording();
+    paused.pause(2_000).expect("pauses");
+    assert!(paused.leave(true, 3_000).is_err());
+    assert_eq!(
+        paused.snapshot(3_000, EXTRAS).pause_cause,
+        Some(PauseCause::Me)
+    );
+}
+
+#[test]
+fn a_resume_clears_the_cause_and_the_end() {
+    let mut machine = recording();
+    machine.leave(true, 5_000).expect("leaves");
+    machine.resume(live(BOTH), 6_000).expect("resumes");
+    let snapshot = machine.snapshot(6_000, EXTRAS);
+    assert_eq!(snapshot.pause_cause, None);
+    assert_eq!(snapshot.leave_end_at, None);
+    assert_eq!(snapshot.keep_going_until, None);
+}
+
+#[test]
+fn keep_going_holds_ten_minutes_and_refuses_a_leave_inside_them() {
+    let mut machine = recording();
+    machine.keep_going(5_000).expect("keeps going");
+    assert_eq!(
+        machine.snapshot(5_000, EXTRAS).keep_going_until,
+        Some(5_000 + KEEP_GOING_MS)
+    );
+    assert!(machine.leave(true, 5_000 + KEEP_GOING_MS - 1).is_err());
+    machine
+        .leave(true, 5_000 + KEEP_GOING_MS)
+        .expect("leaves after the hold");
+}
+
+#[test]
+fn keep_going_is_refused_unless_recording() {
+    let mut machine = recording();
+    machine.pause(2_000).expect("pauses");
+    assert!(machine.keep_going(3_000).is_err());
+}
+
+#[test]
+fn a_stop_a_failure_and_a_new_start_forget_the_hold_and_the_cause() {
+    let mut machine = recording();
+    machine.keep_going(1_500).expect("keeps going");
+    machine.begin_stop(2_000).expect("stops");
+    assert_eq!(machine.snapshot(2_000, EXTRAS).keep_going_until, None);
+    machine.finish_stop().expect("finishes");
+    let mut failed = recording();
+    failed.leave(true, 2_000).expect("leaves");
+    failed.fail(failure(), 3_000);
+    let snapshot = failed.snapshot(3_000, EXTRAS);
+    assert_eq!(snapshot.pause_cause, None);
+    assert_eq!(snapshot.leave_end_at, None);
+    failed.start(KEY, live(BOTH), 4_000).expect("retries");
+    assert_eq!(failed.snapshot(4_000, EXTRAS).keep_going_until, None);
+}
+
+#[test]
+fn a_retry_is_a_failed_machine_of_the_same_meeting() {
+    let mut machine = recording();
+    assert!(!machine.is_retry(KEY));
+    machine.fail(failure(), 2_000);
+    assert!(machine.is_retry(KEY));
+    assert!(!machine.is_retry("northwind-review-2026-12-01"));
 }
 
 #[test]

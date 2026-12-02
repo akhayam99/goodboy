@@ -325,6 +325,11 @@ describe('AppTopBar', () => {
         engine: 'ready',
         segmentCount: 0,
         isCaptureAvailable: true,
+        pauseCause: null,
+        leaveEndAt: null,
+        leftAt: null,
+        rejoinUntil: null,
+        keepGoingUntil: null,
       };
       const { container } = renderBar();
       const now = screen.getByRole('button', { name: /^1 session running, Transcribing 12:04$/ });
@@ -352,6 +357,11 @@ describe('AppTopBar', () => {
       engine: 'ready',
       segmentCount: 0,
       isCaptureAvailable: true,
+      pauseCause: null,
+      leaveEndAt: null,
+      leftAt: null,
+      rejoinUntil: null,
+      keepGoingUntil: null,
     };
     const { container } = renderBar();
     screen.getByRole('button', { name: 'Transcribing 01:01' });

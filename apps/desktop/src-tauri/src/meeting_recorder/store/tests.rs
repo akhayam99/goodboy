@@ -324,6 +324,19 @@ fn two_captures_of_one_meeting_read_back_oldest_first() {
 }
 
 #[test]
+fn the_first_capture_start_is_the_oldest_of_that_meeting_only() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    assert_eq!(store.first_started_at(HARBORLINE), Ok(None));
+    store.open(HARBORLINE, 300).unwrap();
+    store.open(HARBORLINE, 100).unwrap();
+    store.open(NORTHWIND, 50).unwrap();
+    assert_eq!(store.first_started_at(HARBORLINE), Ok(Some(100)));
+    assert_eq!(store.first_started_at(NORTHWIND), Ok(Some(50)));
+    assert_eq!(store.first_started_at("mtg-acme"), Ok(None));
+}
+
+#[test]
 fn deleting_a_meeting_removes_its_captures_and_segments() {
     let fixture = Fixture::new();
     let store = fixture.store();

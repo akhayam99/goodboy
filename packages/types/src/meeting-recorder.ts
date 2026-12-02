@@ -29,6 +29,9 @@ export type MeetingSettingsPane = (typeof MEETING_SETTINGS_PANES)[number];
 export const MEETING_ENGINE_STATUSES = ['not-installed', 'ready', 'failed'] as const;
 export type MeetingEngineStatus = (typeof MEETING_ENGINE_STATUSES)[number];
 
+export const MEETING_PAUSE_CAUSES = ['me', 'left'] as const;
+export type MeetingPauseCause = (typeof MEETING_PAUSE_CAUSES)[number];
+
 export type MeetingRecorderFailure = Readonly<{
   kind: MeetingFailureKind;
   message: string;
@@ -48,6 +51,11 @@ export type MeetingRecorderSnapshot = Readonly<{
   engine: MeetingEngineStatus;
   segmentCount: number;
   isCaptureAvailable: boolean;
+  pauseCause: MeetingPauseCause | null;
+  leaveEndAt: number | null;
+  leftAt: number | null;
+  rejoinUntil: number | null;
+  keepGoingUntil: number | null;
 }>;
 
 export type CallPresencePhase = 'present' | 'gone';

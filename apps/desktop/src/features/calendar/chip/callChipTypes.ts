@@ -24,6 +24,7 @@ export type ChipCall = Readonly<{
   key: MeetingKey;
   link: string | null;
   isLinkTrusted: boolean;
+  isDeclined?: boolean;
   people: ReadonlyArray<string>;
 }>;
 
