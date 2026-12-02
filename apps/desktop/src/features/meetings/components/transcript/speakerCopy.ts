@@ -8,5 +8,5 @@ export const SPEAKER_COPY = {
   undo: 'Undo',
   automatic: 'automatic',
   autoNote:
-    "Speakers are matched automatically from the call audio and can be wrong. Voices aren't stored.",
+    "Speakers are matched automatically from the audio and can be wrong. Voices aren't stored.",
 } as const;

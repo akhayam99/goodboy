@@ -3,6 +3,7 @@ use std::path::Path;
 use std::rc::Rc;
 
 use goodboy_transcribe::diarize::cluster::Turn;
+use goodboy_transcribe::diarize::owner::room_of;
 use goodboy_transcribe::diarize::session::{Embedder, Session, SessionError};
 use serde::{Deserialize, Serialize};
 
@@ -15,11 +16,60 @@ pub const SPAN_LENGTHS_MS: [u64; 3] = [1_000, 2_000, 3_000];
 
 pub fn floor_of(name: &str) -> Option<f32> {
     match name {
-        "you_vs_call" => Some(0.95),
-        "speaker_a_b" => Some(0.65),
+        "you_vs_call" => Some(1.0),
+        "speaker_a_b" => Some(1.0),
         _ => None,
     }
 }
+
+pub struct Pinned {
+    pub name: &'static str,
+    pub span_ms: u64,
+    pub spans: usize,
+    pub right: usize,
+}
+
+pub const PINNED: [Pinned; 6] = [
+    Pinned {
+        name: "you_vs_call",
+        span_ms: 1_000,
+        spans: 101,
+        right: 101,
+    },
+    Pinned {
+        name: "you_vs_call",
+        span_ms: 2_000,
+        spans: 47,
+        right: 47,
+    },
+    Pinned {
+        name: "you_vs_call",
+        span_ms: 3_000,
+        spans: 28,
+        right: 28,
+    },
+    Pinned {
+        name: "speaker_a_b",
+        span_ms: 1_000,
+        spans: 92,
+        right: 91,
+    },
+    Pinned {
+        name: "speaker_a_b",
+        span_ms: 2_000,
+        spans: 41,
+        right: 41,
+    },
+    Pinned {
+        name: "speaker_a_b",
+        span_ms: 3_000,
+        spans: 23,
+        right: 23,
+    },
+];
+
+pub const OWNER_KEPT_FLOOR: f32 = 1.0;
+pub const ROOM_FOUND_FLOOR: f32 = 1.0;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Said {
@@ -151,6 +201,73 @@ pub fn measure(
         right: right_of(&counted.table),
         unheard: counted.unheard,
     })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoomScore {
+    pub owner_ms: u64,
+    pub owner_kept_ms: u64,
+    pub room_ms: u64,
+    pub room_found_ms: u64,
+}
+
+impl RoomScore {
+    pub fn owner_share(&self) -> f32 {
+        if self.owner_ms == 0 {
+            return 1.0;
+        }
+        self.owner_kept_ms as f32 / self.owner_ms as f32
+    }
+
+    pub fn room_share(&self) -> f32 {
+        if self.room_ms == 0 {
+            return 1.0;
+        }
+        self.room_found_ms as f32 / self.room_ms as f32
+    }
+}
+
+fn overlap_ms(line: &Said, room: &[Turn]) -> u64 {
+    room.iter()
+        .map(|turn| {
+            let from = line.start_ms.max(turn.start_ms);
+            let to = line.end_ms.min(turn.end_ms);
+            to.saturating_sub(from)
+        })
+        .sum()
+}
+
+pub fn measure_room(embedder: &Rc<dyn Embedder>, fixture: &Fixture) -> RoomScore {
+    let mut session = Session::new(Rc::clone(embedder));
+    for line in &fixture.labels.said {
+        let from = (line.start_ms * SAMPLES_PER_MS) as usize;
+        let to = ((line.end_ms * SAMPLES_PER_MS) as usize).min(fixture.audio.len());
+        session
+            .hear(line.start_ms, &fixture.audio[from..to])
+            .expect("a line embeds");
+    }
+    let room = room_of(&session.spans());
+    let mut score = RoomScore {
+        owner_ms: 0,
+        owner_kept_ms: 0,
+        room_ms: 0,
+        room_found_ms: 0,
+    };
+    for line in &fixture.labels.said {
+        let length = line.end_ms - line.start_ms;
+        let found = overlap_ms(line, &room);
+        match line.who {
+            0 => {
+                score.owner_ms += length;
+                score.owner_kept_ms += length - found;
+            }
+            _ => {
+                score.room_ms += length;
+                score.room_found_ms += found;
+            }
+        }
+    }
+    score
 }
 
 pub fn save(fixture: &Fixture, folder: &Path) -> Result<(), String> {

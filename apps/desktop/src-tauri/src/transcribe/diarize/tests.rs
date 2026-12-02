@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use super::{
-    align, match_speakers, speaker_key_of, DiarizeError, Diarizer, MatchParams, Outcome,
+    align, match_speakers, speaker_key_of, DiarizeError, Diarizer, Heard, MatchParams, Outcome,
     SpeakerTurn,
 };
 use crate::transcribe::speaker_store::tests::{Fixture, CAPTURE};
@@ -105,15 +105,18 @@ fn speaker_keys_are_letters_in_order() {
 struct Fixed(Vec<SpeakerTurn>);
 
 impl Diarizer for Fixed {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
-        Ok(self.0.clone())
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
+        Ok(Heard {
+            turns: self.0.clone(),
+            room: Vec::new(),
+        })
     }
 }
 
 struct UnavailableDiarizer;
 
 impl Diarizer for UnavailableDiarizer {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
         Err(DiarizeError::Unavailable)
     }
 }
@@ -121,7 +124,7 @@ impl Diarizer for UnavailableDiarizer {
 struct Failing;
 
 impl Diarizer for Failing {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
         Err(DiarizeError::Failed("the voice model stopped".to_string()))
     }
 }
@@ -132,10 +135,13 @@ struct DeletesMeeting<'a> {
 }
 
 impl Diarizer for DeletesMeeting<'_> {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
         self.fixture.delete_meeting();
         *self.ran.lock().unwrap() = true;
-        Ok(two_speaker_turns())
+        Ok(Heard {
+            turns: two_speaker_turns(),
+            room: Vec::new(),
+        })
     }
 }
 
@@ -280,6 +286,76 @@ fn turns_that_start_after_the_first_line_are_applied_to_the_lines_they_cover() {
     let keys = keys_in(&fixture);
     assert_eq!(keys[0], None);
     assert_eq!(keys[1].as_deref(), Some("A"));
+}
+
+struct WithRoom {
+    turns: Vec<SpeakerTurn>,
+    room: Vec<SpeakerTurn>,
+}
+
+impl Diarizer for WithRoom {
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
+        Ok(Heard {
+            turns: self.turns.clone(),
+            room: self.room.clone(),
+        })
+    }
+}
+
+#[test]
+fn a_voice_on_the_mic_that_is_not_the_owner_is_room_and_the_call_keeps_its_letters() {
+    let fixture = seeded();
+    let diarizer = WithRoom {
+        turns: two_speaker_turns(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    let outcome = run(&fixture, &diarizer);
+    assert_eq!(outcome, Outcome::Matched { speakers: 2 });
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0].as_deref(), Some("room"));
+    assert_eq!(keys[1].as_deref(), Some("A"));
+    assert_eq!(keys[2].as_deref(), Some("B"));
+}
+
+#[test]
+fn room_alone_is_applied_when_the_call_has_one_voice() {
+    let fixture = seeded();
+    let diarizer = WithRoom {
+        turns: Vec::new(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    let outcome = run(&fixture, &diarizer);
+    assert_eq!(outcome, Outcome::Matched { speakers: 0 });
+    let keys = keys_in(&fixture);
+    assert_eq!(keys[0].as_deref(), Some("room"));
+    assert_eq!(keys[1], None);
+    assert_eq!(keys[2], None);
+}
+
+#[test]
+fn no_turns_and_no_room_is_too_short_and_writes_nothing() {
+    let fixture = seeded();
+    let before = fixture.rows();
+    let outcome = run(
+        &fixture,
+        &WithRoom {
+            turns: Vec::new(),
+            room: Vec::new(),
+        },
+    );
+    assert_eq!(outcome, Outcome::Kept(DiarizeError::TooShort));
+    assert_eq!(fixture.rows(), before);
+}
+
+#[test]
+fn a_meeting_deleted_while_the_room_is_applied_is_dropped() {
+    let fixture = seeded();
+    fixture.set_state("recording");
+    let diarizer = WithRoom {
+        turns: Vec::new(),
+        room: vec![turn((0, 3_000), 0)],
+    };
+    assert_eq!(run(&fixture, &diarizer), Outcome::Dropped);
 }
 
 #[test]

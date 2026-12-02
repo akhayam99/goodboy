@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use rusqlite::Connection;
 
-use super::{Applied, Piece, SpeakerStore, SqliteSpeakerStore, StoreError};
+use super::{Applied, Piece, RoomSpan, SpeakerStore, SqliteSpeakerStore, StoreError, ROOM_KEY};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -268,4 +268,103 @@ fn a_line_removed_in_the_meantime_is_not_brought_back_by_a_split() {
     assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
     let ids: Vec<String> = fixture.rows().into_iter().map(|row| row.1).collect();
     assert_eq!(ids, ["s0", "s1", "s1.1"]);
+}
+
+fn room_seeded() -> Fixture {
+    let fixture = Fixture::new();
+    fixture.add(0, "m0", "mic", (0, 8_000), "Is ledger-core ready");
+    fixture.add(
+        1,
+        "m1",
+        "mic",
+        (10_000, 18_000),
+        "Acme asked about the invoice",
+    );
+    fixture.add(
+        2,
+        "m2",
+        "mic",
+        (20_000, 28_000),
+        "Yes it shipped on Thursday",
+    );
+    fixture.add(
+        3,
+        "c0",
+        "call",
+        (11_000, 17_000),
+        "notify-relay needs the webhook",
+    );
+    fixture
+}
+
+fn span(start_ms: u64, end_ms: u64) -> RoomSpan {
+    RoomSpan { start_ms, end_ms }
+}
+
+#[test]
+fn a_mic_line_inside_a_room_span_is_marked_room_and_the_rest_stay_you() {
+    let fixture = room_seeded();
+    let applied = fixture.store().apply_room(CAPTURE, &[span(9_000, 19_000)]);
+    assert_eq!(applied, Ok(Applied::Done));
+    let keys: Vec<Option<String>> = fixture.rows().into_iter().map(|row| row.2).collect();
+    assert_eq!(keys, [None, Some(ROOM_KEY.to_string()), None, None]);
+}
+
+#[test]
+fn a_mic_line_with_under_half_its_time_in_the_room_stays_you() {
+    let fixture = room_seeded();
+    let applied = fixture.store().apply_room(CAPTURE, &[span(15_000, 18_000)]);
+    assert_eq!(applied, Ok(Applied::Done));
+    assert_eq!(fixture.rows()[1].2, None);
+}
+
+#[test]
+fn a_room_span_never_touches_a_call_line() {
+    let fixture = room_seeded();
+    fixture
+        .store()
+        .apply_room(CAPTURE, &[span(0, 30_000)])
+        .unwrap();
+    assert_eq!(fixture.rows()[3].2, None);
+}
+
+#[test]
+fn room_is_dropped_when_the_capture_is_not_stopped_or_is_gone() {
+    let fixture = room_seeded();
+    fixture.set_state("recording");
+    assert_eq!(
+        fixture.store().apply_room(CAPTURE, &[span(0, 30_000)]),
+        Ok(Applied::Dropped)
+    );
+    assert_eq!(fixture.rows()[1].2, None);
+    assert_eq!(
+        fixture.store().apply_room("cap-acme", &[span(0, 30_000)]),
+        Ok(Applied::Dropped)
+    );
+}
+
+#[test]
+fn room_and_call_letters_land_in_one_capture_without_touching_each_other() {
+    let fixture = room_seeded();
+    let pieces = [piece(
+        "c0",
+        "c0",
+        Some("A"),
+        "notify-relay needs the webhook",
+    )];
+    assert_eq!(fixture.store().apply(CAPTURE, &pieces), Ok(Applied::Done));
+    fixture
+        .store()
+        .apply_room(CAPTURE, &[span(9_000, 19_000)])
+        .unwrap();
+    let keys: Vec<Option<String>> = fixture.rows().into_iter().map(|row| row.2).collect();
+    assert_eq!(
+        keys,
+        [
+            None,
+            Some(ROOM_KEY.to_string()),
+            None,
+            Some("A".to_string())
+        ]
+    );
 }

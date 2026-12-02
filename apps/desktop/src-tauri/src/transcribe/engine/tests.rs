@@ -24,7 +24,7 @@ use crate::transcribe::model::{
     Pause,
 };
 use crate::transcribe::offer::Offer;
-use crate::transcribe::wire::{FailureReason, WireTurn, WireUtterance};
+use crate::transcribe::wire::{FailureReason, WireHeard, WireTurn, WireUtterance};
 
 const FILE_NAME: &str = "ggml-harborline-turbo.bin";
 
@@ -139,7 +139,7 @@ fn script(answers: Vec<Result<Reply, LinkError>>) -> Script {
 struct Seen {
     speaker_loaded: Mutex<Vec<PathBuf>>,
     speaker_load: Mutex<Result<(), LinkError>>,
-    turns: Mutex<Result<Vec<WireTurn>, LinkError>>,
+    turns: Mutex<Result<WireHeard, LinkError>>,
     loaded: Mutex<Vec<PathBuf>>,
     windows: Mutex<Vec<(usize, String)>>,
     launches: AtomicUsize,
@@ -181,7 +181,7 @@ impl HelperLink for FakeLink {
         self.seen.speaker_load.lock().expect("lock").clone()
     }
 
-    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+    fn turns(&mut self) -> Result<WireHeard, LinkError> {
         self.seen.turns.lock().expect("lock").clone()
     }
 }
@@ -227,7 +227,7 @@ fn build_rig(is_present: bool, scripts: Vec<Script>, speaker: Option<ModelManage
     let seen = Arc::new(Seen {
         speaker_loaded: Mutex::new(Vec::new()),
         speaker_load: Mutex::new(Ok(())),
-        turns: Mutex::new(Ok(Vec::new())),
+        turns: Mutex::new(Ok(WireHeard::default())),
         loaded: Mutex::new(Vec::new()),
         windows: Mutex::new(Vec::new()),
         launches: AtomicUsize::new(0),
@@ -586,9 +586,14 @@ fn a_speaker_model_the_helper_refuses_keeps_transcribing_and_is_not_retried() {
 #[test]
 fn turns_come_back_from_the_helper_after_the_call() {
     let (rig, _scratch) = speaker_rig(vec![script(vec![Ok(heard("a"))])]);
-    *rig.seen.turns.lock().expect("lock") = Ok(vec![turn(0, 30_000, 0), turn(30_000, 60_000, 1)]);
+    *rig.seen.turns.lock().expect("lock") = Ok(WireHeard {
+        turns: vec![turn(0, 30_000, 0), turn(30_000, 60_000, 1)],
+        room: vec![turn(70_000, 80_000, 0)],
+    });
     rig.engine.transcribe(&window()).expect("window");
-    let turns = rig.engine.speaker_turns().expect("turns");
+    let heard = rig.engine.speaker_turns().expect("turns");
+    let turns = heard.turns;
+    assert_eq!(heard.room, vec![turn(70_000, 80_000, 0)]);
     assert_eq!(turns.len(), 2);
     assert_eq!(turns[1].speaker, 1);
 }

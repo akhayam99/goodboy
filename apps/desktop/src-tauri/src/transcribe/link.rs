@@ -4,7 +4,7 @@ use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use super::wire::{
-    read_response, write_request, FailureReason, Request, Response, WireChannel, WireTurn,
+    read_response, write_request, FailureReason, Request, Response, WireChannel, WireHeard,
     WireUtterance,
 };
 use crate::meeting_recorder::capture::Channel;
@@ -45,7 +45,7 @@ pub(crate) trait HelperLink: Send {
         Err(no_speakers())
     }
 
-    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+    fn turns(&mut self) -> Result<WireHeard, LinkError> {
         Err(no_speakers())
     }
 }
@@ -255,10 +255,10 @@ impl HelperLink for ProcessLink {
         }
     }
 
-    fn turns(&mut self) -> Result<Vec<WireTurn>, LinkError> {
+    fn turns(&mut self) -> Result<WireHeard, LinkError> {
         let request = Request::Turns { id: self.take_id() };
         match self.call(&request, &[], self.decode_timeout)? {
-            Response::Turns { turns, .. } => Ok(turns),
+            Response::Turns { turns, room, .. } => Ok(WireHeard { turns, room }),
             Response::Failed {
                 reason, message, ..
             } => Err(LinkError::Refused { reason, message }),

@@ -80,6 +80,8 @@ pub enum Response {
     Turns {
         id: u64,
         turns: Vec<SpeakerTurn>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        room: Vec<SpeakerTurn>,
     },
     Utterances {
         id: u64,

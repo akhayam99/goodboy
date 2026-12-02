@@ -21,7 +21,7 @@ while (defined(my $h = rd(4))) {
     if ($json =~ /corrupt/) { reply(qq({"kind":"failed","id":$id,"reason":"bad_model","message":"not an onnx file"})); }
     else { reply(qq({"kind":"speaker_loaded","id":$id,"model":"voxceleb_fake.onnx"})); }
   } elsif ($json =~ /"kind":"turns"/) {
-    reply(qq({"kind":"turns","id":$id,"turns":[{"start_ms":0,"end_ms":21000,"speaker":0},{"start_ms":21000,"end_ms":40000,"speaker":1}]}));
+    reply(qq({"kind":"turns","id":$id,"turns":[{"start_ms":0,"end_ms":21000,"speaker":0},{"start_ms":21000,"end_ms":40000,"speaker":1}],"room":[{"start_ms":50000,"end_ms":58000,"speaker":0}]}));
   } elsif ($json =~ /"kind":"transcribe"/) {
     my ($n) = $json =~ /"sample_count":(\d+)/;
     rd($n * 4);
@@ -88,10 +88,13 @@ fn a_loaded_speaker_model_gives_turns_on_request() {
     let mut link = launcher().launch().expect("launch");
     link.load_speaker(Path::new("/models/voxceleb_fake.onnx"))
         .expect("load speaker");
-    let turns = link.turns().expect("turns");
+    let heard = link.turns().expect("turns");
+    let turns = heard.turns;
     assert_eq!(turns.len(), 2);
     assert_eq!(turns[1].speaker, 1);
     assert_eq!(turns[1].start_ms, 21_000);
+    assert_eq!(heard.room.len(), 1);
+    assert_eq!(heard.room[0].start_ms, 50_000);
 }
 
 #[test]

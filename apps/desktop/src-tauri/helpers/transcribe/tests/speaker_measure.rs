@@ -6,10 +6,11 @@ use std::rc::Rc;
 use goodboy_transcribe::diarize::cluster::Turn;
 use goodboy_transcribe::diarize::session::Embedder;
 use support::cli::{exit_code_of, note_of, options_of, verdict_of, word_of, Measured, Verdict};
-use support::fixtures::{speaker_a_b, you_vs_call};
+use support::fixtures::{speaker_a_b, you_alone, you_vs_call, you_vs_room};
 use support::measure::{
-    check, floor_of, load, measure, right_of, save, spans_of, tally, Fixture, Said, Score,
-    PASS_SHARE, PASS_SPAN_MS, SPAN_LENGTHS_MS,
+    check, floor_of, load, measure, measure_room, right_of, save, spans_of, tally, Fixture,
+    RoomScore, Said, Score, OWNER_KEPT_FLOOR, PASS_SHARE, PASS_SPAN_MS, PINNED, ROOM_FOUND_FLOOR,
+    SPAN_LENGTHS_MS,
 };
 use support::standin::Cepstrum;
 use support::voice::{say, Random, Voice, SAMPLES_PER_MS, SAMPLE_RATE};
@@ -143,6 +144,79 @@ fn speaker_a_b_meets_its_floor_on_two_second_spans() {
 }
 
 #[test]
+fn every_pinned_cell_keeps_at_least_the_spans_it_got_right() {
+    let embedder = standin();
+    for pin in &PINNED {
+        let fixture = if pin.name == "you_vs_call" {
+            you_vs_call()
+        } else {
+            speaker_a_b()
+        };
+        let score = measure(&embedder, &fixture, pin.span_ms).expect("the fixture clusters");
+        assert_eq!(score.spans, pin.spans, "{} {} ms", pin.name, pin.span_ms);
+        assert!(
+            score.right >= pin.right,
+            "{} {} ms: {} of {} under the pinned {}",
+            pin.name,
+            pin.span_ms,
+            score.right,
+            score.spans,
+            pin.right
+        );
+    }
+}
+
+#[test]
+fn you_vs_call_never_drops_below_what_it_scored_before_the_room_work() {
+    let embedder = standin();
+    for (span_ms, was_right) in [(1_000, 48), (2_000, 47), (3_000, 28)] {
+        let score = measure(&embedder, &you_vs_call(), span_ms).expect("clusters");
+        assert!(score.right >= was_right, "{span_ms} ms: {}", score.right);
+    }
+}
+
+#[test]
+fn two_guests_on_the_call_split_better_than_before_at_every_span_length() {
+    let embedder = standin();
+    for (span_ms, was_right) in [(1_000, 55), (2_000, 30), (3_000, 15)] {
+        let score = measure(&embedder, &speaker_a_b(), span_ms).expect("clusters");
+        assert!(score.right > was_right, "{span_ms} ms: {}", score.right);
+    }
+}
+
+#[test]
+fn a_colleague_on_the_mic_is_room_and_the_owner_is_never_room() {
+    let score = measure_room(&standin(), &you_vs_room());
+    eprintln!(
+        "you_vs_room: owner kept {:.3}, room found {:.3}",
+        score.owner_share(),
+        score.room_share()
+    );
+    assert!(score.owner_ms > score.room_ms);
+    assert!(score.room_ms >= 20_000);
+    assert!(score.owner_share() >= OWNER_KEPT_FLOOR);
+    assert!(score.room_share() >= ROOM_FOUND_FLOOR);
+}
+
+#[test]
+fn a_mic_with_only_the_owner_gets_no_room_at_all() {
+    let score = measure_room(&standin(), &you_alone());
+    assert_eq!(score.room_ms, 0);
+    assert_eq!(score.owner_kept_ms, score.owner_ms);
+}
+
+#[test]
+fn before_the_room_work_every_mic_line_was_you_so_a_colleague_was_never_found() {
+    let score = measure_room(&standin(), &you_vs_room());
+    let before = RoomScore {
+        room_found_ms: 0,
+        ..score
+    };
+    assert_eq!(before.room_share(), 0.0);
+    assert!(score.room_share() > before.room_share());
+}
+
+#[test]
 fn the_rate_constants_agree_so_a_rename_cannot_drift_them() {
     assert_eq!(SAMPLE_RATE as u64, SAMPLES_PER_MS * 1_000);
     assert_eq!(support::voice::RATE, SAMPLE_RATE as f32);
@@ -249,12 +323,12 @@ fn the_real_model_passes_only_on_a_recording_and_never_on_a_generated_fixture() 
 fn a_stand_in_run_reports_its_floors_and_never_pass_or_fail() {
     let held = [
         measured("you_vs_call", true, 1.0),
-        measured("speaker_a_b", true, 0.73),
+        measured("speaker_a_b", true, 1.0),
     ];
     assert_eq!(verdict_of(true, &held), Verdict::StandInHolds);
     let broken = [
         measured("you_vs_call", true, 1.0),
-        measured("speaker_a_b", true, 0.60),
+        measured("speaker_a_b", true, 0.97),
     ];
     assert_eq!(verdict_of(true, &broken), Verdict::StandInBroken);
     for verdict in [Verdict::StandInHolds, Verdict::StandInBroken] {

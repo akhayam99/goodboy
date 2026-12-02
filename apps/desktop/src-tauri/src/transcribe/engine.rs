@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::link::{HelperLauncher, HelperLink, LinkError};
 use super::model::ModelManager;
-use super::wire::{FailureReason, WireTurn, WireUtterance};
+use super::wire::{FailureReason, WireHeard, WireUtterance};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
 
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
@@ -109,7 +109,7 @@ impl WhisperEngine {
         };
     }
 
-    pub(crate) fn speaker_turns(&self) -> Result<Vec<WireTurn>, TurnsFault> {
+    pub(crate) fn speaker_turns(&self) -> Result<WireHeard, TurnsFault> {
         let mut slot = lock(&self.helper);
         let Some(running) = slot.as_mut() else {
             return Err(TurnsFault::Unavailable);

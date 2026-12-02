@@ -2,12 +2,10 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::rc::Rc;
 
-use crate::diarize::listener::{Listener, ListenerFault};
+use crate::diarize::listener::{Heard, Listener, ListenerFault};
 use crate::diarize::session::Embedder;
 use crate::pipeline::{Decoder, Output, Pipeline, Window};
-use crate::protocol::{
-    read_request, write_response, Channel, FailureReason, Request, Response, SpeakerTurn,
-};
+use crate::protocol::{read_request, write_response, Channel, FailureReason, Request, Response};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
@@ -31,7 +29,7 @@ pub trait Backend {
 
     fn load_speaker(&mut self, model_path: &str) -> Result<String, Failure>;
 
-    fn turns(&mut self) -> Result<Vec<SpeakerTurn>, Failure>;
+    fn turns(&mut self) -> Result<Heard, Failure>;
 }
 
 pub type SpeakerLoader = Box<dyn Fn(&str) -> Result<Rc<dyn Embedder>, Failure>>;
@@ -80,15 +78,19 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
                 "no model is loaded yet",
             ));
         };
-        let heard = match (&self.listener, window.channel) {
-            (Some(_), Channel::System) => Some((window.start_ms, window.samples.clone())),
-            _ => None,
-        };
+        let channel = window.channel;
+        let heard = self
+            .listener
+            .as_ref()
+            .map(|_| (window.start_ms, window.samples.clone()));
         let output = pipeline
             .run(window)
             .map_err(|message| Failure::new(FailureReason::Decode, &message))?;
         if let (Some(listener), Some((start_ms, samples))) = (self.listener.as_mut(), heard) {
-            listener.hear(start_ms, &samples, &output.utterances);
+            match channel {
+                Channel::System => listener.hear(start_ms, &samples, &output.utterances),
+                Channel::Mic => listener.hear_mic(start_ms, &samples, &output.utterances),
+            }
         }
         Ok(output)
     }
@@ -106,7 +108,7 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
         Ok(name_of(model_path))
     }
 
-    fn turns(&mut self) -> Result<Vec<SpeakerTurn>, Failure> {
+    fn turns(&mut self) -> Result<Heard, Failure> {
         let Some(listener) = self.listener.as_mut() else {
             return Err(Failure::new(
                 FailureReason::NotLoaded,
@@ -160,7 +162,7 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
             Err(failure) => failed(id, failure),
         },
         Request::Turns { id } => match backend.turns() {
-            Ok(turns) => Response::Turns { id, turns },
+            Ok(Heard { turns, room }) => Response::Turns { id, turns, room },
             Err(failure) => failed(id, failure),
         },
         Request::Ping { id } | Request::Shutdown { id } => Response::Pong { id },
@@ -444,16 +446,21 @@ mod tests {
             }
         );
         match responses.last() {
-            Some(Response::Turns { id: 99, turns }) => {
+            Some(Response::Turns {
+                id: 99,
+                turns,
+                room,
+            }) => {
                 let speakers: Vec<u8> = turns.iter().map(|turn| turn.speaker).collect();
                 assert_eq!(speakers, [0, 1, 0, 1, 0]);
+                assert!(room.is_empty());
             }
             other => panic!("unexpected {other:?}"),
         }
     }
 
     #[test]
-    fn the_microphone_is_never_embedded() {
+    fn a_mic_with_one_voice_gives_no_turns_and_no_room() {
         let mut requests = load_both();
         for index in 0..5_u64 {
             requests.push(call_window(10 + index, Channel::Mic, index * 20_000, 0.5));
@@ -464,9 +471,34 @@ mod tests {
             responses.last(),
             Some(&Response::Turns {
                 id: 99,
-                turns: Vec::new()
+                turns: Vec::new(),
+                room: Vec::new()
             })
         );
+    }
+
+    #[test]
+    fn a_voice_on_the_mic_that_is_not_the_owner_comes_back_as_room() {
+        let mut requests = load_both();
+        let levels = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.1, 0.1];
+        for (index, level) in levels.into_iter().enumerate() {
+            requests.push(call_window(
+                10 + index as u64,
+                Channel::Mic,
+                index as u64 * 20_000,
+                level,
+            ));
+        }
+        requests.push((Request::Turns { id: 99 }, Vec::new()));
+        let responses = run(&requests, &mut speaker_backend());
+        match responses.last() {
+            Some(Response::Turns { turns, room, .. }) => {
+                assert!(turns.is_empty());
+                assert_eq!(room.len(), 2);
+                assert!(room.iter().all(|turn| turn.start_ms >= 160_000));
+            }
+            other => panic!("unexpected {other:?}"),
+        }
     }
 
     #[test]

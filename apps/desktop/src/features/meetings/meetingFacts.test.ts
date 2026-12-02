@@ -177,6 +177,20 @@ describe('the transcript helpers', () => {
     );
   });
 
+  it('calls a mic line You unless the voice was matched as the room', () => {
+    const names = new Map<string, string>();
+
+    expect(speakerLabelOf({ line: MIC_LINE, names })).toBe('You');
+    expect(speakerLabelOf({ line: { ...MIC_LINE, speakerKey: 'room' }, names })).toBe('Room');
+    expect(speakerLabelOf({ line: { ...MIC_LINE, speakerKey: 'A' }, names })).toBe('You');
+  });
+
+  it('never lets a name stand in for Room on the mic', () => {
+    const names = new Map<string, string>([['room', 'Ada']]);
+
+    expect(speakerLabelOf({ line: { ...MIC_LINE, speakerKey: 'room' }, names })).toBe('Room');
+  });
+
   it('counts words once, ignoring blanks and padding', () => {
     expect(wordCountOf({ lines: LINES })).toBe(6);
   });
@@ -200,5 +214,31 @@ describe('the transcript helpers', () => {
     expect(markdown).toContain('[00:00] You: Is ledger-core ready');
     expect(markdown).toContain('[01:05] Speaker s1:   Ship on Friday ');
     expect(markdown.endsWith('\n')).toBe(true);
+  });
+
+  it('copies Room as Room and carries the automatic note when only the mic was matched', () => {
+    const markdown = meetingMarkdownOf({
+      meeting: MEETING,
+      notes: [],
+      lines: [MIC_LINE, { ...MIC_LINE, id: 'room-line', speakerKey: 'room' }],
+      names: new Map(),
+      report: null,
+    });
+
+    expect(markdown).toContain('matched automatically');
+    expect(markdown).toContain('] You: Is ledger-core ready');
+    expect(markdown).toContain('] Room: Is ledger-core ready');
+  });
+
+  it('adds no automatic note when nothing was matched', () => {
+    const markdown = meetingMarkdownOf({
+      meeting: MEETING,
+      notes: [],
+      lines: [MIC_LINE],
+      names: new Map(),
+      report: null,
+    });
+
+    expect(markdown).not.toContain('matched automatically');
   });
 });

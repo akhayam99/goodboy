@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::{CallTurns, CallTurnsParams, SpeakersEvents};
 use crate::meeting_recorder::engine::fake::{Behavior, FakeEngine};
 use crate::meeting_recorder::engine::TranscriptionEngine;
-use crate::transcribe::diarize::{DiarizeError, Diarizer, Outcome, SpeakerTurn};
+use crate::transcribe::diarize::{DiarizeError, Diarizer, Heard, Outcome, SpeakerTurn};
 use crate::transcribe::speaker_store::tests::{Fixture, CAPTURE};
 
 struct Told(Mutex<Sender<(String, usize)>>);
@@ -23,8 +23,11 @@ impl SpeakersEvents for Told {
 struct Scripted(Result<Vec<SpeakerTurn>, DiarizeError>);
 
 impl Diarizer for Scripted {
-    fn turns(&self, _capture_id: &str) -> Result<Vec<SpeakerTurn>, DiarizeError> {
-        self.0.clone()
+    fn turns(&self, _capture_id: &str) -> Result<Heard, DiarizeError> {
+        self.0.clone().map(|turns| Heard {
+            turns,
+            room: Vec::new(),
+        })
     }
 }
 

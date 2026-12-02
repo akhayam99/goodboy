@@ -67,6 +67,12 @@ pub(crate) struct WireTurn {
     pub speaker: u8,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub(crate) struct WireHeard {
+    pub turns: Vec<WireTurn>,
+    pub room: Vec<WireTurn>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum Response {
@@ -81,6 +87,8 @@ pub(crate) enum Response {
     Turns {
         id: u64,
         turns: Vec<WireTurn>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        room: Vec<WireTurn>,
     },
     Utterances {
         id: u64,
