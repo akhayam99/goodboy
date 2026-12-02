@@ -6,6 +6,7 @@ type Params = {
   readonly layout?: ReadonlyArray<HomeWidgetId>;
   readonly mergedCount?: number;
   readonly longRunningCount?: number;
+  readonly hasCalendar?: boolean;
 };
 
 export const visibleWidgetsOf = ({
@@ -13,6 +14,7 @@ export const visibleWidgetsOf = ({
   layout = DEFAULT_HOME_LAYOUT,
   mergedCount = 0,
   longRunningCount = 0,
+  hasCalendar = true,
 }: Params): ReadonlyArray<HomeWidgetId> => {
   if (facts.isLoading) {
     return layout;
@@ -29,12 +31,13 @@ export const visibleWidgetsOf = ({
         return mergedCount > 0;
       case 'longRunning':
         return longRunningCount > 0;
+      case 'nextUp':
+        return hasCalendar;
       case 'providerLimits':
       case 'spend':
       case 'tasksInbox':
       case 'workflowRules':
       case 'workspaceSetup':
-      case 'nextUp':
         return true;
       default: {
         const exhaustive: never = id;

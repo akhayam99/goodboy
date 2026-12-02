@@ -45,12 +45,18 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const mount = () =>
+const mountPlain = () =>
   render(
     <ToastProvider>
       <HomePage workspaceId={WS} />
     </ToastProvider>,
   );
+
+const mount = () => {
+  const view = mountPlain();
+  fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
+  return view;
+};
 
 const tipBar = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-home-tip]');
 
@@ -58,6 +64,17 @@ describe('Home tips', () => {
   it('keeps the list short', () => {
     expect(HOME_TIPS.length).toBeGreaterThan(0);
     expect(HOME_TIPS.length).toBeLessThanOrEqual(10);
+  });
+
+  it('shows no tip on Home until Customize is on', async () => {
+    mountPlain();
+    await act(async () => undefined);
+
+    expect(tipBar()).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
+
+    await waitFor(() => expect(tipBar()).not.toBeNull());
   });
 
   it('shows one tip, the first one not closed yet', async () => {

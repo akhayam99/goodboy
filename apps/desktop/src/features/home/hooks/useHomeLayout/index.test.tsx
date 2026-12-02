@@ -64,6 +64,7 @@ const mount = async () => {
       <HomePage workspaceId={WS} />
     </ToastProvider>,
   );
+  fireEvent.click(await screen.findByRole('button', { name: 'Customize' }));
   await screen.findByRole('button', { name: 'Hide Spend' });
   return view;
 };
@@ -203,8 +204,10 @@ describe('hide and the Show pills', () => {
       </ToastProvider>,
     );
 
-    await screen.findByText('Nothing on Home. Show a card from the Hidden list.');
+    await screen.findByText('Nothing on Home. Choose Customize to show a card.');
     expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: /^Show / })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
     expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(11);
   });
 
