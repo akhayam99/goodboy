@@ -224,7 +224,7 @@ starts nothing: capture still starts only from `start` with consent.
   its header on screen (`header_in_front`, reported by `useHeaderPresence` through
   `calendar_chip_header` and forgotten on a page load) the top bar shows it
   (`TranscribeControls`) and the chip window is shown only for a decision. On the
-  launcher and the boot screen there is no header, so the chip shows. When the main window is behind another app, minimized or closed, the
+  launcher, the boot screen and the crash screen there is no header, so the chip shows. When the main window is behind another app, minimized or closed, the
   chip window must be up (`is_chip_wanted`), `calendar_chip_dismiss` refuses, and
   `alerts_runner.rs` stops the capture after five failed tries to open it
   (`is_capture_without_indicator`). A focus change of the main window wakes the

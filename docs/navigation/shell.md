@@ -380,7 +380,10 @@ The only window that is not a workspace window. What it says is in
   showing the last view `ChipView` kept. The same tick hides a window that is no
   longer due and refreshes `canClose`. If five tries in a row fail while the chip
   is the only indicator of a capture, Rust stops the capture. A hide that is
-  allowed destroys the window.
+  allowed destroys the window. During a capture it keeps the last view without
+  its decision, so the chip comes back as the indicator once the header goes.
+  `useHeaderPresence` reports no header when `App` unmounts, so the crash
+  screen of the root `ErrorBoundary` counts as a route with no header.
 - `main.tsx` renders only `CallChipWindow` for that label: no store, no database,
   no shell. It reads its `ChipFrame` (`{ view, canClose }`) from `calendar_chip_view`
   and `calendar-chip-view`, and every click goes through `calendar_chip_act`.

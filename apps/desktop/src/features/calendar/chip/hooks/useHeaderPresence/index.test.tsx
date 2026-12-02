@@ -13,7 +13,9 @@ vi.mock('../../../../../shared/lib/db', async () =>
   (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { ErrorBoundary } from '@goodboy/ui';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -50,6 +52,21 @@ const mount = (isShown: boolean) =>
   renderHook((props: { readonly isShown: boolean }) => useHeaderPresence(props), {
     initialProps: { isShown },
   });
+
+type Props = {
+  readonly onBreak: (breakNow: () => void) => void;
+};
+
+const Broken = (): null => {
+  throw new Error('northwind header render failed');
+};
+
+const ShellWithHeader = ({ onBreak }: Props) => {
+  const [hasFailed, setHasFailed] = useState(false);
+  useHeaderPresence({ isShown: true });
+  onBreak(() => setHasFailed(true));
+  return hasFailed ? <Broken /> : <div>header</div>;
+};
 
 beforeAll(async () => {
   await importStore();
@@ -91,6 +108,40 @@ describe('useHeaderPresence', () => {
     await act(async () => undefined);
 
     expect(told()).toEqual([{ isShown: false }, { isShown: true }]);
+  });
+
+  it('tells the chip the header is gone when the shell unmounts', async () => {
+    const view = mount(true);
+    await act(async () => undefined);
+    view.unmount();
+    await act(async () => undefined);
+
+    expect(told()).toEqual([{ isShown: true }, { isShown: false }]);
+  });
+
+  it('tells the chip the header is gone when the crash screen replaces the app', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let breakNow: () => void = () => undefined;
+    render(
+      <ErrorBoundary renderFallback={() => <div>crash report</div>}>
+        <ShellWithHeader
+          onBreak={(next) => {
+            breakNow = next;
+          }}
+        />
+      </ErrorBoundary>,
+    );
+    await act(async () => undefined);
+    expect(told()).toEqual([{ isShown: true }]);
+
+    await act(async () => {
+      breakNow();
+    });
+
+    screen.getByText('crash report');
+    expect(screen.queryByText('header')).toBeNull();
+    expect(told()).toEqual([{ isShown: true }, { isShown: false }]);
+    consoleError.mockRestore();
   });
 
   it('never speaks for a window that is not the main one', async () => {

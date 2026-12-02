@@ -15,6 +15,8 @@ report or the release candidate merge:
    press Cancel. Once it runs, press Stop on the call chip, then delete the
    transcript on the meeting page. The legal string keeps the word Stop and
    the chip button is Stop transcript, so tell the lawyer the label changed.
+   The first line of the step changed too. It now reads: Your mic and the call
+   audio become text on this Mac. The text is kept, never the audio.
    The way to object takes three steps (Stop transcript on the chip, open the
    meeting, Delete transcript), not one press.
 2. What a delete says: the Undo line on the meeting page, which names what
@@ -87,8 +89,8 @@ report or the release candidate merge:
    satisfy an erasure request when a provider's history and the two newest pre
    update backups may keep a copy, as the Undo line and the confirm say?
 7. **Contacts access.** macOS grants the whole address book, not one card.
-   Goodboy reads only a guest's thumbnail. Does that wording in SECURITY.md
-   describe the limit fairly?
+   Only a guest's thumbnail is read. Does that wording in SECURITY.md and on
+   the Contacts line describe the limit fairly?
 
 ## Facts to verify with the owner
 

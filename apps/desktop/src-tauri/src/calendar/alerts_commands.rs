@@ -78,7 +78,9 @@ impl ChipView {
             .dismissed
             .take()
             .filter(|key| is_capture_running && !is_fault_key(key));
+        let view = held.view.take().filter(|_| is_capture_running);
         *held = Held {
+            view,
             dismissed,
             ..Held::default()
         };
@@ -650,13 +652,33 @@ mod tests {
         );
         chip.dismiss();
         chip.clear(true);
-        assert_eq!(chip.held().view, None);
+        assert_eq!(chip.held().decision, None);
         assert_eq!(
             chip.held().dismissed.as_deref(),
             Some("ended:acme-sync:900")
         );
         chip.clear(false);
+        assert_eq!(chip.held().view, None);
         assert_eq!(chip.held().dismissed, None);
+    }
+
+    #[test]
+    fn a_hide_while_a_capture_runs_keeps_the_indicator_for_when_the_header_goes() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:northwind-sync:900", true),
+        );
+        chip.set_header_shown(true);
+        chip.clear(true);
+        assert!(!is_held_due(
+            &chip.held(),
+            RecorderState::Recording,
+            is_header_in_front(chip.is_header_shown(), true)
+        ));
+        chip.set_header_shown(false);
+        assert_indicator_kept(&chip);
+        assert!(!is_held_due(&chip.held(), RecorderState::Idle, false));
     }
 
     #[test]
