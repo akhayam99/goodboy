@@ -61,8 +61,14 @@ stops reading the old one. `legacy-state-sunset.test.ts` fails when the
 running version reaches that release while the row is still listed: remove the
 read in the code, then delete the row.
 
-| State | Old shape | New shape written since | Old shape read until (excluded) |
-| ----- | --------- | ----------------------- | ------------------------------- |
+| State                                                                                           | Old shape                                               | New shape written since | Old shape read until (excluded) |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- | ------------------------------- |
+| Older runs: `session_workflows` rows with an unfinished step or an orchestrator with no outcome | open, so Continue and Start finish it on the old engine | 0.49.0                  | 0.51.0                          |
+
+Older runs: boot closes each open one (`retireOpenWorkflowRuns`, called from
+`store/slices/boot/retireOlderRuns.ts`) and skips its pending steps. The row
+stays in the database and reads as closed. Remove the call, the query and this
+row in 0.51.0.
 
 Gone already, listed because their rows or keys stay behind:
 

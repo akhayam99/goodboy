@@ -27,8 +27,8 @@ in this order:
 4. Else **Pause run**, or **Continue** once paused (`workflowRun.resume`), as a
    quiet word (`RunLiveVerbs`). The tail then says Paused by you with no verb.
 
-- A run the orchestrator stopped on a human call has no header button: its
-  action is the docked field **Add a hint and continue**.
+- A run the orchestrator stopped on a human call has no header button and no
+  field.
 - A halted step (failed, or blocked on a question or an ended turn) makes the
   primary **Open step 3** (`runPrimaryOf` kind `open-step`, the number from
   `OrchestratorState.haltedStepNumber`, or `haltedStepOf` on a preset run).
@@ -172,23 +172,12 @@ and the recap, or the last finished step's summary on a preset run
 An orchestrated run never offers **Add step**: the orchestrator picks the
 steps. **Add step** stays on preset runs, finished ones too.
 
-## Continue with a hint
+## A finished or blocked run
 
-`OrchestratedContinue` docks in place of the composer once the run is
-complete, or as **Add a hint and continue** once the orchestrator stopped on a
-human call.
-
-1. `continueWithHint` (store `workflows`) saves the hint as a queued hint.
-2. `clearOrchestrationOutcome` reopens the run and clears the block (the same
-   reopen `continueWorkflowRun` and Add step use).
-3. The orchestrator decides the next step from the goal, the decisions and the
-   hint.
-
-A failed reopen removes the hint again, keeps the text and says "Couldn't
-continue the run" with **Retry**; the run stays complete. When another window
-reopened the run first, the hint is only queued. A hint is marked read only
-once a step started with it, so a blocked decision, a step that was not created
-and a next step the routing refused all leave the hints unread.
+Nothing docks on a complete run or on one the orchestrator stopped on a human
+call. Boot closes every older run that was open (`retireOpenWorkflowRuns`), so
+no older run can take a hint. A hint is marked read only once a step started
+with it.
 
 ## The composer
 
