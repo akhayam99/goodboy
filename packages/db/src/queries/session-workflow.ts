@@ -23,7 +23,7 @@ import { PURGED_QUESTION_TEXTS_INDEX, agentPurgeStatements } from './agent';
 import { cleanWorkflowRunTitle } from './workflow-run-title';
 import { serializeOrchestratorHintLog, toOrchestratorHintLog } from './orchestrator-hint-log';
 import { serializeProviderPool, toProviderPool } from './provider-pool-column';
-import { stopKindColumnOf, withAutoRunFlag } from './workflowStopCodec';
+import { stopKindColumnOf, storedStopOf } from './workflowStopCodec';
 
 export type SessionWorkflowRow = {
   workflow_run_id: string;
@@ -80,9 +80,7 @@ type StopColumns = {
 };
 
 const toStop = ({ message, kind }: StopColumns): WorkflowOrchestrationStop | null =>
-  message == null || message === ''
-    ? null
-    : withAutoRunFlag({ stop: { kind: kind as WorkflowOrchestrationStopKind, message } });
+  storedStopOf({ message, kind: kind as WorkflowOrchestrationStopKind });
 
 export const toWorkflowRun = (row: SessionWorkflowRow): WorkflowRun => {
   const orchestrationStop = toStop({

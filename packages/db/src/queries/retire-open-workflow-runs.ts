@@ -2,10 +2,26 @@ import type { Database } from '../client';
 
 export const RETIRED_RUN_MESSAGE = 'Older runs are read only now. Start a new run with the Lead.';
 
+export const RETIRED_RUN_STOP_KIND = 'retired';
+
+export const RETIRED_RUNS_CUTOFF_KEY = 'workflow.older-runs-cutoff';
+
 const OPEN_STEP_STATUSES = "('pending', 'running', 'stopped', 'blocked', 'failed')";
 
+const RUN_IS_OLDER = `COALESCE(created_at, 0) < CAST(
+    (SELECT value FROM settings WHERE key = ?) AS INTEGER
+  )`;
+
 const OPEN_RUN_FILTER = `discarded_at IS NULL
-  AND orchestration_stop_kind <> 'closed'
+  AND orchestration_stop_kind NOT IN ('closed', '${RETIRED_RUN_STOP_KIND}')
+  AND ${RUN_IS_OLDER}
+  AND NOT EXISTS (
+    SELECT 1 FROM agents live
+    WHERE live.workflow_run_id = session_workflows.workflow_run_id
+      AND live.deleted_at IS NULL
+      AND live.status = 'running'
+      AND turn_is_live(live.provider_run_id)
+  )
   AND (
     EXISTS (
       SELECT 1 FROM agents a
@@ -30,13 +46,16 @@ export const retireOpenWorkflowRuns = async ({ db, now }: Params): Promise<Retir
   const outcome = await db.transaction({
     statements: [
       {
+        sql: `INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
+          ON CONFLICT(key) DO NOTHING`,
+        params: [RETIRED_RUNS_CUTOFF_KEY, String(now), now],
+      },
+      {
         sql: `UPDATE session_workflows
-          SET orchestration_stop_kind = 'closed',
-              orchestration_error = ?,
-              orchestration_outcome = 'done',
-              orchestration_reason = ''
+          SET orchestration_stop_kind = '${RETIRED_RUN_STOP_KIND}',
+              orchestration_outcome = 'done'
           WHERE ${OPEN_RUN_FILTER}`,
-        params: [RETIRED_RUN_MESSAGE],
+        params: [RETIRED_RUNS_CUTOFF_KEY],
       },
       {
         sql: `UPDATE agents
@@ -46,9 +65,9 @@ export const retireOpenWorkflowRuns = async ({ db, now }: Params): Promise<Retir
             AND deleted_at IS NULL
             AND workflow_run_id IN (
               SELECT workflow_run_id FROM session_workflows
-              WHERE orchestration_stop_kind = 'closed' AND orchestration_error = ?
+              WHERE orchestration_stop_kind = '${RETIRED_RUN_STOP_KIND}'
             )`,
-        params: [now, RETIRED_RUN_MESSAGE],
+        params: [now],
       },
     ],
   });
@@ -56,7 +75,7 @@ export const retireOpenWorkflowRuns = async ({ db, now }: Params): Promise<Retir
     return { runsRetired: 0, stepsSkipped: 0 };
   }
   return {
-    runsRetired: outcome.results[0]?.rowsAffected ?? 0,
-    stepsSkipped: outcome.results[1]?.rowsAffected ?? 0,
+    runsRetired: outcome.results[1]?.rowsAffected ?? 0,
+    stepsSkipped: outcome.results[2]?.rowsAffected ?? 0,
   };
 };

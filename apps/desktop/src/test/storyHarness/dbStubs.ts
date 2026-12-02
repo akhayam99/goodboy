@@ -234,8 +234,8 @@ export const storyDbStubs = () => ({
   upsertGithubPrCache: vi.fn(async () => undefined),
   updateSessionWorkflowStep: vi.fn(async () => undefined),
   attachWorkflowToSession: vi.fn(async () => undefined),
-  retireOpenWorkflowRuns: storySpies.retireOpenWorkflowRuns,
   detachWorkflowFromSession: vi.fn(async () => undefined),
+  updateWorkflowOrder: vi.fn(async () => undefined),
   markAgentUnviewed: vi.fn(async () => undefined),
   markAgentViewed: vi.fn(async () => undefined),
 });

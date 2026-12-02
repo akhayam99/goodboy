@@ -1,4 +1,4 @@
-import { retireOpenWorkflowRuns } from '@goodboy/db';
+import { retireOpenWorkflowRuns } from '@goodboy/db/retire-open-workflow-runs';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { GetFn } from './types';
