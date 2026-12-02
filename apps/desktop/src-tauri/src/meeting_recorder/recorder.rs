@@ -174,6 +174,10 @@ impl Shared {
         (self.clock)()
     }
 
+    fn sync_mic_gate(&self, inner: &Inner) {
+        self.mic_gate.set_closed(inner.machine.is_mic_paused());
+    }
+
     fn count_of(&self, meeting_key: Option<&str>) -> usize {
         let Some(key) = meeting_key else {
             return 0;
@@ -292,6 +296,7 @@ impl Shared {
                 .map(|run| std::mem::take(&mut run.captures))
                 .unwrap_or_default();
             inner.machine.fail_for(meeting_key, failure, self.now());
+            self.sync_mic_gate(&inner);
             (captures, capture_id)
         };
         stop_all(captures);
@@ -367,6 +372,7 @@ impl Shared {
                     .lose_channel(channel, status_of(&fault), notice.clone());
             if !is_any_left {
                 inner.machine.fail(notice, self.now());
+                self.sync_mic_gate(&inner);
             }
             (stopped, !is_any_left)
         };
@@ -607,12 +613,11 @@ impl Recorder {
         is_paused: bool,
     ) -> Result<RecorderSnapshot, RecorderError> {
         let shared = &self.shared;
-        let _gate = shared.gate();
         let is_changed = {
             let mut inner = shared.lock();
             require_target(&inner, meeting_key)?;
             let is_changed = inner.machine.set_mic_paused(is_paused)?;
-            shared.mic_gate.set_closed(inner.machine.is_mic_paused());
+            shared.sync_mic_gate(&inner);
             is_changed
         };
         if is_changed {
@@ -792,6 +797,7 @@ impl Recorder {
                 RecorderState::Recording | RecorderState::Paused
             );
             inner.machine.begin_stop(shared.now())?;
+            shared.sync_mic_gate(&inner);
             (inner.run.take(), was_live)
         };
         shared.publish();
@@ -826,6 +832,7 @@ impl Recorder {
             );
             if is_live && inner.machine.begin_stop(shared.now()).is_ok() {
                 let _ = inner.machine.finish_stop();
+                shared.sync_mic_gate(&inner);
             }
             (inner.run.take(), is_live)
         };

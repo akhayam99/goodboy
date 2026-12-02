@@ -53,10 +53,13 @@ of `idle`, `consenting`, `recording`, `paused`, `stopping` or `failed`
 - The gate state is the owner's choice and survives every capture restart:
   Pause, Resume, a `left` pause, a rejoin and Keep going all stop and start the
   captures, and each new sink reads the same gate. `set_mic` works while
-  `recording` or `paused`, takes the recorder gate like `pause`, changes nothing
-  and publishes nothing when the value is the same, and is refused otherwise. A
-  new capture (`start`, a retry after a failure), a stop and a failure open the
-  mic again.
+  `recording` or `paused`, changes nothing and publishes nothing when the value
+  is the same, and is refused otherwise. It never takes the recorder gate: a
+  `start`, `stop` or `resume` that holds the gate for seconds (a tail flush)
+  must not delay the press, so it only takes the machine lock, and the machine
+  and `MicGate` change under that one lock (`sync_mic_gate`). A new capture
+  (`start`, a retry after a failure), a stop and a failure open the mic again,
+  in the machine and in the gate together.
 - The clock of a capture continues the meeting. A second capture of the same
   meeting starts its `base_ms` at its start minus the start of the first capture
   (`TranscriptStore::first_started_at`), so its lines never overlap the first

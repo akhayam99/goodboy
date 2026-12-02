@@ -8,6 +8,7 @@ use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
 };
 use crate::meeting_recorder::engine::fake::{Behavior, FakeEngine};
+use crate::meeting_recorder::engine::AudioWindow;
 use crate::meeting_recorder::error::RecorderError;
 use crate::meeting_recorder::events::collect::Collected;
 use crate::meeting_recorder::state::{
@@ -1440,4 +1441,112 @@ fn a_reload_reads_back_the_paused_mic_from_rust() {
     let harness = recording();
     harness.recorder.set_mic(KEY, true).expect("pauses the mic");
     assert!(harness.recorder.state().is_mic_paused);
+}
+
+fn samples_of(window: &AudioWindow) -> (usize, usize) {
+    let heard = window
+        .samples
+        .iter()
+        .filter(|sample| **sample != 0.0)
+        .count();
+    let muted = window
+        .samples
+        .iter()
+        .filter(|sample| **sample == 0.0)
+        .count();
+    (heard, muted)
+}
+
+#[test]
+fn a_window_that_straddles_the_press_reaches_the_engine_with_zeros_after_it() {
+    let harness = recording();
+    harness.backend.speak(Channel::Mic, WINDOW / 2);
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.speak(Channel::Mic, WINDOW / 2);
+    harness.recorder.stop(KEY).expect("stops");
+    let windows = harness.engine.windows_of(Channel::Mic);
+    assert_eq!(windows.len(), 1);
+    assert_eq!(windows[0].samples.len(), WINDOW);
+    assert!(windows[0].samples[..WINDOW / 2]
+        .iter()
+        .all(|sample| *sample == 0.3));
+    assert!(windows[0].samples[WINDOW / 2..]
+        .iter()
+        .all(|sample| *sample == 0.0));
+    assert_eq!(starts_of(&harness, KEY, Channel::Mic), [0]);
+}
+
+#[test]
+fn a_window_that_straddles_resume_me_keeps_its_zeros_and_the_next_line_its_time() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.speak(Channel::Mic, WINDOW / 2);
+    harness
+        .recorder
+        .set_mic(KEY, false)
+        .expect("resumes the mic");
+    harness.backend.speak(Channel::Mic, WINDOW / 2);
+    harness.backend.speak(Channel::Mic, WINDOW);
+    harness.recorder.stop(KEY).expect("stops");
+    let windows = harness.engine.windows_of(Channel::Mic);
+    assert_eq!(windows.len(), 2);
+    assert_eq!(samples_of(&windows[0]), (WINDOW / 2, WINDOW / 2));
+    assert!(windows[0].samples[..WINDOW / 2]
+        .iter()
+        .all(|sample| *sample == 0.0));
+    assert_eq!(samples_of(&windows[1]), (WINDOW, 0));
+    assert_eq!(windows[1].start_ms, ms_of(WINDOW));
+}
+
+#[test]
+fn the_press_does_not_wait_for_the_recorder_gate_another_call_holds() {
+    let harness = recording();
+    let held = harness.recorder.shared.gate();
+    let (done, answer) = std::sync::mpsc::channel();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let _ = done.send(harness.recorder.set_mic(KEY, true));
+        });
+        let paused = answer
+            .recv_timeout(Duration::from_secs(2))
+            .expect("the press returned while the gate was held")
+            .expect("pauses the mic");
+        assert!(paused.is_mic_paused);
+    });
+    harness.backend.speak(Channel::Mic, WINDOW);
+    drop(held);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.engine.windows_of(Channel::Mic), Vec::new());
+}
+
+#[test]
+fn a_stop_opens_the_mic_gate_together_with_the_machine() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    assert!(harness.recorder.shared.mic_gate.is_closed());
+    harness.recorder.stop(KEY).expect("stops");
+    assert!(!harness.recorder.shared.mic_gate.is_closed());
+}
+
+#[test]
+fn a_failure_opens_the_mic_gate_together_with_the_machine() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.backend.break_channel(
+        Channel::Mic,
+        CaptureFault::DeviceLost("headset".to_string()),
+    );
+    harness
+        .backend
+        .break_channel(Channel::System, CaptureFault::Failed("tap".to_string()));
+    wait_until(|| harness.recorder.state().state == RecorderState::Failed);
+    assert!(!harness.recorder.shared.mic_gate.is_closed());
+}
+
+#[test]
+fn quitting_opens_the_mic_gate_together_with_the_machine() {
+    let harness = recording();
+    harness.recorder.set_mic(KEY, true).expect("pauses the mic");
+    harness.recorder.shutdown();
+    assert!(!harness.recorder.shared.mic_gate.is_closed());
 }
