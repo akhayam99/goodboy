@@ -13,7 +13,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'First cards',
-        desc: 'A new Home shows Sessions to finish, Needs you, Next up and Tasks for you.',
+        desc: 'Home starts with Sessions to finish, Needs you and Tasks for you. A calendar adds Next up.',
       },
       {
         term: 'More cards',

@@ -17,7 +17,7 @@ export const visibleWidgetsOf = ({
   hasCalendar = true,
 }: Params): ReadonlyArray<HomeWidgetId> => {
   if (facts.isLoading) {
-    return layout;
+    return layout.filter((id) => id !== 'nextUp' || hasCalendar);
   }
   return layout.filter((id) => {
     switch (id) {

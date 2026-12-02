@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
@@ -39,6 +39,9 @@ export const HomePage = ({ workspaceId }: Props) => {
   const layout = useHomeLayout({ workspaceId });
   const [isCustomizing, setIsCustomizing] = useState(false);
   const hasCalendar = useAppStore((state) => state.calendarSources.length > 0);
+  useEffect(() => {
+    void useAppStore.getState().loadCalendarSources();
+  }, []);
   const { tip, failedTipId, dismiss } = useHomeTip();
   const { focusAfter } = useFocusAfterGesture();
   const layoutIds = useMemo(() => layout.entries.map((entry) => entry.id), [layout.entries]);
@@ -65,12 +68,7 @@ export const HomePage = ({ workspaceId }: Props) => {
       title={NAMES.home}
       description={<PlaceMeaning place="home" onOpenGuide={openPlaceChapter} />}
       actions={
-        <Button
-          size="sm"
-          variant="quiet"
-          aria-pressed={isCustomizing}
-          onClick={() => setIsCustomizing((isOn) => !isOn)}
-        >
+        <Button size="sm" variant="quiet" onClick={() => setIsCustomizing((isOn) => !isOn)}>
           {isCustomizing ? 'Done' : 'Customize'}
         </Button>
       }
@@ -80,7 +78,7 @@ export const HomePage = ({ workspaceId }: Props) => {
         {isCustomizing && tip !== null ? (
           <HomeTipBar tip={tip} isFailed={failedTipId === tip.id} onDismiss={dismiss} />
         ) : null}
-        {layout.isLoaded && layout.entries.length === 0 ? (
+        {layout.isLoaded && ids.length === 0 ? (
           <EmptyLine>Nothing on Home. Choose Customize to show a card.</EmptyLine>
         ) : null}
         <HomeGrid
