@@ -185,7 +185,7 @@ describe('the c10 New session scenes', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Start a run', 'Write a report', 'Draw a wireframe']);
+    ).toEqual(['Start', 'Write a report', 'Draw a wireframe']);
   });
 
   it.each(FORM_SCENES)('%s opens the %s form in the drawer', async (id, form) => {

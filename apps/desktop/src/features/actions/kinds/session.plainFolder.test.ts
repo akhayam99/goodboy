@@ -68,9 +68,8 @@ describe('session verbs in a plain folder', () => {
 
     const ids = idsNow();
 
-    expect(ids).toContain('session.changes');
+    expect(ids).toContain('session.diff');
     expect(ids).not.toContain('session.review');
-    expect(ids).not.toContain('session.diff');
   });
 
   it('keeps Comments and Files for a session on a branch', () => {
@@ -80,6 +79,5 @@ describe('session verbs in a plain folder', () => {
 
     expect(ids).toContain('session.review');
     expect(ids).toContain('session.diff');
-    expect(ids).not.toContain('session.changes');
   });
 });

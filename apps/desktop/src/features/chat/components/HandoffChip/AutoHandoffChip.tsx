@@ -36,7 +36,7 @@ export const AutoHandoffChip = ({ reason, agentId }: Props) => {
           )}
         >
           <ArrowRight size={ICON_SIZE.mark} aria-hidden />
-          <span>{NAMES.letAutoTakeIt}</span>
+          <span>{NAMES.sendToLead}</span>
         </button>
       </div>
     </HandoffCardShell>

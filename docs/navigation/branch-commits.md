@@ -35,7 +35,7 @@ Apply step. The registry verb for `mount.rewriteHistory` and `diff.rewriteHistor
 reads `Edit commits`.
 
 - Drag a row between two others to move it, or onto another to fixup into it.
-- Focused-row keys: Alt with arrows to move, C for Fixup down, S for Squash down, R
+- Focused-row keys: Alt with arrows to move, C for Merge into older commit, S for Squash down, R
   or Enter to reword, Delete or Backspace to drop.
 - Row titles and accessible names read the refreshed commits after each successful
   edit.

@@ -564,7 +564,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
 
     expect(fromContext).toEqual([
       'Reword',
-      'Fixup down',
+      'Merge into older commit',
       'Squash down',
       'Move up',
       'Move down',
@@ -574,7 +574,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     ]);
     expect(fromOverflow).toEqual([
       'Reword',
-      'Fixup down',
+      'Merge into older commit',
       'Squash down',
       'Copy SHA',
       'Drop commit',

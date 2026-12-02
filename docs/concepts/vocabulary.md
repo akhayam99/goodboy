@@ -47,7 +47,7 @@ folder` as labels.
   and a task link attaches. A session is never a task, the field that holds its
   goal says **Goal**, and a script that runs and ends is a **Command**.
 - A **workflow** is the saved definition in the Workflows library, and it spawns
-  runs. It is a **preset** only on a run made from it (**Save as preset**, the
+  runs. It is a **preset** only on a run made from it (**Save as workflow**, the
   **Preset run** glyph), and the Guide never says preset. A **plan** is what an
   agent writes before it builds. **Runs** is the session tab that lists its
   runs, and a verb on one execution says run (**Stop run**, **Archive run**,
@@ -151,14 +151,15 @@ The retired labels fail the retired names guard.
 - A **Send to X** verb always sends; a verb that only attaches is **Add to
   message**. **Message the Implementer** stays: it writes to a named agent and
   hands no work over.
-- One obvious Lead is one click. **Send to Lead…** opens a short choice only
+- One obvious Lead is one click. **Send to Lead** opens a short choice only
   when several Leads fit and none holds the item; with none it is **Start new
   Lead**, with the item attached and no form.
 - **Stop step** stays: **Continue** resumes it, so it is not a **Skip step**.
   **Keep working** on a skipped step sends a new turn and does not resume the
   cut one.
-- **Start a run** opens the picker; **Start workflow** starts one workflow.
-  **Start work** is a former name of **Start a run** only.
+- **Start** is the one verb that begins work: on a session it opens the start
+  field, on a queued run it starts that run. **Start work** is a former name of
+  **Start** only. **Send to Lead** is the one verb that hands work to a Lead.
 
 ### One verb per intention
 

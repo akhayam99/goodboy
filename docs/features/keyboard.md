@@ -17,7 +17,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 #### The Terminal page
 
-- **Open full page** in the dock's **⋯** makes the terminal full size, with every terminal of the workspace beside it. **Dock** puts it back on the same tab, and so does Back.
+- **Open full page** in the dock's **⋯** makes the terminal full size, with every terminal of the workspace beside it. **Show beside** puts it back on the same tab, and so does Back.
 - It says **No terminal yet** until you open one.
 - Terminals are grouped by session. One line per worktree shows the project, the branch and a dot while a shell runs a process.
 - The line names the command that runs. When it ends, the line says it passed, or that it failed with its exit code.
@@ -230,7 +230,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 - **Browser** at the foot of the right rail, or Go › **Show or Hide Browser**, shows or hides the browser beside the work, on any page. Its tooltip counts the open tabs.
 - In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then lies over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
-- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs; the name keeps their count. **Dock**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
+- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs; the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
 - Pick a tab on the Browser page to show it there. The trail at the top goes back to its session.
 
 #### The address bar

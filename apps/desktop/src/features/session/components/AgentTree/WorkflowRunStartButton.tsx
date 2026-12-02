@@ -4,6 +4,7 @@ import { StartAnywayButton } from '../../../workflows/StartAnywayButton';
 
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { markUserStart } from '../../../../shared/lib/userStarts';
+import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { locationKey } from '../../../../store/slices/navigation/locationKey';
@@ -37,7 +38,7 @@ export const WorkflowRunStartButton = ({
 
   return (
     <StartAnywayButton
-      label="Start run"
+      label={NAMES.start}
       variant={variant}
       title="Start this run anyway?"
       blockReason={blockReason}

@@ -54,7 +54,7 @@ export const COMMIT_KIND: ObjectKindDefinition<CommitActionTarget, CommitFacts> 
     },
     {
       id: 'commit.foldDown',
-      label: 'Fixup down',
+      label: 'Merge into older commit',
       icon: GitMerge,
       group: 'act',
       slot: () => 'hover',

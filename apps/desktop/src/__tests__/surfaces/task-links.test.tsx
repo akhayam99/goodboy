@@ -484,7 +484,7 @@ describe('tasks and sessions on the real store', () => {
 
       await mount(surfaces(session, entry));
       const inboxRegion = screen.getByRole('region', { name: 'Task' });
-      fireEvent.click(within(inboxRegion).getByRole('button', { name: 'Start session' }));
+      fireEvent.click(within(inboxRegion).getByRole('button', { name: 'Start' }));
 
       const draft = useAppStore.getState().sessionDrafts[WORKSPACE_ID];
       expect(draft?.startKind).toBeNull();

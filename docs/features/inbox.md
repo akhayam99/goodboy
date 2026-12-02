@@ -65,7 +65,7 @@ Star an issue from the star next to its key in the pane, or press **s** on its r
 
 ### Start from any item
 
-Press **Start session** on an issue or an error, or **Start from HBL-412** from the row's menu. The New session draft opens with the issue picked and its brief being written. On a pull request waiting for your review, **Review pull request** starts a read-only reviewer instead.
+Press **Start** on an issue or an error, or **Start from HBL-412** from the row's menu. The New session draft opens with the issue picked and its brief being written. On a pull request waiting for your review, **Review pull request** starts a read-only reviewer instead.
 
 ### Link an item to a session
 

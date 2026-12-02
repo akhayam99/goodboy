@@ -61,7 +61,7 @@ the pin.
 
 ## Moving an agent to Auto
 
-**Let the Lead take it from here** hands an agent you started to Auto. It shows
+**Send to Lead** hands an agent you started to Auto. It shows
 on old rows only: an agent **Start a run** started keeps a route and never offers
 it. It is on Implementer, Tester, Scout, Planner, Reviewer, Debugger, docs and
 old Generalist agents, through the registry verbs `agent.moveToAuto` and
@@ -87,8 +87,8 @@ the run first."), a running turn, a kind with no role, and any agent whose
 parent or child chain holds an Auto agent.
 
 The source keeps its row and chat; its composer becomes **Moved to the Lead**
-(`AdoptedNotice`) with **Open the Lead** and **Detach from the Lead**, and inside
-a tree the Continue buttons and handoff chip hide. **Detach from the Lead**
+(`AdoptedNotice`) with **Open the Lead** and **Take over from the Lead**, and inside
+a tree the Continue buttons and handoff chip hide. **Take over from the Lead**
 (`detachAdopted`, also in the move's toast) waits for the turn to end, removes
 the adopted delegation, its artifacts and the unread words about it, and bumps
 the tree revision. The Auto agent stays.

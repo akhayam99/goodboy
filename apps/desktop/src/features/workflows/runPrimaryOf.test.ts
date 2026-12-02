@@ -157,7 +157,7 @@ describe('runPrimaryOf edges', () => {
       flow: { kind: 'static', isPaused: false, nextStepNumber: 1 },
     });
 
-    expect(primary).toEqual({ kind: 'start-run', label: 'Start run' });
+    expect(primary).toEqual({ kind: 'start-run', label: 'Start' });
   });
 
   it('keeps Review plan for a held plan that has a question nobody can open', () => {

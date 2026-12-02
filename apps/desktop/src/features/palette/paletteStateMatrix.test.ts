@@ -162,7 +162,7 @@ describe('palette verbs follow the session state', () => {
       'Ask about this session',
       'Pin session',
       'Refresh session',
-      'Start a run',
+      'Start',
       'Link work',
       'Set limit…',
       'Copy title',
@@ -189,7 +189,7 @@ describe('palette verbs follow the session state', () => {
       'Ask about this session',
       'Pin session',
       'Refresh session',
-      'Start a run',
+      'Start',
       'Link work',
       'Set limit…',
       'Copy title',
@@ -267,7 +267,15 @@ describe('palette verbs follow the commit state, in the order of its ⋯ menu', 
     [
       'commit with one below',
       COMMIT,
-      ['Reword', 'Fixup down', 'Squash down', 'Move up', 'Move down', 'Copy SHA', 'Copy subject'],
+      [
+        'Reword',
+        'Merge into older commit',
+        'Squash down',
+        'Move up',
+        'Move down',
+        'Copy SHA',
+        'Copy subject',
+      ],
     ],
     [
       'oldest commit that takes others in',
@@ -284,7 +292,7 @@ describe('palette verbs follow the commit state, in the order of its ⋯ menu', 
       { ...COMMIT, isRemoved: true },
       [
         'Reword',
-        'Fixup down',
+        'Merge into older commit',
         'Squash down',
         'Move up',
         'Move down',
@@ -436,7 +444,7 @@ describe('the empty palette ranks the session verbs by state', () => {
 
     expect(titles(screen)).toEqual(['For this session', 'Go to', 'App', 'Help']);
     expect(labelsOf(screen, 'For this session')).toEqual([
-      'Start a run',
+      'Start',
       'Link work',
       'Open in Terminal',
       'Open in editor',
@@ -452,7 +460,7 @@ describe('the empty palette ranks the session verbs by state', () => {
     expect(labelsOf(emptyScreen({ tier: 'needs' }), 'For this session').slice(0, 4)).toEqual([
       'Message Implementer',
       'Open review',
-      'Start a run',
+      'Start',
       'Open in Terminal',
     ]);
   });
@@ -465,7 +473,7 @@ describe('the empty palette ranks the session verbs by state', () => {
       'Message Implementer',
       'Open changes',
       'Open in Terminal',
-      'Start a run',
+      'Start',
     ]);
   });
 

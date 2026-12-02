@@ -120,7 +120,7 @@ describe('names', () => {
 
   it('keeps Start work as a former name of Start a run only, with no live key', () => {
     expect(Object.keys(NAMES)).not.toContain('startWork');
-    expect(formerNamesOf(NAMES.startARun)).toContain('Start work');
+    expect(formerNamesOf(NAMES.start)).toContain('Start work');
     expect(formerNamesOf(NAMES.startWorkFromChat)).not.toContain('Start work');
   });
 
@@ -165,21 +165,22 @@ describe('names', () => {
   });
 
   it('names every start with one verb set and keeps the old labels as former names', () => {
-    expect([NAMES.startARun, NAMES.startRun, NAMES.letAutoTakeIt]).toEqual([
-      'Start a run',
-      'Start workflow',
-      'Let the Lead take it from here',
-    ]);
-    expect(formerNamesOf(NAMES.startARun)).toEqual(
-      expect.arrayContaining(['Start an agent', 'Start an auto', 'Start another run']),
+    expect([NAMES.start, NAMES.sendToLead]).toEqual(['Start', 'Send to Lead']);
+    expect(Object.keys(NAMES)).not.toContain('startRun');
+    expect(Object.keys(NAMES)).not.toContain('startARun');
+    expect(Object.keys(NAMES)).not.toContain('startSession');
+    expect(Object.keys(NAMES)).not.toContain('letAutoTakeIt');
+    expect(Object.keys(NAMES)).not.toContain('sendToLeadPick');
+    expect(formerNamesOf(NAMES.start)).toEqual(
+      expect.arrayContaining([
+        'Start an agent',
+        'Start another run',
+        'Run a workflow',
+        'Run an orchestrator',
+        'Orchestrate',
+      ]),
     );
-    expect(formerNamesOf(NAMES.startRun)).toEqual(
-      expect.arrayContaining(['Run a workflow', 'Run an orchestrator', 'Orchestrate']),
-    );
-    expect(formerNamesOf(NAMES.letAutoTakeIt)).toEqual([
-      'Move to Auto',
-      'Let Auto take it from here',
-    ]);
+    expect(formerNamesOf(NAMES.sendToLead)).toEqual(['Move to Auto', 'Let Auto take it from here']);
   });
 
   it('names the send and stop buttons once and keeps the old label findable', () => {
@@ -337,7 +338,7 @@ describe('names', () => {
     'Remove link',
     'Open full page',
     "Couldn't load wireframe",
-    'Dock beside the page',
+    'Show beside the page',
     'Opens beside the session.',
   ])('lets the new word %s through', (phrase) => {
     expect(RETIRED_NAMES.filter((entry) => entry.pattern.test(phrase))).toEqual([]);

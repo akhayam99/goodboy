@@ -140,12 +140,12 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'The Lead plans it, with a Workflow pill, or One agent.',
       },
       {
-        term: NAMES.startARun,
+        term: NAMES.start,
         desc: 'Press no kind and a Lead plans the run; @Scout starts that role alone. Esc closes the draft, asking first if you wrote something.',
       },
       {
         term: 'Start from Tasks',
-        desc: `${NAMES.startSession}, on an issue in Tasks, opens New session with the issue linked and its goal written in. Pick from Tasks does the same on the page, with a tab per source.`,
+        desc: `${NAMES.start}, on an issue in Tasks, opens New session with the issue linked and its goal written in. Pick from Tasks does the same on the page, with a tab per source.`,
       },
       {
         term: 'Pin folders',
@@ -222,7 +222,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Leads each new run: reads the code, sizes the work and starts the agents it needs, under a limit. A small change gets one Implement agent. Fine-tune this run sets one row per decision.',
       },
       {
-        term: NAMES.letAutoTakeIt,
+        term: NAMES.sendToLead,
         desc: "Hands the Lead an agent you started; Detach from the Lead takes it back. A Lead that can't decide reads Blocked with Retry.",
       },
       {

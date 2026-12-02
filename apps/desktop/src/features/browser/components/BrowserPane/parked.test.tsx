@@ -140,15 +140,15 @@ afterEach(() => {
 });
 
 describe('a Browser that comes back after its page closed', () => {
-  it('says the page is asleep and reloads, and shows nothing until Wake', async () => {
+  it('says the page is paused and reloads, and shows nothing until Reload page', async () => {
     renderPane();
 
-    await screen.findByText('localhost:4010 · asleep');
+    await screen.findByText('localhost:4010 · paused');
     screen.getByText(NOTE);
     expect(shows()).toBe(0);
 
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Wake' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Reload page' }));
     });
     await placeView();
 
@@ -191,10 +191,10 @@ describe('a Browser that comes back after its page closed', () => {
       answer();
     });
 
-    expect(screen.queryByRole('button', { name: 'Wake' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull();
   });
 
-  it('checks a closed tab picked after the pane opened, and shows nothing until Wake', async () => {
+  it('checks a closed tab picked after the pane opened, and shows nothing until Reload page', async () => {
     store.setState({
       browserSessionTabs: { [SESSION_ID]: [ROW, OTHER_ROW] },
       browserActiveTab: { [SESSION_ID]: OTHER_ROW.id },
@@ -206,7 +206,7 @@ describe('a Browser that comes back after its page closed', () => {
       store.setState({ browserActiveTab: { [SESSION_ID]: ROW.id } });
     });
 
-    await screen.findByText('localhost:4010 · asleep');
+    await screen.findByText('localhost:4010 · paused');
     expect(shows()).toBe(0);
   });
 
@@ -218,7 +218,7 @@ describe('a Browser that comes back after its page closed', () => {
       store.setState({ browserLiveTabs: { [SESSION_ID]: { [ROW.id]: LIVE_ID } } });
     });
 
-    await screen.findByText('localhost:4010 · asleep');
+    await screen.findByText('localhost:4010 · paused');
     expect(shows()).toBe(0);
   });
 
@@ -228,6 +228,6 @@ describe('a Browser that comes back after its page closed', () => {
     await placeView();
 
     await waitFor(() => expect(shows()).toBe(1));
-    expect(screen.queryByRole('button', { name: 'Wake' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull();
   });
 });

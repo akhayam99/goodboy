@@ -167,7 +167,7 @@ const markSent = ({ state, mount }: SeedParams): boolean => {
 
 const openPicker = (): boolean => {
   const button = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-    (candidate) => candidate.textContent === NAMES.sendToLeadPick,
+    (candidate) => candidate.textContent === NAMES.sendToLead,
   );
   button?.click();
   return button !== undefined;

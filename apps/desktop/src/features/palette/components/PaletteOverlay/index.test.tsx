@@ -410,7 +410,7 @@ describe('PaletteOverlay offers only the verbs the object state allows', () => {
       .getAllByText(/^For this (agent|session)$/)
       .map((node) => node.textContent);
     expect(eyebrows).toEqual(['For this agent', 'For this session']);
-    expect(optionNames()).toContain('Start a run');
+    expect(optionNames()).toContain('Start');
   });
 });
 
@@ -681,7 +681,7 @@ describe('PaletteOverlay on a focused commit row', () => {
     expect(screen.getByText('For this commit')).toBeDefined();
     expect(optionNames().slice(0, 7)).toEqual([
       'Reword',
-      'Fixup down',
+      'Merge into older commit',
       'Squash down',
       'Move up',
       'Move down',

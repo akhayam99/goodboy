@@ -368,7 +368,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.startTurnsHere',
-    label: 'Start replies here',
+    label: 'Make this the working folder',
     icon: Play,
     group: 'act',
     when: ({ facts }) => isOpen({ facts }) && facts.canStartTurnsHere,

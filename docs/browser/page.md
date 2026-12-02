@@ -71,13 +71,13 @@ half typed form and the scroll stay. A tab cannot move to another window.
   (`ToolTabStrip`, `toolTabClassName`); the Browser's tabs sit in the address
   row, which never wraps, and its head holds only Open full page and Close,
   with the page actions on the chevron beside the address. On a full page the
-  last control of the first row is **Dock** (`DockButton`, `NAMES.dock`) for
+  last control of the first row is **Show beside** (`DockButton`, `NAMES.dock`) for
   both.
 - **Open full page** (`NAMES.openFullPage`, shared with the Terminal dock), in
   the pane head only, pushes the page on the session and the shown tab
   (`promoteBrowserTab`), so ⌘[ brings the dock back.
   The page's placement takes the view by the owner rule.
-- **Dock** closes the page and opens the dock on that session
+- **Show beside** closes the page and opens the dock on that session
   (`demoteBrowserTab`), beside the place under the page. The page hides the
   view and lets it go, and the pane shows the same tab, since both read the
   session's shown tab in this window.

@@ -295,8 +295,8 @@ Leaving the session parks the Browser and its tab sleeps.
   answer; an answer for a page no longer shown is dropped. A page this window
   just opened shows without asking.
 - A tab the engine closed meanwhile (ten minutes hidden or the cap) is not
-  reopened on its own: the pane shows `localhost:4010 · asleep`, "The page
-  closed while you were away. It reloads at its address." and **Wake**, which
+  reopened on its own: the pane shows `localhost:4010 · paused`, "The page
+  closed while you were away. It reloads at its address." and **Reload page**, which
   rebuilds the webview at its address.
 - A tab only asleep returns as it was, with no card; a failed ask shows the tab
   as before.
