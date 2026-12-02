@@ -521,6 +521,12 @@
           "also": "leaving a call"
         },
         {
+          "title": "Pause me",
+          "text": "Pause me on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
+          "group": "Transcription",
+          "also": "pause me"
+        },
+        {
           "title": "Where it works",
           "text": "Transcription works on a Mac with Apple silicon.",
           "group": "Transcription",
