@@ -10,7 +10,6 @@
   "comment": {
     "apps/desktop/src/__tests__/regressions/cross-feature-imports.test.ts": 1,
     "apps/desktop/src/__tests__/regressions/escape-and-keys-use-the-stack.test.ts": 3,
-    "apps/desktop/src/__tests__/regressions/test-casts.test.ts": 3,
     "apps/desktop/src/__tests__/regressions/time-formatting-goes-through-the-module.test.ts": 3,
     "apps/desktop/src/__tests__/regressions/token-contrast-floor.test.ts": 1,
     "apps/desktop/src/features/companion/commandExecutor.commands.test.ts": 75,

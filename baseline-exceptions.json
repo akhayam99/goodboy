@@ -15,13 +15,6 @@
   },
   {
     "rule": "new",
-    "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns.boolean-name.baseline.json",
-    "count": 807,
-    "reason": "first measure of the guard that P10.5 adds; the ledger only falls from here",
-    "release": "0.27.15"
-  },
-  {
-    "rule": "new",
     "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns.param-shape.baseline.json",
     "count": 6063,
     "reason": "first measure of the guard that P10.5 adds; the ledger only falls from here",
@@ -120,24 +113,10 @@
   },
   {
     "rule": "new",
-    "file": "apps/desktop/src/__tests__/regressions/truthy-queries.defined.baseline.json",
-    "count": 3231,
-    "reason": "first measure of the guard that P20 adds; the ledger only falls from here",
-    "release": "0.27.16"
-  },
-  {
-    "rule": "new",
     "file": "apps/desktop/src/__tests__/regressions/ui-exports-have-consumers.baseline.json",
     "count": 27,
     "reason": "first measure of the guard that P17.4 adds; the ledger only falls from here",
     "release": "0.27.20"
-  },
-  {
-    "rule": "new",
-    "file": "eslint-suppressions-strict.json",
-    "count": 820,
-    "reason": "first measure of the strict lint pass that P10.5 adds; the ledger only falls from here",
-    "release": "0.27.15"
   },
   {
     "rule": "new",
@@ -376,5 +355,33 @@
     "count": 6,
     "reason": "first measure of the page head guard that ux49 P43 adds; the ledger only falls from here",
     "release": "0.40.4"
+  },
+  {
+    "rule": "removed",
+    "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns.boolean-name.baseline.json",
+    "count": 738,
+    "reason": "the typed lint counts the same booleans through naming-convention; ux56 N20 keeps one counter per rule",
+    "release": "0.49.0"
+  },
+  {
+    "rule": "removed",
+    "file": "apps/desktop/src/__tests__/regressions/test-casts.baseline.json",
+    "count": 1286,
+    "reason": "the typed lint counts the same assertions through consistent-type-assertions; ux56 N20 keeps one counter per rule",
+    "release": "0.49.0"
+  },
+  {
+    "rule": "removed",
+    "file": "apps/desktop/src/__tests__/regressions/truthy-queries.baseline.json",
+    "count": 48,
+    "reason": "merged with the defined ledger into getby-existence-asserts.baseline.json at its measured count; ux56 N20 keeps one counter per rule",
+    "release": "0.49.0"
+  },
+  {
+    "rule": "removed",
+    "file": "apps/desktop/src/__tests__/regressions/truthy-queries.defined.baseline.json",
+    "count": 2573,
+    "reason": "merged with the truthy ledger into getby-existence-asserts.baseline.json at its measured count; ux56 N20 keeps one counter per rule",
+    "release": "0.49.0"
   }
 ]

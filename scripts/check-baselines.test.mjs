@@ -222,8 +222,7 @@ describe('findGrowth on a baseline json', () => {
       readHead: ({ path }) => (path === OLD ? null : debt),
       exceptions: [],
     });
-    assert.equal(lines.length, 1);
-    assert.match(lines[0], /b\.baseline\.json: new baseline file/);
+    assert.ok(lines.some((line) => /b\.baseline\.json: new baseline file/.test(line)));
   });
 
   it('reads the count of an entry that carries a reason', () => {
@@ -486,5 +485,141 @@ describe('parseExceptions', () => {
       }),
     );
     assert.throws(() => parseExceptions({ text: '{}' }));
+  });
+});
+
+const sweep = ({ base, head, untracked = {}, exceptions = [] }) => {
+  const filesOf = ({ texts }) =>
+    Object.keys(texts).map((path) => ({
+      path,
+      kind: path.endsWith('.test.ts') ? 'allowed' : 'json',
+    }));
+  return findGrowth({
+    files: filesOf({ texts: head }),
+    baseFiles: filesOf({ texts: base }),
+    readBase: ({ path }) => base[path] ?? null,
+    readHead: ({ path }) => head[path] ?? untracked[path] ?? null,
+    exceptions,
+  });
+};
+
+const suppression = ({ rules }) =>
+  json({
+    'apps/desktop/src/a.ts': Object.fromEntries(
+      Object.entries(rules).map(([rule, count]) => [rule, { count }]),
+    ),
+  });
+
+describe('findGrowth when two eslint passes become one', () => {
+  const SBE = '@typescript-eslint/strict-boolean-expressions';
+  const MAIN = 'eslint-suppressions.json';
+  const STRICT = 'eslint-suppressions-strict.json';
+
+  it('passes a merged file that holds the stricter count of the file it replaces', () => {
+    const lines = sweep({
+      base: {
+        [MAIN]: suppression({ rules: { [SBE]: 1, 'no-floating-promises': 2 } }),
+        [STRICT]: suppression({ rules: { [SBE]: 3, eqeqeq: 1 } }),
+      },
+      head: {
+        [MAIN]: suppression({ rules: { [SBE]: 3, eqeqeq: 1, 'no-floating-promises': 2 } }),
+      },
+    });
+    assert.deepEqual(lines, []);
+  });
+
+  it('fails a merged file that grows beyond both passes', () => {
+    const lines = sweep({
+      base: {
+        [MAIN]: suppression({ rules: { [SBE]: 1 } }),
+        [STRICT]: suppression({ rules: { [SBE]: 3 } }),
+      },
+      head: { [MAIN]: suppression({ rules: { [SBE]: 4 } }) },
+    });
+    assert.equal(lines.length, 1);
+  });
+
+  it('fails a removed pass whose debt the merged file dropped', () => {
+    const lines = sweep({
+      base: {
+        [MAIN]: suppression({ rules: { [SBE]: 1 } }),
+        [STRICT]: suppression({ rules: { eqeqeq: 2 } }),
+      },
+      head: { [MAIN]: suppression({ rules: { [SBE]: 1 } }) },
+    });
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /eslint-suppressions-strict\.json: baseline removed/);
+  });
+});
+
+describe('findGrowth on a ledger folded into another', () => {
+  const LEDGER = 'apps/desktop/src/__tests__/actions/menu-shape.baseline.json';
+  const TEST = 'apps/desktop/src/__tests__/actions/handBuiltMenus.test.ts';
+  const allowed = "const ALLOWED: Readonly<Record<string, string>> = {\n  'a.tsx': 'menu',\n};\n";
+  const folded = ({ count }) => json({ agent: { failed: 1 }, 'hand-built': { 'a.tsx': count } });
+
+  it('passes an allowlist that becomes a section of an existing ledger', () => {
+    const lines = sweep({
+      base: { [LEDGER]: json({ agent: { failed: 1 } }), [TEST]: allowed },
+      head: { [LEDGER]: folded({ count: 1 }) },
+      untracked: { [TEST]: 'export {};' },
+    });
+    assert.deepEqual(lines, []);
+  });
+
+  it('fails the folded section once it grows', () => {
+    const lines = sweep({
+      base: { [LEDGER]: folded({ count: 1 }) },
+      head: { [LEDGER]: folded({ count: 2 }) },
+    });
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /hand-built > a\.tsx: 2 \(base 1\)/);
+  });
+});
+
+describe('findGrowth on the number of ledgers', () => {
+  const ONE = 'apps/desktop/src/__tests__/regressions/a.baseline.json';
+  const TWO = 'apps/desktop/src/__tests__/regressions/b.baseline.json';
+
+  it('fails a new ledger that replaces none, even at zero', () => {
+    const lines = sweep({
+      base: { [ONE]: json({}) },
+      head: { [ONE]: json({}), [TWO]: json({}) },
+    });
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /a new guard needs a guard removed/);
+    assert.match(lines[0], /b\.baseline\.json/);
+  });
+
+  it('passes a new ledger that replaces one', () => {
+    const lines = sweep({
+      base: { [ONE]: json({}) },
+      head: { [TWO]: json({}) },
+    });
+    assert.deepEqual(lines, []);
+  });
+
+  it('passes a split of one ledger into two, which adds no guard', () => {
+    const lines = sweep({
+      base: { [ONE]: json({ 'else-branch': { 'a.ts': 2, 'b.ts': 1 } }) },
+      head: {
+        'apps/desktop/src/__tests__/regressions/c.baseline.json': json({
+          'else-branch': { 'a.ts': 2 },
+        }),
+        [TWO]: json({ 'else-branch': { 'b.ts': 1 } }),
+      },
+    });
+    assert.deepEqual(lines, []);
+  });
+
+  it('passes with an owner exception that names the new ledger', () => {
+    const lines = sweep({
+      base: { [ONE]: json({}) },
+      head: { [ONE]: json({}), [TWO]: json({}) },
+      exceptions: [
+        { rule: 'ledger-count', file: TWO, count: 0, reason: 'owner', release: '0.49.0' },
+      ],
+    });
+    assert.deepEqual(lines, []);
   });
 });

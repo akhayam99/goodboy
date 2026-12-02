@@ -1,8 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { booleanNameLines } from './ast/booleanName.mjs';
-import { BOOLEAN_PREFIXES } from './ast/booleanPrefixes.mjs';
 import { ABSOLUTE_POPOVER_RULE } from './absolutePopover.mjs';
 import { DIFF_FONT_SANS_RULE } from './diffFontSans.mjs';
 import { HAND_WRITTEN_AGE_RULE } from './handWrittenAge.mjs';
@@ -454,11 +452,6 @@ export const RULES = [
     id: 'param-shape',
     lines: paramShapeLines,
     hint: 'take one destructured object with a named Params or Props type: no positional parameter, no bare name, no inline object type in the signature (AGENTS.md rule 1)',
-  }),
-  astRule({
-    id: 'boolean-name',
-    lines: booleanNameLines,
-    hint: `name a boolean ${BOOLEAN_PREFIXES.join(', ')} plus a capital, optional and nullable ones included, for a prop, a field and useState (AGENTS.md rule 2)`,
   }),
   lineRule({
     id: 'entity-keyed-setting',

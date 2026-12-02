@@ -224,12 +224,67 @@ const deadKeyLines = ({ path, headEntries, fileExists }) =>
 
 const positiveEntries = ({ entries }) => entries.filter((entry) => entry.count > 0);
 
+const isSuppressionPath = ({ path }) => SUPPRESSIONS_NAME.test(basename(path));
+
+const suppressionCountsOf = ({ files, read }) => {
+  const counts = new Map();
+  for (const { path, kind } of files) {
+    const text = isSuppressionPath({ path }) ? read({ path }) : null;
+    if (text === null) {
+      continue;
+    }
+    for (const entry of entriesOf({ path, kind, text })) {
+      counts.set(entry.key, Math.max(counts.get(entry.key) ?? 0, entry.count));
+    }
+  }
+  return counts;
+};
+
+const isCoveredBy = ({ entries, counts }) =>
+  entries.every((entry) => (counts.get(entry.key) ?? 0) >= entry.count);
+
 const countsByKey = ({ entries }) => {
   const counts = new Map();
   for (const entry of entries) {
     counts.set(entry.key, (counts.get(entry.key) ?? 0) + entry.count);
   }
   return counts;
+};
+
+const ledgerCountLines = ({ files, baseFiles, readBase, readHead, exceptions }) => {
+  if (baseFiles.length === 0) {
+    return [];
+  }
+  const headPaths = new Set(files.map(({ path }) => path));
+  const basePaths = new Set(baseFiles.map(({ path }) => path));
+  const removed = baseFiles.filter(
+    ({ path }) =>
+      !headPaths.has(path) && readBase({ path }) !== null && readHead({ path }) === null,
+  );
+  const pool = countsByKey({
+    entries: removed.flatMap(({ path, kind }) =>
+      entriesOf({ path, kind, text: readBase({ path }) }),
+    ),
+  });
+  const added = files.filter(({ path }) => !basePaths.has(path) && readHead({ path }) !== null);
+  const carried = added.filter(({ path, kind }) => {
+    const positive = positiveEntries({
+      entries: entriesOf({ path, kind, text: readHead({ path }) }),
+    });
+    return positive.length > 0 && takeCovered({ entries: positive, pool });
+  });
+  const fresh = added.filter(
+    ({ path }) =>
+      !carried.some((file) => file.path === path) &&
+      !exceptions.some((exception) => exception.rule === 'ledger-count' && exception.file === path),
+  );
+  const removedGuards = Math.max(0, removed.length - carried.length);
+  if (fresh.length <= removedGuards) {
+    return [];
+  }
+  return [
+    `  - ${fresh.length} new ledgers against ${removedGuards} removed: a new guard needs a guard removed (${fresh.map(({ path }) => path).join(', ')}, owner exception rule "ledger-count")`,
+  ];
 };
 
 const takeCovered = ({ entries, pool }) => {
@@ -250,6 +305,7 @@ const hasFileException = ({ exceptions, rule, path, total }) =>
   );
 
 const fileLevelLines = ({ files, baseFiles, readBase, readHead, exceptions }) => {
+  const headSuppressions = suppressionCountsOf({ files, read: readHead });
   const headPaths = new Set(files.map(({ path }) => path));
   const added = files.flatMap(({ path, kind }) => {
     const headText = readHead({ path });
@@ -283,6 +339,12 @@ const fileLevelLines = ({ files, baseFiles, readBase, readHead, exceptions }) =>
       return [];
     }
     if (
+      isSuppressionPath({ path }) &&
+      isCoveredBy({ entries: positive, counts: headSuppressions })
+    ) {
+      return [];
+    }
+    if (
       hasFileException({ exceptions, rule: 'removed', path, total: totalOf({ entries: positive }) })
     ) {
       return [];
@@ -304,6 +366,7 @@ export const findGrowth = ({
   existedAtBase = () => true,
 }) => [
   ...fileLevelLines({ files, baseFiles, readBase, readHead, exceptions }),
+  ...ledgerCountLines({ files, baseFiles, readBase, readHead, exceptions }),
   ...files.flatMap(({ path, kind }) => {
     const headText = readHead({ path });
     const baseText = readBase({ path });
@@ -317,6 +380,11 @@ export const findGrowth = ({
     }
     const baseEntries = entriesOf({ path, kind, text: baseText });
     const baseCounts = new Map(baseEntries.map((entry) => [entry.key, entry.count]));
+    if (isSuppressionPath({ path })) {
+      for (const [key, count] of suppressionCountsOf({ files: baseFiles, read: readBase })) {
+        baseCounts.set(key, Math.max(baseCounts.get(key) ?? 0, count));
+      }
+    }
     const headCounts = new Map(headEntries.map((entry) => [entry.key, entry.count]));
     const baseTopKeys = topKeysOf({ kind, text: baseText });
     const budgets = freedBudgets({ baseEntries, headCounts, existedAtBase });
@@ -409,11 +477,12 @@ const baseTrackedFiles = ({ base, pathspec }) =>
     .split('\0')
     .filter((path) => path !== '');
 
+const BASELINE_NAME = /\.baseline\.json$/;
+
 export const discoverBaseFiles = ({ base }) => {
-  const baselines = [
-    ...baseTrackedFiles({ base, pathspec: '*.baseline.json' }),
-    ...baseTrackedFiles({ base, pathspec: SUPPRESSIONS_PATHSPEC }),
-  ].map((path) => ({ path, kind: 'json' }));
+  const baselines = baseTrackedFiles({ base, pathspec: '.' })
+    .filter((path) => BASELINE_NAME.test(path) || SUPPRESSIONS_NAME.test(path))
+    .map((path) => ({ path, kind: 'json' }));
   const allowlists = baseTrackedFiles({ base, pathspec: ALLOWED_ROOT })
     .filter((path) => /\.tsx?$/.test(path))
     .filter((path) => readBaseFrom({ base })({ path })?.includes('const ALLOWED') === true)

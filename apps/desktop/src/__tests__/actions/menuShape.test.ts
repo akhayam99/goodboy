@@ -61,6 +61,7 @@ import { SESSION_STATES } from '../helpers/sessionMenuStates';
 
 const BASELINE_PATH = join(__dirname, 'menu-shape.baseline.json');
 const isUpdatingBaseline = process.env.GOODBOY_UPDATE_BASELINE === '1';
+const HAND_BUILT_SURFACE = 'hand-built';
 
 type Ledger = Readonly<Record<string, Readonly<Record<string, number>>>>;
 
@@ -370,11 +371,14 @@ describe('the shape of a menu', () => {
   });
 
   it('breaks the rule no more often than the baseline, which only falls', () => {
+    const baseline = readLedger();
     if (isUpdatingBaseline) {
-      writeFileSync(BASELINE_PATH, `${JSON.stringify(measured, null, 2)}\n`);
+      const handBuilt = baseline[HAND_BUILT_SURFACE];
+      const next =
+        handBuilt === undefined ? measured : { ...measured, [HAND_BUILT_SURFACE]: handBuilt };
+      writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`);
       return;
     }
-    const baseline = readLedger();
     const grown = Object.entries(measured).flatMap(([surface, states]) =>
       Object.entries(states).flatMap(([state, count]) => {
         const allowed = baseline[surface]?.[state] ?? 0;

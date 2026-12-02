@@ -12,19 +12,18 @@ const HAND_BUILT_MENU = /<OverflowMenu\b|<MenuList\b|<ContextMenu\b/;
 const HAND_BUILT_MENU_ROLE =
   /\srole=(?:["']|\{[^}\n]*?[?:]\s*["'])(?:menu|menuitem|menuitemradio|menuitemcheckbox)["']/;
 
-const ALLOWED: Readonly<Record<string, string>> = {
-  'features/branch/components/BranchHeader/BranchOverflow.tsx':
-    'branch header menu: its entries come from the pull request and diff kinds of the registry',
-  'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx':
-    'settings page menu (Restore defaults, Copy from), page chrome',
-  'features/workflows/components/WorkflowStudio/WorkflowEditor/EditorTrail.tsx':
-    'workflow editor band actions, studio chrome',
-  'features/search/components/SearchMode/SearchHitActions.tsx':
-    'search preview: lists the registry verbs of the hit through toMenuEntries',
-  'features/storage/components/StoragePage/ArtifactRowActions.tsx':
-    'artifact files from deleted sessions: storage keep and delete',
-  'features/session/components/TaskPlacement/PutOnBranchPopover.tsx':
-    'task picker: chooses a linked task for a branch, a value picker',
+const LEDGER_PATH = join(__dirname, 'menu-shape.baseline.json');
+const HAND_BUILT_SURFACE = 'hand-built';
+
+const handBuiltLedger = (): ReadonlyArray<string> => {
+  const parsed: unknown = JSON.parse(readFileSync(LEDGER_PATH, 'utf8'));
+  if (typeof parsed !== 'object' || parsed === null) {
+    return [];
+  }
+  const surface: unknown = Object.entries(parsed).find(
+    ([name]) => name === HAND_BUILT_SURFACE,
+  )?.[1];
+  return typeof surface === 'object' && surface !== null ? Object.keys(surface) : [];
 };
 
 const isSource = (path: string): boolean =>
@@ -124,13 +123,14 @@ describe('a menu of one item', () => {
 });
 
 describe('object menus come from the action registry', () => {
-  it('builds no menu by hand outside the registry, except the listed non-object menus', () => {
-    expect(offenders().filter((path) => ALLOWED[path] === undefined)).toEqual([]);
+  it('builds no menu by hand outside the registry, except the ledgered non-object menus', () => {
+    const ledgered = new Set(handBuiltLedger());
+    expect(offenders().filter((path) => !ledgered.has(path))).toEqual([]);
   });
 
-  it('keeps the allowlist shrinking: every entry still builds a menu by hand', () => {
+  it('keeps the ledger shrinking: every entry still builds a menu by hand', () => {
     const found = new Set(offenders());
-    expect(Object.keys(ALLOWED).filter((path) => !found.has(path))).toEqual([]);
+    expect(handBuiltLedger().filter((path) => !found.has(path))).toEqual([]);
   });
 });
 

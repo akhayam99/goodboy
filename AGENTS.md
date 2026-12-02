@@ -12,7 +12,7 @@ the guard that fails the build, or says there is none yet. The sections below
 hold the detail.
 
 1. Every function we declare takes one destructured object with a named `Params` or `Props` type, never positional, bare or inline-object parameters (`param-shape`).
-2. A boolean name, optional and nullable ones included, starts with `is`, `has`, `can`, `should`, `was` or `will` (`boolean-name`, lint `@typescript-eslint/naming-convention`).
+2. A boolean name, optional and nullable ones included, starts with `is`, `has`, `can`, `should`, `was` or `will` (lint `@typescript-eslint/naming-convention`).
 3. The parent's `gap` spaces siblings; margins, `space-*` and padding used as a spacer are forbidden (`sibling-margin`).
 4. One export per file, written `export const name = () =>`; no default export and no second component in a file (`export-function`, `export-default`, `extra-component-per-file`).
 5. Compare explicitly (`x == null` for a nullable, `=== ''` for a string, `.length > 0` for a number); only a real boolean is used bare, and `=== true` is for a nullable boolean (lint `@typescript-eslint/strict-boolean-expressions`, `eqeqeq`).
@@ -213,7 +213,7 @@ ones a pattern can find (`else`, a second component per file,
 comments in TS, Rust and YAML/TOML, em dashes, `interface`, `export function`,
 `export default`, `any`, `invoke` in a component or hook) per file, against
 `forbidden-patterns.baseline.json`. A count may fall but never grow, and a new
-file starts at zero. Four counters read the syntax tree instead of a line (`if-without-braces`, `param-shape`, `boolean-name`, `unused-import`), each with a baseline file of its own (the code is in `scripts/rules/ast/`). The same ratchet counts the design system's debt: raw
+file starts at zero. Three counters read the syntax tree instead of a line (`if-without-braces`, `param-shape`, `unused-import`), each with a baseline file of its own (the code is in `scripts/rules/ast/`). The same ratchet counts the design system's debt: raw
 type sizes, weights, leadings and tracking in place of a type role, a scroller
 that is not a `ScrollFade`, a side border on a rounded box, and a footer bar
 holding a form's actions instead of `FormActions` at the end of the content
