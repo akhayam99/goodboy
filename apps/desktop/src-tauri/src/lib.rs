@@ -226,6 +226,10 @@ pub fn run() {
                 }
                 return;
             }
+            if let tauri::WindowEvent::Focused(_) = event {
+                calendar::alerts_window::on_main_focus_changed(window);
+                return;
+            }
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 window_close::arm(window.app_handle(), window.label());
                 return;
@@ -921,6 +925,7 @@ pub fn run() {
                 event,
                 tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
             ) {
+                calendar::alerts_window::keep_place(app);
                 if let Some(recorder) = tauri::Manager::try_state::<meeting_recorder::Recorder>(app)
                 {
                     recorder.shutdown();

@@ -22,8 +22,10 @@ pub(crate) struct Place {
 struct Book {
     asked: Option<Place>,
     kept: Option<Place>,
+    written: Option<Place>,
     wrote_at: i64,
     is_loaded: bool,
+    is_settled: bool,
 }
 
 #[derive(Default)]
@@ -62,11 +64,30 @@ pub(crate) fn write_place(file: &Path, place: Place) -> std::io::Result<()> {
 
 impl ChipPlace {
     pub(crate) fn ask(&self, place: Place) {
-        lock_or_recover(&self.0).asked = Some(place);
+        let mut book = lock_or_recover(&self.0);
+        book.asked = Some(place);
+        book.is_settled = false;
+    }
+
+    pub(crate) fn settle(&self) {
+        lock_or_recover(&self.0).is_settled = true;
+    }
+
+    pub(crate) fn take_unwritten(&self) -> Option<Place> {
+        let mut book = lock_or_recover(&self.0);
+        let kept = book.kept?;
+        if book.written == Some(kept) {
+            return None;
+        }
+        book.written = Some(kept);
+        Some(kept)
     }
 
     pub(crate) fn moved(&self, place: Place, now_ms: i64) -> Option<Place> {
         let mut book = lock_or_recover(&self.0);
+        if !book.is_settled {
+            return None;
+        }
         if book.asked.is_some_and(|asked| is_same_spot(asked, place)) {
             return None;
         }
@@ -75,6 +96,7 @@ impl ChipPlace {
             return None;
         }
         book.wrote_at = now_ms;
+        book.written = Some(place);
         Some(place)
     }
 
@@ -151,6 +173,7 @@ mod tests {
     fn the_spot_the_app_asked_for_is_not_a_drag() {
         let book = ChipPlace::default();
         book.ask(Place { x: 528.0, y: 44.0 });
+        book.settle();
         assert_eq!(book.moved(Place { x: 528.5, y: 44.0 }, 10_000), None);
         assert_eq!(book.kept(), None);
     }
@@ -159,6 +182,7 @@ mod tests {
     fn a_drag_is_kept_and_written_at_most_once_a_second() {
         let book = ChipPlace::default();
         book.ask(Place { x: 528.0, y: 44.0 });
+        book.settle();
         let first = Place { x: 100.0, y: 80.0 };
         assert_eq!(book.moved(first, 10_000), Some(first));
         let second = Place { x: 120.0, y: 90.0 };
@@ -166,6 +190,40 @@ mod tests {
         assert_eq!(book.kept(), Some(second));
         let third = Place { x: 140.0, y: 95.0 };
         assert_eq!(book.moved(third, 11_200), Some(third));
+    }
+
+    #[test]
+    fn a_drag_inside_the_write_window_is_flushed_by_the_trailing_write() {
+        let book = ChipPlace::default();
+        book.ask(Place { x: 528.0, y: 44.0 });
+        book.settle();
+        let first = Place { x: 100.0, y: 80.0 };
+        let last = Place { x: 120.0, y: 90.0 };
+        assert_eq!(book.moved(first, 10_000), Some(first));
+        assert_eq!(book.moved(last, 10_300), None);
+        assert_eq!(book.take_unwritten(), Some(last));
+        assert_eq!(book.take_unwritten(), None);
+    }
+
+    #[test]
+    fn a_place_already_written_is_not_flushed_again() {
+        let book = ChipPlace::default();
+        book.ask(Place { x: 528.0, y: 44.0 });
+        book.settle();
+        let first = Place { x: 100.0, y: 80.0 };
+        assert_eq!(book.moved(first, 10_000), Some(first));
+        assert_eq!(book.take_unwritten(), None);
+    }
+
+    #[test]
+    fn a_move_before_the_first_frame_is_the_window_settling_not_a_drag() {
+        let book = ChipPlace::default();
+        book.ask(Place { x: 528.0, y: 44.0 });
+        let clamped = Place { x: 400.0, y: 10.0 };
+        assert_eq!(book.moved(clamped, 10_000), None);
+        assert_eq!(book.kept(), None);
+        book.settle();
+        assert_eq!(book.moved(clamped, 12_000), Some(clamped));
     }
 
     #[test]
@@ -197,6 +255,7 @@ mod tests {
         write_place(&file, Place { x: 10.0, y: 20.0 }).unwrap();
         let book = ChipPlace::default();
         book.load_once(&file);
+        book.settle();
         assert_eq!(book.kept(), Some(Place { x: 10.0, y: 20.0 }));
         book.moved(Place { x: 50.0, y: 60.0 }, 5_000);
         write_place(&file, Place { x: 1.0, y: 2.0 }).unwrap();

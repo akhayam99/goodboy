@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, LogicalSize, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
 
 use super::alerts_place::{is_on_a_screen, place_file_in, ChipPlace, Place};
+use super::alerts_runner::CallAlerts;
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
 
@@ -33,7 +34,7 @@ pub(crate) struct DueParams<'a> {
     pub decision: Option<&'a ChipDecision>,
     pub dismissed: Option<&'a str>,
     pub state: RecorderState,
-    pub is_main_open: bool,
+    pub is_main_frontmost: bool,
 }
 
 pub(crate) fn chip_origin(screen: Screen) -> (f64, f64) {
@@ -55,19 +56,19 @@ pub(crate) fn is_indicator_required(state: RecorderState) -> bool {
     )
 }
 
-pub(crate) fn is_indicator_needed(state: RecorderState, is_main_open: bool) -> bool {
-    is_indicator_required(state) && !is_main_open
+pub(crate) fn is_indicator_needed(state: RecorderState, is_main_frontmost: bool) -> bool {
+    is_indicator_required(state) && !is_main_frontmost
 }
 
-pub(crate) fn is_chip_wanted(state: RecorderState, is_main_open: bool) -> bool {
-    state == RecorderState::Consenting || is_indicator_needed(state, is_main_open)
+pub(crate) fn is_chip_wanted(state: RecorderState, is_main_frontmost: bool) -> bool {
+    state == RecorderState::Consenting || is_indicator_needed(state, is_main_frontmost)
 }
 
 pub(crate) fn is_chip_due(due: DueParams) -> bool {
     if !due.has_view {
         return false;
     }
-    if is_indicator_needed(due.state, due.is_main_open) {
+    if is_indicator_needed(due.state, due.is_main_frontmost) {
         return true;
     }
     let Some(decision) = due.decision else {
@@ -79,20 +80,21 @@ pub(crate) fn is_chip_due(due: DueParams) -> bool {
 pub(crate) fn can_close_chip(
     decision: &ChipDecision,
     state: RecorderState,
-    is_main_open: bool,
+    is_main_frontmost: bool,
 ) -> bool {
-    decision.can_close && !is_chip_wanted(state, is_main_open)
+    decision.can_close && !is_chip_wanted(state, is_main_frontmost)
 }
 
-pub(crate) fn is_window_open(is_visible: bool, is_minimized: bool) -> bool {
-    is_visible && !is_minimized
+pub(crate) fn is_window_frontmost(is_visible: bool, is_minimized: bool, is_focused: bool) -> bool {
+    is_visible && !is_minimized && is_focused
 }
 
-pub(crate) fn is_main_open(app: &AppHandle) -> bool {
+pub(crate) fn is_main_frontmost(app: &AppHandle) -> bool {
     app.get_window(MAIN_LABEL).is_some_and(|window| {
-        is_window_open(
+        is_window_frontmost(
             window.is_visible().unwrap_or(false),
             window.is_minimized().unwrap_or(false),
+            window.is_focused().unwrap_or(false),
         )
     })
 }
@@ -154,6 +156,15 @@ pub(crate) fn logical_place(x: i32, y: i32, scale: f64) -> Place {
     Place {
         x: f64::from(x) / scale,
         y: f64::from(y) / scale,
+    }
+}
+
+pub(crate) fn on_main_focus_changed(window: &tauri::Window) {
+    if window.label() != MAIN_LABEL {
+        return;
+    }
+    if let Some(alerts) = window.app_handle().try_state::<CallAlerts>() {
+        alerts.wake_chip();
     }
 }
 
@@ -230,7 +241,11 @@ pub(crate) fn resize_chip(app: &AppHandle, height: f64) -> Result<(), CalendarEr
     window
         .set_size(LogicalSize::new(CHIP_WIDTH, chip_height(height)))
         .map_err(failed)?;
-    window.show().map_err(failed)
+    window.show().map_err(failed)?;
+    if let Some(book) = app.try_state::<ChipPlace>() {
+        book.settle();
+    }
+    Ok(())
 }
 
 pub(crate) fn hide_chip(app: &AppHandle) -> Result<(), CalendarError> {
@@ -241,8 +256,11 @@ pub(crate) fn hide_chip(app: &AppHandle) -> Result<(), CalendarError> {
     window.destroy().map_err(failed)
 }
 
-fn keep_place(app: &AppHandle) {
-    let Some(place) = app.try_state::<ChipPlace>().and_then(|book| book.kept()) else {
+pub(crate) fn keep_place(app: &AppHandle) {
+    let Some(place) = app
+        .try_state::<ChipPlace>()
+        .and_then(|book| book.take_unwritten())
+    else {
         return;
     };
     let Some(file) = place_file_of(app) else {
@@ -305,7 +323,8 @@ mod tests {
     }
 
     #[test]
-    fn the_notice_step_always_wants_a_chip_and_a_recording_wants_one_when_goodboy_is_not_open() {
+    fn the_notice_step_always_wants_a_chip_and_a_recording_wants_one_when_goodboy_is_not_in_front()
+    {
         assert!(is_chip_wanted(RecorderState::Consenting, true));
         assert!(is_chip_wanted(RecorderState::Consenting, false));
         assert!(is_chip_wanted(RecorderState::Recording, false));
@@ -324,14 +343,14 @@ mod tests {
     }
 
     #[test]
-    fn a_quiet_view_shows_only_when_goodboy_is_not_open_and_a_capture_runs() {
-        let quiet = |state, is_main_open| {
+    fn a_quiet_view_shows_only_when_goodboy_is_not_in_front_and_a_capture_runs() {
+        let quiet = |state, is_main_frontmost| {
             is_chip_due(DueParams {
                 has_view: true,
                 decision: None,
                 dismissed: None,
                 state,
-                is_main_open,
+                is_main_frontmost,
             })
         };
         assert!(!quiet(RecorderState::Recording, true));
@@ -342,7 +361,7 @@ mod tests {
     }
 
     #[test]
-    fn a_decision_shows_over_other_apps_even_when_goodboy_is_open() {
+    fn a_decision_shows_over_other_apps_even_when_goodboy_is_in_front() {
         let offer = decision("offered:acme-sync", true);
         let due = |dismissed| {
             is_chip_due(DueParams {
@@ -350,7 +369,7 @@ mod tests {
                 decision: Some(&offer),
                 dismissed,
                 state: RecorderState::Idle,
-                is_main_open: true,
+                is_main_frontmost: true,
             })
         };
         assert!(due(None));
@@ -366,7 +385,7 @@ mod tests {
                 decision: Some(&cut),
                 dismissed,
                 state: RecorderState::Recording,
-                is_main_open: true,
+                is_main_frontmost: true,
             })
         };
         assert!(!due(Some("cut:harborline-sync:1000")));
@@ -381,7 +400,7 @@ mod tests {
             decision: Some(&cut),
             dismissed: Some("cut:harborline-sync:1000"),
             state: RecorderState::Recording,
-            is_main_open: false,
+            is_main_frontmost: false,
         }));
     }
 
@@ -393,7 +412,7 @@ mod tests {
             decision: Some(&offer),
             dismissed: None,
             state: RecorderState::Recording,
-            is_main_open: false,
+            is_main_frontmost: false,
         }));
     }
 
@@ -409,10 +428,33 @@ mod tests {
     }
 
     #[test]
-    fn goodboy_is_open_when_its_window_is_visible_and_not_minimized() {
-        assert!(is_window_open(true, false));
-        assert!(!is_window_open(false, false));
-        assert!(!is_window_open(true, true));
+    fn goodboy_is_in_front_only_when_its_window_is_visible_not_minimized_and_focused() {
+        assert!(is_window_frontmost(true, false, true));
+        assert!(!is_window_frontmost(false, false, true));
+        assert!(!is_window_frontmost(true, true, true));
+        assert!(!is_window_frontmost(true, false, false));
+    }
+
+    #[test]
+    fn a_visible_window_behind_another_app_gets_the_chip_and_cannot_close_it() {
+        let is_main_frontmost = is_window_frontmost(true, false, false);
+        let offer = decision("offered:acme-sync", true);
+        assert!(is_chip_due(DueParams {
+            has_view: true,
+            decision: None,
+            dismissed: None,
+            state: RecorderState::Recording,
+            is_main_frontmost,
+        }));
+        assert!(!can_close_chip(
+            &offer,
+            RecorderState::Recording,
+            is_main_frontmost
+        ));
+        assert!(is_indicator_needed(
+            RecorderState::Recording,
+            is_main_frontmost
+        ));
     }
 
     #[test]

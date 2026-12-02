@@ -6,7 +6,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use super::alerts::{wait_until, AlertBook, ArmedCall};
 use super::alerts_commands::{frame_of, is_held_due, ChipView, CHIP_VIEW_EVENT};
 use super::alerts_window::{
-    hide_chip, is_chip_open, is_indicator_needed, is_main_open, show_chip, CHIP_LABEL,
+    hide_chip, is_chip_open, is_indicator_needed, is_main_frontmost, show_chip, CHIP_LABEL,
 };
 use crate::meeting_recorder::state::RecorderState;
 use crate::meeting_recorder::Recorder;
@@ -21,6 +21,19 @@ const KEEPALIVE_MAX_FAILURES: u32 = 5;
 #[derive(Default, Clone)]
 pub(crate) struct CallAlerts {
     inner: Arc<(Mutex<AlertBook>, Condvar)>,
+    chip_wake: Arc<(Mutex<bool>, Condvar)>,
+}
+
+fn wait_for_wake(wake: &(Mutex<bool>, Condvar), timeout: Duration) {
+    let (lock, signal) = wake;
+    let mut is_woken = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if !*is_woken {
+        is_woken = match signal.wait_timeout(is_woken, timeout) {
+            Ok((guard, _)) => guard,
+            Err(poisoned) => poisoned.into_inner().0,
+        };
+    }
+    *is_woken = false;
 }
 
 impl CallAlerts {
@@ -39,10 +52,20 @@ impl CallAlerts {
     pub(crate) fn snooze(&self, event_id: &str, at: i64) -> bool {
         self.with_book(|book| book.snooze(event_id, at))
     }
+
+    pub(crate) fn wake_chip(&self) {
+        let (lock, signal) = &*self.chip_wake;
+        *lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = true;
+        signal.notify_all();
+    }
 }
 
-fn is_capture_without_indicator(state: RecorderState, is_main_open: bool, failures: u32) -> bool {
-    is_indicator_needed(state, is_main_open) && failures >= KEEPALIVE_MAX_FAILURES
+fn is_capture_without_indicator(
+    state: RecorderState,
+    is_main_frontmost: bool,
+    failures: u32,
+) -> bool {
+    is_indicator_needed(state, is_main_frontmost) && failures >= KEEPALIVE_MAX_FAILURES
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,19 +89,19 @@ fn tick_of(is_due: bool, is_open: bool, can_close: bool, last_can_close: bool) -
     Tick::Steady
 }
 
-fn keep_chip_alive(app: AppHandle) {
+fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
     std::thread::spawn(move || {
         let mut failures: u32 = 0;
         let mut last_can_close = false;
         loop {
-            std::thread::sleep(KEEPALIVE_TICK);
+            wait_for_wake(&alerts.chip_wake, KEEPALIVE_TICK);
             let (Some(recorder), Some(chip)) =
                 (app.try_state::<Recorder>(), app.try_state::<ChipView>())
             else {
                 continue;
             };
             let snapshot = recorder.state();
-            let is_open_main = is_main_open(&app);
+            let is_open_main = is_main_frontmost(&app);
             let held = chip.held();
             let is_due = is_held_due(&held, snapshot.state, is_open_main);
             let frame = frame_of(&held, snapshot.state, is_open_main);
@@ -131,7 +154,7 @@ fn keep_chip_alive(app: AppHandle) {
 }
 
 pub(crate) fn start(app: AppHandle, alerts: CallAlerts) {
-    keep_chip_alive(app.clone());
+    keep_chip_alive(app.clone(), alerts.clone());
     std::thread::spawn(move || {
         let (lock, wake) = &*alerts.inner;
         let mut book = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -195,6 +218,39 @@ mod tests {
         ] {
             assert!(!is_capture_without_indicator(state, true, 99));
         }
+    }
+
+    #[test]
+    fn a_capture_is_stopped_when_goodboy_is_behind_and_the_chip_cannot_be_shown() {
+        for state in [
+            RecorderState::Recording,
+            RecorderState::Paused,
+            RecorderState::Stopping,
+        ] {
+            let is_main_frontmost = false;
+            assert!(is_capture_without_indicator(
+                state,
+                is_main_frontmost,
+                KEEPALIVE_MAX_FAILURES
+            ));
+        }
+    }
+
+    #[test]
+    fn a_focus_change_wakes_the_tick_before_its_timeout() {
+        let alerts = CallAlerts::default();
+        alerts.wake_chip();
+        let started = std::time::Instant::now();
+        wait_for_wake(&alerts.chip_wake, Duration::from_secs(30));
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn the_tick_waits_its_full_turn_when_nothing_woke_it() {
+        let alerts = CallAlerts::default();
+        let started = std::time::Instant::now();
+        wait_for_wake(&alerts.chip_wake, Duration::from_millis(40));
+        assert!(started.elapsed() >= Duration::from_millis(30));
     }
 
     #[test]

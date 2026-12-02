@@ -364,11 +364,14 @@ The only window that is not a workspace window. What it says is in
 - A view is due when it is a decision (`ChipDecision` sent with `calendar_chip_show`:
   the offer, the calendar prompts, the model and notice steps, a coming automatic
   end, the meeting ended question, a lost source or a failure), or when the
-  recorder needs an indicator and Goodboy's main window is not open
-  (`is_indicator_needed`, `is_main_open`). While Goodboy is open the top bar
+  recorder needs an indicator and Goodboy's main window is not the window in
+  front (`is_indicator_needed`, `is_main_frontmost`: visible, not minimized and
+  focused). While Goodboy is the window in front the top bar
   (`TranscribeControls`) holds the transcript state and a quiet running transcript
-  has no window. `calendar_chip_dismiss` closes a decision until the next one and
-  does nothing while the chip is the only indicator (`can_close_chip`).
+  has no window. `calendar_chip_dismiss` closes a decision until a different one
+  arrives and does nothing while the chip is the only indicator (`can_close_chip`).
+  The automatic end is a decision that cannot be closed. A quiet in-call view, a
+  snoozed call and the held notices after a call are no decision.
 - While the recorder needs an indicator, `calendar_chip_hide` does nothing and a
   Rust thread (`alerts_runner.rs`) recreates a destroyed window every two seconds,
   showing the last view `ChipView` kept. The same tick hides a window that is no

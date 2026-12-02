@@ -7,8 +7,8 @@ use tauri::{AppHandle, Emitter, State};
 use super::alerts::ArmedCall;
 use super::alerts_runner::CallAlerts;
 use super::alerts_window::{
-    can_close_chip, hide_chip, is_chip_due, is_chip_wanted, is_main_open, resize_chip, show_chip,
-    ChipDecision, DueParams, CHIP_LABEL,
+    can_close_chip, hide_chip, is_chip_due, is_chip_wanted, is_indicator_required,
+    is_main_frontmost, resize_chip, show_chip, ChipDecision, DueParams, CHIP_LABEL,
 };
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
@@ -40,19 +40,24 @@ pub(crate) struct ChipView(Mutex<Held>);
 impl ChipView {
     fn show(&self, view: Value, decision: Option<ChipDecision>) {
         let mut held = lock_or_recover(&self.0);
-        let is_same_decision = match (&decision, &held.dismissed) {
-            (Some(next), Some(dismissed)) => &next.key == dismissed,
+        let is_next_decision = match (&decision, &held.dismissed) {
+            (Some(next), Some(dismissed)) => &next.key != dismissed,
             _ => false,
         };
-        if !is_same_decision {
+        if is_next_decision {
             held.dismissed = None;
         }
         held.view = Some(view);
         held.decision = decision;
     }
 
-    fn clear(&self) {
-        *lock_or_recover(&self.0) = Held::default();
+    fn clear(&self, is_capture_running: bool) {
+        let mut held = lock_or_recover(&self.0);
+        let dismissed = held.dismissed.take().filter(|_| is_capture_running);
+        *held = Held {
+            dismissed,
+            ..Held::default()
+        };
     }
 
     fn dismiss(&self) {
@@ -65,22 +70,40 @@ impl ChipView {
     }
 }
 
-pub(crate) fn is_held_due(held: &Held, state: RecorderState, is_main_open: bool) -> bool {
+pub(crate) fn is_held_due(held: &Held, state: RecorderState, is_main_frontmost: bool) -> bool {
     is_chip_due(DueParams {
         has_view: held.view.is_some(),
         decision: held.decision.as_ref(),
         dismissed: held.dismissed.as_deref(),
         state,
-        is_main_open,
+        is_main_frontmost,
     })
 }
 
-pub(crate) fn frame_of(held: &Held, state: RecorderState, is_main_open: bool) -> Option<ChipFrame> {
+pub(crate) fn is_hide_allowed(state: RecorderState, is_main_frontmost: bool) -> bool {
+    !is_chip_wanted(state, is_main_frontmost)
+}
+
+pub(crate) fn is_dismiss_allowed(
+    held: &Held,
+    state: RecorderState,
+    is_main_frontmost: bool,
+) -> bool {
+    held.decision
+        .as_ref()
+        .is_some_and(|decision| can_close_chip(decision, state, is_main_frontmost))
+}
+
+pub(crate) fn frame_of(
+    held: &Held,
+    state: RecorderState,
+    is_main_frontmost: bool,
+) -> Option<ChipFrame> {
     let view = held.view.clone()?;
     let can_close = held
         .decision
         .as_ref()
-        .is_some_and(|decision| can_close_chip(decision, state, is_main_open));
+        .is_some_and(|decision| can_close_chip(decision, state, is_main_frontmost));
     Some(ChipFrame { view, can_close })
 }
 
@@ -230,11 +253,11 @@ fn sync_chip(
     height: f64,
 ) -> Result<(), CalendarError> {
     let held = chip.held();
-    let is_open = is_main_open(app);
-    if !is_held_due(&held, state, is_open) {
+    let is_frontmost = is_main_frontmost(app);
+    if !is_held_due(&held, state, is_frontmost) {
         return hide_chip(app);
     }
-    let Some(frame) = frame_of(&held, state, is_open) else {
+    let Some(frame) = frame_of(&held, state, is_frontmost) else {
         return Ok(());
     };
     if show_chip(app, height)? {
@@ -264,10 +287,11 @@ pub async fn calendar_chip_hide(
     chip: State<'_, ChipView>,
     recorder: State<'_, Recorder>,
 ) -> Result<(), CalendarError> {
-    if is_chip_wanted(recorder.state().state, is_main_open(&app)) {
+    let state = recorder.state().state;
+    if !is_hide_allowed(state, is_main_frontmost(&app)) {
         return Ok(());
     }
-    chip.clear();
+    chip.clear(is_indicator_required(state));
     hide_chip(&app)
 }
 
@@ -278,13 +302,8 @@ pub async fn calendar_chip_dismiss(
     recorder: State<'_, Recorder>,
 ) -> Result<(), CalendarError> {
     let held = chip.held();
-    let is_open = is_main_open(&app);
     let state = recorder.state().state;
-    let is_closable = held
-        .decision
-        .as_ref()
-        .is_some_and(|decision| can_close_chip(decision, state, is_open));
-    if !is_closable {
+    if !is_dismiss_allowed(&held, state, is_main_frontmost(&app)) {
         return Ok(());
     }
     chip.dismiss();
@@ -300,7 +319,7 @@ pub async fn calendar_chip_view(
     Ok(frame_of(
         &chip.held(),
         recorder.state().state,
-        is_main_open(&app),
+        is_main_frontmost(&app),
     ))
 }
 
@@ -509,7 +528,7 @@ mod tests {
         chip.show(json!({ "kind": "soon" }), None);
         chip.show(json!({ "kind": "in-call" }), None);
         assert_eq!(chip.held().view, Some(json!({ "kind": "in-call" })));
-        chip.clear();
+        chip.clear(false);
         assert_eq!(chip.held().view, None);
     }
 
@@ -535,15 +554,65 @@ mod tests {
     }
 
     #[test]
-    fn a_view_without_a_decision_forgets_a_closed_one() {
+    fn a_closed_decision_stays_closed_through_a_frame_with_no_decision() {
         let chip = ChipView::default();
         chip.show(
-            json!({ "kind": "offered" }),
-            decision("offered:acme-sync", true),
+            json!({ "kind": "transcribing" }),
+            decision("ended:acme-sync:900", true),
         );
         chip.dismiss();
         chip.show(json!({ "kind": "transcribing" }), None);
+        assert_eq!(
+            chip.held().dismissed.as_deref(),
+            Some("ended:acme-sync:900")
+        );
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:acme-sync:900", true),
+        );
+        assert!(!is_held_due(&chip.held(), RecorderState::Recording, true));
+    }
+
+    #[test]
+    fn a_hide_while_a_capture_runs_keeps_the_closed_decision() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:acme-sync:900", true),
+        );
+        chip.dismiss();
+        chip.clear(true);
+        assert_eq!(chip.held().view, None);
+        assert_eq!(
+            chip.held().dismissed.as_deref(),
+            Some("ended:acme-sync:900")
+        );
+        chip.clear(false);
         assert_eq!(chip.held().dismissed, None);
+    }
+
+    #[test]
+    fn a_hide_is_refused_while_the_chip_is_wanted_and_allowed_otherwise() {
+        assert!(!is_hide_allowed(RecorderState::Recording, false));
+        assert!(!is_hide_allowed(RecorderState::Paused, false));
+        assert!(!is_hide_allowed(RecorderState::Consenting, true));
+        assert!(is_hide_allowed(RecorderState::Recording, true));
+        assert!(is_hide_allowed(RecorderState::Idle, false));
+    }
+
+    #[test]
+    fn a_close_is_refused_while_the_chip_is_the_only_indicator_and_allowed_otherwise() {
+        let chip = ChipView::default();
+        chip.show(
+            json!({ "kind": "transcribing" }),
+            decision("ended:acme-sync:900", true),
+        );
+        let held = chip.held();
+        assert!(!is_dismiss_allowed(&held, RecorderState::Recording, false));
+        assert!(is_dismiss_allowed(&held, RecorderState::Recording, true));
+        assert!(is_dismiss_allowed(&held, RecorderState::Idle, false));
+        chip.show(json!({ "kind": "transcribing" }), None);
+        assert!(!is_dismiss_allowed(&chip.held(), RecorderState::Idle, true));
     }
 
     #[test]
@@ -555,7 +624,7 @@ mod tests {
     }
 
     #[test]
-    fn a_quiet_view_is_due_only_when_goodboy_is_not_open() {
+    fn a_quiet_view_is_due_only_when_goodboy_is_not_in_front() {
         let chip = ChipView::default();
         chip.show(json!({ "kind": "transcribing" }), None);
         let held = chip.held();
@@ -598,7 +667,7 @@ mod tests {
                 .unwrap()
                 .can_close
         );
-        chip.clear();
+        chip.clear(false);
         assert_eq!(frame_of(&chip.held(), RecorderState::Idle, true), None);
     }
 }
