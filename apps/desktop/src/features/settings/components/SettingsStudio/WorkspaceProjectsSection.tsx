@@ -79,8 +79,8 @@ export const WorkspaceProjectsSection = ({
         <Notice
           tone="warning"
           placement="inline"
-          title={`${missing.length} ${missing.length === 1 ? 'folder is' : 'folders are'} not where Goodboy left ${missing.length === 1 ? 'it' : 'them'}.`}
-          body={`${missing.map((entry) => entry.project.name).join(', ')} ${missing.length === 1 ? 'was' : 'were'} at the saved folder. Sessions that use ${missing.length === 1 ? 'it are' : 'them are'} paused until you locate ${missing.length === 1 ? 'it' : 'them'}. Nothing was deleted.`}
+          title={`${missing.length} ${missing.length === 1 ? 'folder is' : 'folders are'} not where ${missing.length === 1 ? 'it was' : 'they were'} left.`}
+          body={`${missing.map((entry) => entry.project.name).join(', ')}: sessions pause until you locate ${missing.length === 1 ? 'it' : 'them'}. Nothing was deleted.`}
           actions={
             <Button variant="secondary" size="sm" isBusy={isChoosing} onClick={chooseFolder}>
               Locate folders

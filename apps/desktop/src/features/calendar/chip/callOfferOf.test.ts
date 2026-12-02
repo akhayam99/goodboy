@@ -160,12 +160,53 @@ describe('callOfferOf', () => {
   it('offers nothing for a call the chip already shows or holds', () => {
     const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
     for (const chip of [
-      { kind: 'in-call', call: SYNC, joinedAt: NOW } satisfies ChipState,
+      { kind: 'in-call', call: SYNC, joinedAt: NOW, isOfferAnswered: true } satisfies ChipState,
       { kind: 'offered', call: SYNC, app: 'Chrome', offeredAt: NOW } satisfies ChipState,
       { kind: 'after', call: SYNC, joinedAt: NOW, held: [] } satisfies ChipState,
     ]) {
       expect(offerOf({ snapshot: snapshotOf([chrome]), calls: [SYNC], chip })).toBeNull();
     }
+  });
+
+  it('offers a matched event I joined from the chip as soon as its app hears the call', () => {
+    const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
+    const joined: ChipState = { kind: 'in-call', call: SYNC, joinedAt: NOW - MINUTE };
+
+    const offer = offerOf({ snapshot: snapshotOf([chrome]), calls: [SYNC], chip: joined });
+
+    expect(offer?.call).toBe(SYNC);
+    expect(offer?.app).toBe('Chrome');
+  });
+
+  it('offers a matched event from the Join call prompts, not only from a hidden chip', () => {
+    const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
+    for (const chip of [
+      { kind: 'soon', call: SYNC } satisfies ChipState,
+      { kind: 'countdown', call: SYNC } satisfies ChipState,
+      { kind: 'check-link', call: SYNC } satisfies ChipState,
+    ]) {
+      const offer = offerOf({ snapshot: snapshotOf([chrome]), calls: [SYNC], chip });
+      expect(offer?.call).toBe(SYNC);
+    }
+  });
+
+  it('offers a call from an app that is not the event app only as a call with no event', () => {
+    const zoom = familyOf({ family: 'zoom', label: 'Zoom' });
+    const joined: ChipState = { kind: 'in-call', call: SYNC, joinedAt: NOW - MINUTE };
+
+    const offer = offerOf({ snapshot: snapshotOf([zoom]), calls: [SYNC], chip: joined });
+
+    expect(offer?.call.link).toBeNull();
+    expect(offer?.call.id).not.toBe(SYNC.id);
+  });
+
+  it('offers nothing before the event window opens, so an early call is not matched', () => {
+    const chrome = familyOf({ family: 'chrome', label: 'Chrome', kind: 'browser' });
+    const early: ChipCall = { ...SYNC, start: NOW + 40 * MINUTE, end: NOW + 70 * MINUTE };
+
+    const offer = offerOf({ snapshot: snapshotOf([chrome]), calls: [early] });
+
+    expect(offer?.call.link).toBeNull();
   });
 
   it('keeps browser offers silent for a call with no event, and not an app or a matched event', () => {

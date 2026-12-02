@@ -1,8 +1,7 @@
 import { ShieldCheck } from '@goodboy/ui/icons';
 import { ICON_SIZE } from '@goodboy/ui';
 
-const TRUST_COPY =
-  "Goodboy runs the provider's own sign-in. Your credentials never pass through it.";
+const TRUST_COPY = "Sign-in is the provider's own. Your credentials never pass through the app.";
 
 export const TrustNote = () => {
   return (

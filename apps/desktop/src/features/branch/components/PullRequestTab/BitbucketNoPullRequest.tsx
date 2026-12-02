@@ -15,7 +15,7 @@ export const BitbucketNoPullRequest = ({ url, isConnected }: Props) => (
     title="No pull request yet"
     description={
       isConnected
-        ? 'Create the pull request on Bitbucket and Goodboy follows it'
+        ? 'Create the pull request on Bitbucket to follow it'
         : 'Create the pull request on Bitbucket. Connect Bitbucket in Settings to follow it'
     }
     action={

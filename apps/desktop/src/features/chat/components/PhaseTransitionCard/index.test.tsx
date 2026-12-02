@@ -74,7 +74,7 @@ describe('PhaseTransitionCard', () => {
     rerender(<PhaseTransitionCard item={degradedItem} />);
     expect(screen.getByText('Short summary')).toBeDefined();
     fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByText(/got a short copy of the last result/i)).toBeDefined();
+    expect(screen.getByText(/kept a short copy/i)).toBeDefined();
   });
 
   it('retries a degraded summary from the transition card', () => {

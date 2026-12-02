@@ -6,7 +6,7 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 The pen sits right of the search in the top bar. Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS), and a box opens under it. Type one line and press Enter. The box clears and a toast offers **Undo**.
 
-The line under the box shows what will be saved before you save it. It names the kind, the due time, the meeting after **@** and the repo after **#**. The date words are struck out of the text. A reminder says **Fires while Goodboy is open.** A bare hour such as "alle 5" says whether it read 05:00 or 17:00. A time that has passed moves to the next day, and the line says so.
+The line under the box shows what will be saved before you save it. It names the kind, the due time, the meeting after **@** and the repo after **#**. The date words are struck out of the text. A reminder says **Fires only while the app is open.** A bare hour such as "alle 5" says whether it read 05:00 or 17:00. A time that has passed moves to the next day, and the line says so.
 
 - A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind.
 - Dates and times work in English and Italian: today, tomorrow, tonight, a weekday, "at 9:30", "in 2 hours", "domani alle 9", "venerdì", "tra due ore", "fine giornata". A reminder with no time is due tomorrow at 09:00.

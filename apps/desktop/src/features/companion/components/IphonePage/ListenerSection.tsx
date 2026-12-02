@@ -24,7 +24,7 @@ const listenerSentenceOf = ({ status, isFaulted }: SentenceParams): string => {
   if (isFaulted) {
     return 'Not listening until pairing is reset.';
   }
-  const parts = ['Goodboy listens only on the networks you switch on.'];
+  const parts = ['Listens only on the networks you switch on.'];
   if (status !== null && status.isAdvertised) {
     parts.push('Bonjour is on.');
   }

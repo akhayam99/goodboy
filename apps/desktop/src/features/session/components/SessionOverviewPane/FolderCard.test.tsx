@@ -99,10 +99,10 @@ describe('FolderCard', () => {
     render(<FolderCard sessionId={session.id} />);
 
     const card = within(screen.getByRole('region', { name: 'acme-notes, where agents write' }));
-    expect(card.getByText('Goodboy found git in acme-notes.')).toBeDefined();
+    expect(card.getByText('Git found in acme-notes.')).toBeDefined();
     fireEvent.click(card.getByRole('button', { name: 'Keep as documents' }));
 
-    await waitFor(() => expect(card.queryByText('Goodboy found git in acme-notes.')).toBeNull());
+    await waitFor(() => expect(card.queryByText('Git found in acme-notes.')).toBeNull());
   });
 
   it('stays out of a session that works on a branch', () => {

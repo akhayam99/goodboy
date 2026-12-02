@@ -29,6 +29,8 @@ type Props = {
   readonly now: number;
   readonly hasFailed: boolean;
   readonly onAct: (params: ActParams) => void;
+  readonly canClose?: boolean;
+  readonly onClose?: () => void;
 };
 
 const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
@@ -41,7 +43,7 @@ const TRANSCRIBE = actionButtonLookOf({
 const JOINS_ON_TOP: ReadonlySet<ChipView['kind']> = new Set(['soon', 'check-link', 'snoozed']);
 const CANNOT_HIDE: ReadonlySet<ChipView['kind']> = new Set(['notice', 'transcribing', 'saved']);
 
-export const CallChip = ({ view, now, hasFailed, onAct }: Props) => {
+export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Props) => {
   const lines = chipLinesOf({ view, now });
   const isLive = view.kind === 'in-call';
   const isTranscribing = view.kind === 'transcribing';
@@ -63,7 +65,7 @@ export const CallChip = ({ view, now, hasFailed, onAct }: Props) => {
       data-call-chip={view.kind}
       className={cn(FLOATING_SURFACE, 'flex w-full min-w-0 flex-col gap-2 p-3')}
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div data-tauri-drag-region="deep" className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden
           className={cn(
@@ -103,6 +105,9 @@ export const CallChip = ({ view, now, hasFailed, onAct }: Props) => {
             onClick={() => onAct({ action: { kind: 'hide' } })}
           />
         )}
+        {isTranscribing && canClose === true && onClose !== undefined ? (
+          <IconButton icon={X} label="Hide" size="sm" onClick={onClose} />
+        ) : null}
       </div>
       {view.kind === 'in-call' && view.canTranscribe ? (
         <div className="flex min-w-0 items-center justify-end">

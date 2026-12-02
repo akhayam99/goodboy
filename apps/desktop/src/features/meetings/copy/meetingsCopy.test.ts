@@ -236,8 +236,34 @@ describe('meetings copy deck', () => {
   });
 
   it('says Contacts is read for a thumbnail only', () => {
-    expect(CONTACTS_LINE).toContain('only a guest');
+    expect(CONTACTS_LINE).toContain('Only a guest');
     expect(CONTACTS_LINE).toContain('thumbnail');
+  });
+
+  it('quotes the shipped strings word for word in the deck the lawyer reads', () => {
+    const deck = readFileSync(
+      join(__dirname, '../../../../../../docs/privacy/meetings-copy.md'),
+      'utf8',
+    )
+      .replace(/^> /gm, '')
+      .replace(/\s+/g, ' ');
+    for (const text of [
+      START_TRANSCRIBING_COPY.title,
+      START_TRANSCRIBING_COPY.line,
+      START_TRANSCRIBING_COPY.noticeIsNotConsentLine,
+      [
+        START_TRANSCRIBING_COPY.copyNoticeLabel,
+        START_TRANSCRIBING_COPY.cancelLabel,
+        START_TRANSCRIBING_COPY.startLabel,
+      ].join(', '),
+      CONTACTS_LINE,
+      SESSION_BRIEF_LINE,
+      modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
+      prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),
+      NOTICE,
+    ]) {
+      expect(deck).toContain(text);
+    }
   });
 
   it('names no Gravatar anywhere in the deck', () => {

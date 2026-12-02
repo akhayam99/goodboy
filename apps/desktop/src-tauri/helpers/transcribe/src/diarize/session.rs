@@ -1,4 +1,4 @@
-use super::cluster::{turns_of, ClusterError, Turn, Voice};
+use super::cluster::{labelled, turns_of, ClusterError, Turn, Voice};
 
 const SAMPLE_RATE: u64 = 16_000;
 const MIN_VOICE_SAMPLES: usize = 16_000;
@@ -55,6 +55,15 @@ impl<E: Embedder> Session<E> {
             embedding,
         });
         Ok(())
+    }
+
+    pub fn spans(mut self) -> Vec<Turn> {
+        let mut voices = std::mem::take(&mut self.voices);
+        let spans = labelled(&voices);
+        for voice in &mut voices {
+            voice.embedding.iter_mut().for_each(|value| *value = 0.0);
+        }
+        spans
     }
 
     pub fn finish(mut self) -> Result<Vec<Turn>, SessionError> {

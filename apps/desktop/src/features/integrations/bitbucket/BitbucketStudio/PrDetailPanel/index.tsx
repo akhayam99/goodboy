@@ -52,7 +52,7 @@ type Props = {
 };
 
 const POST_BLOCKED =
-  "Goodboy is still resolving this pull request on Bitbucket, so it can't post a comment yet";
+  "This pull request is still loading from Bitbucket, so a comment can't be posted yet";
 
 export const PrDetailPanel = ({
   pullRequest,

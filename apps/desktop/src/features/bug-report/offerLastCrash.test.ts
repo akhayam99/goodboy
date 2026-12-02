@@ -32,7 +32,7 @@ describe('offerLastCrash', () => {
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(showToast.mock.calls[0]?.[0]).toMatchObject({
       kind: 'warning',
-      title: 'Goodboy stopped answering',
+      title: 'The app stopped answering',
       persist: true,
       action: { label: 'Report it' },
     });

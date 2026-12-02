@@ -131,7 +131,7 @@ describe('WorkspaceProjectsSection', () => {
     repoMocks.dialogOpen.mockResolvedValueOnce('/new');
     render(<WorkspaceProjectsSection workspaceId={WORKSPACE_ID} />);
 
-    screen.getByText('1 folder is not where Goodboy left it.');
+    screen.getByText('1 folder is not where it was left.');
     fireEvent.click(screen.getByRole('button', { name: 'Locate folders' }));
 
     await waitFor(() =>

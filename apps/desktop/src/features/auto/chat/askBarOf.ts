@@ -54,7 +54,7 @@ const pushBarOf = ({ ask, delegation }: AskParams): AskBar => {
     code: null,
     detail: isForce
       ? `${commit}Each earlier version is kept as a backup.`
-      : `${commit}Goodboy pushes, agents never do.`,
+      : `${commit}Agents never push.`,
     allowLabel: isForce ? 'Force push' : 'Push',
     declineLabel: "Don't push",
     rowKey: 'push',
@@ -72,8 +72,8 @@ const pullRequestBarOf = ({ ask, delegation }: AskParams): AskBar => {
     code: null,
     detail:
       title === null
-        ? 'A Scribe wrote it. Goodboy publishes it.'
-        : `${title} · A Scribe wrote it. Goodboy publishes it.`,
+        ? 'A Scribe wrote it. It publishes after your OK.'
+        : `${title} · A Scribe wrote it. It publishes after your OK.`,
     allowLabel: 'Open the pull request',
     declineLabel: 'Not yet',
     rowKey: 'pullRequest',

@@ -34,10 +34,18 @@ const walk = ({ directory }: WalkParams): ReadonlyArray<string> => {
   });
 };
 
-export const copySourcePaths = (): ReadonlyArray<string> =>
-  SCANNED_ROOTS.flatMap((root) => walk({ directory: join(SRC_ROOT, root) })).map((path) =>
-    relative(SRC_ROOT, path).split(sep).join('/'),
-  );
+const SUBJECT_ROOTS = [...SCANNED_ROOTS, join('shared', 'utils'), join('store', 'slices')];
+
+type RootsParams = {
+  readonly roots: ReadonlyArray<string>;
+};
+
+const pathsOf = ({ roots }: RootsParams): ReadonlyArray<string> =>
+  roots
+    .flatMap((root) => walk({ directory: join(SRC_ROOT, root) }))
+    .map((path) => relative(SRC_ROOT, path).split(sep).join('/'));
+
+export const copySourcePaths = (): ReadonlyArray<string> => pathsOf({ roots: SCANNED_ROOTS });
 
 type ReadParams = {
   readonly path: string;
@@ -48,6 +56,11 @@ export const readCopySource = ({ path }: ReadParams): string =>
 
 export const scanCopy = (): ReadonlyArray<CopyString> =>
   copySourcePaths().flatMap((path) => scanCopySource({ path, text: readCopySource({ path }) }));
+
+export const scanSubjectCopy = (): ReadonlyArray<CopyString> =>
+  pathsOf({ roots: SUBJECT_ROOTS }).flatMap((path) =>
+    scanCopySource({ path, text: readCopySource({ path }) }),
+  );
 
 type DescribeParams = {
   readonly copy: CopyString;

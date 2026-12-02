@@ -153,6 +153,27 @@ describe('transcribeViewOf', () => {
     });
   });
 
+  it('drops the end clock once Stop was pressed, so the end question is not asked twice', () => {
+    const callEnd = { reason: 'over' as const, hintAt: 1_000, warnAt: 9_000, stopAt: 10_000 };
+    const withEnd = (snapshot: MeetingRecorderSnapshot) =>
+      transcribeViewOf({
+        snapshot,
+        receivedAt: 5_000,
+        title: 'Harborline weekly sync',
+        model: null,
+        intent: NONE,
+        providerLabel: 'Claude',
+        callEnd,
+        note: null,
+        canReturn: true,
+      });
+    expect(withEnd(snapshotOf({}))).toMatchObject({ phase: 'live', callEnd });
+    expect(withEnd(snapshotOf({ state: 'stopping' }))).toMatchObject({
+      phase: 'writing',
+      callEnd: null,
+    });
+  });
+
   it('stops the clock while paused and while the text is written', () => {
     expect(viewOf({ snapshot: snapshotOf({ state: 'paused' }) })).toMatchObject({
       phase: 'paused',

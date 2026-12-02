@@ -4,10 +4,9 @@ use crate::worktree::git::{git, resolve_commit};
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 
-const SWITCHED_BEFORE: &str =
-    "your branch changed before Goodboy could move it, so nothing was changed";
+const SWITCHED_BEFORE: &str = "your branch changed before the move started, so nothing was changed";
 const SWITCHED_DURING: &str =
-    "your branch changed while Goodboy was moving it, so the files were put back and nothing was changed";
+    "your branch changed during the move, so the files were put back and nothing was changed";
 const LEFT_AFTER_FAILURE: &str =
     "Git refused to update the branch and files of the fix changed since, so they were left as they are: check them";
 

@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNow } from '../../../shared/hooks/useNow';
-import { CallChip } from './CallChip';
-import { callChipCommands } from './callChipCommands';
-import { callChipEvents } from './callChipEvents';
-import type { ChipAction, ChipView } from './callChipTypes';
-import { chipExpiryOf } from './chipExpiryOf';
+import { useNow } from '../../../../shared/hooks/useNow';
+import { CallChip } from '../CallChip';
+import { callChipCommands } from '../callChipCommands';
+import { callChipEvents } from '../callChipEvents';
+import type { ChipAction, ChipFrame } from '../callChipTypes';
+import { chipExpiryOf } from '../chipExpiryOf';
 
 type ActParams = {
   readonly action: ChipAction;
 };
 
-type ViewParams = {
-  readonly view: ChipView | null;
+type FrameParams = {
+  readonly incoming: ChipFrame | null;
 };
 
 type Shown = Readonly<{
-  view: ChipView;
+  view: ChipFrame['view'];
+  canClose: boolean;
   shownAt: number;
 }>;
 
@@ -40,18 +41,18 @@ export const CallChipWindow = () => {
   useEffect(() => {
     let isLive = true;
     let stop: () => void = () => undefined;
-    const show = ({ view }: ViewParams): void => {
-      if (isLive && view !== null) {
-        setShown({ view, shownAt: Date.now() });
+    const show = ({ incoming }: FrameParams): void => {
+      if (isLive && incoming !== null) {
+        setShown({ view: incoming.view, canClose: incoming.canClose, shownAt: Date.now() });
       }
     };
     callChipEvents
-      .views({ onEvent: ({ payload }) => show({ view: payload }) })
+      .views({ onEvent: ({ payload }) => show({ incoming: payload }) })
       .then((unlisten) => {
         stop = unlisten;
         return callChipCommands.view();
       })
-      .then((view) => show({ view }))
+      .then((incoming) => show({ incoming }))
       .catch(fail);
     return () => {
       isLive = false;
@@ -79,12 +80,24 @@ export const CallChipWindow = () => {
     }
   }, [isExpired, act]);
 
+  const close = useCallback((): void => {
+    setHasFailed(false);
+    callChipCommands.dismiss().catch(fail);
+  }, [fail]);
+
   if (shown === null) {
     return null;
   }
   return (
     <div ref={frame} className="flex w-full min-w-0">
-      <CallChip view={shown.view} now={now} hasFailed={hasFailed} onAct={act} />
+      <CallChip
+        view={shown.view}
+        now={now}
+        hasFailed={hasFailed}
+        onAct={act}
+        canClose={shown.canClose}
+        onClose={close}
+      />
     </div>
   );
 };

@@ -221,7 +221,7 @@ export const LinkWorkPicker = ({
       <div className="p-1">
         {view.kind === 'unknownLink' ? (
           <p className="px-3 py-3 text-meta text-muted-foreground">
-            {`Goodboy links ${Object.values(LINK_WORK_PROVIDER_LABEL).join(', ')} URLs.`}
+            {`Supported links: ${Object.values(LINK_WORK_PROVIDER_LABEL).join(', ')}.`}
           </p>
         ) : rows.length === 0 && isLoading ? (
           <SkeletonRow label="Loading your tasks" />

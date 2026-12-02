@@ -663,7 +663,7 @@ describe('IphonePage with phones paired', () => {
     renderPage();
 
     expect((await screen.findByText(/Bonjour is on\. Port 47821\./)).textContent).toContain(
-      'listens only on the networks you switch on',
+      'Listens only on the networks you switch on',
     );
     fireEvent.click(await screen.findByRole('switch', { name: 'Offer en0' }));
 

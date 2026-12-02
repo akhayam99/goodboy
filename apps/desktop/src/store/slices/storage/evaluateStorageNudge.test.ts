@@ -24,7 +24,7 @@ describe('evaluateStorageNudge', () => {
       kind: 'notify',
       severity: 'info',
       bytes: 25 * GB,
-      title: 'Goodboy can free 25 GB',
+      title: '25 GB can be freed',
       body: '15 worktree folders have no session. 11 are safe to remove and idle for over 30 days.',
     });
   });
@@ -53,7 +53,7 @@ describe('evaluateStorageNudge', () => {
       kind: 'notify',
       severity: 'warning',
       title: '8 GB free on this disk',
-      body: 'Goodboy can free 2 GB of worktree folders nobody uses.',
+      body: '2 GB of worktree folders nobody uses can be freed.',
     });
     expect(evaluateStorageNudge(input({ diskFreeBytes: 8 * GB, canGoBytes: GB / 2 })).kind).toBe(
       'none',

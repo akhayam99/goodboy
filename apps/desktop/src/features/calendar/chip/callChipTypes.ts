@@ -33,7 +33,7 @@ export type ChipState =
   | Readonly<{ kind: 'soon' | 'countdown' | 'check-link'; call: ChipCall }>
   | Readonly<{ kind: 'snoozed'; call: ChipCall; until: number }>
   | Readonly<{ kind: 'offered'; call: ChipCall; app: string; offeredAt: number }>
-  | Readonly<{ kind: 'in-call'; call: ChipCall; joinedAt: number }>
+  | Readonly<{ kind: 'in-call'; call: ChipCall; joinedAt: number; isOfferAnswered?: boolean }>
   | Readonly<{
       kind: 'after';
       call: ChipCall;
@@ -62,6 +62,11 @@ export type ChipEffect =
   | Readonly<{ kind: 'snooze'; eventId: string; at: number }>
   | Readonly<{ kind: 'quiet'; eventId: string; until: number }>
   | Readonly<{ kind: 'declined'; call: ChipCall; at: number }>;
+
+export type ChipDecision = Readonly<{
+  key: string;
+  canClose: boolean;
+}>;
 
 export type ChipRow = Readonly<{
   key: string;
@@ -110,3 +115,8 @@ export type ChipView =
       end: number;
       rows: ReadonlyArray<ChipRow>;
     }>;
+
+export type ChipFrame = Readonly<{
+  view: ChipView;
+  canClose: boolean;
+}>;

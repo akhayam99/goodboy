@@ -15,6 +15,8 @@ report or the release candidate merge:
    press Cancel. Once it runs, press Stop on the call chip, then delete the
    transcript on the meeting page. The legal string keeps the word Stop and
    the chip button is Stop transcript, so tell the lawyer the label changed.
+   The first line of the step changed too. It now reads: Your mic and the call
+   audio become text on this Mac. The text is kept, never the audio.
    The way to object takes three steps (Stop transcript on the chip, open the
    meeting, Delete transcript), not one press.
 2. What a delete says: the Undo line on the meeting page, which names what
@@ -44,9 +46,13 @@ report or the release candidate merge:
   every app that has audio, keeps only the known call apps and drops the rest. It
   reads no audio and stores nothing. On a Mac that cannot transcribe it reads
   nothing. The user turns it off with **Show the call chip**.
-- While it captures, a red dot and the time show in the call chip and the top
-  bar. The chip is hidden from screen sharing, so the others see it only
-  through the notice. Capture stops if the chip cannot be shown.
+- While it captures, a red dot and the time show in the top bar while the Goodboy
+  window is the window in front. When another app is in front, or Goodboy is
+  minimized or closed, a small chip over every app always shows that a transcript
+  runs, with Pause transcript and Stop transcript, and it cannot be closed. The
+  chip appears within two seconds after the owner leaves Goodboy. The chip is hidden from screen
+  sharing, so the others see it only through the notice. Capture stops if the
+  chip is needed and cannot be shown.
 - The two models (about 600 MB) download in the background from Goodboy's own
   GitHub release tags. GitHub sees the IP address and the app version.
 - No voiceprint is stored. Speakers are told apart in memory for one run.
@@ -83,8 +89,8 @@ report or the release candidate merge:
    satisfy an erasure request when a provider's history and the two newest pre
    update backups may keep a copy, as the Undo line and the confirm say?
 7. **Contacts access.** macOS grants the whole address book, not one card.
-   Goodboy reads only a guest's thumbnail. Does that wording in SECURITY.md
-   describe the limit fairly?
+   Only a guest's thumbnail is read. Does that wording in SECURITY.md and on
+   the Contacts line describe the limit fairly?
 
 ## Facts to verify with the owner
 

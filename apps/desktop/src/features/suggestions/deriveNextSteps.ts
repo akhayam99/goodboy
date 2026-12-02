@@ -298,7 +298,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
       priority: 3,
       band: 0,
       title: continueAgentsTitleOf({ labels: stoppedByRestart.map((agent) => agent.label) }),
-      detail: 'Stopped when Goodboy closed. What they wrote is kept.',
+      detail: 'Stopped when the app closed. What they wrote is kept.',
       sessionId,
       targetKey: isSingle ? `agent:${firstStopped.id}` : null,
       fingerprint: `resume-agents:${sessionId}:${[...agentIds].sort().join(',')}`,

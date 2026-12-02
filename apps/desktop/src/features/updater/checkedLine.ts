@@ -13,7 +13,7 @@ export const checkedLine = ({ status, failure, checkedAt, now }: CheckedLinePara
     return `Couldn't check for updates: ${failure.message}`;
   }
   if (checkedAt === null) {
-    return 'Not checked yet. Goodboy looks for a new version every hour.';
+    return 'Not checked yet. Updates are checked every hour.';
   }
   const checked = `Checked ${formatAge({ from: checkedAt, now })}.`;
   if (status === 'uptodate') {

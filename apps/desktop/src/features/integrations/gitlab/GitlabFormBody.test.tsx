@@ -311,6 +311,7 @@ describe('GitlabFormBody', () => {
     render(<GitlabFormBody workspaceId={WS_ID} />);
     fireEvent.click(screen.getByRole('button', { name: /where your key goes/i }));
     expect(screen.getByText(/never touches Goodboy's own servers/i)).toBeDefined();
+    screen.getByText(/kept in your keychain and sent only to GitLab/);
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });
 });

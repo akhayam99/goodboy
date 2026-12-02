@@ -60,7 +60,7 @@ export const CallActions = ({ link, isTrusted, call }: Props) => {
           role="primary"
           icon={<Link aria-hidden />}
           title={`Open ${host}?`}
-          description="This link isn't from a call app Goodboy knows."
+          description="This link isn't from a known call app."
           confirmLabel="Open link"
           onConfirm={() => {
             setIsHostShown(false);
