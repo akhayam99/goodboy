@@ -1,6 +1,6 @@
 import { deleteSettingIfUnchanged, getSetting, setSetting } from '@goodboy/db';
-import { worktreeStatus } from '../../../../features/worktree/worktree';
 import { tauriDatabase } from '../../../../shared/lib/db';
+import { readWorktreeStatusNow } from '../../../runtime/worktreeStatuses/cache';
 
 type CandidateParams = {
   readonly candidateId: string;
@@ -22,11 +22,8 @@ export const markWorkingTreeLanding = async ({
   worktreePath,
   expectedHead,
 }: MarkParams): Promise<void> => {
-  const head = await worktreeStatus({ worktreePath }).then(
-    (status) => status.head ?? expectedHead,
-    () => expectedHead,
-  );
-  await setSetting(tauriDatabase, settingKeyOf({ candidateId }), head);
+  const status = await readWorktreeStatusNow({ worktreePath, baseBranch: null });
+  await setSetting(tauriDatabase, settingKeyOf({ candidateId }), status?.head ?? expectedHead);
 };
 
 export const isWorkingTreeLanding = async ({
@@ -38,10 +35,8 @@ export const isWorkingTreeLanding = async ({
   if (landedOn === null) {
     return false;
   }
-  const head = await worktreeStatus({ worktreePath }).then(
-    (status) => status.head ?? landedOn,
-    () => landedOn,
-  );
+  const status = await readWorktreeStatusNow({ worktreePath, baseBranch: null });
+  const head = status?.head ?? landedOn;
   if (head === landedOn) {
     return true;
   }
