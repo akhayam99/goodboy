@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   bulletTitleOf,
   cardProblemsOf,
+  clusterGuideProblemsOf,
   indexProblemsOf,
   rewriteCards,
   rewriteIndex,
@@ -76,16 +77,13 @@ const AREAS = [
   [
     'meetings',
     'Meetings',
-    [
-      'The Meetings page',
-      'The meeting page',
-      'Notes',
-      'Transcript',
-      'Copy and delete',
-      'Settings',
-    ],
+    ['The Meetings page', 'The meeting page', 'Notes', 'Transcript', 'Copy and delete', 'Settings'],
   ],
-  ['meeting-report', 'Meeting report', ['Prepare report', 'Long calls', 'When it fails', 'Actions']],
+  [
+    'meeting-report',
+    'Meeting report',
+    ['Prepare report', 'Long calls', 'When it fails', 'Actions'],
+  ],
   [
     'transcription',
     'Transcription',
@@ -250,10 +248,12 @@ const checkCurrent = () => {
     if (globs.has(row[1])) throw new Error(`source glob ${row[1]} has more than one feature area`);
     globs.add(row[1]);
   }
-  const problems = [
-    ...indexProblemsOf({ index, docs }),
-    ...cardProblemsOf({ data: JSON.parse(readFileSync(CARDS, 'utf8')), docs }),
-  ];
+  const data = JSON.parse(readFileSync(CARDS, 'utf8'));
+  const guideProblems = clusterGuideProblemsOf({ data, docs });
+  if (guideProblems.length > 0) {
+    throw new Error(guideProblems.join('\n'));
+  }
+  const problems = [...indexProblemsOf({ index, docs }), ...cardProblemsOf({ data, docs })];
   if (problems.length > 0) {
     throw new Error(
       `One sentence per entry:\n${problems.join('\n')}\nRun node scripts/split-features.mjs --write for the lines it can write.`,
