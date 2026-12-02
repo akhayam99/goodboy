@@ -126,6 +126,32 @@ describe('transcribeViewOf', () => {
     expect(left).toMatchObject({ phase: 'paused', pauseCause: 'left', line: null });
   });
 
+  it('keeps the mic line for a paused mic on every phase that still holds a recording', () => {
+    const lineOf = (overrides: Partial<MeetingRecorderSnapshot>) =>
+      viewOf({ snapshot: snapshotOf({ isMicPaused: true, ...overrides }) });
+    expect(lineOf({})).toMatchObject({
+      micLine: "I'm not writing your mic. I'm still transcribing the call.",
+    });
+    expect(lineOf({ hasHeardCall: false })).toMatchObject({ phase: 'waiting' });
+    expect(lineOf({ system: 'denied' })).toMatchObject({
+      phase: 'mic-only',
+      micLine: "I'm not writing anything. Your mic is paused and I can't hear the call.",
+    });
+    expect(lineOf({ mic: 'unavailable' })).toMatchObject({
+      phase: 'call-only',
+      micLine: "I'm not writing your mic. I'm still transcribing the call.",
+    });
+    expect(lineOf({ state: 'paused' })).toMatchObject({
+      phase: 'paused',
+      micLine: "I'm keeping your mic off. It stays off when I start again.",
+    });
+    expect(lineOf({ state: 'stopping' })).toMatchObject({ phase: 'writing', micLine: null });
+    expect(lineOf({ state: 'failed' })).toMatchObject({ phase: 'failed', micLine: null });
+    expect(viewOf({ snapshot: snapshotOf({ system: 'denied' }) })).toMatchObject({
+      micLine: null,
+    });
+  });
+
   it('stops the clock while paused and while the text is written', () => {
     expect(viewOf({ snapshot: snapshotOf({ state: 'paused' }) })).toMatchObject({
       phase: 'paused',

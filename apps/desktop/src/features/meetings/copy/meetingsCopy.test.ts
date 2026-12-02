@@ -124,6 +124,11 @@ describe('meetings copy deck', () => {
     expect(MIC_CHIP_COPY.pausedLine).toMatch(/^I'm not writing your mic\. I'm still/);
     expect(MIC_CHIP_COPY.pausedLine).not.toMatch(NO_CONTRACTION);
     expect(MIC_CHIP_COPY.pausedLine).not.toMatch(BANNED_WORDS);
+    for (const line of [MIC_CHIP_COPY.aloneLine, MIC_CHIP_COPY.offWhilePausedLine]) {
+      expect(line).toMatch(/^I'm /);
+      expect(line).not.toMatch(NO_CONTRACTION);
+      expect(line).not.toMatch(BANNED_WORDS);
+    }
   });
 
   it('writes every label as a verb and an object', () => {

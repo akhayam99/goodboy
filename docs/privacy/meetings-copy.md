@@ -21,7 +21,9 @@ string changes its file, this page and the lawyer read
   "coding agent". One exception: `Pause me` and `Resume me` are the owner's own
   words for their own voice, on the call chip only, and
   `meetingsCopy.test.ts` names them. The chip strings are first person with
-  contractions (`I'm not writing your mic. I'm still transcribing the call.`);
+  contractions (`I'm not writing your mic. I'm still transcribing the call.`,
+  and the two lines for a paused mic with one channel or a paused transcript,
+  in `MIC_CHIP_COPY`);
   the strings of the meeting pages stay second person.
 - `Show` and `Hide`, never `See`. `Cancel`, never `Not now`, with one exception:
   `Not now` is the label that turns down the offer on the call chip, and only

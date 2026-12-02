@@ -50,8 +50,19 @@ type DetailParams = {
 const NO_DETAIL: Detail = { line: null, pane: null };
 
 const micLineOf = ({ snapshot, phase }: DetailParams): string | null => {
-  const isRunning = phase === 'live' || phase === 'waiting';
-  return isRunning && snapshot.isMicPaused ? MIC_CHIP_COPY.pausedLine : null;
+  if (!snapshot.isMicPaused) {
+    return null;
+  }
+  if (phase === 'mic-only') {
+    return MIC_CHIP_COPY.aloneLine;
+  }
+  if (phase === 'paused') {
+    return MIC_CHIP_COPY.offWhilePausedLine;
+  }
+  if (phase === 'writing' || phase === 'failed') {
+    return null;
+  }
+  return MIC_CHIP_COPY.pausedLine;
 };
 
 const transcribeDetailOf = ({ snapshot, phase }: DetailParams): Detail => {

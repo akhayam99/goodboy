@@ -201,7 +201,7 @@ describe('the chip while my mic is paused', () => {
     expect(result.current.transcribe).toMatchObject({ isMicPaused: false, micLine: null });
   });
 
-  it('keeps my pause and drops the mic line while the transcript is paused', () => {
+  it('keeps my pause and says the mic stays off while the transcript is paused', () => {
     feed({ snapshot: { ...LIVE, state: 'paused', pauseCause: 'me', isMicPaused: true } });
 
     const { result } = renderHook(() => useChipTranscribe());
@@ -209,7 +209,7 @@ describe('the chip while my mic is paused', () => {
     expect(result.current.transcribe).toMatchObject({
       phase: 'paused',
       isMicPaused: true,
-      micLine: null,
+      micLine: "I'm keeping your mic off. It stays off when I start again.",
     });
   });
 

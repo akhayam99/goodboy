@@ -55,6 +55,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
   const isLeft = phase === 'paused' && view.pauseCause === 'left';
   const isRecording = isRunning || phase === 'mic-only' || phase === 'call-only';
   const canKeepGoing = isLeft || (isRecording && stopLine !== null);
+  const canResumeMe = view.isMicPaused && (isRecording || phase === 'paused');
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -90,7 +91,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
               {MIC_CHIP_COPY.pauseLabel}
             </Button>
           ) : null}
-          {isRunning && view.isMicPaused ? (
+          {canResumeMe ? (
             <Button
               variant={RESUME_ME.variant}
               intent={RESUME_ME.intent}
