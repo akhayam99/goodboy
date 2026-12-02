@@ -1,12 +1,18 @@
 name: homebrew
 
-# Bump the cask in akhayam99/homebrew-tap when a release is published.
+# Bump the cask in akhayam99/homebrew-tap on publish or by hand with a tag.
 # Requires the HOMEBREW_TAP_TOKEN secret (fine-grained PAT, contents:write on
 # the tap repo). See docs/release.md.
 
 on:
   release:
     types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to bump the cask for, for example v0.48.2
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -24,8 +30,18 @@ jobs:
         id: meta
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "tag must be v followed by digits and dots"
+            exit 1
+          fi
+          is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+          if [ "$is_draft" != "false" ]; then
+            echo "the release for $TAG is not published, so the cask is not bumped"
+            exit 1
+          fi
           version="${TAG#v}"
           asset="Goodboy_${version}_universal.dmg"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir .
@@ -34,9 +50,12 @@ jobs:
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
 
       - name: render cask
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          SHA256: ${{ steps.meta.outputs.sha256 }}
         run: |
-          sed -e "s/:VERSION/\"${{ steps.meta.outputs.version }}\"/" \
-              -e "s/:SHA256/\"${{ steps.meta.outputs.sha256 }}\"/" \
+          sed -e "s/:VERSION/\"$VERSION\"/" \
+              -e "s/:SHA256/\"$SHA256\"/" \
               packaging/goodboy.rb > goodboy.rb
 
       - name: checkout tap
@@ -48,6 +67,8 @@ jobs:
 
       - name: commit cask
         working-directory: tap
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           mkdir -p Casks
           cp ../goodboy.rb Casks/goodboy.rb
@@ -61,5 +82,5 @@ jobs:
             echo "cask already up to date"
             exit 0
           fi
-          git commit -m "goodboy ${{ steps.meta.outputs.version }}"
+          git commit -m "goodboy $VERSION"
           git push
