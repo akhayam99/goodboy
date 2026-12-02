@@ -18,7 +18,7 @@ TypeScript types, plus the smallest runtime a union needs. **No logic and no con
 
 ## Test data builders
 
-`src/testing/` is the one place with runtime that is not a union table. It holds `aSession`, `anAgent`, `aProject`, `aWorkspace` and `aWorkflowRun`, exported through the `@goodboy/types/testing` subpath and never through `src/index.ts`. Only tests, `storyHarness.ts` and test helpers import it; `__tests__/regressions/testing-module-stays-in-tests.test.ts` fails when product code does. Each builder returns the full type with defaults in the mock vocabulary (Harborline, ledger-core) and a fresh id per call, so a new required field on a type is a one-line change here. A `Notification` builder is not here: its type lives in `@goodboy/db`, and a builder in this package would depend on it. [docs/testing.md](../../docs/testing.md) explains how tests use it.
+`src/testing/` is the one place with runtime that is not a union table. It holds `aSession`, `anAgent`, `aProject`, `aWorkspace` and `aWorkflowRun`, exported through the `@goodboy/types/testing` subpath and never through `src/index.ts`. Only tests, `storyHarness.ts` and test helpers import it; `__tests__/regressions/test-casts.test.ts` fails when product code does. Each builder returns the full type with defaults in the mock vocabulary (Harborline, ledger-core) and a fresh id per call, so a new required field on a type is a one-line change here. A `Notification` builder is not here: its type lives in `@goodboy/db`, and a builder in this package would depend on it. [docs/testing.md](../../docs/testing.md) explains how tests use it.
 
 ## What does NOT belong here
 

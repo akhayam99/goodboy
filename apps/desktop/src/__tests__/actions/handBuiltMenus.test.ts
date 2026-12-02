@@ -2,28 +2,35 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { HAND_BUILT_SURFACE } from '../helpers/handBuiltSurface';
 
 const SRC = join(__dirname, '..', '..');
 const SCANNED_ROOTS = ['features', 'app', 'shared'];
 const REGISTRY_ROOT = 'features/actions/';
 
-const HAND_BUILT_MENU = /<OverflowMenu\b|<MenuList\b|<ContextMenu\b/;
+const HAND_BUILT_MENU = /<OverflowMenu\b|<MenuList\b|<ContextMenu\b/g;
 
 const HAND_BUILT_MENU_ROLE =
   /\srole=(?:["']|\{[^}\n]*?[?:]\s*["'])(?:menu|menuitem|menuitemradio|menuitemcheckbox)["']/;
 
 const LEDGER_PATH = join(__dirname, 'menu-shape.baseline.json');
-const HAND_BUILT_SURFACE = 'hand-built';
 
-const handBuiltLedger = (): ReadonlyArray<string> => {
+type Counts = Readonly<Record<string, number>>;
+
+const isCounts = (value: unknown): value is Counts =>
+  typeof value === 'object' &&
+  value !== null &&
+  Object.values(value).every((count) => typeof count === 'number');
+
+const handBuiltLedger = (): Counts => {
   const parsed: unknown = JSON.parse(readFileSync(LEDGER_PATH, 'utf8'));
   if (typeof parsed !== 'object' || parsed === null) {
-    return [];
+    return {};
   }
   const surface: unknown = Object.entries(parsed).find(
     ([name]) => name === HAND_BUILT_SURFACE,
   )?.[1];
-  return typeof surface === 'object' && surface !== null ? Object.keys(surface) : [];
+  return isCounts(surface) ? surface : {};
 };
 
 const isSource = (path: string): boolean =>
@@ -40,11 +47,20 @@ const walk = (dir: string): ReadonlyArray<string> =>
     return isSource(path) ? [path] : [];
   });
 
-const offenders = (): ReadonlyArray<string> =>
-  SCANNED_ROOTS.flatMap((root) => walk(join(SRC, root)))
-    .map((path) => relative(SRC, path).split(sep).join('/'))
-    .filter((path) => !path.startsWith(REGISTRY_ROOT))
-    .filter((path) => HAND_BUILT_MENU.test(readFileSync(join(SRC, path), 'utf8')));
+const offenders = (): Counts =>
+  Object.fromEntries(
+    SCANNED_ROOTS.flatMap((root) => walk(join(SRC, root)))
+      .map((path) => relative(SRC, path).split(sep).join('/'))
+      .filter((path) => !path.startsWith(REGISTRY_ROOT))
+      .map(
+        (path) =>
+          [
+            path,
+            (readFileSync(join(SRC, path), 'utf8').match(HAND_BUILT_MENU) ?? []).length,
+          ] as const,
+      )
+      .filter(([, count]) => count > 0),
+  );
 
 const roleOffenders = (): ReadonlyArray<string> =>
   SCANNED_ROOTS.flatMap((root) => walk(join(SRC, root)))
@@ -123,14 +139,20 @@ describe('a menu of one item', () => {
 });
 
 describe('object menus come from the action registry', () => {
-  it('builds no menu by hand outside the registry, except the ledgered non-object menus', () => {
-    const ledgered = new Set(handBuiltLedger());
-    expect(offenders().filter((path) => !ledgered.has(path))).toEqual([]);
+  it('builds no menu by hand outside the registry, beyond the ledgered count per file', () => {
+    const ledger = handBuiltLedger();
+    const grown = Object.entries(offenders()).filter(
+      ([path, count]) => count > (ledger[path] ?? 0),
+    );
+    expect(grown).toEqual([]);
   });
 
-  it('keeps the ledger shrinking: every entry still builds a menu by hand', () => {
-    const found = new Set(offenders());
-    expect(handBuiltLedger().filter((path) => !found.has(path))).toEqual([]);
+  it('keeps the ledger shrinking: every entry still builds that many menus by hand', () => {
+    const found = offenders();
+    const stale = Object.entries(handBuiltLedger()).filter(
+      ([path, count]) => count > (found[path] ?? 0),
+    );
+    expect(stale).toEqual([]);
   });
 });
 

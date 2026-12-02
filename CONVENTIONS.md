@@ -150,7 +150,7 @@ Never use `vitest related` in the quick gate: it transforms the import graph of 
 - `@typescript-eslint/strict-boolean-expressions` with no bare string, number, nullable object, nullable string, nullable number or nullable boolean as a condition.
 - `eqeqeq` with `null: 'ignore'`: `x == null` stays legal, every other loose comparison fails.
 - `@typescript-eslint/no-floating-promises` with `ignoreVoid: true`: `void run()` stays legal, a bare promise fails.
-- `@typescript-eslint/naming-convention`: a boolean variable, parameter, prop or field, optional and nullable ones included, starts with `is`, `has`, `can`, `should`, `was` or `will`.
+- `@typescript-eslint/naming-convention`: a boolean variable, parameter or prop starts with `is`, `has`, `can`, `should`, `was` or `will`.
 - `@typescript-eslint/switch-exhaustiveness-check`.
 - `@typescript-eslint/consistent-type-assertions` with `assertionStyle: 'never'`: `as const` is the only assertion.
 - `react-hooks/exhaustive-deps`.
@@ -158,9 +158,9 @@ Never use `vitest related` in the quick gate: it transforms the import graph of 
 
 The debt that existed when the lint arrived sits in `eslint-suppressions.json`, ESLint's bulk suppressions: one count per file and rule. A new violation fails, a suppressed one passes. The file only falls, and `check:baselines` fails when a count grows like any other baseline. When you fix a suppressed violation ESLint fails with "suppressions left that do not occur" until you run `pnpm run lint:ts --prune-suppressions` and commit the smaller file. Never run `--suppress-all` again. A comment directive is not an option: comments are forbidden. Four test files that share a basename with a `.test.ts` twin (`index.test.tsx` and `useDropdown.test.tsx`) are outside the TypeScript program, so `UNTYPED_TWINS` in the config skips them.
 
-The syntax-tree counters (`if-without-braces`, `param-shape`, `unused-import`) are not ESLint rules: they live in `scripts/rules/ast/`, run in `check:rules` (so in the pre-commit hook, about a second) and keep a baseline each ([docs/ratchets.md](./docs/ratchets.md)).
+The syntax-tree counters (`if-without-braces`, `param-shape`, `boolean-name`, `unused-import`) are not ESLint rules: they live in `scripts/rules/ast/`, run in `check:rules` (so in the pre-commit hook, about a second) and keep a baseline each ([docs/ratchets.md](./docs/ratchets.md)).
 
-`scripts/lint-ts.mjs` runs each pass as two ESLint processes with a 7 GB heap each, `apps/desktop/src` first, then `packages` and `website/src`: one process over the whole tree holds every TypeScript program at once and runs out of memory. A pass takes about four minutes in CI.
+`scripts/lint-ts.mjs` runs the lint as two ESLint processes with a 7 GB heap each, `apps/desktop/src` first, then `packages` and `website/src`: one process over the whole tree holds every TypeScript program at once and runs out of memory. The run takes about four minutes in CI.
 
 ## Naming conventions
 

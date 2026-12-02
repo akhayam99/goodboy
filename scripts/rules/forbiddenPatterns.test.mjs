@@ -100,6 +100,49 @@ describe('param-shape', () => {
   });
 });
 
+describe('boolean-name', () => {
+  const path = 'apps/desktop/src/features/x/panel.ts';
+  const id = 'boolean-name';
+
+  it('flags useState, a field, a parameter and a variable typed boolean without a prefix', () => {
+    assert.equal(count({ id, path, text: 'const [open, setOpen] = useState<boolean>(false);' }), 1);
+    assert.equal(count({ id, path, text: 'const [busy, setBusy] = useState(false);' }), 1);
+    assert.equal(count({ id, path, text: 'type Row = {\n  readonly archived: boolean;\n};' }), 1);
+    assert.equal(count({ id, path, text: 'type Row = {\n  disabled?: boolean,\n};' }), 1);
+    assert.equal(count({ id, path, text: 'const f = ({ a }: Params, flag: boolean) => a;' }), 1);
+    assert.equal(count({ id, path, text: 'const done: boolean = false;' }), 1);
+  });
+
+  it('flags a nullable and an optional boolean', () => {
+    assert.equal(count({ id, path, text: 'type Row = {\n  mode: boolean | null;\n};' }), 1);
+    assert.equal(count({ id, path, text: 'type Row = {\n  mode: boolean | undefined;\n};' }), 1);
+    assert.equal(count({ id, path, text: 'type Row = {\n  mode: null | boolean;\n};' }), 1);
+  });
+
+  it('allows the prefixes and other shapes', () => {
+    assert.equal(
+      count({ id, path, text: 'const [isOpen, setOpen] = useState<boolean>(false);' }),
+      0,
+    );
+    assert.equal(count({ id, path, text: 'const [hasError, set] = useState(false);' }), 0);
+    assert.equal(count({ id, path, text: 'type Row = {\n  readonly canSend: boolean;\n};' }), 0);
+    assert.equal(count({ id, path, text: 'type Row = {\n  shouldFocus?: boolean | null;\n};' }), 0);
+    assert.equal(count({ id, path, text: 'const [name, setName] = useState<string>("");' }), 0);
+    assert.equal(count({ id, path, text: 'type Row = {\n  mode: string | null;\n};' }), 0);
+  });
+
+  it('skips tests', () => {
+    assert.equal(
+      count({
+        id,
+        path: 'apps/desktop/src/a.test.ts',
+        text: 'type Row = {\n  archived: boolean;\n};',
+      }),
+      0,
+    );
+  });
+});
+
 describe('if-without-braces', () => {
   const path = 'apps/desktop/src/features/x/a.ts';
   const id = 'if-without-braces';
@@ -574,6 +617,11 @@ const FIXTURES = {
     path: TS,
     flagged: 'const f = ({ id }: { id: string }) => id;',
     allowed: 'const f = ({ id }: Params) => id;',
+  },
+  'boolean-name': {
+    path: TS,
+    flagged: 'type Row = { mode: boolean | null };',
+    allowed: 'type Row = { isMode: boolean | null };',
   },
   'entity-keyed-setting': {
     path: TS,

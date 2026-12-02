@@ -251,6 +251,35 @@ const countsByKey = ({ entries }) => {
   return counts;
 };
 
+const poolKeyed = ({ entries }) =>
+  entries.map((entry) => ({ ...entry, key: entry.trail.join(SEPARATOR) }));
+
+const newSectionsOf = ({ path, baseText, headText }) => {
+  if (isSuppressionPath({ path }) || baseText === null || headText === null) {
+    return [];
+  }
+  const baseKeys = topKeysOf({ kind: 'json', text: baseText });
+  const parsed = JSON.parse(headText);
+  if (baseKeys === null || typeof parsed !== 'object' || parsed === null) {
+    return [];
+  }
+  const entries = baselineEntries({ path, text: headText });
+  return Object.keys(parsed)
+    .filter(
+      (key) =>
+        !baseKeys.has(key) &&
+        !PATH_SHAPED.test(key) &&
+        typeof parsed[key] === 'object' &&
+        parsed[key] !== null,
+    )
+    .map((key) => ({
+      path: `${path}#${key}`,
+      entries: entries
+        .filter((entry) => entry.trail[0] === key)
+        .map((entry) => ({ ...entry, key: entry.trail.slice(1).join(SEPARATOR) })),
+    }));
+};
+
 const ledgerCountLines = ({ files, baseFiles, readBase, readHead, exceptions }) => {
   if (baseFiles.length === 0) {
     return [];
@@ -258,32 +287,61 @@ const ledgerCountLines = ({ files, baseFiles, readBase, readHead, exceptions }) 
   const headPaths = new Set(files.map(({ path }) => path));
   const basePaths = new Set(baseFiles.map(({ path }) => path));
   const removed = baseFiles.filter(
-    ({ path }) =>
-      !headPaths.has(path) && readBase({ path }) !== null && readHead({ path }) === null,
+    ({ path, kind }) =>
+      !headPaths.has(path) &&
+      readBase({ path }) !== null &&
+      (readHead({ path }) === null || kind === 'allowed'),
   );
   const pool = countsByKey({
-    entries: removed.flatMap(({ path, kind }) =>
-      entriesOf({ path, kind, text: readBase({ path }) }),
-    ),
+    entries: poolKeyed({
+      entries: removed.flatMap(({ path, kind }) =>
+        entriesOf({ path, kind, text: readBase({ path }) }),
+      ),
+    }),
   });
-  const added = files.filter(({ path }) => !basePaths.has(path) && readHead({ path }) !== null);
-  const carried = added.filter(({ path, kind }) => {
-    const positive = positiveEntries({
-      entries: entriesOf({ path, kind, text: readHead({ path }) }),
-    });
+  const added = files
+    .filter(({ path }) => !basePaths.has(path) && readHead({ path }) !== null)
+    .map(({ path, kind }) => ({
+      path,
+      entries: poolKeyed({ entries: entriesOf({ path, kind, text: readHead({ path }) }) }),
+    }));
+  const sections = files
+    .filter(({ path, kind }) => kind === 'json' && basePaths.has(path))
+    .flatMap(({ path }) =>
+      newSectionsOf({ path, baseText: readBase({ path }), headText: readHead({ path }) }),
+    );
+  const candidates = [...added, ...sections];
+  const carried = candidates.filter(({ entries }) => {
+    const positive = positiveEntries({ entries });
     return positive.length > 0 && takeCovered({ entries: positive, pool });
   });
-  const fresh = added.filter(
+  const fresh = candidates.filter(
     ({ path }) =>
       !carried.some((file) => file.path === path) &&
       !exceptions.some((exception) => exception.rule === 'ledger-count' && exception.file === path),
   );
   const removedGuards = Math.max(0, removed.length - carried.length);
+  const debtLines = sections.flatMap(({ path, entries }) => {
+    const positive = positiveEntries({ entries });
+    const isCarried = carried.some((file) => file.path === path);
+    if (positive.length === 0 || isCarried) {
+      return [];
+    }
+    if (
+      hasFileException({ exceptions, rule: 'new', path, total: totalOf({ entries: positive }) })
+    ) {
+      return [];
+    }
+    return [
+      `  - ${path}: new section above zero that no removed guard carries, a section starts at zero (owner exception rule "new")`,
+    ];
+  });
   if (fresh.length <= removedGuards) {
-    return [];
+    return debtLines;
   }
   return [
     `  - ${fresh.length} new ledgers against ${removedGuards} removed: a new guard needs a guard removed (${fresh.map(({ path }) => path).join(', ')}, owner exception rule "ledger-count")`,
+    ...debtLines,
   ];
 };
 
@@ -304,7 +362,13 @@ const hasFileException = ({ exceptions, rule, path, total }) =>
     (exception) => exception.rule === rule && exception.file === path && total <= exception.count,
   );
 
-const fileLevelLines = ({ files, baseFiles, readBase, readHead, exceptions }) => {
+const liveEntries = ({ entries, fileExists }) =>
+  entries.filter((entry) => {
+    const at = pathIndexOf({ entry });
+    return at < 0 || fileExists({ path: entry.trail[at] });
+  });
+
+const fileLevelLines = ({ files, baseFiles, readBase, readHead, exceptions, fileExists }) => {
   const headSuppressions = suppressionCountsOf({ files, read: readHead });
   const headPaths = new Set(files.map(({ path }) => path));
   const added = files.flatMap(({ path, kind }) => {
@@ -316,7 +380,15 @@ const fileLevelLines = ({ files, baseFiles, readBase, readHead, exceptions }) =>
   const removed = baseFiles.flatMap(({ path, kind }) => {
     const baseText = readBase({ path });
     return !headPaths.has(path) && readHead({ path }) === null && baseText !== null
-      ? [{ path, entries: entriesOf({ path, kind, text: baseText }) }]
+      ? [
+          {
+            path,
+            entries: liveEntries({
+              entries: entriesOf({ path, kind, text: baseText }),
+              fileExists,
+            }),
+          },
+        ]
       : [];
   });
   const addedPool = countsByKey({ entries: added.flatMap(({ entries }) => entries) });
@@ -365,7 +437,7 @@ export const findGrowth = ({
   fileExists = () => true,
   existedAtBase = () => true,
 }) => [
-  ...fileLevelLines({ files, baseFiles, readBase, readHead, exceptions }),
+  ...fileLevelLines({ files, baseFiles, readBase, readHead, exceptions, fileExists }),
   ...ledgerCountLines({ files, baseFiles, readBase, readHead, exceptions }),
   ...files.flatMap(({ path, kind }) => {
     const headText = readHead({ path });
@@ -429,9 +501,9 @@ export const parseExceptions = ({ text }) => {
   return parsed;
 };
 
-const git = ({ args }) =>
+const git = ({ args, root = REPO_ROOT }) =>
   execFileSync('git', args, {
-    cwd: REPO_ROOT,
+    cwd: root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore'],
@@ -443,10 +515,10 @@ const readHead = ({ path }) => {
 };
 
 const readBaseFrom =
-  ({ base }) =>
+  ({ base, root }) =>
   ({ path }) => {
     try {
-      return git({ args: ['show', `${base}:${path}`] });
+      return git({ args: ['show', `${base}:${path}`], root });
     } catch {
       return null;
     }
@@ -472,20 +544,20 @@ const trackedFiles = ({ pathspec }) =>
     .split('\0')
     .filter((path) => path !== '');
 
-const baseTrackedFiles = ({ base, pathspec }) =>
-  git({ args: ['ls-tree', '-r', '-z', '--name-only', base, '--', pathspec] })
+const baseTrackedFiles = ({ base, pathspec, root }) =>
+  git({ args: ['ls-tree', '-r', '-z', '--name-only', base, '--', pathspec], root })
     .split('\0')
     .filter((path) => path !== '');
 
 const BASELINE_NAME = /\.baseline\.json$/;
 
-export const discoverBaseFiles = ({ base }) => {
-  const baselines = baseTrackedFiles({ base, pathspec: '.' })
+export const discoverBaseFiles = ({ base, root = REPO_ROOT }) => {
+  const baselines = baseTrackedFiles({ base, pathspec: '.', root })
     .filter((path) => BASELINE_NAME.test(path) || SUPPRESSIONS_NAME.test(path))
     .map((path) => ({ path, kind: 'json' }));
-  const allowlists = baseTrackedFiles({ base, pathspec: ALLOWED_ROOT })
+  const allowlists = baseTrackedFiles({ base, pathspec: ALLOWED_ROOT, root })
     .filter((path) => /\.tsx?$/.test(path))
-    .filter((path) => readBaseFrom({ base })({ path })?.includes('const ALLOWED') === true)
+    .filter((path) => readBaseFrom({ base, root })({ path })?.includes('const ALLOWED') === true)
     .map((path) => ({ path, kind: 'allowed' }));
   return [...baselines, ...allowlists];
 };

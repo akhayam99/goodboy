@@ -22,10 +22,14 @@ repo root, one entry each: `{ "rule", "file", "count", "reason", "release" }`.
 
 ## One counter per rule, and a guard budget
 
-A rule has one counter. If the typed lint counts it, no ledger counts it again:
-casts, boolean names, bare conditions and loose compares all sit in
-`eslint-suppressions.json`, one pass with one config. A test that scans source
-for a thing the lint cannot see keeps its ledger.
+A rule has one counter. Casts keep `test-casts.baseline.json` beside the lint,
+because four test files sit outside the TypeScript program and the lint skips
+them. A boolean name keeps the `boolean-name` counter beside the lint, because
+the lint does not read a callback type parameter and accepts a prefix with no
+capital after it. Bare conditions and loose compares share
+`eslint-suppressions.json` with the other typed lint rules, one pass with one
+config. A guard leaves for the lint only once the lint counts the same things at
+the same strength.
 
 A guard is a ledger, and a new one enters only when another leaves. It ships in
 one of three ways:
@@ -35,10 +39,15 @@ one of three ways:
 - as a lint rule, with its debt in `eslint-suppressions.json`.
 
 `check:baselines` fails a new ledger that replaces none, even at zero. A split,
-a rename or a merge that carries the debt is not a new guard. A ledger that
-starts above zero also needs the owner, with the exceptions below. A section
-added to an existing ledger, such as `hand-built` in `menu-shape.baseline.json`,
-counts as a new rule key and starts at its measured count.
+a rename or a merge that carries the debt is not a new guard. A top level
+section added to an existing ledger, such as `hand-built` in
+`menu-shape.baseline.json`, is a ledger for this count: it passes when a removed
+guard, an `ALLOWED` map included, held every entry it carries, and fails above
+zero when none did. The owner lists a ledger or a section with rule
+`ledger-count`, or `new` for its debt, naming `path#section` for a section.
+`baseline-ledgers-are-discovered.test.ts` fails when a json file under
+`__tests__` holds a count and is not named `*.baseline.json`, because
+`check:baselines` reads no other name.
 
 ## The two checks
 
@@ -63,10 +72,10 @@ counts as a new rule key and starts at its measured count.
   `removed`). A new ledger that replaces none fails too, unless the owner lists
   its path with rule `ledger-count`. The eslint suppression files are one
   counter: a count may not pass the highest one that any of them held on the
-  base, and a removed file passes when the files left hold its counts. A new rule key in an existing baseline
-  (`forbidden-patterns.baseline.json` gaining `my-rule`) is read as a new
-  ratchet at its first measured count: the key is absent on the base, not
-  zero.
+  base, and a removed file passes when the files left hold its counts. A new rule
+  key in an existing baseline (`forbidden-patterns.baseline.json` gaining
+  `my-rule`) is read as a new ratchet at its first measured count: the key is
+  absent on the base, not zero.
 
 ### What `check:baselines` forgives
 
@@ -98,6 +107,7 @@ counts of the original rules over files they did not scan before (tests, CSS,
 | Rule                                         | What it counts                                                    | Baseline |
 | -------------------------------------------- | ----------------------------------------------------------------- | -------- |
 | `param-shape`                                | a function with a positional, bare or inline-object parameter     | own      |
+| `boolean-name`                               | a boolean (optional, nullable, `useState`) without a prefix       | own      |
 | `if-without-braces`                          | an `if` whose body is not a block                                 | own      |
 | `unused-import`                              | an imported name nothing in the file reads                        | own      |
 | `entity-keyed-setting`                       | a `settings` key built with a workspace, project or session id    | own      |
@@ -114,6 +124,7 @@ counts of the original rules over files they did not scan before (tests, CSS,
 A rule marked `own` reads the syntax tree (`scripts/rules/ast/`, parsed with the
 TypeScript compiler, no type information) and keeps a baseline file of its own:
 `forbidden-patterns.param-shape.baseline.json`,
+`forbidden-patterns.boolean-name.baseline.json`,
 `forbidden-patterns.if-without-braces.baseline.json`,
 `forbidden-patterns.unused-import.baseline.json`,
 `forbidden-patterns.entity-keyed-setting.baseline.json` (a line rule, not a
@@ -122,9 +133,8 @@ and `forbidden-patterns.raw-color.baseline.json` (a line rule in
 `scripts/rules/rawColor.mjs`: it reads `apps/desktop/src` and
 `packages/ui/src`, skips the mock scenes, and leaves `styles.css` alone because
 the palette lives there).
-The prefixes the lint accepts for a boolean are one constant,
-`scripts/rules/ast/booleanPrefixes.mjs`. A boolean name has one counter, the lint rule
-`@typescript-eslint/naming-convention`. The two baselines at zero
+The prefixes `boolean-name` accepts and the lint accepts are one constant,
+`scripts/rules/ast/booleanPrefixes.mjs`. The two baselines at zero
 (`if-without-braces`, `unused-import`) stay as files: a new hit fails at once.
 
 Tests are scanned only by `comment` and `em-dash`. Every other rule skips a
@@ -148,6 +158,7 @@ test file, unless its row above says otherwise.
 | `class-assertions.baseline.json`                         | class assertions in desktop tests                                                                         |
 | `getby-existence-asserts.baseline.json`                  | `expect(getBy*(...))` asserted truthy, defined or non-null                                                |
 | `store-mocks.baseline.json`                              | tests that mock the store                                                                                 |
+| `test-casts.baseline.json`                               | casts in tests                                                                                            |
 | `escape-and-keys-use-the-stack.baseline.json`            | `'Escape'` and window key listeners                                                                       |
 | `time-formatting-goes-through-the-module.baseline.json`  | own date and time formatting                                                                              |
 | `copy-budget.baseline.json`, `jargon-copy.baseline.json` | long, internal or Goodboy-as-subject on-screen copy (subject rule also in `shared/utils`, `store/slices`) |
@@ -168,7 +179,7 @@ test file, unless its row above says otherwise.
 | `empty-before-loaded.baseline.json`                      | a file with an empty state, a data read and no loaded flag                                                |
 | `rust-reason-copy.baseline.json`                         | a failure sentence written in Rust instead of a reason code                                               |
 | `rust-goodboy-subject.test.ts`                           | a Rust string with Goodboy as the subject, outside `query_bridge`; no baseline, it stays at zero          |
-| `eslint-suppressions.json` (root)                        | the typed lint, one pass: seven rules, bare conditions, loose compares                                    |
+| `eslint-suppressions.json` (root)                        | the typed lint, one pass: eight rules, bare conditions and loose compares included                        |
 | `hand-made-chips.baseline.json`                          | hand-rolled status pills                                                                                  |
 | `hand-made-dots.baseline.json`                           | a round status span, not `StatusDot`                                                                      |
 | `hand-made-meters.baseline.json`                         | a bar track with a styled width, not `Meter`                                                              |

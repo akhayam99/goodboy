@@ -56,12 +56,12 @@ import {
   PORT_ROW_STATES,
   WORKTREE_ROW_STATES,
 } from '../helpers/rowMenuStates';
+import { HAND_BUILT_SURFACE } from '../helpers/handBuiltSurface';
 import { RUN_STATES } from '../helpers/runMenuStates';
 import { SESSION_STATES } from '../helpers/sessionMenuStates';
 
 const BASELINE_PATH = join(__dirname, 'menu-shape.baseline.json');
 const isUpdatingBaseline = process.env.GOODBOY_UPDATE_BASELINE === '1';
-const HAND_BUILT_SURFACE = 'hand-built';
 
 type Ledger = Readonly<Record<string, Readonly<Record<string, number>>>>;
 
