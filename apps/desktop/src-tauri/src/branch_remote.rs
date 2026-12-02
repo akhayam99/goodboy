@@ -121,7 +121,12 @@ pub(crate) fn fetch_branch_ref(
         token,
     ) {
         Ok(result) if result.exit_code == 0 => None,
-        Ok(result) if is_missing_remote_ref(&result.stderr) => None,
+        Ok(result)
+            if is_missing_remote_ref(&result.stderr)
+                && tracking_sha(cwd, &format!("{remote}/{branch}")).is_none() =>
+        {
+            None
+        }
         Ok(result) => Some(result.stderr.trim().to_string()),
         Err(error) => Some(error.to_string()),
     }
@@ -178,7 +183,10 @@ pub async fn worktree_sync_branch_ref(
 
 #[cfg(test)]
 mod tests {
-    use super::{branch_remote, sync_branch_ref, BranchRemote, ConfiguredUpstream, SyncOutcome};
+    use super::{
+        branch_remote, fetch_branch_ref, sync_branch_ref, BranchRemote, ConfiguredUpstream,
+        SyncOutcome,
+    };
     use crate::worktree::resolve_upstream;
     use crate::worktree::{GitDistance, GitUnknownReason};
     use std::path::{Path, PathBuf};
@@ -460,6 +468,34 @@ mod tests {
 
         assert_eq!(outcome, SyncOutcome::Unchanged);
         assert_eq!(read(&fixture).tracking, None);
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn a_deleted_remote_branch_with_a_stale_tracking_ref_keeps_the_failed_fetch() {
+        let fixture = session_branch("deleted-remote-branch");
+        let pushed = commit(&fixture.session, "one");
+        git_ok(&fixture.session, &["push", "--quiet", "origin", "feature"]);
+        git_ok(
+            &fixture.root.join("remote.git"),
+            &["update-ref", "-d", "refs/heads/feature"],
+        );
+        let local = commit(&fixture.session, "two");
+
+        assert!(fetch_branch_ref(&fixture.session, "origin", "feature", None).is_some());
+        let outcome = sync_branch_ref(&fixture.session, "feature", &local, None);
+
+        let SyncOutcome::Failed { message } = outcome else {
+            panic!("expected a failed sync, found {outcome:?}");
+        };
+        assert!(message.contains("find remote ref"));
+        assert_eq!(
+            git_ok(
+                &fixture.session,
+                &["rev-parse", "refs/remotes/origin/feature"]
+            ),
+            pushed
+        );
         std::fs::remove_dir_all(&fixture.root).unwrap();
     }
 
