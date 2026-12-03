@@ -108,10 +108,18 @@ scanner with `GOODBOY_UPDATE_NAMES_LOCK=1` and commit the lock. The generic
 `GOODBOY_UPDATE_BASELINE` flag never writes it.
 
 `pnpm run check:names-lock` compares the lock with the base (`--base <ref>`,
-`origin/main` by default). It prints `names lock ok`, or fails on a hash that
-moved while `names.ts` (for `names` and `former`) or `retiredNames.ts` and the
-files under `retired/` (for `retired`) did not change in the same diff. A hand
-edit of the lock fails. CI runs it in the `checks` job and the gate runs it.
+`origin/main` by default) and the working tree, staged and untracked files
+included. It prints `names lock ok`, or fails when a hash moved and either of
+two things is missing. The first is a change in the same diff to `names.ts` (for
+`names` and `former`), to `retiredNames.ts` or a file under `retired/` (for
+`retired`), or to the hash recipe (`measuredNamesLock.ts`, `formerBlockOf.ts`).
+The second is a new `names-freeze` entry in `baseline-exceptions.json`, with
+`file` set to the lock, a `count` of at least the hashes that moved, a reason and
+a release. Only the owner adds that entry. An entry already at the base does not
+count, so each change to the names needs its own. A hand edit of the lock fails,
+and so does a refresh with the flag and no entry. A git error, such as a missing
+base object in a shallow clone, fails the check and is not read as an absent
+lock. CI runs it in the `checks` job and the gate runs it.
 
 ## Forbidden patterns
 
