@@ -18,7 +18,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { C09_SESSION_ID, C09_TESTER_ID } from '../u25/c09OrchestratedSeed';
 import { U30_RUN_QUESTIONS_SCENES } from './run-questions';
 

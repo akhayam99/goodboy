@@ -18,7 +18,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { SESSION_ID } from '../activityRunSeed';
 import { U25_C03_PANE_SCENES } from './c03-panes';
 

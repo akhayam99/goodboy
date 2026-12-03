@@ -16,7 +16,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_B_QUEUE_SCENES } from './b-queue';
 
 const SETTLE_MS = 2_000;

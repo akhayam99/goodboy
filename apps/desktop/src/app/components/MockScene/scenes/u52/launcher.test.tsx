@@ -21,7 +21,7 @@ import {
   resetStoryStore,
   stubStoryInvoke,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { WORKSPACE_ID } from '../BoardScene';
 import { U52_LAUNCHER_SCENES } from './launcher';
 

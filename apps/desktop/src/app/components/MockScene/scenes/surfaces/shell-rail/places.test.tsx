@@ -14,7 +14,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { SHELL_RAIL_PLACES_SCENES } from './places';
 
 beforeAll(async () => {

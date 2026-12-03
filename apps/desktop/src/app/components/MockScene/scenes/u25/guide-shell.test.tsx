@@ -17,7 +17,7 @@ import {
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { clearGuideChapter } from '../../../../../features/settings/components/GuideStudio/guideChapterRequest';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_GUIDE_SHELL_SCENES } from './guide-shell';
 
 const SETTLE_MS = 2_000;

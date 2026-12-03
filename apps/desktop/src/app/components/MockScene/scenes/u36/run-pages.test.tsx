@@ -21,7 +21,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { C09_SESSION_ID, C09_TESTER_ID } from '../u25/c09OrchestratedSeed';
 import { C08RunScene } from '../u25/C08RunScene';
 import { C09OrchestratedScene } from '../u25/C09OrchestratedScene';

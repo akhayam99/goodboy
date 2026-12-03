@@ -21,7 +21,7 @@ import { agentPlace } from '../../../../../store/slices/navigation/place';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { COMMENT_RUN_COPY } from '../../../../../features/resolve/commentRunCopy';
 import { EXPANDED_THREAD_ID, SESSION, THREAD_IDS } from '../resolveSeed';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U47_COMMENT_RUN_SCENES } from './comment-run';
 import { COMMENT_RUN_LEAD_ID, COMMENT_RUN_THREAD_IDS } from './CommentRunWorkingScene';
 

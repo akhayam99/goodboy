@@ -19,7 +19,7 @@ import {
 import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeStatuses/cache';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { stripNames, stripTab } from '../../../../../test/branchTabStrip';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C04_WORKTREE_SCENES } from './c04-worktree';
 
 const SETTLE_MS = 2_000;

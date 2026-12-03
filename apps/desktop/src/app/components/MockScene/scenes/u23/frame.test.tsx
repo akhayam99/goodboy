@@ -14,7 +14,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U23_FRAME_SCENES } from './frame';
 
 beforeAll(async () => {

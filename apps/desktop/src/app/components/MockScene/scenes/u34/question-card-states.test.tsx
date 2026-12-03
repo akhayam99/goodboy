@@ -15,7 +15,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U34_QUESTION_CARD_SCENES } from './question-card-states';
 import { QUESTION_CARD_CASES } from './questionCardStatesSeed';
 

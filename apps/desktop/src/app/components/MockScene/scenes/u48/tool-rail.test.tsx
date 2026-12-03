@@ -19,7 +19,7 @@ import {
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { selectDetailDrawer } from '../../../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../../../store/slices/drawer/selectDockDrawer';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U48_TOOL_RAIL_SCENES } from './tool-rail';
 
 const SETTLE_MS = 2_000;

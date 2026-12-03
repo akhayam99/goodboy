@@ -17,7 +17,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C11_SESSIONS_SCENES } from './c11-sessions';
 
 const SETTLE_MS = 2_000;

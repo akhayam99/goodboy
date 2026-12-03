@@ -19,7 +19,7 @@ import {
 import { TRANSCRIPT_FLOOR_PX } from '../../../../../../features/chat/components/ChatView/useScrollPin';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U31_CHAT_ANCHORING_SCENES } from './chat-anchoring';
 import { SENT_QUESTION } from './chatAnchoringSeed';
 

@@ -19,7 +19,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { WORKSPACE_ID } from '../BoardScene';
 import { U44_TASK_PICKER_SCENES } from './task-picker';
 

@@ -17,7 +17,7 @@ import {
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U36_BOARD_RELOAD_SCENES } from './boardReload';
 
 beforeAll(async () => {

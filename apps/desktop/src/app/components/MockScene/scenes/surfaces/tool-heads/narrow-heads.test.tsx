@@ -17,7 +17,7 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { NARROW_HEADS_SCENES } from './narrow-heads';
 
 const WAIT = { timeout: 15_000 };

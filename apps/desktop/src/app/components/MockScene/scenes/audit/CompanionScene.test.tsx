@@ -9,7 +9,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { CompanionScene } from './CompanionScene';
 
 const WAIT = { timeout: 15_000 };

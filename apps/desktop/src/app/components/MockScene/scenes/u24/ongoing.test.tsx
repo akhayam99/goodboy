@@ -18,7 +18,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { ToastProvider } from '../../../../../shared/components/Toast';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_ONGOING_SCENES } from './ongoing';
 
 type MountParams = { readonly id: keyof typeof U24_ONGOING_SCENES };

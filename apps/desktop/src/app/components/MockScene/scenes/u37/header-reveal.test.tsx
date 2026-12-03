@@ -17,7 +17,7 @@ import {
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U37_HEADER_REVEAL_SCENES } from './header-reveal';
 
 beforeAll(async () => {

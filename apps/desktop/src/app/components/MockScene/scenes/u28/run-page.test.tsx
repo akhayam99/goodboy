@@ -18,7 +18,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { useOpenQuestions } from '../../../../../features/context/components/QuestionsTab/useOpenQuestions';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { C09_RUN_ID, C09_SESSION_ID, C09_TESTER_ID } from '../u25/c09OrchestratedSeed';
 import { U28_RUN_PAGE_SCENES } from './run-page';
 

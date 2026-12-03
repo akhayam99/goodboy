@@ -17,7 +17,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { HINT_NODE_SEED } from '../surfaces/hint-node/hintNodeSeed';
 import { U34_HINT_QUEUE_SCENES } from './hint-queue';
 

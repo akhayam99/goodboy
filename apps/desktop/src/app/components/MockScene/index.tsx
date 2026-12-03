@@ -15,8 +15,6 @@ import { DemoDirector } from './demo/DemoDirector';
 import { installDemoIpc } from './demo/director/installDemoIpc';
 import { guardInertFocus } from './demo/director/guardInertFocus';
 
-export { MOCK_SCENES } from './registry';
-
 quietSceneRepoCheck();
 
 const DEFAULT_SCENE = import.meta.env.MODE === 'demo' ? 'demo' : 'workspace';

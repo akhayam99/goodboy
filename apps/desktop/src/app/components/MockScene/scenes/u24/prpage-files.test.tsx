@@ -17,7 +17,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { sectionNames } from '../../../../../test/branchRail';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_PRPAGE_FILES_SCENES } from './prpage-files';
 
 beforeAll(async () => {

@@ -18,7 +18,7 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U37_RUNS_ORDER_SCENES } from './runs-order';
 
 const SETTLE_MS = 2_000;

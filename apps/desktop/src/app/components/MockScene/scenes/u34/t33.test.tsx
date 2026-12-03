@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { overviewCardsOf } from '../../../../../features/session/central/overviewCardsOf';
 import { U34_T33_SCENES } from './t33';
 

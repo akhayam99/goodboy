@@ -19,7 +19,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, render, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { DESTINATIONS } from '../../../../../shared/navigation/destinations';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import {
   STORE_IMPORT_TIMEOUT_MS,

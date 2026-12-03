@@ -29,12 +29,12 @@ import {
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { SESSION } from '../../../../app/components/MockScene/scenes/resolveSeed';
+import { BULK_LAUNCH_THREAD_IDS } from '../../../../app/components/MockScene/scenes/bulkSeed';
 import {
   BULK_COMMENT_MOUNT_ID,
-  BULK_LAUNCH_THREAD_IDS,
   seedBulkBranches,
   type BulkAnalysis,
-} from '../../../../app/components/MockScene/scenes/bulkSeed';
+} from '../../../../app/components/MockScene/scenes/testing/bulkBranchesSeed';
 import {
   BITBUCKET_MOUNT_ID,
   seedResolveBitbucketScene,

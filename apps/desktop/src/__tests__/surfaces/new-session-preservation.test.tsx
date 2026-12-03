@@ -15,7 +15,7 @@ import { ToastProvider } from '../../shared/components/Toast';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 import type { StoryStore } from '../../store/storyHarness';
 import { clearSceneInvoke } from '../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../app/components/MockScene';
+import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 import { WORKSPACE_ID } from '../../app/components/MockScene/scenes/BoardScene';
 import { SessionHoverCardBody } from '../../features/workspace/components/SessionHoverCard/SessionHoverCardBody';
 import { runObjectAction } from '../../features/actions/registry';

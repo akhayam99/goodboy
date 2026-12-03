@@ -17,7 +17,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { SESSION_ID } from '../resolveSeed';
 import { U25_B_RESOLVE_FIX_SCENES } from './b-resolve-fix';
 

@@ -24,7 +24,7 @@ import { FAILED_RUN_COPY } from '../../../../../features/resolve/failedRunCopy';
 import { NEEDS_RUN_COPY } from '../../../../../features/resolve/needsRunCopy';
 import { FIX_RUN_THREAD_COPY } from '../../../../../features/resolve/reviewFlowCopy';
 import { NEEDS_RUN_FOUND, THREAD_IDS } from '../resolveSeed';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U47_COMMENT_NEEDS_RUN_SCENES } from './comment-needs-run';
 
 const SETTLE_MS = 2_000;

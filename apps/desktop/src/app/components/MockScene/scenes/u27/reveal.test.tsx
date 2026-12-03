@@ -15,7 +15,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { liveTextRegistry } from '../../../../../features/chat/reveal/liveTextRegistry';
 import { revealPacer } from '../../../../../features/chat/reveal/revealPacer';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U27_REVEAL_SCENES } from './reveal';
 
 const HEADING = 'Why ledger-core rejects PR #309';

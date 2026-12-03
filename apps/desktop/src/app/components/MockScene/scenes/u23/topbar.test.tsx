@@ -14,7 +14,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../index';
+import { MOCK_SCENES } from '../../registry';
 import { U23_TOPBAR_SCENES } from './topbar';
 
 beforeAll(async () => {

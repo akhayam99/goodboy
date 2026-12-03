@@ -16,7 +16,7 @@ vi.mock('../../../../../shared/lib/editor', () => ({ openUrl }));
 
 import { findSectionRow } from '../../../../../test/branchRail';
 import { U23_GITLAB_SCENES } from './gitlab';
-import { clearGitlabSceneWrites, gitlabSceneWrites } from './gitlabSeed';
+import { clearGitlabSceneWrites, gitlabSceneWrites } from './testing/gitlabSceneWrites';
 
 let store: StoryStore;
 

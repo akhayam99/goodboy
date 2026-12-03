@@ -8,7 +8,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U23_NOTES_SCENES } from './notes';
 
 beforeAll(async () => {

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_TOOLTIP_SHORTCUTS_SCENES } from './tooltip-shortcuts';
 
 const FILE_NAME_START = 'settlement-reconciliation';

@@ -9,7 +9,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_SETTINGS_PROJECTS_SCENES } from './settings-projects';
 
 const WAIT = { timeout: 15_000 };

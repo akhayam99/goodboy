@@ -13,7 +13,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_AUTO_MOVE_SCENES } from './auto-move';
 
 const WAIT = { timeout: 15_000 };

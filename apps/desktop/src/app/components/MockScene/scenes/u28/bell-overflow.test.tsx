@@ -19,7 +19,7 @@ import {
   stubStoryInvoke,
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U28_BELL_OVERFLOW_SCENES } from './bell-overflow';
 
 beforeAll(async () => {

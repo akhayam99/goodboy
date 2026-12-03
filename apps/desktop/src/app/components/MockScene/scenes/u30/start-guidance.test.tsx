@@ -18,7 +18,7 @@ import {
   resetStoryStore,
   stubStoryInvoke,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U30_START_GUIDANCE_SCENES } from './start-guidance';
 
 const WAIT = { timeout: 15_000 };

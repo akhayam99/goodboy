@@ -19,7 +19,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { stageInfoOf } from '../../../../../store/slices/session-view/stageInfoOf';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { FLOW_SESSION_ID } from '../flow-audit/fixtures';
 import { U34_PLAN_REVISING_SCENES } from './plan-revising';
 
