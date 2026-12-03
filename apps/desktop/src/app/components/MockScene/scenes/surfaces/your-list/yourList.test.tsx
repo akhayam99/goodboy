@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 10, 27, 10, 31, 0));
+});
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../../../store/storyHarness')).tauriCoreModuleMock(),
