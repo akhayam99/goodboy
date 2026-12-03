@@ -3,6 +3,8 @@ import regexp from 'eslint-plugin-regexp';
 import tseslint from 'typescript-eslint';
 import { BOOLEAN_PREFIXES } from './scripts/rules/ast/booleanPrefixes.mjs';
 
+const EQEQEQ = 'eqeqeq';
+
 export const lintTsConfig = ({ files, tsconfigRootDir }) =>
   tseslint.config({
     files,
@@ -16,36 +18,6 @@ export const lintTsConfig = ({ files, tsconfigRootDir }) =>
       'react-hooks': reactHooks,
       regexp,
     },
-    rules: {
-      '@typescript-eslint/strict-boolean-expressions': ['error', { allowNullableBoolean: false }],
-      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: true }],
-      '@typescript-eslint/naming-convention': [
-        'error',
-        {
-          selector: ['variable', 'parameter', 'typeProperty', 'classProperty', 'parameterProperty'],
-          types: ['boolean'],
-          format: null,
-          prefix: BOOLEAN_PREFIXES,
-        },
-      ],
-      '@typescript-eslint/switch-exhaustiveness-check': 'error',
-      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
-      'react-hooks/exhaustive-deps': 'error',
-      'regexp/no-super-linear-backtracking': 'error',
-    },
-  });
-
-const EQEQEQ = 'eqeqeq';
-
-export const lintStrictConfig = ({ files, tsconfigRootDir }) =>
-  tseslint.config({
-    files,
-    languageOptions: {
-      parser: tseslint.parser,
-      parserOptions: { projectService: true, tsconfigRootDir },
-    },
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
-    plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       '@typescript-eslint/strict-boolean-expressions': [
         'error',
@@ -61,6 +33,20 @@ export const lintStrictConfig = ({ files, tsconfigRootDir }) =>
         },
       ],
       [EQEQEQ]: ['error', 'always', { null: 'ignore' }],
+      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: true }],
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          selector: ['variable', 'parameter', 'typeProperty', 'classProperty', 'parameterProperty'],
+          types: ['boolean'],
+          format: null,
+          prefix: BOOLEAN_PREFIXES,
+        },
+      ],
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      'react-hooks/exhaustive-deps': 'error',
+      'regexp/no-super-linear-backtracking': 'error',
     },
   });
 

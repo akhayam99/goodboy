@@ -8,6 +8,7 @@ import {
 } from '@goodboy/core/workflows';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { isWorkflowRunComplete } from '../../../features/workflows/isWorkflowRunComplete';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import {
   budgetBlockMessage,
   sessionBudgetBlockAfterLoad,
@@ -100,6 +101,7 @@ const runAdvance = async ({ set, get, sessionId }: Params): Promise<void> => {
       (r) =>
         r.autoRun &&
         r.discardedAt == null &&
+        !isRunReadOnly({ run: r }) &&
         r.triggerMode === 'immediate' &&
         heldAdmissionBlock({ run: r }) === null,
     )

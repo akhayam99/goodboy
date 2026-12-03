@@ -20,7 +20,7 @@ import {
 import { captureWindowLocation } from '../../../../../store/slices/navigation/captureWindowLocation';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U44_BOARD_NEEDS_YOU_SCENES } from './board-needs-you-run';
 
 const SETTLE_MS = 2_000;

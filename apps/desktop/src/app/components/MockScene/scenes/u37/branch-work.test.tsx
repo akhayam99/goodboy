@@ -23,7 +23,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { mockArtifactProvenance, mockMountDiffStat } from '../../mockFixtureData';
 import { SESSION_ID } from '../activityRunSeed';
 import { U37_BRANCH_WORK_SCENES } from './branch-work';

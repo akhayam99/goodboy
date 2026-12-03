@@ -10,10 +10,10 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
 
-import { centralNextCards } from '../../../../app/components/MockScene/scenes/u26/centralNextSeed';
-import { centralNowSeedOf } from '../../../../app/components/MockScene/scenes/u26/centralNowSeed';
-import { NEXT_LIST_BUILT_SOURCES } from '../../../../app/components/MockScene/scenes/u27/nextList/nextListBuiltSources';
-import { NEXT_LIST_SOURCES } from '../../../../app/components/MockScene/scenes/u27/nextList/nextListSources';
+import { centralNextCards } from '../../../../app/components/MockScene/scenes/u26/testing/centralNextSeed';
+import { centralNowSeedOf } from '../../../../app/components/MockScene/scenes/u26/testing/centralNowSeed';
+import { NEXT_LIST_BUILT_SOURCES } from '../../../../app/components/MockScene/scenes/u27/nextList/testing/nextListBuiltSources';
+import { NEXT_LIST_SOURCES } from '../../../../app/components/MockScene/scenes/u27/nextList/testing/nextListSources';
 import { actionCardsOf, type ActionCardModel } from './actionCardsOf';
 import { nextGroupsOf } from './nextGroupsOf';
 import { nextSubjectOf } from './nextSubjectOf';
@@ -54,11 +54,11 @@ const SEEDS: ReadonlyArray<Seed> = [
 ];
 
 const COVERED = new Set([
-  'u26/centralNextSeed.ts',
-  'u26/centralNowSeed.ts',
-  'u26/centralStorySeed.ts',
-  'u27/nextList/nextListSources.ts',
-  'u27/nextList/nextListBuiltSources.ts',
+  'u26/testing/centralNextSeed.ts',
+  'u26/testing/centralNowSeed.ts',
+  'u26/testing/centralStorySeed.ts',
+  'u27/nextList/testing/nextListSources.ts',
+  'u27/nextList/testing/nextListBuiltSources.ts',
 ]);
 
 const SHOWN_ELSEWHERE = new Set([

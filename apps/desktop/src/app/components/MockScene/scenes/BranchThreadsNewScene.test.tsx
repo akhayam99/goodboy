@@ -20,7 +20,7 @@ import {
 } from '../../../../store/storyHarness';
 import { SESSION_ID } from './resolveSeed';
 import { BranchThreadsNewScene } from './BranchThreadsNewScene';
-import { MOCK_SCENES } from '..';
+import { MOCK_SCENES } from '../registry';
 
 let useAppStore: StoryStore;
 

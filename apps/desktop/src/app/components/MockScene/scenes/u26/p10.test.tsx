@@ -18,7 +18,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U26_P10_SCENES } from './p10';
 
 const SETTLE_MS = 2_000;

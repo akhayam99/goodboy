@@ -18,7 +18,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C12_TASK_SCENES } from './c12-tasks';
 import { U25_C12_HOST_SCENES } from './c12-hosts';
 

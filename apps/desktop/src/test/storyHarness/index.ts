@@ -1,6 +1,7 @@
 export {
   armedDbFaults,
   injectDbFault,
+  injectDbHook,
   openStorySqlite,
   rowsOf,
   sqliteDbLibModuleMock,
@@ -28,6 +29,7 @@ export {
   tauriEventModuleMock,
   dbLibModuleMock,
   dbBootModuleMock,
+  retireRunsModuleMock,
   onboardingStoreModuleMock,
   turnModuleMock,
   permissionsModuleMock,

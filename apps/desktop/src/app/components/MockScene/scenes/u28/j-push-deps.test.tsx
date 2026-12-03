@@ -16,7 +16,7 @@ import {
   stubStoryInvoke,
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U28_J_PUSH_DEPS_SCENES } from './j-push-deps';
 
 beforeAll(async () => {

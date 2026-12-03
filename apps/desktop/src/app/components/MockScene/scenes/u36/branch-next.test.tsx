@@ -20,7 +20,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { SESSION } from '../resolveSeed';
 import { PR_PAGE_WORKTREE } from '../u23/prPageSeed';
 import { U36_BRANCH_NEXT_SCENES } from './branch-next';

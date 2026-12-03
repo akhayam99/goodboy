@@ -21,8 +21,6 @@ export const BIG_SESSION_SIZE = {
   telemetry: 644,
 } as const;
 
-export const BIG_SESSION_AGENT_COUNT = BIG_SESSION_SIZE.parents + BIG_SESSION_SIZE.children;
-
 const BASE_MS = Date.parse('2026-09-10T08:00:00.000Z');
 const MINUTE_MS = 60_000;
 const TOPICS = [

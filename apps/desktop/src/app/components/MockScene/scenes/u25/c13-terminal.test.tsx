@@ -20,7 +20,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C13_TERMINAL_SCENES } from './c13-terminal';
 
 let store: StoryStore;

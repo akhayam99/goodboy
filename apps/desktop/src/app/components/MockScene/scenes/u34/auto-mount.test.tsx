@@ -19,7 +19,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { AUTO_SESSION } from '../u24/autoSceneSeed';
 import { U34_AUTO_MOUNT_SCENES } from './auto-mount';
 

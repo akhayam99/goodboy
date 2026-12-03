@@ -19,7 +19,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeStatuses/cache';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { SESSION_ID } from '../resolveSeed';
 import { REBASE_ALL_MOUNTS } from './rebaseSeed';
 import { U26_REBASE_SCENES } from './rebase';

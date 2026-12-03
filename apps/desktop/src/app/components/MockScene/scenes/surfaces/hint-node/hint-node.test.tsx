@@ -17,7 +17,7 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { HINT_NODE_SEED } from './hintNodeSeed';
 import { U32_HINT_NODE_SCENES } from './hint-node';
 

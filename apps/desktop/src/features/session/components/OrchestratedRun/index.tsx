@@ -7,13 +7,11 @@ import { useRunView } from '../AgentTree/useRunView';
 import { RunPageHead } from '../RunPage/RunPageHead';
 import { OrchestratedChecklist } from './OrchestratedChecklist';
 import { OrchestratedComposer } from './OrchestratedComposer';
-import { OrchestratedContinue } from './OrchestratedContinue';
 import { HintRowStateProvider } from './HintRowStateProvider';
 import { OrchestratedGoal } from './OrchestratedGoal';
 import { OrchestratedResult } from './OrchestratedResult';
 import { OrchestratedRouting } from './OrchestratedRouting';
 import { OrchestratedTail } from './OrchestratedTail';
-import { ORCHESTRATED_COPY } from '../../../workflows/orchestratedCopy';
 import { PresetChangeAsk } from './PresetChangeAsk';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 
@@ -31,16 +29,10 @@ export const OrchestratedRunPage = ({ session, run, workflow }: Props) => {
     view.agents.find((agent) => agent.parentAgentId == null && agent.status === 'running') ?? null;
   const phase = view.orchestrator.state.phase;
   const isDone = phase === 'done';
-  const composer = view.isDiscarded ? null : isDone || phase === 'blocked' ? (
-    <OrchestratedContinue
-      key={run.id}
-      sessionId={sessionId}
-      runId={run.id}
-      {...(phase === 'blocked' && { label: ORCHESTRATED_COPY.hintLabel })}
-    />
-  ) : (
-    <OrchestratedComposer sessionId={sessionId} run={run} agents={view.agents} />
-  );
+  const composer =
+    view.isDiscarded || isDone || phase === 'blocked' ? null : (
+      <OrchestratedComposer sessionId={sessionId} run={run} agents={view.agents} />
+    );
 
   const head = <RunPageHead session={session} view={view} stepAgentId={runningStep?.id ?? null} />;
 

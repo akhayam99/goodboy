@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Agent, IsoDateTime, TurnProviderOverride, TurnState } from '@goodboy/types';
-import { aSession, anAgent, nextProviderRunId } from '@goodboy/types/testing';
+import { aSession, aWorkflowRun, anAgent, nextProviderRunId } from '@goodboy/types/testing';
 import type { SendTurnInput, SendTurnResult } from '../turn/types';
 import { claimWorkflowTurn, resetWorkflowTurnBreaker } from '../turn/workflowTurnBreaker';
 import {
@@ -197,5 +197,24 @@ describe('answerBlockedStep', () => {
     });
 
     expect(sendTurn).toHaveBeenCalledWith(expect.objectContaining({ override }));
+  });
+
+  it.each([
+    { kind: 'retired' as const, message: 'Older runs are read only now.' },
+    { kind: 'closed' as const, message: 'Closed by you' },
+  ])('refuses an answer to a blocked step of a $kind run', async (stop) => {
+    const run = aWorkflowRun({ orchestrationStop: stop });
+    const stepAgent: Agent = { ...blockedAgent, workflowRunId: run.id };
+    useAppStore.setState({
+      sessions: [{ ...session, workflowRuns: [run] }],
+      sessionPhaseRuns: { [session.id]: [stepAgent] },
+    });
+
+    await expect(
+      useAppStore
+        .getState()
+        .answerBlockedStep({ sessionId: session.id, agentId: stepAgent.id, text: 'Go on' }),
+    ).rejects.toThrow('This run is read only');
+    expect(sendTurn).not.toHaveBeenCalled();
   });
 });

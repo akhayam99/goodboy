@@ -24,15 +24,18 @@ const {
   invokeAgentInsertSpy,
   repointWorkflowRunTemplateSpy,
   listOpenQuestionsSpy,
-  updateOrchestrationStopSpy,
-  updateOrchestrationOutcomeSpy,
+  clearStopSpy,
+  agentUpdateStatusSpy,
 } = vi.hoisted(() => ({
   invokeWorkflowUpsertSpy: vi.fn(),
   invokeAgentInsertSpy: vi.fn(),
   repointWorkflowRunTemplateSpy: vi.fn(async () => undefined),
   listOpenQuestionsSpy: vi.fn(async () => []),
-  updateOrchestrationStopSpy: vi.fn(async () => undefined),
-  updateOrchestrationOutcomeSpy: vi.fn(async () => undefined),
+  clearStopSpy: vi.fn(async (_params: unknown) => true),
+  agentUpdateStatusSpy: vi.fn(async (id: string, fields: Record<string, unknown>) => ({
+    id,
+    ...fields,
+  })),
 }));
 
 vi.mock('@goodboy/db', async () =>
@@ -40,8 +43,7 @@ vi.mock('@goodboy/db', async () =>
     repointWorkflowRunTemplate: repointWorkflowRunTemplateSpy,
     listOpenQuestionsForSession: listOpenQuestionsSpy,
     listProviderAgentTurns: vi.fn(async () => []),
-    updateWorkflowRunOrchestrationStop: updateOrchestrationStopSpy,
-    updateWorkflowRunOrchestrationOutcome: updateOrchestrationOutcomeSpy,
+    clearWorkflowRunStop: clearStopSpy,
   }),
 );
 
@@ -50,6 +52,7 @@ vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 vi.mock('../../../features/workflows/workflows', () => ({
   invokeWorkflowUpsert: invokeWorkflowUpsertSpy,
   invokeAgentInsert: invokeAgentInsertSpy,
+  invokeAgentUpdateStatus: agentUpdateStatusSpy,
 }));
 
 const { preSpawnSpy } = vi.hoisted(() => ({ preSpawnSpy: vi.fn() }));
@@ -599,6 +602,42 @@ describe('addStepToWorkflowRun', () => {
     expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
   });
 
+  it.each(['static', 'dynamic'] as const)(
+    'refuses a retired %s run and leaves it retired',
+    async (executionMode) => {
+      const state = baseState();
+      const current = makeSession();
+      const retired = [
+        {
+          ...current,
+          workflowRuns: current.workflowRuns.map((run) => ({
+            ...run,
+            executionMode,
+            orchestrationOutcome: 'done' as const,
+            orchestrationStop: { kind: 'retired' as const, message: 'Older run' },
+          })),
+        },
+      ];
+      state['sessions'] = retired;
+      const { add } = harness(state);
+
+      const result = await add({
+        sessionId: SESSION_ID,
+        workflowRunId: RUN_ID,
+        name: 'Review',
+        role: 'reviewer',
+      });
+
+      expect(result).toEqual({ kind: 'refused', reason: 'this run is read only' });
+      expect(state['sessions']).toEqual(retired);
+      expect(clearStopSpy).not.toHaveBeenCalled();
+      expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
+      expect(invokeAgentInsertSpy).not.toHaveBeenCalled();
+      expect(preSpawnSpy).not.toHaveBeenCalled();
+      expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
+    },
+  );
+
   it('appends to a settled static run and the run reads as in progress', async () => {
     const state = baseState();
     const { add } = harness(state);
@@ -634,8 +673,12 @@ describe('addStepToWorkflowRun', () => {
     });
 
     expect(result.kind).toBe('added');
-    expect(updateOrchestrationOutcomeSpy).toHaveBeenCalledWith({}, RUN_ID, null);
-    expect(updateOrchestrationStopSpy).toHaveBeenCalledWith({}, RUN_ID, null);
+    expect(clearStopSpy).toHaveBeenCalledWith({
+      db: {},
+      workflowRunId: RUN_ID,
+      shouldClearOutcome: true,
+      shouldReopenClosed: false,
+    });
     const sessions = state['sessions'] as ReadonlyArray<Session>;
     const run = sessions[0]!.workflowRuns[0]!;
     expect(run.orchestrationOutcome).toBeUndefined();
@@ -737,12 +780,12 @@ describe('addStepToWorkflowRun', () => {
   it('puts the new agent in state before it clears the outcome', async () => {
     const state = baseState({ dynamicOutcome: 'done' });
     const seenAgentIds: Array<ReadonlyArray<string>> = [];
-    updateOrchestrationOutcomeSpy.mockImplementation(async () => {
+    clearStopSpy.mockImplementationOnce(async () => {
       const agents = (state['sessionPhaseRuns'] as Record<string, ReadonlyArray<Agent>>)[
         SESSION_ID
       ]!;
       seenAgentIds.push(agents.map((agent) => agent.id));
-      return undefined;
+      return true;
     });
     const { add } = harness(state);
 
@@ -755,5 +798,142 @@ describe('addStepToWorkflowRun', () => {
 
     expect(result.kind).toBe('added');
     expect(seenAgentIds).toEqual([['agent-step-1', 'agent-step-2', 'agent-new']]);
+  });
+});
+
+type CloseParams = {
+  readonly state: State;
+  readonly isAutoRun?: boolean;
+  readonly dynamicOutcome?: WorkflowOrchestrationOutcome;
+};
+
+const closeRunIn = ({
+  state,
+  isAutoRun = false,
+  dynamicOutcome,
+}: CloseParams): ReadonlyArray<Session> => {
+  const current = makeSession({
+    autoRun: isAutoRun,
+    ...(dynamicOutcome != null && { dynamicOutcome }),
+  });
+  const closed = [
+    {
+      ...current,
+      workflowRuns: current.workflowRuns.map<Session['workflowRuns'][number]>((run) => ({
+        ...run,
+        orchestrationOutcome: 'done',
+        orchestrationStop: { kind: 'closed', message: 'Closed by you' },
+      })),
+    },
+  ];
+  state['sessions'] = closed;
+  return closed;
+};
+
+describe('addStepToWorkflowRun when Close lands mid add', () => {
+  const CLOSED_MEANWHILE = {
+    kind: 'refused',
+    reason: 'this run was closed while the step was added',
+  };
+
+  it('rolls the step back and creates no agent when Close lands while the step is saved', async () => {
+    const state = baseState({ autoRun: true });
+    const closed: Array<ReadonlyArray<Session>> = [];
+    const upsert = invokeWorkflowUpsertSpy.getMockImplementation()!;
+    invokeWorkflowUpsertSpy.mockImplementationOnce(async (args: never) => {
+      closed.push(closeRunIn({ state, isAutoRun: true }));
+      return upsert(args);
+    });
+    const { add } = harness(state);
+
+    const result = await add({
+      sessionId: SESSION_ID,
+      workflowRunId: RUN_ID,
+      name: 'Review',
+      role: 'reviewer',
+    });
+
+    expect(result).toEqual(CLOSED_MEANWHILE);
+    expect(invokeAgentInsertSpy).not.toHaveBeenCalled();
+    expect(upsertArgsAt(1).steps).toHaveLength(2);
+    expect(clearStopSpy).not.toHaveBeenCalled();
+    expect(state['sessions']).toEqual(closed[0]);
+    expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
+  });
+
+  it('skips the new agent and keeps the run closed when Close lands while the agent is created', async () => {
+    const state = baseState({ autoRun: true });
+    const closed: Array<ReadonlyArray<Session>> = [];
+    const insert = invokeAgentInsertSpy.getMockImplementation()!;
+    invokeAgentInsertSpy.mockImplementationOnce(async (args: never) => {
+      closed.push(closeRunIn({ state, isAutoRun: true }));
+      return insert(args);
+    });
+    const { add } = harness(state);
+
+    const result = await add({
+      sessionId: SESSION_ID,
+      workflowRunId: RUN_ID,
+      name: 'Review',
+      role: 'reviewer',
+    });
+
+    expect(result).toEqual(CLOSED_MEANWHILE);
+    expect(agentUpdateStatusSpy).toHaveBeenCalledWith('agent-new', {
+      status: 'skipped',
+      completedAt: expect.any(String),
+    });
+    expect(state['sessionPhaseRuns']).toEqual({
+      [SESSION_ID]: expect.arrayContaining([
+        expect.objectContaining({ id: 'agent-new', status: 'skipped' }),
+      ]),
+    });
+    expect(clearStopSpy).not.toHaveBeenCalled();
+    expect(state['sessions']).toEqual(closed[0]);
+    expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
+  });
+
+  it('keeps the close when Close lands in storage while the outcome is cleared', async () => {
+    const state = baseState({ autoRun: true, dynamicOutcome: 'done' });
+    const closed: Array<ReadonlyArray<Session>> = [];
+    clearStopSpy.mockImplementationOnce(async () => {
+      closed.push(closeRunIn({ state, isAutoRun: true, dynamicOutcome: 'done' }));
+      return false;
+    });
+    const { add } = harness(state);
+
+    const result = await add({
+      sessionId: SESSION_ID,
+      workflowRunId: RUN_ID,
+      name: 'Review',
+      role: 'reviewer',
+    });
+
+    expect(result).toEqual(CLOSED_MEANWHILE);
+    expect(state['sessions']).toEqual(closed[0]);
+    expect(agentUpdateStatusSpy).toHaveBeenCalledWith(
+      'agent-new',
+      expect.objectContaining({ status: 'skipped' }),
+    );
+    expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
+    expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
+  });
+
+  it('reopens a run that was already closed and asks storage to lift the close', async () => {
+    const state = baseState();
+    closeRunIn({ state });
+    const { add } = harness(state);
+
+    const result = await add({
+      sessionId: SESSION_ID,
+      workflowRunId: RUN_ID,
+      name: 'Review',
+      role: 'reviewer',
+    });
+
+    expect(result.kind).toBe('added');
+    expect(clearStopSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ shouldReopenClosed: true }),
+    );
   });
 });

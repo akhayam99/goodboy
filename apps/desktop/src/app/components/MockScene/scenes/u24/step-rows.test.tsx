@@ -13,7 +13,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_STEP_ROWS_SCENES } from './step-rows';
 
 beforeAll(async () => {

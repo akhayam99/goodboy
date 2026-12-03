@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
-import { MOCK_SCENES } from '../../app/components/MockScene';
+import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 import { runA11yCheck } from './utils';
 

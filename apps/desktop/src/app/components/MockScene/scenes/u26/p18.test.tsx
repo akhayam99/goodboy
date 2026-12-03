@@ -14,7 +14,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U26_P18_SCENES } from './p18';
 
 const WAIT = { timeout: 15_000 };

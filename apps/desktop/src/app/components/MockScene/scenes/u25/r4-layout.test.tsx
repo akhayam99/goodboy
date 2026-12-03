@@ -18,7 +18,7 @@ import {
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { ToastProvider } from '../../../../../shared/components/Toast';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_R4_LAYOUT_SCENES } from './r4-layout';
 
 const SETTLE_MS = 2_000;

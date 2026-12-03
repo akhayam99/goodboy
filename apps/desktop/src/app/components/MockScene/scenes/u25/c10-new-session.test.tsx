@@ -19,7 +19,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { WORKSPACE_ID } from '../BoardScene';
 import { U25_C10_NEW_SESSION_SCENES } from './c10-new-session';
 

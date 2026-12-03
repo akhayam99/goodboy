@@ -56,6 +56,7 @@ import {
   PORT_ROW_STATES,
   WORKTREE_ROW_STATES,
 } from '../helpers/rowMenuStates';
+import { HAND_BUILT_SURFACE } from '../helpers/handBuiltSurface';
 import { RUN_STATES } from '../helpers/runMenuStates';
 import { SESSION_STATES } from '../helpers/sessionMenuStates';
 
@@ -370,11 +371,14 @@ describe('the shape of a menu', () => {
   });
 
   it('breaks the rule no more often than the baseline, which only falls', () => {
+    const baseline = readLedger();
     if (isUpdatingBaseline) {
-      writeFileSync(BASELINE_PATH, `${JSON.stringify(measured, null, 2)}\n`);
+      const handBuilt = baseline[HAND_BUILT_SURFACE];
+      const next =
+        handBuilt === undefined ? measured : { ...measured, [HAND_BUILT_SURFACE]: handBuilt };
+      writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`);
       return;
     }
-    const baseline = readLedger();
     const grown = Object.entries(measured).flatMap(([surface, states]) =>
       Object.entries(states).flatMap(([state, count]) => {
         const allowed = baseline[surface]?.[state] ?? 0;

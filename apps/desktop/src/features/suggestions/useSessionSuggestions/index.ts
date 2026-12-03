@@ -10,7 +10,7 @@ import type {
   Workflow,
 } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions, useSessionPlans } from '../../../store';
-import { isStoppedByRestart } from '../../../store/slices/turn/isStoppedByRestart';
+import { isResumableAfterRestart } from '../isResumableAfterRestart';
 import { mountRequestOf } from '../../../store/slices/project-mounts/mountRowModel';
 import {
   changedCount,
@@ -440,10 +440,11 @@ export const useNextStepSignalsFrom = ({
           pendingSignal: pendingAgentSignal({
             events: blockedTranscripts[agent.id] ?? EMPTY_ARRAY,
           }),
-          isStoppedByRestart: isStoppedByRestart({
+          isStoppedByRestart: isResumableAfterRestart({
             agent,
             runs: effectiveAgents,
             views: autoTreeViews,
+            workflowRuns: session.workflowRuns,
           }),
         };
       }) satisfies ReadonlyArray<SuggestionAgent>,

@@ -19,7 +19,7 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { mockArtifactProvenance, mockMountDiffStat } from '../../mockFixtureData';
 import { U36_WORK_BY_BRANCH_SCENES } from './work-by-branch';
 

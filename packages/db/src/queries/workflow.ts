@@ -328,7 +328,7 @@ const WORKFLOW_RUNNING = 'workflow_running';
 
 const ACTIVE_RUN_PREDICATE = `sw.discarded_at IS NULL
       AND NOT (
-        (sw.orchestration_stop_kind = 'closed' AND sw.orchestration_error IS NOT NULL)
+        sw.orchestration_stop_kind = 'retired' OR (sw.orchestration_stop_kind = 'closed' AND sw.orchestration_error IS NOT NULL)
         OR (
           sw.execution_mode = 'dynamic'
           AND sw.orchestration_outcome = 'done'

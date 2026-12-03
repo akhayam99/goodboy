@@ -10,7 +10,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U34_UPDATE_CARD_SCENES } from './update-card';
 
 beforeAll(async () => {

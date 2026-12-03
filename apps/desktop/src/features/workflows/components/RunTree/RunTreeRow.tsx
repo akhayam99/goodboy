@@ -101,7 +101,9 @@ export const RunTreeRow = ({
   const boxHeight = isFixed ? TIMELINE_RHYTHM.grade[item.grade].height : item.height;
   const slot = rowSlotWidth({ rail, railWidth, isNested, isFixed });
   const markerColumn = isFixed ? Math.min(rail.markerColumn, 1) : rail.markerColumn;
-  const stuckAction = isNested ? null : stuckActionOf({ agent, state: item.rowState });
+  const stuckAction = isNested
+    ? null
+    : stuckActionOf({ agent, state: item.rowState, run: routing.run });
   const planAction = isNested || answer !== null ? null : plan;
   const isPlanHeld =
     planAction !== null && planAction.status === 'active' && isRunHeldForPlan({ run: routing.run });

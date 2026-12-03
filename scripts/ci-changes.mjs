@@ -49,7 +49,7 @@ const SHARED_PATTERNS = [
 
 const LINTED_SOURCE = /^(apps\/desktop\/src|packages\/[^/]+\/src|website\/src)\/.*\.tsx?$/;
 const REGRESSION_BASELINE = /^apps\/desktop\/src\/__tests__\/regressions\/[^/]+\.baseline\.json$/;
-const SUPPRESSIONS = /^eslint-suppressions(?:-strict)?\.json$/;
+const SUPPRESSIONS = /^eslint-suppressions\.json$/;
 const DOC_PATH = /^docs\/|\.md$/;
 const BASELINES_READ_BY_DOC_REFS = [
   'apps/desktop/src/__tests__/regressions/doc-budget.baseline.json',

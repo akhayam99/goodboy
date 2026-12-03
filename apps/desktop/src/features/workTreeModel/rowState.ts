@@ -3,7 +3,8 @@ import { notFinishedKindOf } from '@goodboy/core/workflows';
 import type { ReviewCommentState } from '../resolve/reviewCommentState';
 import type { WorkflowAdvanceState } from '../workflows/advanceGate';
 import { isAgentClosedByUser } from '../session/agent-lifecycle';
-import { isWorkflowRunClosedByUser } from '../workflows/isWorkflowRunClosedByUser';
+import { isRunReadOnly } from '../workflows/isRunReadOnly';
+import { isRunRetired } from '../workflows/isRunRetired';
 
 export type RowPhase = 'queued' | 'running' | 'waiting' | 'failed' | 'done' | 'closed' | 'skipped';
 
@@ -27,6 +28,7 @@ export type RowStateReason =
   | { readonly kind: 'briefing' }
   | { readonly kind: 'chatTurn' }
   | { readonly kind: 'closed' }
+  | { readonly kind: 'retired' }
   | { readonly kind: 'skipped' }
   | { readonly kind: 'notFinished' }
   | { readonly kind: 'didNotStart' }
@@ -282,7 +284,10 @@ export const resolveRunRowState = (params: RunParams): RowState => {
   if (run.discardedAt != null) {
     return { phase: isFinished ? 'done' : 'closed', reason: { kind: 'discarded' }, ask: null };
   }
-  if (isWorkflowRunClosedByUser({ run })) {
+  if (isRunRetired({ run })) {
+    return { phase: 'closed', reason: { kind: 'retired' }, ask: null };
+  }
+  if (isRunReadOnly({ run })) {
     return { phase: 'closed', reason: { kind: 'closed' }, ask: null };
   }
   const waiting = waitingRunState(params);

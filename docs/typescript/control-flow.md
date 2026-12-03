@@ -70,7 +70,7 @@ const pool = candidates.length ? candidates : fallback
 
 Booleans are the exception. A `boolean` already is the condition, so use it directly (`if (!isOpen)`, `isRunning && <X/>`). Never inflate a plain `boolean` to `=== true`; a nullable one is not a condition, so it takes `=== true`. One more exception: coalescing (using `??` or `||` to fall back to a default) at a data boundary, like `raw ?? []` or `value || null`. That normalizes a value rather than branching on it, so the pattern stays.
 
-The lint enforces this in a second pass (`pnpm run lint:ts:strict`, `eslint.strict.config.mjs`): `@typescript-eslint/strict-boolean-expressions` refusing a bare string, number, nullable object, nullable string, nullable number and nullable boolean as a condition, and `eqeqeq` with `null: 'ignore'`. Its debt sits in `eslint-suppressions-strict.json`, which only falls, like the first one.
+The lint enforces this (`pnpm run lint:ts`, `eslint.config.mjs`): `@typescript-eslint/strict-boolean-expressions` refusing a bare string, number, nullable object, nullable string, nullable number and nullable boolean as a condition, and `eqeqeq` with `null: 'ignore'`. Its debt sits in `eslint-suppressions.json`, which only falls.
 
 ## Braces on every if
 

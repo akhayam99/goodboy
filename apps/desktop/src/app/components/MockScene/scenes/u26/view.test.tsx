@@ -19,7 +19,7 @@ import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeS
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { sceneInvoke, clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U26_VIEW_SCENES } from './view';
 
 const COLUMN_KEYS = [

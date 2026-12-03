@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U27_TOOLTIP_LABELS_SCENES } from './tooltip-labels';
 
 afterEach(cleanup);

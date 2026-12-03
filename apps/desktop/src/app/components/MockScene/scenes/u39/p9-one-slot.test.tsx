@@ -17,7 +17,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U39_P9_SCENES } from './p9-one-slot';
 
 const SETTLE_MS = 2_000;

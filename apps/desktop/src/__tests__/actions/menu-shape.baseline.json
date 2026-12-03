@@ -16,5 +16,13 @@
     "report deleted": 1,
     "wireframe": 1,
     "wireframe deleted": 1
+  },
+  "hand-built": {
+    "features/branch/components/BranchHeader/BranchOverflow.tsx": 1,
+    "features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx": 1,
+    "features/workflows/components/WorkflowStudio/WorkflowEditor/EditorTrail.tsx": 1,
+    "features/search/components/SearchMode/SearchHitActions.tsx": 1,
+    "features/storage/components/StoragePage/ArtifactRowActions.tsx": 1,
+    "features/session/components/TaskPlacement/PutOnBranchPopover.tsx": 1
   }
 }

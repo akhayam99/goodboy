@@ -3,6 +3,8 @@ import type { DecideActionOf } from './decideAction';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
 import { agentStateOf, isAgentOfSession } from './targets';
 import { sessionIdOf, agentIdOf } from './ids';
+import { isRunReadOnlyIn } from '../../workflows/isRunReadOnlyIn';
+import { READ_ONLY_RUN_MESSAGE } from '../../workflows/orchestratorCopy';
 
 export const continueAgent = async ({
   action,
@@ -13,6 +15,12 @@ export const continueAgent = async ({
   const store = getStore();
   if (!isAgentOfSession({ store, sessionId, agentId })) {
     return refusedResult({ code: 'unknown-target', message: "This agent isn't on your Mac." });
+  }
+  const owner = (store.sessionPhaseRuns[sessionId] ?? []).find((agent) => agent.id === agentId);
+  if (
+    isRunReadOnlyIn({ sessions: store.sessions, sessionId, workflowRunId: owner?.workflowRunId })
+  ) {
+    return refusedResult({ code: 'invalid-request', message: READ_ONLY_RUN_MESSAGE });
   }
   const state = agentStateOf({ store, sessionId, agentId });
   if (state === 'running') {

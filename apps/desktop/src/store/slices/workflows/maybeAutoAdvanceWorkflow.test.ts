@@ -443,6 +443,33 @@ describe('maybeAutoAdvanceWorkflow', () => {
     expect(state['orchestrateNextStep']).toHaveBeenCalledWith(SESSION_ID, RUN_ID);
   });
 
+  it.each(['static', 'dynamic'] as const)(
+    'starts nothing on a %s run Close stopped while an answer was on its way',
+    async (executionMode) => {
+      const state = baseState(
+        ['step-1', 'step-2'],
+        [makeAgent('step-1', 'completed', 0), makeAgent('step-2', 'pending', 1)],
+      );
+      const session = makeSession();
+      state['sessions'] = [
+        {
+          ...session,
+          workflowRuns: session.workflowRuns.map<Session['workflowRuns'][number]>((run) => ({
+            ...run,
+            executionMode,
+            orchestrationStop: { kind: 'closed', message: 'Closed by you' },
+          })),
+        },
+      ];
+      const { set, get } = harness(state);
+
+      await maybeAutoAdvanceWorkflow(set, get)(SESSION_ID);
+
+      expect(state['activateWorkflowAgent']).not.toHaveBeenCalled();
+      expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
+    },
+  );
+
   it('does not orchestrate a dynamic run with a persisted terminal outcome', async () => {
     const state = baseState([], []);
     const session = (state['sessions'] as ReadonlyArray<Session>)[0]!;

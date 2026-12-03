@@ -10,7 +10,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { P25_STORAGE_SCENES } from './StorageSafeScenes';
 
 const WAIT = { timeout: 15_000 };

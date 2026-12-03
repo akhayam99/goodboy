@@ -2,14 +2,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IsoDateTime, Session, SessionId, WorkflowId, WorkflowRunId } from '@goodboy/types';
 
-const { updateOutcomeSpy } = vi.hoisted(() => ({
-  updateOutcomeSpy: vi.fn(async () => undefined),
+const { clearStopSpy } = vi.hoisted(() => ({
+  clearStopSpy: vi.fn(async (_params: unknown) => true),
 }));
 
 vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
-    updateWorkflowRunOrchestrationOutcome: updateOutcomeSpy,
-    updateWorkflowRunOrchestrationStop: vi.fn(async () => undefined),
+    clearWorkflowRunStop: clearStopSpy,
   }),
 );
 
@@ -72,6 +71,23 @@ const baseState = (overrides: Record<string, unknown> = {}): State => {
   return state;
 };
 
+type CloseParams = {
+  readonly state: State;
+  readonly executionMode: 'static' | 'dynamic';
+};
+
+const closeRunIn = ({ state, executionMode }: CloseParams): ReadonlyArray<Session> => {
+  const closed = [
+    session({
+      executionMode,
+      orchestrationOutcome: 'done',
+      orchestrationStop: { kind: 'closed', message: 'Closed by you' },
+    }),
+  ];
+  state['sessions'] = closed;
+  return closed;
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -83,7 +99,12 @@ describe('continueWorkflowRun', () => {
 
     await continueWorkflowRun(set, get)(SESSION_ID, RUN_ID);
 
-    expect(updateOutcomeSpy).toHaveBeenCalledWith({}, RUN_ID, null);
+    expect(clearStopSpy).toHaveBeenCalledWith({
+      db: {},
+      workflowRunId: RUN_ID,
+      shouldClearOutcome: true,
+      shouldReopenClosed: false,
+    });
     const run = (state['sessions'] as ReadonlyArray<Session>)[0]!.workflowRuns[0]!;
     expect(run.orchestrationOutcome).toBeUndefined();
     expect(run.orchestrationStop).toBeUndefined();
@@ -97,6 +118,41 @@ describe('continueWorkflowRun', () => {
     await continueWorkflowRun(set, get)(SESSION_ID, RUN_ID);
 
     expect(state['maybeAutoAdvanceWorkflow']).toHaveBeenCalledWith(SESSION_ID);
+    expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['refuses the clear', false],
+    ['clears before the close write', true],
+  ])('keeps the run closed when Close lands while storage %s', async (_label, isCleared) => {
+    const state = baseState({ executionMode: 'static' });
+    const closed: Array<ReadonlyArray<Session>> = [];
+    clearStopSpy.mockImplementationOnce(async () => {
+      closed.push(closeRunIn({ state, executionMode: 'static' }));
+      return isCleared;
+    });
+    const { set, get } = harness(state);
+
+    await continueWorkflowRun(set, get)(SESSION_ID, RUN_ID);
+
+    expect(closed).toHaveLength(1);
+    expect(state['sessions']).toEqual(closed[0]);
+    expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
+    expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
+  });
+
+  it('does not ask the orchestrator when Close lands while a dynamic run reopens', async () => {
+    const state = baseState();
+    const closed: Array<ReadonlyArray<Session>> = [];
+    clearStopSpy.mockImplementationOnce(async () => {
+      closed.push(closeRunIn({ state, executionMode: 'dynamic' }));
+      return true;
+    });
+    const { set, get } = harness(state);
+
+    await continueWorkflowRun(set, get)(SESSION_ID, RUN_ID);
+
+    expect(state['sessions']).toEqual(closed[0]);
     expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
   });
 });

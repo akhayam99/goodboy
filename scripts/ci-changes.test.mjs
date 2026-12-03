@@ -165,7 +165,7 @@ describe('lintScopeOf', () => {
   it('lints the whole tree off a pull request and when shared config changed', () => {
     assert.equal(lintScopeOf({ eventName: 'push', paths: [] }), 'all');
     assert.equal(
-      lintScopeOf({ eventName: 'pull_request', paths: ['eslint-suppressions-strict.json'] }),
+      lintScopeOf({ eventName: 'pull_request', paths: ['eslint-suppressions.json'] }),
       'all',
     );
     assert.equal(lintScopeOf({ eventName: 'pull_request', paths: null }), 'all');
@@ -334,7 +334,7 @@ describe('quickPlanOf', () => {
   });
 
   it('leaves a suppressions file to the lint step', () => {
-    assert.equal(quickPlanFor({ paths: ['eslint-suppressions-strict.json'] }).scope, 'none');
+    assert.equal(quickPlanFor({ paths: ['eslint-suppressions.json'] }).scope, 'none');
     const plan = quickPlanFor({
       paths: ['eslint-suppressions.json', 'apps/desktop/src/features/palette/rank.ts'],
     });

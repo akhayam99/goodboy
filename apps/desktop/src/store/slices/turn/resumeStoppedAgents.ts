@@ -1,4 +1,5 @@
 import type { AgentId, SessionId, WorkflowRunId } from '@goodboy/types';
+import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
 import { autoRetryRouteOf } from './autoRetryRouteOf';
 import { isStoppedByRestart } from './isStoppedByRestart';
 import type { GetFn } from './types';
@@ -19,6 +20,11 @@ export const resumeStoppedAgents = (get: GetFn) => {
         isStoppedByRestart({ agent, runs, views }) &&
         !inFlight.has(agent.id) &&
         autoRetryRouteOf({ views, runs, agentId: agent.id }) === null &&
+        !isRunReadOnlyIn({
+          sessions: get().sessions,
+          sessionId,
+          workflowRunId: agent.workflowRunId,
+        }) &&
         (workflowRunId === undefined || agent.workflowRunId === workflowRunId),
     );
     for (const agent of stopped) {

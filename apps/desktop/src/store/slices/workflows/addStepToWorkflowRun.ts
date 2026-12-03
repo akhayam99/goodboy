@@ -26,8 +26,11 @@ import { selectRunStepMountId } from './runMount/selectRunStepMountId';
 import { preSpawnWorkflowAgents } from './preSpawnWorkflowAgents';
 import { selectRoutingScope } from '../agents/selectRoutingScope';
 import { clearOrchestrationOutcome } from './clearOrchestrationOutcome';
-import { isWorkflowRunClosedByUser } from '../../../features/workflows/isWorkflowRunClosedByUser';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
+import { isRunRetired } from '../../../features/workflows/isRunRetired';
 import { patchWorkflowRun } from './patchWorkflowRun';
+import { findWorkflowRun } from './findWorkflowRun';
+import { skipAgentOfClosedRun } from './runState/skipAgentOfClosedRun';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
 import { stepCandidateInputs } from '../workflowRouting/stepCandidateInputs';
@@ -50,6 +53,8 @@ export type AddStepToWorkflowRunParams = {
 export type AddStepToWorkflowRunResult =
   | { readonly kind: 'added'; readonly agentId: AgentId; readonly stepId: StepId }
   | { readonly kind: 'refused'; readonly reason: string };
+
+const CLOSED_MEANWHILE = 'this run was closed while the step was added';
 
 const upsertArgsFromStep = (step: Step): WorkflowStepUpsertArgs => ({
   id: step.id,
@@ -116,6 +121,9 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     if (run.discardedAt != null) {
       return { kind: 'refused', reason: 'this run was discarded' };
     }
+    if (isRunRetired({ run })) {
+      return { kind: 'refused', reason: 'this run is read only' };
+    }
     const workflow =
       (get().phaseTemplates[session.workspaceId] ?? []).find(
         (candidate) => candidate.id === run.workflowId,
@@ -126,6 +134,14 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     if (get().orchestratingWorkflowRuns?.[run.id] === true) {
       return { kind: 'refused', reason: 'the orchestrator is choosing the next step' };
     }
+    const isReopen = isRunReadOnly({ run });
+    const wasClosedMeanwhile = (): boolean => {
+      const current = findWorkflowRun({ get, sessionId, workflowRunId });
+      if (current == null || current.discardedAt != null || isRunRetired({ run: current })) {
+        return true;
+      }
+      return !isReopen && isRunReadOnly({ run: current });
+    };
 
     const isClone = workflow.isPreset === true;
     const clone = isClone ? clonePlanFor({ workflow }) : null;
@@ -256,6 +272,9 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
       runProviders: run.providerPool,
       rules: run.rulesSnapshot,
     });
+    if (wasClosedMeanwhile()) {
+      return rollback(CLOSED_MEANWHILE);
+    }
     const spawned = await preSpawnWorkflowAgents({
       scope: selectRoutingScope({ state: get(), sessionId }),
       candidates,
@@ -307,11 +326,25 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
       agentEffortOverride: { ...state.agentEffortOverride, ...spawned.effortOverrides },
     }));
 
-    if (run.executionMode === 'dynamic' || isWorkflowRunClosedByUser({ run })) {
-      await clearOrchestrationOutcome({ set, sessionId, workflowRunId });
+    if (wasClosedMeanwhile()) {
+      await skipAgentOfClosedRun({ set, sessionId, agentId: agent.id });
+      return { kind: 'refused', reason: CLOSED_MEANWHILE };
     }
 
-    if (run.autoRun) {
+    if (run.executionMode === 'dynamic' || isReopen) {
+      const isCleared = await clearOrchestrationOutcome({
+        set,
+        sessionId,
+        workflowRunId,
+        shouldReopenClosed: isReopen,
+      });
+      if (!isCleared) {
+        await skipAgentOfClosedRun({ set, sessionId, agentId: agent.id });
+        return { kind: 'refused', reason: CLOSED_MEANWHILE };
+      }
+    }
+
+    if (run.autoRun && !wasClosedMeanwhile()) {
       void get().maybeAutoAdvanceWorkflow(sessionId);
     }
 

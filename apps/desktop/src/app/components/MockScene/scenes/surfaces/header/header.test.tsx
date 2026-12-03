@@ -19,7 +19,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { CHROME_TITLE } from './chromeSeed';
 import { U31_HEADER_SCENES } from './header';
 

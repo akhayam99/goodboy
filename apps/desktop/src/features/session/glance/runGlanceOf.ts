@@ -41,7 +41,7 @@ const PRIMARY_GLANCE: Readonly<Record<Exclude<RunPrimaryKind, 'continue' | 'retr
   'open-step': glanceOf({ state: 'waiting', sentence: 'Open the step to go on' }),
   'start-step': glanceOf({ state: 'ready', sentence: 'Next step is ready' }),
   'start-run': glanceOf({ state: 'ready', sentence: 'Ready to start' }),
-  hint: glanceOf({ state: 'waiting', sentence: 'The run needs a hint' }),
+  'needs-you': glanceOf({ state: 'waiting', sentence: 'The run needs you' }),
   'raise-cap': glanceOf({ state: 'paused', sentence: 'At the limit' }),
   restore: glanceOf({ state: 'stopped', sentence: 'This run was discarded' }),
 };

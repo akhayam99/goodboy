@@ -16,7 +16,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U27_START_PAGE_SCENES } from './start-page';
 
 const WAIT = { timeout: 15_000 };

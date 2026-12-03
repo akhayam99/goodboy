@@ -17,7 +17,7 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U23P24_HOST_UNREACHABLE_SCENES } from './host-unreachable';
 
 const SCENE = 'u23p24-host-unreachable';

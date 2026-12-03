@@ -17,16 +17,16 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U34_LONG_TRANSCRIPT_SCENES } from './long-transcript';
 import {
   LONG_TRANSCRIPT_AGENT_ID,
-  LONG_TRANSCRIPT_PERF_ROWS,
   LONG_TRANSCRIPT_ROWS,
   longTranscriptRows,
 } from './longTranscriptSeed';
 
 const SCENE = 'u34-t52-long-transcript';
+const LONG_TRANSCRIPT_PERF_ROWS = 3000;
 
 let useAppStore: StoryStore;
 

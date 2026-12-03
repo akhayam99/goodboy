@@ -16,7 +16,7 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U47_SCRIPTS_BRANCH_SCENES } from './scripts-branch';
 
 beforeAll(async () => {

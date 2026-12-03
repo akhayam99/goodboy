@@ -1,4 +1,6 @@
 import type { AgentId, SessionId, TurnProviderOverride } from '@goodboy/types';
+import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
+import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorCopy';
 import { composeStepBoundary } from '../turn/kickoff';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { clearWorkflowTurns } from '../turn/workflowTurnBreaker';
@@ -45,6 +47,11 @@ export const answerBlockedStep = ({ get }: FactoryParams) => {
     const isTurnLive = turn?.kind === 'running' || turn?.kind === 'starting';
     if (agent === undefined || agent.status !== 'blocked' || isTurnLive) {
       throw new Error(NOT_BLOCKED);
+    }
+    if (
+      isRunReadOnlyIn({ sessions: get().sessions, sessionId, workflowRunId: agent.workflowRunId })
+    ) {
+      throw new Error(READ_ONLY_RUN_MESSAGE);
     }
     clearWorkflowTurns({ agentId });
     let isStarted = false;

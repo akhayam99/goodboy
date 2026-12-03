@@ -1,7 +1,7 @@
 import { findReusableAgent, isAgentStatusHalted } from '@goodboy/core/workflows';
 import type { Agent, AgentId, OpenQuestion, Step, Workflow, WorkflowRun } from '@goodboy/types';
 import type { WorkflowAdvanceState } from './advanceGate';
-import { isWorkflowRunClosedByUser } from './isWorkflowRunClosedByUser';
+import { isRunReadOnly } from './isRunReadOnly';
 import { attachedQuestionsFor } from '../session/timeline/attachedQuestions';
 import { isQuestionDelegate } from '../context/questionDelegate';
 import { RUNAWAY_SENTENCE } from './runawaySentence';
@@ -200,7 +200,7 @@ export const resolveNextAction = ({
   questions,
   subjectAgentId,
 }: Params): NextAction => {
-  if (run.discardedAt != null || isWorkflowRunClosedByUser({ run })) {
+  if (run.discardedAt != null || isRunReadOnly({ run })) {
     return NONE;
   }
   if (subjectAgentId != null) {

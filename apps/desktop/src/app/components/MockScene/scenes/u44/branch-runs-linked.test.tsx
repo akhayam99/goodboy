@@ -20,7 +20,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { AUTO_SESSION } from '../u24/autoSceneSeed';
 import { U44_BRANCH_RUNS_LINKED_SCENES } from './branch-runs-linked';
 

@@ -10,7 +10,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_SESSION_CLOSE_SCENES } from './session-close';
 
 const WAIT = { timeout: 15_000 };
