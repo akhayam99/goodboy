@@ -20,7 +20,8 @@ import {
 export const dbModuleMock = (stubs: Readonly<Record<string, unknown>> = {}) =>
   createDbMock({ ...storyDbStubs(), ...stubs });
 
-export const retireRunsModuleMock = () => ({
+export const retireRunsModuleMock = async () => ({
+  ...(await vi.importActual<Record<string, unknown>>('@goodboy/db/retire-open-workflow-runs')),
   retireOpenWorkflowRuns: storySpies.retireOpenWorkflowRuns,
 });
 

@@ -29,6 +29,7 @@ const spies = vi.hoisted(() => ({
   updateStop: vi.fn(async () => undefined),
   updateTriggerMode: vi.fn(async () => undefined),
   updateAutoRun: vi.fn(async () => undefined),
+  clearStop: vi.fn(async () => true),
 }));
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -52,6 +53,7 @@ vi.mock('@goodboy/db', async () =>
     updateWorkflowRunOrchestrationStop: spies.updateStop,
     updateSessionWorkflowTriggerMode: spies.updateTriggerMode,
     updateSessionWorkflowAutoRun: spies.updateAutoRun,
+    clearWorkflowRunStop: spies.clearStop,
   }),
 );
 
@@ -129,6 +131,7 @@ const expectNothingRestarted = (): void => {
   expect(spies.updateStop).not.toHaveBeenCalled();
   expect(spies.updateTriggerMode).not.toHaveBeenCalled();
   expect(spies.updateAutoRun).not.toHaveBeenCalled();
+  expect(spies.clearStop).not.toHaveBeenCalled();
   expect(storySpies.invokeAgentUpdateStatus).not.toHaveBeenCalled();
   for (const action of Object.values(actions)) {
     expect(action).not.toHaveBeenCalled();

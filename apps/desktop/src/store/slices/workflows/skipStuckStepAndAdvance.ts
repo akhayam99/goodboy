@@ -11,6 +11,7 @@ import { invokeAgentList, invokeAgentUpdateStatus } from '../../../features/work
 import { isRunPaused } from '../../../features/workflows/isRunPaused';
 import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { findWorkflowRun } from './findWorkflowRun';
+import { isRunStillOpen } from './runState/isRunStillOpen';
 import { notifyWorkflowGateBlock } from './notifyWorkflowGateBlock';
 import { WorkflowGateError } from './workflowActivationGate';
 import type { GetFn, SetFn } from './types';
@@ -124,6 +125,7 @@ const runSkipAndAdvance = async (params: SkipParams): Promise<void> => {
   const current = findWorkflowRun({ get, sessionId, workflowRunId });
   if (
     current == null ||
+    !isRunStillOpen({ get, sessionId, workflowRunId }) ||
     (current.autoRun !== true && options.shouldGoOn !== true) ||
     isRunPaused({ run: current }) ||
     isRunHeldForPlan({ run: current })

@@ -451,8 +451,7 @@ export const orchestrateNextStep = (set: SetFn, get: GetFn) => {
         session == null ||
         run == null ||
         run.executionMode !== 'dynamic' ||
-        run.discardedAt != null ||
-        run.orchestrationOutcome != null ||
+        isRunClosedOut({ get, sessionId, workflowRunId }) ||
         run.orchestrationStop?.kind === 'operator'
       ) {
         return;

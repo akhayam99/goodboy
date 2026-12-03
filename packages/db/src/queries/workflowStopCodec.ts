@@ -3,6 +3,8 @@ import { RETIRED_RUN_MESSAGE, RETIRED_RUN_STOP_KIND } from './retire-open-workfl
 
 const OPERATOR_STOP_OF_AUTO_RUN = 'operator:auto-run';
 
+export const READ_ONLY_STOP_KINDS_SQL = `('closed', '${RETIRED_RUN_STOP_KIND}')`;
+
 type StoredStopParams = {
   readonly stop: WorkflowOrchestrationStop;
 };
