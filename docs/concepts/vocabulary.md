@@ -17,11 +17,16 @@ word.
 - `names.test.ts` fails when a former name is also a current name or sits under
   two names: an alias leads to one place.
 - The names are frozen. `names-scanner.test.ts` holds one hash of `NAMES`, one of
-  the former names and one of `RETIRED_NAMES` in `names-freeze.lock.json`, and
-  fails when any of them moves. The three change only in a rename PR the owner
-  approved: run the scanner with `GOODBOY_UPDATE_BASELINE=1` there and commit
-  the lock. The same scanner holds the former names guard, the Send to Lead and
-  open and close word lists, and the dismiss label checks.
+  the former names (orphan keys included) and one of `RETIRED_NAMES` in
+  `names-freeze.lock.json`, and fails when any of them moves. They change only
+  in a rename PR the owner approved: run the scanner with
+  `GOODBOY_UPDATE_NAMES_LOCK=1` there and commit the lock. The generic
+  `GOODBOY_UPDATE_BASELINE` flag never rewrites it, and `check:names-lock` fails a
+  diff that moves a hash without a change to `names.ts` or the retired names.
+- The scanner is step one of folding the copy guards into one scanner over `NAMES`. It holds three
+  guards: the former names guard, the Send to Lead and open and close word lists,
+  and the dismiss label checks. About twenty other copy and naming guards, such
+  as `copy-budget.test.ts` and `jargon-copy.test.ts`, still stand alone.
 - A word that goes away goes into `RETIRED_NAMES` with the word to use instead,
   and `copy-budget.test.ts` fails on it. The shared list is
   `__tests__/regressions/retiredNames.ts`; a rename PR adds its own file

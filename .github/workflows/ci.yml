@@ -118,6 +118,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm run check:baselines
 
+      - name: names lock moves with the names
+        if: ${{ !cancelled() }}
+        run: pnpm run check:names-lock
+
       - name: script tests
         if: ${{ !cancelled() }}
         run: pnpm run test:scripts

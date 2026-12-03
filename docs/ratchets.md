@@ -96,7 +96,22 @@ A new file at a recycled path therefore never inherits an old allowance. A key
 is read as a path when it ends in a source or config extension, relative to the
 repo root or to `apps/desktop/src`, and `@/` stands for `apps/desktop/src`.
 
-CI runs both in the `checks` job.
+CI runs both in the `checks` job. The names lock has its own check, below.
+
+## The names lock
+
+`names-freeze.lock.json` holds three hashes: `NAMES`, the former names (orphan
+keys included) and `RETIRED_NAMES`. It is a lock, not a count, so `check:baselines`
+does not read it. `names-scanner.test.ts` fails when a hash differs from the
+source. Only a rename PR the owner approved changes them. In that PR, run the
+scanner with `GOODBOY_UPDATE_NAMES_LOCK=1` and commit the lock. The generic
+`GOODBOY_UPDATE_BASELINE` flag never writes it.
+
+`pnpm run check:names-lock` compares the lock with the base (`--base <ref>`,
+`origin/main` by default). It prints `names lock ok`, or fails on a hash that
+moved while `names.ts` (for `names` and `former`) or `retiredNames.ts` and the
+files under `retired/` (for `retired`) did not change in the same diff. A hand
+edit of the lock fails. CI runs it in the `checks` job and the gate runs it.
 
 ## Forbidden patterns
 

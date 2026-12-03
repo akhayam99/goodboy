@@ -201,6 +201,16 @@ describe('scripts/gate.sh against the CI jobs', () => {
     assert.match(gateText, /pnpm run check:baselines --base "\$BASE_REF"/);
   });
 
+  it('runs the names lock check against the base in both gates', () => {
+    const quick = gateText.slice(
+      gateText.indexOf('if [ "$mode" = quick ]; then'),
+      gateText.indexOf('\nfi\n', gateText.indexOf('if [ "$mode" = quick ]; then')),
+    );
+    assert.match(quick, /has_script check:names-lock && step names-lock check_names_lock/);
+    assert.match(gateText, /\nstep names-lock check_names_lock\n/);
+    assert.match(gateText, /pnpm run check:names-lock --base "\$BASE_REF"/);
+  });
+
   it('runs the full unit suites when the quick plan is full', () => {
     assert.match(gateText, /\[ "\$scope" = full \]; then\n\s+check_full_tests \|\| status=1/);
   });

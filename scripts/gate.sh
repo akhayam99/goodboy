@@ -160,6 +160,10 @@ finish() {
   exit 0
 }
 
+check_names_lock() {
+  pnpm run check:names-lock --base "$BASE_REF"
+}
+
 check_baselines() {
   pnpm run check:baselines --base "$BASE_REF"
 }
@@ -168,6 +172,7 @@ if [ "$mode" = quick ]; then
   step commits check_commits
   has_script check:rules && step rules pnpm run check:rules --diff "$BASE_REF"
   has_script check:baselines && step baselines check_baselines
+  has_script check:names-lock && step names-lock check_names_lock
   step prettier check_formatting
   step typecheck pnpm turbo run typecheck --filter="...[$MERGE_BASE]"
   step lint-ts check_lint_ts
@@ -191,6 +196,7 @@ step website-drift check_website_drift
 step tauri-commands pnpm run check:tauri-commands
 step doc-refs pnpm run check:doc-refs
 step test-scripts pnpm run test:scripts
+step names-lock check_names_lock
 step knip pnpm knip --include files,duplicates,unlisted,dependencies,devDependencies
 step knip-production pnpm run knip:production
 step test-shards node scripts/check-test-shards.mjs
