@@ -23,7 +23,7 @@ import { PURGED_QUESTION_TEXTS_INDEX, agentPurgeStatements } from './agent';
 import { cleanWorkflowRunTitle } from './workflow-run-title';
 import { serializeOrchestratorHintLog, toOrchestratorHintLog } from './orchestrator-hint-log';
 import { serializeProviderPool, toProviderPool } from './provider-pool-column';
-import { stopKindColumnOf, storedStopOf } from './workflowStopCodec';
+import { READ_ONLY_STOP_KINDS_SQL, stopKindColumnOf, storedStopOf } from './workflowStopCodec';
 
 export type SessionWorkflowRow = {
   workflow_run_id: string;
@@ -604,7 +604,7 @@ export const replaceWorkflowRunRulesIfUnchanged = async ({
   shouldClearStop = false,
 }: ReplaceRulesParams): Promise<boolean> => {
   const stopColumns = shouldClearStop
-    ? ", orchestration_error = NULL, orchestration_stop_kind = 'failure'"
+    ? `, orchestration_error = CASE WHEN orchestration_stop_kind IN ${READ_ONLY_STOP_KINDS_SQL} THEN orchestration_error ELSE NULL END, orchestration_stop_kind = CASE WHEN orchestration_stop_kind IN ${READ_ONLY_STOP_KINDS_SQL} THEN orchestration_stop_kind ELSE 'failure' END`
     : '';
   const { rowsAffected } = await db.execute(
     `UPDATE session_workflows SET rules_snapshot = ?${stopColumns} WHERE workflow_run_id = ? AND rules_snapshot IS ?`,

@@ -5,23 +5,22 @@ import type {
   Session,
   SessionId,
   WorkflowId,
+  WorkflowRun,
   WorkflowRunId,
   WorkspaceId,
 } from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 
-const { updateAutoRunSpy, updateStopSpy, updateOutcomeSpy } = vi.hoisted(() => ({
+const { updateAutoRunSpy, clearStopSpy } = vi.hoisted(() => ({
   updateAutoRunSpy: vi.fn(async () => undefined),
-  updateStopSpy: vi.fn(async () => undefined),
-  updateOutcomeSpy: vi.fn(async () => undefined),
+  clearStopSpy: vi.fn(async (_params: unknown) => true),
 }));
 
 vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     updateSessionWorkflowAutoRun: updateAutoRunSpy,
-    updateWorkflowRunOrchestrationStop: updateStopSpy,
-    updateWorkflowRunOrchestrationOutcome: updateOutcomeSpy,
+    clearWorkflowRunStop: clearStopSpy,
   }),
 );
 
@@ -80,6 +79,29 @@ const harness = (state: State) => {
 
 const runOf = (state: State) => (state['sessions'] as ReadonlyArray<Session>)[0]!.workflowRuns[0]!;
 
+type CloseParams = {
+  readonly state: State;
+};
+
+const closeRunIn = ({ state }: CloseParams): void => {
+  const current = session({ autoRun: false, stopKind: 'operator' });
+  state['sessions'] = [
+    {
+      ...current,
+      workflowRuns: current.workflowRuns.map<WorkflowRun>((run) => ({
+        ...run,
+        orchestrationOutcome: 'done',
+        orchestrationStop: { kind: 'closed', message: 'Closed by you' },
+      })),
+    },
+  ];
+};
+
+const operatorStoppedState = (): State => ({
+  sessions: [session({ autoRun: false, stopKind: 'operator' })],
+  orchestrateNextStep: vi.fn(async () => undefined),
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -110,5 +132,38 @@ describe('retryWorkflowOrchestration', () => {
 
     expect(runOf(state).autoRun).toBe(false);
     expect(updateAutoRunSpy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['refuses the clear', false],
+    ['clears before the close write', true],
+  ])('keeps the run closed when Close lands while storage %s', async (_label, isCleared) => {
+    const state = operatorStoppedState();
+    clearStopSpy.mockImplementationOnce(async () => {
+      closeRunIn({ state });
+      return isCleared;
+    });
+    const { set, get } = harness(state);
+
+    await retryWorkflowOrchestration(set, get)(SESSION_ID, RUN_ID);
+
+    expect(runOf(state).orchestrationStop?.kind).toBe('closed');
+    expect(runOf(state).autoRun).toBe(false);
+    expect(updateAutoRunSpy).not.toHaveBeenCalled();
+    expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
+  });
+
+  it('does not ask the orchestrator when Close lands while hands-free comes back', async () => {
+    const state = operatorStoppedState();
+    updateAutoRunSpy.mockImplementationOnce(async () => {
+      closeRunIn({ state });
+      return undefined;
+    });
+    const { set, get } = harness(state);
+
+    await retryWorkflowOrchestration(set, get)(SESSION_ID, RUN_ID);
+
+    expect(runOf(state).orchestrationStop?.kind).toBe('closed');
+    expect(state['orchestrateNextStep']).not.toHaveBeenCalled();
   });
 });

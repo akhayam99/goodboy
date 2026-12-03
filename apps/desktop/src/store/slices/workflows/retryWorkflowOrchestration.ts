@@ -1,26 +1,27 @@
 import type { IsoDateTime, SessionId, WorkflowRunId } from '@goodboy/types';
 import { updateSessionWorkflowAutoRun } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { clearOrchestrationOutcome } from './clearOrchestrationOutcome';
+import { findWorkflowRun } from './findWorkflowRun';
+import { isRunStillOpen } from './runState/isRunStillOpen';
 import { patchWorkflowRun } from './patchWorkflowRun';
 import type { GetFn, SetFn } from './types';
-import { sessionById } from '../sessions/sessionIndex';
 
 export const retryWorkflowOrchestration = (set: SetFn, get: GetFn) => {
   return async (sessionId: SessionId, workflowRunId: WorkflowRunId): Promise<void> => {
-    const session = sessionById(get().sessions, sessionId);
-    const run = session?.workflowRuns.find((candidate) => candidate.id === workflowRunId);
+    const run = findWorkflowRun({ get, sessionId, workflowRunId });
     if (
-      session == null ||
       run == null ||
       run.executionMode !== 'dynamic' ||
-      isRunReadOnly({ run })
+      !isRunStillOpen({ get, sessionId, workflowRunId })
     ) {
       return;
     }
     const restoresAutoRun = run.orchestrationStop?.kind === 'operator' && !run.autoRun;
-    await clearOrchestrationOutcome({ set, sessionId, workflowRunId });
+    const isCleared = await clearOrchestrationOutcome({ set, sessionId, workflowRunId });
+    if (!isCleared || !isRunStillOpen({ get, sessionId, workflowRunId })) {
+      return;
+    }
     if (restoresAutoRun) {
       const now = new Date().toISOString() as IsoDateTime;
       await updateSessionWorkflowAutoRun(tauriDatabase, sessionId, workflowRunId, true, now);
@@ -30,6 +31,9 @@ export const retryWorkflowOrchestration = (set: SetFn, get: GetFn) => {
         workflowRunId,
         patch: (current) => ({ ...current, autoRun: true }),
       });
+      if (!isRunStillOpen({ get, sessionId, workflowRunId })) {
+        return;
+      }
     }
     await get().orchestrateNextStep(sessionId, workflowRunId);
   };

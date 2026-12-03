@@ -34,6 +34,7 @@ import {
   buildStoryWorkspace,
   importStore,
   injectDbFault,
+  injectDbHook,
   openStorySqlite,
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
@@ -205,5 +206,27 @@ describe('resolvePresetChange', () => {
 
     expect(orchestrateNextStep).not.toHaveBeenCalled();
     expect((await storedRun())?.orchestrationStop?.kind).toBe('preset-change');
+  });
+
+  it.each([
+    ['the hint', /SET orchestrator_hint_log/],
+    ['the answer', /SET rules_snapshot/],
+  ])('keeps the run closed when Close lands while %s is saved', async (_label, match) => {
+    const closed: Array<string> = [];
+    injectDbHook({
+      match,
+      before: async () => {
+        closed.push(await useAppStore.getState().closeWorkflowRun(SESSION.id, RUN_ID));
+      },
+    });
+
+    expect(await answer()).toBe(false);
+
+    expect(closed).toEqual(['closed']);
+    const stored = await storedRun();
+    expect(stored?.orchestrationStop?.kind).toBe('closed');
+    expect(stored?.orchestrationOutcome).toBe('done');
+    expect(runNow()?.orchestrationStop?.kind).toBe('closed');
+    expect(orchestrateNextStep).not.toHaveBeenCalled();
   });
 });

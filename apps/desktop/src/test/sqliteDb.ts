@@ -14,11 +14,21 @@ type ArmedFault = {
 
 const BROKEN_STATEMENT = 'INSERT INTO story_fault_no_such_table (id) VALUES (1)';
 
-const state: { db: Database | null; faults: ArmedFault[] } = { db: null, faults: [] };
+export type DbHook = {
+  readonly match: RegExp;
+  readonly before: () => Promise<unknown>;
+};
+
+const state: { db: Database | null; faults: ArmedFault[]; hooks: DbHook[] } = {
+  db: null,
+  faults: [],
+  hooks: [],
+};
 
 export const openStorySqlite = async (): Promise<Database> => {
   const { makeMigratedTestDatabase } = await import('@goodboy/db/test-helpers');
   state.faults = [];
+  state.hooks = [];
   state.db = await makeMigratedTestDatabase();
   return state.db;
 };
@@ -39,6 +49,24 @@ export const injectDbFault = ({
 };
 
 export const armedDbFaults = (): number => state.faults.length;
+
+export const injectDbHook = ({ match, before }: DbHook): void => {
+  state.hooks.push({ match, before });
+};
+
+type HookParams = {
+  readonly sql: string;
+};
+
+const runHookBefore = async ({ sql }: HookParams): Promise<void> => {
+  const index = state.hooks.findIndex((hook) => hook.match.test(sql));
+  const hook = state.hooks[index];
+  if (hook === undefined) {
+    return;
+  }
+  state.hooks.splice(index, 1);
+  await hook.before();
+};
 
 const takeFault = (sql: string): ArmedFault | undefined => {
   const index = state.faults.findIndex((fault) => fault.match.test(sql));
@@ -80,6 +108,7 @@ export const faultingSqliteDatabase: Database = {
     await storySqlite().exec(sql);
   },
   async execute(sql, params) {
+    await runHookBefore({ sql });
     failOn(sql);
     return storySqlite().execute(sql, params);
   },

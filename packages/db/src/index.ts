@@ -166,6 +166,7 @@ export {
   replaceWorkflowRunRulesIfUnchanged,
   updateUserWorkflowRunTitle,
 } from './queries/session-workflow';
+export { clearWorkflowRunStop } from './queries/clear-workflow-run-stop';
 export { updateGeneratedWorkflowRunTitle } from './queries/generated-workflow-run-title';
 export { cleanWorkflowRunTitle } from './queries/workflow-run-title';
 export { heuristicAgentTitle } from './queries/heuristic-agent-title';
@@ -458,7 +459,6 @@ export {
   type ImpactSession,
   type ReviewOutcomes,
   type ResolutionOutcome,
-  type HotFile,
   type ExternalTaskOutcomes,
   type AgentDurations,
   type DurationByKind,

@@ -611,7 +611,6 @@
     "apps/desktop/src/features/resolve/components/ReviewFlow/useReviewEntries/index.ts": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/useReviewPush/index.ts": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/WorkingRun.tsx": 1,
-    "apps/desktop/src/features/resolve/conversationAgentResult.ts": 1,
     "apps/desktop/src/features/resolve/editPostedReplySetting.ts": 2,
     "apps/desktop/src/features/resolve/failedRunCopy.ts": 2,
     "apps/desktop/src/features/resolve/failureSentence.ts": 3,
