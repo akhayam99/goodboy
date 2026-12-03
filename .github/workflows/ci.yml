@@ -116,11 +116,21 @@ jobs:
 
       - name: baselines only fall
         if: ${{ !cancelled() }}
-        run: pnpm run check:baselines
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          base="${BASE:-main}"
+          git fetch --no-tags --depth=1 origin "+$base:refs/remotes/origin/$base"
+          pnpm run check:baselines --base "origin/$base"
 
       - name: names lock moves with the names
         if: ${{ !cancelled() }}
-        run: pnpm run check:names-lock
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          base="${BASE:-main}"
+          git fetch --no-tags --depth=1 origin "+$base:refs/remotes/origin/$base"
+          pnpm run check:names-lock --base "origin/$base"
 
       - name: script tests
         if: ${{ !cancelled() }}

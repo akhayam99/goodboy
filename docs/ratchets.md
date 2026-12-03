@@ -59,7 +59,7 @@ zero when none did. The owner lists a ledger or a section with rule
   runs the same table over the whole tree.
 - `pnpm run check:baselines` compares every `*.baseline.json`, `eslint-suppressions.json` and every
   `ALLOWED` map in `apps/desktop/src/__tests__` with `origin/main` (or
-  `--base <ref>`). It prints `baselines ok`, or fails on any entry that grew,
+  `--base <ref>`; CI passes the base of the pull request). It prints `baselines ok`, or fails on any entry that grew,
   any new key above zero that `baseline-exceptions.json` does not list and any
   key that names a file that does not exist.
 
@@ -109,7 +109,10 @@ scanner with `GOODBOY_UPDATE_NAMES_LOCK=1` and commit the lock. The generic
 
 `pnpm run check:names-lock` compares the lock with the base (`--base <ref>`,
 `origin/main` by default) and the working tree, staged and untracked files
-included. It prints `names lock ok`, or fails when a hash moved and either of
+included. CI passes the base of the pull request, so a pull request into a
+release branch is compared with that branch. On a release branch, run
+`GATE_BASE=origin/ak/release-next pnpm gate`, which hands the same base to
+`check:names-lock` and `check:baselines`. It prints `names lock ok`, or fails when a hash moved and either of
 two things is missing. The first is a change in the same diff to `names.ts` (for
 `names` and `former`), to `retiredNames.ts` or a file under `retired/` (for
 `retired`), or to the hash recipe (`measuredNamesLock.ts`, `formerBlockOf.ts`).
