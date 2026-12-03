@@ -91,19 +91,18 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(hasFilesRail()).toBe(true);
   });
 
-  it('opens the page under Board and Overview as its first crumbs and goes back to Overview from the crumb', async () => {
+  it('opens the page under Overview as its first crumb and goes back to Overview from the crumb', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
 
     const crumbs = crumbNames();
-    expect(crumbs[0]).toBe('Board');
-    expect(crumbs[1]).toBe('Overview');
-    expect(crumbs).toHaveLength(3);
+    expect(crumbs[0]).toBe('Overview');
+    expect(crumbs).toHaveLength(2);
     expect(screen.queryByRole('tablist', { name: 'Session pages' })).toBeNull();
 
     await click(
       within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-        name: 'Overview',
+        name: 'Back to Overview',
       }),
     );
 
@@ -126,22 +125,23 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(viewOf().lens).toBeNull();
   });
 
-  it('names the first crumb as the way back to Board and goes to the Overview from the second', async () => {
+  it('names the first crumb as the way back to Overview and lands on the tabs from it', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
     expect(viewOf().lens).toBe('branch');
-    screen.getByRole('button', { name: 'Back to Board' });
+    expect(screen.queryByRole('button', { name: 'Back to Board' })).toBeNull();
 
-    await click(
-      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-        name: 'Overview',
-      }),
+    const back = within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole(
+      'button',
+      { name: 'Back to Overview' },
     );
+    expect(back.hasAttribute('data-session-back')).toBe(true);
+    expect(back.getAttribute('data-crumb')).toBe('0');
+    expect(back.querySelector('svg')).not.toBeNull();
+    await click(back);
 
     expect(viewOf().lens).toBeNull();
     await waitFor(() => screen.getByRole('tablist', { name: 'Session pages' }), WAIT);
-    await clickBackArrow();
-    expect(viewOf()).toBeDefined();
   });
 
   it('crosses the session tabs one by one and keeps exactly one tab selected', async () => {

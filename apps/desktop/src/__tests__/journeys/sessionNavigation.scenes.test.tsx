@@ -17,7 +17,7 @@ describe('journey: session tabs, crumbs, the back button and Esc', () => {
   it('goes from a run up to Runs and across the tabs, the crumbs and the tab strip never shown together', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
 
-    expect(journey.crumbsOf()).toEqual(['Board', 'Overview', 'Runs', 'Duplicate credit fix']);
+    expect(journey.crumbsOf()).toEqual(['Overview', 'Runs', 'Duplicate credit fix']);
     expect(journey.tabsOf()).toEqual([]);
     expect(journey.partOf({ selector: '[data-session-head]' }).getAttribute('data-head-nav')).toBe(
       'crumbs',
@@ -81,9 +81,8 @@ describe('journey: session tabs, crumbs, the back button and Esc', () => {
   it('opens the artifact page under a crumb row with Artifacts as its parent', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-artifact-light' });
 
-    expect(journey.crumbsOf()[0]).toBe('Board');
-    expect(journey.crumbsOf()[1]).toBe('Overview');
-    expect(journey.crumbsOf()[2]).toBe('Artifacts');
+    expect(journey.crumbsOf()[0]).toBe('Overview');
+    expect(journey.crumbsOf()[1]).toBe('Artifacts');
     expect(journey.view().target?.kind).toBe('artifact');
 
     await journey.clickButton({ name: 'Artifacts' });

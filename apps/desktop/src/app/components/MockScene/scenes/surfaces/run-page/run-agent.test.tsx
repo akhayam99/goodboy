@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -94,30 +94,28 @@ const shownStops = (): ReadonlyArray<Element> =>
     .filter((button) => button.textContent?.trim() === 'Stop');
 
 describe('the agent pages of a run', () => {
-  it('folds the middle crumbs of a sub agent and keeps Board and the last two', async () => {
+  it('draws every crumb of a sub agent and opens the run from its crumb', async () => {
     await mount({ name: 'run-page-subagent' });
 
     const crumbs = crumbTexts();
-    expect(crumbs).toHaveLength(4);
-    expect(crumbs[0]).toBe('Board');
-    expect(crumbs[1]).toBe('');
-    expect(crumbs[2]).toMatch(/^Implementer · Post one credit per retry/);
-    expect(crumbs[3]).toMatch(/^Scout/);
+    expect(crumbs).toHaveLength(5);
+    expect(crumbs[0]).toBe('Overview');
+    expect(crumbs[1]).toBe('Runs');
+    expect(crumbs[2]).toBe(railRunTitle());
+    expect(crumbs[3]).toMatch(/^Implementer · Post one credit per retry/);
+    expect(crumbs[4]).toMatch(/^Scout/);
+    expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
 
-    const fold = screen.getByRole('button', { name: 'Show hidden crumbs' });
-    fireEvent.click(fold);
-    const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
-    const rows = within(menu).getAllByRole('menuitem');
-    expect(rows.map((row) => row.textContent)).toEqual(['Overview', 'Runs', railRunTitle()]);
-
-    fireEvent.click(rows[2] ?? fold);
+    const run = document.querySelector('[data-session-crumbs] [data-crumb="2"]');
+    expect(run).not.toBeNull();
+    fireEvent.click(run ?? document.body);
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.agentId : null).toBe(AUTO_ROOT_ID);
   });
 
   it('names the run with one label in the crumbs, the run page and the Agents rail', async () => {
     await mount({ name: 'run-page-agent' });
-    const runCrumb = crumbTexts()[3];
+    const runCrumb = crumbTexts()[2];
     const railTitle = railRunTitle();
     cleanup();
 
