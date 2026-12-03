@@ -11,7 +11,6 @@
       "project": [
         "src/**/*.{ts,tsx}!",
         "!src/__tests__/**!",
-        "!src/app/components/MockScene/**!",
         "!src/**/testing/**!",
         "!src/store/storyHarness.ts!",
         "src/**/*.css"
@@ -55,7 +54,17 @@
         "src/store/slices/turn/workflowTurnBreaker.ts": ["exports"],
         "src/app/hooks/useAppOverlays/overlayState.ts": ["types"],
         "src/store/slices/budget/index.ts": ["types"],
-        "src/store/slices/session-view/index.ts": ["exports"]
+        "src/store/slices/session-view/index.ts": ["exports"],
+        "src/app/components/MockScene/index.tsx": ["exports"],
+        "src/app/components/MockScene/scenes/openSessionLens.ts": ["files"],
+        "src/app/components/MockScene/scenes/bulkSeed.ts": ["exports"],
+        "src/app/components/MockScene/scenes/u23/gitlabSeed.ts": ["exports"],
+        "src/app/components/MockScene/scenes/u26/centralNextSeed.ts": ["files"],
+        "src/app/components/MockScene/scenes/u26/centralNowSeed.ts": ["files"],
+        "src/app/components/MockScene/scenes/u26/centralStorySeed.ts": ["files"],
+        "src/app/components/MockScene/scenes/u27/nextList/*.ts": ["files"],
+        "src/app/components/MockScene/scenes/u34/longTranscriptSeed.ts": ["exports"],
+        "src/app/components/MockScene/scenes/u47/bigSessionSeed.ts": ["exports"]
       }
     },
     "packages/core": {

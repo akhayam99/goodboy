@@ -16,9 +16,15 @@ word.
 
 - `names.test.ts` fails when a former name is also a current name or sits under
   two names: an alias leads to one place.
+- The names are frozen. `names-scanner.test.ts` holds one hash of `NAMES`, one of
+  the former names and one of `RETIRED_NAMES` in `names-freeze.lock.json`, and
+  fails when any of them moves. The three change only in a rename PR the owner
+  approved: run the scanner with `GOODBOY_UPDATE_BASELINE=1` there and commit
+  the lock. The same scanner holds the former names guard, the Send to Lead and
+  open and close word lists, and the dismiss label checks.
 - A word that goes away goes into `RETIRED_NAMES` with the word to use instead,
   and `copy-budget.test.ts` fails on it. The shared list is
-  `__tests__/regressions/retiredNames.ts`; a unit of a round adds its own file
+  `__tests__/regressions/retiredNames.ts`; a rename PR adds its own file
   under `__tests__/regressions/retired/`, and the guard reads every file there.
 - A pattern carries no `^…$` anchor unless the short phrase is a fair part of
   longer copy (Folders, Sign out, Resume), so a longer label with the old phrase
