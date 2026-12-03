@@ -8,8 +8,8 @@ WORKERS="${GATE_WORKERS:-2}"
 LOG_DIR=.gate-logs
 TAURI_DIR=apps/desktop/src-tauri
 FORMAT_GLOB='\.(ts|tsx|js|jsx|json|md|yml|yaml)$'
-LINT_CONFIG='^(eslint\.config\.mjs|eslint\.strict\.config\.mjs|pnpm-lock\.yaml)$'
-LINT_SUPPRESSIONS='^eslint-suppressions(-strict)?\.json$'
+LINT_CONFIG='^(eslint\.config\.mjs|pnpm-lock\.yaml)$'
+LINT_SUPPRESSIONS='^eslint-suppressions\.json$'
 
 shared_target_dir() {
   local common
@@ -102,14 +102,13 @@ check_rust_quick() {
 check_lint_ts() {
   local files unpruned=''
   if changed_files | grep -qE "$LINT_CONFIG"; then
-    pnpm run lint:ts && pnpm run lint:ts:strict
+    pnpm run lint:ts
     return $?
   fi
   changed_files | grep -qE "$LINT_SUPPRESSIONS" && unpruned=--pass-on-unpruned-suppressions
   files=$(changed_files | grep -E '^(apps/desktop/src|packages/[^/]+/src|website/src)/.*\.tsx?$')
   [ -z "$files" ] && return 0
-  echo "$files" | tr '\n' '\0' | xargs -0 node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored $unpruned || return 1
-  echo "$files" | tr '\n' '\0' | xargs -0 node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js -c eslint.strict.config.mjs --suppressions-location eslint-suppressions-strict.json --no-warn-ignored $unpruned
+  echo "$files" | tr '\n' '\0' | xargs -0 node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored $unpruned
 }
 
 run_selected() {
@@ -188,7 +187,6 @@ fi
 step typecheck pnpm turbo run typecheck
 step website-deps pnpm install --ignore-workspace --dir website --frozen-lockfile
 step lint-ts pnpm run lint:ts
-step lint-ts-strict pnpm run lint:ts:strict
 step website-drift check_website_drift
 step tauri-commands pnpm run check:tauri-commands
 step doc-refs pnpm run check:doc-refs

@@ -2,29 +2,35 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { HAND_BUILT_SURFACE } from '../helpers/handBuiltSurface';
 
 const SRC = join(__dirname, '..', '..');
 const SCANNED_ROOTS = ['features', 'app', 'shared'];
 const REGISTRY_ROOT = 'features/actions/';
 
-const HAND_BUILT_MENU = /<OverflowMenu\b|<MenuList\b|<ContextMenu\b/;
+const HAND_BUILT_MENU = /<OverflowMenu\b|<MenuList\b|<ContextMenu\b/g;
 
 const HAND_BUILT_MENU_ROLE =
   /\srole=(?:["']|\{[^}\n]*?[?:]\s*["'])(?:menu|menuitem|menuitemradio|menuitemcheckbox)["']/;
 
-const ALLOWED: Readonly<Record<string, string>> = {
-  'features/branch/components/BranchHeader/BranchOverflow.tsx':
-    'branch header menu: its entries come from the pull request and diff kinds of the registry',
-  'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx':
-    'settings page menu (Restore defaults, Copy from), page chrome',
-  'features/workflows/components/WorkflowStudio/WorkflowEditor/EditorTrail.tsx':
-    'workflow editor band actions, studio chrome',
-  'features/search/components/SearchMode/SearchHitActions.tsx':
-    'search preview: lists the registry verbs of the hit through toMenuEntries',
-  'features/storage/components/StoragePage/ArtifactRowActions.tsx':
-    'artifact files from deleted sessions: storage keep and delete',
-  'features/session/components/TaskPlacement/PutOnBranchPopover.tsx':
-    'task picker: chooses a linked task for a branch, a value picker',
+const LEDGER_PATH = join(__dirname, 'menu-shape.baseline.json');
+
+type Counts = Readonly<Record<string, number>>;
+
+const isCounts = (value: unknown): value is Counts =>
+  typeof value === 'object' &&
+  value !== null &&
+  Object.values(value).every((count) => typeof count === 'number');
+
+const handBuiltLedger = (): Counts => {
+  const parsed: unknown = JSON.parse(readFileSync(LEDGER_PATH, 'utf8'));
+  if (typeof parsed !== 'object' || parsed === null) {
+    return {};
+  }
+  const surface: unknown = Object.entries(parsed).find(
+    ([name]) => name === HAND_BUILT_SURFACE,
+  )?.[1];
+  return isCounts(surface) ? surface : {};
 };
 
 const isSource = (path: string): boolean =>
@@ -41,11 +47,20 @@ const walk = (dir: string): ReadonlyArray<string> =>
     return isSource(path) ? [path] : [];
   });
 
-const offenders = (): ReadonlyArray<string> =>
-  SCANNED_ROOTS.flatMap((root) => walk(join(SRC, root)))
-    .map((path) => relative(SRC, path).split(sep).join('/'))
-    .filter((path) => !path.startsWith(REGISTRY_ROOT))
-    .filter((path) => HAND_BUILT_MENU.test(readFileSync(join(SRC, path), 'utf8')));
+const offenders = (): Counts =>
+  Object.fromEntries(
+    SCANNED_ROOTS.flatMap((root) => walk(join(SRC, root)))
+      .map((path) => relative(SRC, path).split(sep).join('/'))
+      .filter((path) => !path.startsWith(REGISTRY_ROOT))
+      .map(
+        (path) =>
+          [
+            path,
+            (readFileSync(join(SRC, path), 'utf8').match(HAND_BUILT_MENU) ?? []).length,
+          ] as const,
+      )
+      .filter(([, count]) => count > 0),
+  );
 
 const roleOffenders = (): ReadonlyArray<string> =>
   SCANNED_ROOTS.flatMap((root) => walk(join(SRC, root)))
@@ -124,13 +139,20 @@ describe('a menu of one item', () => {
 });
 
 describe('object menus come from the action registry', () => {
-  it('builds no menu by hand outside the registry, except the listed non-object menus', () => {
-    expect(offenders().filter((path) => ALLOWED[path] === undefined)).toEqual([]);
+  it('builds no menu by hand outside the registry, beyond the ledgered count per file', () => {
+    const ledger = handBuiltLedger();
+    const grown = Object.entries(offenders()).filter(
+      ([path, count]) => count > (ledger[path] ?? 0),
+    );
+    expect(grown).toEqual([]);
   });
 
-  it('keeps the allowlist shrinking: every entry still builds a menu by hand', () => {
-    const found = new Set(offenders());
-    expect(Object.keys(ALLOWED).filter((path) => !found.has(path))).toEqual([]);
+  it('keeps the ledger shrinking: every entry still builds that many menus by hand', () => {
+    const found = offenders();
+    const stale = Object.entries(handBuiltLedger()).filter(
+      ([path, count]) => count > (found[path] ?? 0),
+    );
+    expect(stale).toEqual([]);
   });
 });
 
