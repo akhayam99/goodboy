@@ -2,8 +2,22 @@ import { mockSceneIpc } from '../../mockSceneIpc';
 import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { sceneClock } from '../../../sceneClock';
+import { dayStartOf } from '../../../../../../features/calendar/dayStartOf';
 
-const CLOCK = sceneClock({ anchor: '2026-11-27T10:29:18.000Z' });
+const ANCHOR = '2026-11-27T10:29:18.000Z';
+const CLOCK = sceneClock({ anchor: ANCHOR });
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const NOW = CLOCK.ms({ at: ANCHOR });
+const NEXT_DAY_START = dayStartOf({ at: NOW, dayOffset: 1 });
+
+type TodayParams = {
+  readonly afterMs: number;
+  readonly marginMinutes: number;
+};
+
+const todayAt = ({ afterMs, marginMinutes }: TodayParams): number =>
+  Math.min(NOW + afterMs, NEXT_DAY_START - marginMinutes * MINUTE_MS);
 
 type Row = {
   readonly id: string;
@@ -27,7 +41,7 @@ type RowParams = {
   readonly id: string;
   readonly kind: 'todo' | 'reminder' | 'note';
   readonly text: string;
-  readonly dueAt: string | null;
+  readonly dueAt: number | null;
   readonly doneAt?: string;
 };
 
@@ -38,7 +52,7 @@ const rowOf = ({ id, kind, text, dueAt, doneAt }: RowParams): Row => ({
   text,
   body: '',
   trigger_kind: dueAt === null ? 'none' : 'time',
-  due_at: dueAt === null ? null : CLOCK.ms({ at: dueAt }),
+  due_at: dueAt,
   offset_ms: null,
   target_kind: null,
   target_id: null,
@@ -54,19 +68,19 @@ const ROWS: ReadonlyArray<Row> = [
     id: 'scene-list-todo',
     kind: 'todo',
     text: 'Reply to Mara about the payments-api rollout',
-    dueAt: '2026-11-27T10:59:00.000Z',
+    dueAt: todayAt({ afterMs: 29 * MINUTE_MS + 42_000, marginMinutes: 1 }),
   }),
   rowOf({
     id: 'scene-list-reminder',
     kind: 'reminder',
     text: 'Merge notify-relay #412',
-    dueAt: '2026-11-27T10:49:00.000Z',
+    dueAt: todayAt({ afterMs: 19 * MINUTE_MS + 42_000, marginMinutes: 2 }),
   }),
   rowOf({
     id: 'scene-list-later',
     kind: 'todo',
     text: 'Review the ledger-core plan',
-    dueAt: '2026-11-28T10:00:00.000Z',
+    dueAt: NEXT_DAY_START + 10 * HOUR_MS,
   }),
   rowOf({
     id: 'scene-list-note',
