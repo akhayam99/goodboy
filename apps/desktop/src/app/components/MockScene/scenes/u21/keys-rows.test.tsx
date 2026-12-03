@@ -9,7 +9,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { importStore, resetStoryStore } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U21_KEYS_ROWS_SCENES } from './keys-rows';
 
 beforeAll(async () => {

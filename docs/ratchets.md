@@ -20,6 +20,35 @@ repo root, one entry each: `{ "rule", "file", "count", "reason", "release" }`.
 (`else-branch`), `file` is the key that grew, `count` is the most it may reach,
 `release` is the release that lists it. The release PR lists every entry.
 
+## One counter per rule, and a guard budget
+
+A rule has one counter. Casts keep `test-casts.baseline.json` beside the lint,
+because four test files sit outside the TypeScript program and the lint skips
+them. A boolean name keeps the `boolean-name` counter beside the lint, because
+the lint does not read a callback type parameter and accepts a prefix with no
+capital after it. Bare conditions and loose compares share
+`eslint-suppressions.json` with the other typed lint rules, one pass with one
+config. A guard leaves for the lint only once the lint counts the same things at
+the same strength.
+
+A guard is a ledger, and a new one enters only when another leaves. It ships in
+one of three ways:
+
+- at zero, with a codemod, in the PR that removes a ledger;
+- as a check on the diff, through `check:rules`;
+- as a lint rule, with its debt in `eslint-suppressions.json`.
+
+`check:baselines` fails a new ledger that replaces none, even at zero. A split,
+a rename or a merge that carries the debt is not a new guard. A top level
+section added to an existing ledger, such as `hand-built` in
+`menu-shape.baseline.json`, is a ledger for this count: it passes when a removed
+guard, an `ALLOWED` map included, held every entry it carries, and fails above
+zero when none did. The owner lists a ledger or a section with rule
+`ledger-count`, or `new` for its debt, naming `path#section` for a section.
+`baseline-ledgers-are-discovered.test.ts` fails when a json file under
+`__tests__` holds a count and is not named `*.baseline.json`, because
+`check:baselines` reads no other name.
+
 ## The two checks
 
 - `pnpm run check:rules` runs the forbidden-pattern rules on a file list and
@@ -30,7 +59,7 @@ repo root, one entry each: `{ "rule", "file", "count", "reason", "release" }`.
   runs the same table over the whole tree.
 - `pnpm run check:baselines` compares every `*.baseline.json`, `eslint-suppressions.json` and every
   `ALLOWED` map in `apps/desktop/src/__tests__` with `origin/main` (or
-  `--base <ref>`). It prints `baselines ok`, or fails on any entry that grew,
+  `--base <ref>`; CI passes the base of the pull request). It prints `baselines ok`, or fails on any entry that grew,
   any new key above zero that `baseline-exceptions.json` does not list and any
   key that names a file that does not exist.
 
@@ -40,10 +69,15 @@ repo root, one entry each: `{ "rule", "file", "count", "reason", "release" }`.
   that caps the file's total, or it is a rename or split of a removed baseline
   that carries no more than the removed ones did. A baseline that disappears
   while it still held debt fails as `baseline removed` the same way (rule
-  `removed`). A new rule key in an existing baseline
-  (`forbidden-patterns.baseline.json` gaining `my-rule`) is read as a new
-  ratchet at its first measured count: the key is absent on the base, not
-  zero.
+  `removed`). A new ledger that replaces none fails too, unless the owner lists
+  its path with rule `ledger-count`. The eslint suppression files are one
+  counter: a count may not pass the highest one that any of them held on the
+  base, and a removed file passes when the files left hold its counts. A new rule
+  key in an existing baseline (`forbidden-patterns.baseline.json` gaining
+  `my-rule`) is a section for the guard budget: it ships at zero, or carried by
+  a removed guard, or the owner lists `path#section` with rule `ledger-count`
+  (and `new` for its debt). Above zero and uncarried it fails twice, as a budget
+  line and as `new section above zero`.
 
 ### What `check:baselines` forgives
 
@@ -62,7 +96,33 @@ A new file at a recycled path therefore never inherits an old allowance. A key
 is read as a path when it ends in a source or config extension, relative to the
 repo root or to `apps/desktop/src`, and `@/` stands for `apps/desktop/src`.
 
-CI runs both in the `checks` job.
+CI runs both in the `checks` job. The names lock has its own check, below.
+
+## The names lock
+
+`names-freeze.lock.json` holds three hashes: `NAMES`, the former names (orphan
+keys included) and `RETIRED_NAMES`. It is a lock, not a count, so `check:baselines`
+does not read it. `names-scanner.test.ts` fails when a hash differs from the
+source. Only a rename PR the owner approved changes them. In that PR, run the
+scanner with `GOODBOY_UPDATE_NAMES_LOCK=1` and commit the lock. The generic
+`GOODBOY_UPDATE_BASELINE` flag never writes it.
+
+`pnpm run check:names-lock` compares the lock with the base (`--base <ref>`,
+`origin/main` by default) and the working tree, staged and untracked files
+included. CI passes the base of the pull request, so a pull request into a
+release branch is compared with that branch. On a release branch, run
+`GATE_BASE=origin/ak/release-next pnpm gate`, which hands the same base to
+`check:names-lock` and `check:baselines`. It prints `names lock ok`, or fails when a hash moved and either of
+two things is missing. The first is a change in the same diff to `names.ts` (for
+`names` and `former`), to `retiredNames.ts` or a file under `retired/` (for
+`retired`), or to the hash recipe (`measuredNamesLock.ts`, `formerBlockOf.ts`).
+The second is a new `names-freeze` entry in `baseline-exceptions.json`, with
+`file` set to the lock, a `count` of at least the hashes that moved, a reason and
+a release. Only the owner adds that entry. An entry already at the base does not
+count, so each change to the names needs its own. A hand edit of the lock fails,
+and so does a refresh with the flag and no entry. A git error, such as a missing
+base object in a shallow clone, fails the check and is not read as an absent
+lock. CI runs it in the `checks` job and the gate runs it.
 
 ## Forbidden patterns
 
@@ -124,7 +184,7 @@ test file, unless its row above says otherwise.
 | `set-before-await.baseline.json`                         | store files that `set` before their first `await`                                                         |
 | `catch-return.baseline.json`                             | a `catch` block that only returns, in a store file                                                        |
 | `class-assertions.baseline.json`                         | class assertions in desktop tests                                                                         |
-| `truthy-queries.baseline.json`                           | `expect(getBy*(...)).toBeTruthy()`                                                                        |
+| `getby-existence-asserts.baseline.json`                  | `expect(getBy*(...))` asserted truthy, defined or non-null                                                |
 | `store-mocks.baseline.json`                              | tests that mock the store                                                                                 |
 | `test-casts.baseline.json`                               | casts in tests                                                                                            |
 | `escape-and-keys-use-the-stack.baseline.json`            | `'Escape'` and window key listeners                                                                       |
@@ -133,7 +193,7 @@ test file, unless its row above says otherwise.
 | `contractions-copy.baseline.json`                        | could not, cannot and other spelled out negations                                                         |
 | `doc-budget.baseline.json`                               | long sentences and paragraphs, long picture text, code names in docs                                      |
 | `website/scripts/site-copy.baseline.json`                | retired names and em or en dashes in the website copy                                                     |
-| `former-names-guard.baseline.json`                       | former names that the retired names guard cannot catch                                                    |
+| `former-names-guard.baseline.json`                       | former names that the retired names guard cannot catch (read by `names-scanner.test.ts`)                  |
 | `cross-feature-imports.baseline.json`                    | imports across features                                                                                   |
 | `control-heights.baseline.json`                          | a height class on a control                                                                               |
 | `panel-head.baseline.json`                               | a dock panel off `DockPanelHead` or drawing its own grip                                                  |
@@ -147,8 +207,7 @@ test file, unless its row above says otherwise.
 | `empty-before-loaded.baseline.json`                      | a file with an empty state, a data read and no loaded flag                                                |
 | `rust-reason-copy.baseline.json`                         | a failure sentence written in Rust instead of a reason code                                               |
 | `rust-goodboy-subject.test.ts`                           | a Rust string with Goodboy as the subject, outside `query_bridge`; no baseline, it stays at zero          |
-| `eslint-suppressions.json` (root)                        | the seven typed lint rules                                                                                |
-| `eslint-suppressions-strict.json` (root)                 | the strict pass: bare conditions and loose compares                                                       |
+| `eslint-suppressions.json` (root)                        | the typed lint, one pass: eight rules, bare conditions and loose compares included                        |
 | `hand-made-chips.baseline.json`                          | hand-rolled status pills                                                                                  |
 | `hand-made-dots.baseline.json`                           | a round status span, not `StatusDot`                                                                      |
 | `hand-made-meters.baseline.json`                         | a bar track with a styled width, not `Meter`                                                              |
@@ -172,7 +231,6 @@ test file, unless its row above says otherwise.
 | `popover-anchoring.baseline.json`                        | popovers not under their trigger                                                                          |
 | `resolver-entrypoints.baseline.json`                     | files that ask the old resolver entry points                                                              |
 | `rust-spawn-sites.baseline.json`                         | process starts outside `src-tauri/src/proc`                                                               |
-| `truthy-queries.defined.baseline.json`                   | `expect(getBy*(...)).toBeDefined()` or `.not.toBeNull()`                                                  |
 | `no-wall-clock-in-unit.baseline.json`                    | a time budget asserted in a unit test                                                                     |
 | `no-real-wait.baseline.json`                             | a promise that resolves on a real `setTimeout`                                                            |
 | `static-store-imports.baseline.json`                     | tests that import the store statically                                                                    |
@@ -195,7 +253,7 @@ test file, unless its row above says otherwise.
 | `artifact-family-cycles.baseline.json`                   | imports across a two-way pair of artifacts, plans, reports, wireframes                                    |
 | `red-alert-text.baseline.json`                           | a `role="alert"` painted `text-danger`, where `FieldError`, `reportError` or `ErrorStrip` belongs         |
 | `pane-head-rows.baseline.json`                           | a search, filter or group control in the title row of a page head                                         |
-| `menu-shape.baseline.json`                               | a menu off the rule: over five rows, a repair verb, early dividers, mixed icons, rows out of order        |
+| `menu-shape.baseline.json`                               | a menu off the rule, and its `hand-built` section: the menus built by hand outside the registry           |
 | `reading-order.baseline.json`                            | a raw `<Markdown` in chat or Auto, where the reading order renderer draws agent prose                     |
 | `settings-section-titles-are-bands.baseline.json`        | an `Eyebrow` naming a group on a settings page, where a `Band` belongs                                    |
 
@@ -209,7 +267,7 @@ of `{ count, reason }` or a set of paths) and fails when an entry grows or a
 new one appears. The maps live in `divider-sits-between-chrome.test.ts`,
 `tone-is-a-rail-not-a-fill.test.ts`, `tone-edges-are-inner-lines.test.ts`,
 `lookups-by-id-use-the-index.test.ts`, `inline-empty-states-use-the-wrappers.test.ts`,
-`dog-mascot-only-marks-the-brand.test.ts`, `actions/handBuiltMenus.test.ts`,
+`dog-mascot-only-marks-the-brand.test.ts`,
 `beta-chip-only-in-footer.test.ts`, `blocked-models-imports.test.ts`, `filter-triggers.test.ts`,
 `migrations-boot-only.test.ts`, `model-versions-live-in-the-catalog.test.ts`,
 `no-hover-only-actions.test.ts`,

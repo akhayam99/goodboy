@@ -107,21 +107,14 @@ const NULL_FIXTURE = [
 const LOOSE_FIXTURE =
   'export const isSame = (left: number, right: number): boolean => left == right;\n';
 
-const strictConfigFor = ({ dir }) =>
-  [
-    `import { lintStrictConfig } from ${JSON.stringify(CONFIG_URL)};`,
-    `export default lintStrictConfig({ files: ['src/**/*.ts'], tsconfigRootDir: ${JSON.stringify(dir)} });`,
-    '',
-  ].join('\n');
-
-describe('lint:ts second pass', () => {
+describe('lint:ts bare conditions and loose compares', () => {
   let dir = '';
 
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'goodboy-lint-strict-'));
     mkdirSync(join(dir, 'src'));
     writeFileSync(join(dir, 'tsconfig.json'), TSCONFIG);
-    writeFileSync(join(dir, 'eslint.config.mjs'), strictConfigFor({ dir }));
+    writeFileSync(join(dir, 'eslint.config.mjs'), configFor({ dir }));
   });
 
   after(() => {
@@ -147,27 +140,24 @@ describe('lint:ts second pass', () => {
   });
 
   it('runs each root group in its own process, so one heap never holds every program', () => {
-    const runs = lintRunsOf({ argv: ['--strict', '--prune-suppressions'] });
+    const runs = lintRunsOf({ argv: ['--prune-suppressions'] });
     assert.deepEqual(
       runs.flatMap((run, index) => run.slice(-LINT_ROOT_GROUPS[index].length)),
       ['apps/desktop/src', 'packages', 'website/src'],
     );
     runs.forEach((run) => {
-      assert.ok(run.includes('eslint-suppressions-strict.json'));
       assert.ok(run.includes('--prune-suppressions'));
-      assert.equal(run.includes('--strict'), false);
+      assert.equal(run.includes('-c'), false);
     });
-    assert.equal(lintRunsOf({ argv: [] })[0].includes('eslint.strict.config.mjs'), false);
   });
 
-  it('keeps its own suppressions file, so the first pass file is untouched', () => {
-    writeFileSync(join(dir, 'src', 'fixture.ts'), STRICT_FIXTURE);
-    const args = ['--suppressions-location', 'eslint-suppressions-strict.json'];
-    const suppress = runLint({ dir, args: [...args, '--suppress-all'] });
+  it('keeps one suppressions file for every rule', () => {
+    writeFileSync(join(dir, 'src', 'fixture.ts'), STRICT_FIXTURE + LOOSE_FIXTURE);
+    const suppress = runLint({ dir, args: ['--suppress-all'] });
     assert.equal(suppress.status, 0, suppress.stdout + suppress.stderr);
-    assert.equal(existsSync(join(dir, 'eslint-suppressions-strict.json')), true);
-    assert.equal(existsSync(join(dir, 'eslint-suppressions.json')), false);
-    const result = runLint({ dir, args });
+    assert.equal(existsSync(join(dir, 'eslint-suppressions.json')), true);
+    assert.equal(existsSync(join(dir, 'eslint-suppressions-strict.json')), false);
+    const result = runLint({ dir });
     assert.equal(result.status, 0, result.stdout + result.stderr);
   });
 });

@@ -13,7 +13,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U26S_IMPACT_SCENES } from './ImpactScene';
 
 const WAIT = { timeout: 15_000 };

@@ -16,8 +16,8 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
-import { openSessionLens } from '../openSessionLens';
+import { MOCK_SCENES } from '../../registry';
+import { openSessionLens } from '../testing/openSessionLens';
 import { U25_C02_LEVEL_SCENES } from './c02-levels';
 
 const SETTLE_MS = 2_000;

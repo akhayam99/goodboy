@@ -3,10 +3,10 @@ import {
   actionCardsOf,
   type ActionCardModel,
   type AutoActionTarget,
-} from '../../../../../features/session/central/next/actionCardsOf';
-import type { NeedsYouOwner } from '../../../../../features/session/timeline/needsYou';
-import type { SessionSuggestion } from '../../../../../features/suggestions/types';
-import { SESSION_ID } from '../resolveSeed';
+} from '../../../../../../features/session/central/next/actionCardsOf';
+import type { NeedsYouOwner } from '../../../../../../features/session/timeline/needsYou';
+import type { SessionSuggestion } from '../../../../../../features/suggestions/types';
+import { SESSION_ID } from '../../resolveSeed';
 
 export type CentralNextMoment = 'mid' | 'stuck' | 'done';
 

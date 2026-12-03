@@ -28,7 +28,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_F58_CHAT_SCENES } from './f58-chat';
 
 const FIND = { timeout: 6_000 };

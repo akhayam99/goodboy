@@ -19,7 +19,7 @@ import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObse
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { installBackends } from '../../../../../installBackends';
 import { mockRuntime } from '../../../installMockRuntime';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { DIFF_THREADS_SCENES } from './diff-threads';
 import { HOST_THREAD_IDS } from './hostThreadsSeed';
 

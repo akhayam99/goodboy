@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { WEEK_GRID_PRIMITIVE_SCENES } from './primitive';
 
 afterEach(cleanup);

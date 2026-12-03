@@ -6,7 +6,7 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_DIFF_PEEK_SCENES } from './diff-peek';
 
 beforeAll(async () => {

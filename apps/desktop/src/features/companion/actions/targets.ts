@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AgentState, RunState } from '../contract/projections';
 import { agentIdOf } from './ids';
+import { isRunReadOnly } from '../../workflows/isRunReadOnly';
 
 type SessionParams = {
   readonly store: AppStore;
@@ -60,7 +61,7 @@ const isStaticRunDone = ({ run, agents, stepCount }: RunStateFromParams): boolea
 
 export const runStateFrom = ({ run, agents, stepCount }: RunStateFromParams): RunState => {
   const params = { run, agents, stepCount };
-  if (run.orchestrationStop?.kind === 'closed') {
+  if (isRunReadOnly({ run })) {
     return 'stopped';
   }
   if (run.orchestrationOutcome === 'done' || isStaticRunDone(params)) {

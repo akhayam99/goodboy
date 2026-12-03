@@ -19,7 +19,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { AUTO_ROOT_ID, IMPLEMENTER_ID } from '../u24/autoSceneSeed';
 import { C06_AGENT_ID } from '../u25/c06ConversationSeed';
 import { U36_P9_DOCK_SCENES } from './p9-dock';

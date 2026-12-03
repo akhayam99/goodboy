@@ -262,8 +262,11 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   show, in which slot and why blocked; `kinds/*.matrix.test.ts` pins the same per
   kind.
 - `__tests__/actions/handBuiltMenus.test.ts` fails on a hand-built menu outside the
-  registry (against a shrinking list of non-object menus) and, with no allowlist, on
-  a menu role written in `features/`, `app/` or `shared/`.
+  registry (against the `hand-built` section of `menu-shape.baseline.json`, which
+  lists the non-object menus and only shrinks) and, with no allowlist, on a menu
+  role written in `features/`, `app/` or `shared/`. The six listed menus are the
+  branch header menu, the settings scope panel, the workflow editor band, the
+  search hit actions, the storage artifact rows and the task picker.
 - `kinds/mutationFeedback.test.ts` fails a new async diff or pull request action
   without `pendingLabel` or `doneLabel`.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and

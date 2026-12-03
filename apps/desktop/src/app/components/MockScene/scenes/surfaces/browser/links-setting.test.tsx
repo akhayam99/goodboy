@@ -18,7 +18,7 @@ import {
   resetStoryStore,
   storySpies,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { LINKS_SETTING_SCENES } from './links-setting';
 
 const WAIT = { timeout: 15_000 };

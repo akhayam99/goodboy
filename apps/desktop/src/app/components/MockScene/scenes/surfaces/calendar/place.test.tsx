@@ -17,7 +17,7 @@ import {
   type StoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { YourListStudio } from '../../../../../../features/capture/components/YourListStudio';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { PageSheet } from '../../PageSheet';

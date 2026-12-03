@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U31_TEXT_LEVELS_SCENES } from './text-levels';
 import {
   LEVELS_GROUP,

@@ -46,6 +46,9 @@ vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModule
 vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),
 );
+vi.mock('@goodboy/db/retire-open-workflow-runs', async () =>
+  (await import('../../storyHarness')).retireRunsModuleMock(),
+);
 vi.mock('../../../shared/lib/dbBoot', async () =>
   (await import('../../storyHarness')).dbBootModuleMock(),
 );
@@ -368,6 +371,35 @@ describe('store contract', () => {
       expect(storySpies.listWorkspaces).toHaveBeenCalledOnce();
       expect(storySpies.runDbMigrations).toHaveBeenCalledOnce();
       expect(store.getState().bootPhase).toBe('ready');
+    });
+
+    it('closes the open older runs after the migrations and before the workspaces are read', async () => {
+      await useAppStore.getState().hydrate();
+
+      expect(storySpies.retireOpenWorkflowRuns).toHaveBeenCalledOnce();
+      const [retiredAt] = storySpies.retireOpenWorkflowRuns.mock.invocationCallOrder;
+      const [migratedAt] = storySpies.runDbMigrations.mock.invocationCallOrder;
+      const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
+      expect(retiredAt).toBeGreaterThan(migratedAt!);
+      expect(retiredAt).toBeLessThan(readAt!);
+    });
+
+    it('boots on and reports it when closing the older runs fails', async () => {
+      storySpies.retireOpenWorkflowRuns.mockRejectedValueOnce(new Error('database is locked'));
+      const reportError = vi.fn(async () => undefined);
+      useAppStore.setState({ reportError });
+
+      await useAppStore.getState().hydrate();
+
+      expect(useAppStore.getState().bootPhase).toBe('ready');
+      expect(reportError).toHaveBeenCalledOnce();
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Couldn't close older runs",
+          severity: 'warning',
+          error: expect.objectContaining({ message: 'database is locked' }),
+        }),
+      );
     });
 
     it('runs the database migrations once when two hydrations start concurrently', async () => {

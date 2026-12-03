@@ -17,7 +17,7 @@ import {
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U35_REVIEW_PLACE_SCENES } from './review-places';
 
 beforeAll(async () => {

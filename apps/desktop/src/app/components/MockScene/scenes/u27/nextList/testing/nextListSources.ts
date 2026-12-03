@@ -5,17 +5,17 @@ import {
   type SessionEvent,
   type SessionEventId,
 } from '@goodboy/types';
-import { delegationReasonTextOf } from '../../../../../../features/auto/delegationReasonTextOf';
-import type { AutoActionTarget } from '../../../../../../features/session/central/next/actionCardsOf';
-import type { NeedsYouOwner } from '../../../../../../features/session/timeline/needsYou';
+import { delegationReasonTextOf } from '../../../../../../../features/auto/delegationReasonTextOf';
+import type { AutoActionTarget } from '../../../../../../../features/session/central/next/actionCardsOf';
+import type { NeedsYouOwner } from '../../../../../../../features/session/timeline/needsYou';
 import {
   historyStopTitleOf,
   segmentsToText,
   sessionEventLabel,
-} from '../../../../../../features/session/timeline/sessionEventPresentation';
-import { historyStopDetailOf } from '../../../../../../features/history/historyStopDetailOf';
-import type { SessionSuggestion } from '../../../../../../features/suggestions/types';
-import { SESSION_ID } from '../../resolveSeed';
+} from '../../../../../../../features/session/timeline/sessionEventPresentation';
+import { historyStopDetailOf } from '../../../../../../../features/history/historyStopDetailOf';
+import type { SessionSuggestion } from '../../../../../../../features/suggestions/types';
+import { SESSION_ID } from '../../../resolveSeed';
 import { NEXT_LIST_MOUNTS, type NextListMount } from './nextListMounts';
 
 const ROLLOUT_AUTO = brandId<AgentId>({ value: 'mock-next-auto-rollout' });

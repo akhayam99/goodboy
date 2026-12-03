@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../store';
 import { DockStateLine } from '../../../../shared/components/DockStateLine';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
+import { isRunReadOnlyIn } from '../../../workflows/isRunReadOnlyIn';
 import { glanceOf } from '../../glance/glanceOf';
 import { useAgentStoppedCopy } from './useAgentStoppedCopy';
 
@@ -24,22 +25,28 @@ export const AgentStoppedNotice = ({ session, agent, isAutoChild, isDocked, isRu
   if (agent.status !== 'stopped') {
     return null;
   }
-  const action = copy.canContinue ? (
-    <Button
-      variant={isDocked ? 'primary' : 'secondary'}
-      size="sm"
-      isBusy={pending.pendingKeys.has(agent.id)}
-      onClick={() =>
-        void pending.run({
-          key: agent.id,
-          failureTitle: "Couldn't continue the agent",
-          task: () => continueStoppedAgent({ sessionId: session.id, agentId: agent.id }),
-        })
-      }
-    >
-      {NAMES.continue}
-    </Button>
-  ) : undefined;
+  const isReadOnly = isRunReadOnlyIn({
+    sessions: [session],
+    sessionId: session.id,
+    workflowRunId: agent.workflowRunId,
+  });
+  const action =
+    copy.canContinue && !isReadOnly ? (
+      <Button
+        variant={isDocked ? 'primary' : 'secondary'}
+        size="sm"
+        isBusy={pending.pendingKeys.has(agent.id)}
+        onClick={() =>
+          void pending.run({
+            key: agent.id,
+            failureTitle: "Couldn't continue the agent",
+            task: () => continueStoppedAgent({ sessionId: session.id, agentId: agent.id }),
+          })
+        }
+      >
+        {NAMES.continue}
+      </Button>
+    ) : undefined;
   if (isDocked) {
     return (
       <DockStateLine state="stopped" tone={STOPPED_TONE} sentence={copy.title} note={copy.body}>

@@ -9,25 +9,25 @@ import {
   type SessionEvent,
   type SessionEventId,
 } from '@goodboy/types';
-import { autoRetryTargetsOf } from '../../../../../../features/auto/autoRetryTargetsOf';
+import { autoRetryTargetsOf } from '../../../../../../../features/auto/autoRetryTargetsOf';
 import {
   aDelegation,
   aPlanRow,
   aTree,
   aView,
   FIXTURE_NOW,
-} from '../../../../../../features/auto/testing/autoViewFixtures';
-import type { NeedsYouOwner } from '../../../../../../features/session/timeline/needsYou';
+} from '../../../../../../../features/auto/testing/autoViewFixtures';
+import type { NeedsYouOwner } from '../../../../../../../features/session/timeline/needsYou';
 import {
   historyStopTitleOf,
   segmentsToText,
   sessionEventLabel,
-} from '../../../../../../features/session/timeline/sessionEventPresentation';
-import { historyStopDetailOf } from '../../../../../../features/history/historyStopDetailOf';
-import { hiddenChildIdsOf } from '../../../../../../store/slices/auto-view/hiddenChildIdsOf';
-import { presentDelegationsOf } from '../../../../../../store/slices/auto-view/presentDelegationsOf';
-import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
-import { SESSION_ID } from '../../resolveSeed';
+} from '../../../../../../../features/session/timeline/sessionEventPresentation';
+import { historyStopDetailOf } from '../../../../../../../features/history/historyStopDetailOf';
+import { hiddenChildIdsOf } from '../../../../../../../store/slices/auto-view/hiddenChildIdsOf';
+import { presentDelegationsOf } from '../../../../../../../store/slices/auto-view/presentDelegationsOf';
+import type { AutoTreeView } from '../../../../../../../store/slices/auto-view/state';
+import { SESSION_ID } from '../../../resolveSeed';
 import { NEXT_LIST_MOUNTS, type NextListMount } from './nextListMounts';
 import { NEXT_LIST_SOURCES, type NextListSources } from './nextListSources';
 

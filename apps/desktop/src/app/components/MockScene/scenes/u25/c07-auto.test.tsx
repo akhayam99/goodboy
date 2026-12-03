@@ -26,7 +26,7 @@ import {
   registerTreeRetryPort,
   type TreeRetryPort,
 } from '../../../../../features/auto/treeRetryPort';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C07_AUTO_SCENES } from './c07-auto';
 
 const WAIT = { timeout: 15_000 };

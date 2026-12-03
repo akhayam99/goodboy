@@ -14,7 +14,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { invoke } from '@tauri-apps/api/core';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { prPageHandlers } from './prPageSeed';
 import { U23_COMMENTS_SCENES } from './comments';
 

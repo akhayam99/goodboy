@@ -18,7 +18,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import {
   BLOCKED_BRANCH_A,
   BLOCKED_BRANCH_B,

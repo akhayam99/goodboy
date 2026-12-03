@@ -1,7 +1,7 @@
 import type { Agent, OpenQuestion, Workflow, WorkflowRun } from '@goodboy/types';
 import type { DotState } from '@goodboy/ui';
 import { isRunQueuedManual } from './isRunQueuedManual';
-import { isWorkflowRunClosedByUser } from './isWorkflowRunClosedByUser';
+import { isRunReadOnly } from './isRunReadOnly';
 import { runStateOf, isRunDone, stepAgentsOf, READY_WORD, type RunWait } from './runStateOf';
 import { runStepCountOf, runStepCountWordOf } from './runStepCountOf';
 
@@ -64,8 +64,6 @@ export const runRowFactsOf = ({
     isQueuedManual: state.word === READY_WORD && isRunQueuedManual({ run, agents }),
     isContinuable: state.isContinuable,
     isActive:
-      run.discardedAt == null &&
-      !isWorkflowRunClosedByUser({ run }) &&
-      !isRunDone({ run, workflow, agents }),
+      run.discardedAt == null && !isRunReadOnly({ run }) && !isRunDone({ run, workflow, agents }),
   };
 };

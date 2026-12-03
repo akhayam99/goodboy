@@ -24,7 +24,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { ToastProvider } from '../../../../../shared/components/Toast';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C13_WORKFLOWS_SCENES } from './c13-workflows';
 
 let store: StoryStore;

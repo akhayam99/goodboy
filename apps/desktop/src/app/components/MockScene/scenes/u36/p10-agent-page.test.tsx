@@ -25,7 +25,7 @@ import { runObjectAction } from '../../../../../features/actions/registry';
 import { mapAgentAction } from '../../../../../features/notifications/components/NotificationToastBridge/mapAgentAction';
 import { agentPlace } from '../../../../../store/slices/navigation/place';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { AUTO_SESSION, AUTO_ROOT_ID, IMPLEMENTER_ID } from '../u24/autoSceneSeed';
 import { U36_P10_AGENT_PAGE_SCENES } from './p10-agent-page';
 

@@ -8,7 +8,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_P_DIFF_FOLDS_SCENES } from './p-diff-folds';
 
 beforeAll(async () => {

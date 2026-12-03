@@ -12,7 +12,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 import { clearSceneInvoke } from '../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../app/components/MockScene';
+import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 
 beforeAll(async () => {
   await Promise.all([

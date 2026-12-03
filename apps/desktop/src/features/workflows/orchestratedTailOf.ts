@@ -65,7 +65,7 @@ type PrimaryParams = {
 };
 
 const primaryVerbs = ({ primary }: PrimaryParams): ReadonlyArray<OrchestratedVerb> =>
-  primary === null || primary.kind === 'resume' || primary.kind === 'hint'
+  primary === null || primary.kind === 'resume' || primary.kind === 'needs-you'
     ? []
     : [{ kind: 'primary', primary }];
 

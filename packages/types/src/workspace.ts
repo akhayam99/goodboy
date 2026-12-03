@@ -112,6 +112,7 @@ export type WorkflowOrchestrationStopKind =
   | 'questions'
   | 'operator'
   | 'closed'
+  | 'retired'
   | 'needs-approval'
   | 'plan-approval'
   | 'paused'

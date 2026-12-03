@@ -1,6 +1,7 @@
 import type { WorkflowOrchestrationStop, WorkflowOrchestrationStopKind } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
 import type { TailState } from '../../../live-state/tailFacts';
+import { OLDER_RUN_WORD } from '../../../workflows/orchestratorCopy';
 
 type StoppedQuestionTail = {
   readonly state: TailState;
@@ -18,6 +19,7 @@ const TAIL_BY_STOP: Readonly<
   failure: { state: 'failed', phrase: NAMES.failed },
   operator: { state: 'stopped', phrase: NAMES.stopped },
   closed: { state: 'stopped', phrase: NAMES.stopped },
+  retired: { state: 'stopped', phrase: OLDER_RUN_WORD },
   paused: { state: 'stopped', phrase: NAMES.paused },
   'needs-approval': { state: 'waiting', phrase: NAMES.needsApproval },
   'plan-approval': { state: 'waiting', phrase: NAMES.needsApproval },

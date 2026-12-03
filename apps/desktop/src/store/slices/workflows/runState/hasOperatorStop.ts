@@ -13,5 +13,5 @@ export const hasOperatorStop = ({ get, sessionId, workflowRunId }: Params): bool
     (candidate) => candidate.id === workflowRunId,
   );
   const kind = current?.orchestrationStop?.kind;
-  return kind === 'operator' || kind === 'closed' || kind === 'paused';
+  return kind === 'operator' || kind === 'closed' || kind === 'retired' || kind === 'paused';
 };

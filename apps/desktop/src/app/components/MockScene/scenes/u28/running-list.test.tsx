@@ -19,7 +19,7 @@ import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeS
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U28_RUNNING_LIST_SCENES } from './running-list';
 
 const KEYS = ['u28-running-list-light', 'u28-running-list-dark'];

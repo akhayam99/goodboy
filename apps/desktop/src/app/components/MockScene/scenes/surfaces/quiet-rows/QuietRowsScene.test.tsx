@@ -15,7 +15,7 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U26S_QUIET_ROWS_SCENES } from './QuietRowsScene';
 
 const WAIT = { timeout: 15_000 };

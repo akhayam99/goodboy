@@ -9,6 +9,7 @@ import {
 } from '@goodboy/core/workflows';
 import { invokeAgentList, invokeAgentUpdateStatus } from '../../../features/workflows/workflows';
 import { isRunPaused } from '../../../features/workflows/isRunPaused';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { findWorkflowRun } from './findWorkflowRun';
 import { notifyWorkflowGateBlock } from './notifyWorkflowGateBlock';
 import { WorkflowGateError } from './workflowActivationGate';
@@ -44,7 +45,7 @@ const isTurnLive = ({ get, agentId }: { readonly get: GetFn; readonly agentId: A
 const findTarget = ({ get, sessionId, workflowRunId, options, runs }: TargetParams) => {
   const session = sessionById(get().sessions, sessionId);
   const run = session?.workflowRuns.find((candidate) => candidate.id === workflowRunId);
-  if (session == null || run == null || run.discardedAt != null) {
+  if (session == null || run == null || run.discardedAt != null || isRunReadOnly({ run })) {
     return null;
   }
   const template = (get().phaseTemplates[session.workspaceId] ?? []).find(

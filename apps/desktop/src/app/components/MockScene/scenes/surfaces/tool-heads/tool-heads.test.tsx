@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U36_TOOL_HEADS_SCENES } from './tool-heads';
 
 describe('the tool head scenes', () => {

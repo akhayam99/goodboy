@@ -4,7 +4,7 @@ import { runsForWorkflowRun } from '@goodboy/core/workflows';
 import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { invokeAgentList, invokeAgentUpdateStatus } from '../../../features/workflows/workflows';
-import { isWorkflowRunClosedByUser } from '../../../features/workflows/isWorkflowRunClosedByUser';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { cancelRunningSteps } from './cancelRunningSteps';
 import { persistOrchestrationOutcome, persistOrchestrationStop } from './orchestrateNextStep';
 import type { GetFn, SetFn } from './types';
@@ -77,7 +77,7 @@ const runClose = async ({ set, get, sessionId, workflowRunId }: Params): Promise
   if (session == null || run == null || run.discardedAt != null) {
     return;
   }
-  if (isWorkflowRunClosedByUser({ run })) {
+  if (isRunReadOnly({ run })) {
     return;
   }
   const previousStop = run.orchestrationStop ?? null;

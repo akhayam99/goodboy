@@ -18,7 +18,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { useOpenQuestions } from '../../../../../features/context/components/QuestionsTab/useOpenQuestions';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { C09_RUN_ID, C09_SESSION_ID, C09_TESTER_ID } from '../u25/c09OrchestratedSeed';
 import { U28_RUN_PAGE_SCENES } from './run-page';
 
@@ -129,7 +129,7 @@ describe('the u28 run page scenes', () => {
     within(nodeOf('[data-orchestrated-notes]')).getByText('Stream rows to CSV');
   });
 
-  it('u28-run-orch-blocked keeps the reason off the run page and offers Add a hint and continue', async () => {
+  it('u28-run-orch-blocked keeps the reason off the run page and offers no hint box', async () => {
     await mount('u28-run-orch-blocked');
 
     expect(tail().getAttribute('data-orchestrated-tail')).toBe('blocked');
@@ -138,27 +138,7 @@ describe('the u28 run page scenes', () => {
     expect(within(header()).queryByRole('button', { name: 'Retry' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
     expect(screen.queryByPlaceholderText('Hint the orchestrator')).toBeNull();
-    screen.getByRole('form', { name: 'Add a hint and continue' });
-  });
-
-  it('u28-run-orch-blocked saves the hint then lets the orchestrator decide again', async () => {
-    await mount('u28-run-orch-blocked');
-    const continueWithHint = vi.fn(async () => undefined);
-    act(() => {
-      useAppStore.setState({ continueWithHint });
-    });
-    type('Add a hint and continue', 'Ask the payments-api owners, then ship.');
-    const form = screen.getByRole('form', { name: 'Add a hint and continue' });
-
-    await act(async () => {
-      fireEvent.click(within(form).getByRole('button', { name: 'Continue' }));
-    });
-
-    expect(continueWithHint).toHaveBeenCalledWith(
-      C09_SESSION_ID,
-      C09_RUN_ID,
-      expect.objectContaining({ text: 'Ask the payments-api owners, then ship.' }),
-    );
+    expect(screen.queryByRole('form', { name: 'Add a hint and continue' })).toBeNull();
   });
 
   it('u28-run-kind-live keeps the kind popover read-only while the run goes', async () => {

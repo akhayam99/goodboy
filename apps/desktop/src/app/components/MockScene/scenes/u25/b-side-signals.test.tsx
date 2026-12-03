@@ -17,7 +17,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_B_SIDE_SIGNALS_SCENES } from './b-side-signals';
 
 const SETTLE_MS = 2_000;

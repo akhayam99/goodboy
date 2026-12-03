@@ -15,7 +15,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U52_STOP_SUGGEST_SCENES } from './stop-suggest';
 
 let useAppStore: StoryStore;
