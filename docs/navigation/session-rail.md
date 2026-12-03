@@ -144,7 +144,7 @@ row and draws crumbs in place of the tabs (`SessionCrumbs`).
 - **The first crumb is the way back.** It reads Overview, carries an `ArrowLeft`
   before its word and is named `Back to Overview` (`data-session-back`). It calls
   `upTo` the Overview. There is no Board crumb: the Close button in the title row
-  takes you home, and `⌘⇧H` and the menu still open the Board. The title row has
+  leaves the session, and `⌘⇧H` and the menu still open the Board. The title row has
   no back button, and there is no `Back to` line. A tab draws no crumbs.
 - `sessionCrumbsOf` returns the `crumbsOf` chain: it walks `parentPlace` from the
   open place up to the session and prepends `Overview` (`NAMES.overview`), never

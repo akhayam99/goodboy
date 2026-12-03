@@ -70,7 +70,7 @@ describe('journey: the run page, its Agents rail and an agent in the centre', ()
     expect(journey.crumbsOf()).toEqual(crumbs);
   });
 
-  it('opens the Lead page under Overview, Runs, the run and the lead, with its chat', async () => {
+  it('opens the Lead page under Overview, Runs, the run, the agent and the lead, with its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
     const crumbs = journey.crumbsOf();

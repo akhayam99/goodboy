@@ -131,16 +131,17 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(viewOf().lens).toBe('branch');
     expect(screen.queryByRole('button', { name: 'Back to Board' })).toBeNull();
 
-    await click(
-      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-        name: 'Back to Overview',
-      }),
+    const back = within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole(
+      'button',
+      { name: 'Back to Overview' },
     );
+    expect(back.hasAttribute('data-session-back')).toBe(true);
+    expect(back.getAttribute('data-crumb')).toBe('0');
+    expect(back.querySelector('svg')).not.toBeNull();
+    await click(back);
 
     expect(viewOf().lens).toBeNull();
     await waitFor(() => screen.getByRole('tablist', { name: 'Session pages' }), WAIT);
-    await clickBackArrow();
-    expect(viewOf()).toBeDefined();
   });
 
   it('crosses the session tabs one by one and keeps exactly one tab selected', async () => {

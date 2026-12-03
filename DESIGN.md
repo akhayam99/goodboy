@@ -176,7 +176,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   tabs for crumbs. The first crumb reads Overview, never the session title the
   row above already shows, carries the back arrow and is the way back. The crumbs
   and Esc walk the same chain one step up. A tab has no crumbs. The Close button
-  in the title row takes you home, so no crumb names the Board.
+  in the title row leaves the session, and no crumb names the Board.
 - **One left edge and one centred column per page.** The head, the crumbs, the
   page header and the content share one left edge and sit in one centred column.
   A page picks its width from the four tiers (measure, reading, column, full),

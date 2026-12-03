@@ -229,7 +229,6 @@ describe('every place has a way up', () => {
     const labels = crumbsOf({ state, place: captureLocation({ state }).place }).map(
       (crumb) => crumb.label,
     );
-    const expected = labels;
 
     render(
       <ToastProvider>
@@ -241,13 +240,13 @@ describe('every place has a way up', () => {
 
     expect(document.querySelectorAll(OLD_WAYS_UP)).toHaveLength(0);
     if (PAGELESS[name] !== undefined) {
-      expect(expected).toEqual([]);
+      expect(labels).toEqual([]);
       expect(headNav()).toBe('tabs');
       expect(document.querySelectorAll('[data-session-back]')).toHaveLength(0);
       return;
     }
-    expect(expected.length).toBeGreaterThan(1);
-    await waitFor(() => expect(shownCrumbs()).toEqual(expected), { timeout: 4_000 });
+    expect(labels.length).toBeGreaterThan(1);
+    await waitFor(() => expect(shownCrumbs()).toEqual(labels), { timeout: 4_000 });
     expect(headNav()).toBe('crumbs');
     const backs = [...document.querySelectorAll('[data-session-back]')].filter(isShown);
     expect(backs).toHaveLength(1);
