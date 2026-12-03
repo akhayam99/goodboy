@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/core', async () =>
 );
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
@@ -33,6 +33,10 @@ beforeEach(async () => {
     sceneInvoke({ command: String(command), args }),
   );
   vi.spyOn(document, 'hasFocus').mockImplementation(() => true);
+});
+
+afterAll(() => {
+  vi.useRealTimers();
 });
 
 afterEach(() => {
