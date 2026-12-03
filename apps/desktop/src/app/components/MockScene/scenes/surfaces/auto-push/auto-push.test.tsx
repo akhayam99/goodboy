@@ -14,7 +14,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { AUTO_PUSH_SCENES } from './auto-push';
 
 beforeAll(async () => {

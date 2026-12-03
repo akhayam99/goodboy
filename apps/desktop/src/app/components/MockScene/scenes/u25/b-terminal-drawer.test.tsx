@@ -21,7 +21,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { ToastProvider } from '../../../../../shared/components/Toast';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_B_TERMINAL_DRAWER_SCENES } from './b-terminal-drawer';
 
 type LazyGenericTerminalPanelParams = {

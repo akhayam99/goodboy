@@ -18,7 +18,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_C08_PRESET_RUN_SCENES } from './c08-preset-run';
 
 beforeAll(async () => {

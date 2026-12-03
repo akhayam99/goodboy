@@ -19,9 +19,9 @@ import {
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { LOG_PAGE_ROWS } from '../../../../../features/session/central/log/logPageOf';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U47_BIG_SESSION_SCENES } from './big-session';
-import { BIG_SESSION_AGENT_COUNT, BIG_SESSION_ID } from './bigSessionSeed';
+import { BIG_SESSION_ID, BIG_SESSION_SIZE } from './bigSessionSeed';
 
 const SETTLE_MS = 2_000;
 
@@ -87,7 +87,9 @@ describe('the u47 big session scenes', () => {
     await mount({ name: 'u47-big-session-overview' });
 
     const agents = useAppStore.getState().sessionPhaseRuns[BIG_SESSION_ID] ?? [];
-    expect(agents.length).toBeGreaterThanOrEqual(BIG_SESSION_AGENT_COUNT);
+    expect(agents.length).toBeGreaterThanOrEqual(
+      BIG_SESSION_SIZE.parents + BIG_SESSION_SIZE.children,
+    );
   });
 
   it('draws one page of the log and offers the older rows', async () => {

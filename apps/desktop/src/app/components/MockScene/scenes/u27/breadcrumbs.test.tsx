@@ -19,7 +19,7 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U27_BREADCRUMBS_SCENES } from './breadcrumbs';
 
 type Store = Awaited<ReturnType<typeof importStore>>;

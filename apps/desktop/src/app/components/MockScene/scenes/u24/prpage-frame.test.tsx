@@ -17,7 +17,7 @@ import {
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { sectionNames, sectionRow } from '../../../../../test/branchRail';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_PRPAGE_FRAME_SCENES } from './prpage-frame';
 
 beforeAll(async () => {

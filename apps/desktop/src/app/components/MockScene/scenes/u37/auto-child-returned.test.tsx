@@ -19,7 +19,7 @@ import {
   resetStoryStore,
   storySpies,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U37_AUTO_CHILD_RETURNED_SCENES } from './auto-child-returned';
 
 const WAIT = { timeout: 15_000 };

@@ -14,7 +14,7 @@ import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserve
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { autoSceneOf } from '../u24/autoSceneSeed';
 import { U36_P11_CHAT_SCENES } from './p11-chat';
 

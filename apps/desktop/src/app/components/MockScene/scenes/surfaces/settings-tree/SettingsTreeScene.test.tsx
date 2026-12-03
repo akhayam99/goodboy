@@ -9,7 +9,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U26S_SETTINGS_TREE_SCENES } from './SettingsTreeScene';
 
 const WAIT = { timeout: 15_000 };

@@ -28,7 +28,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_CHAT_IMAGE_SCENES } from './chat-image';
 
 const BLOB_URL = 'blob:app://localhost/two-emails';

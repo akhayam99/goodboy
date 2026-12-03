@@ -8,7 +8,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U21_FILES_RAIL_SCENES } from './files-rail';
 
 beforeAll(async () => {

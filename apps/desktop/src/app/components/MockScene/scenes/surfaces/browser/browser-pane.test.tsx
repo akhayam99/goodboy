@@ -22,7 +22,7 @@ import {
   resetStoryStore,
   storySpies,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { BROWSER_PANE_SCENES } from './browser-pane';
 
 const WAIT = { timeout: 15_000 };

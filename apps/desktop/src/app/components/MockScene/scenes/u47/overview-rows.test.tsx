@@ -19,7 +19,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U47_OVERVIEW_ROWS_SCENES } from './overview-rows';
 
 const SETTLE_MS = 2_000;

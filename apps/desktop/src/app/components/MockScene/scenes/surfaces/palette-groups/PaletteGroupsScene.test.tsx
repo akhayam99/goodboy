@@ -15,7 +15,7 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U26S_PALETTE_SCENES } from './PaletteGroupsScene';
 
 const SETTLE_MS = 1_000;

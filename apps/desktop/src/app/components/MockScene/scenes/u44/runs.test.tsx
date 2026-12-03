@@ -18,7 +18,7 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U44_RUNS_SCENES } from './runs';
 
 const SETTLE_MS = 2_000;

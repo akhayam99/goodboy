@@ -20,7 +20,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U48_RAIL_FOOT_SCENES } from './railFoot';
 
 beforeAll(async () => {

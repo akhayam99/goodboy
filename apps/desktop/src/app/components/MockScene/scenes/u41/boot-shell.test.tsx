@@ -16,7 +16,7 @@ import {
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U41_BOOT_SHELL_SCENES } from './boot-shell';
 
 beforeAll(async () => {

@@ -9,7 +9,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../app/components/MockScene';
+import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
 import type { Location, SessionView } from '../../store/slices/navigation/types';
 

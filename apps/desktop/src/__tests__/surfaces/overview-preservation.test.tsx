@@ -16,7 +16,7 @@ import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../sto
 import type { StoryStore } from '../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../store/runtime/worktreeStatuses/cache';
 import { clearSceneInvoke } from '../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../app/components/MockScene';
+import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 import { collectAskPackInput } from '../../features/session/ask/collectAskPackInput';
 import { ContextTab } from '../../features/session/components/ContextTab';
 import { seriesStripsOf } from '../../store/slices/pr-series/seriesStripsOf';

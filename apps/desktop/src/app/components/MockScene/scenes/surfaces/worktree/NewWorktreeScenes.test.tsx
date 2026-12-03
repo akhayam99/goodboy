@@ -10,7 +10,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U23P25_NEW_WORKTREE_SCENES } from './NewWorktreeScenes';
 
 const WAIT = { timeout: 15_000 };

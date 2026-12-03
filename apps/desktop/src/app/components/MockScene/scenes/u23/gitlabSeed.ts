@@ -25,6 +25,7 @@ import type { MountGitlabMrState } from '../../../../../store/slices/mount-reque
 import { mockSceneIpc } from '../mockSceneIpc';
 import { NOW_ISO, SESSION_ID, WORKSPACE_ID, isoAgo, seedResolveScene } from '../resolveSeed';
 import { prPageHandlers } from './prPageSeed';
+import { recordGitlabSceneWrite } from './testing/gitlabSceneWrites';
 
 export type GitlabPageVariant = 'open' | 'merge' | 'denied' | 'jobs' | 'none';
 
@@ -243,17 +244,6 @@ const viewOf = async ({
     ? null
     : gitlabPullRequestPort({ transport: transportOf({ seed }), mrUrl: MR_URL }).read();
 
-const writes: Array<{ readonly command: string; readonly payload: unknown }> = [];
-
-export const gitlabSceneWrites = (): ReadonlyArray<{
-  readonly command: string;
-  readonly payload: unknown;
-}> => writes;
-
-export const clearGitlabSceneWrites = (): void => {
-  writes.length = 0;
-};
-
 const installIpc = ({
   variant,
   seed,
@@ -264,7 +254,7 @@ const installIpc = ({
   const base = prPageHandlers({ behind: variant === 'merge' ? 0 : 3 });
   mockSceneIpc((command, payload) => {
     if (command.startsWith('gitlab_')) {
-      writes.push({ command, payload });
+      recordGitlabSceneWrite({ command, payload });
       return command === 'gitlab_search_project_users' ? [KENJI, PRIYA, OMAR, MARA] : seed.mr;
     }
     switch (command) {

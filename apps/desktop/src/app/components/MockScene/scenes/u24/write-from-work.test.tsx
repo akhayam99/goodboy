@@ -18,7 +18,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { ToastProvider } from '../../../../../shared/components/Toast';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_WRITE_FROM_WORK_SCENES } from './write-from-work';
 
 type Params = { readonly id: keyof typeof U24_WRITE_FROM_WORK_SCENES };

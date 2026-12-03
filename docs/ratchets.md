@@ -59,7 +59,7 @@ zero when none did. The owner lists a ledger or a section with rule
   runs the same table over the whole tree.
 - `pnpm run check:baselines` compares every `*.baseline.json`, `eslint-suppressions.json` and every
   `ALLOWED` map in `apps/desktop/src/__tests__` with `origin/main` (or
-  `--base <ref>`). It prints `baselines ok`, or fails on any entry that grew,
+  `--base <ref>`; CI passes the base of the pull request). It prints `baselines ok`, or fails on any entry that grew,
   any new key above zero that `baseline-exceptions.json` does not list and any
   key that names a file that does not exist.
 
@@ -96,7 +96,33 @@ A new file at a recycled path therefore never inherits an old allowance. A key
 is read as a path when it ends in a source or config extension, relative to the
 repo root or to `apps/desktop/src`, and `@/` stands for `apps/desktop/src`.
 
-CI runs both in the `checks` job.
+CI runs both in the `checks` job. The names lock has its own check, below.
+
+## The names lock
+
+`names-freeze.lock.json` holds three hashes: `NAMES`, the former names (orphan
+keys included) and `RETIRED_NAMES`. It is a lock, not a count, so `check:baselines`
+does not read it. `names-scanner.test.ts` fails when a hash differs from the
+source. Only a rename PR the owner approved changes them. In that PR, run the
+scanner with `GOODBOY_UPDATE_NAMES_LOCK=1` and commit the lock. The generic
+`GOODBOY_UPDATE_BASELINE` flag never writes it.
+
+`pnpm run check:names-lock` compares the lock with the base (`--base <ref>`,
+`origin/main` by default) and the working tree, staged and untracked files
+included. CI passes the base of the pull request, so a pull request into a
+release branch is compared with that branch. On a release branch, run
+`GATE_BASE=origin/ak/release-next pnpm gate`, which hands the same base to
+`check:names-lock` and `check:baselines`. It prints `names lock ok`, or fails when a hash moved and either of
+two things is missing. The first is a change in the same diff to `names.ts` (for
+`names` and `former`), to `retiredNames.ts` or a file under `retired/` (for
+`retired`), or to the hash recipe (`measuredNamesLock.ts`, `formerBlockOf.ts`).
+The second is a new `names-freeze` entry in `baseline-exceptions.json`, with
+`file` set to the lock, a `count` of at least the hashes that moved, a reason and
+a release. Only the owner adds that entry. An entry already at the base does not
+count, so each change to the names needs its own. A hand edit of the lock fails,
+and so does a refresh with the flag and no entry. A git error, such as a missing
+base object in a shallow clone, fails the check and is not read as an absent
+lock. CI runs it in the `checks` job and the gate runs it.
 
 ## Forbidden patterns
 
@@ -167,7 +193,7 @@ test file, unless its row above says otherwise.
 | `contractions-copy.baseline.json`                        | could not, cannot and other spelled out negations                                                         |
 | `doc-budget.baseline.json`                               | long sentences and paragraphs, long picture text, code names in docs                                      |
 | `website/scripts/site-copy.baseline.json`                | retired names and em or en dashes in the website copy                                                     |
-| `former-names-guard.baseline.json`                       | former names that the retired names guard cannot catch                                                    |
+| `former-names-guard.baseline.json`                       | former names that the retired names guard cannot catch (read by `names-scanner.test.ts`)                  |
 | `cross-feature-imports.baseline.json`                    | imports across features                                                                                   |
 | `control-heights.baseline.json`                          | a height class on a control                                                                               |
 | `panel-head.baseline.json`                               | a dock panel off `DockPanelHead` or drawing its own grip                                                  |

@@ -19,7 +19,7 @@ import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObse
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { installBackends } from '../../../../../installBackends';
 import { mockRuntime } from '../../../installMockRuntime';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { CHAT_QUEUE_SCENES } from './chat-queue';
 
 const WAIT = { timeout: 15_000 };

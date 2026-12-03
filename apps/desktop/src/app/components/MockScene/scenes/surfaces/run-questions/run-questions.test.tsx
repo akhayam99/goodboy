@@ -19,7 +19,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { BLOCKED_MOUNT_AGENT_ID, BLOCKED_MOUNT_SESSION_ID } from '../../u30/blockedMountStepSeed';
 import { U32_RUN_QUESTIONS_SCENES } from './run-questions';
 

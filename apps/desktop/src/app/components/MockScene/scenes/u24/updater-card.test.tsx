@@ -12,7 +12,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { isNewerRelease } from '../../../../../features/changelog/isNewerRelease';
 import { APP_VERSION } from '../../../../../shared/lib/appVersion';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U24_UPDATER_CARD_SCENES } from './updater-card';
 
 beforeAll(async () => {

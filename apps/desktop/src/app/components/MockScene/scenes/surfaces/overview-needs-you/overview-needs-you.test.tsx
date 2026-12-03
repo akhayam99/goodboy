@@ -19,7 +19,7 @@ import {
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U33_OVERVIEW_NEEDS_YOU_SCENES } from './overview-needs-you';
 
 const WAIT = { timeout: 15_000 };

@@ -22,7 +22,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import type { SendTurnInput } from '../../../../../../store/slices/turn/types';
 import { StoppedPresetScene } from '../../../../../../__tests__/helpers/StoppedPresetScene';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { BLOCKED_MOUNT_AGENT_ID, BLOCKED_MOUNT_SESSION_ID } from '../../u30/blockedMountStepSeed';
 import { U33_STOPPED_QUESTIONS_SCENES } from './stopped-questions';
 import { STOPPED_FIRST_QUESTION_ID, seedStoppedQuestions } from './stoppedQuestionsSeed';

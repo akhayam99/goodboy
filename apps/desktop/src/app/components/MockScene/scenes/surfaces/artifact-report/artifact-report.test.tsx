@@ -19,7 +19,7 @@ import {
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { U37_ARTIFACT_REPORT_SCENES } from './artifact-report';
 
 const SCROLL_PX = 432;

@@ -15,7 +15,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import {
   STORE_IMPORT_TIMEOUT_MS,

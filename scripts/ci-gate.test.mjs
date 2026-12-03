@@ -190,6 +190,30 @@ describe('ci.yml gate', () => {
     assert.match(gateBlock, /^ {4}if: always\(\)\s*$/m);
     assert.match(gateBlock, /^ {4}name: lint \+ typecheck \+ test \+ build\s*$/m);
   });
+
+  const stepBlockOf = ({ name }) => {
+    const start = workflow.indexOf(`      - name: ${name}\n`);
+    assert.ok(start >= 0, `ci.yml has the step ${name}`);
+    const next = workflow.indexOf('\n      - name: ', start + 1);
+    return workflow.slice(start, next < 0 ? undefined : next);
+  };
+
+  for (const { name, script } of [
+    { name: 'baselines only fall', script: 'check:baselines' },
+    { name: 'names lock moves with the names', script: 'check:names-lock' },
+  ]) {
+    it(`compares ${script} with the pull request base`, () => {
+      const block = stepBlockOf({ name });
+      assert.match(block, /^ {10}BASE: \$\{\{ github\.base_ref \}\}$/m);
+      assert.match(block, /base="\$\{BASE:-main\}"/);
+      assert.match(
+        block,
+        /git fetch --no-tags --depth=1 origin "\+\$base:refs\/remotes\/origin\/\$base"/,
+      );
+      assert.match(block, new RegExp(`pnpm run ${script} --base "origin/\\$base"`));
+      assert.doesNotMatch(block, /origin\/main/);
+    });
+  }
 });
 
 describe('required contexts in CONVENTIONS.md', () => {

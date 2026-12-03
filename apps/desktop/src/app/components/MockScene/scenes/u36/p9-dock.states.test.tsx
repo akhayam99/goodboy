@@ -20,7 +20,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { aPlannerQuestion } from '../../../../../test/planDrawerFixtures';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { C06_AGENT_ID, C06_SESSION_ID } from '../u25/c06ConversationSeed';
 import { U36_P9_DOCK_SCENES } from './p9-dock';
 

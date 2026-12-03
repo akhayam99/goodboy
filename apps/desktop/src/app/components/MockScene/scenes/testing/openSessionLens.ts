@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { useAppStore, type LensKind } from '../../../../store';
+import { useAppStore, type LensKind } from '../../../../../store';
 
 type Params = {
   readonly lens: LensKind | null;

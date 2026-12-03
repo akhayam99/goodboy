@@ -17,7 +17,7 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U36_P1_RUNSTOP_SCENES } from './p1-runstop';
 
 const SETTLE_MS = 2_000;

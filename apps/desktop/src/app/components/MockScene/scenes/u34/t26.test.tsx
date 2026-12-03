@@ -18,7 +18,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { WORKSPACE_ID } from '../BoardScene';
 import { LANE_WINDOW_ARCHIVED, LANE_WINDOW_DONE } from './seedLaneWindowBoard';
 import { U34_T26_SCENES } from './t26';

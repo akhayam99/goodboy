@@ -19,7 +19,7 @@ import {
 import { resetWorktreeStatusCache } from '../../../../../../store/runtime/worktreeStatuses/cache';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { OVERVIEW_PROJECTS_CARD_SCENES } from './card';
 
 const WAIT = { timeout: 5000 };

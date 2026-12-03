@@ -14,7 +14,7 @@ import { ArrowLeft, ChevronLeft } from '@goodboy/ui/icons';
 import { findGlyphs } from '@goodboy/ui/icons/testing/findGlyphs';
 import { Trail } from '@goodboy/ui';
 import { ToastProvider } from '../../shared/components/Toast';
-import { MOCK_SCENES } from '../../app/components/MockScene';
+import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 
 const SRC = join(__dirname, '..', '..');

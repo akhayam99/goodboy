@@ -17,7 +17,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../..';
+import { MOCK_SCENES } from '../../registry';
 import { U25_R4_RAIL_SCENES } from './r4-rail';
 
 const SETTLE_MS = 2_000;

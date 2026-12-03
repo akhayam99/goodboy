@@ -16,7 +16,7 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../..';
+import { MOCK_SCENES } from '../../../registry';
 import { RELEASE_IMAGE_CASES, releaseImageDataUriOf } from './releaseImagesSeed';
 import { U32_RELEASE_IMAGES_SCENES } from './release-images';
 
