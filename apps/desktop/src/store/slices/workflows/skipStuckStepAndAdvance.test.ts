@@ -120,6 +120,7 @@ const buildHarness = (turnKind: 'idle' | 'running' | 'unseeded') => {
     activateWorkflowAgent,
     orchestrateNextStep,
     emitNotification,
+    state,
   };
 };
 
@@ -164,7 +165,22 @@ const dynamicHarness = ({ orchestrationOutcome }: DynamicParams = {}) => {
     ),
     activateWorkflowAgent,
     orchestrateNextStep,
+    state,
   };
+};
+
+type CloseParams = {
+  readonly state: { sessions: ReadonlyArray<Session> };
+};
+
+const closeRunIn = ({ state }: CloseParams): void => {
+  state.sessions = state.sessions.map((current) => ({
+    ...current,
+    workflowRuns: current.workflowRuns.map((run) => ({
+      ...run,
+      orchestrationStop: { kind: 'closed' as const, message: 'Closed by you' },
+    })),
+  }));
 };
 
 describe('skipStuckStepAndAdvance', () => {
@@ -245,6 +261,31 @@ describe('skipStuckStepAndAdvance', () => {
 
   it('leaves a dynamic run alone once the orchestrator already closed it', async () => {
     const { run, orchestrateNextStep } = dynamicHarness({ orchestrationOutcome: 'done' });
+
+    await run(SESSION_ID, RUN_ID);
+
+    expect(orchestrateNextStep).not.toHaveBeenCalled();
+  });
+
+  it('starts no next step when Close lands while the skip is written', async () => {
+    const { run, activateWorkflowAgent, state } = buildHarness('idle');
+    invokeAgentListSpy.mockImplementationOnce(async () => {
+      closeRunIn({ state });
+      return [{ ...stuckAgent, status: 'skipped' }, nextAgent];
+    });
+
+    await run(SESSION_ID, RUN_ID, { shouldGoOn: true });
+
+    expect(invokeAgentUpdateStatusSpy).toHaveBeenCalledOnce();
+    expect(activateWorkflowAgent).not.toHaveBeenCalled();
+  });
+
+  it('does not ask the orchestrator when Close lands while a dynamic skip is written', async () => {
+    const { run, orchestrateNextStep, state } = dynamicHarness();
+    invokeAgentUpdateStatusSpy.mockImplementationOnce(async () => {
+      closeRunIn({ state });
+      return { ...nextAgent, status: 'skipped' };
+    });
 
     await run(SESSION_ID, RUN_ID);
 

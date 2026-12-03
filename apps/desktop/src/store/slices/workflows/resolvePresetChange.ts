@@ -1,6 +1,7 @@
 import type { PlanChangeRequest, SessionId, WorkflowRules, WorkflowRunId } from '@goodboy/types';
 import { RUN_ROUTE_COPY } from '../../../features/session/startRun/runRouteCopy';
 import { findWorkflowRun } from './findWorkflowRun';
+import { isRunStillOpen } from './runState/isRunStillOpen';
 import { rulesWithoutAsk } from './rulesWithoutAsk';
 import { planChangeVerdictOf } from './planChangeVerdictOf';
 import { PRESET_CHANGE_COPY } from './presetChangeCopy';
@@ -71,6 +72,12 @@ export const resolvePresetChange = (_set: SetFn, get: GetFn) => {
         delivery: 'queue',
       });
     }
+    if (
+      findWorkflowRun({ get, sessionId, workflowRunId })?.orchestrationStop?.kind !==
+      'preset-change'
+    ) {
+      return false;
+    }
     const answered = await get().updateWorkflowRunRules(
       sessionId,
       workflowRunId,
@@ -78,7 +85,7 @@ export const resolvePresetChange = (_set: SetFn, get: GetFn) => {
         isStillPending({ rules, pending }) ? answeredRules({ rules, pending, answer }) : null,
       { shouldClearStop: true },
     );
-    if (answered === null) {
+    if (answered === null || !isRunStillOpen({ get, sessionId, workflowRunId })) {
       return false;
     }
     await get().orchestrateNextStep(sessionId, workflowRunId, { bypassGate: true });

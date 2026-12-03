@@ -12,6 +12,19 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.49.0
+
+Runs left open by an earlier version close when Goodboy starts, and you can still read every step they took.
+
+### Improved
+
+#### Older runs stay readable
+<!-- gb area=workflows pr=2588 -->
+
+A run an earlier version left open closes when Goodboy starts. It keeps its steps and their errors, reads Older run, read only, and offers no Continue, Retry or Add step.
+
+A run that waits on you shows Needs you in place of the hint box.
+
 ## Goodboy v0.48.3
 
 The call chip steps aside while you work in Goodboy, asks to stop when the meeting ends, and error messages say what happened and what to do next.

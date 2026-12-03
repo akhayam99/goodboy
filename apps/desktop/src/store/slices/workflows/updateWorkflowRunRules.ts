@@ -4,6 +4,7 @@ import {
   updateWorkflowRunOrchestrationStop,
   updateWorkflowRunRulesSnapshot,
 } from '@goodboy/db';
+import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import {
   DEFAULT_WORKFLOW_RULES,
   parseWorkflowRulesText,
@@ -99,7 +100,7 @@ const applyPatch = async (params: ApplyParams): Promise<WorkflowRules | null> =>
     sessionId: params.sessionId,
     workflowRunId: params.workflowRunId,
     patch: (current) =>
-      params.shouldClearStop
+      params.shouldClearStop && !isRunReadOnly({ run: current })
         ? { ...withoutKeys(current, ['orchestrationStop']), rulesSnapshot }
         : { ...current, rulesSnapshot },
   });

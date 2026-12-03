@@ -1,6 +1,7 @@
 export {
   armedDbFaults,
   injectDbFault,
+  injectDbHook,
   openStorySqlite,
   rowsOf,
   sqliteDbLibModuleMock,
