@@ -229,7 +229,7 @@ describe('every place has a way up', () => {
     const labels = crumbsOf({ state, place: captureLocation({ state }).place }).map(
       (crumb) => crumb.label,
     );
-    const expected = labels.length === 0 ? labels : [NAMES.board, ...labels];
+    const expected = labels;
 
     render(
       <ToastProvider>
@@ -253,7 +253,7 @@ describe('every place has a way up', () => {
     expect(backs).toHaveLength(1);
     expect(backs[0]?.matches(FIRST_CRUMB_BACK)).toBe(true);
     expect(document.querySelectorAll(TITLE_ROW_BACK)).toHaveLength(0);
-    expect(backs[0]?.getAttribute('aria-label')).toBe(`Back to ${NAMES.board}`);
+    expect(backs[0]?.getAttribute('aria-label')).toBe(`Back to ${NAMES.overview}`);
   });
 
   it('names only walked places as pageless', () => {

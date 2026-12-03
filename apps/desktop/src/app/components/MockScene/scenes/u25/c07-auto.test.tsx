@@ -206,7 +206,7 @@ describe('c07 Auto scenes', () => {
       sessionHead().querySelector('[data-slot="pane-title-row"] [data-session-back]'),
     ).toBeNull();
     expect(sessionHead().querySelector('[data-session-crumbs] [data-session-back]')).not.toBeNull();
-    screen.getByRole('button', { name: 'Back to Board' });
+    screen.getByRole('button', { name: 'Back to Overview' });
     expect(crumbLabels().at(-2)).toMatch(/^Why does the ledger retry post a second credit/);
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
     expect(screen.queryByText('Implementer · Implementer')).toBeNull();

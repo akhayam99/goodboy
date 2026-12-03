@@ -43,7 +43,7 @@ describe('journey: the run page, its Agents rail and an agent in the centre', ()
     const root = journey.view().agentId;
     expect(rows[0]?.getAttribute('aria-selected')).toBe('true');
     const crumbs = journey.crumbsOf();
-    expect(crumbs.slice(0, 3)).toEqual(['Board', 'Overview', 'Runs']);
+    expect(crumbs.slice(0, 2)).toEqual(['Overview', 'Runs']);
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
 
     await act(async () => {
@@ -70,16 +70,16 @@ describe('journey: the run page, its Agents rail and an agent in the centre', ()
     expect(journey.crumbsOf()).toEqual(crumbs);
   });
 
-  it('opens the Lead page under Board, Overview, Runs, the run and the lead, with its chat', async () => {
+  it('opens the Lead page under Overview, Runs, the run and the lead, with its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
     const crumbs = journey.crumbsOf();
-    expect(crumbs[0]).toBe('Board');
-    expect(crumbs).toHaveLength(4);
-    screen.getByRole('button', { name: 'Show hidden crumbs' });
+    expect(crumbs[0]).toBe('Overview');
+    expect(crumbs).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
     expect(journey.view().agentId).not.toBeNull();
     expect(screen.getAllByRole('button', { name: 'copy message' }).length).toBeGreaterThan(0);
-    screen.getByRole('button', { name: 'Back to Board' });
+    screen.getByRole('button', { name: 'Back to Overview' });
   });
 });
 

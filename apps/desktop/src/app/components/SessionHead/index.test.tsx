@@ -244,14 +244,13 @@ describe('the session head', () => {
 
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
     const labels = crumbLabels();
-    expect(labels[0]).toBe('Board');
-    expect(labels[1]).toBe('Overview');
-    expect(labels[2]).toBe('Artifacts');
-    expect(labels).toHaveLength(4);
-    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[3]);
+    expect(labels[0]).toBe('Overview');
+    expect(labels[1]).toBe('Artifacts');
+    expect(labels).toHaveLength(3);
+    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[2]);
   });
 
-  it('draws no back button in the title row, and the first crumb carries the arrow and goes back to Board', async () => {
+  it('draws no back button in the title row, and the first crumb carries the arrow and goes back to the Overview', async () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'plans' }) });
     const tab = renderWorkspace();
     expect(document.querySelector('[data-session-back]')).toBeNull();
@@ -266,22 +265,23 @@ describe('the session head', () => {
     const backs = document.querySelectorAll<HTMLButtonElement>('[data-session-back]');
     expect(backs).toHaveLength(1);
     const back = backs[0] ?? null;
-    expect(back?.getAttribute('aria-label')).toBe('Back to Board');
+    expect(back?.getAttribute('aria-label')).toBe('Back to Overview');
     expect(back?.closest('[data-session-crumbs]')).not.toBeNull();
     expect(back?.getAttribute('data-crumb')).toBe('0');
 
     act(() => back?.click());
 
-    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual({ at: 'board' });
+    const { place } = captureLocation({ state: useAppStore.getState() });
+    expect(place.at === 'session' ? place.view : null).toMatchObject({ lens: null, target: null });
   });
 
   it.each([
-    ['Artifacts', 2, 'plans'],
-    ['the session overview', 1, null],
+    ['Artifacts', 1, 'plans'],
+    ['the session overview', 0, null],
   ] as const)('opens the place of %s when its crumb is pressed', async (_name, index, lens) => {
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(crumbLabels()).toHaveLength(4));
+    await waitFor(() => expect(crumbLabels()).toHaveLength(3));
 
     const crumb = document.querySelector(`[data-crumb="${index}"]`);
     expect(crumb).not.toBeNull();

@@ -20,7 +20,7 @@ Hunt these classes first. They are the ones a test and a lint cannot see.
 
 For a change a user can see, also apply [DESIGN.md](./DESIGN.md) → One frame for every page:
 
-- **Back and crumbs.** A page below a session tab shows the head's crumbs, the first reads Board and carries the back arrow, and the second reads Overview. Look for a second `Back to` row, a back button in the title row, a trail on a session page, or a back glyph outside the crumbs and the drawer frame (`every-place-has-a-way-up`, `no-back-glyph-in-trail`).
+- **Back and crumbs.** A page below a session tab shows the head's crumbs, the first reads Overview and carries the back arrow. Look for a second `Back to` row, a back button in the title row, a trail on a session page, or a back glyph outside the crumbs and the drawer frame (`every-place-has-a-way-up`, `no-back-glyph-in-trail`).
 - **One left edge.** The head, crumbs, page header and content start at one x and sit in one `PageColumn` width tier from `PAGE_MEASURE`. Look for a page with its own `max-w`, its own centring, or a title in big type under the tabs (`app/components/StudioFrame/columnContract.test.ts`).
 - **One filled button.** A row and a header hold at most one filled button, and an intent comes from `actionIntentOf` or `actionButtonLookOf`. Look for a hand-picked tone on a Rebase, Reset, Discard, Delete or Stop (`toned-verbs-take-their-intent`).
 - **Action names.** A label is a verb and an object in the developer's words, and a copy action exists only where the content is not selectable (`action-labels-say-what-they-do`).

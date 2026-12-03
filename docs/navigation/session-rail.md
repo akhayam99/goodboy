@@ -141,19 +141,19 @@ On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
 Context), the head keeps its title
 row and draws crumbs in place of the tabs (`SessionCrumbs`).
 
-- **The first crumb is the way back.** It reads Board, carries an `ArrowLeft`
-  before its word and is named `Back to Board` (`data-session-back`). It calls
-  `upTo` the Board. The title row has no back button, and there is no `Back to`
-  line. A tab draws no crumbs.
-- `sessionCrumbsOf` puts Board first, then the `crumbsOf` chain: it walks
-  `parentPlace` from the open place up to the session and prepends `Overview`
-  (`NAMES.overview`), never the session title. One crumb per object: a branch
-  with a file or a thread open is one crumb. A trail of six or more folds its
-  middle (`crumbFoldOf`).
+- **The first crumb is the way back.** It reads Overview, carries an `ArrowLeft`
+  before its word and is named `Back to Overview` (`data-session-back`). It calls
+  `upTo` the Overview. There is no Board crumb: the Close button in the title row
+  takes you home, and `⌘⇧H` and the menu still open the Board. The title row has
+  no back button, and there is no `Back to` line. A tab draws no crumbs.
+- `sessionCrumbsOf` returns the `crumbsOf` chain: it walks `parentPlace` from the
+  open place up to the session and prepends `Overview` (`NAMES.overview`), never
+  the session title. One crumb per object: a branch with a file or a thread open
+  is one crumb.
 - Each crumb but the last is a quiet `xs` button that calls `upTo`: a real
   navigation, so a reload or a deep link still goes there, and a Back when the
   entry below is that place. The last crumb is the page (`aria-current="page"`).
-- Five crumbs or more fold (`crumbFoldOf`): the first and the last two stay, the
+- Six crumbs or more fold (`crumbFoldOf`): the first and the last two stay, the
   rest become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is
   capped at 192px.
 - Session crumbs carry no status dot and no segment menu: each is one link.
@@ -376,7 +376,7 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 - `SessionHead/index.test.tsx` pins one head at the same top on every tab.
 - `every-place-has-a-way-up.test.tsx` walks one place per lens and target kind and
   fails when the crumbs differ from `crumbsOf`, a tab draws crumbs or a back
-  button, a detail lacks the Board crumb with the back arrow, a studio trail is
+  button, a detail lacks the Overview crumb with the back arrow, a studio trail is
   drawn, or a back arrow or chevron sits outside `DrawerFrame`, `SessionCrumbs`
   and the history arrows (with a named allowlist).
 - `no-back-glyph-in-trail.test.tsx` keeps the glyph out of the title row and the
