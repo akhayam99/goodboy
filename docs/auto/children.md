@@ -85,15 +85,26 @@ stays. **Retry** after the child left reloads the trees, sends nothing and says
 
 ## What the agents reported
 
-One result has one place: its row on the turn card (`AutoDelegationLines`,
-`AutoChildCard`). The row holds the role glyph, the name, the state word and the
-clock, and under it the outcome line, which is the state word's sentence: the
-child's `<<outcome>>` line or the one `outcomeLineOf` computes. Red checks or a
-failed push override the model line, because `deliveredResultsOf` computes it
-once with `delegationResultOf` and the row only draws it. The whole row opens
-the child. Under it sit the artifacts the child delivered
-(`delegationArtifactsOf`, `AutoArtifactRow`), none while a plan waits for
-approval, because its ask is on the line.
+One result has one place: its card on the turn card (`AutoDelegationLines`,
+`AutoChildCard`). The card has three lines, read by `agentCardOf` from the
+envelope the child sent back (`declared.envelope`: verdict, said, needs, notes):
+
+1. The role glyph, the name, the verdict (`ok`, `not ok` or `blocked`, drawn by
+   `AgentCardVerdict`) and the clock. A red check run turns an `ok` into `not ok`.
+   A stopped agent has no verdict and keeps its state word.
+2. What it said, one sentence, and under it what it needs when the verdict is
+   not `ok`. While it runs, this line is its live line (`useAgentLiveLine`, from
+   `agentStepPhraseOf`).
+3. What changed (the file count), who ran the checks (**Agent said** or **App
+   ran**), then **Transcript** and **Changes**. **Changes** shows only when files
+   changed and opens the first one in the diff of the agent's worktree
+   (`useAgentChangesOpen`), or the agent's page when the worktree is not known.
+
+A result with no stored envelope keeps the card it always had: the state word and
+the outcome line `delegationResultOf` computes. The whole card opens the child.
+Under it sit the artifacts the child delivered (`delegationArtifactsOf`,
+`AutoArtifactRow`), none while a plan waits for approval, because its ask is on
+the line.
 
 There is no second card for the same result and no row for the text Auto built
 for its own agent: the `auto_delivery` item still marks the start of a turn but

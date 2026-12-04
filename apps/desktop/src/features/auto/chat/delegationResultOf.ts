@@ -26,10 +26,19 @@ type ResultArtifactView = Readonly<{
   revision: number | null;
 }>;
 
+export type ResultEnvelopeView = Readonly<{
+  verdict: 'ok' | 'not_ok' | 'blocked' | null;
+  said: string;
+  needs: string;
+  notes: ReadonlyArray<string>;
+}>;
+
 export type DelegationResultView = Readonly<{
   outcomeLine: OutcomeLine | null;
   summary: string | null;
+  envelope: ResultEnvelopeView | null;
   changedFileCount: number;
+  changedPaths: ReadonlyArray<string>;
   checks: ReadonlyArray<ResultCheckView>;
   artifacts: ReadonlyArray<ResultArtifactView>;
   questions: ReadonlyArray<string>;
@@ -84,6 +93,54 @@ const artifactOf = (value: unknown): ResultArtifactView | null => {
     revision: numberField({ source: value, key: 'revision' }),
   };
 };
+
+type VerdictParams = {
+  readonly value: unknown;
+};
+
+const envelopeVerdictOf = ({ value }: VerdictParams): ResultEnvelopeView['verdict'] => {
+  if (value === 'ok' || value === 'not_ok' || value === 'blocked') {
+    return value;
+  }
+  return null;
+};
+
+type EnvelopeParams = {
+  readonly source: unknown;
+};
+
+const envelopeOf = ({ source }: EnvelopeParams): ResultEnvelopeView | null => {
+  if (!isJsonRecord(source)) {
+    return null;
+  }
+  const said = source['said'];
+  const needs = source['needs'];
+  const notes = source['notes'];
+  const verdict = envelopeVerdictOf({ value: source['verdict'] });
+  if (
+    (source['verdict'] != null && verdict === null) ||
+    typeof said !== 'string' ||
+    typeof needs !== 'string' ||
+    !Array.isArray(notes) ||
+    !notes.every((note: unknown): note is string => typeof note === 'string')
+  ) {
+    return null;
+  }
+  if (verdict === null && said.trim() === '') {
+    return null;
+  }
+  return { verdict, said: said.trim(), needs: needs.trim(), notes };
+};
+
+type PathParams = {
+  readonly files: ReadonlyArray<unknown>;
+};
+
+const changedPathsOf = ({ files }: PathParams): ReadonlyArray<string> =>
+  files.flatMap((file) => {
+    const path = textField({ source: file, key: 'path' });
+    return path === null ? [] : [path];
+  });
 
 const AUTO_OUTCOMES: ReadonlyArray<AutoOutcome> = [
   'completed',
@@ -142,6 +199,7 @@ export const delegationResultOf = ({
   const checksRun = checksRunOfResult({ result });
   const publish = publishOfResult({ result });
   const declaredSummary = textField({ source: declared, key: 'summary' });
+  const changedFiles = listField({ source: verified, key: 'changedFiles' });
   const summary = proseSummaryOf({ summary: declaredSummary });
   const reasonText = delegationReasonTextOf({ reason: reasonOf });
   return {
@@ -175,7 +233,9 @@ export const delegationResultOf = ({
     checksVerdict: checksRun?.verdict ?? null,
     canRerunChecks: checksRun !== null && canRerunChecks({ run: checksRun }),
     summary,
-    changedFileCount: listField({ source: verified, key: 'changedFiles' }).length,
+    envelope: envelopeOf({ source: recordField({ source: declared, key: 'envelope' }) }),
+    changedFileCount: changedFiles.length,
+    changedPaths: changedPathsOf({ files: changedFiles }),
     checks,
     artifacts: mapped({ items: listField({ source: result, key: 'artifacts' }), read: artifactOf }),
     questions: mapped({
