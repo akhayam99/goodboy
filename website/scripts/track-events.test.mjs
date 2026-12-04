@@ -153,15 +153,15 @@ describe('the downloaded version', () => {
   });
 
   it('is passed by every call site', () => {
+    const link = readFileSync(join(HERE, '..', 'src', 'components', 'DownloadLink.tsx'), 'utf8');
+    assert.match(link, /version: versions\[packageName\]/);
     ['Hero.tsx', 'Install.tsx'].forEach((name) => {
       const source = readFileSync(
         join(HERE, '..', 'src', 'pages', 'home', 'sections', name),
         'utf8',
       );
-      const calls = source.split('downloadTrack({').length - 1;
-      const versions = source.match(/version: (primary|versions)\./g)?.length ?? 0;
-      assert.ok(calls > 0);
-      assert.equal(versions, calls, name);
+      assert.ok(source.includes('<DownloadLink'), name);
+      assert.ok(!source.includes('data-download'), name);
     });
   });
 });

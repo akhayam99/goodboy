@@ -5,3 +5,14 @@
   min-height: 44px;
   font-size: 16px;
 }
+
+.starIcon {
+  flex: none;
+  fill: var(--star);
+}
+
+@media (max-width: 600px) {
+  .btn.starButton {
+    max-width: none;
+  }
+}

@@ -121,22 +121,6 @@
   min-width: 8ch;
 }
 
-@keyframes mkPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mkDot[data-running] {
-    animation: mkPulse 1.6s ease-in-out 3;
-  }
-}
-
 @container (max-width: 420px) {
   .mkSecondary {
     display: none;

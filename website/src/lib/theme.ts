@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-export const THEME_KEY = 'goodboy-site:theme';
+const THEME_KEY = 'goodboy-site:theme';
 
 const SYSTEM_DARK = '(prefers-color-scheme: dark)';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';

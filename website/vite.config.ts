@@ -2,17 +2,13 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 import { cleanUrls } from './vite/cleanUrls';
-import { readStarCount } from './vite/readStarCount';
+import { sharedHead } from './vite/sharedHead';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
-export default defineConfig(async () => ({
-  plugins: [react(), tailwindcss(), cleanUrls({ root: ROOT })],
-  define: {
-    __GOODBOY_STARS__: JSON.stringify(await readStarCount()),
-  },
+export default defineConfig({
+  plugins: [react(), cleanUrls({ root: ROOT }), sharedHead({ root: ROOT })],
   server: {
     port: 1499,
     strictPort: true,
@@ -26,4 +22,4 @@ export default defineConfig(async () => ({
       },
     },
   },
-}));
+});

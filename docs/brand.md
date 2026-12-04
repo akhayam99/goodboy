@@ -218,7 +218,8 @@ to PNGs at 48, 96 and 192px, an `apple-touch-icon.png` at 180px and a
 SVG-only favicon and enlarges it in results, so the dog came out blocky; the
 PNGs give it a sharp source at a multiple of 48px. The sizes live in
 `FAVICON_PNG_FILES` and `FAVICON_ICO_SIZES`, and the organization logo in the
-structured data points at `favicon-192.png`. `app-icon` renders a
+structured data points at `favicon-192.png`. Every page links the whole set from
+`website/head.html`. `app-icon` renders a
 1024px card and hands it to the Tauri CLI. The CLI writes the PNG set, the
 `.icns` and the `.ico` into `apps/desktop/src-tauri/icons`. The CLI writes the
 `.icns` chunks in a random order. So the script compares the chunk contents,

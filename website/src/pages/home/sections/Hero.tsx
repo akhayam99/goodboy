@@ -1,13 +1,11 @@
 import './Hero.css';
 import type { CSSProperties } from 'react';
-import { BrandMark } from '../../../components/BrandIcons';
+import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { HeroShot } from '../../../components/HeroShot';
 import { ProviderLine } from '../../../components/ProviderLine';
 import { StarButton } from '../../../components/StarButton';
-import { StarCount } from '../../../components/StarCount';
 import { useDownloads } from '../../../hooks/useDownloads';
-import { downloadTrack } from '../../../lib/downloadTrack';
 import { SITE } from '../../../lib/site';
 import { trackAttributes } from '../../../lib/trackAttributes';
 
@@ -37,44 +35,27 @@ export const Hero = () => {
             no servers of ours. <a href={`${SITE.security}#your-data`}>Your data</a>
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
-            <a
+            <DownloadLink
+              packageName={primary.packageName}
+              location="hero"
+              urls={urls}
+              versions={versions}
               className="btn"
-              href={primary.href}
-              data-download
-              {...downloadTrack({
-                os: primary.os,
-                packageName: primary.packageName,
-                location: 'hero',
-                version: primary.version,
-              })}
             >
               {primary.label}
-            </a>
-            <a
-              className="btn ghost"
-              href={SITE.repo}
-              data-star
-              {...trackAttributes({ event: 'star_click', params: { cta_location: 'hero' } })}
-            >
-              <BrandMark brand="github" size={18} />
-              Star on GitHub
-              <StarCount />
-            </a>
+            </DownloadLink>
+            <StarButton location="hero" variant="ghost" />
             <span className="heroMeta">No account needed</span>
             {platform === 'other' ? (
-              <a
+              <DownloadLink
+                packageName="appimage"
+                location="hero"
+                urls={urls}
+                versions={versions}
                 className="heroAlt"
-                href={urls.appimage}
-                data-download
-                {...downloadTrack({
-                  os: 'linux',
-                  packageName: 'appimage',
-                  location: 'hero',
-                  version: versions.appimage,
-                })}
               >
                 Linux build
-              </a>
+              </DownloadLink>
             ) : null}
             <a
               className="heroFeatures"
@@ -86,7 +67,7 @@ export const Hero = () => {
             </a>
           </div>
           <div className="ctaRow onlyCoarse rise" style={rise(3)}>
-            <StarButton location="hero" />
+            <StarButton location="hero" variant="touch" />
             <span className="heroMeta">No account needed</span>
             <a className="heroFeatures" href={SITE.features}>
               Explore the features

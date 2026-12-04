@@ -5,7 +5,7 @@ import { Nav } from '../home/sections/Nav';
 import '../../styles/base.css';
 import '../../styles/consent.css';
 import '../../components/Statement.css';
-import '../../components/StarCount.css';
+import '../../components/StarButton.css';
 import '../home/sections/Footer.css';
 import './ContentPage.css';
 import './GuidePage.css';

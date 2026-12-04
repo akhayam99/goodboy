@@ -32,7 +32,7 @@ export const FeaturesPage = () => {
               level={1}
             >
               <div className="ctaRow ftHeadLinks">
-                <StarButton location="features" />
+                <StarButton location="features" variant="touch" />
                 <a className="refLink" href={SITE.docs}>
                   Full reference
                 </a>
