@@ -21,6 +21,8 @@ export const SITE = {
     agentsMd: '/agents-md-vs-claude-md',
     forget: '/why-ai-coding-agents-forget',
     workflow: '/multi-agent-coding-workflow',
+    reviewPrs: '/review-ai-generated-pull-requests',
+    sessions: '/manage-multiple-coding-agent-sessions',
   },
   demo: 'https://demo.goodboy-ai.dev',
   howItWorks: '/#tour',

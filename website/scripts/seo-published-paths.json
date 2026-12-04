@@ -113,8 +113,10 @@
   "/features",
   "/fix-pr-review-comments-with-ai",
   "/git-worktrees-for-ai-coding-agents",
+  "/manage-multiple-coding-agent-sessions",
   "/multi-agent-coding-workflow",
   "/multi-repo-changes-with-coding-agents",
+  "/review-ai-generated-pull-requests",
   "/run-multiple-coding-agents-in-parallel",
   "/use-claude-code-codex-cursor-gemini-copilot-together",
   "/why-ai-coding-agents-forget"
