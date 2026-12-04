@@ -77,21 +77,34 @@ describe('buildAutoSystemPrompt', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
     expect(prompt).toContain('You read code with the tools Read, Grep and Glob.');
-    expect(prompt).toContain('never start a scout for it');
+    expect(prompt).toContain('no scout');
     expect(prompt).not.toContain('Never read or search the code');
     expect(prompt).not.toContain('send a scout one narrow question');
   });
 
-  it('states the size rule: small work is one solo implementer with no planner and no review', () => {
+  it('states the size rule: small work is one light agent the app ends, with no planner and no review', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
     expect(prompt).toContain('SIZE RULE.');
-    expect(prompt).toContain('at most 2 known files, about 30 changed lines');
-    expect(prompt).toContain('`"solo":true`');
-    expect(prompt).toContain('No planner, no reviewer and no turn for you after it');
+    expect(prompt).toContain('at most 2 known files, about 30 lines');
+    expect(prompt).not.toContain('"solo"');
+    expect(prompt).toContain('`"difficulty":"light"`');
+    expect(prompt).toContain('no planner, no reviewer, no turn for you');
+    expect(prompt).toContain('continue the same agent once with the reason');
     for (const level of ['step', 'plan', 'run'] as const) {
       expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level })).toContain('SIZE RULE.');
     }
+  });
+
+  it('states the plan rule: the Lead writes its own plan, a planner only for a deep plan the user asks for', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('PLAN RULE.');
+    expect(prompt).toContain('write a short plan yourself');
+    expect(prompt).toContain('A planner only for a deep plan the user asks for');
+    expect(prompt).not.toContain('Ask a planner only for ordered parts');
+    expect(prompt).toContain('Unknown cause, find then fix: one investigator first, no plan');
+    expect(prompt).toContain('fix after its answer');
   });
 
   it('speaks of no block while delegation is off', () => {

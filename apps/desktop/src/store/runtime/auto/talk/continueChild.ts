@@ -215,7 +215,7 @@ const childSpecOf = ({ delegation, text, from }: ChildSpecParams): DelegateChild
   retryOf: delegation.id,
   replaces: null,
   shouldConfirm: false,
-  isSolo: false,
+  step: null,
 });
 
 export const continueChild = async ({

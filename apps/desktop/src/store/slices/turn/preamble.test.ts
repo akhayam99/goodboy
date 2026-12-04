@@ -31,6 +31,30 @@ describe('buildContextPreamble', () => {
     expect(out).toContain('ship m4-m6');
   });
 
+  it('gives a Lead turn fixed notes instead of the shared context block', () => {
+    const out = buildContextPreamble({
+      isLead: true,
+      sharedSlots: [
+        slot('goal', 'Pause a subscription in payments-api'),
+        slot(
+          'last_output_summary',
+          '#### Constraints\n- Keep ledger-core untouched\n\n#### Failed\n- Retry: doubled mails',
+        ),
+      ],
+    });
+
+    expect(out).toContain('NOTES FROM EARLIER TURNS');
+    expect(out).toContain('## Constraints you stated\n- Keep ledger-core untouched');
+    expect(out).toContain('## What failed and why\n- Retry: doubled mails');
+    expect(out).not.toContain('## shared context');
+  });
+
+  it('leaves a first Lead turn with no notes block at all', () => {
+    const out = buildContextPreamble({ isLead: true, sharedSlots: [] });
+
+    expect(out).not.toContain('NOTES FROM EARLIER TURNS');
+  });
+
   it('slotFilter drops slots not in allow-list', () => {
     const slots = [slot('goal', 'g'), slot('files_touched', 'a.ts'), slot('decisions', 'd')];
     const out = buildContextPreamble({ sharedSlots: slots, slotFilter: ['goal', 'decisions'] });

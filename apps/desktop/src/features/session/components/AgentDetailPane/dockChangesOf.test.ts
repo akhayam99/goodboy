@@ -66,4 +66,24 @@ describe('dockChangesOf', () => {
       hasConflicts: true,
     });
   });
+
+  it('says nothing for commits already pushed to the upstream', () => {
+    const status: WorktreeStatus = {
+      ...statusOf({ ahead: 3 }),
+      upstream: 'origin/ak/fix-retry',
+      upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
+    };
+
+    expect(dockChangesOf({ status })).toBeNull();
+  });
+
+  it('counts only the commits the upstream has not seen', () => {
+    const status: WorktreeStatus = {
+      ...statusOf({ ahead: 3 }),
+      upstream: 'origin/ak/fix-retry',
+      upstreamDistance: { kind: 'known', ahead: 1, behind: 0 },
+    };
+
+    expect(dockChangesOf({ status })?.sentence).toBe('1 commit');
+  });
 });

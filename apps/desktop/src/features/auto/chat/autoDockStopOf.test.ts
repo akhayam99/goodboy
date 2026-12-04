@@ -6,6 +6,43 @@ import { autoDockStopOf } from './autoDockStopOf';
 const ROOT = { status: 'running', stoppedBy: undefined, stoppedAt: undefined } as const;
 
 describe('autoDockStopOf', () => {
+  it('says where the trace is now and offers Show in chat, only while agents run', () => {
+    const view = aView({
+      phase: 'waiting',
+      delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
+    });
+    const showTrace = vi.fn();
+    const now = {
+      step: 7,
+      total: 10,
+      runningCount: 2,
+      segmentKey: 'plan-a',
+      sentence: 'Now: step 7 of 10 · 2 running',
+    };
+
+    const stop = autoDockStopOf({
+      view,
+      rootTurn: null,
+      rootAgent: ROOT,
+      isStopping: false,
+      stop: vi.fn(),
+      now,
+      showTrace,
+    });
+    const quiet = autoDockStopOf({
+      view,
+      rootTurn: null,
+      rootAgent: ROOT,
+      isStopping: false,
+      stop: vi.fn(),
+    });
+
+    expect(stop).toMatchObject({ label: 'Stop run', sentence: now.sentence });
+    stop?.show?.run();
+    expect(showTrace).toHaveBeenCalledOnce();
+    expect(quiet?.show).toBeUndefined();
+  });
+
   it('keeps the stop in the live line at the limit, with no running sentence of its own', () => {
     const view = aView({
       phase: 'waiting',

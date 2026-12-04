@@ -79,7 +79,7 @@
         },
         {
           "title": "Start a run",
-          "text": "Write what you want done and press Start. A Lead runs it: it plans first, then starts the agents it needs.",
+          "text": "Write what you want done and press Start. A Lead runs it: it plans only when the work has parts, then starts the agents it needs.",
           "group": "Start a task",
           "also": "Start a run",
           "shown": true
@@ -1447,10 +1447,10 @@
           "main": true
         },
         {
-          "title": "Agents column",
-          "text": "See every agent of a run beside its page, with its role, state and cost. Pick one to read its record next to the chat.",
+          "title": "The Lead page",
+          "text": "Read a Lead run as one chat, each agent a line in it, with no side column. The dock shows only the action that applies.",
           "group": "Agents",
-          "also": "agents column",
+          "also": "lead page",
           "shown": true
         },
         {

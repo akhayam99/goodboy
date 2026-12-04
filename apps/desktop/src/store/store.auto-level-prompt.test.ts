@@ -75,8 +75,8 @@ describe('Auto level instructions at the provider boundary', () => {
       expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
       const prompt = storySpies.runTurn.mock.calls[0]?.[0]?.systemPrompt;
       expect(prompt).toContain('Asks you: After the plan');
-      expect(prompt).toContain('For a change that is not small, delegate to a planner first');
-      expect(prompt).toContain('Once the user approves the plan, writers start without asking');
+      expect(prompt).not.toContain('delegate to a planner first');
+      expect(prompt).toContain('Once the user approves a plan, writers start without asking');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
       expect(prompt).toContain('a proposal the app renders as a card');
       expect(prompt).toContain(

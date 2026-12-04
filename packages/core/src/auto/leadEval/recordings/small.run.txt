@@ -1,0 +1,3 @@
+I asked an implementer to raise MAX_RETRIES from 3 to 5 in ledger-core and update its test. The run ends when it is done, and I need nothing from you.
+
+<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"implementer","mount":"m1","title":"Raise MAX_RETRIES from 3 to 5","task":"In src/retry/policy.ts change MAX_RETRIES from 3 to 5. In src/retry/policy.test.ts update the test so it expects 5. Touch no other file. Done when both files are changed and the retry policy test passes. Report the lines changed.","reason":"Small change in two known files, so one implementer is the narrowest role.","difficulty":"light"}]}<</auto>>

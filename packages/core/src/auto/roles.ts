@@ -41,11 +41,13 @@ export const AUTO_ROLE_ARTIFACT = {
   rewriter: null,
 } as const satisfies Readonly<Record<AutoDelegationRole, AutoArtifactKind | null>>;
 
+export const AUTO_REVIEW_FLOOR_LINES = 200;
+
 export const AUTO_ROLE_WHEN = {
   scout: 'find where something is or how it works',
   planner: 'plan the steps, risks and checks before anything changes',
   investigator: 'diagnose a failure and find its cause',
-  reviewer: 'judge an existing change and list what is wrong',
+  reviewer: `judge diffs past ${AUTO_REVIEW_FLOOR_LINES} lines or protected files`,
   implementer: 'change source code and commit it when no narrower role fits',
   tester: 'write or fix tests for a named behavior',
   docs: 'write documentation, a README or a changelog',

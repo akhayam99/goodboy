@@ -3,7 +3,6 @@ import { anAgent } from '@goodboy/types/testing';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent } from '@goodboy/types';
 import { FIXTURE_ROOT, aDelegation, aView } from './testing/autoViewFixtures';
-import { leadTreeDelegationsOf } from './tree/leadTreeDelegationsOf';
 import { delegationGlanceOf } from '../session/glance/delegationGlanceOf';
 import { autoChildStatusOf } from './autoChildStatusOf';
 
@@ -47,21 +46,18 @@ const CASES: ReadonlyArray<Case> = [
 ];
 
 describe('autoChildStatusOf', () => {
-  it.each(CASES)('says the word of the Agents rail for $name', ({ delegation, status }) => {
-    const agent = anAgent({ id: delegation.childAgentId, status, parentAgentId: FIXTURE_ROOT });
-    const views = [aView({ delegations: [delegation] })];
+  it.each(CASES)(
+    'says one word for $name in the chat line and the glance',
+    ({ delegation, status }) => {
+      const agent = anAgent({ id: delegation.childAgentId, status, parentAgentId: FIXTURE_ROOT });
+      const views = [aView({ delegations: [delegation] })];
 
-    const rail = leadTreeDelegationsOf({
-      delegations: [delegation],
-      agents: [agent],
-      ownSpendByAgentId: new Map(),
-      leadAgentId: FIXTURE_ROOT,
-    }).agentsById.get(agent.id);
-    const shown = autoChildStatusOf({ views, agent });
+      const shown = autoChildStatusOf({ views, agent });
 
-    expect(shown?.word).toBe(rail?.word);
-    expect(shown === null ? null : delegationGlanceOf({ status: shown }).word).toBe(rail?.word);
-  });
+      expect(shown).not.toBeNull();
+      expect(shown === null ? null : delegationGlanceOf({ status: shown }).word).toBe(shown?.word);
+    },
+  );
 
   it('reads the last delegation of a child that was retried', () => {
     const first = aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' });

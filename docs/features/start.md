@@ -4,7 +4,7 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 
 ### Start a run
 
-Write what you want done and press Start. A Lead runs it: it plans first, then starts the agents it needs.
+Write what you want done and press Start. A Lead runs it: it plans only when the work has parts, then starts the agents it needs.
 
 #### Where the field is
 

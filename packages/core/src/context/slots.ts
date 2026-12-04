@@ -11,6 +11,20 @@ export const SLOT_KEYS = [
 
 export type SlotKey = (typeof SLOT_KEYS)[number];
 
+export const LEAD_SLOT_KEYS = [
+  'goal',
+  'decisions',
+  'open_questions',
+  'last_output_summary',
+] as const satisfies ReadonlyArray<SlotKey>;
+
+export const LEAD_LOCKS_SLOT = 'lead_locked_headings';
+
+export const LEAD_SUMMARY_HEADINGS = {
+  constraints: 'Constraints',
+  failed: 'Failed',
+} as const;
+
 const SLOT_KEY_SET = new Set<string>(SLOT_KEYS);
 
 export const SLOT_LABELS: Record<SlotKey, string> = {

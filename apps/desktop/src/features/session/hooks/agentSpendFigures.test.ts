@@ -20,8 +20,6 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { sumSessionCost } from '../../../store/slices/sessions/sumSessionCost';
-import { useLeadTree } from '../../auto/hooks/useLeadTree';
-import { aDelegation, aView } from '../../auto/testing/autoViewFixtures';
 import { useAgentSpendById } from '../../workflows/hooks/useAgentSpendById';
 import { agentSpendById } from '../timeline/agentSpendById';
 import { useAgentMetrics } from './useAgentMetrics';
@@ -67,23 +65,6 @@ const LEAD_AND_SCOUT_USD = 0.875;
 
 const NESTED = brandId<AgentId>({ value: 'agent-nested' });
 const NESTED_RUN = brandId<ProviderRunId>({ value: 'run-nested' });
-
-const BASE_VIEW = aView({
-  delegations: [
-    aDelegation({ key: 'scout', role: 'scout', state: 'running' }),
-    aDelegation({ key: 'nested', role: 'tester', state: 'running' }),
-  ],
-});
-
-const LEAD_VIEW = { ...BASE_VIEW, tree: { ...BASE_VIEW.tree, rootAgentId: LEAD } };
-
-const NO_QUEUE: Parameters<typeof useLeadTree>[0]['queue'] = [];
-
-const QUEUED: Parameters<typeof useLeadTree>[0]['queued'] = {
-  rows: [],
-  onEdit: () => undefined,
-  onRemove: () => undefined,
-};
 
 let useAppStore: StoryStore;
 
@@ -146,7 +127,7 @@ describe('what an agent has spent', () => {
     expect(footer.result.current.aggregatesByAgentId.get(SCOUT)?.estimatedCostUsd).toBe(0.125);
   });
 
-  it('counts a helper of a helper once across the rows of the Lead tree', () => {
+  it('counts a helper of a helper once across the rows and the header', () => {
     useAppStore.setState((state) => ({
       sessionPhaseRuns: {
         [SESSION]: [
@@ -166,22 +147,13 @@ describe('what an agent has spent', () => {
           recordOf({ id: 't6', runId: NESTED_RUN, kind: 'turn', costUsd: 0.0625 }),
         ],
       },
-      autoTreeViews: { [SESSION]: [LEAD_VIEW] },
     }));
 
-    const tree = renderHook(() =>
-      useLeadTree({ sessionId: SESSION, rootAgentId: LEAD, queue: NO_QUEUE, queued: QUEUED }),
-    );
     const header = renderHook(() => useAgentSpend({ sessionId: SESSION, agentId: LEAD }));
+    const rows = renderHook(() => useAgentSpendById({ sessionId: SESSION }));
 
-    const rows = (tree.result.current.tree?.rows ?? []).flatMap((row) =>
-      row.kind === 'agent' ? [[row.agentId, row.ownSpendUsd]] : [],
-    );
-    expect(rows).toEqual([
-      [SCOUT, 0.125],
-      [NESTED, 0.0625],
-    ]);
-    expect(tree.result.current.tree?.totalSpendUsd).toBe(header.result.current.runUsd);
+    expect(rows.result.current.get(SCOUT)).toBe(0.1875);
+    expect(rows.result.current.get(NESTED)).toBe(0.0625);
     expect(header.result.current.runUsd).toBe(LEAD_AND_SCOUT_USD + 0.0625);
   });
 

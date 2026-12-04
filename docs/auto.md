@@ -110,14 +110,14 @@ queue**). See [auto/messages.md](auto/messages.md).
 
 ## The chat
 
-The Lead page shows the chat, its dock and its cards; a child opens on its own
-page with one composer (**Talking to a child**). See
+The Lead page shows the chat, its dock and its cards; several agents in a chain
+or a plan read as one folded trace; a child opens on its own page with one
+composer (**Talking to a child**). See
 [auto/chat.md](auto/chat.md) and [auto/children.md](auto/children.md).
 
 ## The Lead page
 
-`LeadPage` frames a run: the Agents rail on the left, the shown agent's page in
-the centre. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
+`LeadPage` frames a run: the shown agent's page, with no side rail. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
 
 ## Following a workflow
 
@@ -170,7 +170,9 @@ saved is dropped (`sessionReads.picks`), so a cleared pick never comes back.
 
 The Lead reads and searches the code itself. On Claude its tools are `Read`,
 `Grep` and `Glob`, the same as every reading role (`READ_ONLY_CLAUDE_TOOLS` in
-`providers/cli_args.rs`). It has no shell and never edits. A question, a read or
+`providers/cli_args.rs`). It has no shell and never edits a file itself: a typo
+or a short wording goes through the `edit` block, which the app applies and
+commits ([blocks.md](auto/blocks.md#edit)). A question, a read or
 a search of the code never starts a Scout. On the other providers the CLI keeps
 its read-only mode.
 
@@ -180,13 +182,58 @@ to agents. Long work (many files, or more than about 10 minutes), parallel work
 or worktree, a history rewrite, a push, a pull request) and work that needs
 another model (a heavy plan, a review of a large diff) is handed over. A small
 change is at most 2 known files, about 30 changed lines, no new file, no
-dependency and no protected file. The Lead hands it to one Implementer with
-`"solo":true` on the child, at every level: no Planner, no Reviewer and no
-Lead turn after it. The flag counts only on the first and only agent of a
-generation, and only on an Implementer. When that agent completes,
+dependency and no protected file. The Lead hands it to one agent (Implementer,
+Docs, Tester or CI fixer) with `"difficulty":"light"`, at every level: no
+Planner, no Reviewer and no Lead turn after it. The app decides solo from the
+facts (`runMoveOf`): the agent is a light writer with no `publish`, no other
+agent is open or in its batch, and a continued agent (`retryOf`) counts as the
+same agent. An earlier agent stops it unless it settled before this agent
+started, so a second small change in the same conversation ends the run too.
+Results of another agent that still wait for the Lead stop it as well: the
+Lead hears them first. A Lead that writes `solo`
+changes nothing. A block that puts a Planner or a Reviewer beside a light writer,
+or a second Planner beside the first in the same block, is refused
+`crew_too_big` (`floorRefusalsOf`); the floor reads one block, never a later
+one, a replay or a propose block.
+No level forces a Planner: the Lead writes its own plan for work with ordered
+parts, two repos or two writers, and a Planner is only for a deep plan the user
+asks for. When that agent completes,
 `joinReady` settles it without a results row and `advancePhase` moves the tree
 to `done`, or to `finished` when the Lead closes the work
-(`isSoloFinish`). A failed, blocked or stopped solo agent wakes the Lead as
-usual, and a message from the user after it wakes the Lead too. The plan gate
-for a writer only applies to a writer that reads a plan artifact, so a solo
-Implementer never waits for a plan.
+(`isSoloFinish`). A failed, blocked or stopped solo agent, or one that
+completed with a `not_ok` or `blocked` verdict (`isDeclaredNotOk`), wakes the
+Lead as usual: the Lead continues the same agent once with the reason, and when the
+continued agent is ok the run ends. A second not ok, a declared one included,
+is refused `second_not_ok`
+so the Lead asks you (`isSecondNotOk`); a retry from you is never refused. A
+message from the user after it wakes the Lead too. The plan gate for a writer
+only applies to a writer that reads a plan artifact, so a solo light writer
+never waits for a plan.
+
+A Reviewer is read only, and a review costs about three times the change it
+reviews, so the app starts one only when it pays. `resolveDelegateChild`
+refuses a new Reviewer `review_small` when `reviewWorkOf`
+(`packages/core/src/auto/reviewGate.ts`) finds, in the writers that settled after
+the last Reviewer of the conversation, at most `AUTO_REVIEW_FLOOR_LINES` (200)
+changed lines, no protected file (`PROTECTED_FILE_PATTERNS`) and no force push.
+The lines are `verified.changedLines` of each completed writer. The size is
+unknown, and the Reviewer starts, when a writer is still unsettled, when the
+same delegate block starts a writer, when a settled writer has no line count or
+no writer settled since the last Reviewer. A Reviewer that failed, was stopped, was blocked or timed out
+does not count as a review. A revise, a retry
+and a continue of a Reviewer are never refused. The refusal tells the Lead to
+finish without a review and to say what it checked. A force push counts only once
+its writer exists, so a Reviewer asked before it is judged on the lines alone.
+
+### The Lead's own plan
+
+The Lead writes a plan only when the work has parts: ordered parts, two repos,
+two writers, or when you ask for one. One area of work and a small change take
+none. The plan is a `plan` block with a short approach and at least 2 steps,
+each with a number id ("1", "3a"). The app keeps it as a plan artifact of the Lead,
+so the dock, **Approve** and the plan gate read it like any other plan
+([auto/workflows-and-plans.md](auto/workflows-and-plans.md#the-leads-own-plan)).
+Each child that works a step carries `"step":"<id>"` (a chain with no plan is numbered by the app from the Lead's batch order), the delivery prints the
+plan with the agent of every step under **Your plan**, and the Lead changes it
+with a patch that adds, splits or drops a step. The block and its refusals are in
+[auto/blocks.md](auto/blocks.md#plan).

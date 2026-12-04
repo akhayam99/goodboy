@@ -321,6 +321,12 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'monitoring', sessionId: null, payload: null },
   },
   {
+    kind: 'lead-notes',
+    region: 'Notes',
+    seed: seedSession,
+    drawer: { kind: 'lead-notes', sessionId: SESSION, payload: null },
+  },
+  {
     kind: 'plan-part',
     region: 'Part 1 of 2',
     seed: () => {

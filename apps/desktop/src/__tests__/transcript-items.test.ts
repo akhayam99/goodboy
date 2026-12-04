@@ -431,3 +431,55 @@ describe('reduceTranscript, first message', () => {
     expect(items.map((i) => i.kind)).toEqual(['assistant_text', 'handoff']);
   });
 });
+
+const leadEditEvent = (
+  sha: string,
+  state: 'applied' | 'undone' = 'applied',
+): Extract<TurnEvent, { kind: 'lead_edit' }> => ({
+  kind: 'lead_edit',
+  runId: RUN,
+  state,
+  sha,
+  parentSha: 'b2e4d8f',
+  mountId: 'mount-notify-relay',
+  worktreePath: '/work/harborline/notify-relay',
+  branch: 'ak/webhook-docs',
+  summary: 'docs: fix receive',
+  files: [{ path: 'README.md', added: 1, removed: 1 }],
+  at: AT,
+});
+
+describe('reduceTranscript, a Lead edit', () => {
+  it('shows the edit as one card after the Lead reply', () => {
+    const items = reduceTranscript([
+      { kind: 'assistant_text', runId: RUN, delta: 'Fixed it myself.', at: AT },
+      leadEditEvent('a1f3c9e'),
+    ]);
+
+    expect(items.map((item) => item.kind)).toEqual(['assistant_text', 'lead_edit']);
+    expect(items[1]).toMatchObject({ kind: 'lead_edit', sha: 'a1f3c9e', state: 'applied' });
+  });
+
+  it('turns the card into an undone card when the undo is recorded, not into a second card', () => {
+    const items = reduceTranscript([leadEditEvent('a1f3c9e'), leadEditEvent('a1f3c9e', 'undone')]);
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ kind: 'lead_edit', state: 'undone' });
+  });
+
+  it('gives a card a new key when its state changes, so it draws again', () => {
+    const applied = reduceTranscript([leadEditEvent('a1f3c9e')])[0];
+    const undone = reduceTranscript([
+      leadEditEvent('a1f3c9e'),
+      leadEditEvent('a1f3c9e', 'undone'),
+    ])[0];
+
+    expect(applied?.key).not.toBe(undone?.key);
+  });
+
+  it('keeps two edits as two cards', () => {
+    const items = reduceTranscript([leadEditEvent('a1f3c9e'), leadEditEvent('c7d8e9f')]);
+
+    expect(items.filter((item) => item.kind === 'lead_edit')).toHaveLength(2);
+  });
+});
