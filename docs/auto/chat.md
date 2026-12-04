@@ -95,13 +95,17 @@ plan's agents). The trace numbers nothing itself.
   line, so the head and **Now** read "step 7 of 10". A chain has only the steps
   its agents carry. An agent with no step joins a plan as an unnumbered node only
   while the plan is open: a step still runs or waits, and no message of yours
-  came after the plan rested. A chain ends at each message you write, a Stop
-  included, and never at a note the app wrote itself. A continue stays in the
+  came after the plan rested. A chain ends at each message you write, so the
+  message you write after a Stop starts a new chain; the Stop itself splits
+  nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask stays a
   card.
 - The head names it (**Chain** or **Plan v2**) with the facts and a bar, one
   segment per agent (`TraceBar`). **Done** shows only when the run rests
-  (`isAutoTreeAtRestOf`) and every agent is ok or fixed.
+  (`isAutoTreeAtRestOf`) and every agent is ok or fixed. A plan with no agent
+  yet reads "starting" only once it is approved or the level is run
+  (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
+  still reads "waiting for approval".
 - Each agent is the agent card (`AutoChildCard`, [children.md](children.md)) with
   its step number, its live line while it runs, **Transcript**, **Changes** and
   its menu. Between two steps, one handoff line (`TraceHandoff`) shows the first
