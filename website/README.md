@@ -250,10 +250,15 @@ any zoom, follows the theme and ships no raster file.
   It holds a dark and a light `img`, each marked `data-hero-shot`, and shows the
   one that matches `data-theme`. `pnpm site:hero` writes their files to
   `website/public/hero/` at 1, 2 and 3 times the 1208 px it is drawn at, from
-  one 4x capture. Neither `img` is lazy, because
-  the hero is above the fold, and both carry `fetchpriority="high"`: the one
-  the theme hides is fetched too, about 40 KB at 1x. The site keeps the top 840 of
-  the 1200 px window, so the hero stays inside its 1100 px section budget.
+  one 4x capture. Both `img` are `loading="lazy"`, so the one the theme hides is
+  fetched only when a visitor switches theme. The visible one is not late:
+  `website/src/prerender/heroPreloadScript.ts` puts a script in the head of `/`,
+  right after the one that sets `data-theme`, which adds one
+  `<link rel="preload" as="image" fetchpriority="high">` for that theme, with the
+  `srcset` and `sizes` of the `img` from `website/src/lib/heroSource.ts`, so the
+  `img` reuses the request. A `fetchPriority="high"` `img` that is not lazy makes
+  React preload both themes, so keep `loading="lazy"` on both. The site keeps the
+  top 840 of the 1200 px window, so the hero stays inside its 1100 px section budget.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.
@@ -346,6 +351,16 @@ Analytics holds one event scoped custom dimension per parameter, and
 `data-track` in the markup and its name in the trigger regex. A new parameter
 is also a Data Layer Variable, a row in the event tag and a custom dimension.
 The container reads no link text, class or URL.
+
+Every page also pushes one `page_type` value to the local `dataLayer` as its
+page is built (`website/src/prerender/pageTypeScript.ts`, placed in the head by
+`pageHead` after the consent defaults and before Tag Manager can load). The value
+is the page kind of `website/src/prerender/PageMeta.ts` in snake_case, made by
+`pageType`: `home`, `features`, `guide`, `docs_index`, `doc`, `changelog_index`,
+`release`, `legal` or `not_found`. The push only fills a local array, so it sends
+nothing and sets no cookie before consent. `page_type` is not a spec parameter, so
+the click entry reset in `dataLayerEntry` never clears it. The Google tag sets
+`content_group` from a Data Layer Variable of `page_type`.
 
 ## Components
 

@@ -1,7 +1,15 @@
+import { HERO_SIZES, HERO_THEMES, heroSrc, heroSrcSet } from '../lib/heroSource';
 import { SITE } from '../lib/site';
 import { escapeHtml } from './escapeHtml';
+import { heroPreloadScript } from './heroPreloadScript';
 import { jsonLd } from './jsonLd';
 import type { PageMeta } from './PageMeta';
+import { pageType } from './pageType';
+import { pageTypeScript } from './pageTypeScript';
+
+const HERO_SOURCES = Object.fromEntries(
+  HERO_THEMES.map((theme) => [theme, { href: heroSrc({ theme }), srcset: heroSrcSet({ theme }) }]),
+);
 
 const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
 const OG_IMAGE_ALT =
@@ -27,6 +35,8 @@ const property = ({ key, value }: TagParams) =>
 export const pageHead = ({ page }: Params) => {
   const url = `${SITE.origin}${page.path}`;
   return [
+    pageTypeScript({ value: pageType({ kind: page.kind }) }),
+    page.kind === 'home' ? heroPreloadScript({ sources: HERO_SOURCES, sizes: HERO_SIZES }) : null,
     `<title>${escapeHtml(page.title)}</title>`,
     named({ key: 'description', value: page.description }),
     named({ key: 'author', value: AUTHOR }),
@@ -52,5 +62,7 @@ export const pageHead = ({ page }: Params) => {
     named({ key: 'twitter:image', value: OG_IMAGE }),
     named({ key: 'twitter:image:alt', value: OG_IMAGE_ALT }),
     jsonLd({ page }),
-  ].join('\n    ');
+  ]
+    .filter((tag) => tag !== null)
+    .join('\n    ');
 };
