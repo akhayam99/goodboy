@@ -19,6 +19,10 @@ import { batchesOf } from '../batchesOf';
 import { mergedBatchesOf } from '../mergedBatchesOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
+import { scrollToTrace } from '../trace/scrollToTrace';
+import { traceInsertionOf } from '../trace/traceInsertionOf';
+import { traceModelOf } from '../trace/traceModelOf';
+import { traceNowOf } from '../trace/traceNowOf';
 
 type Params = {
   readonly session: Session;
@@ -48,11 +52,14 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const view = tree?.kind === 'root' ? tree.view : null;
   const child = useAutoChildChat({ session, agent, tree });
 
+  const trace = useMemo(() => (view === null ? null : traceModelOf({ view })), [view]);
+
   const insertions = useMemo(() => {
     if (view === null) {
       return undefined;
     }
-    const lines = mergedBatchesOf({ batches: batchesOf({ view }) }).map(
+    const first = mergedBatchesOf({ batches: batchesOf({ view }) })[0];
+    const cards = mergedBatchesOf({ batches: batchesOf({ view }) }).map(
       (batch): TranscriptInsertion => ({
         key: batch.key,
         beforeMs: batch.beforeMs,
@@ -73,6 +80,19 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         ),
       }),
     );
+    const lines =
+      trace === null || first === undefined
+        ? cards
+        : [
+            traceInsertionOf({
+              session,
+              view,
+              trace,
+              first,
+              onOpenChild: openChild,
+              onOpenArtifact: openArtifact,
+            }),
+          ];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
@@ -95,7 +115,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
             },
           ];
     return [...lines, ...mountedLine, tail];
-  }, [view, agents, openChild, openArtifact, session]);
+  }, [view, trace, agents, openChild, openArtifact, session]);
 
   const stop =
     view === null
@@ -106,6 +126,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
+          now: trace === null ? null : traceNowOf({ trace }),
+          showTrace: () => scrollToTrace({ treeId: view.tree.id }),
         });
 
   const dock =

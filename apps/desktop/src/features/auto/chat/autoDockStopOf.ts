@@ -4,6 +4,7 @@ import { NAMES } from '../../../shared/utils/names';
 import type { ConversationStop } from '../../../shared/types/conversationStop';
 import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
 import { autoGlanceOf } from '../glance/autoGlanceOf';
+import type { TraceNow } from './trace/traceNowOf';
 
 type Params = {
   readonly view: AutoTreeView;
@@ -11,6 +12,8 @@ type Params = {
   readonly rootAgent: Pick<Agent, 'status' | 'stoppedBy' | 'stoppedAt'>;
   readonly isStopping: boolean;
   readonly stop: () => void;
+  readonly now?: TraceNow | null;
+  readonly showTrace?: () => void;
 };
 
 export const autoDockStopOf = ({
@@ -19,6 +22,8 @@ export const autoDockStopOf = ({
   rootAgent,
   isStopping,
   stop,
+  now = null,
+  showTrace,
 }: Params): ConversationStop | null => {
   const facts = autoTreeLive({ view, rootTurn, rootAgent, lastTool: null, project: null });
   const isTreeStopping = isStopping || view.tree.phase === 'stopping';
@@ -28,10 +33,14 @@ export const autoDockStopOf = ({
   const glance = autoGlanceOf({ view, rootTurn });
   const isRootLive = rootTurn?.kind === 'running' || rootTurn?.kind === 'starting';
   const isAttention = facts?.state === 'paused' || facts?.state === 'failed';
+  const liveSentence = isRootLive || (glance.isLive && !isAttention) ? glance.sentence : '';
+  const isNowShown = now !== null && !isTreeStopping && !isAttention;
   return {
     label: NAMES.stopRun,
     phase: isTreeStopping ? 'stopping' : 'idle',
-    sentence: isRootLive || (glance.isLive && !isAttention) ? glance.sentence : '',
+    sentence: isNowShown ? now.sentence : liveSentence,
     stop,
+    ...(isNowShown &&
+      showTrace !== undefined && { show: { label: 'Show in chat', run: showTrace } }),
   };
 };
