@@ -1,7 +1,7 @@
 import { Marked, type Tokens } from 'marked';
-import { SITE } from '../lib/site';
 import { docImageSize } from './docImageSize';
 import { escapeHtml } from './escapeHtml';
+import { siteHref } from './siteHref';
 import { stripComments } from './stripComments';
 import { themePictures } from './themePictures';
 
@@ -10,32 +10,12 @@ type Params = {
   readonly directory: string;
 };
 
-const FEATURE_DOC = /^\/docs\/features\/([a-z-]+)\.md$/;
-const EXTERNAL = /^(?:[a-z]+:|#)/i;
-
 const githubSlug = (text: string) =>
   text
     .toLowerCase()
     .trim()
     .replace(/[^\w\- ]+/g, '')
     .replace(/\s+/g, '-');
-
-type HrefParams = {
-  readonly href: string;
-  readonly directory: string;
-};
-
-const siteHref = ({ href, directory }: HrefParams) => {
-  if (EXTERNAL.test(href)) {
-    return href;
-  }
-  const url = new URL(href, `https://repo.invalid/${directory === '' ? '' : `${directory}/`}`);
-  const area = url.pathname.match(FEATURE_DOC)?.[1];
-  if (area !== undefined) {
-    return `${SITE.doc(area)}${url.hash}`;
-  }
-  return `${SITE.repo}/blob/main${url.pathname}${url.hash}`;
-};
 
 export const renderMarkdown = ({ source, directory }: Params) => {
   const slugs = new Map<string, number>();

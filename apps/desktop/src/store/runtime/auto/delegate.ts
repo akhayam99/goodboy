@@ -1,4 +1,10 @@
-import { AUTO_MAX_RUNNING_CHILDREN, parseDelegateSpec, parseProposeSpec } from '@goodboy/core/auto';
+import {
+  AUTO_MAX_RUNNING_CHILDREN,
+  AUTO_REFUSAL_TEXT,
+  floorRefusalsOf,
+  parseDelegateSpec,
+  parseProposeSpec,
+} from '@goodboy/core/auto';
 import { getAutoTree } from '@goodboy/db';
 import {
   brandId,
@@ -10,8 +16,10 @@ import { textOf } from '@goodboy/types/helpers';
 import { replayAdmission, type AdmitChildInput, type AdmitOutcome } from './admit';
 import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
+import { chainStepsOf } from './plan/chainStepsOf';
 import { prepareReplace } from './returns/prepareReplace';
 import type { RebriefLink } from './returns/rebriefCountOf';
+import { isBatchWithWriterOf } from './isBatchWithWriterOf';
 import { prepareRetry, type RecoveredRevise } from './prepareRetry';
 import { refuseOutcome } from './refuseOutcome';
 import { resolveDelegateChild } from './resolveDelegateChild';
@@ -135,6 +143,27 @@ export const delegate = async ({
   if (replay !== null && replay.kind === 'refused') {
     return refuseOutcome({ code: replay.code });
   }
+  const floor = isProposal
+    ? []
+    : floorRefusalsOf({
+        children: parsed.children.map((child) => ({
+          role: child.role,
+          difficulty: child.difficulty,
+          isPublishing: child.publish !== null,
+          isRetry: child.retryOf !== null || child.revises !== null,
+        })),
+      });
+  if (floor.length > 0) {
+    return refuseOutcome({
+      code: 'crew_too_big',
+      message: AUTO_REFUSAL_TEXT.crew_too_big,
+      perChild: floor.map((entry) => ({
+        slot: entry.slot,
+        code: 'crew_too_big',
+        message: entry.message,
+      })),
+    });
+  }
   const tree = await getAutoTree({ db: ctx.db, treeId: grant.treeId });
   if (tree === null) {
     return refuseOutcome({ code: 'not_owner' });
@@ -142,9 +171,11 @@ export const delegate = async ({
   const mounts = await ctx.ports.loadMounts({ sessionId: grant.sessionId });
   const inputs: AdmitChildInput[] = [];
   const refusals = [];
+  const chainSteps = await chainStepsOf({ ctx, tree, children: parsed.children });
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
+  const isBatchWithWriter = await isBatchWithWriterOf({ ctx, children: parsed.children });
   for (const [slot, child] of parsed.children.entries()) {
     const replaceRefusal = await prepareReplace({
       ctx,
@@ -204,6 +235,8 @@ export const delegate = async ({
       mounts,
       retry: prepared === null ? null : prepared.original,
       continueWith: prepared === null ? null : prepared.continueWith,
+      chainStep: chainSteps[slot] ?? null,
+      isBatchWithWriter,
     });
     if (resolved.kind === 'ok') {
       inputs.push({

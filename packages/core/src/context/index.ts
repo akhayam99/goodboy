@@ -3,13 +3,23 @@ export {
   assertSlotKey,
   InvalidSlotKeyError,
   isSlotKey,
+  LEAD_LOCKS_SLOT,
+  LEAD_SLOT_KEYS,
+  LEAD_SUMMARY_HEADINGS,
   serializeSlots,
   serializeSlotsBudgeted,
   SLOT_KEYS,
   SLOT_LABELS,
   type SlotKey,
 } from './slots';
-export { PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
+export { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
+export { keepLockedHeadings } from './keepLockedHeadings';
+export { leadNotesBlockOf } from './leadNotes';
+export { leadSectionBodyOf } from './leadSectionBodyOf';
+export { leadSummaryOf } from './leadSummaryOf';
+export { lockedHeadingsOf } from './lockedHeadingsOf';
+export { lockedHeadingsOfSlot } from './lockedHeadingsOfSlot';
+export { withLockedHeading } from './withLockedHeading';
 export {
   assessPlanReadiness,
   extractAllCommentAnalysis,

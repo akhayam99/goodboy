@@ -5,13 +5,22 @@ import {
   outcomeLineOf,
   parseOutcomeLine,
   publishOfResult,
+  storedEnvelopeOf,
   stripOutcomeLine,
+  type ChildEnvelope,
   type OutcomeLine,
 } from '@goodboy/core/auto';
 import type { AutoOutcome } from '@goodboy/db';
 import { delegationReasonTextOf } from '../delegationReasonTextOf';
 import { publishLineOf, type PublishLine } from './publishLineOf';
-import { isJsonRecord, listField, numberField, recordField, textField } from './readJson';
+import {
+  isJsonRecord,
+  listField,
+  numberField,
+  recordField,
+  textField,
+  type JsonRecord,
+} from './readJson';
 
 type ResultCheckView = Readonly<{
   name: string;
@@ -26,10 +35,20 @@ type ResultArtifactView = Readonly<{
   revision: number | null;
 }>;
 
+export type ResultTotalsView = Readonly<{
+  files: number;
+  added: number;
+  removed: number;
+}>;
+
 export type DelegationResultView = Readonly<{
   outcomeLine: OutcomeLine | null;
   summary: string | null;
+  envelope: ChildEnvelope | null;
+  outcome: AutoOutcome | null;
+  totals: ResultTotalsView | null;
   changedFileCount: number;
+  changedPaths: ReadonlyArray<string>;
   checks: ReadonlyArray<ResultCheckView>;
   artifacts: ReadonlyArray<ResultArtifactView>;
   questions: ReadonlyArray<string>;
@@ -83,6 +102,28 @@ const artifactOf = (value: unknown): ResultArtifactView | null => {
     title,
     revision: numberField({ source: value, key: 'revision' }),
   };
+};
+
+type PathParams = {
+  readonly files: ReadonlyArray<unknown>;
+};
+
+const changedPathsOf = ({ files }: PathParams): ReadonlyArray<string> =>
+  files.flatMap((file) => {
+    const path = textField({ source: file, key: 'path' });
+    const isOwn = textField({ source: file, key: 'ownership' }) === 'attempt';
+    return path === null || !isOwn ? [] : [path];
+  });
+
+type TotalsParams = {
+  readonly source: JsonRecord | null;
+};
+
+const totalsOf = ({ source }: TotalsParams): ResultTotalsView | null => {
+  const added = numberField({ source, key: 'added' });
+  const removed = numberField({ source, key: 'removed' });
+  const files = numberField({ source, key: 'files' });
+  return added === null || removed === null || files === null ? null : { files, added, removed };
 };
 
 const AUTO_OUTCOMES: ReadonlyArray<AutoOutcome> = [
@@ -142,6 +183,7 @@ export const delegationResultOf = ({
   const checksRun = checksRunOfResult({ result });
   const publish = publishOfResult({ result });
   const declaredSummary = textField({ source: declared, key: 'summary' });
+  const changedFiles = listField({ source: verified, key: 'changedFiles' });
   const summary = proseSummaryOf({ summary: declaredSummary });
   const reasonText = delegationReasonTextOf({ reason: reasonOf });
   return {
@@ -175,7 +217,11 @@ export const delegationResultOf = ({
     checksVerdict: checksRun?.verdict ?? null,
     canRerunChecks: checksRun !== null && canRerunChecks({ run: checksRun }),
     summary,
-    changedFileCount: listField({ source: verified, key: 'changedFiles' }).length,
+    envelope: storedEnvelopeOf({ value: declared?.['envelope'] }),
+    outcome: isOutcomeGiven ? (givenOutcome ?? 'blocked') : outcome,
+    totals: totalsOf({ source: recordField({ source: verified, key: 'changedTotals' }) }),
+    changedFileCount: changedFiles.length,
+    changedPaths: changedPathsOf({ files: changedFiles }),
     checks,
     artifacts: mapped({ items: listField({ source: result, key: 'artifacts' }), read: artifactOf }),
     questions: mapped({

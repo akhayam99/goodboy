@@ -5,7 +5,7 @@ import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
 import { autoChildStatusOf } from '../../../auto/autoChildStatusOf';
 import { autoTreeOfAgent } from '../../../auto/autoTreeOfAgent';
 import { taskTitleOf } from '../../../auto/taskTitleOf';
-import { leadTreeInkOf } from '../LeadTree/leadTreeInkOf';
+import { leadTreeInkOf } from '../../leadTreeInkOf';
 import { delegationNodeOf } from '../../../auto/chat/delegationNodeOf';
 import { AGENT_KIND_META, classifyAgent } from '../../agent-kind';
 import { describeAgentStatus } from '../../agent-status';

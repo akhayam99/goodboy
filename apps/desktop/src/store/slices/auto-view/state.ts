@@ -29,6 +29,7 @@ export type AutoTreeView = Readonly<{
   guide?: AutoGuideView | null;
   pendingMessages: ReadonlyArray<AutoPendingMessage>;
   readMessages?: ReadonlyArray<AutoReadMessage>;
+  askTimes?: ReadonlyArray<number>;
   sentChange?: AutoSentChange | null;
   droppedMessageIds: ReadonlyArray<string>;
   deliveredResults: ReadonlyArray<AutoDeliveredResult>;

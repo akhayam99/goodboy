@@ -92,6 +92,14 @@ const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
       return { ...event, message: markTruncated(event.message) };
     case 'done':
       return event;
+    case 'lead_edit':
+      return {
+        ...event,
+        summary: markTruncated(event.summary),
+        files: event.files
+          .slice(0, 16)
+          .map((file) => ({ ...file, path: markTruncated(file.path) })),
+      };
     case 'processes_stopped':
       return {
         ...event,

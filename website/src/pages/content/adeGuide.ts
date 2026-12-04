@@ -21,7 +21,15 @@ export type AdeJob = {
   readonly links: readonly AdeLink[];
 };
 
+export type AdeChoice = {
+  readonly id: string;
+  readonly question: string;
+  readonly answer: string;
+};
+
 export const ADE_GUIDE = {
+  published: '2026-11-24',
+  updated: '2026-12-04',
   title: 'What is an agentic development environment (ADE)?',
   definition:
     'An agentic development environment (ADE) is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, shares context with the others and hands you a diff to review before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
@@ -116,6 +124,49 @@ export const ADE_GUIDE = {
       },
     ],
   },
+  choose: {
+    heading: 'How to choose an agentic development environment',
+    intro:
+      'An ADE is sometimes called an agentic IDE, and the name matters less than the answers. Put these six questions to any tool before you commit to it.',
+    items: [
+      {
+        id: 'choose-parallel',
+        question: 'Can it run several agents at once, and show where each stands?',
+        answer:
+          'Look for one place that lists every task, its stage and what waits on you. Several terminals do not count.',
+      },
+      {
+        id: 'choose-isolation',
+        question: 'Does each agent work in its own copy of the code?',
+        answer:
+          'Agents that share one checkout overwrite each other. Ask whether each branch gets its own folder, and what the tool does with a folder that has no git.',
+      },
+      {
+        id: 'choose-handoff',
+        question: 'Does context carry from one agent to the next?',
+        answer:
+          'The next agent should read the goal, the decisions and a summary without you retelling them, even when it runs on a different model.',
+      },
+      {
+        id: 'choose-review',
+        question: 'Do you review the result before it merges?',
+        answer:
+          'Look for review comments, changed files and checks in one place, and for a way to turn comments into commits. Nothing should reach your main branch without your gesture.',
+      },
+      {
+        id: 'choose-cost',
+        question: 'Can you cap what a run or a session spends?',
+        answer:
+          'A limit that stops the work is different from one that only warns. Ask which one you get, and whether it applies to one run or only to a month.',
+      },
+      {
+        id: 'choose-agents',
+        question: 'Which agents does it run?',
+        answer:
+          'Check whether it runs the coding agents you already pay for, or only its own, and whether you can pick the agent and model for each step.',
+      },
+    ],
+  },
   guides: {
     heading: 'Guides',
     intro:
@@ -124,6 +175,16 @@ export const ADE_GUIDE = {
   faq: {
     heading: 'Common questions',
     items: [
+      {
+        question: 'Is an ADE the same as an agentic IDE?',
+        answer:
+          'The names overlap, and no standard says where one ends. Judge the tool by the six questions above and not by its label: parallel runs, isolation, handoff, review, cost control and which agents it runs.',
+      },
+      {
+        question: 'What is the difference between an orchestrator and an ADE?',
+        answer:
+          'An orchestrator starts agents and hands out work. An ADE includes that and adds the rest: a separate copy of the code for each agent, shared context, review before merge and spend limits. In Goodboy the Lead is the orchestrating agent, and the app around it is the ADE.',
+      },
       {
         question: 'Is an ADE the same as an IDE?',
         answer:
@@ -155,6 +216,8 @@ export const ADE_GUIDE = {
     lead: 'Install it, sign in to an agent you already use and start a session from an issue or a sentence.',
   },
 } as const satisfies {
+  readonly published: string;
+  readonly updated: string;
   readonly title: string;
   readonly definition: string;
   readonly compare: {
@@ -167,6 +230,11 @@ export const ADE_GUIDE = {
     readonly heading: string;
     readonly intro: string;
     readonly items: readonly AdeJob[];
+  };
+  readonly choose: {
+    readonly heading: string;
+    readonly intro: string;
+    readonly items: readonly AdeChoice[];
   };
   readonly guides: {
     readonly heading: string;

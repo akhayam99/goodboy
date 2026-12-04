@@ -42,6 +42,7 @@ const signatureOf = (view: AutoTreeView): string =>
     view.guide ?? null,
     view.pendingMessages,
     view.readMessages ?? [],
+    view.askTimes ?? [],
     view.sentChange ?? null,
     view.droppedMessageIds,
     view.deliveredResults.map((result) => [

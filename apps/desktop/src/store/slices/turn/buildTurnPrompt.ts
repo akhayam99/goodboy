@@ -28,7 +28,7 @@ import { buildGoalAttachmentsBlock } from './turnHelpers';
 import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
 import { briefSlotsOf } from './briefSlotsOf';
-import { confinedRoleOf } from './confinedRoleOf';
+import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
@@ -108,6 +108,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     parts: contextPreambleParts({
       sharedSlots,
       contextItems: audience.items,
+      isLead: confinedRole === AUTO_CONFINED_ROLE,
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });

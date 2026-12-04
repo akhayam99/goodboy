@@ -120,6 +120,10 @@ export type DrawerContent =
       };
     }
   | {
+      readonly kind: 'lead-notes';
+      readonly payload: null;
+    }
+  | {
       readonly kind: 'lead-details';
       readonly payload: { readonly workspaceId: WorkspaceId; readonly treeId: AutoTreeId };
     }

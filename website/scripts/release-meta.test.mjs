@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { fitTitle } from '../src/prerender/fitTitle.ts';
+import { clipText } from '../src/prerender/clipText.ts';
 import { releaseDescription } from '../src/prerender/releaseDescription.ts';
 import { releaseTitle } from '../src/prerender/releaseTitle.ts';
 import { runCheckSeo } from './lib/miniDist.mjs';
@@ -22,13 +24,15 @@ describe('releaseTitle', () => {
     );
   });
 
-  it('cuts at a whole word inside 70 characters', () => {
-    const title = releaseTitle({
-      version: '0.31.0',
-      summary:
-        'One Needs you card, a Sessions page that is the Board, tabs on the branch page, a shorter setup and a quicker app.',
+  it('cuts at a clause inside 60 characters', () => {
+    const title = fitTitle({
+      title: releaseTitle({
+        version: '0.31.0',
+        summary:
+          'One Needs you card, a Sessions page that is the Board, tabs on the branch page, a shorter setup and a quicker app.',
+      }),
     });
-    assert.equal(title, 'Goodboy 0.31.0: One Needs you card, a Sessions page that is the Board');
+    assert.equal(title, 'Goodboy 0.31.0: One Needs you card');
   });
 });
 
@@ -40,23 +44,25 @@ describe('releaseTitle range', () => {
     );
   });
 
-  it('holds 30 to 70 characters for any summary', () => {
-    ['', ' ', '.', 'Fix.', 'Bug fixes.', 'x'.repeat(300), 'A. B. C.'].forEach((summary) => {
+  it('holds 30 to 60 characters for any summary', () => {
+    ['', ' ', '.', 'Fix.', 'Bug fixes.', 'word '.repeat(60), 'A. B. C.'].forEach((summary) => {
       ['0.1.2', '10.20.30'].forEach((version) => {
-        const { length } = releaseTitle({ version, summary });
-        assert.ok(length >= 30 && length <= 70, `${version} ${JSON.stringify(summary)}: ${length}`);
+        const { length } = fitTitle({ title: releaseTitle({ version, summary }) });
+        assert.ok(length >= 30 && length <= 60, `${version} ${JSON.stringify(summary)}: ${length}`);
       });
     });
   });
 });
 
 describe('releaseDescription range', () => {
-  it('holds 70 to 160 characters for any summary and names the version', () => {
+  it('holds 70 to 155 characters for any summary and names the version', () => {
     ['', 'Fix.', 'x '.repeat(200), 'Agents resume after a restart.'].forEach((summary) => {
       ['0.1.2', '10.20.30'].forEach((version) => {
-        const text = releaseDescription({ version, date: '2026-11-05', summary, notes: '' });
+        const text = clipText({
+          text: releaseDescription({ version, date: '2026-11-05', summary, notes: '' }),
+        });
         assert.ok(
-          text.length >= 70 && text.length <= 160,
+          text.length >= 70 && text.length <= 155,
           `${JSON.stringify(summary)}: ${text.length}`,
         );
         assert.ok(text.includes(version));

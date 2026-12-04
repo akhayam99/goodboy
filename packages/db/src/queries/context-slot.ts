@@ -36,6 +36,9 @@ export const upsertContextSlot = async (
   if (prevValue !== null && prevValue !== slot.value) {
     await insertContextSlotHistory(db, sessionId, crypto.randomUUID(), slot.key, prevValue, author);
   }
+  if (prevValue === null && author === 'user' && slot.value !== '') {
+    await insertContextSlotHistory(db, sessionId, crypto.randomUUID(), slot.key, '', author);
+  }
   await db.execute(
     `INSERT INTO context_slots (session_id, key, value, enabled)
      VALUES (?, ?, ?, ?)

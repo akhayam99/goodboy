@@ -374,7 +374,7 @@ describe('journey: Auto delegates and a child finishes', () => {
 });
 
 describe('journey: the Lead page', () => {
-  it('opens a Lead and opens an agent from its Agents rail', async () => {
+  it('opens a Lead with no Agents rail and keeps the Lead as the parent of its agent', async () => {
     const db = storySqlite();
     resetWorktreeStatusCache();
     const status = await storySpies.worktreeStatus('/tmp/ledger-core');
@@ -405,16 +405,10 @@ describe('journey: the Lead page', () => {
       </ToastProvider>,
     );
 
-    const tree = await screen.findByRole('tree', { name: 'Agents' });
-    expect(
-      within(tree)
-        .getByRole('treeitem', { name: /^Run, / })
-        .getAttribute('aria-selected'),
-    ).toBe('true');
-    fireEvent.click(await within(tree).findByRole('treeitem', { name: /Scout/ }));
-
+    await screen.findByPlaceholderText('Message Lead');
+    expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
+    expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: /^Record of/ })).toBeNull();
-    expect(useAppStore.getState().selectedAgentId[sessionId]).toBe(childId);
     const parent = parentPlace({
       state: useAppStore.getState(),
       place: sessionPlace({ sessionId, agentId: brandedId<AgentId>({ value: childId }) }),
