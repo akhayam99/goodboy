@@ -16,7 +16,7 @@ import {
 import { brandId, type AgentId, type ArtifactId } from '@goodboy/types';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import type { AgentVerbContext } from '../verbContext';
-import type { ResolvedDelegateChild } from './childResolution';
+import type { ResolvedDelegateChild } from './resolvedDelegateChild';
 import { refuse } from './refuse';
 import { userWordsOf } from './userWordsOf';
 

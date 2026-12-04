@@ -1,6 +1,6 @@
 import type { AutoDelegation } from '@goodboy/db';
 import { isAutoReturnDecided } from '../../../../features/auto/isAutoReturnDecided';
-import type { ChildRefusal } from '../resolveChild/childResolution';
+import type { ChildRefusal } from '../resolveChild/resolvedDelegateChild';
 
 export type TargetRefusalParams = Readonly<{
   target: AutoDelegation;

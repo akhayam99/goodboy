@@ -13,7 +13,7 @@ import { readCommittedPatchOf } from '../launchGuard/readCommittedPatchOf';
 import { readCommittedFilesOf } from '../readCommittedFiles';
 import { readSnapshot } from '../readSnapshot';
 import type { AgentVerbContext } from '../verbContext';
-import type { Attribution } from './finishTypes';
+import type { Attribution } from './reviseParams';
 
 type AttributionParams = {
   readonly ctx: AgentVerbContext;

@@ -9,7 +9,7 @@ import { delegationRoleOf } from '../attemptEnvelope';
 import { readChangeRules } from '../launchGuard/readChangeRules';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import { planPublish } from '../planPublish';
-import type { ReviseParams } from './finishTypes';
+import type { ReviseParams } from './reviseParams';
 
 type PublishRecordParams = {
   readonly params: ReviseParams;

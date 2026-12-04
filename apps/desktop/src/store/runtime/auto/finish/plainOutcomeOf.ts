@@ -1,6 +1,6 @@
 import type { DelegationResultV1 } from '@goodboy/core/auto';
 import { isOverQuestionLimit } from './isOverQuestionLimit';
-import type { ReviseParams } from './finishTypes';
+import type { ReviseParams } from './reviseParams';
 
 export type PlainOutcomeParams = {
   readonly params: ReviseParams;

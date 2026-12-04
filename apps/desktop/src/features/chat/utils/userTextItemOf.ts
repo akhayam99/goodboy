@@ -13,7 +13,7 @@ export const userTextItemOf = ({ event, index }: UserTextItemParams): Transcript
   ...(event.attachments != null && event.attachments.length > 0
     ? { attachments: event.attachments }
     : {}),
-  ...(event.provider != null && event.provider !== '' ? { provider: event.provider } : {}),
+  ...(event.provider != null ? { provider: event.provider } : {}),
   ...(event.model != null && event.model !== '' ? { model: event.model } : {}),
   ...(event.sentVia != null ? { sentVia: event.sentVia } : {}),
   at: event.at,

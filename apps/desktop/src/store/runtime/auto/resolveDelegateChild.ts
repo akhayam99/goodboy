@@ -41,7 +41,7 @@ import { retryAgentLockOf } from './childRouting/retryAgentLockOf';
 import { stepOfChild } from './plan/stepOfChild';
 import { writerFamilyOf } from './childRouting/writerFamilyOf';
 import type { AgentVerbContext } from './verbContext';
-import type { ResolvedDelegateChild } from './resolveChild/childResolution';
+import type { ResolvedDelegateChild } from './resolveChild/resolvedDelegateChild';
 import { inputsOf } from './resolveChild/inputsOf';
 import { refuse } from './resolveChild/refuse';
 import { reviseTargetOf, type ReviseTarget } from './resolveChild/reviseTargetOf';

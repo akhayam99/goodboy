@@ -18,7 +18,7 @@ import {
 import { brandId, type ArtifactId, type AutoDelegationId } from '@goodboy/types';
 import type { AutoContinue, AutoContinueSource } from '../../../features/auto/delegationContinueOf';
 import { isStartFailure } from './childRouting/isStartFailure';
-import type { ChildRefusal } from './resolveChild/childResolution';
+import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
 import { rebriefCountOf, type RebriefLink } from './returns/rebriefCountOf';
 import { lineageOf } from './returns/lineageOf';
 import { returnCountOf } from './returns/returnCountOf';

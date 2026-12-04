@@ -31,7 +31,7 @@ import type { SettleAttemptOutcome } from './settleAttempt';
 import type { AgentVerbContext } from './verbContext';
 import { verifyAttempt } from './verifyAttempt';
 import { attributionOf } from './finish/attributionOf';
-import type { Context, ReviseParams } from './finish/finishTypes';
+import type { Context, ReviseParams } from './finish/reviseParams';
 import { isOverQuestionLimit } from './finish/isOverQuestionLimit';
 import { plainOutcomeOf } from './finish/plainOutcomeOf';
 import { publishRecordOf } from './finish/publishRecordOf';

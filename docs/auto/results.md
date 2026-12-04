@@ -94,7 +94,7 @@ A push that slipped through is seen, not stopped.
    `attemptToLaunch`), `readRemoteHead` reads the branch's online sha
    (`worktree_remote_head`, `git ls-remote origin`) and `attemptBaseline.ts`
    stores `baseline_json.remote` (`sha`, `absent` or `unknown`).
-2. At the settle `finishAttempt.ts` reads the branch recorded at the start again,
+2. At the settle `finish/attributionOf.ts` reads the branch recorded at the start again,
    and `remoteVerdictOf` (`packages/core/src/auto/remoteWatch.ts`) writes
    `verified.remote`: `unchanged`, `moved` or `unknown`, with branch, before and
    after.

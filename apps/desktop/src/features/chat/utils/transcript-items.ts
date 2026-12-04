@@ -21,7 +21,7 @@ import { failedToolUseIdOf } from './failedToolUseIdOf';
 import { isRepeatedStepTransition, repeatsEarlierFallbackNotice } from './repeatedNotices';
 import { splitArtifactText } from './split-artifact-blocks';
 import { handoffItemOf } from './handoffItemOf';
-import { upsertLeadEdit } from './leadEditUpsert';
+import { upsertLeadEdit } from './upsertLeadEdit';
 import { operatorTextItemOf } from './operatorTextItemOf';
 import { userTextItemOf } from './userTextItemOf';
 import { reduceTranscriptTrace } from './transcript-items-trace';

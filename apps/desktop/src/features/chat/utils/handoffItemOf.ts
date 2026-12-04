@@ -15,7 +15,7 @@ export const handoffItemOf = ({ event, index, handoffId }: HandoffItemParams): T
   ...(event.attachments != null && event.attachments.length > 0
     ? { attachments: event.attachments }
     : {}),
-  ...(event.provider != null && event.provider !== '' ? { provider: event.provider } : {}),
+  ...(event.provider != null ? { provider: event.provider } : {}),
   ...(event.model != null && event.model !== '' ? { model: event.model } : {}),
   at: event.at,
 });

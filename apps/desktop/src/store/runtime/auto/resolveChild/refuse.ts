@@ -1,5 +1,5 @@
 import type { AutoRefusalCode, MountNote } from '@goodboy/core/auto';
-import type { ResolvedDelegateChild } from './childResolution';
+import type { ResolvedDelegateChild } from './resolvedDelegateChild';
 
 type RefuseParams = {
   readonly slot: number;
