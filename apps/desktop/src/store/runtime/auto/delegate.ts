@@ -1,9 +1,4 @@
-import {
-  AUTO_MAX_RUNNING_CHILDREN,
-  isAutoWriterRole,
-  parseDelegateSpec,
-  parseProposeSpec,
-} from '@goodboy/core/auto';
+import { AUTO_MAX_RUNNING_CHILDREN, parseDelegateSpec, parseProposeSpec } from '@goodboy/core/auto';
 import { getAutoTree } from '@goodboy/db';
 import {
   brandId,
@@ -17,6 +12,7 @@ import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { prepareReplace } from './returns/prepareReplace';
 import type { RebriefLink } from './returns/rebriefCountOf';
+import { isBatchWithWriterOf } from './isBatchWithWriterOf';
 import { prepareRetry, type RecoveredRevise } from './prepareRetry';
 import { refuseOutcome } from './refuseOutcome';
 import { resolveDelegateChild } from './resolveDelegateChild';
@@ -150,9 +146,7 @@ export const delegate = async ({
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
-  const isBatchWithWriter = parsed.children.some(
-    (child) => child.role !== null && isAutoWriterRole({ role: child.role }),
-  );
+  const isBatchWithWriter = await isBatchWithWriterOf({ ctx, children: parsed.children });
   for (const [slot, child] of parsed.children.entries()) {
     const replaceRefusal = await prepareReplace({
       ctx,

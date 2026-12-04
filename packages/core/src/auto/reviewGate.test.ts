@@ -143,6 +143,16 @@ describe('the work a review would judge', () => {
     ).toBeNull();
   });
 
+  it('ignores a reviewer that failed, since it judged nothing', () => {
+    expect(
+      work([
+        writerOf({ lines: 250, settledAt: 10 }),
+        { ...reviewerOf({ createdAt: 20 }), outcome: 'failed' },
+        writerOf({ lines: 10, settledAt: 30 }),
+      ])?.lines,
+    ).toBe(260);
+  });
+
   it('reads a force push on a writer it counts', () => {
     expect(
       work([writerOf({ lines: 3, request: { publish: { mode: 'force' } } })])?.isForcePush,

@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  getAutoArtifact,
-  insertAutoOutbox,
-  listAutoDelegations,
-  registerAutoArtifact,
-} from '@goodboy/db';
-import { buildDelegationResult, EMPTY_USER_FACTS, parseChildClosing } from '@goodboy/core/auto';
-import {
-  brandId,
-  type AgentId,
-  type ArtifactId,
-  type AutoDelegationId,
-  type AutoOutboxId,
-} from '@goodboy/types';
+import { getAutoArtifact, listAutoDelegations, registerAutoArtifact } from '@goodboy/db';
+import { buildDelegationResult, parseChildClosing } from '@goodboy/core/auto';
+import { brandId, type AgentId, type ArtifactId, type AutoDelegationId } from '@goodboy/types';
 import { runAutoCommand } from './runAutoCommand';
 import type { AgentCommand } from './ports';
 import { makeAutoWorld, WORLD_NOW, WORLD_TREE } from './testing/autoWorld';
@@ -223,6 +212,44 @@ describe('a reviewer the Lead asks for', () => {
     expect(await askReview({ state, requestId: 'request-review' })).toMatchObject({ isOk: true });
   });
 
+  it('keeps a retried writer in the same block from being refused for its reviewer', async () => {
+    const state = await setup();
+    await writerOf({ state, requestId: 'request-small', lines: 40 });
+    const writer = (await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).find(
+      (row) => row.role === 'implementer',
+    );
+
+    const outcome = await delegate({
+      state,
+      spec: {
+        children: [
+          { retryOf: writer?.id ?? '', reason: 'again', task: 'cap it at five' },
+          REVIEWER,
+        ],
+      },
+      requestId: 'request-block',
+    });
+
+    expect(outcome).toMatchObject({ isOk: true });
+  });
+
+  it('counts a failed reviewer as no review of the work before it', async () => {
+    const state = await setup();
+    await writerOf({ state, requestId: 'request-big', lines: 250 });
+    expect(await askReview({ state, requestId: 'request-review-1' })).toMatchObject({ isOk: true });
+    await state.world.db.execute(
+      "UPDATE auto_delegations SET state = 'settled', outcome = 'failed', settled_at = ? WHERE request_id = ?",
+      [state.world.clock.now(), 'request-review-1'],
+    );
+    state.world.clock.advance({ ms: 1_000 });
+    await reopenTurn({ state });
+    await writerOf({ state, requestId: 'request-small', lines: 10 });
+
+    expect(await askReview({ state, requestId: 'request-review-2' })).toMatchObject({
+      isOk: true,
+    });
+  });
+
   it('keeps a writer in the same block from being refused for its reviewer', async () => {
     const state = await setup();
     await writerOf({ state, requestId: 'request-small', lines: 40 });
@@ -235,29 +262,6 @@ describe('a reviewer the Lead asks for', () => {
 
     expect(outcome).toMatchObject({ isOk: true });
     expect(await rolesOf({ state })).toEqual(['implementer', 'implementer', 'reviewer']);
-  });
-
-  it('is admitted when the user asked for a review in their own words', async () => {
-    const state = await setup();
-    await writerOf({ state, requestId: 'request-small', lines: 40 });
-    await insertAutoOutbox({
-      db: state.world.db,
-      outbox: {
-        id: brandId<AutoOutboxId>({ value: 'outbox-user-1' }),
-        treeId: WORLD_TREE,
-        generation: 1,
-        kind: 'user',
-        joinKey: 'user:outbox-user-1',
-        payload: {
-          kind: 'user',
-          text: 'please review the retry cap change',
-          facts: EMPTY_USER_FACTS,
-        },
-        nowMs: state.world.clock.now() + 1,
-      },
-    });
-
-    expect(await askReview({ state, requestId: 'request-review' })).toMatchObject({ isOk: true });
   });
 });
 

@@ -46,7 +46,11 @@ export const reviewWorkOf = ({ delegations, isBatchWithWriter }: WorkParams): Re
   const lastReview = Math.max(
     0,
     ...delegations
-      .filter((delegation) => delegation.role === 'reviewer')
+      .filter(
+        (delegation) =>
+          delegation.role === 'reviewer' &&
+          (delegation.outcome === null || delegation.outcome === 'completed'),
+      )
       .map((delegation) => delegation.createdAt),
   );
   const fresh = writers.filter(
