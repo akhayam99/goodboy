@@ -34,6 +34,7 @@ export const AUTO_REFUSAL_CODES = [
   'retry_unavailable',
   'role_lacks_shell',
   'role_narrower',
+  'review_small',
   'return_limit',
   'task_rebrief_limit',
   'not_returned',

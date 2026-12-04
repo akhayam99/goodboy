@@ -384,9 +384,11 @@ describe('closing the work of one child', () => {
   const endWithHeads = async ({
     committed,
     ending = 'def456',
+    patch = '',
   }: {
     readonly committed: ReadonlyArray<string> | Error;
     readonly ending?: string;
+    readonly patch?: string;
   }) => {
     const world = await makeRuntimeWorld();
     await userSays({ world, id: 'outbox-user-1', text: 'add the export' });
@@ -395,6 +397,7 @@ describe('closing the work of one child', () => {
       { head: ending, entries: [], isPartial: false },
     ]);
     world.state.ports.setCommittedFiles('/work/harborline/ledger-core', committed);
+    world.state.ports.setPatch('/work/harborline/ledger-core', patch);
     await autoDelegates({ world, spec: { children: [IMPLEMENTER] } });
     await autoTurnEnds({ world });
     const turn = world.state.ports.childTurns[0];
@@ -413,6 +416,43 @@ describe('closing the work of one child', () => {
     ]);
     const text = world.state.ports.autoTurns[1]?.text ?? '';
     expect(text).toContain('changed files: src/export.test.ts (attempt), src/export.ts (attempt)');
+  });
+
+  it('stores how many lines a writer changed, counted from its committed diff', async () => {
+    const world = await endWithHeads({
+      committed: ['src/export.ts'],
+      patch: [
+        'diff --git a/src/export.ts b/src/export.ts',
+        '--- a/src/export.ts',
+        '+++ b/src/export.ts',
+        '@@ -1,2 +1,3 @@',
+        ' const EXPORT_CAP = 3;',
+        '-const WINDOW = 100;',
+        '+const WINDOW = 250;',
+        '+const SKEW = 20;',
+      ].join('\n'),
+    });
+
+    const result = (await delegationOf(world)).result as {
+      readonly verified: { readonly changedLines?: number };
+    };
+    expect(result.verified.changedLines).toBe(3);
+  });
+
+  it('stores no line count for a read-only role', async () => {
+    const world = await startWith(SCOUT);
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('a child was expected');
+    }
+    await captureReport(world, turn.runId);
+
+    await childTurnEnds({ world, index: 0, text: closing(turn.childAgentId) });
+
+    const result = (await delegationOf(world)).result as {
+      readonly verified: { readonly changedLines?: number };
+    };
+    expect(result.verified.changedLines).toBeUndefined();
   });
 
   it('lists no file for a rewrite that ended on the same tree', async () => {

@@ -3,6 +3,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { autoDotOf } from '../../../auto/autoDotOf';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
+import { leadAgentCountLineOf } from '../../../auto/leadAgentCountLineOf';
 import { useRunRoutes } from '../../hooks/useRunRoutes';
 import { runKindLineOf } from '../../startKind/runKindLineOf';
 
@@ -29,6 +30,9 @@ export const LeadHeaderWord = ({ sessionId, rootAgentId }: Props) => {
       <span className="flex shrink-0 items-center gap-2">
         <StateDot state={autoDotOf({ state: tree.state })} label={tree.word} isLive={tree.isLive} />
         <span className="text-meta text-muted-foreground">{tree.word}</span>
+      </span>
+      <span data-lead-agent-count="" className="shrink-0 text-meta text-muted-foreground">
+        {leadAgentCountLineOf({ view })}
       </span>
     </span>
   );

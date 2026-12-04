@@ -6,8 +6,8 @@ Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
 one entry for the pull request page and the Projects block's pull request row, `BoardTile`).
 The header and the diff stay on the 960 column (`PAGE_MEASURE.branchChanges` is
-`column`), and the file list is its own full-height column on the left, the mirror
-of a run page's Agents column. A merged or closed pull request hides Viewed,
+`column`), and the file list is its own full-height column on the left, the only
+rail in the session frame. A merged or closed pull request hides Viewed,
 Comment, Reply and the other writes. The section carries no Fix, Push, Rewrite or
 `PR #N` control; Write review opens from the pull request's action
 ([diff-notes.md](diff-notes.md#write-review)).
