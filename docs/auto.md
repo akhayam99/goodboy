@@ -169,7 +169,9 @@ saved is dropped (`sessionReads.picks`), so a cleared pick never comes back.
 
 The Lead reads and searches the code itself. On Claude its tools are `Read`,
 `Grep` and `Glob`, the same as every reading role (`READ_ONLY_CLAUDE_TOOLS` in
-`providers/cli_args.rs`). It has no shell and never edits. A question, a read or
+`providers/cli_args.rs`). It has no shell and never edits a file itself: a typo
+or a short wording goes through the `edit` block, which the app applies and
+commits ([blocks.md](auto/blocks.md#edit)). A question, a read or
 a search of the code never starts a Scout. On the other providers the CLI keeps
 its read-only mode.
 
