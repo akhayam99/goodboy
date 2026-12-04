@@ -98,7 +98,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       heading: "Don't trust a green build",
       paragraphs: [
         'A passing check says the tests that exist passed. It says nothing about tests the agent never wrote, or checks that did not run.',
-        'Open the Checks tab and read the failing and skipped groups, not only the count. When an agent says its own checks did not run, for example because dependencies were missing in its copy of the branch, Goodboy shows Checks were skipped with the reason, and offers to reinstall dependencies so the next run can check.',
+        "Open the Checks tab and read the failing and skipped groups, not only the count. Then ask whether the agent ran its checks at all. When a Goodboy fix run couldn't, it says Checks were skipped with the reason, but other runs can stay quiet, so silence isn't proof that anything ran.",
         'Run the change yourself when it touches something a test cannot see, such as a screen or a script.',
       ],
       links: [
