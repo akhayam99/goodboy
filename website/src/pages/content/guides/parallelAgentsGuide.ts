@@ -28,7 +28,7 @@ export const PARALLEL_AGENTS_GUIDE = {
       heading: 'How many agents can you run at once',
       paragraphs: [
         'There is no fixed number. The limit is your machine, how clearly each task is written and how many results you can read, and the last one is usually the tightest. Start with two or three and add one only when the review of the others keeps up.',
-        'Inside one session, a Lead can hand work to as many agents as it wants, and four of them run at once. The others wait under Queued and start by themselves when a running one ends.',
+        'Inside one session, a Lead can hand work to any number of agents, and four of them run at once. The others wait under Queued and start by themselves when a running one ends.',
         'Separate sessions are separate goals. Each has its own limit, so more sessions mean more places to set a cap before you start.',
       ],
       links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],

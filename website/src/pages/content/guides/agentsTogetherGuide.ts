@@ -71,7 +71,7 @@ export const AGENTS_TOGETHER_GUIDE = {
       paragraphs: [
         'Provider order, in Settings under Models, lists the providers of a workspace, and you set each one to On, Backup only or Off. Provider priority decides when several fit: By order, where your order wins, or By load, where the provider that has used the least of its limit wins.',
         'When a provider hits its limit and another eligible one is connected, the turn can move there, and the chat records where it went. When no provider can take it, the stopped turn offers to continue at the reset time.',
-        'Know what each role can run on. Reading roles such as Scout, Planner and Reviewer can run on Cursor too, and the agents the Lead starts to write code run on Claude or Codex. When no provider can take a role, the Lead hears each provider and why.',
+        'When no provider can take a role, the Lead hears each provider and why.',
       ],
       links: [
         {
@@ -123,7 +123,7 @@ export const AGENTS_TOGETHER_GUIDE = {
     ],
   },
   cta: {
-    heading: 'Bring the agents you already use',
+    heading: 'Start with the agents you already use',
     lead: 'Install Goodboy, check which agents are ready on your computer and start a session with the one you prefer.',
   },
   related: [SITE.guides.costs, SITE.guides.handoff, SITE.guides.parallel],
