@@ -138,7 +138,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 - **Roles**: Give each agent the job it is good at.
 - **Transcript**: Follow one agent's work as one conversation you can write in.
 - **The Lead page**: A Lead run and every agent under it share one page, with one session head and no side column.
-- **Lead**: A Lead plans a run, hands the work to helpers and asks you only for what your permission rows say.
+- **Lead**: A Lead hands work to helpers, plans only work with parts and asks you only for what your permission rows say.
 
 [More on agents](docs/features/agents.md)
 

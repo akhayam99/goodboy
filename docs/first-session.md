@@ -15,7 +15,7 @@ Go from install to a merged pull request in one session. The steps use Harborlin
 
 ### 2. Write the ask
 
-Press ⌘K and choose **Start a run**. On the New session page, write the goal in your own words, such as "Stop retried webhooks posting a second credit". Press **Start**. A Lead runs it: it plans first, then starts the agents it needs.
+Press ⌘K and choose **Start a run**. On the New session page, write the goal in your own words, such as "Stop retried webhooks posting a second credit". Press **Start**. A Lead runs it: it plans only when the work has parts, then starts the agents it needs.
 
 ### 3. Watch it on the board
 

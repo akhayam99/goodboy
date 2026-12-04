@@ -79,7 +79,7 @@
         },
         {
           "title": "Start a run",
-          "text": "Write what you want done and press Start. A Lead runs it: it plans first, then starts the agents it needs.",
+          "text": "Write what you want done and press Start. A Lead runs it: it plans only when the work has parts, then starts the agents it needs.",
           "group": "Start a task",
           "also": "Start a run",
           "shown": true
