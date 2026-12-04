@@ -255,7 +255,7 @@ any zoom, follows the theme and ships no raster file.
   `website/src/prerender/heroPreloadScript.ts` puts a script in the head of `/`,
   right after the one that sets `data-theme`, which adds one
   `<link rel="preload" as="image" fetchpriority="high">` for that theme, with the
-  `srcset` and `sizes` of the `img` from `website/src/lib/heroSource.ts`, so the
+  `srcset` and `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the
   `img` reuses the request. A `fetchPriority="high"` `img` that is not lazy makes
   React preload both themes, so keep `loading="lazy"` on both. The site keeps the
   top 840 of the 1200 px window, so the hero stays inside its 1100 px section budget.

@@ -1,12 +1,5 @@
 import './HeroShot.css';
-import {
-  HERO_HEIGHT,
-  HERO_SIZES,
-  HERO_THEMES,
-  HERO_WIDTH,
-  heroSrc,
-  heroSrcSet,
-} from '../lib/heroSource';
+import { HERO_SOURCE } from '../lib/HERO_SOURCE';
 import { MockStage } from '../mocks/MockStage';
 
 const ALT =
@@ -14,15 +7,15 @@ const ALT =
 
 export const HeroShot = () => (
   <MockStage className="heroShot" label="Goodboy, the app" isHero>
-    {HERO_THEMES.map((theme) => (
+    {HERO_SOURCE.themes.map(({ theme, src, srcSet }) => (
       <img
         key={theme}
         className={`heroShotImage heroShot-${theme}`}
-        src={heroSrc({ theme })}
-        srcSet={heroSrcSet({ theme })}
-        sizes={HERO_SIZES}
-        width={HERO_WIDTH}
-        height={HERO_HEIGHT}
+        src={src}
+        srcSet={srcSet}
+        sizes={HERO_SOURCE.sizes}
+        width={HERO_SOURCE.width}
+        height={HERO_SOURCE.height}
         alt={ALT}
         decoding="async"
         loading="lazy"

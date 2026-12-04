@@ -1,4 +1,4 @@
-import { HERO_SIZES, HERO_THEMES, heroSrc, heroSrcSet } from '../lib/heroSource';
+import { HERO_SOURCE } from '../lib/HERO_SOURCE';
 import { SITE } from '../lib/site';
 import { escapeHtml } from './escapeHtml';
 import { heroPreloadScript } from './heroPreloadScript';
@@ -8,7 +8,7 @@ import { pageType } from './pageType';
 import { pageTypeScript } from './pageTypeScript';
 
 const HERO_SOURCES = Object.fromEntries(
-  HERO_THEMES.map((theme) => [theme, { href: heroSrc({ theme }), srcset: heroSrcSet({ theme }) }]),
+  HERO_SOURCE.themes.map(({ theme, src, srcSet }) => [theme, { href: src, srcset: srcSet }]),
 );
 
 const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
@@ -36,7 +36,9 @@ export const pageHead = ({ page }: Params) => {
   const url = `${SITE.origin}${page.path}`;
   return [
     pageTypeScript({ value: pageType({ kind: page.kind }) }),
-    page.kind === 'home' ? heroPreloadScript({ sources: HERO_SOURCES, sizes: HERO_SIZES }) : null,
+    page.kind === 'home'
+      ? heroPreloadScript({ sources: HERO_SOURCES, sizes: HERO_SOURCE.sizes })
+      : null,
     `<title>${escapeHtml(page.title)}</title>`,
     named({ key: 'description', value: page.description }),
     named({ key: 'author', value: AUTHOR }),
