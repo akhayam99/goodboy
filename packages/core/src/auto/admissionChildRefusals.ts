@@ -175,6 +175,27 @@ const planMissingRefusal = ({ snapshot, child }: PlanMissingParams): ArtifactChe
   };
 };
 
+type LeadPlanGateParams = {
+  readonly snapshot: AdmissionSnapshot;
+  readonly child: AdmissionChild;
+};
+
+const leadPlanRefusal = ({ snapshot, child }: LeadPlanGateParams): ArtifactCheck | null => {
+  const plan = snapshot.leadPlan ?? null;
+  const isStart =
+    child.reviseOf === null && child.isRetry !== true && (child.substep ?? null) === null;
+  if (
+    plan === null ||
+    plan.isApproved ||
+    !isStart ||
+    !isAutoWriterRole({ role: child.role }) ||
+    !isAdmissionPlanGateOn(snapshot)
+  ) {
+    return null;
+  }
+  return { code: 'artifact_unapproved', latestRevision: plan.revision };
+};
+
 export type AdmissionChildRefusalsParams = Readonly<{
   snapshot: AdmissionSnapshot;
   tree: AutoTree;
@@ -229,7 +250,11 @@ export const admissionChildRefusals = ({
         ),
       );
     }
-    const check = found ?? inputFound ?? planMissingRefusal({ snapshot, child });
+    const check =
+      found ??
+      inputFound ??
+      leadPlanRefusal({ snapshot, child }) ??
+      planMissingRefusal({ snapshot, child });
     if (check !== null) {
       refusals.push({
         slot,

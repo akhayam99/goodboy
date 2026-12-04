@@ -41,6 +41,7 @@ export type BuildDeliveryParams = Readonly<{
   mountsLine: string;
   digestBlock: string;
   exchangesBlock?: string;
+  planBlock?: string;
   artifactsBlock: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
@@ -301,6 +302,7 @@ export const buildDeliveryParts = ({
   mountsLine,
   digestBlock,
   exchangesBlock = '',
+  planBlock = '',
   artifactsBlock,
   rows,
   childLabels,
@@ -335,6 +337,7 @@ export const buildDeliveryParts = ({
     newsPart({ name: 'restart', text: isRestart ? AUTO_RESTART_NOTICE : null }),
     newsPart({ name: 'waiting', text: waitingBlock({ waiting, childLabels }) }),
     { name: 'ledger', text: ledgerBlock },
+    { name: 'plan', text: planBlock },
     { name: 'budget', text: budgetLine },
     { name: 'mounts', text: mountsLine },
     { name: 'digest', text: digestBlock },

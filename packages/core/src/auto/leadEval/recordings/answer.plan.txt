@@ -1,0 +1,1 @@
+I'm reading the retry policy in ledger-core myself, because a question about the code needs no agent. Next I'll answer with what MAX_RETRIES does and every place it is read, once I have the lines. I need nothing from you.

@@ -23,6 +23,16 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, solo: true }]) })).toEqual(normal);
   });
 
+  it('reads the step a child works and includes it in the request identity', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'step two' };
+    const plain = parseDelegateSpec({ text: JSON.stringify([child]) });
+    const stepped = parseDelegateSpec({ text: JSON.stringify([{ ...child, step: '2' }]) });
+
+    expect(plain).toMatchObject({ kind: 'ok', children: [{ step: null }] });
+    expect(stepped).toMatchObject({ kind: 'ok', children: [{ step: '2' }] });
+    expect(stepped).not.toEqual(plain);
+  });
+
   it('refuses a confirmation flag that is not a boolean', () => {
     expect(
       parseDelegateSpec({

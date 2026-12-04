@@ -16,6 +16,7 @@ import { textOf } from '@goodboy/types/helpers';
 import { replayAdmission, type AdmitChildInput, type AdmitOutcome } from './admit';
 import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
+import { chainStepsOf } from './plan/chainStepsOf';
 import { prepareReplace } from './returns/prepareReplace';
 import type { RebriefLink } from './returns/rebriefCountOf';
 import { isBatchWithWriterOf } from './isBatchWithWriterOf';
@@ -170,6 +171,7 @@ export const delegate = async ({
   const mounts = await ctx.ports.loadMounts({ sessionId: grant.sessionId });
   const inputs: AdmitChildInput[] = [];
   const refusals = [];
+  const chainSteps = await chainStepsOf({ ctx, tree, children: parsed.children });
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
@@ -233,6 +235,7 @@ export const delegate = async ({
       mounts,
       retry: prepared === null ? null : prepared.original,
       continueWith: prepared === null ? null : prepared.continueWith,
+      chainStep: chainSteps[slot] ?? null,
       isBatchWithWriter,
     });
     if (resolved.kind === 'ok') {
