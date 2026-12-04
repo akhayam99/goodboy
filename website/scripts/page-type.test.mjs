@@ -30,7 +30,10 @@ const SOURCES = {
 };
 const SIZES = '100vw';
 
-const scriptBody = ({ html }) => html.replace(/^<script>/, '').replace(/<\/script>$/, '');
+const OPEN = '<script>';
+const CLOSE = '</script>';
+
+const scriptBody = ({ html }) => html.slice(OPEN.length, html.length - CLOSE.length);
 
 describe('page_type', () => {
   it('maps every page kind to strict snake_case', () => {
