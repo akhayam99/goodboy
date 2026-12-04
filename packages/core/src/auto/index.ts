@@ -273,6 +273,8 @@ export {
   type EnvelopeVerdict,
 } from './envelope';
 
+export { verdictWordOf, type VerdictWord } from './envelopeLines';
+
 export {
   parseChildClosing,
   type ChildClosing,
