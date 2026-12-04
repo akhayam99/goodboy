@@ -6,6 +6,7 @@ import {
   publishOfRequest,
   remoteVerdictOf,
   AUTO_TREE_LIMITS,
+  storedEnvelopeOf,
   type ChecksVerdict,
   type ChildClosing,
   type DelegationResultV1,
@@ -232,10 +233,10 @@ const attributionOf = async ({
   const committedPaths = isWriter
     ? await readCommittedFilesOf({ ports: ctx.ports, worktreePath, baseline, result })
     : null;
-  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths });
   const readPatch = () =>
     readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result });
   const patch = isWriter ? await readPatch() : null;
+  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
   const refusal = await landingRefusalOf({
     db: ctx.db,
     delegation,
@@ -422,11 +423,15 @@ type LeadLineParams = {
   readonly line: string;
 };
 
-const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => ({
-  ...declared,
-  summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
-  summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
-});
+const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => {
+  const envelope = storedEnvelopeOf({ value: declared.envelope });
+  return {
+    ...declared,
+    summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
+    summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
+    ...(envelope !== null && { envelope: { ...envelope, said: `${line}. ${envelope.said}` } }),
+  };
+};
 
 const publishedOutcomeOf = async ({
   params,

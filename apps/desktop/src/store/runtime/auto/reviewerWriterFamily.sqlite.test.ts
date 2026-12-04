@@ -60,8 +60,22 @@ const writtenReport = async ({ world }: ReportParams): Promise<string> => {
   return artifact.artifactId;
 };
 
+const LEDGER_PATH = '/work/harborline/ledger-core';
+
+const LARGE_PATCH = [
+  'diff --git a/src/retry/policy.ts b/src/retry/policy.ts',
+  '@@ -1,1 +1,251 @@',
+  ...Array.from({ length: 250 }, (_, index) => `+const cap${String(index)} = ${String(index)};`),
+].join('\n');
+
 const startedOnCodex = async (): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld();
+  world.state.ports.setSnapshots(LEDGER_PATH, [
+    { head: 'abc123', entries: [], isPartial: false },
+    { head: 'def456', entries: [], isPartial: false },
+  ]);
+  world.state.ports.setCommittedFiles(LEDGER_PATH, ['src/retry/policy.ts']);
+  world.state.ports.setPatch(LEDGER_PATH, LARGE_PATCH);
   await userSays({ world, id: 'outbox-user-1', text: 'cap the retries of payments-api' });
   world.state.ports.setRouting({
     kind: 'ready',

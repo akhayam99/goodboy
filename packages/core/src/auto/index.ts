@@ -185,6 +185,8 @@ export { isAutoBudgetBlock } from './isAutoBudgetBlock';
 
 export { isSoloFinish, type SoloDelegation } from './isSoloFinish';
 
+export { floorRefusalsOf, isSecondNotOk } from './runMoveOf';
+
 export { autoBlockShownText } from './autoBlockShownText';
 
 export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
@@ -261,6 +263,18 @@ export {
   type KickoffRevise,
 } from './kickoff';
 
+export { patchLineCountsOf, type PathLineCount } from './patchLineCounts';
+
+export {
+  childEnvelopeOf,
+  declaredVerdictOf,
+  storedEnvelopeOf,
+  type ChildEnvelope,
+  type EnvelopeVerdict,
+} from './envelope';
+
+export { verdictWordOf, type VerdictWord } from './envelopeLines';
+
 export {
   parseChildClosing,
   type ChildClosing,
@@ -287,6 +301,7 @@ export {
   type ResolvedOutcome,
   type ResultArtifact,
   type ResultChangedFile,
+  type ResultChangedTotals,
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,

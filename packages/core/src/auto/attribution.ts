@@ -1,3 +1,4 @@
+import { patchLineCountsOf } from './patchLineCounts';
 import type { ResultChangedFile } from './result';
 
 export const ATTRIBUTION_CLEAN = 'clean';
@@ -19,6 +20,7 @@ export type AttributeChangesParams = Readonly<{
   result: MountSnapshot | null;
   isWriter: boolean;
   committedPaths?: ReadonlyArray<string> | null;
+  patch?: string | null;
 }>;
 
 export type AttributedChanges = Readonly<{
@@ -40,12 +42,14 @@ export const attributeChanges = ({
   result,
   isWriter,
   committedPaths = null,
+  patch = null,
 }: AttributeChangesParams): AttributedChanges => {
   if (baseline === null || result === null) {
     return { changedFiles: [], hasReadOnlyViolation: false, isComplete: false, changedPaths: [] };
   }
   const before = hashMapOf({ snapshot: baseline });
   const after = hashMapOf({ snapshot: result });
+  const counts = patch === null ? null : patchLineCountsOf({ patch });
   const committed = new Set(isWriter ? (committedPaths ?? []) : []);
   const paths = [...new Set([...before.keys(), ...after.keys(), ...committed])].sort();
   const changed: ResultChangedFile[] = [];
@@ -54,7 +58,13 @@ export const attributeChanges = ({
     const was = before.get(path) ?? ATTRIBUTION_CLEAN;
     const now = after.get(path) ?? ATTRIBUTION_CLEAN;
     if (was !== now || committed.has(path)) {
-      changed.push({ path, ownership: isWriter ? 'attempt' : 'unattributed' });
+      const count = counts?.get(path);
+      changed.push({
+        path,
+        ownership: isWriter ? 'attempt' : 'unattributed',
+        ...(count !== undefined &&
+          !count.isBinary && { added: count.added, removed: count.removed }),
+      });
       continue;
     }
     if (was !== ATTRIBUTION_CLEAN) {

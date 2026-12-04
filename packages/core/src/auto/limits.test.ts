@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUTO_AUX_RESERVATION_USD,
-  AUTO_DELIVERY_REPORT_CHARS,
+  AUTO_DELIVERY_UNSIGNED_CHARS,
+  AUTO_ENVELOPE_NEEDS_CHARS,
+  AUTO_ENVELOPE_NOTE_CHARS,
+  AUTO_ENVELOPE_NOTES_MAX,
   AUTO_GATES,
   AUTO_LEAD_EXCHANGE_CHARS,
   AUTO_LEAD_EXCHANGES,
@@ -30,8 +33,11 @@ describe('Auto limits', () => {
     expect(AUTO_RETURNS_WINDOW_MS).toBe(30 * 60_000);
   });
 
-  it('keeps a Lead turn small: a capped report and the last three exchanges', () => {
-    expect(AUTO_DELIVERY_REPORT_CHARS).toBe(400);
+  it('keeps a Lead turn small: a short envelope and the last three exchanges', () => {
+    expect(AUTO_ENVELOPE_NEEDS_CHARS).toBe(200);
+    expect(AUTO_ENVELOPE_NOTES_MAX).toBe(3);
+    expect(AUTO_ENVELOPE_NOTE_CHARS).toBe(120);
+    expect(AUTO_DELIVERY_UNSIGNED_CHARS).toBe(1_200);
     expect(AUTO_LEAD_EXCHANGES).toBe(3);
     expect(AUTO_LEAD_EXCHANGE_CHARS).toBe(1_500);
   });
