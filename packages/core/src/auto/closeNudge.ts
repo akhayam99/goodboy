@@ -1,5 +1,6 @@
 import { excerptStepOutput } from '../summarizer/step-output';
 import type { ChildClosing } from './closing';
+import { EMPTY_ENVELOPE } from './envelope';
 import { AUTO_DEFAULT_EXPECTED } from './kickoff';
 import { NO_CLOSING_REASON, type ProcessExit } from './result';
 import { AUTO_ROLE_ARTIFACT, type AutoDelegationRole } from './roles';
@@ -94,7 +95,7 @@ export const missedClosingOf = ({ summary }: MissedClosingParams): ChildClosing 
   returned: null,
   isLegacyBlock: false,
   summary,
-  envelope: { verdict: null, said: '', needs: '', notes: [] },
+  envelope: EMPTY_ENVELOPE,
 });
 
 type AfterNudgeParams = {
@@ -104,6 +105,7 @@ type AfterNudgeParams = {
 
 export const closingAfterNudge = ({ closing, earlier }: AfterNudgeParams): ChildClosing => ({
   ...closing,
+  envelope: EMPTY_ENVELOPE,
   summary: excerptStepOutput({
     output: [earlier, closing.summary].filter((part) => part !== '').join('\n\n'),
   }),

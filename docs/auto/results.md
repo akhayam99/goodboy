@@ -109,19 +109,28 @@ What the Lead reads of a child is `ChildEnvelope` (`core/auto/envelope.ts`),
 stored in `declared.envelope` of the result and written by `parseChildClosing`:
 
 - `verdict`: `ok` or `not_ok` from `verdict="not_ok"` on the closing line (absent
-  means ok), `blocked` for a return, none when the child never closed.
-- `said`: the outcome line, 100 characters. With no outcome line, the first prose
-  line.
+  means ok), `blocked` for a return.
+- `said`: the outcome line, 100 characters.
 - `needs`: the request of a return, or the blocking question, 200 characters.
-- `notes`: the next three prose lines, 120 characters each, bullets removed.
+- `notes`: the three prose lines after the last outcome line, 120 characters
+  each, bullets removed. What the child wrote before it is not read. A not ok child
+  says what it needs in a note.
+
+A child that wrote no outcome line has no envelope: the Lead reads "no verdict"
+and 1,200 characters, head and tail. So does a child that was nudged to close, whose
+earlier report and closing reply are merged in the summary.
 
 `renderDelegationResult` draws `verdict ok: <said>`, `needs:` and `note:` lines
 (`reportLinesOf`), then the app facts: changed files, checks, publish. Red checks
 or a failed run turn the word into "not ok" whatever the child declared. A stopped
 agent keeps no envelope. A stored envelope that is missing or malformed reads as
-"no verdict" with the first 1,200 characters of the summary. The stored summary
+"no verdict" with 1,200 characters of the summary: its head and its last lines. The stored summary
 keeps the outcome line (it was stripped before). The kickoff asks for the line and
 the notes (`OUTCOME_EXPECTED_NOTE`).
+
+Changed files carry `added` and `removed` line counts, read from the committed
+patch of the attempt (`patchLineCountsOf`); a binary file counts as a file only.
+`verified.changedTotals` sums files, added and removed over the attempt's files.
 
 ## The outcome line
 

@@ -120,7 +120,7 @@ describe('a helper that ends without its closing block', () => {
     expect(world.errors).toEqual([]);
   });
 
-  it('completes once the helper closes and tells the Lead its closing envelope', async () => {
+  it('completes once the helper closes and tells the Lead both parts of the report', async () => {
     const world = await startWith();
     await childTurnEnds({ world, index: 0, text: MISSED });
 
@@ -128,7 +128,7 @@ describe('a helper that ends without its closing block', () => {
 
     expect(await delegationOf(world)).toMatchObject({ outcome: 'completed', reason: null });
     const told = world.state.ports.autoTurns[1]?.text ?? '';
-    expect(told).toContain('verdict ok');
+    expect(told).toContain('Added the export to ledger-core.');
     expect(told).toContain('All checks pass.');
     expect(world.errors).toEqual([]);
   });

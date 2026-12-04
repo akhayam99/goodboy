@@ -2,7 +2,7 @@ import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
 import { oneLine } from './oneLine';
 import type { ChildClosing, ChildCompletion, ChildReturn } from './closing';
-import { storedEnvelopeOf, type ChildEnvelope } from './envelope';
+import { storedEnvelopeOf } from './envelope';
 import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
@@ -37,6 +37,14 @@ export type ResultQuestion = Readonly<{
 export type ResultChangedFile = Readonly<{
   path: string;
   ownership: FileOwnership;
+  added?: number;
+  removed?: number;
+}>;
+
+export type ResultChangedTotals = Readonly<{
+  files: number;
+  added: number;
+  removed: number;
 }>;
 
 export type ResultRemote = Readonly<{
@@ -76,11 +84,12 @@ export type DelegationResultV1 = Readonly<{
     completion: ChildCompletion;
     summary: string;
     summarySource: 'child' | 'summarizer' | 'none';
-    envelope?: ChildEnvelope;
+    envelope?: unknown;
   }>;
   returned?: ChildReturn;
   verified: Readonly<{
     changedFiles: ReadonlyArray<ResultChangedFile>;
+    changedTotals?: ResultChangedTotals;
     checks: ReadonlyArray<ResultCheck>;
     remote?: ResultRemote;
     checksRun?: ResultChecksRun;
@@ -195,6 +204,16 @@ export type BuildResultParams = Readonly<{
   costUsd: number | null;
 }>;
 
+type TotalsParams = {
+  readonly files: ReadonlyArray<ResultChangedFile>;
+};
+
+const totalsOf = ({ files }: TotalsParams): ResultChangedTotals => ({
+  files: files.length,
+  added: files.reduce((sum, file) => sum + (file.added ?? 0), 0),
+  removed: files.reduce((sum, file) => sum + (file.removed ?? 0), 0),
+});
+
 export const buildDelegationResult = (params: BuildResultParams): DelegationResultV1 => {
   const resolved = resolveDelegationOutcome({
     exit: params.exit,
@@ -208,6 +227,7 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     0,
     DELEGATION_SUMMARY_CHARS,
   );
+  const attempted = params.changedFiles.filter((file) => file.ownership === 'attempt');
   const envelope =
     resolved.outcome === 'stopped' ? null : storedEnvelopeOf({ value: params.closing?.envelope });
   return {
@@ -231,6 +251,7 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       params.closing?.returned != null && { returned: params.closing.returned }),
     verified: {
       changedFiles: params.changedFiles,
+      ...(attempted.length > 0 && { changedTotals: totalsOf({ files: attempted }) }),
       checks: params.checks,
       ...(params.remote !== undefined && params.remote !== null && { remote: params.remote }),
       ...(params.checksRun !== undefined &&
@@ -401,7 +422,10 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   if (result.verified.changedFiles.length > 0) {
     lines.push(
       `  changed files: ${result.verified.changedFiles
-        .map((file) => `${file.path} (${file.ownership})`)
+        .map(
+          (file) =>
+            `${file.path} (${file.ownership}${file.added === undefined ? '' : `, +${file.added} -${file.removed ?? 0}`})`,
+        )
         .join(', ')}`,
     );
   }

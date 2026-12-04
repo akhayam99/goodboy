@@ -1,6 +1,6 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { storedEnvelopeOf, type ChildEnvelope } from './envelope';
-import { AUTO_DELIVERY_UNSIGNED_CHARS } from './limits';
+import { AUTO_DELIVERY_UNSIGNED_CHARS, AUTO_DELIVERY_UNSIGNED_TAIL_CHARS } from './limits';
 import { oneLine } from './oneLine';
 import { stripOutcomeLine } from './outcome';
 import type { DelegationResultV1 } from './result';
@@ -39,6 +39,7 @@ export const unsignedReportOf = ({ result }: ResultParams): string =>
   oneLine({
     text: stripOutcomeLine({ text: result.declared.summary }),
     max: AUTO_DELIVERY_UNSIGNED_CHARS,
+    tail: AUTO_DELIVERY_UNSIGNED_TAIL_CHARS,
   });
 
 export const reportLinesOf = ({ result }: ResultParams): ReadonlyArray<string> => {

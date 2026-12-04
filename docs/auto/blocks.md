@@ -263,7 +263,7 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   blocked), what it said (100 characters), what it needs (200) and up to three
   notes, with the facts the app read (changed files, who ran the checks) and no
   cost. Nothing is cut after it. A result with no envelope says "no verdict" and
-  gives the first `AUTO_DELIVERY_UNSIGNED_CHARS` (1,200) characters. The report is
+  gives `AUTO_DELIVERY_UNSIGNED_CHARS` (1,200) characters, head and tail. The report is
   whole in the agent's own page.
 - A turn that failed changes nothing for the next one: there is no taken
   delivery to keep.

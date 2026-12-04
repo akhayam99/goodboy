@@ -139,7 +139,7 @@ describe('closing the work of one child', () => {
     expect((await delegationOf(bare)).outcome).toBe('completed');
   });
 
-  it('hands Auto a short envelope of a long answer, never the long answer', async () => {
+  it('hands Auto the head and the last line of a long answer with no outcome line', async () => {
     const world = await startWith(IMPLEMENTER);
     const turn = world.state.ports.childTurns[0];
     if (turn === undefined) {
@@ -150,9 +150,10 @@ describe('closing the work of one child', () => {
     await childTurnEnds({ world, index: 0, text });
     const told = world.state.ports.autoTurns[1]?.text ?? '';
     expect(told).toContain('Part 0 ');
-    expect(told).toContain('verdict ok');
+    expect(told).toContain('no verdict');
+    expect(told).toContain(' ... ');
     expect(told).not.toContain('Part 40 ');
-    expect(told).not.toContain('Last line: export verified.');
+    expect(told).toContain('Last line: export verified.');
     expect((await delegationOf(world)).outcome).toBe('completed');
   });
 

@@ -8,7 +8,7 @@ import {
   type DeclaredVerdict,
 } from './envelope';
 import { oneLine } from './oneLine';
-import { parseOutcomeLine, stripOutcomeLine } from './outcome';
+import { parseOutcomeLine, stripOutcomeLine, textAfterOutcomeLine } from './outcome';
 import { parseAutoDelegationRole, type AutoDelegationRole } from './roles';
 import { parseSubstepNeeds, type AutoSubstepRole } from './substep';
 
@@ -326,7 +326,9 @@ export const parseChildClosing = ({ text, childAgentId }: CompletionParams): Chi
     isLegacyBlock: ending.isLegacyBlock,
     summary: summaryOf({ text, said }),
     envelope: childEnvelopeOf({
-      lines: proseLinesOf({ text: stripOutcomeLine({ text }) }),
+      lines: proseLinesOf({
+        text: stripOutcomeLine({ text: textAfterOutcomeLine({ text }) ?? '' }),
+      }),
       said,
       needs: ending.returned?.request ?? blocking?.text ?? null,
       completion: ending.completion,

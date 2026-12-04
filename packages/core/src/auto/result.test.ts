@@ -85,7 +85,7 @@ describe('the summary a delegation carries', () => {
       renderDelegationResult({ result: buildDelegationResult(base({ closing: notOk })) }),
     ).toContain('  verdict not ok: Lint still red');
     const blocked = closingOf(
-      `Partial.\n<<step-done id="${ID}" status="returned" needs="shell">>\n${'Run the build. '.repeat(30)}`,
+      `<<outcome>>Partial.<</outcome>>\n<<step-done id="${ID}" status="returned" needs="shell">>\n${'Run the build. '.repeat(30)}`,
     );
     const lines = renderDelegationResult({
       result: buildDelegationResult(base({ closing: blocked })),
@@ -115,20 +115,30 @@ describe('the summary a delegation carries', () => {
     expect(text).toContain('  no verdict');
     const said = text.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
     expect(said.length).toBeLessThanOrEqual(
-      '  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS + 3,
+      '  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS + 8,
     );
   });
 
-  it('lifts the first prose line as said when the child wrote no outcome line', () => {
+  it('reads notes after the outcome line, not the narration before it', () => {
     const closing = closingOf(
-      `Added the cap in payments-api.\nSecond line.\n<<step-done id="${ID}">>`,
+      `I will read the policy first.\nNow running the tests.\n<<outcome>>Raised the cap<</outcome>>\n- vitest 14 passed\n- typecheck has 2 old errors\n<<step-done id="${ID}">>`,
     );
     expect(closing.envelope).toEqual({
       verdict: 'ok',
-      said: 'Added the cap in payments-api.',
+      said: 'Raised the cap',
       needs: '',
-      notes: ['Second line.'],
+      notes: ['vitest 14 passed', 'typecheck has 2 old errors'],
     });
+  });
+
+  it('has no envelope without an outcome line, so the Lead reads no verdict and the report', () => {
+    const text = `Added the cap in payments-api.\n${'detail. '.repeat(400)}\nLast line: export verified.\n<<step-done id="${ID}">>`;
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: closingOf(text) })),
+    });
+    expect(rendered).toContain('  no verdict');
+    expect(rendered).toContain('Added the cap in payments-api.');
+    expect(rendered).toContain('Last line: export verified.');
   });
 
   it('keeps the outcome line in the stored summary', () => {
@@ -255,7 +265,7 @@ describe('the outcome of a delegation', () => {
     );
     expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_shell' });
     expect(renderDelegationResult({ result })).toContain('a role that can run commands');
-    expect(renderDelegationResult({ result })).toContain('needs: Serve una shell.');
+    expect(renderDelegationResult({ result })).toContain('it asks: Serve una shell.');
   });
 
   it('reads an old block with no needs as needs_user, and the shell text only without the attribute', () => {
@@ -336,7 +346,7 @@ describe('the outcome of a delegation', () => {
     );
     const rendered = renderDelegationResult({ result });
     expect(rendered).toContain('it asks for the planner role');
-    expect(rendered).toContain('needs: Please finish the next part.');
+    expect(rendered).toContain('it asks: Please finish the next part.');
   });
 
   it('reads a declared block as blocked, a cancelled process as stopped, a deadline as timed out', () => {

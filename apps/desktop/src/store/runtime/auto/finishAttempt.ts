@@ -4,7 +4,6 @@ import {
   parseRevisionFromTurn,
   publishOfRequest,
   remoteVerdictOf,
-  AUTO_ENVELOPE_NOTES_MAX,
   AUTO_TREE_LIMITS,
   storedEnvelopeOf,
   type ChecksVerdict,
@@ -231,13 +230,19 @@ const attributionOf = async ({
   const committedPaths = isWriter
     ? await readCommittedFilesOf({ ports: ctx.ports, worktreePath, baseline, result })
     : null;
-  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths });
+  const patch = isWriter
+    ? await readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result })
+    : null;
+  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
   const refusal = await landingRefusalOf({
     db: ctx.db,
     delegation,
     attempt,
     changedPaths: attributed.isComplete ? attributed.changedPaths : null,
-    readPatch: () => readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result }),
+    readPatch: () =>
+      patch === null
+        ? readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result })
+        : Promise.resolve(patch),
   });
   return {
     changedFiles: attributed.changedFiles,
@@ -423,10 +428,7 @@ const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['d
     ...declared,
     summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
     summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
-    envelope:
-      envelope === null
-        ? { verdict: 'ok', said: line, needs: '', notes: [] }
-        : { ...envelope, notes: [line, ...envelope.notes].slice(0, AUTO_ENVELOPE_NOTES_MAX) },
+    ...(envelope !== null && { envelope: { ...envelope, said: `${line}. ${envelope.said}` } }),
   };
 };
 

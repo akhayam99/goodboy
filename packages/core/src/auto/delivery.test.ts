@@ -365,7 +365,7 @@ describe('the WAITING FOR YOUR DECISION block', () => {
       - Harborline export (implementer agent-implementer-2), delegation delegation-5, came back once:
         it asks: Should archived rows of ledger-core be exported?
         it needs: a decision from you
-        its report: Added the payments-api export without archived rows.
+        its report: Added the payments-api export without archived rows. Should archived rows of ledger-core be exported?
 
       LEDGER"
     `);

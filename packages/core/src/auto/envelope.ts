@@ -6,7 +6,6 @@ import {
   AUTO_ENVELOPE_NOTES_MAX,
 } from './limits';
 import { oneLine } from './oneLine';
-import { capOutcomeText } from './outcome';
 
 export type EnvelopeVerdict = 'ok' | 'not_ok' | 'blocked';
 
@@ -56,6 +55,8 @@ const verdictOf = ({
   return null;
 };
 
+export const EMPTY_ENVELOPE: ChildEnvelope = { verdict: null, said: '', needs: '', notes: [] };
+
 export const childEnvelopeOf = ({
   lines,
   said,
@@ -63,6 +64,9 @@ export const childEnvelopeOf = ({
   completion,
   declared,
 }: EnvelopeParams): ChildEnvelope => {
+  if (said === '') {
+    return EMPTY_ENVELOPE;
+  }
   const needsText = oneLine({ text: needs ?? '', max: AUTO_ENVELOPE_NEEDS_CHARS });
   const kept = lines
     .map((line) => line.trim().replace(BULLET_RE, '').trim())
@@ -71,14 +75,11 @@ export const childEnvelopeOf = ({
       (line) =>
         needsText === '' || oneLine({ text: line, max: AUTO_ENVELOPE_NEEDS_CHARS }) !== needsText,
     );
-  const first = kept[0];
-  const isSaidLifted = said === '' && first !== undefined;
-  const rest = isSaidLifted ? kept.slice(1) : kept;
   return {
     verdict: verdictOf({ completion, declared }),
-    said: isSaidLifted ? capOutcomeText({ text: first }) : said,
+    said,
     needs: needsText,
-    notes: rest
+    notes: kept
       .slice(0, AUTO_ENVELOPE_NOTES_MAX)
       .map((line) => oneLine({ text: line, max: AUTO_ENVELOPE_NOTE_CHARS })),
   };

@@ -4,7 +4,6 @@ export {
   AUTO_CHILD_IDLE_MINUTES,
   AUTO_DELEGATION_DEADLINE_MINUTES,
   AUTO_DELIVERY_ARTIFACT_CHARS,
-  AUTO_ENVELOPE_NOTES_MAX,
   AUTO_STALE_DECIDE_MS,
   AUTO_FACTS_CHARS,
   AUTO_FACTS_CHECKS_MAX,
@@ -254,6 +253,8 @@ export {
   type KickoffRevise,
 } from './kickoff';
 
+export { patchLineCountsOf, type PathLineCount } from './patchLineCounts';
+
 export {
   childEnvelopeOf,
   declaredVerdictOf,
@@ -288,6 +289,7 @@ export {
   type ResolvedOutcome,
   type ResultArtifact,
   type ResultChangedFile,
+  type ResultChangedTotals,
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
