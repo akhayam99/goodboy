@@ -185,8 +185,10 @@ Docs, Tester or CI fixer) with `"difficulty":"light"`, at every level: no
 Planner, no Reviewer and no Lead turn after it. The app decides solo from the
 facts (`runMoveOf`): the agent is a light writer with no `publish`, no other
 agent is open or in its batch, and a continued agent (`retryOf`) counts as the
-same agent. An earlier agent that settled does not stop it, so a second small
-change in the same conversation ends the run too. A Lead that writes `solo`
+same agent. An earlier agent stops it unless it settled before this agent
+started, so a second small change in the same conversation ends the run too.
+Results of another agent that still wait for the Lead stop it as well: the
+Lead hears them first. A Lead that writes `solo`
 changes nothing. A block that puts a Planner or a Reviewer beside a light writer,
 or a second Planner beside the first in the same block, is refused
 `crew_too_big` (`floorRefusalsOf`); the floor reads one block, never a later

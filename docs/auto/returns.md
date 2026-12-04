@@ -72,7 +72,8 @@ user message and a failure still wake it at once, and the turn then carries the
 waiting results. Returns landing during Auto's turn reach it together next.
 
 - A solo light writer that completes writes no `results` row at all: `joinReady`
-  settles it and the tree ends without a Lead turn (`isSoloFinish`).
+  settles it and the tree ends without a Lead turn (`isSoloFinish`), unless the
+  results of another batch still wait: then it is joined as usual.
 - A return for an old generation is dropped.
 - A return while the tree is stopped, paused or finished stays pending and is
   delivered on resume; nothing reopens the tree.

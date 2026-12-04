@@ -6,7 +6,7 @@ const AUTO_LIGHT_DIFFICULTY = 'light';
 
 const AUTO_LIGHT_NOT_OK_LIMIT = 2;
 
-export type LeadMove = 'answer' | 'solo' | 'one' | 'several';
+type LeadMove = 'answer' | 'solo' | 'one' | 'several';
 
 export type MoveDelegation = Readonly<{
   id: string;

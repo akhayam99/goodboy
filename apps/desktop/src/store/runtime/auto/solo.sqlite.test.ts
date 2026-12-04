@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getAutoTree, listAutoDelegations, listAutoOutbox } from '@goodboy/db';
+import {
+  getAutoTree,
+  listAutoDelegations,
+  listAutoOutbox,
+  setAutoTreePermissionsIfUnchanged,
+} from '@goodboy/db';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -263,6 +268,54 @@ describe('a light writer that ends while an earlier agent still runs', () => {
 
     expect(await phaseOf(world)).not.toBe('done');
     expect(world.state.ports.autoTurns.length).toBeGreaterThan(turnsBefore);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Added the export.');
+  });
+});
+
+describe('a light writer that ends while the results of an earlier agent wait', () => {
+  it('keeps the tree open when the Lead closes the work, and the Lead hears the earlier agent', async () => {
+    const world = await makeRuntimeWorld();
+    const permitted = await setAutoTreePermissionsIfUnchanged({
+      db: world.state.world.db,
+      treeId: world.treeId,
+      expected: '{}',
+      permissions: JSON.stringify({ closeWork: 'lead' }),
+      nowMs: 1,
+    });
+    expect(permitted).toEqual({ kind: 'applied' });
+    await userSays({ world, id: 'outbox-user-1', text: 'add the export' });
+    await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            role: 'implementer',
+            task: 'add the export in ledger-core',
+            reason: 'a code change',
+            mount: 'mount-ledger-core',
+          },
+        ],
+      },
+    });
+    await autoTurnEnds({ world });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await userSays({ world, id: 'outbox-user-2', text: 'and rename the retry limit' });
+    const slow = world.state.ports.childTurns[0];
+    if (slow === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({ world, index: 0, text: done(slow.childAgentId, 'Added the export.') });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await autoDelegates({ world, requestId: 'request-2', spec: SMALL_FIX });
+    await autoTurnEnds({ world });
+    const light = world.state.ports.childTurns[1];
+    if (light === undefined) {
+      throw new Error('a second child was expected');
+    }
+
+    await childTurnEnds({ world, index: 1, text: done(light.childAgentId, 'Renamed it.') });
+
+    expect(await phaseOf(world)).not.toBe('finished');
     expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Added the export.');
   });
 });
