@@ -41,7 +41,7 @@ export const AGENT_COSTS_GUIDE = {
       id: 'pause-or-warn',
       heading: 'Pause or warn',
       paragraphs: [
-        'A limit does one of two things, and you choose which. Pause workflows stops the run at the limit. Warn only keeps it going and tells you.',
+        'A limit does one of two things, and you choose which. Pause runs stops the run at the limit. Warn only keeps it going and tells you.',
         'Only a limit that pauses caps a Lead run of the session. A limit that only warns caps nothing, so pick it on purpose.',
         'Amounts take cents, such as 2.50.',
       ],
@@ -87,7 +87,7 @@ export const AGENT_COSTS_GUIDE = {
       paragraphs: [
         'A monthly cap is a total. It counts spend after it happens, so one session that loops can use a large part of the month before the cap speaks. A cap on a provider also cannot tell one runaway from many fine sessions that use the same account.',
         'In Goodboy the monthly cap warns you at the share you set, and past that share the next turn goes to another provider with room. It is a guard for the month, and not a brake for one run.',
-        'The brake is the limit on the run or the session, set to Pause workflows. A limit that only warns keeps the run going and caps nothing. A workspace that never set a limit starts every new run on $5 and pauses there, so check the default before you leave.',
+        'The brake is the limit on the run or the session, set to Pause runs. A limit that only warns keeps the run going and caps nothing. A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. One agent starts with no limit, so set one yourself or use a Lead before you leave.',
       ],
       links: [
         { label: 'Limit', href: `${SITE.doc('workflows')}#limit` },
@@ -112,12 +112,12 @@ export const AGENT_COSTS_GUIDE = {
       {
         question: 'How do I stop a coding agent that loops overnight?',
         answer:
-          'Before you leave, set a limit on the run and choose Pause workflows, so the run stops at the limit. With no limit, a Lead stops when agents come back to it six times in 30 minutes. In the morning the session reads Needs you and offers Raise limit if you want it to go on.',
+          'Before you leave, set a limit on the run and choose Pause runs, so the run stops at the limit. A run that stops at its limit offers Raise limit. With no limit, a Lead stops when agents come back to it six times in 30 minutes, and that stop offers Retry. Either way the session reads Needs you in the morning.',
       },
       {
         question: 'What happens when a run reaches its limit?',
         answer:
-          'With Pause workflows the run stops and offers Raise limit. With Warn only it keeps going and you get a warning.',
+          'With Pause runs the run stops and offers Raise limit. With Warn only it keeps going and you get a warning.',
       },
       {
         question: 'Does Goodboy bill me for the agents?',
