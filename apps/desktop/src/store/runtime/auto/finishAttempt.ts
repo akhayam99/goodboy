@@ -1,10 +1,12 @@
 import {
   attributeChanges,
+  changedLinesOfPatch,
   isAutoWriterRole,
   parseRevisionFromTurn,
   publishOfRequest,
   remoteVerdictOf,
   AUTO_TREE_LIMITS,
+  storedEnvelopeOf,
   type ChecksVerdict,
   type ChildClosing,
   type DelegationResultV1,
@@ -179,6 +181,7 @@ type AttributionParams = {
 
 type Attribution = Readonly<{
   changedFiles: ReadonlyArray<ResultChangedFile>;
+  changedLines: number | null;
   hasReadOnlyViolation: boolean;
   remote: ResultRemote | null;
   endHead: string | null;
@@ -216,6 +219,7 @@ const attributionOf = async ({
   if (typeof worktreePath !== 'string') {
     return {
       changedFiles: [],
+      changedLines: null,
       hasReadOnlyViolation: false,
       remote: null,
       endHead: null,
@@ -229,16 +233,20 @@ const attributionOf = async ({
   const committedPaths = isWriter
     ? await readCommittedFilesOf({ ports: ctx.ports, worktreePath, baseline, result })
     : null;
-  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths });
+  const readPatch = () =>
+    readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result });
+  const patch = isWriter ? await readPatch() : null;
+  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
   const refusal = await landingRefusalOf({
     db: ctx.db,
     delegation,
     attempt,
     changedPaths: attributed.isComplete ? attributed.changedPaths : null,
-    readPatch: () => readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result }),
+    readPatch: isWriter ? async () => patch : readPatch,
   });
   return {
     changedFiles: attributed.changedFiles,
+    changedLines: patch === null ? null : changedLinesOfPatch({ patch }),
     hasReadOnlyViolation: attributed.hasReadOnlyViolation,
     remote,
     endHead: result?.head ?? null,
@@ -415,11 +423,15 @@ type LeadLineParams = {
   readonly line: string;
 };
 
-const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => ({
-  ...declared,
-  summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
-  summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
-});
+const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => {
+  const envelope = storedEnvelopeOf({ value: declared.envelope });
+  return {
+    ...declared,
+    summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
+    summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
+    ...(envelope !== null && { envelope: { ...envelope, said: `${line}. ${envelope.said}` } }),
+  };
+};
 
 const publishedOutcomeOf = async ({
   params,
@@ -538,6 +550,7 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
     exit: ended.exit,
     closing,
     changedFiles: attribution.changedFiles,
+    changedLines: attribution.changedLines,
     remote: attribution.remote,
     verification,
     artifacts,
