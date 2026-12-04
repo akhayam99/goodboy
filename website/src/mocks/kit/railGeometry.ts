@@ -1,5 +1,5 @@
-export const RAIL_SPINE_X = 8;
-export const RAIL_LANE_OFFSET = 16;
+const RAIL_SPINE_X = 8;
+const RAIL_LANE_OFFSET = 16;
 const RAIL_EDGE_PAD = 8;
 const RAIL_CURVE_HANDLE = 8.84;
 
@@ -389,7 +389,7 @@ export const layoutTimelineRail = ({ rows, groups, hasSpine = true }: Params): R
   };
 };
 
-export const RAIL_IDENTITY_COUNT = 8;
+const RAIL_IDENTITY_COUNT = 8;
 
 export const runIdentityStroke = ({ index }: { readonly index: number }): string =>
   index >= 0 && index < RAIL_IDENTITY_COUNT ? `var(--g-identity-${index + 1})` : 'var(--g-border)';

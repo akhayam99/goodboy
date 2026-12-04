@@ -193,8 +193,7 @@
 
   .sessionMock .smRunning,
   .sessionMock .smToday,
-  .sessionMock .gkTopCenter,
-  .sessionMock .gkTopNav {
+  .sessionMock .gkTopCenter {
     display: none;
   }
 
