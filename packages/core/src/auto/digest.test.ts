@@ -58,6 +58,28 @@ describe('buildStateDigest', () => {
     expect(text).toContain('Earlier agents, grouped: 2 Scouts, 2 ok.');
   });
 
+  it('writes a role name as a word, not a blind plural', () => {
+    const settled = [
+      ...Array.from({ length: 2 }, (_, index) =>
+        delegation({ id: `d${index}`, role: 'docs', state: 'settled', outcome: 'completed' }),
+      ),
+      ...Array.from({ length: 2 }, (_, index) =>
+        delegation({
+          id: `c${index}`,
+          role: 'ci-debugger',
+          state: 'settled',
+          outcome: 'completed',
+        }),
+      ),
+      ...Array.from({ length: AUTO_DIGEST_SETTLED_MAX }, (_, index) =>
+        delegation({ id: `z${index}`, state: 'settled', outcome: 'completed' }),
+      ),
+    ];
+    const text = buildStateDigest({ delegations: settled, nowMs: NOW });
+
+    expect(text).toContain('2 Docs, 2 ok; 2 Ci debuggers, 2 ok');
+  });
+
   it('keeps every agent of a long conversation, whole or grouped', () => {
     const settled = [
       ...Array.from({ length: 9 }, (_, index) =>

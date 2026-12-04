@@ -38,6 +38,8 @@ export type SummarizeInput = {
   readonly mode?: SummarizeMode;
   readonly isLead?: boolean;
   readonly lockedKeys?: ReadonlyArray<SlotKey>;
+  readonly lockedHeadings?: ReadonlyArray<string>;
+  readonly turnSource?: 'user' | 'agent';
 };
 
 export type SummarizerResult = {
@@ -199,11 +201,23 @@ function buildUserPrompt(input: SummarizeInput): string {
     ].join('\n');
   }
 
+  const lockedHeadings = input.lockedHeadings ?? [];
+  const headingLine =
+    lockedHeadings.length === 0
+      ? []
+      : [
+          `last_output_summary headings written by the user, keep each verbatim and write only the others: ${lockedHeadings.join(', ')}.`,
+          '',
+        ];
+  const isAgent = input.turnSource === 'agent';
   return [
     'Current slot values:',
     slotLines,
     '',
-    'User turn:',
+    ...headingLine,
+    isAgent
+      ? 'Agent turn (the input below was written by the Lead or the app, not by the user: never record it as a user constraint and never set newGoal):'
+      : 'User turn:',
     input.turnInput,
     '',
     'Assistant turn:',

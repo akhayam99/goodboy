@@ -1,3 +1,4 @@
+import type { AutoLevel } from '@goodboy/core/auto';
 import type { ContextSlot, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 
 type SessionParams = {
@@ -16,13 +17,21 @@ type CreateParams = {
   readonly projectIds: ReadonlyArray<ProjectId>;
 };
 
+export type LeadCarry = Readonly<{
+  level: AutoLevel | null;
+  limitUsd: number | null;
+  guidance: string | null;
+}>;
+
 type StartParams = {
   readonly sessionId: SessionId;
   readonly ask: string;
+  readonly carry: LeadCarry;
 };
 
 export type LeadStartPorts = Readonly<{
   taskOf: (params: SessionParams) => LeadStartTask | null;
+  carryOf: (params: SessionParams) => Promise<LeadCarry>;
   createTask: (params: CreateParams) => Promise<SessionId>;
   startLead: (params: StartParams) => Promise<void>;
   discardTask: (params: SessionParams) => Promise<void>;

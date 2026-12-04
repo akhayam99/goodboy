@@ -1,0 +1,75 @@
+import { leadSummaryOf } from '@goodboy/core/context';
+import type { Agent, AgentId, ContextSlot } from '@goodboy/types';
+import { describe, expect, it } from 'vitest';
+import { leadAgentsLineOf, leadNoteRowsOf, leadNoteWriteOf } from './leadNotesRowsOf';
+
+const slots: ReadonlyArray<ContextSlot> = [
+  { key: 'goal', value: 'Pause a subscription in payments-api', enabled: true },
+  { key: 'open_questions', value: '- Which tiers?', enabled: true },
+  {
+    key: 'last_output_summary',
+    value: leadSummaryOf({ constraints: '- no ledger-core', failed: '- retry: doubled' }),
+    enabled: true,
+  },
+];
+
+const agent = (kind: string, parent: boolean): Agent =>
+  ({
+    id: `a-${kind}-${Math.random()}` as AgentId,
+    kind,
+    ...(parent && { parentAgentId: 'root' as AgentId }),
+  }) as Agent;
+
+describe('leadNoteRowsOf', () => {
+  it('lists the five headings with their text', () => {
+    const rows = leadNoteRowsOf({ slots });
+
+    expect(rows.map((row) => row.heading)).toEqual([
+      'Goal',
+      'Decided',
+      'Constraints you stated',
+      'Open questions',
+      'What failed and why',
+    ]);
+    expect(rows[2]?.text).toBe('- no ledger-core');
+    expect(rows[4]?.text).toBe('- retry: doubled');
+    expect(rows[3]?.text).toBe('- Which tiers?');
+  });
+});
+
+describe('leadNoteWriteOf', () => {
+  it('editing Constraints rewrites the summary and keeps What failed', () => {
+    const write = leadNoteWriteOf({ slots, heading: 'Constraints you stated', text: '- mine' });
+
+    expect(write).toEqual({
+      key: 'last_output_summary',
+      value: leadSummaryOf({ constraints: '- mine', failed: '- retry: doubled' }),
+    });
+  });
+
+  it('writes Open questions to its own slot', () => {
+    expect(leadNoteWriteOf({ slots, heading: 'Open questions', text: '- none' })).toEqual({
+      key: 'open_questions',
+      value: '- none',
+    });
+  });
+});
+
+describe('leadAgentsLineOf', () => {
+  it('counts the agents the Lead started by kind', () => {
+    const line = leadAgentsLineOf({
+      agents: [
+        agent('auto', false),
+        agent('scout', true),
+        agent('scout', true),
+        agent('reviewer', true),
+      ],
+    });
+
+    expect(line).toBe('3 agents: 2 scout, 1 reviewer');
+  });
+
+  it('says so before any agent ran', () => {
+    expect(leadAgentsLineOf({ agents: [agent('auto', false)] })).toBe('No agent has run yet.');
+  });
+});

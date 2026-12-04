@@ -25,6 +25,7 @@ const startOf = async ({ sessionId, newGoal, ports }: Params): Promise<StartedLe
     throw new Error('This task is no longer here');
   }
   const notes = leadNotesBlockOf({ slots: task.slots, isGoalShown: false });
+  const carry = await ports.carryOf({ sessionId });
   const createdId = await ports.createTask({
     workspaceId: task.workspaceId,
     goal: newGoal,
@@ -34,6 +35,7 @@ const startOf = async ({ sessionId, newGoal, ports }: Params): Promise<StartedLe
     await ports.startLead({
       sessionId: createdId,
       ask: `${newGoal}\n\n${CARRIED_INTRO}\n\n${notes}`,
+      carry,
     });
   } catch (error) {
     await ports.discardTask({ sessionId: createdId });
@@ -46,10 +48,11 @@ const startOf = async ({ sessionId, newGoal, ports }: Params): Promise<StartedLe
 export const startLeadFromNotes = ({ sessionId, newGoal, ports }: Params): Promise<StartedLead> => {
   const key = `${sessionId}\n${newGoal}`;
   const existing = made.get(key);
-  if (existing !== undefined) {
+  if (existing !== undefined && ports.taskOf({ sessionId: existing }) !== null) {
     ports.openTask({ sessionId: existing });
     return Promise.resolve({ sessionId: existing, isNew: false });
   }
+  made.delete(key);
   const inFlight = pending.get(key);
   if (inFlight !== undefined) {
     return inFlight;

@@ -3,6 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { keepNewGoal } from '../keepNewGoal';
 import { realLeadStartPorts } from '../realLeadStartPorts';
 import { startLeadFromNotes } from '../startLeadFromNotes';
 import { leadNotesNoticeOf } from './leadNotesNoticeOf';
@@ -17,9 +18,9 @@ type StartParams = {
 
 export const AutoDockNotes = ({ sessionId }: Props) => {
   const round = useAppStore((state) => state.summarizerRounds[sessionId] ?? null);
-  const [dismissedAt, setDismissedAt] = useState<string | null>(null);
+  const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[sessionId] ?? null);
   const [isStarting, setIsStarting] = useState(false);
-  const notice = leadNotesNoticeOf({ round, dismissedAt });
+  const notice = leadNotesNoticeOf({ round, dismissedGoal });
   if (!notice.isUpdated && notice.newGoal === null) {
     return null;
   }
@@ -39,6 +40,18 @@ export const AutoDockNotes = ({ sessionId }: Props) => {
       setIsStarting(false);
     }
   };
+  const keep = async ({ goal }: StartParams): Promise<void> => {
+    try {
+      await keepNewGoal({ sessionId, goal });
+    } catch (error) {
+      await useAppStore.getState().reportError({
+        title: "Couldn't keep the goal",
+        error,
+        sessionId,
+        recovery: CHECK_STATE,
+      });
+    }
+  };
   return (
     <div data-dock-notes="" className="flex min-w-0 flex-col gap-2 text-meta">
       {!notice.isUpdated ? null : (
@@ -50,7 +63,7 @@ export const AutoDockNotes = ({ sessionId }: Props) => {
             variant="quiet"
             size="xs"
             onClick={() =>
-              useAppStore.getState().openContextDrawer({ sessionId, section: 'summary' })
+              useAppStore.getState().openDrawer({ kind: 'lead-notes', sessionId, payload: null })
             }
           >
             See notes
@@ -78,7 +91,7 @@ export const AutoDockNotes = ({ sessionId }: Props) => {
               variant="ghost"
               size="sm"
               disabled={isStarting}
-              onClick={() => setDismissedAt(round?.finishedAt ?? null)}
+              onClick={() => void keep({ goal: newGoal })}
             >
               Keep it here
             </Button>

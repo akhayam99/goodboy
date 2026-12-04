@@ -274,6 +274,8 @@ type UserBlockParams = {
   readonly users: ReadonlyArray<UserRow>;
 };
 
+export const USER_MESSAGES_HEADER = 'MESSAGES FROM THE USER, OLDEST FIRST';
+
 const userBlock = ({ users }: UserBlockParams): string | null => {
   if (users.length === 0) {
     return null;
@@ -284,7 +286,7 @@ const userBlock = ({ users }: UserBlockParams): string | null => {
     `  message id: ${id}`,
     ...factsLines({ facts: payload.facts, rowId: id }),
   ]);
-  return ['MESSAGES FROM THE USER, OLDEST FIRST', ...lines].join('\n');
+  return [USER_MESSAGES_HEADER, ...lines].join('\n');
 };
 
 type NewsPartParams = {

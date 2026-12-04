@@ -19,6 +19,8 @@ import {
   MISSING_ARTIFACT_CODE,
   MISSING_ARTIFACT_MESSAGE,
 } from '../../../features/artifacts/turnArtifactOutcome';
+import { userMessagesOfDelivery } from '@goodboy/core/auto';
+import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { NOT_BLOCKED } from './notBlocked';
 import type { TurnContext } from './turnContext';
 import { enqueueLearnings } from './learningQueue';
@@ -115,14 +117,19 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
   }
 
   if (!lastError && !turnWasCancelled && assistantText.length > 0) {
+    const isLeadTurn =
+      confinedRoleOf({ input: ctx.input, agent: agentRowEarly, childTurn: ctx.childTurn }) ===
+      AUTO_CONFINED_ROLE;
+    const userMessages = isLeadTurn ? userMessagesOfDelivery({ text: ctx.userTurnText }) : null;
     enqueueSummarizer({
       set,
       get,
       sessionId,
-      turnInput: resolvedPrompt,
+      turnInput: userMessages ?? resolvedPrompt,
       turnOutput: assistantText,
       workingDir,
       agentId: activeAgentId,
+      leadSource: userMessages === null ? 'agent' : 'user',
     });
     enqueueLearnings({
       set,

@@ -61,18 +61,29 @@ and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
   (`SUMMARIZER_LEAD_SYSTEM_PROMPT`). `last_output_summary` then holds two
   sections, `#### Constraints` and `#### Failed`, and no `Learned`, `State` or
   `Next`.
-- A slot you edited last is never overwritten: its upserts are dropped
-  (`userEditedSlotKeysOf` reads the author of the newest history row) and the
-  prompt marks it `(yours, do not emit)`.
-- The answer may carry `newGoal` when your last message starts a different
-  goal. The round keeps it, and the dock offers **Start a new Lead** or **Keep
-  it here**. **Start a new Lead** makes a new task in the same projects whose
-  first message is the new goal plus the notes without their goal
-  (`startLeadFromNotes`). A second tap on the same goal opens the task already
-  made; a failed start discards the new task and leaves these notes as they
-  are.
+- What you edited is never overwritten. The goal and the open questions lock
+  as a whole when the newest history row is yours; `last_output_summary`
+  locks per heading (`lockedHeadingsOf` walks the history and gives each
+  heading to whoever last changed it), and the pass keeps your heading
+  verbatim (`keepLockedHeadings`). The first write you make into an empty slot
+  leaves a history row for that. The prompt marks both `(yours, do not emit)`.
+- Only a Lead turn from a user message may carry `newGoal`
+  (`userMessagesOfDelivery` cuts your messages out of the delivery and the
+  pass reads those, not the rebuilt prompt). An agent turn or a Lead turn with
+  only results is marked as an agent turn: the pass records no constraint and
+  no `newGoal` from it. A pass with `newGoal` leaves the goal slot as it is.
+- The round keeps `newGoal`, and the dock offers **Start a new Lead** or
+  **Keep it here**. **Keep it here** writes the goal and stores the dismissed
+  goal (`dismissedNewGoals`). **Start a new Lead** makes a new task in the
+  same projects with the Lead's level, cap and guidance, whose first message
+  is the new goal plus the notes without their goal (`startLeadFromNotes`).
+  A second tap on the same goal opens the task already made, unless it was
+  deleted; a failed start discards the new task and leaves these notes as
+  they are.
 - The dock shows "Notes updated" with **See notes** when a pass changed the
-  goal, a decision or the summary.
+  goal, a decision or the summary. It opens the `lead-notes` drawer
+  (`LeadNotesDrawer`): the five headings and the agents line, each heading
+  editable through `leadNoteWriteOf`.
 
 ## The decisions ledger
 

@@ -13,19 +13,27 @@ const slots: ReadonlyArray<ContextSlot> = [
 ];
 
 const createTask = vi.fn<LeadStartPorts['createTask']>(async () => NEW);
+const carryOf = vi.fn<LeadStartPorts['carryOf']>(async () => ({
+  level: null,
+  limitUsd: 4,
+  guidance: 'Keep it small.',
+}));
 const startLead = vi.fn<LeadStartPorts['startLead']>(async () => undefined);
 const discardTask = vi.fn<LeadStartPorts['discardTask']>(async () => undefined);
 const openTask = vi.fn<LeadStartPorts['openTask']>();
 
+let isNewGone = false;
+
 const ports: LeadStartPorts = {
   taskOf: ({ sessionId }) =>
-    sessionId === OLD
+    sessionId === OLD || (sessionId === NEW && !isNewGone)
       ? {
           workspaceId: WORKSPACE,
           slots,
           projectIds: ['project-a' as ProjectId, 'project-b' as ProjectId],
         }
       : null,
+  carryOf,
   createTask,
   startLead,
   discardTask,
@@ -34,6 +42,7 @@ const ports: LeadStartPorts = {
 
 describe('startLeadFromNotes', () => {
   beforeEach(() => {
+    isNewGone = false;
     createTask.mockClear();
     startLead.mockClear();
     discardTask.mockClear();
@@ -69,6 +78,30 @@ describe('startLeadFromNotes', () => {
     expect(again).toEqual({ sessionId: NEW, isNew: false });
     expect(createTask).not.toHaveBeenCalled();
     expect(openTask).toHaveBeenCalledWith({ sessionId: NEW });
+  });
+
+  it('carries the cap and the guidance to the new Lead', async () => {
+    await startLeadFromNotes({ sessionId: OLD, newGoal: 'Ship Northwind exports.', ports });
+
+    expect(startLead.mock.calls[0]?.[0].carry).toEqual({
+      level: null,
+      limitUsd: 4,
+      guidance: 'Keep it small.',
+    });
+  });
+
+  it('never opens a task that was deleted, it starts again', async () => {
+    const goal = 'Archive Acme invoices.';
+    await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+    isNewGone = true;
+    createTask.mockClear();
+    openTask.mockClear();
+
+    const again = await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+
+    expect(createTask).toHaveBeenCalledTimes(1);
+    expect(openTask).not.toHaveBeenCalledWith({ sessionId: NEW });
+    expect(again.isNew).toBe(true);
   });
 
   it('shares one start between two taps in flight', async () => {

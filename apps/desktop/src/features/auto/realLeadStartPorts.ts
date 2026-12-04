@@ -1,4 +1,7 @@
+import { brandId, type WorkspaceId } from '@goodboy/types';
+import { tauriDatabase } from '../../shared/lib/db';
 import { useAppStore } from '../../store';
+import { readRunGuidance } from '../../store/runtime/runGuidance/readRunGuidance';
 import { discardUncreatedSession } from '../../store/slices/sessions/discardUncreatedSession';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { sessionProjectIdsOf } from '../session/components/ProjectBlocks/sessionProjectIdsOf';
@@ -20,6 +23,23 @@ export const realLeadStartPorts: LeadStartPorts = {
       projectIds: sessionProjectIdsOf({ state, sessionId }),
     };
   },
+  carryOf: async ({ sessionId }) => {
+    const state = useAppStore.getState();
+    const session = sessionById(state.sessions, sessionId);
+    const view = (state.autoTreeViews[sessionId] ?? [])[0];
+    if (session === undefined || session === null || view === undefined) {
+      return { level: null, limitUsd: null, guidance: null };
+    }
+    return {
+      level: view.level ?? null,
+      limitUsd: view.tree.capUsd,
+      guidance: await readRunGuidance({
+        db: tauriDatabase,
+        workspaceId: brandId<WorkspaceId>({ value: session.workspaceId }),
+        agentId: view.tree.rootAgentId,
+      }),
+    };
+  },
   createTask: async ({ workspaceId, goal, projectIds }) => {
     const [projectId, ...additionalProjectIds] = projectIds;
     const { session } = await useAppStore.getState().createSession({
@@ -30,7 +50,7 @@ export const realLeadStartPorts: LeadStartPorts = {
     });
     return session.id;
   },
-  startLead: async ({ sessionId, ask }) => {
+  startLead: async ({ sessionId, ask, carry }) => {
     await startRoutedRun({
       sessionId,
       result: {
@@ -39,6 +59,9 @@ export const realLeadStartPorts: LeadStartPorts = {
         preset: null,
         role: null,
       },
+      level: carry.level,
+      limit: carry.limitUsd === null ? null : { usd: carry.limitUsd, source: 'run' },
+      guidance: carry.guidance,
     });
   },
   discardTask: async ({ sessionId }) => {

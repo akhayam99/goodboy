@@ -1,6 +1,7 @@
 import type { ContextSlot } from '@goodboy/types';
 import { LEAD_NOTES_BUDGETS } from './budgets';
 import { LEAD_SUMMARY_HEADINGS } from './slots';
+import { leadSectionBodyOf } from './leadSectionBodyOf';
 import { parseSummaryDocument } from './summary-document';
 
 const EMPTY_PLACEHOLDER = '·';
@@ -57,19 +58,6 @@ const valueOf = ({ slots, key }: SlotParams): string => {
   return slot === undefined || slot.enabled === false ? '' : slot.value;
 };
 
-type HeadingParams = {
-  readonly text: string;
-  readonly heading: string;
-};
-
-const sectionBodyOf = ({ text, heading }: HeadingParams): string => {
-  const wanted = heading.toLowerCase();
-  const block = parseSummaryDocument({ text }).blocks.find(
-    (candidate) => candidate.title.trim().toLowerCase() === wanted,
-  );
-  return block?.body?.trim() ?? '';
-};
-
 type TextParams = {
   readonly text: string;
 };
@@ -85,10 +73,10 @@ export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string 
   const summary = valueOf({ slots, key: 'last_output_summary' });
   const isLead = isLeadSummary({ text: summary });
   const constraints = isLead
-    ? sectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.constraints })
+    ? leadSectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.constraints })
     : '';
   const failed = isLead
-    ? sectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.failed })
+    ? leadSectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.failed })
     : '';
   const earlier =
     isLead || summary.trim() === ''
@@ -97,7 +85,7 @@ export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string 
           sectionOf({
             title: 'Earlier summary',
             text: summary,
-            budget: LEAD_NOTES_BUDGETS.failed,
+            budget: LEAD_NOTES_BUDGETS.earlier,
           }),
         ];
   const sections = [

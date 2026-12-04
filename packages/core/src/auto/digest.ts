@@ -91,8 +91,9 @@ type PluralParams = {
 };
 
 const pluralOf = ({ role, count }: PluralParams): string => {
-  const name = `${role.charAt(0).toUpperCase()}${role.slice(1)}`;
-  return count === 1 ? name : `${name}s`;
+  const spaced = role.replace(/[-_]/g, ' ');
+  const name = `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
+  return count === 1 || name.endsWith('s') ? name : `${name}s`;
 };
 
 const groupedLineOf = ({ delegations }: GroupParams): string => {

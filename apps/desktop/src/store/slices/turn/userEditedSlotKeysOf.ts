@@ -1,22 +1,40 @@
-import type { SlotKey } from '@goodboy/core/context';
+import { lockedHeadingsOf, type SlotKey } from '@goodboy/core/context';
 import { listContextSlotHistory } from '@goodboy/db';
-import type { SessionId } from '@goodboy/types';
+import type { ContextSlot, SessionId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
+
+const WHOLE_SLOT_KEYS: ReadonlyArray<SlotKey> = ['goal', 'open_questions'];
+const SUMMARY_HISTORY = 12;
 
 type Params = Readonly<{
   sessionId: SessionId;
+  slots: ReadonlyArray<ContextSlot>;
+}>;
+
+export type UserEditedSlots = Readonly<{
   keys: ReadonlyArray<SlotKey>;
+  headings: ReadonlyArray<string>;
 }>;
 
 export const userEditedSlotKeysOf = async ({
   sessionId,
-  keys,
-}: Params): Promise<ReadonlyArray<SlotKey>> => {
+  slots,
+}: Params): Promise<UserEditedSlots> => {
   const latest = await Promise.all(
-    keys.map(async (key) => ({
+    WHOLE_SLOT_KEYS.map(async (key) => ({
       key,
       history: await listContextSlotHistory(tauriDatabase, sessionId, key, 1),
     })),
   );
-  return latest.filter(({ history }) => history[0]?.author === 'user').map(({ key }) => key);
+  const summary = await listContextSlotHistory(
+    tauriDatabase,
+    sessionId,
+    'last_output_summary',
+    SUMMARY_HISTORY,
+  );
+  const current = slots.find((slot) => slot.key === 'last_output_summary')?.value ?? '';
+  return {
+    keys: latest.filter(({ history }) => history[0]?.author === 'user').map(({ key }) => key),
+    headings: lockedHeadingsOf({ current, history: summary }),
+  };
 };

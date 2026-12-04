@@ -16,4 +16,5 @@ export const LEAD_NOTES_BUDGETS = {
   constraints: 700,
   questions: SLOT_BUDGETS.open_questions,
   failed: 700,
+  earlier: 700,
 } as const;

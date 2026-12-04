@@ -47,6 +47,8 @@ let summarizerNewGoal: string | undefined;
 let summarizeLeadCalls: Array<{
   readonly isLead?: boolean;
   readonly lockedKeys?: ReadonlyArray<SlotKey>;
+  readonly lockedHeadings?: ReadonlyArray<string>;
+  readonly turnSource?: string;
 }> = [];
 let summarizeInputCalls: Array<{ readonly turnInput: string; readonly turnOutput: string }> = [];
 const summarizeSpy = vi.fn(
@@ -70,11 +72,15 @@ vi.mock('@goodboy/core/summarizer', async (importOriginal) => {
         readonly turnOutput: string;
         readonly isLead?: boolean;
         readonly lockedKeys?: ReadonlyArray<SlotKey>;
+        readonly lockedHeadings?: ReadonlyArray<string>;
+        readonly turnSource?: string;
       }) {
         summarizeInputCalls.push({ turnInput: input.turnInput, turnOutput: input.turnOutput });
         summarizeLeadCalls.push({
           ...(input.isLead !== undefined && { isLead: input.isLead }),
           ...(input.lockedKeys !== undefined && { lockedKeys: input.lockedKeys }),
+          ...(input.lockedHeadings !== undefined && { lockedHeadings: input.lockedHeadings }),
+          ...(input.turnSource !== undefined && { turnSource: input.turnSource }),
         });
         const upserts = summarizerUpsertSequence.shift() ?? summarizerUpserts;
         return summarizeSpy().then(() => ({
@@ -101,12 +107,13 @@ const upsertContextSlotSpy = vi.fn(
   },
 );
 
+let dbSlotPrevious: Readonly<Record<string, string>> = {};
 let dbSlotAuthors: Readonly<Record<string, 'user' | 'summarizer'>> = {};
 const listContextSlotHistorySpy = vi.fn(
   async (_database: unknown, _sessionId: SessionId, key: string) =>
     dbSlotAuthors[key] === undefined
       ? []
-      : [{ id: 'h1', key, value: '', author: dbSlotAuthors[key] }],
+      : [{ id: 'h1', key, value: dbSlotPrevious[key] ?? '', author: dbSlotAuthors[key] }],
 );
 
 const insertSessionEventSpy = vi.fn(
@@ -202,6 +209,7 @@ describe('summarizer queue, coalescing and no-stack', () => {
     summarizerNewGoal = undefined;
     summarizeLeadCalls = [];
     dbSlotAuthors = {};
+    dbSlotPrevious = {};
     summarizeInputCalls = [];
     dbSlots = [];
     resolveTelemetryList = null;
@@ -1354,10 +1362,16 @@ describe('summarizer queue, coalescing and no-stack', () => {
       turnInput: 'turn input',
       turnOutput: 'turn output',
       workingDir: null,
+      leadSource: 'user',
     });
     await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
 
-    expect(summarizeLeadCalls[0]).toEqual({ isLead: true, lockedKeys: ['goal'] });
+    expect(summarizeLeadCalls[0]).toEqual({
+      isLead: true,
+      lockedKeys: ['goal'],
+      lockedHeadings: [],
+      turnSource: 'user',
+    });
     expect(upsertContextSlotSpy).toHaveBeenCalledTimes(1);
     expect(upsertContextSlotSpy.mock.calls[0]?.[2]).toMatchObject({ key: 'open_questions' });
     expect(useAppStore.getState().sessionSlots[SESSION_ID]).toContainEqual({
@@ -1367,6 +1381,110 @@ describe('summarizer queue, coalescing and no-stack', () => {
     });
     expect(useAppStore.getState().summarizerRounds[SESSION_ID]).toMatchObject({
       newGoal: 'Add invoices to Harborline.',
+    });
+  });
+
+  it('does not move the goal in the pass that offers a new Lead', async () => {
+    summarizerUpserts = [{ key: 'goal', value: 'the new goal rewritten into the old one' }];
+    summarizerNewGoal = 'Add invoices to Harborline.';
+    dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
+    const { enqueueSummarizer, summarizerQueues: queues } =
+      await import('./slices/turn/turnHelpers');
+    queues.clear();
+    useAppStore.setState({
+      sessions: [buildSession()],
+      sessionSlots: { [SESSION_ID]: dbSlots },
+      sessionPhaseRuns: { [SESSION_ID]: [{ id: 'agent-lead' as AgentId, kind: 'auto' } as Agent] },
+      summarizerStatus: {},
+      summarizerRounds: {},
+      summarizerPending: {},
+    });
+
+    enqueueSummarizer({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId: SESSION_ID,
+      turnInput: 'start something else',
+      turnOutput: 'turn output',
+      workingDir: null,
+      leadSource: 'user',
+    });
+    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
+
+    expect(upsertContextSlotSpy).not.toHaveBeenCalled();
+    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBe(
+      'Add invoices to Harborline.',
+    );
+  });
+
+  it('records no new goal on a turn an agent or the Lead wrote', async () => {
+    summarizerNewGoal = 'Find where MAX_RETRIES is read.';
+    dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
+    const { enqueueSummarizer, summarizerQueues: queues } =
+      await import('./slices/turn/turnHelpers');
+    queues.clear();
+    useAppStore.setState({
+      sessions: [buildSession()],
+      sessionSlots: { [SESSION_ID]: dbSlots },
+      sessionPhaseRuns: { [SESSION_ID]: [{ id: 'agent-lead' as AgentId, kind: 'auto' } as Agent] },
+      summarizerStatus: {},
+      summarizerRounds: {},
+      summarizerPending: {},
+    });
+
+    enqueueSummarizer({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId: SESSION_ID,
+      turnInput: 'Find where MAX_RETRIES is read.',
+      turnOutput: 'turn output',
+      workingDir: null,
+      leadSource: 'agent',
+    });
+    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
+
+    expect(summarizeLeadCalls[0]?.turnSource).toBe('agent');
+    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBeUndefined();
+  });
+
+  it('keeps the Constraints you edited and still updates What failed', async () => {
+    const mine = '#### Constraints\n- mine\n\n#### Failed\n- old';
+    summarizerUpserts = [
+      {
+        key: 'last_output_summary',
+        value: '#### Constraints\n- rewritten\n\n#### Failed\n- old\n- new lesson',
+      },
+    ];
+    dbSlotAuthors = { last_output_summary: 'user' };
+    dbSlotPrevious = { last_output_summary: '#### Constraints\n- a\n\n#### Failed\n- old' };
+    dbSlots = [{ key: 'last_output_summary', value: mine, enabled: true }];
+    const { enqueueSummarizer, summarizerQueues: queues } =
+      await import('./slices/turn/turnHelpers');
+    queues.clear();
+    useAppStore.setState({
+      sessions: [buildSession()],
+      sessionSlots: { [SESSION_ID]: dbSlots },
+      sessionPhaseRuns: { [SESSION_ID]: [{ id: 'agent-lead' as AgentId, kind: 'auto' } as Agent] },
+      summarizerStatus: {},
+      summarizerRounds: {},
+      summarizerPending: {},
+    });
+
+    enqueueSummarizer({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId: SESSION_ID,
+      turnInput: 'turn input',
+      turnOutput: 'turn output',
+      workingDir: null,
+      leadSource: 'user',
+    });
+    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
+
+    expect(summarizeLeadCalls[0]?.lockedHeadings).toEqual(['Constraints']);
+    expect(upsertContextSlotSpy.mock.calls[0]?.[2]).toMatchObject({
+      key: 'last_output_summary',
+      value: '#### Constraints\n- mine\n\n#### Failed\n- old\n- new lesson',
     });
   });
 

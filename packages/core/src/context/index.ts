@@ -12,7 +12,11 @@ export {
   type SlotKey,
 } from './slots';
 export { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
+export { keepLockedHeadings } from './keepLockedHeadings';
 export { leadNotesBlockOf } from './leadNotes';
+export { leadSectionBodyOf } from './leadSectionBodyOf';
+export { leadSummaryOf } from './leadSummaryOf';
+export { lockedHeadingsOf } from './lockedHeadingsOf';
 export {
   assessPlanReadiness,
   extractAllCommentAnalysis,
