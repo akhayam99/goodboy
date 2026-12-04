@@ -6,14 +6,16 @@ import { brandId, type AgentId, type ProviderRunId, type SessionId } from '@good
 import {
   importStore,
   resetStoryStore,
+  storySpies,
   STORE_IMPORT_TIMEOUT_MS,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import type { TranscriptItem } from '../../chat/utils/transcript-items';
 
-const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
-
-vi.mock('@tauri-apps/api/core', () => ({ invoke }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
 
 import { LeadEditCard } from './LeadEditCard';
 
@@ -49,6 +51,9 @@ const lease = (isGranted: boolean) => ({
 let useAppStore: StoryStore;
 const reportError = vi.fn(async () => undefined);
 const appendTurnEvent = vi.fn();
+const navigate = vi.fn();
+
+const invoke = storySpies.tauriInvoke;
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -56,10 +61,10 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  invoke.mockReset();
   reportError.mockClear();
   appendTurnEvent.mockClear();
-  useAppStore.setState({ reportError, appendTurnEvent });
+  navigate.mockClear();
+  useAppStore.setState({ reportError, appendTurnEvent, navigate });
 });
 
 afterEach(cleanup);
@@ -81,9 +86,11 @@ describe('LeadEditCard', () => {
   });
 
   it('records the undo only after the commit was taken back', async () => {
-    invoke.mockImplementation(async (command: string) =>
-      command === 'worktree_writer_acquire' ? lease(true) : undefined,
-    );
+    stubStoryInvoke({
+      worktree_writer_acquire: lease(true),
+      worktree_writer_release: lease(false),
+      worktree_lead_edit_undo: null,
+    });
     draw();
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo edit' }));
@@ -105,15 +112,13 @@ describe('LeadEditCard', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
-  it('keeps the card as it was and shows the reason when the edit was already pushed', async () => {
-    invoke.mockImplementation(async (command: string) => {
-      if (command === 'worktree_writer_acquire') {
-        return lease(true);
-      }
-      if (command === 'worktree_lead_edit_undo') {
+  it('keeps the card, shows the reason and drops Undo when the edit was already pushed', async () => {
+    stubStoryInvoke({
+      worktree_writer_acquire: lease(true),
+      worktree_writer_release: lease(false),
+      worktree_lead_edit_undo: () => {
         throw { kind: 'pushed', message: 'the edit was already pushed, so it is not undone here' };
-      }
-      return undefined;
+      },
     });
     draw();
 
@@ -121,13 +126,15 @@ describe('LeadEditCard', () => {
 
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
     expect(appendTurnEvent).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Undo edit' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull());
+    expect(screen.getByText('a1f3c9e Pushed')).toBeTruthy();
   });
 
   it('does not touch git while an agent holds the folder', async () => {
-    invoke.mockImplementation(async (command: string) =>
-      command === 'worktree_writer_acquire' ? lease(false) : undefined,
-    );
+    stubStoryInvoke({
+      worktree_writer_acquire: lease(false),
+      worktree_writer_cancel: lease(false),
+    });
     draw();
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo edit' }));
@@ -137,11 +144,22 @@ describe('LeadEditCard', () => {
     expect(appendTurnEvent).not.toHaveBeenCalled();
   });
 
+  it('shows the short sha as Committed and opens the existing Changes of that mount', () => {
+    draw();
+
+    expect(screen.getByText('a1f3c9e Committed')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Changes' }));
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(navigate.mock.calls[0])).toContain('mount-notify-relay');
+  });
+
   it('shows an undone edit with no Undo', () => {
     draw({ item: { ...APPLIED, state: 'undone', key: 'lead-edit-a1f3c9e-undone' } });
 
     expect(screen.getByText('Undone: docs: fix receive')).toBeTruthy();
     expect(screen.getByText('The commit was reverted. Nothing was pushed.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
+    expect(screen.getByText('a1f3c9e Undone')).toBeTruthy();
   });
 });

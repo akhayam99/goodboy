@@ -1,10 +1,13 @@
 import {
+  describeAutoRefusal,
+  guideGateOf,
   leadEditBoundsOf,
   pickAutoMount,
   type AutoBlock,
   type AutoRefusalCode,
 } from '@goodboy/core/auto';
 import type { AutoTree } from '@goodboy/db';
+import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
 import { writeRefusal } from '../mount/writeRefusal';
 import type { AutoTurnEnded } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
@@ -56,6 +59,11 @@ export const applyLeadEdit = async ({
   if (bounds.kind === 'refused') {
     return refuse({ code: bounds.code, text: bounds.text });
   }
+  const guide = await ensureRunGuide({ db: ctx.db, treeId: tree.id });
+  const gate = guideGateOf({ guide, roles: ['implementer'] });
+  if (gate !== null) {
+    return refuse({ code: gate.code, text: describeAutoRefusal({ code: gate.code }) });
+  }
   const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
   const picked = pickAutoMount({
     role: 'implementer',
@@ -83,10 +91,16 @@ export const applyLeadEdit = async ({
   if (outcome.kind === 'locked') {
     return refuse({ code: 'edit_refused', text: BUSY_TEXT });
   }
-  if (outcome.kind !== 'applied') {
+  if (outcome.kind === 'refused') {
     return refuse({
       code: 'edit_refused',
-      text: `${outcome.message}. Nothing was written. Hand the change to one light implementer, or ask the user.`,
+      text: `${outcome.message}. Nothing was changed. Hand the change to one light implementer, or ask the user.`,
+    });
+  }
+  if (outcome.kind === 'failed') {
+    return refuse({
+      code: 'edit_refused',
+      text: `${outcome.message}. Check that folder before going on, then hand the change to one light implementer, or ask the user.`,
     });
   }
   ctx.ports.noteLeadEdit({

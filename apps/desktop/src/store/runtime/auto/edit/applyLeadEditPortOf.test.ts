@@ -21,7 +21,6 @@ const MOUNT: LeadEditMountFacts = {
   revision: 5,
   worktreePath: WORKTREE,
   branch: 'ak/notify-queue',
-  repoRoot: '/work/harborline/notify-relay-root',
   baseBranch: 'main',
 };
 
@@ -73,7 +72,7 @@ describe('applyLeadEditPortOf', () => {
       worktreePath: WORKTREE,
       expectedBranch: 'ak/notify-queue',
       baseBranch: 'main',
-      isOwnCheckout: false,
+      editKey: 'lead-edit:run-1',
       message: 'docs: fix receive',
       edits: PARAMS.edits,
     });
@@ -90,12 +89,30 @@ describe('applyLeadEditPortOf', () => {
     expect(deps.releaseWriter).not.toHaveBeenCalled();
   });
 
-  it('marks your own folder, a path equal to the repository root', async () => {
-    const { deps, port } = depsOf({ mount: { ...MOUNT, repoRoot: `${WORKTREE}/` } });
+  it('reads the mount again after it holds the folder, and lets go when it moved', async () => {
+    const { deps, port } = depsOf();
+    deps.readMount.mockResolvedValueOnce(MOUNT).mockResolvedValueOnce({ ...MOUNT, revision: 6 });
 
-    await port(PARAMS);
+    const outcome = await port(PARAMS);
 
-    expect(deps.apply).toHaveBeenCalledWith(expect.objectContaining({ isOwnCheckout: true }));
+    expect(outcome.kind).toBe('refused');
+    expect(deps.apply).not.toHaveBeenCalled();
+    expect(deps.releaseWriter).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a restore that failed as a failure to check, not as nothing changed', async () => {
+    const { port } = depsOf({
+      apply: async () => {
+        throw new CommandError({
+          kind: 'restore_failed',
+          message: 'README.md could not be put back',
+        });
+      },
+    });
+
+    const outcome = await port(PARAMS);
+
+    expect(outcome).toEqual({ kind: 'failed', message: 'README.md could not be put back' });
   });
 
   it.each([

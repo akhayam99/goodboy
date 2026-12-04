@@ -173,8 +173,8 @@ press, and never to revise a plan only to republish it.
 The Lead has no write tool on any provider, so it sends the change as data and
 the app writes it. `parseLeadEditSpec` reads `mount` (optional), a one line
 `message` for the commit and 1 to 20 `edits`, each with a `file`, the exact
-`old` text and the `new` text. The prompt asks for it only for a typo or a
-wording of a few lines the Lead has just read.
+`old` text and the `new` text, each text up to 2,000 characters. The prompt asks
+for it only for a typo or a wording of a few lines the Lead has just read.
 
 `applyLeadEdit` (`store/runtime/auto/edit/`) refuses before it touches the disk:
 
@@ -183,33 +183,52 @@ wording of a few lines the Lead has just read.
   change to one light Implementer;
 - a dependency file, a protected file, an unsafe path or an edit that changes
   nothing: `edit_refused`;
+- a run on hold or a first check not reported, the same gate as every writer
+  (`guideGateOf`): `held` or `check_pending`;
 - a mount that is missing or ambiguous (`pickAutoMount`): the usual mount codes.
 
-The `worktree_lead_edit_apply` command then does the rest in one step. It
-refuses when the folder left its branch, a merge or rebase is in progress, a
-file is new, not tracked, a link or not text, or has a change not committed
-yet. In your own folder (its path is the repository root) it also refuses on the
-base branch, or when the base branch is unknown. `old` must match exactly once
-in the file as it is now, after the earlier edits of the same block; no match
-is `stale` and more than one is `ambiguous`. It writes all the files, commits
-only those paths with the subject the Lead gave (the hooks of the repository
-run) and, if the commit fails, puts every file back. Nothing is written on any
-refusal.
+The `worktree_lead_edit_apply` command then does the rest in one step, and the
+base branch rule is its own: it never trusts the webview. It refuses when the
+folder left its branch, a merge or rebase is in progress, a file is new, not
+tracked, a link or not text, or has a change not committed yet. It refuses on
+the base branch on every mount, a Goodboy worktree included, because a branch is
+shared by all the worktrees of a repository: the base name is read as `main`
+whether it is stored as `main`, `origin/main` or `refs/heads/main`, and it is
+also resolved from the repository itself. In your own folder, which is the main
+checkout, it refuses too when no base branch is known. `old` must match exactly
+once in the file as it is now, after the earlier edits of the same block; no
+match is `stale` and more than one is `ambiguous`.
+
+All the files are written, added and committed as one step, only those paths,
+with the subject the Lead gave and a `Goodboy-Lead-Edit` line. The hooks of the
+repository run. If any write or the commit fails, every file is put back as it
+was, and a staged change or a changed file of yours stays as it was. If a file
+cannot be put back, the Lead is told to check the folder. After the commit
+nothing can fail: a missing detail is left empty, never an error.
+
+The same run sends the same key, so a turn settled again after a restart finds
+its commit by that line and returns it: nothing is committed twice and no stale
+refusal hides a real commit.
 
 The port holds the folder's writer lease for the call (`worktree_writer_*`,
-holder `lead-edit:<run id>`). A folder held by an agent is refused, and the
-Lead is told an agent is changing files there.
+holder `lead-edit:<run id>`) and reads the mount again once it has it. A folder
+held by an agent is refused, and the Lead is told an agent is changing files
+there.
 
 An applied edit wakes nobody: no agent starts and the tree rests as after a
 plain answer. The app adds a `lead_edit` turn event to the Lead's chat, drawn as
-a card with the files, the lines, the branch and **Undo edit**. A refusal is a
-`refusal` row like the others and wakes the Lead.
+a card with the short sha and Committed, the files and lines, the branch,
+**Undo edit** and **Open in Changes**. A refusal is a `refusal` row like the
+others; it wakes the Lead only when no agent is open, as a refusal of any other
+block does.
 
 **Undo edit** runs `worktree_lead_edit_undo` under the same lease: the branch
-must still end on the edit, and no remote branch may contain it. It then moves
-the branch back with `git reset --keep`, so a change you made by hand stays. A
-push, or a newer commit, ends the undo. The card turns to Undone through a
-second `lead_edit` event with `state: 'undone'`, only after git succeeded.
+must still end on the edit, no remote branch may contain it, and the files of
+the edit must have no newer change of yours. It then moves the branch back and
+puts only those files back, so a change you made by hand, staged or not, stays.
+A push, or a newer commit, ends the undo and the button goes. The card turns to
+Undone through a second `lead_edit` event with `state: 'undone'`, only after git
+succeeded.
 
 ## Never a dead end
 

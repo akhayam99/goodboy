@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRefusalPayload } from '@goodboy/core/auto';
+import { isRefusalPayload, serializeGuideRecord, startGuideRecord } from '@goodboy/core/auto';
 import { getAutoTree, listAutoOutbox } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type { ApplyLeadEditOutcome } from '../ports';
@@ -42,6 +42,29 @@ const refusalsOf = async (world: RuntimeWorld) =>
   (await listAutoOutbox({ db: world.state.world.db, treeId: world.treeId }))
     .filter((row) => row.kind === 'refusal')
     .flatMap((row) => (isRefusalPayload(row.payload) ? [row.payload] : []));
+
+const setGuideCheck = async (world: RuntimeWorld, check: 'pending' | 'held'): Promise<void> => {
+  const guide = serializeGuideRecord({
+    guide: {
+      ...startGuideRecord({
+        workflowId: 'wf-harborline-release',
+        name: 'Harborline release',
+        entryCheck: 'Run the export ten times.',
+        stopRule: '',
+        suggestion: null,
+        isOrderKept: false,
+        steps: [],
+        choices: [],
+        isUnderway: false,
+      }),
+      check,
+    },
+  });
+  await world.state.world.db.execute('UPDATE auto_trees SET guide = ? WHERE id = ?', [
+    guide,
+    world.treeId,
+  ]);
+};
 
 const fileLines = (count: number): string =>
   Array.from({ length: count }, (_, index) => `line ${index}`).join('\n');
@@ -133,7 +156,7 @@ describe('the edit action of the block', () => {
     const refusal = (await refusalsOf(world))[0];
     expect(refusal).toMatchObject({ action: 'edit', code: 'edit_refused' });
     expect(refusal?.text).toContain('read the file again');
-    expect(refusal?.text).toContain('Nothing was written');
+    expect(refusal?.text).toContain('Nothing was changed');
   });
 
   it('refuses while a writer agent holds the folder and says why', async () => {
@@ -161,5 +184,25 @@ describe('the edit action of the block', () => {
     const tree = await getAutoTree({ db: world.state.world.db, treeId: world.treeId });
     expect(tree).toMatchObject({ noProgressStreak: 1 });
     expect(world.state.ports.autoTurns).toHaveLength(2);
+  });
+
+  it.each([
+    ['pending', 'check_pending'],
+    ['held', 'held'],
+  ] as const)('refuses like any writer while the first check is %s', async (check, code) => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await setGuideCheck(world, check);
+    await userSays({ world, id: 'outbox-user-1', text: 'fix the receive typo in the README' });
+
+    await autoTurnEndsWithBlock({ world, block: editBlock([FIX]) });
+
+    expect(world.state.ports.leadEditCalls).toEqual([]);
+    expect((await refusalsOf(world))[0]).toMatchObject({ action: 'edit', code });
+  });
+
+  it('names the edit by its run, so a turn settled again meets the same key', async () => {
+    const world = await editTurn({ edits: [FIX] });
+
+    expect(world.state.ports.leadEditCalls[0]?.holder).toMatch(/^lead-edit:\S+$/);
   });
 });

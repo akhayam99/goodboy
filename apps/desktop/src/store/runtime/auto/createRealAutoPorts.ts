@@ -188,7 +188,6 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           revision: view.revision,
           worktreePath: view.worktreePath,
           branch: view.branch,
-          repoRoot: view.repoRoot,
           baseBranch:
             view.worktreePath === null
               ? null

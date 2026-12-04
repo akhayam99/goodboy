@@ -3,7 +3,7 @@ import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 const FILE_CHARS = 500;
 const MESSAGE_CHARS = 200;
 const MOUNT_CHARS = 1_000;
-const TEXT_CHARS = 20_000;
+const TEXT_CHARS = 2_000;
 const MAX_PARTS = 20;
 
 export const AUTO_EDIT_SHAPE =

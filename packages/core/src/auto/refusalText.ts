@@ -58,7 +58,7 @@ export const AUTO_REFUSAL_TEXT = {
   held: 'You stopped this run with a hold block. Nothing new starts until the user answers.',
   edit_too_big:
     'That edit is past what you change yourself: at most 3 files and 30 changed lines. Nothing was written. Hand it to one light implementer.',
-  edit_refused: 'The app did not apply that edit. Nothing was written.',
+  edit_refused: 'The app did not apply that edit.',
 } as const satisfies Readonly<Record<AutoRefusalCode, string>>;
 
 export type RefusalChild = Readonly<{

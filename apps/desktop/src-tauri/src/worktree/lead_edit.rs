@@ -1,3 +1,4 @@
+use super::base::{default_base_name, resolve_origin_head, KNOWN_DEFAULT_BRANCHES};
 use super::error::WorktreeError;
 use super::git::git;
 use super::status::{current_branch_name, in_progress_operation};
@@ -56,7 +57,7 @@ pub struct LeadEditApplyArgs {
     pub worktree_path: String,
     pub expected_branch: String,
     pub base_branch: Option<String>,
-    pub is_own_checkout: bool,
+    pub edit_key: String,
     pub message: String,
     pub edits: Vec<LeadEditPartArgs>,
 }
@@ -156,13 +157,27 @@ fn safe_target(root: &Path, file: &str) -> Result<PathBuf, LeadEditError> {
 }
 
 fn guard_clean_tracked(root: &Path, file: &str) -> Result<(), LeadEditError> {
-    if git(root, &["ls-files", "--error-unmatch", "--", file]).is_err() {
+    if git(
+        root,
+        &[
+            "--literal-pathspecs",
+            "ls-files",
+            "--error-unmatch",
+            "--",
+            file,
+        ],
+    )
+    .is_err()
+    {
         return Err(refused(
             "not_tracked",
             format!("{file} is not tracked by git: the app never creates a file"),
         ));
     }
-    let status = git(root, &["status", "--porcelain", "--", file])?;
+    let status = git(
+        root,
+        &["--literal-pathspecs", "status", "--porcelain", "--", file],
+    )?;
     if !status.trim().is_empty() {
         return Err(refused(
             "not_clean",
@@ -228,14 +243,154 @@ fn staged_of(root: &Path, edits: &[LeadEditPartArgs]) -> Result<Vec<Staged>, Lea
     Ok(staged)
 }
 
-fn roll_back(root: &Path, staged: &[Staged]) {
+fn roll_back(root: &Path, staged: &[Staged]) -> Vec<String> {
     let files: Vec<&str> = staged.iter().map(|entry| entry.file.as_str()).collect();
-    let mut args = vec!["checkout", "HEAD", "--"];
+    let mut args = vec!["--literal-pathspecs", "checkout", "HEAD", "--"];
     args.extend(files);
     let _ = git(root, &args);
+    staged
+        .iter()
+        .filter(|entry| {
+            std::fs::read(&entry.target).map_or(true, |now| now != entry.original.as_bytes())
+        })
+        .filter(|entry| std::fs::write(&entry.target, &entry.original).is_err())
+        .map(|entry| entry.file.clone())
+        .collect()
+}
+
+fn write_and_commit(root: &Path, staged: &[Staged], message: &str) -> Result<(), String> {
     for entry in staged {
-        let _ = std::fs::write(&entry.target, &entry.original);
+        std::fs::write(&entry.target, &entry.next)
+            .map_err(|error| format!("{} could not be written: {error}", entry.file))?;
     }
+    let files: Vec<&str> = staged.iter().map(|entry| entry.file.as_str()).collect();
+    let mut add = vec!["--literal-pathspecs", "add", "--"];
+    add.extend(files.iter().copied());
+    let mut commit = vec![
+        "--literal-pathspecs",
+        "commit",
+        "--quiet",
+        "-m",
+        message,
+        "--",
+    ];
+    commit.extend(files.iter().copied());
+    git(root, &add)
+        .and_then(|_| git(root, &commit))
+        .map(|_| ())
+        .map_err(|error| error.to_string())
+}
+
+fn normalized_base(base: &str) -> String {
+    let base = base.trim();
+    let base = base.strip_prefix("refs/heads/").unwrap_or(base);
+    let base = base.strip_prefix("refs/remotes/origin/").unwrap_or(base);
+    base.strip_prefix("origin/").unwrap_or(base).to_string()
+}
+
+fn is_main_checkout(root: &Path) -> bool {
+    let dir_of = |flag: &str| {
+        git(root, &["rev-parse", "--path-format=absolute", flag])
+            .ok()
+            .map(|found| found.trim().to_string())
+    };
+    match (dir_of("--git-dir"), dir_of("--git-common-dir")) {
+        (Some(dir), Some(common)) => dir == common,
+        _ => false,
+    }
+}
+
+fn guard_base(root: &Path, branch: &str, given: Option<&str>) -> Result<(), LeadEditError> {
+    let detected: Vec<String> = given
+        .map(normalized_base)
+        .into_iter()
+        .chain(resolve_origin_head(root))
+        .chain(default_base_name(root, false))
+        .filter(|base| !base.is_empty())
+        .collect();
+    if detected.is_empty() && is_main_checkout(root) {
+        return Err(refused(
+            "base_unknown",
+            "your own folder has no base branch to compare with, so the edit was not applied",
+        ));
+    }
+    let is_base =
+        detected.iter().any(|base| base == branch) || KNOWN_DEFAULT_BRANCHES.contains(&branch);
+    if is_base {
+        return Err(refused(
+            "base_branch",
+            format!("the folder is on {branch}, the base branch: the edit goes to an agent"),
+        ));
+    }
+    Ok(())
+}
+
+fn edit_key_of(raw: &str) -> Result<&str, LeadEditError> {
+    let is_plain = !raw.is_empty()
+        && raw.len() <= 120
+        && raw
+            .chars()
+            .all(|found| found.is_ascii_alphanumeric() || matches!(found, '-' | '_' | ':'));
+    match is_plain {
+        true => Ok(raw),
+        false => Err(refused("bad_key", "the edit has no usable key")),
+    }
+}
+
+fn applied_of(
+    root: &Path,
+    parent_sha: String,
+    branch: String,
+    staged: &[Staged],
+) -> LeadEditApplied {
+    let sha = head_of(root).unwrap_or_default();
+    let files = stats_of(root, &parent_sha, &sha).unwrap_or_else(|_| {
+        staged
+            .iter()
+            .map(|entry| LeadEditFileStat {
+                path: entry.file.clone(),
+                added: 0,
+                removed: 0,
+            })
+            .collect()
+    });
+    LeadEditApplied {
+        sha,
+        parent_sha,
+        branch,
+        files,
+    }
+}
+
+fn earlier_edit_of(root: &Path, branch: &str, trailer: &str) -> Option<LeadEditApplied> {
+    let found = git(
+        root,
+        &[
+            "log",
+            "-n",
+            "1",
+            "--format=%H",
+            "--fixed-strings",
+            &format!("--grep={trailer}"),
+            "HEAD",
+        ],
+    )
+    .ok()?;
+    let sha = found.trim().to_string();
+    if sha.is_empty() {
+        return None;
+    }
+    let parent_sha = git(root, &["rev-parse", &format!("{sha}^")])
+        .ok()?
+        .trim()
+        .to_string();
+    let files = stats_of(root, &parent_sha, &sha).unwrap_or_default();
+    Some(LeadEditApplied {
+        sha,
+        parent_sha,
+        branch: branch.to_string(),
+        files,
+    })
 }
 
 fn stats_of(root: &Path, parent: &str, sha: &str) -> Result<Vec<LeadEditFileStat>, LeadEditError> {
@@ -274,43 +429,31 @@ pub(super) fn lead_edit_apply_blocking(
         return Err(refused("mount_missing", "the folder is not on disk"));
     }
     let branch = guard_branch(root, &args.expected_branch)?;
-    if args.is_own_checkout {
-        match args.base_branch.as_deref() {
-            None => return Err(refused(
-                "base_unknown",
-                "your own folder has no base branch to compare with, so the edit was not applied",
-            )),
-            Some(base) if base == branch => return Err(refused(
-                "base_branch",
-                format!(
-                    "your own folder is on {branch}, the base branch: the edit goes to an agent"
-                ),
-            )),
-            Some(_) => {}
-        }
+    guard_base(root, &branch, args.base_branch.as_deref())?;
+    let trailer = format!("Goodboy-Lead-Edit: {}", edit_key_of(&args.edit_key)?);
+    if let Some(earlier) = earlier_edit_of(root, &branch, &trailer) {
+        return Ok(earlier);
     }
     let staged = staged_of(root, &args.edits)?;
     let parent_sha = head_of(root)?;
-    for entry in &staged {
-        std::fs::write(&entry.target, &entry.next)?;
+    let message = format!("{}\n\n{trailer}", args.message);
+    if let Err(reason) = write_and_commit(root, &staged, &message) {
+        let stuck = roll_back(root, &staged);
+        return Err(match stuck.is_empty() {
+            true => refused(
+                "commit_failed",
+                format!("{reason}. The files were put back as they were"),
+            ),
+            false => refused(
+                "restore_failed",
+                format!(
+                    "{reason}. These files could not be put back, check git status: {}",
+                    stuck.join(", ")
+                ),
+            ),
+        });
     }
-    let files: Vec<&str> = staged.iter().map(|entry| entry.file.as_str()).collect();
-    let mut add = vec!["add", "--"];
-    add.extend(files.iter().copied());
-    let mut commit = vec!["commit", "--quiet", "-m", args.message.as_str(), "--"];
-    commit.extend(files.iter().copied());
-    if let Err(error) = git(root, &add).and_then(|_| git(root, &commit)) {
-        roll_back(root, &staged);
-        return Err(refused("commit_failed", error.to_string()));
-    }
-    let sha = head_of(root)?;
-    let files = stats_of(root, &parent_sha, &sha)?;
-    Ok(LeadEditApplied {
-        sha,
-        parent_sha,
-        branch,
-        files,
-    })
+    Ok(applied_of(root, parent_sha, branch, &staged))
 }
 
 pub(super) fn lead_edit_undo_blocking(args: LeadEditUndoArgs) -> Result<(), LeadEditError> {
@@ -336,8 +479,29 @@ pub(super) fn lead_edit_undo_blocking(args: LeadEditUndoArgs) -> Result<(), Lead
             "the edit was already pushed, so it is not undone here",
         ));
     }
-    git(root, &["reset", "--keep", &args.parent_sha])
+    let names = git(
+        root,
+        &["diff", "--name-only", "-z", &args.parent_sha, &args.sha],
+    )?;
+    let files: Vec<&str> = names.split('\0').filter(|name| !name.is_empty()).collect();
+    let mut status = vec!["--literal-pathspecs", "status", "--porcelain", "--"];
+    status.extend(files.iter().copied());
+    if !git(root, &status)?.trim().is_empty() {
+        return Err(refused(
+            "not_clean",
+            "a file of the edit has a newer change of yours, so it is not undone here",
+        ));
+    }
+    git(root, &["reset", "--soft", &args.parent_sha])
         .map_err(|error| refused("reset_failed", error.to_string()))?;
+    let mut restore = vec![
+        "--literal-pathspecs",
+        "checkout",
+        args.parent_sha.as_str(),
+        "--",
+    ];
+    restore.extend(files.iter().copied());
+    git(root, &restore).map_err(|error| refused("reset_failed", error.to_string()))?;
     Ok(())
 }
 

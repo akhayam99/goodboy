@@ -51,7 +51,7 @@ fn args(root: &Path, edits: Vec<LeadEditPartArgs>) -> LeadEditApplyArgs {
         worktree_path: root.to_string_lossy().to_string(),
         expected_branch: "ak/webhook-docs".to_string(),
         base_branch: Some("main".to_string()),
-        is_own_checkout: false,
+        edit_key: "lead-edit:run-1".to_string(),
         message: "docs: fix receive".to_string(),
         edits,
     }
@@ -210,13 +210,11 @@ fn a_folder_that_moved_to_another_branch_is_refused() {
 #[test]
 fn your_own_folder_on_its_base_branch_is_refused_and_on_another_branch_is_allowed() {
     let root = repo_with("lead-edit-own", "README.md", README);
-    let mut on_feature = args(&root, vec![part("README.md", "recieve", "receive")]);
-    on_feature.is_own_checkout = true;
+    let on_feature = args(&root, vec![part("README.md", "recieve", "receive")]);
     lead_edit_apply_blocking(on_feature).unwrap();
 
     git_ok(&root, &["checkout", "main"]);
     let mut on_base = args(&root, vec![part("README.md", "We receive", "We get")]);
-    on_base.is_own_checkout = true;
     on_base.expected_branch = "main".to_string();
     let error = lead_edit_apply_blocking(on_base).unwrap_err();
 
@@ -226,13 +224,167 @@ fn your_own_folder_on_its_base_branch_is_refused_and_on_another_branch_is_allowe
 #[test]
 fn your_own_folder_with_no_known_base_branch_is_refused() {
     let root = repo_with("lead-edit-no-base", "README.md", README);
+    git_ok(&root, &["branch", "-m", "main", "trunk"]);
     let mut request = args(&root, vec![part("README.md", "recieve", "receive")]);
-    request.is_own_checkout = true;
     request.base_branch = None;
 
     let error = lead_edit_apply_blocking(request).unwrap_err();
 
     assert_eq!(code_of(error), "base_unknown");
+}
+
+#[test]
+fn a_base_written_as_origin_main_still_guards_main() {
+    let root = repo_with("lead-edit-origin-base", "README.md", README);
+    git_ok(&root, &["checkout", "main"]);
+    let mut request = args(&root, vec![part("README.md", "recieve", "receive")]);
+    request.expected_branch = "main".to_string();
+    request.base_branch = Some("origin/main".to_string());
+
+    let error = lead_edit_apply_blocking(request).unwrap_err();
+
+    assert_eq!(code_of(error), "base_branch");
+    assert_eq!(
+        std::fs::read_to_string(root.join("README.md")).unwrap(),
+        README
+    );
+}
+
+#[test]
+fn a_linked_worktree_on_the_base_branch_is_refused() {
+    let root = repo_with("lead-edit-linked", "README.md", README);
+    let linked = temp_root("lead-edit-linked-wt").join("wt");
+    git_ok(
+        &root,
+        &["worktree", "add", &linked.to_string_lossy(), "main"],
+    );
+    let mut request = args(&linked, vec![part("README.md", "recieve", "receive")]);
+    request.expected_branch = "main".to_string();
+
+    let error = lead_edit_apply_blocking(request).unwrap_err();
+
+    assert_eq!(code_of(error), "base_branch");
+    assert_eq!(
+        git_ok(&root, &["rev-parse", "main"]),
+        git_ok(&linked, &["rev-parse", "HEAD"])
+    );
+}
+
+#[test]
+fn a_base_the_webview_got_wrong_is_still_guarded_by_the_repository() {
+    let root = repo_with("lead-edit-wrong-base", "README.md", README);
+    git_ok(&root, &["checkout", "main"]);
+    let mut request = args(&root, vec![part("README.md", "recieve", "receive")]);
+    request.expected_branch = "main".to_string();
+    request.base_branch = Some("release".to_string());
+
+    let error = lead_edit_apply_blocking(request).unwrap_err();
+
+    assert_eq!(code_of(error), "base_branch");
+}
+
+#[test]
+fn the_same_edit_key_never_commits_twice() {
+    let root = repo_with("lead-edit-replay", "README.md", README);
+    let edits = || vec![part("README.md", "recieve", "recieve twice")];
+    let first = lead_edit_apply_blocking(args(&root, edits())).unwrap();
+
+    let again = lead_edit_apply_blocking(args(&root, edits())).unwrap();
+
+    assert_eq!(again, first);
+    assert_eq!(git_ok(&root, &["rev-list", "--count", "main..HEAD"]), "1");
+    assert!(
+        git_ok(&root, &["log", "-1", "--format=%B"]).contains("Goodboy-Lead-Edit: lead-edit:run-1")
+    );
+    let mut other = args(&root, vec![part("README.md", "recieve twice", "recieve")]);
+    other.edit_key = "lead-edit:run-2".to_string();
+    assert_ne!(lead_edit_apply_blocking(other).unwrap().sha, first.sha);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_second_file_that_cannot_be_written_puts_the_first_back() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = repo_with("lead-edit-half", "README.md", README);
+    std::fs::write(root.join("GUIDE.md"), "we recieve\n").unwrap();
+    git_ok(&root, &["add", "GUIDE.md"]);
+    git_ok(&root, &["commit", "-m", "guide"]);
+    std::fs::set_permissions(
+        root.join("GUIDE.md"),
+        std::fs::Permissions::from_mode(0o444),
+    )
+    .unwrap();
+    let head = git_ok(&root, &["rev-parse", "HEAD"]);
+
+    let error = lead_edit_apply_blocking(args(
+        &root,
+        vec![
+            part("README.md", "recieve", "receive"),
+            part("GUIDE.md", "recieve", "receive"),
+        ],
+    ))
+    .unwrap_err();
+
+    assert_eq!(code_of(error), "commit_failed");
+    assert_eq!(
+        std::fs::read_to_string(root.join("README.md")).unwrap(),
+        README
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("GUIDE.md")).unwrap(),
+        "we recieve\n"
+    );
+    assert_eq!(git_ok(&root, &["rev-parse", "HEAD"]), head);
+    assert_eq!(git_ok(&root, &["status", "--porcelain"]), "");
+}
+
+fn repo_with_user_work(name: &str) -> PathBuf {
+    let root = repo_with(name, "README.md", README);
+    std::fs::write(root.join("other.txt"), "one\n").unwrap();
+    std::fs::write(root.join("third.txt"), "one\n").unwrap();
+    git_ok(&root, &["add", "other.txt", "third.txt"]);
+    git_ok(&root, &["commit", "-m", "more files"]);
+    std::fs::write(root.join("other.txt"), "staged\n").unwrap();
+    git_ok(&root, &["add", "other.txt"]);
+    std::fs::write(root.join("third.txt"), "edited\n").unwrap();
+    root
+}
+
+const USER_WORK: &str = "M  other.txt\n M third.txt";
+
+#[test]
+fn a_staged_and_a_changed_tracked_file_of_the_user_survive_apply_and_undo() {
+    let root = repo_with_user_work("lead-edit-user-work");
+
+    let applied =
+        lead_edit_apply_blocking(args(&root, vec![part("README.md", "recieve", "receive")]))
+            .unwrap();
+
+    assert_eq!(git_ok(&root, &["status", "--porcelain"]), USER_WORK);
+    assert_eq!(
+        git_ok(&root, &["show", "--name-only", "--format=", "HEAD"]),
+        "README.md"
+    );
+    lead_edit_undo_blocking(undo_args(&root, &applied.sha, &applied.parent_sha)).unwrap();
+    assert_eq!(git_ok(&root, &["status", "--porcelain"]), USER_WORK);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_staged_and_a_changed_tracked_file_of_the_user_survive_a_failed_hook() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = repo_with_user_work("lead-edit-user-work-hook");
+    let hook = root.join(".git").join("hooks").join("pre-commit");
+    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    std::fs::write(&hook, "#!/bin/sh\necho no >&2\nexit 1\n").unwrap();
+    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let error =
+        lead_edit_apply_blocking(args(&root, vec![part("README.md", "recieve", "receive")]))
+            .unwrap_err();
+
+    assert_eq!(code_of(error), "commit_failed");
+    assert_eq!(git_ok(&root, &["status", "--porcelain"]), USER_WORK);
 }
 
 #[test]
@@ -378,7 +530,7 @@ fn the_wire_shapes_are_the_ones_the_webview_reads() {
         "worktreePath": "/work/notify-relay",
         "expectedBranch": "ak/webhook-docs",
         "baseBranch": "main",
-        "isOwnCheckout": false,
+        "editKey": "lead-edit:run-1",
         "message": "docs: fix receive",
         "edits": [{ "file": "README.md", "oldText": "recieve", "newText": "receive" }],
     }));

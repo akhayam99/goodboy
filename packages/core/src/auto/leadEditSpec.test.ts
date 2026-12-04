@@ -57,8 +57,8 @@ describe('the edit block', () => {
     ['an edit with an empty old text', { edits: [{ file: 'a.md', old: '', new: 'b' }] }],
     ['an edit with no new text', { edits: [{ file: 'a.md', old: 'a' }] }],
     [
-      'an old text past 20,000 characters',
-      { edits: [{ file: 'a.md', old: 'x'.repeat(20_001), new: 'b' }] },
+      'an old text past 2,000 characters',
+      { edits: [{ file: 'a.md', old: 'x'.repeat(2_001), new: 'b' }] },
     ],
   ])('refuses %s', (_name, fields) => {
     expect(parseAutoBlock({ text: edit(fields) }).kind).toBe('invalid');

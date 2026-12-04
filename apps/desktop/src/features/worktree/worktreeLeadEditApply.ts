@@ -11,7 +11,7 @@ export type LeadEditApplyParams = Readonly<{
   worktreePath: string;
   expectedBranch: string;
   baseBranch: string | null;
-  isOwnCheckout: boolean;
+  editKey: string;
   message: string;
   edits: ReadonlyArray<LeadEditApplyPart>;
 }>;
@@ -27,10 +27,10 @@ export const worktreeLeadEditApply = ({
   worktreePath,
   expectedBranch,
   baseBranch,
-  isOwnCheckout,
+  editKey,
   message,
   edits,
 }: LeadEditApplyParams): Promise<LeadEditApplied> =>
   invokeCommand<LeadEditApplied>('worktree_lead_edit_apply', {
-    args: { worktreePath, expectedBranch, baseBranch, isOwnCheckout, message, edits },
+    args: { worktreePath, expectedBranch, baseBranch, editKey, message, edits },
   });

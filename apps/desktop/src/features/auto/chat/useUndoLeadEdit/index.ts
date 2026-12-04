@@ -7,6 +7,7 @@ import {
   cancelWorktreeWriter,
   releaseWorktreeWriter,
 } from '../../../worktree/worktree';
+import { CommandError } from '../../../../shared/lib/invokeCommand';
 import { worktreeLeadEditUndo } from '../../../worktree/worktreeLeadEditUndo';
 import type { TranscriptItem } from '../../../chat/utils/transcript-items';
 
@@ -25,11 +26,13 @@ type UndoParams = {
 
 export type UndoLeadEditModel = Readonly<{
   isUndoing: boolean;
+  isPushed: boolean;
   undo: (params: UndoParams) => Promise<void>;
 }>;
 
 export const useUndoLeadEdit = (): UndoLeadEditModel => {
   const [isUndoing, setIsUndoing] = useState(false);
+  const [isPushed, setIsPushed] = useState(false);
 
   const undo = useCallback(async ({ sessionId, agentId, edit }: UndoParams): Promise<void> => {
     if (edit.state !== 'applied') {
@@ -55,6 +58,11 @@ export const useUndoLeadEdit = (): UndoLeadEditModel => {
               sha: edit.sha,
               parentSha: edit.parentSha,
             });
+          } catch (error) {
+            if (error instanceof CommandError && error.kind === 'pushed') {
+              setIsPushed(true);
+            }
+            throw error;
           } finally {
             await releaseWorktreeWriter({ path: edit.worktreePath, holder });
           }
@@ -80,5 +88,5 @@ export const useUndoLeadEdit = (): UndoLeadEditModel => {
     }
   }, []);
 
-  return { isUndoing, undo };
+  return { isUndoing, isPushed, undo };
 };

@@ -15,7 +15,6 @@ export type LeadEditMountFacts = Readonly<{
   revision: number;
   worktreePath: string | null;
   branch: string;
-  repoRoot: string;
   baseBranch: string | null;
 }>;
 
@@ -32,33 +31,24 @@ export type LeadEditPortDeps = Readonly<{
   apply: (params: LeadEditApplyParams) => Promise<LeadEditApplied>;
 }>;
 
-type PathParams = {
-  readonly path: string;
-};
-
-const trimmedPathOf = ({ path }: PathParams): string => path.replace(/\/+$/, '');
-
 const MOUNT_MOVED = 'the folder changed while the edit waited';
+
+type MovedParams = Readonly<{
+  mount: LeadEditMountFacts;
+  params: ApplyLeadEditParams;
+}>;
+
+const hasMountMoved = ({ mount, params }: MovedParams): boolean =>
+  mount.worktreePath !== params.worktreePath ||
+  mount.revision !== params.mountRevision ||
+  mount.branch !== params.branch;
 
 export const applyLeadEditPortOf =
   ({ readMount, acquireWriter, cancelWriter, releaseWriter, apply }: LeadEditPortDeps) =>
-  async ({
-    sessionId,
-    mountId,
-    mountRevision,
-    worktreePath,
-    branch,
-    message,
-    edits,
-    holder,
-  }: ApplyLeadEditParams): Promise<ApplyLeadEditOutcome> => {
-    const mount = await readMount({ sessionId, mountId });
-    if (
-      mount === null ||
-      mount.worktreePath !== worktreePath ||
-      mount.revision !== mountRevision ||
-      mount.branch !== branch
-    ) {
+  async (params: ApplyLeadEditParams): Promise<ApplyLeadEditOutcome> => {
+    const { sessionId, mountId, worktreePath, branch, message, edits, holder } = params;
+    const before = await readMount({ sessionId, mountId });
+    if (before === null || hasMountMoved({ mount: before, params })) {
       return { kind: 'refused', message: MOUNT_MOVED };
     }
     const lease = await acquireWriter({ path: worktreePath, holder });
@@ -67,18 +57,26 @@ export const applyLeadEditPortOf =
       return { kind: 'locked' };
     }
     try {
+      const mount = await readMount({ sessionId, mountId });
+      if (mount === null || hasMountMoved({ mount, params })) {
+        return { kind: 'refused', message: MOUNT_MOVED };
+      }
       const applied = await apply({
         worktreePath,
         expectedBranch: branch,
         baseBranch: mount.baseBranch,
-        isOwnCheckout:
-          trimmedPathOf({ path: worktreePath }) === trimmedPathOf({ path: mount.repoRoot }),
+        editKey: holder,
         message,
         edits,
       });
       return { kind: 'applied', ...applied };
     } catch (error) {
-      if (error instanceof CommandError && error.kind !== 'git' && error.kind !== 'io') {
+      if (
+        error instanceof CommandError &&
+        error.kind !== 'git' &&
+        error.kind !== 'io' &&
+        error.kind !== 'restore_failed'
+      ) {
         return { kind: 'refused', message: error.message };
       }
       return { kind: 'failed', message: formatError(error) };
