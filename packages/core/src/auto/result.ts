@@ -1,8 +1,9 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
 import { oneLine } from './oneLine';
-import { AUTO_DELIVERY_REPORT_CHARS, AUTO_DELIVERY_REPORT_TAIL_CHARS } from './limits';
 import type { ChildClosing, ChildCompletion, ChildReturn } from './closing';
+import { storedEnvelopeOf } from './envelope';
+import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
@@ -36,6 +37,14 @@ export type ResultQuestion = Readonly<{
 export type ResultChangedFile = Readonly<{
   path: string;
   ownership: FileOwnership;
+  added?: number;
+  removed?: number;
+}>;
+
+export type ResultChangedTotals = Readonly<{
+  files: number;
+  added: number;
+  removed: number;
 }>;
 
 export type ResultRemote = Readonly<{
@@ -75,10 +84,13 @@ export type DelegationResultV1 = Readonly<{
     completion: ChildCompletion;
     summary: string;
     summarySource: 'child' | 'summarizer' | 'none';
+    envelope?: unknown;
   }>;
   returned?: ChildReturn;
   verified: Readonly<{
     changedFiles: ReadonlyArray<ResultChangedFile>;
+    changedTotals?: ResultChangedTotals;
+    changedLines?: number;
     checks: ReadonlyArray<ResultCheck>;
     remote?: ResultRemote;
     checksRun?: ResultChecksRun;
@@ -182,6 +194,7 @@ export type BuildResultParams = Readonly<{
   summary: string | null;
   summarySource: 'child' | 'summarizer' | 'none';
   changedFiles: ReadonlyArray<ResultChangedFile>;
+  changedLines?: number | null;
   checks: ReadonlyArray<ResultCheck>;
   remote?: ResultRemote | null;
   checksRun?: ResultChecksRun | null;
@@ -192,6 +205,16 @@ export type BuildResultParams = Readonly<{
   openQuestions: ReadonlyArray<ResultQuestion>;
   costUsd: number | null;
 }>;
+
+type TotalsParams = {
+  readonly files: ReadonlyArray<ResultChangedFile>;
+};
+
+const totalsOf = ({ files }: TotalsParams): ResultChangedTotals => ({
+  files: files.length,
+  added: files.reduce((sum, file) => sum + (file.added ?? 0), 0),
+  removed: files.reduce((sum, file) => sum + (file.removed ?? 0), 0),
+});
 
 export const buildDelegationResult = (params: BuildResultParams): DelegationResultV1 => {
   const resolved = resolveDelegationOutcome({
@@ -206,6 +229,9 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     0,
     DELEGATION_SUMMARY_CHARS,
   );
+  const attempted = params.changedFiles.filter((file) => file.ownership === 'attempt');
+  const envelope =
+    resolved.outcome === 'stopped' ? null : storedEnvelopeOf({ value: params.closing?.envelope });
   return {
     schemaVersion: DELEGATION_RESULT_SCHEMA_VERSION,
     delegationId: params.delegationId,
@@ -221,11 +247,15 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       completion: params.closing?.completion ?? 'none',
       summary,
       summarySource: summary === '' ? 'none' : params.summarySource,
+      ...(envelope !== null && { envelope }),
     },
     ...(resolved.outcome === 'blocked' &&
       params.closing?.returned != null && { returned: params.closing.returned }),
     verified: {
       changedFiles: params.changedFiles,
+      ...(attempted.length > 0 && { changedTotals: totalsOf({ files: attempted }) }),
+      ...(params.changedLines !== undefined &&
+        params.changedLines !== null && { changedLines: params.changedLines }),
       checks: params.checks,
       ...(params.remote !== undefined && params.remote !== null && { remote: params.remote }),
       ...(params.checksRun !== undefined &&
@@ -373,11 +403,8 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push('  the user declined this step, so it never ran');
     return lines.join('\n');
   }
-  if (result.declared.summary !== '') {
-    lines.push(
-      `  it said: ${oneLine({ text: result.declared.summary, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
-    );
-  }
+  const envelope = storedEnvelopeOf({ value: result.declared.envelope });
+  lines.push(...reportLinesOf({ result }));
   const needs = result.returned?.needs ?? null;
   if (needs !== null && needs.kind === 'role') {
     lines.push(`  it asks for the ${needs.role} role`);
@@ -386,7 +413,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push(USER_ALLOWS_LINE);
   }
   const request = result.returned?.request ?? null;
-  if (request !== null) {
+  if (request !== null && envelope === null) {
     lines.push(`  it asks: ${oneLine({ text: request })}`);
   }
   const need = result.reason === null ? undefined : REROUTE_NEED.get(result.reason);
@@ -399,7 +426,10 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   if (result.verified.changedFiles.length > 0) {
     lines.push(
       `  changed files: ${result.verified.changedFiles
-        .map((file) => `${file.path} (${file.ownership})`)
+        .map(
+          (file) =>
+            `${file.path} (${file.ownership}${file.added === undefined ? '' : `, +${file.added} -${file.removed ?? 0}`})`,
+        )
         .join(', ')}`,
     );
   }

@@ -38,7 +38,7 @@ tail), and dependency setup has no adapter until its state exists.
   step tail names its step in `stepAgentId`, and `TailLine` reads the step's
   active time through `agentActiveClock` from the `WorkTimeContext` source,
   the function the step row reads, so the two agree. Without that source it
-  draws no clock. `RunStepFrame` (`clockStepAgentId`) and the Auto rail rows
+  draws no clock. `RunStepFrame` (`clockStepAgentId`) and the Auto chat lines
   (`DelegationClock`) read it the same way.
 - A tail that waits for your answer draws no clock. A running turn counts from
   `startedAt`. Clocks use `formatDuration` ("42s", "2m 37s"), show nothing in

@@ -115,37 +115,21 @@ describe('the run page scenes', () => {
     expect(container.querySelector('[data-session-head] .bg-subtle.rounded-lg')).toBeNull();
   });
 
-  it('run-page-many puts the Agents rail in the left slot, the run first, counting every agent once', async () => {
+  it('run-page-many draws the chat alone, with no Agents rail and nothing in the left slot', async () => {
     const container = await mount({ name: 'run-page-many' });
 
-    const lead = partOf({ root: container, selector: '[data-session-lead]' });
+    expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
+    expect(container.querySelector('[data-run-agents-rail]')).toBeNull();
+    expect(partOf({ root: container, selector: '[data-session-lead]' }).childElementCount).toBe(0);
     expect(partOf({ root: container, selector: '[data-session-aside]' }).childElementCount).toBe(0);
-    const rail = within(lead).getByRole('complementary', { name: 'Agents' });
-    within(rail).getByRole('heading', { name: 'Agents' });
-    expect(rail.querySelector('[data-lead-rail-head]')?.textContent).toBe('Agents3');
-    const rows = within(rail).getAllByRole('treeitem');
-    expect(rows).toHaveLength(4);
-    expect(rows[0]?.getAttribute('aria-label')).toMatch(/^Run, /);
-    expect(rows[0]?.getAttribute('aria-selected')).toBe('true');
   });
 
-  it('run-page-many opens the Agents rail over the page below 1060px, and Esc folds it again', async () => {
-    const observers = installFakeResizeObserver();
+  it('run-page-many reads its agent count on the head line, from one function', async () => {
     const container = await mount({ name: 'run-page-many' });
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      new DOMRect(0, 0, 800, 600),
-    );
-    act(() => observers.resizeAll());
-    const lead = partOf({ root: container, selector: '[data-session-lead]' });
-    const rail = () => within(lead).queryByRole('complementary', { name: 'Agents' });
 
-    expect(rail()).toBeNull();
-    fireEvent.click(within(lead).getByRole('button', { name: 'Show agents' }));
-
-    expect(rail()?.dataset['railOverPage']).toBe('');
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(rail()).toBeNull();
-    within(lead).getByRole('button', { name: 'Show agents' });
+    const count = partOf({ root: container, selector: '[data-lead-agent-count]' });
+    expect(count.textContent).toMatch(/^(\d+ of )?\d+ agents?$/);
+    expect(container.querySelectorAll('[data-lead-agent-count]')).toHaveLength(1);
   });
 
   it('run-page-plan says the state of a one agent plan card once, on its row', async () => {
@@ -165,8 +149,7 @@ describe('the run page scenes', () => {
     expect(within(list).getAllByRole('option')).toHaveLength(3);
     expect(within(list).getAllByText('Recommended')).toHaveLength(1);
     within(next).getByRole('button', { name: 'Continue' });
-    const rail = partOf({ root: container, selector: '[data-run-agents-rail]' });
-    expect(rail.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
+    expect(container.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
     screen.getByPlaceholderText('Message Lead, or describe changes to plan v1');
   });
 

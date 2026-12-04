@@ -48,6 +48,8 @@ export const AUTO_REFUSAL_TEXT = {
     'This work needs fewer agents: one light agent for a small change, one planner for a plan.',
   second_not_ok:
     'That light agent came back not ok twice. Ask the user with a propose block whose child names it with "retryOf" or "replaces".',
+  review_small:
+    'The change is below the floor for a review. Finish without one and say what you checked.',
   return_limit: `That agent came back ${AUTO_TREE_LIMITS.returnsPerDelegation + 1} times, so it cannot be continued. Hand the task to another role with "replaces", or ask the user with a propose block whose child names it with "retryOf" or "replaces".`,
   task_rebrief_limit: `That task was handed to a new agent ${AUTO_TREE_LIMITS.rebriefsPerTask} times already. Ask the user with a propose block whose child names it with "retryOf" or "replaces".`,
   not_returned: 'That agent did not come back to you, or you already decided about it.',

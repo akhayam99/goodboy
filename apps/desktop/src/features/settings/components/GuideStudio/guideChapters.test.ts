@@ -321,12 +321,12 @@ describe('the shell chapter', () => {
     expect(actions).toContain('Archive and Delete');
   });
 
-  it('shows the agents of a run and its Lead on the rail at the left, with its key and no rail level', () => {
-    const agents = pointOf('shell', 'Agents rail');
-    [shortcutGlyphs('session.spawned'), 'its Lead first', 'at the left', 'Enter opens'].forEach(
-      (entry) => expect(agents).toContain(entry),
+  it('shows the agents of a run as lines in its Lead chat, with its key and no rail', () => {
+    const agents = pointOf('shell', 'Run agents');
+    [shortcutGlyphs('session.spawned'), "its Lead's chat", 'A line opens'].forEach((entry) =>
+      expect(agents).toContain(entry),
     );
-    expect(agents).not.toContain('Agents panel');
+    expect(agents).not.toContain('rail');
   });
 
   it('opens a branch in place from its Overview row on the tab its state names', () => {

@@ -36,6 +36,7 @@ export const AUTO_REFUSAL_CODES = [
   'role_narrower',
   'crew_too_big',
   'second_not_ok',
+  'review_small',
   'return_limit',
   'task_rebrief_limit',
   'not_returned',

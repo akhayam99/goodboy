@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { parseChildClosing } from './closing';
-import { AUTO_DELIVERY_REPORT_CHARS } from './limits';
+import { AUTO_DELIVERY_UNSIGNED_CHARS } from './limits';
 import {
   buildDelegationResult,
   renderDelegationResult,
   resolveDelegationOutcome,
+  storedResultOf,
   type BuildResultParams,
 } from './result';
 
@@ -50,17 +51,134 @@ describe('the summary a delegation carries', () => {
     expect(built.declared.summary.endsWith('Last line.')).toBe(true);
   });
 
-  it('reaches the Lead cut to the delivery report budget, keeping its head and its last line', () => {
-    const text = `First line.\n${'a'.repeat(3_000)}\nLast line.\n<<step-done id="${ID}">>`;
+  it('reaches the Lead as a short envelope, nothing cut, with the checks whole', () => {
+    const text = [
+      '<<outcome>>Raised MAX_RETRIES to 5 in ledger-core<</outcome>>',
+      '- risk: worst wait grows to 62 s in notify-relay',
+      '- pnpm vitest: 14 passed, 0 failed',
+      '- typecheck has 2 old errors',
+      `${'long report. '.repeat(300)}`,
+      `<<step-done id="${ID}">>`,
+    ].join('\n');
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(
+        base({
+          closing: closingOf(text),
+          checks: [{ name: 'vitest', status: 'pass', source: 'harness' }],
+        }),
+      ),
+    });
+
+    expect(rendered).toContain('  verdict ok: Raised MAX_RETRIES to 5 in ledger-core');
+    expect(rendered).toContain('  note: risk: worst wait grows to 62 s in notify-relay');
+    expect(rendered).toContain('  note: pnpm vitest: 14 passed, 0 failed');
+    expect(rendered).toContain('  check vitest: pass (harness)');
+    expect(rendered).not.toContain('long report');
+    expect(rendered.length).toBeLessThan(900);
+  });
+
+  it('reads not ok, blocked and a stopped agent', () => {
+    const notOk = closingOf(
+      `<<outcome>>Lint still red<</outcome>>\n<<step-done id="${ID}" verdict="not-ok">>`,
+    );
+    expect(
+      renderDelegationResult({ result: buildDelegationResult(base({ closing: notOk })) }),
+    ).toContain('  verdict not ok: Lint still red');
+    const blocked = closingOf(
+      `<<outcome>>Partial.<</outcome>>\n<<step-done id="${ID}" status="returned" needs="shell">>\n${'Run the build. '.repeat(30)}`,
+    );
+    const lines = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: blocked })),
+    });
+    expect(lines).toContain('  verdict blocked: Partial.');
+    expect(
+      lines.split('\n').find((line) => line.startsWith('  needs: '))?.length,
+    ).toBeLessThanOrEqual(212);
+    const stopped = buildDelegationResult(base({ exit: 'cancelled', closing: notOk }));
+    expect(stopped.declared.envelope).toBeUndefined();
+    expect(renderDelegationResult({ result: stopped })).not.toContain('verdict');
+  });
+
+  it('says no verdict and shows 1,200 chars, head plus tail, when the envelope is missing or malformed', () => {
+    const built = buildDelegationResult(base({ closing: closingOf('No closing here.') }));
+    const bad = {
+      ...built,
+      declared: { ...built.declared, envelope: { verdict: 'maybe', said: 4 } },
+    };
+    const result = storedResultOf({
+      value: { ...bad, declared: { ...bad.declared, summary: 'x'.repeat(3_000) } },
+    });
+    if (result === null) {
+      throw new Error('a stored result was expected');
+    }
+    const text = renderDelegationResult({ result });
+    expect(text).toContain('  no verdict');
+    const said = text.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
+    expect(said.length).toBe('  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS);
+    expect(said).toContain(' ... ');
+  });
+
+  it('reads notes after the outcome line, not the narration before it', () => {
+    const closing = closingOf(
+      `I will read the policy first.\nNow running the tests.\n<<outcome>>Raised the cap<</outcome>>\n- vitest 14 passed\n- typecheck has 2 old errors\n<<step-done id="${ID}">>`,
+    );
+    expect(closing.envelope).toEqual({
+      verdict: 'ok',
+      said: 'Raised the cap',
+      needs: '',
+      notes: ['vitest 14 passed', 'typecheck has 2 old errors'],
+    });
+  });
+
+  it('has no envelope without an outcome line, so the Lead reads no verdict and the report', () => {
+    const text = `Added the cap in payments-api.\n${'detail. '.repeat(400)}\nLast line: export verified.\n<<step-done id="${ID}">>`;
     const rendered = renderDelegationResult({
       result: buildDelegationResult(base({ closing: closingOf(text) })),
     });
-    const said = rendered.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
+    expect(rendered).toContain('  no verdict');
+    expect(rendered).toContain('Added the cap in payments-api.');
+    expect(rendered).toContain('Last line: export verified.');
+  });
 
-    expect(said.length).toBeLessThanOrEqual('  it said: '.length + AUTO_DELIVERY_REPORT_CHARS + 5);
-    expect(said).toContain('First line.');
-    expect(said.endsWith('Last line.')).toBe(true);
-    expect(said).toContain(' ... ');
+  it('reads the needs line of a not ok child and keeps it out of the notes', () => {
+    const closing = closingOf(
+      `<<outcome>>The fifth retry test fails<</outcome>>\n- backoff.ts also caps retries\nneeds: backoff.ts is a third file, widen the task\n<<step-done id="${ID}" verdict="not_ok">>`,
+    );
+    expect(closing.envelope).toMatchObject({
+      verdict: 'not_ok',
+      needs: 'backoff.ts is a third file, widen the task',
+      notes: ['backoff.ts also caps retries'],
+    });
+    const lines = renderDelegationResult({ result: buildDelegationResult(base({ closing })) });
+    expect(lines).toContain('  verdict not ok: The fifth retry test fails');
+    expect(lines).toContain('  needs: backoff.ts is a third file, widen the task');
+  });
+
+  it('caps the needs line at 200 characters, the dots included', () => {
+    const closing = closingOf(
+      `<<outcome>>Stuck<</outcome>>\nneeds: ${'a long need '.repeat(40)}\n<<step-done id="${ID}" verdict="not_ok">>`,
+    );
+    expect(closing.envelope.needs).toHaveLength(200);
+    expect(closing.envelope.needs.endsWith('...')).toBe(true);
+  });
+
+  it('shows the lines each changed file added and removed to the Lead', () => {
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(
+        base({
+          closing: closingOf(`<<outcome>>Done<</outcome>>\n<<step-done id="${ID}">>`),
+          changedFiles: [{ path: 'src/ledger.ts', ownership: 'attempt', added: 25, removed: 1 }],
+        }),
+      ),
+    });
+    expect(rendered).toContain('  changed files: src/ledger.ts (attempt, +25 -1)');
+  });
+
+  it('keeps the outcome line in the stored summary', () => {
+    const closing = closingOf(
+      `<<outcome>>Done in Acme<</outcome>>\nBody.\n<<step-done id="${ID}">>`,
+    );
+    expect(closing.summary.startsWith('<<outcome>>Done in Acme<</outcome>>\nBody.')).toBe(true);
   });
 });
 

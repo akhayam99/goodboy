@@ -38,6 +38,7 @@ export const AUTO_REFUSAL_USER_REASON = {
   role_narrower: 'a narrower role fits the task',
   crew_too_big: 'it asked for more agents than the work needs',
   second_not_ok: 'a light agent came back not ok twice',
+  review_small: 'the change is too small to review',
   return_limit: 'that agent came back too many times to continue it',
   task_rebrief_limit: 'that task was handed over too many times',
   not_returned: "it released an agent that wasn't waiting for it",
