@@ -76,12 +76,15 @@ const claimedChecksTextOf = ({ card }: Params): string | null => {
 
 const changedTextOf = ({ card }: Params): string | null => {
   const result = card.result;
-  if (result === null || result.changedFileCount === 0) {
+  const count = card.result?.changedPaths.length ?? 0;
+  if (result === null || count === 0) {
     return null;
   }
-  const files = countNoun({ count: result.changedFileCount, one: 'file' });
+  const files = countNoun({ count, one: 'file' });
   const totals = result.totals;
-  return totals === null ? files : `${files} +${totals.added} -${totals.removed}`;
+  return totals === null || totals.files !== count
+    ? files
+    : `${files} +${totals.added} -${totals.removed}`;
 };
 
 const saidOf = ({ card }: Params): string | null => {

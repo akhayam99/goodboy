@@ -7,6 +7,7 @@ import { delegationCardOf } from './delegationCardOf';
 type ResultParams = {
   readonly envelope?: Record<string, unknown> | null;
   readonly files?: ReadonlyArray<string>;
+  readonly preexisting?: ReadonlyArray<string>;
   readonly checks?: ReadonlyArray<Record<string, unknown>>;
   readonly summary?: string;
 };
@@ -14,6 +15,7 @@ type ResultParams = {
 const resultOf = ({
   envelope = null,
   files = [],
+  preexisting = [],
   checks = [],
   summary = 'Raised the retry limit in ledger-core. 14 passed.',
 }: ResultParams = {}) => ({
@@ -24,7 +26,10 @@ const resultOf = ({
     ...(envelope === null ? {} : { envelope }),
   },
   verified: {
-    changedFiles: files.map((path) => ({ path, ownership: 'attempt' })),
+    changedFiles: [
+      ...files.map((path) => ({ path, ownership: 'attempt' })),
+      ...preexisting.map((path) => ({ path, ownership: 'preexisting' })),
+    ],
     checks,
   },
   artifacts: [],
@@ -176,6 +181,57 @@ describe('agentCardOf facts', () => {
     const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
 
     expect(lines.changedText).toBe('1 file +25 -1');
+  });
+
+  it('counts only its own files in a dirty worktree and keeps the totals', () => {
+    const result = resultOf({
+      envelope: ENVELOPE,
+      files: ['src/retry/policy.ts'],
+      preexisting: ['README.md', 'notes.txt'],
+    });
+    const delegation = aDelegation({
+      key: 'impl',
+      role: 'implementer',
+      state: 'settled',
+      outcome: 'completed',
+      result: {
+        ...result,
+        verified: { ...result.verified, changedTotals: { files: 1, added: 4, removed: 2 } },
+      },
+    });
+
+    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+
+    expect(lines.changedText).toBe('1 file +4 -2');
+    expect(lines.changedPaths).toEqual(['src/retry/policy.ts']);
+  });
+
+  it('drops the line counts when they cover another set of files', () => {
+    const result = resultOf({
+      envelope: ENVELOPE,
+      files: ['src/retry/policy.ts', 'src/retry/policy.test.ts'],
+    });
+    const delegation = aDelegation({
+      key: 'impl',
+      role: 'implementer',
+      state: 'settled',
+      outcome: 'completed',
+      result: {
+        ...result,
+        verified: { ...result.verified, changedTotals: { files: 1, added: 4, removed: 2 } },
+      },
+    });
+
+    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+
+    expect(lines.changedText).toBe('2 files');
+  });
+
+  it('gives a reviewer after left over work no count and no files', () => {
+    const lines = cardOf({ envelope: ENVELOPE, preexisting: ['src/retry/policy.ts', 'README.md'] });
+
+    expect(lines.changedText).toBeNull();
+    expect(lines.changedPaths).toEqual([]);
   });
 
   it('says nothing changed when no file moved', () => {

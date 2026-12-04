@@ -74,6 +74,7 @@ afterEach(cleanup);
 type ResultParams = {
   readonly envelope: Record<string, unknown> | null;
   readonly files: ReadonlyArray<string>;
+  readonly preexisting?: ReadonlyArray<string>;
   readonly checksRun?: Record<string, unknown>;
   readonly checks?: ReadonlyArray<Record<string, unknown>>;
 };
@@ -81,6 +82,7 @@ type ResultParams = {
 const resultOf = ({
   envelope,
   files,
+  preexisting = [],
   checksRun,
   checks = [{ name: 'test', status: 'pass', source: 'child_claim' }],
 }: ResultParams) => ({
@@ -91,7 +93,10 @@ const resultOf = ({
     ...(envelope === null ? {} : { envelope }),
   },
   verified: {
-    changedFiles: files.map((path) => ({ path, ownership: 'attempt' })),
+    changedFiles: [
+      ...files.map((path) => ({ path, ownership: 'attempt' })),
+      ...preexisting.map((path) => ({ path, ownership: 'preexisting' })),
+    ],
     checks,
     ...(checksRun === undefined ? {} : { checksRun }),
   },
@@ -295,6 +300,16 @@ describe('the three line Lead agent card', () => {
     });
 
     screen.getByText('App ran: Checks green: test');
+  });
+
+  it('shows no Changes link when only left over files are listed', () => {
+    show({
+      state: 'settled',
+      result: resultOf({ envelope: OK, files: [], preexisting: ['README.md'] }),
+    });
+
+    expect(screen.queryByRole('button', { name: 'Changes' })).toBeNull();
+    expect(screen.queryByText(/file/)).toBeNull();
   });
 
   it('opens the agent when its worktree is not known', () => {

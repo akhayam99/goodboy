@@ -36,6 +36,7 @@ type ResultArtifactView = Readonly<{
 }>;
 
 export type ResultTotalsView = Readonly<{
+  files: number;
   added: number;
   removed: number;
 }>;
@@ -110,7 +111,8 @@ type PathParams = {
 const changedPathsOf = ({ files }: PathParams): ReadonlyArray<string> =>
   files.flatMap((file) => {
     const path = textField({ source: file, key: 'path' });
-    return path === null ? [] : [path];
+    const isOwn = textField({ source: file, key: 'ownership' }) === 'attempt';
+    return path === null || !isOwn ? [] : [path];
   });
 
 type TotalsParams = {
@@ -120,7 +122,8 @@ type TotalsParams = {
 const totalsOf = ({ source }: TotalsParams): ResultTotalsView | null => {
   const added = numberField({ source, key: 'added' });
   const removed = numberField({ source, key: 'removed' });
-  return added === null || removed === null ? null : { added, removed };
+  const files = numberField({ source, key: 'files' });
+  return added === null || removed === null || files === null ? null : { files, added, removed };
 };
 
 const AUTO_OUTCOMES: ReadonlyArray<AutoOutcome> = [

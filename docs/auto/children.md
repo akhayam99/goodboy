@@ -96,7 +96,7 @@ read by `storedEnvelopeOf` and worded by `verdictWordOf`, the same two the Lead'
 2. What it said, one sentence, and under it what it needs when the verdict is
    not `ok`. While it runs, this line is its live line (`useAgentLiveLine`, from
    `agentStepPhraseOf`).
-3. What changed (the file count and its added and removed lines), who ran the checks (**Agent said** or **App
+3. What changed (the count of the files the agent changed itself, with their added and removed lines when the app counted the same files), who ran the checks (**Agent said** or **App
    ran**), then **Transcript** and **Changes**. **Changes** shows only when files
    changed and opens the whole diff of the agent's worktree
    (`useAgentChangesOpen`), or the agent's page when the worktree is not known.
