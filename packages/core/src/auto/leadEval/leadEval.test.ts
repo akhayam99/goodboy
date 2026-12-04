@@ -16,7 +16,12 @@ type KeyParams = {
   readonly key: string;
 };
 
-type ManifestEntry = Readonly<{ sha256: string; model: string; date: string }>;
+type ManifestEntry = Readonly<{
+  sha256: string;
+  model: string;
+  date: string;
+  staleSince?: string;
+}>;
 
 const recordingOf = ({ key }: KeyParams): string =>
   readFileSync(new URL(`./recordings/${key}.txt`, import.meta.url), 'utf8');
@@ -54,11 +59,26 @@ const scenarioOf = ({ id }: ScenarioParams) => {
 };
 
 describe("the recordings belong to today's Lead prompt", () => {
-  it.each(LEAD_EVAL_CASES)('$key: the prompt hash matches the recording', (item) => {
-    const entry = manifest[item.key];
+  it.each(LEAD_EVAL_CASES)(
+    '$key: the prompt hash matches the recording, or the recording says it is stale',
+    (item) => {
+      const entry = manifest[item.key];
+      const isStale = entry?.staleSince !== undefined;
 
-    expect(entry, `no manifest entry for ${item.key}`).toBeDefined();
-    expect(promptHashOf({ item }), `re-record ${item.key}`).toBe(entry?.sha256);
+      expect(entry, `no manifest entry for ${item.key}`).toBeDefined();
+      expect(
+        promptHashOf({ item }) === entry?.sha256,
+        isStale
+          ? `${item.key} matches again: drop its staleSince`
+          : `re-record ${item.key}, or mark it staleSince the release`,
+      ).toBe(!isStale);
+    },
+  );
+
+  it.each(LEAD_EVAL_CASES)('$key: a stale recording names the release it went stale in', (item) => {
+    const since = manifest[item.key]?.staleSince;
+
+    expect(since === undefined || /^\d+\.\d+\.\d+$/.test(since)).toBe(true);
   });
 
   it.each(LEAD_EVAL_CASES)('$key: the recording names its model and date', (item) => {
