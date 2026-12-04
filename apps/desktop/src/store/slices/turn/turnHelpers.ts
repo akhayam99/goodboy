@@ -50,6 +50,10 @@ import type {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { recordNudgeShown } from '../nudges/recordNudgeShown';
 import { isQuestionTurn } from './childTurn/isQuestionTurn';
+import { leadRunOf } from './leadNotes/leadRunOf';
+import { leadUpsertsOf } from './leadNotes/leadUpsertsOf';
+import { entryTurns } from './summarizerQueue/entryTurns';
+import { mergeQueuedSummarizerEntries } from './summarizerQueue/mergeQueuedSummarizerEntries';
 import {
   appendArtifactProvenanceOmission,
   completeArtifactRun,
@@ -133,7 +137,7 @@ export const toRelPath = (absPath: string, workingDir: string): string => {
   return absPath.startsWith(root) ? absPath.slice(root.length) : absPath;
 };
 
-type SummarizerQueueEntry = {
+export type SummarizerQueueEntry = {
   readonly turnInput: string;
   readonly turnOutput: string;
   readonly mode?: 'turn' | 'consolidate';
@@ -144,6 +148,7 @@ type SummarizerQueueEntry = {
   readonly turnCount?: number;
   readonly isRequested?: boolean;
   readonly agentId?: AgentId;
+  readonly leadSource?: 'user' | 'agent';
 };
 
 type SummarizerTaskQueue = {
@@ -152,66 +157,9 @@ type SummarizerTaskQueue = {
   queued: ReadonlyArray<SummarizerQueueEntry>;
 };
 
+export { mergeQueuedSummarizerEntries };
+
 export const summarizerQueues = new Map<SessionId, SummarizerTaskQueue>();
-
-const MAX_MERGED_TURN_CHARS = 20_000;
-
-const omittedTurnsNote = (count: number): string =>
-  `[${count} earlier turn${count === 1 ? '' : 's'} omitted, over budget]`;
-
-export const mergeQueuedSummarizerEntries = (
-  entries: ReadonlyArray<SummarizerQueueEntry>,
-): SummarizerQueueEntry => {
-  const latest = entries[entries.length - 1]!;
-  if (entries.length === 1) {
-    return latest;
-  }
-
-  const kept: SummarizerQueueEntry[] = [];
-  let usedChars = 0;
-  let breakIndex = -1;
-  for (let index = entries.length - 1; index >= 0; index -= 1) {
-    const entry = entries[index]!;
-    const size = entry.turnInput.length + entry.turnOutput.length;
-    if (kept.length > 0 && usedChars + size > MAX_MERGED_TURN_CHARS) {
-      breakIndex = index;
-      break;
-    }
-    kept.unshift(entry);
-    usedChars += size;
-  }
-
-  const omitted = breakIndex >= 0 ? breakIndex + 1 : 0;
-  const note = omitted > 0 ? [omittedTurnsNote(omitted)] : [];
-  const turnInput = [
-    ...note,
-    ...kept.map((entry, index) => `Turn ${index + 1}:\n${entry.turnInput}`),
-  ].join('\n\n---\n\n');
-  const turnOutput = [
-    ...note,
-    ...kept.map((entry, index) => `Turn ${index + 1}:\n${entry.turnOutput}`),
-  ].join('\n\n---\n\n');
-
-  return {
-    turnInput,
-    turnOutput,
-    workingDir: latest.workingDir,
-    oversizeRetried: false,
-    turnCount: entryTurns({ entries }),
-    ...(latest.taskModelOverride != null && { taskModelOverride: latest.taskModelOverride }),
-    ...(latest.agentId !== undefined &&
-      entries.every((entry) => entry.agentId === latest.agentId) && { agentId: latest.agentId }),
-  };
-};
-
-type EntryTurnsParams = {
-  readonly entries: ReadonlyArray<SummarizerQueueEntry>;
-};
-
-const entryTurns = ({ entries }: EntryTurnsParams): number =>
-  entries
-    .filter((entry) => entry.mode !== 'consolidate')
-    .reduce((total, entry) => total + (entry.turnCount ?? 1), 0);
 
 type SyncPendingParams = {
   readonly set: SetFn;
@@ -293,7 +241,7 @@ const runQueuedSummarizer = ({ set, get, sessionId, entry }: Params): void => {
     queue.queued = turns.length > 0 && consolidation !== undefined ? [consolidation] : [];
     const next =
       turns.length > 0 || consolidation === undefined
-        ? mergeQueuedSummarizerEntries(turns.length > 0 ? turns : pending)
+        ? mergeQueuedSummarizerEntries({ entries: turns.length > 0 ? turns : pending })
         : consolidation;
     queue.scheduled = next;
     syncSummarizerPending({ set, sessionId });
@@ -338,6 +286,7 @@ type EnqueueParams = {
   readonly workingDir: string | null;
   readonly taskModelOverride?: TaskModelPreference;
   readonly agentId?: AgentId;
+  readonly leadSource?: 'user' | 'agent';
 };
 
 export const enqueueSummarizer = ({
@@ -349,6 +298,7 @@ export const enqueueSummarizer = ({
   workingDir,
   taskModelOverride,
   agentId,
+  leadSource,
 }: EnqueueParams): void => {
   enqueueSummarizerEntry({
     set,
@@ -361,6 +311,7 @@ export const enqueueSummarizer = ({
       oversizeRetried: false,
       ...(taskModelOverride && { taskModelOverride }),
       ...(agentId !== undefined && { agentId }),
+      ...(leadSource !== undefined && { leadSource }),
     },
   });
 };
@@ -481,6 +432,12 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const slotValueSnapshot = new Map(prevSlots.map((slot) => [slot.key, slot.value]));
     const decisions = await loadDecisionLedger({ db: tauriDatabase, sessionId });
     const isConsolidation = entry.mode === 'consolidate';
+    const lead = await leadRunOf({
+      get,
+      sessionId,
+      slots: prevSlots,
+      leadSource: entry.leadSource,
+    });
     const chain = await runHelperTask({
       set,
       get,
@@ -500,6 +457,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             turnInput,
             turnOutput,
             mode: isConsolidation ? 'consolidate' : 'turn',
+            ...lead.input,
           });
         } catch (err) {
           if (import.meta.env.DEV) {
@@ -516,7 +474,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const result = chain.value;
     const usedModel = chain.model;
 
-    const slotUpserts = result.delta.upserts.filter((upsert) => upsert.key !== 'decisions');
+    const newGoal = lead.isUserTurn ? result.delta.newGoal : undefined;
+    const slotUpserts = leadUpsertsOf({
+      upserts: result.delta.upserts,
+      lead,
+      newGoal,
+      summaryNow: slotValueSnapshot.get('last_output_summary') ?? '',
+    });
     const upsertResults = await Promise.all(
       slotUpserts.map(async (upsert) => {
         const existing = (get().sessionSlots[sessionId] ?? []).find((s) => s.key === upsert.key);
@@ -716,6 +680,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             decisions: result.delta.decisionOps.length,
             summary: changedSlots.has('last_output_summary'),
           },
+          ...(newGoal !== undefined && { newGoal }),
         },
       },
       providerSpendBreakdown: buildProviderSpendBreakdown(providerSummaries),

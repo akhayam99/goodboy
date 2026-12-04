@@ -133,14 +133,9 @@ vi.mock('../../features/workflows/components/WorkflowStudio', () => ({
   WorkflowStudio: () => null,
 }));
 vi.mock('../../features/integrations/github/github', () => ({ ghCommitDiff: vi.fn() }));
-vi.mock('../../features/worktree/worktree', () => ({
-  worktreeDiffCommit: vi.fn(),
-  worktreeCommitRange: vi.fn(),
-  worktreeDiffRange: vi.fn(),
-  worktreeRemoteHead: vi.fn(),
-  worktreeSnapshot: vi.fn(),
-  worktreeStatus: vi.fn(),
-}));
+vi.mock('../../features/worktree/worktree', async () =>
+  (await import('../../store/storyHarness')).worktreeModuleMock(),
+);
 vi.mock('../../features/onboarding/OnboardingWizard', () => ({ OnboardingWizard: () => null }));
 vi.mock('../../features/companion/commandExecutor', () => ({
   listenBridgeCommands: vi.fn(async () => () => undefined),

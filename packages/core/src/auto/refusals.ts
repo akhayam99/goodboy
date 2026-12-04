@@ -34,6 +34,9 @@ export const AUTO_REFUSAL_CODES = [
   'retry_unavailable',
   'role_lacks_shell',
   'role_narrower',
+  'crew_too_big',
+  'second_not_ok',
+  'review_small',
   'return_limit',
   'task_rebrief_limit',
   'not_returned',
@@ -41,6 +44,8 @@ export const AUTO_REFUSAL_CODES = [
   'not_running',
   'check_pending',
   'held',
+  'edit_too_big',
+  'edit_refused',
 ] as const;
 
 export type AutoRefusalCode = (typeof AUTO_REFUSAL_CODES)[number];

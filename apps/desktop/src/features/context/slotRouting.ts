@@ -1,4 +1,4 @@
-import { SLOT_KEYS, type SlotKey } from '@goodboy/core/context';
+import { LEAD_SLOT_KEYS, SLOT_KEYS, type SlotKey } from '@goodboy/core/context';
 import type { AgentRole } from '@goodboy/types';
 
 export const ROLE_SLOTS: Readonly<Record<AgentRole, ReadonlyArray<SlotKey>>> = {
@@ -16,6 +16,6 @@ export const ROLE_SLOTS: Readonly<Record<AgentRole, ReadonlyArray<SlotKey>>> = {
   docs: ['goal', 'last_output_summary'],
   report: SLOT_KEYS,
   wireframe: SLOT_KEYS,
-  auto: SLOT_KEYS,
+  auto: LEAD_SLOT_KEYS,
   custom: SLOT_KEYS,
 };

@@ -19,7 +19,11 @@ const PLANNER = {
   reason: 'A plan comes before the change.',
 };
 
-const SECOND_PLANNER = { ...PLANNER, task: 'Plan the notify-relay side of the export.' };
+const INVESTIGATOR = {
+  ...PLANNER,
+  role: 'investigator',
+  task: 'Find why the notify-relay side of the export stalls.',
+};
 
 const CURSOR_PICK: RoutingOutcome = {
   kind: 'ready',
@@ -74,7 +78,7 @@ const twoRefusedStarts = async (): Promise<RuntimeWorld> => {
     reason: 'kickoff_failed',
     message: REFUSAL,
   });
-  await autoDelegates({ world, spec: { children: [PLANNER, SECOND_PLANNER] } });
+  await autoDelegates({ world, spec: { children: [PLANNER, INVESTIGATOR] } });
   await autoTurnEnds({ world });
   return world;
 };
@@ -184,7 +188,7 @@ describe('a helper that did not start', () => {
     await autoDelegates({
       world,
       requestId: 'request-second',
-      spec: { children: [SECOND_PLANNER] },
+      spec: { children: [{ ...PLANNER, task: 'Plan the notify-relay side of the export.' }] },
     });
     await autoTurnEnds({ world });
     world.state.ports.setChildOutcome(null);

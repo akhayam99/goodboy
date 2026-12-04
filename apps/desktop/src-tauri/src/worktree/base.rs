@@ -87,7 +87,7 @@ pub(crate) fn resolve_origin_head(cwd: &Path) -> Option<String> {
         .filter(|branch| !branch.is_empty())
 }
 
-const KNOWN_DEFAULT_BRANCHES: [&str; 3] = ["main", "master", "develop"];
+pub(super) const KNOWN_DEFAULT_BRANCHES: [&str; 3] = ["main", "master", "develop"];
 
 fn main_checkout_branch(cwd: &Path, allow_own: bool) -> Option<String> {
     let listing = git(cwd, &["worktree", "list", "--porcelain"]).ok()?;

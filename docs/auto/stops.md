@@ -39,6 +39,7 @@ Both lineage caps count from the root of the chain down every branch
 | Cap                    | Value                                      | Counts                                                                                                                                   | Over it                                                                                                                                                    |
 | ---------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `returnsPerDelegation` | 2                                          | Returns in the `retryOf` lineage (`returnCountOf`)                                                                                       | The third return closes the child; a `retryOf` in its lineage is refused `return_limit`, and Auto is told to hand the task to another role or ask the user |
+| light chain not ok     | 2                                          | Not ok returns of a light writer's `retryOf` lineage (`isSecondNotOk`)                                                                   | The second not ok closes it; a `retryOf` from the Lead is refused `second_not_ok` and the Lead asks you                                                    |
 | `rebriefsPerTask`      | 3                                          | Replaced agents and continues with a `task`, in the `retryOf` and `replaces` lineage, with the block's other children (`rebriefCountOf`) | The fourth is refused `task_rebrief_limit`, and Auto is told to ask with a propose block                                                                   |
 | `returnsPerTreeWindow` | 6 in 30 minutes (`AUTO_RETURNS_WINDOW_MS`) | Returns, on a tree with no spend cap only                                                                                                | The sixth row carries `isOverWindow`, and `deliverNext` blocks with `AUTO_BLOCK_TEXT.limit_returns`                                                        |
 
@@ -124,7 +125,7 @@ A returned child (outcome `blocked`; reasons `needs_shell`, `needs_writer`,
   started later on its branch.
 
 `autoSettledStateOf` turns the stored outcome into the word, and
-`autoChildWordOf` is the one function the tail, the Agents column, the
+`autoChildWordOf` is the one function the tail, the
 delegation card and the Overview read. **Failed** is only a real error (a
 process error, a lost report, no closing), with a sentence from
 `delegationSentenceOf`. **Needs you** is Auto's alone. The dock draws no red

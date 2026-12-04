@@ -133,6 +133,22 @@ describe('a helper that ends without its closing block', () => {
     expect(world.errors).toEqual([]);
   });
 
+  it('keeps the outcome line and the not ok verdict of the closing reply, beside the earlier report', async () => {
+    const world = await startWith();
+    await childTurnEnds({ world, index: 0, text: MISSED });
+
+    await childTurnEnds({
+      world,
+      index: 1,
+      text: `<<outcome>>Export added, one test fails<</outcome>>\n<<step-done id="${turnOf(world, 0).childAgentId}" verdict="not_ok">>`,
+    });
+
+    const told = world.state.ports.autoTurns[1]?.text ?? '';
+    expect(told).toContain('verdict not ok: Export added, one test fails');
+    expect(told).toContain('earlier: Added the export to ledger-core.');
+    expect(world.errors).toEqual([]);
+  });
+
   it('fails as before on a second miss and sends no third turn', async () => {
     const world = await startWith();
     await childTurnEnds({ world, index: 0, text: MISSED });

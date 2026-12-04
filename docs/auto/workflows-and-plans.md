@@ -135,6 +135,30 @@ approves and starts the writer in the next turn. While a helper runs, the
 Lead hears the same refusal once after the owner's last message; the same refusal
 again waits for the next step. A new message from the owner resets that.
 
+### The Lead's own plan
+
+A plan the Lead writes with a `plan` block ([blocks.md](blocks.md#plan)) is a
+plan artifact owned by the Lead's agent, registered like a Planner's (its owner
+role reads `planner` because the registry has no other value for it). Approval,
+the dock and **Ask for changes** work as for any plan, and the Lead can approve
+on your word with `approve`.
+
+It differs in three ways.
+
+- **The gate counts it once for the tree.** While Approve the plan reads Ask
+  (`isAdmissionPlanGateOn`) and the current version is not approved, a writer
+  start is refused `artifact_unapproved` (`leadPlanRefusal`), whether it names a
+  step or not. Readers, retries and revises pass. A guard in the admission
+  transaction aborts the write when the plan moved after the snapshot.
+- **It is never used up.** Children cite it by `"step"`, not by `artifacts`, so
+  the plan stays active and several writers can work its steps together. It is
+  left out of `approvedPlans`, so no writer is asked to cite it.
+- **A change is a patch.** Only dropping keeps your approval of the
+  version; adding or splitting a step asks again. With Approve the plan on
+  Auto, **Your plan** never says it waits (`isApprovalAsked`). The Lead reads the plan again every turn
+  under **Your plan** (`leadPlanSectionOf`, the `plan` part of the delivery), with
+  each step's agents.
+
 ### A used plan
 
 A writer admitted with a plan marks it used in the admission transaction; a
@@ -142,7 +166,7 @@ reader (Reviewer, Scout) leaves it ready. That SQL write does not reach the
 store by itself, so:
 
 1. `delegate` calls the `refreshSessionArtifacts` port after an accepted or
-   replayed admission, and `landAttemptRevision` after a revise lands (the
+   replayed admission, and `reviseFailure/landAttemptRevision` after a revise lands (the
    revise turn skips the usual capture).
 2. The port (`store/runtime/auto/makeRefreshSessionArtifacts.ts`) reloads the
    plans and artifacts of the session the grant names and reports a failed read without undoing the

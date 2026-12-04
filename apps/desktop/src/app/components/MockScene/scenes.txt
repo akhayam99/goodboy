@@ -37,8 +37,6 @@ agent-brief-question
 agent-finished-model
 agent-running-stop
 agent-tree-lead
-agent-tree-lead-folded
-agent-tree-lead-folded-light
 agent-tree-lead-light
 agentlead
 archived-work-merged-dark
@@ -1659,9 +1657,6 @@ wireframe-failed
 work-lead-dependency
 work-lead-plan
 work-lead-push
-work-lead-tree
-work-lead-tree-compact
-work-lead-tree-light
 work-lead-working
 work-permissions
 work-permissions-custom

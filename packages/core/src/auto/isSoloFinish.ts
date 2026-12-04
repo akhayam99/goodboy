@@ -1,26 +1,28 @@
-const SOLO_ROLE = 'implementer';
+import { isDeclaredNotOk } from './isDeclaredNotOk';
+import { runMoveOf, type MoveDelegation } from './runMoveOf';
 
-export type SoloDelegation = Readonly<{
-  generation: number;
-  role: string;
-  outcome: string | null;
-  request: Readonly<Record<string, unknown>>;
-}>;
+export type SoloDelegation = MoveDelegation;
 
 export type IsSoloFinishParams = {
   readonly delegations: ReadonlyArray<SoloDelegation>;
   readonly generation: number;
   readonly outcome?: string | null;
+  readonly result?: unknown;
 };
 
-export const isSoloFinish = ({ delegations, generation, outcome }: IsSoloFinishParams): boolean => {
+export const isSoloFinish = ({
+  delegations,
+  generation,
+  outcome,
+  result,
+}: IsSoloFinishParams): boolean => {
+  if (runMoveOf({ delegations, generation }) !== 'solo') {
+    return false;
+  }
   const own = delegations.filter((delegation) => delegation.generation === generation);
-  const only = own[0];
-  if (only === undefined || own.length !== 1) {
+  const last = own[own.length - 1];
+  if ((outcome ?? last?.outcome) !== 'completed') {
     return false;
   }
-  if (only.request['solo'] !== true || only.role !== SOLO_ROLE) {
-    return false;
-  }
-  return (outcome ?? only.outcome) === 'completed';
+  return !isDeclaredNotOk({ result: result === undefined ? last?.result : result });
 };

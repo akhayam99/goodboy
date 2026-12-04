@@ -98,7 +98,7 @@ published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
 ### Activity is a page under the Overview
 
 `Open activity` (the Overview section, the Board card's `Open` submenu, ⌘K) opens
-the `activity` lens: crumbs Board › Overview › Activity, the first crumb back to the Board,
+the `activity` lens: crumbs Overview › Activity, the first crumb back to the Overview,
 and a reload reopens it. It is not a sixth tab, and the session `⋯` does not list
 it.
 

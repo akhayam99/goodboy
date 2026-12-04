@@ -5,73 +5,47 @@ import {
   composeBranchFacts,
   composeBriefDecisions,
   composeDelegationKickoff,
-  DELEGATE_REVISES_SHAPE,
   delegationDepthOf,
   roleFitOf,
   roleNarrowerMessage,
   isAutoSubstepRole,
   isAutoWriterRole,
   substepLinkOf,
-  isUserPayload,
-  parseAutoDelegationRole,
   type AutoDelegationRole,
   type AdmissionSubstep,
-  type AutoRefusalCode,
   type DelegateChildSpec,
-  type KickoffArtifactInput,
-  type KickoffRevise,
-  type MountNote,
   type PickableMount,
 } from '@goodboy/core/auto';
 import {
-  getAutoArtifact,
-  getAutoDelegation,
-  getAutoOutbox,
   getPausedAutoDelegationOfQuestion,
-  listArtifactRevisions,
   listSessionDecisions,
-  readAutoArtifactLiveState,
   type AutoDelegation,
   type AutoTree,
 } from '@goodboy/db';
-import {
-  brandId,
-  type AgentId,
-  type ArtifactId,
-  type AutoAttemptId,
-  type AutoDelegationId,
-  type AutoOutboxId,
-} from '@goodboy/types';
+import { brandId, type AgentId, type AutoAttemptId, type AutoDelegationId } from '@goodboy/types';
 import type { AutoContinue } from '../../../features/auto/delegationContinueOf';
-import type { AdmitChildInput } from './admit';
 import { gatherBranchFacts, mountLabelOf } from './branchFacts/gatherBranchFacts';
 import { readAdmissionPermissions } from './admission/readAdmissionPermissions';
 import { refusalMountNote } from './mount/refusalMountNote';
 import { leadRunFactsOf } from '../runLocks/leadRunFactsOf';
 import { pickChildMount } from './pickChildMount';
+import { reviewGateRefusalOf } from './reviewGateRefusalOf';
 import { movedMountRefusalOf } from './mount/movedMountRefusalOf';
-import { restoreRefusalOf, type RestorableMount } from './mount/restoreRefusalOf';
+import { restoreRefusalOf } from './mount/restoreRefusalOf';
 import type { AgentGrant } from './ports';
 import { textFieldOf } from '../../../shared/utils/textFieldOf';
 import { storedRoutingOf } from './childRouting/storedRoutingOf';
 import { failedStartsOf } from './childRouting/failedStartsOf';
 import { notedNoAccessOf } from './childRouting/notedNoAccessOf';
 import { retryAgentLockOf } from './childRouting/retryAgentLockOf';
+import { stepOfChild } from './plan/stepOfChild';
 import { writerFamilyOf } from './childRouting/writerFamilyOf';
 import type { AgentVerbContext } from './verbContext';
-
-export type ChildRefusal = Readonly<{
-  slot: number;
-  code: AutoRefusalCode;
-  message: string;
-  latestRevision?: number | null;
-  mount?: MountNote;
-  restore?: RestorableMount;
-}>;
-
-export type ResolvedDelegateChild =
-  | Readonly<{ kind: 'ok'; input: AdmitChildInput }>
-  | Readonly<{ kind: 'refused'; refusal: ChildRefusal }>;
+import type { ResolvedDelegateChild } from './resolveChild/resolvedDelegateChild';
+import { inputsOf } from './resolveChild/inputsOf';
+import { refuse } from './resolveChild/refuse';
+import { reviseTargetOf, type ReviseTarget } from './resolveChild/reviseTargetOf';
+import { userWordsOf } from './resolveChild/userWordsOf';
 
 export type ResolveDelegateChildParams = Readonly<{
   ctx: AgentVerbContext;
@@ -82,206 +56,9 @@ export type ResolveDelegateChildParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
   retry?: AutoDelegation | null;
   continueWith?: AutoContinue | null;
+  chainStep?: string | null;
+  isBatchWithWriter?: boolean;
 }>;
-
-type RefuseParams = {
-  readonly slot: number;
-  readonly code: AutoRefusalCode;
-  readonly message: string;
-  readonly latestRevision?: number | null;
-  readonly mount?: MountNote | null;
-};
-
-const refuse = ({
-  slot,
-  code,
-  message,
-  latestRevision,
-  mount,
-}: RefuseParams): ResolvedDelegateChild => ({
-  kind: 'refused',
-  refusal: {
-    slot,
-    code,
-    message,
-    ...(latestRevision === undefined ? {} : { latestRevision }),
-    ...(mount === undefined || mount === null ? {} : { mount }),
-  },
-});
-
-type UserWordsParams = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
-  readonly rowIds: ReadonlyArray<string>;
-};
-
-type UserWords = Readonly<{
-  words: ReadonlyArray<string>;
-  isAmbiguous: boolean;
-  isUnknown: boolean;
-}>;
-
-const userWordsOf = async ({ ctx, tree, rowIds }: UserWordsParams): Promise<UserWords> => {
-  const words: string[] = [];
-  let isAmbiguous = false;
-  let isUnknown = false;
-  for (const rowId of rowIds) {
-    const row = await getAutoOutbox({
-      db: ctx.db,
-      outboxId: brandId<AutoOutboxId>({ value: rowId }),
-    });
-    if (row === null || row.treeId !== tree.id || !isUserPayload(row.payload)) {
-      isUnknown = true;
-      continue;
-    }
-    words.push(row.payload.text);
-    const facts = row.payload.facts;
-    if (facts.isAmbiguous && facts.explicitChange === null && facts.focusArtifactId === null) {
-      isAmbiguous = true;
-    }
-  }
-  return { words, isAmbiguous, isUnknown };
-};
-
-type InputsParams = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
-  readonly artifactIds: ReadonlyArray<string>;
-};
-
-type ResolvedInputs = Readonly<{
-  refs: AdmitChildInput['inputArtifacts'];
-  bodies: ReadonlyArray<KickoffArtifactInput>;
-}>;
-
-const inputsOf = async ({ ctx, tree, artifactIds }: InputsParams): Promise<ResolvedInputs> => {
-  const refs: Array<AdmitChildInput['inputArtifacts'][number]> = [];
-  const bodies: KickoffArtifactInput[] = [];
-  for (const artifactId of artifactIds) {
-    const id = brandId<ArtifactId>({ value: artifactId });
-    const registered = await getAutoArtifact({ db: ctx.db, artifactId: id });
-    const live = await readAutoArtifactLiveState({ db: ctx.db, artifactId: id });
-    if (registered === null || registered.treeId !== tree.id || live === null) {
-      refs.push({ artifactId: id, revision: 0 });
-      continue;
-    }
-    refs.push({ artifactId: id, revision: live.revision });
-    bodies.push({
-      artifactId,
-      kind: registered.kind,
-      title: live.title,
-      revision: live.revision,
-      body: live.sourceText,
-    });
-  }
-  return { refs, bodies };
-};
-
-type ReviseTargetParams = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
-  readonly child: DelegateChildSpec;
-  readonly slot: number;
-};
-
-type ReviseTarget = Readonly<{
-  role: AutoDelegationRole;
-  agentId: AgentId;
-  artifactId: ArtifactId;
-  expectedRevision: number;
-  producerMountId: string | null;
-  producerRouting: Readonly<Record<string, unknown>>;
-  revise: KickoffRevise;
-}>;
-
-const reviseTargetOf = async ({
-  ctx,
-  tree,
-  child,
-  slot,
-}: ReviseTargetParams): Promise<ReviseTarget | ResolvedDelegateChild> => {
-  const revises = child.revises;
-  if (revises === null) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message:
-        '"revises" names no artifact. Name the artifact and its latest version, or drop "revises".',
-    });
-  }
-  const artifactId = brandId<ArtifactId>({ value: revises.artifactId });
-  const registered = await getAutoArtifact({ db: ctx.db, artifactId });
-  const live = await readAutoArtifactLiveState({ db: ctx.db, artifactId });
-  if (registered === null || registered.treeId !== tree.id || live === null) {
-    return refuse({
-      slot,
-      code: 'artifact_unknown',
-      message:
-        '"revises" names an artifact that is not in this conversation. Use an artifact id from your artifacts list, or drop "revises".',
-    });
-  }
-  const role = parseAutoDelegationRole({ role: registered.ownerRole });
-  if (role === null) {
-    return refuse({
-      slot,
-      code: 'role_unknown',
-      message:
-        'the artifact in "revises" belongs to no role you can hand work to. Drop "revises" and send new work.',
-    });
-  }
-  if (child.role !== null && child.role !== role) {
-    return refuse({
-      slot,
-      code: 'role_mismatch',
-      message: `a revise goes to ${role}, the role that made the artifact. Set "role" to ${role} or leave "role" out.`,
-      latestRevision: live.revision,
-    });
-  }
-  const expectedRevision = revises.expectedRevision ?? live.revision;
-  if (live.revision !== expectedRevision) {
-    return refuse({
-      slot,
-      code: 'stale_revision',
-      message: `the artifact in "revises" is now at version ${live.revision}. Send ${DELEGATE_REVISES_SHAPE} with ${live.revision} as the version.`,
-      latestRevision: live.revision,
-    });
-  }
-  const producer = await getAutoDelegation({
-    db: ctx.db,
-    delegationId: registered.ownerDelegationId,
-  });
-  const words = await userWordsOf({ ctx, tree, rowIds: child.changeFrom });
-  if (words.isUnknown) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message:
-        '"changeFrom" names a message that is not in this conversation. Use a message id from your recent exchanges, or drop "changeFrom".',
-    });
-  }
-  const history = (await listArtifactRevisions({ db: ctx.db, artifactId }))
-    .slice(0, 3)
-    .map((entry) => ({ revision: entry.revision, author: entry.author, ask: entry.ask }));
-  return {
-    role,
-    agentId: registered.ownerAgentId,
-    artifactId,
-    expectedRevision,
-    producerMountId:
-      producer === null ? null : textFieldOf({ source: producer.target, key: 'mountId' }),
-    producerRouting: producer?.routing ?? {},
-    revise: {
-      artifactId: revises.artifactId,
-      kind: registered.kind,
-      title: live.title,
-      revision: live.revision,
-      body: live.sourceText,
-      userWords: words.words,
-      autoReading: child.task === '' ? null : child.task,
-      history,
-    },
-  };
-};
 
 type RetryNoteParams = {
   readonly retry: AutoDelegation;
@@ -353,6 +130,8 @@ export const resolveDelegateChild = async ({
   mounts,
   retry = null,
   continueWith = null,
+  chainStep = null,
+  isBatchWithWriter = false,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
   const revise =
     given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
@@ -425,6 +204,12 @@ export const resolveDelegateChild = async ({
       message: roleNarrowerMessage({ fit, chosen: role }),
     });
   }
+  if (role === 'reviewer' && revise === null && retry === null && continueWith === null) {
+    const review = await reviewGateRefusalOf({ ctx, tree, isBatchWithWriter });
+    if (review !== null) {
+      return refuse({ slot, code: 'review_small', message: review });
+    }
+  }
   const shellRefusal =
     revise === null
       ? autoShellRefusalOf({
@@ -435,6 +220,17 @@ export const resolveDelegateChild = async ({
   if (shellRefusal !== null) {
     return refuse({ slot, code: 'role_lacks_shell', message: shellRefusal });
   }
+  const step = await stepOfChild({
+    ctx,
+    tree,
+    step: child.step,
+    artifactIds: child.artifactIds,
+    isRetry: retry !== null,
+  });
+  if (step.kind === 'refused') {
+    return refuse({ slot, code: 'spec_invalid', message: step.message });
+  }
+  const stepNumber = child.step ?? chainStep;
   const { addProject } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
   const picked = await pickChildMount({
     canRestore: retry !== null,
@@ -539,6 +335,7 @@ export const resolveDelegateChild = async ({
       retry === null ? null : retryNoteOf({ retry, hasInstructions: continueWith !== null }),
     instructions: continueWith?.text ?? null,
     guidance: lead.guidance,
+    stepLine: step.line,
     isSubstep:
       substep !== null || (retry !== null && substepLinkOf({ request: retry.request }) !== null),
   });
@@ -565,7 +362,10 @@ export const resolveDelegateChild = async ({
             roleReason: retry.request['roleReason'],
           }),
         ...(child.shouldConfirm && { confirm: true }),
-        ...(child.isSolo && { solo: true }),
+        ...(stepNumber !== null && { step: stepNumber }),
+        ...(child.step !== null &&
+          step.planRevision !== null && { planRevision: step.planRevision }),
+        ...(child.step !== null && step.planChange !== null && { planChange: step.planChange }),
         doneWhen: child.doneWhen,
         expected: child.expected,
         kickoff,

@@ -96,14 +96,16 @@ type SoloPhaseParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
   readonly delegations: ReadonlyArray<AutoDelegation>;
+  readonly hasWaitingResults: boolean;
 };
 
 const soloPhaseOf = async ({
   ctx,
   tree,
   delegations,
+  hasWaitingResults,
 }: SoloPhaseParams): Promise<AutoPhase | null> => {
-  if (!isSoloFinish({ delegations, generation: tree.generation })) {
+  if (hasWaitingResults || !isSoloFinish({ delegations, generation: tree.generation })) {
     return null;
   }
   const isClosing = await readIsLeadClosing({ db: ctx.db, treeId: tree.id });
@@ -143,10 +145,11 @@ export const advancePhase = async ({ ctx, treeId }: AdvancePhaseParams): Promise
   }
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId });
   const all = await listAutoDelegations({ db: ctx.db, treeId });
+  const waiting = (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
+    (row) => row.generation === tree.generation,
+  );
   const pending = rowsOfSettledStep({
-    pending: (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
-      (row) => row.generation === tree.generation,
-    ),
+    pending: waiting,
     isRunning: isStepRunning({ open }),
   });
   const target = targetPhaseOf({
@@ -160,7 +163,12 @@ export const advancePhase = async ({ ctx, treeId }: AdvancePhaseParams): Promise
     pendingResultsCount: pending.filter((row) => row.kind === 'results').length,
     pendingCount: pending.length,
     hasDelegations: all.length > 0,
-    soloPhase: await soloPhaseOf({ ctx, tree, delegations: all }),
+    soloPhase: await soloPhaseOf({
+      ctx,
+      tree,
+      delegations: all,
+      hasWaitingResults: waiting.some((row) => row.kind === 'results'),
+    }),
   });
   if (target === null || target === tree.phase) {
     return false;

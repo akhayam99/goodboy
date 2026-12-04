@@ -51,5 +51,8 @@ export const refusalNoticeOf = ({ refusal }: Params): string => {
   if (refusal.action === 'mount') {
     return `The Lead tried to add a project. Not added: ${reason}. The Lead is choosing again.`;
   }
+  if (refusal.action === 'edit') {
+    return `The Lead tried to edit a file. Not edited: ${reason}. The Lead is choosing again.`;
+  }
   return `The Lead tried to start ${whatOf({ roles: refusal.roles })}. Not started: ${reason}. The Lead is choosing again.`;
 };
