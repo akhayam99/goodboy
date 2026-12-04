@@ -104,7 +104,7 @@ Jump between workspaces and folders from one search. The current workspace sits 
 
 #### Workspaces that need you
 
-A workspace you are not looking at can still need you. Its row in the list says **2 need you** in amber, or red when one of them is broken, with the reasons in place of the folder line.
+A workspace you aren't looking at can still need you. Its row in the list says **2 need you** in amber, or red when one of them is broken, with the reasons in place of the folder line.
 
 The same count shows on the workspace mark at the top of the left rail, and the bell can widen to **All workspaces**. It counts an open question, a fix run waiting for your answer, a failed push, failing checks and an errored session.
 
@@ -122,7 +122,7 @@ Close the last tool and the page is whole again. The tools stay open as you move
 
 - Terminal, Browser, Ports, Scripts and Ask fill it in up to four columns of two, and every one of them drags.
 - The agent or a pull request opens beside them.
-- A tool never shrinks under its own width. When a new one does not fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
+- A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
 - Drag a tool by its head to place it anywhere in the dock. Small floating labels show only the places that change the layout, and one outline shows where the tool lands.
 - **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it.
 - Hold Option over **Merge** to swap the two tools instead. A ghost shows where the tool lands, and a chip names what folds, only when something does.
@@ -161,7 +161,7 @@ Every 5 minutes Goodboy fetches origin for each repo. It compares the local base
 
 - A repo that is behind puts a dot and **3 behind** on the **Repositories** entry.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
-- When origin cannot be reached, the entry reads **Check failed**, with **Retry** on the row, and no toast.
+- When origin can't be reached, the entry reads **Check failed**, with **Retry** on the row, and no toast.
 
 The entry opens a header row with when origin was last checked, **Pull all** once two or more repos can pull, and a refresh icon. Under it come the repos that need attention.
 
@@ -170,7 +170,7 @@ The entry opens a header row with when origin was last checked, **Pull all** onc
 - A failed check has **Retry**.
 - The repos with nothing to pull fold into one quiet line, **18 up to date**.
 
-A pull leaves a checkout on a feature branch where it is. A base branch with uncommitted files says so instead of offering **Pull**, and one that would not fast-forward is skipped.
+A pull leaves a checkout on a feature branch where it is. A base branch with uncommitted files says so instead of offering **Pull**, and one that wouldn't fast-forward is skipped.
 
 **Settings › This Mac › Editor, terminal, git › Git** sets how often it checks (Off, 5, 15 or 30 minutes).
 
@@ -196,7 +196,7 @@ If you moved your repos to a new folder, the workspace settings name the folders
 
 ### Keep .goodboy out of git
 
-Keep Goodboy's own folder out of your commits with one click. The card shows up only when git does not already ignore `.goodboy`.
+Keep Goodboy's own folder out of your commits with one click. The card shows up only when git doesn't already ignore `.goodboy`.
 
 ### Branch names
 
@@ -235,7 +235,7 @@ Ports keeps your search text, the folds you opened and the scroll position when 
 
 **Stop** and the **⋯** button sit on each row. A right click opens the same menu: Open in browser, Pin or Edit description, Stop, Force stop, Hide or Unpin, Copy address.
 
-Stop asks first and names who loses the port. A process that does not exit in time shows **Force stop** in its place, which asks again. A refused stop leaves the row and reports why.
+Stop asks first and names who loses the port. A process that doesn't exit in time shows **Force stop** in its place, which asks again. A refused stop leaves the row and reports why.
 
 With nothing tracked the page says **No ports in use** and offers **Pin a port**. It works on macOS and Linux.
 
@@ -245,7 +245,7 @@ Set up a new workspace by copying another one. **Copy from…** in a settings pa
 
 #### Opening another workspace
 
-Click a workspace and the top bar names it at once, with a soft pulse, while the board shows its loading state. The old workspace stays whole until the new one has loaded. If it cannot open, the top bar keeps the old name, and a small card under it says "Couldn't open Northwind." with a **Retry** button.
+Click a workspace and the top bar names it at once, with a soft pulse, while the board shows its loading state. The old workspace stays whole until the new one has loaded. If it can't open, the top bar keeps the old name, and a small card under it says "Couldn't open Northwind." with a **Retry** button.
 
 ## Under the hood
 

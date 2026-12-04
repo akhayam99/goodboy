@@ -1,6 +1,6 @@
 # Start a task
 
-Begin from an issue, a workflow or a question. Everything starts as one draft, and it becomes a session only when you press Start, so empty sessions do not pile up.
+Begin from an issue, a workflow or a question. Everything starts as one draft, and it becomes a session only when you press Start, so empty sessions don't pile up.
 
 ### Start a run
 
@@ -17,7 +17,7 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 - Under the box, a line reads "Starts as ..." with the reason. It changes as you type, before you press Start.
 - Typing `~` or `@` in an empty field opens the same menu as the chat box. Pick a workflow or a role and the **Plan** row shows it. A name typed in the text still wins over the Plan row.
-- The paperclip, paste and drop attach files and images, whatever the kind. They go with the run to its first agent. A file that cannot be attached says why on the box, and the text and the other files stay.
+- The paperclip, paste and drop attach files and images, whatever the kind. They go with the run to its first agent. A file that can't be attached says why on the box, and the text and the other files stay.
 - ↵ starts, ⇧↵ adds a line.
 
 #### How Goodboy picks
@@ -32,7 +32,7 @@ The pick is a rule table in the app, with no model call. Goodboy reads it top to
 | 4     | A question, a check or one file                                                                    | A Lead                                                      |
 | 5     | Nothing above                                                                                      | A Lead                                                      |
 
-- A Lead never follows a workflow you did not pick.
+- A Lead never follows a workflow you didn't pick.
 - When the ask names a saved workflow, or shares two words of its description and steps, the **Workflow** pill reads "Auto · likely Fix a layout".
 - Picking it from the pill makes it the plan. The Lead may change its steps.
 - A workflow you pick becomes the Lead's plan. The Lead reads its steps every turn, with **Keep steps** or **May change steps**. The first message is your ask, with the process text the workflow holds. The Lead reads each step with its brief and its pinned model every turn.
@@ -51,7 +51,7 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 Every door draws the same form: the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K, and the setup first task. The comment drawer of the Branch page draws it too.
 
-The New session page and the setup first task show the goal, Pick from Tasks, files and Start, and one line under the goal. Everything else waits behind **Change**. A new session always opens on the Lead. It does not reopen on the plan or workflow you used last.
+The New session page and the setup first task show the goal, Pick from Tasks, files and Start, and one line under the goal. Everything else waits behind **Change**. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
 
 #### From a comment
 
@@ -60,7 +60,7 @@ The New session page and the setup first task show the goal, Pick from Tasks, fi
 - **What** holds the comments as chips of one look, with the host named once. The run reads them word for word. Open comments from the same folder wait under **Add**, and one click adds one.
 - **Rules** and **Model** each show their words with **Change** on the same row.
 - **Scope** counts one project, the one the comments belong to, whatever else the run's workspace has mounted.
-- The branch is the comment's branch and cannot change.
+- The branch is the comment's branch and can't change.
 - **Cancel** keeps the goal and the chips for the next time you open it.
 
 #### The Plan row
@@ -79,10 +79,10 @@ The goal comes first. On the New session page and in setup, the **Plan** row sit
 
 Under the goal the settings read as one line, such as "Lead plans it · Stops after the plan · Limit $8.00, then pause · harbor-portal". On a session's Runs page the line also names Edits and Replies. The values are the ones on **Workflows › Every run**. **Change** opens the controls under it, with one link back to Every run, and **Done** closes them. Each control is written "Label: value" and opens its own popover.
 
-A plan shows only the settings it uses. **Projects** shows on the New session page, **Branch** on a session's Runs page. **Limit** and **Stops** do not show on One agent. A plain agent has no limit to enforce and no step to stop at.
+A plan shows only the settings it uses. **Projects** shows on the New session page, **Branch** on a session's Runs page. **Limit** and **Stops** don't show on One agent. A plain agent has no limit to enforce and no step to stop at.
 
 - **Stops** is the Lead's level, when the Lead plans and when it follows a workflow. It is the same word on both pages.
-- **Edits** is what agents may do in the session: **Read only**, **Ask first**, **Edits allowed** or **Full access**. It reads the workspace default until you pick, and a start never writes a mode you did not pick. A pick applies to the whole session, and is set before the first agent starts.
+- **Edits** is what agents may do in the session: **Read only**, **Ask first**, **Edits allowed** or **Full access**. It reads the workspace default until you pick, and a start never writes a mode you didn't pick. A pick applies to the whole session, and is set before the first agent starts.
 - **Replies** shows the reply length from Every run. It opens Every run to change it.
 - **Guidance** shows on every kind. It starts as the workspace guidance, with a quiet "from Harborline" tag. Once you edit it the tag reads "this run", and "None" when you clear it.
 - **Limit** reads "Limit: $5.00" ("Limit: none" without one). A Lead run pauses at its limit, and the line says so.
@@ -106,7 +106,7 @@ The chip shows a quiet "default" while the amount is the one the kind starts fro
 
 - The popover lists $5, $10 and $25 beside the default and your typed amount, with an **Other amount** field and **No limit**.
 - Under the amounts it names the limits that still apply: the session limit, then each provider's monthly limit. Each shows what is spent, as in "Session $0 of $20.00 · Claude $41.20 of $200.00 this month".
-- The run gets exactly the amount the chip shows. **No limit** means no limit, even when the workspace has a default. A start never adds a limit you did not see.
+- The run gets exactly the amount the chip shows. **No limit** means no limit, even when the workspace has a default. A start never adds a limit you didn't see.
 - An amount you type applies to the run you start and never changes the default limit. A failed start keeps it for Retry, and the next start begins from the default again.
 - The run page shows the same amount with its source, **default** or **this run**.
 
@@ -201,10 +201,10 @@ Open **Projects** to pin folders yourself, and clear it to give the choice back.
 
 Under the task sits [one start form](#one-start-form).
 
-- The page opens on Lead every time. It does not remember the kind you started last.
+- The page opens on Lead every time. It doesn't remember the kind you started last.
 - ⌘K **New session** opens the page on Lead.
 - The goal is required on every kind. If the start fails, the page keeps everything and Start becomes **Retry**.
-- Start sends the kind you pressed, so the router does not guess. The run's line says "you picked it".
+- Start sends the kind you pressed, so the router doesn't guess. The run's line says "you picked it".
 - After a start, if the new worktree reads its dependencies from another folder, a warning says to reinstall before the agent runs checks. The Branch page keeps its own notice.
 - A session with no run shows this form inline on its Overview, so the first action is on the page.
 

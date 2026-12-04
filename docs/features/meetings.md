@@ -36,7 +36,7 @@ Delete works at once and shows an **Undo** for 30 seconds. It removes the transc
 
 The line beside Undo says what stays, and the page keeps saying it after Undo is gone. Your notes stay. So do the todos and sessions made from action items. A provider may keep a copy, and the database backups made before an update may hold the text.
 
-A meeting that is still being transcribed cannot be deleted. The page hides Delete and says to press Stop on the call chip first. Another window that has the page open says This meeting was deleted, with no Undo.
+A meeting that is still being transcribed can't be deleted. The page hides Delete and says to press Stop on the call chip first. Another window that has the page open says This meeting was deleted, with no Undo.
 
 Disconnecting your calendars never deletes a meeting.
 

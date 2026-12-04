@@ -94,7 +94,7 @@ Find a message, a plan, a decision, an issue or a branch with **⌘F**. Search s
 
 ### Right click menus
 
-Right click a session, agent, run, artifact, pull request, file or message to see every action it has. The `⋯` menu and Search or run list the same actions, and one that cannot run says why.
+Right click a session, agent, run, artifact, pull request, file or message to see every action it has. The `⋯` menu and Search or run list the same actions, and one that can't run says why.
 
 ## Under the hood
 

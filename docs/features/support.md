@@ -1,6 +1,6 @@
 # Support Goodboy
 
-The best support is running Goodboy on the work you already have. When something feels off, or you have an idea, report it from inside the app in one line.
+Run Goodboy on the work you already have. When something feels off, or you have an idea, report it from inside the app in one line.
 
 ### Report a bug
 

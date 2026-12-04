@@ -316,7 +316,7 @@ Working on Goodboy? Start at the [contributor map](./docs/README.md), then read 
 
 ## Support Goodboy
 
-The best support is using it.
+Using Goodboy on your own work helps most.
 
 - Run it on your real work
 - Press **⌘I** in the app when something feels off, or you have an idea

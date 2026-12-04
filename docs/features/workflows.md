@@ -56,7 +56,7 @@ The Workflows list is one grid. Each row shows:
 
 The row opens the workflow.
 
-The run count link opens the runs of that workflow beside the list, newest first. Each shows a state dot, its session, its spend and its age, and a row opens that run in its session. A run where the Lead followed the workflow counts too, and its row opens the Lead. Past ten runs, **All**, **Running** and **Failed** narrow the list. If the runs cannot load, the pane says so with **Retry**.
+The run count link opens the runs of that workflow beside the list, newest first. Each shows a state dot, its session, its spend and its age, and a row opens that run in its session. A run where the Lead followed the workflow counts too, and its row opens the Lead. Past ten runs, **All**, **Running** and **Failed** narrow the list. If the runs can't load, the pane says so with **Retry**.
 
 **Import workflows…** and **Restore built-in workflows…** sit in the page menu.
 
@@ -116,11 +116,11 @@ With no limit, an agent that ran 4 times in an hour without you reads **Needs yo
 
 #### Stop
 
-**Stop** in the dock waits until the step has really ended. The run reads **Stopping**, then **Stopped**, and the step reads **Not finished**. **Continue** picks that same step up. If the step does not stop, the run stays running and says so.
+**Stop** in the dock waits until the step has really ended. The run reads **Stopping**, then **Stopped**, and the step reads **Not finished**. **Continue** picks that same step up. If the step doesn't stop, the run stays running and says so.
 
 #### Skip a step
 
-**Skip** passes a step that has not finished and keeps what it already wrote.
+**Skip** passes a step that hasn't finished and keeps what it already wrote.
 
 - If a step says nothing for 15 minutes, the run offers **Continue**.
 - When an agent stops without saying it is done and without asking you anything, the agent page reads "This step ended without a result". It offers **Mark step done**.
@@ -129,14 +129,14 @@ With no limit, an agent that ran 4 times in an hour without you reads **Needs yo
 
 ### Steps that cannot finish
 
-A step that cannot finish ends as **Not finished**, and the level you picked decides if the run goes on.
+A step that can't finish ends as **Not finished**, and the level you picked decides if the run goes on.
 
-An agent that cannot finish a step says so. Goodboy also decides it for an agent that forgot to: a step that stops twice without saying it is done is not finished.
+An agent that can't finish a step says so. Goodboy also decides it for an agent that forgot to: a step that stops twice without saying it is done isn't finished.
 
 #### With Never or After the plan
 
 - The step ends as **Not finished** in amber, the run goes on, and the next steps are told what is missing.
-- The rows after it say "without step 2", and a part that depends on it does not start.
+- The rows after it say "without step 2", and a part that depends on it doesn't start.
 - The run ends as "Finished, 1 step not finished", never plain Done, with a link to the step.
 - **Keep working** on the row sends the same agent back to the step.
 - **Skipped** stays the word for a step you skipped yourself.
@@ -146,7 +146,7 @@ An agent that cannot finish a step says so. Goodboy also decides it for an agent
 - The step stops as blocked and **Skip step** sits on its row.
 - The field on the step page, whose button reads **Continue**, is the only place to type.
 
-Two steps in a row that do not finish stop the run at any level, and it asks. The reason shows only on the agent's own page, never on the run page or in a notification.
+Two steps in a row that don't finish stop the run at any level, and it asks. The reason shows only on the agent's own page, never on the run page or in a notification.
 
 ### Every run
 
@@ -154,7 +154,7 @@ Set what every new run starts with on the **Every run** tab of Workflows, betwee
 
 - **Edits** sets the mode new sessions start in.
 - **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
-- **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that is not discarded.
+- **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that isn't discarded.
 - **When a run stops for you** holds **Stops**, one level for workflows and the Lead.
 - **Spending** holds the **Limit** with **Pause** or **Warn only**.
 - **Guidance** is one field for the agents that write code, with **Polish**.
@@ -232,7 +232,7 @@ The checklist sits under a **Steps** label and reads top down. Each step is one 
 
 Runs opens on your runs. **New** in the head starts the next one, and **Start a run** from ⌘K opens the field above the list, where **Esc** closes it. With no run yet the field is the page.
 
-The groups are **Needs you**, **Running**, **Idle**, **Finished** and **Archived**. Inside them, a row reads **Stopped** for an agent you stopped and **Ready** for a preset that has not started.
+The groups are **Needs you**, **Running**, **Idle**, **Finished** and **Archived**. Inside them, a row reads **Stopped** for an agent you stopped and **Ready** for a preset that hasn't started.
 
 The row always offers the real **Continue** or **Start**, and **Connect** when the provider is signed out. A row names the branch its run works on, and the rest as `+N`.
 
@@ -288,7 +288,7 @@ See why each step was picked. A short **Recap** says what is done and what is le
 
 Each step starts from a short brief instead of the whole previous chat.
 
-- A step on a model that does not keep the conversation (Cursor, Codex, Gemini) gets its history as at most 8,000 estimated tokens. The original request is always included.
+- A step on a model that doesn't keep the conversation (Cursor, Codex, Gemini) gets its history as at most 8,000 estimated tokens. The original request is always included.
 - The step's transcript says what was carried over and what was left out.
 - If the summary fails, Goodboy tries the other models you allow. Only then does it keep the start and end of the chat and mark the brief as degraded, with **Retry**.
 

@@ -25,9 +25,9 @@ The line under the box shows what will be saved before you save it. It names the
 
 ### Reminders
 
-A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that is not the one you are in. Its menu snoozes it for an hour or until tomorrow at 09:00, or marks it done.
+A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that isn't the one you are in. Its menu snoozes it for an hour or until tomorrow at 09:00, or marks it done.
 
-Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed shows in Needs you at the next launch, with no banner. If macOS blocks banners, the reminder still lands in Needs you. A reminder cannot fire while Goodboy is closed.
+Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed shows in Needs you at the next launch, with no banner. If macOS blocks banners, the reminder still lands in Needs you. A reminder can't fire while Goodboy is closed.
 
 ## Under the hood
 
