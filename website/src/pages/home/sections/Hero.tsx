@@ -1,11 +1,11 @@
 import './Hero.css';
 import type { CSSProperties } from 'react';
+import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { HeroShot } from '../../../components/HeroShot';
 import { ProviderLine } from '../../../components/ProviderLine';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
-import { downloadTrack } from '../../../lib/downloadTrack';
 import { SITE } from '../../../lib/site';
 import { trackAttributes } from '../../../lib/trackAttributes';
 
@@ -35,35 +35,27 @@ export const Hero = () => {
             no servers of ours. <a href={`${SITE.security}#your-data`}>Your data</a>
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
-            <a
+            <DownloadLink
+              packageName={primary.packageName}
+              location="hero"
+              urls={urls}
+              versions={versions}
               className="btn"
-              href={primary.href}
-              data-download
-              {...downloadTrack({
-                os: primary.os,
-                packageName: primary.packageName,
-                location: 'hero',
-                version: primary.version,
-              })}
             >
               {primary.label}
-            </a>
+            </DownloadLink>
             <StarButton location="hero" variant="ghost" />
             <span className="heroMeta">No account needed</span>
             {platform === 'other' ? (
-              <a
+              <DownloadLink
+                packageName="appimage"
+                location="hero"
+                urls={urls}
+                versions={versions}
                 className="heroAlt"
-                href={urls.appimage}
-                data-download
-                {...downloadTrack({
-                  os: 'linux',
-                  packageName: 'appimage',
-                  location: 'hero',
-                  version: versions.appimage,
-                })}
               >
                 Linux build
-              </a>
+              </DownloadLink>
             ) : null}
             <a
               className="heroFeatures"
