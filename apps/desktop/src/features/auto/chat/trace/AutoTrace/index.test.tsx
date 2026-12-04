@@ -200,7 +200,7 @@ describe('AutoTrace', () => {
       })),
     });
 
-    screen.getByText(/waiting for approval/);
+    screen.getByText(/8 steps · waiting for approval/);
     expect(screen.queryByText(/0 agents/)).toBeNull();
     expect(screen.getAllByText(/work \d/).length).toBe(8);
   });

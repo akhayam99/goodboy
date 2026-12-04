@@ -3,6 +3,7 @@ import type { TraceModel, TraceNode, TraceNodeState } from './traceTypes';
 
 type Params = {
   readonly trace: TraceModel;
+  readonly isAwaitingApproval: boolean;
 };
 
 type CountParams = {
@@ -21,7 +22,7 @@ const isFixed = ({ trace, node }: NodeParams): boolean =>
 const traceStateCountOf = ({ trace, state }: CountParams): number =>
   trace.nodes.filter((node) => node.state === state && !isFixed({ trace, node })).length;
 
-export const traceFactsOf = ({ trace }: Params): string => {
+export const traceFactsOf = ({ trace, isAwaitingApproval }: Params): string => {
   const agentNodes = trace.nodes.filter((node) => node.delegation !== null);
   const fixed = agentNodes.filter((node) => isFixed({ trace, node })).length;
   const done = traceStateCountOf({ trace, state: 'done' }) + fixed;
@@ -32,7 +33,7 @@ export const traceFactsOf = ({ trace }: Params): string => {
   const isAllDone = done === trace.nodes.length;
   const total = trace.nodes.length;
   if (trace.isPlan && agentNodes.length === 0) {
-    return `${trace.stepNumbers.length} steps · waiting for approval`;
+    return `${trace.stepNumbers.length} steps · ${isAwaitingApproval ? 'waiting for approval' : 'starting'}`;
   }
   const parts = [
     trace.isPlan ? `${trace.stepNumbers.length} steps` : null,

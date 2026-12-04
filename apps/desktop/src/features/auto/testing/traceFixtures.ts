@@ -106,19 +106,29 @@ type UserRowParams = {
   readonly id: string;
   readonly createdAt: number;
   readonly state?: AutoOutboxRow['state'];
+  readonly generation?: number;
+  readonly origin?: string;
 };
 
-export const userRowOf = ({ id, createdAt, state = 'accepted' }: UserRowParams): AutoOutboxRow => {
+export const userRowOf = ({
+  id,
+  createdAt,
+  state = 'accepted',
+  generation = 1,
+  origin = 'operator',
+}: UserRowParams): AutoOutboxRow => {
   const payload = {
     kind: 'user',
     text: `ask ${id}`,
     facts: EMPTY_USER_FACTS,
+    origin,
+    userText: `ask ${id}`,
     delivery: { text: `ask ${id}`, rowIds: [id], turn: 1 },
   };
   return {
     id: brandId<AutoOutboxId>({ value: id }),
     treeId: FIXTURE_TREE,
-    generation: 1,
+    generation,
     kind: 'user',
     joinKey: `user:${id}`,
     payload,

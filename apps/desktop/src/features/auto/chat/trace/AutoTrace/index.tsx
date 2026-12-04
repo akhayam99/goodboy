@@ -5,6 +5,7 @@ import type { InsertionReply } from '../../../../../shared/types/transcriptInser
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { AutoArtifactRow } from '../../AutoArtifactRow';
 import { AutoChildCard } from '../../AutoChildCard';
+import { isAutoPlanAwaitingApproval } from '../../../isAutoPlanAwaitingApproval';
 import { isAutoTreeAtRestOf } from '../../isAutoTreeAtRestOf';
 import { revisionWordOf } from '../../revisionWordOf';
 import { AutoCardReply } from '../../AutoCardReply';
@@ -49,6 +50,7 @@ export const AutoTrace = ({
   const publishing = usePublishAct();
   const items = useMemo(() => traceItemsOf({ nodes: trace.nodes }), [trace]);
   const isFinished = isAutoTreeAtRestOf({ view });
+  const isAwaitingApproval = isAutoPlanAwaitingApproval({ view });
   const rows = useMemo(
     () => traceFoldOf({ items, openFolds, isFinished }),
     [items, openFolds, isFinished],
@@ -79,13 +81,16 @@ export const AutoTrace = ({
       <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">
         <span className="text-row text-foreground">{trace.name}</span>
         <span className="min-w-0 truncate text-meta text-faint-foreground">
-          {traceFactsOf({ trace })}
+          {traceFactsOf({ trace, isAwaitingApproval })}
         </span>
         <span className="flex-1" />
         {isDone ? <Chip tone="success" kind="state" label="Done" /> : null}
       </div>
       <div className="px-3">
-        <TraceBar states={trace.nodes.map((node) => node.state)} label={traceFactsOf({ trace })} />
+        <TraceBar
+          states={trace.nodes.map((node) => node.state)}
+          label={traceFactsOf({ trace, isAwaitingApproval })}
+        />
       </div>
       {replies.map((reply) => (
         <AutoCardReply key={reply.key} reply={reply} />

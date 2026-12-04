@@ -41,12 +41,10 @@ type SegmentParams = {
 };
 
 const stepOfChain = ({ delegation, delegations }: StepParams): TraceStep | null => {
-  const own = traceStepOf({ delegation });
-  if (own !== null || delegation.retryOf === null) {
-    return own;
-  }
-  const origin = delegations.find((candidate) => candidate.id === delegation.retryOf);
-  return origin === undefined ? null : traceStepOf({ delegation: origin });
+  return (
+    traceStepOf({ delegation }) ??
+    traceStepOf({ delegation: chainRootOf({ delegation, delegations }) })
+  );
 };
 
 const isOfPlan = ({ delegation, delegations }: StepParams): boolean => {
@@ -127,6 +125,7 @@ type LooseParams = {
   readonly planned: ReadonlyArray<AutoDelegation>;
   readonly plan: TracePlan;
   readonly hasWaiting: boolean;
+  readonly cuts: ReadonlyArray<number>;
 };
 
 type ChainsParams = {
@@ -140,16 +139,22 @@ type PlanParams = {
   readonly shown: ReadonlyArray<AutoDelegation>;
 };
 
-const isLooseOfOpenPlan = ({ loose, planned, plan, hasWaiting }: LooseParams): boolean => {
+const isLooseOfOpenPlan = ({ loose, planned, plan, hasWaiting, cuts }: LooseParams): boolean => {
   if (loose.createdAt < plan.createdAt) {
     return false;
   }
-  if (planned.length === 0 || hasWaiting) {
+  if (planned.length === 0) {
     return true;
   }
-  return planned.some(
-    (delegation) => delegation.settledAt === null || delegation.settledAt >= loose.createdAt,
-  );
+  if (
+    planned.some(
+      (delegation) => delegation.settledAt === null || delegation.settledAt >= loose.createdAt,
+    )
+  ) {
+    return true;
+  }
+  const restedAt = Math.max(...planned.map((delegation) => delegation.settledAt ?? 0));
+  return hasWaiting && !cuts.some((cut) => cut > restedAt && cut <= loose.createdAt);
 };
 
 const planSegmentOf = ({ view, plan, shown }: PlanParams): TraceSegment | null => {
@@ -167,7 +172,7 @@ const planSegmentOf = ({ view, plan, shown }: PlanParams): TraceSegment | null =
     (delegation) =>
       !isOfPlan({ delegation, delegations: view.delegations }) &&
       stepOfChain({ delegation, delegations: view.delegations }) === null &&
-      isLooseOfOpenPlan({ loose: delegation, planned, plan, hasWaiting }),
+      isLooseOfOpenPlan({ loose: delegation, planned, plan, hasWaiting, cuts: cutsOf({ view }) }),
   );
   if (plan.steps.length < 2 && planned.length < 2) {
     return null;
@@ -192,7 +197,9 @@ const cutsOf = ({ view }: Params): ReadonlyArray<number> =>
   [
     ...(view.askTimes ?? []),
     ...(view.readMessages ?? []).map((message) => message.createdAt),
-    ...view.pendingMessages.map((message) => message.createdAt),
+    ...view.pendingMessages
+      .filter((message) => message.noteText !== null)
+      .map((message) => message.createdAt),
   ].sort((first, second) => first - second);
 
 const chainsOf = ({ view, chain }: ChainsParams): ReadonlyArray<TraceSegment> => {

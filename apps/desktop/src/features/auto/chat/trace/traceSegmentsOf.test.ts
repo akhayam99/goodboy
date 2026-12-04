@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import type { AutoOutboxRow } from '@goodboy/db';
 import { askTimesOf } from '../../../../store/slices/auto-view/askTimesOf';
 import { aTree, aView } from '../../testing/autoViewFixtures';
 import { aLeadPlanRow, aStep, userRowOf } from '../../testing/traceFixtures';
@@ -14,13 +15,16 @@ const IDS = [
 
 type TimesParams = {
   readonly times: ReadonlyArray<number>;
+  readonly rows?: ReadonlyArray<AutoOutboxRow>;
 };
 
-const askTimesFrom = ({ times }: TimesParams): ReadonlyArray<number> =>
+const askTimesFrom = ({ times, rows = [] }: TimesParams): ReadonlyArray<number> =>
   askTimesOf({
     tree: aTree({}),
-    rows: times.map((createdAt, index) => userRowOf({ id: `u${index}`, createdAt })),
+    rows: [...times.map((createdAt, index) => userRowOf({ id: `u${index}`, createdAt })), ...rows],
   });
+
+const SOLO = { task: 'solo' };
 
 describe('traceSegmentsOf', () => {
   it('reads a chain of two stepped agents as one trace named Chain', () => {
@@ -226,5 +230,103 @@ describe('traceSegmentsOf', () => {
 
     expect(segments.length).toBe(1);
     expect(segments[0]?.delegationIds.has('delegation-a2')).toBe(true);
+  });
+
+  it('keeps two solo agents apart across a stop and a new message', () => {
+    const view = aView({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({ key: 'b', step: '1', at: 9_000_000 }),
+      ],
+      askTimes: askTimesOf({
+        tree: { ...aTree({}), generation: 2 },
+        rows: [
+          userRowOf({ id: 'u1', createdAt: 5_000_000, generation: 1 }),
+          userRowOf({ id: 'u2', createdAt: 20_000_000, generation: 2, state: 'pending' }),
+        ],
+      }),
+    });
+
+    expect(traceSegmentsOf({ view })).toEqual([]);
+  });
+
+  it('never cuts on a row the app wrote', () => {
+    const view = aView({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({ key: 'b', step: '2', at: 9_000_000 }),
+      ],
+      askTimes: askTimesFrom({
+        times: [],
+        rows: ['system', 'continue', 'answers'].map((origin, index) =>
+          userRowOf({ id: `app${index}`, createdAt: 5_000_000 + index, origin }),
+        ),
+      }),
+    });
+
+    expect(traceSegmentsOf({ view }).length).toBe(1);
+  });
+
+  it('keeps a continue of a continue in its chain', () => {
+    const first = aStep({ key: 'a', step: '1', at: 1_000, verdict: 'not_ok' });
+    const second = {
+      ...aStep({ key: 'a2', step: '1', at: 2_000, retryOf: first.id, verdict: 'not_ok' }),
+      request: SOLO,
+    };
+    const view = aView({
+      delegations: [
+        first,
+        aStep({ key: 'b', step: '2', at: 1_500 }),
+        second,
+        { ...aStep({ key: 'a3', step: '1', at: 9_000_000, retryOf: second.id }), request: SOLO },
+      ],
+      askTimes: askTimesFrom({ times: [5_000_000] }),
+    });
+
+    const segments = traceSegmentsOf({ view });
+
+    expect(segments.length).toBe(1);
+    expect(segments[0]?.delegationIds.has('delegation-a3')).toBe(true);
+  });
+
+  it('keeps a continue of a continue of a plan step in the plan', () => {
+    const first = aStep({ key: 'a', step: '3', at: 3_000, planRevision: 1, verdict: 'not_ok' });
+    const second = {
+      ...aStep({ key: 'a2', step: '3', at: 4_000, retryOf: first.id, verdict: 'not_ok' }),
+      request: SOLO,
+    };
+    const view = aView({
+      artifacts: [aLeadPlanRow({ revision: 1, steps: IDS.slice(1), createdAt: 500 })],
+      delegations: [
+        aStep({ key: 'p', step: '1', at: 1_000, planRevision: 1 }),
+        first,
+        second,
+        {
+          ...aStep({ key: 'a3', step: '3', at: 5_000, state: 'running', retryOf: second.id }),
+          request: SOLO,
+        },
+      ],
+    });
+
+    const segments = traceSegmentsOf({ view });
+
+    expect(segments.length).toBe(1);
+    expect(segments[0]?.delegationIds.has('delegation-a3')).toBe(true);
+    expect(segments[0]?.model.nodes.map((node) => node.step.label)).toEqual(['1', '2', '3']);
+  });
+
+  it('closes a plan with unrun steps once a message comes after it at rest', () => {
+    const view = aView({
+      artifacts: [aLeadPlanRow({ revision: 1, steps: IDS.slice(1), createdAt: 500 })],
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
+        { ...aStep({ key: 'x', step: '1', at: 9_000_000 }), request: SOLO },
+      ],
+      askTimes: askTimesFrom({ times: [5_000_000] }),
+    });
+
+    const [segment] = traceSegmentsOf({ view });
+
+    expect(segment?.delegationIds.has('delegation-x')).toBe(false);
   });
 });
