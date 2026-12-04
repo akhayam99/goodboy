@@ -74,14 +74,20 @@ with a one line `roleReason`.
 
 ## Reviewer floor
 
-`AUTO_ROLE_WHEN` says a Reviewer judges a diff past `AUTO_REVIEW_FLOOR_LINES`
-(200) lines. The prompt carries that row, and `leadVoice.test.ts` holds its word
-budget. The app enforces it: a new Reviewer is refused `review_small` and nothing
-is written when the completed writers of the conversation changed at most 200
-lines, touched no protected file and none is a force push (`reviewWorkOf` and
-`reviewRefusalOf` in `reviewGate.ts`, called from `resolveDelegateChild`). A
-revise, a retry and a continue skip the check, and so does a conversation whose
-writers left no line count.
+`AUTO_ROLE_WHEN` says a Reviewer judges diffs past `AUTO_REVIEW_FLOOR_LINES`
+(200) lines or protected files. The prompt carries that row, and
+`leadVoice.test.ts` holds its word budget. The app enforces it: a new Reviewer is
+refused `review_small` and nothing is written when the writers that settled after
+the last Reviewer changed at most 200 lines, touched no protected file and none
+is a force push (`reviewWorkOf` and `reviewRefusalOf` in `reviewGate.ts`, read by
+`reviewGateRefusalOf` from `resolveDelegateChild`). A revise, a retry and a
+continue skip the check, and so does a request of yours that says "review". The
+size is unknown, and the Reviewer starts, while a writer is unsettled, when the
+same block starts a writer, and when a writer left no line count.
+
+The count is the committed diff, and a writer commits its work. The protected
+files are the ones the attempt changed (`ownership` `attempt`, capped at 50), so a
+file that was already dirty is not seen.
 
 ## Scribe and Rewriter
 

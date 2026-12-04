@@ -1,5 +1,5 @@
-import { isRecord } from '@goodboy/types/helpers';
 import { PROTECTED_FILE_PATTERNS, isPathInPattern } from './launchGuard';
+import { publishOfRequest } from './publish';
 import { storedResultOf } from './result';
 import { AUTO_REVIEW_FLOOR_LINES, isAutoWriterRole, parseAutoDelegationRole } from './roles';
 
@@ -8,6 +8,8 @@ export type ReviewDelegation = Readonly<{
   outcome: string | null;
   request: Readonly<Record<string, unknown>>;
   result: unknown;
+  createdAt: number;
+  settledAt: number | null;
 }>;
 
 export type ReviewWork = Readonly<{
@@ -18,6 +20,7 @@ export type ReviewWork = Readonly<{
 
 type WorkParams = {
   readonly delegations: ReadonlyArray<ReviewDelegation>;
+  readonly isBatchWithWriter: boolean;
 };
 
 type WriterParams = {
@@ -29,25 +32,36 @@ const isWriterDelegation = ({ delegation }: WriterParams): boolean => {
   return role !== null && isAutoWriterRole({ role });
 };
 
-const isForcePushOf = ({ delegation }: WriterParams): boolean => {
-  const publish = delegation.request['publish'];
-  return isRecord(publish) && publish['mode'] === 'force';
-};
+const isForcePushOf = ({ delegation }: WriterParams): boolean =>
+  publishOfRequest({ request: delegation.request })?.mode === 'force';
 
-export const reviewWorkOf = ({ delegations }: WorkParams): ReviewWork | null => {
+export const reviewWorkOf = ({ delegations, isBatchWithWriter }: WorkParams): ReviewWork | null => {
+  if (isBatchWithWriter) {
+    return null;
+  }
   const writers = delegations.filter((delegation) => isWriterDelegation({ delegation }));
-  const isForcePush = writers.some((delegation) => isForcePushOf({ delegation }));
-  const done = writers.filter((delegation) => delegation.outcome === 'completed');
-  if (done.length === 0) {
-    return isForcePush ? { lines: 0, paths: [], isForcePush } : null;
+  if (writers.some((delegation) => delegation.outcome === null)) {
+    return null;
+  }
+  const lastReview = Math.max(
+    0,
+    ...delegations
+      .filter((delegation) => delegation.role === 'reviewer')
+      .map((delegation) => delegation.createdAt),
+  );
+  const fresh = writers.filter(
+    (delegation) => delegation.outcome === 'completed' && (delegation.settledAt ?? 0) > lastReview,
+  );
+  if (fresh.length === 0) {
+    return null;
   }
   let lines = 0;
   const paths = new Set<string>();
-  for (const delegation of done) {
+  for (const delegation of fresh) {
     const result = storedResultOf({ value: delegation.result });
     const changed = result?.verified.changedLines;
-    if (result === null || changed === undefined) {
-      return isForcePush ? { lines: 0, paths: [], isForcePush } : null;
+    if (result === null || typeof changed !== 'number') {
+      return null;
     }
     lines += changed;
     for (const file of result.verified.changedFiles) {
@@ -56,7 +70,11 @@ export const reviewWorkOf = ({ delegations }: WorkParams): ReviewWork | null => 
       }
     }
   }
-  return { lines, paths: [...paths].sort(), isForcePush };
+  return {
+    lines,
+    paths: [...paths].sort(),
+    isForcePush: fresh.some((delegation) => isForcePushOf({ delegation })),
+  };
 };
 
 type RefusalParams = {

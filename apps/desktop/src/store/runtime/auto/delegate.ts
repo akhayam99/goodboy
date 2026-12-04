@@ -1,4 +1,9 @@
-import { AUTO_MAX_RUNNING_CHILDREN, parseDelegateSpec, parseProposeSpec } from '@goodboy/core/auto';
+import {
+  AUTO_MAX_RUNNING_CHILDREN,
+  isAutoWriterRole,
+  parseDelegateSpec,
+  parseProposeSpec,
+} from '@goodboy/core/auto';
 import { getAutoTree } from '@goodboy/db';
 import {
   brandId,
@@ -145,6 +150,9 @@ export const delegate = async ({
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
+  const isBatchWithWriter = parsed.children.some(
+    (child) => child.role !== null && isAutoWriterRole({ role: child.role }),
+  );
   for (const [slot, child] of parsed.children.entries()) {
     const replaceRefusal = await prepareReplace({
       ctx,
@@ -204,6 +212,7 @@ export const delegate = async ({
       mounts,
       retry: prepared === null ? null : prepared.original,
       continueWith: prepared === null ? null : prepared.continueWith,
+      isBatchWithWriter,
     });
     if (resolved.kind === 'ok') {
       inputs.push({

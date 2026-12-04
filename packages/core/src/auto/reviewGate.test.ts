@@ -13,7 +13,9 @@ import { AUTO_REVIEW_FLOOR_LINES } from './roles';
 const ID = 'agent-implementer-1';
 
 type WriterParams = {
-  readonly lines: number | null;
+  readonly lines: number | string | null;
+  readonly settledAt?: number | null;
+  readonly createdAt?: number;
   readonly paths?: ReadonlyArray<string>;
   readonly outcome?: string | null;
   readonly request?: Readonly<Record<string, unknown>>;
@@ -24,10 +26,14 @@ const writerOf = ({
   paths = ['src/retry/policy.ts'],
   outcome = 'completed',
   request = {},
+  settledAt = 10,
+  createdAt = 1,
 }: WriterParams): ReviewDelegation => ({
   role: 'implementer',
   outcome,
   request,
+  createdAt,
+  settledAt,
   result: buildDelegationResult({
     delegationId: 'delegation-1',
     attemptId: 'attempt-1',
@@ -44,7 +50,7 @@ const writerOf = ({
     summary: null,
     summarySource: 'child',
     changedFiles: paths.map((path) => ({ path, ownership: 'attempt' as const })),
-    changedLines: lines,
+    changedLines: lines as number | null,
     checks: [],
     artifacts: [],
     artifactPersistence: 'not_applicable',
@@ -54,76 +60,124 @@ const writerOf = ({
   }),
 });
 
-const scout: ReviewDelegation = { role: 'scout', outcome: 'completed', request: {}, result: null };
+const scout: ReviewDelegation = {
+  role: 'scout',
+  outcome: 'completed',
+  request: {},
+  result: null,
+  createdAt: 1,
+  settledAt: 2,
+};
 
-const workOf = (
-  lines: number,
-  paths: ReadonlyArray<string> = ['src/retry/policy.ts'],
-): ReviewWork => ({
+type ReviewerParams = {
+  readonly createdAt: number;
+};
+
+const reviewerOf = ({ createdAt }: ReviewerParams): ReviewDelegation => ({
+  ...scout,
+  role: 'reviewer',
+  createdAt,
+});
+
+type WorkParams = {
+  readonly lines: number;
+  readonly paths?: ReadonlyArray<string>;
+};
+
+const workOf = ({ lines, paths = ['src/retry/policy.ts'] }: WorkParams): ReviewWork => ({
   lines,
   paths,
   isForcePush: false,
 });
 
+const work = (delegations: ReadonlyArray<ReviewDelegation>) =>
+  reviewWorkOf({ delegations, isBatchWithWriter: false });
+
 describe('the work a review would judge', () => {
   it('is unknown when no writer finished, so the app cannot call it small', () => {
-    expect(reviewWorkOf({ delegations: [] })).toBeNull();
-    expect(reviewWorkOf({ delegations: [scout] })).toBeNull();
-    expect(reviewWorkOf({ delegations: [writerOf({ lines: 40, outcome: null })] })).toBeNull();
+    expect(work([])).toBeNull();
+    expect(work([scout])).toBeNull();
   });
 
   it('adds the lines and the attempt files of every finished writer', () => {
-    const work = reviewWorkOf({
-      delegations: [
+    expect(
+      work([
         scout,
         writerOf({ lines: 40, paths: ['src/retry/policy.ts'] }),
         writerOf({ lines: 25, paths: ['src/retry/policy.test.ts', 'src/retry/policy.ts'] }),
-      ],
-    });
-    expect(work).toEqual({
+      ]),
+    ).toEqual({
       lines: 65,
       paths: ['src/retry/policy.test.ts', 'src/retry/policy.ts'],
       isForcePush: false,
     });
   });
 
-  it('is unknown when one writer has no line count', () => {
+  it('is unknown when one writer has no line count or a stored count that is not a number', () => {
+    expect(work([writerOf({ lines: 40 }), writerOf({ lines: null })])).toBeNull();
+    expect(work([writerOf({ lines: 'many' })])).toBeNull();
+  });
+
+  it('is unknown while any writer has not settled, never a partial count', () => {
     expect(
-      reviewWorkOf({ delegations: [writerOf({ lines: 40 }), writerOf({ lines: null })] }),
+      work([writerOf({ lines: 40 }), writerOf({ lines: null, outcome: null, settledAt: null })]),
     ).toBeNull();
   });
 
-  it('reads a force push on any writer', () => {
-    const work = reviewWorkOf({
-      delegations: [writerOf({ lines: 3, request: { publish: { mode: 'force' } } })],
-    });
-    expect(work?.isForcePush).toBe(true);
+  it('is unknown for a block that carries its own writer', () => {
+    expect(
+      reviewWorkOf({ delegations: [writerOf({ lines: 40 })], isBatchWithWriter: true }),
+    ).toBeNull();
+  });
+
+  it('counts only the writers settled after the last reviewer', () => {
+    expect(
+      work([
+        writerOf({ lines: 250, settledAt: 10 }),
+        reviewerOf({ createdAt: 20 }),
+        writerOf({ lines: 10, settledAt: 30 }),
+      ])?.lines,
+    ).toBe(10);
+    expect(
+      work([writerOf({ lines: 250, settledAt: 10 }), reviewerOf({ createdAt: 20 })]),
+    ).toBeNull();
+  });
+
+  it('reads a force push on a writer it counts', () => {
+    expect(
+      work([writerOf({ lines: 3, request: { publish: { mode: 'force' } } })])?.isForcePush,
+    ).toBe(true);
+    expect(
+      work([writerOf({ lines: 3, request: { publish: { mode: 'push' } } })])?.isForcePush,
+    ).toBe(false);
   });
 });
 
 describe('a review of a small change', () => {
   it('is refused up to the floor and admitted past it', () => {
-    expect(reviewRefusalOf({ work: workOf(AUTO_REVIEW_FLOOR_LINES) })).toContain(
+    expect(reviewRefusalOf({ work: workOf({ lines: AUTO_REVIEW_FLOOR_LINES }) })).toContain(
       `${AUTO_REVIEW_FLOOR_LINES} changed lines`,
     );
-    expect(reviewRefusalOf({ work: workOf(AUTO_REVIEW_FLOOR_LINES + 1) })).toBeNull();
+    expect(reviewRefusalOf({ work: workOf({ lines: AUTO_REVIEW_FLOOR_LINES + 1 }) })).toBeNull();
   });
 
   it('is admitted on a protected file whatever the size', () => {
     expect(
-      isReviewWarranted({ work: workOf(4, ['src/retry/policy.ts', '.github/workflows/ci.yml']) }),
+      isReviewWarranted({
+        work: workOf({ lines: 4, paths: ['src/retry/policy.ts', '.github/workflows/ci.yml'] }),
+      }),
     ).toBe(true);
-    expect(isReviewWarranted({ work: workOf(4, ['CODEOWNERS']) })).toBe(true);
-    expect(isReviewWarranted({ work: workOf(4, ['docs/retry.md']) })).toBe(false);
+    expect(isReviewWarranted({ work: workOf({ lines: 4, paths: ['CODEOWNERS'] }) })).toBe(true);
+    expect(isReviewWarranted({ work: workOf({ lines: 4, paths: ['docs/retry.md'] }) })).toBe(false);
   });
 
   it('is admitted on a force push and when the size is unknown', () => {
-    expect(isReviewWarranted({ work: { ...workOf(4), isForcePush: true } })).toBe(true);
+    expect(isReviewWarranted({ work: { ...workOf({ lines: 4 }), isForcePush: true } })).toBe(true);
     expect(reviewRefusalOf({ work: null })).toBeNull();
   });
 
   it('names the size in the words the Lead reads', () => {
-    expect(reviewRefusalOf({ work: workOf(1) })).toContain('1 changed line and');
-    expect(reviewRefusalOf({ work: workOf(40) })).toContain('40 changed lines');
+    expect(reviewRefusalOf({ work: workOf({ lines: 1 }) })).toContain('1 changed line and');
+    expect(reviewRefusalOf({ work: workOf({ lines: 40 }) })).toContain('40 changed lines');
   });
 });

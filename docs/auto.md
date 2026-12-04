@@ -194,10 +194,14 @@ Implementer never waits for a plan.
 A Reviewer is read only, and a review costs about three times the change it
 reviews, so the app starts one only when it pays. `resolveDelegateChild`
 refuses a new Reviewer `review_small` when `reviewWorkOf`
-(`packages/core/src/auto/reviewGate.ts`) reads the finished writers of the
-conversation and finds at most `AUTO_REVIEW_FLOOR_LINES` (200) changed lines, no
-protected file (`PROTECTED_FILE_PATTERNS`) and no force push. The lines come from
-`verified.changedLines` of each completed writer result. When a finished writer
-has no line count, or no writer finished, the size is unknown and the Reviewer
-starts. A revise, a retry and a continue of a Reviewer are never refused. The
-message tells the Lead to finish without a review and to say what it checked.
+(`packages/core/src/auto/reviewGate.ts`) finds, in the writers that settled after
+the last Reviewer of the conversation, at most `AUTO_REVIEW_FLOOR_LINES` (200)
+changed lines, no protected file (`PROTECTED_FILE_PATTERNS`) and no force push.
+The lines are `verified.changedLines` of each completed writer. The size is
+unknown, and the Reviewer starts, when a writer is still unsettled, when the
+same delegate block starts a writer, when a settled writer has no line count or
+no writer settled since the last Reviewer. A message of yours that says "review"
+since the last Reviewer also starts it (`reviewGateRefusalOf`). A revise, a retry
+and a continue of a Reviewer are never refused. The refusal tells the Lead to
+finish without a review and to say what it checked. A force push counts only once
+its writer exists, so a Reviewer asked before it is judged on the lines alone.

@@ -8,8 +8,6 @@ import {
   DELEGATE_REVISES_SHAPE,
   delegationDepthOf,
   roleFitOf,
-  reviewRefusalOf,
-  reviewWorkOf,
   roleNarrowerMessage,
   isAutoSubstepRole,
   isAutoWriterRole,
@@ -31,7 +29,6 @@ import {
   getAutoOutbox,
   getPausedAutoDelegationOfQuestion,
   listArtifactRevisions,
-  listAutoDelegations,
   listSessionDecisions,
   readAutoArtifactLiveState,
   type AutoDelegation,
@@ -52,6 +49,7 @@ import { readAdmissionPermissions } from './admission/readAdmissionPermissions';
 import { refusalMountNote } from './mount/refusalMountNote';
 import { leadRunFactsOf } from '../runLocks/leadRunFactsOf';
 import { pickChildMount } from './pickChildMount';
+import { reviewGateRefusalOf } from './reviewGateRefusalOf';
 import { movedMountRefusalOf } from './mount/movedMountRefusalOf';
 import { restoreRefusalOf, type RestorableMount } from './mount/restoreRefusalOf';
 import type { AgentGrant } from './ports';
@@ -85,6 +83,7 @@ export type ResolveDelegateChildParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
   retry?: AutoDelegation | null;
   continueWith?: AutoContinue | null;
+  isBatchWithWriter?: boolean;
 }>;
 
 type RefuseParams = {
@@ -356,6 +355,7 @@ export const resolveDelegateChild = async ({
   mounts,
   retry = null,
   continueWith = null,
+  isBatchWithWriter = false,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
   const revise =
     given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
@@ -429,11 +429,7 @@ export const resolveDelegateChild = async ({
     });
   }
   if (role === 'reviewer' && revise === null && retry === null && continueWith === null) {
-    const review = reviewRefusalOf({
-      work: reviewWorkOf({
-        delegations: await listAutoDelegations({ db: ctx.db, treeId: tree.id }),
-      }),
-    });
+    const review = await reviewGateRefusalOf({ ctx, tree, isBatchWithWriter });
     if (review !== null) {
       return refuse({ slot, code: 'review_small', message: review });
     }

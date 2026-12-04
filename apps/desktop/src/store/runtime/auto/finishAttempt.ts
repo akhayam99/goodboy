@@ -233,16 +233,16 @@ const attributionOf = async ({
     ? await readCommittedFilesOf({ ports: ctx.ports, worktreePath, baseline, result })
     : null;
   const attributed = attributeChanges({ baseline, result, isWriter, committedPaths });
+  const readPatch = () =>
+    readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result });
+  const patch = isWriter ? await readPatch() : null;
   const refusal = await landingRefusalOf({
     db: ctx.db,
     delegation,
     attempt,
     changedPaths: attributed.isComplete ? attributed.changedPaths : null,
-    readPatch: () => readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result }),
+    readPatch: isWriter ? async () => patch : readPatch,
   });
-  const patch = isWriter
-    ? await readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result })
-    : null;
   return {
     changedFiles: attributed.changedFiles,
     changedLines: patch === null ? null : changedLinesOfPatch({ patch }),
