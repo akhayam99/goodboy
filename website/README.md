@@ -80,8 +80,16 @@ writes them at each template's `<!--app-head-->` mark from the page's meta (the
 home and features meta live in `website/src/prerender/STATIC_PAGES.ts`): title, description,
 canonical, Open Graph and X card, all from one title and one description. A
 title names what the page is for in the words people search, such as agentic
-development environment, Claude Code, Codex, Cursor or git worktrees, in 30 to 72
-characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
+development environment, Claude Code, Codex, Cursor or git worktrees, in 30 to 60
+characters; a description takes 70 to 155 (`website/scripts/lib/seoCheck.mjs`). A
+generated title that runs long is cut by `fitTitle` at the last clause (comma,
+colon or " and ") that fits, else at a word, with no ellipsis. A guide title
+takes ` | Goodboy` only when the whole title still fits in 60 (`guideTitle`). A
+generated description ends on the last whole sentence that fits in 155
+(`clipText`). When the whole sentences that fit are under 70, a docs
+description keeps them and adds the page's first topics that fit ("Covers
+..."). It is cut at a word with an ellipsis only when the first sentence alone
+is too long.
 
 ## Search and sharing
 
@@ -90,20 +98,26 @@ characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
   the GitHub and X profiles, the SoftwareApplication with the newest
   snapshot's version, date and release notes link and the four download URLs,
   then the page itself and its BreadcrumbList when it sits below the home page.
-  A doc page is a TechArticle, a release page a WebPage with the `datePublished`
-  of its snapshot, the two index pages are CollectionPages, and every other page
-  a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
+  A doc page and a guide page (the ADE guide included) are a TechArticle with a
+  `headline`, the author and publisher; a guide also has its `datePublished` and
+  `dateModified`, from the `published` and `updated` dates in its data. A release
+  page is a WebPage with the `datePublished` of its snapshot, the two index pages
+  are CollectionPages, and every other page a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
   that isn't on the page. The ADE guide page and each topic guide with a FAQ add a FAQPage built from the
   same questions the page prints (`guideFaqOf`). The check fails on a type outside that list.
 - `website/src/prerender/PAGE_REGISTRY.ts` is the one list of pages: the home page,
   features, every content page and the 404, each with its `PageMeta`. The build writes `dist/sitemap.xml` and `dist/llms.txt` from it, so they cannot
   disagree, and `/changelog.xml` from the release snapshots; a new release or doc shows up in all three on its own. A patch release (`x.y.z` with `z` not 0, decided by `isPatchRelease`) is `noindex`: its page still renders and the changelog index and the feed still link it, but the sitemap and `llms.txt` leave it out. A page has a `lastmod`
-  only when its date is true: a release page has its snapshot date, the changelog index the newest release date, and the home page,
-  features, the ADE guide, the topic guides and docs have none. `llms.txt` is a plain index for agents that
+  only when its date is true: a release page has its snapshot date, the changelog index, the home page and features the newest release date, a guide
+  its `updated` date (shown on the page as Last updated), and docs have none. `llms.txt` is a plain index for agents that
   reach the site: the home description, then Product (home, features, the ADE guide and the topic guides), Docs, the newest ten releases and Download, one line per
   page. No sitemap or `llms.txt` lives in `website/public/`, so there is none to edit by hand, and the SEO check fails
   when the sitemap, `llms.txt`, the feed and the built pages list different URLs
   (the feed lists every built release page, the sitemap and `llms.txt` only the indexed ones).
+  `dist/llms-full.txt`, linked from `llms.txt`, is the full text of the ADE guide, every topic guide and every docs
+  page, each under its own `#` heading with its canonical URL (`llmsFullTxt`).
+  Relative links in the docs become absolute site or repository URLs, mapped by
+  the same `siteHref` the docs pages use.
 - `/404` is the branded not-found page, built from the content template and
   marked `noindex`. Vercel serves `404.html` for any path it doesn't know.
 - `pnpm build` ends with `website/scripts/check-seo.mjs`, which reads the final HTML
@@ -114,10 +128,9 @@ characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
   not parse, names a type outside its list or cites an `@id` the graph lacks,
   a broken internal link, a redirect chain, and a Tag Manager id that is
   repeated or comes before the Consent Mode default. A title outside 30 to
-  72 characters and a description outside 70 to 165 are warnings, on indexed
-  pages only: a `noindex` page such as `/404` skips the length rules. Search
-  engines publish no hard limit, so the maximums sit a little above where
-  results usually cut a line. No ledger holds known problems: `pnpm check:seo`
+  60 characters and a description outside 70 to 155 are warnings, on indexed
+  pages only: a `noindex` page such as `/404` skips the length rules. The
+  maximums are where results usually cut a line. No ledger holds known problems: `pnpm check:seo`
   fails on any error and `pnpm check:seo --strict` fails on any warning. The
   rules live in `website/scripts/lib/seoCheck.mjs`, the CI step `check seo` of
   `.github/workflows/website.yml` runs `pnpm check:seo`.
@@ -182,14 +195,14 @@ characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
   `SITE.guides`, listed in `GUIDES.ts` and rendered by `GuidePage.tsx` (sections with
   paragraphs, numbered steps with a command, titled items and links, then an optional FAQ,
   a Keep reading list and the Download call to action). `CONTENT_PAGES.tsx` builds the
-  `PageMeta` of each from its data, so a guide is in the sitemap and `llms.txt` with no
+  `PageMeta` of each from its data, with its `published` and `updated` dates, so a guide is in the sitemap and `llms.txt` with no
   other list, and its path is added to `seo-published-paths.json`. A claim in a guide
   links to the `/docs/<area>` heading that holds it, and each guide links to the ADE
   guide and to at least two sibling guides. The footer has a Guides column of five of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
   its height budget; the ADE page lists all eight.
 - `/changelog`, every release newest first, and `/changelog/<version>`, one
-  page per release, titled `Goodboy <version>: <summary theme>` in 70 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
+  page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
   `## Goodboy v<version>` entry in `CHANGELOG.md`. `/changelog.xml` is the
   Atom feed of the same list.

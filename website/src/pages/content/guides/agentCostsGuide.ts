@@ -4,6 +4,8 @@ import type { Guide } from '../Guide';
 
 export const AGENT_COSTS_GUIDE = {
   path: SITE.guides.costs,
+  published: '2026-11-25',
+  updated: '2026-11-25',
   title: 'How to control the cost of coding agents',
   navLabel: GUIDE_NAV.costs,
   description:

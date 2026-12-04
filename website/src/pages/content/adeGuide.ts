@@ -22,6 +22,8 @@ export type AdeJob = {
 };
 
 export const ADE_GUIDE = {
+  published: '2026-11-24',
+  updated: '2026-11-27',
   title: 'What is an agentic development environment (ADE)?',
   definition:
     'An agentic development environment (ADE) is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, shares context with the others and hands you a diff to review before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
@@ -155,6 +157,8 @@ export const ADE_GUIDE = {
     lead: 'Install it, sign in to an agent you already use and start a session from an issue or a sentence.',
   },
 } as const satisfies {
+  readonly published: string;
+  readonly updated: string;
   readonly title: string;
   readonly definition: string;
   readonly compare: {

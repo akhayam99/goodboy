@@ -4,10 +4,12 @@ import type { Guide } from '../Guide';
 
 export const CONTEXT_HANDOFF_GUIDE = {
   path: SITE.guides.handoff,
+  published: '2026-11-25',
+  updated: '2026-11-25',
   title: 'Context handoff between coding agents',
   navLabel: GUIDE_NAV.handoff,
   description:
-    'Context engineering for coding agents: what to hand the next agent (goal, decisions, running summary), who reads what, and how Goodboy keeps the brief small.',
+    'Context engineering for coding agents: what to hand the next agent (goal, decisions, running summary), who reads what, and how Goodboy keeps it small.',
   summary: 'What to hand the next agent, who reads it and how the brief stays small.',
   definition:
     'A context handoff gives the next coding agent what the last one learned: the goal, the decisions already made and where the work stands. Goodboy keeps those three with the session, so a new agent starts informed instead of from a blank chat.',

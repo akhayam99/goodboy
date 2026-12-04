@@ -1,8 +1,8 @@
 import { decodeAttribute, tagsOf, textOf } from './seoHtml.mjs';
 
 export const GTM_ID = 'GTM-5NM3VX7Q';
-export const TITLE_RANGE = { min: 30, max: 72 };
-export const DESCRIPTION_RANGE = { min: 70, max: 165 };
+export const TITLE_RANGE = { min: 30, max: 60 };
+export const DESCRIPTION_RANGE = { min: 70, max: 155 };
 
 export const ALLOWED_TYPES = new Set([
   'Organization',
@@ -359,6 +359,7 @@ const sitemapChecks = ({ pages, sitemapPaths }) => {
 };
 
 const RELEASE_PATH = /^\/changelog\/[^/]+$/;
+const TEXT_FILE_PATH = /\.txt$/;
 
 const listedPathsOf = ({ text, pattern, origin }) =>
   new Set(
@@ -388,7 +389,7 @@ const listChecks = ({ pages, llms, feed, sitemapPaths, origin }) => {
       );
     });
   [...listed]
-    .filter((path) => !sitemapPaths.has(path))
+    .filter((path) => !sitemapPaths.has(path) && !TEXT_FILE_PATH.test(path))
     .forEach((path) => {
       found.push(
         issue({

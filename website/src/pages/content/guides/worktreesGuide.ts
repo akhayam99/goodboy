@@ -4,6 +4,8 @@ import type { Guide } from '../Guide';
 
 export const WORKTREES_GUIDE = {
   path: SITE.guides.worktrees,
+  published: '2026-11-25',
+  updated: '2026-11-25',
   title: 'How to use git worktrees with AI coding agents',
   navLabel: GUIDE_NAV.worktrees,
   description:

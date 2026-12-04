@@ -4,10 +4,12 @@ import type { Guide } from '../Guide';
 
 export const AGENTS_TOGETHER_GUIDE = {
   path: SITE.guides.together,
+  published: '2026-11-25',
+  updated: '2026-12-01',
   title: 'Use Claude Code, Codex, Cursor, Gemini and Copilot together',
   navLabel: GUIDE_NAV.together,
   description:
-    'Use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace: sign in from the app, keep your plans, and choose which agent and model handles each step.',
+    'Use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace: sign in from the app, keep your plans, and pick the agent and model for each step.',
   summary: 'Sign in to each agent from the app, keep your plans and choose who does each step.',
   definition:
     'You can use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace. Goodboy runs the agents already installed on your computer, you sign in to each one from the app and keep the plans you already pay for, and you choose which agent and model handles each role or step.',
