@@ -45,7 +45,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       items: [
         {
           id: 'invented-calls',
-          title: 'A method or package that does not exist',
+          title: "A method or package that doesn't exist",
           paragraphs: [
             'The call reads naturally, and a loosened type can make it compile. Check every new import and every call into a library you did not write against its real documentation.',
           ],
@@ -107,47 +107,15 @@ export const REVIEW_AGENT_PR_GUIDE = {
       ],
     },
     {
-      id: 'small-prs',
-      heading: 'Keep pull requests small with one worktree per task',
-      paragraphs: [
-        'A reviewable pull request is one goal. When you give two goals to one agent, you get one diff to read and two sets of mistakes to separate.',
-        'Split the work across branches, each in its own worktree. In Goodboy every branch gets its own worktree and its own pull request, and one session can hold several of them, so a large task becomes several small reviews.',
-      ],
-      links: [
-        { label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` },
-        { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
-      ],
-    },
-    {
       id: 'comments-to-commits',
       heading: 'Turn review comments into commits',
       paragraphs: [
-        'Reading is half of the job. The other half is getting your comments applied without retyping each one as a prompt.',
+        "Once you've left comments, someone has to apply them, and retyping each one as a prompt is slow.",
         'On the Branch page you check the comments and press Fix, and one agent works through them in its own copy of the branch. Each comment ends as a fix, a reply or a question, and you accept, edit or skip each result. Nothing leaves your machine until you push once.',
       ],
       links: [
         { label: 'Fix pull request review comments with AI', href: SITE.guides.review },
         { label: 'Resolve', href: `${SITE.doc('review')}#resolve` },
-      ],
-    },
-    {
-      id: 'in-goodboy',
-      heading: 'Where each check lives in Goodboy',
-      paragraphs: [
-        'The Changes tab shows the diff against the base, unified or split, with a list of changed files that tracks what you marked Viewed. Leave a note on a line, or choose Ask agent to send the lines to an agent with your question.',
-        'The Conversation tab is the pull request, with a merge box that says whether it can merge. Merge is tied to the commit you reviewed, so a branch that moved since is not merged until you look again.',
-        'When a Lead runs the work, a Reviewer starts for a change past 200 lines, a change to a protected file or a force push. A smaller change finishes without one, and the Lead says what it checked.',
-      ],
-      links: [
-        {
-          label: 'Pull request on the Branch page',
-          href: `${SITE.doc('review')}#pull-request-on-the-branch-page`,
-        },
-        {
-          label: 'Merge and other actions',
-          href: `${SITE.doc('review')}#merge-and-other-actions`,
-        },
-        { label: 'Lead', href: `${SITE.doc('agents')}#lead` },
       ],
     },
     {
