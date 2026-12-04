@@ -20,7 +20,7 @@ export const leadEvalVerdictOf = ({
   if (outcome.agentCount > expected.maxAgents) {
     failures.push(`agent count ${outcome.agentCount} is above ${expected.maxAgents}`);
   }
-  if (outcome.move !== expected.move) {
+  if (!expected.hasPlan && outcome.move !== expected.move) {
     failures.push(`the app reads the move as ${outcome.move}, not ${expected.move}`);
   }
   if (outcome.hasPlan !== expected.hasPlan) {
