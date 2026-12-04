@@ -201,6 +201,7 @@ export type {
   ProviderUsage,
   RequestUsage,
   StoppedProcess,
+  LeadEditFile,
   TurnEvent,
   UserTurnSentVia,
 } from './adapter';

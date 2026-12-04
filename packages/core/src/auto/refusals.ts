@@ -41,6 +41,8 @@ export const AUTO_REFUSAL_CODES = [
   'not_running',
   'check_pending',
   'held',
+  'edit_too_big',
+  'edit_refused',
 ] as const;
 
 export type AutoRefusalCode = (typeof AUTO_REFUSAL_CODES)[number];

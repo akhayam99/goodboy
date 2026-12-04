@@ -38,6 +38,7 @@ markers; the delegation lines show what it did.
 | `close`                     | `target`, `as`, `reason`                                        | Tidies the Lead's own work                                                                               |
 | `finish`                    | `summary`                                                       | Says the work is done                                                                                    |
 | `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the owner's word ([approve](#approve))                                      |
+| `edit`                      | `mount`, `message`, `edits` (`file`, `old`, `new`)              | Fixes a small text itself: the app writes it and commits it ([edit](#edit))                              |
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
 | `mount`                     | `project`, `branch`, `reason`                                   | Attaches a project ([projects.md](projects.md))                                                          |
 
@@ -166,6 +167,49 @@ writes, ends an open revise, adds the line "Approved v3 from your message" to th
 chat and wakes the Lead, so the agents that write start as after a press. The
 prompt says never to ask the owner to press a button they asked the Lead to
 press, and never to revise a plan only to republish it.
+
+### edit
+
+The Lead has no write tool on any provider, so it sends the change as data and
+the app writes it. `parseLeadEditSpec` reads `mount` (optional), a one line
+`message` for the commit and 1 to 20 `edits`, each with a `file`, the exact
+`old` text and the `new` text. The prompt asks for it only for a typo or a
+wording of a few lines the Lead has just read.
+
+`applyLeadEdit` (`store/runtime/auto/edit/`) refuses before it touches the disk:
+
+- past 3 distinct files or 30 changed lines, counted as the longer side of each
+  edit and summed (`leadEditBoundsOf`): `edit_too_big`, and the Lead hands the
+  change to one light Implementer;
+- a dependency file, a protected file, an unsafe path or an edit that changes
+  nothing: `edit_refused`;
+- a mount that is missing or ambiguous (`pickAutoMount`): the usual mount codes.
+
+The `worktree_lead_edit_apply` command then does the rest in one step. It
+refuses when the folder left its branch, a merge or rebase is in progress, a
+file is new, not tracked, a link or not text, or has a change not committed
+yet. In your own folder (its path is the repository root) it also refuses on the
+base branch, or when the base branch is unknown. `old` must match exactly once
+in the file as it is now, after the earlier edits of the same block; no match
+is `stale` and more than one is `ambiguous`. It writes all the files, commits
+only those paths with the subject the Lead gave (the hooks of the repository
+run) and, if the commit fails, puts every file back. Nothing is written on any
+refusal.
+
+The port holds the folder's writer lease for the call (`worktree_writer_*`,
+holder `lead-edit:<run id>`). A folder held by an agent is refused, and the
+Lead is told an agent is changing files there.
+
+An applied edit wakes nobody: no agent starts and the tree rests as after a
+plain answer. The app adds a `lead_edit` turn event to the Lead's chat, drawn as
+a card with the files, the lines, the branch and **Undo edit**. A refusal is a
+`refusal` row like the others and wakes the Lead.
+
+**Undo edit** runs `worktree_lead_edit_undo` under the same lease: the branch
+must still end on the edit, and no remote branch may contain it. It then moves
+the branch back with `git reset --keep`, so a change you made by hand stays. A
+push, or a newer commit, ends the undo. The card turns to Undone through a
+second `lead_edit` event with `state: 'undone'`, only after git succeeded.
 
 ## Never a dead end
 

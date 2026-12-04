@@ -10,6 +10,7 @@ const TAIL_KINDS: ReadonlySet<TurnEvent['kind']> = new Set([
   'unknown_payload',
   'processes_stopped',
   'decision_note',
+  'lead_edit',
 ]);
 
 export const isTurnActivity = ({ event }: Params): boolean => !TAIL_KINDS.has(event.kind);

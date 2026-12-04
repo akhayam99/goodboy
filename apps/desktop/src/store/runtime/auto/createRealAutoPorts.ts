@@ -9,7 +9,13 @@ import {
   type SessionId,
 } from '@goodboy/types';
 import type { DeliveryRun } from '../../../features/chat/turn';
-import type { WorktreeSnapshot } from '../../../features/worktree/worktree';
+import {
+  acquireWorktreeWriter,
+  cancelWorktreeWriter,
+  releaseWorktreeWriter,
+  type WorktreeSnapshot,
+} from '../../../features/worktree/worktree';
+import { worktreeLeadEditApply } from '../../../features/worktree/worktreeLeadEditApply';
 import type { AppStore } from '../../store';
 import type { CancelOutcome } from '../../slices/turn/cancelTurnConfirmed';
 import type { SendTurnInput, SendTurnResult } from '../../slices/turn/types';
@@ -24,6 +30,7 @@ import type {
   StartChildTurnParams,
 } from './ports';
 import { listAutoChecks } from './listAutoChecks';
+import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { mountAutoProject } from './mount/mountAutoProject';
 import { mountAutoTaskFolders } from './mountAutoTaskFolders';
@@ -166,6 +173,48 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         kind: 'decision_note',
         runId: brandId<ProviderRunId>({ value: runId }),
         message,
+        at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
+      });
+    },
+    applyLeadEdit: applyLeadEditPortOf({
+      readMount: async ({ sessionId, mountId }) => {
+        const view = (await deps.loadSessionMounts({ sessionId })).find(
+          (candidate) => candidate.id === mountId,
+        );
+        if (view === undefined) {
+          return null;
+        }
+        return {
+          revision: view.revision,
+          worktreePath: view.worktreePath,
+          branch: view.branch,
+          repoRoot: view.repoRoot,
+          baseBranch:
+            view.worktreePath === null
+              ? null
+              : baseBranchReaderOf({ getState: deps.getState })({
+                  sessionId,
+                  worktreePath: view.worktreePath,
+                }),
+        };
+      },
+      acquireWriter: acquireWorktreeWriter,
+      cancelWriter: cancelWorktreeWriter,
+      releaseWriter: releaseWorktreeWriter,
+      apply: worktreeLeadEditApply,
+    }),
+    noteLeadEdit: ({ sessionId, agentId, runId, mountId, worktreePath, summary, applied }) => {
+      deps.getState().appendTurnEvent(agentId, sessionId, {
+        kind: 'lead_edit',
+        runId: brandId<ProviderRunId>({ value: runId }),
+        state: 'applied',
+        sha: applied.sha,
+        parentSha: applied.parentSha,
+        mountId,
+        worktreePath,
+        branch: applied.branch,
+        summary,
+        files: applied.files,
         at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
       });
     },

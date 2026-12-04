@@ -43,6 +43,8 @@ export const AUTO_REFUSAL_USER_REASON = {
   not_running: "it wrote to an agent that wasn't working",
   check_pending: 'the first check of the workflow is not reported yet',
   held: 'the run is held until you answer',
+  edit_too_big: 'the change is past what the Lead edits itself',
+  edit_refused: "the app didn't apply the edit",
 } as const satisfies Readonly<Record<AutoRefusalCode, string>>;
 
 type UserReasonParams = {
