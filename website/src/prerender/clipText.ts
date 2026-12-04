@@ -1,9 +1,22 @@
-const MAX_LENGTH = 158;
+const DESCRIPTION_MAX = 155;
+const SENTENCE_END = /[.!?](?=\s|$)/g;
+const SENTENCE_FLOOR = 70;
+const ELLIPSIS = '...';
 
-export const clipText = (text: string) => {
-  if (text.length <= MAX_LENGTH) {
+type Params = {
+  readonly text: string;
+};
+
+export const clipText = ({ text }: Params) => {
+  if (text.length <= DESCRIPTION_MAX) {
     return text;
   }
-  const cut = text.slice(0, MAX_LENGTH - 3);
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:]$/, '')}...`;
+  const ends = [...text.matchAll(SENTENCE_END)]
+    .map((match) => (match.index ?? 0) + 1)
+    .filter((end) => end >= SENTENCE_FLOOR && end <= DESCRIPTION_MAX);
+  if (ends.length > 0) {
+    return text.slice(0, Math.max(...ends));
+  }
+  const cut = text.slice(0, DESCRIPTION_MAX - ELLIPSIS.length);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:]$/, '')}${ELLIPSIS}`;
 };

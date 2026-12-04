@@ -4,10 +4,12 @@ import type { Guide } from '../Guide';
 
 export const REVIEW_COMMENTS_GUIDE = {
   path: SITE.guides.review,
+  published: '2026-11-25',
+  updated: '2026-11-25',
   title: 'Fix pull request review comments with AI',
   navLabel: GUIDE_NAV.review,
   description:
-    'Turn pull request review comments into commits with a coding agent. Check the comments, press Fix, read each result and push once. Nothing leaves your machine first.',
+    'Turn pull request review comments into commits with a coding agent: check the comments, press Fix, read each result and push once from your machine.',
   summary: 'Check the comments, press Fix, read each result and push once.',
   definition:
     'Fixing review comments with an agent means you check the comments, an agent turns each one into a commit, a reply or a question, you accept, edit or skip each result, and you push once. In Goodboy this happens on the Branch page, and nothing leaves your machine until you push.',

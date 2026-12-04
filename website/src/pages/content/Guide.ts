@@ -41,6 +41,8 @@ export type GuideCta = {
 
 export type Guide = {
   readonly path: string;
+  readonly published: string;
+  readonly updated: string;
   readonly title: string;
   readonly navLabel: string;
   readonly description: string;

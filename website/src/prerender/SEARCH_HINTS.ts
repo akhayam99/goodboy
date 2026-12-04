@@ -1,7 +1,7 @@
 export const SEARCH_HINTS: Readonly<Record<string, string>> = {
-  providers: 'Claude Code, Codex and Cursor plan limits',
+  providers: 'Claude, Codex and Cursor limits',
   workflows: 'run several coding agents on one task',
-  workspace: 'repos and git worktrees for coding agents',
+  workspace: 'repos and git worktrees',
   agents: 'talk to and steer coding agents',
   context: 'one brief every coding agent reads',
   review: 'turn review comments into commits',
@@ -20,6 +20,6 @@ export const SEARCH_HINTS: Readonly<Record<string, string>> = {
   start: 'begin from an issue, a workflow or a question',
   storage: 'free disk space and clean up branches',
   support: 'report a bug from inside the app',
-  switching: 'move between tasks without losing your place',
+  switching: 'move between tasks, keep your place',
   work: 'every Lead agent and what it needs from you',
 };

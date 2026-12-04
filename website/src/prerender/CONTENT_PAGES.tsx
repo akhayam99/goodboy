@@ -18,7 +18,10 @@ import { clipText } from './clipText';
 import { docDescription } from './docDescription';
 import { docTitle } from './docTitle';
 import { FEATURE_DOCS } from './FEATURE_DOCS';
+import { fitTitle } from './fitTitle';
+import { guideTitle } from './guideTitle';
 import { isPatchRelease } from './isPatchRelease';
+import { LATEST_DATE } from './LATEST_DATE';
 import type { PageMeta } from './PageMeta';
 import { RELEASES } from './RELEASES';
 import { releaseDescription } from './releaseDescription';
@@ -34,7 +37,6 @@ export type ContentPageEntry = {
   readonly element: ReactElement;
 };
 
-const LATEST_DATE = RELEASES[0]?.date ?? '';
 const HOME: Crumb = { name: 'Home', path: '/' };
 const CHANGELOG: Crumb = { name: 'Changelog', path: SITE.changelog };
 const DOCS: Crumb = { name: 'Docs', path: SITE.docs };
@@ -73,15 +75,17 @@ const releasePages = (): readonly ContentPageEntry[] =>
       file: `changelog/${release.version}.html`,
       meta: {
         path,
-        title: releaseTitle({ version: release.version, summary: release.summary }),
-        description: clipText(
-          releaseDescription({
+        title: fitTitle({
+          title: releaseTitle({ version: release.version, summary: release.summary }),
+        }),
+        description: clipText({
+          text: releaseDescription({
             version: release.version,
             date: release.date,
             summary: release.summary,
             notes: stripComments({ source: release.notes }),
           }),
-        ),
+        }),
         ogType: 'article',
         kind: 'release',
         crumbs,
@@ -193,11 +197,13 @@ const guidePages = (): readonly ContentPageEntry[] =>
       file: `${guide.path.slice(1)}.html`,
       meta: {
         path: guide.path,
-        title: `${guide.title} | Goodboy`,
+        title: guideTitle({ title: guide.title }),
         description: guide.description,
         ogType: 'article',
         kind: 'guide',
         crumbs,
+        published: guide.published,
+        lastmod: guide.updated,
         isIndexed: true,
       },
       nav: 'none',

@@ -4,10 +4,12 @@ import type { Guide } from '../Guide';
 
 export const GLOSSARY_GUIDE = {
   path: SITE.guides.glossary,
+  published: '2026-11-25',
+  updated: '2026-11-27',
   title: 'Agentic coding glossary: terms and definitions',
   navLabel: GUIDE_NAV.glossary,
   description:
-    'Plain definitions of the terms of agentic coding: session, worktree, branch, Lead, workflow, decision, limit and more, each linked to its guide and its docs.',
+    'Plain definitions of agentic coding terms: session, worktree, branch, Lead, workflow, decision, limit and more, each linked to its guide and docs.',
   summary: 'Short definitions of session, worktree, Lead, workflow, decision and more.',
   definition:
     'Agentic coding is building software by directing coding agents that read, edit and test code, while you set the goal, decide and review. These are the terms Goodboy uses for it, each with a short definition and a link to the page that explains it.',

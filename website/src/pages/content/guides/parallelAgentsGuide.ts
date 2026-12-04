@@ -4,10 +4,12 @@ import type { Guide } from '../Guide';
 
 export const PARALLEL_AGENTS_GUIDE = {
   path: SITE.guides.parallel,
+  published: '2026-11-25',
+  updated: '2026-11-27',
   title: 'How to run multiple coding agents in parallel',
   navLabel: GUIDE_NAV.parallel,
   description:
-    'Run several coding agents at once without collisions: one session for each goal, one worktree for each branch, and one board that shows which cards wait on you.',
+    'Run several coding agents at once without collisions: one session for each goal, one worktree for each branch, and one board that shows what waits on you.',
   summary: 'One session for each goal, a stage board for all of them and cards that wait on you.',
   definition:
     'To run coding agents in parallel, give each goal its own session with its own branch and folder, and watch every session on one board. Goodboy starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
