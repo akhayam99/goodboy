@@ -27,7 +27,7 @@ export const AGENTS_MD_GUIDE = {
       heading: 'Which agent reads which file',
       paragraphs: [
         'Codex reads AGENTS.md. It starts at the project root and walks down to the folder you work in, reads at most one file per folder, and joins them from the root down, so the file closest to your work comes last. It builds this chain once when it starts, and by default it stops adding files once the combined text reaches 32 KiB.',
-        'Claude Code reads CLAUDE.md at the start of every session. It can also read AGENTS.md, but only when no CLAUDE.md exists in your working folder or above it. When both files exist, it reads CLAUDE.md only.',
+        'Claude Code reads CLAUDE.md at the start of every session. It can also read AGENTS.md, but by default only when your working folder and the folders above it hold no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md. When one of them exists, it reads those files and skips AGENTS.md. In /config, the Project instructions setting changes this: claude-md-and-agents-md loads both files. An @AGENTS.md import in CLAUDE.md does the same without the setting.',
         'Check the version you run, because this behavior is recent. Claude Code reads AGENTS.md directly from version 2.1.277, and some sessions cannot read it at all.',
       ],
     },
@@ -94,7 +94,7 @@ export const AGENTS_MD_GUIDE = {
       {
         question: 'Does Claude Code read AGENTS.md?',
         answer:
-          'Yes, but only when your working folder and the folders above it have no CLAUDE.md. When a CLAUDE.md exists, Claude Code reads that and skips AGENTS.md, so import AGENTS.md from it.',
+          'Yes, by default only when your working folder and the folders above it have no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md. Otherwise it skips AGENTS.md, unless you import it from CLAUDE.md or set Project instructions to claude-md-and-agents-md in /config.',
       },
       {
         question: 'Should I symlink CLAUDE.md to AGENTS.md?',

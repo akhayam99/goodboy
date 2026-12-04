@@ -9,17 +9,18 @@ export const FORGET_GUIDE = {
   title: 'Why AI coding agents forget context (and how to fix it)',
   navLabel: GUIDE_NAV.forget,
   description:
-    'A coding agent forgets because every session starts blank and a long one fills its window. What to write down, when to start fresh, and what Goodboy keeps.',
-  summary: 'Why a session starts blank, what compaction loses and what to write down.',
+    'A new coding agent session lacks the earlier chat, and a long one fills its window. What to write down, when to start fresh, and what Goodboy keeps.',
+  summary:
+    'Why a new session lacks the earlier chat, what compaction loses and what to write down.',
   definition:
-    'A coding agent forgets because it keeps no memory between sessions. Everything it knows sits in its context window, and a new session starts with an empty one. The fix is to write down the goal, the decisions and where the work stands, outside the chat.',
+    'A coding agent forgets because a new session starts without the chat history of the last one. What it knows of the task sits in its context window, and a new window is empty. Project instructions and saved notes load again, but they do not hold the goal or the decisions of one task. The fix is to write them down outside the chat.',
   sections: [
     {
       id: 'why-it-forgets',
       heading: 'Why an agent forgets',
       paragraphs: [
         'The context window holds the conversation, the files the agent read, the output of its commands and the instructions it loaded. It is all the agent sees. Close the session and the window is gone.',
-        'In Claude Code, each new session starts with a fresh context window, without the history of earlier sessions. The brief file you keep in the repository and the notes the tool saves are what carry over.',
+        'In Claude Code, each new session starts with a fresh context window, without the conversation history of earlier sessions. It does load your CLAUDE.md, and the notes it saved itself when auto memory is on. History is what is missing, and those two only cover what you or the tool wrote down.',
         "The same happens when you switch agents. A second agent cannot read the first one's chat unless you give it something to read.",
       ],
     },
@@ -95,7 +96,7 @@ export const FORGET_GUIDE = {
       heading: 'How Goodboy keeps it for you',
       paragraphs: [
         'Goodboy keeps the goal, the decisions and a running summary with the session, so a new agent starts informed instead of from a blank chat. A decision is recorded once with its reason. The summary lists what comes next and what the work learned.',
-        'A step on a model that does not keep the conversation, such as Cursor, Codex or Gemini, starts from a short brief of at most 8,000 estimated tokens, and the original request is always included. The Context tab shows how full the context of each running agent is, and Copy context takes the three parts with you.',
+        'A step on a model that does not keep the conversation, such as Cursor, Codex or Gemini, gets the earlier chat replayed as at most 8,000 estimated tokens. The original request is kept, shortened when it is very long, and the shared context and your new message come separately. The Context tab shows how full the context of each running agent is, and Copy context takes the three parts with you.',
       ],
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
@@ -110,7 +111,7 @@ export const FORGET_GUIDE = {
       {
         question: 'Why does Claude Code forget what we did yesterday?',
         answer:
-          'Each session starts with a fresh context window and no history of earlier sessions. What carries over is CLAUDE.md and the notes the tool saves, so write the goal and decisions down.',
+          'A new session starts with a fresh context window and no history of earlier sessions. It still loads CLAUDE.md and, when auto memory is on, the notes the tool saved. The goal and decisions of the earlier task are in neither unless you write them down.',
       },
       {
         question: 'What is context rot?',

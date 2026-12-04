@@ -30,6 +30,10 @@ type LinksParams = {
   readonly links: readonly GuideLink[] | undefined;
 };
 
+type CommandParams = {
+  readonly command: string | undefined;
+};
+
 type StepsParams = {
   readonly steps: readonly GuideStep[] | undefined;
 };
@@ -94,13 +98,27 @@ const linkLines = ({ origin, links }: LinksParams) =>
     ? []
     : [...links.map((link) => `- [${link.label}](${urlOf({ origin, path: link.href })})`), ''];
 
+const commandLines = ({ command }: CommandParams) => {
+  if (command === undefined) {
+    return [];
+  }
+  if (!command.includes('\n')) {
+    return [`   \`${command}\``];
+  }
+  return [
+    '   ```',
+    ...command.split('\n').map((line) => (line === '' ? '' : `   ${line}`)),
+    '   ```',
+  ];
+};
+
 const stepLines = ({ steps }: StepsParams) =>
   steps === undefined || steps.length === 0
     ? []
     : [
         ...steps.flatMap((step, index) => [
           `${index + 1}. ${step.text}`,
-          ...(step.command === undefined ? [] : [`   \`${step.command}\``]),
+          ...commandLines({ command: step.command }),
         ]),
         '',
       ];
