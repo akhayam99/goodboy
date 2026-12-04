@@ -37,11 +37,7 @@ export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOut
     return NO_AGENTS;
   }
   if (parsed.block.action !== 'delegate') {
-    return {
-      ...NO_AGENTS,
-      action: parsed.block.action,
-      hasPlan: parsed.block.action === 'plan',
-    };
+    return { ...NO_AGENTS, action: parsed.block.action };
   }
   const spec = parseDelegateSpec({ text: parsed.block.spec });
   if (spec.kind === 'refused') {

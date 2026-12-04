@@ -1,3 +1,3 @@
-I asked a docs agent to fix the misspelling in the retry section of the ledger-core README. I'll report back when it is done.
+I asked a docs agent to correct "recieve" to "receive" in the retry section of the ledger-core README. It commits the fix on your current ledger-core branch when it is done.
 
-<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"docs","mount":"m1","title":"Fix README spelling of receive","task":"In the ledger-core README, the retry section spells 'receive' as 'recieve'. Correct that spelling. Change nothing else, and check that no other 'recieve' remains in that README.","reason":"Small documentation fix in one known file.","difficulty":"light"}]}<</auto>>
+<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"docs","mount":"m1","title":"Fix recieve typo in README","task":"In the ledger-core README, retry section, replace the misspelling 'recieve' with 'receive'. Change only that spelling, touch no other file, and commit the change. Report the line you changed.","reason":"A one-word documentation fix in a known README.","difficulty":"light"}]}<</auto>>
