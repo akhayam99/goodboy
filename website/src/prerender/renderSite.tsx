@@ -16,6 +16,7 @@ import { llmsTxt } from './llmsTxt';
 import { PAGE_REGISTRY } from './PAGE_REGISTRY';
 import { pageHead } from './pageHead';
 import { RELEASES } from './RELEASES';
+import { siteHref } from './siteHref';
 import { sitemap } from './sitemap';
 import { STATIC_PAGES } from './STATIC_PAGES';
 
@@ -28,6 +29,15 @@ export type SiteTemplates = {
 export type SiteFile = {
   readonly path: string;
   readonly content: string;
+};
+
+type DocHrefParams = {
+  readonly href: string;
+};
+
+const absoluteDocHref = ({ href }: DocHrefParams) => {
+  const resolved = siteHref({ href, directory: 'docs/features' });
+  return resolved.startsWith('/') ? `${SITE.origin}${resolved}` : resolved;
 };
 
 type Params = {
@@ -96,6 +106,7 @@ export const renderSite = ({ templates }: Params): readonly SiteFile[] => [
       origin: SITE.origin,
       adePath: SITE.ade,
       docPath: SITE.doc,
+      docHref: absoluteDocHref,
       guides: GUIDES,
       ade: ADE_GUIDE,
       docs: FEATURE_DOCS,

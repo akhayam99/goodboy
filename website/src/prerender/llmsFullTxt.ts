@@ -2,10 +2,17 @@ import type { ADE_GUIDE } from '../pages/content/adeGuide';
 import type { Guide, GuideFaq, GuideLink, GuideSection, GuideStep } from '../pages/content/Guide';
 import type { FeatureDoc } from './FEATURE_DOCS';
 
+type DocHrefParams = {
+  readonly href: string;
+};
+
+type DocHref = (params: DocHrefParams) => string;
+
 type Params = {
   readonly origin: string;
   readonly adePath: string;
   readonly docPath: (area: string) => string;
+  readonly docHref: DocHref;
   readonly guides: readonly Guide[];
   readonly ade: typeof ADE_GUIDE;
   readonly docs: readonly FeatureDoc[];
@@ -50,8 +57,22 @@ type AdeParams = {
 type DocParams = {
   readonly origin: string;
   readonly docPath: (area: string) => string;
+  readonly docHref: DocHref;
   readonly doc: FeatureDoc;
 };
+
+type LinkParams = {
+  readonly text: string;
+  readonly pageUrl: string;
+  readonly docHref: DocHref;
+};
+
+const MARKDOWN_LINK = /(!?\[[^\]\n]*\])\(([^()\s]+)\)/g;
+
+const absoluteLinks = ({ text, pageUrl, docHref }: LinkParams) =>
+  text.replace(MARKDOWN_LINK, (_, label: string, href: string) =>
+    href.startsWith('#') ? `${label}(${pageUrl}${href})` : `${label}(${docHref({ href })})`,
+  );
 
 type UrlParams = {
   readonly origin: string;
@@ -147,14 +168,17 @@ const adeLines = ({ origin, adePath, ade }: AdeParams) => [
   ...faqLines({ faq: ade.faq }),
 ];
 
-const docLines = ({ origin, docPath, doc }: DocParams) => [
-  ...head({ origin, title: doc.title, path: docPath(doc.area) }),
-  ...(doc.intro === '' ? [] : [doc.intro, '']),
-  doc.body,
-  '',
-];
+const docLines = ({ origin, docPath, docHref, doc }: DocParams) => {
+  const pageUrl = `${origin}${docPath(doc.area)}`;
+  return [
+    ...head({ origin, title: doc.title, path: docPath(doc.area) }),
+    ...(doc.intro === '' ? [] : [absoluteLinks({ text: doc.intro, pageUrl, docHref }), '']),
+    absoluteLinks({ text: doc.body, pageUrl, docHref }),
+    '',
+  ];
+};
 
-export const llmsFullTxt = ({ origin, adePath, docPath, guides, ade, docs }: Params) =>
+export const llmsFullTxt = ({ origin, adePath, docPath, docHref, guides, ade, docs }: Params) =>
   `${[
     '# Goodboy, full text',
     '',
@@ -162,7 +186,7 @@ export const llmsFullTxt = ({ origin, adePath, docPath, guides, ade, docs }: Par
     '',
     ...adeLines({ origin, adePath, ade }),
     ...guides.flatMap((guide) => guideLines({ origin, guide })),
-    ...docs.flatMap((doc) => docLines({ origin, docPath, doc })),
+    ...docs.flatMap((doc) => docLines({ origin, docPath, docHref, doc })),
   ]
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')

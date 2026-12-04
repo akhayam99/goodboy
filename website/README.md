@@ -86,8 +86,10 @@ generated title that runs long is cut by `fitTitle` at the last clause (comma,
 colon or " and ") that fits, else at a word, with no ellipsis. A guide title
 takes ` | Goodboy` only when the whole title still fits in 60 (`guideTitle`). A
 generated description ends on the last whole sentence that fits in 155
-(`clipText`), and is cut at a word with an ellipsis only when the first
-sentence alone is too long.
+(`clipText`). When the whole sentences that fit are under 70, a docs
+description keeps them and adds the page's first topics that fit ("Covers
+..."). It is cut at a word with an ellipsis only when the first sentence alone
+is too long.
 
 ## Search and sharing
 
@@ -114,6 +116,8 @@ sentence alone is too long.
   (the feed lists every built release page, the sitemap and `llms.txt` only the indexed ones).
   `dist/llms-full.txt`, linked from `llms.txt`, is the full text of the ADE guide, every topic guide and every docs
   page, each under its own `#` heading with its canonical URL (`llmsFullTxt`).
+  Relative links in the docs become absolute site or repository URLs, mapped by
+  the same `siteHref` the docs pages use.
 - `/404` is the branded not-found page, built from the content template and
   marked `noindex`. Vercel serves `404.html` for any path it doesn't know.
 - `pnpm build` ends with `website/scripts/check-seo.mjs`, which reads the final HTML

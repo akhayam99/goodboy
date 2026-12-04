@@ -67,6 +67,17 @@ describe('clipText', () => {
     assert.equal(clipText({ text }), first);
   });
 
+  it('keeps a short first sentence whole and adds the topics that fit', () => {
+    const lead = 'Talk to agents and steer them while they work.';
+    const text = `${lead} ${'Second sentence words '.repeat(8)}end.`;
+    const topics = ['Workspace chat', 'Steer a running agent', 'What an agent was told', 'Stop'];
+    const described = clipText({ text, topics });
+    assert.ok(described.startsWith(`${lead} Covers Workspace chat`));
+    assert.ok(described.endsWith('.'));
+    assert.ok(!described.endsWith('...'));
+    assert.ok(described.length >= 70 && described.length <= 155);
+  });
+
   it('clips at a word with an ellipsis when the first sentence is too long', () => {
     const clipped = clipText({ text: 'word '.repeat(60) });
     assert.ok(clipped.endsWith('...'));
@@ -115,15 +126,22 @@ describe('llmsFullTxt', () => {
     title: 'Setup',
     intro: 'Install it.',
     headings: [],
-    body: '### Steps\n\nRun it.',
+    body: '### Steps\n\nRun it. See [the board](board.md#lanes), [this part](#steps) and ![a shot](../shot.png).',
   };
   const text = llmsFullTxt({
     origin: 'https://goodboy-ai.dev',
     adePath: '/agentic-development-environment',
     docPath: (area) => `/docs/${area}`,
+    docHref: ({ href }) => `https://goodboy-ai.dev/resolved/${href}`,
     guides: [guide],
     ade,
     docs: [doc],
+  });
+
+  it('turns every relative link of a doc into an absolute url', () => {
+    assert.match(text, /\[the board\]\(https:\/\/goodboy-ai\.dev\/resolved\/board\.md#lanes\)/);
+    assert.match(text, /\[this part\]\(https:\/\/goodboy-ai\.dev\/docs\/setup#steps\)/);
+    assert.match(text, /!\[a shot\]\(https:\/\/goodboy-ai\.dev\/resolved\/\.\.\/shot\.png\)/);
   });
 
   it('gives each page its own heading with its canonical url', () => {
@@ -153,6 +171,6 @@ describe('llmsFullTxt', () => {
   });
 
   it('ends with one newline', () => {
-    assert.ok(text.endsWith('Run it.\n'));
+    assert.match(text, /[^\n]\n$/);
   });
 });
