@@ -130,6 +130,54 @@ describe('a light agent that comes back not ok twice', () => {
     expect(outcome).toMatchObject({ kind: 'resolve' });
   });
 
+  it('is still admitted when the retry is a proposal', async () => {
+    const world = await lightNotOk();
+    await leadContinues({ world, requestId: 'request-continue-1' });
+    await autoTurnEnds({ world });
+    await endsNotOk({ world, index: 1 });
+    const tree = await getAutoTree({ db: world.state.world.db, treeId: world.treeId });
+    if (tree === null) {
+      throw new Error('a tree was expected');
+    }
+
+    const outcome = await prepareRetry({
+      ctx: world.state.ctx,
+      tree,
+      child: {
+        role: null,
+        title: null,
+        task: 'try once more',
+        reason: 'the user asked',
+        roleReason: null,
+        provider: null,
+        model: null,
+        effort: null,
+        modelReason: null,
+        taskType: null,
+        difficulty: null,
+        doneWhen: null,
+        expected: null,
+        artifactIds: [],
+        mount: null,
+        revises: null,
+        changeFrom: [],
+        publish: null,
+        facts: [],
+        decisions: [],
+        forQuestion: null,
+        retryOf: (await latestOf(world)).id,
+        replaces: null,
+        shouldConfirm: false,
+      },
+      slot: 0,
+      batchRetries: new Set(),
+      batchRebriefs: [],
+      isConfirmGated: true,
+    });
+
+    expect(outcome).toMatchObject({ kind: 'resolve' });
+  });
+
   it('does not count a start refused by the provider', async () => {
     const world = await makeRuntimeWorld({ capUsd: 10 });
     await userSays({ world, id: 'outbox-user-1', text: 'rename the retry limit' });

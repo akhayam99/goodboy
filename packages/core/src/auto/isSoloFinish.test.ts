@@ -6,6 +6,8 @@ const delegation = (over: Partial<SoloDelegation> = {}): SoloDelegation => ({
   batchId: 'b1',
   retryOf: null,
   state: 'settled',
+  createdAt: 2_000,
+  settledAt: 3_000,
   generation: 1,
   role: 'implementer',
   outcome: 'completed',
@@ -62,7 +64,13 @@ describe('a solo finish', () => {
   });
 
   it('holds for a later lone light writer after an earlier agent settled', () => {
-    const earlier = delegation({ id: 'd0', batchId: 'b0', request: {} });
+    const earlier = delegation({
+      id: 'd0',
+      batchId: 'b0',
+      request: {},
+      createdAt: 1_000,
+      settledAt: 1_500,
+    });
     const later = delegation({ id: 'd1', batchId: 'b1' });
 
     expect(isSoloFinish({ delegations: [earlier, later], generation: 1 })).toBe(true);

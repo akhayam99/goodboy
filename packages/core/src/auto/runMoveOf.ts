@@ -14,6 +14,8 @@ export type MoveDelegation = Readonly<{
   batchId: string;
   retryOf: string | null;
   state: string;
+  createdAt: number;
+  settledAt: number | null;
   role: string;
   outcome: string | null;
   request: Readonly<Record<string, unknown>>;
@@ -25,7 +27,7 @@ type LightWriterParams = {
   readonly isPublishing: boolean;
 };
 
-export const isLightWriter = ({ role, difficulty, isPublishing }: LightWriterParams): boolean =>
+const isLightWriter = ({ role, difficulty, isPublishing }: LightWriterParams): boolean =>
   role !== null &&
   SOLO_ROLES.includes(role) &&
   difficulty === AUTO_LIGHT_DIFFICULTY &&
@@ -60,7 +62,7 @@ const chainOf = ({ latest, rows }: ChainParams): ReadonlyArray<MoveDelegation> =
   return chain;
 };
 
-export type RunMoveParams = {
+type RunMoveParams = {
   readonly delegations: ReadonlyArray<MoveDelegation>;
   readonly generation: number;
 };
@@ -74,7 +76,14 @@ export const runMoveOf = ({ delegations, generation }: RunMoveParams): LeadMove 
   const chain = chainOf({ latest, rows: own });
   const others = own.filter((row) => !chain.includes(row));
   const batches = new Set(chain.map((row) => row.batchId));
-  const isAlone = others.every((row) => row.state === 'settled' && !batches.has(row.batchId));
+  const started = Math.min(...chain.map((row) => row.createdAt));
+  const isAlone = others.every(
+    (row) =>
+      row.state === 'settled' &&
+      row.settledAt !== null &&
+      row.settledAt <= started &&
+      !batches.has(row.batchId),
+  );
   const isLight =
     chain.some((row) => isLightRequest({ delegation: row })) &&
     chain.every((row) => row.request['publish'] === undefined);
@@ -84,19 +93,19 @@ export const runMoveOf = ({ delegations, generation }: RunMoveParams): LeadMove 
   return others.length === 0 ? 'one' : 'several';
 };
 
-export type MoveChild = Readonly<{
+type MoveChild = Readonly<{
   role: string | null;
   difficulty: string | null;
   isPublishing: boolean;
   isRetry: boolean;
 }>;
 
-export type FloorRefusal = Readonly<{
+type FloorRefusal = Readonly<{
   slot: number;
   message: string;
 }>;
 
-export type FloorRefusalsParams = {
+type FloorRefusalsParams = {
   readonly children: ReadonlyArray<MoveChild>;
 };
 
@@ -128,13 +137,13 @@ export const floorRefusalsOf = ({ children }: FloorRefusalsParams): ReadonlyArra
   return refusals;
 };
 
-export type NotOkRow = Readonly<{
+type NotOkRow = Readonly<{
   role: string;
   outcome: string | null;
   request: Readonly<Record<string, unknown>>;
 }>;
 
-export type SecondNotOkParams = {
+type SecondNotOkParams = {
   readonly lineage: ReadonlyArray<NotOkRow>;
 };
 

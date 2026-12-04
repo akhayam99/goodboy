@@ -6,6 +6,8 @@ const row = (over: Partial<MoveDelegation> = {}): MoveDelegation => ({
   batchId: 'b1',
   retryOf: null,
   state: 'settled',
+  createdAt: 2_000,
+  settledAt: 3_000,
   generation: 1,
   role: 'implementer',
   outcome: null,
@@ -41,8 +43,27 @@ describe('the move of a run', () => {
     expect(runMoveOf({ delegations: [sibling, row()], generation: 1 })).toBe('several');
   });
 
+  it('is several when an earlier agent settled after the light writer started', () => {
+    const slow = row({
+      id: 'd0',
+      batchId: 'b0',
+      request: {},
+      createdAt: 1_000,
+      settledAt: 4_000,
+    });
+
+    expect(runMoveOf({ delegations: [slow, row()], generation: 1 })).toBe('several');
+  });
+
   it('is solo for a later lone light writer and for a continued agent', () => {
-    const earlier = row({ id: 'd0', batchId: 'b0', role: 'scout', request: {} });
+    const earlier = row({
+      id: 'd0',
+      batchId: 'b0',
+      role: 'scout',
+      request: {},
+      createdAt: 1_000,
+      settledAt: 1_500,
+    });
     const again = row({ id: 'd2', batchId: 'b2', retryOf: 'd1', request: {} });
 
     expect(runMoveOf({ delegations: [earlier, row()], generation: 1 })).toBe('solo');

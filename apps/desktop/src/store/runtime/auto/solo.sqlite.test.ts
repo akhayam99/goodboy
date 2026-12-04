@@ -228,3 +228,41 @@ describe('a solo run after the first one of a conversation', () => {
     expect(await phaseOf(world)).toBe('done');
   });
 });
+
+describe('a light writer that ends while an earlier agent still runs', () => {
+  it('does not end the tree, and the earlier agent still reaches the Lead', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'map the retry code' });
+    await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            role: 'implementer',
+            task: 'add the export in ledger-core',
+            reason: 'a code change',
+            mount: 'mount-ledger-core',
+          },
+        ],
+      },
+    });
+    await autoTurnEnds({ world });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await userSays({ world, id: 'outbox-user-2', text: 'and rename the retry limit' });
+    await autoDelegates({ world, requestId: 'request-2', spec: SMALL_FIX });
+    await autoTurnEnds({ world });
+    const slow = world.state.ports.childTurns[0];
+    const light = world.state.ports.childTurns[1];
+    if (slow === undefined || light === undefined) {
+      throw new Error('two children were expected');
+    }
+    await childTurnEnds({ world, index: 1, text: done(light.childAgentId, 'Renamed it.') });
+    const turnsBefore = world.state.ports.autoTurns.length;
+
+    await childTurnEnds({ world, index: 0, text: done(slow.childAgentId, 'Added the export.') });
+
+    expect(await phaseOf(world)).not.toBe('done');
+    expect(world.state.ports.autoTurns.length).toBeGreaterThan(turnsBefore);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Added the export.');
+  });
+});
