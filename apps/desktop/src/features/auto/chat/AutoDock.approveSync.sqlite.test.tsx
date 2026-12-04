@@ -225,7 +225,7 @@ describe('approving an Auto plan, on the real store and database', () => {
     });
   });
 
-  it('approves the shown version while a revise waits, and ends that revise', async () => {
+  it('approves the shown version from the plan view while a revise waits, and ends that revise', async () => {
     const world = await boot();
     const db = storySqlite();
     vi.spyOn(tauriAutoBridgeBus, 'emit').mockResolvedValue(undefined);
@@ -263,16 +263,22 @@ describe('approving an Auto plan, on the real store and database', () => {
     );
     await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
     render(
-      <AutoDockFromStore
-        sessionId={world.sessionId}
-        rootAgent={world.rootAgent}
-        onOpenArtifact={vi.fn()}
-      />,
+      <>
+        <AutoDockFromStore
+          sessionId={world.sessionId}
+          rootAgent={world.rootAgent}
+          onOpenArtifact={vi.fn()}
+        />
+        <AutoPlanToolbarFromStore sessionId={world.sessionId} artifactId={PLAN_ID} />
+      </>,
     );
-    const approve = await screen.findByRole('button', APPROVE);
-    expect(approve.hasAttribute('disabled')).toBe(false);
+    const approves = await screen.findAllByRole('button', APPROVE);
+    expect(approves).toHaveLength(1);
+    const approve = approves[0];
+    expect(approve?.closest('[data-auto-dock]')).toBeNull();
+    expect(approve?.hasAttribute('disabled')).toBe(false);
 
-    fireEvent.click(approve);
+    fireEvent.click(approve as HTMLElement);
 
     await waitFor(() => expect(world.told).toEqual(['Approved plan v1.']));
     expect(await getAutoArtifact({ db, artifactId: PLAN_ID })).toMatchObject({
