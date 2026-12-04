@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { SLOT_KEYS, type SlotKey } from '@goodboy/core/context';
+import { LEAD_SLOT_KEYS, SLOT_KEYS, type SlotKey } from '@goodboy/core/context';
 import { ROLE_REGISTRY } from '@goodboy/core/roles';
 import type { AgentRole, ContextSlot } from '@goodboy/types';
 import { joinDeliveryParts } from '@goodboy/core/auto';
@@ -17,7 +17,11 @@ const FULL_SLOTS: ReadonlyArray<ContextSlot> = SLOT_KEYS.map((key) => ({
 
 const preambleFor = ({ role }: { readonly role: AgentRole }) =>
   joinDeliveryParts({
-    parts: contextPreambleParts({ sharedSlots: FULL_SLOTS, slotFilter: ROLE_SLOTS[role] }),
+    parts: contextPreambleParts({
+      sharedSlots: FULL_SLOTS,
+      slotFilter: ROLE_SLOTS[role],
+      isLead: role === 'auto',
+    }),
   });
 
 describe('ROLE_SLOTS', () => {
@@ -35,6 +39,12 @@ describe('ROLE_SLOTS', () => {
 
   it('gives the generalist every slot, explicitly', () => {
     expect(ROLE_SLOTS.custom).toEqual(SLOT_KEYS);
+  });
+
+  it('gives the Lead the four slots its notes are written from, and not the files', () => {
+    expect(ROLE_SLOTS.auto).toEqual(LEAD_SLOT_KEYS);
+    expect(preambleFor({ role: 'auto' })).toContain('## Constraints you stated');
+    expect(preambleFor({ role: 'auto' })).not.toContain('files touched value for Harborline');
   });
 
   it('shows the reviewer the decisions and the scout only the goal and the last output', () => {

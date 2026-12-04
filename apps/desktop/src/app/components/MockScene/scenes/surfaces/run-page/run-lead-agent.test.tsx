@@ -53,14 +53,10 @@ const mount = async (): Promise<HTMLElement> => {
 };
 
 describe('the lead agent page scene', () => {
-  it('keeps the Agents rail on the left and lists what it was given at the top of the transcript', async () => {
+  it('draws no Agents rail and lists what it was given at the top of the transcript', async () => {
     const container = await mount();
 
-    const lead = container.querySelector<HTMLElement>('[data-session-lead]');
-    if (lead === null) {
-      throw new Error('no [data-session-lead]');
-    }
-    within(lead).getByRole('complementary', { name: 'Agents' });
+    expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(container.querySelector('[data-session-aside]')?.childElementCount ?? 0).toBe(0);
     const facts = screen.getByRole('region', { name: 'The task' });
     const given = within(facts).getByRole('list', { name: 'Given to the agent' });

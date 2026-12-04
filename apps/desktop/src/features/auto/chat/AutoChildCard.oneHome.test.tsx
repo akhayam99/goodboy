@@ -82,12 +82,18 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
 };
 
 describe('the one home of Open and Stop on an Auto child card', () => {
-  it('is one button that opens the child, with no Stop or second Open beside it', () => {
+  it('is one Open button for the child, with a Transcript link and no Stop', () => {
     show();
 
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      '',
+      'Transcript',
+    ]);
     expect(screen.queryByRole('button', { name: /^Stop / })).toBeNull();
-    expect(screen.getByRole('button').getAttribute('aria-label')).toContain('Running');
+    expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /^Open / }).getAttribute('aria-label')).toContain(
+      'Running',
+    );
   });
 
   it('opens the child by a click on the card', () => {

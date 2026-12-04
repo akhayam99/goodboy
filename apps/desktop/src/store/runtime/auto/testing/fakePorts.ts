@@ -2,6 +2,9 @@ import type { CheckReport, MountSnapshot, PickableMount, RemoteRead } from '@goo
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type {
   AgentGrant,
+  ApplyLeadEditOutcome,
+  ApplyLeadEditParams,
+  NoteLeadEditParams,
   AutoCheckScript,
   AutoPorts,
   CancelRunOutcome,
@@ -138,6 +141,9 @@ export type FakePorts = AutoPorts &
     ensuredChildren: Array<EnsureChildAgentParams>;
     refreshes: Array<RefreshSessionArtifactsParams>;
     approvalNotes: Array<NoteApprovalParams>;
+    leadEditCalls: Array<ApplyLeadEditParams>;
+    leadEditNotes: Array<NoteLeadEditParams>;
+    setLeadEditOutcome: (outcome: ApplyLeadEditOutcome) => void;
     mountProjectCalls: Array<MountProjectParams>;
     taskFolderCalls: Array<MountTaskFoldersParams>;
     attachMountCalls: Array<AttachMountParams>;
@@ -245,6 +251,15 @@ export const makeFakePorts = ({
   const ensuredChildren: Array<EnsureChildAgentParams> = [];
   const refreshes: Array<RefreshSessionArtifactsParams> = [];
   const approvalNotes: Array<NoteApprovalParams> = [];
+  const leadEditCalls: Array<ApplyLeadEditParams> = [];
+  const leadEditNotes: Array<NoteLeadEditParams> = [];
+  let leadEditOutcome: ApplyLeadEditOutcome = {
+    kind: 'applied',
+    sha: 'a1f3c9e',
+    parentSha: 'b2e4d8f',
+    branch: 'ak/webhook-docs',
+    files: [{ path: 'README.md', added: 1, removed: 1 }],
+  };
   const cancels: Array<CancelRunParams> = [];
   let cancelSink: ((params: CancelRunParams) => Promise<void>) | null = null;
   const childMessages: Array<QueueChildMessageParams> = [];
@@ -263,6 +278,8 @@ export const makeFakePorts = ({
     ensuredChildren,
     refreshes,
     approvalNotes,
+    leadEditCalls,
+    leadEditNotes,
     mountProjectCalls,
     taskFolderCalls,
     attachMountCalls,
@@ -354,6 +371,16 @@ export const makeFakePorts = ({
     },
     noteApproval: (params) => {
       approvalNotes.push(params);
+    },
+    applyLeadEdit: async (params) => {
+      leadEditCalls.push(params);
+      return leadEditOutcome;
+    },
+    noteLeadEdit: (params) => {
+      leadEditNotes.push(params);
+    },
+    setLeadEditOutcome: (next) => {
+      leadEditOutcome = next;
     },
     loadMounts: async () => mounts,
     mountTaskFolders: async (params) => {

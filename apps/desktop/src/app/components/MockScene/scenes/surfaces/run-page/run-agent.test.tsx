@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -18,7 +18,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import { captureLocation } from '../../../../../../store/slices/navigation/captureLocation';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { AUTO_ROOT_ID, IMPLEMENTER_ID } from '../../u24/autoSceneSeed';
+import { AUTO_ROOT_ID } from '../../u24/autoSceneSeed';
 import { RUN_AGENT_SCENES } from './run-agent';
 import { RUN_TRACE_SCENES } from './run-trace';
 
@@ -28,10 +28,6 @@ const SCENES = { ...RUN_AGENT_SCENES, ...RUN_TRACE_SCENES };
 
 type MountParams = {
   readonly name: keyof typeof SCENES;
-};
-
-type AgentParams = {
-  readonly agentId: string;
 };
 
 let useAppStore: StoryStore;
@@ -71,20 +67,6 @@ const mount = async ({ name }: MountParams): Promise<HTMLElement> => {
 const crumbTexts = (): ReadonlyArray<string> =>
   [...document.querySelectorAll('[data-session-crumbs] li')].map((li) => li.textContent ?? '');
 
-const railWordOf = ({ agentId }: AgentParams): string =>
-  document
-    .querySelector(`[data-lead-tree-agent="${agentId}"]`)
-    ?.getAttribute('aria-label')
-    ?.split(', ')
-    .at(-1) ?? '';
-
-const railRunTitle = (): string => {
-  const label =
-    document.querySelector('[role="treeitem"][aria-label^="Run, "]')?.getAttribute('aria-label') ??
-    '';
-  return label.slice('Run, '.length, label.lastIndexOf(', '));
-};
-
 const headWord = (): string =>
   document.querySelector('[data-session-head-meta] [role="status"] span')?.textContent ?? '';
 
@@ -94,57 +76,47 @@ const shownStops = (): ReadonlyArray<Element> =>
     .filter((button) => button.textContent?.trim() === 'Stop');
 
 describe('the agent pages of a run', () => {
-  it('folds the middle crumbs of a sub agent and keeps Board and the last two', async () => {
+  it('draws every crumb of a sub agent and opens the run from its crumb', async () => {
     await mount({ name: 'run-page-subagent' });
 
     const crumbs = crumbTexts();
-    expect(crumbs).toHaveLength(4);
-    expect(crumbs[0]).toBe('Board');
-    expect(crumbs[1]).toBe('');
-    expect(crumbs[2]).toMatch(/^Implementer · Post one credit per retry/);
-    expect(crumbs[3]).toMatch(/^Scout/);
+    expect(crumbs).toHaveLength(5);
+    expect(crumbs[0]).toBe('Overview');
+    expect(crumbs[1]).toBe('Runs');
+    expect(crumbs[2]).not.toBe('');
+    expect(crumbs[3]).toMatch(/^Implementer · Post one credit per retry/);
+    expect(crumbs[4]).toMatch(/^Scout/);
+    expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
 
-    const fold = screen.getByRole('button', { name: 'Show hidden crumbs' });
-    fireEvent.click(fold);
-    const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
-    const rows = within(menu).getAllByRole('menuitem');
-    expect(rows.map((row) => row.textContent)).toEqual(['Overview', 'Runs', railRunTitle()]);
-
-    fireEvent.click(rows[2] ?? fold);
+    const run = document.querySelector('[data-session-crumbs] [data-crumb="2"]');
+    expect(run).not.toBeNull();
+    fireEvent.click(run ?? document.body);
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.agentId : null).toBe(AUTO_ROOT_ID);
   });
 
-  it('names the run with one label in the crumbs, the run page and the Agents rail', async () => {
+  it('names the run with one label in the crumbs and the run page', async () => {
     await mount({ name: 'run-page-agent' });
-    const runCrumb = crumbTexts()[3];
-    const railTitle = railRunTitle();
+    const runCrumb = crumbTexts()[2];
     cleanup();
 
     await mount({ name: 'run-page-trace' });
 
-    expect(railTitle).toMatch(/^Why does the ledger retry post a second credit/);
-    expect(runCrumb).toBe(railTitle);
-    expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(railTitle);
+    expect(runCrumb).toMatch(/^Why does the ledger retry post a second credit/);
+    expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(runCrumb);
   });
 
-  it('says the state of an agent with the word the Agents rail uses', async () => {
+  it('says the state of an agent in the head, and Needs you on a chat line', async () => {
     await mount({ name: 'run-page-agent' });
 
-    expect(headWord()).toBe(railWordOf({ agentId: IMPLEMENTER_ID }));
+    expect(headWord()).toBe('Running');
     const lines = [...document.querySelectorAll('li[data-delegation]')];
     expect(lines.length).toBeGreaterThan(1);
-    for (const line of lines) {
-      const word = railWordOf({ agentId: line.getAttribute('data-delegation') ?? '' });
-      expect(word).not.toBe('');
-      expect(line.textContent).toContain(word);
-    }
     expect(lines.map((line) => line.textContent).join(' ')).toContain('Needs you');
     cleanup();
 
     await mount({ name: 'run-page-subagent' });
     expect(headWord()).toBe('Done');
-    expect(railWordOf({ agentId: 'mock-auto-scout-apply' })).toBe('Done');
   });
 
   it('lists a child as a tinted glyph, its task and its state, with the role only in the label', async () => {

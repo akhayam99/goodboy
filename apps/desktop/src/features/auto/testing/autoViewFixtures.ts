@@ -198,6 +198,7 @@ type ViewParams = {
   readonly capUsd?: number;
   readonly pendingRefusal?: AutoPendingRefusal | null;
   readonly pendingMessages?: ReadonlyArray<AutoPendingMessage>;
+  readonly askTimes?: ReadonlyArray<number>;
   readonly deliveredResults?: ReadonlyArray<AutoDeliveredResult>;
   readonly rootAsk?: string | null;
   readonly runSlots?: AutoRunSlots;
@@ -212,6 +213,7 @@ export const aView = ({
   capUsd = 10,
   pendingRefusal = null,
   pendingMessages = [],
+  askTimes = [],
   deliveredResults = [],
   rootAsk = null,
   runSlots = { running: 0, freedAt: 0 },
@@ -220,6 +222,7 @@ export const aView = ({
   hiddenChildIds: [],
   pendingRefusal,
   pendingMessages,
+  askTimes,
   droppedMessageIds: [],
   deliveredResults,
   rootAsk,

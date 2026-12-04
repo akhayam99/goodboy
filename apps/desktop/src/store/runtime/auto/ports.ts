@@ -2,6 +2,7 @@ import type {
   AutoDelegationRole,
   BranchFacts,
   CheckReport,
+  LeadEditPart,
   MountNote,
   MountSnapshot,
   PickableMount,
@@ -17,6 +18,7 @@ import type {
   AutoAttemptId,
   AutoDelegationId,
   AutoTreeId,
+  LeadEditFile,
   MessageAttachment,
   ProviderId,
   SessionId,
@@ -366,10 +368,45 @@ export type NoteApprovalParams = Readonly<{
   message: string;
 }>;
 
+export type ApplyLeadEditParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+  mountRevision: number;
+  worktreePath: string;
+  branch: string;
+  message: string;
+  edits: ReadonlyArray<LeadEditPart>;
+  holder: string;
+}>;
+
+export type ApplyLeadEditOutcome =
+  | Readonly<{
+      kind: 'applied';
+      sha: string;
+      parentSha: string;
+      branch: string;
+      files: ReadonlyArray<LeadEditFile>;
+    }>
+  | Readonly<{ kind: 'locked' }>
+  | Readonly<{ kind: 'refused'; message: string }>
+  | Readonly<{ kind: 'failed'; message: string }>;
+
+export type NoteLeadEditParams = Readonly<{
+  sessionId: SessionId;
+  agentId: AgentId;
+  runId: string;
+  mountId: string;
+  worktreePath: string;
+  summary: string;
+  applied: Extract<ApplyLeadEditOutcome, { kind: 'applied' }>;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
+  applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
+  noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;

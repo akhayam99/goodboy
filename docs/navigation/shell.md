@@ -412,8 +412,8 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
 
 - Auto is always on: Settings has no Auto switch.
 - An Auto conversation is a row of the session's one **Runs** tab.
-- The tree of an Auto agent, and of each child of a tree, is the Agents column of
-  the run page (The Lead page in auto.md), never a second rail beside the chat.
+- The tree of an Auto agent, and of each child of a tree, is a line in the chat of
+  the run page (The Lead page in auto.md), never a rail beside the chat.
 - An Auto agent's chat gets its delegation lines and its tail through the
   `insertions` prop of `ChatView` (`useAutoChat`).
 - The plan drawer swaps its toolbar for `AutoPlanToolbar` on a plan of an Auto

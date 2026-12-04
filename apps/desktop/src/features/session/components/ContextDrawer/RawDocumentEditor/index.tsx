@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BlockEditor } from '../BlockEditor';
+import { BlockEditor } from '../../../../../shared/components/BlockEditor';
 
 type Props = {
   readonly value: string;

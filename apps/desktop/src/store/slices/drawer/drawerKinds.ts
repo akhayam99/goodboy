@@ -58,4 +58,5 @@ export const DRAWER_KINDS = {
   'file-diff': WIDE_READER,
   'identifier-peek': WIDE_READER,
   'lead-details': READER,
+  'lead-notes': READER,
 } as const satisfies Record<DrawerKind, DrawerKindRow>;

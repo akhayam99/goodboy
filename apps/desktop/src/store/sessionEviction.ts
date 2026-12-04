@@ -85,6 +85,7 @@ export const SESSION_EVICTION = [
   { key: 'summarizerStatus', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerRounds', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerPending', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'dismissedNewGoals', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionContextSeenAt', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionContextItems', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionDecisions', keyedBy: 'session', evictOn: 'archive' },

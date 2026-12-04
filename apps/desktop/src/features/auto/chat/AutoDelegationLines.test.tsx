@@ -354,7 +354,7 @@ describe('the live child card', () => {
     const row = screen.getByRole('listitem');
     within(row).getByText('A three part plan.');
     within(row).getByText('Done');
-    expect(within(row).getAllByRole('button')).toHaveLength(1);
+    expect(within(row).getAllByRole('button', { name: /^Open / })).toHaveLength(1);
     expect(within(row).queryByText('Open')).toBeNull();
     fireEvent.click(within(row).getByRole('button', { name: /^Open / }));
     expect(onOpenChild).toHaveBeenCalledWith(SETTLED_PLAN.childAgentId);

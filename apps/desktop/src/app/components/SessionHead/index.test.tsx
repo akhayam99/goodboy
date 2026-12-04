@@ -17,8 +17,9 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { selectIsAskOpen } from '../../../store/slices/ask/selectIsAskOpen';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId } from '@goodboy/types';
+import type { AgentId } from '@goodboy/types';
 import type { LensKind } from '../../../store';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
@@ -40,6 +41,7 @@ import { sessionPlace } from '../../../store/slices/navigation/place';
 import type { Place } from '../../../store/slices/navigation/types';
 import {
   CHAT_ARTIFACTS,
+  FLOW_AGENTS,
   FLOW_SESSION,
   FLOW_SESSION_ID,
   NOW,
@@ -48,6 +50,7 @@ import {
 import { seedShellChrome } from '../MockScene/scenes/shellChrome';
 import { seedWorkflowRun } from '../MockScene/scenes/flow-audit/seeds';
 import { SessionHead } from '.';
+import { SessionCrumbs } from './SessionCrumbs';
 
 const TABS: ReadonlyArray<readonly [string, LensKind | null]> = [
   ['Overview', null],
@@ -244,14 +247,13 @@ describe('the session head', () => {
 
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
     const labels = crumbLabels();
-    expect(labels[0]).toBe('Board');
-    expect(labels[1]).toBe('Overview');
-    expect(labels[2]).toBe('Artifacts');
-    expect(labels).toHaveLength(4);
-    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[3]);
+    expect(labels[0]).toBe('Overview');
+    expect(labels[1]).toBe('Artifacts');
+    expect(labels).toHaveLength(3);
+    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[2]);
   });
 
-  it('draws no back button in the title row, and the first crumb carries the arrow and goes back to Board', async () => {
+  it('draws no back button in the title row, and the first crumb carries the arrow and goes back to the Overview', async () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'plans' }) });
     const tab = renderWorkspace();
     expect(document.querySelector('[data-session-back]')).toBeNull();
@@ -266,22 +268,23 @@ describe('the session head', () => {
     const backs = document.querySelectorAll<HTMLButtonElement>('[data-session-back]');
     expect(backs).toHaveLength(1);
     const back = backs[0] ?? null;
-    expect(back?.getAttribute('aria-label')).toBe('Back to Board');
+    expect(back?.getAttribute('aria-label')).toBe('Back to Overview');
     expect(back?.closest('[data-session-crumbs]')).not.toBeNull();
     expect(back?.getAttribute('data-crumb')).toBe('0');
 
     act(() => back?.click());
 
-    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual({ at: 'board' });
+    const { place } = captureLocation({ state: useAppStore.getState() });
+    expect(place).toEqual(sessionPlace({ sessionId: FLOW_SESSION_ID }));
   });
 
   it.each([
-    ['Artifacts', 2, 'plans'],
-    ['the session overview', 1, null],
+    ['Artifacts', 1, 'plans'],
+    ['the session overview', 0, null],
   ] as const)('opens the place of %s when its crumb is pressed', async (_name, index, lens) => {
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(crumbLabels()).toHaveLength(4));
+    await waitFor(() => expect(crumbLabels()).toHaveLength(3));
 
     const crumb = document.querySelector(`[data-crumb="${index}"]`);
     expect(crumb).not.toBeNull();
@@ -329,5 +332,40 @@ describe('the session head', () => {
     act(() => escapeLadder({}));
 
     expect(captureLocation({ state: useAppStore.getState() }).place.at).toBe('session');
+  });
+
+  it('folds the middle crumbs of a four deep agent chain and opens a folded place', async () => {
+    const template = FLOW_AGENTS[0];
+    if (template === undefined) {
+      throw new Error('no agent fixture');
+    }
+    const ids = [1, 2, 3, 4].map((depth) =>
+      brandId<AgentId>({ value: `mock-chain-agent-${depth}` }),
+    );
+    const chain = ids.map((id, index) => ({
+      ...template,
+      id,
+      name: `Chain agent ${index + 1}`,
+      workflowRunId: undefined,
+      stepId: undefined,
+      parentAgentId: ids[index - 1],
+    }));
+    useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: chain } });
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: ids[3] ?? null }) });
+    render(<SessionCrumbs session={FLOW_SESSION} />);
+
+    const labels = crumbLabels();
+    expect(labels[0]).toBe('Overview');
+    expect(labels).toEqual(['Overview', '', 'Chain agent 3', 'Chain agent 4']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show hidden crumbs' }));
+    const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
+    const rows = within(menu).getAllByRole('menuitem');
+    expect(rows.map((row) => row.textContent)).toEqual(['Runs', 'Chain agent 1', 'Chain agent 2']);
+
+    fireEvent.click(rows[2] ?? menu);
+
+    const { place } = captureLocation({ state: useAppStore.getState() });
+    expect(place.at === 'session' ? place.view.agentId : null).toBe(ids[1]);
   });
 });

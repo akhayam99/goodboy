@@ -1,5 +1,9 @@
 import { excerptStepOutput } from '../summarizer/step-output';
 import type { ChildClosing } from './closing';
+import { EMPTY_ENVELOPE, type ChildEnvelope } from './envelope';
+import { AUTO_ENVELOPE_NOTES_MAX } from './limits';
+import { oneLine } from './oneLine';
+import { stripOutcomeLine } from './outcome';
 import { AUTO_DEFAULT_EXPECTED } from './kickoff';
 import { NO_CLOSING_REASON, type ProcessExit } from './result';
 import { AUTO_ROLE_ARTIFACT, type AutoDelegationRole } from './roles';
@@ -94,6 +98,7 @@ export const missedClosingOf = ({ summary }: MissedClosingParams): ChildClosing 
   returned: null,
   isLegacyBlock: false,
   summary,
+  envelope: EMPTY_ENVELOPE,
 });
 
 type AfterNudgeParams = {
@@ -101,8 +106,30 @@ type AfterNudgeParams = {
   readonly earlier: string;
 };
 
+const EARLIER_NOTE_CHARS = 120;
+
+type EnvelopeAfterNudgeParams = {
+  readonly closing: ChildClosing;
+  readonly earlier: string;
+};
+
+const envelopeAfterNudge = ({ closing, earlier }: EnvelopeAfterNudgeParams): ChildEnvelope => {
+  if (closing.envelope.said === '') {
+    return EMPTY_ENVELOPE;
+  }
+  const before = oneLine({ text: stripOutcomeLine({ text: earlier }), max: EARLIER_NOTE_CHARS });
+  return {
+    ...closing.envelope,
+    notes:
+      before === ''
+        ? closing.envelope.notes
+        : [`earlier: ${before}`, ...closing.envelope.notes].slice(0, AUTO_ENVELOPE_NOTES_MAX),
+  };
+};
+
 export const closingAfterNudge = ({ closing, earlier }: AfterNudgeParams): ChildClosing => ({
   ...closing,
+  envelope: envelopeAfterNudge({ closing, earlier }),
   summary: excerptStepOutput({
     output: [earlier, closing.summary].filter((part) => part !== '').join('\n\n'),
   }),

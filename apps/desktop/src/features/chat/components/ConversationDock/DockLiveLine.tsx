@@ -1,4 +1,4 @@
-import { cn, tintClasses } from '@goodboy/ui';
+import { Button, cn, tintClasses } from '@goodboy/ui';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
 import { NAMES } from '../../../../shared/utils/names';
 import type { ConversationLive, ConversationStop } from '../../../../shared/types/conversationStop';
@@ -44,6 +44,11 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
           {NAMES.escAgainToStop}
         </span>
       ) : null}
+      {stop.show === undefined ? null : (
+        <Button variant="quiet" size="xs" onClick={stop.show.run}>
+          {stop.show.label}
+        </Button>
+      )}
       {stop.isButtonInHead === true ? null : <DockStopButton stop={stop} />}
     </div>
   );

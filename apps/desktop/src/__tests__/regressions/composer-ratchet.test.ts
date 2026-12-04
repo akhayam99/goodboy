@@ -65,8 +65,7 @@ const NOT_AGENT: Readonly<Record<string, string>> = {
   'features/session/components/ContextDrawer/GoalTab.tsx': 'saved session context, edited in place',
   'features/session/components/SessionOverviewPane/GoalFromWorkCard.tsx':
     'a proposed title and saved session goal, edited before applying',
-  'features/session/components/ContextDrawer/BlockEditor.tsx':
-    'saved session context, edited in place',
+  'shared/components/BlockEditor.tsx': 'saved session context, edited in place',
   'features/workflows/components/WorkflowStudio/WorkflowEditor/BuilderTitleField.tsx': 'a title',
   'shared/components/DescriptionSection/index.tsx': 'a description edited in place',
   'shared/components/ProfileForm/index.tsx': 'a profile form',

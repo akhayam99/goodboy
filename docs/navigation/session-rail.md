@@ -141,19 +141,19 @@ On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
 Context), the head keeps its title
 row and draws crumbs in place of the tabs (`SessionCrumbs`).
 
-- **The first crumb is the way back.** It reads Board, carries an `ArrowLeft`
-  before its word and is named `Back to Board` (`data-session-back`). It calls
-  `upTo` the Board. The title row has no back button, and there is no `Back to`
-  line. A tab draws no crumbs.
-- `sessionCrumbsOf` puts Board first, then the `crumbsOf` chain: it walks
-  `parentPlace` from the open place up to the session and prepends `Overview`
-  (`NAMES.overview`), never the session title. One crumb per object: a branch
-  with a file or a thread open is one crumb. A trail of six or more folds its
-  middle (`crumbFoldOf`).
+- **The first crumb is the way back.** It reads Overview, carries an `ArrowLeft`
+  before its word and is named `Back to Overview` (`data-session-back`). It calls
+  `upTo` the Overview. There is no Board crumb: the Close button in the title row
+  leaves the session, and `⌘⇧H` and the menu still open the Board. The title row has
+  no back button, and there is no `Back to` line. A tab draws no crumbs.
+- `sessionCrumbsOf` returns the `crumbsOf` chain: it walks `parentPlace` from the
+  open place up to the session and prepends `Overview` (`NAMES.overview`), never
+  the session title. One crumb per object: a branch with a file or a thread open
+  is one crumb.
 - Each crumb but the last is a quiet `xs` button that calls `upTo`: a real
   navigation, so a reload or a deep link still goes there, and a Back when the
   entry below is that place. The last crumb is the page (`aria-current="page"`).
-- Five crumbs or more fold (`crumbFoldOf`): the first and the last two stay, the
+- Six crumbs or more fold (`crumbFoldOf`): the first and the last two stay, the
   rest become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is
   capped at 192px.
 - Session crumbs carry no status dot and no segment menu: each is one link.
@@ -175,7 +175,7 @@ read too.
 - A run is named by its title, else its workflow's name, else `Run`. An Auto run
   and every agent under it use `autoRunTitleOf` (`features/session`: the first line
   of the ask, else of the run's first message, else `Lead`, never `Auto`), also
-  read by the run page crumb and the Agents rail root.
+  read by the run page crumb.
 - An agent Auto started that keeps its role name reads `{Role} · {short task}`
   (`agentTaskLabelOf`: the role noun and the first sentence through
   `taskTitleOf`, never the raw prompt), middle cut, the brief one click away.
@@ -231,7 +231,7 @@ address yet.
   (`focusedRunAgentId`, cleared by the key), count as below it. ⌘⌥L is free.
 - Runs stays selected while any run, agent or Auto conversation is in the centre
   (`pageLensOf`). An Auto row opens that conversation and no tool. A preset run
-  (`executionMode` not `dynamic`) shows its spawned agents in the Agents column of
+  (`executionMode` not `dynamic`) shows its spawned agents on
   the run page; an orchestrated run shows its document
   ([workflows.md](../workflows.md#the-orchestrated-document)).
 
@@ -376,7 +376,7 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 - `SessionHead/index.test.tsx` pins one head at the same top on every tab.
 - `every-place-has-a-way-up.test.tsx` walks one place per lens and target kind and
   fails when the crumbs differ from `crumbsOf`, a tab draws crumbs or a back
-  button, a detail lacks the Board crumb with the back arrow, a studio trail is
+  button, a detail lacks the Overview crumb with the back arrow, a studio trail is
   drawn, or a back arrow or chevron sits outside `DrawerFrame`, `SessionCrumbs`
   and the history arrows (with a named allowlist).
 - `no-back-glyph-in-trail.test.tsx` keeps the glyph out of the title row and the

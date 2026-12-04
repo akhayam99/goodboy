@@ -1,6 +1,7 @@
 import {
   AUTO_REFUSAL_TEXT,
   AUTO_TREE_LIMITS,
+  isSecondNotOk,
   parseAutoDelegationRole,
   publishOfRequest,
   type DelegateChildSpec,
@@ -17,8 +18,9 @@ import {
 import { brandId, type ArtifactId, type AutoDelegationId } from '@goodboy/types';
 import type { AutoContinue, AutoContinueSource } from '../../../features/auto/delegationContinueOf';
 import { isStartFailure } from './childRouting/isStartFailure';
-import type { ChildRefusal } from './resolveDelegateChild';
+import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
 import { rebriefCountOf, type RebriefLink } from './returns/rebriefCountOf';
+import { lineageOf } from './returns/lineageOf';
 import { returnCountOf } from './returns/returnCountOf';
 import { targetRefusalOf } from './returns/targetRefusalOf';
 import { textFieldOf } from '../../../shared/utils/textFieldOf';
@@ -189,6 +191,23 @@ export const prepareRetry = async ({
   ) {
     return refuse({ slot, code: 'return_limit', message: AUTO_REFUSAL_TEXT.return_limit });
   }
+  if (
+    !isConfirmGated &&
+    !isPerson &&
+    isSecondNotOk({
+      lineage: lineageOf({
+        delegation: original,
+        delegations: siblings,
+        shouldFollowReplaces: false,
+      }).map((row) => ({
+        role: row.role,
+        request: row.request,
+        outcome: isTurnFailureReason({ reason: row.reason }) ? null : row.outcome,
+      })),
+    })
+  ) {
+    return refuse({ slot, code: 'second_not_ok', message: AUTO_REFUSAL_TEXT.second_not_ok });
+  }
   const continueWith: AutoContinue | null = child.task === '' ? null : { from, text: child.task };
   if (
     !isConfirmGated &&
@@ -253,7 +272,7 @@ export const prepareRetry = async ({
     retryOf: original.id,
     replaces: null,
     shouldConfirm: child.shouldConfirm || original.request['confirm'] === true,
-    isSolo: false,
+    step: textFieldOf({ source: original.request, key: 'step' }),
   };
   return { kind: 'resolve', child: synthetic, original, continueWith };
 };

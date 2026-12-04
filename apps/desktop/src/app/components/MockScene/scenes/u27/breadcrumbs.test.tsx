@@ -77,7 +77,7 @@ describe('breadcrumbs scenes', () => {
       const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
 
       within(crumbs).getByRole('button', { name: parent });
-      const back = within(crumbs).getByRole('button', { name: 'Back to Board' });
+      const back = within(crumbs).getByRole('button', { name: 'Back to Overview' });
       expect(back.closest('[data-session-head]')).not.toBeNull();
       expect(back.hasAttribute('data-session-back')).toBe(true);
       expect(document.querySelector('[data-slot="trail"]')).toBeNull();
@@ -85,8 +85,8 @@ describe('breadcrumbs scenes', () => {
   );
 
   it.each([
-    ['agent', 4],
-    ['branch-file', 3],
+    ['agent', 3],
+    ['branch-file', 2],
   ] as const)(
     'draws the session, the list and the item as the crumbs of the %s page',
     async (slug, count) => {

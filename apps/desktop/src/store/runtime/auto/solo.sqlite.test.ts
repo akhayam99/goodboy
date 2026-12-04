@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getAutoTree, listAutoDelegations, listAutoOutbox } from '@goodboy/db';
+import {
+  getAutoTree,
+  listAutoDelegations,
+  listAutoOutbox,
+  setAutoTreePermissionsIfUnchanged,
+} from '@goodboy/db';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -16,7 +21,7 @@ const SMALL_FIX = {
       task: 'rename the retry limit constant in ledger-core',
       reason: 'a change of one file',
       mount: 'mount-ledger-core',
-      solo: true,
+      difficulty: 'light',
     },
   ],
 };
@@ -101,7 +106,7 @@ describe('a small change handed to one solo implementer', () => {
     expect(world.state.ports.autoTurns[1]?.text).toContain(': failed, no_closing_envelope');
   });
 
-  it('delivers the result as usual when the solo flag sits on a role that is not an implementer', async () => {
+  it('delivers the result as usual when the light flag sits on a role that is not a writer', async () => {
     const world = await startedSolo({
       spec: {
         children: [
@@ -110,7 +115,7 @@ describe('a small change handed to one solo implementer', () => {
             task: 'find the retry limit in ledger-core',
             reason: 'reading code',
             mount: 'mount-ledger-core',
-            solo: true,
+            difficulty: 'light',
           },
         ],
       },
@@ -126,9 +131,9 @@ describe('a small change handed to one solo implementer', () => {
     expect(world.state.ports.autoTurns[1]?.text).toContain('Found it.');
   });
 
-  it('delivers the result as usual when the implementer has no solo flag', async () => {
+  it('delivers the result as usual when the implementer is not light', async () => {
     const world = await startedSolo({
-      spec: { children: [{ ...SMALL_FIX.children[0], solo: undefined }] },
+      spec: { children: [{ ...SMALL_FIX.children[0], difficulty: undefined }] },
     });
     const turn = world.state.ports.childTurns[0];
     if (turn === undefined) {
@@ -139,5 +144,181 @@ describe('a small change handed to one solo implementer', () => {
 
     expect(world.state.ports.autoTurns).toHaveLength(2);
     expect(await phaseOf(world)).toBe('deciding');
+  });
+
+  it('refuses a planner beside a light writer and starts nothing', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'rename the retry limit' });
+
+    const outcome = await autoDelegates({
+      world,
+      spec: {
+        children: [
+          SMALL_FIX.children[0],
+          { role: 'planner', task: 'plan the rename in ledger-core', reason: 'a plan first' },
+        ],
+      },
+    });
+
+    expect(outcome).toMatchObject({ isOk: false, code: 'crew_too_big' });
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toHaveLength(0);
+  });
+});
+
+describe('a solo run after the first one of a conversation', () => {
+  it('ends the tree for a second lone light writer, with no extra Lead turn', async () => {
+    const world = await startedSolo();
+    const first = world.state.ports.childTurns[0];
+    if (first === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({ world, index: 0, text: done(first.childAgentId) });
+    await userSays({ world, id: 'outbox-user-2', text: 'now the same in notify-relay' });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+
+    world.state.world.clock.advance({ ms: 1_000 });
+    await autoDelegates({
+      world,
+      requestId: 'request-2',
+      spec: {
+        children: [{ ...SMALL_FIX.children[0], task: 'rename the retry limit in notify-relay' }],
+      },
+    });
+    await autoTurnEnds({ world });
+    const second = world.state.ports.childTurns[1];
+    if (second === undefined) {
+      throw new Error('a second child was expected');
+    }
+    await childTurnEnds({ world, index: 1, text: done(second.childAgentId, 'Renamed it too.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await phaseOf(world)).toBe('done');
+    expect(world.errors).toEqual([]);
+  });
+
+  it('ends the tree when a light agent comes back not ok, is continued once and then is ok', async () => {
+    const world = await startedSolo();
+    const first = world.state.ports.childTurns[0];
+    if (first === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: 'I could not finish this.',
+      overrides: { exit: 'error' },
+    });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    const original = (
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId })
+    )[0];
+
+    world.state.world.clock.advance({ ms: 1_000 });
+    const outcome = await autoDelegates({
+      world,
+      requestId: 'request-continue',
+      spec: { children: [{ retryOf: original?.id, reason: 'the build is fixed now' }] },
+    });
+    await autoTurnEnds({ world });
+    const again = world.state.ports.childTurns[1];
+    if (again === undefined) {
+      throw new Error('the continued child was expected');
+    }
+    await childTurnEnds({ world, index: 1, text: done(again.childAgentId, 'Renamed it.') });
+
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await phaseOf(world)).toBe('done');
+  });
+});
+
+describe('a light writer that ends while an earlier agent still runs', () => {
+  it('does not end the tree, and the earlier agent still reaches the Lead', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'map the retry code' });
+    await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            role: 'implementer',
+            task: 'add the export in ledger-core',
+            reason: 'a code change',
+            mount: 'mount-ledger-core',
+          },
+        ],
+      },
+    });
+    await autoTurnEnds({ world });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await userSays({ world, id: 'outbox-user-2', text: 'and rename the retry limit' });
+    await autoDelegates({ world, requestId: 'request-2', spec: SMALL_FIX });
+    await autoTurnEnds({ world });
+    const slow = world.state.ports.childTurns[0];
+    const light = world.state.ports.childTurns[1];
+    if (slow === undefined || light === undefined) {
+      throw new Error('two children were expected');
+    }
+    await childTurnEnds({ world, index: 1, text: done(light.childAgentId, 'Renamed it.') });
+    const turnsBefore = world.state.ports.autoTurns.length;
+
+    await childTurnEnds({ world, index: 0, text: done(slow.childAgentId, 'Added the export.') });
+
+    expect(await phaseOf(world)).not.toBe('done');
+    expect(world.state.ports.autoTurns.length).toBeGreaterThan(turnsBefore);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Added the export.');
+  });
+});
+
+describe('a light writer that ends while the results of an earlier agent wait', () => {
+  it('keeps the tree open when the Lead closes the work, and the Lead hears the earlier agent', async () => {
+    const world = await makeRuntimeWorld();
+    const permitted = await setAutoTreePermissionsIfUnchanged({
+      db: world.state.world.db,
+      treeId: world.treeId,
+      expected: '{}',
+      permissions: JSON.stringify({ closeWork: 'lead' }),
+      nowMs: 1,
+    });
+    expect(permitted).toEqual({ kind: 'applied' });
+    await userSays({ world, id: 'outbox-user-1', text: 'add the export' });
+    await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            role: 'implementer',
+            task: 'add the export in ledger-core',
+            reason: 'a code change',
+            mount: 'mount-ledger-core',
+          },
+        ],
+      },
+    });
+    await autoTurnEnds({ world });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await userSays({ world, id: 'outbox-user-2', text: 'and rename the retry limit' });
+    const slow = world.state.ports.childTurns[0];
+    if (slow === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({ world, index: 0, text: done(slow.childAgentId, 'Added the export.') });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await autoDelegates({ world, requestId: 'request-2', spec: SMALL_FIX });
+    await autoTurnEnds({ world });
+    const light = world.state.ports.childTurns[1];
+    if (light === undefined) {
+      throw new Error('a second child was expected');
+    }
+
+    await childTurnEnds({ world, index: 1, text: done(light.childAgentId, 'Renamed it.') });
+
+    expect(await phaseOf(world)).not.toBe('finished');
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Added the export.');
+    expect(world.state.ports.autoTurns.map((turn) => turn.text).join('\n')).toContain(
+      'Renamed it.',
+    );
   });
 });

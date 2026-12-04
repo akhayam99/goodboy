@@ -1,0 +1,73 @@
+import {
+  storedEnvelopeOf,
+  type DelegationResultV1,
+  type ResultPublish,
+  type ResultPullRequest,
+} from '@goodboy/core/auto';
+import { delegationRoleOf } from '../attemptEnvelope';
+import { scribePublicationOf } from '../asks/scribePublicationOf';
+import type { PlainOutcome, PlainOutcomeParams } from './plainOutcomeOf';
+
+type PublishedOutcomeParams = PlainOutcomeParams & {
+  readonly plain: PlainOutcome;
+};
+
+type PublishedOutcome = PlainOutcome & {
+  readonly declared: DelegationResultV1['declared'];
+  readonly pullRequest: ResultPullRequest | null;
+  readonly raisedPush?: ResultPublish | null;
+};
+
+type LeadLineParams = {
+  readonly declared: DelegationResultV1['declared'];
+  readonly line: string;
+};
+
+const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => {
+  const envelope = storedEnvelopeOf({ value: declared.envelope });
+  return {
+    ...declared,
+    summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
+    summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
+    ...(envelope !== null && { envelope: { ...envelope, said: `${line}. ${envelope.said}` } }),
+  };
+};
+
+export const publishedOutcomeOf = async ({
+  params,
+  envelope,
+  plain,
+}: PublishedOutcomeParams): Promise<PublishedOutcome> => {
+  const { ctx, ended, tree, delegation, attempt } = params;
+  const mountId = delegation.target['mountId'];
+  const isPublishable =
+    delegationRoleOf({ delegation }) === 'scribe' &&
+    plain.outcome === 'completed' &&
+    ended.exit === 'ok' &&
+    typeof mountId === 'string';
+  if (!isPublishable) {
+    return { ...plain, declared: envelope.declared, pullRequest: null };
+  }
+  const published = await scribePublicationOf({
+    ctx,
+    tree,
+    delegation,
+    attempt,
+    mountId,
+    assistantText: ended.assistantText,
+  });
+  if (published.kind === 'failed') {
+    return {
+      outcome: 'failed',
+      reason: published.message,
+      declared: envelope.declared,
+      pullRequest: null,
+    };
+  }
+  return {
+    ...plain,
+    declared: withLeadLine({ declared: envelope.declared, line: published.line }),
+    pullRequest: published.pullRequest,
+    raisedPush: published.raisedPush,
+  };
+};

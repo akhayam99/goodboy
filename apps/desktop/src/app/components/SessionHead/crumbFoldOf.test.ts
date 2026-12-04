@@ -9,7 +9,7 @@ describe('crumbFoldOf', () => {
     expect(fold.shown).toHaveLength(count);
   });
 
-  it('keeps Board and the last two of six crumbs and folds the middle', () => {
+  it('keeps the first crumb and the last two of six crumbs and folds the middle', () => {
     expect(crumbFoldOf({ count: 6 })).toEqual({ shown: [0, 4, 5], folded: [1, 2, 3] });
   });
 
