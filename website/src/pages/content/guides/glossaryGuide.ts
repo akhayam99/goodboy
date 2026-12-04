@@ -5,7 +5,7 @@ import type { Guide } from '../Guide';
 export const GLOSSARY_GUIDE = {
   path: SITE.guides.glossary,
   published: '2026-11-25',
-  updated: '2026-11-27',
+  updated: '2026-12-04',
   title: 'Agentic coding glossary: terms and definitions',
   navLabel: GUIDE_NAV.glossary,
   description:
@@ -32,6 +32,14 @@ export const GLOSSARY_GUIDE = {
             { label: 'Agents', href: SITE.doc('agents') },
             { label: 'Use several coding agents together', href: SITE.guides.together },
           ],
+        },
+        {
+          id: 'agentic-coding',
+          title: 'Agentic coding',
+          paragraphs: [
+            'Building software by directing coding agents that read, edit and test code, while you set the goal, decide and review. It differs from vibe coding in that you stay in charge of the result.',
+          ],
+          links: [{ label: 'What is an ADE?', href: SITE.ade }],
         },
         {
           id: 'ade',
@@ -82,6 +90,22 @@ export const GLOSSARY_GUIDE = {
             { label: 'Shared context', href: SITE.doc('context') },
             { label: 'Context handoff between agents', href: SITE.guides.handoff },
           ],
+        },
+        {
+          id: 'context-handoff',
+          title: 'Context handoff',
+          paragraphs: [
+            'Passing the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent does not start from zero.',
+          ],
+          links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
+        },
+        {
+          id: 'context-rot',
+          title: 'Context rot',
+          paragraphs: [
+            'The loss of quality in a long agent chat, as old detail and dead ends crowd the context and the agent drifts from the task. A fresh session that starts from a handoff is the usual fix.',
+          ],
+          links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
         },
         {
           id: 'decision',
@@ -223,6 +247,14 @@ export const GLOSSARY_GUIDE = {
             { label: 'Sessions', href: `${SITE.doc('switching')}#sessions` },
             { label: 'Run agents in parallel', href: SITE.guides.parallel },
           ],
+        },
+        {
+          id: 'vibe-coding',
+          title: 'Vibe coding',
+          paragraphs: [
+            'Prompting an agent and accepting what it writes without reading the code closely. Agentic coding keeps the review step.',
+          ],
+          links: [{ label: 'What is an ADE?', href: SITE.ade }],
         },
         {
           id: 'workflow',

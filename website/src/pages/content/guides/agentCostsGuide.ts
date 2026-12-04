@@ -5,7 +5,7 @@ import type { Guide } from '../Guide';
 export const AGENT_COSTS_GUIDE = {
   path: SITE.guides.costs,
   published: '2026-11-25',
-  updated: '2026-11-25',
+  updated: '2026-12-04',
   title: 'How to control the cost of coding agents',
   navLabel: GUIDE_NAV.costs,
   description:
@@ -82,6 +82,22 @@ export const AGENT_COSTS_GUIDE = {
       ],
     },
     {
+      id: 'monthly-cap-runaway',
+      heading: 'Why a monthly cap does not stop a runaway session',
+      paragraphs: [
+        'A monthly cap is a total. It counts spend after it happens, so one session that loops can use a large part of the month before the cap speaks. A cap on a provider also cannot tell one runaway from many fine sessions that use the same account.',
+        'In Goodboy the monthly cap warns you at the share you set, and past that share the next turn goes to another provider with room. It is a guard for the month, and not a brake for one run.',
+        'The brake is the limit on the run or the session, set to Pause workflows. A limit that only warns keeps the run going and caps nothing. A workspace that never set a limit starts every new run on $5 and pauses there, so check the default before you leave.',
+      ],
+      links: [
+        { label: 'Limit', href: `${SITE.doc('workflows')}#limit` },
+        {
+          label: 'Monthly cap and budget alert',
+          href: `${SITE.doc('providers')}#monthly-cap-and-budget-alert`,
+        },
+      ],
+    },
+    {
       id: 'runaways',
       heading: 'Catch a run that goes in circles',
       paragraphs: [
@@ -93,6 +109,11 @@ export const AGENT_COSTS_GUIDE = {
   faq: {
     heading: 'Common questions',
     items: [
+      {
+        question: 'How do I stop a coding agent that loops overnight?',
+        answer:
+          'Before you leave, set a limit on the run and choose Pause workflows, so the run stops at the limit. With no limit, a Lead stops when agents come back to it six times in 30 minutes. In the morning the session reads Needs you and offers Raise limit if you want it to go on.',
+      },
       {
         question: 'What happens when a run reaches its limit?',
         answer:

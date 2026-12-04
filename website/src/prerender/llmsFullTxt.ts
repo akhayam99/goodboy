@@ -165,6 +165,11 @@ const adeLines = ({ origin, adePath, ade }: AdeParams) => [
     '',
     ...linkLines({ origin, links: job.links }),
   ]),
+  `## ${ade.choose.heading}`,
+  '',
+  ade.choose.intro,
+  '',
+  ...ade.choose.items.flatMap((item) => [`### ${item.question}`, '', item.answer, '']),
   ...faqLines({ faq: ade.faq }),
 ];
 
