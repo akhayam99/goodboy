@@ -262,9 +262,12 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   cut at `AUTO_LEAD_EXCHANGE_CHARS`, `<<auto>>` blocks left out
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
-- A result line says what an agent reported cut at
-  `AUTO_DELIVERY_REPORT_CHARS` (400) and carries no cost. The report is whole
-  in the agent's own page.
+- A result line is the envelope the agent sent back: a verdict (ok, not ok or
+  blocked), what it said (100 characters), what it needs (200) and up to three
+  notes, with the facts the app read (changed files, who ran the checks) and no
+  cost. Nothing is cut after it. A result with no envelope says "no verdict" and
+  gives `AUTO_DELIVERY_UNSIGNED_CHARS` (1,200) characters, head and tail. The report is
+  whole in the agent's own page.
 - A turn that failed changes nothing for the next one: there is no taken
   delivery to keep.
 

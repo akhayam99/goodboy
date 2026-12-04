@@ -60,7 +60,7 @@ no Lead turn after it.
 - It is always available, with no switch in Settings. **Start a run** starts it
   when one agent fits the ask; `@` names a role instead.
 - A Lead tree is one row in the Overview, one row of **Runs**, and one chat with
-  a line per delegation, its tree in the run page's Agents column
+  a line per delegation, in the chat
   ([../auto.md](../auto.md)).
 
 ## Agent kinds

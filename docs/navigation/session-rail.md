@@ -175,7 +175,7 @@ read too.
 - A run is named by its title, else its workflow's name, else `Run`. An Auto run
   and every agent under it use `autoRunTitleOf` (`features/session`: the first line
   of the ask, else of the run's first message, else `Lead`, never `Auto`), also
-  read by the run page crumb and the Agents rail root.
+  read by the run page crumb.
 - An agent Auto started that keeps its role name reads `{Role} · {short task}`
   (`agentTaskLabelOf`: the role noun and the first sentence through
   `taskTitleOf`, never the raw prompt), middle cut, the brief one click away.
@@ -231,7 +231,7 @@ address yet.
   (`focusedRunAgentId`, cleared by the key), count as below it. ⌘⌥L is free.
 - Runs stays selected while any run, agent or Auto conversation is in the centre
   (`pageLensOf`). An Auto row opens that conversation and no tool. A preset run
-  (`executionMode` not `dynamic`) shows its spawned agents in the Agents column of
+  (`executionMode` not `dynamic`) shows its spawned agents on
   the run page; an orchestrated run shows its document
   ([workflows.md](../workflows.md#the-orchestrated-document)).
 
