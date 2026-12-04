@@ -10,3 +10,9 @@
   flex: none;
   fill: var(--star);
 }
+
+@media (max-width: 600px) {
+  .btn.starButton {
+    max-width: none;
+  }
+}
