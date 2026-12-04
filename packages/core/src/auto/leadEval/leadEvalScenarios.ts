@@ -63,8 +63,7 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     id: 'chain',
     ask: 'Refunds in payments-api sometimes retry six times instead of five. Find out why, then fix it.',
     levels: ['plan'],
-    knownGap:
-      'the prompt has no line that sends a find-then-fix ask to an investigator first; U7 (PR 2605) adds it',
+    knownGap: null,
     expected: {
       move: 'one',
       maxAgents: 1,
@@ -77,7 +76,7 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     ask: 'payments-api must start sending a paused field on account.updated. ledger-core then has to read it, and only after that notify-relay sends the paused notice. The order matters: payments-api first, then ledger-core, then notify-relay. Plan it before anything changes.',
     levels: ['plan'],
     knownGap: null,
-    expected: { move: 'one', maxAgents: 1, hasPlan: true, roles: ['planner'] },
+    expected: { move: 'answer', maxAgents: 0, hasPlan: true, roles: [] },
   },
 ];
 

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parseAutoBlock, parseAutoPlanBlocks } from './autoBlock';
-import { applyLeadPlanPatch, leadPlanCreateRefusal, type LeadPlan } from './leadPlan';
+import {
+  applyLeadPlanPatch,
+  isLeadPlanOwner,
+  leadPlanCreateRefusal,
+  leadPlanOwnerIdOf,
+  type LeadPlan,
+} from './leadPlan';
 import {
   leadPlanApproachOf,
   leadPlanChangeLineOf,
@@ -291,5 +297,17 @@ describe('the plan block', () => {
 
     expect(earlier).toHaveLength(1);
     expect(earlier[0]).toMatchObject({ kind: 'block', block: { action: 'plan' } });
+  });
+});
+
+describe('the owner mark of the Lead plan', () => {
+  it('is set by the Lead plan write and by no other owner id', () => {
+    const uuid = '2f6c1c1e-8d0f-4f6e-9a57-3c1d7b0a9e11';
+
+    expect(isLeadPlanOwner({ ownerDelegationId: uuid })).toBe(false);
+    expect(isLeadPlanOwner({ ownerDelegationId: 'delegation-planner' })).toBe(false);
+    expect(isLeadPlanOwner({ ownerDelegationId: leadPlanOwnerIdOf({ artifactId: uuid }) })).toBe(
+      true,
+    );
   });
 });

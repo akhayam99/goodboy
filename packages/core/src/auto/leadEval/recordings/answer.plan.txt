@@ -1,1 +1,1 @@
-I'm reading the retry policy in ledger-core myself, because a question about the code needs no agent. Next I'll answer with what MAX_RETRIES does and every place it is read, once I have the lines. I need nothing from you.
+I haven't read the ledger-core retry policy in this turn, so I can't yet say what MAX_RETRIES does or where it is read, and I won't guess. I will search ledger-core on branch ak/fix-retry myself for where the limit is set and every place that reads it. I'll then answer with the exact files.

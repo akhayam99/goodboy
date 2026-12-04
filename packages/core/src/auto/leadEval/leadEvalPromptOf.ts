@@ -1,5 +1,6 @@
 import { buildDeliveryText } from '../delivery';
 import type { AutoLevel } from '../level';
+import { LEAD_PLAN_NONE_TEXT } from '../leadPlanText';
 import { buildMountsLine } from '../mountsLine';
 import { EMPTY_USER_FACTS } from '../outboxPayload';
 import { buildAutoSystemPrompt } from '../prompt';
@@ -33,6 +34,7 @@ export const leadEvalPromptOf = ({ scenario, level }: LeadEvalPromptParams): Lea
       })),
     }),
     digestBlock: '',
+    planBlock: LEAD_PLAN_NONE_TEXT,
     artifactsBlock: '',
     rows: [
       {

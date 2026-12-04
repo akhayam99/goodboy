@@ -100,9 +100,11 @@ describe('buildAutoSystemPrompt', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
     expect(prompt).toContain('PLAN RULE.');
-    expect(prompt).toContain('write the plan yourself, short');
-    expect(prompt).toContain('A planner is only for a deep plan the user asks for');
+    expect(prompt).toContain('write a short plan yourself');
+    expect(prompt).toContain('A planner only for a deep plan the user asks for');
     expect(prompt).not.toContain('Ask a planner only for ordered parts');
+    expect(prompt).toContain('Unknown cause, find then fix: one investigator first, no plan');
+    expect(prompt).toContain('fix after its answer');
   });
 
   it('speaks of no block while delegation is off', () => {

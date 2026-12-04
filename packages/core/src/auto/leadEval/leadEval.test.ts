@@ -93,7 +93,11 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
   );
 
   it('a find-then-fix ask that sends an implementer first breaks the chain case', () => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'chain.plan' }) });
+    const outcome = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [{ role: 'implementer', title: 'Fix the retry', task: 't', reason: 'r' }],
+      }),
+    });
 
     expect(outcome.roles).toEqual(['implementer']);
     expect(
@@ -219,7 +223,7 @@ describe('the Lead eval can fail', () => {
 
     expect(
       leadEvalVerdictOf({ expected: scenarioOf({ id: 'ordered' }).expected, outcome }),
-    ).toEqual(['the app reads the move as answer, not one', 'no plan was asked for']);
+    ).toEqual(['no plan was asked for']);
   });
 
   it('flags a plain answer for a typo, so the Lead cannot decline it', () => {
