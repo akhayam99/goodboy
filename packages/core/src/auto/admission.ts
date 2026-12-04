@@ -23,6 +23,13 @@ export type AdmissionChild = Readonly<{
   inputArtifacts: ReadonlyArray<AdmissionArtifactRef>;
   substep?: AdmissionSubstep | null;
   isRetry?: boolean;
+  step?: string | null;
+}>;
+
+export type AdmissionLeadPlan = Readonly<{
+  artifactId: string;
+  revision: number;
+  isApproved: boolean;
 }>;
 
 export type AdmissionLiveArtifact = Readonly<{
@@ -51,6 +58,7 @@ export type AdmissionSnapshot = Readonly<{
   permissions: AdmissionPermissions;
   parents?: ReadonlyArray<AdmissionParentFacts>;
   approvedPlans?: ReadonlyArray<AdmissionArtifactRef>;
+  leadPlan?: AdmissionLeadPlan | null;
   guide?: GuideRecord | null;
 }>;
 

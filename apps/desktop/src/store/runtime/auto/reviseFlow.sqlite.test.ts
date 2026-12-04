@@ -648,6 +648,7 @@ describe('retrying a revise', () => {
         retryOf: (await reviseDelegation(world)).id,
         replaces: null,
         shouldConfirm: false,
+        step: null,
       },
       slot: 0,
       batchRetries: new Set(),

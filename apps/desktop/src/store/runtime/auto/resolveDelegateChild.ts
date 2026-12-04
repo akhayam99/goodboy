@@ -22,6 +22,7 @@ import {
   type KickoffRevise,
   type MountNote,
   type PickableMount,
+  isLeadPlanOwner,
 } from '@goodboy/core/auto';
 import {
   getAutoArtifact,
@@ -58,6 +59,7 @@ import { storedRoutingOf } from './childRouting/storedRoutingOf';
 import { failedStartsOf } from './childRouting/failedStartsOf';
 import { notedNoAccessOf } from './childRouting/notedNoAccessOf';
 import { retryAgentLockOf } from './childRouting/retryAgentLockOf';
+import { stepOfChild } from './plan/stepOfChild';
 import { writerFamilyOf } from './childRouting/writerFamilyOf';
 import type { AgentVerbContext } from './verbContext';
 
@@ -83,6 +85,7 @@ export type ResolveDelegateChildParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
   retry?: AutoDelegation | null;
   continueWith?: AutoContinue | null;
+  chainStep?: string | null;
   isBatchWithWriter?: boolean;
 }>;
 
@@ -213,6 +216,13 @@ const reviseTargetOf = async ({
   }
   const artifactId = brandId<ArtifactId>({ value: revises.artifactId });
   const registered = await getAutoArtifact({ db: ctx.db, artifactId });
+  if (registered !== null && isLeadPlanOwner({ ownerDelegationId: registered.ownerDelegationId })) {
+    return refuse({
+      slot,
+      code: 'spec_invalid',
+      message: `${revises.artifactId} is your own plan. Change it with a plan patch, never with "revises". Nothing was started`,
+    });
+  }
   const live = await readAutoArtifactLiveState({ db: ctx.db, artifactId });
   if (registered === null || registered.treeId !== tree.id || live === null) {
     return refuse({
@@ -355,6 +365,7 @@ export const resolveDelegateChild = async ({
   mounts,
   retry = null,
   continueWith = null,
+  chainStep = null,
   isBatchWithWriter = false,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
   const revise =
@@ -444,6 +455,17 @@ export const resolveDelegateChild = async ({
   if (shellRefusal !== null) {
     return refuse({ slot, code: 'role_lacks_shell', message: shellRefusal });
   }
+  const step = await stepOfChild({
+    ctx,
+    tree,
+    step: child.step,
+    artifactIds: child.artifactIds,
+    isRetry: retry !== null,
+  });
+  if (step.kind === 'refused') {
+    return refuse({ slot, code: 'spec_invalid', message: step.message });
+  }
+  const stepNumber = child.step ?? chainStep;
   const { addProject } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
   const picked = await pickChildMount({
     canRestore: retry !== null,
@@ -548,6 +570,7 @@ export const resolveDelegateChild = async ({
       retry === null ? null : retryNoteOf({ retry, hasInstructions: continueWith !== null }),
     instructions: continueWith?.text ?? null,
     guidance: lead.guidance,
+    stepLine: step.line,
     isSubstep:
       substep !== null || (retry !== null && substepLinkOf({ request: retry.request }) !== null),
   });
@@ -574,6 +597,10 @@ export const resolveDelegateChild = async ({
             roleReason: retry.request['roleReason'],
           }),
         ...(child.shouldConfirm && { confirm: true }),
+        ...(stepNumber !== null && { step: stepNumber }),
+        ...(child.step !== null &&
+          step.planRevision !== null && { planRevision: step.planRevision }),
+        ...(child.step !== null && step.planChange !== null && { planChange: step.planChange }),
         doneWhen: child.doneWhen,
         expected: child.expected,
         kickoff,

@@ -585,4 +585,65 @@ describe('diagnoseAdmission', () => {
       ).toBe('ok');
     });
   });
+  describe('the plan of the Lead', () => {
+    const leadPlan = (isApproved: boolean) => ({
+      artifactId: 'plan-lead',
+      revision: 2,
+      isApproved,
+    });
+
+    const writer: AdmissionChild = {
+      childAgentId: 'agent-writer',
+      role: 'implementer',
+      reviseOf: null,
+      inputArtifacts: [],
+      step: 's1',
+    };
+
+    it('holds a writer of the plan until the user approves this version', () => {
+      const verdict = diagnoseAdmission({
+        snapshot: snapshot({ leadPlan: leadPlan(false) }),
+        children: [writer],
+      });
+
+      expect(codeOf(verdict)).toBe('artifact_unapproved');
+      expect(verdict.kind === 'refused' ? verdict.perChild[0]?.latestRevision : null).toBe(2);
+    });
+
+    it('starts the writer once the version is approved', () => {
+      expect(
+        codeOf(
+          diagnoseAdmission({
+            snapshot: snapshot({ leadPlan: leadPlan(true) }),
+            children: [writer],
+          }),
+        ),
+      ).toBe('ok');
+    });
+
+    it('lets a reader and a retry through an unapproved plan', () => {
+      const unapproved = snapshot({ leadPlan: leadPlan(false) });
+
+      expect(codeOf(diagnoseAdmission({ snapshot: unapproved, children: [scout()] }))).toBe('ok');
+      expect(
+        codeOf(
+          diagnoseAdmission({ snapshot: unapproved, children: [{ ...writer, isRetry: true }] }),
+        ),
+      ).toBe('ok');
+    });
+
+    it('never holds a writer when the user is not asked about plans', () => {
+      expect(
+        codeOf(
+          diagnoseAdmission({
+            snapshot: snapshot({
+              leadPlan: leadPlan(false),
+              permissions: LEAD_PERMISSION_PRESETS.run,
+            }),
+            children: [writer],
+          }),
+        ),
+      ).toBe('ok');
+    });
+  });
 });
