@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { AutoDelegation, AutoDelegationState } from '@goodboy/db';
 import { Button, tintClasses } from '@goodboy/ui';
 import { NAMES } from '../../../shared/utils/names';
-import { AUTO_PLAN_APPROVE_LABEL } from '../plan/autoPlanApproveLabel';
 import { AUTO_STATE_TONE } from './autoStateTone';
 import { DelegationClock } from './DelegationClock';
 
@@ -12,8 +11,6 @@ type Props = {
   readonly planner: AutoDelegation | null;
   readonly reason: string;
   readonly openPlan: ReactNode;
-  readonly isBusy: boolean;
-  readonly onApprove: () => void;
 };
 
 const PLANNER_WORD = {
@@ -25,15 +22,7 @@ const PLANNER_WORD = {
   settled: NAMES.done,
 } as const satisfies Readonly<Record<AutoDelegationState, string>>;
 
-export const AutoDockPlanUpdating = ({
-  version,
-  by,
-  planner,
-  reason,
-  openPlan,
-  isBusy,
-  onApprove,
-}: Props) => (
+export const AutoDockPlanUpdating = ({ version, by, planner, reason, openPlan }: Props) => (
   <div
     data-dock-plan="updating"
     className="flex min-h-7 min-w-0 flex-wrap items-center gap-2 text-meta"
@@ -54,14 +43,5 @@ export const AutoDockPlanUpdating = ({
       Ask for changes
     </Button>
     {openPlan}
-    <Button
-      variant="primary"
-      size="sm"
-      disabled={isBusy}
-      title={`Approve v${version} as it is and stop the update`}
-      onClick={onApprove}
-    >
-      {AUTO_PLAN_APPROVE_LABEL}
-    </Button>
   </div>
 );

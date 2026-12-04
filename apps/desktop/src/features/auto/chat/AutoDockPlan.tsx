@@ -100,8 +100,6 @@ export const AutoDockPlan = ({
         planner={dockPlan.planner}
         reason={planBlockedReasonOf({ plan: dockPlan }) ?? ''}
         openPlan={openPlan}
-        isBusy={model.isBusy}
-        onApprove={() => void model.approve()}
       />
     );
   }

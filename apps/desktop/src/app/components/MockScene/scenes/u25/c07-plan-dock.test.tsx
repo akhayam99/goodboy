@@ -72,15 +72,13 @@ const dockOf = async ({ state }: DockParams): Promise<HTMLElement> => {
 };
 
 describe('the plan dock follows what happens to the plan', () => {
-  it('says plan v1 is updating to v2 while a new Planner runs, and Approve on v1 stops it', async () => {
+  it('says plan v1 is updating to v2 while a new Planner runs, with no Approve for the old plan', async () => {
     mount({ id: 'c07-auto-plan-replanning' });
 
     const dock = within(await dockOf({ state: 'updating' }));
     dock.getByText('Updating plan v1 to v2');
     dock.getByText('Planner running');
-    const approve = dock.getByRole('button', { name: APPROVE });
-    expect(approve.hasAttribute('disabled')).toBe(false);
-    expect(approve.getAttribute('title')).toBe('Approve v1 as it is and stop the update');
+    expect(dock.queryByRole('button', { name: APPROVE })).toBeNull();
     expect(dock.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
       true,
     );
