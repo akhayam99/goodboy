@@ -2,6 +2,7 @@
   "/",
   "/agentic-coding-glossary",
   "/agentic-development-environment",
+  "/agents-md-vs-claude-md",
   "/changelog",
   "/changelog/0.11.1",
   "/changelog/0.11.2",
@@ -112,7 +113,9 @@
   "/features",
   "/fix-pr-review-comments-with-ai",
   "/git-worktrees-for-ai-coding-agents",
+  "/multi-agent-coding-workflow",
   "/multi-repo-changes-with-coding-agents",
   "/run-multiple-coding-agents-in-parallel",
-  "/use-claude-code-codex-cursor-gemini-copilot-together"
+  "/use-claude-code-codex-cursor-gemini-copilot-together",
+  "/why-ai-coding-agents-forget"
 ]

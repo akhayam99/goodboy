@@ -89,6 +89,8 @@ export const GLOSSARY_GUIDE = {
           links: [
             { label: 'Shared context', href: SITE.doc('context') },
             { label: 'Context handoff between agents', href: SITE.guides.handoff },
+            { label: 'Why coding agents forget', href: SITE.guides.forget },
+            { label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd },
           ],
         },
         {
@@ -262,7 +264,10 @@ export const GLOSSARY_GUIDE = {
           paragraphs: [
             'A list of steps you can reuse, where each step gets its own agent. A run follows it as written or adapts it as it goes.',
           ],
-          links: [{ label: 'Workflows', href: SITE.doc('workflows') }],
+          links: [
+            { label: 'Workflows', href: SITE.doc('workflows') },
+            { label: 'Multi-agent coding workflow', href: SITE.guides.workflow },
+          ],
         },
         {
           id: 'workspace',

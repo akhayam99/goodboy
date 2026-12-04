@@ -1,8 +1,11 @@
 import type { Guide } from '../Guide';
 import { AGENT_COSTS_GUIDE } from './agentCostsGuide';
+import { AGENTS_MD_GUIDE } from './agentsMdGuide';
 import { AGENTS_TOGETHER_GUIDE } from './agentsTogetherGuide';
 import { CONTEXT_HANDOFF_GUIDE } from './contextHandoffGuide';
+import { FORGET_GUIDE } from './forgetGuide';
 import { GLOSSARY_GUIDE } from './glossaryGuide';
+import { MULTI_AGENT_WORKFLOW_GUIDE } from './multiAgentWorkflowGuide';
 import { MULTI_REPO_GUIDE } from './multiRepoGuide';
 import { PARALLEL_AGENTS_GUIDE } from './parallelAgentsGuide';
 import { REVIEW_COMMENTS_GUIDE } from './reviewCommentsGuide';
@@ -16,5 +19,8 @@ export const GUIDES: readonly Guide[] = [
   AGENT_COSTS_GUIDE,
   AGENTS_TOGETHER_GUIDE,
   MULTI_REPO_GUIDE,
+  AGENTS_MD_GUIDE,
+  FORGET_GUIDE,
+  MULTI_AGENT_WORKFLOW_GUIDE,
   GLOSSARY_GUIDE,
 ];

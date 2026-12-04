@@ -169,6 +169,58 @@ describe('llmsFullTxt', () => {
     assert.ok(text.includes('### Why?\n\nBecause.'));
   });
 
+  it('fences a multi-line command so none of its lines becomes a heading', () => {
+    const multi = llmsFullTxt({
+      origin: 'https://goodboy-ai.dev',
+      adePath: '/agentic-development-environment',
+      docPath: (area) => `/docs/${area}`,
+      docHref: ({ href }) => href,
+      guides: [
+        {
+          ...guide,
+          sections: [
+            {
+              ...guide.sections[0],
+              steps: [
+                { text: 'Import it', command: '@AGENTS.md\n\n## Claude Code\n\nUse plan mode.' },
+              ],
+            },
+          ],
+        },
+      ],
+      ade,
+      docs: [doc],
+    });
+    assert.ok(
+      multi.includes(
+        '1. Import it\n   ```\n   @AGENTS.md\n\n   ## Claude Code\n\n   Use plan mode.\n   ```\n',
+      ),
+    );
+    assert.doesNotMatch(multi, /^## Claude Code$/m);
+  });
+
+  it('fences a brief template whose lines look like markdown headings', () => {
+    const command =
+      '# payments-api\n\n## Commands\n\n- Test: pnpm test\n\n## Never\n\n- Never edit src/generated/.';
+    const out = llmsFullTxt({
+      origin: 'https://goodboy-ai.dev',
+      adePath: '/agentic-development-environment',
+      docPath: (area) => `/docs/${area}`,
+      docHref: ({ href }) => href,
+      guides: [
+        {
+          ...guide,
+          sections: [{ ...guide.sections[0], steps: [{ text: 'Start here', command }] }],
+        },
+      ],
+      ade,
+      docs: [doc],
+    });
+    assert.doesNotMatch(out, /^## (Commands|Never)$/m);
+    assert.doesNotMatch(out, /^# payments-api$/m);
+    assert.ok(out.includes('   ## Commands\n'));
+  });
+
   it('carries the compare rows and jobs of the ade page and the body of a doc', () => {
     assert.ok(text.includes('- ADE: Agents'));
     assert.ok(text.includes('Need: Many.'));

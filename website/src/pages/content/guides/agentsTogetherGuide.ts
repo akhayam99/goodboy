@@ -48,6 +48,7 @@ export const AGENTS_TOGETHER_GUIDE = {
         { label: 'Roles', href: `${SITE.doc('agents')}#roles` },
         { label: 'Model per step', href: `${SITE.doc('workflows')}#model-per-step` },
         { label: 'Model picker', href: `${SITE.doc('providers')}#model-picker` },
+        { label: 'Multi-agent coding workflow', href: SITE.guides.workflow },
       ],
     },
     {

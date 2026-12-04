@@ -9,4 +9,7 @@ export const GUIDE_NAV = {
   together: 'Use agents together',
   multiRepo: 'Multi-repo changes',
   glossary: 'Glossary',
+  agentsMd: 'AGENTS.md vs CLAUDE.md',
+  forget: 'Why agents forget',
+  workflow: 'Multi-agent workflow',
 } as const satisfies Record<keyof typeof SITE.guides, string>;
