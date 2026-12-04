@@ -62,7 +62,7 @@ describe('the dock chrome scenes', () => {
     expect(document.querySelector('[data-drawer-meta]')).toBeNull();
   });
 
-  it('folds the switcher of a merged slot into its head and keeps one tool row', async () => {
+  it('folds the switcher of a merged slot into its head and adds no tool row of its own', async () => {
     const Scene = DOCK_CHROME_SCENES['dock-chrome-merged'];
     render(<Scene />);
 
@@ -78,8 +78,13 @@ describe('the dock chrome scenes', () => {
       );
     });
     await waitFor(() => {
-      expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(1);
+      expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(2);
     });
+    const rows = Array.from(document.querySelectorAll('[data-dock-tool-row]'));
+    expect(
+      rows.some((row) => row.querySelector('[role="tablist"][aria-label="Panels"]') !== null),
+    ).toBe(false);
+    expect(rows[1]?.querySelector('[data-terminal-tab]')).not.toBeNull();
     expect(document.querySelectorAll('[data-dock-cell-tabs]')).toHaveLength(1);
   });
 });
