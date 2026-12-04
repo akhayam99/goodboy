@@ -96,6 +96,15 @@ describe('buildAutoSystemPrompt', () => {
     }
   });
 
+  it('states the plan rule: the Lead writes its own plan, a planner only for a deep plan the user asks for', () => {
+    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+
+    expect(prompt).toContain('PLAN RULE.');
+    expect(prompt).toContain('write the plan yourself, short');
+    expect(prompt).toContain('A planner is only for a deep plan the user asks for');
+    expect(prompt).not.toContain('Ask a planner only for ordered parts');
+  });
+
   it('speaks of no block while delegation is off', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: false });
 

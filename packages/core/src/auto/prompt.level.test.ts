@@ -30,8 +30,8 @@ describe('Auto prompt levels', () => {
 
       expect(prompt).not.toContain('delegate to a planner first');
       expect(prompt).toContain('One area needs no plan');
-      expect(prompt).toContain('wait for its plan artifact');
-      expect(prompt).toContain('never write the plan as chat prose');
+      expect(prompt).toContain('write the plan yourself, short');
+      expect(prompt).toContain('A planner is only for a deep plan the user asks for');
       expect(prompt).toContain('The level rules win over these and over the table');
     });
   }

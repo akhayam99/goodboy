@@ -390,6 +390,7 @@ export {
   parseAutoBlock,
   parseAutoCloseBlocks,
   parseAutoNoteBlocks,
+  parseAutoPlanBlocks,
   type AutoCloseAs,
   type AutoBlock,
   type AutoBlockOutcome,
@@ -412,6 +413,36 @@ export {
   type LeadEditPart,
   type LeadEditSpec,
 } from './leadEditSpec';
+
+export {
+  LEAD_PLAN_ID_PATTERN,
+  LEAD_PLAN_STEPS_MAX,
+  applyLeadPlanPatch,
+  isLeadPlanOnlyDrops,
+  isLeadPlanOwner,
+  leadPlanOwnerIdOf,
+  leadPlanCreateRefusal,
+  leadPlanIdsOf,
+  type LeadPlan,
+  type LeadPlanChange,
+  type LeadPlanOp,
+  type LeadPlanPatchOutcome,
+  type LeadPlanStep,
+} from './leadPlan';
+
+export type { LeadPlanBlock, LeadPlanBlockOutcome } from './leadPlanBlock';
+
+export {
+  LEAD_PLAN_CREATE_SHAPE,
+  LEAD_PLAN_NONE_TEXT,
+  LEAD_PLAN_PATCH_SHAPE,
+  leadPlanApproachOf,
+  leadPlanChangeLineOf,
+  leadPlanCreatedLineOf,
+  leadPlanMarkdownOf,
+  leadPlanSectionOf,
+  type LeadPlanAgent,
+} from './leadPlanText';
 
 export {
   buildDeliveryParts,

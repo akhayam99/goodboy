@@ -8,6 +8,7 @@ import {
   GUIDE_HOLD_SHAPE,
 } from './guideSpec';
 import { parseLeadEditSpec, type LeadEditSpec } from './leadEditSpec';
+import { parseLeadPlanBlock, type LeadPlanBlock } from './leadPlanBlock';
 import { parseProposeSpec } from './proposeSpec';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 
@@ -29,6 +30,7 @@ export const AUTO_BLOCK_ACTIONS = [
   'follow',
   'hold',
   'deviate',
+  'plan',
 ] as const;
 
 export const AUTO_CLOSE_AS = ['done', 'skipped', 'discarded'] as const;
@@ -64,7 +66,8 @@ export type AutoBlock =
       change: (typeof GUIDE_CHANGES)[number];
       step: string;
       reason: string;
-    }>;
+    }>
+  | Readonly<{ action: 'plan'; plan: LeadPlanBlock }>;
 
 export type AutoBlockOutcome =
   | Readonly<{ kind: 'none' }>
@@ -302,6 +305,14 @@ const followOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   return { kind: 'block', block: { action: 'follow', check } };
 };
 
+const planOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
+  const parsed = parseLeadPlanBlock({ fields });
+  if (parsed.kind === 'invalid') {
+    return invalid({ reason: parsed.reason });
+  }
+  return { kind: 'block', block: { action: 'plan', plan: parsed.block } };
+};
+
 const holdBlockOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   const reason = clippedTextOf({ value: fields['reason'], max: FIELD_CHARS });
   if (reason === null) {
@@ -367,6 +378,8 @@ export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome
       return holdBlockOf({ fields: parsed });
     case 'deviate':
       return deviateOf({ fields: parsed });
+    case 'plan':
+      return planOf({ fields: parsed });
     default:
       return invalid({
         reason: `"action" must be one of ${AUTO_BLOCK_ACTIONS.join(', ')}`,
@@ -416,4 +429,14 @@ export const parseAutoNoteBlocks = ({
         return [followOf({ fields: parsed })];
       }
       return parsed['action'] === 'deviate' ? [deviateOf({ fields: parsed })] : [];
+    });
+
+export const parseAutoPlanBlocks = ({
+  text,
+}: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> =>
+  completeSlices({ text })
+    .slice(0, -1)
+    .flatMap((slice): ReadonlyArray<AutoBlockOutcome> => {
+      const parsed = parseJson({ value: slice });
+      return isRecord(parsed) && parsed['action'] === 'plan' ? [planOf({ fields: parsed })] : [];
     });

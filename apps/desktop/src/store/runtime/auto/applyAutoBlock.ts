@@ -4,6 +4,7 @@ import {
   parseAutoBlock,
   parseAutoCloseBlocks,
   parseAutoNoteBlocks,
+  parseAutoPlanBlocks,
   parseDelegateSpec,
   parseProposeSpec,
   type AutoBlock,
@@ -16,6 +17,7 @@ import { applyApproveBlock } from './approve/applyApproveBlock';
 import { applyLeadEdit } from './edit/applyLeadEdit';
 import { applyGuideBlock } from './guide/applyGuideBlock';
 import { applyMountBlock } from './mount/applyMountBlock';
+import { applyPlanBlock } from './plan/applyPlanBlock';
 import type { AgentCommand, AutoTurnEnded } from './ports';
 import { runAutoCommand } from './runAutoCommand';
 import type { AgentVerbContext } from './verbContext';
@@ -51,7 +53,7 @@ const workspaceOf = async ({ ctx, tree }: Pick<GrantParams, 'ctx' | 'tree'>): Pr
 type CommandParams = {
   readonly block: Exclude<
     AutoBlock,
-    { action: 'mount' | 'follow' | 'hold' | 'deviate' | 'approve' | 'edit' }
+    { action: 'mount' | 'follow' | 'hold' | 'deviate' | 'approve' | 'plan' | 'edit' }
   >;
   readonly grant: AgentCommand['grant'];
 };
@@ -198,6 +200,30 @@ const runEarlierNotes = async ({ ctx, tree, ended }: GrantParams): Promise<void>
   }
 };
 
+const runEarlierPlans = async ({ ctx, tree, ended }: GrantParams): Promise<void> => {
+  const outcomes = parseAutoPlanBlocks({ text: ended.assistantText });
+  for (const [index, parsed] of outcomes.entries()) {
+    const joinSuffix = `plan-${index}`;
+    if (parsed.kind === 'block' && parsed.block.action === 'plan') {
+      await applyPlanBlock({ ctx, tree, ended, block: parsed.block, joinSuffix });
+      continue;
+    }
+    await writeRefusal({
+      ctx,
+      tree,
+      runId: ended.runId,
+      action: 'plan',
+      code: INVALID_BLOCK_CODE,
+      text: describeAutoRefusal({
+        code: INVALID_BLOCK_CODE,
+        ...(parsed.kind === 'invalid' && { message: parsed.reason }),
+      }),
+      roles: [],
+      joinKey: `refusal:${ended.runId}:${joinSuffix}`,
+    });
+  }
+};
+
 type RunBlockParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -217,6 +243,12 @@ const runBlock = async ({
       return { kind: 'applied', action: 'mount' };
     }
     return { kind: 'refused', action: 'mount', code: 'mount_missing' };
+  }
+  if (block.action === 'plan') {
+    const planned = await applyPlanBlock({ ctx, tree, ended, block });
+    return planned.kind === 'applied'
+      ? { kind: 'applied', action: 'plan' }
+      : { kind: 'refused', action: 'plan', code: planned.code };
   }
   if (block.action === 'approve') {
     const approved = await applyApproveBlock({ ctx, tree, ended, block });
@@ -334,6 +366,7 @@ export const applyAutoBlock = async ({
   }
   await runEarlierCloses({ ctx, tree, ended });
   await runEarlierNotes({ ctx, tree, ended });
+  await runEarlierPlans({ ctx, tree, ended });
   const parsed = parseAutoBlock({ text: ended.assistantText });
   if (parsed.kind === 'none') {
     return { kind: 'skipped', reason: 'no_block' };
