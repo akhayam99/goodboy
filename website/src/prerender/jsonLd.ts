@@ -49,7 +49,7 @@ const organization = () => ({
   '@id': ORGANIZATION_ID,
   name: 'Goodboy',
   url: ROOT_URL,
-  logo: { '@type': 'ImageObject', url: `${SITE.origin}/favicon.svg` },
+  logo: { '@type': 'ImageObject', url: `${SITE.origin}/favicon-192.png` },
   sameAs: [SITE.repo, SITE.x],
 });
 

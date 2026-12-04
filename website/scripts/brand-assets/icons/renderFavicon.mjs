@@ -8,6 +8,7 @@ import { WEBSITE_DIRECTORY } from '../paths.mjs';
 import { FAVICON_GLYPH_PX } from '../tileMetrics.mjs';
 import { createFaviconGlyphHtml } from './createFaviconGlyphHtml.mjs';
 import { createFaviconSvg } from './createFaviconSvg.mjs';
+import { renderFaviconPngs } from './renderFaviconPngs.mjs';
 
 export const renderFavicon = ({ tileColor, mascotBase64 }) => {
   const outputPath = resolve(WEBSITE_DIRECTORY, 'public/favicon.svg');
@@ -29,6 +30,7 @@ export const renderFavicon = ({ tileColor, mascotBase64 }) => {
       tileColor,
       glyphBase64: readFileSync(temporaryPngPath).toString('base64'),
     });
+    renderFaviconPngs({ svgSource });
     if (existsSync(outputPath) && readFileSync(outputPath, 'utf8') === svgSource) {
       console.log('favicon.svg already matches the live brand tile, no change needed');
       return;
