@@ -106,7 +106,7 @@ describe('the agent pages of a run', () => {
     expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(runCrumb);
   });
 
-  it('says the state of an agent once in the head and on each chat line', async () => {
+  it('says the state of an agent in the head, and Needs you on a chat line', async () => {
     await mount({ name: 'run-page-agent' });
 
     expect(headWord()).toBe('Running');

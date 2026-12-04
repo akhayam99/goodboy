@@ -1,66 +1,25 @@
-# The Lead page and its tree
+# The Lead page
 
-> **Read this when** you change the model of a Lead's agents, the agent tree model
-> or a branch's Runs tab, the Lead page frame, the Lead state
+> **Read this when** you change the Lead page frame, the agent count, a branch's
+> Runs tab, the Lead state
 > words, or the ⌘K Lead rows. **Not for** the chat and dock in the centre of
 > the page ([chat.md](chat.md)) or how one child reads
 > ([children.md](children.md)).
 
-## The agent tree model
+## Spend and the agent count
 
-`leadTreeOf` (`apps/desktop/src/features/auto/tree/leadTreeOf.ts`) is the one
-model of a tree's agents, notes and plans, a pure function over rows that
-`useLeadTree` loads (delegations, mounts, costs).
-
-- Agents are numbered by launch (1, 2, 2.1). A retry folds into the agent it
-  retries and keeps its number: a `retryOf` chain is one row, the latest attempt.
-- Two or more settled siblings fold to one line when the caller allows
-  (`canFold`; the Lead page never does).
-- Notes and plans are unnumbered rows placed by time among the top agents.
-- Spend counts each agent once: a row carries that agent's own spend
-  ([limits.md](limits.md#spend-on-screen)). Only `leadSpendByBranchOf` splits it:
-  an agent's spend to its own branch, the Lead's turns to its primary branch or to
-  the group with no branch (`mountId` null). The rows sum to the total.
-
-## LeadTree
-
-`LeadTree` (`features/session/components/LeadTree/index.tsx`) draws the model as
-an indented list in two densities, sharing `RunTree`'s row tokens but not its
-agent stream. The Lead is the header row, then a hairline, then each agent on one
-28px line:
-
-- an uncircled role glyph tinted by state (`leadTreeInkOf`: muted done, info
-  working, warning Needs you, danger Failed, faint Stopped and Queued);
-- the brief as title, cut at a word edge (`briefFitOf`, `useBriefFit`), whole on
-  hover;
-- the state word unless done, then the clock while working, in tabular figures.
-  A settled row shows no cost.
-
-One row is one task. A task the Lead retried or handed to another agent is one
-row with the latest attempt's state: a settled failure that a later delegation
-replaced is left out (`leadTreeDelegationsOf`, `isAutoDelegationReplaced`), and a
-completed task is always kept. There are no rows for artifacts and none for notes
-the Lead has read.
-
-A child is indented under its parent with a faint 1px guide per level
-(`LeadTreeGuides`). A failed or stopped row is faint except its state word. State
-and word come from `delegationCardOf` (`delegationNodeOf`), like the chat.
-
-- The role name is the glyph's tooltip and label, not drawn. The row label starts
-  with its number (`2.1 Scout, the brief, Done`) for screen readers. A compact
-  row has no brief, so it keeps the role name.
-- The viewed agent has `aria-current`, `bg-selected` and a primary left mark
-  (`LeadTreeSelectedMark`), distinct from hover and the running tint.
-- Arrow keys move a cursor; Enter selects or toggles a fold. A fold never changes
-  the selected agent.
-- A queued note is a row with Queued, Edit and Remove (`noteNodesOf` over
-  `queuedRowsOf`), calling the composer tray's queue functions, so a failure keeps
-  the row. A sending note has no actions.
+- Spend counts each agent once ([limits.md](limits.md#spend-on-screen)). Only
+  `leadSpendByBranchOf` splits it: an agent's spend to its own branch, the Lead's
+  turns to its primary branch or to the group with no branch (`mountId` null). The
+  rows sum to the total.
+- The head line reads the agent count from `leadAgentCountLineOf`: "3 agents",
+  or "2 of 3 agents" while only some run. A retry is one agent, and a failure a
+  later delegation replaced is not counted.
 
 ### A branch's Runs tab
 
 A Lead is one row of the tab like any other run: dot, title, state word, age and a
-verb. It carries no tree and no spend there; the tree is on the Lead page. See
+verb. It carries no spend there. See
 [branch-work.md](../navigation/branch-work.md#work).
 
 ## The Lead page

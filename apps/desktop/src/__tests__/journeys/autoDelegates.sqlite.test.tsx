@@ -374,7 +374,7 @@ describe('journey: Auto delegates and a child finishes', () => {
 });
 
 describe('journey: the Lead page', () => {
-  it('opens a Lead with no Agents rail and shows an agent the address names', async () => {
+  it('opens a Lead with no Agents rail and keeps the Lead as the parent of its agent', async () => {
     const db = storySqlite();
     resetWorktreeStatusCache();
     const status = await storySpies.worktreeStatus('/tmp/ledger-core');

@@ -124,6 +124,14 @@ describe('the run page scenes', () => {
     expect(partOf({ root: container, selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
 
+  it('run-page-many reads its agent count on the head line, from one function', async () => {
+    const container = await mount({ name: 'run-page-many' });
+
+    const count = partOf({ root: container, selector: '[data-lead-agent-count]' });
+    expect(count.textContent).toMatch(/^(\d+ of )?\d+ agents?$/);
+    expect(container.querySelectorAll('[data-lead-agent-count]')).toHaveLength(1);
+  });
+
   it('run-page-plan says the state of a one agent plan card once, on its row', async () => {
     await mount({ name: 'run-page-plan' });
 

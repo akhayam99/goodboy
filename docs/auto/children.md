@@ -29,7 +29,7 @@ Working now and the Agents row, so a resumed child keeps its earlier work.
 
 ## Names
 
-`autoChildLabelsOf` is the one name function: the rail row, the delegation
+`autoChildLabelsOf` is the one name function: the chat line, the delegation
 line, the result card and the delivery text Auto reads all use it.
 
 1. Auto may give a child a `title` of at most eight words
