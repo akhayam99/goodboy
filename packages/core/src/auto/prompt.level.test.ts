@@ -29,9 +29,9 @@ describe('Auto prompt levels', () => {
       const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
 
       expect(prompt).not.toContain('delegate to a planner first');
-      expect(prompt).toContain('One area needs no plan');
-      expect(prompt).toContain('write the plan yourself, short');
-      expect(prompt).toContain('A planner is only for a deep plan the user asks for');
+      expect(prompt).toContain('One area: one implementer, no plan');
+      expect(prompt).toContain('write a short plan yourself');
+      expect(prompt).toContain('A planner only for a deep plan the user asks for');
       expect(prompt).toContain('The level rules win over these and over the table');
     });
   }

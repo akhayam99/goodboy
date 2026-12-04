@@ -478,7 +478,7 @@ describe('a change of the plan', () => {
     expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('artifact_unknown');
   });
 
-  it('keeps your approval when the change only splits or drops, and asks again for an add', async () => {
+  it('keeps your approval when the change only drops, and asks again for an add', async () => {
     const world = await started();
     const plan = await planAt(world);
     await approveAutoArtifact({

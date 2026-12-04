@@ -60,6 +60,9 @@ export const AUTO_REFUSAL_TEXT = {
   check_pending:
     'The first check of the workflow is not reported yet. Do the check, then send a follow block when it passes or a hold block when it fails. Agents that change files start after the follow block.',
   held: 'You stopped this run with a hold block. Nothing new starts until the user answers.',
+  edit_too_big:
+    'That edit is past what you change yourself: at most 3 files and 30 changed lines. Nothing was written. Hand it to one light implementer.',
+  edit_refused: 'The app did not apply that edit.',
 } as const satisfies Readonly<Record<AutoRefusalCode, string>>;
 
 export type RefusalChild = Readonly<{
