@@ -48,7 +48,7 @@
   "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 461,
   "apps/desktop/src/shared/keyboard/registry.ts": 860,
   "apps/desktop/src/store/slices/artifacts/artifactScoutRun.ts": 852,
-  "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1057,
+  "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1069,
   "apps/desktop/src/store/slices/workflows/clusterImplementation.ts": 613,
   "apps/desktop/src/store/slices/workflows/orchestrateNextStep.ts": 950,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 659,

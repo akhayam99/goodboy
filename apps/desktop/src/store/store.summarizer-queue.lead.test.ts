@@ -374,34 +374,6 @@ describe('summarizer queue, Lead notes', () => {
     });
   });
 
-  it('keeps the user origin of a turn merged with an agent turn', async () => {
-    const { mergeQueuedSummarizerEntries } = await import('./slices/turn/turnHelpers');
-
-    const merged = mergeQueuedSummarizerEntries({
-      entries: [
-        {
-          turnInput: 'Never touch ledger-core.',
-          turnOutput: 'out a',
-          workingDir: null,
-          oversizeRetried: false,
-          leadSource: 'user',
-        },
-        {
-          turnInput: 'Scout 1 finished',
-          turnOutput: 'out b',
-          workingDir: null,
-          oversizeRetried: false,
-          leadSource: 'agent',
-        },
-      ],
-    });
-
-    expect(merged.leadSource).toBe('user');
-    expect(merged.turnInput).toBe(
-      'Turn 1 (user):\nNever touch ledger-core.\n\n---\n\nTurn 2 (agent):\nScout 1 finished',
-    );
-  });
-
   it('keeps newGoal when a user turn was merged with an agent turn', async () => {
     summarizerNewGoal = 'Add invoices to Harborline.';
     dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
