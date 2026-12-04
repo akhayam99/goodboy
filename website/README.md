@@ -41,7 +41,9 @@ Where code runs:
   `src/components/brandIcons.source.json`. Written by the release flow:
   `src/data/releases/`.
 - Root: `index.html`, `features.html` and `content.html` are the page
-  templates, the Vite inputs.
+  templates, the Vite inputs. Each holds only its entry script and a
+  `<!--shared-head-->` mark, which `vite/sharedHead.ts` fills with `head.html`,
+  the one head every page shares.
 - `scripts/`: `prerender.mjs` is the build, `sync-*.mjs` write generated files,
   `check-page.mjs` and `*.test.mjs` check the site (`check-page/` holds its
   probes, its per-page checks and the browser launcher), `build-brand-assets.mjs`
@@ -279,7 +281,7 @@ any zoom, follows the theme and ships no raster file.
 
 The page follows the system theme until the visitor picks one with the header
 toggle, which is kept in `localStorage` under `goodboy-site:theme`. A script at
-the top of `website/index.html` sets `data-theme` before the first paint, so
+the top of `website/head.html` sets `data-theme` before the first paint, so
 the page never flashes. Colours come from the tokens at the top of
 `website/src/styles/base.css`, with a dark set under `:root[data-theme='dark']`:
 one page background, a `--band` a step above it, the `--g-stage-gradient` token
@@ -294,7 +296,7 @@ themes.
 
 The site is set in Inter, the same 72,920 byte Latin variable file the app
 ships, copied to `website/public/fonts/InterVariable-latin-v19.woff2` and
-preloaded from `website/index.html`. `font-optical-sizing: auto` picks the
+preloaded from `website/head.html`. `font-optical-sizing: auto` picks the
 display drawing from 32 px up, so there is no separate display file. The type
 roles live as `--t-*` tokens next to the colours: 64, 48 and 32 for headings,
 20 for a lead, 16 for body, 15 for a cell, and weights 400, 500 and 600 only.
@@ -310,14 +312,14 @@ into every page by `website/src/lib/mountRoot.tsx`, so no consent script comes f
 `goodboy_consent` cookie (180 days) and two categories: necessary, read only, and
 `analytics`, the Measurement choice. The card sits at the bottom left, and
 `website/src/styles/consent.css` maps the library's variables onto the site tokens, so
-it follows both themes. Consent Mode defaults to denied in the first script of each
-template, with one `wait_for_update`. Nothing from Google loads before consent: the Tag
-Manager loader in each template runs only when `reportPreference` (called by the
+it follows both themes. Consent Mode defaults to denied in the first script of
+`head.html`, with one `wait_for_update`. Nothing from Google loads before consent: the Tag
+Manager loader in `head.html` runs only when `reportPreference` (called by the
 library's `onConsent` and `onChange`) hands it `{ isMeasurementGranted: true }`, for a new
 acceptance and for a returning visitor whose choice is stored. It pushes
 `gtag('consent', 'update', { analytics_storage: 'granted' })` first, then starts
 `gtm.js` when the browser is idle. A refusal and a visitor who has not answered
-load nothing from Google, and the templates carry no `noscript` frame, since a visitor
+load nothing from Google, and the head carries no `noscript` frame, since a visitor
 without JavaScript cannot answer the banner. A visitor who withdraws in the preferences
 panel sets `analytics_storage` back to denied and `window.goodboyConsent.isMeasurementGranted`
 to false, the library clears the `_ga` cookies, and when Tag Manager was already

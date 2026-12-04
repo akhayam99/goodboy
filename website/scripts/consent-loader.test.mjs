@@ -8,6 +8,7 @@ import { tagsOf } from './lib/seoHtml.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = ['index.html', 'features.html', 'content.html'];
+const HEAD = 'head.html';
 
 const loaderOf = ({ file }) =>
   tagsOf({ html: readFileSync(join(HERE, '..', file), 'utf8') }).find(
@@ -42,7 +43,15 @@ const boot = ({ file }) => {
 const accepted = { isMeasurementGranted: true };
 const refused = { isMeasurementGranted: false };
 
-TEMPLATES.forEach((file) => {
+describe('templates', () => {
+  it('all load the one shared head', () => {
+    TEMPLATES.forEach((file) => {
+      assert.ok(readFileSync(join(HERE, '..', file), 'utf8').includes('<!--shared-head-->'), file);
+    });
+  });
+});
+
+[HEAD].forEach((file) => {
   describe(`consent loader in ${file}`, () => {
     it('installs the handler, so a preference given at once is not lost', () => {
       const { window, inserted, flush } = boot({ file });

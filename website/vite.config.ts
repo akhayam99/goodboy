@@ -4,11 +4,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { cleanUrls } from './vite/cleanUrls';
+import { sharedHead } from './vite/sharedHead';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cleanUrls({ root: ROOT })],
+  plugins: [react(), tailwindcss(), cleanUrls({ root: ROOT }), sharedHead({ root: ROOT })],
   server: {
     port: 1499,
     strictPort: true,
