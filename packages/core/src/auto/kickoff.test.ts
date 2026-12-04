@@ -284,3 +284,20 @@ describe('the guidance of one run in a child brief', () => {
     expect(plain).not.toContain('**Guidance**');
   });
 });
+
+describe('the envelope a child is asked for', () => {
+  it('asks for the outcome line, three notes and an honest verdict', () => {
+    const text = composeDelegationKickoff({
+      role: 'implementer',
+      childAgentId: 'agent-1',
+      task: 'Raise the retry limit in ledger-core',
+      doneWhen: null,
+      expected: null,
+      inputs: [],
+      revise: null,
+      mountLabel: null,
+    });
+    expect(text).toContain('at most 3 short lines');
+    expect(text).toContain('verdict="not_ok"');
+  });
+});

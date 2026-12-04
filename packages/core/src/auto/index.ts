@@ -261,6 +261,16 @@ export {
   type KickoffRevise,
 } from './kickoff';
 
+export { patchLineCountsOf, type PathLineCount } from './patchLineCounts';
+
+export {
+  childEnvelopeOf,
+  declaredVerdictOf,
+  storedEnvelopeOf,
+  type ChildEnvelope,
+  type EnvelopeVerdict,
+} from './envelope';
+
 export {
   parseChildClosing,
   type ChildClosing,
@@ -287,6 +297,7 @@ export {
   type ResolvedOutcome,
   type ResultArtifact,
   type ResultChangedFile,
+  type ResultChangedTotals,
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
