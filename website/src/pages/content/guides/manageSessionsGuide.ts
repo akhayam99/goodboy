@@ -65,7 +65,7 @@ export const MANAGE_SESSIONS_GUIDE = {
       id: 'cost',
       heading: 'Watch usage per session',
       paragraphs: [
-        'Usage grows with every session you add. Goodboy shows the cost of each session on its card and how much of your Claude and Codex plans is left in the top bar. Set a limit for a session before you leave it running.',
+        'Usage grows with every session you add. In Goodboy, rest the pointer on a session card to see its cost. The top bar shows how much of your Claude and Codex plans is left. Set a limit for a session before you leave it running.',
       ],
       links: [
         { label: 'Usage limits chip', href: `${SITE.doc('providers')}#usage-limits-chip` },
