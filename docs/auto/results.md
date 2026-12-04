@@ -25,6 +25,10 @@ both sides of a rename).
 - A read-only role's change is still the `role_read_only_violation`.
 - The list is capped at 50 files; the backstop reads the whole list
   ([launch-guard.md](launch-guard.md#at-the-end-of-an-attempt)).
+- `verified.changedLines` is the number of added and removed lines of the same
+  committed diff (`changedLinesOfPatch`). Only a writer gets it, and it is left out
+  when the diff cannot be read. The Reviewer floor sums it
+  ([roles.md](roles.md#reviewer-floor)).
 
 ## Checks
 
@@ -131,6 +135,8 @@ the notes (`OUTCOME_EXPECTED_NOTE`).
 
 Changed files carry `added` and `removed` line counts, read from the committed
 patch of the attempt (`patchLineCountsOf`); a binary file counts as a file only.
+`changedLinesOfPatch` is the sum of those counts, so `changedLines` and
+`changedTotals` come from one parser.
 `verified.changedTotals` sums files, added and removed over the attempt's files.
 
 ## The outcome line

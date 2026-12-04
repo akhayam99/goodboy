@@ -58,6 +58,17 @@ const verdictOf = ({
 
 export const EMPTY_ENVELOPE: ChildEnvelope = { verdict: null, said: '', needs: '', notes: [] };
 
+type NeedsCapParams = {
+  readonly text: string;
+};
+
+const needsCapped = ({ text }: NeedsCapParams): string => {
+  const flat = oneLine({ text });
+  return flat.length <= AUTO_ENVELOPE_NEEDS_CHARS
+    ? flat
+    : `${flat.slice(0, AUTO_ENVELOPE_NEEDS_CHARS - 3)}...`;
+};
+
 export const childEnvelopeOf = ({
   lines,
   said,
@@ -74,13 +85,10 @@ export const childEnvelopeOf = ({
   const needsLine = cleaned
     .map((line) => NEEDS_LINE_RE.exec(line)?.[1])
     .find((text) => text !== undefined);
-  const needsText = oneLine({ text: needs ?? needsLine ?? '', max: AUTO_ENVELOPE_NEEDS_CHARS });
+  const needsText = needsCapped({ text: needs ?? needsLine ?? '' });
   const kept = cleaned
     .filter((line) => !NEEDS_LINE_RE.test(line))
-    .filter(
-      (line) =>
-        needsText === '' || oneLine({ text: line, max: AUTO_ENVELOPE_NEEDS_CHARS }) !== needsText,
-    );
+    .filter((line) => needsText === '' || needsCapped({ text: line }) !== needsText);
   return {
     verdict: verdictOf({ completion, declared }),
     said,

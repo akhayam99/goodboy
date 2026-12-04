@@ -99,7 +99,7 @@ describe('the summary a delegation carries', () => {
     expect(renderDelegationResult({ result: stopped })).not.toContain('verdict');
   });
 
-  it('says no verdict and shows the first 1200 chars when the envelope is missing or malformed', () => {
+  it('says no verdict and shows 1,200 chars, head plus tail, when the envelope is missing or malformed', () => {
     const built = buildDelegationResult(base({ closing: closingOf('No closing here.') }));
     const bad = {
       ...built,
@@ -114,7 +114,8 @@ describe('the summary a delegation carries', () => {
     const text = renderDelegationResult({ result });
     expect(text).toContain('  no verdict');
     const said = text.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
-    expect(said.length).toBeLessThanOrEqual('  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS);
+    expect(said.length).toBe('  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS);
+    expect(said).toContain(' ... ');
   });
 
   it('reads notes after the outcome line, not the narration before it', () => {
@@ -151,6 +152,14 @@ describe('the summary a delegation carries', () => {
     const lines = renderDelegationResult({ result: buildDelegationResult(base({ closing })) });
     expect(lines).toContain('  verdict not ok: The fifth retry test fails');
     expect(lines).toContain('  needs: backoff.ts is a third file, widen the task');
+  });
+
+  it('caps the needs line at 200 characters, the dots included', () => {
+    const closing = closingOf(
+      `<<outcome>>Stuck<</outcome>>\nneeds: ${'a long need '.repeat(40)}\n<<step-done id="${ID}" verdict="not_ok">>`,
+    );
+    expect(closing.envelope.needs).toHaveLength(200);
+    expect(closing.envelope.needs.endsWith('...')).toBe(true);
   });
 
   it('shows the lines each changed file added and removed to the Lead', () => {

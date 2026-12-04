@@ -1447,10 +1447,10 @@
           "main": true
         },
         {
-          "title": "Agents column",
-          "text": "See every agent of a run beside its page, with its role, state and cost. Pick one to read its record next to the chat.",
+          "title": "The Lead page",
+          "text": "Read a Lead run as one chat, each agent a line in it, with no side column. The dock shows only the action that applies.",
           "group": "Agents",
-          "also": "agents column",
+          "also": "lead page",
           "shown": true
         },
         {

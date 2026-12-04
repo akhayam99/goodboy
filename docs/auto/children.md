@@ -3,7 +3,7 @@
 > **Read this when** you change how an agent the Lead started shows: its line
 > in the Lead chat, its name, why it stopped, its result card, its own page, or
 > a message typed to it. **Not for** the Lead's own page and dock
-> ([chat.md](chat.md)), the tree in the Agents rail
+> ([chat.md](chat.md)), the tree model
 > ([lead-page.md](lead-page.md)) or what a result holds
 > ([results.md](results.md)).
 
@@ -29,7 +29,7 @@ Working now and the Agents row, so a resumed child keeps its earlier work.
 
 ## Names
 
-`autoChildLabelsOf` is the one name function: the rail row, the delegation
+`autoChildLabelsOf` is the one name function: the chat line, the delegation
 line, the result card and the delivery text Auto reads all use it.
 
 1. Auto may give a child a `title` of at most eight words

@@ -189,8 +189,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Mount a project, at the head of Projects, adds a project, and Unmount in a project menu takes it out. More session actions, next to New, holds Pin, Link work, Copy, Archive and Delete.',
       },
       {
-        term: 'Agents rail',
-        desc: `A run lists its agents at the left, its Lead first. A row opens one in the centre; arrows move, Enter opens. ${shortcutGlyphs('session.spawned')} opens Runs on what is running.`,
+        term: 'Run agents',
+        desc: `A run is its Lead's chat, with each agent a line in it. A line opens that agent. ${shortcutGlyphs('session.spawned')} opens Runs on what is running.`,
       },
       {
         term: 'Tools rail',
