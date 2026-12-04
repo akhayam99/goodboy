@@ -274,11 +274,14 @@ describe('approving an Auto plan, on the real store and database', () => {
     );
     const approves = await screen.findAllByRole('button', APPROVE);
     expect(approves).toHaveLength(1);
-    const approve = approves[0];
-    expect(approve?.closest('[data-auto-dock]')).toBeNull();
-    expect(approve?.hasAttribute('disabled')).toBe(false);
+    const [approve] = approves;
+    if (approve === undefined) {
+      throw new Error('the plan view shows no Approve');
+    }
+    expect(approve.closest('[data-auto-dock]')).toBeNull();
+    expect(approve.hasAttribute('disabled')).toBe(false);
 
-    fireEvent.click(approve as HTMLElement);
+    fireEvent.click(approve);
 
     await waitFor(() => expect(world.told).toEqual(['Approved plan v1.']));
     expect(await getAutoArtifact({ db, artifactId: PLAN_ID })).toMatchObject({
