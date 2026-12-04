@@ -1,11 +1,8 @@
 import type { ChildNeeds } from './closing';
 import { substepNeedsLine } from './digest';
 import { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
-import {
-  AUTO_DELIVERY_REPORT_CHARS,
-  AUTO_DELIVERY_REPORT_TAIL_CHARS,
-  AUTO_TREE_LIMITS,
-} from './limits';
+import { AUTO_TREE_LIMITS } from './limits';
+import { reportTextOf } from './envelopeLines';
 import { oneLine } from './oneLine';
 import {
   isQuestionPayload,
@@ -44,6 +41,7 @@ export type BuildDeliveryParams = Readonly<{
   mountsLine: string;
   digestBlock: string;
   exchangesBlock?: string;
+  planBlock?: string;
   artifactsBlock: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
@@ -89,13 +87,12 @@ const waitingLinesOf = ({ entry, childLabels }: WaitingLinesParams): ReadonlyArr
       : `${label} (${result.role} ${result.childAgentId})`;
   const needs = result.returned?.needs ?? null;
   const request = result.returned?.request ?? null;
-  const report = result.declared.summary;
   const times = entry.returns === 1 ? 'once' : `${entry.returns} times`;
   return [
     `- ${who}, delegation ${result.delegationId}, came back ${times}:`,
     ...(request === null ? [] : [`  it asks: ${oneLine({ text: request })}`]),
     ...(needs === null ? [] : [`  it needs: ${needsTextOf({ needs })}`]),
-    `  its report: ${report === '' ? 'none' : oneLine({ text: report, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
+    `  its report: ${reportTextOf({ result })}`,
     ...(entry.isClosed
       ? [
           `  it came back more than ${AUTO_TREE_LIMITS.returnsPerDelegation} times, so it cannot be continued: hand the task to another role with "replaces" or ask the user with a propose block whose child names it with "retryOf" or "replaces"`,
@@ -303,6 +300,7 @@ export const buildDeliveryParts = ({
   mountsLine,
   digestBlock,
   exchangesBlock = '',
+  planBlock = '',
   artifactsBlock,
   rows,
   childLabels,
@@ -337,6 +335,7 @@ export const buildDeliveryParts = ({
     newsPart({ name: 'restart', text: isRestart ? AUTO_RESTART_NOTICE : null }),
     newsPart({ name: 'waiting', text: waitingBlock({ waiting, childLabels }) }),
     { name: 'ledger', text: ledgerBlock },
+    { name: 'plan', text: planBlock },
     { name: 'budget', text: budgetLine },
     { name: 'mounts', text: mountsLine },
     { name: 'digest', text: digestBlock },

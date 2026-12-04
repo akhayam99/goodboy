@@ -3,7 +3,7 @@
 > **Read this when** you change the conversation page of a Lead: its header,
 > the glance line, the dock with its plan line and live row, the cards of
 > agents, the composer, or the Lead's row in the Overview. **Not for** how a
-> child shows ([children.md](children.md)), the frame and the Agents rail
+> child shows ([children.md](children.md)), the frame
 > ([lead-page.md](lead-page.md)) or the messages themselves
 > ([messages.md](messages.md)).
 
@@ -21,7 +21,7 @@ A tree is one row: the state word and the cost of the whole tree. The word
 follows the phase: **Deciding what to do**, **Starting agents**, **Waiting for
 Implementer and Tester**, **Needs you**, **Reading the results**, **Failed**,
 **Stopping**, **Stopped by you**, **Idle**, **Done**. Children live in the
-Agents panel's tree, not the Overview.
+chat, not the Overview.
 
 ### Finishing
 

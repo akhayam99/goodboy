@@ -1,5 +1,6 @@
 import type { WorktreeStatus } from '@goodboy/types';
-import { changedCount, distanceAhead, unmergedCount } from '../../../../shared/lib/gitStatus';
+import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
+import { changedCount, unmergedCount } from '../../../../shared/lib/gitStatus';
 import { pluralize } from '../../../../shared/utils/pluralize';
 
 type Params = {
@@ -23,6 +24,6 @@ export const dockChangesOf = ({ status }: Params): DockChanges | null => {
   if (changed > 0) {
     return { sentence: `${pluralize(changed, 'file')} changed`, hasConflicts: false };
   }
-  const ahead = distanceAhead({ distance: status.mainDistance }) ?? 0;
-  return ahead > 0 ? { sentence: pluralize(ahead, 'commit'), hasConflicts: false } : null;
+  const unpushed = branchPushFactsOf({ status }).toPush;
+  return unpushed > 0 ? { sentence: pluralize(unpushed, 'commit'), hasConflicts: false } : null;
 };

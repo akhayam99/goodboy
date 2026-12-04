@@ -38,12 +38,14 @@ markers; the delegation lines show what it did.
 | `close`                     | `target`, `as`, `reason`                                        | Tidies the Lead's own work                                                                               |
 | `finish`                    | `summary`                                                       | Says the work is done                                                                                    |
 | `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the owner's word ([approve](#approve))                                      |
+| `plan`                      | see [plan](#plan)                                               | Writes the Lead's plan, or changes it                                                                    |
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
 | `mount`                     | `project`, `branch`, `reason`                                   | Attaches a project ([projects.md](projects.md))                                                          |
 
-`close`, `follow` and `deviate` may also come before the last block
-(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`), and `applyAutoBlock` runs them
-first. `hold` is the last block of its turn.
+`close`, `follow`, `deviate` and `plan` may also come before the last block
+(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`, `parseAutoPlanBlocks`), and
+`applyAutoBlock` runs them first, so a plan can come before the delegate block
+that starts its first steps. `hold` is the last block of its turn.
 
 ### Child spec fields
 
@@ -57,10 +59,10 @@ first. `hold` is the last block of its turn.
   means the latest. It needs no `reason` (`DELEGATE_REVISE_REASON`), `retryOf`
   beside it is read as the revise, and a refusal names the shape
   (`DELEGATE_REVISES_SHAPE`) and, when stale, the latest version.
-- `solo` marks a small change: one Implementer, no review, no Lead turn after
-  it. It is read only when it is `true` and never on a retry (`isSolo` in
-  `parseDelegateSpec`), is stored on the request, and counts only for the first
-  and only agent of a generation ([auto.md](../auto.md#the-leads-model-and-tools)).
+- A small change is one light writer (`"difficulty":"light"`): no review, no
+  Lead turn after it. The app decides it from the stored facts, `parseDelegateSpec`
+  reads no `solo` flag, and `crew_too_big` refuses a Planner or Reviewer beside
+  it ([auto.md](../auto.md#the-leads-model-and-tools)).
 - `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
   [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in
@@ -167,6 +169,48 @@ chat and wakes the Lead, so the agents that write start as after a press. The
 prompt says never to ask the owner to press a button they asked the Lead to
 press, and never to revise a plan only to republish it.
 
+### plan
+
+The Lead writes a plan only when the work has parts. The rule is not in the
+prompt, which sits at its word budget. The plan part of every message teaches it
+while there is no plan (`LEAD_PLAN_NONE_TEXT`) and shows the plan and the patch
+shape once there is one (`leadPlanSectionOf`).
+
+A plan is `{"action":"plan","title","approach","steps":[{"id","title","task","after"}]}`
+with 2 to 20 steps. An id is a number with an optional letter ("7", "7a"); `after`
+names steps of the same plan. One step is refused, so work with no parts takes no
+plan.
+
+A change is `{"action":"plan","artifact","revision","patch":[...]}` with the ops
+`add` (a step), `split` (a step into at least 2) and `drop` (a step and a
+reason). The whole patch applies or none of it: a refusal leaves the plan as it
+was, and says why in the Lead's next turn.
+
+- The plan is a plan artifact of the Lead (`writeLeadPlan`): the steps are its
+  `clusters`, the approach and the steps are its markdown. A patch writes the next
+  version with `artifactRevisionWriteStatements` and the version it read, so a
+  stale `revision` is `stale_revision` and the plan stays.
+- A patch of a plan the user approved keeps that approval when it only drops
+  steps. An `add` and a `split` ask again.
+  A patch changes the steps only, never the title, the approach or a task.
+- A step that already has an agent cannot be split or dropped.
+- A close of the Lead's own plan discards it at once; no ask goes to the user.
+- A child that cites the plan in `artifacts`, or revises it, is refused: the
+  plan is cited by `"step"` only, and never starts a Planner on the Lead.
+- A plan that is not the Lead's, or a second plan while one is active, is
+  refused (`artifact_unknown`, `spec_invalid`).
+- Each write is one line in the chat ("Plan v2: split 2 into 2a and 2b",
+  `noteApproval`).
+
+A child names the step it works with `"step":"<id>"`. `resolveDelegateChild`
+refuses an id that is not in the plan (`stepOfChild`) and adds the step to the
+kickoff, and stamps `step`, `planRevision` and `planChange` (the last change
+line) on the request for the trace. A chain with no plan gets its `step` from
+`chainStepsOf`: one child is "N", several are "Na", "Nb". While the user has not approved the version, a writer is refused
+`artifact_unapproved` (`leadPlanRefusal`, the gate of
+[workflows-and-plans.md](workflows-and-plans.md#the-leads-own-plan)); readers and
+retries pass.
+
 ## Never a dead end
 
 At every level Auto never ends a turn saying it cannot because of mounts, tools
@@ -259,9 +303,12 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   cut at `AUTO_LEAD_EXCHANGE_CHARS`, `<<auto>>` blocks left out
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
-- A result line says what an agent reported cut at
-  `AUTO_DELIVERY_REPORT_CHARS` (400) and carries no cost. The report is whole
-  in the agent's own page.
+- A result line is the envelope the agent sent back: a verdict (ok, not ok or
+  blocked), what it said (100 characters), what it needs (200) and up to three
+  notes, with the facts the app read (changed files, who ran the checks) and no
+  cost. Nothing is cut after it. A result with no envelope says "no verdict" and
+  gives `AUTO_DELIVERY_UNSIGNED_CHARS` (1,200) characters, head and tail. The report is
+  whole in the agent's own page.
 - A turn that failed changes nothing for the next one: there is no taken
   delivery to keep.
 

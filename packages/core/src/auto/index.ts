@@ -161,6 +161,14 @@ export {
   type ChangeStage,
 } from './changeGate';
 export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
+export { changedLinesOfPatch } from './patchLineCount';
+export {
+  isReviewWarranted,
+  reviewRefusalOf,
+  reviewWorkOf,
+  type ReviewDelegation,
+  type ReviewWork,
+} from './reviewGate';
 
 export {
   AUTO_BLOCK_REASONS,
@@ -176,6 +184,8 @@ export { autoRefusedBlockText, isAutoGateBlock } from './isAutoGateBlock';
 export { isAutoBudgetBlock } from './isAutoBudgetBlock';
 
 export { isSoloFinish, type SoloDelegation } from './isSoloFinish';
+
+export { floorRefusalsOf, isSecondNotOk } from './runMoveOf';
 
 export { autoBlockShownText } from './autoBlockShownText';
 
@@ -253,6 +263,18 @@ export {
   type KickoffRevise,
 } from './kickoff';
 
+export { patchLineCountsOf, type PathLineCount } from './patchLineCounts';
+
+export {
+  childEnvelopeOf,
+  declaredVerdictOf,
+  storedEnvelopeOf,
+  type ChildEnvelope,
+  type EnvelopeVerdict,
+} from './envelope';
+
+export { verdictWordOf, type VerdictWord } from './envelopeLines';
+
 export {
   parseChildClosing,
   type ChildClosing,
@@ -279,6 +301,7 @@ export {
   type ResolvedOutcome,
   type ResultArtifact,
   type ResultChangedFile,
+  type ResultChangedTotals,
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
@@ -367,6 +390,7 @@ export {
   parseAutoBlock,
   parseAutoCloseBlocks,
   parseAutoNoteBlocks,
+  parseAutoPlanBlocks,
   type AutoCloseAs,
   type AutoBlock,
   type AutoBlockOutcome,
@@ -374,6 +398,36 @@ export {
 } from './autoBlock';
 
 export { parseProposeSpec } from './proposeSpec';
+
+export {
+  LEAD_PLAN_ID_PATTERN,
+  LEAD_PLAN_STEPS_MAX,
+  applyLeadPlanPatch,
+  isLeadPlanOnlyDrops,
+  isLeadPlanOwner,
+  leadPlanOwnerIdOf,
+  leadPlanCreateRefusal,
+  leadPlanIdsOf,
+  type LeadPlan,
+  type LeadPlanChange,
+  type LeadPlanOp,
+  type LeadPlanPatchOutcome,
+  type LeadPlanStep,
+} from './leadPlan';
+
+export type { LeadPlanBlock, LeadPlanBlockOutcome } from './leadPlanBlock';
+
+export {
+  LEAD_PLAN_CREATE_SHAPE,
+  LEAD_PLAN_NONE_TEXT,
+  LEAD_PLAN_PATCH_SHAPE,
+  leadPlanApproachOf,
+  leadPlanChangeLineOf,
+  leadPlanCreatedLineOf,
+  leadPlanMarkdownOf,
+  leadPlanSectionOf,
+  type LeadPlanAgent,
+} from './leadPlanText';
 
 export {
   buildDeliveryParts,
@@ -419,6 +473,7 @@ export {
 export {
   AUTO_DELEGATION_ROLES,
   AUTO_ROLE_ARTIFACT,
+  AUTO_REVIEW_FLOOR_LINES,
   AUTO_ROLE_WHEN,
   AUTO_WRITER_ROLES,
   isAutoRoleStartable,

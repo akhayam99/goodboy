@@ -111,6 +111,7 @@ const toAdmissionChild = ({ child }: ToAdmissionChildParams): AdmissionChild => 
   })),
   substep: child.substep ?? null,
   isRetry: child.retryOf !== undefined && child.retryOf !== null,
+  step: typeof child.request['step'] === 'string' ? child.request['step'] : null,
 });
 
 type ReceiptOfRowsParams = {
@@ -195,6 +196,14 @@ const buildStatements = ({ params, snapshot }: BuildStatementsParams): ReadonlyA
           nowMs: params.nowMs,
         }),
       );
+    }
+    if (snapshot.leadPlan !== undefined && snapshot.leadPlan !== null) {
+      statements.push({
+        sql: `SELECT 1 FROM session_artifacts WHERE id = ? AND revision = ? AND status = 'active'`,
+        params: [snapshot.leadPlan.artifactId, snapshot.leadPlan.revision],
+        abortWhen: 'noRows',
+        abortCode: autoAdmissionArtifactAbort({ slot }),
+      });
     }
     statements.push(
       ...inputArtifactStatementsOf({

@@ -158,9 +158,8 @@ Runs › {run}` like a run. When an up lands on the Overview, `upTo` writes the 
   so Back, Forward, the crumbs and Esc never open or close one
   ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)); ⌘↑ goes to Home.
 - **An Auto run keeps one frame.** The run page and every agent page under it draw
-  the Agents rail in the frame's left slot (`LeadPage`, `RunAgentsRail`), marking the
-  agent in the address, so a reload, Back and Forward restore it; a row opens that
-  agent in the centre and the rail keeps its scroll. An agent's parent crumb is the
+  the shown agent's page with no rail (`LeadPage`), the agent in the address, so a
+  reload, Back and Forward restore it; an agent line in the chat opens that agent. An agent's parent crumb is the
   agent that spawned it, up to the run (`parentPlace`), and Esc walks the same way.
 
 ### Keys

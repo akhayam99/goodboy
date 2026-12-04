@@ -1,4 +1,4 @@
-import { parseAutoDelegationRole } from '@goodboy/core/auto';
+import { parseAutoDelegationRole, stripOutcomeLine } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId } from '@goodboy/types';
 import { textOf } from '@goodboy/types/helpers';
@@ -84,10 +84,22 @@ type OutcomeParams = {
   readonly state: AutoChildState;
 };
 
+type ProseParams = {
+  readonly text: string | null;
+};
+
+const proseOf = ({ text }: ProseParams): string | null => {
+  if (text === null) {
+    return null;
+  }
+  const prose = stripOutcomeLine({ text });
+  return prose === '' ? null : prose;
+};
+
 const outcomeOf = ({ results, agent, agentId, declared, state }: OutcomeParams): string | null => {
   const delivered = results
     .filter((result) => result.childAgentId === agentId)
-    .map((result) => textOf({ value: result.summary }))
+    .map((result) => proseOf({ text: textOf({ value: result.summary }) }))
     .filter((summary) => summary !== null)
     .at(-1);
   if (state === 'done') {
@@ -145,7 +157,7 @@ const childOfDelegation = (params: DelegationChildParams): AutoGroupChild => {
   const kind: AgentKind = role === null ? 'generic' : kindForRole({ role });
   const closed = delegationClosedOf({ delegation });
   const state = closed === null || delegation.state !== 'settled' ? stateOf(params) : 'done';
-  const declared = declaredSummaryOf({ delegation });
+  const declared = proseOf({ text: declaredSummaryOf({ delegation }) });
   return {
     agentId: delegation.childAgentId,
     delegationId: delegation.id,
