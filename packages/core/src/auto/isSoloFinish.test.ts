@@ -15,6 +15,14 @@ const delegation = (over: Partial<SoloDelegation> = {}): SoloDelegation => ({
   ...over,
 });
 
+type VerdictParams = {
+  readonly verdict: string;
+};
+
+const declaredResult = ({ verdict }: VerdictParams) => ({
+  declared: { envelope: { verdict, said: 'done', needs: '', notes: [] } },
+});
+
 describe('a solo finish', () => {
   it('holds for the one light writer of the generation that completed', () => {
     expect(isSoloFinish({ delegations: [delegation()], generation: 1 })).toBe(true);
@@ -25,6 +33,28 @@ describe('a solo finish', () => {
 
     expect(isSoloFinish({ delegations: [open], generation: 1 })).toBe(false);
     expect(isSoloFinish({ delegations: [open], generation: 1, outcome: 'completed' })).toBe(true);
+  });
+
+  it('never holds when the writer completed but declared not ok or blocked', () => {
+    for (const verdict of ['not_ok', 'blocked']) {
+      const result = declaredResult({ verdict });
+
+      expect(isSoloFinish({ delegations: [delegation({ result })], generation: 1 })).toBe(false);
+      expect(
+        isSoloFinish({
+          delegations: [delegation({ outcome: null })],
+          generation: 1,
+          outcome: 'completed',
+          result,
+        }),
+      ).toBe(false);
+    }
+    expect(
+      isSoloFinish({
+        delegations: [delegation({ result: declaredResult({ verdict: 'ok' }) })],
+        generation: 1,
+      }),
+    ).toBe(true);
   });
 
   it('never holds when the work failed, was blocked or was stopped', () => {

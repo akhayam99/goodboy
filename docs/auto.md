@@ -200,9 +200,11 @@ parts, two repos or two writers, and a Planner is only for a deep plan the user
 asks for. When that agent completes,
 `joinReady` settles it without a results row and `advancePhase` moves the tree
 to `done`, or to `finished` when the Lead closes the work
-(`isSoloFinish`). A failed, blocked or stopped solo agent wakes the Lead as
-usual: the Lead continues the same agent once with the reason, and when the
-continued agent is ok the run ends. A second not ok is refused `second_not_ok`
+(`isSoloFinish`). A failed, blocked or stopped solo agent, or one that
+completed with a `not_ok` or `blocked` verdict (`isDeclaredNotOk`), wakes the
+Lead as usual: the Lead continues the same agent once with the reason, and when the
+continued agent is ok the run ends. A second not ok, a declared one included,
+is refused `second_not_ok`
 so the Lead asks you (`isSecondNotOk`); a retry from you is never refused. A
 message from the user after it wakes the Lead too. The plan gate for a writer
 only applies to a writer that reads a plan artifact, so a solo light writer

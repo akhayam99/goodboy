@@ -1,3 +1,5 @@
+import { isDeclaredNotOk } from './isDeclaredNotOk';
+
 const SOLO_ROLES: ReadonlyArray<string> = ['implementer', 'docs', 'tester', 'ci-fixer'];
 
 const NOT_OK_OUTCOMES: ReadonlyArray<string> = ['failed', 'blocked', 'timed_out'];
@@ -19,6 +21,7 @@ export type MoveDelegation = Readonly<{
   role: string;
   outcome: string | null;
   request: Readonly<Record<string, unknown>>;
+  result?: unknown;
 }>;
 
 type LightWriterParams = {
@@ -141,7 +144,22 @@ type NotOkRow = Readonly<{
   role: string;
   outcome: string | null;
   request: Readonly<Record<string, unknown>>;
+  result?: unknown;
 }>;
+
+type NotOkParams = {
+  readonly row: NotOkRow;
+};
+
+const isNotOkRow = ({ row }: NotOkParams): boolean => {
+  if (row.outcome === null) {
+    return false;
+  }
+  if (NOT_OK_OUTCOMES.includes(row.outcome)) {
+    return true;
+  }
+  return row.outcome === 'completed' && isDeclaredNotOk({ result: row.result });
+};
 
 type SecondNotOkParams = {
   readonly lineage: ReadonlyArray<NotOkRow>;
@@ -149,5 +167,4 @@ type SecondNotOkParams = {
 
 export const isSecondNotOk = ({ lineage }: SecondNotOkParams): boolean =>
   lineage.some((row) => isLightRequest({ delegation: row })) &&
-  lineage.filter((row) => row.outcome !== null && NOT_OK_OUTCOMES.includes(row.outcome)).length >=
-    AUTO_LIGHT_NOT_OK_LIMIT;
+  lineage.filter((row) => isNotOkRow({ row })).length >= AUTO_LIGHT_NOT_OK_LIMIT;

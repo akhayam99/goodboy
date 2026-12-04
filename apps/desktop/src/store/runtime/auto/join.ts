@@ -359,6 +359,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
             delegations: all,
             generation: tree.generation,
             outcome: soloMember.latest?.outcome ?? soloMember.delegation.outcome,
+            result: envelopeFor({ member: soloMember, generation: tree.generation }),
           }),
       }),
     });

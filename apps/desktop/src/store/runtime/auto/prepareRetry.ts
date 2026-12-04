@@ -203,6 +203,7 @@ export const prepareRetry = async ({
         role: row.role,
         request: row.request,
         outcome: isTurnFailureReason({ reason: row.reason }) ? null : row.outcome,
+        result: row.result,
       })),
     })
   ) {

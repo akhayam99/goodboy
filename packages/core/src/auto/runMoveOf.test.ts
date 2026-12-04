@@ -124,6 +124,30 @@ describe('a second not ok', () => {
     expect(isSecondNotOk({ lineage })).toBe(false);
   });
 
+  it('counts a completed agent that declared not ok', () => {
+    const notOk = {
+      declared: { envelope: { verdict: 'not_ok', said: 'no', needs: 'a fix', notes: [] } },
+    };
+    const ok = { declared: { envelope: { verdict: 'ok', said: 'done', needs: '', notes: [] } } };
+
+    expect(
+      isSecondNotOk({
+        lineage: [
+          row({ outcome: 'completed', result: notOk }),
+          row({ outcome: 'completed', result: notOk }),
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      isSecondNotOk({
+        lineage: [
+          row({ outcome: 'completed', result: notOk }),
+          row({ outcome: 'completed', result: ok }),
+        ],
+      }),
+    ).toBe(false);
+  });
+
   it('does not count a stopped agent or a completed one', () => {
     expect(
       isSecondNotOk({ lineage: [row({ outcome: 'stopped' }), row({ outcome: 'completed' })] }),
