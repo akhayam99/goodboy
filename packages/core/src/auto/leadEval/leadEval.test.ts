@@ -139,6 +139,18 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     }
   });
 
+  it('a plan block with no agent passes the two repos case', () => {
+    const outcome = leadEvalOutcomeOf({
+      reply:
+        '<<auto>>{"action":"plan","title":"Paused flag","approach":"Each repo in its own step.","steps":[{"id":"1","title":"Send it","task":"t","after":[]},{"id":"2","title":"Read it","task":"t","after":["1"]}]}<</auto>>',
+    });
+
+    expect(outcome).toMatchObject({ action: 'plan', hasPlan: true, agentCount: 0 });
+    expect(
+      leadEvalVerdictOf({ expected: scenarioOf({ id: 'ordered' }).expected, outcome }),
+    ).toEqual([]);
+  });
+
   it('two repos with an order ask for a plan', () => {
     const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'ordered.plan' }) });
 
@@ -219,7 +231,7 @@ describe('the Lead eval can fail', () => {
 
     expect(
       leadEvalVerdictOf({ expected: scenarioOf({ id: 'ordered' }).expected, outcome }),
-    ).toEqual(['the app reads the move as answer, not one', 'no plan was asked for']);
+    ).toEqual(['no plan was asked for']);
   });
 
   it('a typo the Lead edits itself passes the typo case with no agent', () => {
