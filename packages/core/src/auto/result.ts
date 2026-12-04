@@ -79,6 +79,7 @@ export type DelegationResultV1 = Readonly<{
   returned?: ChildReturn;
   verified: Readonly<{
     changedFiles: ReadonlyArray<ResultChangedFile>;
+    changedLines?: number;
     checks: ReadonlyArray<ResultCheck>;
     remote?: ResultRemote;
     checksRun?: ResultChecksRun;
@@ -182,6 +183,7 @@ export type BuildResultParams = Readonly<{
   summary: string | null;
   summarySource: 'child' | 'summarizer' | 'none';
   changedFiles: ReadonlyArray<ResultChangedFile>;
+  changedLines?: number | null;
   checks: ReadonlyArray<ResultCheck>;
   remote?: ResultRemote | null;
   checksRun?: ResultChecksRun | null;
@@ -226,6 +228,8 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       params.closing?.returned != null && { returned: params.closing.returned }),
     verified: {
       changedFiles: params.changedFiles,
+      ...(params.changedLines !== undefined &&
+        params.changedLines !== null && { changedLines: params.changedLines }),
       checks: params.checks,
       ...(params.remote !== undefined && params.remote !== null && { remote: params.remote }),
       ...(params.checksRun !== undefined &&

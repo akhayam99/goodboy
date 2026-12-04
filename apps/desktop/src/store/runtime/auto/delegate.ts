@@ -12,6 +12,7 @@ import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { prepareReplace } from './returns/prepareReplace';
 import type { RebriefLink } from './returns/rebriefCountOf';
+import { isBatchWithWriterOf } from './isBatchWithWriterOf';
 import { prepareRetry, type RecoveredRevise } from './prepareRetry';
 import { refuseOutcome } from './refuseOutcome';
 import { resolveDelegateChild } from './resolveDelegateChild';
@@ -145,6 +146,7 @@ export const delegate = async ({
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
+  const isBatchWithWriter = await isBatchWithWriterOf({ ctx, children: parsed.children });
   for (const [slot, child] of parsed.children.entries()) {
     const replaceRefusal = await prepareReplace({
       ctx,
@@ -204,6 +206,7 @@ export const delegate = async ({
       mounts,
       retry: prepared === null ? null : prepared.original,
       continueWith: prepared === null ? null : prepared.continueWith,
+      isBatchWithWriter,
     });
     if (resolved.kind === 'ok') {
       inputs.push({

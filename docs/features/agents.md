@@ -314,6 +314,8 @@ When no provider can take a role, the Lead hears each provider and why. It reads
 
 A new Implementer child whose task fits a narrower role is refused once, with the role named. The Lead can resend it with a reason.
 
+A Reviewer starts only for a change past 200 lines, a change to a protected file or a force push. A smaller change is finished without a review, and the Lead says what it checked.
+
 Every new run from **Start a run** has a Lead, unless you named one role. There is no switch in Settings. Its row on Runs and in the Overview reads "Lead", or "Lead · plan Fix flaky tests" when it follows a preset. A run started from review comments reads "From comment LedgerPage.tsx:24", or "From 2 comments".
 
 #### The Lead page

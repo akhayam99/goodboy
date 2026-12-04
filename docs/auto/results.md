@@ -25,6 +25,10 @@ both sides of a rename).
 - A read-only role's change is still the `role_read_only_violation`.
 - The list is capped at 50 files; the backstop reads the whole list
   ([launch-guard.md](launch-guard.md#at-the-end-of-an-attempt)).
+- `verified.changedLines` is the number of added and removed lines of the same
+  committed diff (`changedLinesOfPatch`). Only a writer gets it, and it is left out
+  when the diff cannot be read. The Reviewer floor sums it
+  ([roles.md](roles.md#reviewer-floor)).
 
 ## Checks
 
