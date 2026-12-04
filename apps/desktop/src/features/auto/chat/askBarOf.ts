@@ -1,9 +1,9 @@
-import { publishOfResult, pullRequestOfResult, type LeadPermissionKey } from '@goodboy/core/auto';
+import { pullRequestOfResult, type LeadPermissionKey } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import { leadAsksOf, type LeadAsk } from '../../../store/runtime/auto/asks/leadAsksOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 
-export type AskBarKind = 'push' | 'pull_request' | 'dependency' | 'protected_file';
+export type AskBarKind = 'pull_request' | 'dependency' | 'protected_file';
 
 export type AskBar = Readonly<{
   askId: string;
@@ -34,31 +34,9 @@ type RoleParams = {
   readonly delegation: AutoDelegation | null;
 };
 
-const SHORT_SHA_LENGTH = 7;
-
 const roleWordOf = ({ delegation }: RoleParams): string => {
   const role = delegation?.role ?? 'agent';
   return `${role.charAt(0).toUpperCase()}${role.slice(1)}`;
-};
-
-const pushBarOf = ({ ask, delegation }: AskParams): AskBar => {
-  const publish = delegation === null ? null : publishOfResult({ result: delegation.result });
-  const isForce = publish?.mode === 'force';
-  const branch = ask.subject === '' ? 'the branch' : ask.subject;
-  const sha = publish?.sha ?? null;
-  const commit = sha === null ? '' : `Commit ${sha.slice(0, SHORT_SHA_LENGTH)} · `;
-  return {
-    askId: ask.id,
-    kind: 'push',
-    title: isForce ? `Force push ${branch}?` : `Push ${branch}?`,
-    code: null,
-    detail: isForce
-      ? `${commit}Each earlier version is kept as a backup.`
-      : `${commit}Agents never push.`,
-    allowLabel: isForce ? 'Force push' : 'Push',
-    declineLabel: "Don't push",
-    rowKey: 'push',
-  };
 };
 
 const pullRequestBarOf = ({ ask, delegation }: AskParams): AskBar => {
@@ -99,9 +77,8 @@ const grantBarOf = ({ ask, delegation }: AskParams): AskBar => {
 const barOf = ({ ask, delegation }: AskParams): AskBar | null => {
   switch (ask.kind) {
     case 'start':
-      return null;
     case 'push':
-      return pushBarOf({ ask, delegation });
+      return null;
     case 'pull_request':
       return pullRequestBarOf({ ask, delegation });
     case 'dependency':

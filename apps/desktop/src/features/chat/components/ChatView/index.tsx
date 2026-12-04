@@ -37,7 +37,6 @@ import { ChatEmptyState } from './ChatEmptyState';
 import { OtherAgentQuestionButton } from './parts/OtherAgentQuestionButton';
 import { TranscriptRows } from './TranscriptRows';
 import { ChatImageLoaderProvider } from './ChatImageLoaderProvider';
-import { JumpToLatest } from './JumpToLatest';
 import { firstUnseenRowKeyOf } from './firstUnseenRowKeyOf';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { revealPacer } from '../../reveal/revealPacer';
@@ -48,7 +47,7 @@ import { useAskDock } from './useAskDock';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
 import { TranscriptSkeleton } from './parts/TranscriptSkeleton';
 import { WorkflowAdvanceStack } from './parts/WorkflowAdvanceStack';
-import { QuestionWaitingPill } from './parts/QuestionWaitingPill';
+import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
 import { useRetryRun } from './useRetryRun';
@@ -549,15 +548,15 @@ export const ChatView = ({
             )}
           </ConversationColumn>
         </ScrollFade>
-        {!isAskInDock && !pinned && mode !== 'steps' && waitingHere[0] !== undefined && (
-          <QuestionWaitingPill count={waitingHere.length} questionId={waitingHere[0].id} />
-        )}
-        <JumpToLatest
-          isVisible={isBehind && (isAskInDock || waitingHere.length === 0)}
-          onJump={() => {
-            suspendAnchor();
-            jumpToLatest();
-          }}
+        <TranscriptFloats
+          scrollerRef={scrollerRef}
+          waitingHere={waitingHere}
+          isAskInDock={isAskInDock}
+          isPinned={pinned}
+          isStepsOnly={mode === 'steps'}
+          isBehind={isBehind}
+          onSuspendAnchor={suspendAnchor}
+          onJump={jumpToLatest}
         />
       </div>
       {hasComposer &&
