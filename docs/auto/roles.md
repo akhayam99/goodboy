@@ -72,6 +72,17 @@ with a one line `roleReason`.
 - While Auto cannot start a Rewriter (`AUTO_CLOSED_ROLES` in `roles.ts`), history
   work fits the Implementer.
 
+## Reviewer floor
+
+`AUTO_ROLE_WHEN` says a Reviewer judges a diff past `AUTO_REVIEW_FLOOR_LINES`
+(200) lines. The prompt carries that row, and `leadVoice.test.ts` holds its word
+budget. The app enforces it: a new Reviewer is refused `review_small` and nothing
+is written when the completed writers of the conversation changed at most 200
+lines, touched no protected file and none is a force push (`reviewWorkOf` and
+`reviewRefusalOf` in `reviewGate.ts`, called from `resolveDelegateChild`). A
+revise, a retry and a continue skip the check, and so does a conversation whose
+writers left no line count.
+
 ## Scribe and Rewriter
 
 Scribe, CI fixer and Rewriter are writers (m232 widens the role CHECK of

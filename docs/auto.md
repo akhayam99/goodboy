@@ -190,3 +190,14 @@ to `done`, or to `finished` when the Lead closes the work
 usual, and a message from the user after it wakes the Lead too. The plan gate
 for a writer only applies to a writer that reads a plan artifact, so a solo
 Implementer never waits for a plan.
+
+A Reviewer is read only, and a review costs about three times the change it
+reviews, so the app starts one only when it pays. `resolveDelegateChild`
+refuses a new Reviewer `review_small` when `reviewWorkOf`
+(`packages/core/src/auto/reviewGate.ts`) reads the finished writers of the
+conversation and finds at most `AUTO_REVIEW_FLOOR_LINES` (200) changed lines, no
+protected file (`PROTECTED_FILE_PATTERNS`) and no force push. The lines come from
+`verified.changedLines` of each completed writer result. When a finished writer
+has no line count, or no writer finished, the size is unknown and the Reviewer
+starts. A revise, a retry and a continue of a Reviewer are never refused. The
+message tells the Lead to finish without a review and to say what it checked.

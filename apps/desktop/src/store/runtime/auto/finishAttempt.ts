@@ -1,5 +1,6 @@
 import {
   attributeChanges,
+  changedLinesOfPatch,
   isAutoWriterRole,
   parseRevisionFromTurn,
   publishOfRequest,
@@ -179,6 +180,7 @@ type AttributionParams = {
 
 type Attribution = Readonly<{
   changedFiles: ReadonlyArray<ResultChangedFile>;
+  changedLines: number | null;
   hasReadOnlyViolation: boolean;
   remote: ResultRemote | null;
   endHead: string | null;
@@ -216,6 +218,7 @@ const attributionOf = async ({
   if (typeof worktreePath !== 'string') {
     return {
       changedFiles: [],
+      changedLines: null,
       hasReadOnlyViolation: false,
       remote: null,
       endHead: null,
@@ -237,8 +240,12 @@ const attributionOf = async ({
     changedPaths: attributed.isComplete ? attributed.changedPaths : null,
     readPatch: () => readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result }),
   });
+  const patch = isWriter
+    ? await readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result })
+    : null;
   return {
     changedFiles: attributed.changedFiles,
+    changedLines: patch === null ? null : changedLinesOfPatch({ patch }),
     hasReadOnlyViolation: attributed.hasReadOnlyViolation,
     remote,
     endHead: result?.head ?? null,
@@ -538,6 +545,7 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
     exit: ended.exit,
     closing,
     changedFiles: attribution.changedFiles,
+    changedLines: attribution.changedLines,
     remote: attribution.remote,
     verification,
     artifacts,

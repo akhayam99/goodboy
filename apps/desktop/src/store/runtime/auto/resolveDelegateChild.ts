@@ -8,6 +8,8 @@ import {
   DELEGATE_REVISES_SHAPE,
   delegationDepthOf,
   roleFitOf,
+  reviewRefusalOf,
+  reviewWorkOf,
   roleNarrowerMessage,
   isAutoSubstepRole,
   isAutoWriterRole,
@@ -29,6 +31,7 @@ import {
   getAutoOutbox,
   getPausedAutoDelegationOfQuestion,
   listArtifactRevisions,
+  listAutoDelegations,
   listSessionDecisions,
   readAutoArtifactLiveState,
   type AutoDelegation,
@@ -424,6 +427,16 @@ export const resolveDelegateChild = async ({
       code: 'role_narrower',
       message: roleNarrowerMessage({ fit, chosen: role }),
     });
+  }
+  if (role === 'reviewer' && revise === null && retry === null && continueWith === null) {
+    const review = reviewRefusalOf({
+      work: reviewWorkOf({
+        delegations: await listAutoDelegations({ db: ctx.db, treeId: tree.id }),
+      }),
+    });
+    if (review !== null) {
+      return refuse({ slot, code: 'review_small', message: review });
+    }
   }
   const shellRefusal =
     revise === null
