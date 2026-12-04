@@ -94,8 +94,9 @@ plan's agents). The trace numbers nothing itself.
 - A plan block lists every plan step: a step with no agent yet is a waiting
   line, so the head and **Now** read "step 7 of 10". A chain has only the steps
   its agents carry. An agent with no step joins a plan as an unnumbered node only
-  while the plan is open. A chain ends at every message from the user, and a
-  single agent ask stays a card.
+  while the plan is open (a step still runs or waits). A chain ends at every
+  message you send, whether or not an agent was working, and a continue stays
+  in the chain of the agent it continues. A single agent ask stays a card.
 - The head names it (**Chain** or **Plan v2**) with the facts and a bar, one
   segment per agent (`TraceBar`). **Done** shows only when the run rests
   (`isAutoTreeAtRestOf`) and every agent is ok or fixed.

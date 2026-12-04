@@ -204,4 +204,19 @@ describe('AutoTrace', () => {
     expect(screen.queryByText(/0 agents/)).toBeNull();
     expect(screen.getAllByText(/work \d/).length).toBe(8);
   });
+
+  it('counts the waiting steps of a plan in its agents', () => {
+    renderTrace({
+      delegations: [
+        aStep({ key: 'a', step: '1', planRevision: 1 }),
+        aStep({ key: 'b', step: '2', planRevision: 1, state: 'running' }),
+      ],
+      planSteps: Array.from({ length: 5 }, (_, n) => ({
+        id: String(n + 1),
+        title: `work ${n + 1}`,
+      })),
+    });
+
+    screen.getByText(/5 agents/);
+  });
 });

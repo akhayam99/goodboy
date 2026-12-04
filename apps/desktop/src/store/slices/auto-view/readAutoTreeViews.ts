@@ -29,6 +29,7 @@ import { deliveredResultsOf } from './deliveredResultsOf';
 import { hiddenChildIdsOf } from './hiddenChildIdsOf';
 import { presentDelegationsOf } from './presentDelegationsOf';
 import { noteTextOf } from './noteTextOf';
+import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
 import { sentChangeOf } from './sentChangeOf';
 import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
@@ -173,6 +174,7 @@ export const readAutoTreeViews = async ({
               },
         pendingMessages: pendingMessagesOf({ tree, pending }),
         readMessages: readMessagesOf({ tree, accepted, delegations }),
+        askTimes: askTimesOf({ tree, rows: [...pending, ...accepted] }),
         sentChange: sentChangeOf({ tree, rows: [...pending, ...accepted] }),
         droppedMessageIds: droppedMessageIdsOf({ tree, pending }),
         deliveredResults: deliveredResultsOf({ accepted }),

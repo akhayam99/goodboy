@@ -30,8 +30,8 @@ export const traceFactsOf = ({ trace }: Params): string => {
   const notOk = traceStateCountOf({ trace, state: 'notOk' });
   const waiting = traceStateCountOf({ trace, state: 'waiting' });
   const isAllDone = done === trace.nodes.length;
-  const total = agentNodes.length;
-  if (trace.isPlan && total === 0) {
+  const total = trace.nodes.length;
+  if (trace.isPlan && agentNodes.length === 0) {
     return `${trace.stepNumbers.length} steps · waiting for approval`;
   }
   const parts = [

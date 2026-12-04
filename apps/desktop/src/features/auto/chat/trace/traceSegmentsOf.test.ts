@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { aView } from '../../testing/autoViewFixtures';
-import { aLeadPlanRow, aStep } from '../../testing/traceFixtures';
+import { askTimesOf } from '../../../../store/slices/auto-view/askTimesOf';
+import { aTree, aView } from '../../testing/autoViewFixtures';
+import { aLeadPlanRow, aStep, userRowOf } from '../../testing/traceFixtures';
 import { traceSegmentsOf } from './traceSegmentsOf';
 
 const IDS = [
@@ -10,6 +11,16 @@ const IDS = [
   { id: '2', title: 'Add paused' },
   { id: '3', title: 'Bill paused days' },
 ];
+
+type TimesParams = {
+  readonly times: ReadonlyArray<number>;
+};
+
+const askTimesFrom = ({ times }: TimesParams): ReadonlyArray<number> =>
+  askTimesOf({
+    tree: aTree({}),
+    rows: times.map((createdAt, index) => userRowOf({ id: `u${index}`, createdAt })),
+  });
 
 describe('traceSegmentsOf', () => {
   it('reads a chain of two stepped agents as one trace named Chain', () => {
@@ -118,33 +129,67 @@ describe('traceSegmentsOf', () => {
     expect(segment?.model.nodes.map((node) => node.step.label)).toEqual(['1', '2']);
   });
 
-  it('cuts chains at every user message and keeps a lone agent a card', () => {
+  it('keeps two lone stepped agents hours apart as two cards', () => {
     const view = aView({
       delegations: [
         aStep({ key: 'a', step: '1', at: 1_000 }),
         aStep({ key: 'b', step: '1', at: 9_000_000 }),
       ],
-      pendingMessages: [{ rowId: 'm1', createdAt: 5_000_000, text: 'next', images: [] }],
+      askTimes: askTimesFrom({ times: [500, 5_000_000] }),
     });
 
     expect(traceSegmentsOf({ view })).toEqual([]);
   });
 
-  it('draws one trace per ask when each ask holds two steps', () => {
+  it('draws a chain of two and then keeps a later lone agent a card', () => {
     const view = aView({
       delegations: [
         aStep({ key: 'a', step: '1', at: 1_000 }),
         aStep({ key: 'b', step: '2', at: 2_000 }),
         aStep({ key: 'c', step: '1', at: 9_000_000 }),
-        aStep({ key: 'd', step: '2', at: 9_001_000 }),
       ],
-      pendingMessages: [{ rowId: 'm1', createdAt: 5_000_000, text: 'next', images: [] }],
+      askTimes: askTimesFrom({ times: [500, 5_000_000] }),
     });
 
     const segments = traceSegmentsOf({ view });
 
-    expect(segments.length).toBe(2);
+    expect(segments.length).toBe(1);
     expect(segments[0]?.delegationIds.has('delegation-c')).toBe(false);
+  });
+
+  it('keeps a continue after a note in the chain of its original', () => {
+    const first = aStep({ key: 'a', step: '1', at: 1_000, verdict: 'not_ok' });
+    const view = aView({
+      delegations: [
+        first,
+        aStep({ key: 'b', step: '2', at: 2_000 }),
+        {
+          ...aStep({ key: 'a2', step: '1', at: 9_000_000, retryOf: first.id }),
+          request: { task: 'again' },
+        },
+      ],
+      askTimes: askTimesFrom({ times: [500, 5_000_000] }),
+    });
+
+    const segments = traceSegmentsOf({ view });
+
+    expect(segments.length).toBe(1);
+    expect(segments[0]?.delegationIds.has('delegation-a2')).toBe(true);
+  });
+
+  it('lets a stepless agent join a plan while a step still waits', () => {
+    const view = aView({
+      artifacts: [aLeadPlanRow({ revision: 1, steps: IDS.slice(1), createdAt: 500 })],
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
+        aStep({ key: 'b', step: '2', at: 2_000, planRevision: 1 }),
+        { ...aStep({ key: 'x', step: '1', at: 9_000_000 }), request: { task: 'scout' } },
+      ],
+    });
+
+    const [segment] = traceSegmentsOf({ view });
+
+    expect(segment?.delegationIds.has('delegation-x')).toBe(true);
   });
 
   it('keeps an agent after a finished plan a card', () => {
@@ -153,6 +198,7 @@ describe('traceSegmentsOf', () => {
       delegations: [
         aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
         aStep({ key: 'b', step: '2', at: 2_000, planRevision: 1 }),
+        aStep({ key: 'c3', step: '3', at: 3_000, planRevision: 1 }),
         { ...aStep({ key: 'late', step: '1', at: 9_000_000 }), request: { task: 'later' } },
       ],
     });

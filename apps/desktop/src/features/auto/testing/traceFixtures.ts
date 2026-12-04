@@ -1,7 +1,8 @@
-import type { AutoArtifactLedgerRow, AutoDelegation } from '@goodboy/db';
-import type { AutoDelegationId } from '@goodboy/types';
+import { EMPTY_USER_FACTS } from '@goodboy/core/auto';
+import type { AutoArtifactLedgerRow, AutoDelegation, AutoOutboxRow } from '@goodboy/db';
+import type { AutoDelegationId, AutoOutboxId } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { aDelegation, aPlanRow } from './autoViewFixtures';
+import { FIXTURE_TREE, aDelegation, aPlanRow } from './autoViewFixtures';
 
 type Params = {
   readonly key: string;
@@ -98,5 +99,35 @@ export const aLeadPlanRow = ({
       '',
       ...steps.map((step) => `- ${step.id} ${step.title}: do ${step.title}`),
     ].join('\n'),
+  };
+};
+
+type UserRowParams = {
+  readonly id: string;
+  readonly createdAt: number;
+  readonly state?: AutoOutboxRow['state'];
+};
+
+export const userRowOf = ({ id, createdAt, state = 'accepted' }: UserRowParams): AutoOutboxRow => {
+  const payload = {
+    kind: 'user',
+    text: `ask ${id}`,
+    facts: EMPTY_USER_FACTS,
+    delivery: { text: `ask ${id}`, rowIds: [id], turn: 1 },
+  };
+  return {
+    id: brandId<AutoOutboxId>({ value: id }),
+    treeId: FIXTURE_TREE,
+    generation: 1,
+    kind: 'user',
+    joinKey: `user:${id}`,
+    payload,
+    payloadJson: JSON.stringify(payload),
+    state,
+    claimedBy: null,
+    claimExpiresAt: null,
+    acceptedRunId: null,
+    droppedReason: null,
+    createdAt,
   };
 };
