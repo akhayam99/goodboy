@@ -222,6 +222,18 @@ describe('the Lead eval can fail', () => {
     ).toEqual(['the app reads the move as answer, not one', 'no plan was asked for']);
   });
 
+  it('a typo the Lead edits itself passes the typo case with no agent', () => {
+    const outcome = leadEvalOutcomeOf({
+      reply:
+        '<<auto>>{"action":"edit","mount":"m1","message":"docs: fix a spelling","edits":[{"file":"README.md","old":"recieve","new":"receive"}]}<</auto>>',
+    });
+
+    expect(outcome).toMatchObject({ action: 'edit', move: 'solo', agentCount: 0 });
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'typo' }).expected, outcome })).toEqual(
+      [],
+    );
+  });
+
   it('flags a plain answer for a typo, so the Lead cannot decline it', () => {
     const outcome = leadEvalOutcomeOf({ reply: 'I cannot edit files.' });
 
