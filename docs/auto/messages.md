@@ -59,7 +59,7 @@ one turn, while the agents keep running.
 The claim stores the turn number (`turns_used + 1`), read back as
 `readMessages`, so a note reads "Not read yet" or "Read at turn n"
 (`noteWordOf`). Remove is the undo until it is read. A note the runtime could
-not deliver keeps "Not read yet" in the tree and stays editable.
+not deliver keeps "Not read yet" in the chat and stays editable.
 
 A queued note shows in the composer tray with Edit and Remove. A note the Lead
 has read is not a row. An artifact opens from its chip on the agent's line in the
@@ -77,7 +77,7 @@ stays what the Lead reads, held answer lines included.
 `readMessagesOf` and the pending rows go through `noteTextOf`: a note is the
 trimmed `userText` of an `operator` row, or of a `permission` row that carries a
 denial reason. Every other origin, an unknown one and an empty text are no note.
-The tree and the queued rows show the note text, never `payload.text`.
+The chat and the queued rows show the note text, never `payload.text`.
 
 A row written before 0.43.1 has no origin and shows no note.
 
