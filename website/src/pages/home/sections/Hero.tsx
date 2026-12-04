@@ -1,11 +1,9 @@
 import './Hero.css';
 import type { CSSProperties } from 'react';
-import { BrandMark } from '../../../components/BrandIcons';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { HeroShot } from '../../../components/HeroShot';
 import { ProviderLine } from '../../../components/ProviderLine';
 import { StarButton } from '../../../components/StarButton';
-import { StarCount } from '../../../components/StarCount';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { downloadTrack } from '../../../lib/downloadTrack';
 import { SITE } from '../../../lib/site';
@@ -50,16 +48,7 @@ export const Hero = () => {
             >
               {primary.label}
             </a>
-            <a
-              className="btn ghost"
-              href={SITE.repo}
-              data-star
-              {...trackAttributes({ event: 'star_click', params: { cta_location: 'hero' } })}
-            >
-              <BrandMark brand="github" size={18} />
-              Star on GitHub
-              <StarCount />
-            </a>
+            <StarButton location="hero" variant="ghost" />
             <span className="heroMeta">No account needed</span>
             {platform === 'other' ? (
               <a
@@ -86,7 +75,7 @@ export const Hero = () => {
             </a>
           </div>
           <div className="ctaRow onlyCoarse rise" style={rise(3)}>
-            <StarButton location="hero" />
+            <StarButton location="hero" variant="touch" />
             <span className="heroMeta">No account needed</span>
             <a className="heroFeatures" href={SITE.features}>
               Explore the features

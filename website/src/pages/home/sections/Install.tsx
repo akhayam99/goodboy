@@ -154,7 +154,7 @@ export const Install = () => {
             </p>
           </div>
           <div className="onlyCoarse">
-            <StarButton location="install" />
+            <StarButton location="install" variant="touch" />
             <p className="installAlt">
               Goodboy runs on macOS and Linux. Star it now and find it on your computer later.
             </p>

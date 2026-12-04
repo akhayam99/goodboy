@@ -1,7 +1,5 @@
-import { BrandMark } from '../../components/BrandIcons';
-import { StarCount } from '../../components/StarCount';
+import { StarButton } from '../../components/StarButton';
 import { SITE } from '../../lib/site';
-import { trackAttributes } from '../../lib/trackAttributes';
 import type { GuideCta as GuideCtaData } from './Guide';
 
 type Props = {
@@ -18,16 +16,7 @@ export const GuideCta = ({ cta }: Props) => (
       <a className="btn" href="/#install">
         Download Goodboy
       </a>
-      <a
-        className="btn ghost"
-        href={SITE.repo}
-        data-star
-        {...trackAttributes({ event: 'star_click', params: { cta_location: 'guide' } })}
-      >
-        <BrandMark brand="github" size={18} />
-        Star on GitHub
-        <StarCount />
-      </a>
+      <StarButton location="guide" variant="ghost" />
       <a className="refLink" href={SITE.features}>
         All features
       </a>

@@ -33,8 +33,8 @@ Where code runs:
 - Browser: `src/pages/*/main.tsx` entries, `src/components/`, `src/mocks/`,
   `src/hooks/`, `src/lib/`.
 - Build time only: `website/scripts/prerender.mjs` and `website/src/prerender/`, which render
-  the pages and write `dist/`. `website/vite/` holds the star count fetch and the clean-URL
-  plugin that `vite.config.ts` loads.
+  the pages and write `dist/`. `website/vite/` holds the clean-URL plugin that
+  `vite.config.ts` loads.
 - Generated, never edited by hand: `src/mocks/generated/` (from
   `website/scripts/sync-icons.mjs` and `website/scripts/sync-app-tokens.mjs`), `dist/`.
 - Hand-written data: `src/pages/features/features.data.json`,
@@ -68,8 +68,7 @@ client entries mount through `website/src/lib/mountRoot.tsx`: it hydrates
 prerendered HTML and renders from scratch in `pnpm dev` or when the root holds
 no element, as the unbuilt templates do.
 
-Both builds share one star count (`GOODBOY_STARS`), so the server and the
-client render the same button. Server and client must render the same first
+Server and client must render the same first
 frame: a component reads the browser (`window`, `matchMedia`, storage) only in
 an effect or a handler, never while it renders. The nav takes the current
 section as a prop for the same reason. `?fidelity=<Mock>` skips hydration and
@@ -389,14 +388,9 @@ All in `website/src/components/`, each with its own CSS file.
 - `ProviderLine`, the Works with row, marked `data-works-with`. It must sit in
   the first screen on the home page.
 - `NavMenu`, the sheet that holds the nav links on a phone.
-- `StarButton`, a Star on GitHub link to `SITE.repo`, shown on touch devices in
-  place of the downloads. On desktop the hero shows its own Star on GitHub button
-  next to the download.
-- `StarCount`, the star total inside every Star on GitHub button. `vite/readStarCount.ts`
-  reads `stargazers_count` from the GitHub API once per build, so visitors never
-  call GitHub, and `src/lib/formatStars.ts` floors it to the hundred, shown as 100+,
-  200+, then 1.2k+. Under 100, or when the build cannot reach the API, the
-  button shows no number. The total refreshes on every deploy.
+- `StarButton`, every Star on GitHub link to `SITE.repo`, with a star and no
+  count. The `touch` variant replaces the downloads on touch devices; the
+  `ghost` variant sits next to the download in the hero and at the end of a guide.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
