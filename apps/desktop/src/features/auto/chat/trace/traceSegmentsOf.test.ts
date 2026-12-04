@@ -117,4 +117,68 @@ describe('traceSegmentsOf', () => {
 
     expect(segment?.model.nodes.map((node) => node.step.label)).toEqual(['1', '2']);
   });
+
+  it('cuts chains at every user message and keeps a lone agent a card', () => {
+    const view = aView({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({ key: 'b', step: '1', at: 9_000_000 }),
+      ],
+      pendingMessages: [{ rowId: 'm1', createdAt: 5_000_000, text: 'next', images: [] }],
+    });
+
+    expect(traceSegmentsOf({ view })).toEqual([]);
+  });
+
+  it('draws one trace per ask when each ask holds two steps', () => {
+    const view = aView({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({ key: 'b', step: '2', at: 2_000 }),
+        aStep({ key: 'c', step: '1', at: 9_000_000 }),
+        aStep({ key: 'd', step: '2', at: 9_001_000 }),
+      ],
+      pendingMessages: [{ rowId: 'm1', createdAt: 5_000_000, text: 'next', images: [] }],
+    });
+
+    const segments = traceSegmentsOf({ view });
+
+    expect(segments.length).toBe(2);
+    expect(segments[0]?.delegationIds.has('delegation-c')).toBe(false);
+  });
+
+  it('keeps an agent after a finished plan a card', () => {
+    const view = aView({
+      artifacts: [aLeadPlanRow({ revision: 1, steps: IDS.slice(1), createdAt: 500 })],
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
+        aStep({ key: 'b', step: '2', at: 2_000, planRevision: 1 }),
+        { ...aStep({ key: 'late', step: '1', at: 9_000_000 }), request: { task: 'later' } },
+      ],
+    });
+
+    const [segment] = traceSegmentsOf({ view });
+
+    expect(segment?.delegationIds.has('delegation-late')).toBe(false);
+  });
+
+  it('keeps a continuation of a plan step in the plan', () => {
+    const first = aStep({ key: 'a', step: '3', at: 3_000, planRevision: 1, verdict: 'not_ok' });
+    const view = aView({
+      artifacts: [aLeadPlanRow({ revision: 1, steps: IDS.slice(1), createdAt: 500 })],
+      delegations: [
+        aStep({ key: 'p', step: '1', at: 1_000, planRevision: 1 }),
+        first,
+        {
+          ...aStep({ key: 'a2', step: '3', at: 4_000, state: 'running', retryOf: first.id }),
+          request: { task: 'Continue 1' },
+        },
+      ],
+    });
+
+    const segments = traceSegmentsOf({ view });
+
+    expect(segments.length).toBe(1);
+    expect(segments[0]?.delegationIds.has('delegation-a2')).toBe(true);
+  });
 });

@@ -49,8 +49,16 @@ const stepOfChain = ({ delegation, delegations }: StepParams): TraceStep | null 
   return origin === undefined ? null : traceStepOf({ delegation: origin });
 };
 
-const isOfPlan = ({ delegation }: Pick<StepParams, 'delegation'>): boolean =>
-  typeof delegation.request['planRevision'] === 'number';
+const isOfPlan = ({ delegation, delegations }: StepParams): boolean => {
+  if (typeof delegation.request['planRevision'] === 'number') {
+    return true;
+  }
+  const origin =
+    delegation.retryOf === null
+      ? undefined
+      : delegations.find((candidate) => candidate.id === delegation.retryOf);
+  return origin !== undefined && isOfPlan({ delegation: origin, delegations });
+};
 
 const compareNodes = ({ first, second }: CompareParams): number =>
   first.step.number - second.step.number ||
@@ -106,19 +114,44 @@ const segmentOf = ({ key, model, delegations }: SegmentParams): TraceSegment => 
   delegationIds: new Set(delegations.map((delegation) => delegation.id)),
 });
 
+type LooseParams = {
+  readonly loose: AutoDelegation;
+  readonly planned: ReadonlyArray<AutoDelegation>;
+  readonly plan: TracePlan;
+};
+
+type ChainsParams = {
+  readonly view: AutoTreeView;
+  readonly chain: ReadonlyArray<AutoDelegation>;
+};
+
 type PlanParams = {
   readonly view: AutoTreeView;
   readonly plan: TracePlan;
   readonly shown: ReadonlyArray<AutoDelegation>;
 };
 
+const isLooseOfOpenPlan = ({ loose, planned, plan }: LooseParams): boolean => {
+  if (loose.createdAt < plan.createdAt) {
+    return false;
+  }
+  if (planned.length === 0) {
+    return true;
+  }
+  return planned.some(
+    (delegation) => delegation.settledAt === null || delegation.settledAt >= loose.createdAt,
+  );
+};
+
 const planSegmentOf = ({ view, plan, shown }: PlanParams): TraceSegment | null => {
-  const planned = shown.filter((delegation) => isOfPlan({ delegation }));
+  const planned = shown.filter((delegation) =>
+    isOfPlan({ delegation, delegations: view.delegations }),
+  );
   const loose = shown.filter(
     (delegation) =>
-      !isOfPlan({ delegation }) &&
-      delegation.createdAt >= plan.createdAt &&
-      stepOfChain({ delegation, delegations: view.delegations }) === null,
+      !isOfPlan({ delegation, delegations: view.delegations }) &&
+      stepOfChain({ delegation, delegations: view.delegations }) === null &&
+      isLooseOfOpenPlan({ loose: delegation, planned, plan }),
   );
   if (plan.steps.length < 2 && planned.length < 2) {
     return null;
@@ -139,6 +172,34 @@ const planSegmentOf = ({ view, plan, shown }: PlanParams): TraceSegment | null =
   });
 };
 
+const cutsOf = ({ view }: Params): ReadonlyArray<number> =>
+  [
+    ...(view.readMessages ?? []).map((message) => message.createdAt),
+    ...view.pendingMessages.map((message) => message.createdAt),
+  ].sort((first, second) => first - second);
+
+const chainsOf = ({ view, chain }: ChainsParams): ReadonlyArray<TraceSegment> => {
+  const cuts = cutsOf({ view });
+  const groups = new Map<number, AutoDelegation[]>();
+  for (const delegation of chain) {
+    const window = cuts.filter((cut) => cut <= delegation.createdAt).length;
+    groups.set(window, [...(groups.get(window) ?? []), delegation]);
+  }
+  return [...groups.entries()]
+    .filter(([, delegations]) => delegations.length >= 2)
+    .map(([window, delegations]) =>
+      segmentOf({
+        key: `chain-${view.tree.id}-${window}`,
+        model: traceModelFrom({
+          name: 'Chain',
+          isPlan: false,
+          nodes: nodesOf({ view, delegations }),
+        }),
+        delegations,
+      }),
+    );
+};
+
 export const traceSegmentsOf = ({ view }: Params): ReadonlyArray<TraceSegment> => {
   const shown = view.delegations.filter(
     (delegation) =>
@@ -146,25 +207,12 @@ export const traceSegmentsOf = ({ view }: Params): ReadonlyArray<TraceSegment> =
       !isAutoDelegationReplaced({ delegation, delegations: view.delegations }),
   );
   const plan = tracePlanOf({ view });
-  const segments: TraceSegment[] = [];
   const chain = shown.filter(
     (delegation) =>
-      !isOfPlan({ delegation }) &&
+      !isOfPlan({ delegation, delegations: view.delegations }) &&
       stepOfChain({ delegation, delegations: view.delegations }) !== null,
   );
-  if (chain.length >= 2) {
-    segments.push(
-      segmentOf({
-        key: `chain-${view.tree.id}`,
-        model: traceModelFrom({
-          name: 'Chain',
-          isPlan: false,
-          nodes: nodesOf({ view, delegations: chain }),
-        }),
-        delegations: chain,
-      }),
-    );
-  }
+  const segments = chainsOf({ view, chain });
   const planSegment = plan === null ? null : planSegmentOf({ view, plan, shown });
   return planSegment === null ? segments : [...segments, planSegment];
 };

@@ -123,6 +123,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     return [...lines, ...mountedLine, tail];
   }, [view, segments, agents, openChild, openArtifact, session]);
 
+  const now = traceNowOf({ segments });
+
   const stop =
     view === null
       ? null
@@ -132,8 +134,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
-          now: traceNowOf({ segments }),
-          showTrace: () => scrollToTrace({ treeId: view.tree.id }),
+          now,
+          showTrace: () => scrollToTrace({ segmentKey: now?.segmentKey ?? '' }),
         });
 
   const dock =

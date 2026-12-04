@@ -54,6 +54,7 @@ const renderTrace = ({
       sessionId={FIXTURE_SESSION}
       view={view}
       trace={segment.model}
+      segmentKey={segment.key}
       onOpenChild={onOpenChild}
       onOpenArtifact={vi.fn()}
     />,
@@ -182,11 +183,25 @@ describe('AutoTrace', () => {
         aStep({ key: 'b', step: '2', state: 'running' }),
       ],
     });
-    const treeId =
+    const segmentKey =
       container.querySelector('[data-auto-trace]')?.getAttribute('data-auto-trace') ?? '';
 
-    scrollToTrace({ treeId });
+    scrollToTrace({ segmentKey });
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
+  });
+
+  it('says waiting for approval, not 0 agents, for a plan with no agent', () => {
+    renderTrace({
+      delegations: [],
+      planSteps: Array.from({ length: 8 }, (_, n) => ({
+        id: String(n + 1),
+        title: `work ${n + 1}`,
+      })),
+    });
+
+    screen.getByText(/waiting for approval/);
+    expect(screen.queryByText(/0 agents/)).toBeNull();
+    expect(screen.getAllByText(/work \d/).length).toBe(8);
   });
 });

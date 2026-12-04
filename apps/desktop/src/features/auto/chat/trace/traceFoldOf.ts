@@ -37,7 +37,8 @@ const traceRowsOfItems = ({ items }: Pick<Params, 'items'>): ReadonlyArray<Trace
 
 export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyArray<TraceRow> => {
   const all = items.flatMap((item) => (item.kind === 'node' ? [item.node] : []));
-  if (all.length <= TRACE_OPEN_LIMIT) {
+  const isWaitingForApproval = all.every((node) => node.delegation === null);
+  if (all.length <= TRACE_OPEN_LIMIT || isWaitingForApproval) {
     return traceRowsOfItems({ items });
   }
   const leadCount = items.filter((item) => item.kind === 'lead').length;
@@ -78,8 +79,9 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
       isOpen,
     };
     rows.push(
-      ...(isOpen ? [...traceRowsOfItems({ items: everything }), fold] : [fold]),
-      ...traceRowsOfItems({ items: deferred }),
+      ...(isOpen
+        ? [...traceRowsOfItems({ items: everything }), fold]
+        : [fold, ...traceRowsOfItems({ items: deferred })]),
     );
     run = [];
     everything = [];

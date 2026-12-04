@@ -28,6 +28,7 @@ type Props = {
   readonly sessionId: SessionId;
   readonly view: AutoTreeView;
   readonly trace: TraceModel;
+  readonly segmentKey: string;
   readonly replies?: ReadonlyArray<InsertionReply>;
   readonly onOpenChild: (agentId: AgentId) => void;
   readonly onOpenArtifact: (artifactId: string) => void;
@@ -39,6 +40,7 @@ export const AutoTrace = ({
   sessionId,
   view,
   trace,
+  segmentKey,
   replies = NO_REPLIES,
   onOpenChild,
   onOpenArtifact,
@@ -71,7 +73,7 @@ export const AutoTrace = ({
       role="group"
       aria-label={trace.name}
       data-soft-card=""
-      data-auto-trace={view.tree.id}
+      data-auto-trace={segmentKey}
       className="flex min-w-0 flex-col gap-2"
     >
       <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">

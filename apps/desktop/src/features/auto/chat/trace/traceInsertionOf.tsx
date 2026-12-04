@@ -32,6 +32,7 @@ export const traceInsertionOf = ({
         sessionId={session.id}
         view={view}
         trace={segment.model}
+        segmentKey={segment.key}
         replies={replies}
         onOpenChild={onOpenChild}
         onOpenArtifact={onOpenArtifact}

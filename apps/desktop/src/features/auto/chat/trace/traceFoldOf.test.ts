@@ -12,7 +12,7 @@ type RowsParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly openFolds?: ReadonlySet<string>;
   readonly isFinished?: boolean;
-  readonly hasPlan?: boolean;
+  readonly planSteps?: ReadonlyArray<Readonly<{ id: string; title: string }>>;
 };
 
 type ShownParams = {
@@ -30,22 +30,12 @@ const rowsOf = ({
   delegations,
   openFolds = new Set(),
   isFinished = false,
-  hasPlan = false,
+  planSteps,
 }: RowsParams): ReadonlyArray<TraceRow> => {
   const segment = traceSegmentsOf({
     view: aView({
       delegations,
-      artifacts: hasPlan
-        ? [
-            aLeadPlanRow({
-              revision: 2,
-              steps: [
-                { id: '1a', title: 'a' },
-                { id: '10', title: 'b' },
-              ],
-            }),
-          ]
-        : [],
+      artifacts: planSteps === undefined ? [] : [aLeadPlanRow({ revision: 2, steps: planSteps })],
     }),
   })[0];
   if (segment === undefined) {
@@ -123,12 +113,26 @@ describe('traceFoldOf', () => {
       d({ key: '6c', step: '6c', at: 8_000, planChange: 'Plan v2: added 6b and 6c' }),
       d({ key: '7a', step: '7a', at: 9_000, state: 'running' }),
       d({ key: '7b', step: '7b', at: 9_001, state: 'running' }),
-      d({ key: '8', step: '8', at: 10_000, state: 'accepted' }),
-      d({ key: '9', step: '9', at: 11_000, state: 'accepted' }),
-      d({ key: '10', step: '10', at: 12_000, state: 'accepted' }),
     ];
+    const planSteps = [
+      '1a',
+      '1b',
+      '1c',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '6b',
+      '6c',
+      '7a',
+      '7b',
+      '8',
+      '9',
+      '10',
+    ].map((id) => ({ id, title: `work for ${id}` }));
 
-    const rows = rowsOf({ delegations, hasPlan: true });
+    const rows = rowsOf({ delegations, planSteps });
 
     expect(shownOf({ rows })).toEqual([
       'fold:Steps 1 to 6 done · 10 agents · 1 not ok, fixed in 6b',
@@ -198,5 +202,38 @@ describe('traceFoldOf', () => {
       'node:38',
       'fold:1 more waiting: 39 work for w2',
     ]);
+  });
+
+  it('shows a plan waiting for approval as one line per step with no fold', () => {
+    const planSteps = Array.from({ length: 10 }, (_, i) => ({
+      id: String(i + 1),
+      title: `work ${i + 1}`,
+    }));
+
+    const rows = rowsOf({ delegations: [], planSteps });
+
+    expect(shownOf({ rows }).length).toBe(10);
+    expect(hasFold({ rows })).toBe(false);
+  });
+
+  it('draws the plan change line once when a done fold is opened', () => {
+    const delegations = Array.from({ length: 7 }, (_, i) =>
+      aStep({
+        key: `d${i}`,
+        step: String(i + 1),
+        at: (i + 1) * 1_000,
+        planRevision: 2,
+        ...(i === 5 ? { planChange: 'Plan v2: added 6b' } : {}),
+      }),
+    );
+    const planSteps = delegations.map((_, i) => ({ id: String(i + 1), title: `work ${i + 1}` }));
+
+    const closed = rowsOf({ delegations, planSteps });
+    const key = closed[0]?.kind === 'fold' ? closed[0].key : '';
+    const open = rowsOf({ delegations, planSteps, openFolds: new Set([key]) });
+    const keys = open.map((row) => (row.kind === 'fold' ? row.key : row.item.key));
+
+    expect(shownOf({ rows: open }).filter((line) => line.startsWith('lead:')).length).toBe(1);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

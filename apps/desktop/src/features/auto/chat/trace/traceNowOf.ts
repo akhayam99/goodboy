@@ -5,6 +5,7 @@ export type TraceNow = Readonly<{
   total: number;
   runningCount: number;
   sentence: string;
+  segmentKey: string;
 }>;
 
 type Params = {
@@ -12,19 +13,20 @@ type Params = {
 };
 
 export const traceNowOf = ({ segments }: Params): TraceNow | null => {
-  const running = segments.flatMap(({ model }) =>
-    model.nodes.filter((node) => node.state === 'running').map((node) => ({ node, model })),
+  const segment = segments.find(({ model }) =>
+    model.nodes.some((node) => node.state === 'running'),
   );
-  const first = running[0];
-  if (first === undefined) {
+  if (segment === undefined) {
     return null;
   }
-  const step = Math.min(...running.map(({ node }) => node.step.number));
-  const total = Math.max(1, step, ...first.model.stepNumbers);
+  const running = segment.model.nodes.filter((node) => node.state === 'running');
+  const step = Math.min(...running.map((node) => node.step.number));
+  const total = Math.max(1, step, ...segment.model.stepNumbers);
   return {
     step,
     total,
     runningCount: running.length,
     sentence: `Now: step ${step} of ${total} · ${running.length} running`,
+    segmentKey: segment.key,
   };
 };
