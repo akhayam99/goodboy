@@ -1,5 +1,6 @@
 import {
   isSlotKey,
+  leadNotesBlockOf,
   PREAMBLE_SLOT_TOTAL_BUDGET,
   serializeSlotsBudgeted,
   SLOT_KEYS,
@@ -22,18 +23,35 @@ type PreamblePartsParams = Readonly<{
   sharedSlots: ReadonlyArray<ContextSlot>;
   slotFilter?: ReadonlyArray<SlotKey>;
   contextItems?: ReadonlyArray<SessionContextItem>;
+  isLead?: boolean;
 }>;
 
 export const contextPreambleParts = ({
   sharedSlots,
   slotFilter,
   contextItems = [],
+  isLead = false,
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
   const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false);
   const filtered =
     slotFilter === undefined
       ? enabledSlots
       : enabledSlots.filter((slot) => (slotFilter as ReadonlyArray<string>).includes(slot.key));
+  const roleNotes =
+    contextItems.length > 0
+      ? [
+          '## notes for your role',
+          ...contextItems.map((item) => `- ${item.title}: ${item.text}`),
+        ].join('\n')
+      : '';
+  if (isLead) {
+    const hasNotes = filtered.some((slot) => slot.value.trim() !== '');
+    return [
+      { name: 'shared', text: hasNotes ? leadNotesBlockOf({ slots: filtered }) : '' },
+      { name: 'notes', text: roleNotes },
+      { name: 'markers', text: CONTEXT_MARKER_HINT },
+    ];
+  }
   const rendered = filtered.length > 0 ? serializeSlotsBudgeted({ slots: filtered }) : '';
   if (import.meta.env.DEV && rendered.length > PREAMBLE_SLOT_TOTAL_BUDGET * 0.8) {
     const byKey = new Map<SlotKey, ContextSlot>();
@@ -70,16 +88,9 @@ export const contextPreambleParts = ({
     rendered.length > 0
       ? '## shared context (already loaded by orchestrator, do not re-derive)\n' + rendered
       : '';
-  const notes =
-    contextItems.length > 0
-      ? [
-          '## notes for your role',
-          ...contextItems.map((item) => `- ${item.title}: ${item.text}`),
-        ].join('\n')
-      : '';
   return [
     { name: 'shared', text: shared },
-    { name: 'notes', text: notes },
+    { name: 'notes', text: roleNotes },
     { name: 'markers', text: CONTEXT_MARKER_HINT },
   ];
 };

@@ -19,6 +19,8 @@ import {
   MISSING_ARTIFACT_CODE,
   MISSING_ARTIFACT_MESSAGE,
 } from '../../../features/artifacts/turnArtifactOutcome';
+import { summarizerSourceOf } from './leadNotes/summarizerSourceOf';
+import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { NOT_BLOCKED } from './notBlocked';
 import type { TurnContext } from './turnContext';
 import { enqueueLearnings } from './learningQueue';
@@ -115,14 +117,23 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
   }
 
   if (!lastError && !turnWasCancelled && assistantText.length > 0) {
+    const isLeadTurn =
+      confinedRoleOf({ input: ctx.input, agent: agentRowEarly, childTurn: ctx.childTurn }) ===
+      AUTO_CONFINED_ROLE;
+    const source = summarizerSourceOf({
+      isLeadTurn,
+      userTurnText: ctx.userTurnText,
+      resolvedPrompt,
+    });
     enqueueSummarizer({
       set,
       get,
       sessionId,
-      turnInput: resolvedPrompt,
+      turnInput: source.turnInput,
       turnOutput: assistantText,
       workingDir,
       agentId: activeAgentId,
+      leadSource: source.leadSource,
     });
     enqueueLearnings({
       set,

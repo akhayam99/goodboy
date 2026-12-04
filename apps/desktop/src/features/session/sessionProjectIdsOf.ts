@@ -1,5 +1,5 @@
 import type { ProjectId, SessionId } from '@goodboy/types';
-import type { AppState } from '../../../../store/types';
+import type { AppState } from '../../store/types';
 
 type Params = {
   readonly state: Pick<AppState, 'sessionMounts' | 'sessionProjectMounts'>;

@@ -10,6 +10,7 @@ import { askBarsOf } from './askBarOf';
 import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
 import { AutoDockLive } from './AutoDockLive';
+import { AutoDockNotes } from './AutoDockNotes';
 import { AutoDockPlan } from './AutoDockPlan';
 import { AutoNextAction } from './AutoNextAction';
 import { AutoProjectAsk } from './AutoProjectAsk';
@@ -99,6 +100,7 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
           moreCount={asks.moreCount}
         />
       )}
+      <AutoDockNotes sessionId={sessionId} />
       <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
     </div>
   );

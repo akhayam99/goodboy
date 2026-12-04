@@ -449,8 +449,11 @@ export {
   buildDeliveryText,
   type BuildDeliveryParams,
   type DeliveryRow,
+  USER_MESSAGES_HEADER,
   type WaitingReturn,
 } from './delivery';
+
+export { userMessagesOfDelivery } from './userMessagesOfDelivery';
 
 export { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
 

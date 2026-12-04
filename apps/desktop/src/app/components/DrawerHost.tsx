@@ -144,6 +144,7 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
     case 'history-versions':
     case 'identifier-peek':
     case 'lead-details':
+    case 'lead-notes':
     case 'monitoring':
     case 'plan-part':
     case 'scripts':
