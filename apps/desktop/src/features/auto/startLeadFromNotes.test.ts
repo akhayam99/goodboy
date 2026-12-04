@@ -1,11 +1,17 @@
-import type { ContextSlot, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type ContextSlot,
+  type ProjectId,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LeadStartPorts } from './leadStartPorts';
 import { startLeadFromNotes } from './startLeadFromNotes';
 
-const OLD = 'session-old' as SessionId;
-const NEW = 'session-new' as SessionId;
-const WORKSPACE = 'ws-1' as WorkspaceId;
+const OLD = brandId<SessionId>({ value: 'session-old' });
+const NEW = brandId<SessionId>({ value: 'session-new' });
+const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-1' });
 
 const slots: ReadonlyArray<ContextSlot> = [
   { key: 'goal', value: 'Pause a subscription in payments-api', enabled: true },
@@ -30,7 +36,10 @@ const ports: LeadStartPorts = {
       ? {
           workspaceId: WORKSPACE,
           slots,
-          projectIds: ['project-a' as ProjectId, 'project-b' as ProjectId],
+          projectIds: [
+            brandId<ProjectId>({ value: 'project-a' }),
+            brandId<ProjectId>({ value: 'project-b' }),
+          ],
         }
       : null,
   carryOf,
@@ -132,7 +141,11 @@ describe('startLeadFromNotes', () => {
 
   it('creates nothing when the task is gone', async () => {
     await expect(
-      startLeadFromNotes({ sessionId: 'gone' as SessionId, newGoal: 'Any goal.', ports }),
+      startLeadFromNotes({
+        sessionId: brandId<SessionId>({ value: 'gone' }),
+        newGoal: 'Any goal.',
+        ports,
+      }),
     ).rejects.toThrow('no longer here');
 
     expect(createTask).not.toHaveBeenCalled();

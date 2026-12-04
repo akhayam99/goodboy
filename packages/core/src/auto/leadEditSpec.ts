@@ -67,8 +67,9 @@ export const parseLeadEditSpec = ({ fields }: ParseParams): LeadEditSpecOutcome 
       reason: `an edit block needs 1 to ${MAX_PARTS} "edits": ${AUTO_EDIT_SHAPE}`,
     };
   }
+  const parts: ReadonlyArray<unknown> = rawParts;
   const edits: LeadEditPart[] = [];
-  for (const raw of rawParts as unknown[]) {
+  for (const raw of parts) {
     const part = editPartOf({ raw });
     if (part === null) {
       return {

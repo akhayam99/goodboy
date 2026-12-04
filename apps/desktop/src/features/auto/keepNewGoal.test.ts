@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import { brandId, type SessionId } from '@goodboy/types';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const upsertContextSlot = vi.hoisted(() => vi.fn(async () => undefined));
@@ -24,7 +24,7 @@ import {
 } from '../../test/storyHarness';
 import { keepNewGoal } from './keepNewGoal';
 
-const SESSION = 'session-lead' as SessionId;
+const SESSION = brandId<SessionId>({ value: 'session-lead' });
 const OLD_GOAL = 'Pause a subscription in payments-api';
 const NEW_GOAL = 'Add invoices to Harborline.';
 

@@ -1,4 +1,4 @@
-import type { AgentId } from '@goodboy/types';
+import { brandId, type AgentId } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { mergeQueuedSummarizerEntries } from './mergeQueuedSummarizerEntries';
 
@@ -9,7 +9,7 @@ describe('mergeQueuedSummarizerEntries', () => {
       turnOutput: `${agentId} output`,
       workingDir: null,
       oversizeRetried: false,
-      agentId: agentId as AgentId,
+      agentId: brandId<AgentId>({ value: agentId }),
     });
 
     expect(mergeQueuedSummarizerEntries({ entries: [turn('plan'), turn('plan')] }).agentId).toBe(

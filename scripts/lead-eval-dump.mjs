@@ -6,13 +6,14 @@ import { pathToFileURL } from 'node:url';
 
 const CORE_DIR = resolve(import.meta.dirname, '..', 'packages', 'core');
 const EVAL_DIR = '/src/auto/leadEval';
+const VITEST_NODE_ENTRY = 'vitest/node';
 
 export const hashOf = ({ system, message }) =>
   createHash('sha256').update(`${system}\n${message}`).digest('hex');
 
 const dumpCases = async ({ outDir }) => {
   const require = createRequire(join(CORE_DIR, 'package.json'));
-  const { createViteServer } = await import(pathToFileURL(require.resolve('vitest/node')).href);
+  const { createViteServer } = await import(pathToFileURL(require.resolve(VITEST_NODE_ENTRY)).href);
   const server = await createViteServer({
     root: CORE_DIR,
     logLevel: 'error',

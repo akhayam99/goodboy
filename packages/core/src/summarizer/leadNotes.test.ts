@@ -1,36 +1,30 @@
-import { describe, expect, it } from 'vitest';
-import { Summarizer, type SummarizerDeps } from './client';
+import { describe, expect, it, vi } from 'vitest';
+import { Summarizer } from './client';
 import { SUMMARIZER_LEAD_SYSTEM_PROMPT } from './leadPrompt';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 
-type Capture = {
-  args: Record<string, unknown> | undefined;
+type InvokeParams = {
+  readonly answer: unknown;
 };
 
-const capturingInvoke =
-  ({
-    capture,
-    answer,
-  }: {
-    readonly capture: Capture;
-    readonly answer: unknown;
-  }): SummarizerDeps['invokeFn'] =>
-  async <T>(_cmd: string, args?: Record<string, unknown>): Promise<T> => {
-    capture.args = args?.['args'] as Record<string, unknown> | undefined;
-    return {
-      stdout: JSON.stringify({ result: JSON.stringify(answer), subtype: 'success' }),
-      stderr: '',
-      exitCode: 0,
-    } as T;
-  };
+const invokeOf = ({ answer }: InvokeParams) =>
+  vi.fn().mockResolvedValue({
+    stdout: JSON.stringify({ result: JSON.stringify(answer), subtype: 'success' }),
+    stderr: '',
+    exitCode: 0,
+  });
+
+type ArgsParams = {
+  readonly args: Readonly<Record<string, unknown>>;
+};
+
+const calledWithArgs = ({ args }: ArgsParams) =>
+  expect.objectContaining({ args: expect.objectContaining(args) });
 
 describe('Lead notes summarizer', () => {
   it('asks for constraints and failures, not learned, state and next', async () => {
-    const capture: Capture = { args: undefined };
-    const summarizer = new Summarizer({
-      providerId: 'anthropic',
-      invokeFn: capturingInvoke({ capture, answer: { upserts: [], decisionOps: [] } }),
-    });
+    const invokeFn = invokeOf({ answer: { upserts: [], decisionOps: [] } });
+    const summarizer = new Summarizer({ providerId: 'anthropic', invokeFn });
 
     await summarizer.summarize({
       prevSlots: [],
@@ -40,31 +34,34 @@ describe('Lead notes summarizer', () => {
       lockedKeys: ['goal'],
     });
 
-    expect(capture.args?.['systemPrompt']).toBe(SUMMARIZER_LEAD_SYSTEM_PROMPT);
+    expect(invokeFn).toHaveBeenCalledWith(
+      expect.anything(),
+      calledWithArgs({
+        args: {
+          systemPrompt: SUMMARIZER_LEAD_SYSTEM_PROMPT,
+          userMessage: expect.stringContaining('goal (yours, do not emit): (empty)'),
+        },
+      }),
+    );
     expect(SUMMARIZER_LEAD_SYSTEM_PROMPT).toContain('`#### Constraints` and `#### Failed`');
     expect(SUMMARIZER_LEAD_SYSTEM_PROMPT).toContain('"newGoal"');
-    expect(String(capture.args?.['userMessage'])).toContain('goal (yours, do not emit): (empty)');
   });
 
   it('keeps the normal prompt for a session that is not a Lead', async () => {
-    const capture: Capture = { args: undefined };
-    const summarizer = new Summarizer({
-      providerId: 'anthropic',
-      invokeFn: capturingInvoke({ capture, answer: { upserts: [], decisionOps: [] } }),
-    });
+    const invokeFn = invokeOf({ answer: { upserts: [], decisionOps: [] } });
+    const summarizer = new Summarizer({ providerId: 'anthropic', invokeFn });
 
     await summarizer.summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' });
 
-    expect(capture.args?.['systemPrompt']).toBe(SUMMARIZER_SYSTEM_PROMPT);
+    expect(invokeFn).toHaveBeenCalledWith(
+      expect.anything(),
+      calledWithArgs({ args: { systemPrompt: SUMMARIZER_SYSTEM_PROMPT } }),
+    );
   });
 
   it('reads newGoal from a turn and ignores it on a consolidation pass', async () => {
     const answer = { upserts: [], decisionOps: [], newGoal: ' Add invoices to Harborline. ' };
-    const capture: Capture = { args: undefined };
-    const summarizer = new Summarizer({
-      providerId: 'anthropic',
-      invokeFn: capturingInvoke({ capture, answer }),
-    });
+    const summarizer = new Summarizer({ providerId: 'anthropic', invokeFn: invokeOf({ answer }) });
 
     const turn = await summarizer.summarize({
       prevSlots: [],
@@ -85,10 +82,9 @@ describe('Lead notes summarizer', () => {
   });
 
   it('has no newGoal when the answer carries none', async () => {
-    const capture: Capture = { args: undefined };
     const summarizer = new Summarizer({
       providerId: 'anthropic',
-      invokeFn: capturingInvoke({ capture, answer: { upserts: [], decisionOps: [] } }),
+      invokeFn: invokeOf({ answer: { upserts: [], decisionOps: [] } }),
     });
 
     const result = await summarizer.summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' });

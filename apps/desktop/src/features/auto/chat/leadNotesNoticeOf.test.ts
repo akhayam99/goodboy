@@ -1,9 +1,9 @@
-import type { IsoDateTime } from '@goodboy/types';
+import { brandId, type IsoDateTime } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import type { SummarizerRound } from '../../../store/slices/summaries/state';
 import { leadNotesNoticeOf } from './leadNotesNoticeOf';
 
-const FINISHED = '2026-12-04T10:00:00.000Z' as IsoDateTime;
+const FINISHED = brandId<IsoDateTime>({ value: '2026-12-04T10:00:00.000Z' });
 
 const round = (overrides: Partial<SummarizerRound>): SummarizerRound => ({
   finishedAt: FINISHED,
@@ -59,7 +59,10 @@ describe('leadNotesNoticeOf', () => {
     ).toBeNull();
     expect(
       leadNotesNoticeOf({
-        round: { ...found, finishedAt: '2026-12-04T11:00:00.000Z' as IsoDateTime },
+        round: {
+          ...found,
+          finishedAt: brandId<IsoDateTime>({ value: '2026-12-04T11:00:00.000Z' }),
+        },
         dismissedGoal: 'Add invoices to Harborline.',
       }).newGoal,
     ).toBeNull();

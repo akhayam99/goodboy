@@ -66,10 +66,17 @@ const chainRootOf = ({ delegation, delegations }: StepParams): AutoDelegation =>
   return origin === undefined ? delegation : chainRootOf({ delegation: origin, delegations });
 };
 
-const compareNodes = ({ first, second }: CompareParams): number =>
-  first.step.number - second.step.number ||
-  first.step.suffix.localeCompare(second.step.suffix) ||
-  first.createdAt - second.createdAt;
+const compareNodes = ({ first, second }: CompareParams): number => {
+  const byNumber = first.step.number - second.step.number;
+  if (byNumber !== 0) {
+    return byNumber;
+  }
+  const bySuffix = first.step.suffix.localeCompare(second.step.suffix);
+  if (bySuffix !== 0) {
+    return bySuffix;
+  }
+  return first.createdAt - second.createdAt;
+};
 
 const nodesOf = ({ view, delegations }: NodesParams): ReadonlyArray<TraceNode> => {
   const labels = autoChildLabelsOf({ delegations: view.delegations });

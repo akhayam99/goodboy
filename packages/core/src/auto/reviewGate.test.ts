@@ -28,13 +28,8 @@ const writerOf = ({
   request = {},
   settledAt = 10,
   createdAt = 1,
-}: WriterParams): ReviewDelegation => ({
-  role: 'implementer',
-  outcome,
-  request,
-  createdAt,
-  settledAt,
-  result: buildDelegationResult({
+}: WriterParams): ReviewDelegation => {
+  const built = buildDelegationResult({
     delegationId: 'delegation-1',
     attemptId: 'attempt-1',
     treeId: 'tree-1',
@@ -50,15 +45,26 @@ const writerOf = ({
     summary: null,
     summarySource: 'child',
     changedFiles: paths.map((path) => ({ path, ownership: 'attempt' as const })),
-    changedLines: lines as number | null,
+    changedLines: typeof lines === 'number' ? lines : null,
     checks: [],
     artifacts: [],
     artifactPersistence: 'not_applicable',
     isArtifactExpected: false,
     openQuestions: [],
     costUsd: 0.1,
-  }),
-});
+  });
+  return {
+    role: 'implementer',
+    outcome,
+    request,
+    createdAt,
+    settledAt,
+    result:
+      typeof lines === 'string'
+        ? { ...built, verified: { ...built.verified, changedLines: lines } }
+        : built,
+  };
+};
 
 const scout: ReviewDelegation = {
   role: 'scout',

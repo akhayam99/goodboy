@@ -8,14 +8,15 @@ import {
 } from './storyHarness';
 import type { SlotKey } from '@goodboy/core/context';
 import { anAgent } from '@goodboy/types/testing';
-import type {
-  AgentId,
-  ContextSlot,
-  IsoDateTime,
-  Session,
-  SessionDecision,
-  SessionId,
-  WorkspaceId,
+import {
+  brandId,
+  type AgentId,
+  type ContextSlot,
+  type IsoDateTime,
+  type Session,
+  type SessionDecision,
+  type SessionId,
+  type WorkspaceId,
 } from '@goodboy/types';
 
 type SummarizerUpsert = { readonly key: SlotKey; readonly value: string };
@@ -124,10 +125,14 @@ vi.mock('../features/worktree/worktree', async () =>
 vi.mock('../shared/lib/repo', async () => (await import('./storyHarness')).repoModuleMock());
 vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).plansModuleMock());
 
-const SESSION_ID = 'task-queue-test' as SessionId;
-const WORKSPACE_ID = 'ws-1' as WorkspaceId;
-const LEAD = anAgent({ id: 'agent-lead' as AgentId, sessionId: SESSION_ID, kind: 'auto' });
-const NOW: IsoDateTime = '2026-05-10T00:00:00.000Z' as IsoDateTime;
+const SESSION_ID = brandId<SessionId>({ value: 'task-queue-test' });
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'ws-1' });
+const LEAD = anAgent({
+  id: brandId<AgentId>({ value: 'agent-lead' }),
+  sessionId: SESSION_ID,
+  kind: 'auto',
+});
+const NOW = brandId<IsoDateTime>({ value: '2026-05-10T00:00:00.000Z' });
 
 function buildSession(): Session {
   return {

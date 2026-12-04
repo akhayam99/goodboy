@@ -1,5 +1,5 @@
 import { leadSummaryOf } from '@goodboy/core/context';
-import type { Agent, AgentId, ContextSlot } from '@goodboy/types';
+import { brandId, type Agent, type AgentId, type ContextSlot } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import { describe, expect, it } from 'vitest';
 import { leadAgentsLineOf, leadNoteRowsOf, leadNoteWriteOf } from './leadNotesRowsOf';
@@ -20,7 +20,7 @@ type AgentParams = Readonly<{
 }>;
 
 const agent = ({ kind, isChild }: AgentParams): Agent =>
-  anAgent({ kind, ...(isChild && { parentAgentId: 'root' as AgentId }) });
+  anAgent({ kind, ...(isChild && { parentAgentId: brandId<AgentId>({ value: 'root' }) }) });
 
 describe('leadNoteRowsOf', () => {
   it('lists the five headings with their text', () => {

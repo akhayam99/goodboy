@@ -116,7 +116,11 @@ describe('AutoTrace', () => {
     const { container } = renderTrace({ delegations: FIFTEEN });
 
     expect(nodesOf({ container })).toBe(3);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show' })[0] as HTMLElement);
+    const [show] = screen.getAllByRole('button', { name: 'Show' });
+    if (show === undefined) {
+      throw new Error('a Show button was expected');
+    }
+    fireEvent.click(show);
     expect(nodesOf({ container })).toBe(9);
     fireEvent.click(screen.getByRole('button', { name: 'Fold' }));
     expect(nodesOf({ container })).toBe(3);
@@ -141,9 +145,12 @@ describe('AutoTrace', () => {
       ],
     });
 
-    const node = container.querySelector(
+    const node = container.querySelector<HTMLElement>(
       '[data-delegation-id], [data-auto-child-card="delegation-bad"]',
-    ) as HTMLElement;
+    );
+    if (node === null) {
+      throw new Error('the not ok node was expected');
+    }
     within(node).getByText('not ok');
     within(node).getByText('a fix in pricing.ts');
     fireEvent.click(within(node).getByRole('button', { name: /^Open / }));

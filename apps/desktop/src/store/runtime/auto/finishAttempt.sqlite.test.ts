@@ -434,10 +434,7 @@ describe('closing the work of one child', () => {
       ].join('\n'),
     });
 
-    const result = (await delegationOf(world)).result as {
-      readonly verified: { readonly changedLines?: number };
-    };
-    expect(result.verified.changedLines).toBe(3);
+    expect((await delegationOf(world)).result).toMatchObject({ verified: { changedLines: 3 } });
   });
 
   it('stores no line count for a read-only role', async () => {
@@ -450,10 +447,9 @@ describe('closing the work of one child', () => {
 
     await childTurnEnds({ world, index: 0, text: closing(turn.childAgentId) });
 
-    const result = (await delegationOf(world)).result as {
-      readonly verified: { readonly changedLines?: number };
-    };
-    expect(result.verified.changedLines).toBeUndefined();
+    const { result } = await delegationOf(world);
+    expect(result).toHaveProperty('verified');
+    expect(result).not.toHaveProperty('verified.changedLines');
   });
 
   it('lists no file for a rewrite that ended on the same tree', async () => {

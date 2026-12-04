@@ -14,9 +14,9 @@ export const leadNotesNoticeOf = ({ round, dismissedGoal }: Params): LeadNotesNo
   if (round === null) {
     return { isUpdated: false, newGoal: null };
   }
-  const { goal, decisions, summary } = round.changed;
+  const { changed } = round;
   return {
-    isUpdated: goal || decisions > 0 || summary,
+    isUpdated: changed.goal || changed.decisions > 0 || changed.summary,
     newGoal: round.newGoal !== undefined && round.newGoal !== dismissedGoal ? round.newGoal : null,
   };
 };
