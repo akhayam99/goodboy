@@ -355,7 +355,7 @@ Every new run from **Start a run** has a Lead, unless you named one role. There 
 
 - The chat shows each agent the Lead starts as a short card with its role, task, verdict and elapsed time. The whole card opens the agent, by a click or by Enter. To stop that agent, right click the card and pick **Stop**.
 - **Open** on a finished agent reveals it in **Agents** and keeps the Lead in view.
-- When an agent reports back, its card reads **ok**, **not ok** or **blocked**. Under it, one sentence says what the agent did. A not ok agent also says what it needs.
+- When an agent reports back, its card reads **ok**, **not ok** or **blocked**. Under it, one sentence says what the agent did. A not ok or blocked agent also says what it needs.
 - The last line of a card counts the files that changed and says who ran the checks. **Transcript** and **Changes** sit beside it. **Changes** shows only when files changed.
 - A running agent shows on its card what it is doing now.
 - The Lead's reply adds only what the reports mean together.

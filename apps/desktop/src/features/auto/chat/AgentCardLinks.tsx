@@ -13,7 +13,7 @@ type Props = {
 
 export const AgentCardLinks = ({ sessionId, agentId, mountId, changedPaths, onOpen }: Props) => {
   const openDrawer = useAppStore((store) => store.openDrawer);
-  const openChanges = useAgentChangesOpen({ sessionId, mountId, path: changedPaths[0] ?? null });
+  const openChanges = useAgentChangesOpen({ sessionId, mountId });
   return (
     <span className="flex shrink-0 items-center gap-1">
       <Button

@@ -42,7 +42,7 @@ export const AutoChildCard = ({ sessionId, delegation, card, name, revision, onO
         anchorKey={`auto-child:${delegation.id}`}
       >
         <InteractiveRow
-          label={`Open ${name}, ${facts.word}`}
+          label={`Open ${name}, ${lines.verdict?.word ?? facts.word}`}
           isSelected={false}
           onOpen={() => onOpen(card.childAgentId)}
           radius="lg"
@@ -74,7 +74,7 @@ export const AutoChildCard = ({ sessionId, delegation, card, name, revision, onO
           {isRunning ? (
             <span className="flex min-w-0 items-center gap-2">
               <TruncatedText className="min-w-0 flex-1 text-meta text-muted-foreground">
-                {liveLine ?? ''}
+                {liveLine ?? 'Starting'}
               </TruncatedText>
               {links}
             </span>

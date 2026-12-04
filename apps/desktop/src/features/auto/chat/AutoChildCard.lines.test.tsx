@@ -13,6 +13,7 @@ import {
   type AgentId,
   type IsoDateTime,
   type MountId,
+  type ProjectId,
   type ProviderRunId,
 } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
@@ -24,6 +25,8 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { aMountView } from '../../session/testing/aMountView';
+import { aProjectMountOf } from '../../session/testing/aProjectMountOf';
 import { aDelegation, FIXTURE_SESSION } from '../testing/autoViewFixtures';
 import { AutoChildCard } from './AutoChildCard';
 import { delegationCardOf } from './delegationCardOf';
@@ -32,6 +35,18 @@ let useAppStore: StoryStore;
 
 const CHILD = brandId<AgentId>({ value: 'agent-impl' });
 const MOUNT = brandId<MountId>({ value: 'mount-ledger-core' });
+
+const aMount = () =>
+  aProjectMountOf({
+    view: aMountView({
+      key: 'ledger-core',
+      sessionId: FIXTURE_SESSION,
+      projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+      projectName: 'ledger-core',
+      branch: 'ak/fix-retry',
+    }),
+    worktreePath: '/work/ledger-core',
+  });
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -60,9 +75,15 @@ type ResultParams = {
   readonly envelope: Record<string, unknown> | null;
   readonly files: ReadonlyArray<string>;
   readonly checksRun?: Record<string, unknown>;
+  readonly checks?: ReadonlyArray<Record<string, unknown>>;
 };
 
-const resultOf = ({ envelope, files, checksRun }: ResultParams) => ({
+const resultOf = ({
+  envelope,
+  files,
+  checksRun,
+  checks = [{ name: 'test', status: 'pass', source: 'child_claim' }],
+}: ResultParams) => ({
   schemaVersion: 1,
   declared: {
     completion: 'done',
@@ -71,7 +92,7 @@ const resultOf = ({ envelope, files, checksRun }: ResultParams) => ({
   },
   verified: {
     changedFiles: files.map((path) => ({ path, ownership: 'attempt' })),
-    checks: [{ name: 'test', status: 'pass', source: 'child_claim' }],
+    checks,
     ...(checksRun === undefined ? {} : { checksRun }),
   },
   artifacts: [],
@@ -223,13 +244,11 @@ describe('the three line Lead agent card', () => {
     });
   });
 
-  it('opens the first changed file in the diff of the mount worktree', () => {
+  it('opens the whole diff of the mount worktree', () => {
     const openDrawer = vi.fn();
     useAppStore.setState({
       openDrawer,
-      sessionProjectMounts: {
-        [FIXTURE_SESSION]: [{ mountId: MOUNT, worktreePath: '/work/ledger-core' } as never],
-      },
+      sessionProjectMounts: { [FIXTURE_SESSION]: [aMount()] },
     });
     show({
       state: 'settled',
@@ -244,11 +263,38 @@ describe('the three line Lead agent card', () => {
     expect(openDrawer).toHaveBeenCalledWith({
       kind: 'file-diff',
       sessionId: FIXTURE_SESSION,
-      payload: {
-        source: { kind: 'worktree', worktreePath: '/work/ledger-core' },
-        path: 'src/retry/policy.ts',
-      },
+      payload: { source: { kind: 'worktree', worktreePath: '/work/ledger-core' }, path: null },
     });
+  });
+
+  it('names the verdict, not the state word, for the screen reader', () => {
+    show({
+      state: 'settled',
+      result: resultOf({
+        envelope: { verdict: 'not_ok', said: 'The fifth retry test fails.', needs: '', notes: [] },
+        files: [],
+      }),
+    });
+
+    expect(
+      screen
+        .getByRole('button', { name: /^Open Raise the retry limit to 5/ })
+        .getAttribute('aria-label'),
+    ).toBe('Open Raise the retry limit to 5, not ok');
+  });
+
+  it('says the app ran the checks when the harness did', () => {
+    show({
+      state: 'settled',
+      result: resultOf({
+        envelope: OK,
+        files: [],
+        checksRun: { verdict: 'green', reason: null, commit: null },
+        checks: [{ name: 'test', status: 'pass', source: 'harness' }],
+      }),
+    });
+
+    screen.getByText('App ran: Checks green: test');
   });
 
   it('opens the agent when its worktree is not known', () => {

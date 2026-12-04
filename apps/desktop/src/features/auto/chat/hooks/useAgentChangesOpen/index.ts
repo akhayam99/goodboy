@@ -5,10 +5,9 @@ import { useAppStore } from '../../../../../store';
 type Params = {
   readonly sessionId: SessionId;
   readonly mountId: string | null;
-  readonly path: string | null;
 };
 
-export const useAgentChangesOpen = ({ sessionId, mountId, path }: Params): (() => void) | null => {
+export const useAgentChangesOpen = ({ sessionId, mountId }: Params): (() => void) | null => {
   const openDrawer = useAppStore((store) => store.openDrawer);
   const worktreePath = useAppStore((store) => {
     if (mountId === null) {
@@ -20,14 +19,14 @@ export const useAgentChangesOpen = ({ sessionId, mountId, path }: Params): (() =
     return mount === undefined ? null : mount.worktreePath;
   });
   const open = useCallback(() => {
-    if (worktreePath === null || path === null) {
+    if (worktreePath === null) {
       return;
     }
     openDrawer({
       kind: 'file-diff',
       sessionId,
-      payload: { source: { kind: 'worktree', worktreePath }, path },
+      payload: { source: { kind: 'worktree', worktreePath }, path: null },
     });
-  }, [openDrawer, path, sessionId, worktreePath]);
-  return worktreePath === null || path === null ? null : open;
+  }, [openDrawer, sessionId, worktreePath]);
+  return worktreePath === null ? null : open;
 };

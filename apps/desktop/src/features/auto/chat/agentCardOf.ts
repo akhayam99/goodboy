@@ -60,13 +60,15 @@ const verdictOf = ({ card }: Params): AgentCardVerdict | null => {
 };
 
 const claimedChecksTextOf = ({ card }: Params): string | null => {
-  const checks = (card.result?.checks ?? []).filter((check) => check.status !== 'unknown');
+  const known = (card.result?.checks ?? []).filter((check) => check.status !== 'unknown');
+  const harness = known.filter((check) => !check.isClaimed);
+  const checks = harness.length > 0 ? harness : known;
   if (checks.length === 0) {
     return null;
   }
   const failed = checks.filter((check) => check.status === 'fail');
   const names = (failed.length > 0 ? failed : checks).map((check) => check.name).join(', ');
-  const who = checks.every((check) => check.isClaimed) ? 'Agent said' : 'App ran';
+  const who = harness.length > 0 ? 'App ran' : 'Agent said';
   return `${who}: ${names} ${failed.length > 0 ? 'failed' : 'passed'}`;
 };
 
@@ -96,7 +98,8 @@ export const agentCardOf = ({ card }: Params): AgentCardLines => {
       result.changedFileCount === 0
         ? null
         : countNoun({ count: result.changedFileCount, one: 'file' }),
-    checksText: result.checksText ?? claimedChecksTextOf({ card }),
+    checksText:
+      result.checksText === null ? claimedChecksTextOf({ card }) : `App ran: ${result.checksText}`,
     changedPaths: result.changedPaths,
   };
 };

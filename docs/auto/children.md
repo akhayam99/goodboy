@@ -97,7 +97,7 @@ envelope the child sent back (`declared.envelope`: verdict, said, needs, notes):
    `agentStepPhraseOf`).
 3. What changed (the file count), who ran the checks (**Agent said** or **App
    ran**), then **Transcript** and **Changes**. **Changes** shows only when files
-   changed and opens the first one in the diff of the agent's worktree
+   changed and opens the whole diff of the agent's worktree
    (`useAgentChangesOpen`), or the agent's page when the worktree is not known.
 
 A result with no stored envelope keeps the card it always had: the state word and
