@@ -2,7 +2,7 @@ import { DECISION_FIRST_RULE } from '../decisionFirstRule';
 import { ROLE_REGISTRY } from '../roles';
 import { guardedPatternsOf, type LaunchGuard } from './launchGuard';
 import { isAutoWriterRole, type AutoDelegationRole } from './roles';
-import { AUTO_ENVELOPE_NOTES_MAX } from './limits';
+import { AUTO_ENVELOPE_NEEDS_CHARS, AUTO_ENVELOPE_NOTES_MAX } from './limits';
 import { OUTCOME_MAX_CHARS } from './outcome';
 import { OUTCOME_MARKER_EXAMPLE } from './readingOrderRule';
 
@@ -46,7 +46,7 @@ export const AUTO_DEFAULT_EXPECTED = {
   rewriter: 'The new commit list (sha and subject) and the checks you ran.',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
 
-export const OUTCOME_EXPECTED_NOTE = `Start your last message with one \`<<outcome>>...<</outcome>>\` line of at most ${OUTCOME_MAX_CHARS} characters: the state and the result, from facts you checked, for example ${OUTCOME_MARKER_EXAMPLE} Right after it write at most ${AUTO_ENVELOPE_NOTES_MAX} short lines the Lead must know (a risk, a check result, a file it will not see); the Lead reads only that line and those lines, never the rest of your message. If your work is not ok (a check is red or the task is only partly done), add \`verdict="not_ok"\` to your closing line.`;
+export const OUTCOME_EXPECTED_NOTE = `Start your last message with one \`<<outcome>>...<</outcome>>\` line of at most ${OUTCOME_MAX_CHARS} characters: the state and the result, from facts you checked, for example ${OUTCOME_MARKER_EXAMPLE} Right after it write at most ${AUTO_ENVELOPE_NOTES_MAX} short lines the Lead must know (a risk, a check result, a file it will not see); the Lead reads only that line and those lines, never the rest of your message. If your work is not ok (a check is red or the task is only partly done), add \`verdict="not_ok"\` to your closing line and, right after your notes, one line \`needs: ...\` saying what you need (at most ${AUTO_ENVELOPE_NEEDS_CHARS} characters).`;
 
 export const AUTO_DEPENDENCIES_RULE =
   "If dependencies are missing, install them with the project's package manager in this mount. Never link or copy node_modules or other files from another checkout.";

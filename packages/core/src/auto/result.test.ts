@@ -114,9 +114,7 @@ describe('the summary a delegation carries', () => {
     const text = renderDelegationResult({ result });
     expect(text).toContain('  no verdict');
     const said = text.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
-    expect(said.length).toBeLessThanOrEqual(
-      '  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS + 8,
-    );
+    expect(said.length).toBeLessThanOrEqual('  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS);
   });
 
   it('reads notes after the outcome line, not the narration before it', () => {
@@ -139,6 +137,32 @@ describe('the summary a delegation carries', () => {
     expect(rendered).toContain('  no verdict');
     expect(rendered).toContain('Added the cap in payments-api.');
     expect(rendered).toContain('Last line: export verified.');
+  });
+
+  it('reads the needs line of a not ok child and keeps it out of the notes', () => {
+    const closing = closingOf(
+      `<<outcome>>The fifth retry test fails<</outcome>>\n- backoff.ts also caps retries\nneeds: backoff.ts is a third file, widen the task\n<<step-done id="${ID}" verdict="not_ok">>`,
+    );
+    expect(closing.envelope).toMatchObject({
+      verdict: 'not_ok',
+      needs: 'backoff.ts is a third file, widen the task',
+      notes: ['backoff.ts also caps retries'],
+    });
+    const lines = renderDelegationResult({ result: buildDelegationResult(base({ closing })) });
+    expect(lines).toContain('  verdict not ok: The fifth retry test fails');
+    expect(lines).toContain('  needs: backoff.ts is a third file, widen the task');
+  });
+
+  it('shows the lines each changed file added and removed to the Lead', () => {
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(
+        base({
+          closing: closingOf(`<<outcome>>Done<</outcome>>\n<<step-done id="${ID}">>`),
+          changedFiles: [{ path: 'src/ledger.ts', ownership: 'attempt', added: 25, removed: 1 }],
+        }),
+      ),
+    });
+    expect(rendered).toContain('  changed files: src/ledger.ts (attempt, +25 -1)');
   });
 
   it('keeps the outcome line in the stored summary', () => {

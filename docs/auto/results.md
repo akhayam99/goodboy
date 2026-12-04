@@ -111,14 +111,15 @@ stored in `declared.envelope` of the result and written by `parseChildClosing`:
 - `verdict`: `ok` or `not_ok` from `verdict="not_ok"` on the closing line (absent
   means ok), `blocked` for a return.
 - `said`: the outcome line, 100 characters.
-- `needs`: the request of a return, or the blocking question, 200 characters.
+- `needs`: the request of a return, the blocking question, or the `needs:` line a
+  not ok child writes after its notes, 200 characters.
 - `notes`: the three prose lines after the last outcome line, 120 characters
-  each, bullets removed. What the child wrote before it is not read. A not ok child
-  says what it needs in a note.
+  each, bullets removed. What the child wrote before it is not read.
 
 A child that wrote no outcome line has no envelope: the Lead reads "no verdict"
-and 1,200 characters, head and tail. So does a child that was nudged to close, whose
-earlier report and closing reply are merged in the summary.
+and 1,200 characters, head and tail. A nudged child whose reply has no outcome
+line reads the same, on the merged earlier report and reply. One whose reply has
+an outcome line keeps its envelope, with its earlier report as a first note.
 
 `renderDelegationResult` draws `verdict ok: <said>`, `needs:` and `note:` lines
 (`reportLinesOf`), then the app facts: changed files, checks, publish. Red checks

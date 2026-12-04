@@ -18,6 +18,7 @@ export type ChildEnvelope = Readonly<{
   notes: ReadonlyArray<string>;
 }>;
 
+const NEEDS_LINE_RE = /^needs:\s*(\S.*)$/i;
 const BULLET_RE = /^(?:[-*]|\d{1,3}[.)])\s+/;
 const VERDICT_GAP_RE = /[\s-]+/g;
 const VERDICTS: ReadonlyArray<EnvelopeVerdict> = ['ok', 'not_ok', 'blocked'];
@@ -67,10 +68,15 @@ export const childEnvelopeOf = ({
   if (said === '') {
     return EMPTY_ENVELOPE;
   }
-  const needsText = oneLine({ text: needs ?? '', max: AUTO_ENVELOPE_NEEDS_CHARS });
-  const kept = lines
+  const cleaned = lines
     .map((line) => line.trim().replace(BULLET_RE, '').trim())
-    .filter((line) => line !== '')
+    .filter((line) => line !== '');
+  const needsLine = cleaned
+    .map((line) => NEEDS_LINE_RE.exec(line)?.[1])
+    .find((text) => text !== undefined);
+  const needsText = oneLine({ text: needs ?? needsLine ?? '', max: AUTO_ENVELOPE_NEEDS_CHARS });
+  const kept = cleaned
+    .filter((line) => !NEEDS_LINE_RE.test(line))
     .filter(
       (line) =>
         needsText === '' || oneLine({ text: line, max: AUTO_ENVELOPE_NEEDS_CHARS }) !== needsText,

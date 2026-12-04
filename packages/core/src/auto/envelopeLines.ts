@@ -38,7 +38,7 @@ export const envelopeOfResult = ({ result }: ResultParams): ChildEnvelope | null
 export const unsignedReportOf = ({ result }: ResultParams): string =>
   oneLine({
     text: stripOutcomeLine({ text: result.declared.summary }),
-    max: AUTO_DELIVERY_UNSIGNED_CHARS,
+    max: AUTO_DELIVERY_UNSIGNED_CHARS - ' ... '.length,
     tail: AUTO_DELIVERY_UNSIGNED_TAIL_CHARS,
   });
 
