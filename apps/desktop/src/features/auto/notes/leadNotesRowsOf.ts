@@ -54,6 +54,7 @@ type WriteParams = SlotsParams & {
 export type LeadNoteWrite = Readonly<{
   key: SlotKey;
   value: string;
+  lockedHeading: string | null;
 }>;
 
 export const leadNoteWriteOf = ({ slots, heading, text }: WriteParams): LeadNoteWrite => {
@@ -62,11 +63,11 @@ export const leadNoteWriteOf = ({ slots, heading, text }: WriteParams): LeadNote
     rows.find((row) => row.heading === name)?.text ?? '';
   switch (heading) {
     case 'Goal':
-      return { key: 'goal', value: text };
+      return { key: 'goal', value: text, lockedHeading: null };
     case 'Decided':
-      return { key: 'decisions', value: text };
+      return { key: 'decisions', value: text, lockedHeading: null };
     case 'Open questions':
-      return { key: 'open_questions', value: text };
+      return { key: 'open_questions', value: text, lockedHeading: null };
     case 'Constraints you stated':
       return {
         key: 'last_output_summary',
@@ -74,6 +75,7 @@ export const leadNoteWriteOf = ({ slots, heading, text }: WriteParams): LeadNote
           constraints: text,
           failed: textOf({ name: 'What failed and why' }),
         }),
+        lockedHeading: LEAD_SUMMARY_HEADINGS.constraints,
       };
     case 'What failed and why':
       return {
@@ -82,6 +84,7 @@ export const leadNoteWriteOf = ({ slots, heading, text }: WriteParams): LeadNote
           constraints: textOf({ name: 'Constraints you stated' }),
           failed: text,
         }),
+        lockedHeading: LEAD_SUMMARY_HEADINGS.failed,
       };
     default: {
       const exhaustive: never = heading;

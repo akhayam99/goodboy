@@ -160,6 +160,18 @@ export const summarizerQueues = new Map<SessionId, SummarizerTaskQueue>();
 
 const MAX_MERGED_TURN_CHARS = 20_000;
 
+type TurnLabelParams = {
+  readonly entry: SummarizerQueueEntry;
+  readonly index: number;
+};
+
+const turnLabelOf = ({ entry, index }: TurnLabelParams): string => {
+  if (entry.leadSource === undefined) {
+    return `Turn ${index + 1}:`;
+  }
+  return `Turn ${index + 1} (${entry.leadSource === 'user' ? 'user' : 'agent'}):`;
+};
+
 const omittedTurnsNote = (count: number): string =>
   `[${count} earlier turn${count === 1 ? '' : 's'} omitted, over budget]`;
 
@@ -189,11 +201,11 @@ export const mergeQueuedSummarizerEntries = (
   const note = omitted > 0 ? [omittedTurnsNote(omitted)] : [];
   const turnInput = [
     ...note,
-    ...kept.map((entry, index) => `Turn ${index + 1}:\n${entry.turnInput}`),
+    ...kept.map((entry, index) => `${turnLabelOf({ entry, index })}\n${entry.turnInput}`),
   ].join('\n\n---\n\n');
   const turnOutput = [
     ...note,
-    ...kept.map((entry, index) => `Turn ${index + 1}:\n${entry.turnOutput}`),
+    ...kept.map((entry, index) => `${turnLabelOf({ entry, index })}\n${entry.turnOutput}`),
   ].join('\n\n---\n\n');
 
   return {
@@ -203,7 +215,7 @@ export const mergeQueuedSummarizerEntries = (
     oversizeRetried: false,
     turnCount: entryTurns({ entries }),
     ...(entries.some((entry) => entry.leadSource !== undefined) && {
-      leadSource: entries.every((entry) => entry.leadSource === 'user')
+      leadSource: entries.some((entry) => entry.leadSource === 'user')
         ? ('user' as const)
         : ('agent' as const),
     }),

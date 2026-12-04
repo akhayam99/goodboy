@@ -1,4 +1,9 @@
-import { lockedHeadingsOf, type SlotKey } from '@goodboy/core/context';
+import {
+  LEAD_LOCKS_SLOT,
+  lockedHeadingsOf,
+  lockedHeadingsOfSlot,
+  type SlotKey,
+} from '@goodboy/core/context';
 import { listContextSlotHistory } from '@goodboy/db';
 import type { ContextSlot, SessionId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -35,6 +40,13 @@ export const userEditedSlotKeysOf = async ({
   const current = slots.find((slot) => slot.key === 'last_output_summary')?.value ?? '';
   return {
     keys: latest.filter(({ history }) => history[0]?.author === 'user').map(({ key }) => key),
-    headings: lockedHeadingsOf({ current, history: summary }),
+    headings: [
+      ...new Set([
+        ...lockedHeadingsOfSlot({
+          value: slots.find((slot) => slot.key === LEAD_LOCKS_SLOT)?.value ?? '',
+        }),
+        ...lockedHeadingsOf({ current, history: summary }),
+      ]),
+    ],
   };
 };

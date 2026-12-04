@@ -3,6 +3,7 @@ export {
   assertSlotKey,
   InvalidSlotKeyError,
   isSlotKey,
+  LEAD_LOCKS_SLOT,
   LEAD_SLOT_KEYS,
   LEAD_SUMMARY_HEADINGS,
   serializeSlots,
@@ -17,6 +18,8 @@ export { leadNotesBlockOf } from './leadNotes';
 export { leadSectionBodyOf } from './leadSectionBodyOf';
 export { leadSummaryOf } from './leadSummaryOf';
 export { lockedHeadingsOf } from './lockedHeadingsOf';
+export { lockedHeadingsOfSlot } from './lockedHeadingsOfSlot';
+export { withLockedHeading } from './withLockedHeading';
 export {
   assessPlanReadiness,
   extractAllCommentAnalysis,

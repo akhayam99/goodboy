@@ -18,6 +18,8 @@ export const LEAD_SLOT_KEYS = [
   'last_output_summary',
 ] as const satisfies ReadonlyArray<SlotKey>;
 
+export const LEAD_LOCKS_SLOT = 'lead_locked_headings';
+
 export const LEAD_SUMMARY_HEADINGS = {
   constraints: 'Constraints',
   failed: 'Failed',

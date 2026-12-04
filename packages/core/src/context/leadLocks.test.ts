@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { keepLockedHeadings } from './keepLockedHeadings';
 import { leadSummaryOf } from './leadSummaryOf';
 import { lockedHeadingsOf } from './lockedHeadingsOf';
+import { lockedHeadingsOfSlot } from './lockedHeadingsOfSlot';
+import { withLockedHeading } from './withLockedHeading';
 
 const summary = ({ constraints, failed }: { constraints: string; failed: string }): string =>
   leadSummaryOf({ constraints, failed });
@@ -53,5 +55,39 @@ describe('keepLockedHeadings', () => {
     expect(keepLockedHeadings({ next, current, headings: ['Constraints'] })).toBe(
       summary({ constraints: '- mine', failed: '- new lesson' }),
     );
+  });
+});
+
+describe('the stored lock', () => {
+  it('reads the headings named in the slot and ignores anything else', () => {
+    expect(lockedHeadingsOfSlot({ value: 'Failed, Nothing' })).toEqual(['Failed']);
+    expect(lockedHeadingsOfSlot({ value: '' })).toEqual([]);
+  });
+
+  it('adds a heading once', () => {
+    expect(withLockedHeading({ value: 'Constraints', heading: 'Failed' })).toBe(
+      'Constraints,Failed',
+    );
+    expect(withLockedHeading({ value: 'Constraints', heading: 'Constraints' })).toBe('Constraints');
+  });
+});
+
+describe('a stored lock', () => {
+  it('keeps Constraints yours through 13 passes that only change What failed', () => {
+    const mine = summary({ constraints: '- mine', failed: '- 0' });
+    const headings = lockedHeadingsOfSlot({
+      value: withLockedHeading({ value: '', heading: 'Constraints' }),
+    });
+    const final = Array.from({ length: 13 }, (_, index) => index + 1).reduce(
+      (current, pass) =>
+        keepLockedHeadings({
+          current,
+          headings,
+          next: summary({ constraints: '- rewritten', failed: `- ${pass}` }),
+        }),
+      mine,
+    );
+
+    expect(final).toBe(summary({ constraints: '- mine', failed: '- 13' }));
   });
 });

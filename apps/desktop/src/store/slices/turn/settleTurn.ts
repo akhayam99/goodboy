@@ -19,7 +19,7 @@ import {
   MISSING_ARTIFACT_CODE,
   MISSING_ARTIFACT_MESSAGE,
 } from '../../../features/artifacts/turnArtifactOutcome';
-import { userMessagesOfDelivery } from '@goodboy/core/auto';
+import { summarizerSourceOf } from './summarizerSourceOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { NOT_BLOCKED } from './notBlocked';
 import type { TurnContext } from './turnContext';
@@ -120,16 +120,20 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
     const isLeadTurn =
       confinedRoleOf({ input: ctx.input, agent: agentRowEarly, childTurn: ctx.childTurn }) ===
       AUTO_CONFINED_ROLE;
-    const userMessages = isLeadTurn ? userMessagesOfDelivery({ text: ctx.userTurnText }) : null;
+    const source = summarizerSourceOf({
+      isLeadTurn,
+      userTurnText: ctx.userTurnText,
+      resolvedPrompt,
+    });
     enqueueSummarizer({
       set,
       get,
       sessionId,
-      turnInput: userMessages ?? resolvedPrompt,
+      turnInput: source.turnInput,
       turnOutput: assistantText,
       workingDir,
       agentId: activeAgentId,
-      leadSource: userMessages === null ? 'agent' : 'user',
+      leadSource: source.leadSource,
     });
     enqueueLearnings({
       set,

@@ -63,15 +63,19 @@ and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
   `Next`.
 - What you edited is never overwritten. The goal and the open questions lock
   as a whole when the newest history row is yours; `last_output_summary`
-  locks per heading (`lockedHeadingsOf` walks the history and gives each
-  heading to whoever last changed it), and the pass keeps your heading
-  verbatim (`keepLockedHeadings`). The first write you make into an empty slot
-  leaves a history row for that. The prompt marks both `(yours, do not emit)`.
+  locks per heading. Saving a heading in the Notes drawer stores its name in
+  the `lead_locked_headings` slot (`LEAD_LOCKS_SLOT`), which stays until you
+  clear it, so the lock does not fade after many passes; the history walk
+  (`lockedHeadingsOf`) only adds the headings you edited before that slot
+  existed. The pass keeps your heading verbatim (`keepLockedHeadings`). The
+  first write you make into an empty slot leaves a history row for that. The prompt marks both `(yours, do not emit)`.
 - Only a Lead turn from a user message may carry `newGoal`
   (`userMessagesOfDelivery` cuts your messages out of the delivery and the
   pass reads those, not the rebuilt prompt). An agent turn or a Lead turn with
   only results is marked as an agent turn: the pass records no constraint and
-  no `newGoal` from it. A pass with `newGoal` leaves the goal slot as it is.
+  no `newGoal` from it. Turns merged into one pass keep their own origin:
+  each is labeled `(user)` or `(agent)`, and the batch counts as a user turn
+  when any of them is. A pass with `newGoal` leaves the goal slot as it is.
 - The round keeps `newGoal`, and the dock offers **Start a new Lead** or
   **Keep it here**. **Keep it here** writes the goal and stores the dismissed
   goal (`dismissedNewGoals`). **Start a new Lead** makes a new task in the

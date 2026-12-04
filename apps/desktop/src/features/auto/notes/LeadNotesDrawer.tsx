@@ -2,6 +2,8 @@ import { DrawerFrame } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
+import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { lockLeadHeading } from './lockLeadHeading';
 import { LeadNoteRowView } from './LeadNoteRowView';
 import { leadAgentsLineOf, leadNoteRowsOf, leadNoteWriteOf } from './leadNotesRowsOf';
 
@@ -29,7 +31,19 @@ export const LeadNotesDrawer = ({ sessionId, onClose }: Props) => {
             row={row}
             onSave={(text) => {
               const write = leadNoteWriteOf({ slots, heading: row.heading, text });
-              void useAppStore.getState().upsertSessionSlot(sessionId, write.key, write.value);
+              void (async () => {
+                await useAppStore.getState().upsertSessionSlot(sessionId, write.key, write.value);
+                if (write.lockedHeading !== null) {
+                  await lockLeadHeading({ sessionId, heading: write.lockedHeading });
+                }
+              })().catch((error: unknown) =>
+                useAppStore.getState().reportError({
+                  title: "Couldn't save the note",
+                  error,
+                  sessionId,
+                  recovery: CHECK_STATE,
+                }),
+              );
             }}
           />
         ))}

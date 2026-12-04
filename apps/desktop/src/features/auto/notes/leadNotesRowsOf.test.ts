@@ -44,6 +44,7 @@ describe('leadNoteWriteOf', () => {
     expect(write).toEqual({
       key: 'last_output_summary',
       value: leadSummaryOf({ constraints: '- mine', failed: '- retry: doubled' }),
+      lockedHeading: 'Constraints',
     });
   });
 
@@ -51,6 +52,7 @@ describe('leadNoteWriteOf', () => {
     expect(leadNoteWriteOf({ slots, heading: 'Open questions', text: '- none' })).toEqual({
       key: 'open_questions',
       value: '- none',
+      lockedHeading: null,
     });
   });
 });
