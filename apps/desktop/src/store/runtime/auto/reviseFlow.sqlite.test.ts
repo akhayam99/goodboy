@@ -649,6 +649,7 @@ describe('retrying a revise', () => {
         replaces: null,
         shouldConfirm: false,
         isSolo: false,
+        step: null,
       },
       slot: 0,
       batchRetries: new Set(),

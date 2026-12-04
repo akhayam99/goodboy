@@ -57,6 +57,7 @@ import { storedRoutingOf } from './childRouting/storedRoutingOf';
 import { failedStartsOf } from './childRouting/failedStartsOf';
 import { notedNoAccessOf } from './childRouting/notedNoAccessOf';
 import { retryAgentLockOf } from './childRouting/retryAgentLockOf';
+import { stepOfChild } from './plan/stepOfChild';
 import { writerFamilyOf } from './childRouting/writerFamilyOf';
 import type { AgentVerbContext } from './verbContext';
 
@@ -435,6 +436,10 @@ export const resolveDelegateChild = async ({
   if (shellRefusal !== null) {
     return refuse({ slot, code: 'role_lacks_shell', message: shellRefusal });
   }
+  const step = await stepOfChild({ ctx, tree, step: child.step, isRetry: retry !== null });
+  if (step.kind === 'refused') {
+    return refuse({ slot, code: 'spec_invalid', message: step.message });
+  }
   const { addProject } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
   const picked = await pickChildMount({
     canRestore: retry !== null,
@@ -539,6 +544,7 @@ export const resolveDelegateChild = async ({
       retry === null ? null : retryNoteOf({ retry, hasInstructions: continueWith !== null }),
     instructions: continueWith?.text ?? null,
     guidance: lead.guidance,
+    stepLine: step.line,
     isSubstep:
       substep !== null || (retry !== null && substepLinkOf({ request: retry.request }) !== null),
   });
@@ -566,6 +572,7 @@ export const resolveDelegateChild = async ({
           }),
         ...(child.shouldConfirm && { confirm: true }),
         ...(child.isSolo && { solo: true }),
+        ...(child.step !== null && { step: child.step }),
         doneWhen: child.doneWhen,
         expected: child.expected,
         kickoff,

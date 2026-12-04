@@ -1,0 +1,72 @@
+import {
+  effectiveApproval,
+  leadPlanApproachOf,
+  type AutoApprovalView,
+  type LeadPlan,
+  type LeadPlanStep,
+} from '@goodboy/core/auto';
+import { getArtifact, listAutoArtifacts, type AutoTree, type Database } from '@goodboy/db';
+import type { ArtifactId, ImplementationCluster } from '@goodboy/types';
+
+export type LeadPlanRecord = Readonly<{
+  artifactId: ArtifactId;
+  title: string;
+  revision: number;
+  approval: AutoApprovalView;
+  plan: LeadPlan;
+}>;
+
+export type ReadLeadPlanParams = Readonly<{
+  db: Database;
+  tree: Pick<AutoTree, 'id' | 'rootAgentId'>;
+}>;
+
+type StepParams = {
+  readonly cluster: ImplementationCluster;
+};
+
+const stepOf = ({ cluster }: StepParams): LeadPlanStep | null => {
+  if (cluster.id === undefined) {
+    return null;
+  }
+  return {
+    id: cluster.id,
+    title: cluster.title,
+    task: cluster.instructions,
+    after: cluster.after ?? [],
+  };
+};
+
+export const readLeadPlan = async ({
+  db,
+  tree,
+}: ReadLeadPlanParams): Promise<LeadPlanRecord | null> => {
+  const registered = (await listAutoArtifacts({ db, treeId: tree.id }))
+    .filter((artifact) => artifact.kind === 'plan' && artifact.ownerAgentId === tree.rootAgentId)
+    .sort((left, right) => right.createdAt - left.createdAt);
+  for (const entry of registered) {
+    const artifact = await getArtifact({ db, artifactId: entry.artifactId });
+    if (artifact === null || artifact.kind !== 'plan' || artifact.status !== 'active') {
+      continue;
+    }
+    return {
+      artifactId: artifact.id,
+      title: artifact.title,
+      revision: artifact.revision,
+      approval: effectiveApproval({
+        approvalState: entry.approvalState,
+        approvedRevision: entry.approvedRevision,
+        revision: artifact.revision,
+        openReviseDelegationId: entry.openReviseDelegationId,
+      }),
+      plan: {
+        approach: leadPlanApproachOf({ sourceText: artifact.sourceText }),
+        steps: (artifact.metadata.clusters ?? []).flatMap((cluster) => {
+          const step = stepOf({ cluster });
+          return step === null ? [] : [step];
+        }),
+      },
+    };
+  }
+  return null;
+};

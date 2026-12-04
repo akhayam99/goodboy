@@ -29,6 +29,16 @@ describe('parsing the spec of an agent delegate call', () => {
     );
   });
 
+  it('reads the step a child works and includes it in the request identity', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'step two' };
+    const plain = parseDelegateSpec({ text: JSON.stringify([child]) });
+    const stepped = parseDelegateSpec({ text: JSON.stringify([{ ...child, step: 's2' }]) });
+
+    expect(plain).toMatchObject({ kind: 'ok', children: [{ step: null }] });
+    expect(stepped).toMatchObject({ kind: 'ok', children: [{ step: 's2' }] });
+    expect(stepped).not.toEqual(plain);
+  });
+
   it('never carries the solo flag onto a retry', () => {
     expect(
       parseDelegateSpec({

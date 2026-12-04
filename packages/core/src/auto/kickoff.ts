@@ -148,6 +148,7 @@ export type DelegationKickoffParams = Readonly<{
   retryNote?: string | null;
   instructions?: string | null;
   isSubstep?: boolean;
+  stepLine?: string | null;
   guidance?: string | null;
 }>;
 
@@ -281,6 +282,7 @@ export const composeDelegationKickoff = ({
   instructions = null,
   isSubstep = false,
   guidance = null,
+  stepLine = null,
 }: DelegationKickoffParams): string => {
   const sections: string[] = [AUTO_KICKOFF_HEADER, roleSection({ role })];
   if (retryNote !== null) {
@@ -301,6 +303,9 @@ export const composeDelegationKickoff = ({
   const guidanceText = guidance?.trim() ?? '';
   if (guidanceText !== '') {
     sections.push(`${GUIDANCE_HEADING}${guidanceText}`);
+  }
+  if (stepLine !== null) {
+    sections.push(`**Plan step** ${stepLine}`);
   }
   sections.push(revise === null ? `**Task** ${task}` : reviseSection({ revise }));
   sections.push(`**Done when** ${doneWhen ?? AUTO_DEFAULT_DONE_WHEN[role]}`);

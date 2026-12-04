@@ -32,6 +32,7 @@ import {
 } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
+import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
 import { waitingReturnsOf } from './returns/waitingReturnsOf';
@@ -301,6 +302,7 @@ export const buildDeliveryMessage = async ({
   return buildDeliveryParts({
     waiting,
     exchangesBlock: leadExchangesBlockOf({ exchanges }),
+    planBlock: await leadPlanBlockOf({ db, tree, delegations }),
     ledgerBlock: buildArtifactLedgerBlock({ entries, nowMs, generation: tree.generation }),
     budgetLine: budget === null ? '' : budget.promptLine,
     mountsLine: buildMountsLine({ mounts }),

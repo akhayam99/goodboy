@@ -25,6 +25,7 @@ import {
 import { brandId, type ArtifactId, type AutoTreeId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
+import { readLeadPlan } from '../plan/readLeadPlan';
 import { readAdmissionPermissions } from './readAdmissionPermissions';
 
 export type ReadAdmissionSnapshotParams = {
@@ -75,17 +76,20 @@ const openWriterRolesOf = ({ open, artifactId }: OpenWriterRolesParams): Readonl
 type ApprovedPlansParams = {
   readonly db: Database;
   readonly treeId: AutoTreeId;
+  readonly rootAgentId: string | null;
 };
 
 const approvedPlansOf = async ({
   db,
   treeId,
+  rootAgentId,
 }: ApprovedPlansParams): Promise<ReadonlyArray<AdmissionArtifactRef>> => {
   const rows = await listAutoArtifactLedger({ db, treeId });
   return rows
     .filter(
       (row) =>
         row.artifact.kind === 'plan' &&
+        row.artifact.ownerAgentId !== rootAgentId &&
         row.status === 'active' &&
         row.artifact.approvalState === 'approved' &&
         row.artifact.approvedRevision === row.revision &&
@@ -164,7 +168,12 @@ export const readAdmissionSnapshot = async ({
       };
     }),
   );
-  const approvedPlans = await approvedPlansOf({ db, treeId });
+  const approvedPlans = await approvedPlansOf({
+    db,
+    treeId,
+    rootAgentId: tree?.rootAgentId ?? null,
+  });
+  const leadRecord = tree === null ? null : await readLeadPlan({ db, tree });
   const parents = await parentFactsOf({ db, treeId, children });
   const permissions =
     tree === null
@@ -180,6 +189,14 @@ export const readAdmissionSnapshot = async ({
     expectedRunId,
     parents,
     approvedPlans,
+    leadPlan:
+      leadRecord === null
+        ? null
+        : {
+            artifactId: leadRecord.artifactId,
+            revision: leadRecord.revision,
+            isApproved: leadRecord.approval === 'approved',
+          },
     openChildAgentIds: open.map((delegation) => delegation.childAgentId),
     remainingUsd: autoRemainingForGates({ spend }),
     artifacts,

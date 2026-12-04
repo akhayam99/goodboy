@@ -38,12 +38,14 @@ markers; the delegation lines show what it did.
 | `close`                     | `target`, `as`, `reason`                                        | Tidies the Lead's own work                                                                               |
 | `finish`                    | `summary`                                                       | Says the work is done                                                                                    |
 | `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the owner's word ([approve](#approve))                                      |
+| `plan`                      | see [plan](#plan)                                               | Writes the Lead's plan, or changes it                                                                    |
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
 | `mount`                     | `project`, `branch`, `reason`                                   | Attaches a project ([projects.md](projects.md))                                                          |
 
-`close`, `follow` and `deviate` may also come before the last block
-(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`), and `applyAutoBlock` runs them
-first. `hold` is the last block of its turn.
+`close`, `follow`, `deviate` and `plan` may also come before the last block
+(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`, `parseAutoPlanBlocks`), and
+`applyAutoBlock` runs them first, so a plan can come before the delegate block
+that starts its first steps. `hold` is the last block of its turn.
 
 ### Child spec fields
 
@@ -166,6 +168,42 @@ writes, ends an open revise, adds the line "Approved v3 from your message" to th
 chat and wakes the Lead, so the agents that write start as after a press. The
 prompt says never to ask the owner to press a button they asked the Lead to
 press, and never to revise a plan only to republish it.
+
+### plan
+
+The Lead writes a plan only when the work has parts. The rule is not in the
+prompt, which sits at its word budget. The plan part of every message teaches it
+while there is no plan (`LEAD_PLAN_NONE_TEXT`) and shows the plan and the patch
+shape once there is one (`leadPlanSectionOf`).
+
+A plan is `{"action":"plan","title","approach","steps":[{"id","title","task","after"}]}`
+with 2 to 20 steps. An id is 1 to 16 lowercase letters, digits or dashes; `after`
+names steps of the same plan. One step is refused, so work with no parts takes no
+plan.
+
+A change is `{"action":"plan","artifact","revision","patch":[...]}` with the ops
+`add` (a step), `split` (a step into at least 2) and `drop` (a step and a
+reason). The whole patch applies or none of it: a refusal leaves the plan as it
+was, and says why in the Lead's next turn.
+
+- The plan is a plan artifact of the Lead (`writeLeadPlan`): the steps are its
+  `clusters`, the approach and the steps are its markdown. A patch writes the next
+  version with `artifactRevisionWriteStatements` and the version it read, so a
+  stale `revision` is `stale_revision` and the plan stays.
+- A patch of a plan the user approved keeps that approval when it only splits or
+  drops steps. An `add` asks again.
+- A step that already has an agent cannot be split or dropped.
+- A plan that is not the Lead's, or a second plan while one is active, is
+  refused (`artifact_unknown`, `spec_invalid`).
+- Each write is one line in the chat ("Plan v2: split s2 into s2a and s2b",
+  `noteApproval`).
+
+A child names the step it works with `"step":"<id>"`. `resolveDelegateChild`
+refuses an id that is not in the plan (`stepOfChild`) and adds the step to the
+kickoff. While the user has not approved the version, a writer is refused
+`artifact_unapproved` (`leadPlanRefusal`, the gate of
+[workflows-and-plans.md](workflows-and-plans.md#the-leads-own-plan)); readers and
+retries pass.
 
 ## Never a dead end
 

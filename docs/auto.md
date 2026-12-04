@@ -190,3 +190,16 @@ to `done`, or to `finished` when the Lead closes the work
 usual, and a message from the user after it wakes the Lead too. The plan gate
 for a writer only applies to a writer that reads a plan artifact, so a solo
 Implementer never waits for a plan.
+
+### The Lead's own plan
+
+The Lead writes a plan only when the work has parts: ordered parts, two repos,
+two writers, or when you ask for one. One area of work and a small change take
+none. The plan is a `plan` block with a short approach and at least 2 steps,
+each with an id ("s1", "s3a"). The app keeps it as a plan artifact of the Lead,
+so the dock, **Approve** and the plan gate read it like any other plan
+([auto/workflows-and-plans.md](auto/workflows-and-plans.md#the-leads-own-plan)).
+Each child that works a step carries `"step":"<id>"`, the delivery prints the
+plan with the agent of every step under **Your plan**, and the Lead changes it
+with a patch that adds, splits or drops a step. The block and its refusals are in
+[auto/blocks.md](auto/blocks.md#plan).
