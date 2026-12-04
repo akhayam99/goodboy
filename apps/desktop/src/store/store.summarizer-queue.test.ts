@@ -8,6 +8,7 @@ import {
 } from './storyHarness';
 import type { SlotKey } from '@goodboy/core/context';
 import type {
+  Agent,
   AgentId,
   ContextSlot,
   IsoDateTime,
@@ -42,6 +43,11 @@ let summarizerUpserts: ReadonlyArray<SummarizerUpsert> = [];
 let summarizerUpsertSequence: Array<ReadonlyArray<SummarizerUpsert>> = [];
 let summarizerDecisionOps: ReadonlyArray<unknown> = [];
 let summarizerConstructorCalls: Array<unknown> = [];
+let summarizerNewGoal: string | undefined;
+let summarizeLeadCalls: Array<{
+  readonly isLead?: boolean;
+  readonly lockedKeys?: ReadonlyArray<SlotKey>;
+}> = [];
 let summarizeInputCalls: Array<{ readonly turnInput: string; readonly turnOutput: string }> = [];
 const summarizeSpy = vi.fn(
   () =>
@@ -59,11 +65,24 @@ vi.mock('@goodboy/core/summarizer', async (importOriginal) => {
         summarizerConstructorCalls.push(deps);
       }
 
-      summarize(input: { readonly turnInput: string; readonly turnOutput: string }) {
+      summarize(input: {
+        readonly turnInput: string;
+        readonly turnOutput: string;
+        readonly isLead?: boolean;
+        readonly lockedKeys?: ReadonlyArray<SlotKey>;
+      }) {
         summarizeInputCalls.push({ turnInput: input.turnInput, turnOutput: input.turnOutput });
+        summarizeLeadCalls.push({
+          ...(input.isLead !== undefined && { isLead: input.isLead }),
+          ...(input.lockedKeys !== undefined && { lockedKeys: input.lockedKeys }),
+        });
         const upserts = summarizerUpsertSequence.shift() ?? summarizerUpserts;
         return summarizeSpy().then(() => ({
-          delta: { upserts, decisionOps: summarizerDecisionOps },
+          delta: {
+            upserts,
+            decisionOps: summarizerDecisionOps,
+            ...(summarizerNewGoal !== undefined && { newGoal: summarizerNewGoal }),
+          },
           usage: { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, estimatedCostUsd: 0 },
           model: 'claude-haiku-4-5',
         }));
@@ -82,6 +101,14 @@ const upsertContextSlotSpy = vi.fn(
   },
 );
 
+let dbSlotAuthors: Readonly<Record<string, 'user' | 'summarizer'>> = {};
+const listContextSlotHistorySpy = vi.fn(
+  async (_database: unknown, _sessionId: SessionId, key: string) =>
+    dbSlotAuthors[key] === undefined
+      ? []
+      : [{ id: 'h1', key, value: '', author: dbSlotAuthors[key] }],
+);
+
 const insertSessionEventSpy = vi.fn(
   async (_params: { readonly event: { readonly kind: string; readonly payload: unknown } }) =>
     undefined,
@@ -91,6 +118,7 @@ vi.mock('@goodboy/db', async () =>
   (await import('./storyHarness')).dbModuleMock({
     insertSessionEvent: insertSessionEventSpy,
     listContextSlotsForSession: vi.fn(async () => dbSlots),
+    listContextSlotHistory: listContextSlotHistorySpy,
     listTelemetryForSession: listTelemetryForSessionSpy,
     upsertContextSlot: upsertContextSlotSpy,
     listSessionDecisions: vi.fn(async () => dbDecisions),
@@ -171,6 +199,9 @@ describe('summarizer queue, coalescing and no-stack', () => {
     insertSessionEventSpy.mockClear();
     summarizerUpsertSequence = [];
     summarizerConstructorCalls = [];
+    summarizerNewGoal = undefined;
+    summarizeLeadCalls = [];
+    dbSlotAuthors = {};
     summarizeInputCalls = [];
     dbSlots = [];
     resolveTelemetryList = null;
@@ -1290,5 +1321,83 @@ describe('summarizer queue, coalescing and no-stack', () => {
       turns: 3,
       changed: { goal: true, decisions: 0, summary: false },
     });
+  });
+  it('writes Lead notes: asks with the Lead prompt, keeps a slot you edited and records a new goal', async () => {
+    summarizerUpserts = [
+      { key: 'goal', value: 'summarized goal' },
+      { key: 'open_questions', value: '- summarized question' },
+    ];
+    summarizerNewGoal = 'Add invoices to Harborline.';
+    dbSlotAuthors = { goal: 'user' };
+    dbSlots = [
+      { key: 'goal', value: 'my own goal', enabled: true },
+      { key: 'open_questions', value: '- original question', enabled: true },
+    ];
+    const { enqueueSummarizer, summarizerQueues: queues } =
+      await import('./slices/turn/turnHelpers');
+    queues.clear();
+    useAppStore.setState({
+      sessions: [buildSession()],
+      sessionSlots: { [SESSION_ID]: dbSlots },
+      sessionPhaseRuns: {
+        [SESSION_ID]: [{ id: 'agent-lead' as AgentId, kind: 'auto' } as Agent],
+      },
+      summarizerStatus: {},
+      summarizerRounds: {},
+      summarizerPending: {},
+    });
+
+    enqueueSummarizer({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId: SESSION_ID,
+      turnInput: 'turn input',
+      turnOutput: 'turn output',
+      workingDir: null,
+    });
+    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
+
+    expect(summarizeLeadCalls[0]).toEqual({ isLead: true, lockedKeys: ['goal'] });
+    expect(upsertContextSlotSpy).toHaveBeenCalledTimes(1);
+    expect(upsertContextSlotSpy.mock.calls[0]?.[2]).toMatchObject({ key: 'open_questions' });
+    expect(useAppStore.getState().sessionSlots[SESSION_ID]).toContainEqual({
+      key: 'goal',
+      value: 'my own goal',
+      enabled: true,
+    });
+    expect(useAppStore.getState().summarizerRounds[SESSION_ID]).toMatchObject({
+      newGoal: 'Add invoices to Harborline.',
+    });
+  });
+
+  it('leaves a session without a Lead on the normal summary', async () => {
+    summarizerUpserts = [{ key: 'goal', value: 'summarized goal' }];
+    dbSlotAuthors = { goal: 'user' };
+    dbSlots = [{ key: 'goal', value: 'original goal', enabled: true }];
+    const { enqueueSummarizer, summarizerQueues: queues } =
+      await import('./slices/turn/turnHelpers');
+    queues.clear();
+    useAppStore.setState({
+      sessions: [buildSession()],
+      sessionSlots: { [SESSION_ID]: dbSlots },
+      sessionPhaseRuns: { [SESSION_ID]: [] },
+      summarizerStatus: {},
+      summarizerRounds: {},
+      summarizerPending: {},
+    });
+
+    enqueueSummarizer({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId: SESSION_ID,
+      turnInput: 'turn input',
+      turnOutput: 'turn output',
+      workingDir: null,
+    });
+    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
+
+    expect(summarizeLeadCalls[0]).toEqual({});
+    expect(upsertContextSlotSpy).toHaveBeenCalledTimes(1);
+    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBeUndefined();
   });
 });

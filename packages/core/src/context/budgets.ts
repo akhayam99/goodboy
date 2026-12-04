@@ -9,3 +9,11 @@ export const SLOT_BUDGETS = {
 } satisfies Record<SlotKey, number>;
 
 export const PREAMBLE_SLOT_TOTAL_BUDGET = 6_100;
+
+export const LEAD_NOTES_BUDGETS = {
+  goal: SLOT_BUDGETS.goal,
+  decided: SLOT_BUDGETS.decisions,
+  constraints: 700,
+  questions: SLOT_BUDGETS.open_questions,
+  failed: 700,
+} as const;

@@ -47,6 +47,33 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   cost, which of goal, decisions and summary changed) for the drawer's
   **Context updates** row, in memory only.
 
+## Lead notes
+
+A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
+fixed notes (`leadNotesBlockOf`): **Goal**, **Decided**, **Constraints you
+stated**, **Open questions** and **What failed and why**. The preamble of a
+Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
+and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
+(`LEAD_NOTES_BUDGETS`). A summary from before the notes shows apart as
+**Earlier summary**.
+
+- The summarizer runs on the same queue with the Lead prompt
+  (`SUMMARIZER_LEAD_SYSTEM_PROMPT`). `last_output_summary` then holds two
+  sections, `#### Constraints` and `#### Failed`, and no `Learned`, `State` or
+  `Next`.
+- A slot you edited last is never overwritten: its upserts are dropped
+  (`userEditedSlotKeysOf` reads the author of the newest history row) and the
+  prompt marks it `(yours, do not emit)`.
+- The answer may carry `newGoal` when your last message starts a different
+  goal. The round keeps it, and the dock offers **Start a new Lead** or **Keep
+  it here**. **Start a new Lead** makes a new task in the same projects whose
+  first message is the new goal plus the notes without their goal
+  (`startLeadFromNotes`). A second tap on the same goal opens the task already
+  made; a failed start discards the new task and leaves these notes as they
+  are.
+- The dock shows "Notes updated" with **See notes** when a pass changed the
+  goal, a decision or the summary.
+
 ## The decisions ledger
 
 Decisions live in `session_decisions`, not in the text of the `decisions`
@@ -115,6 +142,9 @@ listed topic. `context.learnings` set to `false` stops new passes.
 
 ## Under the hood
 
+- `leadNotes.test.ts` (context and summarizer) and `digest.test.ts` prove the
+  notes, the Lead prompt and the grouped agents; `leadNotesNoticeOf.test.ts`
+  proves the dock line and the offer.
 - `packages/core/src/summarizer/decisions-eval.test.ts` is the fixed eval:
   rewording, merge, contradiction, state dressed as a decision, an Italian
   marker, a list over budget.

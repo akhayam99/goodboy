@@ -31,6 +31,7 @@ export type SummarizerRound = {
     readonly decisions: number;
     readonly summary: boolean;
   };
+  readonly newGoal?: string;
 };
 
 export type SummarizerPending = {

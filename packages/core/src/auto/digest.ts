@@ -70,6 +70,47 @@ const openLine = ({ delegation, nowMs }: OpenLineParams): string => {
   return `- ${delegation.id} ${delegation.role}${substep}, ${delegation.state.replace('_', ' ')} for ${age}: ${task}`;
 };
 
+type GroupParams = {
+  readonly delegations: ReadonlyArray<DigestDelegation>;
+};
+
+type OutcomeParams = {
+  readonly outcome: string | null;
+};
+
+const outcomeWordOf = ({ outcome }: OutcomeParams): string => {
+  if (outcome === null) {
+    return 'settled';
+  }
+  return outcome === 'completed' ? 'ok' : outcome.replace(/_/g, ' ');
+};
+
+type PluralParams = {
+  readonly role: string;
+  readonly count: number;
+};
+
+const pluralOf = ({ role, count }: PluralParams): string => {
+  const name = `${role.charAt(0).toUpperCase()}${role.slice(1)}`;
+  return count === 1 ? name : `${name}s`;
+};
+
+const groupedLineOf = ({ delegations }: GroupParams): string => {
+  const roles = [...new Set(delegations.map((delegation) => delegation.role))];
+  const groups = roles.map((role) => {
+    const ofRole = delegations.filter((delegation) => delegation.role === role);
+    const outcomes = [
+      ...new Set(ofRole.map((delegation) => outcomeWordOf({ outcome: delegation.outcome }))),
+    ];
+    const counts = outcomes.map(
+      (word) =>
+        `${ofRole.filter((delegation) => outcomeWordOf({ outcome: delegation.outcome }) === word).length} ${word}`,
+    );
+    return `${ofRole.length} ${pluralOf({ role, count: ofRole.length })}, ${counts.join(', ')}`;
+  });
+  return `Earlier agents, grouped: ${groups.join('; ')}.`;
+};
+
 export const buildStateDigest = ({ delegations, nowMs }: StateDigestParams): string => {
   if (delegations.length === 0) {
     return 'STATE OF THIS CONVERSATION\nNo agent has been started yet.';
@@ -77,18 +118,21 @@ export const buildStateDigest = ({ delegations, nowMs }: StateDigestParams): str
   const open = delegations.filter((delegation) => delegation.state !== 'settled');
   const settled = delegations.filter((delegation) => delegation.state === 'settled');
   const shown = settled.slice(-AUTO_DIGEST_SETTLED_MAX);
+  const grouped = settled.slice(0, settled.length - shown.length);
   const lines = ['STATE OF THIS CONVERSATION'];
   lines.push(
     open.length === 0
       ? 'No agent is open.'
       : `Open agents:\n${open.map((delegation) => openLine({ delegation, nowMs })).join('\n')}`,
   );
+  if (grouped.length > 0) {
+    lines.push(groupedLineOf({ delegations: grouped }));
+  }
   if (shown.length > 0) {
-    const hidden = settled.length - shown.length;
     const list = shown
       .map((delegation) => `${delegation.id} ${delegation.role} ${delegation.outcome ?? 'settled'}`)
       .join('; ');
-    lines.push(`Settled agents: ${list}${hidden > 0 ? `; ${hidden} earlier not shown` : ''}.`);
+    lines.push(`Settled agents: ${list}.`);
   }
   return lines.join('\n');
 };

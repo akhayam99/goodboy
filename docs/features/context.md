@@ -41,6 +41,8 @@ Each group shows three and opens the rest with **Show all**. A long path is shor
 
 ### Context tab
 
+A Lead reads the session as notes: goal, what was decided, what you said binds the work, open questions and what failed and why. The notes update after every turn and the chat stays whole. A line says "Notes updated" with **See notes**. A note you edited is never rewritten. When your message starts a new goal, a card offers **Start a new Lead**, which opens a new task with the notes carried over, or **Keep it here**.
+
 Open goal, decisions, summary and explanations in the **Context** tab, with Projects and Linked beside them, and copy them with **Copy context**. The **State** of the running summary leads the tab, then Projects and Linked, then the cards from Goal down.
 
 Every card has the same head: its title, a count from two, and its actions on the right. Goal, Decisions and Summary each have one menu with **Edit**, **Versions** and **Change visibility**. An empty card says what it will hold and offers one action.

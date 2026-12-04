@@ -7,6 +7,7 @@ import {
   extractMaterializeRequests,
   extractScoutDomains,
   isLedgerOverBudget,
+  LEAD_SLOT_KEYS,
   loadDecisionLedger,
   SLOT_BUDGETS,
   type ExtractedHandoff,
@@ -50,6 +51,8 @@ import type {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { recordNudgeShown } from '../nudges/recordNudgeShown';
 import { isQuestionTurn } from './childTurn/isQuestionTurn';
+import { isLeadSession } from './isLeadSession';
+import { userEditedSlotKeysOf } from './userEditedSlotKeysOf';
 import {
   appendArtifactProvenanceOmission,
   completeArtifactRun,
@@ -481,6 +484,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const slotValueSnapshot = new Map(prevSlots.map((slot) => [slot.key, slot.value]));
     const decisions = await loadDecisionLedger({ db: tauriDatabase, sessionId });
     const isConsolidation = entry.mode === 'consolidate';
+    const isLead = isLeadSession({ get, sessionId });
+    const lockedKeys = isLead
+      ? await userEditedSlotKeysOf({
+          sessionId,
+          keys: LEAD_SLOT_KEYS.filter((key) => key !== 'decisions'),
+        })
+      : [];
     const chain = await runHelperTask({
       set,
       get,
@@ -500,6 +510,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             turnInput,
             turnOutput,
             mode: isConsolidation ? 'consolidate' : 'turn',
+            ...(isLead && { isLead, lockedKeys }),
           });
         } catch (err) {
           if (import.meta.env.DEV) {
@@ -516,7 +527,9 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const result = chain.value;
     const usedModel = chain.model;
 
-    const slotUpserts = result.delta.upserts.filter((upsert) => upsert.key !== 'decisions');
+    const slotUpserts = result.delta.upserts.filter(
+      (upsert) => upsert.key !== 'decisions' && !lockedKeys.includes(upsert.key),
+    );
     const upsertResults = await Promise.all(
       slotUpserts.map(async (upsert) => {
         const existing = (get().sessionSlots[sessionId] ?? []).find((s) => s.key === upsert.key);
@@ -716,6 +729,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             decisions: result.delta.decisionOps.length,
             summary: changedSlots.has('last_output_summary'),
           },
+          ...(result.delta.newGoal !== undefined && { newGoal: result.delta.newGoal }),
         },
       },
       providerSpendBreakdown: buildProviderSpendBreakdown(providerSummaries),

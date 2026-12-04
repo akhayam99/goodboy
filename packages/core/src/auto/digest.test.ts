@@ -53,9 +53,32 @@ describe('buildStateDigest', () => {
     const text = buildStateDigest({ delegations: settled, nowMs: NOW });
 
     expect(text).toContain('No agent is open.');
-    expect(text).toContain('s13 scout completed');
+    expect(text).toContain(`s${AUTO_DIGEST_SETTLED_MAX + 1} scout completed`);
     expect(text).not.toContain('s0 scout');
-    expect(text).toContain('2 earlier not shown');
+    expect(text).toContain('Earlier agents, grouped: 2 Scouts, 2 ok.');
+  });
+
+  it('keeps every agent of a long conversation, whole or grouped', () => {
+    const settled = [
+      ...Array.from({ length: 9 }, (_, index) =>
+        delegation({ id: `a${index}`, state: 'settled', outcome: 'completed' }),
+      ),
+      delegation({ id: 'r1', role: 'reviewer', state: 'settled', outcome: 'failed' }),
+      delegation({ id: 'r2', role: 'reviewer', state: 'settled', outcome: 'completed' }),
+      ...Array.from({ length: AUTO_DIGEST_SETTLED_MAX }, (_, index) =>
+        delegation({
+          id: `z${index}`,
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'completed',
+        }),
+      ),
+    ];
+    const text = buildStateDigest({ delegations: settled, nowMs: NOW });
+
+    expect(text).toContain('Earlier agents, grouped: 9 Scouts, 9 ok; 2 Reviewers, 1 failed, 1 ok.');
+    expect(text).toContain('z7 implementer completed');
+    expect(text).not.toContain('not shown');
   });
 });
 

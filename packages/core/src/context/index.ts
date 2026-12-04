@@ -3,13 +3,16 @@ export {
   assertSlotKey,
   InvalidSlotKeyError,
   isSlotKey,
+  LEAD_SLOT_KEYS,
+  LEAD_SUMMARY_HEADINGS,
   serializeSlots,
   serializeSlotsBudgeted,
   SLOT_KEYS,
   SLOT_LABELS,
   type SlotKey,
 } from './slots';
-export { PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
+export { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
+export { leadNotesBlockOf } from './leadNotes';
 export {
   assessPlanReadiness,
   extractAllCommentAnalysis,

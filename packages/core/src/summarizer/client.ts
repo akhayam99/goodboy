@@ -9,6 +9,7 @@ import { activeDecisionsNewestFirst, CONSOLIDATION_OP_KINDS } from '../context/d
 import { parseDecisionOps, type SummarizerDecisionOp } from './decision-ops';
 import { extractJson } from './extract-json';
 import { cliFailureDetail } from './spawn-failure';
+import { SUMMARIZER_LEAD_SYSTEM_PROMPT } from './leadPrompt';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 
 export type ContextSlotDeltaUpsert = Readonly<{ key: SlotKey; value: string }>;
@@ -16,6 +17,7 @@ export type ContextSlotDeltaUpsert = Readonly<{ key: SlotKey; value: string }>;
 export type ContextSlotDelta = Readonly<{
   upserts: ReadonlyArray<ContextSlotDeltaUpsert>;
   decisionOps: ReadonlyArray<SummarizerDecisionOp>;
+  newGoal?: string;
 }>;
 
 export type SummarizeMode = 'turn' | 'consolidate';
@@ -34,6 +36,8 @@ export type SummarizeInput = {
   readonly turnOutput: string;
   readonly decisions?: ReadonlyArray<SessionDecision>;
   readonly mode?: SummarizeMode;
+  readonly isLead?: boolean;
+  readonly lockedKeys?: ReadonlyArray<SlotKey>;
 };
 
 export type SummarizerResult = {
@@ -114,7 +118,8 @@ export class Summarizer {
       model: this.model,
       binary: this.binary,
       userMessage,
-      systemPrompt: SUMMARIZER_SYSTEM_PROMPT,
+      systemPrompt:
+        input.isLead === true ? SUMMARIZER_LEAD_SYSTEM_PROMPT : SUMMARIZER_SYSTEM_PROMPT,
       ...(this.effort != null && { effort: this.effort }),
       ...(this.workingDir != null && { workingDir: this.workingDir }),
       invokeFn: this.invokeFn,
@@ -180,7 +185,8 @@ function buildUserPrompt(input: SummarizeInput): string {
     }
     const slot = input.prevSlots.find((s) => s.key === key);
     const value = slot?.enabled ? slot.value || '(empty)' : '(empty)';
-    return `${key}: ${value}`;
+    const lock = input.lockedKeys?.includes(key) === true ? ' (yours, do not emit)' : '';
+    return `${key}${lock}: ${value}`;
   }).join('\n');
 
   if (input.mode === 'consolidate') {
@@ -257,5 +263,7 @@ const parseDelta = ({ raw, mode }: ParseParams): ContextSlotDelta => {
   }
   const decisionOps =
     mode === 'consolidate' ? ops.ops.filter((op) => CONSOLIDATION_OP_KINDS.has(op.kind)) : ops.ops;
-  return { upserts, decisionOps };
+  const newGoal = mode === 'turn' && 'newGoal' in parsed ? parsed.newGoal : undefined;
+  const goal = typeof newGoal === 'string' ? newGoal.trim() : '';
+  return { upserts, decisionOps, ...(goal !== '' && { newGoal: goal }) };
 };
