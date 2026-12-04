@@ -130,5 +130,5 @@ export const REVIEW_COMMENTS_GUIDE = {
     heading: 'Clear your next review in one pass',
     lead: 'Install Goodboy, open a branch with review comments and press Fix.',
   },
-  related: [SITE.guides.worktrees, SITE.guides.costs, SITE.guides.glossary],
+  related: [SITE.guides.reviewPrs, SITE.guides.worktrees, SITE.guides.costs, SITE.guides.glossary],
 } as const satisfies Guide;

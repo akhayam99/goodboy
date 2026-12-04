@@ -150,5 +150,5 @@ export const PARALLEL_AGENTS_GUIDE = {
     heading: 'Run your next two tasks side by side',
     lead: 'Install Goodboy, sign in to an agent you already use and start a session for each task.',
   },
-  related: [SITE.guides.worktrees, SITE.guides.handoff, SITE.guides.together],
+  related: [SITE.guides.sessions, SITE.guides.worktrees, SITE.guides.handoff, SITE.guides.together],
 } as const satisfies Guide;

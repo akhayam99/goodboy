@@ -6,8 +6,10 @@ import { CONTEXT_HANDOFF_GUIDE } from './contextHandoffGuide';
 import { FORGET_GUIDE } from './forgetGuide';
 import { GLOSSARY_GUIDE } from './glossaryGuide';
 import { MULTI_AGENT_WORKFLOW_GUIDE } from './multiAgentWorkflowGuide';
+import { MANAGE_SESSIONS_GUIDE } from './manageSessionsGuide';
 import { MULTI_REPO_GUIDE } from './multiRepoGuide';
 import { PARALLEL_AGENTS_GUIDE } from './parallelAgentsGuide';
+import { REVIEW_AGENT_PR_GUIDE } from './reviewAgentPrGuide';
 import { REVIEW_COMMENTS_GUIDE } from './reviewCommentsGuide';
 import { WORKTREES_GUIDE } from './worktreesGuide';
 
@@ -22,5 +24,7 @@ export const GUIDES: readonly Guide[] = [
   AGENTS_MD_GUIDE,
   FORGET_GUIDE,
   MULTI_AGENT_WORKFLOW_GUIDE,
+  REVIEW_AGENT_PR_GUIDE,
+  MANAGE_SESSIONS_GUIDE,
   GLOSSARY_GUIDE,
 ];
