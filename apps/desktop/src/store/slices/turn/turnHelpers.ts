@@ -7,7 +7,6 @@ import {
   extractMaterializeRequests,
   extractScoutDomains,
   isLedgerOverBudget,
-  keepLockedHeadings,
   loadDecisionLedger,
   SLOT_BUDGETS,
   type ExtractedHandoff,
@@ -51,8 +50,10 @@ import type {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { recordNudgeShown } from '../nudges/recordNudgeShown';
 import { isQuestionTurn } from './childTurn/isQuestionTurn';
-import { isLeadSession } from './isLeadSession';
-import { userEditedSlotKeysOf } from './userEditedSlotKeysOf';
+import { leadRunOf } from './leadNotes/leadRunOf';
+import { leadUpsertsOf } from './leadNotes/leadUpsertsOf';
+import { entryTurns } from './summarizerQueue/entryTurns';
+import { mergeQueuedSummarizerEntries } from './summarizerQueue/mergeQueuedSummarizerEntries';
 import {
   appendArtifactProvenanceOmission,
   completeArtifactRun,
@@ -136,7 +137,7 @@ export const toRelPath = (absPath: string, workingDir: string): string => {
   return absPath.startsWith(root) ? absPath.slice(root.length) : absPath;
 };
 
-type SummarizerQueueEntry = {
+export type SummarizerQueueEntry = {
   readonly turnInput: string;
   readonly turnOutput: string;
   readonly mode?: 'turn' | 'consolidate';
@@ -156,83 +157,9 @@ type SummarizerTaskQueue = {
   queued: ReadonlyArray<SummarizerQueueEntry>;
 };
 
+export { mergeQueuedSummarizerEntries };
+
 export const summarizerQueues = new Map<SessionId, SummarizerTaskQueue>();
-
-const MAX_MERGED_TURN_CHARS = 20_000;
-
-type TurnLabelParams = {
-  readonly entry: SummarizerQueueEntry;
-  readonly index: number;
-};
-
-const turnLabelOf = ({ entry, index }: TurnLabelParams): string => {
-  if (entry.leadSource === undefined) {
-    return `Turn ${index + 1}:`;
-  }
-  return `Turn ${index + 1} (${entry.leadSource === 'user' ? 'user' : 'agent'}):`;
-};
-
-const omittedTurnsNote = (count: number): string =>
-  `[${count} earlier turn${count === 1 ? '' : 's'} omitted, over budget]`;
-
-export const mergeQueuedSummarizerEntries = (
-  entries: ReadonlyArray<SummarizerQueueEntry>,
-): SummarizerQueueEntry => {
-  const latest = entries[entries.length - 1]!;
-  if (entries.length === 1) {
-    return latest;
-  }
-
-  const kept: SummarizerQueueEntry[] = [];
-  let usedChars = 0;
-  let breakIndex = -1;
-  for (let index = entries.length - 1; index >= 0; index -= 1) {
-    const entry = entries[index]!;
-    const size = entry.turnInput.length + entry.turnOutput.length;
-    if (kept.length > 0 && usedChars + size > MAX_MERGED_TURN_CHARS) {
-      breakIndex = index;
-      break;
-    }
-    kept.unshift(entry);
-    usedChars += size;
-  }
-
-  const omitted = breakIndex >= 0 ? breakIndex + 1 : 0;
-  const note = omitted > 0 ? [omittedTurnsNote(omitted)] : [];
-  const turnInput = [
-    ...note,
-    ...kept.map((entry, index) => `${turnLabelOf({ entry, index })}\n${entry.turnInput}`),
-  ].join('\n\n---\n\n');
-  const turnOutput = [
-    ...note,
-    ...kept.map((entry, index) => `${turnLabelOf({ entry, index })}\n${entry.turnOutput}`),
-  ].join('\n\n---\n\n');
-
-  return {
-    turnInput,
-    turnOutput,
-    workingDir: latest.workingDir,
-    oversizeRetried: false,
-    turnCount: entryTurns({ entries }),
-    ...(entries.some((entry) => entry.leadSource !== undefined) && {
-      leadSource: entries.some((entry) => entry.leadSource === 'user')
-        ? ('user' as const)
-        : ('agent' as const),
-    }),
-    ...(latest.taskModelOverride != null && { taskModelOverride: latest.taskModelOverride }),
-    ...(latest.agentId !== undefined &&
-      entries.every((entry) => entry.agentId === latest.agentId) && { agentId: latest.agentId }),
-  };
-};
-
-type EntryTurnsParams = {
-  readonly entries: ReadonlyArray<SummarizerQueueEntry>;
-};
-
-const entryTurns = ({ entries }: EntryTurnsParams): number =>
-  entries
-    .filter((entry) => entry.mode !== 'consolidate')
-    .reduce((total, entry) => total + (entry.turnCount ?? 1), 0);
 
 type SyncPendingParams = {
   readonly set: SetFn;
@@ -314,7 +241,7 @@ const runQueuedSummarizer = ({ set, get, sessionId, entry }: Params): void => {
     queue.queued = turns.length > 0 && consolidation !== undefined ? [consolidation] : [];
     const next =
       turns.length > 0 || consolidation === undefined
-        ? mergeQueuedSummarizerEntries(turns.length > 0 ? turns : pending)
+        ? mergeQueuedSummarizerEntries({ entries: turns.length > 0 ? turns : pending })
         : consolidation;
     queue.scheduled = next;
     syncSummarizerPending({ set, sessionId });
@@ -505,12 +432,12 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const slotValueSnapshot = new Map(prevSlots.map((slot) => [slot.key, slot.value]));
     const decisions = await loadDecisionLedger({ db: tauriDatabase, sessionId });
     const isConsolidation = entry.mode === 'consolidate';
-    const isLead = isLeadSession({ get, sessionId });
-    const locks = isLead
-      ? await userEditedSlotKeysOf({ sessionId, slots: prevSlots })
-      : { keys: [], headings: [] };
-    const lockedKeys = locks.keys;
-    const turnSource = entry.leadSource === 'user' ? 'user' : 'agent';
+    const lead = await leadRunOf({
+      get,
+      sessionId,
+      slots: prevSlots,
+      leadSource: entry.leadSource,
+    });
     const chain = await runHelperTask({
       set,
       get,
@@ -530,12 +457,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             turnInput,
             turnOutput,
             mode: isConsolidation ? 'consolidate' : 'turn',
-            ...(isLead && {
-              isLead,
-              lockedKeys,
-              lockedHeadings: locks.headings,
-              turnSource,
-            }),
+            ...lead.input,
           });
         } catch (err) {
           if (import.meta.env.DEV) {
@@ -552,27 +474,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const result = chain.value;
     const usedModel = chain.model;
 
-    const newGoal = isLead && turnSource === 'user' ? result.delta.newGoal : undefined;
-    const summaryNow = slotValueSnapshot.get('last_output_summary') ?? '';
-    const slotUpserts = result.delta.upserts
-      .filter(
-        (upsert) =>
-          upsert.key !== 'decisions' &&
-          !lockedKeys.includes(upsert.key) &&
-          !(newGoal !== undefined && upsert.key === 'goal'),
-      )
-      .map((upsert) =>
-        isLead && upsert.key === 'last_output_summary' && locks.headings.length > 0
-          ? {
-              ...upsert,
-              value: keepLockedHeadings({
-                next: upsert.value,
-                current: summaryNow,
-                headings: locks.headings,
-              }),
-            }
-          : upsert,
-      );
+    const newGoal = lead.isUserTurn ? result.delta.newGoal : undefined;
+    const slotUpserts = leadUpsertsOf({
+      upserts: result.delta.upserts,
+      lead,
+      newGoal,
+      summaryNow: slotValueSnapshot.get('last_output_summary') ?? '',
+    });
     const upsertResults = await Promise.all(
       slotUpserts.map(async (upsert) => {
         const existing = (get().sessionSlots[sessionId] ?? []).find((s) => s.key === upsert.key);

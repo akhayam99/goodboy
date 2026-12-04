@@ -6,7 +6,7 @@ import {
 } from '@goodboy/core/context';
 import { listContextSlotHistory } from '@goodboy/db';
 import type { ContextSlot, SessionId } from '@goodboy/types';
-import { tauriDatabase } from '../../../shared/lib/db';
+import { tauriDatabase } from '../../../../shared/lib/db';
 
 const WHOLE_SLOT_KEYS: ReadonlyArray<SlotKey> = ['goal', 'open_questions'];
 const SUMMARY_HISTORY = 12;

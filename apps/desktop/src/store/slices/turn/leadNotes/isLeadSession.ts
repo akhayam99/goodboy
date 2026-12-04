@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
-import { AUTO_CONFINED_ROLE } from './confinedRoleOf';
-import type { GetFn } from './types';
+import { AUTO_CONFINED_ROLE } from '../confinedRoleOf';
+import type { GetFn } from '../types';
 
 type Params = Readonly<{
   get: GetFn;

@@ -13,7 +13,7 @@ import {
 } from '../../../actions/kinds/project';
 import { NewBranchMountAction } from '../SessionOverviewPane/ProjectMountRows/NewBranchMountAction';
 import { attachedBranchCountOf } from './attachedBranchCountOf';
-import { sessionProjectIdsOf } from './sessionProjectIdsOf';
+import { sessionProjectIdsOf } from '../../sessionProjectIdsOf';
 import { UNMOUNT_BLOCKED_REASON } from './unmountBlockedReason';
 import { useBoardContext } from './useBoardContext';
 

@@ -19,7 +19,7 @@ import {
   MISSING_ARTIFACT_CODE,
   MISSING_ARTIFACT_MESSAGE,
 } from '../../../features/artifacts/turnArtifactOutcome';
-import { summarizerSourceOf } from './summarizerSourceOf';
+import { summarizerSourceOf } from './leadNotes/summarizerSourceOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { NOT_BLOCKED } from './notBlocked';
 import type { TurnContext } from './turnContext';

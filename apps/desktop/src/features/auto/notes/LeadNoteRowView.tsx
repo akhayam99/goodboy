@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@goodboy/ui';
-import { BlockEditor } from '../../session/components/ContextDrawer/BlockEditor';
+import { BlockEditor } from '../../../shared/components/BlockEditor';
 import type { LeadNoteRow } from './leadNotesRowsOf';
 
 type Props = {

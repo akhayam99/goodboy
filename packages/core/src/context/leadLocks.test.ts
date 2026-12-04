@@ -5,7 +5,12 @@ import { lockedHeadingsOf } from './lockedHeadingsOf';
 import { lockedHeadingsOfSlot } from './lockedHeadingsOfSlot';
 import { withLockedHeading } from './withLockedHeading';
 
-const summary = ({ constraints, failed }: { constraints: string; failed: string }): string =>
+type SummaryParams = Readonly<{
+  constraints: string;
+  failed: string;
+}>;
+
+const summary = ({ constraints, failed }: SummaryParams): string =>
   leadSummaryOf({ constraints, failed });
 
 describe('lockedHeadingsOf', () => {

@@ -1,5 +1,5 @@
 import { Textarea } from '@goodboy/ui';
-import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
+import { isSubmitChord } from '../keyboard/isSubmitChord';
 
 type Props = {
   readonly isDisabled?: boolean;

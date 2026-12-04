@@ -1,64 +1,71 @@
 import type { SessionId } from '@goodboy/types';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const SESSION = 'session-lead' as SessionId;
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const upsertContextSlot = vi.hoisted(() => vi.fn(async () => undefined));
 
-vi.mock('@goodboy/db', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  upsertContextSlot,
-}));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../test/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../test/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () =>
+  (await import('../../test/storyHarness')).dbModuleMock({ upsertContextSlot }),
+);
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../test/storyHarness')).dbLibModuleMock(),
+);
 
-vi.mock('../../shared/lib/db', () => ({ tauriDatabase: {} }));
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../test/storyHarness';
+import { keepNewGoal } from './keepNewGoal';
+
+const SESSION = 'session-lead' as SessionId;
+const OLD_GOAL = 'Pause a subscription in payments-api';
+const NEW_GOAL = 'Add invoices to Harborline.';
+
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 describe('keepNewGoal', () => {
-  beforeEach(() => {
-    upsertContextSlot.mockClear();
+  beforeEach(async () => {
+    upsertContextSlot.mockReset();
+    upsertContextSlot.mockResolvedValue(undefined);
+    await resetStoryStore();
+    useAppStore.setState({
+      sessionSlots: { [SESSION]: [{ key: 'goal', value: OLD_GOAL, enabled: true }] },
+      dismissedNewGoals: {},
+    });
   });
 
   it('writes the goal as the summarizer and remembers that the offer was dismissed', async () => {
-    const { useAppStore } = await import('../../store');
-    useAppStore.setState({
-      sessionSlots: {
-        [SESSION]: [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }],
-      },
-      dismissedNewGoals: {},
-    });
-    const { keepNewGoal } = await import('./keepNewGoal');
-
-    await keepNewGoal({ sessionId: SESSION, goal: 'Add invoices to Harborline.' });
+    await keepNewGoal({ sessionId: SESSION, goal: NEW_GOAL });
 
     expect(upsertContextSlot).toHaveBeenCalledWith(
-      {},
+      expect.anything(),
       SESSION,
-      { key: 'goal', value: 'Add invoices to Harborline.', enabled: true },
+      { key: 'goal', value: NEW_GOAL, enabled: true },
       'summarizer',
     );
     expect(useAppStore.getState().sessionSlots[SESSION]).toEqual([
-      { key: 'goal', value: 'Add invoices to Harborline.', enabled: true },
+      { key: 'goal', value: NEW_GOAL, enabled: true },
     ]);
-    expect(useAppStore.getState().dismissedNewGoals[SESSION]).toBe('Add invoices to Harborline.');
+    expect(useAppStore.getState().dismissedNewGoals[SESSION]).toBe(NEW_GOAL);
   });
 
   it('keeps the old goal and the offer when the write fails', async () => {
     upsertContextSlot.mockRejectedValueOnce(new Error('disk full'));
-    const { useAppStore } = await import('../../store');
-    useAppStore.setState({
-      sessionSlots: {
-        [SESSION]: [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }],
-      },
-      dismissedNewGoals: {},
-    });
-    const { keepNewGoal } = await import('./keepNewGoal');
 
-    await expect(
-      keepNewGoal({ sessionId: SESSION, goal: 'Add invoices to Harborline.' }),
-    ).rejects.toThrow('disk full');
+    await expect(keepNewGoal({ sessionId: SESSION, goal: NEW_GOAL })).rejects.toThrow('disk full');
 
-    expect(useAppStore.getState().sessionSlots[SESSION]?.[0]?.value).toBe(
-      'Pause a subscription in payments-api',
-    );
+    expect(useAppStore.getState().sessionSlots[SESSION]?.[0]?.value).toBe(OLD_GOAL);
     expect(useAppStore.getState().dismissedNewGoals[SESSION]).toBeUndefined();
   });
 });

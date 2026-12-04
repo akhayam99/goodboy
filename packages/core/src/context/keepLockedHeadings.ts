@@ -12,11 +12,16 @@ type PickParams = Params & {
   readonly heading: string;
 };
 
-const bodyOf = ({ next, current, headings, heading }: PickParams): string =>
+const headingBodyOf = ({ next, current, headings, heading }: PickParams): string =>
   leadSectionBodyOf({ text: headings.includes(heading) ? current : next, heading });
 
 export const keepLockedHeadings = ({ next, current, headings }: Params): string =>
   leadSummaryOf({
-    constraints: bodyOf({ next, current, headings, heading: LEAD_SUMMARY_HEADINGS.constraints }),
-    failed: bodyOf({ next, current, headings, heading: LEAD_SUMMARY_HEADINGS.failed }),
+    constraints: headingBodyOf({
+      next,
+      current,
+      headings,
+      heading: LEAD_SUMMARY_HEADINGS.constraints,
+    }),
+    failed: headingBodyOf({ next, current, headings, heading: LEAD_SUMMARY_HEADINGS.failed }),
   });

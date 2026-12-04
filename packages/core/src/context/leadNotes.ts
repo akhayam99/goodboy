@@ -18,7 +18,7 @@ type ClipParams = {
   readonly budget: number;
 };
 
-const clippedOf = ({ text, budget }: ClipParams): string => {
+const clipToBudget = ({ text, budget }: ClipParams): string => {
   if (text.length <= budget) {
     return text;
   }
@@ -43,9 +43,9 @@ type SectionParams = {
   readonly budget: number;
 };
 
-const sectionOf = ({ title, text, budget }: SectionParams): string => {
+const titledSectionOf = ({ title, text, budget }: SectionParams): string => {
   const body = text.trim();
-  return `## ${title}\n${body === '' ? EMPTY_PLACEHOLDER : clippedOf({ text: body, budget })}`;
+  return `## ${title}\n${body === '' ? EMPTY_PLACEHOLDER : clipToBudget({ text: body, budget })}`;
 };
 
 type SlotParams = {
@@ -82,7 +82,7 @@ export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string 
     isLead || summary.trim() === ''
       ? []
       : [
-          sectionOf({
+          titledSectionOf({
             title: 'Earlier summary',
             text: summary,
             budget: LEAD_NOTES_BUDGETS.earlier,
@@ -91,29 +91,29 @@ export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string 
   const sections = [
     ...(isGoalShown
       ? [
-          sectionOf({
+          titledSectionOf({
             title: 'Goal',
             text: valueOf({ slots, key: 'goal' }),
             budget: LEAD_NOTES_BUDGETS.goal,
           }),
         ]
       : []),
-    sectionOf({
+    titledSectionOf({
       title: 'Decided',
       text: valueOf({ slots, key: 'decisions' }),
       budget: LEAD_NOTES_BUDGETS.decided,
     }),
-    sectionOf({
+    titledSectionOf({
       title: 'Constraints you stated',
       text: constraints,
       budget: LEAD_NOTES_BUDGETS.constraints,
     }),
-    sectionOf({
+    titledSectionOf({
       title: 'Open questions',
       text: valueOf({ slots, key: 'open_questions' }),
       budget: LEAD_NOTES_BUDGETS.questions,
     }),
-    sectionOf({
+    titledSectionOf({
       title: 'What failed and why',
       text: failed,
       budget: LEAD_NOTES_BUDGETS.failed,

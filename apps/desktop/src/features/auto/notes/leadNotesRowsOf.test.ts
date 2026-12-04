@@ -1,5 +1,6 @@
 import { leadSummaryOf } from '@goodboy/core/context';
 import type { Agent, AgentId, ContextSlot } from '@goodboy/types';
+import { anAgent } from '@goodboy/types/testing';
 import { describe, expect, it } from 'vitest';
 import { leadAgentsLineOf, leadNoteRowsOf, leadNoteWriteOf } from './leadNotesRowsOf';
 
@@ -13,12 +14,13 @@ const slots: ReadonlyArray<ContextSlot> = [
   },
 ];
 
-const agent = (kind: string, parent: boolean): Agent =>
-  ({
-    id: `a-${kind}-${Math.random()}` as AgentId,
-    kind,
-    ...(parent && { parentAgentId: 'root' as AgentId }),
-  }) as Agent;
+type AgentParams = Readonly<{
+  kind: string;
+  isChild: boolean;
+}>;
+
+const agent = ({ kind, isChild }: AgentParams): Agent =>
+  anAgent({ kind, ...(isChild && { parentAgentId: 'root' as AgentId }) });
 
 describe('leadNoteRowsOf', () => {
   it('lists the five headings with their text', () => {
@@ -61,10 +63,10 @@ describe('leadAgentsLineOf', () => {
   it('counts the agents the Lead started by kind', () => {
     const line = leadAgentsLineOf({
       agents: [
-        agent('auto', false),
-        agent('scout', true),
-        agent('scout', true),
-        agent('reviewer', true),
+        agent({ kind: 'auto', isChild: false }),
+        agent({ kind: 'scout', isChild: true }),
+        agent({ kind: 'scout', isChild: true }),
+        agent({ kind: 'reviewer', isChild: true }),
       ],
     });
 
@@ -72,6 +74,8 @@ describe('leadAgentsLineOf', () => {
   });
 
   it('says so before any agent ran', () => {
-    expect(leadAgentsLineOf({ agents: [agent('auto', false)] })).toBe('No agent has run yet.');
+    expect(leadAgentsLineOf({ agents: [agent({ kind: 'auto', isChild: false })] })).toBe(
+      'No agent has run yet.',
+    );
   });
 });

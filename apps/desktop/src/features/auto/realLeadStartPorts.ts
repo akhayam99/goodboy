@@ -4,7 +4,7 @@ import { useAppStore } from '../../store';
 import { readRunGuidance } from '../../store/runtime/runGuidance/readRunGuidance';
 import { discardUncreatedSession } from '../../store/slices/sessions/discardUncreatedSession';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
-import { sessionProjectIdsOf } from '../session/components/ProjectBlocks/sessionProjectIdsOf';
+import { sessionProjectIdsOf } from '../session/sessionProjectIdsOf';
 import { leadRouteOf } from '../session/startRun/routeChoiceOf';
 import { RUN_ROUTE_COPY } from '../session/startRun/runRouteCopy';
 import { startRoutedRun } from '../session/startRun/startRoutedRun';
