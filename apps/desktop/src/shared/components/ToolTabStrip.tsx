@@ -7,8 +7,6 @@ type Props = {
   readonly newTooltip?: string;
   readonly newShortcut?: string;
   readonly onNew: () => void;
-  readonly scope?: ReactNode;
-  readonly trailing?: ReactNode;
   readonly isUnderHead?: boolean;
   readonly children: ReactNode;
 };
@@ -18,13 +16,11 @@ export const ToolTabStrip = ({
   newTooltip,
   newShortcut,
   onNew,
-  scope = null,
-  trailing = null,
   isUnderHead = false,
   children,
 }: Props) => (
   <div data-tool-tab-strip="" className="contents">
-    <DockToolRow scope={scope} actions={trailing} className={cn(!isUnderHead && 'h-10')}>
+    <DockToolRow className={cn(!isUnderHead && 'h-10')}>
       <ScrollFade
         orientation="horizontal"
         className="min-w-0 shrink"

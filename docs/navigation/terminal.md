@@ -45,10 +45,13 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
 ### The dock header
 
 - The head is the 40px `DockPanelHead`: the terminal icon and `Terminal`, the More
-  menu, Open full page and Close. Under it sits one tool row (`DockToolRow` from
-  `@goodboy/ui`, 36px, drawn by `ToolTabStrip`): the scope chip first, then the shell
-  tabs and New tab, then the Scripts menu and the ports at the end. Nothing else
-  stacks above the shell.
+  menu, Open full page and Close. Under it sit two rows (`DockToolRow` from
+  `@goodboy/ui`): the place row (32px) with the scope chip and the Scripts menu at
+  its end, then the tab row (`ToolTabStrip`) with the shell tabs and New tab, so the
+  tabs keep the full width. Nothing else stacks above the shell.
+- A tab shows the ports its own process listens on as chips inside the tab, after
+  its name and command (`TerminalTabItem`, `PortChip`), on the dock and on the
+  Terminal page alike. A tab without listeners shows none.
 - The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder`: the
   project, then the branch in mono (the project truncates first), never the worktree
   folder hash. A small info dot on it counts the running shells of other sessions
@@ -64,7 +67,7 @@ sessions`).
   project and branch; a pick remembers that folder for the session and opens it
   (`pickElsewhereShell`), so the shell shown is the one picked. `All terminals` opens
   the Terminal page, so drawer and page show the same tabs, and a Scripts menu ends
-  the row (`TerminalScriptsMenu`: a pick opens a tab in the chip's folder and types
+  the place row (`TerminalScriptsMenu`: a pick opens a tab in the chip's folder and types
   the command, `scriptCommandOf`).
 - Closing the drawer never kills a shell: the tabs stay in the Terminal list under
   the session, and the drawer closes by itself when its worktree has none left. A

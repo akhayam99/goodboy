@@ -23,8 +23,10 @@ vi.mock('../../dockTerminalPage', () => ({
 vi.mock('../../dockEmptyTerminalPage', () => ({
   dockEmptyTerminalPage: (params: unknown) => dockEmptyTerminalPage(params),
 }));
+const portsByTerminal = new Map<string, ReadonlyArray<number>>();
+
 vi.mock('../../../monitoring/useTerminalPorts', () => ({
-  useTerminalPorts: () => new Map<string, ReadonlyArray<number>>(),
+  useTerminalPorts: () => portsByTerminal,
 }));
 
 import { DockTerminalButton } from './DockTerminalButton';
@@ -42,6 +44,7 @@ const TAB = {
 } satisfies TerminalTab;
 
 afterEach(() => {
+  portsByTerminal.clear();
   cleanup();
   vi.clearAllMocks();
 });
@@ -73,12 +76,18 @@ describe('the terminal row', () => {
     expect(dockTerminalPage).not.toHaveBeenCalled();
   });
 
-  it('keeps the tabs and the actions on one 40 row', () => {
+  it('shows each port inside the tab that runs it', () => {
+    const other = {
+      ...TAB,
+      id: brandedId<TerminalTabId>({ value: `${SESSION_ID}::t2` }),
+      title: 'zsh',
+    } satisfies TerminalTab;
+    portsByTerminal.set(TAB.id, [5173]);
     const { container } = render(
       <TerminalTabStrip
         label="payments-api"
-        tabs={[TAB]}
-        selectedId={TAB.id}
+        tabs={[TAB, other]}
+        selectedId={other.id}
         busyIds={new Set<string>()}
         commandOf={() => null}
         onSelect={vi.fn()}
@@ -86,14 +95,14 @@ describe('the terminal row', () => {
         onRestart={vi.fn()}
         onRename={async () => undefined}
         onNew={vi.fn()}
-        actions={<DockTerminalButton selected={TAB} />}
       />,
     );
 
-    const row = container.firstElementChild;
+    const port = screen.getByRole('button', { name: 'Open localhost:5173' });
 
-    expect(container.childElementCount).toBe(1);
-    expect(row?.contains(screen.getByRole('button', { name: 'Show beside' }))).toBe(true);
-    expect(row?.contains(screen.getByRole('tab', { name: 'pnpm dev' }))).toBe(true);
+    expect(container.querySelector(`[data-terminal-tab="${TAB.id}"]`)?.contains(port)).toBe(true);
+    expect(container.querySelector(`[data-terminal-tab="${other.id}"]`)?.contains(port)).toBe(
+      false,
+    );
   });
 });

@@ -91,18 +91,16 @@ describe('the terminal tabs', () => {
     expect(screen.getByRole('tab', { name: 'pnpm dev' }).style.minWidth).toBe('48px');
   });
 
-  it('keeps ports off every tab and shows those of the selected tab at the right of the strip', () => {
-    mountStrip(FIRST);
-
-    expect(within(tabBody(FIRST)).queryByRole('button', { name: /localhost/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open localhost:10350' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Open localhost:57033' })).toBeDefined();
-  });
-
-  it('shows no ports while a tab without listeners is selected', () => {
+  it('shows the ports of a tab inside that tab, whichever tab is selected', () => {
     mountStrip(SECOND);
 
-    expect(screen.queryByRole('button', { name: /localhost/ })).toBeNull();
+    expect(
+      within(tabBody(FIRST)).getByRole('button', { name: 'Open localhost:10350' }),
+    ).toBeDefined();
+    expect(
+      within(tabBody(FIRST)).getByRole('button', { name: 'Open localhost:57033' }),
+    ).toBeDefined();
+    expect(within(tabBody(SECOND)).queryByRole('button', { name: /localhost/ })).toBeNull();
   });
 
   it('does not select twice when the close button is pressed', () => {

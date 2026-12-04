@@ -137,13 +137,15 @@ const shownTerminal = (): TerminalTab | null => {
 };
 
 describe('one scope per track', () => {
-  it('names the branch and the folder in the one row, and lists each mounted project in the menu', async () => {
+  it('names the branch and the folder in a row above the tabs, and lists each mounted project in the menu', async () => {
     renderDrawer({ terminalId: TAB.id });
 
     const scope = await screen.findByRole('combobox', { name: 'Terminal folder' });
     expect(screen.queryByRole('tablist', { name: 'Worktrees' })).toBeNull();
-    expect(scope.closest('[data-dock-tool-row]')).not.toBeNull();
-    expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(1);
+    const rows = [...document.querySelectorAll('[data-dock-tool-row]')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.contains(scope)).toBe(true);
+    expect(rows[1]?.querySelector('[data-terminal-tab]')).not.toBeNull();
     within(scope).getByText(payments.branch);
     within(scope).getByText(`· ${session.id}`);
 

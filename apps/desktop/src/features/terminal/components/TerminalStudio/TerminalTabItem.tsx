@@ -1,7 +1,9 @@
 import { RotateCcw } from '@goodboy/ui/icons';
-import { Chip, IconButton, StateDot, Tooltip } from '@goodboy/ui';
+import type { SessionId } from '@goodboy/types';
+import { Chip, IconButton, StateDot, Tooltip, cn } from '@goodboy/ui';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import { toolTabClassName } from '../../../../shared/utils/toolTabClassName';
+import { PortChip } from '../PortChip';
 import { CloseTerminal } from './CloseTerminal';
 import { TerminalRowName } from './TerminalRowName';
 
@@ -11,6 +13,8 @@ type Props = {
   readonly isSelected: boolean;
   readonly isBusy: boolean;
   readonly command: string | null;
+  readonly ports: ReadonlyArray<number>;
+  readonly sessionId: SessionId | null;
   readonly isArmed: boolean;
   readonly onSelect: () => void;
   readonly onArm: () => void;
@@ -26,6 +30,8 @@ export const TerminalTabItem = ({
   isSelected,
   isBusy,
   command,
+  ports,
+  sessionId,
   isArmed,
   onSelect,
   onArm,
@@ -45,7 +51,7 @@ export const TerminalTabItem = ({
         }
         onSelect();
       }}
-      className={toolTabClassName({ isSelected })}
+      className={cn(toolTabClassName({ isSelected }), ports.length > 0 && 'max-w-80')}
     >
       {isBusyNow ? <StateDot state="running" label="Running a process" isLive /> : null}
       <TerminalRowName
@@ -61,6 +67,13 @@ export const TerminalTabItem = ({
           <span className="min-w-0 shrink truncate text-code text-faint-foreground">{command}</span>
         </Tooltip>
       ) : null}
+      {ports.length === 0 ? null : (
+        <span data-terminal-tab-ports="" className="flex shrink-0 items-center gap-1">
+          {ports.map((port) => (
+            <PortChip key={port} port={port} sessionId={sessionId} />
+          ))}
+        </span>
+      )}
       {isExited ? (
         <Chip
           tone="danger"

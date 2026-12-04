@@ -1,6 +1,6 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
-import { DrawerFrame } from '@goodboy/ui';
+import { DockToolRow, DrawerFrame } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
@@ -177,22 +177,33 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
       scroll="self"
     >
       <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
+        <DockToolRow
+          className="h-8"
+          actions={
+            sessionId === null || worktree.path === null ? null : (
+              <TerminalScriptsMenu
+                sessionId={sessionId}
+                workspaceId={workspaceId}
+                worktreePath={worktree.path}
+              />
+            )
+          }
+        >
+          <TerminalScopePicker
+            worktree={worktree}
+            targets={targets}
+            isBranchless={isBranchless}
+            busyPaths={busyPaths}
+            elsewhere={elsewhere}
+            elsewhereNote={elsewhereNote}
+            onPickTarget={pickTarget}
+            onPickSessionFolder={pickSessionFolder}
+            onPickAll={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
+            onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
+          />
+        </DockToolRow>
         <TerminalTabStrip
           isUnderHead
-          scope={
-            <TerminalScopePicker
-              worktree={worktree}
-              targets={targets}
-              isBranchless={isBranchless}
-              busyPaths={busyPaths}
-              elsewhere={elsewhere}
-              elsewhereNote={elsewhereNote}
-              onPickTarget={pickTarget}
-              onPickSessionFolder={pickSessionFolder}
-              onPickAll={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
-              onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
-            />
-          }
           label={worktree.projectName}
           tabs={model.tabs}
           selectedId={selected.id}
@@ -205,15 +216,6 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
           onNew={model.newTab}
           onCloseLastIdle={onClose}
           sessionId={sessionId}
-          actions={
-            sessionId === null || worktree.path === null ? null : (
-              <TerminalScriptsMenu
-                sessionId={sessionId}
-                workspaceId={workspaceId}
-                worktreePath={worktree.path}
-              />
-            )
-          }
         />
         <div className="flex min-h-0 flex-1 flex-col gap-2 px-2">
           {tracks.session === null || selectedMountId === null ? null : (

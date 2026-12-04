@@ -9,15 +9,12 @@ import { TerminalStripActions } from './TerminalStripActions';
 import { TerminalTabStrip } from './TerminalTabStrip';
 import { TerminalToolbar } from './TerminalToolbar';
 
-const NO_PORTS: ReadonlyArray<number> = [];
-
 type Props = {
   readonly model: TerminalStudioModel;
   readonly isActive: boolean;
-  readonly portsByTerminal: ReadonlyMap<string, ReadonlyArray<number>>;
 };
 
-export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
+export const TerminalDetail = ({ model, isActive }: Props) => {
   const { selected, worktree } = model;
   if (selected === null || worktree === null) {
     return (
@@ -55,8 +52,6 @@ export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
             ? null
             : displayCwd({ cwd: selected.cwd, folder: model.folder, home: model.home })
         }
-        ports={portsByTerminal.get(selected.id) ?? NO_PORTS}
-        sessionId={worktree.sessionId}
         folderAction={
           <ChangeFolderPicker
             targets={model.targets}
@@ -88,7 +83,6 @@ export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
           onRename={model.renameTab}
           onNew={model.openDefault}
           isShortcutEnabled={isActive}
-          hasPorts={false}
           sessionId={worktree.sessionId}
         />
       </div>

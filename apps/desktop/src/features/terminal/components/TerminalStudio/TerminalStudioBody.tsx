@@ -60,9 +60,7 @@ export const TerminalStudioBody = ({ model, isActive }: Props) => {
             <TerminalRail model={model} portsByTerminal={portsByTerminal} />
           )
         }
-        detail={
-          <TerminalDetail model={model} isActive={isActive} portsByTerminal={portsByTerminal} />
-        }
+        detail={<TerminalDetail model={model} isActive={isActive} />}
       />
     </div>
   );

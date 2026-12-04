@@ -111,7 +111,7 @@ describe('the terminal studio scenes', () => {
     expect(counts).toEqual(['2', undefined, undefined]);
   });
 
-  it('shows the first port as quiet text on a row that is not selected, and the ports at the right of the tab strip', async () => {
+  it('shows the first port as quiet text on a row that is not selected, and each port inside the tab that runs it', async () => {
     renderScene('terminal-studio');
     await settle();
 
@@ -121,9 +121,8 @@ describe('the terminal studio scenes', () => {
       (tab) => tab.closest<HTMLElement>('[data-terminal-tab]')?.textContent ?? '',
     );
     expect(devTab).toContain('dev server');
-    expect(devTab).not.toMatch(/:\d+/);
+    expect(devTab).toContain(':5173');
     expect(shellTab).not.toMatch(/:\d+/);
-    expect(screen.getByRole('button', { name: 'Open localhost:5173' })).toBeDefined();
 
     await selectWorktree({ session: PAYMENTS_SESSION, project: 'ledger-core' });
 
