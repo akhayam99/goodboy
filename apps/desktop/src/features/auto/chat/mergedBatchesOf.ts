@@ -5,7 +5,7 @@ type Params = {
 };
 
 export const mergedBatchesOf = ({ batches }: Params): ReadonlyArray<DelegationBatchModel> => {
-  const bySlot = new Map<number | null, DelegationBatchModel>();
+  const bySlot = new Map<number, DelegationBatchModel>();
   for (const batch of batches) {
     const earlier = bySlot.get(batch.beforeMs);
     bySlot.set(

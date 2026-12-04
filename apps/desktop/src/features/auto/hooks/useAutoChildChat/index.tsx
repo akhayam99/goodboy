@@ -11,6 +11,7 @@ import { useExecutedRoutingOf } from '../../useExecutedRoutingOf';
 import { AutoChildBrief } from '../../child/AutoChildBrief';
 import { AutoChildEnd } from '../../child/AutoChildEnd';
 import { briefImagesOf } from '../../child/briefImagesOf';
+import { childEndSlotOf } from '../../child/childEndSlotOf';
 import { childGivenOf } from '../../child/childGivenOf';
 
 type Params = {
@@ -38,6 +39,7 @@ const NOT_A_CHILD: AutoChildChat = {
 export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildChat => {
   const events = useTranscript(agent.id);
   const images = useMemo(() => briefImagesOf({ events }), [events]);
+  const endSlot = useMemo(() => childEndSlotOf({ events }), [events]);
   const executed = useExecutedRoutingOf({ agent });
   const delegation = tree?.kind === 'child' ? tree.delegation : null;
   const delegations = tree?.view.delegations ?? NO_DELEGATIONS;
@@ -68,7 +70,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
         },
         {
           key: `auto-child-end-${agent.id}`,
-          beforeMs: delegation.state === 'settled' ? delegation.settledAt : null,
+          beforeMs: endSlot,
           node: (
             <AutoChildEnd
               sessionId={session.id}
@@ -83,5 +85,5 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
       composerPlaceholder: `Message ${card.roleLabel}`,
       task: card.task,
     };
-  }, [agent, delegation, delegations, launchSnapshots, executed, images, session.id]);
+  }, [agent, delegation, delegations, launchSnapshots, executed, images, endSlot, session.id]);
 };

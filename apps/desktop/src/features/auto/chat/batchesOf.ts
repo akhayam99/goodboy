@@ -4,7 +4,7 @@ import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 export type DelegationBatchModel = Readonly<{
   key: string;
   delegations: ReadonlyArray<AutoDelegation>;
-  beforeMs: number | null;
+  beforeMs: number;
 }>;
 
 type Params = {
@@ -19,14 +19,9 @@ export const batchesOf = ({ view }: Params): ReadonlyArray<DelegationBatchModel>
     }
     byBatch.set(delegation.batchId, [...(byBatch.get(delegation.batchId) ?? []), delegation]);
   }
-  return [...byBatch.entries()].map(([key, delegations]) => {
-    const settled = delegations.flatMap((delegation) =>
-      delegation.state === 'settled' && delegation.settledAt !== null ? [delegation.settledAt] : [],
-    );
-    return {
-      key,
-      delegations,
-      beforeMs: settled.length === delegations.length ? Math.max(...settled) : null,
-    };
-  });
+  return [...byBatch.entries()].map(([key, delegations]) => ({
+    key,
+    delegations,
+    beforeMs: Math.min(...delegations.map((delegation) => delegation.createdAt)),
+  }));
 };

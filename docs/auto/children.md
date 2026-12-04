@@ -157,7 +157,8 @@ stored delegation through `delegationCardOf`: the task (`task`, and Done when
 from `doneWhen`), the model line with its step word, what it was given, and
 **Candidates it weighed**, a fold closed by default and the one place for
 routing detail (`RoutingWhy`). The state and the result sit at the end of the
-page (`AutoChildEnd`). The Lead's own reasons for the role or the model, the
+delegated run, above any message sent after it, whenever the join lands
+(`AutoChildEnd`, `childEndSlotOf`). The Lead's own reasons for the role or the model, the
 stored notes, a delegation id, the number of attempts and the raw delivery
 never show. It is a pure function of that agent's rows, so a late result for
 another agent does not repaint it. The brief is the first message, the full
