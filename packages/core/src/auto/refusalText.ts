@@ -45,7 +45,7 @@ export const AUTO_REFUSAL_TEXT = {
   role_narrower:
     'A narrower role fits this task. Send it to that role, or keep yours with "roleReason".',
   crew_too_big:
-    'That work does not need this many agents. Keep one agent for small work and one plan for a plan.',
+    'This work needs fewer agents: one light agent for a small change, one planner for a plan.',
   second_not_ok:
     'That light agent came back not ok twice. Ask the user with a propose block whose child names it with "retryOf" or "replaces".',
   return_limit: `That agent came back ${AUTO_TREE_LIMITS.returnsPerDelegation + 1} times, so it cannot be continued. Hand the task to another role with "replaces", or ask the user with a propose block whose child names it with "retryOf" or "replaces".`,

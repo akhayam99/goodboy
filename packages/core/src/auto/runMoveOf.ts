@@ -2,14 +2,18 @@ const SOLO_ROLES: ReadonlyArray<string> = ['implementer', 'docs', 'tester', 'ci-
 
 const NOT_OK_OUTCOMES: ReadonlyArray<string> = ['failed', 'blocked', 'timed_out'];
 
-export const AUTO_LIGHT_DIFFICULTY = 'light';
+const AUTO_LIGHT_DIFFICULTY = 'light';
 
-export const AUTO_LIGHT_NOT_OK_LIMIT = 2;
+const AUTO_LIGHT_NOT_OK_LIMIT = 2;
 
-export type RunMove = 'answer' | 'solo' | 'one' | 'several';
+export type LeadMove = 'answer' | 'solo' | 'one' | 'several';
 
 export type MoveDelegation = Readonly<{
+  id: string;
   generation: number;
+  batchId: string;
+  retryOf: string | null;
+  state: string;
   role: string;
   outcome: string | null;
   request: Readonly<Record<string, unknown>>;
@@ -40,21 +44,44 @@ const isLightRequest = ({ delegation }: LightRequestParams): boolean => {
   });
 };
 
+type ChainParams = {
+  readonly latest: MoveDelegation;
+  readonly rows: ReadonlyArray<MoveDelegation>;
+};
+
+const chainOf = ({ latest, rows }: ChainParams): ReadonlyArray<MoveDelegation> => {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const chain: MoveDelegation[] = [latest];
+  let parent = latest.retryOf === null ? undefined : byId.get(latest.retryOf);
+  while (parent !== undefined && !chain.includes(parent)) {
+    chain.push(parent);
+    parent = parent.retryOf === null ? undefined : byId.get(parent.retryOf);
+  }
+  return chain;
+};
+
 export type RunMoveParams = {
   readonly delegations: ReadonlyArray<MoveDelegation>;
   readonly generation: number;
 };
 
-export const runMoveOf = ({ delegations, generation }: RunMoveParams): RunMove => {
+export const runMoveOf = ({ delegations, generation }: RunMoveParams): LeadMove => {
   const own = delegations.filter((delegation) => delegation.generation === generation);
-  const only = own[0];
-  if (only === undefined) {
+  const latest = own[own.length - 1];
+  if (latest === undefined) {
     return 'answer';
   }
-  if (own.length > 1) {
-    return 'several';
+  const chain = chainOf({ latest, rows: own });
+  const others = own.filter((row) => !chain.includes(row));
+  const batches = new Set(chain.map((row) => row.batchId));
+  const isAlone = others.every((row) => row.state === 'settled' && !batches.has(row.batchId));
+  const isLight =
+    chain.some((row) => isLightRequest({ delegation: row })) &&
+    chain.every((row) => row.request['publish'] === undefined);
+  if (isAlone && isLight) {
+    return 'solo';
   }
-  return isLightRequest({ delegation: only }) ? 'solo' : 'one';
+  return others.length === 0 ? 'one' : 'several';
 };
 
 export type MoveChild = Readonly<{
@@ -74,10 +101,10 @@ export type FloorRefusalsParams = {
 };
 
 const LIGHT_BESIDE_MESSAGE =
-  'This work is small: a light writer does it alone. Drop this agent and give the writer the files and the check in its task. Nothing was started';
+  'This work needs fewer agents: a light writer does a small change alone. Drop this agent and give the writer the files and the check in its task. Nothing was started.';
 
 const ONE_PLAN_MESSAGE =
-  'One plan covers the whole work. Keep one planner and name each part in its task. Nothing was started';
+  'One plan covers the whole work. Keep one planner and name each part in its task. Nothing was started.';
 
 export const floorRefusalsOf = ({ children }: FloorRefusalsParams): ReadonlyArray<FloorRefusal> => {
   const hasLightWriter = children.some((child) => !child.isRetry && isLightWriter(child));

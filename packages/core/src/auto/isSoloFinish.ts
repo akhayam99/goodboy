@@ -12,6 +12,6 @@ export const isSoloFinish = ({ delegations, generation, outcome }: IsSoloFinishP
   if (runMoveOf({ delegations, generation }) !== 'solo') {
     return false;
   }
-  const only = delegations.find((delegation) => delegation.generation === generation);
-  return (outcome ?? only?.outcome) === 'completed';
+  const own = delegations.filter((delegation) => delegation.generation === generation);
+  return (outcome ?? own[own.length - 1]?.outcome) === 'completed';
 };

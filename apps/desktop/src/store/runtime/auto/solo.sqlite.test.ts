@@ -161,3 +161,70 @@ describe('a small change handed to one solo implementer', () => {
     ).toHaveLength(0);
   });
 });
+
+describe('a solo run after the first one of a conversation', () => {
+  it('ends the tree for a second lone light writer, with no extra Lead turn', async () => {
+    const world = await startedSolo();
+    const first = world.state.ports.childTurns[0];
+    if (first === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({ world, index: 0, text: done(first.childAgentId) });
+    await userSays({ world, id: 'outbox-user-2', text: 'now the same in notify-relay' });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+
+    world.state.world.clock.advance({ ms: 1_000 });
+    await autoDelegates({
+      world,
+      requestId: 'request-2',
+      spec: {
+        children: [{ ...SMALL_FIX.children[0], task: 'rename the retry limit in notify-relay' }],
+      },
+    });
+    await autoTurnEnds({ world });
+    const second = world.state.ports.childTurns[1];
+    if (second === undefined) {
+      throw new Error('a second child was expected');
+    }
+    await childTurnEnds({ world, index: 1, text: done(second.childAgentId, 'Renamed it too.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await phaseOf(world)).toBe('done');
+    expect(world.errors).toEqual([]);
+  });
+
+  it('ends the tree when a light agent comes back not ok, is continued once and then is ok', async () => {
+    const world = await startedSolo();
+    const first = world.state.ports.childTurns[0];
+    if (first === undefined) {
+      throw new Error('one child was expected');
+    }
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: 'I could not finish this.',
+      overrides: { exit: 'error' },
+    });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    const original = (
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId })
+    )[0];
+
+    world.state.world.clock.advance({ ms: 1_000 });
+    const outcome = await autoDelegates({
+      world,
+      requestId: 'request-continue',
+      spec: { children: [{ retryOf: original?.id, reason: 'the build is fixed now' }] },
+    });
+    await autoTurnEnds({ world });
+    const again = world.state.ports.childTurns[1];
+    if (again === undefined) {
+      throw new Error('the continued child was expected');
+    }
+    await childTurnEnds({ world, index: 1, text: done(again.childAgentId, 'Renamed it.') });
+
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await phaseOf(world)).toBe('done');
+  });
+});

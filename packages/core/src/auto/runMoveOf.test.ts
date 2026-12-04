@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { floorRefusalsOf, isSecondNotOk, runMoveOf, type MoveDelegation } from './runMoveOf';
 
 const row = (over: Partial<MoveDelegation> = {}): MoveDelegation => ({
+  id: 'd1',
+  batchId: 'b1',
+  retryOf: null,
+  state: 'settled',
   generation: 1,
   role: 'implementer',
   outcome: null,
@@ -29,8 +33,20 @@ describe('the move of a run', () => {
     expect(runMoveOf({ delegations: [row({ role: 'scout' })], generation: 1 })).toBe('one');
   });
 
-  it('is several once a second agent exists', () => {
-    expect(runMoveOf({ delegations: [row(), row()], generation: 1 })).toBe('several');
+  it('is several while another agent is open or in the same batch', () => {
+    const open = row({ id: 'd2', batchId: 'b2', state: 'running' });
+    const sibling = row({ id: 'd2' });
+
+    expect(runMoveOf({ delegations: [open, row()], generation: 1 })).toBe('several');
+    expect(runMoveOf({ delegations: [sibling, row()], generation: 1 })).toBe('several');
+  });
+
+  it('is solo for a later lone light writer and for a continued agent', () => {
+    const earlier = row({ id: 'd0', batchId: 'b0', role: 'scout', request: {} });
+    const again = row({ id: 'd2', batchId: 'b2', retryOf: 'd1', request: {} });
+
+    expect(runMoveOf({ delegations: [earlier, row()], generation: 1 })).toBe('solo');
+    expect(runMoveOf({ delegations: [row(), again], generation: 1 })).toBe('solo');
   });
 });
 

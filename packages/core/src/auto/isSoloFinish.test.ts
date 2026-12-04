@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { isSoloFinish, type SoloDelegation } from './isSoloFinish';
 
 const delegation = (over: Partial<SoloDelegation> = {}): SoloDelegation => ({
+  id: 'd1',
+  batchId: 'b1',
+  retryOf: null,
+  state: 'settled',
   generation: 1,
   role: 'implementer',
   outcome: 'completed',
@@ -49,13 +53,34 @@ describe('a solo finish', () => {
     }
   });
 
-  it('never holds once a second agent exists in the generation, a retry included', () => {
-    expect(isSoloFinish({ delegations: [delegation(), delegation()], generation: 1 })).toBe(false);
+  it('never holds while a second agent runs or shares the batch', () => {
+    const running = delegation({ id: 'd2', batchId: 'b2', state: 'running', outcome: null });
+    const sibling = delegation({ id: 'd2', batchId: 'b1' });
+
+    expect(isSoloFinish({ delegations: [delegation(), running], generation: 1 })).toBe(false);
+    expect(isSoloFinish({ delegations: [sibling, delegation()], generation: 1 })).toBe(false);
+  });
+
+  it('holds for a later lone light writer after an earlier agent settled', () => {
+    const earlier = delegation({ id: 'd0', batchId: 'b0', request: {} });
+    const later = delegation({ id: 'd1', batchId: 'b1' });
+
+    expect(isSoloFinish({ delegations: [earlier, later], generation: 1 })).toBe(true);
+  });
+
+  it('counts a continued agent as the same one', () => {
+    const first = delegation({ id: 'd1', outcome: 'failed' });
+    const again = delegation({ id: 'd2', batchId: 'b2', retryOf: 'd1', request: {} });
+
+    expect(isSoloFinish({ delegations: [first, again], generation: 1 })).toBe(true);
+    expect(
+      isSoloFinish({ delegations: [first, { ...again, outcome: 'failed' }], generation: 1 }),
+    ).toBe(false);
   });
 
   it('counts only the generation asked for', () => {
     const older = delegation({ generation: 1, request: {} });
-    const current = delegation({ generation: 2 });
+    const current = delegation({ id: 'd2', batchId: 'b2', generation: 2 });
 
     expect(isSoloFinish({ delegations: [older, current], generation: 2 })).toBe(true);
     expect(isSoloFinish({ delegations: [older, current], generation: 1 })).toBe(false);

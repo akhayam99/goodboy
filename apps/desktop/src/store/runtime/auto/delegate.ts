@@ -129,6 +129,18 @@ export const delegate = async ({
       perChild: parsed.perChild,
     });
   }
+  const replay = await replayAdmission({
+    db: ctx.db,
+    treeId: grant.treeId,
+    requestId,
+    requestHash: parsed.hash,
+  });
+  if (replay !== null && replay.kind === 'replayed') {
+    return receiptOutcome({ ctx, command, requestId, isReplay: true });
+  }
+  if (replay !== null && replay.kind === 'refused') {
+    return refuseOutcome({ code: replay.code });
+  }
   const floor = isProposal
     ? []
     : floorRefusalsOf({
@@ -149,18 +161,6 @@ export const delegate = async ({
         message: entry.message,
       })),
     });
-  }
-  const replay = await replayAdmission({
-    db: ctx.db,
-    treeId: grant.treeId,
-    requestId,
-    requestHash: parsed.hash,
-  });
-  if (replay !== null && replay.kind === 'replayed') {
-    return receiptOutcome({ ctx, command, requestId, isReplay: true });
-  }
-  if (replay !== null && replay.kind === 'refused') {
-    return refuseOutcome({ code: replay.code });
   }
   const tree = await getAutoTree({ db: ctx.db, treeId: grant.treeId });
   if (tree === null) {
