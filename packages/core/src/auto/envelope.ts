@@ -43,7 +43,7 @@ type EnvelopeParams = {
   readonly declared: DeclaredVerdict | null;
 };
 
-const verdictOf = ({
+const envelopeVerdictOf = ({
   completion,
   declared,
 }: Pick<EnvelopeParams, 'completion' | 'declared'>): EnvelopeVerdict | null => {
@@ -90,7 +90,7 @@ export const childEnvelopeOf = ({
     .filter((line) => !NEEDS_LINE_RE.test(line))
     .filter((line) => needsText === '' || needsCapped({ text: line }) !== needsText);
   return {
-    verdict: verdictOf({ completion, declared }),
+    verdict: envelopeVerdictOf({ completion, declared }),
     said,
     needs: needsText,
     notes: kept

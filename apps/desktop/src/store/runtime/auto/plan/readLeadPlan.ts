@@ -33,7 +33,7 @@ type StepParams = {
   readonly cluster: ImplementationCluster;
 };
 
-const stepOf = ({ cluster }: StepParams): LeadPlanStep | null => {
+const leadStepOf = ({ cluster }: StepParams): LeadPlanStep | null => {
   if (cluster.id === undefined) {
     return null;
   }
@@ -79,7 +79,7 @@ export const readLeadPlan = async ({
       plan: {
         approach: leadPlanApproachOf({ sourceText: artifact.sourceText }),
         steps: (artifact.metadata.clusters ?? []).flatMap((cluster) => {
-          const step = stepOf({ cluster });
+          const step = leadStepOf({ cluster });
           return step === null ? [] : [step];
         }),
       },
