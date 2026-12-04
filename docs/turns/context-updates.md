@@ -87,7 +87,8 @@ and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
 - The dock shows "Notes updated" with **See notes** when a pass changed the
   goal, a decision or the summary. It opens the `lead-notes` drawer
   (`LeadNotesDrawer`): the five headings and the agents line, each heading
-  editable through `leadNoteWriteOf`.
+  editable through `leadNoteWriteOf`. The drawer is never saved in the window
+  layout (`UNSAVED_DRAWER_KINDS`), so a rollback opens the session without it.
 
 ## The decisions ledger
 
