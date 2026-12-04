@@ -28,8 +28,8 @@ export const MANAGE_SESSIONS_GUIDE = {
       id: 'minimum',
       heading: 'The minimum you need to see: running, waiting, in review, done',
       paragraphs: [
-        'You need four answers per session. Is an agent working. Does something wait on me, and what. Is there a pull request to read. Is it finished.',
-        'In Goodboy a thin colored line at the left edge of each session card gives the stage: gray while open, blue while running, yellow when it needs you, green in review, purple when done. Blue means working and yellow means it needs you.',
+        'For each session you need four answers: whether an agent is working, whether something waits on you and what it is, whether there is a pull request to read, and whether it is finished.',
+        'In Goodboy a thin colored line at the left edge of each session card gives the stage: gray while open, blue while running, yellow when it needs you, green in review, purple when done.',
       ],
       links: [{ label: 'Session card', href: `${SITE.doc('board')}#session-card` }],
     },
