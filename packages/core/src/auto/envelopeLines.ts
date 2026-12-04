@@ -13,19 +13,26 @@ const VERDICT_WORD = {
   timed_out: 'not ok',
 } as const satisfies Record<AutoOutcome, string | null>;
 
+export type VerdictWord = 'ok' | 'not ok' | 'blocked';
+
 type WordParams = {
-  readonly result: DelegationResultV1;
+  readonly outcome: AutoOutcome;
+  readonly checksVerdict: 'green' | 'red' | 'not_checked' | null;
   readonly envelope: ChildEnvelope;
 };
 
-const verdictWordOf = ({ result, envelope }: WordParams): string | null => {
-  if (result.verified.checksRun?.verdict === 'red') {
+export const verdictWordOf = ({
+  outcome,
+  checksVerdict,
+  envelope,
+}: WordParams): VerdictWord | null => {
+  if (checksVerdict === 'red') {
     return 'not ok';
   }
-  if (result.outcome === 'completed' && envelope.verdict === 'not_ok') {
+  if (outcome === 'completed' && envelope.verdict === 'not_ok') {
     return 'not ok';
   }
-  return VERDICT_WORD[result.outcome];
+  return VERDICT_WORD[outcome];
 };
 
 type ResultParams = {
@@ -51,7 +58,11 @@ export const reportLinesOf = ({ result }: ResultParams): ReadonlyArray<string> =
       ...(report === '' ? [] : [`  it said: ${report}`]),
     ];
   }
-  const word = verdictWordOf({ result, envelope });
+  const word = verdictWordOf({
+    outcome: result.outcome,
+    checksVerdict: result.verified.checksRun?.verdict ?? null,
+    envelope,
+  });
   const said = envelope.said === '' ? '' : `: ${envelope.said}`;
   return [
     ...(word === null ? [] : [`  verdict ${word}${said}`]),

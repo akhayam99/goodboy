@@ -280,8 +280,17 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
     (row) => row.createdAt >= windowStart && row.joinKey.startsWith(RETURN_JOIN_PREFIX),
   ).length;
   const joined: string[] = [];
+  const soloBatchId = isSoloFinish({ delegations: all, generation: tree.generation })
+    ? delegations[delegations.length - 1]?.batchId
+    : undefined;
   for (const [batchId, batch] of batches) {
-    if (isSoloFinish({ delegations: all, generation: tree.generation })) {
+    const hasWaitingResults = rows.some(
+      (row) =>
+        row.generation === tree.generation &&
+        row.state === 'pending' &&
+        row.joinKey !== `join:${tree.generation}:${batchId}`,
+    );
+    if (batchId === soloBatchId && !hasWaitingResults) {
       continue;
     }
     const existing = await getAutoOutboxByJoinKey({
@@ -345,6 +354,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
         members: rest,
         isSilent:
           soloMember !== undefined &&
+          !hasWaitingResults &&
           isSoloFinish({
             delegations: all,
             generation: tree.generation,
