@@ -91,7 +91,7 @@ export type TranscriptItem =
       kind: 'lead_edit';
       key: string;
       runId: ProviderRunId;
-      state: 'applied' | 'undone';
+      state: 'applied' | 'undone' | 'pushed';
       sha: string;
       parentSha: string;
       mountId: string;

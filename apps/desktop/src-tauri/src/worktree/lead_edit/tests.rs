@@ -466,6 +466,31 @@ fn undo_is_refused_once_a_newer_commit_sits_on_top() {
 }
 
 #[test]
+fn undo_is_refused_when_a_file_of_the_edit_has_a_newer_change() {
+    for is_staged in [false, true] {
+        let root = repo_with("lead-edit-undo-newer", "README.md", README);
+        let applied =
+            lead_edit_apply_blocking(args(&root, vec![part("README.md", "recieve", "receive")]))
+                .unwrap();
+        let by_hand = "# notify-relay\n\nWe receive hooks by hand.\n";
+        std::fs::write(root.join("README.md"), by_hand).unwrap();
+        if is_staged {
+            git_ok(&root, &["add", "README.md"]);
+        }
+
+        let error = lead_edit_undo_blocking(undo_args(&root, &applied.sha, &applied.parent_sha))
+            .unwrap_err();
+
+        assert_eq!(code_of(error), "not_clean");
+        assert_eq!(git_ok(&root, &["rev-parse", "HEAD"]), applied.sha);
+        assert_eq!(
+            std::fs::read_to_string(root.join("README.md")).unwrap(),
+            by_hand
+        );
+    }
+}
+
+#[test]
 fn undo_is_refused_once_the_edit_was_pushed() {
     let root = repo_with("lead-edit-undo-pushed", "README.md", README);
     let applied =

@@ -17,24 +17,18 @@ type Props = {
 
 const SHORT_SHA_LENGTH = 7;
 
-type StateParams = {
-  readonly isApplied: boolean;
-  readonly isPushed: boolean;
-};
-
-const stateWordOf = ({ isApplied, isPushed }: StateParams): string => {
-  if (!isApplied) {
-    return 'Undone';
-  }
-  return isPushed ? 'Pushed' : 'Committed';
-};
+const STATE_WORD = {
+  applied: 'Committed',
+  pushed: 'Pushed',
+  undone: 'Undone',
+} as const;
 
 export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
-  const { isUndoing, isPushed, undo } = useUndoLeadEdit();
+  const { isUndoing, undo } = useUndoLeadEdit();
   const navigate = useAppStore((state) => state.navigate);
   const isApplied = item.state === 'applied';
-  const canUndo = isApplied && !isPushed && sessionId !== null && agentId !== null;
-  const stateWord = stateWordOf({ isApplied, isPushed });
+  const canUndo = isApplied && sessionId !== null && agentId !== null;
+  const stateWord = STATE_WORD[item.state];
   const openChanges = () => {
     if (sessionId === null) {
       return;
@@ -46,15 +40,15 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
       tone="neutral"
       icon={<Pencil size={ICON_SIZE.row} aria-hidden />}
       eyebrow="Edit"
-      preview={isApplied ? item.summary : `Undone: ${item.summary}`}
+      preview={item.state === 'undone' ? `Undone: ${item.summary}` : item.summary}
       data-testid="lead-edit-card"
       meta={
         <span className="flex items-center gap-2">
           <span>{`${item.sha.slice(0, SHORT_SHA_LENGTH)} ${stateWord}`}</span>
           <span>
-            {isApplied
-              ? `${leadEditLineOf({ files: item.files })} on ${item.branch}`
-              : 'The commit was reverted. Nothing was pushed.'}
+            {item.state === 'undone'
+              ? 'The commit was reverted. Nothing was pushed.'
+              : `${leadEditLineOf({ files: item.files })} on ${item.branch}`}
           </span>
           {canUndo ? (
             <Button
@@ -68,7 +62,7 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
               Undo edit
             </Button>
           ) : null}
-          {isApplied && sessionId !== null ? (
+          {item.state !== 'undone' && sessionId !== null ? (
             <Button
               variant="ghost"
               size="sm"

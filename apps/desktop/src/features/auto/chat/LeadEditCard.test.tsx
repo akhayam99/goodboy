@@ -125,9 +125,20 @@ describe('LeadEditCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo edit' }));
 
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    expect(appendTurnEvent).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull());
+    expect(appendTurnEvent).toHaveBeenCalledTimes(1);
+    expect(appendTurnEvent).toHaveBeenCalledWith(
+      AGENT,
+      SESSION,
+      expect.objectContaining({ kind: 'lead_edit', state: 'pushed', sha: 'a1f3c9e' }),
+    );
+  });
+
+  it('reads a pushed card from the stored event, with no Undo, after a remount', () => {
+    draw({ item: { ...APPLIED, state: 'pushed', key: 'lead-edit-a1f3c9e-pushed' } });
+
     expect(screen.getByText('a1f3c9e Pushed')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open in Changes' })).toBeTruthy();
   });
 
   it('does not touch git while an agent holds the folder', async () => {

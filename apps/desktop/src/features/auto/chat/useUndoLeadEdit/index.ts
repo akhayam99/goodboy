@@ -24,15 +24,33 @@ type UndoParams = {
   readonly edit: LeadEditView;
 };
 
+type NoteParams = UndoParams & {
+  readonly state: 'undone' | 'pushed';
+};
+
+const noteEdit = ({ sessionId, agentId, edit, state }: NoteParams): void => {
+  useAppStore.getState().appendTurnEvent(agentId, sessionId, {
+    kind: 'lead_edit',
+    runId: edit.runId,
+    state,
+    sha: edit.sha,
+    parentSha: edit.parentSha,
+    mountId: edit.mountId,
+    worktreePath: edit.worktreePath,
+    branch: edit.branch,
+    summary: edit.summary,
+    files: edit.files,
+    at: brandId<IsoDateTime>({ value: new Date().toISOString() }),
+  });
+};
+
 export type UndoLeadEditModel = Readonly<{
   isUndoing: boolean;
-  isPushed: boolean;
   undo: (params: UndoParams) => Promise<void>;
 }>;
 
 export const useUndoLeadEdit = (): UndoLeadEditModel => {
   const [isUndoing, setIsUndoing] = useState(false);
-  const [isPushed, setIsPushed] = useState(false);
 
   const undo = useCallback(async ({ sessionId, agentId, edit }: UndoParams): Promise<void> => {
     if (edit.state !== 'applied') {
@@ -60,33 +78,19 @@ export const useUndoLeadEdit = (): UndoLeadEditModel => {
             });
           } catch (error) {
             if (error instanceof CommandError && error.kind === 'pushed') {
-              setIsPushed(true);
+              noteEdit({ sessionId, agentId, edit, state: 'pushed' });
             }
             throw error;
           } finally {
             await releaseWorktreeWriter({ path: edit.worktreePath, holder });
           }
         },
-        commit: () => {
-          useAppStore.getState().appendTurnEvent(agentId, sessionId, {
-            kind: 'lead_edit',
-            runId: edit.runId,
-            state: 'undone',
-            sha: edit.sha,
-            parentSha: edit.parentSha,
-            mountId: edit.mountId,
-            worktreePath: edit.worktreePath,
-            branch: edit.branch,
-            summary: edit.summary,
-            files: edit.files,
-            at: brandId<IsoDateTime>({ value: new Date().toISOString() }),
-          });
-        },
+        commit: () => noteEdit({ sessionId, agentId, edit, state: 'undone' }),
       });
     } finally {
       setIsUndoing(false);
     }
   }, []);
 
-  return { isUndoing, isPushed, undo };
+  return { isUndoing, undo };
 };

@@ -368,7 +368,7 @@ fn earlier_edit_of(root: &Path, branch: &str, trailer: &str) -> Option<LeadEditA
         &[
             "log",
             "-n",
-            "1",
+            "200",
             "--format=%H",
             "--fixed-strings",
             &format!("--grep={trailer}"),
@@ -376,7 +376,7 @@ fn earlier_edit_of(root: &Path, branch: &str, trailer: &str) -> Option<LeadEditA
         ],
     )
     .ok()?;
-    let sha = found.trim().to_string();
+    let sha = found.lines().next().unwrap_or_default().trim().to_string();
     if sha.is_empty() {
         return None;
     }

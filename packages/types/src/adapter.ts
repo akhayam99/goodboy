@@ -110,7 +110,7 @@ export type TurnEvent =
   | {
       kind: 'lead_edit';
       runId: ProviderRunId;
-      state: 'applied' | 'undone';
+      state: 'applied' | 'undone' | 'pushed';
       sha: string;
       parentSha: string;
       mountId: string;
