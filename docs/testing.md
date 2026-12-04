@@ -171,9 +171,11 @@ For speed, `packages/db/src/migrations/registry.test.ts` tests a sample of the i
 
 ## The Lead eval replays recorded Lead replies
 
-`packages/core/src/auto/leadEval/` holds four scenarios (a typo, a small change, one area, two repos with an order), each with the agent count and the plan the plan page expects. `leadEvalPromptOf` builds the real Lead system prompt and the first message for a scenario with `buildAutoSystemPrompt` and `buildDeliveryText`. `recordings/<scenario>.txt` is the reply a cheap model gave to exactly that prompt. `leadEvalOutcomeOf` reads a reply with the real block and delegate parsers and counts the agents and whether a planner is among them; `leadEvalVerdictOf` lists what breaks the scenario. The test replays the four recordings and also feeds replies that must fail, so the check can go red.
+`packages/core/src/auto/leadEval/` holds six scenarios (a question, a typo, a small change, one area, a find-then-fix, two repos with an order), each at the `plan` level and, for the small change and the area, at `run` too. `leadEvalPromptOf` builds the real Lead system prompt and first message for a case with `buildAutoSystemPrompt` and `buildDeliveryText`. `recordings/<scenario>.<level>.txt` is the reply a cheap model gave to that prompt, and `recordings/manifest.json` holds, per recording, the sha256 of the system text, a newline and the message, the model and the date. The test fails with "re-record <case>" when today's prompt hashes differently, so a change to the prompt never leaves a stale recording green.
 
-A recording is a snapshot of one run, so a change to the Lead prompt re-records it: dump the prompt with `leadEvalPromptOf`, give it to a cheap model with no tools, and save its final text over the file. The typo scenario allows one light writer until the Lead edits a file itself.
+`leadEvalOutcomeOf` reads a reply with the real block and delegate parsers, builds the rows the app would write and asks the app's own `runMoveOf` for the move and `floorRefusalsOf` for refusals. `leadEvalVerdictOf` lists what breaks the case: the move, a refused crew, the agent count, a plan or a role outside the move. The test also feeds replies that must fail.
+
+To re-record, dump `leadEvalPromptOf` for the stale case, give both texts to a cheap model with no tools, save its final text over the recording and write the new hash, model and date in the manifest. The typo scenario needs one light writer until the Lead edits a file itself.
 
 ## Fake CLI binaries for the Rust spawn tests
 

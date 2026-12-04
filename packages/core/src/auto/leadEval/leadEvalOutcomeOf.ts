@@ -1,14 +1,16 @@
 import { parseAutoBlock } from '../autoBlock';
 import { parseDelegateSpec } from '../delegateSpec';
-import { isAutoWriterRole, type AutoDelegationRole } from '../roles';
+import { floorRefusalsOf, runMoveOf, type MoveDelegation } from '../runMoveOf';
+import type { AutoDelegationRole } from '../roles';
+import type { LeadEvalRunMove } from './leadEvalScenarios';
 
 export type LeadEvalOutcome = Readonly<{
   action: string | null;
   agentCount: number;
   roles: ReadonlyArray<AutoDelegationRole | null>;
   hasPlan: boolean;
-  hasWriter: boolean;
-  isAllLight: boolean;
+  move: LeadEvalRunMove;
+  refusals: ReadonlyArray<string>;
   isRefused: boolean;
 }>;
 
@@ -21,8 +23,8 @@ const NO_AGENTS: LeadEvalOutcome = {
   agentCount: 0,
   roles: [],
   hasPlan: false,
-  hasWriter: false,
-  isAllLight: false,
+  move: 'answer',
+  refusals: [],
   isRefused: false,
 };
 
@@ -42,14 +44,36 @@ export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOut
     return { ...NO_AGENTS, action: 'delegate', isRefused: true };
   }
   const roles = spec.children.map((child) => child.role);
+  const delegations: ReadonlyArray<MoveDelegation> = spec.children.map((child, index) => ({
+    id: `d${index}`,
+    generation: 0,
+    batchId: 'b0',
+    retryOf: null,
+    state: 'running',
+    createdAt: 0,
+    settledAt: null,
+    role: child.role ?? 'implementer',
+    outcome: null,
+    request: {
+      ...(child.difficulty === null ? {} : { difficulty: child.difficulty }),
+      ...(child.publish === null ? {} : { publish: child.publish }),
+    },
+  }));
+  const refusals = floorRefusalsOf({
+    children: spec.children.map((child) => ({
+      role: child.role,
+      difficulty: child.difficulty,
+      isPublishing: child.publish !== null,
+      isRetry: child.retryOf !== null,
+    })),
+  });
   return {
     action: 'delegate',
     agentCount: spec.children.length,
     roles,
     hasPlan: roles.includes('planner'),
-    hasWriter: roles.some((role) => role !== null && isAutoWriterRole({ role })),
-    isAllLight:
-      spec.children.length > 0 && spec.children.every((child) => child.difficulty === 'light'),
+    move: runMoveOf({ delegations, generation: 0 }),
+    refusals: refusals.map((refusal) => refusal.message),
     isRefused: false,
   };
 };
