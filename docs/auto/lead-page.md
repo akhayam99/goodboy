@@ -1,7 +1,7 @@
 # The Lead page and its tree
 
-> **Read this when** you change the model of a Lead's agents, the tree drawn in
-> the Agents rail or a branch's Runs tab, the Lead page frame, the Lead state
+> **Read this when** you change the model of a Lead's agents, the agent tree model
+> or a branch's Runs tab, the Lead page frame, the Lead state
 > words, or the ⌘K Lead rows. **Not for** the chat and dock in the centre of
 > the page ([chat.md](chat.md)) or how one child reads
 > ([children.md](children.md)).
@@ -34,8 +34,7 @@ agent stream. The Lead is the header row, then a hairline, then each agent on on
 - the brief as title, cut at a word edge (`briefFitOf`, `useBriefFit`), whole on
   hover;
 - the state word unless done, then the clock while working, in tabular figures.
-  A settled row shows no cost: the total sits in the head
-  (`RunAgentsRailHead`).
+  A settled row shows no cost.
 
 One row is one task. A task the Lead retried or handed to another agent is one
 row with the latest attempt's state: a settled failure that a later delegation
@@ -58,11 +57,6 @@ and word come from `delegationCardOf` (`delegationNodeOf`), like the chat.
   `queuedRowsOf`), calling the composer tray's queue functions, so a failure keeps
   the row. A sending note has no actions.
 
-When the Agents column is folded, `LeadTreeFolded` fills the strip under its open
-button (`foldedActions` of `StudioRailLayout`): one tinted button per agent, the
-Lead first, indented by depth, the viewed one marked, a click going through the
-same `onSelect`.
-
 ### A branch's Runs tab
 
 A Lead is one row of the tab like any other run: dot, title, state word, age and a
@@ -79,17 +73,11 @@ agent's root (`resolveRootAgent`) is of kind `auto`, keyed by the root, and
 `AgentDetailPane`: the chat and `AutoDock` for the root, the transcript for any
 other.
 
-The Agents rail (`RunAgentsRail`) sits in the session frame's left slot
-(`data-session-lead`, the Changes files slot) with its rules: opens at 340,
-resizable to 560, remembered (`run-agents`), folds to "Show agents" under 1060.
-Its header ("Agents 15") counts every agent. The first row is the run
-(`LeadTreeRootRow`, title and word from `autoTreeWordOf`).
-
-The selection is the address, so reload, Back and Forward restore it. A click or
-Enter on a row, or on an agent line in the chat, opens that agent's page without
-remounting the rail. `ChatInput` reports queued rows through
-`QueuedNotesReportContext` (`useReportQueuedNotes`), so a queued note's Edit and
-Remove are the composer's own.
+There is no Agents rail: the left slot of the frame stays empty on a Lead page, and
+the chat takes the page at the reading width (`PAGE_MEASURE.agent`). Each agent is a
+line in the chat; a click or Enter on it opens that agent's page, and the selection
+is the address, so reload, Back and Forward restore it. A queued note shows in the
+composer tray, with its own Edit and Remove.
 
 ## Lead state words
 

@@ -11,6 +11,21 @@ export type DockChanges = {
   readonly hasConflicts: boolean;
 };
 
+type UnpushedParams = {
+  readonly status: WorktreeStatus;
+};
+
+const unpushedCount = ({ status }: UnpushedParams): number => {
+  const { upstreamDistance } = status;
+  if (upstreamDistance.kind === 'known') {
+    return upstreamDistance.ahead;
+  }
+  if (upstreamDistance.reason === 'no-upstream') {
+    return distanceAhead({ distance: status.mainDistance }) ?? 0;
+  }
+  return 0;
+};
+
 export const dockChangesOf = ({ status }: Params): DockChanges | null => {
   if (status === undefined) {
     return null;
@@ -23,6 +38,6 @@ export const dockChangesOf = ({ status }: Params): DockChanges | null => {
   if (changed > 0) {
     return { sentence: `${pluralize(changed, 'file')} changed`, hasConflicts: false };
   }
-  const ahead = distanceAhead({ distance: status.mainDistance }) ?? 0;
-  return ahead > 0 ? { sentence: pluralize(ahead, 'commit'), hasConflicts: false } : null;
+  const unpushed = unpushedCount({ status });
+  return unpushed > 0 ? { sentence: pluralize(unpushed, 'commit'), hasConflicts: false } : null;
 };

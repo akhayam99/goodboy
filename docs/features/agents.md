@@ -86,7 +86,7 @@ The header never repeats the agent's state or model. The state is the line at th
 
 ### One page per agent
 
-Open any agent or step on its own page, in every kind of run. Every door lands there: the Runs grid, the Agents column, a chat card and a notification.
+Open any agent or step on its own page, in every kind of run. Every door lands there: the Runs grid, a chat card and a notification.
 
 The page says who the agent is, why it started, its brief and what came back. Its composer talks to that agent. The panel beside a chat reads **Steps** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
 
@@ -129,11 +129,11 @@ Each turn ends with a quiet footer with its time. It shows the provider mark and
 
 **Steps** on the right holds only the tool rows of every turn: each tool call and file, with its input and output, and no message and no action.
 
-#### The head and the Agents column
+#### The head
 
 The agent's name is the last crumb of the session head. Its state, spend and settings sit on the line under it, with the one action and the menu at its end.
 
-A Lead's **Agents** column stands beside them. It is an indented list. The Lead is the header row. Each agent is one line with its role glyph, tinted by its state, and its task as the title. A child is indented under the agent that started it, and no group folds. Rest on a glyph to read the role.
+A Lead has no side column: its page is the chat. Each agent the Lead starts is a line in the chat, with its role glyph tinted by its state and its task as the title.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
@@ -168,21 +168,13 @@ Write to an agent the same way everywhere.
 - What you type in the message box, in **New session** and in an answer to a question survives a reload and an archive. A send that lands clears it.
 - When every provider is over its limit, a button that sends says so instead of doing nothing.
 
-### Agents column
+### The Lead page
 
-See every agent of a run beside its page. A Lead run and every agent under it share one page. It keeps one session head and an **Agents** column on the left, like the files of the Changes page.
+A Lead run and every agent under it share one page, with one session head and no side column. The chat takes the page at the reading width. The dock above the message box shows only the action that applies: **Stop** while agents run, **Approve** while a plan waits, **Push** once a commit is ready.
 
-The header reads **Agents** with a count that includes every agent. The first row is the run itself. Under it is one row per agent with its role glyph, task, state and cost, and the tree on its left edge. That cost covers every run of that agent, and not the agents it started. Each row shows the model by name with the effort, muted, and hides it when the panel is too narrow to keep the title whole.
+#### Using the page
 
-#### Using the column
-
-- The column opens wide, can be resized and remembers its width. On a narrow window it folds to **Show agents**.
-- Picking a row shows that agent's conversation in the middle. The row you are viewing stands out with a lit surface and an accent on its edge.
-- Folded, the column keeps the list as a slim strip of glyphs, one per agent, in the same order. Each is tinted by its state. Pick one to open that agent.
-- In an agent's conversation, the agents it started list the same way: a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
-- A task too long for the row is cut at a word with an ellipsis, and rest on it to read it whole.
-- **↑** and **↓** move through the rows, **Enter** opens one.
-- A note you queued in the composer shows as a row of the tree, with **Edit** and **Remove**.
+- In the chat and in an agent's conversation, the agents it started are lines: a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes one crumb up.
 - The run reads the same name everywhere: its crumb, the run page and the first row of the column. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
 
@@ -340,12 +332,9 @@ Every new run from **Start a run** has a Lead, unless you named one role. There 
 - The Lead's state shows once, in the dock, as in **Implementer running, Tester queued**. While any agent waits on you the run reads **Needs you** everywhere, and the dock keeps only its actions.
 - Each Lead conversation is titled by what you asked it.
 
-#### Its agents in the Agents column
+#### Its agents in the chat
 
-- The **Agents** column shows the Lead, then every agent it started with its state.
-- Each agent has a short name for what it does, such as **Review the payments-api side**. The Lead gives it, or the first sentence of the task stands in. The role is the glyph beside it. The same name shows in the column, the chat lines, the result cards and what the Lead reads.
-- Open a conversation and the Lead sits on top of its column. Its subagents sit below in four groups, each with a count: **Running**, **Needs you**, **Queued** and **Done**. Queued holds queued and ready agents. Needs you holds any agent that needs you.
-- One line under the title sums them up, such as "2 running, 1 needs you, 1 queued, 7 done". With no subagent yet there is only "No agents started yet".
+- Each agent has a short name for what it does, such as **Review the payments-api side**. The Lead gives it, or the first sentence of the task stands in. The role is the glyph beside it. The same name shows in the chat lines, the result cards and what the Lead reads.
 - A Lead can hand work to as many agents as it wants. Four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. **Stop** clears the queued ones too.
 - An agent takes two lines. The first is its name. The second is its role, then who asked it when another agent did ("from Planner"), then its time.
 - **Done** is folded. Open or fold it with a click or the arrow keys. It stays open while the agent you opened is in it, and once the Lead has stopped working and every helper is done.
@@ -474,7 +463,7 @@ Get agents and summaries in the language of your goal. To fix the language inste
 
 This part is for contributors and agents who change the feature.
 
-- Agents column: `LeadTree` draws the open tree and `LeadTreeFolded` the folded strip, both from the same `LeadTreeItem` list; the strip sits in the `foldedActions` slot of `StudioRailLayout`. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
+- Lead page: `LeadPageBody` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.
 - Chat queue: `submitChatMessage` queues (`enqueueChatMessage`) when `chatStreams` holds the chat and sends otherwise. The queue is `chatQueues` in `store/slices/chatQueue`, keyed by chat, so a switch of chats keeps each list and a late answer only drains its own chat. `deleteChats` drops the queue.
 - Chat queue drain: `sendChatMessage` drains after a reply that ended `done` (`drainChatQueue`) and removes the row when it accepts it (`queuedId`). A stopped or failed reply drains nothing. A send that does not start leaves the row `failed` with its reason (`retryQueuedChatMessage`).
