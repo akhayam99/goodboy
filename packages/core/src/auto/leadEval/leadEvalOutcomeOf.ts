@@ -47,7 +47,7 @@ export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOut
     agentCount: spec.children.length,
     roles,
     hasPlan: roles.includes('planner'),
-    hasWriter: roles.some((role) => role !== null && isAutoWriterRole(role)),
+    hasWriter: roles.some((role) => role !== null && isAutoWriterRole({ role })),
     isAllLight:
       spec.children.length > 0 && spec.children.every((child) => child.difficulty === 'light'),
     isRefused: false,
