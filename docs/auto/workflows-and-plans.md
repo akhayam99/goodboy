@@ -166,7 +166,7 @@ reader (Reviewer, Scout) leaves it ready. That SQL write does not reach the
 store by itself, so:
 
 1. `delegate` calls the `refreshSessionArtifacts` port after an accepted or
-   replayed admission, and `landAttemptRevision` after a revise lands (the
+   replayed admission, and `reviseFailure/landAttemptRevision` after a revise lands (the
    revise turn skips the usual capture).
 2. The port (`store/runtime/auto/makeRefreshSessionArtifacts.ts`) reloads the
    plans and artifacts of the session the grant names and reports a failed read without undoing the

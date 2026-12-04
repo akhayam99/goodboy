@@ -3,7 +3,7 @@ import { listAutoDelegations, type AutoTree } from '@goodboy/db';
 import { delegationReplacesOf } from '../../../../features/auto/delegationReplacesOf';
 import { rebriefCountOf, type RebriefLink } from './rebriefCountOf';
 import { targetRefusalOf } from './targetRefusalOf';
-import type { ChildRefusal } from '../resolveDelegateChild';
+import type { ChildRefusal } from '../resolveChild/childResolution';
 import type { AgentVerbContext } from '../verbContext';
 
 export type PrepareReplaceParams = Readonly<{

@@ -1,0 +1,55 @@
+import {
+  isAutoWriterRole,
+  publishOfRequest,
+  type ChecksVerdict,
+  type ResultPublish,
+} from '@goodboy/core/auto';
+import { remoteOf } from '../attemptBaseline';
+import { delegationRoleOf } from '../attemptEnvelope';
+import { readChangeRules } from '../launchGuard/readChangeRules';
+import { readPublishPermissions } from '../level/readPublishPermissions';
+import { planPublish } from '../planPublish';
+import type { ReviseParams } from './finishTypes';
+
+type PublishRecordParams = {
+  readonly params: ReviseParams;
+  readonly outcome: string;
+  readonly verification: ChecksVerdict | null;
+};
+
+export const publishRecordOf = async ({
+  params,
+  outcome,
+  verification,
+}: PublishRecordParams): Promise<ResultPublish | null> => {
+  const { ctx, ended, delegation, attempt, closing, attribution } = params;
+  const wanted = publishOfRequest({ request: delegation.request });
+  const mountId = delegation.target['mountId'];
+  const worktreePath = delegation.target['worktreePath'];
+  const branch = delegation.target['branch'];
+  const isPublisher =
+    wanted !== null &&
+    isAutoWriterRole({ role: delegationRoleOf({ delegation }) }) &&
+    delegationRoleOf({ delegation }) !== 'scribe';
+  if (!isPublisher || typeof mountId !== 'string' || typeof worktreePath !== 'string') {
+    return null;
+  }
+  const { push } = await readPublishPermissions({ db: ctx.db, treeId: delegation.treeId });
+  return planPublish({
+    ports: ctx.ports,
+    sessionId: params.tree.sessionId,
+    worktreePath,
+    branch: typeof branch === 'string' && branch !== '' ? branch : null,
+    wanted,
+    baseline: attempt.baseline,
+    remote: remoteOf({ baseline: attempt.baseline }),
+    outcome,
+    exit: ended.exit,
+    completion: closing.completion,
+    checksRun: verification?.run ?? null,
+    endHead: attribution.endHead,
+    tries: 0,
+    push,
+    changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt }),
+  });
+};

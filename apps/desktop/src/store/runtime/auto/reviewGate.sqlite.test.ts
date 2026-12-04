@@ -231,6 +231,7 @@ describe('a reviewer the Lead asks for', () => {
     });
 
     expect(outcome).toMatchObject({ isOk: true });
+    expect(await rolesOf({ state })).toEqual(['implementer', 'implementer', 'reviewer']);
   });
 
   it('counts a failed reviewer as no review of the work before it', async () => {

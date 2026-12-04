@@ -18,7 +18,7 @@ import {
 import type { OwnTurns } from './createOwnTurns';
 import { failAttempt } from './failAttempt';
 import { finishAttempt } from './finishAttempt';
-import { landAttemptRevision } from './landAttemptRevision';
+import { landAttemptRevision } from './reviseFailure/landAttemptRevision';
 import type { ChildTurnEnded, RunOutcome } from './ports';
 import { pushSettledPublish } from './settledPush/pushSettledPublish';
 import { settleAutoTurn } from './settleAutoTurn';
