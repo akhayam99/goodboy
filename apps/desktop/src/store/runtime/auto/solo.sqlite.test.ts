@@ -317,5 +317,8 @@ describe('a light writer that ends while the results of an earlier agent wait', 
 
     expect(await phaseOf(world)).not.toBe('finished');
     expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Added the export.');
+    expect(world.state.ports.autoTurns.map((turn) => turn.text).join('\n')).toContain(
+      'Renamed it.',
+    );
   });
 });
