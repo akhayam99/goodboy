@@ -116,8 +116,7 @@ page with one composer (**Talking to a child**). See
 
 ## The Lead page
 
-`LeadPage` frames a run: the Agents rail on the left, the shown agent's page in
-the centre. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
+`LeadPage` frames a run: the shown agent's page, with no side rail. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
 
 ## Following a workflow
 
@@ -190,3 +189,18 @@ to `done`, or to `finished` when the Lead closes the work
 usual, and a message from the user after it wakes the Lead too. The plan gate
 for a writer only applies to a writer that reads a plan artifact, so a solo
 Implementer never waits for a plan.
+
+A Reviewer is read only, and a review costs about three times the change it
+reviews, so the app starts one only when it pays. `resolveDelegateChild`
+refuses a new Reviewer `review_small` when `reviewWorkOf`
+(`packages/core/src/auto/reviewGate.ts`) finds, in the writers that settled after
+the last Reviewer of the conversation, at most `AUTO_REVIEW_FLOOR_LINES` (200)
+changed lines, no protected file (`PROTECTED_FILE_PATTERNS`) and no force push.
+The lines are `verified.changedLines` of each completed writer. The size is
+unknown, and the Reviewer starts, when a writer is still unsettled, when the
+same delegate block starts a writer, when a settled writer has no line count or
+no writer settled since the last Reviewer. A Reviewer that failed or was stopped
+does not count as a review. A revise, a retry
+and a continue of a Reviewer are never refused. The refusal tells the Lead to
+finish without a review and to say what it checked. A force push counts only once
+its writer exists, so a Reviewer asked before it is judged on the lines alone.

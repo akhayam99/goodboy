@@ -161,6 +161,14 @@ export {
   type ChangeStage,
 } from './changeGate';
 export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
+export { changedLinesOfPatch } from './patchLineCount';
+export {
+  isReviewWarranted,
+  reviewRefusalOf,
+  reviewWorkOf,
+  type ReviewDelegation,
+  type ReviewWork,
+} from './reviewGate';
 
 export {
   AUTO_BLOCK_REASONS,
@@ -253,6 +261,18 @@ export {
   type KickoffRevise,
 } from './kickoff';
 
+export { patchLineCountsOf, type PathLineCount } from './patchLineCounts';
+
+export {
+  childEnvelopeOf,
+  declaredVerdictOf,
+  storedEnvelopeOf,
+  type ChildEnvelope,
+  type EnvelopeVerdict,
+} from './envelope';
+
+export { verdictWordOf, type VerdictWord } from './envelopeLines';
+
 export {
   parseChildClosing,
   type ChildClosing,
@@ -279,6 +299,7 @@ export {
   type ResolvedOutcome,
   type ResultArtifact,
   type ResultChangedFile,
+  type ResultChangedTotals,
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
@@ -419,6 +440,7 @@ export {
 export {
   AUTO_DELEGATION_ROLES,
   AUTO_ROLE_ARTIFACT,
+  AUTO_REVIEW_FLOOR_LINES,
   AUTO_ROLE_WHEN,
   AUTO_WRITER_ROLES,
   isAutoRoleStartable,

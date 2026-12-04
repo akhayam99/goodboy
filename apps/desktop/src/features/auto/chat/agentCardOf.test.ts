@@ -135,6 +135,13 @@ describe('agentCardOf verdict', () => {
     expect(lines.said).toBe('Retry keys are built once per credit.');
   });
 
+  it('gives no verdict when the envelope has no verdict key, as the Lead reads it', () => {
+    const lines = cardOf({ envelope: { said: 'Retry limit 3 to 5.', needs: '', notes: [] } });
+
+    expect(lines.verdict).toBeNull();
+    expect(lines.said).toBe('Raised the retry limit in ledger-core. 14 passed.');
+  });
+
   it('hides what an ok agent needs', () => {
     const lines = cardOf({ envelope: { ...ENVELOPE, needs: 'nothing really' } });
 
@@ -151,6 +158,24 @@ describe('agentCardOf facts', () => {
 
     expect(lines.changedText).toBe('2 files');
     expect(lines.changedPaths).toEqual(['src/retry/policy.ts', 'src/retry/policy.test.ts']);
+  });
+
+  it('adds the line counts when the app stored them', () => {
+    const result = resultOf({ envelope: ENVELOPE, files: ['src/retry/policy.ts'] });
+    const delegation = aDelegation({
+      key: 'impl',
+      role: 'implementer',
+      state: 'settled',
+      outcome: 'completed',
+      result: {
+        ...result,
+        verified: { ...result.verified, changedTotals: { files: 1, added: 25, removed: 1 } },
+      },
+    });
+
+    const lines = agentCardOf({ card: delegationCardOf({ delegation, childAgent: null }) });
+
+    expect(lines.changedText).toBe('1 file +25 -1');
   });
 
   it('says nothing changed when no file moved', () => {

@@ -1,10 +1,12 @@
+import { verdictWordOf, type VerdictWord } from '@goodboy/core/auto';
+import type { AutoOutcome } from '@goodboy/db';
 import type { Tone } from '@goodboy/ui';
 import { countNoun } from '../../../shared/utils/countNoun';
 import type { DelegationCardModel } from './delegationCardOf';
 import type { DelegationState } from './settledStatusOf';
 
 export type AgentCardVerdict = Readonly<{
-  word: 'ok' | 'not ok' | 'blocked';
+  word: VerdictWord;
   tone: Tone;
 }>;
 
@@ -21,16 +23,10 @@ type Params = {
   readonly card: DelegationCardModel;
 };
 
-const OK: AgentCardVerdict = { word: 'ok', tone: 'success' };
-const NOT_OK: AgentCardVerdict = { word: 'not ok', tone: 'danger' };
-const BLOCKED: AgentCardVerdict = { word: 'blocked', tone: 'warning' };
-
-const STATE_VERDICT: Readonly<Partial<Record<DelegationState, AgentCardVerdict>>> = {
-  done: OK,
-  failed: NOT_OK,
-  timedOut: NOT_OK,
-  blocked: BLOCKED,
-  returned: BLOCKED,
+const TONE: Readonly<Record<VerdictWord, Tone>> = {
+  ok: 'success',
+  'not ok': 'danger',
+  blocked: 'warning',
 };
 
 const EMPTY: AgentCardLines = {
@@ -42,21 +38,27 @@ const EMPTY: AgentCardLines = {
   changedPaths: [],
 };
 
+const STATE_OUTCOME: Readonly<Partial<Record<DelegationState, AutoOutcome>>> = {
+  done: 'completed',
+  failed: 'failed',
+  timedOut: 'timed_out',
+  stopped: 'stopped',
+  blocked: 'blocked',
+  returned: 'blocked',
+};
+
 const verdictOf = ({ card }: Params): AgentCardVerdict | null => {
   const result = card.result;
-  if (result === null || result.envelope === null || card.status.state === 'stopped') {
+  const outcome = result?.outcome ?? STATE_OUTCOME[card.status.state] ?? null;
+  if (result === null || result.envelope === null || outcome === null) {
     return null;
   }
-  if (result.checksVerdict === 'red') {
-    return NOT_OK;
-  }
-  if (result.envelope.verdict === 'not_ok') {
-    return NOT_OK;
-  }
-  if (result.envelope.verdict === 'blocked') {
-    return BLOCKED;
-  }
-  return STATE_VERDICT[card.status.state] ?? null;
+  const word = verdictWordOf({
+    outcome,
+    checksVerdict: result.checksVerdict,
+    envelope: result.envelope,
+  });
+  return word === null ? null : { word, tone: TONE[word] };
 };
 
 const claimedChecksTextOf = ({ card }: Params): string | null => {
@@ -70,6 +72,16 @@ const claimedChecksTextOf = ({ card }: Params): string | null => {
   const names = (failed.length > 0 ? failed : checks).map((check) => check.name).join(', ');
   const who = harness.length > 0 ? 'App ran' : 'Agent said';
   return `${who}: ${names} ${failed.length > 0 ? 'failed' : 'passed'}`;
+};
+
+const changedTextOf = ({ card }: Params): string | null => {
+  const result = card.result;
+  if (result === null || result.changedFileCount === 0) {
+    return null;
+  }
+  const files = countNoun({ count: result.changedFileCount, one: 'file' });
+  const totals = result.totals;
+  return totals === null ? files : `${files} +${totals.added} -${totals.removed}`;
 };
 
 const saidOf = ({ card }: Params): string | null => {
@@ -94,10 +106,7 @@ export const agentCardOf = ({ card }: Params): AgentCardLines => {
     verdict,
     said: saidOf({ card }),
     needs: needs === '' || verdict?.word === 'ok' ? null : needs,
-    changedText:
-      result.changedFileCount === 0
-        ? null
-        : countNoun({ count: result.changedFileCount, one: 'file' }),
+    changedText: changedTextOf({ card }),
     checksText:
       result.checksText === null ? claimedChecksTextOf({ card }) : `App ran: ${result.checksText}`,
     changedPaths: result.changedPaths,

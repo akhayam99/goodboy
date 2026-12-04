@@ -3,7 +3,7 @@
 > **Read this when** you change how an agent the Lead started shows: its line
 > in the Lead chat, its name, why it stopped, its result card, its own page, or
 > a message typed to it. **Not for** the Lead's own page and dock
-> ([chat.md](chat.md)), the tree in the Agents rail
+> ([chat.md](chat.md)), the tree model
 > ([lead-page.md](lead-page.md)) or what a result holds
 > ([results.md](results.md)).
 
@@ -29,7 +29,7 @@ Working now and the Agents row, so a resumed child keeps its earlier work.
 
 ## Names
 
-`autoChildLabelsOf` is the one name function: the rail row, the delegation
+`autoChildLabelsOf` is the one name function: the chat line, the delegation
 line, the result card and the delivery text Auto reads all use it.
 
 1. Auto may give a child a `title` of at most eight words
@@ -87,7 +87,8 @@ stays. **Retry** after the child left reloads the trees, sends nothing and says
 
 One result has one place: its card on the turn card (`AutoDelegationLines`,
 `AutoChildCard`). The card has three lines, read by `agentCardOf` from the
-envelope the child sent back (`declared.envelope`: verdict, said, needs, notes):
+envelope the child sent back (`declared.envelope`: verdict, said, needs, notes),
+read by `storedEnvelopeOf` and worded by `verdictWordOf`, the same two the Lead's report uses:
 
 1. The role glyph, the name, the verdict (`ok`, `not ok` or `blocked`, drawn by
    `AgentCardVerdict`) and the clock. A red check run turns an `ok` into `not ok`.
@@ -95,7 +96,7 @@ envelope the child sent back (`declared.envelope`: verdict, said, needs, notes):
 2. What it said, one sentence, and under it what it needs when the verdict is
    not `ok`. While it runs, this line is its live line (`useAgentLiveLine`, from
    `agentStepPhraseOf`).
-3. What changed (the file count), who ran the checks (**Agent said** or **App
+3. What changed (the file count and its added and removed lines), who ran the checks (**Agent said** or **App
    ran**), then **Transcript** and **Changes**. **Changes** shows only when files
    changed and opens the whole diff of the agent's worktree
    (`useAgentChangesOpen`), or the agent's page when the worktree is not known.

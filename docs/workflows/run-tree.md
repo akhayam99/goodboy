@@ -10,7 +10,7 @@
 
 The workflow detail draws the run as a run tree (`RunTree`), the stream the
 activity feed builds, limited to one run (`buildRunTreeStream`). The Lead page
-draws its own tree (`LeadTree`, [../auto.md](../auto.md)) and does not read
+is the chat (`LeadPage`, [../auto.md](../auto.md)) and does not read
 this stream.
 
 - Steps run top down in the order they ran; queued steps come last, dashed.

@@ -5,13 +5,22 @@ import {
   outcomeLineOf,
   parseOutcomeLine,
   publishOfResult,
+  storedEnvelopeOf,
   stripOutcomeLine,
+  type ChildEnvelope,
   type OutcomeLine,
 } from '@goodboy/core/auto';
 import type { AutoOutcome } from '@goodboy/db';
 import { delegationReasonTextOf } from '../delegationReasonTextOf';
 import { publishLineOf, type PublishLine } from './publishLineOf';
-import { isJsonRecord, listField, numberField, recordField, textField } from './readJson';
+import {
+  isJsonRecord,
+  listField,
+  numberField,
+  recordField,
+  textField,
+  type JsonRecord,
+} from './readJson';
 
 type ResultCheckView = Readonly<{
   name: string;
@@ -26,17 +35,17 @@ type ResultArtifactView = Readonly<{
   revision: number | null;
 }>;
 
-export type ResultEnvelopeView = Readonly<{
-  verdict: 'ok' | 'not_ok' | 'blocked' | null;
-  said: string;
-  needs: string;
-  notes: ReadonlyArray<string>;
+export type ResultTotalsView = Readonly<{
+  added: number;
+  removed: number;
 }>;
 
 export type DelegationResultView = Readonly<{
   outcomeLine: OutcomeLine | null;
   summary: string | null;
-  envelope: ResultEnvelopeView | null;
+  envelope: ChildEnvelope | null;
+  outcome: AutoOutcome | null;
+  totals: ResultTotalsView | null;
   changedFileCount: number;
   changedPaths: ReadonlyArray<string>;
   checks: ReadonlyArray<ResultCheckView>;
@@ -94,44 +103,6 @@ const artifactOf = (value: unknown): ResultArtifactView | null => {
   };
 };
 
-type VerdictParams = {
-  readonly value: unknown;
-};
-
-const envelopeVerdictOf = ({ value }: VerdictParams): ResultEnvelopeView['verdict'] => {
-  if (value === 'ok' || value === 'not_ok' || value === 'blocked') {
-    return value;
-  }
-  return null;
-};
-
-type EnvelopeParams = {
-  readonly source: unknown;
-};
-
-const envelopeOf = ({ source }: EnvelopeParams): ResultEnvelopeView | null => {
-  if (!isJsonRecord(source)) {
-    return null;
-  }
-  const said = source['said'];
-  const needs = source['needs'];
-  const notes = source['notes'];
-  const verdict = envelopeVerdictOf({ value: source['verdict'] });
-  if (
-    (source['verdict'] != null && verdict === null) ||
-    typeof said !== 'string' ||
-    typeof needs !== 'string' ||
-    !Array.isArray(notes) ||
-    !notes.every((note: unknown): note is string => typeof note === 'string')
-  ) {
-    return null;
-  }
-  if (verdict === null && said.trim() === '') {
-    return null;
-  }
-  return { verdict, said: said.trim(), needs: needs.trim(), notes };
-};
-
 type PathParams = {
   readonly files: ReadonlyArray<unknown>;
 };
@@ -141,6 +112,16 @@ const changedPathsOf = ({ files }: PathParams): ReadonlyArray<string> =>
     const path = textField({ source: file, key: 'path' });
     return path === null ? [] : [path];
   });
+
+type TotalsParams = {
+  readonly source: JsonRecord | null;
+};
+
+const totalsOf = ({ source }: TotalsParams): ResultTotalsView | null => {
+  const added = numberField({ source, key: 'added' });
+  const removed = numberField({ source, key: 'removed' });
+  return added === null || removed === null ? null : { added, removed };
+};
 
 const AUTO_OUTCOMES: ReadonlyArray<AutoOutcome> = [
   'completed',
@@ -233,7 +214,9 @@ export const delegationResultOf = ({
     checksVerdict: checksRun?.verdict ?? null,
     canRerunChecks: checksRun !== null && canRerunChecks({ run: checksRun }),
     summary,
-    envelope: envelopeOf({ source: recordField({ source: declared, key: 'envelope' }) }),
+    envelope: storedEnvelopeOf({ value: declared?.['envelope'] }),
+    outcome: isOutcomeGiven ? (givenOutcome ?? 'blocked') : outcome,
+    totals: totalsOf({ source: recordField({ source: verified, key: 'changedTotals' }) }),
     changedFileCount: changedFiles.length,
     changedPaths: changedPathsOf({ files: changedFiles }),
     checks,
