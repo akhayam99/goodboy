@@ -70,7 +70,8 @@ The rules a new floating surface must follow are in `docs/traps.md`.
 
 A hidden view leaves a cover (`BrowserCover`) on the subtle surface: favicon,
 title, host and one reason line (`coverReasonText.ts`, from
-`createOverlayWatch().coverOf`: menu, dialog, tooltip, page or drag).
+`createOverlayWatch().coverOf`: menu, dialog, tooltip or page). A drag shows only the favicon and
+the host, with no reason line.
 
 Two moves hide every view in the window, so the page is placed once at the end
 and not every frame:

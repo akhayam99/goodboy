@@ -49,9 +49,9 @@ describe('drop-chip', () => {
 describe('drop-ghost', () => {
   const body = utilityBody('drop-ghost');
 
-  it('is a 2px ring in primary at 62% with a 5% wash and a page-coloured hairline', () => {
-    expect(body).toContain('var(--color-primary) 62%');
-    expect(body).toContain('var(--color-primary) 5%');
+  it('is a 2px ring in primary at 70% with a 14% wash and a page-coloured hairline', () => {
+    expect(body).toContain('var(--color-primary) 70%');
+    expect(body).toContain('var(--color-primary) 14%');
     expect(body).toContain('0 0 0 1px var(--color-background)');
   });
 

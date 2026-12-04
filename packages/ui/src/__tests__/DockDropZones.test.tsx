@@ -165,22 +165,42 @@ describe('the drag overlay', () => {
     expect(top - 16).toBeGreaterThanOrEqual(295 + 6);
   });
 
-  it('adds the target name to Merge only on the hovered pill', () => {
-    shown(viewOf({ hoverId: 'merge:terminal' }));
+  it('names the hovered merge inside the preview as one label', () => {
+    shown(
+      viewOf({
+        hoverId: 'merge:terminal',
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 }, folds: [] },
+      }),
+    );
 
-    expect(screen.getByText('as a tab in Terminal')).toBeTruthy();
-    expect(screen.queryByText('as a tab in Monitor')).toBeNull();
+    const labels = document.querySelectorAll('[data-dock-ghost-label]');
+    expect(labels).toHaveLength(1);
+    expect(labels[0]?.textContent).toBe('Merge as tab');
   });
 
-  it('steps the other pills back while one is hovered', () => {
-    shown(viewOf({ hoverId: 'merge:terminal' }));
+  it('names a placement inside the preview with the zone words', () => {
+    shown(
+      viewOf({
+        hoverId: 'above:terminal',
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 300 }, folds: [] },
+      }),
+    );
 
-    const resting = document.querySelector('[data-dock-zone="above:terminal"] > div');
-    const hovered = document.querySelector('[data-dock-zone="merge:terminal"] > div');
+    expect(document.querySelector('[data-dock-ghost-label]')?.textContent).toBe('Place above');
+  });
 
-    expect(resting?.className).toContain('opacity-55');
-    expect(hovered?.className).not.toContain('opacity-55');
-    expect(hovered?.className).toContain('bg-primary-solid');
+  it('shows every pill at rest and hides them all while one target is hovered', () => {
+    const store = shown(viewOf({ hoverId: null }));
+
+    const pills = () => Array.from(document.querySelectorAll('[data-dock-zone]'));
+    expect(pills().some((pill) => pill.className.includes('opacity-0'))).toBe(false);
+    expect(document.querySelector('[data-dock-ghost-label]')).toBeNull();
+
+    act(() => {
+      store.set({ view: viewOf({ hoverId: 'merge:terminal' }) });
+    });
+
+    expect(pills().every((pill) => pill.className.includes('opacity-0'))).toBe(true);
   });
 
   it('marks only the hovered pill for forced colors and hides every pill from screen readers', () => {

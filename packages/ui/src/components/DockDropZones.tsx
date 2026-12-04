@@ -1,7 +1,7 @@
 import { useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
-import type { DockRect } from '../dockDropZonesOf';
+import type { DockDropZone, DockRect } from '../dockDropZonesOf';
 import { dockPillPlaceOf } from '../dockPillPlaceOf';
 import { dockFoldLineOf, dockNameOf } from '../dockStatusOf';
 import { cn } from '../cn';
@@ -35,6 +35,22 @@ const insetOf = ({ rect }: InsetParams): DockRect => ({
   height: Math.max(0, rect.height - OUTLINE_INSET_PX * 2),
 });
 
+type GhostLabelParams = {
+  readonly zone: DockDropZone;
+  readonly isSwap: boolean;
+  readonly pane: string | null;
+};
+
+const ghostLabelOf = ({ zone, isSwap, pane }: GhostLabelParams): string => {
+  if (zone.placement !== 'merge') {
+    return zone.label;
+  }
+  if (isSwap && pane !== null) {
+    return `Swap with ${pane}`;
+  }
+  return 'Merge as tab';
+};
+
 export const DockDropZones = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
   const lastOutline = useRef<DockRect | null>(null);
@@ -49,6 +65,8 @@ export const DockDropZones = ({ store }: Props) => {
     lastOutline.current = outline;
   }
   const shownOutline = outline ?? lastOutline.current;
+  const hoveredPane =
+    hovered?.paneKey == null ? null : dockNameOf({ names: view.names, key: hovered.paneKey });
   const fold =
     outline === null ? null : dockFoldLineOf({ names: view.names, folds: view.ghost?.folds ?? [] });
   const isRaised =
@@ -71,29 +89,33 @@ export const DockDropZones = ({ store }: Props) => {
             width: shownOutline.width,
             height: shownOutline.height,
           }}
-          className={cn('drop-ghost absolute', outline === null ? 'opacity-0' : 'opacity-100')}
-        />
+          className={cn(
+            'drop-ghost absolute flex items-center justify-center',
+            outline === null ? 'opacity-0' : 'opacity-100',
+          )}
+        >
+          {hovered === null ? null : (
+            <span
+              data-dock-ghost-label=""
+              className={cn(
+                DROP_CHIP_SURFACE,
+                'max-w-full truncate whitespace-nowrap rounded-full px-3 py-1 text-eyebrow text-foreground motion-safe:animate-drop-in',
+              )}
+            >
+              {ghostLabelOf({ zone: hovered, isSwap: view.isSwap, pane: hoveredPane })}
+            </span>
+          )}
+        </div>
       )}
-      {view.zones.map((zone) => {
-        const pane =
-          zone.paneKey === null ? null : dockNameOf({ names: view.names, key: zone.paneKey });
-        return (
-          <DockDropPill
-            key={zone.id}
-            zone={zone}
-            anchor={dockPillPlaceOf({ zone, outline })}
-            isHovered={view.hoverId === zone.id}
-            isDimmed={view.hoverId !== null && view.hoverId !== zone.id}
-            detail={
-              zone.placement === 'merge' && pane !== null
-                ? view.isSwap
-                  ? `Swap with ${pane}`
-                  : `as a tab in ${pane}`
-                : null
-            }
-          />
-        );
-      })}
+      {view.zones.map((zone) => (
+        <DockDropPill
+          key={zone.id}
+          zone={zone}
+          anchor={dockPillPlaceOf({ zone, outline })}
+          isHovered={view.hoverId === zone.id}
+          isHidden={view.hoverId !== null}
+        />
+      ))}
       {fold === null || outline === null ? null : (
         <div
           data-dock-fold=""
