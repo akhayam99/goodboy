@@ -177,7 +177,7 @@ while there is no plan (`LEAD_PLAN_NONE_TEXT`) and shows the plan and the patch
 shape once there is one (`leadPlanSectionOf`).
 
 A plan is `{"action":"plan","title","approach","steps":[{"id","title","task","after"}]}`
-with 2 to 20 steps. An id is 1 to 16 lowercase letters, digits or dashes; `after`
+with 2 to 20 steps. An id is a number with an optional letter ("7", "7a"); `after`
 names steps of the same plan. One step is refused, so work with no parts takes no
 plan.
 
@@ -190,17 +190,23 @@ was, and says why in the Lead's next turn.
   `clusters`, the approach and the steps are its markdown. A patch writes the next
   version with `artifactRevisionWriteStatements` and the version it read, so a
   stale `revision` is `stale_revision` and the plan stays.
-- A patch of a plan the user approved keeps that approval when it only splits or
-  drops steps. An `add` asks again.
+- A patch of a plan the user approved keeps that approval when it only drops
+  steps. An `add` and a `split` ask again.
+  A patch changes the steps only, never the title, the approach or a task.
 - A step that already has an agent cannot be split or dropped.
+- A close of the Lead's own plan discards it at once; no ask goes to the user.
+- A child that cites the plan in `artifacts`, or revises it, is refused: the
+  plan is cited by `"step"` only, and never starts a Planner on the Lead.
 - A plan that is not the Lead's, or a second plan while one is active, is
   refused (`artifact_unknown`, `spec_invalid`).
-- Each write is one line in the chat ("Plan v2: split s2 into s2a and s2b",
+- Each write is one line in the chat ("Plan v2: split 2 into 2a and 2b",
   `noteApproval`).
 
 A child names the step it works with `"step":"<id>"`. `resolveDelegateChild`
 refuses an id that is not in the plan (`stepOfChild`) and adds the step to the
-kickoff. While the user has not approved the version, a writer is refused
+kickoff, and stamps `step`, `planRevision` and `planChange` (the last change
+line) on the request for the trace. A chain with no plan gets its `step` from
+`chainStepsOf`: one child is "N", several are "Na", "Nb". While the user has not approved the version, a writer is refused
 `artifact_unapproved` (`leadPlanRefusal`, the gate of
 [workflows-and-plans.md](workflows-and-plans.md#the-leads-own-plan)); readers and
 retries pass.

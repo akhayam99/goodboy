@@ -89,6 +89,7 @@ type SectionParams = {
   readonly artifactId: string;
   readonly revision: number;
   readonly approval: 'needs_approval' | 'approved' | 'revising';
+  readonly isApprovalAsked: boolean;
   readonly plan: LeadPlan;
   readonly agents: ReadonlyArray<LeadPlanAgent>;
 };
@@ -98,7 +99,7 @@ type AgentLineParams = {
 };
 
 const agentTextOf = ({ agent }: AgentLineParams): string =>
-  `${agent.delegationId} ${agent.role} ${agent.state === 'settled' ? (agent.outcome ?? 'settled') : agent.state.replace('_', ' ')}`;
+  `${agent.delegationId} ${agent.role} ${agent.state === 'settled' ? (agent.outcome ?? 'settled') : agent.state.replaceAll('_', ' ')}`;
 
 type PlanStepLineParams = {
   readonly step: LeadPlanStep;
@@ -114,10 +115,10 @@ const planStepLineOf = ({ step, agents }: PlanStepLineParams): string => {
 };
 
 export const LEAD_PLAN_PATCH_SHAPE =
-  '{"action":"plan","artifact":"<plan id>","revision":<version>,"patch":[{"op":"add","id":"s5","title":"...","task":"...","after":["s4"]},{"op":"split","step":"s3","into":[{"id":"s3a","title":"...","task":"..."},{"id":"s3b","title":"...","task":"..."}]},{"op":"drop","step":"s4","reason":"..."}]}';
+  '{"action":"plan","artifact":"<plan id>","revision":<version>,"patch":[{"op":"add","id":"5","title":"...","task":"...","after":["4"]},{"op":"split","step":"3","into":[{"id":"3a","title":"...","task":"..."},{"id":"3b","title":"...","task":"..."}]},{"op":"drop","step":"4","reason":"..."}]}';
 
 export const LEAD_PLAN_CREATE_SHAPE =
-  '{"action":"plan","title":"...","approach":"<two sentences at most>","steps":[{"id":"s1","title":"...","task":"...","after":[]},{"id":"s2","title":"...","task":"...","after":["s1"]}]}';
+  '{"action":"plan","title":"...","approach":"<two sentences at most>","steps":[{"id":"1","title":"...","task":"...","after":[]},{"id":"2","title":"...","task":"...","after":["1"]}]}';
 
 export const LEAD_PLAN_NONE_TEXT = [
   'PLAN',
@@ -125,19 +126,32 @@ export const LEAD_PLAN_NONE_TEXT = [
   `Write it before your delegate block: ${LEAD_PLAN_CREATE_SHAPE}. At least 2 steps, short ids, an approach of two sentences at most. Then put "step":"<id>" on each child that works a step.`,
 ].join('\n');
 
+type StateParams = {
+  readonly approval: SectionParams['approval'];
+  readonly isApprovalAsked: boolean;
+};
+
+const leadPlanStateOf = ({ approval, isApprovalAsked }: StateParams): string => {
+  if (!isApprovalAsked) {
+    return 'no approval needed';
+  }
+  return approval === 'approved' ? 'approved' : 'waiting for the user to approve it';
+};
+
 export const leadPlanSectionOf = ({
   artifactId,
   revision,
   approval,
+  isApprovalAsked,
   plan,
   agents,
 }: SectionParams): string => {
-  const state = approval === 'approved' ? 'approved' : 'waiting for the user to approve it';
+  const state = leadPlanStateOf({ approval, isApprovalAsked });
   return [
     'YOUR PLAN',
     `${artifactId} v${revision}, ${state}.`,
     `Approach: ${oneLine({ text: plan.approach, max: 300 })}`,
     ...plan.steps.map((step) => planStepLineOf({ step, agents })),
-    `Put "step":"<id>" on each child that works a step. To change the plan send ${LEAD_PLAN_PATCH_SHAPE} citing version ${revision}; a version that is not the latest is refused. A step that has an agent cannot be split or dropped.`,
+    `Put "step":"<id>" on each child that works a step. To change the plan send ${LEAD_PLAN_PATCH_SHAPE} citing version ${revision}; a version that is not the latest is refused. A step that has an agent cannot be split or dropped. A patch cannot change the task of a step or the approach: drop the step and add a new one.`,
   ].join('\n');
 };

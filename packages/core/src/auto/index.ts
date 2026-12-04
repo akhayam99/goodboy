@@ -380,7 +380,7 @@ export {
   LEAD_PLAN_ID_PATTERN,
   LEAD_PLAN_STEPS_MAX,
   applyLeadPlanPatch,
-  isLeadPlanAdded,
+  isLeadPlanOnlyDrops,
   leadPlanCreateRefusal,
   leadPlanIdsOf,
   type LeadPlan,

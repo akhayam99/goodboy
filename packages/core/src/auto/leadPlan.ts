@@ -4,7 +4,7 @@ export const LEAD_PLAN_TITLE_CHARS = 120;
 export const LEAD_PLAN_TASK_CHARS = 600;
 export const LEAD_PLAN_APPROACH_CHARS = 600;
 export const LEAD_PLAN_REASON_CHARS = 160;
-export const LEAD_PLAN_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,15}$/;
+export const LEAD_PLAN_ID_PATTERN = /^\d{1,3}[a-z]?$/;
 
 export type LeadPlanStep = Readonly<{
   id: string;
@@ -221,6 +221,39 @@ export const applyLeadPlanPatch = ({ plan, ops, lockedIds }: PatchParams): LeadP
   return { kind: 'ok', plan: { ...plan, steps }, changes };
 };
 
+type VisitParams = { readonly id: string };
+
+const leadPlanCycleOf = ({ steps }: StepsParams): string | null => {
+  const done = new Set<string>();
+  const walking = new Set<string>();
+  const visit = ({ id }: VisitParams): string | null => {
+    if (done.has(id)) {
+      return null;
+    }
+    if (walking.has(id)) {
+      return id;
+    }
+    walking.add(id);
+    const step = steps.find((candidate) => candidate.id === id);
+    for (const next of step?.after ?? []) {
+      const found = visit({ id: next });
+      if (found !== null) {
+        return found;
+      }
+    }
+    walking.delete(id);
+    done.add(id);
+    return null;
+  };
+  for (const step of steps) {
+    const found = visit({ id: step.id });
+    if (found !== null) {
+      return found;
+    }
+  }
+  return null;
+};
+
 type CreateCheckParams = {
   readonly steps: ReadonlyArray<LeadPlanStep>;
 };
@@ -238,6 +271,10 @@ export const leadPlanCreateRefusal = ({ steps }: CreateCheckParams): string | nu
   if (duplicate !== undefined) {
     return `step ${duplicate.id} appears twice`;
   }
+  const cycle = leadPlanCycleOf({ steps });
+  if (cycle !== null) {
+    return `step ${cycle} waits for itself through the order of the steps`;
+  }
   const unknown = steps.find((step) => unknownAfterOf({ steps, step }) !== null);
   if (unknown !== undefined) {
     return `step ${unknown.id} comes after ${unknownAfterOf({ steps, step: unknown }) ?? ''}, which is not a step of this plan`;
@@ -249,5 +286,5 @@ type ChangesParams = {
   readonly changes: ReadonlyArray<LeadPlanChange>;
 };
 
-export const isLeadPlanAdded = ({ changes }: ChangesParams): boolean =>
-  changes.some((change) => change.kind === 'added');
+export const isLeadPlanOnlyDrops = ({ changes }: ChangesParams): boolean =>
+  changes.every((change) => change.kind === 'dropped');

@@ -15,6 +15,7 @@ import {
   type RuntimeWorld,
 } from '../testing/runtimeWorld';
 import { readLeadPlan } from './readLeadPlan';
+import { patchLeadPlan } from './writeLeadPlan';
 
 const step = (id: string, after: ReadonlyArray<string> = []) => ({
   id,
@@ -27,7 +28,7 @@ const PLAN = {
   action: 'plan',
   title: 'Credit retry',
   approach: 'Change the ledger first, then the notify relay that reads it.',
-  steps: [step('s1'), step('s2', ['s1']), step('s3', ['s2'])],
+  steps: [step('1'), step('2', ['1']), step('3', ['2'])],
 };
 
 const WRITER = {
@@ -36,7 +37,7 @@ const WRITER = {
   task: 'Add the retry limit to ledger-core.',
   reason: 'a code change',
   mount: 'mount-ledger-core',
-  step: 's1',
+  step: '1',
 };
 
 const READER = {
@@ -44,7 +45,7 @@ const READER = {
   title: 'Read the relay',
   task: 'Find where notify-relay reads the ledger.',
   reason: 'orientation',
-  step: 's2',
+  step: '2',
 };
 
 const started = async (): Promise<RuntimeWorld> => {
@@ -75,8 +76,8 @@ describe('the Lead plan block', () => {
 
     const plan = await planOf(world);
     expect(plan).toMatchObject({ title: 'Credit retry', revision: 1, approval: 'needs_approval' });
-    expect(plan?.plan.steps.map((entry) => entry.id)).toEqual(['s1', 's2', 's3']);
-    expect(plan?.plan.steps[1]?.after).toEqual(['s1']);
+    expect(plan?.plan.steps.map((entry) => entry.id)).toEqual(['1', '2', '3']);
+    expect(plan?.plan.steps[1]?.after).toEqual(['1']);
     expect(world.state.ports.approvalNotes.map((note) => note.message)).toEqual([
       'Plan v1: 3 steps',
     ]);
@@ -93,7 +94,7 @@ describe('the Lead plan block', () => {
     await say(world, 'outbox-user-3');
     await autoTurnEndsWithBlock({
       world,
-      block: { ...PLAN, steps: [step('s1')] },
+      block: { ...PLAN, steps: [step('1')] },
     });
 
     expect((await planOf(world))?.title).toBe('Credit retry');
@@ -134,8 +135,8 @@ describe('the Lead plan block', () => {
     });
 
     const rows = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
-    expect(rows.map((row) => row.request['step'])).toEqual(['s1', 's2']);
-    expect(String(rows[0]?.request['kickoff'])).toContain('**Plan step** s1 of the plan');
+    expect(rows.map((row) => row.request['step'])).toEqual(['1', '2']);
+    expect(String(rows[0]?.request['kickoff'])).toContain('**Plan step** 1 of the plan');
   });
 
   it('refuses a child whose step is not in the plan, and starts nothing', async () => {
@@ -145,13 +146,124 @@ describe('the Lead plan block', () => {
 
     await autoTurnEndsWithBlock({
       world,
-      block: { action: 'delegate', requestId: 'r1', children: [{ ...READER, step: 's9' }] },
+      block: { action: 'delegate', requestId: 'r1', children: [{ ...READER, step: '9' }] },
     });
 
     expect(
       await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
     ).toHaveLength(0);
-    expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('s1, s2, s3');
+    expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('1, 2, 3');
+  });
+
+  it('refuses a child that cites the plan in artifacts, and keeps the plan unconsumed', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: PLAN });
+    const plan = await planOf(world);
+    await say(world, 'outbox-user-2');
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'r1',
+        children: [{ ...READER, artifacts: [plan?.artifactId] }],
+      },
+    });
+
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toHaveLength(0);
+    expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('is your plan');
+  });
+
+  it('numbers a chain from the batch order when there is no plan', async () => {
+    const world = await started();
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'r1',
+        children: [
+          { ...READER, step: undefined },
+          { ...READER, title: 'Read the ledger', step: undefined },
+        ],
+      },
+    });
+
+    const rows = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
+    expect(rows.map((row) => row.request['step'])).toEqual(['1a', '1b']);
+  });
+
+  it('stamps the plan revision and the last change on a child of the plan', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: PLAN });
+    const plan = await planOf(world);
+    await say(world, 'outbox-user-2');
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'plan',
+        artifact: plan?.artifactId,
+        revision: 1,
+        patch: [{ op: 'drop', step: '3', reason: 'not needed' }],
+      },
+    });
+    await say(world, 'outbox-user-3');
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: { action: 'delegate', requestId: 'r1', children: [READER] },
+    });
+
+    const rows = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
+    expect(rows[0]?.request['planRevision']).toBe(2);
+    expect(typeof rows[0]?.request['planChange']).toBe('string');
+  });
+
+  it('refuses the batch when the plan moved between the read and the write', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: PLAN });
+    const plan = await planOf(world);
+    await approveAutoArtifact({
+      db: world.state.world.db,
+      artifactId: plan?.artifactId ?? brandId<ArtifactId>({ value: '' }),
+      expectedRevision: 1,
+    });
+    await say(world, 'outbox-user-2');
+    const moving = await planOf(world);
+    if (moving === null) {
+      throw new Error('the plan was expected');
+    }
+    const db = world.state.world.db;
+    const original = db.transaction.bind(db);
+    let isMoved = false;
+    Reflect.set(db, 'transaction', async (params: Parameters<typeof original>[0]) => {
+      if (!isMoved) {
+        isMoved = true;
+        await patchLeadPlan({
+          db,
+          current: moving,
+          plan: { approach: PLAN.approach, steps: [...PLAN.steps, step('4', ['3'])] },
+          changes: [{ kind: 'added', id: '4' }],
+          line: 'Added step 4.',
+          nowMs: 1,
+        });
+      }
+      return original(params);
+    });
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: { action: 'delegate', requestId: 'r1', children: [WRITER] },
+    });
+
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toHaveLength(0);
+    expect((await refusalsOf(world)).at(-1)?.payload).toMatchObject({
+      code: 'artifact_unapproved',
+    });
   });
 });
 
@@ -177,8 +289,8 @@ describe('the plan the Lead reads', () => {
 
     expect(text).toContain('YOUR PLAN');
     expect(text).toContain('v1, approved.');
-    expect(text).toContain('- s1 Step s1 of the credit retry: no agent yet');
-    expect(text).toMatch(/- s2 Step s2 of the credit retry, after s1: \S+ scout/);
+    expect(text).toContain('- 1 Step 1 of the credit retry: no agent yet');
+    expect(text).toMatch(/- 2 Step 2 of the credit retry, after 1: \S+ scout/);
     expect(text).not.toContain('You have no plan');
   });
 });
@@ -205,18 +317,18 @@ describe('a change of the plan', () => {
         artifact: plan.artifactId,
         revision: 1,
         patch: [
-          { op: 'split', step: 's2', into: [step('s2a'), step('s2b')] },
-          { op: 'drop', step: 's3', reason: 'the relay needs no change' },
-          { op: 'add', ...step('s4', ['s2b']) },
+          { op: 'split', step: '2', into: [step('2a'), step('2b')] },
+          { op: 'drop', step: '3', reason: 'the relay needs no change' },
+          { op: 'add', ...step('4', ['2b']) },
         ],
       },
     });
 
     const next = await planOf(world);
     expect(next?.revision).toBe(2);
-    expect(next?.plan.steps.map((entry) => entry.id)).toEqual(['s1', 's2a', 's2b', 's4']);
+    expect(next?.plan.steps.map((entry) => entry.id)).toEqual(['1', '2a', '2b', '4']);
     expect(world.state.ports.approvalNotes.at(-1)?.message).toBe(
-      'Plan v2: split s2 into s2a and s2b, dropped s3 (the relay needs no change), added s4',
+      'Plan v2: split 2 into 2a and 2b, dropped 3 (the relay needs no change), added 4',
     );
     const revisions = await getArtifact({ db: world.state.world.db, artifactId: plan.artifactId });
     expect(revisions?.revision).toBe(2);
@@ -232,7 +344,7 @@ describe('a change of the plan', () => {
         action: 'plan',
         artifact: plan.artifactId,
         revision: 1,
-        patch: [{ op: 'drop', step: 's3', reason: 'not needed' }],
+        patch: [{ op: 'drop', step: '3', reason: 'not needed' }],
       },
     });
     await say(world, 'outbox-user-3');
@@ -243,13 +355,13 @@ describe('a change of the plan', () => {
         action: 'plan',
         artifact: plan.artifactId,
         revision: 1,
-        patch: [{ op: 'drop', step: 's2', reason: 'not needed' }],
+        patch: [{ op: 'drop', step: '2', reason: 'not needed' }],
       },
     });
 
     const next = await planOf(world);
     expect(next?.revision).toBe(2);
-    expect(next?.plan.steps.map((entry) => entry.id)).toEqual(['s1', 's2']);
+    expect(next?.plan.steps.map((entry) => entry.id)).toEqual(['1', '2']);
     expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('stale_revision');
   });
 
@@ -264,7 +376,7 @@ describe('a change of the plan', () => {
         action: 'plan',
         artifact: 'plan-northwind',
         revision: 1,
-        patch: [{ op: 'drop', step: 's3', reason: 'not needed' }],
+        patch: [{ op: 'drop', step: '3', reason: 'not needed' }],
       },
     });
 
@@ -287,7 +399,7 @@ describe('a change of the plan', () => {
         action: 'plan',
         artifact: plan.artifactId,
         revision: 1,
-        patch: [{ op: 'drop', step: 's3', reason: 'not needed' }],
+        patch: [{ op: 'drop', step: '3', reason: 'not needed' }],
       },
     });
     expect(await planOf(world)).toMatchObject({ revision: 2, approval: 'approved' });
@@ -299,7 +411,7 @@ describe('a change of the plan', () => {
         action: 'plan',
         artifact: plan.artifactId,
         revision: 2,
-        patch: [{ op: 'add', ...step('s5', ['s2']) }],
+        patch: [{ op: 'add', ...step('5', ['2']) }],
       },
     });
 
@@ -309,6 +421,35 @@ describe('a change of the plan', () => {
       artifactId: plan.artifactId,
     });
     expect(registered?.approvedRevision).toBe(2);
+  });
+
+  it('asks again when the change splits a step', async () => {
+    const world = await started();
+    const plan = await planAt(world);
+    await approveAutoArtifact({
+      db: world.state.world.db,
+      artifactId: plan.artifactId,
+      expectedRevision: 1,
+    });
+    await say(world, 'outbox-user-2');
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'plan',
+        artifact: plan.artifactId,
+        revision: 1,
+        patch: [
+          {
+            op: 'split',
+            step: '3',
+            into: [step('3a', ['2']), step('3b', ['3a'])],
+          },
+        ],
+      },
+    });
+
+    expect(await planOf(world)).toMatchObject({ revision: 2, approval: 'needs_approval' });
   });
 
   it('never drops a step that has an agent', async () => {
@@ -332,7 +473,7 @@ describe('a change of the plan', () => {
         action: 'plan',
         artifact: plan.artifactId,
         revision: 1,
-        patch: [{ op: 'drop', step: 's2', reason: 'changed my mind' }],
+        patch: [{ op: 'drop', step: '2', reason: 'changed my mind' }],
       },
     });
 

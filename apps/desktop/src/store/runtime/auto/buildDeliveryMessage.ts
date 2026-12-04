@@ -303,7 +303,11 @@ export const buildDeliveryMessage = async ({
     waiting,
     exchangesBlock: leadExchangesBlockOf({ exchanges }),
     planBlock: await leadPlanBlockOf({ db, tree, delegations }),
-    ledgerBlock: buildArtifactLedgerBlock({ entries, nowMs, generation: tree.generation }),
+    ledgerBlock: buildArtifactLedgerBlock({
+      entries: entries.filter((entry) => entry.producerAgentId !== tree.rootAgentId),
+      nowMs,
+      generation: tree.generation,
+    }),
     budgetLine: budget === null ? '' : budget.promptLine,
     mountsLine: buildMountsLine({ mounts }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),

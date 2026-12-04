@@ -5,7 +5,13 @@ import {
   type LeadPlan,
   type LeadPlanStep,
 } from '@goodboy/core/auto';
-import { getArtifact, listAutoArtifacts, type AutoTree, type Database } from '@goodboy/db';
+import {
+  getArtifact,
+  listArtifactRevisions,
+  listAutoArtifacts,
+  type AutoTree,
+  type Database,
+} from '@goodboy/db';
 import type { ArtifactId, ImplementationCluster } from '@goodboy/types';
 
 export type LeadPlanRecord = Readonly<{
@@ -14,6 +20,7 @@ export type LeadPlanRecord = Readonly<{
   revision: number;
   approval: AutoApprovalView;
   plan: LeadPlan;
+  lastChange: string | null;
 }>;
 
 export type ReadLeadPlanParams = Readonly<{
@@ -49,8 +56,13 @@ export const readLeadPlan = async ({
     if (artifact === null || artifact.kind !== 'plan' || artifact.status !== 'active') {
       continue;
     }
+    const latest =
+      artifact.revision > 1
+        ? (await listArtifactRevisions({ db, artifactId: artifact.id }))[0]
+        : undefined;
     return {
       artifactId: artifact.id,
+      lastChange: latest?.ask ?? null,
       title: artifact.title,
       revision: artifact.revision,
       approval: effectiveApproval({

@@ -7,26 +7,40 @@ export type StepOfChildParams = Readonly<{
   ctx: AgentVerbContext;
   tree: AutoTree;
   step: string | null;
+  artifactIds: ReadonlyArray<string>;
   isRetry: boolean;
 }>;
 
 export type StepOfChildOutcome =
-  Readonly<{ kind: 'ok'; line: string | null }> | Readonly<{ kind: 'refused'; message: string }>;
+  | Readonly<{
+      kind: 'ok';
+      line: string | null;
+      planRevision: number | null;
+      planChange: string | null;
+    }>
+  | Readonly<{ kind: 'refused'; message: string }>;
 
 export const stepOfChild = async ({
   ctx,
   tree,
   step,
+  artifactIds,
   isRetry,
 }: StepOfChildParams): Promise<StepOfChildOutcome> => {
-  if (step === null) {
-    return { kind: 'ok', line: null };
-  }
   const record = await readLeadPlan({ db: ctx.db, tree });
+  if (record !== null && artifactIds.includes(record.artifactId)) {
+    return {
+      kind: 'refused',
+      message: `${record.artifactId} is your plan. Cite the step with "step", not the plan in "artifacts". Nothing was started`,
+    };
+  }
+  if (step === null) {
+    return { kind: 'ok', line: null, planRevision: null, planChange: null };
+  }
   const found = record?.plan.steps.find((candidate) => candidate.id === step);
   if (record === null || found === undefined) {
     if (isRetry) {
-      return { kind: 'ok', line: null };
+      return { kind: 'ok', line: null, planRevision: null, planChange: null };
     }
     const known = record === null ? [] : leadPlanIdsOf({ steps: record.plan.steps });
     return {
@@ -40,5 +54,7 @@ export const stepOfChild = async ({
   return {
     kind: 'ok',
     line: `${found.id} of the plan, "${found.title}". The whole plan is the Lead's: do only this step.`,
+    planRevision: record.revision,
+    planChange: record.lastChange,
   };
 };

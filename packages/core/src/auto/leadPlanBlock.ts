@@ -52,7 +52,7 @@ const stepOf = ({ value }: StepParams): StepOutcome => {
   const id = clippedTextOf({ value: value['id'], max: 40 });
   if (id === null || !LEAD_PLAN_ID_PATTERN.test(id)) {
     return invalidStep({
-      reason: 'a step id is 1 to 16 lowercase letters, digits or dashes, like "s1" or "s3a"',
+      reason: 'a step id is a number with an optional letter, like "1" or "3a"',
     });
   }
   const title = clippedTextOf({ value: value['title'], max: LEAD_PLAN_TITLE_CHARS });

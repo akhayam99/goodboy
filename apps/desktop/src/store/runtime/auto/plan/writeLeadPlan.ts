@@ -1,5 +1,5 @@
 import {
-  isLeadPlanAdded,
+  isLeadPlanOnlyDrops,
   leadPlanMarkdownOf,
   type LeadPlan,
   type LeadPlanChange,
@@ -96,7 +96,7 @@ export const patchLeadPlan = async ({
   line,
   nowMs,
 }: PatchLeadPlanParams): Promise<PatchLeadPlanOutcome> => {
-  const isApprovalKept = current.approval === 'approved' && !isLeadPlanAdded({ changes });
+  const isApprovalKept = current.approval === 'approved' && isLeadPlanOnlyDrops({ changes });
   const next = current.revision + 1;
   const outcome = await db.transaction({
     statements: [

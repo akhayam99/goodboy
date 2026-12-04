@@ -19,7 +19,7 @@ const step = (id: string, after: ReadonlyArray<string> = []) => ({
 
 const PLAN: LeadPlan = {
   approach: 'Change the ledger first, then the notify relay that reads it.',
-  steps: [step('s1'), step('s2', ['s1']), step('s3', ['s2'])],
+  steps: [step('1'), step('2', ['1']), step('3', ['2'])],
 };
 
 const block = (json: unknown): string => `<<auto>>${JSON.stringify(json)}<</auto>>`;
@@ -28,71 +28,71 @@ describe('applyLeadPlanPatch', () => {
   it('adds a step at the end', () => {
     const outcome = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'add', step: step('s4', ['s3']) }],
+      ops: [{ op: 'add', step: step('4', ['3']) }],
       lockedIds: [],
     });
 
-    expect(outcome).toMatchObject({ kind: 'ok', changes: [{ kind: 'added', id: 's4' }] });
+    expect(outcome).toMatchObject({ kind: 'ok', changes: [{ kind: 'added', id: '4' }] });
     expect(outcome.kind === 'ok' ? outcome.plan.steps.map((entry) => entry.id) : []).toEqual([
-      's1',
-      's2',
-      's3',
-      's4',
+      '1',
+      '2',
+      '3',
+      '4',
     ]);
   });
 
   it('splits a step in place and moves its dependents to the parts', () => {
     const outcome = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'split', step: 's2', into: [step('s2a'), step('s2b')] }],
+      ops: [{ op: 'split', step: '2', into: [step('2a'), step('2b')] }],
       lockedIds: [],
     });
 
     if (outcome.kind !== 'ok') {
       throw new Error('expected the patch to apply');
     }
-    expect(outcome.plan.steps.map((entry) => entry.id)).toEqual(['s1', 's2a', 's2b', 's3']);
-    expect(outcome.plan.steps.find((entry) => entry.id === 's2a')?.after).toEqual(['s1']);
-    expect(outcome.plan.steps.find((entry) => entry.id === 's3')?.after).toEqual(['s2a', 's2b']);
+    expect(outcome.plan.steps.map((entry) => entry.id)).toEqual(['1', '2a', '2b', '3']);
+    expect(outcome.plan.steps.find((entry) => entry.id === '2a')?.after).toEqual(['1']);
+    expect(outcome.plan.steps.find((entry) => entry.id === '3')?.after).toEqual(['2a', '2b']);
   });
 
   it('drops a step and hands its own order to the steps after it', () => {
     const outcome = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'drop', step: 's2', reason: 'the relay needs no change' }],
+      ops: [{ op: 'drop', step: '2', reason: 'the relay needs no change' }],
       lockedIds: [],
     });
 
     if (outcome.kind !== 'ok') {
       throw new Error('expected the patch to apply');
     }
-    expect(outcome.plan.steps.map((entry) => entry.id)).toEqual(['s1', 's3']);
-    expect(outcome.plan.steps.find((entry) => entry.id === 's3')?.after).toEqual(['s1']);
+    expect(outcome.plan.steps.map((entry) => entry.id)).toEqual(['1', '3']);
+    expect(outcome.plan.steps.find((entry) => entry.id === '3')?.after).toEqual(['1']);
   });
 
   it('refuses the whole patch when one op fails, so the old plan stays', () => {
     const outcome = applyLeadPlanPatch({
       plan: PLAN,
       ops: [
-        { op: 'drop', step: 's3', reason: 'not needed' },
-        { op: 'drop', step: 's9', reason: 'gone' },
+        { op: 'drop', step: '3', reason: 'not needed' },
+        { op: 'drop', step: '9', reason: 'gone' },
       ],
       lockedIds: [],
     });
 
-    expect(outcome).toEqual({ kind: 'refused', message: 'step s9 is not a step of this plan' });
+    expect(outcome).toEqual({ kind: 'refused', message: 'step 9 is not a step of this plan' });
   });
 
   it('refuses to split or drop a step that has an agent', () => {
     const split = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'split', step: 's1', into: [step('s1a'), step('s1b')] }],
-      lockedIds: ['s1'],
+      ops: [{ op: 'split', step: '1', into: [step('1a'), step('1b')] }],
+      lockedIds: ['1'],
     });
     const drop = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'drop', step: 's1', reason: 'late' }],
-      lockedIds: ['s1'],
+      ops: [{ op: 'drop', step: '1', reason: 'late' }],
+      lockedIds: ['1'],
     });
 
     expect(split).toMatchObject({ kind: 'refused' });
@@ -102,29 +102,29 @@ describe('applyLeadPlanPatch', () => {
   it('refuses a duplicate id, a split into one part and an unknown order', () => {
     const duplicate = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'add', step: step('s2') }],
+      ops: [{ op: 'add', step: step('2') }],
       lockedIds: [],
     });
     const single = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'split', step: 's3', into: [step('s3a')] }],
+      ops: [{ op: 'split', step: '3', into: [step('3a')] }],
       lockedIds: [],
     });
     const unknown = applyLeadPlanPatch({
       plan: PLAN,
-      ops: [{ op: 'add', step: step('s4', ['s9']) }],
+      ops: [{ op: 'add', step: step('4', ['9']) }],
       lockedIds: [],
     });
 
-    expect(duplicate).toMatchObject({ kind: 'refused', message: 'step s2 already exists' });
+    expect(duplicate).toMatchObject({ kind: 'refused', message: 'step 2 already exists' });
     expect(single).toMatchObject({ kind: 'refused' });
     expect(unknown).toMatchObject({ kind: 'refused' });
   });
 
   it('keeps one step at least', () => {
     const outcome = applyLeadPlanPatch({
-      plan: { ...PLAN, steps: [step('s1')] },
-      ops: [{ op: 'drop', step: 's1', reason: 'none' }],
+      plan: { ...PLAN, steps: [step('1')] },
+      ops: [{ op: 'drop', step: '1', reason: 'none' }],
       lockedIds: [],
     });
 
@@ -134,15 +134,19 @@ describe('applyLeadPlanPatch', () => {
 
 describe('leadPlanCreateRefusal', () => {
   it('asks for at least 2 steps, so work with no parts takes no plan', () => {
-    expect(leadPlanCreateRefusal({ steps: [step('s1')] })).toContain('at least 2 steps');
-    expect(leadPlanCreateRefusal({ steps: [step('s1'), step('s2')] })).toBeNull();
+    expect(leadPlanCreateRefusal({ steps: [step('1')] })).toContain('at least 2 steps');
+    expect(leadPlanCreateRefusal({ steps: [step('1'), step('2')] })).toBeNull();
+  });
+
+  it('refuses an order that waits for itself', () => {
+    expect(leadPlanCreateRefusal({ steps: [step('1', ['2']), step('2', ['1'])] })).toContain(
+      'waits for itself',
+    );
   });
 
   it('refuses a repeated id and an order that names a missing step', () => {
-    expect(leadPlanCreateRefusal({ steps: [step('s1'), step('s1')] })).toBe(
-      'step s1 appears twice',
-    );
-    expect(leadPlanCreateRefusal({ steps: [step('s1', ['s7']), step('s2')] })).toContain('s7');
+    expect(leadPlanCreateRefusal({ steps: [step('1'), step('1')] })).toBe('step 1 appears twice');
+    expect(leadPlanCreateRefusal({ steps: [step('1', ['7']), step('2')] })).toContain('7');
   });
 });
 
@@ -151,22 +155,35 @@ describe('the plan text', () => {
     const text = leadPlanMarkdownOf({ plan: PLAN });
 
     expect(leadPlanApproachOf({ sourceText: text })).toBe(PLAN.approach);
-    expect(text).toContain('- s2 Step s2 of the credit retry: Do s2 in ledger-core. (after s1)');
+    expect(text).toContain('- 2 Step 2 of the credit retry: Do 2 in ledger-core. (after 1)');
   });
 
   it('says a change in one line', () => {
     const line = leadPlanChangeLineOf({
       revision: 3,
       changes: [
-        { kind: 'added', id: 's4' },
-        { kind: 'split', id: 's2', into: ['s2a', 's2b'] },
-        { kind: 'dropped', id: 's3', reason: 'not needed' },
+        { kind: 'added', id: '4' },
+        { kind: 'split', id: '2', into: ['2a', '2b'] },
+        { kind: 'dropped', id: '3', reason: 'not needed' },
       ],
     });
 
-    expect(line).toBe('Plan v3: added s4, split s2 into s2a and s2b, dropped s3 (not needed)');
+    expect(line).toBe('Plan v3: added 4, split 2 into 2a and 2b, dropped 3 (not needed)');
     expect(line).not.toContain('\n');
     expect(leadPlanCreatedLineOf({ plan: PLAN })).toBe('Plan v1: 3 steps');
+  });
+
+  it('says no approval is needed when the user is never asked', () => {
+    const section = leadPlanSectionOf({
+      artifactId: 'plan-harborline',
+      revision: 1,
+      approval: 'needs_approval',
+      isApprovalAsked: false,
+      plan: PLAN,
+      agents: [],
+    });
+
+    expect(section).toContain('plan-harborline v1, no approval needed.');
   });
 
   it('shows the Lead each step with its agent, the version and the approval', () => {
@@ -174,10 +191,11 @@ describe('the plan text', () => {
       artifactId: 'plan-harborline',
       revision: 2,
       approval: 'needs_approval',
+      isApprovalAsked: true,
       plan: PLAN,
       agents: [
         {
-          stepId: 's1',
+          stepId: '1',
           delegationId: 'delegation-1',
           role: 'implementer',
           state: 'settled',
@@ -187,10 +205,8 @@ describe('the plan text', () => {
     });
 
     expect(section).toContain('plan-harborline v2, waiting for the user to approve it');
-    expect(section).toContain(
-      '- s1 Step s1 of the credit retry: delegation-1 implementer completed',
-    );
-    expect(section).toContain('- s3 Step s3 of the credit retry, after s2: no agent yet');
+    expect(section).toContain('- 1 Step 1 of the credit retry: delegation-1 implementer completed');
+    expect(section).toContain('- 3 Step 3 of the credit retry, after 2: no agent yet');
   });
 });
 
@@ -217,7 +233,7 @@ describe('the plan block', () => {
         action: 'plan',
         artifact: 'plan-harborline',
         revision: 2,
-        patch: [{ op: 'drop', step: 's3', reason: 'done elsewhere' }],
+        patch: [{ op: 'drop', step: '3', reason: 'done elsewhere' }],
       }),
     });
 
@@ -240,7 +256,7 @@ describe('the plan block', () => {
         action: 'plan',
         title: 'Credit retry',
         approach: 'One thing.',
-        steps: [step('s1')],
+        steps: [step('1')],
       }),
     });
     const badId = parseAutoBlock({
@@ -248,7 +264,7 @@ describe('the plan block', () => {
         action: 'plan',
         title: 'Credit retry',
         approach: 'Two things.',
-        steps: [step('Step One'), step('s2')],
+        steps: [step('Step One'), step('2')],
       }),
     });
 
@@ -261,7 +277,7 @@ describe('the plan block', () => {
       text: block({
         action: 'plan',
         artifact: 'plan-harborline',
-        patch: [{ op: 'drop', step: 's3' }],
+        patch: [{ op: 'drop', step: '3' }],
       }),
     });
 

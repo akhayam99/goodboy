@@ -153,8 +153,9 @@ It differs in three ways.
 - **It is never used up.** Children cite it by `"step"`, not by `artifacts`, so
   the plan stays active and several writers can work its steps together. It is
   left out of `approvedPlans`, so no writer is asked to cite it.
-- **A change is a patch.** Splitting or dropping keeps your approval of the
-  version; adding a step asks again. The Lead reads the plan again every turn
+- **A change is a patch.** Only dropping keeps your approval of the
+  version; adding or splitting a step asks again. With Approve the plan on
+  Auto, **Your plan** never says it waits (`isApprovalAsked`). The Lead reads the plan again every turn
   under **Your plan** (`leadPlanSectionOf`, the `plan` part of the delivery), with
   each step's agents.
 
