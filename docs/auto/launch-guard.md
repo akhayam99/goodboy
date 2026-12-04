@@ -108,7 +108,7 @@ tightened while the agent runs applies here.
 
 ### At the end of an attempt
 
-`finishAttempt.ts` reads the whole changed list (`attributeChanges`
+`finish/attributionOf.ts` reads the whole changed list (`attributeChanges`
 `changedPaths`, not the capped `changedFiles`) and asks `landingRefusalOf`. A
 list that cannot be read in full is refused: closed, not open. A refused result
 settles `failed` with `changeRefusalOf`'s reason (the files, and that nothing ran

@@ -68,7 +68,7 @@ const reportOf = async ({
   }
 };
 
-const verdictOf = async (params: RunAutoChecksParams): Promise<ChecksVerdict> => {
+const runVerdictOf = async (params: RunAutoChecksParams): Promise<ChecksVerdict> => {
   const { ports, sessionId, mountId, worktreePath, expectedHead } = params;
   const checks = await listed({ ports, sessionId, mountId });
   const before = await readSnapshot({ ports, worktreePath });
@@ -100,4 +100,4 @@ const verdictOf = async (params: RunAutoChecksParams): Promise<ChecksVerdict> =>
 };
 
 export const runAutoChecks = (params: RunAutoChecksParams): Promise<ChecksVerdict> =>
-  queue.run({ key: params.worktreePath, task: () => verdictOf(params) });
+  queue.run({ key: params.worktreePath, task: () => runVerdictOf(params) });

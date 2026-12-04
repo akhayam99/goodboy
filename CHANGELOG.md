@@ -12,6 +12,44 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.50.0
+
+The Lead works in the chat, writes a plan only when the work needs one, fixes small things itself and keeps notes you can edit.
+
+### New
+
+#### The Lead edits small things itself
+<!-- gb area=agents pr=2606 -->
+
+For a typo or a short wording change, the Lead edits the file in your checkout and commits it, with no agent. It edits only a clean file on a branch that is not your base branch. The card shows the files, the lines and the branch, and Undo edit takes it back until you push.
+
+#### Notes the Lead keeps
+<!-- gb area=agents pr=2598 -->
+
+The Lead keeps notes on the goal, your decisions and the constraints you gave it. Open See notes to read or edit them, and what you change stays as you wrote it. When your goal changes, the Lead offers Start a new Lead.
+
+#### One trace for a workflow
+<!-- gb area=agents pr=2604 -->
+
+A chain or a plan shows as one block that links its agents and steps, with a bar for their states and a line where one step hands off to the next. A long run folds its done steps, and the plan's steps and changes read in place.
+
+### Improved
+
+#### The Lead page is a chat
+<!-- gb area=agents pr=2597 -->
+
+The Lead page drops the agents column, so the chat takes the page. The dock shows only the action that applies: Stop, Approve or Push.
+
+#### Agents as compact cards
+<!-- gb area=agents pr=2603,2600 -->
+
+Each agent the Lead starts is a three line card in the chat: role and verdict, what it said or needs, then the files it changed with Transcript and Changes. Agents answer the Lead with a short verdict.
+
+#### A plan only when the work needs one
+<!-- gb area=agents pr=2595,2605,2609,2596 -->
+
+The Lead writes a short plan when the work has ordered parts, spans two repos or needs two writers. A small change goes to one light agent, a bug with an unknown cause starts with one Investigator, and a Reviewer joins only on a large diff.
+
 ## Goodboy v0.49.0
 
 Runs left open by an earlier version close when Goodboy starts, and you can still read every step they took.

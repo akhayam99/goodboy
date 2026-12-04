@@ -43,6 +43,19 @@ describe('DockLiveLine', () => {
     expect(stop.stop).toHaveBeenCalledOnce();
   });
 
+  it('offers Show in chat beside Stop when the stop carries it', () => {
+    const run = vi.fn();
+    const stop = stopOf({
+      sentence: 'Now: step 7 of 10 · 2 running',
+      show: { label: 'Show in chat', run },
+    });
+    renderLine({ stop });
+
+    screen.getByText('Now: step 7 of 10 · 2 running');
+    fireEvent.click(screen.getByRole('button', { name: 'Show in chat' }));
+    expect(run).toHaveBeenCalledOnce();
+  });
+
   it('reads the waiting phrase over a thinking phrase', () => {
     renderLine({ live: { ...LIVE, phrase: THINKING_PHRASE, waitingFor: 'Tester' } });
 

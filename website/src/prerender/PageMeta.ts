@@ -18,6 +18,7 @@ export type PageMeta = {
   readonly ogType: 'website' | 'article';
   readonly kind: PageKind;
   readonly crumbs: readonly Crumb[];
+  readonly published?: string;
   readonly lastmod?: string;
   readonly isIndexed: boolean;
 };

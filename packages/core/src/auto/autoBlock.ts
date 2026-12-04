@@ -7,6 +7,8 @@ import {
   GUIDE_FOLLOW_SHAPE,
   GUIDE_HOLD_SHAPE,
 } from './guideSpec';
+import { parseLeadEditSpec, type LeadEditSpec } from './leadEditSpec';
+import { parseLeadPlanBlock, type LeadPlanBlock } from './leadPlanBlock';
 import { parseProposeSpec } from './proposeSpec';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 
@@ -24,9 +26,11 @@ export const AUTO_BLOCK_ACTIONS = [
   'close',
   'finish',
   'approve',
+  'edit',
   'follow',
   'hold',
   'deviate',
+  'plan',
 ] as const;
 
 export const AUTO_CLOSE_AS = ['done', 'skipped', 'discarded'] as const;
@@ -54,6 +58,7 @@ export type AutoBlock =
   | Readonly<{ action: 'close'; target: string; as: AutoCloseAs; reason: string }>
   | Readonly<{ action: 'finish'; summary: string }>
   | Readonly<{ action: 'approve'; artifact: string; revision: number; message: string }>
+  | Readonly<{ action: 'edit' } & LeadEditSpec>
   | Readonly<{ action: 'follow'; check: string }>
   | Readonly<{ action: 'hold'; reason: string; suggest: string | null }>
   | Readonly<{
@@ -61,7 +66,8 @@ export type AutoBlock =
       change: (typeof GUIDE_CHANGES)[number];
       step: string;
       reason: string;
-    }>;
+    }>
+  | Readonly<{ action: 'plan'; plan: LeadPlanBlock }>;
 
 export type AutoBlockOutcome =
   | Readonly<{ kind: 'none' }>
@@ -283,12 +289,28 @@ const approveOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   return { kind: 'block', block: { action: 'approve', artifact, revision, message } };
 };
 
+const editOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
+  const parsed = parseLeadEditSpec({ fields });
+  if (parsed.kind === 'invalid') {
+    return invalid({ reason: parsed.reason });
+  }
+  return { kind: 'block', block: { action: 'edit', ...parsed.spec } };
+};
+
 const followOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   const check = clippedTextOf({ value: fields['check'], max: FIELD_CHARS });
   if (check === null) {
     return invalid({ reason: `write a follow block as ${GUIDE_FOLLOW_SHAPE}` });
   }
   return { kind: 'block', block: { action: 'follow', check } };
+};
+
+const planOutcomeOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
+  const parsed = parseLeadPlanBlock({ fields });
+  if (parsed.kind === 'invalid') {
+    return invalid({ reason: parsed.reason });
+  }
+  return { kind: 'block', block: { action: 'plan', plan: parsed.block } };
 };
 
 const holdBlockOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
@@ -348,12 +370,16 @@ export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome
       return finishOf({ fields: parsed });
     case 'approve':
       return approveOf({ fields: parsed });
+    case 'edit':
+      return editOf({ fields: parsed });
     case 'follow':
       return followOf({ fields: parsed });
     case 'hold':
       return holdBlockOf({ fields: parsed });
     case 'deviate':
       return deviateOf({ fields: parsed });
+    case 'plan':
+      return planOutcomeOf({ fields: parsed });
     default:
       return invalid({
         reason: `"action" must be one of ${AUTO_BLOCK_ACTIONS.join(', ')}`,
@@ -403,4 +429,16 @@ export const parseAutoNoteBlocks = ({
         return [followOf({ fields: parsed })];
       }
       return parsed['action'] === 'deviate' ? [deviateOf({ fields: parsed })] : [];
+    });
+
+export const parseAutoPlanBlocks = ({
+  text,
+}: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> =>
+  completeSlices({ text })
+    .slice(0, -1)
+    .flatMap((slice): ReadonlyArray<AutoBlockOutcome> => {
+      const parsed = parseJson({ value: slice });
+      return isRecord(parsed) && parsed['action'] === 'plan'
+        ? [planOutcomeOf({ fields: parsed })]
+        : [];
     });

@@ -196,6 +196,6 @@ re-reads and re-applies the patch, so no write drops another.
 ## Opening a row
 
 A row opens [its run page](run-pages.md); the session rail stays on the
-session and the run's agents are in the Agents column. A saved `orchestrated` lens opens
+session and the run's agents are lines in its chat. A saved `orchestrated` lens opens
 Runs (`foldedLensOf`). Esc returns to the list (`leaveRunLevel`), and so does
 going up (`upTo`).

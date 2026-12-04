@@ -4,10 +4,12 @@ import type { Guide } from '../Guide';
 
 export const MULTI_REPO_GUIDE = {
   path: SITE.guides.multiRepo,
+  published: '2026-11-25',
+  updated: '2026-11-25',
   title: 'Make changes across several repos in one agent session',
   navLabel: GUIDE_NAV.multiRepo,
   description:
-    'Change several repositories with one goal in one coding agent session: each repo gets its own branch, worktree and pull request, and the merges go in order.',
+    'Change several repositories with one goal in one coding agent session: each repo gets its own branch, worktree and pull request, and merges go in order.',
   summary: 'One goal across several repos, with a branch and a pull request for each.',
   definition:
     'A multi-repo change is one goal that touches more than one repository. In Goodboy one session works across the repositories of a workspace: each repository the agents edit gets its own branch, worktree and pull request, and you review and merge each one.',

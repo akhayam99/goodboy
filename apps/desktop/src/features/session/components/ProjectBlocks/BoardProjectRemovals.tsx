@@ -3,7 +3,7 @@ import type { Project, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { MountActionsMenu } from '../SessionOverviewPane/ProjectMountRows/MountActionsMenu';
-import { sessionProjectIdsOf } from './sessionProjectIdsOf';
+import { sessionProjectIdsOf } from '../../sessionProjectIdsOf';
 
 type Props = {
   readonly sessionId: SessionId;

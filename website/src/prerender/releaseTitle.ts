@@ -1,4 +1,3 @@
-const MAX_LENGTH = 70;
 const MIN_LENGTH = 30;
 const PAD = ' | Release notes and what changed';
 const TAIL = ' .,;:';
@@ -10,11 +9,6 @@ type Params = {
 
 type TextParams = {
   readonly text: string;
-};
-
-type FitParams = {
-  readonly prefix: string;
-  readonly theme: string;
 };
 
 const trimTail = ({ text }: TextParams) => {
@@ -30,19 +24,8 @@ const firstSentence = ({ text }: TextParams) => {
   return trimTail({ text: end === -1 ? text : text.slice(0, end) });
 };
 
-const fitted = ({ prefix, theme }: FitParams) => {
-  const room = MAX_LENGTH - prefix.length;
-  if (theme.length <= room) {
-    return `${prefix}${theme}`;
-  }
-  const cut = theme.slice(0, room + 1);
-  const space = cut.lastIndexOf(' ');
-  return `${prefix}${trimTail({ text: cut.slice(0, space === -1 ? room : space) })}`;
-};
-
 export const releaseTitle = ({ version, summary }: Params) => {
   const theme = firstSentence({ text: summary });
-  const title =
-    theme === '' ? `Goodboy ${version}` : fitted({ prefix: `Goodboy ${version}: `, theme });
+  const title = theme === '' ? `Goodboy ${version}` : `Goodboy ${version}: ${theme}`;
   return title.length < MIN_LENGTH ? `${title}${PAD}` : title;
 };

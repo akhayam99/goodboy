@@ -497,11 +497,11 @@ describe('checkSeo', () => {
     assert.deepEqual(rulesOf(issues), []);
   });
 
-  it('allows a title up to 72 characters and a description up to 165', () => {
+  it('allows a title up to 60 characters and a description up to 155', () => {
     const lengths = ({ title, description }) =>
       rulesOf(run({ htmlFiles: { 'index.html': page({ title, description }) } }));
-    assert.deepEqual(lengths({ title: 'T'.repeat(72), description: 'D'.repeat(165) }), []);
-    assert.deepEqual(lengths({ title: 'T'.repeat(73), description: 'D'.repeat(166) }), [
+    assert.deepEqual(lengths({ title: 'T'.repeat(60), description: 'D'.repeat(155) }), []);
+    assert.deepEqual(lengths({ title: 'T'.repeat(61), description: 'D'.repeat(156) }), [
       'description-length',
       'title-length',
     ]);

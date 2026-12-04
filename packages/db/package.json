@@ -16,6 +16,10 @@
       "types": "./src/queries/mount-pr-link.ts",
       "default": "./src/queries/mount-pr-link.ts"
     },
+    "./add-context-slot-list-entry": {
+      "types": "./src/queries/addContextSlotListEntry.ts",
+      "default": "./src/queries/addContextSlotListEntry.ts"
+    },
     "./retire-open-workflow-runs": {
       "types": "./src/queries/retire-open-workflow-runs.ts",
       "default": "./src/queries/retire-open-workflow-runs.ts"

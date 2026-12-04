@@ -291,14 +291,19 @@ export const fallbackStepOutputSummary = ({ output }: Params): string => {
   return `${FALLBACK_EXCERPT_MARKER}\n${excerptOf({ text, allowance })}`;
 };
 
-export const excerptStepOutput = ({ output }: Params): string => {
+type ExcerptStepParams = Params & {
+  readonly reserve?: number;
+};
+
+export const excerptStepOutput = ({ output, reserve = 0 }: ExcerptStepParams): string => {
   const text = output.trim();
-  if (text.length <= STEP_OUTPUT_EXCERPT_CHARS) {
+  const budget = STEP_OUTPUT_EXCERPT_CHARS - reserve;
+  if (text.length <= budget) {
     return text;
   }
   return excerptOf({
     text,
-    allowance: STEP_OUTPUT_EXCERPT_CHARS - FALLBACK_GAP_NOTICE.length,
+    allowance: budget - FALLBACK_GAP_NOTICE.length,
   });
 };
 

@@ -47,6 +47,51 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   cost, which of goal, decisions and summary changed) for the drawer's
   **Context updates** row, in memory only.
 
+## Lead notes
+
+A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
+fixed notes (`leadNotesBlockOf`): **Goal**, **Decided**, **Constraints you
+stated**, **Open questions** and **What failed and why**. The preamble of a
+Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
+and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
+(`LEAD_NOTES_BUDGETS`). A summary from before the notes shows apart as
+**Earlier summary**.
+
+- The summarizer runs on the same queue with the Lead prompt
+  (`SUMMARIZER_LEAD_SYSTEM_PROMPT`). `last_output_summary` then holds two
+  sections, `#### Constraints` and `#### Failed`, and no `Learned`, `State` or
+  `Next`.
+- What you edited is never overwritten. The goal and the open questions lock
+  as a whole when the newest history row is yours; `last_output_summary`
+  locks per heading. Saving a heading in the Notes drawer stores its name in
+  the `lead_locked_headings` slot (`LEAD_LOCKS_SLOT`) in one database write
+  that adds to the stored list (`addContextSlotListEntry`), so two saves at
+  once, from two windows too, keep both locks. The slot stays for the
+  conversation, so the lock does not fade after many passes; the history walk
+  (`lockedHeadingsOf`) only adds the headings you edited before that slot
+  existed. The pass keeps your heading verbatim (`keepLockedHeadings`). The
+  first write you make into an empty slot leaves a history row for that. The prompt marks both `(yours, do not emit)`.
+- Only a Lead turn from a user message may carry `newGoal`
+  (`userMessagesOfDelivery` cuts your messages out of the delivery and the
+  pass reads those, not the rebuilt prompt). An agent turn or a Lead turn with
+  only results is marked as an agent turn: the pass records no constraint and
+  no `newGoal` from it. Turns merged into one pass keep their own origin:
+  each is labeled `(user)` or `(agent)`, and the batch counts as a user turn
+  when any of them is. A pass with `newGoal` leaves the goal slot as it is.
+- The round keeps `newGoal`, and the dock offers **Start a new Lead** or
+  **Keep it here**. **Keep it here** writes the goal and stores the dismissed
+  goal (`dismissedNewGoals`). **Start a new Lead** makes a new task in the
+  same projects with the Lead's level, cap and guidance, whose first message
+  is the new goal plus the notes without their goal (`startLeadFromNotes`).
+  A second tap on the same goal opens the task already made, unless it was
+  deleted; a failed start discards the new task and leaves these notes as
+  they are.
+- The dock shows "Notes updated" with **See notes** when a pass changed the
+  goal, a decision or the summary. It opens the `lead-notes` drawer
+  (`LeadNotesDrawer`): the five headings and the agents line, each heading
+  editable through `leadNoteWriteOf`. The drawer is never saved in the window
+  layout (`UNSAVED_DRAWER_KINDS`), so a rollback opens the session without it.
+
 ## The decisions ledger
 
 Decisions live in `session_decisions`, not in the text of the `decisions`
@@ -115,6 +160,9 @@ listed topic. `context.learnings` set to `false` stops new passes.
 
 ## Under the hood
 
+- `leadNotes.test.ts` (context and summarizer) and `digest.test.ts` prove the
+  notes, the Lead prompt and the grouped agents; `leadNotesNoticeOf.test.ts`
+  proves the dock line and the offer.
 - `packages/core/src/summarizer/decisions-eval.test.ts` is the fixed eval:
   rewording, merge, contradiction, state dressed as a decision, an Italian
   marker, a list over budget.

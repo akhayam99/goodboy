@@ -43,6 +43,12 @@ describe('the notice of a refused hand over', () => {
     ).toContain('The Lead tried to finish. Not finished: the conversation was busy.');
   });
 
+  it('says a refused edit changed nothing', () => {
+    expect(refusalNoticeOf({ refusal: { action: 'edit', code: 'edit_too_big', roles: [] } })).toBe(
+      'The Lead tried to edit a file. Not edited: the change is past what the Lead edits itself. The Lead is choosing again.',
+    );
+  });
+
   it('has a user reason for every refusal code and survives an unknown one', () => {
     for (const code of AUTO_REFUSAL_CODES) {
       expect(AUTO_REFUSAL_USER_REASON[code].length).toBeGreaterThan(0);

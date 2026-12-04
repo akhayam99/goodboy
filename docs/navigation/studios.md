@@ -204,8 +204,7 @@ Source`. `⋯` in the title row holds Refresh and Manage tools (the `taskList`
   and publishes the width per surface (`studioRailPaneStore`). Under 880px of page
   every list folds without saving; Show opens it over the page
   (`data-rail-over-page`, Esc or Hide folds it, nothing saved), and it docks again
-  once there is room. A rail portaled out of its page (the Agents rail of a run,
-  the file list of Changes) passes the page as `pane` with `hasPageOutside`.
+  once there is room. A rail portaled out of its page (the file list of Changes) passes the page as `pane` with `hasPageOutside`.
 - A folded rail leaves the `FilterButton` (28px, the count of active filters) in
   the title row, opening the same facets in a popover; docking again is the Show
   strip or ⌥⌘B, never a header button. Tasks' search moves into the title row too.

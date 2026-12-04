@@ -21,7 +21,7 @@ const AUTHOR = { '@type': 'Person', name: 'Amin Khayam', url: 'https://github.co
 const SCHEMA_TYPE = {
   home: 'WebPage',
   features: 'WebPage',
-  guide: 'WebPage',
+  guide: 'TechArticle',
   'docs-index': 'CollectionPage',
   doc: 'TechArticle',
   'changelog-index': 'CollectionPage',
@@ -116,19 +116,19 @@ const faqPage = ({ page, faq }: FaqParams) => ({
 const webPage = ({ page }: Params) => {
   const url = `${SITE.origin}${page.path}`;
   const isRelease = page.kind === 'release';
-  const isDoc = page.kind === 'doc';
+  const isArticle = page.kind === 'doc' || page.kind === 'guide';
   return {
     '@type': SCHEMA_TYPE[page.kind],
     '@id': `${url}#webpage`,
     url,
     name: page.title,
-    headline: isDoc ? page.title : undefined,
+    headline: isArticle ? page.title : undefined,
     description: page.description,
     inLanguage: 'en',
-    datePublished: isRelease ? page.lastmod : undefined,
+    datePublished: isRelease ? page.lastmod : page.published,
     dateModified: isRelease ? undefined : page.lastmod,
-    author: isDoc ? AUTHOR : undefined,
-    publisher: isDoc ? { '@id': ORGANIZATION_ID } : undefined,
+    author: isArticle ? AUTHOR : undefined,
+    publisher: isArticle ? { '@id': ORGANIZATION_ID } : undefined,
     isPartOf: { '@id': WEBSITE_ID },
     about: { '@id': SOFTWARE_ID },
     breadcrumb: page.crumbs.length > 1 ? { '@id': `${url}#breadcrumb` } : undefined,

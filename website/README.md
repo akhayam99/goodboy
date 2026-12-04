@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                           | Look in                                                                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section            | `src/pages/home/sections/` (`Hero.tsx`, `Tour.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
-| a product mock shown on the page           | `src/mocks/` (`kit/` is the shared app look)                                                                     |
-| the features page or its copy              | `src/pages/features/`, copy in `features.data.json`                                                              |
-| the ADE guide page and its copy            | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
-| one of the eight topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
-| docs, changelog, release or 404 pages      | `src/pages/content/`                                                                                             |
-| titles, JSON-LD, sitemap, feed, markdown   | `src/prerender/`                                                                                                 |
-| a release snapshot                         | `src/data/releases/` (written by the release flow)                                                               |
-| colours, type, layout tokens               | `src/styles/base.css`                                                                                            |
-| shared button, chapter or logo pieces      | `src/components/`                                                                                                |
-| shared helpers, theme, links and URLs      | `src/lib/` (`site.ts` holds every link)                                                                          |
-| a hook                                     | `src/hooks/useFoo/index.ts`                                                                                      |
-| fonts, hero images, favicon, brand assets  | `public/`                                                                                                        |
+| I want to change                            | Look in                                                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the hero or any landing section             | `src/pages/home/sections/` (`Hero.tsx`, `Tour.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
+| a product mock shown on the page            | `src/mocks/` (`kit/` is the shared app look)                                                                     |
+| the features page or its copy               | `src/pages/features/`, copy in `features.data.json`                                                              |
+| the ADE guide page and its copy             | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
+| one of the eleven topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
+| docs, changelog, release or 404 pages       | `src/pages/content/`                                                                                             |
+| titles, JSON-LD, sitemap, feed, markdown    | `src/prerender/`                                                                                                 |
+| a release snapshot                          | `src/data/releases/` (written by the release flow)                                                               |
+| colours, type, layout tokens                | `src/styles/base.css`                                                                                            |
+| shared button, chapter or logo pieces       | `src/components/`                                                                                                |
+| shared helpers, theme, links and URLs       | `src/lib/` (`site.ts` holds every link)                                                                          |
+| a hook                                      | `src/hooks/useFoo/index.ts`                                                                                      |
+| fonts, hero images, favicon, brand assets   | `public/`                                                                                                        |
 
 Where code runs:
 
@@ -80,8 +80,16 @@ writes them at each template's `<!--app-head-->` mark from the page's meta (the
 home and features meta live in `website/src/prerender/STATIC_PAGES.ts`): title, description,
 canonical, Open Graph and X card, all from one title and one description. A
 title names what the page is for in the words people search, such as agentic
-development environment, Claude Code, Codex, Cursor or git worktrees, in 30 to 72
-characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
+development environment, Claude Code, Codex, Cursor or git worktrees, in 30 to 60
+characters; a description takes 70 to 155 (`website/scripts/lib/seoCheck.mjs`). A
+generated title that runs long is cut by `fitTitle` at the last clause (comma,
+colon or " and ") that fits, else at a word, with no ellipsis. A guide title
+takes ` | Goodboy` only when the whole title still fits in 60 (`guideTitle`). A
+generated description ends on the last whole sentence that fits in 155
+(`clipText`). When the whole sentences that fit are under 70, a docs
+description keeps them and adds the page's first topics that fit ("Covers
+..."). It is cut at a word with an ellipsis only when the first sentence alone
+is too long.
 
 ## Search and sharing
 
@@ -90,20 +98,26 @@ characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
   the GitHub and X profiles, the SoftwareApplication with the newest
   snapshot's version, date and release notes link and the four download URLs,
   then the page itself and its BreadcrumbList when it sits below the home page.
-  A doc page is a TechArticle, a release page a WebPage with the `datePublished`
-  of its snapshot, the two index pages are CollectionPages, and every other page
-  a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
+  A doc page and a guide page (the ADE guide included) are a TechArticle with a
+  `headline`, the author and publisher; a guide also has its `datePublished` and
+  `dateModified`, from the `published` and `updated` dates in its data. A release
+  page is a WebPage with the `datePublished` of its snapshot, the two index pages
+  are CollectionPages, and every other page a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
   that isn't on the page. The ADE guide page and each topic guide with a FAQ add a FAQPage built from the
   same questions the page prints (`guideFaqOf`). The check fails on a type outside that list.
 - `website/src/prerender/PAGE_REGISTRY.ts` is the one list of pages: the home page,
   features, every content page and the 404, each with its `PageMeta`. The build writes `dist/sitemap.xml` and `dist/llms.txt` from it, so they cannot
   disagree, and `/changelog.xml` from the release snapshots; a new release or doc shows up in all three on its own. A patch release (`x.y.z` with `z` not 0, decided by `isPatchRelease`) is `noindex`: its page still renders and the changelog index and the feed still link it, but the sitemap and `llms.txt` leave it out. A page has a `lastmod`
-  only when its date is true: a release page has its snapshot date, the changelog index the newest release date, and the home page,
-  features, the ADE guide, the topic guides and docs have none. `llms.txt` is a plain index for agents that
+  only when its date is true: a release page has its snapshot date, the changelog index, the home page and features the newest release date, a guide
+  its `updated` date (shown on the page as Last updated), and docs have none. `llms.txt` is a plain index for agents that
   reach the site: the home description, then Product (home, features, the ADE guide and the topic guides), Docs, the newest ten releases and Download, one line per
   page. No sitemap or `llms.txt` lives in `website/public/`, so there is none to edit by hand, and the SEO check fails
   when the sitemap, `llms.txt`, the feed and the built pages list different URLs
   (the feed lists every built release page, the sitemap and `llms.txt` only the indexed ones).
+  `dist/llms-full.txt`, linked from `llms.txt`, is the full text of the ADE guide, every topic guide and every docs
+  page, each under its own `#` heading with its canonical URL (`llmsFullTxt`).
+  Relative links in the docs become absolute site or repository URLs, mapped by
+  the same `siteHref` the docs pages use.
 - `/404` is the branded not-found page, built from the content template and
   marked `noindex`. Vercel serves `404.html` for any path it doesn't know.
 - `pnpm build` ends with `website/scripts/check-seo.mjs`, which reads the final HTML
@@ -114,10 +128,9 @@ characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
   not parse, names a type outside its list or cites an `@id` the graph lacks,
   a broken internal link, a redirect chain, and a Tag Manager id that is
   repeated or comes before the Consent Mode default. A title outside 30 to
-  72 characters and a description outside 70 to 165 are warnings, on indexed
-  pages only: a `noindex` page such as `/404` skips the length rules. Search
-  engines publish no hard limit, so the maximums sit a little above where
-  results usually cut a line. No ledger holds known problems: `pnpm check:seo`
+  60 characters and a description outside 70 to 155 are warnings, on indexed
+  pages only: a `noindex` page such as `/404` skips the length rules. The
+  maximums are where results usually cut a line. No ledger holds known problems: `pnpm check:seo`
   fails on any error and `pnpm check:seo --strict` fails on any warning. The
   rules live in `website/scripts/lib/seoCheck.mjs`, the CI step `check seo` of
   `.github/workflows/website.yml` runs `pnpm check:seo`.
@@ -171,25 +184,25 @@ characters; a description takes 70 to 165 (`website/scripts/lib/seoCheck.mjs`).
   `/#install`, because a prerendered content page cannot pick a platform build.
   The footer line under the logo links to it on every page, and sits in place of a
   sixth Product link, which would push the home page past its height budget.
-  The ADE page ends with a Guides section that links the eight topic guides below.
-- The eight topic guides, one URL each, each answering one search:
+  The ADE page ends with a Guides section that links the eleven topic guides below.
+- The eleven topic guides, one URL each, each answering one search:
   `/git-worktrees-for-ai-coding-agents`, `/run-multiple-coding-agents-in-parallel`,
   `/fix-pr-review-comments-with-ai`, `/context-handoff-between-coding-agents`,
   `/control-coding-agent-costs`,
   `/use-claude-code-codex-cursor-gemini-copilot-together`,
-  `/multi-repo-changes-with-coding-agents` and `/agentic-coding-glossary`. Each is typed
+  `/multi-repo-changes-with-coding-agents`, `/agents-md-vs-claude-md`, `/why-ai-coding-agents-forget`, `/multi-agent-coding-workflow` and `/agentic-coding-glossary`. Each is typed
   data of the `Guide` shape in `website/src/pages/content/guides/`, with its paths in
   `SITE.guides`, listed in `GUIDES.ts` and rendered by `GuidePage.tsx` (sections with
   paragraphs, numbered steps with a command, titled items and links, then an optional FAQ,
   a Keep reading list and the Download call to action). `CONTENT_PAGES.tsx` builds the
-  `PageMeta` of each from its data, so a guide is in the sitemap and `llms.txt` with no
+  `PageMeta` of each from its data, with its `published` and `updated` dates, so a guide is in the sitemap and `llms.txt` with no
   other list, and its path is added to `seo-published-paths.json`. A claim in a guide
   links to the `/docs/<area>` heading that holds it, and each guide links to the ADE
   guide and to at least two sibling guides. The footer has a Guides column of five of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
-  its height budget; the ADE page lists all eight.
+  its height budget; the ADE page lists all eleven.
 - `/changelog`, every release newest first, and `/changelog/<version>`, one
-  page per release, titled `Goodboy <version>: <summary theme>` in 70 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
+  page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
   `## Goodboy v<version>` entry in `CHANGELOG.md`. `/changelog.xml` is the
   Atom feed of the same list.
@@ -250,10 +263,15 @@ any zoom, follows the theme and ships no raster file.
   It holds a dark and a light `img`, each marked `data-hero-shot`, and shows the
   one that matches `data-theme`. `pnpm site:hero` writes their files to
   `website/public/hero/` at 1, 2 and 3 times the 1208 px it is drawn at, from
-  one 4x capture. Neither `img` is lazy, because
-  the hero is above the fold, and both carry `fetchpriority="high"`: the one
-  the theme hides is fetched too, about 40 KB at 1x. The site keeps the top 840 of
-  the 1200 px window, so the hero stays inside its 1100 px section budget.
+  one 4x capture. Both `img` are `loading="lazy"`, so the one the theme hides is
+  fetched only when a visitor switches theme. The visible one is not late:
+  `website/src/prerender/heroPreloadScript.ts` puts a script in the head of `/`,
+  right after the one that sets `data-theme`, which adds one
+  `<link rel="preload" as="image" fetchpriority="high">` for that theme, with the
+  `srcset` and `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the
+  `img` reuses the request. A `fetchPriority="high"` `img` that is not lazy makes
+  React preload both themes, so keep `loading="lazy"` on both. The site keeps the
+  top 840 of the 1200 px window, so the hero stays inside its 1100 px section budget.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.
@@ -346,6 +364,16 @@ Analytics holds one event scoped custom dimension per parameter, and
 `data-track` in the markup and its name in the trigger regex. A new parameter
 is also a Data Layer Variable, a row in the event tag and a custom dimension.
 The container reads no link text, class or URL.
+
+Every page also pushes one `page_type` value to the local `dataLayer` as its
+page is built (`website/src/prerender/pageTypeScript.ts`, placed in the head by
+`pageHead` after the consent defaults and before Tag Manager can load). The value
+is the page kind of `website/src/prerender/PageMeta.ts` in snake_case, made by
+`pageType`: `home`, `features`, `guide`, `docs_index`, `doc`, `changelog_index`,
+`release`, `legal` or `not_found`. The push only fills a local array, so it sends
+nothing and sets no cookie before consent. `page_type` is not a spec parameter, so
+the click entry reset in `dataLayerEntry` never clears it. The Google tag sets
+`content_group` from a Data Layer Variable of `page_type`.
 
 ## Components
 

@@ -370,6 +370,10 @@ const ICON_FILES = readdirSync(DESKTOP_ICONS).filter((name) => name.endsWith('.p
 const GENERATOR_SOURCE = readFileSync(BRAND_GENERATOR, 'utf8');
 const MARK_SCALE = ratioOf({ source: GENERATOR_SOURCE, name: 'MARK_SCALE' });
 const TILE_RADIUS = ratioOf({ source: GENERATOR_SOURCE, name: 'TILE_RADIUS_RATIO' });
+const FAVICON_MARK_SCALE = ratioOf({
+  source: GENERATOR_SOURCE,
+  name: 'FAVICON_MARK_SCALE_EXCEPTION',
+});
 const FAVICON_TILE_RADIUS = ratioOf({
   source: GENERATOR_SOURCE,
   name: 'FAVICON_TILE_RADIUS_EXCEPTION',
@@ -545,7 +549,7 @@ describe('brand mark is centered in its tile', () => {
     const left = numberAttribute({ source: FAVICON_SOURCE, tag: 'image', attribute: 'x' });
     const top = numberAttribute({ source: FAVICON_SOURCE, tag: 'image', attribute: 'y' });
     expect(markSize).toBe(markHeight);
-    expect(markSize / canvas).toBeCloseTo(MARK_SCALE, 10);
+    expect(markSize / canvas).toBeCloseTo(FAVICON_MARK_SCALE, 10);
     expect(
       numberAttribute({ source: FAVICON_SOURCE, tag: 'rect', attribute: 'rx' }) / canvas,
     ).toBeCloseTo(FAVICON_TILE_RADIUS, 10);

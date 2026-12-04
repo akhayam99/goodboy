@@ -4,22 +4,50 @@ import type { Guide } from '../Guide';
 
 export const PARALLEL_AGENTS_GUIDE = {
   path: SITE.guides.parallel,
+  published: '2026-11-25',
+  updated: '2026-12-04',
   title: 'How to run multiple coding agents in parallel',
   navLabel: GUIDE_NAV.parallel,
   description:
-    'Run several coding agents at once without collisions: one session for each goal, one worktree for each branch, and one board that shows which cards wait on you.',
+    'Run multiple coding agents in parallel without collisions: a session for each goal, a git worktree for each branch, and one board for what waits on you.',
   summary: 'One session for each goal, a stage board for all of them and cards that wait on you.',
   definition:
-    'To run coding agents in parallel, give each goal its own session with its own branch and folder, and watch every session on one board. Goodboy starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
+    'To run multiple coding agents in parallel, give each goal its own agent, branch and folder, and watch all of them on one board. Goodboy runs the coding agents already on your computer, starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
   sections: [
     {
       id: 'three-needs',
       heading: 'What parallel agents need',
       paragraphs: [
         'Several terminals are the usual start, and they break down in three places. The agents share one checkout, you lose track of which one is stuck, and nothing tells you when one is waiting.',
-        'Parallel work needs a separate folder for each agent, one place that shows where each task stands, and a way to be called when an agent cannot go on.',
+        'Parallel coding agents need a separate folder for each agent, one place that shows where each task stands, and a way to be called when an agent cannot go on.',
       ],
       links: [{ label: 'Git worktrees for coding agents', href: SITE.guides.worktrees }],
+    },
+    {
+      id: 'how-many',
+      heading: 'How many agents can you run at once',
+      paragraphs: [
+        'There is no fixed number. The limit is your machine, how clearly each task is written and how many results you can read, and the last one is usually the tightest. Start with two or three and add one only when the review of the others keeps up.',
+        'Inside one session, a Lead can hand work to as many agents as it wants, and four of them run at once. The others wait under Queued and start by themselves when a running one ends.',
+        'Separate sessions are separate goals. Each has its own limit, so more sessions mean more places to set a cap before you start.',
+      ],
+      links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],
+    },
+    {
+      id: 'what-breaks',
+      heading: 'What breaks first when agents run in parallel',
+      paragraphs: [
+        'Shared files break first, and a worktree for each branch fixes that. Two branches that change the same lines still conflict when they merge. Merge in order stops at the first pull request it cannot merge and says why, and a conflict goes to the Lead, which resolves the rebase.',
+        'Ports come next. Two agents that start a dev server on the same port block each other. The Ports panel lists which ports are taken and by whom, and warns when a port is also open in another worktree.',
+        'A database or a service is shared too. A worktree isolates files, and Goodboy does not copy your database or your services, so point each agent at its own test data if your tasks write to it.',
+        'Review load is the next wall. Ten finished branches are ten pull requests to read. The In review lane shows them in one place, and nothing merges without your gesture.',
+        'Cost comes last and builds quietly. Every session has its own limit, and a limit that only warns caps nothing, so choose Pause when you walk away.',
+      ],
+      links: [
+        { label: 'Ports', href: `${SITE.doc('workspace')}#ports` },
+        { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
+        { label: 'Control coding agent costs', href: SITE.guides.costs },
+      ],
     },
     {
       id: 'session-per-goal',
@@ -82,19 +110,34 @@ export const PARALLEL_AGENTS_GUIDE = {
     heading: 'Common questions',
     items: [
       {
-        question: 'What happens when two sessions change the same repository?',
+        question: 'Can I run multiple Claude Code agents at the same time?',
         answer:
-          'Each works on its own branch in its own worktree, so their files never overlap while they run. Merge in order stops at the first pull request it cannot merge and says why.',
+          'Yes. Start a session for each goal and each one runs its own Claude Code agent on its own branch. You can mix in Codex, Cursor, Gemini or Copilot in the same workspace.',
+      },
+      {
+        question: 'Do parallel agents need separate git worktrees?',
+        answer:
+          'Yes, when they work in the same repository. Two agents in one checkout write to the same files. Goodboy gives each branch its own worktree, so you do not set them up.',
+      },
+      {
+        question: 'How do I keep parallel agents from overwriting each other?',
+        answer:
+          'Give each agent its own branch in its own worktree, and merge the pull requests in order. Two branches that change the same lines still conflict at merge, and Merge in order stops there and says why.',
+      },
+      {
+        question: 'How do I see which agent needs me?',
+        answer:
+          'The Needs you row on the board lists every session that waits, with the reason and the wait time. A click opens the session where the answer goes.',
+      },
+      {
+        question: 'How do I stop parallel agents from running up my bill?',
+        answer:
+          'Set a limit on each run or session and choose Pause, so the work stops at the limit. Add a monthly cap for each provider to hear about it before you reach it.',
       },
       {
         question: 'Do parallel agents share what they learn?',
         answer:
           'Agents in one session share its goal, decisions and running summary. Another session starts with its own.',
-      },
-      {
-        question: 'How do I know which agent needs me?',
-        answer:
-          'The Needs you row on the board lists every session that waits, with the reason and the wait time. A click opens the session where the answer goes.',
       },
       {
         question: 'Can I mix different coding agents?',

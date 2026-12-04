@@ -8,7 +8,11 @@ import { delegationResultOf, type DelegationResultView } from './delegationResul
 const resultWith = ({ summary }: { readonly summary: string | null }): DelegationResultView => ({
   outcomeLine: null,
   summary,
+  envelope: null,
+  outcome: null,
+  totals: null,
   changedFileCount: 0,
+  changedPaths: [],
   checks: [],
   artifacts: [],
   questions: [],

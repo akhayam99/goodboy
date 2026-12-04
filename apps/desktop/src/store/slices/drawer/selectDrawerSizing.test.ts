@@ -103,6 +103,7 @@ const EVERY_KIND: ReadonlyArray<DrawerRequest> = [
       treeId: brandId<AutoTreeId>({ value: 'tree-1' }),
     },
   },
+  { kind: 'lead-notes', sessionId: SESSION_ID, payload: null },
 ];
 
 const sizingOf = (drawer: DrawerRequest): DrawerSizing =>
@@ -170,6 +171,7 @@ const SIZING_BY_KIND: ReadonlyArray<readonly [DrawerRequest['kind'], DrawerSizin
   ['transcript', 'side'],
   ['file-diff', 'reader'],
   ['lead-details', 'side'],
+  ['lead-notes', 'side'],
 ];
 
 describe('the tier of every drawer', () => {
