@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 export const PUSH_ASK_ATTRIBUTE = 'data-push-ask';
 
@@ -30,7 +30,7 @@ const isSameAsk = ({ previous, next }: SameParams): boolean =>
 export const useOffscreenPushAsk = ({ scrollerRef }: Params): OffscreenPushAsk | null => {
   const [ask, setAsk] = useState<OffscreenPushAsk | null>(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const scroller = scrollerRef.current;
     if (scroller === null || typeof IntersectionObserver === 'undefined') {
       return;
@@ -73,6 +73,31 @@ export const useOffscreenPushAsk = ({ scrollerRef }: Params): OffscreenPushAsk |
       }
       seen.observe(target);
     };
+    let scrollFrame: number | null = null;
+    const onScroll = () => {
+      if (scrollFrame !== null || target === null) {
+        return;
+      }
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = null;
+        if (target === null) {
+          return;
+        }
+        const box = target.getBoundingClientRect();
+        const view = scroller.getBoundingClientRect();
+        if (box.bottom > view.top && box.top < view.bottom) {
+          show({ next: null });
+          return;
+        }
+        show({
+          next: {
+            isForce: target.getAttribute(PUSH_ASK_ATTRIBUTE) === 'force',
+            isAbove: box.top < view.top,
+          },
+        });
+      });
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     let frame: number | null = null;
     const scheduleSync = () => {
       if (frame !== null) {
@@ -90,6 +115,10 @@ export const useOffscreenPushAsk = ({ scrollerRef }: Params): OffscreenPushAsk |
       if (frame !== null) {
         cancelAnimationFrame(frame);
       }
+      if (scrollFrame !== null) {
+        cancelAnimationFrame(scrollFrame);
+      }
+      scroller.removeEventListener('scroll', onScroll);
       mutate.disconnect();
       seen.disconnect();
     };

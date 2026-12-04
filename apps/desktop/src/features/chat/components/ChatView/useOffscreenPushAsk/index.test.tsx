@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { useRef } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useOffscreenPushAsk } from '.';
 
 type Report = (params: { readonly isIntersecting: boolean; readonly top: number }) => void;
@@ -76,6 +76,31 @@ const Probe = ({ isForce }: ProbeProps) => {
   );
 };
 
+type ChildProps = {
+  readonly scrollerRef: RefObject<HTMLElement | null>;
+};
+
+const Child = ({ scrollerRef }: ChildProps) => {
+  const ask = useOffscreenPushAsk({ scrollerRef });
+  return <output>{ask === null ? 'none' : 'shown'}</output>;
+};
+
+const ParentSetsRef = () => {
+  const scrollerRef = useRef<HTMLElement | null>(null);
+  const elementRef = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    scrollerRef.current = elementRef.current;
+  }, []);
+  return (
+    <>
+      <div ref={elementRef} data-scroller="">
+        <div data-push-ask="force" />
+      </div>
+      <Child scrollerRef={scrollerRef} />
+    </>
+  );
+};
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -99,6 +124,34 @@ describe('useOffscreenPushAsk', () => {
 
     observer.report({ isIntersecting: false, top: 900 });
     screen.getByText('push below');
+  });
+
+  it('finds the push when the parent fills the scroller ref in its own layout effect', () => {
+    const observer = installObserver();
+    render(<ParentSetsRef />);
+
+    expect(observer.observed()).toHaveLength(1);
+    observer.report({ isIntersecting: false, top: 900 });
+    screen.getByText('shown');
+  });
+
+  it('turns the arrow when a jump moves the push from below to above without crossing the view', async () => {
+    const observer = installObserver();
+    const { container } = render(<Probe isForce />);
+    observer.report({ isIntersecting: false, top: 900 });
+    screen.getByText('force below');
+
+    const scroller = container.firstElementChild;
+    const row = container.querySelector('[data-push-ask]');
+    if (!(scroller instanceof HTMLElement) || row === null) {
+      throw new Error('the probe has no scroller');
+    }
+    scroller.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 0, y: 100, width: 10, height: 300 });
+    row.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 20, width: 10, height: 10 });
+    fireEvent.scroll(scroller);
+
+    await waitFor(() => screen.getByText('force above'));
   });
 
   it('watches only the push inside its own transcript, never one from another Lead', () => {
