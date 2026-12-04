@@ -93,7 +93,7 @@ describe('AutoDock', () => {
     expect(screen.queryByText('Plan v1 used')).toBeNull();
   });
 
-  it('says plan v1 is updating to v2 while the plan is revised, with Approve still live', () => {
+  it('says plan v1 is updating to v2 while the plan is revised, with no Approve for the old plan', () => {
     renderDock({
       view: aView({
         phase: 'waiting',
@@ -102,9 +102,7 @@ describe('AutoDock', () => {
     });
 
     screen.getByText('Updating plan v1 to v2');
-    const approve = screen.getByRole('button', { name: 'Approve and start Build' });
-    expect(approve.hasAttribute('disabled')).toBe(false);
-    expect(approve.getAttribute('title')).toBe('Approve v1 as it is and stop the update');
+    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
     screen.getByRole('button', { name: 'Open plan Retry-safe credit retries' });
   });
 

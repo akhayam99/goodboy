@@ -141,7 +141,7 @@ read it too.
 | State     | Line                                                                                                                                                              |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Waits     | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan** |
-| Updating  | "Updating plan v1 to v2" with the planner's state; **Approve** stays live and stops the update, Ask for changes is disabled                                       |
+| Updating  | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                              |
 | Failed    | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                             |
 | Approved  | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                  |
 | Used      | "Plan v1 used"                                                                                                                                                    |
@@ -153,10 +153,11 @@ read it too.
   approval**, which sends "Approved plan v1." again.
 - A discarded or superseded plan never asks; used and no approval are not asks.
 - A planner delegated after a waiting plan replaces it (`planLineOf`): Ask for
-  changes says why it is disabled (`planBlockedReasonOf`), and Approve stays
-  live. v1 reads Superseded. An open revise, even one that waits for its Next
-  step, reads Updating (`dockPlanOf`), so the owner can still approve v1. A
-  planner still at `awaiting_confirm` does not replace it.
+  changes says why it is disabled (`planBlockedReasonOf`), and the dock shows
+  no Approve: its CTA would name the plan being replaced. v1 reads Superseded.
+  An open revise, even one that waits for its Next step, reads Updating
+  (`dockPlanOf`); the owner who still wants v1 approves it from the plan view
+  (`AutoPlanToolbar`). A planner still at `awaiting_confirm` does not replace it.
 - A plan card in the chat that was delivered before a newer version says
   "Replaced by v3. Open it" and opens the latest version, whose Approve works.
   It never offers a dead Approve (`replacedBy` in `artifactLinksOf`). A plan that

@@ -139,7 +139,7 @@ describe('a message to the Lead while its plan waits for approval', () => {
     await waitFor(() => expect(store.getState().agentQueue[AUTO_ROOT_ID] ?? []).toEqual([]));
   });
 
-  it('says plan v1 is updating to v2 for an explicit change, and keeps Approve on v1 open', async () => {
+  it('says plan v1 is updating to v2 for an explicit change, with no Approve for the old plan', async () => {
     mount({ id: 'c07-auto-plan' });
     within(await dock()).getByRole('button', { name: APPROVE });
 
@@ -147,9 +147,7 @@ describe('a message to the Lead while its plan waits for approval', () => {
 
     const line = await within(await dock()).findByText('Updating plan v1 to v2');
     expect(line.getAttribute('role')).toBe('status');
-    const approve = screen.getByRole('button', { name: APPROVE });
-    expect(approve.hasAttribute('disabled')).toBe(false);
-    expect(approve.getAttribute('title')).toBe('Approve v1 as it is and stop the update');
+    expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
     expect(screen.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
       true,
     );
@@ -229,7 +227,8 @@ describe('a message to the Lead while its plan waits for approval', () => {
   it('c07-auto-plan-changes shows every window the same line from the stored explicit change', async () => {
     mount({ id: 'c07-auto-plan-changes' });
 
-    await within(await dock()).findByText('Updating plan v1 to v2', undefined, WAIT);
-    expect(screen.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
+    const shown = within(await dock());
+    await shown.findByText('Updating plan v1 to v2', undefined, WAIT);
+    expect(shown.queryByRole('button', { name: APPROVE })).toBeNull();
   });
 });

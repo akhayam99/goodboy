@@ -369,7 +369,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 
 - Approving from the dock or from the plan drawer clears that bar at once, and the Lead moves on to Build. An approve of a version that is no longer current is refused and names the current one.
 - While the plan waits, a message to the Lead is a request for changes. **Ask for changes** puts the cursor in the same field, and the Lead reads the message at once. With two plans waiting, the Lead asks which one you mean.
-- While a change is read or a Planner writes a new plan, the dock reads **Updating plan v1 to v2**, and Approve and **Ask for changes** stay disabled. Hovering says why.
+- While a change is read or a Planner writes a new plan, the dock reads **Updating plan v1 to v2** with no Approve, and **Ask for changes** stays disabled. Hovering says why. To keep v1, open it and approve it there.
 - Then the dock asks for **Plan v2**, and v1 reads **Superseded**. When you ask for a new plan, the Lead makes the next version of the same plan, so the dock reads **Plan v2 needs approval**.
 - A failed Planner reads **Plan v2 failed** with **Retry plan v2** and **Keep plan v1**.
 - The Lead can drop a plan it replaced. When you approve plans, the dock asks first, as in **The Lead wants to drop plan v1**, with **Drop plan v1** beside **Approve and start Build**. Otherwise the plan goes at once. A dropped plan no longer asks for approval, and the dock shows the newest plan that waits.
