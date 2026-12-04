@@ -15,7 +15,7 @@ export const coverReasonText = ({ reason }: Params): string | null => {
     case 'page':
       return 'Hidden while a page is open';
     case 'drag':
-      return 'Hidden while you resize';
+      return null;
     default: {
       const unreachable: never = reason;
       return unreachable;

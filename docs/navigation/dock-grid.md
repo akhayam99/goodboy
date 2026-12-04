@@ -100,7 +100,9 @@ none: its tabs are the head's.
   area moves the whole cell, tabs together. A cell the solver folded for lack of room
   (`isDerived`) drags too, but only the tab you grab: a tab segment moves that tool, and
   the empty head moves the tab shown. The tab leaves the cell as one panel, the solver
-  solves the rest again, and a `Merge` on its own cell is never drawn. The ghost and the
+  solves the rest again, and a `Merge` on its own cell is never drawn. Every segment tears
+  out, the first one too: the dock edges stay offered when the lead sits alone in the first or
+  last column (`dockTearFirstTab.test.ts`). The ghost and the
   committed move read the same layout (`dockLayoutAfterMove`), so a torn tab lands where
   its pill says (`dockFoldedTear.test.ts`).
   1. A press becomes a drag after 4px, so a click stays a click (the pointer is
@@ -117,12 +119,13 @@ none: its tabs are the head's.
      the real widths refuses (`canDrop` from `useDockGrid`, `dockMoveFits`), is not drawn. A pill
      sits at the anchor of its zone (`DockDropZone.anchor`): an above pill sits under the panel head,
      never over its title, and the side pills move to 34% of the height under 440px. A pill never
-     straddles the outline (`dockPillPlaceOf`). The pill under the pointer turns solid and the others
-     step back; a target takes 80 ms of hover before the outline moves. The outline of a `Merge` is the target panel itself, and the merge keeps the tabs the solver had folded into that panel (`keeps` on the `tab` target), so the result matches the pill's words. The fold line sits inside the outline of the hovered target, and only when something folds. The overlay redraws from a small store at most once a
+     straddles the outline (`dockPillPlaceOf`). While a target is hovered the pills fade out and the outline becomes a filled preview of
+     the landing slot with one label inside (`Place left`, `Merge as tab`, `Swap with` the panel under
+     Option); a target takes 80 ms of hover before the preview moves. The outline of a `Merge` is the target panel itself, and the merge keeps the tabs the solver had folded into that panel (`keeps` on the `tab` target), so the result matches the pill's words. The fold line sits inside the outline of the hovered target, and only when something folds. The overlay redraws from a small store at most once a
      frame (`dockDragStore`), so panels render only at drag start and end.
      The pills are `aria-hidden`: the status line (`data-dock-status`) is the one live region and
      keeps the words. Under forced colors a pill is a Canvas box with a CanvasText hairline, the
-     hovered one is Highlight, and the outline is a 2px Highlight border; under reduced transparency
+     the preview label is a Canvas box too, and the outline is a 2px Highlight border; under reduced transparency
      the surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`). The
      label holds 4.5:1 over a white and a black page in both themes (`token-contrast-floor.test.ts`).
      The scenes `dock-dropchips-merge`, `dock-dropchips-below` and `dock-dropchips-edge` run a real

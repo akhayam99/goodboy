@@ -241,9 +241,10 @@ const dockZonesOf = ({ shared, dock }: DockEdgeParams): ReadonlyArray<DockDropZo
     return [];
   }
   const movingKey = dockGroupLeadOf({ groups: shared.groups, key: shared.dragKey });
+  const isTear = shared.unit === 'panel' && movingKey !== null;
   const moving = shared.unit === 'cell' && movingKey !== null ? movingKey : shared.dragKey;
-  const first = shared.columns[0]?.find((key) => key !== moving);
-  const last = shared.columns[shared.columns.length - 1]?.find((key) => key !== moving);
+  const first = shared.columns[0]?.find((key) => isTear || key !== moving);
+  const last = shared.columns[shared.columns.length - 1]?.find((key) => isTear || key !== moving);
   const left = first === undefined ? null : { key: first, side: 'before' as const };
   const right = last === undefined ? null : { key: last, side: 'after' as const };
   return [
