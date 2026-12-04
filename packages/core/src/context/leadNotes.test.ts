@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { LEAD_NOTES_BUDGETS } from './budgets';
 import { leadNotesBlockOf } from './leadNotes';
 
-const slot = (key: string, value: string): ContextSlot => ({ key, value, enabled: true });
+type SlotParams = Readonly<{
+  key: string;
+  value: string;
+}>;
+
+const slot = ({ key, value }: SlotParams): ContextSlot => ({ key, value, enabled: true });
 
 describe('leadNotesBlockOf', () => {
   it('writes the five fixed headings in order, empty ones as a dot', () => {
@@ -23,13 +28,14 @@ describe('leadNotesBlockOf', () => {
   it('keeps the goal, the decisions and both Lead sections of the summary', () => {
     const text = leadNotesBlockOf({
       slots: [
-        slot('goal', 'Pause a subscription in payments-api.'),
-        slot('decisions', '- D2 Webhook carries paused'),
-        slot('open_questions', '- Which plan tiers?'),
-        slot(
-          'last_output_summary',
-          '#### Constraints\n- Do not touch ledger-core\n\n#### Failed\n- Retry in notify-relay: it doubled mails',
-        ),
+        slot({ key: 'goal', value: 'Pause a subscription in payments-api.' }),
+        slot({ key: 'decisions', value: '- D2 Webhook carries paused' }),
+        slot({ key: 'open_questions', value: '- Which plan tiers?' }),
+        slot({
+          key: 'last_output_summary',
+          value:
+            '#### Constraints\n- Do not touch ledger-core\n\n#### Failed\n- Retry in notify-relay: it doubled mails',
+        }),
       ],
     });
 
@@ -42,7 +48,7 @@ describe('leadNotesBlockOf', () => {
 
   it('shows an older summary apart instead of calling it a failure', () => {
     const text = leadNotesBlockOf({
-      slots: [slot('last_output_summary', '#### Learned\n- The queue is slow')],
+      slots: [slot({ key: 'last_output_summary', value: '#### Learned\n- The queue is slow' })],
     });
 
     expect(text).toContain('## Earlier summary\n#### Learned\n- The queue is slow');
@@ -54,7 +60,7 @@ describe('leadNotesBlockOf', () => {
       { length: 200 },
       (_, index) => `- D${index} a decision of some length`,
     );
-    const text = leadNotesBlockOf({ slots: [slot('decisions', lines.join('\n'))] });
+    const text = leadNotesBlockOf({ slots: [slot({ key: 'decisions', value: lines.join('\n') })] });
     const decided = text.split('## ')[2] ?? '';
 
     expect(decided.length).toBeLessThanOrEqual(LEAD_NOTES_BUDGETS.decided + 'Decided\n'.length);
