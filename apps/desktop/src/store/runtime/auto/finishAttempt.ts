@@ -4,7 +4,9 @@ import {
   parseRevisionFromTurn,
   publishOfRequest,
   remoteVerdictOf,
+  AUTO_ENVELOPE_NOTES_MAX,
   AUTO_TREE_LIMITS,
+  storedEnvelopeOf,
   type ChecksVerdict,
   type ChildClosing,
   type DelegationResultV1,
@@ -415,11 +417,18 @@ type LeadLineParams = {
   readonly line: string;
 };
 
-const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => ({
-  ...declared,
-  summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
-  summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
-});
+const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => {
+  const envelope = storedEnvelopeOf({ value: declared.envelope });
+  return {
+    ...declared,
+    summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
+    summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
+    envelope:
+      envelope === null
+        ? { verdict: 'ok', said: line, needs: '', notes: [] }
+        : { ...envelope, notes: [line, ...envelope.notes].slice(0, AUTO_ENVELOPE_NOTES_MAX) },
+  };
+};
 
 const publishedOutcomeOf = async ({
   params,

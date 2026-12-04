@@ -1,0 +1,116 @@
+import { isRecord } from '@goodboy/types/helpers';
+import type { ChildCompletion } from './closing';
+import {
+  AUTO_ENVELOPE_NEEDS_CHARS,
+  AUTO_ENVELOPE_NOTE_CHARS,
+  AUTO_ENVELOPE_NOTES_MAX,
+} from './limits';
+import { oneLine } from './oneLine';
+import { capOutcomeText } from './outcome';
+
+export type EnvelopeVerdict = 'ok' | 'not_ok' | 'blocked';
+
+export type DeclaredVerdict = Exclude<EnvelopeVerdict, 'blocked'>;
+
+export type ChildEnvelope = Readonly<{
+  verdict: EnvelopeVerdict | null;
+  said: string;
+  needs: string;
+  notes: ReadonlyArray<string>;
+}>;
+
+const BULLET_RE = /^(?:[-*]|\d{1,3}[.)])\s+/;
+const VERDICT_GAP_RE = /[\s-]+/g;
+const VERDICTS: ReadonlyArray<EnvelopeVerdict> = ['ok', 'not_ok', 'blocked'];
+
+type DeclaredVerdictParams = {
+  readonly value: string | undefined;
+};
+
+export const declaredVerdictOf = ({ value }: DeclaredVerdictParams): DeclaredVerdict | null => {
+  const key = (value ?? '').trim().toLowerCase().replace(VERDICT_GAP_RE, '_');
+  if (key === 'ok' || key === 'not_ok') {
+    return key;
+  }
+  return null;
+};
+
+type EnvelopeParams = {
+  readonly lines: ReadonlyArray<string>;
+  readonly said: string;
+  readonly needs: string | null;
+  readonly completion: ChildCompletion;
+  readonly declared: DeclaredVerdict | null;
+};
+
+const verdictOf = ({
+  completion,
+  declared,
+}: Pick<EnvelopeParams, 'completion' | 'declared'>): EnvelopeVerdict | null => {
+  if (completion === 'blocked') {
+    return 'blocked';
+  }
+  if (completion === 'done') {
+    return declared ?? 'ok';
+  }
+  return null;
+};
+
+export const childEnvelopeOf = ({
+  lines,
+  said,
+  needs,
+  completion,
+  declared,
+}: EnvelopeParams): ChildEnvelope => {
+  const needsText = oneLine({ text: needs ?? '', max: AUTO_ENVELOPE_NEEDS_CHARS });
+  const kept = lines
+    .map((line) => line.trim().replace(BULLET_RE, '').trim())
+    .filter((line) => line !== '')
+    .filter(
+      (line) =>
+        needsText === '' || oneLine({ text: line, max: AUTO_ENVELOPE_NEEDS_CHARS }) !== needsText,
+    );
+  const first = kept[0];
+  const isSaidLifted = said === '' && first !== undefined;
+  const rest = isSaidLifted ? kept.slice(1) : kept;
+  return {
+    verdict: verdictOf({ completion, declared }),
+    said: isSaidLifted ? capOutcomeText({ text: first }) : said,
+    needs: needsText,
+    notes: rest
+      .slice(0, AUTO_ENVELOPE_NOTES_MAX)
+      .map((line) => oneLine({ text: line, max: AUTO_ENVELOPE_NOTE_CHARS })),
+  };
+};
+
+type StoredParams = {
+  readonly value: unknown;
+};
+
+const verdictOfStored = ({ value }: StoredParams): EnvelopeVerdict | null =>
+  VERDICTS.find((candidate) => candidate === value) ?? null;
+
+export const storedEnvelopeOf = ({ value }: StoredParams): ChildEnvelope | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const raw = value['verdict'];
+  const verdict = verdictOfStored({ value: raw });
+  const said = value['said'];
+  const needs = value['needs'];
+  const notes = value['notes'];
+  if (
+    (raw !== null && verdict === null) ||
+    typeof said !== 'string' ||
+    typeof needs !== 'string' ||
+    !Array.isArray(notes) ||
+    !notes.every((note: unknown): note is string => typeof note === 'string')
+  ) {
+    return null;
+  }
+  if (verdict === null && said === '') {
+    return null;
+  }
+  return { verdict, said, needs, notes: notes.slice(0, AUTO_ENVELOPE_NOTES_MAX) };
+};

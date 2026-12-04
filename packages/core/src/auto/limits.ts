@@ -46,9 +46,13 @@ export const AUTO_DIGEST_SETTLED_MAX = 12;
 
 export const AUTO_DIGEST_TASK_CHARS = 160;
 
-export const AUTO_DELIVERY_REPORT_CHARS = 400;
+export const AUTO_DELIVERY_UNSIGNED_CHARS = 1_200;
 
-export const AUTO_DELIVERY_REPORT_TAIL_CHARS = 120;
+export const AUTO_ENVELOPE_NEEDS_CHARS = 200;
+
+export const AUTO_ENVELOPE_NOTES_MAX = 3;
+
+export const AUTO_ENVELOPE_NOTE_CHARS = 120;
 
 export const AUTO_LEAD_EXCHANGES = 3;
 

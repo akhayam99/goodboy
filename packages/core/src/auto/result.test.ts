@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { parseChildClosing } from './closing';
-import { AUTO_DELIVERY_REPORT_CHARS } from './limits';
+import { AUTO_DELIVERY_UNSIGNED_CHARS } from './limits';
 import {
   buildDelegationResult,
   renderDelegationResult,
   resolveDelegationOutcome,
+  storedResultOf,
   type BuildResultParams,
 } from './result';
 
@@ -50,17 +51,91 @@ describe('the summary a delegation carries', () => {
     expect(built.declared.summary.endsWith('Last line.')).toBe(true);
   });
 
-  it('reaches the Lead cut to the delivery report budget, keeping its head and its last line', () => {
-    const text = `First line.\n${'a'.repeat(3_000)}\nLast line.\n<<step-done id="${ID}">>`;
+  it('reaches the Lead as a short envelope, nothing cut, with the checks whole', () => {
+    const text = [
+      '<<outcome>>Raised MAX_RETRIES to 5 in ledger-core<</outcome>>',
+      '- risk: worst wait grows to 62 s in notify-relay',
+      '- pnpm vitest: 14 passed, 0 failed',
+      '- typecheck has 2 old errors',
+      `${'long report. '.repeat(300)}`,
+      `<<step-done id="${ID}">>`,
+    ].join('\n');
     const rendered = renderDelegationResult({
-      result: buildDelegationResult(base({ closing: closingOf(text) })),
+      result: buildDelegationResult(
+        base({
+          closing: closingOf(text),
+          checks: [{ name: 'vitest', status: 'pass', source: 'harness' }],
+        }),
+      ),
     });
-    const said = rendered.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
 
-    expect(said.length).toBeLessThanOrEqual('  it said: '.length + AUTO_DELIVERY_REPORT_CHARS + 5);
-    expect(said).toContain('First line.');
-    expect(said.endsWith('Last line.')).toBe(true);
-    expect(said).toContain(' ... ');
+    expect(rendered).toContain('  verdict ok: Raised MAX_RETRIES to 5 in ledger-core');
+    expect(rendered).toContain('  note: risk: worst wait grows to 62 s in notify-relay');
+    expect(rendered).toContain('  note: pnpm vitest: 14 passed, 0 failed');
+    expect(rendered).toContain('  check vitest: pass (harness)');
+    expect(rendered).not.toContain('long report');
+    expect(rendered.length).toBeLessThan(900);
+  });
+
+  it('reads not ok, blocked and a stopped agent', () => {
+    const notOk = closingOf(
+      `<<outcome>>Lint still red<</outcome>>\n<<step-done id="${ID}" verdict="not-ok">>`,
+    );
+    expect(
+      renderDelegationResult({ result: buildDelegationResult(base({ closing: notOk })) }),
+    ).toContain('  verdict not ok: Lint still red');
+    const blocked = closingOf(
+      `Partial.\n<<step-done id="${ID}" status="returned" needs="shell">>\n${'Run the build. '.repeat(30)}`,
+    );
+    const lines = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: blocked })),
+    });
+    expect(lines).toContain('  verdict blocked: Partial.');
+    expect(
+      lines.split('\n').find((line) => line.startsWith('  needs: '))?.length,
+    ).toBeLessThanOrEqual(212);
+    const stopped = buildDelegationResult(base({ exit: 'cancelled', closing: notOk }));
+    expect(stopped.declared.envelope).toBeUndefined();
+    expect(renderDelegationResult({ result: stopped })).not.toContain('verdict');
+  });
+
+  it('says no verdict and shows the first 1200 chars when the envelope is missing or malformed', () => {
+    const built = buildDelegationResult(base({ closing: closingOf('No closing here.') }));
+    const bad = {
+      ...built,
+      declared: { ...built.declared, envelope: { verdict: 'maybe', said: 4 } },
+    };
+    const result = storedResultOf({
+      value: { ...bad, declared: { ...bad.declared, summary: 'x'.repeat(3_000) } },
+    });
+    if (result === null) {
+      throw new Error('a stored result was expected');
+    }
+    const text = renderDelegationResult({ result });
+    expect(text).toContain('  no verdict');
+    const said = text.split('\n').find((line) => line.startsWith('  it said: ')) ?? '';
+    expect(said.length).toBeLessThanOrEqual(
+      '  it said: '.length + AUTO_DELIVERY_UNSIGNED_CHARS + 3,
+    );
+  });
+
+  it('lifts the first prose line as said when the child wrote no outcome line', () => {
+    const closing = closingOf(
+      `Added the cap in payments-api.\nSecond line.\n<<step-done id="${ID}">>`,
+    );
+    expect(closing.envelope).toEqual({
+      verdict: 'ok',
+      said: 'Added the cap in payments-api.',
+      needs: '',
+      notes: ['Second line.'],
+    });
+  });
+
+  it('keeps the outcome line in the stored summary', () => {
+    const closing = closingOf(
+      `<<outcome>>Done in Acme<</outcome>>\nBody.\n<<step-done id="${ID}">>`,
+    );
+    expect(closing.summary.startsWith('<<outcome>>Done in Acme<</outcome>>\nBody.')).toBe(true);
   });
 });
 
@@ -180,7 +255,7 @@ describe('the outcome of a delegation', () => {
     );
     expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_shell' });
     expect(renderDelegationResult({ result })).toContain('a role that can run commands');
-    expect(renderDelegationResult({ result })).toContain('it asks: Serve una shell.');
+    expect(renderDelegationResult({ result })).toContain('needs: Serve una shell.');
   });
 
   it('reads an old block with no needs as needs_user, and the shell text only without the attribute', () => {
@@ -261,7 +336,7 @@ describe('the outcome of a delegation', () => {
     );
     const rendered = renderDelegationResult({ result });
     expect(rendered).toContain('it asks for the planner role');
-    expect(rendered).toContain('it asks: Please finish the next part.');
+    expect(rendered).toContain('needs: Please finish the next part.');
   });
 
   it('reads a declared block as blocked, a cancelled process as stopped, a deadline as timed out', () => {

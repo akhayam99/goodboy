@@ -94,6 +94,7 @@ export const missedClosingOf = ({ summary }: MissedClosingParams): ChildClosing 
   returned: null,
   isLegacyBlock: false,
   summary,
+  envelope: { verdict: null, said: '', needs: '', notes: [] },
 });
 
 type AfterNudgeParams = {

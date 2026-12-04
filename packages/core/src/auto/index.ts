@@ -4,6 +4,7 @@ export {
   AUTO_CHILD_IDLE_MINUTES,
   AUTO_DELEGATION_DEADLINE_MINUTES,
   AUTO_DELIVERY_ARTIFACT_CHARS,
+  AUTO_ENVELOPE_NOTES_MAX,
   AUTO_STALE_DECIDE_MS,
   AUTO_FACTS_CHARS,
   AUTO_FACTS_CHECKS_MAX,
@@ -252,6 +253,14 @@ export {
   type KickoffHistoryEntry,
   type KickoffRevise,
 } from './kickoff';
+
+export {
+  childEnvelopeOf,
+  declaredVerdictOf,
+  storedEnvelopeOf,
+  type ChildEnvelope,
+  type EnvelopeVerdict,
+} from './envelope';
 
 export {
   parseChildClosing,

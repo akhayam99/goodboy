@@ -1,8 +1,9 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
 import { oneLine } from './oneLine';
-import { AUTO_DELIVERY_REPORT_CHARS, AUTO_DELIVERY_REPORT_TAIL_CHARS } from './limits';
 import type { ChildClosing, ChildCompletion, ChildReturn } from './closing';
+import { storedEnvelopeOf, type ChildEnvelope } from './envelope';
+import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
@@ -75,6 +76,7 @@ export type DelegationResultV1 = Readonly<{
     completion: ChildCompletion;
     summary: string;
     summarySource: 'child' | 'summarizer' | 'none';
+    envelope?: ChildEnvelope;
   }>;
   returned?: ChildReturn;
   verified: Readonly<{
@@ -206,6 +208,8 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     0,
     DELEGATION_SUMMARY_CHARS,
   );
+  const envelope =
+    resolved.outcome === 'stopped' ? null : storedEnvelopeOf({ value: params.closing?.envelope });
   return {
     schemaVersion: DELEGATION_RESULT_SCHEMA_VERSION,
     delegationId: params.delegationId,
@@ -221,6 +225,7 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       completion: params.closing?.completion ?? 'none',
       summary,
       summarySource: summary === '' ? 'none' : params.summarySource,
+      ...(envelope !== null && { envelope }),
     },
     ...(resolved.outcome === 'blocked' &&
       params.closing?.returned != null && { returned: params.closing.returned }),
@@ -373,11 +378,8 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push('  the user declined this step, so it never ran');
     return lines.join('\n');
   }
-  if (result.declared.summary !== '') {
-    lines.push(
-      `  it said: ${oneLine({ text: result.declared.summary, max: AUTO_DELIVERY_REPORT_CHARS, tail: AUTO_DELIVERY_REPORT_TAIL_CHARS })}`,
-    );
-  }
+  const envelope = storedEnvelopeOf({ value: result.declared.envelope });
+  lines.push(...reportLinesOf({ result }));
   const needs = result.returned?.needs ?? null;
   if (needs !== null && needs.kind === 'role') {
     lines.push(`  it asks for the ${needs.role} role`);
@@ -386,7 +388,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push(USER_ALLOWS_LINE);
   }
   const request = result.returned?.request ?? null;
-  if (request !== null) {
+  if (request !== null && envelope === null) {
     lines.push(`  it asks: ${oneLine({ text: request })}`);
   }
   const need = result.reason === null ? undefined : REROUTE_NEED.get(result.reason);

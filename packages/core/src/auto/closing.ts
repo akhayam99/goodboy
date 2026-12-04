@@ -1,7 +1,14 @@
 import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { extractMarkers, stripControlMarkers } from '../context/marker-parsing';
 import { excerptStepOutput } from '../summarizer/step-output';
+import {
+  childEnvelopeOf,
+  declaredVerdictOf,
+  type ChildEnvelope,
+  type DeclaredVerdict,
+} from './envelope';
 import { oneLine } from './oneLine';
+import { parseOutcomeLine, stripOutcomeLine } from './outcome';
 import { parseAutoDelegationRole, type AutoDelegationRole } from './roles';
 import { parseSubstepNeeds, type AutoSubstepRole } from './substep';
 
@@ -29,6 +36,7 @@ export type ChildClosing = Readonly<{
   returned: ChildReturn | null;
   isLegacyBlock: boolean;
   summary: string;
+  envelope: ChildEnvelope;
 }>;
 
 const CHILD_REQUEST_MAX_CHARS = 300;
@@ -223,9 +231,15 @@ type Ending = Readonly<{
   completion: ChildCompletion;
   returned: ChildReturn | null;
   isLegacyBlock: boolean;
+  declared: DeclaredVerdict | null;
 }>;
 
-const NO_ENDING: Ending = { completion: 'none', returned: null, isLegacyBlock: false };
+const NO_ENDING: Ending = {
+  completion: 'none',
+  returned: null,
+  isLegacyBlock: false,
+  declared: null,
+};
 
 type FoundClosing = Readonly<{
   attrs: Readonly<Record<string, string>>;
@@ -254,10 +268,16 @@ const endingOf = ({ text: rawText, childAgentId }: CompletionParams): Ending => 
   }
   const status = (first.attrs['status'] ?? '').trim();
   if (!RETURN_STATUSES.has(status)) {
-    return { completion: 'done', returned: null, isLegacyBlock: false };
+    return {
+      completion: 'done',
+      returned: null,
+      isLegacyBlock: false,
+      declared: declaredVerdictOf({ value: first.attrs['verdict'] }),
+    };
   }
   return {
     completion: 'blocked',
+    declared: null,
     isLegacyBlock: status === LEGACY_BLOCK_STATUS,
     returned: {
       needs: needsOf({ value: first.attrs['needs'] }),
@@ -270,7 +290,21 @@ const endingOf = ({ text: rawText, childAgentId }: CompletionParams): Ending => 
   };
 };
 
+type SummaryParams = {
+  readonly text: string;
+  readonly said: string;
+};
+
+const summaryOf = ({ text, said }: SummaryParams): string => {
+  if (said === '') {
+    return excerptStepOutput({ output: stripControlMarkers(text) });
+  }
+  const head = `<<outcome>>${said}<</outcome>>\n`;
+  return `${head}${excerptStepOutput({ output: stripControlMarkers(text), reserve: head.length })}`;
+};
+
 export const parseChildClosing = ({ text, childAgentId }: CompletionParams): ChildClosing => {
+  const said = parseOutcomeLine({ text }) ?? '';
   const ending = endingOf({ text, childAgentId });
   const blocking =
     ending.returned === null
@@ -290,6 +324,13 @@ export const parseChildClosing = ({ text, childAgentId }: CompletionParams): Chi
           },
     returned: ending.returned,
     isLegacyBlock: ending.isLegacyBlock,
-    summary: excerptStepOutput({ output: stripControlMarkers(text) }),
+    summary: summaryOf({ text, said }),
+    envelope: childEnvelopeOf({
+      lines: proseLinesOf({ text: stripOutcomeLine({ text }) }),
+      said,
+      needs: ending.returned?.request ?? blocking?.text ?? null,
+      completion: ending.completion,
+      declared: ending.declared,
+    }),
   };
 };
