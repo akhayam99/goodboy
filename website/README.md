@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                           | Look in                                                                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section            | `src/pages/home/sections/` (`Hero.tsx`, `Tour.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
-| a product mock shown on the page           | `src/mocks/` (`kit/` is the shared app look)                                                                     |
-| the features page or its copy              | `src/pages/features/`, copy in `features.data.json`                                                              |
-| the ADE guide page and its copy            | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
-| one of the eight topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
-| docs, changelog, release or 404 pages      | `src/pages/content/`                                                                                             |
-| titles, JSON-LD, sitemap, feed, markdown   | `src/prerender/`                                                                                                 |
-| a release snapshot                         | `src/data/releases/` (written by the release flow)                                                               |
-| colours, type, layout tokens               | `src/styles/base.css`                                                                                            |
-| shared button, chapter or logo pieces      | `src/components/`                                                                                                |
-| shared helpers, theme, links and URLs      | `src/lib/` (`site.ts` holds every link)                                                                          |
-| a hook                                     | `src/hooks/useFoo/index.ts`                                                                                      |
-| fonts, hero images, favicon, brand assets  | `public/`                                                                                                        |
+| I want to change                            | Look in                                                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the hero or any landing section             | `src/pages/home/sections/` (`Hero.tsx`, `Tour.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
+| a product mock shown on the page            | `src/mocks/` (`kit/` is the shared app look)                                                                     |
+| the features page or its copy               | `src/pages/features/`, copy in `features.data.json`                                                              |
+| the ADE guide page and its copy             | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
+| one of the eleven topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
+| docs, changelog, release or 404 pages       | `src/pages/content/`                                                                                             |
+| titles, JSON-LD, sitemap, feed, markdown    | `src/prerender/`                                                                                                 |
+| a release snapshot                          | `src/data/releases/` (written by the release flow)                                                               |
+| colours, type, layout tokens                | `src/styles/base.css`                                                                                            |
+| shared button, chapter or logo pieces       | `src/components/`                                                                                                |
+| shared helpers, theme, links and URLs       | `src/lib/` (`site.ts` holds every link)                                                                          |
+| a hook                                      | `src/hooks/useFoo/index.ts`                                                                                      |
+| fonts, hero images, favicon, brand assets   | `public/`                                                                                                        |
 
 Where code runs:
 
@@ -184,13 +184,13 @@ is too long.
   `/#install`, because a prerendered content page cannot pick a platform build.
   The footer line under the logo links to it on every page, and sits in place of a
   sixth Product link, which would push the home page past its height budget.
-  The ADE page ends with a Guides section that links the eight topic guides below.
-- The eight topic guides, one URL each, each answering one search:
+  The ADE page ends with a Guides section that links the eleven topic guides below.
+- The eleven topic guides, one URL each, each answering one search:
   `/git-worktrees-for-ai-coding-agents`, `/run-multiple-coding-agents-in-parallel`,
   `/fix-pr-review-comments-with-ai`, `/context-handoff-between-coding-agents`,
   `/control-coding-agent-costs`,
   `/use-claude-code-codex-cursor-gemini-copilot-together`,
-  `/multi-repo-changes-with-coding-agents` and `/agentic-coding-glossary`. Each is typed
+  `/multi-repo-changes-with-coding-agents`, `/agents-md-vs-claude-md`, `/why-ai-coding-agents-forget`, `/multi-agent-coding-workflow` and `/agentic-coding-glossary`. Each is typed
   data of the `Guide` shape in `website/src/pages/content/guides/`, with its paths in
   `SITE.guides`, listed in `GUIDES.ts` and rendered by `GuidePage.tsx` (sections with
   paragraphs, numbered steps with a command, titled items and links, then an optional FAQ,
@@ -200,7 +200,7 @@ is too long.
   links to the `/docs/<area>` heading that holds it, and each guide links to the ADE
   guide and to at least two sibling guides. The footer has a Guides column of five of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
-  its height budget; the ADE page lists all eight.
+  its height budget; the ADE page lists all eleven.
 - `/changelog`, every release newest first, and `/changelog/<version>`, one
   page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the

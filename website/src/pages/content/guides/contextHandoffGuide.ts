@@ -22,7 +22,11 @@ export const CONTEXT_HANDOFF_GUIDE = {
         'The brief has three parts. The goal says what the session is for. The decisions say what is settled. The running summary says where the work stands and what comes next.',
         'Each workflow step in Goodboy starts from a short brief and not from the whole previous chat.',
       ],
-      links: [{ label: 'Shared context', href: SITE.doc('context') }],
+      links: [
+        { label: 'Shared context', href: SITE.doc('context') },
+        { label: 'Why coding agents forget', href: SITE.guides.forget },
+        { label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd },
+      ],
     },
     {
       id: 'decisions',

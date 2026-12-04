@@ -1,0 +1,142 @@
+import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
+import { SITE } from '../../../lib/site';
+import type { Guide } from '../Guide';
+
+export const FORGET_GUIDE = {
+  path: SITE.guides.forget,
+  published: '2026-12-04',
+  updated: '2026-12-04',
+  title: 'Why AI coding agents forget context (and how to fix it)',
+  navLabel: GUIDE_NAV.forget,
+  description:
+    'A coding agent forgets because every session starts blank and a long one fills its window. What to write down, when to start fresh, and what Goodboy keeps.',
+  summary: 'Why a session starts blank, what compaction loses and what to write down.',
+  definition:
+    'A coding agent forgets because it keeps no memory between sessions. Everything it knows sits in its context window, and a new session starts with an empty one. The fix is to write down the goal, the decisions and where the work stands, outside the chat.',
+  sections: [
+    {
+      id: 'why-it-forgets',
+      heading: 'Why an agent forgets',
+      paragraphs: [
+        'The context window holds the conversation, the files the agent read, the output of its commands and the instructions it loaded. It is all the agent sees. Close the session and the window is gone.',
+        'In Claude Code, each new session starts with a fresh context window, without the history of earlier sessions. The brief file you keep in the repository and the notes the tool saves are what carry over.',
+        "The same happens when you switch agents. A second agent cannot read the first one's chat unless you give it something to read.",
+      ],
+    },
+    {
+      id: 'long-sessions',
+      heading: 'What happens in a long session',
+      paragraphs: [
+        'A session also forgets while it runs. The window fills with file contents and command output, and the tool compacts the conversation into a summary before it runs out. Claude Code documents that the summary keeps your requests and key code snippets, and that detailed instructions from early in the conversation may be lost.',
+        'Developers call the slow loss of quality in a long session context rot. The Claude Code documentation gives no number for it, so treat any threshold you read as a rule of thumb. The signs are familiar: the agent repeats a mistake you corrected, drops a rule you stated at the start, or reopens a choice you settled.',
+        'Long sessions also cost more, because every request sends the whole conversation again.',
+      ],
+      links: [{ label: 'Control coding agent costs', href: SITE.guides.costs }],
+    },
+    {
+      id: 'when-to-start-fresh',
+      heading: 'When to start a fresh session',
+      paragraphs: [
+        'Start a new session when the task changes. Claude Code recommends clearing the session between unrelated tasks, so the next task does not carry the history of the last one.',
+        'Start fresh when you have corrected the same mistake twice. A third correction adds to a conversation that already holds two failed attempts. The Claude Code documentation says to clear the session and write one better prompt that folds in what you learned.',
+        'Start fresh for a different job. A review gets better when the reviewer has not watched the code being written. Write down what the next session needs first.',
+      ],
+    },
+    {
+      id: 'what-to-write-down',
+      heading: 'What to write down',
+      paragraphs: [
+        'A good note is short and written for a reader who was not there. It has four parts.',
+      ],
+      items: [
+        {
+          id: 'goal',
+          title: 'The goal',
+          paragraphs: ['One or two sentences on what the work is for, and what done looks like.'],
+          links: [],
+        },
+        {
+          id: 'decisions',
+          title: 'The decisions',
+          paragraphs: [
+            'What is settled, with the reason. "Retries run on the ledger-core queue, because payments-api must not hold the lock." A decision without a reason gets reopened.',
+          ],
+          links: [],
+        },
+        {
+          id: 'state',
+          title: 'Where the work stands',
+          paragraphs: [
+            'What is done, what is half done and what is next. Name the failing check and the file.',
+          ],
+          links: [],
+        },
+        {
+          id: 'learned',
+          title: 'What the work found out',
+          paragraphs: [
+            'Facts the next agent would otherwise rediscover: the test that needs a seed, the endpoint that rate limits.',
+          ],
+          links: [],
+        },
+      ],
+    },
+    {
+      id: 'where-to-keep-it',
+      heading: 'Where to keep it',
+      paragraphs: [
+        'Rules that hold for every task belong in the brief file of the repository. A file read at the start of every session is the right place for build commands and conventions. The task is different: its goal and decisions change daily, so they do not belong in a file you commit once.',
+        'Claude Code also lets you add a Compact Instructions section to CLAUDE.md, or run a compact with a focus, to control what the summary keeps.',
+      ],
+      links: [{ label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd }],
+    },
+    {
+      id: 'doing-it-automatically',
+      heading: 'How Goodboy keeps it for you',
+      paragraphs: [
+        'Goodboy keeps the goal, the decisions and a running summary with the session, so a new agent starts informed instead of from a blank chat. A decision is recorded once with its reason. The summary lists what comes next and what the work learned.',
+        'A step on a model that does not keep the conversation, such as Cursor, Codex or Gemini, starts from a short brief of at most 8,000 estimated tokens, and the original request is always included. The Context tab shows how full the context of each running agent is, and Copy context takes the three parts with you.',
+      ],
+      links: [
+        { label: 'Shared context', href: SITE.doc('context') },
+        { label: 'Step handoff summary', href: `${SITE.doc('workflows')}#step-handoff-summary` },
+        { label: 'Context handoff between coding agents', href: SITE.guides.handoff },
+      ],
+    },
+  ],
+  faq: {
+    heading: 'Common questions',
+    items: [
+      {
+        question: 'Why does Claude Code forget what we did yesterday?',
+        answer:
+          'Each session starts with a fresh context window and no history of earlier sessions. What carries over is CLAUDE.md and the notes the tool saves, so write the goal and decisions down.',
+      },
+      {
+        question: 'What is context rot?',
+        answer:
+          'The loss of quality in a long session: repeated mistakes, forgotten rules, reopened decisions. The Claude Code documentation gives no fixed threshold, so judge by those signs.',
+      },
+      {
+        question: 'When should I start a new session?',
+        answer:
+          'When the task changes, when you have corrected the same mistake twice, or when a different agent should look at the work. Write the handoff note first.',
+      },
+      {
+        question: 'Is compaction safe?',
+        answer:
+          'It keeps your requests and key code, and detailed instructions from early in the conversation can be lost. Put lasting rules in the brief file, not in the chat.',
+      },
+      {
+        question: 'Do I need a memory tool, or is a file enough?',
+        answer:
+          'A file covers rules that hold for every task. The goal and decisions of one task change too fast for it, so keep them with the session. Goodboy does that for you.',
+      },
+    ],
+  },
+  cta: {
+    heading: 'Stop starting every session from zero',
+    lead: 'Install Goodboy and start a session. The goal, the decisions and the summary travel to the next agent.',
+  },
+  related: [SITE.guides.handoff, SITE.guides.agentsMd, SITE.guides.glossary],
+} as const satisfies Guide;
