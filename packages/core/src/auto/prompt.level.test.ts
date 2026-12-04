@@ -18,19 +18,19 @@ describe('Auto prompt levels', () => {
 
     expect(prompt).toContain('Asks you: After the plan');
     expect(prompt).toContain('Scouts, planners, investigators and reviewers start without asking');
-    expect(prompt).toContain('Once the user approves the plan, writers start without asking');
+    expect(prompt).toContain('Once the user approves a plan, writers start without asking');
     expect(prompt).toContain('Propose only when you are stuck');
     expect(prompt).not.toContain('Asks you: Every step');
     expect(prompt).not.toContain('Asks you: Never');
   });
 
   for (const level of ['step', 'plan'] as const) {
-    it(`requires a real planner artifact before a change at ${level}`, () => {
+    it(`forces no planner for a change in one area at ${level}`, () => {
       const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
 
-      expect(prompt).toContain('For a change that is not small, delegate to a planner first');
+      expect(prompt).not.toContain('delegate to a planner first');
+      expect(prompt).toContain('One area needs no plan');
       expect(prompt).toContain('wait for its plan artifact');
-      expect(prompt).toContain('never write the plan as chat prose');
       expect(prompt).toContain('The level rules win over these and over the table');
     });
   }

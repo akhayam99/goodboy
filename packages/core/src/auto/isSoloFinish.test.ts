@@ -5,12 +5,12 @@ const delegation = (over: Partial<SoloDelegation> = {}): SoloDelegation => ({
   generation: 1,
   role: 'implementer',
   outcome: 'completed',
-  request: { solo: true },
+  request: { difficulty: 'light' },
   ...over,
 });
 
 describe('a solo finish', () => {
-  it('holds for the one implementer of the generation that completed with the solo flag', () => {
+  it('holds for the one light writer of the generation that completed', () => {
     expect(isSoloFinish({ delegations: [delegation()], generation: 1 })).toBe(true);
   });
 
@@ -27,9 +27,24 @@ describe('a solo finish', () => {
     }
   });
 
-  it('never holds without the flag or for another role than the implementer', () => {
+  it('never holds without a light difficulty, with a publish, or for a reading role', () => {
     expect(isSoloFinish({ delegations: [delegation({ request: {} })], generation: 1 })).toBe(false);
-    for (const role of ['scout', 'planner', 'reviewer', 'tester', 'docs']) {
+    expect(
+      isSoloFinish({
+        delegations: [delegation({ request: { difficulty: 'standard' } })],
+        generation: 1,
+      }),
+    ).toBe(false);
+    expect(
+      isSoloFinish({
+        delegations: [delegation({ request: { difficulty: 'light', publish: { mode: 'push' } } })],
+        generation: 1,
+      }),
+    ).toBe(false);
+    for (const role of ['docs', 'tester', 'ci-fixer']) {
+      expect(isSoloFinish({ delegations: [delegation({ role })], generation: 1 })).toBe(true);
+    }
+    for (const role of ['scout', 'planner', 'reviewer', 'investigator', 'scribe']) {
       expect(isSoloFinish({ delegations: [delegation({ role })], generation: 1 })).toBe(false);
     }
   });

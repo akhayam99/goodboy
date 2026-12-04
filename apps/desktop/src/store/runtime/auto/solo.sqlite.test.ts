@@ -16,7 +16,7 @@ const SMALL_FIX = {
       task: 'rename the retry limit constant in ledger-core',
       reason: 'a change of one file',
       mount: 'mount-ledger-core',
-      solo: true,
+      difficulty: 'light',
     },
   ],
 };
@@ -101,7 +101,7 @@ describe('a small change handed to one solo implementer', () => {
     expect(world.state.ports.autoTurns[1]?.text).toContain(': failed, no_closing_envelope');
   });
 
-  it('delivers the result as usual when the solo flag sits on a role that is not an implementer', async () => {
+  it('delivers the result as usual when the light flag sits on a role that is not a writer', async () => {
     const world = await startedSolo({
       spec: {
         children: [
@@ -110,7 +110,7 @@ describe('a small change handed to one solo implementer', () => {
             task: 'find the retry limit in ledger-core',
             reason: 'reading code',
             mount: 'mount-ledger-core',
-            solo: true,
+            difficulty: 'light',
           },
         ],
       },
@@ -126,9 +126,9 @@ describe('a small change handed to one solo implementer', () => {
     expect(world.state.ports.autoTurns[1]?.text).toContain('Found it.');
   });
 
-  it('delivers the result as usual when the implementer has no solo flag', async () => {
+  it('delivers the result as usual when the implementer is not light', async () => {
     const world = await startedSolo({
-      spec: { children: [{ ...SMALL_FIX.children[0], solo: undefined }] },
+      spec: { children: [{ ...SMALL_FIX.children[0], difficulty: undefined }] },
     });
     const turn = world.state.ports.childTurns[0];
     if (turn === undefined) {
@@ -139,5 +139,25 @@ describe('a small change handed to one solo implementer', () => {
 
     expect(world.state.ports.autoTurns).toHaveLength(2);
     expect(await phaseOf(world)).toBe('deciding');
+  });
+
+  it('refuses a planner beside a light writer and starts nothing', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'rename the retry limit' });
+
+    const outcome = await autoDelegates({
+      world,
+      spec: {
+        children: [
+          SMALL_FIX.children[0],
+          { role: 'planner', task: 'plan the rename in ledger-core', reason: 'a plan first' },
+        ],
+      },
+    });
+
+    expect(outcome).toMatchObject({ isOk: false, code: 'crew_too_big' });
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toHaveLength(0);
   });
 });

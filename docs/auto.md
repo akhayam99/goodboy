@@ -180,13 +180,20 @@ to agents. Long work (many files, or more than about 10 minutes), parallel work
 or worktree, a history rewrite, a push, a pull request) and work that needs
 another model (a heavy plan, a review of a large diff) is handed over. A small
 change is at most 2 known files, about 30 changed lines, no new file, no
-dependency and no protected file. The Lead hands it to one Implementer with
-`"solo":true` on the child, at every level: no Planner, no Reviewer and no
-Lead turn after it. The flag counts only on the first and only agent of a
-generation, and only on an Implementer. When that agent completes,
+dependency and no protected file. The Lead hands it to one agent (Implementer,
+Docs, Tester or CI fixer) with `"difficulty":"light"`, at every level: no
+Planner, no Reviewer and no Lead turn after it. The app decides solo from the
+facts (`runMoveOf`): the agent is the first and only one of the generation, it
+is a light writer and it has no `publish`. A Lead that writes `solo` changes
+nothing. A block that puts a Planner or a Reviewer beside a light writer, or a
+second Planner beside the first, is refused `crew_too_big` (`floorRefusalsOf`).
+No level forces a Planner: a plan is for work with ordered parts, two repos or
+two writers, or when the user asks. When that agent completes,
 `joinReady` settles it without a results row and `advancePhase` moves the tree
 to `done`, or to `finished` when the Lead closes the work
 (`isSoloFinish`). A failed, blocked or stopped solo agent wakes the Lead as
-usual, and a message from the user after it wakes the Lead too. The plan gate
+usual: the Lead continues the same agent once with the reason, and a second not
+ok is refused `second_not_ok` so the Lead asks you (`isSecondNotOk`). A message
+from the user after it wakes the Lead too. The plan gate
 for a writer only applies to a writer that reads a plan artifact, so a solo
 Implementer never waits for a plan.

@@ -177,6 +177,23 @@ export { isAutoBudgetBlock } from './isAutoBudgetBlock';
 
 export { isSoloFinish, type SoloDelegation } from './isSoloFinish';
 
+export {
+  AUTO_LIGHT_DIFFICULTY,
+  AUTO_LIGHT_NOT_OK_LIMIT,
+  floorRefusalsOf,
+  isLightWriter,
+  isSecondNotOk,
+  runMoveOf,
+  type FloorRefusal,
+  type FloorRefusalsParams,
+  type MoveChild,
+  type MoveDelegation,
+  type NotOkRow,
+  type RunMove,
+  type RunMoveParams,
+  type SecondNotOkParams,
+} from './runMoveOf';
+
 export { autoBlockShownText } from './autoBlockShownText';
 
 export { LEGACY_GATE_TEXTS } from './legacyGateTexts';

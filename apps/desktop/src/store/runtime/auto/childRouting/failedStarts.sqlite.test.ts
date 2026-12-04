@@ -19,7 +19,11 @@ const PLANNER = {
   reason: 'A plan comes before the change.',
 };
 
-const SECOND_PLANNER = { ...PLANNER, task: 'Plan the notify-relay side of the export.' };
+const SECOND_PLANNER = {
+  ...PLANNER,
+  role: 'investigator',
+  task: 'Find why the notify-relay side of the export stalls.',
+};
 
 const CURSOR_PICK: RoutingOutcome = {
   kind: 'ready',
@@ -184,7 +188,7 @@ describe('a helper that did not start', () => {
     await autoDelegates({
       world,
       requestId: 'request-second',
-      spec: { children: [SECOND_PLANNER] },
+      spec: { children: [{ ...PLANNER, task: SECOND_PLANNER.task }] },
     });
     await autoTurnEnds({ world });
     world.state.ports.setChildOutcome(null);
