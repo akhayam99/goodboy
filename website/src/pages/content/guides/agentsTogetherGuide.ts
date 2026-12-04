@@ -6,7 +6,7 @@ export const AGENTS_TOGETHER_GUIDE = {
   path: SITE.guides.together,
   published: '2026-11-25',
   updated: '2026-12-04',
-  title: 'Use Claude Code, Codex, Cursor, Gemini and Copilot together',
+  title: 'Use Claude Code, Codex and other agents together',
   navLabel: GUIDE_NAV.together,
   description:
     'Use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace: sign in from the app, keep your plans, and pick the agent and model for each step.',
