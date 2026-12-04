@@ -13,7 +13,7 @@ const unquoted = ({ rest }: RestParams): string => {
   return rest.slice(1, -1).split('\\"').join('"').split('\\\\').join('\\');
 };
 
-const newPathOf = ({ rest }: RestParams): string | null => {
+export const newPathOf = ({ rest }: RestParams): string | null => {
   const half = (rest.length - 1) / 2;
   if (Number.isInteger(half) && half > 0) {
     const left = rest.slice(0, half);

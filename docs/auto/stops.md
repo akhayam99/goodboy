@@ -124,7 +124,7 @@ A returned child (outcome `blocked`; reasons `needs_shell`, `needs_writer`,
   started later on its branch.
 
 `autoSettledStateOf` turns the stored outcome into the word, and
-`autoChildWordOf` is the one function the tail, the Agents column, the
+`autoChildWordOf` is the one function the tail, the
 delegation card and the Overview read. **Failed** is only a real error (a
 process error, a lost report, no closing), with a sentence from
 `delegationSentenceOf`. **Needs you** is Auto's alone. The dock draws no red

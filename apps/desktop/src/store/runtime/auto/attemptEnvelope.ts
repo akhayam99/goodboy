@@ -23,6 +23,7 @@ export type AttemptEnvelopeParams = Readonly<{
   isTimedOut?: boolean;
   closing: ChildClosing | null;
   changedFiles?: ReadonlyArray<ResultChangedFile>;
+  changedLines?: number | null;
   remote?: ResultRemote | null;
   verification?: ChecksVerdict | null;
   publish?: ResultPublish | null;
@@ -63,6 +64,7 @@ export const attemptEnvelope = ({
   isTimedOut = false,
   closing,
   changedFiles = [],
+  changedLines = null,
   remote = null,
   verification = null,
   publish = null,
@@ -97,6 +99,7 @@ export const attemptEnvelope = ({
     summary,
     summarySource: summary === null ? 'child' : 'summarizer',
     changedFiles,
+    changedLines,
     checks: verification?.checks ?? [],
     checksRun: verification?.run ?? null,
     publish,

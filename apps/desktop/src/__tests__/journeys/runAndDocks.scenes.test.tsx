@@ -34,40 +34,14 @@ const pressTool = async ({ name }: { readonly name: 'Terminal' | 'Browser' }): P
   });
 };
 
-describe('journey: the run page, its Agents rail and an agent in the centre', () => {
-  it('keeps the Agents rail on the left while an agent opens in the centre and the run comes back', async () => {
+describe('journey: the Lead page is the chat', () => {
+  it('draws no Agents rail and keeps the crumbs from Overview', async () => {
     await journey.mount({ name: 'run-page-many' });
-    const lead = journey.partOf({ selector: '[data-session-lead]' });
-    const rail = within(lead).getByRole('complementary', { name: 'Agents' });
-    const rows = within(rail).getAllByRole('treeitem');
-    const root = journey.view().agentId;
-    expect(rows[0]?.getAttribute('aria-selected')).toBe('true');
-    const crumbs = journey.crumbsOf();
-    expect(crumbs.slice(0, 2)).toEqual(['Overview', 'Runs']);
+
+    expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
+    expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
+    expect(journey.crumbsOf().slice(0, 2)).toEqual(['Overview', 'Runs']);
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
-
-    await act(async () => {
-      rows[1]?.click();
-      await vi.advanceTimersByTimeAsync(400);
-    });
-
-    expect(journey.view().agentId).not.toBe(root);
-    const railAfter = within(journey.partOf({ selector: '[data-session-lead]' })).getByRole(
-      'complementary',
-      { name: 'Agents' },
-    );
-    expect(within(railAfter).getAllByRole('treeitem')[1]?.getAttribute('aria-selected')).toBe(
-      'true',
-    );
-    expect(journey.crumbsOf()).not.toEqual(crumbs);
-
-    await act(async () => {
-      within(railAfter).getAllByRole('treeitem')[0]?.click();
-      await vi.advanceTimersByTimeAsync(400);
-    });
-
-    expect(journey.view().agentId).toBe(root);
-    expect(journey.crumbsOf()).toEqual(crumbs);
   });
 
   it('opens the Lead page under Overview, Runs, the run, the agent and the lead, with its chat', async () => {

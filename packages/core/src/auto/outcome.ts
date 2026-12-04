@@ -131,6 +131,16 @@ export const parseOutcomeLine = ({ text }: TextParams): string | null => {
   return found;
 };
 
+export const textAfterOutcomeLine = ({ text }: TextParams): string | null => {
+  let end: number | null = null;
+  for (const block of scanOutcome({ text }).blocks) {
+    if (capOutcomeText({ text: block.body }) !== '') {
+      end = block.end;
+    }
+  }
+  return end === null ? null : text.slice(end);
+};
+
 export const stripOutcomeLine = ({ text }: TextParams): string => {
   const { blocks, strays, openTailAt } = scanOutcome({ text });
   const cuts = [...blocks, ...strays].sort((a, b) => a.start - b.start);
