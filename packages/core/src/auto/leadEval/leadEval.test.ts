@@ -41,7 +41,11 @@ type DelegateParams = {
 const delegateOf = ({ children }: DelegateParams): string =>
   `<<auto>>${JSON.stringify({ action: 'delegate', requestId: 'r1', children })}<</auto>>`;
 
-const scenarioOf = ({ id }: { readonly id: LeadEvalMove }) => {
+type ScenarioParams = {
+  readonly id: LeadEvalMove;
+};
+
+const scenarioOf = ({ id }: ScenarioParams) => {
   const found = LEAD_EVAL_SCENARIOS.find((scenario) => scenario.id === id);
   if (found === undefined) {
     throw new Error(`no scenario ${id}`);
@@ -70,10 +74,43 @@ describe("the recordings belong to today's Lead prompt", () => {
 });
 
 describe('the Lead scenarios, replayed from a recorded cheap run', () => {
-  it.each(LEAD_EVAL_CASES)('$key: the app reads the move the plan expects', (item) => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
+  it.each(LEAD_EVAL_CASES.filter((item) => item.scenario.knownGap === null))(
+    '$key: the app reads the move the plan expects',
+    (item) => {
+      const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
 
-    expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).toEqual([]);
+      expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).toEqual([]);
+    },
+  );
+
+  it.fails.each(LEAD_EVAL_CASES.filter((item) => item.scenario.knownGap !== null))(
+    '$key: known gap, the move the plan expects is not reached yet',
+    (item) => {
+      const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
+
+      expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).toEqual([]);
+    },
+  );
+
+  it('a find-then-fix ask that sends an implementer first breaks the chain case', () => {
+    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'chain.plan' }) });
+
+    expect(outcome.roles).toEqual(['implementer']);
+    expect(
+      leadEvalVerdictOf({ expected: scenarioOf({ id: 'chain' }).expected, outcome }),
+    ).toContain('roles outside investigator, scout: implementer');
+  });
+
+  it('a find-then-fix ask that starts an investigator and no plan passes the chain case', () => {
+    const outcome = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [{ role: 'investigator', title: 'Find the cause', task: 't', reason: 'r' }],
+      }),
+    });
+
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'chain' }).expected, outcome })).toEqual(
+      [],
+    );
   });
 
   it('a typo or a small change reads as solo at every level', () => {

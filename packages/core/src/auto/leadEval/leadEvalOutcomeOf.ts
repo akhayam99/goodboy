@@ -64,7 +64,7 @@ export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOut
       role: child.role,
       difficulty: child.difficulty,
       isPublishing: child.publish !== null,
-      isRetry: child.retryOf !== null,
+      isRetry: child.retryOf !== null || child.revises !== null,
     })),
   });
   return {
