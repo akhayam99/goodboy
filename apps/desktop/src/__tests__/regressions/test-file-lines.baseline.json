@@ -17,7 +17,7 @@
   "apps/desktop/src/store/slices/workflows/clusterImplementation.test.ts": 1758,
   "apps/desktop/src/store/slices/workflows/orchestrateNextStep.test.ts": 2207,
   "apps/desktop/src/store/store.sendturn-agent-routing.test.ts": 2789,
-  "apps/desktop/src/store/store.summarizer-queue.test.ts": 1198,
+  "apps/desktop/src/store/store.summarizer-queue.test.ts": 1150,
   "packages/core/src/context/extractors.test.ts": 1400,
   "packages/db/src/queries/session-workflow.test.ts": 1153
 }

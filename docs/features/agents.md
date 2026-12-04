@@ -133,6 +133,8 @@ Each turn ends with a quiet footer with its time. It shows the provider mark and
 
 The agent's name is the last crumb of the session head. Its state, spend and settings sit on the line under it, with the one action and the menu at its end.
 
+A Lead reads its conversation as notes: goal, what was decided, what you said binds the work, open questions and what failed and why. They update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where each heading and the open questions can be edited; an edit is never overwritten, and editing one heading leaves the others to update. When your message starts a new goal, a card offers **Start a new Lead**, which opens a new task with the notes carried over, your limit and your guidance, or **Keep it here**, which moves the goal here and asks no more for it.
+
 A Lead has no side column: its page is the chat. Each agent the Lead starts is a line in the chat, with its role glyph tinted by its state and its task as the title.
 
 <picture>

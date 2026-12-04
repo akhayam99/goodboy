@@ -11,7 +11,7 @@
     "apps/desktop/src/features/scripts/components/ScriptsPanel/ScriptsFilterInput.tsx": 1,
     "apps/desktop/src/features/search/components/SearchMode/index.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/AddDecisionRow.tsx": 1,
-    "apps/desktop/src/features/session/components/ContextDrawer/BlockEditor.tsx": 1,
+    "apps/desktop/src/shared/components/BlockEditor.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/DecisionRowItem.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/GoalTab.tsx": 1,
     "apps/desktop/src/features/session/components/SessionOverviewPane/LinkWorkPicker.tsx": 1,

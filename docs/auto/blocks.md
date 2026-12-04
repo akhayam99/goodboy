@@ -347,7 +347,9 @@ roles as the ones with a shell
 ## The delivery text
 
 A full delivery starts with a digest of the tree: open agents with role, state
-and age, questions waiting, the budget
+and age, the last `AUTO_DIGEST_SETTLED_MAX` (8) settled agents whole and every
+older one grouped by role and outcome ("9 Scouts, 9 ok"), questions waiting,
+the budget
 ([limits.md](limits.md#one-formula-for-money)) and a `MOUNTS:` line of usable
 mounts as `id (project, branch)` (`buildMountsLine`). With no mount it says none
 is attached yet and that a writer is still delegated.
@@ -357,7 +359,8 @@ is attached yet and that a writer is still delegated.
 The Lead keeps no chat memory. No Lead turn resumes a provider session
 (`buildTurnSpawn` leaves the resume id out for the Lead), so each turn is a new
 session and carries everything it needs: the system prompt, the digest, the
-ledger, the budget, the mounts, the last
+ledger, the budget, the mounts, the notes of the conversation
+([context-updates.md](../turns/context-updates.md#lead-notes)), the last
 `AUTO_LEAD_EXCHANGES` (3) exchanges and the delivery. `buildDeliveryParts` cuts
 the delivery into named parts and `joinDeliveryParts` joins them.
 
