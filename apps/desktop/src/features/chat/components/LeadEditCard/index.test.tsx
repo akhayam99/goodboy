@@ -10,14 +10,14 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   stubStoryInvoke,
   type StoryStore,
-} from '../../../store/storyHarness';
-import type { TranscriptItem } from '../../chat/utils/transcript-items';
+} from '../../../../store/storyHarness';
+import type { TranscriptItem } from '../../utils/transcript-items';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 
-import { LeadEditCard } from './LeadEditCard';
+import { LeadEditCard } from '.';
 
 type LeadEditItem = Extract<TranscriptItem, { kind: 'lead_edit' }>;
 
@@ -80,9 +80,9 @@ describe('LeadEditCard', () => {
   it('says what changed, where, and offers Undo while it is not pushed', () => {
     draw();
 
-    expect(screen.getByText('docs: fix receive')).toBeTruthy();
-    expect(screen.getByText('README.md +1 -1 on ak/webhook-docs')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Undo edit' })).toBeTruthy();
+    screen.getByText('docs: fix receive');
+    screen.getByText('README.md +1 -1 on ak/webhook-docs');
+    screen.getByRole('button', { name: 'Undo edit' });
   });
 
   it('records the undo only after the commit was taken back', async () => {
@@ -136,9 +136,9 @@ describe('LeadEditCard', () => {
   it('reads a pushed card from the stored event, with no Undo, after a remount', () => {
     draw({ item: { ...APPLIED, state: 'pushed', key: 'lead-edit-a1f3c9e-pushed' } });
 
-    expect(screen.getByText('a1f3c9e Pushed')).toBeTruthy();
+    screen.getByText('a1f3c9e Pushed');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open in Changes' })).toBeTruthy();
+    screen.getByRole('button', { name: 'Open in Changes' });
   });
 
   it('does not touch git while an agent holds the folder', async () => {
@@ -158,7 +158,7 @@ describe('LeadEditCard', () => {
   it('shows the short sha as Committed and opens the existing Changes of that mount', () => {
     draw();
 
-    expect(screen.getByText('a1f3c9e Committed')).toBeTruthy();
+    screen.getByText('a1f3c9e Committed');
     fireEvent.click(screen.getByRole('button', { name: 'Open in Changes' }));
 
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -168,9 +168,9 @@ describe('LeadEditCard', () => {
   it('shows an undone edit with no Undo', () => {
     draw({ item: { ...APPLIED, state: 'undone', key: 'lead-edit-a1f3c9e-undone' } });
 
-    expect(screen.getByText('Undone: docs: fix receive')).toBeTruthy();
-    expect(screen.getByText('The commit was reverted. Nothing was pushed.')).toBeTruthy();
+    screen.getByText('Undone: docs: fix receive');
+    screen.getByText('The commit was reverted. Nothing was pushed.');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
-    expect(screen.getByText('a1f3c9e Undone')).toBeTruthy();
+    screen.getByText('a1f3c9e Undone');
   });
 });

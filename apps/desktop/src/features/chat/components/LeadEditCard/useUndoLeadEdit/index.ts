@@ -1,15 +1,15 @@
 import { useCallback, useState } from 'react';
 import { brandId, type AgentId, type IsoDateTime, type SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { commitAfterConfirm } from '../../../../store/runtime/state-writes/commitAfterConfirm';
+import { useAppStore } from '../../../../../store';
+import { commitAfterConfirm } from '../../../../../store/runtime/state-writes/commitAfterConfirm';
 import {
   acquireWorktreeWriter,
   cancelWorktreeWriter,
   releaseWorktreeWriter,
-} from '../../../worktree/worktree';
-import { CommandError } from '../../../../shared/lib/invokeCommand';
-import { worktreeLeadEditUndo } from '../../../worktree/worktreeLeadEditUndo';
-import type { TranscriptItem } from '../../../chat/utils/transcript-items';
+} from '../../../../worktree/worktree';
+import { CommandError } from '../../../../../shared/lib/invokeCommand';
+import { worktreeLeadEditUndo } from '../../../../worktree/worktreeLeadEditUndo';
+import type { TranscriptItem } from '../../../utils/transcript-items';
 
 const FAILED_TITLE = "Couldn't undo the edit";
 

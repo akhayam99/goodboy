@@ -1,12 +1,12 @@
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { Pencil } from '@goodboy/ui/icons';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { NAMES } from '../../../shared/utils/names';
-import { useAppStore } from '../../../store';
-import { actionIntentOf } from '../../actions/actionIntentOf';
-import { branchTabPlaceOf } from '../../branch/branchTabPlaceOf';
-import { TranscriptRowHeader } from '../../chat/components/TranscriptRowHeader';
-import { leadEditLineOf } from './leadEditLineOf';
+import { NAMES } from '../../../../shared/utils/names';
+import { useAppStore } from '../../../../store';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
+import { branchTabPlaceOf } from '../../../branch/branchTabPlaceOf';
+import { TranscriptRowHeader } from '../TranscriptRowHeader';
+import { leadEditLineOf } from '../../../auto/chat/leadEditLineOf';
 import { useUndoLeadEdit, type LeadEditView } from './useUndoLeadEdit';
 
 type Props = {
