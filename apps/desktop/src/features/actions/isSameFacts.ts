@@ -1,43 +1,36 @@
+type Params = {
+  readonly previous: object | null;
+  readonly next: object | null;
+};
+
+type ValueParams = {
+  readonly a: unknown;
+  readonly b: unknown;
+};
+
 const isPlainObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 
-const isSameEntries = (
-  a: Readonly<Record<string, unknown>>,
-  b: Readonly<Record<string, unknown>>,
-): boolean => {
-  const entries = Object.entries(a);
-  return (
-    entries.length === Object.keys(b).length &&
-    entries.every(([key, value]) => Object.is(value, Reflect.get(b, key)))
-  );
-};
-
-const isSameValue = (a: unknown, b: unknown): boolean => {
+const isSameValue = ({ a, b }: ValueParams): boolean => {
   if (Object.is(a, b)) {
     return true;
   }
-  if (isPlainObject(a) && isPlainObject(b)) {
-    return isSameEntries(a, b);
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => isSameValue({ a: item, b: b[index] }));
   }
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+  if (!isPlainObject(a) || !isPlainObject(b)) {
     return false;
   }
-  return a.every((item, index) => Object.is(item, b[index]));
+  const entries = Object.entries(a);
+  return (
+    entries.length === Object.keys(b).length &&
+    entries.every(([key, value]) => Object.hasOwn(b, key) && isSameValue({ a: value, b: b[key] }))
+  );
 };
 
-export const isSameFacts = ({
-  previous,
-  next,
-}: {
-  readonly previous: object | null;
-  readonly next: object | null;
-}): boolean => {
+export const isSameFacts = ({ previous, next }: Params): boolean => {
   if (previous === null || next === null) {
     return previous === next;
   }
-  const previousEntries = Object.entries(previous);
-  if (previousEntries.length !== Object.keys(next).length) {
-    return false;
-  }
-  return previousEntries.every(([key, value]) => isSameValue(value, Reflect.get(next, key)));
+  return isSameValue({ a: { ...previous }, b: { ...next } });
 };
