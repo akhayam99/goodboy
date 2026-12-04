@@ -180,7 +180,7 @@ Write to an agent the same way everywhere.
 
 ### The Lead page
 
-A Lead run and every agent under it share one page, with one session head and no side column. The chat takes the page at the reading width. The dock above the message box shows only the action that applies: **Stop** while agents run, **Approve** while a plan waits, **Push** once a commit is ready.
+A Lead run and every agent under it share one page, with one session head and no side column. The chat takes the page at the reading width. The dock above the message box shows only the action that applies: **Stop** while agents run, **Approve** while a plan waits. A push is asked on its row in the chat.
 
 #### Using the page
 
