@@ -38,7 +38,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 - Typing `exit` closes the tab. The next New terminal is a new tab with an empty prompt.
 - **⌘W** closes one thing per press and never quits Goodboy. It asks first while a command runs. On a session with nothing left to close, it closes the session and lands on Home.
-- In the drawer, **⌘W** does not close the last idle shell. The drawer closes and the shell keeps running with its scrollback.
+- In the drawer, **⌘W** doesn't close the last idle shell. The drawer closes and the shell keeps running with its scrollback.
 
 #### Keys inside a terminal
 
@@ -64,7 +64,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### Dot and file paths
 
-When a command that ran for more than ten seconds ends while the terminal dock is closed, **Terminal** on the right rail gets a dot ("pnpm test finished after 42s"). The dot does not say whether the command passed.
+When a command that ran for more than ten seconds ends while the terminal dock is closed, **Terminal** on the right rail gets a dot ("pnpm test finished after 42s"). The dot doesn't say whether the command passed.
 
 A file path in a terminal's output is underlined, with or without a line and column, such as `src/billing/rounding.ts:42:13`.
 
@@ -187,7 +187,7 @@ Pin the scripts you use and run them from the session.
 
 - A running service shows its dot and uptime. Its port opens beside the session on a click, and in your own browser on **⌘-click**.
 - **Run** on a Service starts it in place and leaves the list as it is.
-- A project with more than one Service has **Start all services** on its header. It starts the ones that are not running.
+- A project with more than one Service has **Start all services** on its header. It starts the ones that aren't running.
 - When Goodboy quits with services running, the first Scripts view after the next launch has one row, **Start the 2 services that were running**, with **Start** and **Dismiss**.
 
 #### Commands
@@ -310,11 +310,11 @@ The find bar sits under the address row. It says **Found** or **Not found**. **E
 
 Click a request to open it: its **Response**, its **Payload**, its **Headers** and its **Timing**, with the time spent waiting and downloading when the page reports it. Below the page the request opens beside the table; right of the page it takes the table's place. **Esc** or the back arrow returns to the table where you left it, and **↑** and **↓** step through the requests the filters keep. **Send request** puts the request on the message of the agent the button names, as a file you can remove. Authorization and cookie headers are never read, so they never reach an agent. Nothing goes until you send.
 
-The page's own address has no status: the browser does not report it.
+The page's own address has no status: the browser doesn't report it.
 
 #### Errors
 
-When the page fails, a red count shows on **Console**: thrown errors, promises without a catch, errors the page logs and failed requests. Warnings never count. With no error there is no count at all. The count is for the tab you see. Click **Console** to open the dock on **Errors**, a tab that exists only while there are errors.
+When the page fails, a red count shows on **Console**: thrown errors, promises without a catch, errors the page logs and failed requests. Warnings don't count, and with no error there is no count. The count is for the tab you see. Click **Console** to open the dock on **Errors**, a tab that exists only while there are errors.
 
 Each error shows once, with how many times it happened, when first and when last. Click it to see its stack. Lines from files in the session's worktree, served by a dev server on one of its ports, show their path in color. **Send** puts one error on the message of the agent the button names, **Send all to** puts them all, as a file you can remove. Nothing goes until you send.
 

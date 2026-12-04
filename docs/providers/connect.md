@@ -24,14 +24,14 @@ under **API keys**.
 - The install of `claude` takes 5 to 30 seconds, then your browser opens on
   claude.ai
 - If the install asks for your password, click the terminal on the card and type
-  it. A global npm install can need `sudo` when nvm does not manage your Node
+  it. A global npm install can need `sudo` when nvm doesn't manage your Node
 
 ## Cursor
 
 **What you need:** a Cursor Pro plan on cursor.com, or a Cursor API key.
 
 - Goodboy installs `cursor-agent` into `~/.local/bin` and opens a tab on cursor.com
-- You stay signed in until you sign out. If Goodboy does not find `cursor-agent`
+- You stay signed in until you sign out. If Goodboy doesn't find `cursor-agent`
   after the install, restart Goodboy so it sees the new `PATH`
 
 ## Codex
@@ -71,7 +71,7 @@ app. A Gemini API key works instead. **Disconnect** deletes
 - It bills premium requests, not dollars. A turn shows how many it used ("1
   premium request"), never a price
 - A `GH_TOKEN` or `GITHUB_TOKEN` in your shell beats the saved sign-in. Copilot
-  refuses classic tokens (`ghp_`), so Goodboy leaves every token that is not
+  refuses classic tokens (`ghp_`), so Goodboy leaves every token that isn't
   fine-grained (`github_pat_`) out of a Copilot run
 - There is no **Disconnect**, because the CLI has no logout command. Type
   `/logout` inside `copilot`
@@ -122,7 +122,7 @@ pays for every turn.
 - **Provider not detected**: Goodboy looks for CLIs on your `PATH`. Find the CLI
   (`which claude`, `npm root -g`), add its folder to your shell profile, open a new
   shell and restart Goodboy
-- **Can't check**: the CLI did not answer three times in 10 minutes. Goodboy shows
+- **Can't check**: the CLI didn't answer three times in 10 minutes. Goodboy shows
   what it last knew and asks again on the next focus or **Check again**
 - **Refused your runs**: three runs in 10 minutes were turned down for
   authentication while the CLI says you are signed in. Auto and the fallbacks leave

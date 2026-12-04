@@ -6,9 +6,8 @@
 > goes. **Not for** the code behind them ([architecture.md](architecture.md))
 > or how a screen should look (`DESIGN.md`).
 
-Goodboy is built from a handful of objects. This page says what each one is in
-a few lines and points to the page in [concepts/](concepts/) that holds the
-detail. The other docs link here instead of explaining them again.
+Goodboy is built from a handful of objects. This page gives each one a few
+lines and links to the page in [concepts/](concepts/) that holds the detail. The other docs link here instead of explaining them again.
 
 ## At a glance
 

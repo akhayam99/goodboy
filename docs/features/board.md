@@ -8,7 +8,7 @@ Home is the first page of a workspace: what needs you, what runs and how much is
 
 Home is where a workspace opens. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **Sessions to finish**, **Needs you** and **Tasks**, and **Next up** once a calendar is connected.
 
-- **Sessions to finish** counts what is not done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
+- **Sessions to finish** counts what isn't done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
 - **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place; the row leaves once the answer went through. Any other row opens the place that needs you, as its Board card does.
 - **Running now** lists the sessions that run, with how long each has run. It starts hidden: the **Now** pill in the top bar says the same.
 - **Usage** starts hidden. It shows each window of your connected providers with its meter, its percent and when it resets. Without a connected provider it says so and offers **Connect**.
@@ -27,9 +27,9 @@ With Customize on, a hidden card waits under **Hidden** at the bottom as **Show 
 
 The layout is saved per workspace right after each change. If saving fails, the layout stays as you made it. **Retry** shows above the list.
 
-With Customize on, a short tip sits above the cards, one at a time. Close it once and it does not return. If the close fails, the tip stays and says so.
+With Customize on, a short tip sits above the cards, one at a time. Close it once and it doesn't return. If the close fails, the tip stays and says so.
 
-A card with nothing to say is not drawn, and the cards below move up. A list that is cut ends with **+N more**, which opens the Board. The cards sit on a grid of four columns in a wide window, two in a medium one and one in a narrow one. Every row of cards ends on one line.
+A card with nothing to say isn't drawn, and the cards below move up. A list that is cut ends with **+N more**, which opens the Board. The cards sit on a grid of four columns in a wide window, two in a medium one and one in a narrow one. Every row of cards ends on one line.
 
 ### Needs you
 
@@ -59,7 +59,7 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 - Before each merge Goodboy reads the pull request again. When an earlier one landed in the same repository, it updates the next branch on the base its pull request targets and waits for its checks to report.
 - While it runs, one line takes the place of the button: "Merging 1 of 2 · #76 notify-relay", then "Updating #305 on main · checks running", then "Merged 2 of 2".
 - **Stop after this one** lets the pull request in flight finish and stops there.
-- The train stops at the first pull request it cannot merge and says why. A conflict goes to the Lead, which resolves the rebase; the train never resolves it alone.
+- The train stops at the first pull request it can't merge and says why. A conflict goes to the Lead, which resolves the rebase; the train never resolves it alone.
 
 Nothing merges without your gesture: the train starts from the button and stops when you say so.
 
@@ -96,7 +96,7 @@ Finished work stays in view. In Sessions, in the top bar, finished sessions sit 
 
 A session whose pull request merged or closed leaves the live groups of Sessions at once, unless you wrote after the merge. A session keeps its merged pull request after you delete its branch. The card stays in **Done** with the pull request number.
 
-A branch is finished only when every branch of the session has a merged or closed pull request and no review thread waits on you. A failure or a reply from before the merge stops asking for you. One from after it stays. An open question, a review thread and a failed push keep asking. A failure stays until its own step runs again and completes. Another agent finishing does not end it.
+A branch is finished only when every branch of the session has a merged or closed pull request and no review thread waits on you. A failure or a reply from before the merge stops asking for you. One from after it stays. An open question, a review thread and a failed push keep asking. A failure stays until its own step runs again and completes. Another agent finishing doesn't end it.
 
 A session that never opens a pull request reaches **Done** too, once its reply is read and nothing is running or open. The hover card gives the reason: "answered", "report ready", "plan ready" or "finished". Writing again brings it back.
 
@@ -147,7 +147,7 @@ Tidy many sessions at once. A card has no checkbox. Pick cards with:
 - **Select** in a card's right click menu
 - **⌘A** for all of them
 
-Then **Archive**, **Restore** or **Delete** them from the bar at the bottom. Archive stops live agents first and asks once, **Stop 2 agents and archive**. With nothing live it archives at once. Delete asks first. Archive and Restore can be undone, and when some sessions could not be archived the bar names them with **Retry**.
+Then **Archive**, **Restore** or **Delete** them from the bar at the bottom. Archive stops live agents first and asks once, **Stop 2 agents and archive**. With nothing live it archives at once. Delete asks first. Archive and Restore can be undone, and when some sessions couldn't be archived the bar names them with **Retry**.
 
 **↑** and **↓** move between the cards of a lane. With **Shift** they extend the pick one card at a time.
 

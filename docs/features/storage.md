@@ -29,7 +29,7 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 
 **Undo** on the notice puts every folder it removed back on its branch, with the commits the branch kept. It puts the folder back in its session when it had one, and never overwrites a folder that is already there.
 
-If a folder could not come back, the notice says which one and why, and offers **Retry** for those. Ignored files such as `node_modules` are not restored.
+If a folder couldn't come back, the notice says which one and why, and offers **Retry** for those. Ignored files such as `node_modules` aren't restored.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-dark.webp">

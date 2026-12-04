@@ -29,7 +29,7 @@ A row action that fails leaves the row as it was and writes one line to the log 
 
 With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs and Questions. A branch comes from the mounts the artifact was made for, else its agent, else its run.
 
-Each branch or series is a group, the ones that need you first, and **No branch** holds what is not tied to one. An artifact on two branches is drawn in both with **Also on**.
+Each branch or series is a group, the ones that need you first, and **No branch** holds what isn't tied to one. An artifact on two branches is drawn in both with **Also on**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-list-dark.webp">
@@ -60,7 +60,7 @@ While comments wait, **Send to planner** is the one filled button. **Run plan** 
 
 #### Drafts
 
-Text you typed and did not add is kept as a draft. It is saved when you leave the box, press Esc, press a button, close the page or reload. Drafts load when the session opens, so a restart keeps them.
+Text you typed and didn't add is kept as a draft. It is saved when you leave the box, press Esc, press a button, close the page or reload. Drafts load when the session opens, so a restart keeps them.
 
 The send and run buttons wait for that save. If it made a new comment, they ask again instead of starting. A comment that failed to save keeps its text and place and comes back as an open box, and those buttons stay off until you save it or press Cancel.
 
@@ -147,7 +147,7 @@ On an empty Artifacts page the import sits in **New artifact**. Once the session
 
 ### Revisions and Restore
 
-Bring back an earlier plan, report or wireframe as a new revision, with its author, without losing the later ones. When the list does not load it says so in plain words with **Retry**.
+Bring back an earlier plan, report or wireframe as a new revision, with its author, without losing the later ones. When the list doesn't load it says so in plain words with **Retry**.
 
 ### Save a copy and New variant
 

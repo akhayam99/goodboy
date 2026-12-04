@@ -63,7 +63,7 @@ A tick reads nothing. **Look in 2 folders** reads the ticked ones, and their rep
 
 #### Clone a repository
 
-A repository that is not on this Mac clones from the same step. **Clone it** takes a GitHub, GitLab or Bitbucket address: `https://github.com/owner/name`, `git@github.com:owner/name.git` or `owner/name`, which asks for the host.
+A repository that isn't on this Mac clones from the same step. **Clone it** takes a GitHub, GitLab or Bitbucket address: `https://github.com/owner/name`, `git@github.com:owner/name.git` or `owner/name`, which asks for the host.
 
 - The destination starts as `~/Developer/<name>` and stays editable.
 - The clone shows its progress with **Cancel**, and a cancel removes the partial folder.
@@ -116,7 +116,7 @@ When a model needs a newer provider CLI, the provider page says so and one butto
 
 ### Permissions for each provider
 
-See which permission modes a provider can honor before you pick one, from **Read only** to **Full access**. A mode a provider cannot honor never runs looser: it falls back to a stricter one and the table says why.
+See which permission modes a provider can honor before you pick one, from **Read only** to **Full access**. A mode a provider can't honor never runs looser: it falls back to a stricter one and the table says why.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-permissions-dark.webp">
