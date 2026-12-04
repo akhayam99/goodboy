@@ -84,6 +84,41 @@ word of the loudest child, then flat rows (`AutoChildCard`,
   you write stays a bubble.
 - The text Auto built for its Lead is never drawn.
 
+### The trace
+
+A chain or a plan is one block (`AutoTrace`) in place of the cards, one per
+workflow (`traceSegmentsOf`). The step ids are stamped by the Lead plan
+(`request.step`, as `7a`; `request.planRevision` and `request.planChange` on a
+plan's agents). The trace numbers nothing itself.
+
+- A plan block lists every plan step: a step with no agent yet is a waiting
+  line, so the head and **Now** read "step 7 of 10". A chain has only the steps
+  its agents carry. An agent with no step joins a plan as an unnumbered node only
+  while the plan is open: a step still runs or waits, and no message of yours
+  came after the plan rested. A chain ends at each message you write, a Stop
+  included, and never at a note the app wrote itself. A continue stays in the
+  chain of the agent it continues, at any depth. A single agent ask stays a
+  card.
+- The head names it (**Chain** or **Plan v2**) with the facts and a bar, one
+  segment per agent (`TraceBar`). **Done** shows only when the run rests
+  (`isAutoTreeAtRestOf`) and every agent is ok or fixed.
+- Each agent is the agent card (`AutoChildCard`, [children.md](children.md)) with
+  its step number, its live line while it runs, **Transcript**, **Changes** and
+  its menu. Between two steps, one handoff line (`TraceHandoff`) shows the first
+  note, else the `said`, of the step that finished, `to 3, 4`. It appears once
+  the next step has started. A changed `planChange` is one Lead line.
+- Fold by state (`traceFoldOf`): up to 5 agents all stay open. Past 5, a run of
+  done steps folds into one row with a mini bar, and later waiting steps into
+  another. The last handoff, the running nodes, the next waiting step and a not ok
+  stay open; a not ok folds once a later step finished after it settled. A
+  finished run folds into its head and one row. A row you open stays open in that
+  window only (`useState`, never stored).
+- The trace sits where its first agent's batch settled, as the cards do
+  (`traceInsertionOf`), and takes the plan approval line of its replies.
+- While an agent runs, the live row of the dock says **Now: step 7 of 10 · 2
+  running** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
+  (`ConversationStop.show`, `scrollToTrace`) beside **Stop run**.
+
 ## The dock
 
 The plan and Auto's state live in the **dock**, the top of the message box

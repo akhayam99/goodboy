@@ -110,8 +110,9 @@ queue**). See [auto/messages.md](auto/messages.md).
 
 ## The chat
 
-The Lead page shows the chat, its dock and its cards; a child opens on its own
-page with one composer (**Talking to a child**). See
+The Lead page shows the chat, its dock and its cards; several agents in a chain
+or a plan read as one folded trace; a child opens on its own page with one
+composer (**Talking to a child**). See
 [auto/chat.md](auto/chat.md) and [auto/children.md](auto/children.md).
 
 ## The Lead page
