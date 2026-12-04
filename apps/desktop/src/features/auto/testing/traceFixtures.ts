@@ -1,7 +1,7 @@
-import type { AutoDelegation } from '@goodboy/db';
+import type { AutoArtifactLedgerRow, AutoDelegation } from '@goodboy/db';
 import type { AutoDelegationId } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { aDelegation } from './autoViewFixtures';
+import { aDelegation, aPlanRow } from './autoViewFixtures';
 
 type Params = {
   readonly key: string;
@@ -67,5 +67,36 @@ export const aStep = ({
       ...(planChange === undefined ? {} : { planChange }),
     },
     target: { mountName: mount },
+  };
+};
+
+type PlanParams = {
+  readonly revision: number;
+  readonly steps: ReadonlyArray<Readonly<{ id: string; title: string }>>;
+  readonly createdAt?: number;
+};
+
+export const aLeadPlanRow = ({
+  revision,
+  steps,
+  createdAt = 0,
+}: PlanParams): AutoArtifactLedgerRow => {
+  const base = aPlanRow({ revision });
+  return {
+    ...base,
+    artifact: {
+      ...base.artifact,
+      ownerDelegationId: brandId<AutoDelegationId>({ value: 'lead-plan-artifact-plan' }),
+      createdAt,
+    },
+    sourceText: [
+      '## Approach',
+      '',
+      'Steps in order.',
+      '',
+      '## Steps',
+      '',
+      ...steps.map((step) => `- ${step.id} ${step.title}: do ${step.title}`),
+    ].join('\n'),
   };
 };

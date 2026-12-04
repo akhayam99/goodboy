@@ -1,24 +1,28 @@
 import { useMemo, useState } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { Chip } from '@goodboy/ui';
-import type { InsertionReply } from '../../../../shared/types/transcriptInsertion';
-import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
-import { AutoArtifactRow } from '../AutoArtifactRow';
-import { AutoCardReply } from '../AutoCardReply';
-import { delegationArtifactsOf } from '../delegationArtifactsOf';
-import { PublishRunRow } from '../PublishRunRow';
-import { publishRowsOf } from '../publishRowsOf';
-import { usePublishAct } from '../usePublishAct';
-import { TraceBar } from './TraceBar';
-import type { TraceToggleParams } from './traceFoldTypes';
-import { TraceFoldLine } from './TraceFoldLine';
-import { TraceHandoff } from './TraceHandoff';
-import { TraceLeadLine } from './TraceLeadLine';
-import { TraceNodeRow } from './TraceNodeRow';
-import { traceFactsOf } from './traceFactsOf';
-import { traceFoldOf } from './traceFoldOf';
-import { traceItemsOf } from './traceItemsOf';
-import type { TraceModel } from './traceTypes';
+import type { InsertionReply } from '../../../../../shared/types/transcriptInsertion';
+import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { AutoArtifactRow } from '../../AutoArtifactRow';
+import { AutoChildCard } from '../../AutoChildCard';
+import { isAutoTreeAtRestOf } from '../../isAutoTreeAtRestOf';
+import { revisionWordOf } from '../../revisionWordOf';
+import { AutoCardReply } from '../../AutoCardReply';
+import { delegationArtifactsOf } from '../../delegationArtifactsOf';
+import { PublishRunRow } from '../../PublishRunRow';
+import { publishRowsOf } from '../../publishRowsOf';
+import { usePublishAct } from '../../usePublishAct';
+import { TraceBar } from '../TraceBar';
+import type { TraceToggleParams } from '../traceFoldTypes';
+import { TraceFoldLine } from '../TraceFoldLine';
+import { TraceHandoff } from '../TraceHandoff';
+import { TraceLeadLine } from '../TraceLeadLine';
+import { TracePlannedRow } from '../TracePlannedRow';
+import { traceIsSettledOkOf } from '../traceIsSettledOkOf';
+import { traceFactsOf } from '../traceFactsOf';
+import { traceFoldOf } from '../traceFoldOf';
+import { traceItemsOf } from '../traceItemsOf';
+import type { TraceModel } from '../traceTypes';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -42,11 +46,16 @@ export const AutoTrace = ({
   const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(new Set());
   const publishing = usePublishAct();
   const items = useMemo(() => traceItemsOf({ nodes: trace.nodes }), [trace]);
-  const rows = useMemo(() => traceFoldOf({ items, openFolds }), [items, openFolds]);
+  const isFinished = isAutoTreeAtRestOf({ view });
+  const rows = useMemo(
+    () => traceFoldOf({ items, openFolds, isFinished }),
+    [items, openFolds, isFinished],
+  );
   const publishRows = publishRowsOf({
-    delegations: view.delegations.filter((delegation) => !delegation.isAdopted),
+    delegations: trace.nodes.flatMap((node) => (node.delegation === null ? [] : [node.delegation])),
   });
-  const isDone = trace.nodes.every((node) => node.state === 'done');
+  const isDone =
+    isFinished && trace.nodes.every((node) => traceIsSettledOkOf({ node, all: trace.nodes }));
   const toggle = ({ key }: TraceToggleParams) =>
     setOpenFolds((current) => {
       const next = new Set(current);
@@ -91,10 +100,27 @@ export const AutoTrace = ({
           if (item.kind === 'lead') {
             return <TraceLeadLine key={item.key} text={item.text} />;
           }
-          const artifacts = delegationArtifactsOf({ view, delegationId: item.node.delegationId });
+          const { node } = item;
+          if (node.delegation === null || node.card === null) {
+            return (
+              <li key={item.key} className="min-w-0">
+                <TracePlannedRow node={node} />
+              </li>
+            );
+          }
+          const artifacts = delegationArtifactsOf({ view, delegationId: node.delegation.id });
           return (
             <li key={item.key} className="flex min-w-0 flex-col gap-1">
-              <TraceNodeRow node={item.node} onOpen={onOpenChild} />
+              <AutoChildCard
+                sessionId={sessionId}
+                delegation={node.delegation}
+                card={node.card}
+                name={node.title}
+                revision={revisionWordOf({ card: node.card })}
+                stepLabel={node.step.label}
+                isTinted={node.state === 'running'}
+                onOpen={onOpenChild}
+              />
               {artifacts.length === 0 ? null : (
                 <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1 px-3">
                   {artifacts.map((link) => (

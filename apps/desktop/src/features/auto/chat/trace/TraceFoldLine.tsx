@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const TraceFoldLine = ({ row, onToggle }: Props) => (
-  <li data-trace-fold={row.key} className="flex min-w-0 items-center gap-2 pl-7 text-meta">
+  <li data-trace-fold={row.key} className="flex min-w-0 items-center gap-2 pl-8 text-meta">
     <TruncatedText className="min-w-0 flex-1 truncate text-muted-foreground" tooltip={row.label}>
       {row.label}
     </TruncatedText>

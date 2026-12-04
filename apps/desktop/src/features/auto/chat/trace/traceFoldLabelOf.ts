@@ -1,3 +1,4 @@
+import { traceFixerOf } from './traceFixerOf';
 import type { TraceFoldKind } from './traceFoldTypes';
 import type { TraceNode } from './traceTypes';
 
@@ -8,11 +9,6 @@ type Params = {
   readonly leadCount: number;
 };
 
-type NodeParams = {
-  readonly node: TraceNode;
-  readonly all: ReadonlyArray<TraceNode>;
-};
-
 type NodesParams = {
   readonly nodes: ReadonlyArray<TraceNode>;
 };
@@ -21,13 +17,8 @@ type CountParams = {
   readonly count: number;
 };
 
-export const fixerOf = ({ node, all }: NodeParams): TraceNode | null =>
-  all.find(
-    (other) =>
-      other.state === 'done' && node.settledAt !== null && other.createdAt >= node.settledAt,
-  ) ?? null;
-
-const agentsOf = ({ count }: CountParams): string => (count === 1 ? '1 agent' : `${count} agents`);
+const traceAgentsWordOf = ({ count }: CountParams): string =>
+  count === 1 ? '1 agent' : `${count} agents`;
 
 const stepRangeOf = ({ nodes }: NodesParams): string => {
   const first = nodes[0]?.step.number ?? 0;
@@ -41,7 +32,7 @@ const fixedWordOf = ({ nodes, all }: Pick<Params, 'nodes' | 'all'>): string => {
     return '';
   }
   const fixers = failed.flatMap((node) => {
-    const fixer = fixerOf({ node, all });
+    const fixer = traceFixerOf({ node, all });
     return fixer === null ? [] : [fixer.step.label];
   });
   return ` · ${failed.length} not ok, fixed in ${fixers.join(', ')}`;
@@ -62,7 +53,7 @@ export const traceFoldLabelOf = ({ foldKind, nodes, all, leadCount }: Params): s
   const fixed = fixedWordOf({ nodes, all });
   if (foldKind === 'all') {
     const steps = new Set(nodes.map((node) => node.step.number)).size;
-    return `All ${steps} steps · ${agentsOf({ count: nodes.length })}${fixed}${changedWordOf({ count: leadCount })}`;
+    return `All ${steps} steps · ${traceAgentsWordOf({ count: nodes.length })}${fixed}${changedWordOf({ count: leadCount })}`;
   }
-  return `${stepRangeOf({ nodes })} done · ${agentsOf({ count: nodes.length })}${fixed}`;
+  return `${stepRangeOf({ nodes })} done · ${traceAgentsWordOf({ count: nodes.length })}${fixed}`;
 };

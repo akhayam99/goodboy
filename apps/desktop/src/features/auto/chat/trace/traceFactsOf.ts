@@ -1,4 +1,5 @@
-import type { TraceModel, TraceNodeState } from './traceTypes';
+import { traceIsSettledOkOf } from './traceIsSettledOkOf';
+import type { TraceModel, TraceNode, TraceNodeState } from './traceTypes';
 
 type Params = {
   readonly trace: TraceModel;
@@ -9,30 +10,36 @@ type CountParams = {
   readonly state: TraceNodeState;
 };
 
-const countOf = ({ trace, state }: CountParams): number =>
-  trace.nodes.filter((node) => node.state === state).length;
+type NodeParams = {
+  readonly trace: TraceModel;
+  readonly node: TraceNode;
+};
+
+const isFixed = ({ trace, node }: NodeParams): boolean =>
+  node.state === 'notOk' && traceIsSettledOkOf({ node, all: trace.nodes });
+
+const traceStateCountOf = ({ trace, state }: CountParams): number =>
+  trace.nodes.filter((node) => node.state === state && !isFixed({ trace, node })).length;
 
 export const traceFactsOf = ({ trace }: Params): string => {
-  const counts: Readonly<Record<TraceNodeState, number>> = {
-    done: countOf({ trace, state: 'done' }),
-    running: countOf({ trace, state: 'running' }),
-    needsYou: countOf({ trace, state: 'needsYou' }),
-    notOk: countOf({ trace, state: 'notOk' }),
-    waiting: countOf({ trace, state: 'waiting' }),
-  };
-  const total = trace.nodes.length;
-  const agents = total === 1 ? '1 agent' : `${total} agents`;
-  const steps = `${trace.stepNumbers.length} steps`;
-  const isAllDone = counts.done === total;
+  const agentNodes = trace.nodes.filter((node) => node.delegation !== null);
+  const fixed = agentNodes.filter((node) => isFixed({ trace, node })).length;
+  const done = traceStateCountOf({ trace, state: 'done' }) + fixed;
+  const running = traceStateCountOf({ trace, state: 'running' });
+  const needsYou = traceStateCountOf({ trace, state: 'needsYou' });
+  const notOk = traceStateCountOf({ trace, state: 'notOk' });
+  const waiting = traceStateCountOf({ trace, state: 'waiting' });
+  const isAllDone = done === trace.nodes.length;
+  const total = agentNodes.length;
   const parts = [
-    trace.isPlan ? steps : null,
-    agents,
+    trace.isPlan ? `${trace.stepNumbers.length} steps` : null,
+    total === 1 ? '1 agent' : `${total} agents`,
     isAllDone ? 'all ok' : null,
-    !isAllDone && counts.done > 0 ? `${counts.done} done` : null,
-    counts.running > 0 ? `${counts.running} running` : null,
-    counts.needsYou > 0 ? `${counts.needsYou} need you` : null,
-    counts.notOk > 0 ? `${counts.notOk} not ok` : null,
-    counts.waiting > 0 ? `${counts.waiting} waiting` : null,
+    !isAllDone && done > 0 ? `${done} done` : null,
+    running > 0 ? `${running} running` : null,
+    needsYou > 0 ? `${needsYou} needs you` : null,
+    notOk > 0 ? `${notOk} not ok` : null,
+    waiting > 0 ? `${waiting} waiting` : null,
   ];
   return parts.filter((part): part is string => part !== null).join(' · ');
 };

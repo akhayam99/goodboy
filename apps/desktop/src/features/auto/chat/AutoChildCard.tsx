@@ -18,10 +18,21 @@ type Props = {
   readonly card: DelegationCardModel;
   readonly name: string;
   readonly revision: string | null;
+  readonly stepLabel?: string | null;
+  readonly isTinted?: boolean;
   readonly onOpen: (agentId: AgentId) => void;
 };
 
-export const AutoChildCard = ({ sessionId, delegation, card, name, revision, onOpen }: Props) => {
+export const AutoChildCard = ({
+  sessionId,
+  delegation,
+  card,
+  name,
+  revision,
+  stepLabel = null,
+  isTinted = false,
+  onOpen,
+}: Props) => {
   const facts = autoChildCardFactsOf({ card });
   const lines = agentCardOf({ card });
   const isRunning = card.status.state === 'running';
@@ -46,10 +57,13 @@ export const AutoChildCard = ({ sessionId, delegation, card, name, revision, onO
           isSelected={false}
           onOpen={() => onOpen(card.childAgentId)}
           radius="lg"
-          frameClassName="bg-elevated"
+          frameClassName={isTinted ? tintClasses('info').bgSoft : 'bg-elevated'}
           className="flex min-w-0 flex-col gap-1 px-3 py-1 text-meta"
         >
           <span className="flex min-w-0 items-center gap-2">
+            {stepLabel === null || stepLabel === '' ? null : (
+              <span className="shrink-0 tabular-nums text-faint-foreground">{stepLabel}</span>
+            )}
             <AgentKindChip kind={card.role} density="glyph" />
             <span className="shrink-0 text-muted-foreground">{card.roleLabel}</span>
             <TruncatedText

@@ -1,4 +1,4 @@
-import type { TraceModel } from './traceTypes';
+import type { TraceSegment } from './traceTypes';
 
 export type TraceNow = Readonly<{
   step: number;
@@ -8,16 +8,19 @@ export type TraceNow = Readonly<{
 }>;
 
 type Params = {
-  readonly trace: TraceModel;
+  readonly segments: ReadonlyArray<TraceSegment>;
 };
 
-export const traceNowOf = ({ trace }: Params): TraceNow | null => {
-  const running = trace.nodes.filter((node) => node.state === 'running');
-  if (running.length === 0) {
+export const traceNowOf = ({ segments }: Params): TraceNow | null => {
+  const running = segments.flatMap(({ model }) =>
+    model.nodes.filter((node) => node.state === 'running').map((node) => ({ node, model })),
+  );
+  const first = running[0];
+  if (first === undefined) {
     return null;
   }
-  const step = Math.min(...running.map((node) => node.step.number));
-  const total = Math.max(...trace.stepNumbers);
+  const step = Math.min(...running.map(({ node }) => node.step.number));
+  const total = Math.max(1, step, ...first.model.stepNumbers);
   return {
     step,
     total,

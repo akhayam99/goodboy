@@ -1,22 +1,23 @@
 import type { AutoDelegation } from '@goodboy/db';
+import { agentCardOf } from '../agentCardOf';
 import type { DelegationCardModel } from '../delegationCardOf';
 import { textField } from '../readJson';
-import { traceEnvelopeOf } from './traceEnvelopeOf';
 import type { TraceNode, TraceNodeState, TraceStep } from './traceTypes';
 
 type Params = {
   readonly delegation: AutoDelegation;
   readonly card: DelegationCardModel;
-  readonly step: TraceStep;
+  readonly step: TraceStep | null;
   readonly title: string;
+  readonly fallbackNumber: number;
 };
 
 type StateParams = {
   readonly card: DelegationCardModel;
-  readonly isNotOk: boolean;
 };
 
-const stateOf = ({ card, isNotOk }: StateParams): TraceNodeState => {
+const stateOf = ({ card }: StateParams): TraceNodeState => {
+  const verdict = agentCardOf({ card }).verdict?.word ?? null;
   switch (card.status.state) {
     case 'queued':
       return 'waiting';
@@ -34,7 +35,10 @@ const stateOf = ({ card, isNotOk }: StateParams): TraceNodeState => {
     case 'returned':
       return 'notOk';
     case 'done':
-      return isNotOk ? 'notOk' : 'done';
+      if (verdict === 'not ok') {
+        return 'notOk';
+      }
+      return verdict === 'blocked' ? 'needsYou' : 'done';
     default: {
       const exhaustive: never = card.status.state;
       return exhaustive;
@@ -42,38 +46,24 @@ const stateOf = ({ card, isNotOk }: StateParams): TraceNodeState => {
   }
 };
 
-const WORDS: Readonly<Record<TraceNodeState, string>> = {
-  done: '',
-  running: 'Running',
-  notOk: 'not ok',
-  needsYou: 'Needs you',
-  waiting: 'Waiting',
-};
-
-export const traceNodeOf = ({ delegation, card, step, title }: Params): TraceNode => {
-  const envelope = traceEnvelopeOf({ result: delegation.result });
-  const isNotOk = envelope?.verdict === 'not_ok';
-  const state = stateOf({ card, isNotOk });
-  const isBlocked = envelope?.verdict === 'blocked' || card.status.state === 'blocked';
-  const word = state === 'notOk' && card.status.state !== 'done' ? card.status.word : WORDS[state];
-  const summary = card.result?.summary ?? null;
+export const traceNodeOf = ({
+  delegation,
+  card,
+  step,
+  title,
+  fallbackNumber,
+}: Params): TraceNode => {
+  const envelope = card.result?.envelope ?? null;
   return {
     key: delegation.id,
-    delegationId: delegation.id,
-    childAgentId: delegation.childAgentId,
-    step,
-    role: card.role,
-    roleLabel: card.roleLabel,
+    delegation,
+    card,
+    step: step ?? { number: fallbackNumber, suffix: '', label: '' },
+    isNumbered: step !== null,
     title,
-    repo: textField({ source: delegation.target, key: 'mountName' }),
-    state,
-    word: isBlocked && state === 'needsYou' ? 'blocked' : word,
-    isLive: card.status.isLive,
-    said: envelope?.said ?? summary?.split('\n')[0] ?? null,
-    needs: envelope?.needs ?? null,
+    state: stateOf({ card }),
+    said: agentCardOf({ card }).said,
     notes: envelope?.notes ?? [],
-    changedFileCount: card.result?.changedFileCount ?? 0,
-    checksText: card.result?.checksText ?? null,
     planChange: textField({ source: delegation.request, key: 'planChange' }),
     createdAt: delegation.createdAt,
     settledAt: delegation.settledAt,

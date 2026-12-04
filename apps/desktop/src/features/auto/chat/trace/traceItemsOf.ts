@@ -32,6 +32,7 @@ export const traceItemsOf = ({ nodes }: Params): ReadonlyArray<TraceItem> => {
     groups.push([node]);
   }
   const items: TraceItem[] = [];
+  let shownChange: string | null = null;
   groups.forEach((group, index) => {
     const previous = groups[index - 1];
     const text = previous === undefined ? null : handoffTextOf({ group: previous });
@@ -40,12 +41,16 @@ export const traceItemsOf = ({ nodes }: Params): ReadonlyArray<TraceItem> => {
       items.push({
         kind: 'handoff',
         key: `handoff-${group[0]?.key ?? index}`,
-        to: group.map((node) => node.step.label).join(', '),
+        to: group
+          .filter((node) => node.isNumbered)
+          .map((node) => node.step.label)
+          .join(', '),
         text,
       });
     }
     for (const node of group) {
-      if (node.planChange !== null) {
+      if (node.planChange !== null && node.planChange !== shownChange) {
+        shownChange = node.planChange;
         items.push({ kind: 'lead', key: `lead-${node.key}`, text: node.planChange });
       }
       items.push({ kind: 'node', key: node.key, node });

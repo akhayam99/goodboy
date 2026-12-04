@@ -21,7 +21,7 @@ import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
 import { scrollToTrace } from '../trace/scrollToTrace';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
-import { traceModelOf } from '../trace/traceModelOf';
+import { traceSegmentsOf } from '../trace/traceSegmentsOf';
 import { traceNowOf } from '../trace/traceNowOf';
 
 type Params = {
@@ -52,47 +52,53 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const view = tree?.kind === 'root' ? tree.view : null;
   const child = useAutoChildChat({ session, agent, tree });
 
-  const trace = useMemo(() => (view === null ? null : traceModelOf({ view })), [view]);
+  const segments = useMemo(() => (view === null ? [] : traceSegmentsOf({ view })), [view]);
 
   const insertions = useMemo(() => {
     if (view === null) {
       return undefined;
     }
-    const first = mergedBatchesOf({ batches: batchesOf({ view }) })[0];
-    const cards = mergedBatchesOf({ batches: batchesOf({ view }) }).map(
-      (batch): TranscriptInsertion => ({
-        key: batch.key,
-        beforeMs: batch.beforeMs,
-        claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
-        node: ({ replies }) => (
-          <AutoWorkTime session={session}>
-            <AutoTurnCard delegations={batch.delegations} replies={replies}>
-              <AutoDelegationLines
-                sessionId={session.id}
-                view={view}
-                delegations={batch.delegations}
-                agents={agents}
-                onOpenChild={openChild}
-                onOpenArtifact={openArtifact}
-              />
-            </AutoTurnCard>
-          </AutoWorkTime>
-        ),
+    const merged = mergedBatchesOf({ batches: batchesOf({ view }) });
+    const traced = new Set(segments.flatMap((segment) => [...segment.delegationIds]));
+    const cardBatches = merged
+      .map((batch) => ({
+        ...batch,
+        delegations: batch.delegations.filter((delegation) => !traced.has(delegation.id)),
+      }))
+      .filter((batch) => batch.delegations.length > 0);
+    const cards = cardBatches.map((batch): TranscriptInsertion => ({
+      key: batch.key,
+      beforeMs: batch.beforeMs,
+      claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
+      node: ({ replies }) => (
+        <AutoWorkTime session={session}>
+          <AutoTurnCard delegations={batch.delegations} replies={replies}>
+            <AutoDelegationLines
+              sessionId={session.id}
+              view={view}
+              delegations={batch.delegations}
+              agents={agents}
+              onOpenChild={openChild}
+              onOpenArtifact={openArtifact}
+            />
+          </AutoTurnCard>
+        </AutoWorkTime>
+      ),
+    }));
+    const traces = segments.map((segment) =>
+      traceInsertionOf({
+        session,
+        view,
+        segment,
+        beforeMs:
+          merged.find((batch) =>
+            batch.delegations.some((delegation) => segment.delegationIds.has(delegation.id)),
+          )?.beforeMs ?? null,
+        onOpenChild: openChild,
+        onOpenArtifact: openArtifact,
       }),
     );
-    const lines =
-      trace === null || first === undefined
-        ? cards
-        : [
-            traceInsertionOf({
-              session,
-              view,
-              trace,
-              first,
-              onOpenChild: openChild,
-              onOpenArtifact: openArtifact,
-            }),
-          ];
+    const lines = [...traces, ...cards];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
@@ -115,7 +121,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
             },
           ];
     return [...lines, ...mountedLine, tail];
-  }, [view, trace, agents, openChild, openArtifact, session]);
+  }, [view, segments, agents, openChild, openArtifact, session]);
 
   const stop =
     view === null
@@ -126,7 +132,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
-          now: trace === null ? null : traceNowOf({ trace }),
+          now: traceNowOf({ segments }),
           showTrace: () => scrollToTrace({ treeId: view.tree.id }),
         });
 

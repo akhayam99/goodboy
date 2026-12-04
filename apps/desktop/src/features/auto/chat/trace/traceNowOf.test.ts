@@ -1,24 +1,25 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { aView } from '../../testing/autoViewFixtures';
-import { aStep } from '../../testing/traceFixtures';
-import { traceModelOf } from './traceModelOf';
+import { aLeadPlanRow, aStep } from '../../testing/traceFixtures';
 import { traceNowOf } from './traceNowOf';
+import { traceSegmentsOf } from './traceSegmentsOf';
 
 describe('traceNowOf', () => {
-  it('reads the step, the total and how many run', () => {
-    const trace = traceModelOf({
+  it('reads the step, the total of the plan and how many run', () => {
+    const steps = Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1), title: `t${i + 1}` }));
+    const segments = traceSegmentsOf({
       view: aView({
+        artifacts: [aLeadPlanRow({ revision: 2, steps })],
         delegations: [
-          aStep({ key: 'a', step: '6', at: 1_000 }),
-          aStep({ key: 'b', step: '7a', at: 2_000, state: 'running' }),
-          aStep({ key: 'c', step: '7b', at: 2_001, state: 'running' }),
-          aStep({ key: 'd', step: '10', at: 3_000, state: 'accepted' }),
+          aStep({ key: 'a', step: '6', at: 1_000, planRevision: 2 }),
+          aStep({ key: 'b', step: '7a', at: 2_000, state: 'running', planRevision: 2 }),
+          aStep({ key: 'c', step: '7b', at: 2_001, state: 'running', planRevision: 2 }),
         ],
       }),
     });
 
-    expect(trace === null ? null : traceNowOf({ trace })).toMatchObject({
+    expect(traceNowOf({ segments })).toMatchObject({
       step: 7,
       total: 10,
       runningCount: 2,
@@ -27,7 +28,7 @@ describe('traceNowOf', () => {
   });
 
   it('says nothing when no agent runs', () => {
-    const trace = traceModelOf({
+    const segments = traceSegmentsOf({
       view: aView({
         delegations: [
           aStep({ key: 'a', step: '1' }),
@@ -36,6 +37,6 @@ describe('traceNowOf', () => {
       }),
     });
 
-    expect(trace === null ? 'none' : traceNowOf({ trace })).toBeNull();
+    expect(traceNowOf({ segments })).toBeNull();
   });
 });

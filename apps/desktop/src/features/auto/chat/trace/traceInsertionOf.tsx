@@ -3,15 +3,14 @@ import type { TranscriptInsertion } from '../../../../shared/types/transcriptIns
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
 import { AutoWorkTime } from '../AutoWorkTime';
-import type { DelegationBatchModel } from '../batchesOf';
 import { AutoTrace } from './AutoTrace';
-import type { TraceModel } from './traceTypes';
+import type { TraceSegment } from './traceTypes';
 
 type Params = {
   readonly session: Session;
   readonly view: AutoTreeView;
-  readonly trace: TraceModel;
-  readonly first: DelegationBatchModel;
+  readonly segment: TraceSegment;
+  readonly beforeMs: number | null;
   readonly onOpenChild: (agentId: AgentId) => void;
   readonly onOpenArtifact: (artifactId: string) => void;
 };
@@ -19,20 +18,20 @@ type Params = {
 export const traceInsertionOf = ({
   session,
   view,
-  trace,
-  first,
+  segment,
+  beforeMs,
   onOpenChild,
   onOpenArtifact,
 }: Params): TranscriptInsertion => ({
-  key: `auto-trace-${view.tree.id}`,
-  beforeMs: first.beforeMs,
+  key: `auto-${segment.key}`,
+  beforeMs,
   claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
   node: ({ replies }) => (
     <AutoWorkTime session={session}>
       <AutoTrace
         sessionId={session.id}
         view={view}
-        trace={trace}
+        trace={segment.model}
         replies={replies}
         onOpenChild={onOpenChild}
         onOpenArtifact={onOpenArtifact}

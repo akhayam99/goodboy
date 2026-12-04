@@ -1,5 +1,5 @@
-import type { AgentId, AutoDelegationId } from '@goodboy/types';
-import type { AgentKind } from '../../../session/agent-kind';
+import type { AutoDelegation } from '@goodboy/db';
+import type { DelegationCardModel } from '../delegationCardOf';
 
 export type TraceStep = Readonly<{
   number: number;
@@ -11,21 +11,14 @@ export type TraceNodeState = 'done' | 'running' | 'notOk' | 'needsYou' | 'waitin
 
 export type TraceNode = Readonly<{
   key: string;
-  delegationId: AutoDelegationId;
-  childAgentId: AgentId;
+  delegation: AutoDelegation | null;
+  card: DelegationCardModel | null;
   step: TraceStep;
-  role: AgentKind;
-  roleLabel: string;
+  isNumbered: boolean;
   title: string;
-  repo: string | null;
   state: TraceNodeState;
-  word: string;
-  isLive: boolean;
   said: string | null;
-  needs: string | null;
   notes: ReadonlyArray<string>;
-  changedFileCount: number;
-  checksText: string | null;
   planChange: string | null;
   createdAt: number;
   settledAt: number | null;
@@ -36,6 +29,12 @@ export type TraceModel = Readonly<{
   isPlan: boolean;
   nodes: ReadonlyArray<TraceNode>;
   stepNumbers: ReadonlyArray<number>;
+}>;
+
+export type TraceSegment = Readonly<{
+  key: string;
+  model: TraceModel;
+  delegationIds: ReadonlySet<string>;
 }>;
 
 export type TraceItem =

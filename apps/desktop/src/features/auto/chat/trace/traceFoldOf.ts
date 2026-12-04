@@ -1,17 +1,14 @@
-import { fixerOf, traceFoldLabelOf } from './traceFoldLabelOf';
+import { traceFoldLabelOf } from './traceFoldLabelOf';
+import { traceIsSettledOkOf } from './traceIsSettledOkOf';
 import type { TraceFoldKind, TraceFoldRow, TraceRow } from './traceFoldTypes';
 import type { TraceItem, TraceNode } from './traceTypes';
 
-export const TRACE_OPEN_LIMIT = 5;
+const TRACE_OPEN_LIMIT = 5;
 
 type Params = {
   readonly items: ReadonlyArray<TraceItem>;
   readonly openFolds: ReadonlySet<string>;
-};
-
-type NodeParams = {
-  readonly node: TraceNode;
-  readonly all: ReadonlyArray<TraceNode>;
+  readonly isFinished: boolean;
 };
 
 type ItemParams = {
@@ -21,9 +18,6 @@ type ItemParams = {
   readonly firstWaiting: number;
 };
 
-const isSettledOk = ({ node, all }: NodeParams): boolean =>
-  node.state === 'done' || (node.state === 'notOk' && fixerOf({ node, all }) !== null);
-
 const foldKindOf = ({ item, all, lastHandoff, firstWaiting }: ItemParams): TraceFoldKind | null => {
   if (item.kind === 'lead') {
     return null;
@@ -31,23 +25,23 @@ const foldKindOf = ({ item, all, lastHandoff, firstWaiting }: ItemParams): Trace
   if (item.kind === 'handoff') {
     return item === lastHandoff ? null : 'done';
   }
-  if (isSettledOk({ node: item.node, all })) {
+  if (traceIsSettledOkOf({ node: item.node, all })) {
     return 'done';
   }
   const isLaterWaiting = item.node.state === 'waiting' && item.node.step.number !== firstWaiting;
   return isLaterWaiting ? 'waiting' : null;
 };
 
-const plain = ({ items }: Pick<Params, 'items'>): ReadonlyArray<TraceRow> =>
+const traceRowsOfItems = ({ items }: Pick<Params, 'items'>): ReadonlyArray<TraceRow> =>
   items.map((item): TraceRow => ({ kind: 'item', item }));
 
-export const traceFoldOf = ({ items, openFolds }: Params): ReadonlyArray<TraceRow> => {
+export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyArray<TraceRow> => {
   const all = items.flatMap((item) => (item.kind === 'node' ? [item.node] : []));
   if (all.length <= TRACE_OPEN_LIMIT) {
-    return plain({ items });
+    return traceRowsOfItems({ items });
   }
   const leadCount = items.filter((item) => item.kind === 'lead').length;
-  if (all.every((node) => isSettledOk({ node, all }))) {
+  if (isFinished && all.every((node) => traceIsSettledOkOf({ node, all }))) {
     const isOpen = openFolds.has('all');
     const fold: TraceFoldRow = {
       kind: 'fold',
@@ -57,7 +51,7 @@ export const traceFoldOf = ({ items, openFolds }: Params): ReadonlyArray<TraceRo
       bar: all.map((node) => node.state),
       isOpen,
     };
-    return isOpen ? [...plain({ items }), fold] : [fold];
+    return isOpen ? [...traceRowsOfItems({ items }), fold] : [fold];
   }
   const firstWaiting = Math.min(
     ...all.filter((node) => node.state === 'waiting').map((node) => node.step.number),
@@ -66,6 +60,7 @@ export const traceFoldOf = ({ items, openFolds }: Params): ReadonlyArray<TraceRo
   const rows: TraceRow[] = [];
   let run: TraceItem[] = [];
   let runKind: TraceFoldKind | null = null;
+  let everything: TraceItem[] = [];
   let deferred: TraceItem[] = [];
   const flush = () => {
     if (runKind === null) {
@@ -83,10 +78,11 @@ export const traceFoldOf = ({ items, openFolds }: Params): ReadonlyArray<TraceRo
       isOpen,
     };
     rows.push(
-      ...(isOpen ? [...plain({ items: run }), fold] : [fold]),
-      ...plain({ items: deferred }),
+      ...(isOpen ? [...traceRowsOfItems({ items: everything }), fold] : [fold]),
+      ...traceRowsOfItems({ items: deferred }),
     );
     run = [];
+    everything = [];
     runKind = null;
     deferred = [];
   };
@@ -94,10 +90,12 @@ export const traceFoldOf = ({ items, openFolds }: Params): ReadonlyArray<TraceRo
     const kind = foldKindOf({ item, all, lastHandoff, firstWaiting });
     if (kind === null && item.kind === 'lead' && runKind !== null) {
       deferred.push(item);
+      everything.push(item);
       continue;
     }
     if (kind !== null && kind === runKind) {
       run.push(item);
+      everything.push(item);
       continue;
     }
     flush();
@@ -106,6 +104,7 @@ export const traceFoldOf = ({ items, openFolds }: Params): ReadonlyArray<TraceRo
       continue;
     }
     run = [item];
+    everything = [item];
     runKind = kind;
   }
   flush();
