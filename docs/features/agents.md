@@ -343,9 +343,11 @@ Every new run from **Start a run** has a Lead, unless you named one role. There 
 
 #### Agents in the chat
 
-- The chat shows each agent the Lead starts as one line with its role, task, state and elapsed time. The whole line opens the agent, by a click or by Enter. To stop that agent, right click the line and pick **Stop**.
+- The chat shows each agent the Lead starts as a short card with its role, task, verdict and elapsed time. The whole card opens the agent, by a click or by Enter. To stop that agent, right click the card and pick **Stop**.
 - **Open** on a finished agent reveals it in **Agents** and keeps the Lead in view.
-- When agents report back, each report sits in that agent's card right above the Lead's reply. The card shows role, name, model, state and **Open**.
+- When an agent reports back, its card reads **ok**, **not ok** or **blocked**. Under it, one sentence says what the agent did. A not ok or blocked agent also says what it needs.
+- The last line of a card counts the files that changed and says who ran the checks. **Transcript** and **Changes** sit beside it. **Changes** shows only when files changed.
+- A running agent shows on its card what it is doing now.
 - The Lead's reply adds only what the reports mean together.
 - When you write to an agent the Lead started, your message goes on with that agent's work, in its role and on its model. The answer goes to the Lead. While the agent works, your message waits for its turn to end.
 
@@ -465,6 +467,7 @@ Get agents and summaries in the language of your goal. To fix the language inste
 This part is for contributors and agents who change the feature.
 
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
+- Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts that `AutoChildCard` draws. A result with no envelope keeps the old state word. `useAgentLiveLine` gives the live line. `useAgentChangesOpen` opens the diff.
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.
 - Chat queue: `submitChatMessage` queues (`enqueueChatMessage`) when `chatStreams` holds the chat and sends otherwise. The queue is `chatQueues` in `store/slices/chatQueue`, keyed by chat, so a switch of chats keeps each list and a late answer only drains its own chat. `deleteChats` drops the queue.
 - Chat queue drain: `sendChatMessage` drains after a reply that ended `done` (`drainChatQueue`) and removes the row when it accepts it (`queuedId`). A stopped or failed reply drains nothing. A send that does not start leaves the row `failed` with its reason (`retryQueuedChatMessage`).
