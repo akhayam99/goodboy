@@ -47,7 +47,7 @@ A failed export or import goes to the log with **Retry**. A file that moved says
 
 ### Backup before a data update
 
-Update without worrying about your data. Before an update changes it, Goodboy makes a full copy and keeps the last two, and if the copy fails, the update does not start. A release that changes data in one direction says so in its changelog entry.
+Update without worrying about your data. Before an update changes it, Goodboy makes a full copy and keeps the last two, and if the copy fails, the update doesn't start. A release that changes data in one direction says so in its changelog entry.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-backup-notice-dark.webp">
@@ -60,7 +60,7 @@ Update without worrying about your data. Before an update changes it, Goodboy ma
 
 Open an older Goodboy on newer data without damage. It stops before touching anything and offers **Restore backup** or **Quit**, and your current data stays in a copy next to the database.
 
-When the database cannot be opened at all, the start screen offers **Retry** first, because a locked file is often temporary.
+When the database can't be opened at all, the start screen offers **Retry** first, because a locked file is often temporary.
 
 **Start with a new database** asks once, moves the file and its journals next to it as `data.db.unopened-<time>`, and starts with an empty database. Nothing is deleted.
 

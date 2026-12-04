@@ -32,7 +32,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'good-handoff',
       heading: 'What a good handoff contains',
       paragraphs: [
-        'A handoff summary answers four questions for the agent that reads it. What is the goal. What is already decided. What is done, and what is still failing or open. What comes next.',
+        'A handoff summary answers four questions for the agent that reads it: what the goal is, what is already decided, what is done and what is still failing or open, and what comes next.',
         'Name the files and the commands that matter, and say what the last agent tried and dropped, so the next one does not repeat it. Leave out the chat itself.',
         'In Goodboy the goal, the decisions and the running summary cover those answers. Open questions wait under Needs you, and the Next list of the summary holds the steps in order.',
       ],
@@ -183,7 +183,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
           'Write down the goal, what is decided, what is done and what comes next, and give it to the next agent as its first message. In Goodboy the session keeps them, so you pin the next agent to the step and it reads the same brief.',
       },
       {
-        question: 'Why not just paste the whole transcript?',
+        question: 'Why not paste the whole transcript?',
         answer:
           'A transcript is long and holds dead ends. The next agent may run on a model that does not keep the conversation, and a long paste can crowd out the task. A short brief carries the state and leaves the noise.',
       },

@@ -10,7 +10,7 @@ Read a session as one page: the goal, what needs you, what runs and where each b
 
 Every page of a session shares one head. The title row holds the session name, with its linked issue key in gray before it, then **New** and **⋯**, which holds Ask, pin, refresh, archive and delete. A single click on the name renames it in place. Enter saves and Escape cancels.
 
-**Close** at the right end of the title row, or ⌘W, leaves the session for Home. It stops nothing and archives nothing: the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape does not close it.
+**Close** at the right end of the title row, or ⌘W, leaves the session for Home. It stops nothing and archives nothing: the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**. Runs, Artifacts and Questions carry a count. There is no Changes tab: changes belong to a branch and its pull request, so they open from the pull request row under **Projects**.
 
@@ -51,7 +51,7 @@ You understand where a task stands from the page alone, never from a raw diff or
 
 An archived session keeps the same overview, read only. Its branches and their pull requests stay on it, with the pull request state, even after their worktree folders were removed.
 
-**Restore** brings back the worktree of each branch whose pull request is still open, from the remote when the branch is gone on this Mac. When one cannot come back, a message says why and the closed worktree stays on the overview with **Reopen**.
+**Restore** brings back the worktree of each branch whose pull request is still open, from the remote when the branch is gone on this Mac. When one can't come back, a message says why and the closed worktree stays on the overview with **Reopen**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-dark.webp">
@@ -113,7 +113,7 @@ Each branch is one tile, like a pull request in a list.
 
 A click on the tile opens the page of its branch. A click on the lines added and removed opens the **Changes** tab. The tabs of the branch page hold the conversation, changes, commits, checks and runs.
 
-The run count of a tile holds every run that worked on its worktree, also a run that was not started on it and only touched it.
+The run count of a tile holds every run that worked on its worktree, also a run that wasn't started on it and only touched it.
 
 #### The tile menu
 
@@ -131,7 +131,7 @@ With many tiles, merged and closed branches fold after the first few and **Show 
 
 - Two or more branches that an agent declared a series show **Merge ledger-rounding in order** in the head of the first block.
 - It asks for confirmation. It merges the bottom part first and re-reads each part right before it merges.
-- It stops at the first part that cannot merge. The reason sits under the row: checks failing, conflicts, draft, changes requested, closed or a host error. Run it again after fixing it and it carries on from that part.
+- It stops at the first part that can't merge. The reason sits under the row: checks failing, conflicts, draft, changes requested, closed or a host error. Run it again after fixing it and it carries on from that part.
 - It shows only on hosts that can merge with a chosen method (GitHub, GitLab and Bitbucket today).
 
 ### Next
@@ -163,8 +163,8 @@ Next never merges. You merge on the pull request page when you choose. After the
 #### Pull requests and cleanup
 
 - **Open a pull request** names the branch it opens. With several branches still without one, the row of the branch furthest ahead offers it.
-- Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). A worktree a running agent or a working Lead still uses is never offered. A Lead that answered and waits for you, or is done, does not count, and neither does a finished agent.
-- When the last branch is merged or closed and a linked Linear or Jira item is not done, **Move HBL-412 to Done** is offered. The toast has **Undo**.
+- Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). A worktree a running agent or a working Lead still uses is never offered. A Lead that answered and waits for you, or is done, doesn't count, and neither does a finished agent.
+- When the last branch is merged or closed and a linked Linear or Jira item isn't done, **Move HBL-412 to Done** is offered. The toast has **Undo**.
 - **Archive this session** shows with the reason "All branches merged". It needs every branch merged or closed and nothing running, waiting or asking. The toast offers **Undo**.
 - A folder no turn touched for 7 days offers **Unmount**. A clean worktree with nothing to push, no pull request and no change for 7 days offers **Remove the ledger-core worktree**.
 

@@ -36,11 +36,11 @@ Keep the sessions you return to at the top of the list. The pin on a row of the 
 
 Know what runs from any screen. The pill in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. Beside the count it shows the limit closest to its cap, such as **Codex** at 93%. It never says what needs you: the number on **Board** is for that.
 
-A click opens a list. Each running row jumps to its session and says what its agent is doing, the same line as its Board card. Below it come the usage of each provider, the ports in use and your iPhone. A usage row opens that provider's page in **Accounts**, the ports row opens **Ports**, and the iPhone row opens its settings. What today's spend costs is not here: it lives in **Impact**.
+A click opens a list. Each running row jumps to its session and says what its agent is doing, the same line as its Board card. Below it come the usage of each provider, the ports in use and your iPhone. A usage row opens that provider's page in **Accounts**, the ports row opens **Ports**, and the iPhone row opens its settings. What today's spend costs isn't here: it lives in **Impact**.
 
 #### Sessions that need you
 
-- An amber number on **Board** in the places rail counts them, red when one of them is broken, 9+ above nine. The top bar does not repeat the number.
+- An amber number on **Board** in the places rail counts them, red when one of them is broken, 9+ above nine. The top bar doesn't repeat the number.
 - **⌥⌘↓** goes to the next one. Click the number for the board, where what needs you leads **Running**.
 - The count ignores the project filter, so a session in another project is still counted.
 - A run that stopped, paused at its limit or waits for you to continue, a Lead waiting for your OK and a Slack reply waiting for approval count like a question does.
@@ -55,7 +55,7 @@ A click opens a list. Each running row jumps to its session and says what its ag
 
 ### Notifications
 
-Catch up in one place. Everything Goodboy has to tell you, from a pull request opened to a session near its limit, lands in one list behind the bell.
+Catch up in one place. Each notice, from a pull request opened to a session near its limit, goes to a list behind the bell.
 
 #### The list
 
@@ -65,7 +65,7 @@ Catch up in one place. Everything Goodboy has to tell you, from a pull request o
 - An unread row carries a small dot, amber when a retry waits on it. The bell shows how many unread errors and warnings wait, over every row and not only the ones loaded, 9+ above nine. An information row arrives read and never counts. A success is a short toast and writes no row.
 - The same problem shows once. An error that happens again updates its row and brings it back unread, so a loop never fills the list. The same error on two sessions stays two rows.
 - A toast and its rows are one thing. An error toast stays, with Retry and no timeout, and one problem that repeats is one toast. The close button only hides it: the row stays unread in the bell, and the bell is where the count lives.
-- The toast goes by itself when its rows are read, resolved or swept. A Retry that completes resolves the rows and removes the toast in one step. A Retry that fails, or a resolve that cannot be written, leaves the toast and the row in place and shows the error.
+- The toast goes by itself when its rows are read, resolved or swept. A Retry that completes resolves the rows and removes the toast in one step. A Retry that fails, or a resolve that can't be written, leaves the toast and the row in place and shows the error.
 - A notice ends by itself when its cause is gone. A retry that outlived the app, a resume its agent finished, a replaced summary notice and an archived session all end theirs.
 - A push, a branch clean-up, a sign-in or a budget error stays until you retry it or read it. Mark as unread brings any row back.
 - On the first run after the update, errors and warnings older than two weeks are read. They stay under **All**.
@@ -102,8 +102,8 @@ The first time something waits while you are away, a toast asks once whether to 
 
 ### Open in new window
 
-Give each workspace its own window, so switching does not interrupt running agents. After a reload or an update, every window comes back on the screen it showed.
+Give each workspace its own window, so switching doesn't interrupt running agents. After a reload or an update, every window comes back on the screen it showed.
 
-Closing a window while its agents work asks once: **Stop 2 agents**, or **Cancel**. An agent that does not stop says so, with **Close anyway**. On a Mac the main window hides instead of closing, so agents keep working; the dock icon brings it back.
+Closing a window while its agents work asks once: **Stop 2 agents**, or **Cancel**. An agent that doesn't stop says so, with **Close anyway**. On a Mac the main window hides instead of closing, so agents keep working; the dock icon brings it back.
 
-Switching workspace or disconnecting one stops its agents the way **Stop** does. On return each reads **Stopped by you** with **Continue**, and nothing half done reads Done. An agent that does not stop keeps you where you are: nothing is switched or disconnected, a warning says so, and you can stop it and try again.
+Switching workspace or disconnecting one stops its agents the way **Stop** does. On return each reads **Stopped by you** with **Continue**, and nothing half done reads Done. An agent that doesn't stop keeps you where you are: nothing is switched or disconnected, a warning says so, and you can stop it and try again.

@@ -18,7 +18,7 @@ export const AGENT_COSTS_GUIDE = {
       id: 'three-levels',
       heading: 'Three places to set a limit',
       paragraphs: [
-        'Spend is bounded where it starts, where it adds up and where it is billed. That gives three limits: one for a run, one for a session and one for each provider each month.',
+        'Spend can be capped in three places: one limit for a run, one for a session and one for each provider each month.',
         'The smallest limit pauses the Lead. A session limit under the limit of the Lead lowers it, and the chip says which one wins.',
       ],
     },
@@ -86,7 +86,7 @@ export const AGENT_COSTS_GUIDE = {
       heading: 'Why a monthly cap does not stop a runaway session',
       paragraphs: [
         'A monthly cap is a total. It counts spend after it happens, so one session that loops can use a large part of the month before the cap speaks. A cap on a provider also cannot tell one runaway from many fine sessions that use the same account.',
-        'In Goodboy the monthly cap warns you at the share you set, and past that share the next turn goes to another provider with room. It is a guard for the month, and not a brake for one run.',
+        'In Goodboy the monthly cap warns you at the share you set, and past that share the next turn goes to another provider with room. It guards the month and does not brake a single run.',
         'The brake is the limit on the run or the session, set to Pause runs. A limit that only warns keeps the run going and caps nothing. A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. One agent starts with no limit, so set one yourself or use a Lead before you leave.',
       ],
       links: [

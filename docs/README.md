@@ -5,8 +5,8 @@
 > the doc that holds them.
 
 Each topic in Goodboy is explained in one doc only. When another doc needs
-that topic, it links to that doc instead of repeating it. That way there is
-never a second copy that goes out of date.
+that topic, it links to that doc instead of repeating it, so no second copy
+can go out of date.
 
 Product direction and the autonomous delivery organization live in the
 private `goodboy-atlas` repository. Ask the owner if you need access.

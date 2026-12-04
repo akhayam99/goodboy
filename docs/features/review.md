@@ -38,7 +38,7 @@ Open a comment to read it in the drawer beside the list, the same way a failing 
 - J and K, or the arrow keys, move to the next or previous comment. Escape closes the drawer on the row you were on.
 - A verb that fails says why under the actions and its button reads **Retry**.
 
-The open comment survives a refresh of the list and a window reload. Reading and replying work on every host, and a Bitbucket thread stays open because Bitbucket cannot resolve it.
+The open comment survives a refresh of the list and a window reload. Reading and replying work on every host, and a Bitbucket thread stays open because Bitbucket can't resolve it.
 
 ### Comment states
 
@@ -131,13 +131,13 @@ When the run has finished with fixes ready, every comment keeps its result on it
 
 #### A fix that failed or stopped
 
-A comment the run could not fix reads **Failed** and says why in one sentence. A stopped one reads **Stopped**. Both offer **Retry** in the same run, and a menu with **Retry with a hint**, **Start over** with a new agent and **Open transcript**. After a run, **Retry 2 failed** puts every failed comment back in the same run.
+A comment the run couldn't fix reads **Failed** and says why in one sentence. A stopped one reads **Stopped**. Both offer **Retry** in the same run, and a menu with **Retry with a hint**, **Start over** with a new agent and **Open transcript**. After a run, **Retry 2 failed** puts every failed comment back in the same run.
 
 A comment that changed after its fix keeps **Fixed in 90b1d57 · Review the fix** and its choice in the drawer.
 
 #### Skipped checks
 
-When the agent says its checks did not run, Goodboy shows **Checks were skipped: <reason>**. It sits in the count's menu while the run works, then under the bar and in the Fix tab of the run drawer. An example is dependencies missing from its copy.
+When the agent says its checks didn't run, Goodboy shows **Checks were skipped: <reason>**. It sits in the count's menu while the run works, then under the bar and in the Fix tab of the run drawer. An example is dependencies missing from its copy.
 
 When the reason names dependencies, or the worktree of the branch is missing them, the warning offers **Reinstall dependencies**. It installs them in that worktree so the next fix run can check.
 
@@ -218,14 +218,14 @@ A fix for a note starts on your working tree as it is, uncommitted and untracked
 - The proposed change holds only what the agent changed. Apply lands it uncommitted on top of your work.
 - The row then reads **Applied to your working tree, not committed yet**. It names no commit, because the fix is in your files, not on the branch.
 - When the branch moved while the agent worked, Apply still lands the fix if it fits.
-- When it does not fit, the note stays open. The row says the fix is ready but could not be applied, because the branch moved or because lines of yours changed, with **Apply again**.
+- When it doesn't fit, the note stays open. The row says the fix is ready but couldn't be applied, because the branch moved or because lines of yours changed, with **Apply again**.
 - A run that carries a note and pull request comments lands in your working tree as one. Every comment of it reads the same line and posts no reply until you commit.
 - Once you commit on that branch, the rows stop saying not committed yet.
 - Apply refuses rather than overwrite a file of yours, an ignored one included.
 - Skip leaves your work as it was.
 - A proposed change that misses the commented code says so in one line.
 
-Notes take one fix at a time. While a fix waits for review on the branch, a note fix does not start, and while a note fix waits there, no other fix starts. The comment says **Apply or skip the ready fix first**, with both buttons, and the waiting fix starts once you choose.
+Notes take one fix at a time. While a fix waits for review on the branch, a note fix doesn't start, and while a note fix waits there, no other fix starts. The comment says **Apply or skip the ready fix first**, with both buttons, and the waiting fix starts once you choose.
 
 ### Pull request on the Branch page
 
@@ -347,7 +347,7 @@ Get a pull request title, description and changelog entry in your repo's format,
 
 If a step fails, the reason shows next to **Retry** and the text is kept. A retry never opens a second request. When the host already has one for the branch, Goodboy links that one.
 
-When only the saving of the link failed, Goodboy still returns the number with a warning, **Opened #14, but Goodboy could not save the link**, so **Refresh** picks it up.
+When only the saving of the link failed, Goodboy still returns the number with a warning, **Opened #14, but Goodboy couldn't save the link**, so **Refresh** picks it up.
 
 ### PR description follows the push
 

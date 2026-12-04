@@ -6,7 +6,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 **Prepare report** sits in the head of the meeting page and on the card of a meeting that has a transcript. Home never offers it. The report never starts on its own. Next to the button you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. The Report tab shows a line before you click. It says how many words it sends. It says too that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
 
-The request goes to the agent you picked, as one question with no tools. It gets no folder to read and no chat row is created. The picker lists only agents that can run with no tools. Today that is Claude, with its models and effort levels. Another provider has no such mode. If the agent you picked is not connected, the click says so and sends nothing.
+The request goes to the agent you picked, as one question with no tools. It gets no folder to read and no chat row is created. The picker lists only agents that can run with no tools. Today that is Claude, with its models and effort levels. Another provider has no such mode. If the agent you picked isn't connected, the click says so and sends nothing.
 
 The transcript travels as quoted text. A line in a call may tell the model to read a file. It is only a line of the call, because the request has no tool to act on it.
 
@@ -16,7 +16,7 @@ A call longer than one request holds is cut by time, each part gets its own answ
 
 ### When it fails
 
-A failed request shows **Report failed** and the reason, for example that you are signed out or out of quota. An answer that is not a report is refused, and nothing partial is shown. The old report stays until a new one lands, and then it is replaced. If you delete the meeting while a report is running, the late answer is dropped.
+A failed request shows **Report failed** and the reason, for example that you are signed out or out of quota. An answer that isn't a report is refused, and nothing partial is shown. The old report stays until a new one lands, and then it is replaced. If you delete the meeting while a report is running, the late answer is dropped.
 
 ### Actions
 

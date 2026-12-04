@@ -16,19 +16,19 @@ The grid fills the page and loses days before it loses width. From 724px of page
 
 The page counts, not the window, so an open Terminal or Browser beside it changes the grid too. When five days leave out a weekend that has meetings, the head says how many, and opens Saturday.
 
-Meetings that overlap sit side by side in equal lanes, each with its title first. Two fit in Week and four in Day, never narrower than 76px. A short meeting keeps its title and time on one line, and a narrow lane shows the title alone. What does not fit folds into **+N**, which sits at the top of the overlap and lists them. Today is marked by its date and the now line, not by a tint.
+Meetings that overlap sit side by side in equal lanes, each with its title first. Two fit in Week and four in Day, never narrower than 76px. A short meeting keeps its title and time on one line, and a narrow lane shows the title alone. What doesn't fit folds into **+N**, which sits at the top of the overlap and lists them. Today is marked by its date and the now line, not by a tint.
 
-The page never shows an empty grid for a calendar it cannot read. While the first answer is on its way, it says Reading your calendar.
+The page never shows an empty grid for a calendar it can't read. While the first answer is on its way, it says Reading your calendar.
 
 When every meeting sits in a calendar set to Hide, a notice says so. **Choose calendars** opens the list.
 
-When macOS has closed access, a notice says so. **Reconnect** asks again, or points to System Settings. When a calendar, a link or the saved connections cannot be read, a notice names it. **Retry** reads it once more.
+When macOS has closed access, a notice says so. **Reconnect** asks again, or points to System Settings. When a calendar, a link or the saved connections can't be read, a notice names it. **Retry** reads it once more.
 
 Calendar links work on every system. Calendars on this Mac are offered on macOS only.
 
 With no calendar connected, the page asks you to connect one right there. On a Mac, **Use this Mac's calendars** asks macOS once. **Add a calendar link** opens its form only when you click it. Its **Connect calendar** is the one filled button.
 
-If macOS says no, a line says so and **Open System Settings** opens the right pane. A link that is not https, or one that cannot be read, says why and keeps nothing. **Retry** tries again.
+If macOS says no, a line says so and **Open System Settings** opens the right pane. A link that isn't https, or one that can't be read, says why and keeps nothing. **Retry** tries again.
 
 With a calendar connected, **Calendars** in the page head lists each one as a row with its calendars. There you choose whether each calendar shows, shows as busy only, counts as focus or hides. You can also add another, or **Disconnect calendars**. **Accounts**, **Calendar** shows the same list.
 
@@ -36,7 +36,7 @@ With a calendar connected, **Calendars** in the page head lists each one as a ro
 
 Click a meeting to open a card next to it, with the time, where it comes from and the host of its call link. The week stays whole. The card stays inside the page, never over the rails or a tool beside it. On a narrow page it sits at the bottom. Esc, a click elsewhere or a move to another week closes it.
 
-**Join call** opens the call in the app that owns the link, and **Copy link** copies it. A link from a host Goodboy does not know shows that host first and opens only after one more click.
+**Join call** opens the call in the app that owns the link, and **Copy link** copies it. A link from a host Goodboy doesn't know shows that host first and opens only after one more click.
 
 When a call starts within 30 minutes, the card lists the sessions that need you under Before this call, each with **Open**. People lists who is invited, each with an initial. It shows the name, and the address too when the invite had only an address. The organizer is marked, a guest who declined is struck through and faint, and you come last.
 
@@ -46,25 +46,25 @@ On a Mac, **Show photos from Contacts** swaps an initial for the picture on that
 
 A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears. It shows the call and who needs you first, one row each with **Open**. One minute before, it counts down the seconds with **Join call**, **Remind me in 5m** and **Hide**. Meetings without a link, cancelled ones and those in a hidden or busy only calendar never open it.
 
-**Join call** opens the link in the app that owns it. A link from a host Goodboy does not know shows that host first. Once you are in the call the chip hides, because a call in progress is not a decision. When Goodboy hears the call start in that app, the chip leaves **Join call** and offers to transcribe that event, without waiting for you to come back to it.
+**Join call** opens the link in the app that owns it. A link from a host Goodboy doesn't know shows that host first. Once you are in the call the chip hides, because a call in progress isn't a decision. When Goodboy hears the call start in that app, the chip leaves **Join call** and offers to transcribe that event, without waiting for you to come back to it.
 
-Goodboy also notices a call you joined without the chip. It needs no calendar event, and it knows the call apps and browsers it lists. The chip opens by itself, small, and says what it hears, for example **I hear a call in Slack**. It adds when the call started and that it is not on your calendar. If a calendar event with a call link is on, it says which one it matched. A call app matches only an event whose link belongs to that app, so a Slack huddle never takes the name of a Meet event. A browser matches any live event.
+Goodboy also notices a call you joined without the chip. It needs no calendar event, and it knows the call apps and browsers it lists. The chip opens by itself, small, and says what it hears, for example **I hear a call in Slack**. It adds when the call started and that it isn't on your calendar. If a calendar event with a call link is on, it says which one it matched. A call app matches only an event whose link belongs to that app, so a Slack huddle never takes the name of a Meet event. A browser matches any live event.
 
-The chip has **Transcribe this call** and **Not now**, and **Hide**, which only closes it and silences nothing. Nothing is captured until you press **Start transcribing**. **Not now** hides the chip, and the same call is not offered again. If nobody answers for five minutes, the chip hides the same way, and banners are not held. A chip you closed with **Hide** does not come back when the offer lapses. Only **Transcribe this call** and **Not now** hold banners until the event ends.
+The chip has **Transcribe this call** and **Not now**, and **Hide**, which only closes it and silences nothing. Nothing is captured until you press **Start transcribing**. **Not now** hides the chip, and the same call isn't offered again. If nobody answers for five minutes, the chip hides the same way, and banners aren't held. A chip you closed with **Hide** doesn't come back when the offer lapses. Only **Transcribe this call** and **Not now** hold banners until the event ends.
 
 A browser can look like a call when you dictate in one tab while another tab plays sound. After **Not now** on a browser call with no event, Goodboy stays quiet about browser calls for 30 minutes. A call in another app is still offered.
 
-In the call the chip also offers **Transcribe this call**. Nothing is captured until you start it, for this call only. If the speech model is not on this Mac yet, the chip shows the download first. Then it asks you to tell the others: copy the notice into the call chat, press **Start transcribing**, or **Cancel** and nothing is stored. Pressing Start records that you told them, not their consent.
+In the call the chip also offers **Transcribe this call**. Nothing is captured until you start it, for this call only. If the speech model isn't on this Mac yet, the chip shows the download first. Then it asks you to tell the others: copy the notice into the call chat, press **Start transcribing**, or **Cancel** and nothing is stored. Pressing Start records that you told them, not their consent.
 
 While it transcribes and Goodboy is the window in front, the top bar holds the state. It shows a red dot and the time. It offers **Pause transcript**, or **Resume transcript** while paused, and **Stop transcript**, which keeps the text. Two more buttons mute only you. **Pause me** stops writing your voice while the call goes on, and **Resume me** brings it back.
 
-While Goodboy is the window in front, the chip stays away unless you must decide. That means the offer to transcribe, an automatic end that is coming, the question that the meeting ended, or an error. **Hide** closes the offer, the question and an error. The chip comes back only for the next decision. The automatic end cannot be closed. Drag the chip where you like, and it keeps its place, also after a restart.
+While Goodboy is the window in front, the chip stays away unless you must decide. That means the offer to transcribe, an automatic end that is coming, the question that the meeting ended, or an error. **Hide** closes the offer, the question and an error. The chip comes back only for the next decision. The automatic end can't be closed. Drag the chip where you like, and it keeps its place, also after a restart.
 
-When another app is in front, or Goodboy is closed or minimized, a transcript that runs always has a small chip. So does Goodboy with no top bar, while it starts or on the workspace picker. It shows the red dot and the time, with **Pause transcript** and **Stop transcript**. It cannot be closed, so you can always see that a transcript runs. It appears within two seconds after you leave Goodboy. It never shows the text, and the window is hidden from screen sharing and recordings.
+When another app is in front, or Goodboy is closed or minimized, a transcript that runs always has a small chip. So does Goodboy with no top bar, while it starts or on the workspace picker. It shows the red dot and the time, with **Pause transcript** and **Stop transcript**. It can't be closed, so you can always see that a transcript runs. It appears within two seconds after you leave Goodboy. It never shows the text, and the window is hidden from screen sharing and recordings.
 
 The chip never deletes. To delete, open the meeting. If only the mic or only the call is heard, the chip says so and opens System Settings. When the text is saved the chip offers **Open meeting**.
 
-The event's end time can pass while it transcribes and the call is not known to go on. Then the chip waits until nobody has spoken for two minutes, and asks quietly: **The meeting ended. Stop transcript?** with **Stop transcript** and **Keep going**. The transcript also ends by itself. The chip shows the time left first, with **Keep going** beside **Stop transcript**. The question and the automatic end read the same clock, so they never disagree. When it ends is in Transcription.
+The event's end time can pass while it transcribes and the call isn't known to go on. Then the chip waits until nobody has spoken for two minutes, and asks quietly: **The meeting ended. Stop transcript?** with **Stop transcript** and **Keep going**. The transcript also ends by itself. The chip shows the time left first, with **Keep going** beside **Stop transcript**. The question and the automatic end read the same clock, so they never disagree. When it ends is in Transcription.
 
 A call with no calendar event is named after the app and the time it started, for example Slack huddle, 14:05. It has no link, so the chip has no **Return to call**. The meeting goes when **Cancel** or a failed start leaves it with no capture.
 
@@ -72,7 +72,7 @@ Joining from the chip or the card, from five minutes before the start, holds ban
 
 **Show the call chip** in Settings, under Notifications, is on by default. Off, a banner opens Goodboy on the calendar instead. Off also stops Goodboy from noticing calls, so it reads nothing.
 
-While it is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows and drops the rest. It reads no audio. The chip does not yet know when you share your screen.
+While it is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows and drops the rest. It reads no audio. The chip doesn't yet know when you share your screen.
 
 The Calendar page has no reminders section. The pen in the top bar jots a todo, a note or a reminder. **Your list** in the Calendar head opens the page that holds them, with the number of reminders that are due. **Meetings** opens the page of your meeting notes. [Capture](capture.md) says how.
 
