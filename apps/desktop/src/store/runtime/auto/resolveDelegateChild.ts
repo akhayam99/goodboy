@@ -22,6 +22,7 @@ import {
   type KickoffRevise,
   type MountNote,
   type PickableMount,
+  isLeadPlanOwner,
 } from '@goodboy/core/auto';
 import {
   getAutoArtifact,
@@ -215,7 +216,7 @@ const reviseTargetOf = async ({
   }
   const artifactId = brandId<ArtifactId>({ value: revises.artifactId });
   const registered = await getAutoArtifact({ db: ctx.db, artifactId });
-  if (registered !== null && registered.ownerAgentId === tree.rootAgentId) {
+  if (registered !== null && isLeadPlanOwner({ ownerDelegationId: registered.ownerDelegationId })) {
     return refuse({
       slot,
       code: 'spec_invalid',

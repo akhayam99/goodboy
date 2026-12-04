@@ -3,6 +3,7 @@ import {
   leadPlanMarkdownOf,
   type LeadPlan,
   type LeadPlanChange,
+  leadPlanOwnerIdOf,
 } from '@goodboy/core/auto';
 import { ARTIFACT_SCHEMA_VERSION } from '@goodboy/core/artifacts';
 import {
@@ -31,7 +32,7 @@ type OwnerParams = {
 };
 
 const leadPlanOwnerOf = ({ artifactId }: OwnerParams): AutoDelegationId =>
-  brandId<AutoDelegationId>({ value: `lead-plan-${artifactId}` });
+  brandId<AutoDelegationId>({ value: leadPlanOwnerIdOf({ artifactId }) });
 
 export const createLeadPlan = async ({
   db,

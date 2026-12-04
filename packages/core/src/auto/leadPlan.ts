@@ -288,3 +288,15 @@ type ChangesParams = {
 
 export const isLeadPlanOnlyDrops = ({ changes }: ChangesParams): boolean =>
   changes.every((change) => change.kind === 'dropped');
+
+export const LEAD_PLAN_OWNER_PREFIX = 'lead-plan-';
+
+export type LeadPlanOwnerIdParams = { readonly artifactId: string };
+
+export const leadPlanOwnerIdOf = ({ artifactId }: LeadPlanOwnerIdParams): string =>
+  `${LEAD_PLAN_OWNER_PREFIX}${artifactId}`;
+
+export type IsLeadPlanOwnerParams = { readonly ownerDelegationId: string };
+
+export const isLeadPlanOwner = ({ ownerDelegationId }: IsLeadPlanOwnerParams): boolean =>
+  ownerDelegationId.startsWith(LEAD_PLAN_OWNER_PREFIX);

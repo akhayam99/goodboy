@@ -400,6 +400,8 @@ export {
   LEAD_PLAN_STEPS_MAX,
   applyLeadPlanPatch,
   isLeadPlanOnlyDrops,
+  isLeadPlanOwner,
+  leadPlanOwnerIdOf,
   leadPlanCreateRefusal,
   leadPlanIdsOf,
   type LeadPlan,

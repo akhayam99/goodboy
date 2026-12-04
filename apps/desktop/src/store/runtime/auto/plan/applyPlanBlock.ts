@@ -45,7 +45,8 @@ const lockedStepIdsOf = async ({ ctx, tree }: LockedParams): Promise<ReadonlyArr
   (await listAutoDelegations({ db: ctx.db, treeId: tree.id })).flatMap((delegation) => {
     const step = delegation.request['step'];
     const isLive = delegation.state !== 'settled' || delegation.outcome === 'completed';
-    return typeof step === 'string' && isLive ? [step] : [];
+    const isOfPlan = typeof delegation.request['planRevision'] === 'number';
+    return typeof step === 'string' && isOfPlan && isLive ? [step] : [];
   });
 
 type CurrentParams = {

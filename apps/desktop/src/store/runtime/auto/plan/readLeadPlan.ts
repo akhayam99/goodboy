@@ -4,6 +4,7 @@ import {
   type AutoApprovalView,
   type LeadPlan,
   type LeadPlanStep,
+  isLeadPlanOwner,
 } from '@goodboy/core/auto';
 import {
   getArtifact,
@@ -49,7 +50,11 @@ export const readLeadPlan = async ({
   tree,
 }: ReadLeadPlanParams): Promise<LeadPlanRecord | null> => {
   const registered = (await listAutoArtifacts({ db, treeId: tree.id }))
-    .filter((artifact) => artifact.kind === 'plan' && artifact.ownerAgentId === tree.rootAgentId)
+    .filter(
+      (artifact) =>
+        artifact.kind === 'plan' &&
+        isLeadPlanOwner({ ownerDelegationId: artifact.ownerDelegationId }),
+    )
     .sort((left, right) => right.createdAt - left.createdAt);
   for (const entry of registered) {
     const artifact = await getArtifact({ db, artifactId: entry.artifactId });

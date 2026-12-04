@@ -139,6 +139,94 @@ describe('the Lead plan block', () => {
     expect(String(rows[0]?.request['kickoff'])).toContain('**Plan step** 1 of the plan');
   });
 
+  it('refuses an old style step id such as s1', async () => {
+    const world = await started();
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: { ...PLAN, steps: [step('s1'), step('s2', ['s1'])] },
+    });
+
+    expect(await planOf(world)).toBeNull();
+    expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain(
+      'a number with an optional letter',
+    );
+  });
+
+  it('refuses revises of the Lead plan and starts nothing', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: PLAN });
+    const plan = await planOf(world);
+    await say(world, 'outbox-user-2');
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'r1',
+        children: [
+          {
+            role: 'planner',
+            title: 'Rework the plan',
+            task: 'Rework the credit retry plan.',
+            reason: 'a better plan',
+            revises: { artifactId: plan?.artifactId, expectedRevision: 1 },
+          },
+        ],
+      },
+    });
+
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toHaveLength(0);
+    expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('is your own plan');
+  });
+
+  it('discards the plan at once when the Lead closes it, with no ask to the user', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: PLAN });
+    const plan = await planOf(world);
+    await say(world, 'outbox-user-2');
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'close',
+        target: plan?.artifactId,
+        as: 'discarded',
+        reason: 'the work changed',
+      },
+    });
+
+    expect(await planOf(world)).toBeNull();
+  });
+
+  it('keeps a chain step number out of the plan that comes after it', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({
+      world,
+      block: { action: 'delegate', requestId: 'r0', children: [{ ...READER, step: undefined }] },
+    });
+    await say(world, 'outbox-user-2');
+    await autoTurnEndsWithBlock({ world, block: PLAN });
+    await say(world, 'outbox-user-3');
+
+    const text = world.state.ports.autoTurns.at(-1)?.text ?? '';
+    expect(text).toContain('- 1 Step 1 of the credit retry: no agent yet');
+
+    const plan = await planOf(world);
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'plan',
+        artifact: plan?.artifactId,
+        revision: 1,
+        patch: [{ op: 'drop', step: '1', reason: 'not needed' }],
+      },
+    });
+    expect((await planOf(world))?.revision).toBe(2);
+  });
+
   it('refuses a child whose step is not in the plan, and starts nothing', async () => {
     const world = await started();
     await autoTurnEndsWithBlock({ world, block: PLAN });
@@ -218,7 +306,7 @@ describe('the Lead plan block', () => {
 
     const rows = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
     expect(rows[0]?.request['planRevision']).toBe(2);
-    expect(typeof rows[0]?.request['planChange']).toBe('string');
+    expect(rows[0]?.request['planChange']).toBe('Plan v2: dropped 3 (not needed)');
   });
 
   it('refuses the batch when the plan moved between the read and the write', async () => {
@@ -237,10 +325,12 @@ describe('the Lead plan block', () => {
     }
     const db = world.state.world.db;
     const original = db.transaction.bind(db);
-    let isMoved = false;
+    const guarded: string[] = [];
     Reflect.set(db, 'transaction', async (params: Parameters<typeof original>[0]) => {
-      if (!isMoved) {
-        isMoved = true;
+      const isGuarded = params.statements.some((statement) =>
+        statement.sql.includes('SELECT 1 FROM session_artifacts WHERE id = ? AND revision = ?'),
+      );
+      if (isGuarded && guarded.length === 0) {
         await patchLeadPlan({
           db,
           current: moving,
@@ -250,7 +340,11 @@ describe('the Lead plan block', () => {
           nowMs: 1,
         });
       }
-      return original(params);
+      const outcome = await original(params);
+      if (isGuarded) {
+        guarded.push(outcome.status);
+      }
+      return outcome;
     });
 
     await autoTurnEndsWithBlock({

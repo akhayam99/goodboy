@@ -20,7 +20,8 @@ export const leadPlanBlockOf = async ({
   }
   const agents = delegations.flatMap((delegation): ReadonlyArray<LeadPlanAgent> => {
     const stepId = delegation.request['step'];
-    return typeof stepId === 'string'
+    const isOfPlan = typeof delegation.request['planRevision'] === 'number';
+    return typeof stepId === 'string' && isOfPlan
       ? [
           {
             stepId,

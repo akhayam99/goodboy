@@ -19,6 +19,7 @@ import {
   type LeadDeliveryPart,
   type LeadExchange,
   type PickableMount,
+  isLeadPlanOwner,
 } from '@goodboy/core/auto';
 import {
   listAutoArtifactLedger,
@@ -304,7 +305,9 @@ export const buildDeliveryMessage = async ({
     exchangesBlock: leadExchangesBlockOf({ exchanges }),
     planBlock: await leadPlanBlockOf({ db, tree, delegations }),
     ledgerBlock: buildArtifactLedgerBlock({
-      entries: entries.filter((entry) => entry.producerAgentId !== tree.rootAgentId),
+      entries: entries.filter(
+        (entry) => !isLeadPlanOwner({ ownerDelegationId: entry.producerDelegationId }),
+      ),
       nowMs,
       generation: tree.generation,
     }),

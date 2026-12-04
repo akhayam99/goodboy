@@ -9,6 +9,7 @@ import {
   type AdmissionChild,
   type AdmissionParentFacts,
   type AdmissionSnapshot,
+  isLeadPlanOwner,
 } from '@goodboy/core/auto';
 import {
   getAutoArtifact,
@@ -76,20 +77,18 @@ const openWriterRolesOf = ({ open, artifactId }: OpenWriterRolesParams): Readonl
 type ApprovedPlansParams = {
   readonly db: Database;
   readonly treeId: AutoTreeId;
-  readonly rootAgentId: string | null;
 };
 
 const approvedPlansOf = async ({
   db,
   treeId,
-  rootAgentId,
 }: ApprovedPlansParams): Promise<ReadonlyArray<AdmissionArtifactRef>> => {
   const rows = await listAutoArtifactLedger({ db, treeId });
   return rows
     .filter(
       (row) =>
         row.artifact.kind === 'plan' &&
-        row.artifact.ownerAgentId !== rootAgentId &&
+        !isLeadPlanOwner({ ownerDelegationId: row.artifact.ownerDelegationId }) &&
         row.status === 'active' &&
         row.artifact.approvalState === 'approved' &&
         row.artifact.approvedRevision === row.revision &&
@@ -171,7 +170,6 @@ export const readAdmissionSnapshot = async ({
   const approvedPlans = await approvedPlansOf({
     db,
     treeId,
-    rootAgentId: tree?.rootAgentId ?? null,
   });
   const leadRecord = tree === null ? null : await readLeadPlan({ db, tree });
   const parents = await parentFactsOf({ db, treeId, children });
