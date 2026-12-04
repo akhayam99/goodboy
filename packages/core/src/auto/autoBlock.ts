@@ -7,6 +7,7 @@ import {
   GUIDE_FOLLOW_SHAPE,
   GUIDE_HOLD_SHAPE,
 } from './guideSpec';
+import { parseLeadEditSpec, type LeadEditSpec } from './leadEditSpec';
 import { parseLeadPlanBlock, type LeadPlanBlock } from './leadPlanBlock';
 import { parseProposeSpec } from './proposeSpec';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
@@ -25,6 +26,7 @@ export const AUTO_BLOCK_ACTIONS = [
   'close',
   'finish',
   'approve',
+  'edit',
   'follow',
   'hold',
   'deviate',
@@ -56,6 +58,7 @@ export type AutoBlock =
   | Readonly<{ action: 'close'; target: string; as: AutoCloseAs; reason: string }>
   | Readonly<{ action: 'finish'; summary: string }>
   | Readonly<{ action: 'approve'; artifact: string; revision: number; message: string }>
+  | Readonly<{ action: 'edit' } & LeadEditSpec>
   | Readonly<{ action: 'follow'; check: string }>
   | Readonly<{ action: 'hold'; reason: string; suggest: string | null }>
   | Readonly<{
@@ -286,6 +289,14 @@ const approveOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   return { kind: 'block', block: { action: 'approve', artifact, revision, message } };
 };
 
+const editOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
+  const parsed = parseLeadEditSpec({ fields });
+  if (parsed.kind === 'invalid') {
+    return invalid({ reason: parsed.reason });
+  }
+  return { kind: 'block', block: { action: 'edit', ...parsed.spec } };
+};
+
 const followOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   const check = clippedTextOf({ value: fields['check'], max: FIELD_CHARS });
   if (check === null) {
@@ -359,6 +370,8 @@ export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome
       return finishOf({ fields: parsed });
     case 'approve':
       return approveOf({ fields: parsed });
+    case 'edit':
+      return editOf({ fields: parsed });
     case 'follow':
       return followOf({ fields: parsed });
     case 'hold':

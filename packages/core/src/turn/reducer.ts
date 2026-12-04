@@ -84,6 +84,7 @@ function applyTurnEvent(state: TurnState, turn: TurnEvent): TurnState {
     case 'orchestrator_decision':
     case 'permission_decision':
     case 'decision_note':
+    case 'lead_edit':
     case 'artifact_capture_failed':
     case 'processes_stopped':
     case 'unknown_payload':

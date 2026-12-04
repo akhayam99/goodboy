@@ -400,6 +400,21 @@ export {
 export { parseProposeSpec } from './proposeSpec';
 
 export {
+  LEAD_EDIT_MAX_FILES,
+  LEAD_EDIT_MAX_LINES,
+  leadEditBoundsOf,
+  type LeadEditBounds,
+  type LeadEditRefusalCode,
+} from './leadEditBoundsOf';
+
+export {
+  AUTO_EDIT_SHAPE,
+  parseLeadEditSpec,
+  type LeadEditPart,
+  type LeadEditSpec,
+} from './leadEditSpec';
+
+export {
   LEAD_PLAN_ID_PATTERN,
   LEAD_PLAN_STEPS_MAX,
   applyLeadPlanPatch,

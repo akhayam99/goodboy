@@ -1,6 +1,7 @@
 import type {
   IsoDateTime,
   AgentId,
+  LeadEditFile,
   MessageAttachment,
   PermissionRuleId,
   PermissionScope,
@@ -86,6 +87,19 @@ export type TranscriptItem =
       failedToolUseId?: string;
     }
   | { kind: 'decision_note'; key: string; message: string; runId: ProviderRunId }
+  | {
+      kind: 'lead_edit';
+      key: string;
+      runId: ProviderRunId;
+      state: 'applied' | 'undone' | 'pushed';
+      sha: string;
+      parentSha: string;
+      mountId: string;
+      worktreePath: string;
+      branch: string;
+      summary: string;
+      files: ReadonlyArray<LeadEditFile>;
+    }
   | {
       kind: 'processes_stopped';
       key: string;
@@ -488,6 +502,30 @@ export const reduceTranscript = (
           runId: event.runId,
         });
         break;
+      case 'lead_edit': {
+        const edit: Extract<TranscriptItem, { kind: 'lead_edit' }> = {
+          kind: 'lead_edit',
+          key: `lead-edit-${event.sha}-${event.state}`,
+          runId: event.runId,
+          state: event.state,
+          sha: event.sha,
+          parentSha: event.parentSha,
+          mountId: event.mountId,
+          worktreePath: event.worktreePath,
+          branch: event.branch,
+          summary: event.summary,
+          files: event.files,
+        };
+        const earlier = items.findIndex(
+          (item) => item.kind === 'lead_edit' && item.sha === event.sha,
+        );
+        if (earlier < 0) {
+          items.push(edit);
+          break;
+        }
+        items[earlier] = edit;
+        break;
+      }
       case 'processes_stopped':
         items.push({
           kind: 'processes_stopped',

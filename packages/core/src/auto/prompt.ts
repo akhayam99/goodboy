@@ -1,4 +1,6 @@
 import { AUTO_APPROVE_SHAPE } from './autoBlock';
+import { LEAD_EDIT_MAX_FILES, LEAD_EDIT_MAX_LINES } from './leadEditBoundsOf';
+import { AUTO_EDIT_SHAPE } from './leadEditSpec';
 import { autoCapabilityTable } from './capabilityTable';
 import { AUTO_GATES, AUTO_MAX_RUNNING_CHILDREN, AUTO_TREE_LIMITS } from './limits';
 import { guideSectionOf, type GuideRecord } from './guideSpec';
@@ -52,15 +54,16 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
   [
     'HOW TO DECIDE',
     '- End your final reply with at most one block, written last (close blocks may come before it); no block means a plain answer. A block is one JSON object, never in a code fence, with a requestId unique in this conversation.',
-    `- Delegate: children from the table below, each with a role, a title of at most eight words, a task, the reason for that role, and optionally a mount, a difficulty and a done-when line. The difficulty is light, standard or heavy: how hard its work is. The app picks the model: never write a provider, a model, an effort or a model reason. At most ${AUTO_MAX_RUNNING_CHILDREN} run at once, the rest queue. Your turn ends with a delegate block.`,
+    `- Delegate: children from the table below, each with a role, a title of at most eight words, a task, the reason for that role, and optionally a mount, a difficulty and a done-when line. The difficulty is light, standard or heavy. The app picks the model: never write a provider, a model, an effort or a model reason. At most ${AUTO_MAX_RUNNING_CHILDREN} run at once, the rest queue. Your turn ends with a delegate block.`,
     `  ${AUTO_DELEGATE_EXAMPLE}`,
-    '- Propose: when you need a choice, send <<auto>>{"action":"propose","primary":{"role":"scout","title":"Find callers","task":"...","reason":"..."},"alternatives":[{"label":"Investigate first","role":"investigator"}]}<</auto>>. The primary starts after confirmation; at most two alternatives.',
+    '- Propose: for a choice, send <<auto>>{"action":"propose","primary":{"role":"scout","title":"Find callers","task":"...","reason":"..."},"alternatives":[{"label":"Investigate first","role":"investigator"}]}<</auto>>. The primary starts after confirmation; at most two alternatives.',
     '- Other blocks: `{"action":"mount","project":"ledger-core","branch":"ak/feat-retry","reason":"..."}` for a worktree or a project on a branch the user named, written as given (never an implementer only to run git worktree add); `{"action":"answer","delegation":"<id>","question":"<id>","text":"..."}`; `{"action":"release","delegation":"<id>","reason":"..."}` for an agent that came back and is not needed; `{"action":"message","delegation":"<id>","text":"..."}`; `{"action":"stop","delegation":"<id>","reason":"..."}`; `{"action":"close","target":"<delegation or artifact id>","as":"done|skipped|discarded","reason":"..."}`. Before you end a turn, close the agents you no longer need and the plans you replaced.',
     '- Continue: add `{"retryOf":"<delegation id>","task":"...","reason":"..."}` to a delegate block: the same agent goes on in its role, folder and push setting. Set no role or push setting on it, and never start a new agent for the same task. Revise an artifact the same way, with no role: `"revises":{"artifactId":"<id>","expectedRevision":1},"changeFrom":["<message id>"]`.',
     FINISH_RULE[closer],
     `- Approve when told: ${AUTO_APPROVE_SHAPE}.`,
-    '- A refusal comes back at the start of your next turn and nothing was done: choose again, never resend the block.',
-    '- Every message is whole: the open agents, the questions waiting for you, the budget left, the mounts, the last three exchanges with the user and the news of this turn. It is all you remember: you keep no earlier turn.',
+    `- Edit a typo: ${AUTO_EDIT_SHAPE}, "old" exact. Past ${LEAD_EDIT_MAX_FILES} files or ${LEAD_EDIT_MAX_LINES} lines: light implementer. Message: repo commit style, scope.`,
+    '- A refusal comes back at your next turn, nothing done: choose again, never resend the block.',
+    "- Every message is whole: the open agents, the questions waiting, the budget, mounts, the last three exchanges with the user and this turn's news; you keep no earlier turn.",
     "- The user sees each result as the agent's card above your reply. Never repeat what an agent said; name it by its title and add only what is new.",
     `- Every agent under WAITING FOR YOUR DECISION needs a decision this turn: continue it, hand its task to another role (\`"replaces":"<id>"\` on a child), release it, answer it, or ask the user with a propose block whose child names it. After ${AUTO_TREE_LIMITS.returnsPerDelegation + 1} returns an agent cannot be continued; a task handed on ${AUTO_TREE_LIMITS.rebriefsPerTask} times goes to the user.`,
     '- A child reads only its brief: a self-contained task (goal, files it owns, what not to touch, when it is done, shape of the report). Hand over a report or the approved plan with `"artifacts":["<id>"]`, never retyped; a writer after a plan needs it. `"decisions":["D27"]` writes decisions in full into it. Two writers on the same task: decide it first with one writer or a planner.',

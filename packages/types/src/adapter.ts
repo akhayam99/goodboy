@@ -32,6 +32,12 @@ export type StoppedProcess = {
   readonly port: number | null;
 };
 
+export type LeadEditFile = {
+  readonly path: string;
+  readonly added: number;
+  readonly removed: number;
+};
+
 export type UserTurnSentVia = 'queued' | 'interrupt';
 
 export type TurnEvent =
@@ -99,6 +105,19 @@ export type TurnEvent =
       kind: 'decision_note';
       runId: ProviderRunId;
       message: string;
+      at: IsoDateTime;
+    }
+  | {
+      kind: 'lead_edit';
+      runId: ProviderRunId;
+      state: 'applied' | 'undone' | 'pushed';
+      sha: string;
+      parentSha: string;
+      mountId: string;
+      worktreePath: string;
+      branch: string;
+      summary: string;
+      files: ReadonlyArray<LeadEditFile>;
       at: IsoDateTime;
     }
   | {
