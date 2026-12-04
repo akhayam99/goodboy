@@ -64,7 +64,9 @@ and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
 - What you edited is never overwritten. The goal and the open questions lock
   as a whole when the newest history row is yours; `last_output_summary`
   locks per heading. Saving a heading in the Notes drawer stores its name in
-  the `lead_locked_headings` slot (`LEAD_LOCKS_SLOT`), which stays for the
+  the `lead_locked_headings` slot (`LEAD_LOCKS_SLOT`) in one database write
+  that adds to the stored list (`addContextSlotListEntry`), so two saves at
+  once, from two windows too, keep both locks. The slot stays for the
   conversation, so the lock does not fade after many passes; the history walk
   (`lockedHeadingsOf`) only adds the headings you edited before that slot
   existed. The pass keeps your heading verbatim (`keepLockedHeadings`). The
