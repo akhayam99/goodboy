@@ -27,7 +27,7 @@ when a narrower role fits (`roleReason` keeps it), and that a reviewer always
 joins a force push. The prompt stays under 1,500 words at every level, which
 `leadVoice.test.ts` holds.
 
-The Lead reads the code itself and sends a small change to one solo Implementer
+The Lead reads the code itself and sends a small change to one light writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
 happens next it names the hand over and the role ("I asked an implementer to
 reinstall the dependencies"). It writes as "I" and follows the five rules of the

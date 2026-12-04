@@ -16,25 +16,11 @@ describe('parsing the spec of an agent delegate call', () => {
     );
   });
 
-  it('reads the solo flag only when it is true and includes it in the request identity', () => {
+  it('ignores a solo flag: the app decides solo from the facts', () => {
     const child = { role: 'implementer', task: 'fix ledger-core', reason: 'a small change' };
     const normal = parseDelegateSpec({ text: JSON.stringify([child]) });
-    const solo = parseDelegateSpec({ text: JSON.stringify([{ ...child, solo: true }]) });
 
-    expect(normal).toMatchObject({ kind: 'ok', children: [{ isSolo: false }] });
-    expect(solo).toMatchObject({ kind: 'ok', children: [{ isSolo: true }] });
-    expect(solo).not.toEqual(normal);
-    expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, solo: 'yes' }]) })).toEqual(
-      normal,
-    );
-  });
-
-  it('never carries the solo flag onto a retry', () => {
-    expect(
-      parseDelegateSpec({
-        text: JSON.stringify([{ retryOf: 'delegation-acme', reason: 'again', solo: true }]),
-      }),
-    ).toMatchObject({ kind: 'ok', children: [{ retryOf: 'delegation-acme', isSolo: false }] });
+    expect(parseDelegateSpec({ text: JSON.stringify([{ ...child, solo: true }]) })).toEqual(normal);
   });
 
   it('refuses a confirmation flag that is not a boolean', () => {

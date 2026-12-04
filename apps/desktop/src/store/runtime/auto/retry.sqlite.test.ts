@@ -83,7 +83,6 @@ const bareRetry = (retryOf: string) => ({
   retryOf,
   replaces: null,
   shouldConfirm: false,
-  isSolo: false,
 });
 
 const retry = async (world: RuntimeWorld, extra: Readonly<Record<string, unknown>> = {}) => {
