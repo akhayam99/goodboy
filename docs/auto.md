@@ -179,16 +179,31 @@ to agents. Long work (many files, or more than about 10 minutes), parallel work
 or worktree, a history rewrite, a push, a pull request) and work that needs
 another model (a heavy plan, a review of a large diff) is handed over. A small
 change is at most 2 known files, about 30 changed lines, no new file, no
-dependency and no protected file. The Lead hands it to one Implementer with
-`"solo":true` on the child, at every level: no Planner, no Reviewer and no
-Lead turn after it. The flag counts only on the first and only agent of a
-generation, and only on an Implementer. When that agent completes,
+dependency and no protected file. The Lead hands it to one agent (Implementer,
+Docs, Tester or CI fixer) with `"difficulty":"light"`, at every level: no
+Planner, no Reviewer and no Lead turn after it. The app decides solo from the
+facts (`runMoveOf`): the agent is a light writer with no `publish`, no other
+agent is open or in its batch, and a continued agent (`retryOf`) counts as the
+same agent. An earlier agent stops it unless it settled before this agent
+started, so a second small change in the same conversation ends the run too.
+Results of another agent that still wait for the Lead stop it as well: the
+Lead hears them first. A Lead that writes `solo`
+changes nothing. A block that puts a Planner or a Reviewer beside a light writer,
+or a second Planner beside the first in the same block, is refused
+`crew_too_big` (`floorRefusalsOf`); the floor reads one block, never a later
+one, a replay or a propose block.
+No level forces a Planner: the Lead writes its own plan for work with ordered
+parts, two repos or two writers, and a Planner is only for a deep plan the user
+asks for. When that agent completes,
 `joinReady` settles it without a results row and `advancePhase` moves the tree
 to `done`, or to `finished` when the Lead closes the work
 (`isSoloFinish`). A failed, blocked or stopped solo agent wakes the Lead as
-usual, and a message from the user after it wakes the Lead too. The plan gate
-for a writer only applies to a writer that reads a plan artifact, so a solo
-Implementer never waits for a plan.
+usual: the Lead continues the same agent once with the reason, and when the
+continued agent is ok the run ends. A second not ok is refused `second_not_ok`
+so the Lead asks you (`isSecondNotOk`); a retry from you is never refused. A
+message from the user after it wakes the Lead too. The plan gate for a writer
+only applies to a writer that reads a plan artifact, so a solo light writer
+never waits for a plan.
 
 A Reviewer is read only, and a review costs about three times the change it
 reviews, so the app starts one only when it pays. `resolveDelegateChild`

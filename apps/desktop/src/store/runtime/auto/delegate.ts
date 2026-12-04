@@ -1,4 +1,10 @@
-import { AUTO_MAX_RUNNING_CHILDREN, parseDelegateSpec, parseProposeSpec } from '@goodboy/core/auto';
+import {
+  AUTO_MAX_RUNNING_CHILDREN,
+  AUTO_REFUSAL_TEXT,
+  floorRefusalsOf,
+  parseDelegateSpec,
+  parseProposeSpec,
+} from '@goodboy/core/auto';
 import { getAutoTree } from '@goodboy/db';
 import {
   brandId,
@@ -136,6 +142,27 @@ export const delegate = async ({
   }
   if (replay !== null && replay.kind === 'refused') {
     return refuseOutcome({ code: replay.code });
+  }
+  const floor = isProposal
+    ? []
+    : floorRefusalsOf({
+        children: parsed.children.map((child) => ({
+          role: child.role,
+          difficulty: child.difficulty,
+          isPublishing: child.publish !== null,
+          isRetry: child.retryOf !== null || child.revises !== null,
+        })),
+      });
+  if (floor.length > 0) {
+    return refuseOutcome({
+      code: 'crew_too_big',
+      message: AUTO_REFUSAL_TEXT.crew_too_big,
+      perChild: floor.map((entry) => ({
+        slot: entry.slot,
+        code: 'crew_too_big',
+        message: entry.message,
+      })),
+    });
   }
   const tree = await getAutoTree({ db: ctx.db, treeId: grant.treeId });
   if (tree === null) {

@@ -59,10 +59,10 @@ that starts its first steps. `hold` is the last block of its turn.
   means the latest. It needs no `reason` (`DELEGATE_REVISE_REASON`), `retryOf`
   beside it is read as the revise, and a refusal names the shape
   (`DELEGATE_REVISES_SHAPE`) and, when stale, the latest version.
-- `solo` marks a small change: one Implementer, no review, no Lead turn after
-  it. It is read only when it is `true` and never on a retry (`isSolo` in
-  `parseDelegateSpec`), is stored on the request, and counts only for the first
-  and only agent of a generation ([auto.md](../auto.md#the-leads-model-and-tools)).
+- A small change is one light writer (`"difficulty":"light"`): no review, no
+  Lead turn after it. The app decides it from the stored facts, `parseDelegateSpec`
+  reads no `solo` flag, and `crew_too_big` refuses a Planner or Reviewer beside
+  it ([auto.md](../auto.md#the-leads-model-and-tools)).
 - `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
   [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in
