@@ -479,6 +479,8 @@
     "worktree_inspect",
     "worktree_integrate_candidate",
     "worktree_is_ancestor",
+    "worktree_lead_edit_apply",
+    "worktree_lead_edit_undo",
     "worktree_list_branch_names",
     "worktree_list_local_branches",
     "worktree_list_registered",

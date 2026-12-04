@@ -261,7 +261,7 @@ fn roll_back(root: &Path, staged: &[Staged]) -> Vec<String> {
 fn write_and_commit(root: &Path, staged: &[Staged], message: &str) -> Result<(), String> {
     for entry in staged {
         std::fs::write(&entry.target, &entry.next)
-            .map_err(|error| format!("{} could not be written: {error}", entry.file))?;
+            .map_err(|error| format!("{} was not written: {error}", entry.file))?;
     }
     let files: Vec<&str> = staged.iter().map(|entry| entry.file.as_str()).collect();
     let mut add = vec!["--literal-pathspecs", "add", "--"];
@@ -447,7 +447,7 @@ pub(super) fn lead_edit_apply_blocking(
             false => refused(
                 "restore_failed",
                 format!(
-                    "{reason}. These files could not be put back, check git status: {}",
+                    "{reason}. These files were not put back, check git status: {}",
                     stuck.join(", ")
                 ),
             ),
