@@ -45,7 +45,7 @@ const afterOf = ({ value }: StepParams): ReadonlyArray<string> =>
       })
     : [];
 
-const stepOf = ({ value }: StepParams): StepOutcome => {
+const planStepOf = ({ value }: StepParams): StepOutcome => {
   if (!isRecord(value)) {
     return invalidStep({ reason: 'a step is not an object' });
   }
@@ -71,7 +71,7 @@ type StepsOutcome =
   | Readonly<{ kind: 'ok'; steps: ReadonlyArray<LeadPlanStep> }>
   | Readonly<{ kind: 'invalid'; reason: string }>;
 
-const stepsOf = ({ value }: StepsParams): StepsOutcome => {
+const planStepsOf = ({ value }: StepsParams): StepsOutcome => {
   if (!Array.isArray(value)) {
     return { kind: 'invalid', reason: 'the steps are not a list' };
   }
@@ -80,7 +80,7 @@ const stepsOf = ({ value }: StepsParams): StepsOutcome => {
   }
   const steps: LeadPlanStep[] = [];
   for (const entry of value) {
-    const outcome = stepOf({ value: entry });
+    const outcome = planStepOf({ value: entry });
     if (outcome.kind === 'invalid') {
       return outcome;
     }
@@ -97,7 +97,7 @@ const opOf = ({ value }: StepParams): OpOutcome => {
     return { kind: 'invalid', reason: 'a patch entry is not an object' };
   }
   if (value['op'] === 'add') {
-    const step = stepOf({ value });
+    const step = planStepOf({ value });
     return step.kind === 'ok' ? { kind: 'ok', op: { op: 'add', step: step.step } } : step;
   }
   const id = clippedTextOf({ value: value['step'], max: 40 });
@@ -105,7 +105,7 @@ const opOf = ({ value }: StepParams): OpOutcome => {
     return { kind: 'invalid', reason: 'a split or drop names its "step"' };
   }
   if (value['op'] === 'split') {
-    const into = stepsOf({ value: value['into'] });
+    const into = planStepsOf({ value: value['into'] });
     return into.kind === 'ok'
       ? { kind: 'ok', op: { op: 'split', step: id, into: into.steps } }
       : into;
@@ -148,7 +148,7 @@ const createOf = ({ fields }: FieldsParams): LeadPlanBlockOutcome => {
   if (title === null || approach === null) {
     return { kind: 'invalid', reason: `write a plan as ${LEAD_PLAN_CREATE_SHAPE}` };
   }
-  const steps = stepsOf({ value: fields['steps'] });
+  const steps = planStepsOf({ value: fields['steps'] });
   if (steps.kind === 'invalid') {
     return steps;
   }

@@ -83,12 +83,12 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     },
   );
 
-  it.fails.each(LEAD_EVAL_CASES.filter((item) => item.scenario.knownGap !== null))(
+  it.each(LEAD_EVAL_CASES.filter((item) => item.scenario.knownGap !== null))(
     '$key: known gap, the move the plan expects is not reached yet',
     (item) => {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
 
-      expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).toEqual([]);
+      expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).not.toEqual([]);
     },
   );
 

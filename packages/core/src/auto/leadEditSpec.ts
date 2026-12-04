@@ -32,7 +32,7 @@ type PartParams = {
   readonly raw: unknown;
 };
 
-const partOf = ({ raw }: PartParams): LeadEditPart | null => {
+const editPartOf = ({ raw }: PartParams): LeadEditPart | null => {
   if (!isRecord(raw)) {
     return null;
   }
@@ -69,7 +69,7 @@ export const parseLeadEditSpec = ({ fields }: ParseParams): LeadEditSpecOutcome 
   }
   const edits: LeadEditPart[] = [];
   for (const raw of rawParts as unknown[]) {
-    const part = partOf({ raw });
+    const part = editPartOf({ raw });
     if (part === null) {
       return {
         kind: 'invalid',

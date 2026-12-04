@@ -8,7 +8,7 @@ type StepLineParams = {
   readonly step: LeadPlanStep;
 };
 
-const stepLineOf = ({ step }: StepLineParams): string => {
+const newPlanStepLineOf = ({ step }: StepLineParams): string => {
   const after = step.after.length === 0 ? '' : ` (after ${step.after.join(', ')})`;
   return `- ${step.id} ${oneLine({ text: step.title })}: ${oneLine({ text: step.task })}${after}`;
 };
@@ -25,7 +25,7 @@ export const leadPlanMarkdownOf = ({ plan }: MarkdownParams): string =>
     '',
     STEPS_HEADING,
     '',
-    ...plan.steps.map((step) => stepLineOf({ step })),
+    ...plan.steps.map((step) => newPlanStepLineOf({ step })),
   ].join('\n');
 
 type ApproachParams = {

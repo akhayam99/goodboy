@@ -295,7 +295,7 @@ type SummaryParams = {
   readonly said: string;
 };
 
-const summaryOf = ({ text, said }: SummaryParams): string => {
+const closingSummaryOf = ({ text, said }: SummaryParams): string => {
   if (said === '') {
     return excerptStepOutput({ output: stripControlMarkers(text) });
   }
@@ -324,7 +324,7 @@ export const parseChildClosing = ({ text, childAgentId }: CompletionParams): Chi
           },
     returned: ending.returned,
     isLegacyBlock: ending.isLegacyBlock,
-    summary: summaryOf({ text, said }),
+    summary: closingSummaryOf({ text, said }),
     envelope: childEnvelopeOf({
       lines: proseLinesOf({
         text: stripOutcomeLine({ text: textAfterOutcomeLine({ text }) ?? '' }),

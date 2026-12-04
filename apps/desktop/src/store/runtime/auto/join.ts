@@ -17,7 +17,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoBatchId, type AutoOutboxId } from '@goodboy/types';
 import { attemptEnvelope } from './attemptEnvelope';
-import { envelopeOf } from './landAttemptRevision';
+import { envelopeOf } from './reviseFailure/landAttemptRevision';
 import { isAutoReturnDecided } from '../../../features/auto/isAutoReturnDecided';
 import { hasUnheardReturn } from './returns/hasUnheardReturn';
 import { isLegacyBlock } from './returns/isLegacyBlock';

@@ -87,7 +87,7 @@ same block starts a writer (a retry of one included), and when a writer left no 
 
 The count is the committed diff, and a writer commits its work. The protected
 files are the ones the attempt changed (`ownership` `attempt`, capped at 50), so a
-file that was already dirty is not seen. A Reviewer that failed or was stopped does not move the cut.
+file that was already dirty is not seen. A Reviewer that failed, was stopped, was blocked or timed out does not move the cut.
 
 ## Scribe and Rewriter
 

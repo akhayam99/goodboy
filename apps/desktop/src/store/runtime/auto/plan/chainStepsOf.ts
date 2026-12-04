@@ -15,7 +15,7 @@ type NumberParams = {
   readonly step: unknown;
 };
 
-const numberOf = ({ step }: NumberParams): number => {
+const stepNumberOf = ({ step }: NumberParams): number => {
   const match = typeof step === 'string' ? /^(\d{1,3})/.exec(step) : null;
   return match === null ? 0 : Number(match[1]);
 };
@@ -35,7 +35,8 @@ export const chainStepsOf = async ({
     return children.map(() => null);
   }
   const existing = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
-  const next = Math.max(0, ...existing.map((row) => numberOf({ step: row.request['step'] }))) + 1;
+  const next =
+    Math.max(0, ...existing.map((row) => stepNumberOf({ step: row.request['step'] }))) + 1;
   return children.map((_, slot) => {
     const index = eligible.indexOf(slot);
     if (index < 0) {

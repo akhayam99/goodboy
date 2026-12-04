@@ -8,7 +8,7 @@ import type { TimelineRowItem } from '../../../../timeline/buildTimelineStream';
 import { AgentRowMeta } from './AgentRowMeta';
 import { agentRowIdentity } from './AgentRowIdentity';
 import { TimelineRoleGlyph } from './TimelineRoleGlyph';
-import { leadTreeInkOf } from '../../../LeadTree/leadTreeInkOf';
+import { leadTreeInkOf } from '../../../../leadTreeInkOf';
 import { rowStateNode } from '../../../../../workTreeModel/rowStateCopy';
 import { TimelineRowStateLine } from './TimelineRowStateLine';
 import { useAgentRowModels } from './useAgentRowModels';

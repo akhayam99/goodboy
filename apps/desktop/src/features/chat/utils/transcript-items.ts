@@ -20,6 +20,10 @@ import { decodeAuthRequiredMessage, decodeCliTooOldMessage, type CliTooOldPayloa
 import { failedToolUseIdOf } from './failedToolUseIdOf';
 import { isRepeatedStepTransition, repeatsEarlierFallbackNotice } from './repeatedNotices';
 import { splitArtifactText } from './split-artifact-blocks';
+import { handoffItemOf } from './handoffItemOf';
+import { upsertLeadEdit } from './upsertLeadEdit';
+import { operatorTextItemOf } from './operatorTextItemOf';
+import { userTextItemOf } from './userTextItemOf';
 import { reduceTranscriptTrace } from './transcript-items-trace';
 
 export type TranscriptItem =
@@ -275,23 +279,6 @@ const assistantTextItems = ({
   return { items: out, scan: split.scan };
 };
 
-type HandoffItemParams = {
-  readonly event: Extract<TurnEvent, { kind: 'user_text' }>;
-  readonly index: number;
-  readonly handoffId: AgentId | null;
-};
-
-const handoffItem = ({ event, index, handoffId }: HandoffItemParams): TranscriptItem => ({
-  kind: 'handoff',
-  key: `handoff-${index}`,
-  handoffId,
-  text: event.text,
-  ...(event.attachments && event.attachments.length > 0 ? { attachments: event.attachments } : {}),
-  ...(event.provider ? { provider: event.provider } : {}),
-  ...(event.model ? { model: event.model } : {}),
-  at: event.at,
-});
-
 export const reduceTranscript = (
   events: ReadonlyArray<TurnEvent>,
 ): ReadonlyArray<TranscriptItem> => {
@@ -352,16 +339,7 @@ export const reduceTranscript = (
     switch (event.kind) {
       case 'operator_text':
         hasUserText = true;
-        items.push({
-          kind: 'user_text',
-          key: `user-${i}`,
-          text: event.text,
-          ...(event.attachments !== undefined &&
-            event.attachments.length > 0 && { attachments: event.attachments }),
-          isOperatorEcho: true,
-          ...(event.outboxId !== undefined && { outboxId: event.outboxId }),
-          at: event.at,
-        });
+        items.push(operatorTextItemOf({ event, index: i }));
         break;
       case 'user_text':
         if (event.deliveredBy === 'auto') {
@@ -381,21 +359,10 @@ export const reduceTranscript = (
         }
         if (event.handoffId !== undefined || !hasUserText) {
           hasUserText = true;
-          items.push(handoffItem({ event, index: i, handoffId: event.handoffId ?? null }));
+          items.push(handoffItemOf({ event, index: i, handoffId: event.handoffId ?? null }));
           break;
         }
-        items.push({
-          kind: 'user_text',
-          key: `user-${i}`,
-          text: event.text,
-          ...(event.attachments && event.attachments.length > 0
-            ? { attachments: event.attachments }
-            : {}),
-          ...(event.provider ? { provider: event.provider } : {}),
-          ...(event.model ? { model: event.model } : {}),
-          ...(event.sentVia ? { sentVia: event.sentVia } : {}),
-          at: event.at,
-        });
+        items.push(userTextItemOf({ event, index: i }));
         break;
       case 'tool_call_start': {
         const key = `tool-${event.toolUseId}`;
@@ -502,30 +469,9 @@ export const reduceTranscript = (
           runId: event.runId,
         });
         break;
-      case 'lead_edit': {
-        const edit: Extract<TranscriptItem, { kind: 'lead_edit' }> = {
-          kind: 'lead_edit',
-          key: `lead-edit-${event.sha}-${event.state}`,
-          runId: event.runId,
-          state: event.state,
-          sha: event.sha,
-          parentSha: event.parentSha,
-          mountId: event.mountId,
-          worktreePath: event.worktreePath,
-          branch: event.branch,
-          summary: event.summary,
-          files: event.files,
-        };
-        const earlier = items.findIndex(
-          (item) => item.kind === 'lead_edit' && item.sha === event.sha,
-        );
-        if (earlier < 0) {
-          items.push(edit);
-          break;
-        }
-        items[earlier] = edit;
+      case 'lead_edit':
+        upsertLeadEdit({ items, event });
         break;
-      }
       case 'processes_stopped':
         items.push({
           kind: 'processes_stopped',

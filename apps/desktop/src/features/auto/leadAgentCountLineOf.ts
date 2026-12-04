@@ -17,7 +17,9 @@ export const leadAgentCountLineOf = ({ view }: Params): string => {
         isAutoDelegationReplaced({ delegation, delegations })
       ),
   );
-  const running = counted.filter((delegation) => delegation.state === 'running').length;
+  const running = counted.filter(
+    (delegation) => delegation.state === 'running' || delegation.state === 'starting',
+  ).length;
   const noun = pluralize(counted.length, 'agent');
   return running > 0 && running < counted.length ? `${running} of ${counted.length} agents` : noun;
 };

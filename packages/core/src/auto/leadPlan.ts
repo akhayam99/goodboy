@@ -46,7 +46,7 @@ type RefusedParams = {
   readonly message: string;
 };
 
-const refused = ({ message }: RefusedParams): LeadPlanPatchOutcome => ({
+const planRefusalOf = ({ message }: RefusedParams): LeadPlanPatchOutcome => ({
   kind: 'refused',
   message,
 });
@@ -213,7 +213,7 @@ export const applyLeadPlanPatch = ({ plan, ops, lockedIds }: PatchParams): LeadP
   for (const op of ops) {
     const next = stepsAfterOp({ steps, op, lockedIds });
     if (typeof next === 'string') {
-      return refused({ message: next });
+      return planRefusalOf({ message: next });
     }
     steps = next.map((step) => dedupedAfter({ step }));
     changes.push(changeOf({ op }));

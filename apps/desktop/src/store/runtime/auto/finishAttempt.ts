@@ -1,20 +1,7 @@
 import {
-  attributeChanges,
-  changedLinesOfPatch,
-  isAutoWriterRole,
   parseRevisionFromTurn,
-  publishOfRequest,
-  remoteVerdictOf,
-  AUTO_TREE_LIMITS,
-  storedEnvelopeOf,
-  type ChecksVerdict,
-  type ChildClosing,
   type DelegationResultV1,
   type ResultArtifact,
-  type ResultChangedFile,
-  type ResultPublish,
-  type ResultPullRequest,
-  type ResultRemote,
 } from '@goodboy/core/auto';
 import { captureArtifactFromTurnText } from '@goodboy/core/artifacts';
 import { sha256Hex } from '@goodboy/core/slug';
@@ -25,34 +12,30 @@ import {
   getAutoTree,
   listArtifactsOfRun,
   registerAutoArtifact,
-  type AutoAttempt,
   type AutoDelegation,
   type AutoTree,
   type NewAutoOutbox,
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
-import { remoteOf, snapshotOf } from './attemptBaseline';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
 import { nudgeToClose } from './closeNudge/nudgeToClose';
-import { landAttemptRevision, type RevisionLanding } from './landAttemptRevision';
-import { landingRefusalOf } from './launchGuard/landingRefusalOf';
+import { landAttemptRevision, type RevisionLanding } from './reviseFailure/landAttemptRevision';
 import { needGrantsOf } from './launchGuard/needGrantsOf';
-import { readChangeRules } from './launchGuard/readChangeRules';
-import { scribePublicationOf } from './asks/scribePublicationOf';
-import { readPublishPermissions } from './level/readPublishPermissions';
-import { planPublish } from './planPublish';
 import { returnedRevise } from './reviseFailure/returnedRevise';
 import { stoppedRevise } from './reviseFailure/stoppedRevise';
 import type { ChildTurnEnded } from './ports';
 import { pushSettledPublish } from './settledPush/pushSettledPublish';
-import { readCommittedFilesOf } from './readCommittedFiles';
-import { readCommittedPatchOf } from './launchGuard/readCommittedPatchOf';
-import { readSnapshot } from './readSnapshot';
-import { reviseAskOf } from './reviseAskOf';
+import { reviseAskOf } from './reviseFailure/reviseAskOf';
 import type { SettleAttemptOutcome } from './settleAttempt';
 import type { AgentVerbContext } from './verbContext';
 import { verifyAttempt } from './verifyAttempt';
+import { attributionOf } from './finish/attributionOf';
+import type { Context, ReviseParams } from './finish/reviseParams';
+import { isOverQuestionLimit } from './finish/isOverQuestionLimit';
+import { plainOutcomeOf } from './finish/plainOutcomeOf';
+import { publishRecordOf } from './finish/publishRecordOf';
+import { publishedOutcomeOf } from './finish/publishedOutcomeOf';
 
 export type FinishAttemptParams = Readonly<{
   ctx: AgentVerbContext;
@@ -64,15 +47,6 @@ export type FinishAttemptOutcome =
   | Readonly<{ kind: 'nudged' }>
   | Readonly<{ kind: 'ended'; outcome: string; landing: 'landed' | 'failed' | 'none' }>
   | Readonly<{ kind: 'dropped'; reason: string }>;
-
-type Context = {
-  readonly ctx: AgentVerbContext;
-  readonly ended: ChildTurnEnded;
-  readonly tree: AutoTree;
-  readonly delegation: AutoDelegation;
-  readonly attempt: AutoAttempt;
-  readonly closing: ChildClosing;
-};
 
 const QUESTION_ID_PREFIX = 'question-';
 
@@ -171,91 +145,6 @@ const capturedArtifacts = async ({
     });
   }
   return results;
-};
-
-type AttributionParams = {
-  readonly ctx: AgentVerbContext;
-  readonly delegation: AutoDelegation;
-  readonly attempt: AutoAttempt;
-};
-
-type Attribution = Readonly<{
-  changedFiles: ReadonlyArray<ResultChangedFile>;
-  changedLines: number | null;
-  hasReadOnlyViolation: boolean;
-  remote: ResultRemote | null;
-  endHead: string | null;
-  refusal: string | null;
-}>;
-
-type RemoteWatchParams = {
-  readonly ctx: AgentVerbContext;
-  readonly attempt: AutoAttempt;
-  readonly worktreePath: string;
-};
-
-const remoteOfAttempt = async ({
-  ctx,
-  attempt,
-  worktreePath,
-}: RemoteWatchParams): Promise<ResultRemote | null> => {
-  const before = remoteOf({ baseline: attempt.baseline });
-  if (before === null) {
-    return null;
-  }
-  const after = await ctx.ports.readRemoteHead({
-    worktreePath,
-    branch: before.kind === 'unknown' ? null : before.branch,
-  });
-  return remoteVerdictOf({ before, after });
-};
-
-const attributionOf = async ({
-  ctx,
-  delegation,
-  attempt,
-}: AttributionParams): Promise<Attribution> => {
-  const worktreePath = delegation.target['worktreePath'];
-  if (typeof worktreePath !== 'string') {
-    return {
-      changedFiles: [],
-      changedLines: null,
-      hasReadOnlyViolation: false,
-      remote: null,
-      endHead: null,
-      refusal: null,
-    };
-  }
-  const result = await readSnapshot({ ports: ctx.ports, worktreePath });
-  const remote = await remoteOfAttempt({ ctx, attempt, worktreePath });
-  const baseline = snapshotOf({ baseline: attempt.baseline });
-  const isWriter = isAutoWriterRole({ role: delegationRoleOf({ delegation }) });
-  const committedPaths = isWriter
-    ? await readCommittedFilesOf({ ports: ctx.ports, worktreePath, baseline, result })
-    : null;
-  const readPatch = () =>
-    readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result });
-  const patch = isWriter ? await readPatch() : null;
-  const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
-  const refusal = await landingRefusalOf({
-    db: ctx.db,
-    delegation,
-    attempt,
-    changedPaths: attributed.isComplete ? attributed.changedPaths : null,
-    readPatch: isWriter ? async () => patch : readPatch,
-  });
-  return {
-    changedFiles: attributed.changedFiles,
-    changedLines: patch === null ? null : changedLinesOfPatch({ patch }),
-    hasReadOnlyViolation: attributed.hasReadOnlyViolation,
-    remote,
-    endHead: result?.head ?? null,
-    refusal,
-  };
-};
-
-type ReviseParams = Context & {
-  readonly attribution: Attribution;
 };
 
 const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcome> => {
@@ -372,147 +261,6 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
     outcome: landed?.kind === 'failed' ? 'failed' : 'completed',
     landing: landed?.kind === 'landed' || landed?.kind === 'already_landed' ? 'landed' : 'failed',
   };
-};
-
-type LimitParams = {
-  readonly delegation: AutoDelegation;
-};
-
-const isOverQuestionLimit = ({ delegation }: LimitParams): boolean =>
-  delegation.questionCycles + 1 > AUTO_TREE_LIMITS.questionCyclesPerDelegation;
-
-type PlainOutcomeParams = {
-  readonly params: ReviseParams;
-  readonly envelope: DelegationResultV1;
-};
-
-type PlainOutcome = Readonly<{
-  outcome: DelegationResultV1['outcome'];
-  reason: string | null;
-}>;
-
-const plainOutcomeOf = ({ params, envelope }: PlainOutcomeParams): PlainOutcome => {
-  const { ended, delegation, closing, attribution } = params;
-  if (ended.exit === 'error' && ended.failure !== undefined) {
-    return { outcome: 'failed', reason: ended.failure };
-  }
-  if (attribution.refusal !== null && ended.exit === 'ok') {
-    return { outcome: 'failed', reason: attribution.refusal };
-  }
-  if (attribution.hasReadOnlyViolation && ended.exit === 'ok') {
-    return { outcome: 'failed', reason: 'role_read_only_violation' };
-  }
-  if (closing.question !== null && ended.exit === 'ok' && isOverQuestionLimit({ delegation })) {
-    return { outcome: 'blocked', reason: 'question_limit' };
-  }
-  return { outcome: envelope.outcome, reason: envelope.reason };
-};
-
-type PublishedOutcomeParams = PlainOutcomeParams & {
-  readonly plain: PlainOutcome;
-};
-
-type PublishedOutcome = PlainOutcome & {
-  readonly declared: DelegationResultV1['declared'];
-  readonly pullRequest: ResultPullRequest | null;
-  readonly raisedPush?: ResultPublish | null;
-};
-
-type LeadLineParams = {
-  readonly declared: DelegationResultV1['declared'];
-  readonly line: string;
-};
-
-const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['declared'] => {
-  const envelope = storedEnvelopeOf({ value: declared.envelope });
-  return {
-    ...declared,
-    summary: declared.summary === '' ? line : `${line}. ${declared.summary}`,
-    summarySource: declared.summarySource === 'none' ? 'child' : declared.summarySource,
-    ...(envelope !== null && { envelope: { ...envelope, said: `${line}. ${envelope.said}` } }),
-  };
-};
-
-const publishedOutcomeOf = async ({
-  params,
-  envelope,
-  plain,
-}: PublishedOutcomeParams): Promise<PublishedOutcome> => {
-  const { ctx, ended, tree, delegation, attempt } = params;
-  const mountId = delegation.target['mountId'];
-  const isPublishable =
-    delegationRoleOf({ delegation }) === 'scribe' &&
-    plain.outcome === 'completed' &&
-    ended.exit === 'ok' &&
-    typeof mountId === 'string';
-  if (!isPublishable) {
-    return { ...plain, declared: envelope.declared, pullRequest: null };
-  }
-  const published = await scribePublicationOf({
-    ctx,
-    tree,
-    delegation,
-    attempt,
-    mountId,
-    assistantText: ended.assistantText,
-  });
-  if (published.kind === 'failed') {
-    return {
-      outcome: 'failed',
-      reason: published.message,
-      declared: envelope.declared,
-      pullRequest: null,
-    };
-  }
-  return {
-    ...plain,
-    declared: withLeadLine({ declared: envelope.declared, line: published.line }),
-    pullRequest: published.pullRequest,
-    raisedPush: published.raisedPush,
-  };
-};
-
-type PublishRecordParams = {
-  readonly params: ReviseParams;
-  readonly outcome: string;
-  readonly verification: ChecksVerdict | null;
-};
-
-const publishRecordOf = async ({
-  params,
-  outcome,
-  verification,
-}: PublishRecordParams): Promise<ResultPublish | null> => {
-  const { ctx, ended, delegation, attempt, closing, attribution } = params;
-  const wanted = publishOfRequest({ request: delegation.request });
-  const mountId = delegation.target['mountId'];
-  const worktreePath = delegation.target['worktreePath'];
-  const branch = delegation.target['branch'];
-  const isPublisher =
-    wanted !== null &&
-    isAutoWriterRole({ role: delegationRoleOf({ delegation }) }) &&
-    delegationRoleOf({ delegation }) !== 'scribe';
-  if (!isPublisher || typeof mountId !== 'string' || typeof worktreePath !== 'string') {
-    return null;
-  }
-  const { push } = await readPublishPermissions({ db: ctx.db, treeId: delegation.treeId });
-  return planPublish({
-    ports: ctx.ports,
-    sessionId: params.tree.sessionId,
-    worktreePath,
-    branch: typeof branch === 'string' && branch !== '' ? branch : null,
-    wanted,
-    baseline: attempt.baseline,
-    remote: remoteOf({ baseline: attempt.baseline }),
-    outcome,
-    exit: ended.exit,
-    completion: closing.completion,
-    checksRun: verification?.run ?? null,
-    endHead: attribution.endHead,
-    tries: 0,
-    push,
-    changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt }),
-  });
 };
 
 type PersistenceParams = {

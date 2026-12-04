@@ -25,6 +25,16 @@ describe('leadAgentCountLineOf', () => {
     expect(leadAgentCountLineOf({ view })).toBe('1 of 3 agents');
   });
 
+  it('counts a starting agent as running', () => {
+    const view = aView({
+      delegations: [
+        aDelegation({ key: 'a', role: 'scout', state: 'settled', outcome: 'completed' }),
+        aDelegation({ key: 'b', role: 'implementer', state: 'starting' }),
+      ],
+    });
+    expect(leadAgentCountLineOf({ view })).toBe('1 of 2 agents');
+  });
+
   it('counts a retried task once', () => {
     const first = aDelegation({ key: 'a', role: 'scout', state: 'settled', outcome: 'failed' });
     const retry = {

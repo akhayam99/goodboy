@@ -305,7 +305,7 @@ const followOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   return { kind: 'block', block: { action: 'follow', check } };
 };
 
-const planOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
+const planOutcomeOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   const parsed = parseLeadPlanBlock({ fields });
   if (parsed.kind === 'invalid') {
     return invalid({ reason: parsed.reason });
@@ -379,7 +379,7 @@ export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome
     case 'deviate':
       return deviateOf({ fields: parsed });
     case 'plan':
-      return planOf({ fields: parsed });
+      return planOutcomeOf({ fields: parsed });
     default:
       return invalid({
         reason: `"action" must be one of ${AUTO_BLOCK_ACTIONS.join(', ')}`,
@@ -438,5 +438,7 @@ export const parseAutoPlanBlocks = ({
     .slice(0, -1)
     .flatMap((slice): ReadonlyArray<AutoBlockOutcome> => {
       const parsed = parseJson({ value: slice });
-      return isRecord(parsed) && parsed['action'] === 'plan' ? [planOf({ fields: parsed })] : [];
+      return isRecord(parsed) && parsed['action'] === 'plan'
+        ? [planOutcomeOf({ fields: parsed })]
+        : [];
     });

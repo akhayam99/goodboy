@@ -19,7 +19,7 @@ import type {
 import type { RowState, RowStateReason } from '../../../../../workTreeModel/rowState';
 import type { TimelineRowGrade } from '../../../../../workTreeModel/timelineRhythm';
 import { TimelineRoleGlyph } from './TimelineRoleGlyph';
-import { leadTreeInkOf } from '../../../LeadTree/leadTreeInkOf';
+import { leadTreeInkOf } from '../../../../leadTreeInkOf';
 import { rowStateNode } from '../../../../../workTreeModel/rowStateCopy';
 import type { TimelineRowIdentity } from './timelineRowIdentity';
 import { TimelineRowWorktrees } from './TimelineRowWorktrees';

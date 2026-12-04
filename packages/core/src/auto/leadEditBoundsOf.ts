@@ -35,11 +35,12 @@ export const isSafeEditPath = ({ path }: PathParams): boolean => {
   );
 };
 
-const linesOf = ({ text }: TextParams): number => (text === '' ? 0 : text.split('\n').length);
+const editLineCountOf = ({ text }: TextParams): number =>
+  text === '' ? 0 : text.split('\n').length;
 
 type RefusedParams = Readonly<{ code: LeadEditRefusalCode; text: string }>;
 
-const refused = ({ code, text }: RefusedParams): LeadEditBounds => ({
+const boundsRefusalOf = ({ code, text }: RefusedParams): LeadEditBounds => ({
   kind: 'refused',
   code,
   text,
@@ -48,25 +49,26 @@ const refused = ({ code, text }: RefusedParams): LeadEditBounds => ({
 export const leadEditBoundsOf = ({ edits }: BoundsParams): LeadEditBounds => {
   const files = [...new Set(edits.map((part) => part.file))];
   if (files.length > LEAD_EDIT_MAX_FILES) {
-    return refused({
+    return boundsRefusalOf({
       code: 'edit_too_big',
       text: `That edit touches ${files.length} files and you change at most ${LEAD_EDIT_MAX_FILES} yourself. ${HAND_OVER}`,
     });
   }
   const lines = edits.reduce(
     (total, part) =>
-      total + Math.max(linesOf({ text: part.oldText }), linesOf({ text: part.newText })),
+      total +
+      Math.max(editLineCountOf({ text: part.oldText }), editLineCountOf({ text: part.newText })),
     0,
   );
   if (lines > LEAD_EDIT_MAX_LINES) {
-    return refused({
+    return boundsRefusalOf({
       code: 'edit_too_big',
       text: `That edit changes ${lines} lines and you change at most ${LEAD_EDIT_MAX_LINES} yourself. ${HAND_OVER}`,
     });
   }
   const unsafe = files.find((path) => !isSafeEditPath({ path }));
   if (unsafe !== undefined) {
-    return refused({
+    return boundsRefusalOf({
       code: 'edit_refused',
       text: `${unsafe} is not a file inside the folder. Name it relative to the folder. Nothing was written.`,
     });
@@ -77,13 +79,13 @@ export const leadEditBoundsOf = ({ edits }: BoundsParams): LeadEditBounds => {
       PROTECTED_FILE_PATTERNS.some((pattern) => isPathInPattern({ pattern, path })),
   );
   if (sealed !== undefined) {
-    return refused({
+    return boundsRefusalOf({
       code: 'edit_refused',
       text: `${sealed} is a dependency or protected file, which you never edit yourself. ${HAND_OVER}`,
     });
   }
   if (edits.some((part) => part.oldText === part.newText)) {
-    return refused({
+    return boundsRefusalOf({
       code: 'edit_refused',
       text: 'An edit changes nothing: "old" and "new" are the same. Nothing was written.',
     });
