@@ -116,8 +116,7 @@ page with one composer (**Talking to a child**). See
 
 ## The Lead page
 
-`LeadPage` frames a run: the Agents rail on the left, the shown agent's page in
-the centre. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
+`LeadPage` frames a run: the shown agent's page, with no side rail. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
 
 ## Following a workflow
 

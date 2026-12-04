@@ -18,7 +18,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import { captureLocation } from '../../../../../../store/slices/navigation/captureLocation';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { AUTO_ROOT_ID, IMPLEMENTER_ID } from '../../u24/autoSceneSeed';
+import { AUTO_ROOT_ID } from '../../u24/autoSceneSeed';
 import { RUN_AGENT_SCENES } from './run-agent';
 import { RUN_TRACE_SCENES } from './run-trace';
 
@@ -28,10 +28,6 @@ const SCENES = { ...RUN_AGENT_SCENES, ...RUN_TRACE_SCENES };
 
 type MountParams = {
   readonly name: keyof typeof SCENES;
-};
-
-type AgentParams = {
-  readonly agentId: string;
 };
 
 let useAppStore: StoryStore;
@@ -71,20 +67,6 @@ const mount = async ({ name }: MountParams): Promise<HTMLElement> => {
 const crumbTexts = (): ReadonlyArray<string> =>
   [...document.querySelectorAll('[data-session-crumbs] li')].map((li) => li.textContent ?? '');
 
-const railWordOf = ({ agentId }: AgentParams): string =>
-  document
-    .querySelector(`[data-lead-tree-agent="${agentId}"]`)
-    ?.getAttribute('aria-label')
-    ?.split(', ')
-    .at(-1) ?? '';
-
-const railRunTitle = (): string => {
-  const label =
-    document.querySelector('[role="treeitem"][aria-label^="Run, "]')?.getAttribute('aria-label') ??
-    '';
-  return label.slice('Run, '.length, label.lastIndexOf(', '));
-};
-
 const headWord = (): string =>
   document.querySelector('[data-session-head-meta] [role="status"] span')?.textContent ?? '';
 
@@ -101,7 +83,7 @@ describe('the agent pages of a run', () => {
     expect(crumbs).toHaveLength(5);
     expect(crumbs[0]).toBe('Overview');
     expect(crumbs[1]).toBe('Runs');
-    expect(crumbs[2]).toBe(railRunTitle());
+    expect(crumbs[2]).not.toBe('');
     expect(crumbs[3]).toMatch(/^Implementer · Post one credit per retry/);
     expect(crumbs[4]).toMatch(/^Scout/);
     expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
@@ -113,36 +95,28 @@ describe('the agent pages of a run', () => {
     expect(place.at === 'session' ? place.view.agentId : null).toBe(AUTO_ROOT_ID);
   });
 
-  it('names the run with one label in the crumbs, the run page and the Agents rail', async () => {
+  it('names the run with one label in the crumbs and the run page', async () => {
     await mount({ name: 'run-page-agent' });
     const runCrumb = crumbTexts()[2];
-    const railTitle = railRunTitle();
     cleanup();
 
     await mount({ name: 'run-page-trace' });
 
-    expect(railTitle).toMatch(/^Why does the ledger retry post a second credit/);
-    expect(runCrumb).toBe(railTitle);
-    expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(railTitle);
+    expect(runCrumb).toMatch(/^Why does the ledger retry post a second credit/);
+    expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(runCrumb);
   });
 
-  it('says the state of an agent with the word the Agents rail uses', async () => {
+  it('says the state of an agent in the head, and Needs you on a chat line', async () => {
     await mount({ name: 'run-page-agent' });
 
-    expect(headWord()).toBe(railWordOf({ agentId: IMPLEMENTER_ID }));
+    expect(headWord()).toBe('Running');
     const lines = [...document.querySelectorAll('li[data-delegation]')];
     expect(lines.length).toBeGreaterThan(1);
-    for (const line of lines) {
-      const word = railWordOf({ agentId: line.getAttribute('data-delegation') ?? '' });
-      expect(word).not.toBe('');
-      expect(line.textContent).toContain(word);
-    }
     expect(lines.map((line) => line.textContent).join(' ')).toContain('Needs you');
     cleanup();
 
     await mount({ name: 'run-page-subagent' });
     expect(headWord()).toBe('Done');
-    expect(railWordOf({ agentId: 'mock-auto-scout-apply' })).toBe('Done');
   });
 
   it('lists a child as a tinted glyph, its task and its state, with the role only in the label', async () => {
