@@ -1,4 +1,5 @@
 import type { Crumb } from '../../lib/Crumb';
+import { AdeChoose } from './AdeChoose';
 import { AdeCompare } from './AdeCompare';
 import { AdeGuides } from './AdeGuides';
 import { AdeJobs } from './AdeJobs';
@@ -21,6 +22,7 @@ export const AdePage = ({ crumbs }: Props) => (
   >
     <AdeCompare />
     <AdeJobs />
+    <AdeChoose />
     <AdeGuides />
     <GuideFaq faq={ADE_GUIDE.faq} />
     <GuideCta cta={ADE_GUIDE.cta} />

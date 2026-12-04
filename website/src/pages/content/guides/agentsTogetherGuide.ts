@@ -5,8 +5,8 @@ import type { Guide } from '../Guide';
 export const AGENTS_TOGETHER_GUIDE = {
   path: SITE.guides.together,
   published: '2026-11-25',
-  updated: '2026-12-01',
-  title: 'Use Claude Code, Codex, Cursor, Gemini and Copilot together',
+  updated: '2026-12-04',
+  title: 'Use Claude Code, Codex and other agents together',
   navLabel: GUIDE_NAV.together,
   description:
     'Use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace: sign in from the app, keep your plans, and pick the agent and model for each step.',
@@ -51,6 +51,20 @@ export const AGENTS_TOGETHER_GUIDE = {
       ],
     },
     {
+      id: 'plan-build-review',
+      heading: 'Who plans, who builds, who reviews',
+      paragraphs: [
+        'A common split uses three roles. Plan writes the steps, Implement writes the code and Review reads the result. Goodboy has all three, with Scout, Debug, Test, Resolve, Docs and Generalist beside them.',
+        'Each role can run on a different agent. Claude Code can plan, Codex can implement and a third agent can review, and each step starts from the same goal, decisions and summary.',
+        'One limit applies. Reading roles such as Scout, Plan and Review can run on Cursor too, and the agents a Lead starts to write code run only on Claude or Codex.',
+        'Do not choose by habit alone. Pin the agent you trust for a step and read what ran in the record that Goodboy keeps.',
+      ],
+      links: [
+        { label: 'Roles', href: `${SITE.doc('agents')}#roles` },
+        { label: 'Model per step', href: `${SITE.doc('workflows')}#model-per-step` },
+      ],
+    },
+    {
       id: 'order-and-fallback',
       heading: 'Set an order and a fallback',
       paragraphs: [
@@ -82,6 +96,11 @@ export const AGENTS_TOGETHER_GUIDE = {
   faq: {
     heading: 'Common questions',
     items: [
+      {
+        question: 'Can Claude Code and Codex work on the same project?',
+        answer:
+          'Yes. Add the project once and start sessions with either agent, or both in one run. Each branch gets its own worktree, so they do not overwrite each other, and agents in one session read the same goal, decisions and summary. A separate session starts with its own.',
+      },
       {
         question: 'Do I need an account with Goodboy?',
         answer:

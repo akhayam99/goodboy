@@ -119,6 +119,11 @@ describe('llmsFullTxt', () => {
       intro: 'Six jobs.',
       items: [{ id: 'a', title: 'Run agents', need: 'Many.', how: 'One each.', links: [] }],
     },
+    choose: {
+      heading: 'Choose',
+      intro: 'Six questions.',
+      items: [{ id: 'c', question: 'Parallel?', answer: 'Look for a board.' }],
+    },
     faq: { heading: 'Common questions', items: [{ question: 'Free?', answer: 'Yes.' }] },
   };
   const doc = {

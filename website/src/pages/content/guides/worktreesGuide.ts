@@ -5,7 +5,7 @@ import type { Guide } from '../Guide';
 export const WORKTREES_GUIDE = {
   path: SITE.guides.worktrees,
   published: '2026-11-25',
-  updated: '2026-11-25',
+  updated: '2026-12-04',
   title: 'How to use git worktrees with AI coding agents',
   navLabel: GUIDE_NAV.worktrees,
   description:
@@ -116,10 +116,30 @@ export const WORKTREES_GUIDE = {
         },
       ],
     },
+    {
+      id: 'not-isolated',
+      heading: 'What a worktree does not isolate',
+      paragraphs: [
+        'A worktree isolates files and nothing else. Everything outside the folder is still shared by every agent on your computer.',
+        'Ports are shared. Two agents that start a dev server on the same port block each other, and the second one fails or picks another port you did not expect. The Ports panel in Goodboy lists which ports are taken and by whom, and warns when a port is also open in another worktree.',
+        'Databases and services are shared. A local database, a queue or a cache has one copy, and two agents that write to it see each other. Goodboy does not copy your database or your services, so give each agent its own test data when a task writes to them.',
+        'The machine is shared. Each agent uses your CPU, memory and disk, and every worktree adds the size of its files and its installed dependencies. Storage lists the folders and what they weigh.',
+        'Merges are shared too. Two branches that change the same lines still conflict when they merge, even from separate worktrees.',
+      ],
+      links: [
+        { label: 'Ports', href: `${SITE.doc('workspace')}#ports` },
+        { label: 'Worktree folders', href: `${SITE.doc('storage')}#worktree-folders` },
+      ],
+    },
   ],
   faq: {
     heading: 'Common questions',
     items: [
+      {
+        question: 'Do I need a worktree for every agent?',
+        answer:
+          'For every agent that edits the same repository at the same time, yes. An agent that only reads, such as a Scout, changes nothing and needs none. In Goodboy each branch an agent works on gets its own worktree, so you do not count them.',
+      },
       {
         question: 'Can two worktrees use the same branch?',
         answer:
