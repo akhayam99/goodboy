@@ -140,6 +140,10 @@ and WebKitGTK have no CSS scroll anchoring
    paint.
 3. When the anchor moved, `anchorShift` adds the difference to `scrollTop` in
    that frame.
+4. While a wheel, touch or scroll event is under 120 ms old, the shift is
+   queued, not written: a write during trackpad momentum makes the web view
+   cancel the inertia. The queued sum is written once, 120 ms after the last
+   event. The hook's own write never counts as a gesture.
 
 `ChatView` also tracks the viewport top (`isTopTracked`), so a box above the
 transcript that grows, such as the run glance line's Settings, leaves the text
