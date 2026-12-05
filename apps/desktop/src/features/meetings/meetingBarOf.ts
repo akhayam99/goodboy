@@ -40,6 +40,7 @@ type Params = {
   readonly canJoin: boolean;
   readonly isBlocked: boolean;
   readonly isConsenting: boolean;
+  readonly canCopy: boolean;
 };
 
 type ActionParams = {
@@ -83,6 +84,7 @@ export const meetingBarOf = ({
   canJoin,
   isBlocked,
   isConsenting,
+  canCopy,
 }: Params): MeetingBarView => {
   const base = { moment, dot: null, isPulsing: false, hint: null, hasReport: false };
   const start = actionOf({
@@ -102,6 +104,9 @@ export const meetingBarOf = ({
           ? [actionOf({ key: 'join', label: 'Join call', variant: 'secondary' })]
           : []),
         start,
+        ...(canCopy
+          ? [actionOf({ key: 'copy', label: 'Copy as Markdown', variant: 'secondary' })]
+          : []),
       ],
     };
   }

@@ -18,6 +18,7 @@ import { useMeetingCall } from '../useMeetingCall';
 type Params = {
   readonly meeting: Meeting;
   readonly minutes: number | null;
+  readonly canCopy: boolean;
 };
 
 type RunParams = {
@@ -50,7 +51,7 @@ const actionOf = ({ key, meetingKey }: ActionParams): TranscribeAction => {
   return { kind: 'recorder', op: key, meetingKey };
 };
 
-export const useMeetingBar = ({ meeting, minutes }: Params): MeetingBar => {
+export const useMeetingBar = ({ meeting, minutes, canCopy }: Params): MeetingBar => {
   const { snapshot, receivedAt } = useMeetingRecorder();
   const call = useMeetingCall({ meeting });
   const [isBusy, setIsBusy] = useState(false);
@@ -84,6 +85,7 @@ export const useMeetingBar = ({ meeting, minutes }: Params): MeetingBar => {
     hasSettings: pane !== null,
     canJoin: call.canJoin,
     isBlocked,
+    canCopy,
     isConsenting: own?.state === 'consenting',
   });
 

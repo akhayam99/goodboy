@@ -321,6 +321,20 @@ describe('the live bar in the meeting head', () => {
     expect(screen.getByRole('button', { name: 'Pause' }).hasAttribute('disabled')).toBe(false);
   });
 
+  it('still offers Copy as Markdown on a meeting with notes and no transcript', async () => {
+    await mount({ link: null, recorder: null });
+    await useAppStore.getState().addMeetingNote({
+      workspaceId: useAppStore.getState().currentWorkspaceId ?? nextWorkspaceId(),
+      meetingId,
+      text: 'Ask Teo',
+      now: NOW,
+    });
+    await barOf('no-link');
+
+    screen.getByRole('button', { name: 'Copy as Markdown' });
+    screen.getByRole('button', { name: 'Start transcript' });
+  });
+
   it('offers Copy as Markdown and Prepare report once the transcript is saved', async () => {
     await mount({ link: LINK, recorder: null });
     const db = storySqlite();

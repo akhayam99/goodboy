@@ -16,7 +16,11 @@ type Props = {
 
 export const MeetingLiveBar = ({ detail, prepare }: Props) => {
   const { state, lines, speakers, notes, report } = detail;
-  const bar = useMeetingBar({ meeting: state.meeting, minutes: state.transcriptMinutes });
+  const bar = useMeetingBar({
+    meeting: state.meeting,
+    minutes: state.transcriptMinutes,
+    canCopy: state.noteCount > 0 || state.hasReport,
+  });
   const [isCopied, setIsCopied] = useState(false);
   const { view } = bar;
 
