@@ -72,10 +72,10 @@ describe('Auto: every capability keeps a home in Auto', () => {
   it('Spent, Reserved, Left: the Limit chip says the limit, its popover the rest', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Limit: \$10\.00/ }, WAIT));
-    const popover = screen.getByRole('dialog', { name: 'Limit' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Spend .*Limit: \$10\.00/ }, WAIT));
+    const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
     expect(within(popover).getByText('Counted to limit')).toBeDefined();
-    expect(within(popover).getByText('$0.27')).toBeDefined();
+    expect(within(popover).getAllByText('$0.27').length).toBeGreaterThan(0);
     expect(within(popover).getByText('Reserved')).toBeDefined();
     expect(within(popover).getByText('$4.50')).toBeDefined();
     expect(within(popover).getByText('Turns')).toBeDefined();

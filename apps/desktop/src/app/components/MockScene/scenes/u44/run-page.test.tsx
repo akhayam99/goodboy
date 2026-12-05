@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -59,7 +59,13 @@ const mount = async (name: SceneName): Promise<void> => {
   expect(screen.queryByText('Something went wrong')).toBeNull();
 };
 
-const kindLine = (): string => document.querySelector('[data-run-kind-line]')?.textContent ?? '';
+const headRow = (): HTMLElement => {
+  const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+  if (row === null) {
+    throw new Error('no head row');
+  }
+  return row;
+};
 
 describe('the u44 run page scenes', () => {
   it('registers every scene in the mock registry', () => {
@@ -69,13 +75,12 @@ describe('the u44 run page scenes', () => {
   });
 
   it.each(['u44-run-page', 'u44-run-page-light'] as const)(
-    '%s heads the run with its Lead and plan, under the Runs crumb',
+    '%s heads the run with one row, its Stop and no crumbs',
     async (name) => {
       await mount(name);
 
-      expect(kindLine()).toBe('Lead · plan Fix flaky tests');
-      screen.getByRole('button', { name: 'Runs' });
-      screen.getByRole('button', { name: 'Stop run' });
+      within(headRow()).getByRole('button', { name: 'Stop run' });
+      expect(document.querySelector('[data-session-crumbs]')).toBeNull();
       screen.getByPlaceholderText('Message Lead');
     },
   );
@@ -85,7 +90,7 @@ describe('the u44 run page scenes', () => {
     async (name) => {
       await mount(name);
 
-      expect(kindLine()).toBe('Lead · plan Fix flaky tests');
+      expect(headRow().querySelector('[data-lead-state]')).not.toBeNull();
       expect(screen.getAllByRole('button', { name: 'Push' }).length).toBeGreaterThan(0);
       expect(screen.getAllByRole('button', { name: "Don't push" }).length).toBeGreaterThan(0);
       expect(screen.queryByText("Couldn't read the permission")).toBeNull();

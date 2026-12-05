@@ -144,7 +144,7 @@ and WebKitGTK have no CSS scroll anchoring
    event. The hook's own write never counts as a gesture.
 
 `ChatView` also tracks the viewport top (`isTopTracked`), so a box above the
-transcript that grows, such as the run glance line's Settings, leaves the text
+transcript that grows, such as the run glance line's settings, leaves the text
 where it was.
 
 The anchor stands down while `useScrollPin` holds the view (`isHolding`),

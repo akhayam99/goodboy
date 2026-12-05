@@ -69,6 +69,11 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - The session title is the h1 on a tab and plain text on a detail, whose own title
   row holds the h1.
 
+- The Lead page is the one head with a single row. When its page claims the `row`
+  slot (`HeadSlotPortal slot="row"`, `isRowClaimed`), `SessionHead` draws only that
+  row: no title row, no crumbs, no back arrow. The session title in it is one
+  click to the Overview ([auto/chat.md](../auto/chat.md#the-page)).
+
 ### The title row
 
 - The session title, the linked key in gray mono before it

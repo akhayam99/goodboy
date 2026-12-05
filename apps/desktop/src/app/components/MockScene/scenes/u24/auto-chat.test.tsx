@@ -46,7 +46,7 @@ const mount = ({ id }: { readonly id: string }): void => {
   );
 };
 
-const limitChip = () => screen.getByRole('button', { name: /^Limit: / });
+const limitChip = () => screen.getByRole('button', { name: /^Spend .*Limit: / });
 
 describe('the Auto chat scenes', () => {
   it('registers every scene for the capture', () => {
@@ -137,9 +137,9 @@ describe('the Auto chat scenes', () => {
       (await screen.findAllByRole('list', { name: 'Delegations' }, WAIT)).length,
     ).toBeGreaterThan(0);
     expect(document.querySelector('[data-dock-live]')?.textContent).toContain('Implementer');
-    expect(document.querySelector('[data-glance]')?.textContent).toContain('$0.27');
+    expect(limitChip().getAttribute('aria-label')).toMatch(/^Spend \$0\.27\./);
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
-    expect(limitChip().getAttribute('aria-label')).toMatch(/^Limit: \$10\.00/);
+    expect(limitChip().getAttribute('aria-label')).toMatch(/Limit: \$10\.00/);
     expect(limitChip().textContent).not.toMatch(/Spent|Reserved/);
   });
 
@@ -215,8 +215,8 @@ describe('the Auto chat scenes', () => {
     await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
     fireEvent.click(limitChip());
 
-    const popover = screen.getByRole('dialog', { name: 'Limit' });
-    expect(within(popover).getByText('$0.27')).toBeDefined();
+    const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
+    expect(within(popover).getAllByText('$0.27').length).toBeGreaterThan(0);
     expect(within(popover).getByText('$4.50')).toBeDefined();
     expect(within(popover).getByRole('form', { name: 'Limit for this Lead' })).toBeDefined();
     expect(popover.textContent).toContain('comes first');
@@ -226,8 +226,8 @@ describe('the Auto chat scenes', () => {
     mount({ id: 'auto-chat-nocap' });
 
     await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
-    expect(limitChip().getAttribute('aria-label')).toBe('Limit: none');
-    expect(document.querySelector('[data-glance]')?.textContent).toContain('$0.27');
+    expect(limitChip().getAttribute('aria-label')).toMatch(/Limit: none$/);
+    expect(limitChip().getAttribute('aria-label')).toMatch(/^Spend \$0\.27\./);
     expect(limitChip().textContent).not.toMatch(/left/);
   });
 
@@ -266,7 +266,7 @@ describe('the Auto chat scenes', () => {
     ).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /^Open (?!plan )/ })).toHaveLength(4);
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
-    expect(limitChip().getAttribute('aria-label')).toMatch(/^Limit: \$10\.00/);
+    expect(limitChip().getAttribute('aria-label')).toMatch(/Limit: \$10\.00/);
   });
 
   it('auto-chat-done has no tail, and Mark finished in the menu once', async () => {

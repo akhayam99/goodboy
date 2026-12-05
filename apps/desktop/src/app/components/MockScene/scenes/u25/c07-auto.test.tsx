@@ -68,13 +68,13 @@ const sessionHead = (): HTMLElement => {
   return head;
 };
 
-const pageCrumb = async (): Promise<HTMLElement> => {
+const leadRow = async (): Promise<HTMLElement> => {
   await screen.findByRole('button', { name: 'More agent actions' }, WAIT);
-  const crumb = sessionHead().querySelector<HTMLElement>('[data-crumb-current]');
-  if (crumb === null) {
-    throw new Error('no page crumb');
+  const row = sessionHead().querySelector<HTMLElement>('[data-session-head-row]');
+  if (row === null) {
+    throw new Error('no head row');
   }
-  return crumb;
+  return row;
 };
 
 const crumbLabels = (): ReadonlyArray<string> =>
@@ -98,52 +98,43 @@ describe('c07 Auto scenes', () => {
   it('c07-auto-working keeps the page tabs on the session and the limit on the page', async () => {
     mount({ id: 'c07-auto-working' });
 
-    await pageCrumb();
+    await leadRow();
     expect(homeLens()).toBe('workflows');
-    expect(sessionHead().getAttribute('data-head-nav')).toBe('crumbs');
-    expect(screen.getByRole('button', { name: /^Limit: \$10\.00/ })).toBeDefined();
+    expect(sessionHead().getAttribute('data-head-nav')).toBe('row');
+    expect(screen.getByRole('button', { name: /^Spend .*Limit: \$10\.00/ })).toBeDefined();
   });
 
-  it('u34-p20-auto-narrow keeps the title in the last crumb, the glance beside it and no provider mark', async () => {
+  it('u34-p20-auto-narrow keeps the Lead head in one row with no crumbs, glance or provider mark', async () => {
     mount({ id: 'u34-p20-auto-narrow' });
 
-    const crumb = await pageCrumb();
-    const head = sessionHead();
-    expect(within(crumb).queryByTestId('agent-header-settings')).toBeNull();
-    expect(document.querySelector('[data-glance]')).not.toBeNull();
-    expect(within(crumb).queryByRole('button', { name: 'More agent actions' })).toBeNull();
-    expect(within(head).getByRole('button', { name: 'More agent actions' })).toBeDefined();
-    expect(within(head).queryByTestId('agent-header-provider')).toBeNull();
+    const row = await leadRow();
+    expect(sessionHead().querySelector('[data-session-crumbs]')).toBeNull();
+    expect(document.querySelector('[data-glance]')).toBeNull();
+    expect(within(row).getByRole('button', { name: 'More agent actions' })).toBeDefined();
+    expect(within(row).queryByTestId('agent-header-provider')).toBeNull();
   });
 
-  it('c07-auto-working shows one glance line and Settings opens the same chips inline', async () => {
+  it('c07-auto-working holds no glance line and no settings line, and opens the limit on the chip', async () => {
     mount({ id: 'c07-auto-working' });
 
-    await waitFor(() => expect(document.querySelector('[data-glance]')).not.toBeNull(), WAIT);
-    const glance = document.querySelector<HTMLElement>('[data-glance]');
-    if (glance === null) {
-      throw new Error('no glance line');
-    }
-    expect(glance.dataset.glance).toBe('running');
-    expect(within(glance).getByRole('status').textContent).not.toContain('running');
-    expect(glance.textContent).not.toContain('Implementer');
+    const row = await leadRow();
+    expect(document.querySelector('[data-glance]')).toBeNull();
+    expect(document.querySelector('[data-agent-settings]')).toBeNull();
     expect(document.querySelector('[data-dock-live]')?.textContent).toContain('Implementer');
     expect(screen.queryByRole('group', { name: 'Working now' })).toBeNull();
-    expect(within(glance).queryByRole('button', { name: 'Run settings' })).toBeNull();
-    const facts = within(glance).getByRole('group', { name: 'Run settings' });
-    const limit = within(facts).getByRole('button', { name: /^Limit: / });
-    expect(limit.getAttribute('data-variant')).toBe('fact');
+    const limit = within(row).getByRole('button', { name: /^Spend .*Limit: / });
 
     fireEvent.click(limit);
 
     expect(limit.getAttribute('aria-expanded')).toBe('true');
+    expect(await screen.findByRole('dialog', { name: 'Spend and limit' }, WAIT)).toBeDefined();
   });
 
   it('c07-auto-working keeps the center lean: no role chip, live cards for running children, one tail', async () => {
     mount({ id: 'c07-auto-working' });
 
     await screen.findAllByRole('list', { name: 'Delegations' }, WAIT);
-    const heading = await pageCrumb();
+    const heading = await leadRow();
     expect(within(heading).queryByText('Auto agent')).toBeNull();
     expect(within(heading).queryByText('Experimental')).toBeNull();
     expect(screen.queryByRole('article')).toBeNull();
@@ -185,7 +176,7 @@ describe('c07 Auto scenes', () => {
   it('c07-auto-idle keeps Mark finished in the menu of the header', async () => {
     mount({ id: 'c07-auto-idle' });
 
-    await pageCrumb();
+    await leadRow();
     expect(screen.queryByRole('button', { name: 'Mark finished' })).toBeNull();
     fireEvent.click(within(sessionHead()).getByRole('button', { name: 'More agent actions' }));
     expect(await screen.findByRole('menuitem', { name: /Mark finished/ }, WAIT)).toBeDefined();
@@ -329,13 +320,13 @@ describe('c07 Auto scenes', () => {
     }
     expect(within(tail).getByRole('button', { name: 'Raise to $20.00' })).toBeDefined();
     fireEvent.click(within(tail).getByRole('button', { name: 'Change limit' }));
-    expect(await screen.findByRole('dialog', { name: 'Limit' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('dialog', { name: 'Spend and limit' }, WAIT)).toBeDefined();
   });
 
   it('c07-auto-limit-popover lists spent, reserved and turns under one Limit title', async () => {
     mount({ id: 'c07-auto-limit-popover' });
 
-    const popover = await screen.findByRole('dialog', { name: 'Limit' }, WAIT);
+    const popover = await screen.findByRole('dialog', { name: 'Spend and limit' }, WAIT);
     expect(within(popover).getByText('Counted to limit')).toBeDefined();
     expect(within(popover).getByText('Reserved')).toBeDefined();
     expect(within(popover).getByText('Turns')).toBeDefined();
@@ -345,9 +336,9 @@ describe('c07 Auto scenes', () => {
   it('c07-auto-working titles the Auto root with its goal and holds no Open transcript in the menu', async () => {
     mount({ id: 'c07-auto-working' });
 
-    const crumb = await pageCrumb();
+    const row = await leadRow();
     const title = sessionHead();
-    expect(within(crumb).queryByText(/^Auto$/)).toBeNull();
+    expect(within(row).queryByText(/^Auto$/)).toBeNull();
     expect(within(title).queryByRole('button', { name: 'Open transcript' })).toBeNull();
     fireEvent.click(within(title).getByRole('button', { name: 'More agent actions' }));
     await screen.findByRole('menu', undefined, WAIT);
@@ -364,7 +355,7 @@ describe('c07 Auto scenes', () => {
   it('c07-auto-answering rests after Auto answered: no Deciding tail and no Stop', async () => {
     mount({ id: 'c07-auto-answering' });
 
-    await pageCrumb();
+    await leadRow();
     expect(screen.queryByText('Deciding what to do next')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop Auto and its agents' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();

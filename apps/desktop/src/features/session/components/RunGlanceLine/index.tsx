@@ -1,17 +1,14 @@
-import { Fragment, useContext, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { cn, tintClasses } from '@goodboy/ui';
 import { FactDot } from '../../../../shared/components/SettingChip/FactDot';
 import { SettingLookContext } from '../../../../shared/components/SettingChip/settingLookContext';
 import type { Glance } from '../../glance/glanceOf';
-import type { LeadShareText } from '../../glance/leadSpendTextsOf';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 import { HeadSlotPortal } from '../HeadSlotPortal';
 
 type Props = {
   readonly glance: Glance;
   readonly spend: string | null;
-  readonly spendTotal?: string | null;
-  readonly share?: LeadShareText | null;
   readonly settings: ReactNode;
   readonly isStateShown?: boolean;
   readonly isInHead?: boolean;
@@ -22,8 +19,6 @@ type Props = {
 export const RunGlanceLine = ({
   glance,
   spend,
-  spendTotal = null,
-  share = null,
   settings,
   isStateShown = true,
   isInHead = false,
@@ -73,25 +68,10 @@ export const RunGlanceLine = ({
           </>
         )}
       </span>
-      {[spend, spendTotal].map((figure) =>
-        figure === null ? null : (
-          <Fragment key={figure}>
-            <FactDot />
-            <span className="shrink-0 tabular-nums text-faint-foreground">{figure}</span>
-          </Fragment>
-        ),
-      )}
-      {share === null ? null : (
+      {spend === null ? null : (
         <>
           <FactDot />
-          <span
-            className={cn(
-              'shrink-0 tabular-nums',
-              share.isOverMark ? tintClasses('warning').text : 'text-faint-foreground',
-            )}
-          >
-            {share.text}
-          </span>
+          <span className="shrink-0 tabular-nums text-faint-foreground">{spend}</span>
         </>
       )}
       {settings === null ? null : (
