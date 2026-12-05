@@ -1,24 +1,5 @@
 <meta charset="UTF-8" />
 <script>
-  (function () {
-    var theme = null;
-    try {
-      theme = window.localStorage.getItem('goodboy-site:theme');
-    } catch (e) {
-      theme = null;
-    }
-    if (theme !== 'light' && theme !== 'dark') {
-      theme =
-        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
-    }
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme;
-  })();
-</script>
-
-<script>
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () {
     window.dataLayer.push(arguments);
@@ -92,6 +73,6 @@
 <!--app-head-->
 
 <!-- Theme / PWA hints -->
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0d0f11" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#0d0f11" />
+<meta name="color-scheme" content="dark" />
 <meta name="color-scheme" content="light dark" />

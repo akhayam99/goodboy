@@ -24,12 +24,6 @@
   width: 100%;
 }
 
-.heroMeta {
-  margin-left: 8px;
-  font: var(--t-caption);
-  color: var(--t4);
-}
-
 .heroAlt {
   font: var(--t-caption);
   color: var(--t3);
@@ -94,13 +88,6 @@
   }
 }
 
-@media (max-width: 760px) {
-  .heroMeta {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-}
-
 @media (hover: none) and (pointer: coarse) {
   .heroFeatures {
     min-height: 44px;
@@ -118,4 +105,8 @@
   .heroFrame {
     margin-top: 40px;
   }
+}
+
+.heroLine {
+  display: block;
 }

@@ -1,5 +1,4 @@
 import { SITE } from './site';
-import { currentTheme } from './theme';
 
 const EVENTS = ['click', 'auxclick', 'contextmenu', 'focusin'] as const;
 
@@ -28,7 +27,7 @@ const onLinkEvent = ({ event }: EventParams): void => {
     return;
   }
   const url = new URL(anchor.href);
-  url.searchParams.set('theme', currentTheme());
+  url.searchParams.set('theme', 'dark');
   anchor.href = url.toString();
 };
 

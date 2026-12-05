@@ -39,7 +39,6 @@ const tagAttributes = ({ block, name }: TagParams): Attributes | null => {
 type ImageParams = {
   readonly image: Attributes;
   readonly src: string;
-  readonly theme: 'light' | 'dark';
   readonly sizeOf: SizeOf;
 };
 
@@ -63,12 +62,12 @@ const sizeAttributes = ({ image, src, sizeOf }: SizeParams) => {
   return ` width="${size.width}" height="${size.height}"`;
 };
 
-const themedImage = ({ image, src, theme, sizeOf }: ImageParams) => {
+const darkImage = ({ image, src, sizeOf }: ImageParams) => {
   const kept = [...image.entries()]
     .filter(([key]) => key !== 'src' && key !== 'class' && key !== 'loading')
     .map(([key, value]) => ` ${key}="${value}"`)
     .join('');
-  return `<img class="themeImage ${theme}" src="${src}"${kept}${sizeAttributes({ image, src, sizeOf })} loading="lazy" decoding="async">`;
+  return `<img src="${src}"${kept}${sizeAttributes({ image, src, sizeOf })} loading="lazy" decoding="async">`;
 };
 
 const noSize: SizeOf = () => null;
@@ -78,23 +77,14 @@ type PictureParams = {
   readonly sizeOf: SizeOf;
 };
 
-const themePicture = ({ html: block, sizeOf }: PictureParams) => {
+const darkPicture = ({ html: block, sizeOf }: PictureParams) => {
   const source = tagAttributes({ block, name: 'source' });
   const image = tagAttributes({ block, name: 'img' });
   const dark = source?.get('srcset');
-  const light = image?.get('src');
-  if (
-    source?.get('media') !== DARK_MEDIA ||
-    image === null ||
-    dark === undefined ||
-    light === undefined
-  ) {
+  if (source?.get('media') !== DARK_MEDIA || image === null || dark === undefined) {
     return block;
   }
-  return [
-    themedImage({ image, src: light, theme: 'light', sizeOf }),
-    themedImage({ image, src: dark, theme: 'dark', sizeOf }),
-  ].join('');
+  return darkImage({ image, src: dark, sizeOf });
 };
 
 export const themePictures = ({ html, sizeOf = noSize }: Params) => {
@@ -108,7 +98,7 @@ export const themePictures = ({ html, sizeOf = noSize }: Params) => {
       break;
     }
     parts.push(html.slice(index, start));
-    parts.push(themePicture({ html: html.slice(start, end + PICTURE_CLOSE.length), sizeOf }));
+    parts.push(darkPicture({ html: html.slice(start, end + PICTURE_CLOSE.length), sizeOf }));
     index = end + PICTURE_CLOSE.length;
   }
   return parts.join('');

@@ -9,7 +9,7 @@
     "cta_location": ["hero", "install", "features", "nav_sheet", "guide"]
   },
   "demo_click": {
-    "cta_location": ["hero", "install", "nav", "nav_sheet", "footer"]
+    "cta_location": ["nav", "nav_sheet", "footer"]
   },
   "copy_install_command": {
     "install_method": ["brew"]

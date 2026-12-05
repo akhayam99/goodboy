@@ -7,7 +7,6 @@ import { ProviderLine } from '../../../components/ProviderLine';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
-import { trackAttributes } from '../../../lib/trackAttributes';
 
 type RiseStyle = CSSProperties & {
   readonly '--i': number;
@@ -23,16 +22,17 @@ export const Hero = () => {
       <div className="shell">
         <div className="heroCopy">
           <Eyebrow
-            text="Free agentic development environment, built in public"
+            text="Free agentic development environment for macOS and Linux"
             kind="page"
             className="rise"
           />
           <h1 id="hero-title" className="display rise" style={rise(1)}>
-            Give every task a structure to work in
+            <span className="heroLine">Your subscription</span>{' '}
+            <span className="heroLine">Our harness</span>
           </h1>
           <p className="lead rise" style={rise(2)}>
-            One goal in, a reviewed branch out. Goodboy pushes nothing until you say so. The app has
-            no servers of ours. <a href={`${SITE.security}#your-data`}>Your data</a>
+            Run your coding agents side by side and let Goodboy pick the right model and effort for
+            every step.
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <DownloadLink
@@ -45,7 +45,6 @@ export const Hero = () => {
               {primary.label}
             </DownloadLink>
             <StarButton location="hero" variant="ghost" />
-            <span className="heroMeta">No account needed</span>
             {platform === 'other' ? (
               <DownloadLink
                 packageName="appimage"
@@ -57,18 +56,9 @@ export const Hero = () => {
                 Linux build
               </DownloadLink>
             ) : null}
-            <a
-              className="heroFeatures"
-              href={SITE.demo}
-              {...trackAttributes({ event: 'demo_click', params: { cta_location: 'hero' } })}
-            >
-              Try the live demo
-              <span aria-hidden="true">→</span>
-            </a>
           </div>
           <div className="ctaRow onlyCoarse rise" style={rise(3)}>
             <StarButton location="hero" variant="touch" />
-            <span className="heroMeta">No account needed</span>
             <a className="heroFeatures" href={SITE.features}>
               Explore the features
               <span aria-hidden="true">→</span>

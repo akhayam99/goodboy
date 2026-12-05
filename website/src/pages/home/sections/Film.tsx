@@ -1,0 +1,78 @@
+import './Film.css';
+import { FILM_BEATS } from '../../../mocks/film/FILM_BEATS';
+import { FILM_CHAPTERS } from '../../../mocks/film/FILM_CHAPTERS';
+import { FILM_FRAME_VARS } from '../../../mocks/film/FILM_FRAME_VARS';
+import { FILM_HOLDS } from '../../../mocks/film/FILM_HOLDS';
+import { FILM_OPENER } from '../../../mocks/film/FILM_OPENER';
+import { FILM_PACE_MS } from '../../../mocks/film/FILM_PACE_MS';
+import { FILM_TOTAL_UNITS } from '../../../mocks/film/FILM_TOTAL_UNITS';
+import { FilmCanvas } from '../../../mocks/film/FilmCanvas';
+import { FilmStill } from '../../../mocks/film/FilmStill';
+import { FilmTitles } from '../../../mocks/film/FilmTitles';
+import { useScrollFilm } from '../../../mocks/useScrollFilm';
+
+const FILM_QUERY = '(prefers-reduced-motion: no-preference)';
+const HOLDS = FILM_HOLDS.map((hold) => hold / FILM_TOTAL_UNITS);
+const PACE = FILM_PACE_MS * FILM_TOTAL_UNITS;
+const MARKS = FILM_CHAPTERS.map((chapter) => {
+  const enter = FILM_BEATS[chapter.enter]?.[0] ?? 0;
+  return HOLDS.find((hold) => hold > enter) ?? enter;
+});
+const UNIT_HEIGHT = 0.17;
+const ENTRY = 0.8;
+const TRAVEL = FILM_TOTAL_UNITS * UNIT_HEIGHT - ENTRY;
+
+export const Film = () => {
+  const { trackRef, stageRef } = useScrollFilm({
+    beats: FILM_BEATS,
+    marks: MARKS,
+    holds: HOLDS,
+    pace: PACE,
+    travel: TRAVEL,
+    query: FILM_QUERY,
+  });
+
+  return (
+    <section className="film" id="how-it-works" aria-labelledby="film-title" data-scroll-film="">
+      <div className="shell">
+        <h2 id="film-title" className="filmIntro">
+          {FILM_OPENER.join(' ')}
+        </h2>
+        <div ref={trackRef} className="filmTrack">
+          <div
+            ref={stageRef}
+            className="filmStage"
+            style={FILM_FRAME_VARS}
+            data-scroll-film-stage=""
+          >
+            <FilmTitles />
+            <div className="filmScreen" aria-hidden="true">
+              <FilmCanvas />
+            </div>
+          </div>
+          <div className="filmChapters">
+            {FILM_CHAPTERS.map((chapter) => (
+              <section
+                key={chapter.id}
+                id={chapter.id}
+                className="filmChapter"
+                aria-labelledby={`${chapter.id}-title`}
+                data-film-chapter=""
+              >
+                <div className="filmChapterText">
+                  <h3 id={`${chapter.id}-title`} className="filmChapterTitle">
+                    {chapter.heading}
+                  </h3>
+                  <p className="filmChapterLead">{chapter.lead}</p>
+                </div>
+                <div className="filmStill">
+                  <FilmStill id={chapter.id} />
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
