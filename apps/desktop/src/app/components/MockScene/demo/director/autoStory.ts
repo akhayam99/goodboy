@@ -1,4 +1,4 @@
-import { STORY_PLAN, STORY_RUN } from '../../scenes/story/storyContent';
+import { STORY_RUN } from '../../scenes/story/storyContent';
 
 export const GUARD_BRANCH = 'hl/fix-duplicate-credit';
 
@@ -16,5 +16,4 @@ export const AUTO_STORY = {
   implementerSummary: STORY_RUN.implementerSummary,
   testerTask: STORY_RUN.testerTask,
   testerSummary: STORY_RUN.testerSummary,
-  planTitle: STORY_PLAN.title,
 } as const;

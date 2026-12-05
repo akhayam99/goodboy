@@ -330,7 +330,6 @@ export const BrandContextScene = () => {
           status: 'idle',
           lastUpdate: minutesAgo(40),
           error: null,
-          lastUsage: null,
           lastAttempt: null,
         },
       },

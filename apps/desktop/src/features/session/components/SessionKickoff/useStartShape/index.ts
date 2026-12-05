@@ -25,9 +25,9 @@ type Params = {
   readonly mount: SessionDraftMount | null;
   readonly prepare: () => StartLimit;
   readonly settleLimit: () => void;
-  readonly model: RunModelModel;
+  readonly model: Pick<RunModelModel, 'clear' | 'pinFor'>;
   readonly level: AutoLevel | null;
-  readonly files: PromptFieldFiles;
+  readonly files: Pick<PromptFieldFiles, 'attachments' | 'onRemove'>;
 };
 
 export type StartShapeModel = Readonly<{
@@ -51,17 +51,27 @@ export const useStartShape = ({
   const filesRef = useRef(files);
   filesRef.current = files;
   const [isStarting, setIsStarting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
+  const error = useAppStore((state) => selectSessionDraft({ state, workspaceId }).startError);
+  const setError = useCallback(
+    (message: string | null) => {
+      patchSessionDraft({ workspaceId, patch: { startError: message } });
+    },
+    [patchSessionDraft, workspaceId],
+  );
   const isStartingRef = useRef(false);
   const latestRef = useRef(createLatestOnly());
   const startFromDraft = useStartFromDraft();
   const pickedShape = useAppStore((state) => selectSessionDraft({ state, workspaceId }).startShape);
+  const pickedGoal = useAppStore(
+    (state) => selectSessionDraft({ state, workspaceId }).workflowGoal,
+  );
 
   useEffect(() => {
     if (!isStartingRef.current) {
       setError(null);
     }
-  }, [pickedShape]);
+  }, [pickedShape, pickedGoal, setError]);
 
   useEffect(() => {
     const latest = latestRef.current;
@@ -69,7 +79,6 @@ export const useStartShape = ({
       latest.cancel({ key: START_KEY });
       isStartingRef.current = false;
       setIsStarting(false);
-      setError(null);
     };
   }, [workspaceId]);
 
@@ -143,7 +152,17 @@ export const useStartShape = ({
         setIsStarting(false);
       }
     }
-  }, [clearModel, level, mount, pinFor, prepare, settleLimit, startFromDraft, workspaceId]);
+  }, [
+    clearModel,
+    level,
+    mount,
+    pinFor,
+    prepare,
+    setError,
+    settleLimit,
+    startFromDraft,
+    workspaceId,
+  ]);
 
   return { start, isStarting, error };
 };

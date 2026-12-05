@@ -195,7 +195,6 @@ describe('store contract', () => {
             id: 'n1',
             agentId: AGENT_ID,
             planId: null,
-            planTitle: 't',
           },
         },
       });
