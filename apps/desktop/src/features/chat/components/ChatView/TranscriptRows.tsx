@@ -135,7 +135,6 @@ export const TranscriptRows = ({
   let isStepHeadDue = false;
   let railGroup: Array<ReactNode> = [];
   let railGroupKey: string | null = null;
-  let lastFooterRunId: ProviderRunId | null = null;
   const turnStarts = new Set<number>();
 
   const flushRailGroup = () => {
@@ -252,10 +251,6 @@ export const TranscriptRows = ({
       return;
     }
     flushRailGroup();
-    const previousRunId = row.kind === 'item' && row.item.kind === 'usage' ? lastFooterRunId : null;
-    if (row.kind === 'item' && row.item.kind === 'usage') {
-      lastFooterRunId = row.item.runId;
-    }
     const heightKey = heightKeyOf({ agentId: selectedAgentId, isStepsOnly, key: row.key });
     const clampLines = answerClampOf({ row, activeRunId: activeRunId ?? null });
     const turn = Math.max(0, turnIndex);
@@ -316,7 +311,6 @@ export const TranscriptRows = ({
                 ? (turnFooters?.get(row.item.runId)?.startedAt ?? null)
                 : undefined
             }
-            previousRunId={previousRunId}
             turn={turn}
           />
         )}
