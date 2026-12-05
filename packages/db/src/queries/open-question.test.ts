@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { AgentId, OpenQuestionId, SessionId, WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type OpenQuestionId,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
   getOpenQuestionById,
   insertOpenQuestion,
   listOpenQuestionsForSession,
   markOpenQuestionAnswered,
+  markOpenQuestionAnswersDelivered,
   markOpenQuestionsResolvedByText,
+  reopenUndeliveredAnswer,
 } from './open-question';
 
 const workspaceId = 'w1' as WorkspaceId;
@@ -226,5 +234,27 @@ describe('open_questions queries', () => {
     expect(open.map((question) => [question.id, question.suggestedAnswers])).toEqual([
       ['oq-broken', []],
     ]);
+  });
+
+  it('reopens an answer the agent has not started on, and refuses one it has', async () => {
+    const db = await seed();
+    const pending = brandId<OpenQuestionId>({ value: 'oq-pending' });
+    const started = brandId<OpenQuestionId>({ value: 'oq-started' });
+    for (const id of [pending, started]) {
+      await insertOpenQuestion(db, { id, sessionId, text: `which ${id}?`, suggestedAnswers: [] });
+      await markOpenQuestionAnswered(db, id, 'sqs');
+    }
+    await markOpenQuestionAnswersDelivered({ db, ids: [started] });
+
+    expect(await reopenUndeliveredAnswer({ db, id: pending })).toBe(true);
+    expect(await reopenUndeliveredAnswer({ db, id: started })).toBe(false);
+
+    const reopened = await getOpenQuestionById({ db, id: pending });
+    expect(reopened?.status).toBe('open');
+    expect(reopened?.userAnswer).toBeNull();
+    expect((await getOpenQuestionById({ db, id: started }))?.status).toBe('answered');
+
+    await markOpenQuestionAnswersDelivered({ db, ids: [pending] });
+    expect((await getOpenQuestionById({ db, id: pending }))?.answerDeliveredAt).toBeUndefined();
   });
 });

@@ -38,7 +38,7 @@ describe('QuestionWaitingPill', () => {
   it('focuses the Answer button when the question is a line with a link', () => {
     render(
       <>
-        <div data-oq-anchor="oq-1" data-open-question-link="oq-1">
+        <div data-oq-anchor="oq-1" data-open-question-row="oq-1">
           <span>Use Postgres or SQLite?</span>
           <button type="button">Answer</button>
         </div>

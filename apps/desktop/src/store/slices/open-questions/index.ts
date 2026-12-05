@@ -13,6 +13,7 @@ import { restoreDismissedOpenQuestion } from './restoreDismissedOpenQuestion';
 import { retryOpenQuestionDelivery } from './retryOpenQuestionDelivery';
 import { sendQuestionAsMessage } from './sendQuestionAsMessage';
 import { spawnQuestionDelegates } from './spawnQuestionDelegates';
+import { takeAnswerBack } from './takeAnswerBack';
 import { takeQuestionBack } from './takeQuestionBack';
 import type { SliceDeps } from '../../slice-types';
 
@@ -33,6 +34,7 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     restoreDismissedOpenQuestion: restoreDismissedOpenQuestion(set, get),
     spawnQuestionDelegates: spawnQuestionDelegates(get),
     resolveQuestionDelegate: resolveQuestionDelegate(set, get),
+    takeAnswerBack: takeAnswerBack({ set, get }),
     takeQuestionBack: takeQuestionBack(set, get),
   };
 };

@@ -247,7 +247,7 @@ export const markOpenQuestionAnswersDelivered = async ({
   }
   const placeholders = ids.map(() => '?').join(', ');
   await db.execute(
-    `UPDATE open_questions SET answer_delivered_at = ? WHERE id IN (${placeholders}) AND answer_delivered_at IS NULL`,
+    `UPDATE open_questions SET answer_delivered_at = ? WHERE id IN (${placeholders}) AND status = 'answered' AND answer_delivered_at IS NULL`,
     [Date.now(), ...ids],
   );
 };
@@ -309,6 +309,25 @@ export const restoreOpenQuestion = async (db: Database, id: OpenQuestionId): Pro
   await db.execute(`UPDATE open_questions SET status = 'open', dismissed_at = NULL WHERE id = ?`, [
     id,
   ]);
+};
+
+type ReopenUndeliveredAnswerParams = {
+  readonly db: Database;
+  readonly id: OpenQuestionId;
+};
+
+export const reopenUndeliveredAnswer = async ({
+  db,
+  id,
+}: ReopenUndeliveredAnswerParams): Promise<boolean> => {
+  const { rowsAffected } = await db.execute(
+    `UPDATE open_questions
+     SET status = 'open', user_answer = NULL, answered_at = NULL, answer_source = NULL,
+         answered_by_agent_id = NULL
+     WHERE id = ? AND status = 'answered' AND answer_delivered_at IS NULL`,
+    [id],
+  );
+  return rowsAffected > 0;
 };
 
 function normalizeForMatch(s: string): string {

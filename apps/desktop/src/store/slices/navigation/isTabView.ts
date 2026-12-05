@@ -7,5 +7,5 @@ type Params = {
 
 export const isTabView = ({ view }: Params): boolean =>
   view.agentId === null &&
-  (view.target === null || view.target.kind === 'question') &&
+  view.target === null &&
   (view.lens === null || SESSION_TAB_LENSES.has(view.lens));

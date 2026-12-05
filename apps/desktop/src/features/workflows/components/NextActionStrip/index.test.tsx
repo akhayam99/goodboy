@@ -69,7 +69,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 import { brandId } from '@goodboy/types';
-import { questionPlace } from '../../../../store/slices/navigation/place';
+import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { NextActionStrip } from './index';
 import { QUESTION_DELEGATE_SOURCE_KIND } from '../../../context/questionDelegate';
 
@@ -275,7 +275,7 @@ describe('NextActionStrip', () => {
     expect(screen.queryByRole('region', { name: 'Next action: answer' })).toBeNull();
   });
 
-  it('sends Answer to the question address when no tree row shows it, on a warning line', () => {
+  it('keeps Answer on the run of the question when no tree row shows it, on a warning line', () => {
     const delegate: Agent = {
       ...agent(1, 'completed'),
       id: 'agent-1' as AgentId,
@@ -309,9 +309,10 @@ describe('NextActionStrip', () => {
     fireEvent.click(within(strip).getByRole('button', { name: 'Answer' }));
 
     expect(store.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
+      to: sessionPlace({
         sessionId: SESSION_ID,
-        questionId: brandId<OpenQuestionId>({ value: 'q-1' }),
+        lens: 'workflows',
+        target: { kind: 'run', runId: RUN_ID },
       }),
     });
   });

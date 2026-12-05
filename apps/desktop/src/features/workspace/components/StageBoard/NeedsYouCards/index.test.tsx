@@ -371,30 +371,6 @@ describe('NeedsYouCards', () => {
     );
   });
 
-  it('carries the shown question through the attention channel to the other window', async () => {
-    const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
-    const older = questionOf({ session: asking, text: 'Round half up or half even?', minute: 1 });
-    const newer = questionOf({
-      session: asking,
-      text: 'Keep the retry window at five minutes?',
-      minute: 2,
-    });
-    seed({ sessions: [asking], questions: [newer, older] });
-    useAppStore.setState({
-      currentWorkspaceId: northwind.id,
-      openWorkspace: vi.fn(async () => ({ kind: 'opened' as const })),
-    });
-    mountBoard([asking]);
-
-    fireEvent.click(cardAt({ index: 0 }));
-
-    await waitFor(() =>
-      expect(
-        attentionTargetChannel.take({ workspaceId: workspace.id, now: Date.now() }),
-      ).toMatchObject({ sessionId: asking.id, questionId: older.id }),
-    );
-  });
-
   it('counts a yellow card of a filtered out project as shown, not hidden', () => {
     const relay = aProject({ workspaceId: workspace.id, name: 'notify-relay', kind: 'folder' });
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });

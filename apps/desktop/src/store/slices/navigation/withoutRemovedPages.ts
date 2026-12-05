@@ -29,7 +29,13 @@ type TargetParams = {
 
 const RETIRED_RUNS_LENSES: ReadonlySet<string> = new Set(['agents', 'auto']);
 
-const REMOVED_TARGETS: ReadonlySet<string> = new Set(['terminal', 'explore', 'scripts', 'agent']);
+const REMOVED_TARGETS: ReadonlySet<string> = new Set([
+  'terminal',
+  'explore',
+  'scripts',
+  'agent',
+  'question',
+]);
 
 const REMOVED_DRAWERS: ReadonlySet<string> = new Set(['auto-child', 'run-step']);
 

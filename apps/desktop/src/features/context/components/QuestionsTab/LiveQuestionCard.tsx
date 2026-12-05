@@ -1,9 +1,11 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { appScrollIntoView } from '@goodboy/ui';
 import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { classifyAgent } from '../../../session/agent-kind';
 import { useAnswerQuestion } from '../../hooks/useAnswerQuestion';
+import { useOfferAnswerUndo } from '../../hooks/useOfferAnswerUndo';
 import {
   canSendQuestionAsMessage,
   useSendQuestionAsMessage,
@@ -41,6 +43,9 @@ export const LiveQuestionCard = ({
   onDismiss = null,
 }: Props) => {
   const now = useNow(30_000);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const clearQuestionFocus = useAppStore((state) => state.clearQuestionFocus);
+  const isFocusTarget = useAppStore((state) => state.questionFocusTarget === question.id);
   const agents = useAppStore((state) => state.sessionPhaseRuns?.[sessionId] ?? NO_AGENTS);
   const draft = useOpenQuestions((state) => state.drafts[question.id]);
   const isStaged = useOpenQuestions((state) => state.staged.includes(question.id));
@@ -48,7 +53,8 @@ export const LiveQuestionCard = ({
   const toggleCustomField = useOpenQuestions((state) => state.toggleCustomField);
   const setCustomAnswer = useOpenQuestions((state) => state.setCustomAnswer);
   const delegate = useQuestionDelegateControls({ sessionId, question });
-  const { answer, undo } = useAnswerQuestion({ sessionId });
+  const offerAnswerUndo = useOfferAnswerUndo({ sessionId });
+  const { answer, undo } = useAnswerQuestion({ sessionId, onPersisted: offerAnswerUndo });
   const sendAsMessage = useSendQuestionAsMessage({ sessionId });
   const menu = useObjectMenuTrigger({
     target: {
@@ -88,6 +94,15 @@ export const LiveQuestionCard = ({
       toggleSuggestion(question.id, recommended, mode);
     }
   }, [mode, question.id, recommended, shouldPickRecommended, toggleSuggestion]);
+  useEffect(() => {
+    if (!isFocusTarget) {
+      return;
+    }
+    const root = rootRef.current;
+    appScrollIntoView({ element: root, behavior: 'smooth', block: 'center' });
+    root?.querySelector<HTMLElement>('[data-question-card]')?.focus({ preventScroll: true });
+    clearQuestionFocus();
+  }, [clearQuestionFocus, isFocusTarget]);
   const age = formatAge({ from: question.createdAt, now });
 
   const handleAnswer = useCallback(() => {
@@ -105,6 +120,7 @@ export const LiveQuestionCard = ({
 
   return (
     <div
+      ref={rootRef}
       data-oq-anchor={question.id}
       onContextMenu={menu.onContextMenu}
       onKeyDown={menu.onKeyDown}
