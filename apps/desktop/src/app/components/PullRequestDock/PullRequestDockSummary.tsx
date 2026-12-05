@@ -21,6 +21,8 @@ type Props = {
   readonly host: PullRequestHost;
   readonly files: ReadonlyArray<FileDiff>;
   readonly isLoadingFiles: boolean;
+  readonly filesError: string | null;
+  readonly onRetryFiles: () => void;
   readonly comments: ReadonlyArray<PrComment>;
   readonly onOpenFile: (path: string) => void;
 };
@@ -32,12 +34,13 @@ export const PullRequestDockSummary = ({
   host,
   files,
   isLoadingFiles,
+  filesError,
+  onRetryFiles,
   comments,
   onOpenFile,
 }: Props) => (
   <div data-pr-dock="" className="flex min-w-0 flex-col gap-4 p-4">
     <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="text-heading text-foreground">{pr.title}</h3>
       <span className="flex min-w-0 flex-wrap items-center gap-2">
         <BranchStateChip
           state={pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft })}
@@ -50,7 +53,13 @@ export const PullRequestDockSummary = ({
       <SectionLabel label="Checks" headingLevel={3} />
       <BranchChecks sessionId={sessionId} mountId={mountId} remoteHost={host} />
     </section>
-    <PullRequestDockFiles files={files} isLoading={isLoadingFiles} onOpen={onOpenFile} />
+    <PullRequestDockFiles
+      files={files}
+      isLoading={isLoadingFiles}
+      error={filesError}
+      onRetry={onRetryFiles}
+      onOpen={onOpenFile}
+    />
     <PullRequestDockConversation comments={comments} />
   </div>
 );

@@ -77,6 +77,8 @@ export const PullRequestDock = ({ sessionId, mountId, onClose }: Props) => {
           host={host}
           files={diff.files}
           isLoadingFiles={diff.loading}
+          filesError={diff.error}
+          onRetryFiles={diff.refresh}
           comments={comments}
           onOpenFile={setOpenPath}
         />

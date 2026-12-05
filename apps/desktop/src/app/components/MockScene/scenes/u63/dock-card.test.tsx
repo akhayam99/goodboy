@@ -49,17 +49,53 @@ const PATCH = [
   '',
 ].join('\n');
 
-const FILES = [
-  {
-    path: 'src/ledger/postings.ts',
-    oldPath: null,
-    status: 'modified',
-    additions: 1,
-    deletions: 1,
-    isBinary: false,
-    isUntracked: false,
-  },
-];
+const FILES = ['postings.ts', 'settlement.ts', 'postings.test.ts'].map((name) => ({
+  path: `src/ledger/${name}`,
+  oldPath: null,
+  status: 'modified',
+  additions: 4,
+  deletions: 1,
+  isBinary: false,
+  isUntracked: false,
+}));
+
+const STATUS = {
+  branch: 'fix/ledger-reconciliation-idempotent-postings',
+  head: null,
+  headSubject: 'Make ledger postings idempotent',
+  upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
+  mainDistance: { kind: 'known', ahead: 3, behind: 0 },
+  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
+  upstream: 'origin/fix/ledger-reconciliation-idempotent-postings',
+  inProgress: null,
+};
+
+type FilesParams = {
+  readonly isFailing: boolean;
+};
+
+const mockFiles = ({ isFailing }: FilesParams): void => {
+  storySpies.tauriInvoke.mockImplementation((command, args) => {
+    if (typeof command !== 'string') {
+      throw new Error('The scene command must be a string.');
+    }
+    if (command === 'worktree_diff_files') {
+      return isFailing
+        ? Promise.reject(new Error('git could not read the folder'))
+        : Promise.resolve(FILES);
+    }
+    if (command === 'worktree_diff' && isFailing) {
+      return Promise.reject(new Error('git could not read the folder'));
+    }
+    if (command === 'worktree_status') {
+      return Promise.resolve(STATUS);
+    }
+    if (command === 'worktree_diff') {
+      return Promise.resolve('');
+    }
+    return sceneInvoke({ command, args });
+  });
+};
 
 describe('the dock card scene', () => {
   it('registers with the mock scene registry', () => {
@@ -86,6 +122,7 @@ describe('the dock card scene', () => {
     for (const section of ['Checks', 'Files', 'Conversation']) {
       expect(text, section).toContain(section);
     }
+    expect(text.split('Make ledger postings idempotent')).toHaveLength(2);
   });
 
   it('opens the diff inside the pull request page and comes back', async () => {
@@ -114,5 +151,32 @@ describe('the dock card scene', () => {
     fireEvent.click(back);
     await waitFor(() => expect(container.querySelector('[data-pr-dock-files]')).not.toBeNull());
     expect(queryByRole('button', { name: 'Back to the pull request' })).toBeNull();
+  });
+
+  it('shows the seeded checks and three changed files', async () => {
+    mockFiles({ isFailing: false });
+    const Scene = U63_DOCK_CARD_SCENES['dock-card-pull-request'];
+    if (Scene === undefined) {
+      throw new Error('the dock card scene is registered');
+    }
+    const { findAllByRole, findByText } = render(<Scene />);
+
+    expect(await findAllByRole('button', { name: /^Open src/ })).toHaveLength(3);
+    expect(await findByText('integration tests')).toBeDefined();
+  });
+
+  it('says the files failed to load and retries, never "No changed files"', async () => {
+    mockFiles({ isFailing: true });
+    const Scene = U63_DOCK_CARD_SCENES['dock-card-pull-request'];
+    if (Scene === undefined) {
+      throw new Error('the dock card scene is registered');
+    }
+    const { container, findByRole, findAllByRole } = render(<Scene />);
+
+    const retry = await findByRole('button', { name: /retry/i });
+    expect(container.textContent).not.toContain('No changed files.');
+    mockFiles({ isFailing: false });
+    fireEvent.click(retry);
+    expect(await findAllByRole('button', { name: /^Open src/ })).toHaveLength(3);
   });
 });

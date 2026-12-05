@@ -1,4 +1,4 @@
-import { EmptyLine, ICON_SIZE, InteractiveRow, SectionLabel } from '@goodboy/ui';
+import { EmptyLine, ErrorStrip, ICON_SIZE, InteractiveRow, SectionLabel } from '@goodboy/ui';
 import { ChevronRight } from '@goodboy/ui/icons';
 import type { FileDiff } from '@goodboy/types';
 import { DiffStatText } from '../../../shared/components/DiffStatText';
@@ -7,14 +7,22 @@ import { splitPath } from '../../../features/diff/lib/fileStatus';
 type Props = {
   readonly files: ReadonlyArray<FileDiff>;
   readonly isLoading: boolean;
+  readonly error: string | null;
+  readonly onRetry: () => void;
   readonly onOpen: (path: string) => void;
 };
 
-export const PullRequestDockFiles = ({ files, isLoading, onOpen }: Props) => (
+export const PullRequestDockFiles = ({ files, isLoading, error, onRetry, onOpen }: Props) => (
   <section aria-label="Files" data-pr-dock-files="" className="flex flex-col gap-1">
-    <SectionLabel label="Files" count={isLoading ? undefined : files.length} headingLevel={3} />
+    <SectionLabel
+      label="Files"
+      count={isLoading || error !== null ? undefined : files.length}
+      headingLevel={3}
+    />
     {isLoading ? (
       <EmptyLine>Reading the files</EmptyLine>
+    ) : error !== null ? (
+      <ErrorStrip labels={['the files']} error={new Error(error)} onRetry={onRetry} />
     ) : files.length === 0 ? (
       <EmptyLine>No changed files.</EmptyLine>
     ) : (
