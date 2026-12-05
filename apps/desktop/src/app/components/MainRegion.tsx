@@ -1,19 +1,23 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { PaneSwap, type PaneLayer } from '@goodboy/ui';
 import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
 import { HomePage } from '../../features/home/HomePage';
 import { useAppStore } from '../../store';
 import { lazyNamed } from '../../shared/lib/lazyNamed';
+import { waitForIdle } from '../../store/slices/search-index/scheduleIdle';
 import { selectIsHomeShown } from '../../shared/navigation/selectIsHomeShown';
 import { WorkspaceBoard } from '../../features/workspace/components/StageBoard/WorkspaceBoard';
 import { SessionFrame } from './SessionRail/SessionFrame';
 
+const loadDraftPane = () => import('../../features/session/components/SessionDraftPane');
+const loadWorkSurface = () => import('./KeepAliveWorkSurface');
+
 const SessionDraftPane = lazyNamed({
-  load: () => import('../../features/session/components/SessionDraftPane'),
+  load: loadDraftPane,
   pick: ({ SessionDraftPane }) => SessionDraftPane,
 });
 const KeepAliveWorkSurface = lazyNamed({
-  load: () => import('./KeepAliveWorkSurface'),
+  load: loadWorkSurface,
   pick: ({ KeepAliveWorkSurface }) => KeepAliveWorkSurface,
 });
 
@@ -48,6 +52,9 @@ export const MainRegion = ({
   renderedIds,
   activeId,
 }: Props) => {
+  useEffect(() => {
+    void waitForIdle().then(() => Promise.all([loadWorkSurface(), loadDraftPane()]));
+  }, []);
   const isHomeShown = useAppStore((state) => selectIsHomeShown({ state }));
   const [frameSession, setFrameSession] = useState(currentSession);
   if (currentSession !== null && currentSession !== frameSession) {
