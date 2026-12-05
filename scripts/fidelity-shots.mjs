@@ -16,7 +16,7 @@ const PAIRS = [
   ['storage', 'brand-storage', 'StorageMock', '.mockStage'],
   ['ask', 'brand-context', 'AskCodeMock', '.mockStage'],
 ];
-const THEMES = ['dark', 'light'];
+const THEMES = ['dark'];
 const SIZES = [
   [1440, 1100],
   [390, 844],

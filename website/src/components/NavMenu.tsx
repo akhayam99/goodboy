@@ -1,7 +1,6 @@
 import './NavMenu.css';
 import { useEffect, useRef, useState } from 'react';
 import { StarButton } from './StarButton';
-import { ThemeToggle } from './ThemeToggle';
 import type { TrackAttributes } from '../lib/trackAttributes';
 
 export type NavMenuLink = {
@@ -94,10 +93,6 @@ export const NavMenu = ({ links }: Props) => {
             </a>
           ))}
         </nav>
-        <div className="navSheetRow">
-          <span>Theme</span>
-          <ThemeToggle />
-        </div>
         <div className="navSheetAction onlyCoarse">
           <StarButton location="nav_sheet" variant="touch" />
         </div>

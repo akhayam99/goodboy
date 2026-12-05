@@ -1,0 +1,88 @@
+import type { FilmChapter } from './FilmChapter';
+
+export const FILM_CHAPTERS: readonly FilmChapter[] = [
+  {
+    id: 'tour',
+    heading: 'Connect the tools you work in and the coding agents you already pay for',
+    lead: 'Link GitHub, Linear, Jira, Sentry and Slack, then sign in to Claude, Codex, Cursor, Gemini, Copilot and more with the plans you already pay for.',
+    enter: 'c0In',
+    leave: 'c0Out',
+  },
+  {
+    id: 'task',
+    heading: 'Pick any task from your list and start a session on it',
+    lead: 'Open a task, read what it needs and press Start session.',
+    enter: 'c1In',
+    leave: 'c1Out',
+  },
+  {
+    id: 'workspace',
+    heading: 'One session can work across every project in your workspace',
+    lead: 'Your projects sit in one workspace. The Lead reads the task and lights up the ones it touches.',
+    enter: 'c2In',
+    leave: 'c2Out',
+  },
+  {
+    id: 'worktrees',
+    heading: 'Each project gets its own worktree, so your checkout stays untouched',
+    lead: 'The Lead opens a branch in a fresh worktree for each project, so your own checkout stays as it was.',
+    enter: 'c10In',
+    leave: 'c10Out',
+  },
+  {
+    id: 'agents',
+    heading: 'The Lead splits the work and gives each step the model and effort it needs',
+    lead: 'The Lead splits the task into steps and runs each one on the model and effort it needs.',
+    enter: 'c3In',
+    leave: 'c3Out',
+  },
+  {
+    id: 'context',
+    heading: 'When an agent stops, a new one takes over without you explaining anything again',
+    lead: 'Agents write the goal, their decisions and a summary to the shared context. A new agent picks up from there, so nothing gets explained twice.',
+    enter: 'c4In',
+    leave: 'c4Out',
+  },
+  {
+    id: 'review',
+    heading: 'Testers and a reviewer check the work before it reaches you',
+    lead: 'Testers and a reviewer go over both branches before you look.',
+    enter: 'c5In',
+    leave: 'c5Out',
+  },
+  {
+    id: 'pull-request',
+    heading: 'You get one pull request for each project, side by side in the app',
+    lead: 'Each worktree becomes its own pull request, open side by side in the app.',
+    enter: 'c6In',
+    leave: 'c6Out',
+  },
+  {
+    id: 'comments',
+    heading: 'When someone leaves a review comment, an agent fixes it and drafts the reply',
+    lead: 'A Resolver reads the comment, pushes the fix and drafts the reply. You read it and send it.',
+    enter: 'c7In',
+    leave: 'c7Out',
+  },
+  {
+    id: 'checks',
+    heading: 'If a check fails, an agent reads the log and pushes the fix',
+    lead: 'A Debugger reads the log, pushes a fix and the checks turn green.',
+    enter: 'c11In',
+    leave: 'c11Out',
+  },
+  {
+    id: 'merge',
+    heading: 'Nothing merges until you click Merge',
+    lead: 'Nothing merges by itself. Both pull requests wait for your click.',
+    enter: 'c8In',
+    leave: 'c8Out',
+  },
+  {
+    id: 'cleanup',
+    heading: 'Once both are merged, one click removes the worktrees and frees the space',
+    lead: 'Once both are merged, Goodboy offers to remove the worktrees, and one click frees the disk space they used.',
+    enter: 'c9In',
+    leave: 'c9Out',
+  },
+];

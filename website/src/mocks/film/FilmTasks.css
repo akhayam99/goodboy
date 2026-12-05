@@ -1,0 +1,242 @@
+.fmApp {
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  width: 1240px;
+  height: 660px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  opacity: calc(var(--appIn) * (1 - var(--appOut)));
+  transform: translateY(calc((1 - var(--appIn)) * 32px)) scale(calc(1 - var(--appOut) * 0.04));
+}
+
+.fmRail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  border-right: 1px solid var(--line);
+  font: 400 10px / 12px var(--sans);
+  color: var(--t3);
+}
+
+.fmRailSpace {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--g-identity-4) 30%, transparent);
+  font: 600 13px / 1 var(--sans);
+  color: var(--g-identity-4);
+}
+
+.fmRailItem {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.fmRailIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.fmRailItem[data-active] {
+  color: var(--t1);
+}
+
+.fmRailItem[data-active] .fmRailIcon {
+  background: var(--g-fill);
+}
+
+.fmAppMain {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 620px;
+  padding: 26px 32px;
+  opacity: calc(1 - var(--drawer) * 0.55);
+}
+
+.fmTasksHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fmTasksTitle {
+  font: 600 20px / 26px var(--sans);
+}
+
+.fmCount {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--g-fill);
+  font: 500 12px / 18px var(--sans);
+  color: var(--t2);
+}
+
+.fmTasksTools {
+  display: flex;
+  gap: 10px;
+}
+
+.fmSeg {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 400 13px / 24px var(--sans);
+  color: var(--t3);
+}
+
+.fmSeg > span {
+  padding: 0 10px;
+  border-radius: 6px;
+}
+
+.fmSeg > [data-active] {
+  background: var(--g-fill);
+  color: var(--t1);
+}
+
+.fmSearch {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 400 13px / 28px var(--sans);
+  color: var(--t4);
+}
+
+.fmTaskGroup {
+  display: grid;
+  gap: 2px;
+}
+
+.fmGroupName {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  font: 600 14px / 20px var(--sans);
+}
+
+.fmGroupName span {
+  font-weight: 400;
+  color: var(--t3);
+}
+
+.fmTaskList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fmTaskRow {
+  display: grid;
+  grid-template-columns: 16px 64px 1fr 14px 56px;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font: 400 14px / 20px var(--sans);
+  color: var(--t1);
+}
+
+.fmTaskRow[data-picked] {
+  background: var(--g-fill);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.fmTaskMark {
+  display: grid;
+}
+
+.fmTaskRef {
+  font: 400 12px / 16px var(--mono);
+  color: var(--t3);
+}
+
+.fmTaskTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fmTaskState {
+  color: var(--g-warning);
+}
+
+.fmTaskAge {
+  font: 400 12px / 16px var(--sans);
+  color: var(--t4);
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .fmApp {
+    grid-template-columns: 1fr;
+    width: 350px;
+    height: 620px;
+  }
+
+  .fmRail {
+    display: none;
+  }
+
+  .fmAppMain {
+    width: 350px;
+    padding: 18px 12px;
+  }
+
+  .fmTasksTools {
+    display: none;
+  }
+
+  .fmTaskRow {
+    grid-template-columns: 16px 58px 1fr;
+    gap: 10px;
+    padding: 0 8px;
+  }
+
+  .fmTaskRow > .fmTaskState,
+  .fmTaskRow > .fmTaskAge {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .fmAppMain {
+    opacity: calc(1 - var(--drawer) * 0.85);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .fmTaskRef,
+  .fmTaskAge,
+  .fmCount {
+    font-size: 13px;
+  }
+
+  .fmRailName {
+    display: none;
+  }
+}
+
+.filmStage[data-text-floor] .fmTaskRow {
+  grid-template-columns: 16px max-content minmax(0, 1fr);
+}
