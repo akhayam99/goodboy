@@ -105,7 +105,7 @@ describe('the run header scenes on the orchestrated document', () => {
       expect(chip).not.toBeNull();
       expect(chip?.textContent).not.toBe('');
       const body = document.querySelector('[data-orchestrated-facts]');
-      expect(body?.querySelector('[data-glance] .text-row') ?? null).toBeNull();
+      expect(body?.querySelector('[data-glance] .text-ui') ?? null).toBeNull();
     },
   );
 

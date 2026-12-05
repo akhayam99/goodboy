@@ -49,7 +49,7 @@ export const BrowserFindBar = ({ find }: Props) => {
           maxLength={200}
           onChange={(event) => find.type({ text: event.target.value })}
           onKeyDown={(event) => handleKeyDown({ event })}
-          className="min-w-0 flex-1 bg-transparent text-row text-foreground placeholder:text-faint-foreground focus-visible:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-ui text-foreground placeholder:text-faint-foreground focus-visible:outline-none"
         />
         <span
           role="status"

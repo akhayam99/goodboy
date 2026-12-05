@@ -27,7 +27,7 @@ export const AnalysisHeader = ({ agent, isRunning, activity, outcome }: Props) =
         </div>
       )}
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="min-w-0 truncate text-row text-foreground">{agent.name}</span>
+        <span className="min-w-0 truncate text-ui text-foreground">{agent.name}</span>
         {isRunning || isFailed ? (
           <p role="status" className="truncate text-meta text-muted-foreground">
             {isRunning ? `Running · ${activity}` : 'Failed'}

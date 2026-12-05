@@ -64,7 +64,7 @@ export const FlowPlanPreview = ({
                   onChange={() => onToggleSkip(page.page)}
                   ariaLabel={`Include ${label}`}
                 />
-                <span className="shrink-0 text-row text-foreground">{label}</span>
+                <span className="shrink-0 text-ui text-foreground">{label}</span>
                 <Chip tone="neutral" kind="state" label={String(page.items.length)} />
                 <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
                   {summaryOf({ items: page.items })}

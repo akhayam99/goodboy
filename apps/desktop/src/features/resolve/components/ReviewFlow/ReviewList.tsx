@@ -79,7 +79,7 @@ export const ReviewList = ({
             className={cn('flex min-w-0 flex-col gap-1', group === 'left_open' && 'opacity-80')}
           >
             {groups.length < 2 ? null : (
-              <h2 className="flex h-7 min-w-0 items-center gap-2 px-3 text-row">
+              <h2 className="flex h-7 min-w-0 items-center gap-2 px-3 text-ui">
                 <span className={cn('truncate', TEXT_ROLE.secondary)}>{name}</span>
                 {count === null ? null : (
                   <span data-group-count="" className={cn('tabular-nums', TEXT_ROLE.hint)}>

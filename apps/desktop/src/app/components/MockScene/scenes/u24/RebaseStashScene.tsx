@@ -188,9 +188,9 @@ export const RebaseStashScene = ({ state }: Props) => {
       {isReady ? <JobBanner sessionId={A_REBASE_SESSION_ID} worktreePath={worktreePath} /> : null}
       <section aria-label="Commits" className="flex flex-col gap-3 rounded-lg bg-subtle p-4">
         <h2 className="text-heading">Commits</h2>
-        <span className="text-row">Add ledger export</span>
-        <span className="text-row">Guard webhook retries</span>
-        <span className="text-row">Stream export batches</span>
+        <span className="text-ui">Add ledger export</span>
+        <span className="text-ui">Guard webhook retries</span>
+        <span className="text-ui">Stream export batches</span>
       </section>
     </main>
   );

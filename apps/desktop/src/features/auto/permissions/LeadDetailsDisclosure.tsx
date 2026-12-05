@@ -14,7 +14,7 @@ export const LeadDetailsDisclosure = ({ model }: Props) => {
   return (
     <Disclosure
       testId="lead-details-disclosure"
-      label={<span className="text-row text-foreground">{LEAD_LEVEL_COPY.fineTuneDefault}</span>}
+      label={<span className="text-ui text-foreground">{LEAD_LEVEL_COPY.fineTuneDefault}</span>}
       isOpen={isOpen}
       onToggle={() => setIsOpen((was) => !was)}
       actions={

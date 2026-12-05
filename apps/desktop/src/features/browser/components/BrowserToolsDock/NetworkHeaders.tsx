@@ -32,7 +32,7 @@ export const NetworkHeaders = ({ entry, pageUrl }: Props) => {
       <NetworkFactList label="General" facts={general} />
       {sections.map((section) => (
         <section key={section.label} className="flex min-w-0 flex-col gap-1">
-          <h4 className="text-eyebrow text-faint-foreground">{section.label}</h4>
+          <h4 className="text-meta text-faint-foreground">{section.label}</h4>
           <NetworkFactList
             label={section.label}
             facts={section.headers.map((header) => ({ label: header.name, value: header.value }))}

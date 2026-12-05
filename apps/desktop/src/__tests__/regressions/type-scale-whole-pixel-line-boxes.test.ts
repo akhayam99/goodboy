@@ -101,8 +101,8 @@ describe('type scale line boxes', () => {
     expect(lineHeight).toBeGreaterThan(size);
   });
 
-  it('pins the row, title, meta and chip roles to the five level sizes', () => {
-    expect(roleBox({ role: 'row' })).toEqual({ size: 13, lineHeight: 20 });
+  it('pins the ui, title, meta and chip roles to the five level sizes', () => {
+    expect(roleBox({ role: 'ui' })).toEqual({ size: 13, lineHeight: 20 });
     expect(roleBox({ role: 'title' })).toEqual({ size: 18, lineHeight: 28 });
     expect(roleBox({ role: 'meta' })).toEqual({ size: 12, lineHeight: 16 });
     expect(roleBox({ role: 'chip' })).toEqual({ size: 11, lineHeight: 16 });
@@ -112,11 +112,7 @@ describe('type scale line boxes', () => {
     expect(roleBox({ role: 'chip' }).size).toBeLessThan(roleBox({ role: 'meta' }).size);
   });
 
-  it('gives the control role the meta measure at 500', () => {
-    expect(roleBox({ role: 'control' })).toEqual(roleBox({ role: 'meta' }));
-  });
-
-  it('weighs only display, title, heading, row, row-strong, control, chip and lead above regular', () => {
+  it('weighs only display, title, heading and chip above regular', () => {
     const weighted = [...css.matchAll(/--text-([a-z-]+)--font-weight:\s*(\d+);/g)].map((match) => [
       String(match[1]),
       Number(match[2]),
@@ -126,12 +122,14 @@ describe('type scale line boxes', () => {
       display: 600,
       title: 600,
       heading: 600,
-      row: 500,
-      'row-strong': 600,
-      control: 500,
       chip: 500,
-      lead: 500,
     });
+  });
+
+  it('weighs the strong modifier at 600 and gives it no size', () => {
+    expect(utilityBlock({ name: 'text-strong' })?.replace(/\s+/g, ' ').trim()).toBe(
+      'font-weight: 600;',
+    );
   });
 
   it('declares no rem inside the theme', () => {

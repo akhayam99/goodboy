@@ -63,7 +63,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-lg bg-muted p-4">
-      <h3 id={headingId} className="text-row text-foreground">
+      <h3 id={headingId} className="text-ui text-foreground">
         {heading ?? `Track ${project.name} with git`}
       </h3>
       {plan === null && isLoading ? (

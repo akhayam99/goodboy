@@ -49,7 +49,6 @@
   "page-title-row": {},
   "half-step-spacing": {},
   "hand-written-age": {},
-  "role-weight-override": {},
   "rust-else": {
     "apps/desktop/src-tauri/src/history/trial.rs": 1,
     "apps/desktop/src-tauri/src/worktree/create.rs": 5

@@ -72,8 +72,8 @@ export const YourListRow = ({ entry, now, workspaceName }: Props) => {
         <span
           className={
             isDone
-              ? 'min-w-0 flex-1 truncate text-row text-faint-foreground line-through'
-              : 'min-w-0 flex-1 truncate text-row text-foreground'
+              ? 'min-w-0 flex-1 truncate text-ui text-faint-foreground line-through'
+              : 'min-w-0 flex-1 truncate text-ui text-foreground'
           }
         >
           {entry.text}

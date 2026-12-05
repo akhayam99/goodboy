@@ -92,7 +92,7 @@ export const TurnsTable = ({
         <div className="flex max-w-full flex-col gap-1">
           <ScrollFade orientation="horizontal" className="max-w-full">
             <table className={cn('w-full min-w-[36rem] text-left text-meta', STRIPED_TABLE)}>
-              <thead className="text-eyebrow text-faint-foreground">
+              <thead className="text-meta text-faint-foreground">
                 <tr>
                   <th className="px-2 py-2">Type</th>
                   <th className="px-2 py-2">Model</th>

@@ -24,7 +24,7 @@ export const AgentHead = ({ session, agent, title, tail }: Props) => {
         /
       </span>
       <AgentHeadParent sessionId={session.id} />
-      <h1 className="flex min-w-0 shrink items-center text-row text-foreground">{title}</h1>
+      <h1 className="flex min-w-0 shrink items-center text-ui text-foreground">{title}</h1>
       <StatusDot
         tone={glance.tone}
         size="sm"

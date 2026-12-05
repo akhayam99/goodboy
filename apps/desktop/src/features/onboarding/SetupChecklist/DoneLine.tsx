@@ -19,7 +19,7 @@ const joinTitles = ({ titles }: JoinParams): string => {
 export const DoneLine = ({ titles }: Props) => (
   <li
     data-state="done"
-    className="flex w-full items-center gap-2 px-2 py-1 text-row text-muted-foreground"
+    className="flex w-full items-center gap-2 px-2 py-1 text-ui text-muted-foreground"
   >
     <StepMark isDone />
     <span className="min-w-0 truncate">{`${joinTitles({ titles })} done`}</span>

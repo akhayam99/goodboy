@@ -36,7 +36,7 @@ export const HistoryVersionRow = ({ version, nowSubjects, nowMs, hasUpstream, on
   return (
     <li className="flex min-w-0 flex-col gap-2 rounded-md px-2 py-2">
       <div className="flex min-w-0 items-baseline justify-between gap-2">
-        <span className="min-w-0 truncate text-row text-foreground">{why}</span>
+        <span className="min-w-0 truncate text-ui text-foreground">{why}</span>
         <span className="shrink-0 text-meta text-faint-foreground">{age}</span>
       </div>
       <div className="flex min-w-0 flex-col gap-1 text-meta text-muted-foreground">

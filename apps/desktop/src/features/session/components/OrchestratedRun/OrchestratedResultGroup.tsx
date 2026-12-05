@@ -12,7 +12,7 @@ export const OrchestratedResultGroup = ({ label, entries, glyph }: Props) => {
   }
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-row text-muted-foreground">{label}</span>
+      <span className="text-ui text-muted-foreground">{label}</span>
       <ul aria-label={label} className="flex min-w-0 flex-col gap-1">
         {entries.map((entry) => (
           <li key={entry} className="flex min-w-0 items-start gap-2 text-ui text-foreground">

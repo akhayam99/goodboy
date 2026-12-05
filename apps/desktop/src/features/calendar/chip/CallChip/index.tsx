@@ -80,7 +80,7 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
           )}
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <TruncatedText className="text-row text-foreground">{lines.title}</TruncatedText>
+          <TruncatedText className="text-ui text-foreground">{lines.title}</TruncatedText>
           <TruncatedText className="text-meta text-faint-foreground">{lines.sub}</TruncatedText>
         </div>
         {(isLive || isTranscribing) && lines.clock !== null ? (

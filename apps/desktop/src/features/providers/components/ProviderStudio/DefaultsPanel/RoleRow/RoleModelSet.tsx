@@ -43,7 +43,7 @@ export const RoleModelSet = ({
   return (
     <section aria-label={title} className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <span className="text-row text-foreground">{title}</span>
+        <span className="text-ui text-foreground">{title}</span>
         {hasSet ? (
           <StatusDot tone="info" size="sm" ariaLabel="Different from the default, Auto decides" />
         ) : null}

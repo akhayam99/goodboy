@@ -52,7 +52,7 @@ export const CapturePopover = ({ workspaceId, onSaved, onOpenList }: Props) => {
           placeholder={PLACEHOLDER}
           aria-label={PLACEHOLDER}
           aria-describedby="capture-preview"
-          className="min-w-0 flex-1 bg-transparent text-row text-foreground outline-none placeholder:text-faint-foreground"
+          className="min-w-0 flex-1 bg-transparent text-ui text-foreground outline-none placeholder:text-faint-foreground"
         />
       </div>
       <FieldError id="capture-error" error={composer.error} />

@@ -51,7 +51,7 @@ export const CommentRunSources = ({ sessionId, agent }: Props) => {
       className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle p-4 ring-1 ring-border-soft"
     >
       <div className="flex min-w-0 items-baseline gap-2">
-        <h2 className="shrink-0 text-row text-foreground">
+        <h2 className="shrink-0 text-ui text-foreground">
           {COMMENT_RUN_COPY.fromComments({ count })}
         </h2>
         <span className="min-w-0 truncate text-meta text-muted-foreground">

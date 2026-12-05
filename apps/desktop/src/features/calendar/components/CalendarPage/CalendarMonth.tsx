@@ -32,7 +32,7 @@ export const CalendarMonth = ({ shown, now, onPick }: Props) => {
   return (
     <section aria-label="Month" data-calendar-month="" className="flex min-w-0 flex-col gap-1">
       <div className="flex h-7 items-center gap-1">
-        <h3 className="min-w-0 flex-1 truncate text-control text-foreground">{title}</h3>
+        <h3 className="min-w-0 flex-1 truncate text-meta text-foreground">{title}</h3>
         <IconButton
           icon={ChevronLeft}
           label="Previous month"
