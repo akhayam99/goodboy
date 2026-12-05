@@ -12,6 +12,48 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.50.2
+
+Answer a question where it shows, read each meeting's state on the calendar, and see the model behind every reply in one line.
+
+### Improved
+
+#### Answer a question where it shows
+<!-- gb area=agents pr=2637 -->
+
+The dock, the chat, the run page, plan notes and the plan card show a question's options and **Write an answer**, so **Answer** no longer leaves the page. After you send, **Answer sent** offers **Undo** until the agent starts on your answer.
+
+#### Calendar cards show each meeting's state
+<!-- gb area=app pr=2630,2638,2639 -->
+
+A meeting card says when it is live, starting soon, waiting for your reply, a maybe, declined or cancelled, and offers **Join call** when the call link is known. The now line draws over every meeting, with its time in the hour margin. A card keeps its title first and its full time range.
+
+#### One line names the model on every reply
+<!-- gb area=agents pr=2641 -->
+
+Every reply footer, Chat and Ask answer and agent card shows the model and the time in one line. Effort and route sit in its hover. A run that switched provider shows both models.
+
+#### Merging from an iPhone is its own switch
+<!-- gb area=settings pr=2634 -->
+
+A newly paired iPhone can reply and approve. Merging pull requests stays off until you turn on its switch in Settings, iPhone. An iPhone paired earlier has merging turned off once, with a notice on its row.
+
+#### Clear browser data from the browser
+<!-- gb area=app pr=2642 -->
+
+**Clear browser data** in the browser's page menu clears **This site** or **Everything** and says how many sites it removed. The Settings row opens the browser there.
+
+### Fixed
+
+- A failed session start shows its cause on the start form of its own workspace and keeps your goal. <!-- gb area=sessions pr=2647 -->
+- Switching agents shows the transcript at once, or a skeleton while it loads, and a failed load offers **Retry**. <!-- gb area=agents pr=2643 -->
+- Agent results and Lead batch cards keep their place next to your replies. <!-- gb area=agents pr=2626 -->
+- Scrolling up a long transcript keeps its trackpad momentum. <!-- gb area=agents pr=2632 -->
+- The terminal types accented letters, moves with Option and Command arrows, and redraws full screen programs after a tab switch. <!-- gb area=app pr=2629 -->
+- Git, editor and script commands handle unusual branch names and paths safely. <!-- gb area=app pr=2635 -->
+- Session pages read cleaner: the head links up with no back arrow, the level popover previews a level on hover, and an agent task folds to two lines. <!-- gb area=sessions pr=2636 -->
+- The places in the left rail sit at one even gap. <!-- gb area=app pr=2640 -->
+
 ## Goodboy v0.50.1
 
 The Lead asks for a push once in the chat, the run dock waits while a new plan is written, and Changes opens on a comment with a run to join.
