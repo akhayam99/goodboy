@@ -136,7 +136,7 @@ Twenty-four kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 - answer open questions
 - approve a pending permission (opens the agent's chat)
-- sign back in after `auth_required` (the `goodboy:open-settings` event)
+- sign back in after `auth_required` (`openSettings`)
 - **Continue all** for every agent a restart stopped (band 0)
 - retry the last standalone agent that failed
 - **Ask the Implementer what blocks it** (`ask-agent`: quiet from 5 to 30

@@ -134,7 +134,7 @@ const ProviderHealthOverApp = () => {
     }
     const id = window.setTimeout(
       () =>
-        useAppStore.getState().switchStudio({
+        useAppStore.getState().navigate({
           studio: { kind: 'connections', focus: { kind: 'provider', provider: 'cursor' } },
         }),
       OPEN_DELAY_MS,

@@ -17,7 +17,7 @@ const { store } = vi.hoisted(() => ({
     createChat: vi.fn(async (_params: Record<string, unknown>) => 'chat-1' as ChatId),
     setChatModel: vi.fn(async (_params: Record<string, unknown>) => undefined),
     sendChatMessage: vi.fn(async (_params: Record<string, unknown>) => undefined),
-    openStudio: vi.fn(),
+    navigate: vi.fn(),
     reportError: vi.fn(),
   },
 }));

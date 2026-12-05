@@ -33,5 +33,5 @@ export const openDestination = ({ id }: Params): void => {
   if (isStudioOverSession({ place }) && place === id) {
     return;
   }
-  state.switchStudio({ studio: destinationStudioOf({ id, state }) });
+  state.navigate({ studio: destinationStudioOf({ id, state }), mode: 'replace' });
 };

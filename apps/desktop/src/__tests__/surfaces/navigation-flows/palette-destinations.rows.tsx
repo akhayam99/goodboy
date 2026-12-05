@@ -135,7 +135,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Chat',
-    covers: ['openStudio', 'studio:chat', 'palette:Chat'],
+    covers: ['navigate', 'studio:chat', 'palette:Chat'],
     door: 'palette',
     open: () => openPalette(/^Chat$/),
     lands: () => studio('Chat'),
@@ -280,7 +280,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   })),
   {
     name: 'palette: Tasks',
-    covers: ['openStudio', 'studio:inbox', 'palette:Tasks'],
+    covers: ['navigate', 'studio:inbox', 'palette:Tasks'],
     door: 'palette',
     open: () => openPalette(/^Tasks$/),
     lands: both(
@@ -290,7 +290,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Workflows',
-    covers: ['openStudio', 'studio:workflow', 'palette:Workflows'],
+    covers: ['navigate', 'studio:workflow', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
     lands: both(
@@ -310,14 +310,14 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Impact',
-    covers: ['openStudio', 'studio:impact', 'palette:Impact'],
+    covers: ['navigate', 'studio:impact', 'palette:Impact'],
     door: 'palette',
     open: () => openPalette(/^Impact$/),
     lands: () => studio('Impact'),
   },
   {
     name: "palette: What's new",
-    covers: ['openStudio', 'studio:changelog', "palette:What's new"],
+    covers: ['navigate', 'studio:changelog', "palette:What's new"],
     door: 'palette',
     open: () => openPalette(/^What's new/),
     lands: both(
@@ -327,7 +327,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Notifications',
-    covers: ['openStudio', 'studio:notifications', 'palette:Notifications'],
+    covers: ['navigate', 'studio:notifications', 'palette:Notifications'],
     door: 'palette',
     open: () => openPalette(/^Notifications/),
     lands: both(
@@ -337,7 +337,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Workspace settings',
-    covers: ['openStudio', 'studio:settings', 'scope:workspace', 'palette:Workspace settings'],
+    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workspace settings'],
     door: 'palette',
     open: () => openPalette(/^Workspace settings: Projects/, 'workspace settings folders'),
     lands: both(
@@ -347,7 +347,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Settings',
-    covers: ['openStudio', 'studio:settings', 'scope:home', 'palette:Settings'],
+    covers: ['navigate', 'studio:settings', 'scope:home', 'palette:Settings'],
     door: 'palette',
     open: () => openPalette(/^Settings$/),
     lands: both(
@@ -357,7 +357,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Check for updates',
-    covers: ['openStudio', 'studio:settings', 'settings:updates', 'palette:Check for updates'],
+    covers: ['navigate', 'studio:settings', 'settings:updates', 'palette:Check for updates'],
     door: 'palette',
     open: () => openPalette(/^Check for updates/),
     lands: both(
@@ -367,7 +367,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: New chat',
-    covers: ['openStudio', 'studio:chat', 'palette:New chat'],
+    covers: ['navigate', 'studio:chat', 'palette:New chat'],
     door: 'palette',
     open: () => openPalette(/^New chat/),
     lands: () => studio('Chat'),
@@ -442,14 +442,14 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Connect a provider',
-    covers: ['openStudio', 'studio:connections', 'palette:Connect a provider'],
+    covers: ['navigate', 'studio:connections', 'palette:Connect a provider'],
     door: 'palette',
     open: () => openPalette(/^Connect a provider/),
     lands: () => studio('Accounts'),
   },
   {
     name: 'palette: Pair an iPhone',
-    covers: ['openStudio', 'studio:settings', 'settings:iphone', 'palette:Pair an iPhone'],
+    covers: ['navigate', 'studio:settings', 'settings:iphone', 'palette:Pair an iPhone'],
     door: 'palette',
     open: () => openPalette(/^Pair an iPhone/, 'iPhone'),
     lands: both(
@@ -465,13 +465,13 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Keyboard shortcuts',
-    covers: ['openStudio', 'settings:shortcuts', 'palette:Keyboard shortcuts'],
+    covers: ['navigate', 'settings:shortcuts', 'palette:Keyboard shortcuts'],
     open: () => openPalette(/^Keyboard shortcuts/),
     lands: () => heading('Keyboard shortcuts'),
   },
   {
     name: 'palette: Guide',
-    covers: ['openStudio', 'studio:guide', 'palette:Guide'],
+    covers: ['navigate', 'studio:guide', 'palette:Guide'],
     door: 'palette',
     open: () => openPalette(/^Guide/),
     lands: () => studio('Help'),

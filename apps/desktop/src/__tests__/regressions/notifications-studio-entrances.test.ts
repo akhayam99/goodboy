@@ -7,16 +7,14 @@ import { DESTINATIONS } from '../../shared/navigation/destinations';
 const SRC_ROOT = join(__dirname, '..', '..');
 const SKIP_SEGMENTS = new Set(['__tests__', 'node_modules', 'dist']);
 
-const EVENT_NAME = 'goodboy:open-notifications-studio';
-const EVENT_CONSTANT = 'NOTIFICATIONS_STUDIO_EVENT';
+const STUDIO_LITERAL = "studio: { kind: 'notifications' }";
 const STUDIO_COMPONENT = 'NotificationsStudio';
 
 const BELL_FILE = 'features/notifications/components/NotificationCenter/index.tsx';
 const PALETTE_FILE = 'features/palette/hooks/useCommandEntries/index.ts';
 const MENU_BAR_FILE = 'app/hooks/useMenuCommands/menuActions.ts';
-const DISPATCHER_FILES = [BELL_FILE];
+const OPENER_FILES = [BELL_FILE];
 const NOTIFICATIONS_MENU_ID = 'menu.notifications';
-const EVENT_LISTENER_FILE = 'app/hooks/useStudioEvents/index.ts';
 const MOUNT_FILE = 'app/components/AppOverlayRouter/renderStudio.tsx';
 
 function listSourceFiles(dir: string, acc: string[] = []): string[] {
@@ -63,11 +61,7 @@ function format(hits: ReadonlyArray<Hit>): string {
   return hits.map((hit) => `  - ${hit.file}:${hit.line}\n      ${hit.snippet}`).join('\n');
 }
 
-const referencesEvent = (line: string): boolean =>
-  line.includes(EVENT_CONSTANT) || line.includes(EVENT_NAME);
-
-const isDispatch = (line: string): boolean =>
-  referencesEvent(line) && (line.includes('dispatchEvent') || line.includes('dispatchWindowEvent'));
+const opensStudioDirectly = (line: string): boolean => line.includes(STUDIO_LITERAL);
 
 const mountsStudio = (line: string): boolean => line.includes(`<${STUDIO_COMPONENT}`);
 
@@ -104,23 +98,20 @@ describe('the notifications studio has three entrances, the bell, the palette an
     expect(menuBar.map((hit) => hit.file)).toEqual([MENU_BAR_FILE]);
   });
 
-  it('only the bell dispatches the open event', () => {
-    const dispatchers = files.flatMap((path) => scan(path, isDispatch));
-    const dispatcherFiles = [...new Set(dispatchers.map((hit) => hit.file))].sort();
+  it('only the bell opens the studio with its own place, through navigate', () => {
+    const openers = files.flatMap((path) => scan(path, opensStudioDirectly));
+    const openerFiles = [...new Set(openers.map((hit) => hit.file))].sort();
 
-    if (
-      dispatchers.length !== DISPATCHER_FILES.length ||
-      dispatcherFiles.join(',') !== [...DISPATCHER_FILES].sort().join(',')
-    ) {
+    if (openerFiles.join(',') !== [...OPENER_FILES].sort().join(',')) {
       throw new Error(
         `The notifications studio opens from the bell popover header, the command ` +
           `palette and Go > Notifications in the macOS menu bar. The palette and the menu bar ` +
-          `go through openDestination, so only ${DISPATCHER_FILES.join(' and ')} may dispatch ` +
-          `${EVENT_NAME}, once. Found ${dispatchers.length} dispatcher(s). Do not add a ` +
-          `footer entry or a keyboard shortcut for it.\n\n${format(dispatchers)}`,
+          `go through openDestination, so only ${OPENER_FILES.join(' and ')} may call navigate ` +
+          `with its place. Do not add a footer entry or a keyboard shortcut for it.\n\n` +
+          format(openers),
       );
     }
-    expect(dispatcherFiles).toEqual([...DISPATCHER_FILES].sort());
+    expect(openerFiles).toEqual([...OPENER_FILES].sort());
   });
 
   it('only AppOverlayRouter mounts the studio', () => {
@@ -133,25 +124,5 @@ describe('the notifications studio has three entrances, the bell, the palette an
       );
     }
     expect(mounts).toHaveLength(1);
-  });
-
-  it('nothing outside the bell and the app shell references the open event', () => {
-    const referrers = files.flatMap((path) => scan(path, referencesEvent));
-    const unexpected = referrers.filter(
-      (hit) =>
-        !DISPATCHER_FILES.includes(hit.file) &&
-        hit.file !== EVENT_LISTENER_FILE &&
-        hit.file !== 'features/notifications/studioEvent.ts' &&
-        hit.file !== 'shared/lib/dispatchWindowEvent/windowEvents.ts',
-    );
-
-    if (unexpected.length > 0) {
-      throw new Error(
-        `Only the bell (${BELL_FILE}), the app overlay hook (${EVENT_LISTENER_FILE}), and the event ` +
-          `declaration may reference ${EVENT_NAME}. Found ${unexpected.length} other ` +
-          `reference(s).\n\n${format(unexpected)}`,
-      );
-    }
-    expect(unexpected).toEqual([]);
   });
 });

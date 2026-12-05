@@ -251,10 +251,13 @@ describe('a grid tool belongs to the window', () => {
   it('shows Terminal beside a page, and parks it under its own page', () => {
     state().openDrawer(TERMINAL);
 
-    state().openStudio({ studio: { kind: 'inbox', focus: null } });
+    state().navigate({ studio: { kind: 'inbox', focus: null } });
     expect(selectDrawerPanel(state())).toEqual(TERMINAL);
 
-    state().switchStudio({ studio: { kind: 'terminal', terminalId: null, sessionId: null } });
+    state().navigate({
+      studio: { kind: 'terminal', terminalId: null, sessionId: null },
+      mode: 'replace',
+    });
     expect(selectDrawerPanel(state())).toBeNull();
     expect(state().drawer).toEqual(TERMINAL);
   });
@@ -262,7 +265,7 @@ describe('a grid tool belongs to the window', () => {
   it('parks Monitor under the Monitoring page and brings it back when the page closes', () => {
     state().openDrawer(MONITOR);
 
-    state().openStudio({ studio: { kind: 'monitoring' } });
+    state().navigate({ studio: { kind: 'monitoring' } });
     expect(selectDrawerPanel(state())).toBeNull();
     expect(state().drawer).toEqual(MONITOR);
 
@@ -306,7 +309,7 @@ describe('a grid tool belongs to the window', () => {
     state().openDrawer(TERMINAL);
     state().openDrawer(scripts);
 
-    state().openStudio({ studio: { kind: 'inbox', focus: null } });
+    state().navigate({ studio: { kind: 'inbox', focus: null } });
 
     expect(selectDrawerPanel(state())).toEqual(scripts);
     expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'scripts']));

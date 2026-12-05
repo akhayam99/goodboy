@@ -168,22 +168,27 @@ describe('the u52 launcher scenes', () => {
   });
 
   it('opens Every run from the one door and from the Replies chip', async () => {
-    const opened: Array<unknown> = [];
-    const onOpen = (event: Event): void => {
-      opened.push(event instanceof CustomEvent ? event.detail : null);
-    };
-    window.addEventListener('goodboy:open-settings', onOpen);
     mount({ name: 'u52-launcher-run-dark' });
     await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
+    const navigate = vi.fn<ReturnType<typeof useAppStore.getState>['navigate']>();
+    act(() => {
+      useAppStore.setState({ navigate });
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
     fireEvent.click(screen.getByRole('button', { name: 'Defaults live in Workflows, Every run' }));
     fireEvent.click(screen.getByRole('button', { name: /^Replies: / }));
-    window.removeEventListener('goodboy:open-settings', onOpen);
 
-    expect(opened).toHaveLength(2);
-    expect(opened[0]).toMatchObject({ scope: 'workspace', section: 'general' });
-    expect(opened[1]).toMatchObject({ scope: 'workspace', section: 'general' });
+    const studios = navigate.mock.calls.map(([params]) => params.studio);
+    expect(studios).toHaveLength(2);
+    expect(studios[0]).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'general' },
+    });
+    expect(studios[1]).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'general' },
+    });
   });
 
   it('says Stops on both screens and keeps the retired routing words off both', async () => {

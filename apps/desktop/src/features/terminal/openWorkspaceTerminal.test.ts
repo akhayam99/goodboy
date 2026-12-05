@@ -101,7 +101,7 @@ describe('openWorkspaceTerminal', () => {
     useAppStore.setState({ currentSessionId: null });
     useAppStore
       .getState()
-      .openStudio({ studio: { kind: 'terminal', terminalId: null, sessionId: null } });
+      .navigate({ studio: { kind: 'terminal', terminalId: null, sessionId: null } });
 
     await openWorkspaceTerminal({ workspaceId: WORKSPACE_ID, isFresh: true });
 

@@ -61,7 +61,6 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
   const restoreChats = useAppStore((state) => state.restoreChats);
   const setChatModel = useAppStore((state) => state.setChatModel);
   const navigate = useAppStore((state) => state.navigate);
-  const openStudio = useAppStore((state) => state.openStudio);
   const reportError = useAppStore((state) => state.reportError);
   const wasEmptyRef = useRef(false);
   const [isOpenedByYou] = useState(isUserActivated);
@@ -189,7 +188,7 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
               composer={composer}
               onAsk={(question) => void send({ text: question })}
               onAddProject={() =>
-                openStudio({
+                navigate({
                   studio: { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } },
                 })
               }

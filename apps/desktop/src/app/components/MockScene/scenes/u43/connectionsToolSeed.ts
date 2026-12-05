@@ -136,5 +136,5 @@ export const seedConnectionsTool = ({ tool }: SeedParams): void => {
   });
   useAppStore
     .getState()
-    .openStudio({ studio: { kind: 'connections', focus: { kind: 'tool', tool } } });
+    .navigate({ studio: { kind: 'connections', focus: { kind: 'tool', tool } } });
 };

@@ -698,16 +698,12 @@ describe('Context updates in the drawer', () => {
 
   it('sends Change model to the step summaries row in Models', () => {
     setSummarizer({ status: 'idle' });
-    const opened = vi.fn();
-    window.addEventListener('goodboy:open-settings', opened);
     mount();
     fireEvent.click(contextUpdatesRow());
     fireEvent.click(screen.getByRole('button', { name: 'Change model' }));
-    window.removeEventListener('goodboy:open-settings', opened);
-    const event = opened.mock.calls[0]?.[0];
-    expect(event instanceof CustomEvent ? event.detail : null).toEqual({
-      scope: 'workspace',
-      section: 'summarizer',
+    expect(store.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'summarizer' },
     });
   });
 });

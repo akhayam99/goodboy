@@ -14,7 +14,6 @@ import {
 } from '@goodboy/ui';
 import type { Notification } from '@goodboy/db';
 import { useAppStore, useAttentionElsewhere } from '../../../../store';
-import { NOTIFICATIONS_STUDIO_EVENT } from '../../studioEvent';
 import { notificationGroupKey, sortNotificationGroupsNewestFirst } from '../../grouping';
 import { isNotificationDebt } from '../../actionClass';
 import { notificationBadgeOf } from '../../notificationBadgeOf';
@@ -63,8 +62,8 @@ type OpenStudioParams = {
 };
 
 const openNotificationsStudio = ({ isDoor }: OpenStudioParams) => {
-  const init = isDoor ? { detail: { door: true } } : undefined;
-  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_STUDIO_EVENT, init));
+  const mode = isDoor ? 'replace' : 'push';
+  useAppStore.getState().navigate({ studio: { kind: 'notifications' }, mode });
 };
 
 type Props = {

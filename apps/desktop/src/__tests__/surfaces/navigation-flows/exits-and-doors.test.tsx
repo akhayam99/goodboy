@@ -13,6 +13,7 @@ import { brandId } from '@goodboy/types';
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
 import type { SessionId } from '@goodboy/types';
+import { openSettings } from '../../../features/settings/openSettings';
 import { pressShortcut } from '../../helpers/pressKey';
 import {
   bridge,
@@ -127,9 +128,9 @@ const openDoor = async ({ door }: { readonly door: Door }) => {
   await click(requireValue({ value: control }));
 };
 
-const fireOpenSettings = async (detail: Readonly<Record<string, unknown>>): Promise<void> => {
+const fireOpenSettings = async (detail: Parameters<typeof openSettings>[0]): Promise<void> => {
   await act(async () => {
-    window.dispatchEvent(new CustomEvent('goodboy:open-settings', { detail }));
+    openSettings(detail);
   });
   await settle();
 };
@@ -197,7 +198,7 @@ describe('doors replace the open studio and content links stack', () => {
     expect(stack()?.entries.length).toBe(withOneStudio);
   });
 
-  it('replaces the open studio from a bar event that carries the door mark', async () => {
+  it('replaces the open studio when the opener carries the door mark', async () => {
     await boot({ seed: 'pr' });
 
     await clickButton('Tasks');
@@ -220,32 +221,6 @@ describe('doors replace the open studio and content links stack', () => {
 
     await click(historyButton('Back'));
     expect(appStudioKind()).toBe('inbox');
-  });
-
-  it('sends an old provider settings link to its page in Accounts, and back returns', async () => {
-    await boot({ seed: 'pr' });
-
-    await clickButton('Tasks');
-    await fireOpenSettings({ scope: 'providers', provider: 'anthropic', action: 'login' });
-
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'connections',
-      focus: { kind: 'provider', provider: 'anthropic', action: 'login' },
-    });
-
-    await click(historyButton('Back'));
-    expect(appStudioKind()).toBe('inbox');
-  });
-
-  it('sends an old integrations link to the tool page in Accounts', async () => {
-    await boot({ seed: 'pr' });
-
-    await fireOpenSettings({ scope: 'tools', tool: 'gitlab' });
-
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'connections',
-      focus: { kind: 'tool', tool: 'gitlab' },
-    });
   });
 });
 

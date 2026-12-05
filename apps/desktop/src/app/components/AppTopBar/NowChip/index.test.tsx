@@ -329,8 +329,6 @@ describe('NowChip', () => {
 
   it('shows the iPhone link in This Mac and opens its settings from the row', async () => {
     seed([RUNNING]);
-    const pairing = vi.fn();
-    window.addEventListener('goodboy:open-pair-device', pairing);
     render(<NowChip onOpenScript={vi.fn()} />);
 
     const panel = await open();
@@ -338,9 +336,11 @@ describe('NowChip', () => {
       fireEvent.click(within(panel).getByRole('button', { name: 'iPhone, Not paired' }));
     });
 
-    expect(pairing).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'app', section: 'iphone' },
+    });
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
-    window.removeEventListener('goodboy:open-pair-device', pairing);
   });
 
   it('names a session with a blank goal the way every session row does', async () => {

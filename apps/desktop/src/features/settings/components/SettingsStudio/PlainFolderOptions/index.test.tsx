@@ -128,8 +128,6 @@ describe('the options of a plain folder row', () => {
   });
 
   it('shows the size of saved versions and leads to Storage', async () => {
-    const opened = vi.fn();
-    window.addEventListener('goodboy:open-settings', opened);
     render(<PlainFolderOptions folder={NOTES} isGitInitiallyOpen={false} />);
 
     expect(
@@ -144,9 +142,8 @@ describe('the options of a plain folder row', () => {
     ).toBe(String(18 * MB));
     fireEvent.click(screen.getByRole('button', { name: 'Review in Storage' }));
 
-    expect(opened).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().appStudio?.kind).toBe('settings');
     expect(useAppStore.getState().storageScope).toEqual({ kind: 'workspace', id: WORKSPACE.id });
-    window.removeEventListener('goodboy:open-settings', opened);
   });
 
   it('says a failed first copy and Retry starts it again', async () => {

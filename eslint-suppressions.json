@@ -30,9 +30,6 @@
   "apps/desktop/src/__tests__/footer-studio-reachability.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 10
-    },
-    "@typescript-eslint/no-floating-promises": {
-      "count": 2
     }
   },
   "apps/desktop/src/__tests__/helpers/actionFixtures.ts": {
@@ -4453,7 +4450,7 @@
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 6
     }
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/cliRow.test.tsx": {
@@ -5231,7 +5228,7 @@
   },
   "apps/desktop/src/features/session/components/SessionOverviewPane/SessionCostChip.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
+      "count": 4
     }
   },
   "apps/desktop/src/features/session/components/SessionOverviewPane/SessionCostChip.tsx": {
@@ -6936,7 +6933,7 @@
   },
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
+      "count": 13
     }
   },
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/useWorkspaceWindowState/index.test.ts": {

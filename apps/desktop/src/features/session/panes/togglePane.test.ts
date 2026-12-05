@@ -34,7 +34,7 @@ const shownKind = (): string | null => selectDrawerPanel(store.getState())?.kind
 
 describe('togglePane', () => {
   it('opens the Scripts panel for the Scripts chord, and leaves the page it was pressed on', async () => {
-    store.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    store.getState().navigate({ studio: { kind: 'impact', scope: null } });
 
     togglePane({ sessionId: SESSION_ID, pane: 'scripts' });
 
@@ -56,7 +56,7 @@ describe('togglePane', () => {
 
   it('keeps a panel of the grid beside a page that is not its own', () => {
     store.getState().openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
-    store.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    store.getState().navigate({ studio: { kind: 'impact', scope: null } });
 
     expect(shownKind()).toBe('scripts');
     expect(store.getState().appStudio?.kind).toBe('impact');

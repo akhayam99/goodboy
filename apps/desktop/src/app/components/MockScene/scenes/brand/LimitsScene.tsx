@@ -28,6 +28,7 @@ import {
   BRAND_WORKSPACE_NAME,
 } from './canon';
 import { seedBrandLimits } from './limitsSeed';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const MINUTE = 60_000;
 const SCENE_MINUTES = 64;
@@ -370,7 +371,7 @@ export const BrandLimitsScene = () => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       ensureProjectMounted: async () => undefined,
       recordSessionEvent: async () => undefined,

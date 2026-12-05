@@ -60,7 +60,7 @@ describe.each(LINKS)('the deep link from %s', (_door, id, title) => {
   });
 
   it('returns to the page you were on when you go Back', () => {
-    useAppStore.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    useAppStore.getState().navigate({ studio: { kind: 'impact', scope: null } });
     const before = useAppStore.getState().appStudio;
     expect(before).toEqual({ kind: 'impact', scope: null });
 

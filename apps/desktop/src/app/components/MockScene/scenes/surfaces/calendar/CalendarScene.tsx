@@ -41,7 +41,7 @@ export const CalendarScene = ({ variant, width, isDockOpen = false }: Props) => 
     if (isDockOpen) {
       seedCalendarDock();
     }
-    useAppStore.getState().openStudio({ studio: { kind: 'calendar' } });
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     setIsReady(true);
   }, [variant, isDockOpen]);
 

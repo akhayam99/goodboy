@@ -1,4 +1,4 @@
-import { createElement, useCallback, useState, type ReactNode } from 'react';
+import { createElement, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useEscapeLayer } from '@goodboy/ui';
 import type { Session, SessionId, Workspace } from '@goodboy/types';
 import type { SettingsScopeChange } from '../../../features/settings/settingsFocus';
@@ -15,10 +15,10 @@ import { openDestination } from '../../../shared/navigation/openDestination';
 import { AppOverlayRouter } from '../../components/AppOverlayRouter';
 import { AppStudio } from '../../components/AppOverlayRouter/AppStudio';
 import type { OpenPaletteParams, PaletteRequest } from '../../../features/palette/paletteModeTypes';
+import { OPEN_COMMAND_PALETTE_EVENT } from '../../../features/onboarding/openCommandPaletteEvent';
 import { useOpenLinkEvent } from '../../../features/open/hooks/useOpenLinkEvent';
 import { useCommitDiff } from '../useCommitDiff';
 import { useSessionSurfaceEvents } from '../useSessionSurfaceEvents';
-import { useStudioEvents } from '../useStudioEvents';
 
 type Params = {
   readonly currentSession: Session | null;
@@ -38,9 +38,8 @@ export const useAppOverlays = ({
   isWorkspaceLauncherBranch,
 }: Params) => {
   const overlay = useAppStore((state) => state.appStudio);
-  const openStudio = useAppStore((state) => state.openStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const amendStudio = useAppStore((state) => state.amendStudio);
-  const switchStudio = useAppStore((state) => state.switchStudio);
   const closeStudio = useAppStore((state) => state.closeStudio);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteSessionId, setDeleteSessionId] = useState<SessionId | null>(null);
@@ -50,12 +49,12 @@ export const useAppOverlays = ({
   useOpenLinkEvent();
 
   const open = useCallback(
-    ({ overlay: next }: OpenParams) => openStudio({ studio: next }),
-    [openStudio],
+    ({ overlay: next }: OpenParams) => navigate({ studio: next }),
+    [navigate],
   );
   const goTo = useCallback(
-    ({ overlay: next }: OpenParams) => switchStudio({ studio: next }),
-    [switchStudio],
+    ({ overlay: next }: OpenParams) => navigate({ studio: next, mode: 'replace' }),
+    [navigate],
   );
   const close = useCallback(() => closeStudio(), [closeStudio]);
 
@@ -63,7 +62,11 @@ export const useAppOverlays = ({
     setPalette((current) => (current === null ? { mode, query } : { ...current, mode }));
   }, []);
 
-  useStudioEvents({ open, goTo, close, openPalette });
+  useEffect(() => {
+    const onOpenPalette = () => openPalette();
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenPalette);
+    return () => window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenPalette);
+  }, [openPalette]);
   useSessionSurfaceEvents({ close, currentWorkspace });
 
   const dismissDelete = useCallback(() => setDeleteOpen(false), []);

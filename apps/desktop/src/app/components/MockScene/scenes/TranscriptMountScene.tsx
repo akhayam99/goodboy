@@ -17,6 +17,7 @@ import type {
 import { ChatView } from '../../../../features/chat/components/ChatView';
 import { useAppStore } from '../../../../store';
 import { sceneClock } from '../sceneClock';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-07T09:12:00.000Z' });
 
@@ -220,7 +221,7 @@ export const TranscriptMountScene = () => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => undefined,

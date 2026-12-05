@@ -224,7 +224,7 @@ const renderPane = async () => {
 };
 
 const renderPage = async ({ onClose = () => undefined }: PageParams) => {
-  store.getState().switchStudio({
+  store.getState().navigate({
     studio: { kind: 'browser', sessionId: SESSION_ID, tabId: row.id },
   });
   render(

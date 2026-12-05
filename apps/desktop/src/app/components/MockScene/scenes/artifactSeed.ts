@@ -35,6 +35,7 @@ import {
   statesPlans,
   statesStoreActions,
 } from './artifactStatesSeed';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-14T16:40:00.000Z' });
 
@@ -1150,7 +1151,7 @@ export const seedArtifactScene = ({ focusedArtifactId, withStates = false }: See
     loadSessionEvents: async () => undefined,
     loadSessionAnsweredQuestions: async () => undefined,
     loadSessionDismissedQuestions: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
     loadConsumptionsForPlan: async () => undefined,
     loadAgentTranscript: async () => undefined,
   });

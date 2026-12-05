@@ -39,7 +39,7 @@ const { state } = vi.hoisted(() => ({
     loadSetting: vi.fn(async (_key: string) => null as string | null),
     saveSetting: vi.fn(async (_key: string, _value: string) => undefined),
     reportError: vi.fn(),
-    openStudio: vi.fn(),
+    navigate: vi.fn(),
     savedProjectModels: Object.fromEntries([]),
     loadSavedProjectModels: vi.fn(async () => undefined),
     applySavedProjectModels: vi.fn(async () => undefined),
@@ -783,7 +783,7 @@ describe('DefaultsPanel', () => {
     screen.getByText('Accounts, usage and which models show in the picker live in Accounts.');
     fireEvent.click(screen.getByRole('button', { name: 'Open Accounts' }));
 
-    expect(state.openStudio).toHaveBeenCalledWith({
+    expect(state.navigate).toHaveBeenCalledWith({
       studio: { kind: 'connections', focus: null },
     });
   });

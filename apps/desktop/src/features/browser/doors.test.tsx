@@ -340,9 +340,10 @@ describe('a service row', () => {
 
 describe('the door', () => {
   it('opens the Browser dock beside a page that covers the session, the page stays', async () => {
-    store
-      .getState()
-      .switchStudio({ studio: { kind: 'terminal', terminalId: null, sessionId: SESSION_ID } });
+    store.getState().navigate({
+      studio: { kind: 'terminal', terminalId: null, sessionId: SESSION_ID },
+      mode: 'replace',
+    });
 
     await openInBrowser({ sessionId: SESSION_ID, url: 'http://localhost:5173' });
 
@@ -356,9 +357,10 @@ describe('the door', () => {
   });
 
   it('keeps the Browser page on the session when it is the page that is open', async () => {
-    store
-      .getState()
-      .switchStudio({ studio: { kind: 'browser', sessionId: SESSION_ID, tabId: null } });
+    store.getState().navigate({
+      studio: { kind: 'browser', sessionId: SESSION_ID, tabId: null },
+      mode: 'replace',
+    });
 
     await openInBrowser({ sessionId: SESSION_ID, url: 'http://localhost:5173' });
 
@@ -696,7 +698,7 @@ describe('command L', () => {
   it('stays Ask while a page covers the pane', () => {
     const ask = vi.fn();
     const release = registerShortcut('ask.open', ask);
-    store.getState().switchStudio({ studio: { kind: 'changelog' } });
+    store.getState().navigate({ studio: { kind: 'changelog' }, mode: 'replace' });
     render(
       <ToastProvider>
         <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />

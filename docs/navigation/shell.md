@@ -287,7 +287,7 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 
 ### What is not in the foot
 
-- Pair an iPhone lives in Settings, iPhone (`goodboy:open-pair-device` lands on
+- Pair an iPhone lives in Settings, iPhone (`openPairDevice` lands on
   `{ scope: 'app', section: 'iphone' }`), and in the palette. Keyboard shortcuts
   (⌘/), Report a bug (⌘I), the Guide and What's new are in the Help menu, and Help
   is in the menu bar too ([help.md](help.md)).

@@ -68,10 +68,6 @@ type PickParams = {
   readonly payload: unknown;
 };
 
-type EventsParams = {
-  readonly name: string;
-};
-
 const pick = ({ payload }: PickParams): void => {
   act(() => {
     for (const handler of menu.handlers) {
@@ -82,14 +78,6 @@ const pick = ({ payload }: PickParams): void => {
 
 const listened = async (): Promise<void> => {
   await waitFor(() => expect(menu.handlers).toHaveLength(1));
-};
-
-const detailsOf = ({ name }: EventsParams): Array<unknown> => {
-  const seen: Array<unknown> = [];
-  window.addEventListener(name, (event) => {
-    seen.push(event instanceof CustomEvent ? event.detail : undefined);
-  });
-  return seen;
 };
 
 beforeAll(async () => {
@@ -268,7 +256,7 @@ describe('useMenuCommands', () => {
     renderHook(() => useMenuCommands());
     await listened();
     act(() =>
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: { kind: 'impact', scope: { kind: 'provider', provider: 'anthropic' } },
       }),
     );
@@ -298,7 +286,6 @@ describe('useMenuCommands', () => {
   it('checks for updates once and opens where the result shows', async () => {
     const check = vi.fn(async () => undefined);
     useAppStore.setState({ updaterStatus: 'idle', checkForUpdates: check });
-    const settings = detailsOf({ name: 'goodboy:open-settings' });
     renderHook(() => useMenuCommands());
     await listened();
 
@@ -307,11 +294,9 @@ describe('useMenuCommands', () => {
     pick({ payload: { id: 'menu.checkForUpdates' } });
 
     expect(check).toHaveBeenCalledTimes(1);
-    expect(settings).toHaveLength(2);
-    expect(settings[0]).toEqual({
-      scope: 'app',
-      section: 'updates',
-      door: true,
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'app', section: 'updates' },
     });
   });
 

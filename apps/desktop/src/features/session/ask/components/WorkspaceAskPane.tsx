@@ -22,7 +22,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
   const [question, setQuestion] = useState('');
   const [picked, setPicked] = useState<ChatRouting | null>(null);
   const [started, setStarted] = useState<ChatId | null>(null);
-  const openStudio = useAppStore((state) => state.openStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const scope = useToolScope({ sessionId: null });
   const isImagesOn = useChatImagesOn();
   const { routing: defaultRouting } = useDefaultChatRouting({ workspaceId });
@@ -51,7 +51,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
       page={{
         label: NAMES.openFullPage,
         tooltip: 'Open this conversation in Chat',
-        onOpen: () => openStudio({ studio: { kind: 'chat', chatId: started } }),
+        onOpen: () => navigate({ studio: { kind: 'chat', chatId: started } }),
       }}
       onClose={onClose}
     >
@@ -82,7 +82,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => openStudio({ studio: { kind: 'chat', chatId: started } })}
+              onClick={() => navigate({ studio: { kind: 'chat', chatId: started } })}
             >
               Open in Chat
             </Button>

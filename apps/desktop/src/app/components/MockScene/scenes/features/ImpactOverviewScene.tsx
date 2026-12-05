@@ -21,6 +21,7 @@ import { useAppStore } from '../../../../../store';
 import { StudioFrame } from '../StudioFrame';
 import { mockWorkspace, seedStudioChrome } from '../shellChrome';
 import { BRAND_WORKSPACE_NAME } from '../brand/canon';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const WORKSPACE_ID = 'mock-features-impact-workspace' as WorkspaceId;
 
@@ -155,7 +156,7 @@ const seedScene = (): void => {
   useAppStore.setState({
     workspaces: [mockWorkspace({ id: WORKSPACE_ID, name: BRAND_WORKSPACE_NAME })],
     currentWorkspaceId: WORKSPACE_ID,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   });
 };
 

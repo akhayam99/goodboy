@@ -4,6 +4,7 @@ import { resumeSetup } from '../onboardingSettings';
 import type { OnboardingProgress } from '../hooks/useOnboardingProgress';
 import type { SetupItemId } from '../setupProgress';
 import { StepRow } from './StepRow';
+import { openNewWorkspace } from '../../workspace/openNewWorkspace';
 
 type Props = {
   readonly progress: OnboardingProgress;
@@ -19,7 +20,7 @@ type ActionParams = {
 
 const AFTER_SETUP: Readonly<Record<SetupItemId, (() => void) | null>> = {
   agents: () => openConnection({ focus: null }),
-  workspace: () => dispatchWindowEvent({ name: 'goodboy:add-workspace' }),
+  workspace: openNewWorkspace,
   'first-session': () => dispatchWindowEvent({ name: 'goodboy:new-session' }),
 };
 
