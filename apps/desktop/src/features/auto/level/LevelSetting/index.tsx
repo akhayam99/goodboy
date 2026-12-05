@@ -1,7 +1,7 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAutoLevel } from '../../../../shared/hooks/useAutoLevel';
+import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { LevelChip } from '../LevelChip';
-import { LEVEL_REACH } from '../levelCopy';
 import { LevelUpgradeNotice } from '../LevelUpgradeNotice';
 
 type Props = {
@@ -11,10 +11,11 @@ type Props = {
 
 export const LevelSetting = ({ sessionId, workspaceId }: Props) => {
   const { level, pick } = useAutoLevel({ workspaceId, sessionId });
+  const reach = useMergeReachLine({ workspaceId });
   return (
     <LevelChip
       value={level}
-      reach={LEVEL_REACH}
+      reach={reach}
       isDisabled={false}
       hasShortcut
       notice={<LevelUpgradeNotice workspaceId={workspaceId} />}

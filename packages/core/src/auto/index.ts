@@ -138,6 +138,16 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 export type { OutcomeLine } from './outcome';
 
 export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
+export {
+  DEFAULT_MERGE_REACH,
+  FAIL_CLOSED_MERGE_REACH,
+  MERGE_REACH_METHODS,
+  MERGE_REACH_VALUES,
+  isRunMergeOn,
+  parseMergeReach,
+  type MergeReach,
+  type MergeReachSetting,
+} from './mergeReach';
 
 export {
   parseRevisionFromTurn,

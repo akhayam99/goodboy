@@ -11,16 +11,21 @@ export const resumeScribePullRequest = (set: SetFn, get: GetFn) => {
     output,
     kickoff = null,
     pushSha,
+    isDraft,
   }: ResumeScribePullRequestInput): Promise<void> => {
     const key = scribeKeyOf({ mountId, kind: 'pr' });
     const open = { key, ...(pushSha === undefined ? {} : { pushSha }) };
     const existing = get().scribeWork[key];
     if (existing !== undefined && existing.agentId === agentId) {
-      patchScribeWork({ set, key, patch: { output } });
+      const task =
+        isDraft === undefined || existing.task.kind !== 'pr'
+          ? existing.task
+          : { ...existing.task, isDraft };
+      patchScribeWork({ set, key, patch: { output, task } });
       await get().openScribePullRequest(open);
       return;
     }
-    const { isDraft, base } = pullRequestSettingsOfKickoff({ kickoff });
+    const settings = pullRequestSettingsOfKickoff({ kickoff });
     set((state) => ({
       scribeAgents: {
         ...Object.fromEntries(
@@ -35,7 +40,13 @@ export const resumeScribePullRequest = (set: SetFn, get: GetFn) => {
           sessionId,
           mountId,
           agentId,
-          task: { kind: 'pr', closedPrNumber: null, references: [], isDraft, base },
+          task: {
+            kind: 'pr',
+            closedPrNumber: null,
+            references: [],
+            isDraft: isDraft ?? settings.isDraft,
+            base: settings.base,
+          },
           status: 'failed',
           output,
           error: null,

@@ -212,7 +212,7 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 [More on storage](docs/features/storage.md)
 
-<a id="security-findings"></a><a id="repository-agent-config"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
+<a id="security-findings"></a><a id="repository-agent-config"></a><a id="what-a-goal-may-reach"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
 
 ## Security, backup and updates
 

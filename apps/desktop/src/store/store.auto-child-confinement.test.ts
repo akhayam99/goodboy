@@ -406,6 +406,32 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
     expect(lastSpawn()?.canReachPullRequest).toBe(true);
   });
 
+  it("asks for the host token when the workspace or the workflow's guidance reaches a pull request", async () => {
+    const answerValues = (values: Readonly<Record<string, string>>) =>
+      storySpies.getWorkspaceValue.mockImplementation(async (params: unknown) =>
+        typeof params === 'object' && params !== null && 'key' in params
+          ? (values[String(params.key)] ?? null)
+          : null,
+      );
+    const child = await childSession({ kind: 'scout' });
+
+    answerValues({ 'reach.merging': JSON.stringify({ merging: 'green', method: 'squash' }) });
+    await operatorTurn(child);
+    expect(lastSpawn()?.canReachPullRequest).toBe(true);
+
+    answerValues({
+      'run.guidance': JSON.stringify({
+        agents: { [child.agentId]: 'Every change ends in a pull request.' },
+      }),
+    });
+    await operatorTurn(child);
+    expect(lastSpawn()?.canReachPullRequest).toBe(true);
+
+    answerValues({});
+    await operatorTurn(child);
+    expect(lastSpawn()?.canReachPullRequest).toBeUndefined();
+  });
+
   it('refuses the turn, never starts it unconfined, when the delegation cannot be read', async () => {
     const { sessionId, agentId } = await childSession({ kind: 'scout' });
     stored = new Error('database is locked');

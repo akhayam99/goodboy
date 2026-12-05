@@ -1,4 +1,4 @@
-import type { AutoLevel } from '@goodboy/core/auto';
+import type { AutoLevel, MergeReach } from '@goodboy/core/auto';
 import { NAMES } from '../../../shared/utils/names';
 
 export type LevelCopy = Readonly<{
@@ -8,7 +8,11 @@ export type LevelCopy = Readonly<{
 
 export const LEVEL_TITLE = NAMES.initiative;
 
-export const LEVEL_REACH = 'This goal reaches a pull request. Merging is yours.';
+export const LEVEL_REACH = {
+  goal: 'This goal reaches a pull request. It merges only when the goal or the workflow says so.',
+  never: 'This goal reaches a pull request. Merging is yours.',
+  green: 'This goal reaches a pull request. It merges once reviews and checks pass.',
+} as const satisfies Readonly<Record<MergeReach, string>>;
 
 export const LEVEL_COPY = {
   1: { name: 'Asks often', help: 'Asks before edits, commands and each agent.' },

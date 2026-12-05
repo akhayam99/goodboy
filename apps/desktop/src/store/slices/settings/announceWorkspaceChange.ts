@@ -12,7 +12,8 @@ type Params = {
     | 'overrides'
     | 'home.layout'
     | 'session.language'
-    | 'calendar.span';
+    | 'calendar.span'
+    | 'reach.merging';
 };
 
 export const announceWorkspaceChange = ({ get, workspaceId, key }: Params): void => {

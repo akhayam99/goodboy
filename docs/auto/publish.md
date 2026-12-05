@@ -70,6 +70,31 @@ The port carries the extracted `output`, so the host gets the title and body the
 ask showed; the host path still adds its closing references and the hidden
 Scribe signature, as on the Branch page.
 
+## Merging
+
+A pull request a run opens merges only through the host's own auto merge, never
+by Goodboy. The workspace's merging choice (`reach.merging`, set on its
+permissions page, `MergeReachSection`) decides when: `isRunMergeOn`
+(`packages/core/src/auto/mergeReach.ts`).
+
+| Choice                                | Auto merge turned on                       |
+| ------------------------------------- | ------------------------------------------ |
+| When the goal or the workflow says so | only when the Lead set `"merge":true`      |
+| Never merge                           | never; a `"merge"` ask gets a refusal note |
+| Merge when green                      | on every pull request the run opens        |
+
+- The scribe row of the Lead's capability table (`AUTO_ROLE_WHEN`) says when to
+  add `"merge":true`, and only a scribe may carry it (`resolveDelegateChild`).
+- `runMergeOf` decides before the publication: `readMergeReach` reads the row and
+  falls back to Never merge when the read fails. A pull request that will merge
+  opens ready for review, since a draft cannot auto merge; any other opens as a
+  draft.
+- After `opened`, `turnOnRunAutoMerge` calls the `turnOnAutoMerge` port with the
+  chosen method and the opened commit. GitHub turns it on; GitLab and Bitbucket
+  answer off with the host's reason (`capabilityReasonOf`). Off or a throw leaves
+  the pull request open and adds the reason to the record and the Lead's line
+  (`runAutoMergeNoteOf`).
+
 ## A pull request honours the push row
 
 Opening a pull request pushes the branch (`createPrForSession`), so
@@ -105,4 +130,6 @@ GitLab, Bitbucket): held pushes and their answers, retries, a newer commit,
 force, the held text and its answers, the pull request behind the push row, the
 pinned commit, a refused host change, a stale generation and a failed save after
 the host opened it. The `work-lead-push` scene data is
-`features/auto/testing/workLeadPushView.ts`.
+`features/auto/testing/workLeadPushView.ts`. `mergeReach.sqlite.test.ts` runs
+each merging choice, a host with no auto merge, a throw, Open on a held pull
+request and a merge ask on a non scribe.

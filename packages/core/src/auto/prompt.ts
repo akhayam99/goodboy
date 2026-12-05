@@ -19,7 +19,7 @@ const ASK_USER = 'A doubt your own read cannot settle goes to the user.';
 
 const ASK_PRODUCT = 'A light scout that knows the product settles doubts before the user is asked.';
 
-const INSIDE_THE_GOAL = 'Never merge, release, deploy or publish; stay inside the goal.';
+const INSIDE_THE_GOAL = 'Never release, deploy or publish; stay inside the goal.';
 
 const AUTO_LEVEL_RULES = {
   1: `Initiative 1 of 5. Each child needs the user's Confirm to start. The user approves a plan, when there is one, before a writer starts. One next step card at a time. ${ASK_USER} ${INSIDE_THE_GOAL}`,

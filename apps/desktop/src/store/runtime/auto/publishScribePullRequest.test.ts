@@ -66,6 +66,7 @@ const harness = ({ endings }: HarnessParams) => {
         agentId: AGENT_ID,
         output: extractScribeText(assistantText),
         sha: 'abc123',
+        isDraft: false,
       },
     });
   return { publish, calls };
@@ -83,6 +84,7 @@ describe('publishing the pull request an Auto Scribe wrote', () => {
       agentId: AGENT_ID,
       output: { prTitle: 'Add the ledger export', prBody: 'Exports the ledger as CSV.' },
       pushSha: 'abc123',
+      isDraft: false,
     });
   });
 

@@ -73,7 +73,7 @@ export const LeadPageScene = () => {
           level={
             <LevelChip
               value={3}
-              reach={LEVEL_REACH}
+              reach={LEVEL_REACH.goal}
               isDisabled={false}
               hasShortcut={false}
               onPick={noop}

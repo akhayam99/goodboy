@@ -57,7 +57,7 @@ describe('Auto prompt levels', () => {
     it(`keeps every level inside the goal and the shared floors at ${level}`, () => {
       const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
 
-      expect(prompt).toContain('Never merge, release, deploy or publish; stay inside the goal');
+      expect(prompt).toContain('Never release, deploy or publish; stay inside the goal');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
       expect(prompt).toContain('a proposal the app renders as a card');
       expect(prompt).toContain('A reviewer always joins a force push');

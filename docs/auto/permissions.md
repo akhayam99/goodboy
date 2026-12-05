@@ -11,8 +11,9 @@
 
 A Lead and a workflow run hold one level of initiative from 1 to 5
 (`AutoLevel`, `packages/core/src/auto/level.ts`). The level is initiative inside
-the goal: no level merges, releases or deploys, and every level reaches at most
-a pull request. The default is 3 (`DEFAULT_AUTO_LEVEL`).
+the goal: no level releases or deploys, and every level reaches at most a pull
+request. Whether that pull request merges is the workspace's merging choice
+([publish.md](publish.md#merging)), never the level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 
 | Level | Name                    | Rows it opens                                                                       |
 | ----- | ----------------------- | ----------------------------------------------------------------------------------- |
@@ -90,8 +91,9 @@ stored setting gains a grant.
 
 `LevelChip` (`features/auto/level/`) shows the level as a number and a name. Its
 menu lists the five levels; hovering one swaps the help text with a soft fade
-and leaving returns to the picked one. The menu says "This goal reaches a pull
-request. Merging is yours." on the Lead and on Start.
+and leaving returns to the picked one. The menu's reach line follows the
+workspace's merging choice (`LEVEL_REACH`, `shared/hooks/useMergeReachLine/`) on
+the Lead and on Start.
 
 - `LevelSetting` sits in the composer toolbar of the Lead; ⌘⇧P
   (`session.permissions`) opens it. A plain agent keeps its tool mode picker on
@@ -126,8 +128,8 @@ A level presets ten rows (`packages/core/src/auto/permissions.ts`, values in
 Force push at own branch goes without asking only on the branch the run created
 (`readIsOwnBranch`: branch origin `created`, the same branch, not the base
 branch). Any other force push asks with a backup. The spend limit is the tree's
-`cap_usd`. The locked rows are not stored: merge is you, agents never push, the
-Lead never writes.
+`cap_usd`. The locked rows are not stored: agents never push and the Lead never writes.
+Merging is the workspace's own row, never a level row.
 
 `leadPermissionsOf` takes the level and the pull request row, which is reach,
 not level: the Lead's own row (`auto_trees.permissions`), then the workspace row
@@ -231,8 +233,6 @@ transcript's view, a "Force push waiting" or "Push waiting" pill points at it
 (`ChatView/useOffscreenPushAsk`, `PushWaitingPill`). The pill looks only inside
 this Lead's own transcript, so another Lead's push never shows here.
 
-- The right end names the row, its value and its source
-  (`chat/hooks/useAskPermissionRow/index.ts`).
 - The answer goes through `answerAsk` by ask id
   (`chat/hooks/useAnswerAsk/index.ts`), so a second answer to the same ask is
   dropped. A failure or a `refused` answer (`CONFIRM_REFUSED_REASON`) keeps the
@@ -251,6 +251,8 @@ The scenes are `work-lead-push` and `work-lead-dependency`.
 - `levelUpgrade.sqlite.test.ts`, `m254-initiative-levels.test.ts`: the upgrade
   grants nothing new.
 - `LevelSetting/index.test.tsx`: ⌘⇧P, the upgrade note, a failed write.
+- `MergeReachSection.test.tsx`, `mergeReach.sqlite.test.ts`: the merging choice
+  saves at once, a failed save and Retry, the host auto merge per choice.
 - `publishGates.sqlite.test.ts`: force push on the run's own branch per level.
 - `admission/admissionRows.sqlite.test.ts`,
   `level/admissionLevels.sqlite.test.ts`,
