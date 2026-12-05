@@ -1,27 +1,24 @@
-import type { AgentId, SessionId } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { selectPortRows } from '../../store/slices/monitoring/selectPortRows';
-import type { OutputHandoff } from '../../shared/utils/outputHandoff';
+import { OUTPUT_HANDOFF_MIME, type OutputHandoff } from '../../shared/utils/outputHandoff';
+import {
+  base64ToBlob,
+  toStoredAttachment,
+  type StoredAttachment,
+} from '../attachments/pendingAttachment';
 import { browserHost } from './browserHost';
 import { elementAttachmentOf } from './elementAttachmentOf';
 import { elementFileOf } from './elementFileOf';
 import { originOf } from './originOf';
 import type { BrowserPickedElement } from './types';
 
-type QueueParams = {
-  readonly agentId: AgentId;
-  readonly handoff: OutputHandoff;
-};
-
 type Params = {
   readonly sessionId: SessionId;
   readonly tabId: string;
   readonly doc: string;
-  readonly agentId: AgentId;
   readonly elements: ReadonlyArray<BrowserPickedElement>;
-  readonly note: string;
   readonly pageTitle: string;
-  readonly queue: (params: QueueParams) => boolean;
   readonly isTabStill: () => boolean;
 };
 
@@ -29,7 +26,24 @@ type CropParams = Pick<Params, 'sessionId' | 'tabId' | 'doc' | 'isTabStill'> & {
   readonly element: BrowserPickedElement;
 };
 
-export type PickAddResult = 'added' | 'agent-gone';
+type HandoffParams = {
+  readonly handoff: OutputHandoff;
+};
+
+const storedOf = ({ handoff }: HandoffParams): Promise<StoredAttachment> => {
+  const mimeType = handoff.mimeType ?? OUTPUT_HANDOFF_MIME;
+  const blob =
+    handoff.dataBase64 === undefined
+      ? new Blob([handoff.text], { type: mimeType })
+      : base64ToBlob({ dataBase64: handoff.dataBase64, mimeType });
+  return toStoredAttachment({
+    id: crypto.randomUUID(),
+    fileName: handoff.fileName,
+    mimeType,
+    blob,
+    relPath: null,
+  });
+};
 
 const cropOf = async ({
   sessionId,
@@ -47,17 +61,14 @@ const cropOf = async ({
   return taken.status === 'fulfilled' && isTabStill() ? taken.value : null;
 };
 
-export const addPickedElements = async ({
+export const pickedAttachmentsOf = async ({
   sessionId,
   tabId,
   doc,
-  agentId,
   elements,
-  note,
   pageTitle,
-  queue,
   isTabStill,
-}: Params): Promise<PickAddResult> => {
+}: Params): Promise<ReadonlyArray<StoredAttachment>> => {
   const [stopped] = await Promise.allSettled([
     browserHost.pick({ tabId, sessionId, op: 'stop', round: 0 }),
   ]);
@@ -84,17 +95,5 @@ export const addPickedElements = async ({
       iconSrc: origin === null ? null : (state.browserFavicons[origin] ?? null),
     });
   });
-  for (const handoff of handoffs) {
-    if (!queue({ agentId, handoff })) {
-      return 'agent-gone';
-    }
-  }
-  const text = note.trim();
-  if (text !== '') {
-    const draft = useAppStore.getState().agentDraft[agentId] ?? '';
-    useAppStore
-      .getState()
-      .setAgentDraft(agentId, draft.trim() === '' ? text : `${draft.trimEnd()}\n\n${text}`);
-  }
-  return 'added';
+  return Promise.all(handoffs.map((handoff) => storedOf({ handoff })));
 };

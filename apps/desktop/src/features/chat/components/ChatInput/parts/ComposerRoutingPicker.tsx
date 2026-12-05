@@ -24,9 +24,14 @@ type ComposerRouting = Pick<
 type Props = {
   readonly routing: ComposerRouting;
   readonly isKeyed?: boolean;
+  readonly isEffortHidden?: boolean;
 };
 
-export const ComposerRoutingPicker = ({ routing, isKeyed = true }: Props) => {
+export const ComposerRoutingPicker = ({
+  routing,
+  isKeyed = true,
+  isEffortHidden = false,
+}: Props) => {
   const overrideDisabledTitle = !routing.allowOverride
     ? 'this session was created without per-turn routing overrides'
     : undefined;
@@ -45,6 +50,7 @@ export const ComposerRoutingPicker = ({ routing, isKeyed = true }: Props) => {
       model={routing.effectiveModelId}
       effort={{ editable: true, value: routing.effectiveEffort }}
       connectedProviders={routing.connectedProviderIds}
+      isEffortHidden={isEffortHidden}
       disabled={!routing.allowOverride}
       disabledTitle={overrideDisabledTitle}
       overridden={routing.isOverridden}

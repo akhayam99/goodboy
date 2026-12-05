@@ -16,7 +16,7 @@ import { SentRowVerb } from './SentRowVerb';
 
 type Props = {
   readonly entry: SentToLead;
-  readonly onEdit: () => void;
+  readonly onEdit?: () => void;
 };
 
 const POLL_MS = 5_000;
@@ -80,6 +80,8 @@ export const SentToLeadRow = ({ entry, onEdit }: Props) => {
     threadId: entry.threadId,
     mountId: entry.mountId,
     branch: entry.branch,
+    ...(entry.attachments !== undefined && { attachments: entry.attachments }),
+    ...(entry.override !== undefined && { override: entry.override }),
   };
   const onOpen =
     rootAgentId === null
@@ -143,7 +145,9 @@ export const SentToLeadRow = ({ entry, onEdit }: Props) => {
             onClick={() => void startNewLead({ item })}
           />
         ) : null}
-        {(status.kind === 'notRead' || status.kind === 'stopped') && !entry.isNew ? (
+        {onEdit !== undefined &&
+        (status.kind === 'notRead' || status.kind === 'stopped') &&
+        !entry.isNew ? (
           <SentRowVerb label={SEND_TO_LEAD_COPY.edit} variant="quiet" onClick={onEdit} />
         ) : null}
         {canTakeBack ? (

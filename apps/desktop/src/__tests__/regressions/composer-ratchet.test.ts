@@ -39,7 +39,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/chat/components/AgentTranscriptDrawer/TranscriptReplyField.tsx': ['message'],
   'features/permissions/components/PermissionRequestCard/index.tsx': ['document'],
   'features/integrations/components/LaunchSessionPanel/index.tsx': ['document'],
-  'features/browser/components/BrowserPane/BrowserPickNote.tsx': ['message'],
+  'features/browser/components/BrowserPane/BrowserPickField.tsx': ['message'],
   'features/session/ask/components/WorkspaceAskPane.tsx': ['message'],
 };
 

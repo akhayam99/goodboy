@@ -1,21 +1,30 @@
 import { ChevronDown } from '@goodboy/ui/icons';
 import { AnchoredPopover, Button, ICON_SIZE, MENU_MAX_WIDTH, useDropdown } from '@goodboy/ui';
+import type { AutoTreeId } from '@goodboy/types';
 import { AppMenuList } from '../../../actions/AppMenuList';
-import type { ElementPick } from '../../hooks/useElementPick';
+import type { LeadCandidate } from '../../../work/sendToLead/leadCandidatesOf';
+import { PICK_LEAD_COPY } from '../../pickLeadCopy';
 
-type Props = {
-  readonly pick: ElementPick;
+type ChooseParams = {
+  readonly treeId: AutoTreeId;
 };
 
-export const BrowserPickTarget = ({ pick }: Props) => {
+type Props = {
+  readonly candidates: ReadonlyArray<LeadCandidate>;
+  readonly target: LeadCandidate | null;
+  readonly onChoose: (params: ChooseParams) => void;
+};
+
+export const BrowserPickTarget = ({ candidates, target, onChoose }: Props) => {
   const dropdown = useDropdown({
     width: 'min-w-[200px]',
     maxWidth: MENU_MAX_WIDTH,
     expectedHeight: 200,
     expectedWidth: 240,
   });
-  const label = pick.agentName === null ? 'No agent' : `To ${pick.agentName}`;
-  if (pick.targets.length < 2) {
+  const label =
+    target === null ? PICK_LEAD_COPY.newLead : PICK_LEAD_COPY.to({ title: target.title });
+  if (candidates.length < 2) {
     return <span className="truncate text-meta text-muted-foreground">{label}</span>;
   }
   return (
@@ -36,14 +45,14 @@ export const BrowserPickTarget = ({ pick }: Props) => {
       }
     >
       <AppMenuList
-        label="Add to the message of"
+        label={PICK_LEAD_COPY.chooseLabel}
         onClose={dropdown.close}
-        entries={pick.targets.map((target) => ({
+        entries={candidates.map((candidate) => ({
           kind: 'item' as const,
-          key: target.agentId,
-          label: target.name,
-          hint: target.agentId === pick.agentId ? 'Chosen' : null,
-          onSelect: () => pick.chooseAgent({ agentId: target.agentId }),
+          key: candidate.treeId,
+          label: `${candidate.title} · ${candidate.stateWord}`,
+          hint: candidate.treeId === target?.treeId ? 'Chosen' : null,
+          onSelect: () => onChoose({ treeId: candidate.treeId }),
         }))}
       />
     </AnchoredPopover>
