@@ -8,11 +8,12 @@ To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~
 
 ### Older runs
 
-A run started before every run had a Lead stays as it was.
+A run started before every run had a Lead is kept as a note.
 
-- An older run is read only. The first launch of 0.49.0 retires each one that was open and skips the steps that had not started. A step that failed, stopped or waited for you keeps that status. The row stays in **Runs** with its page and its steps. Its line reads "Workflow · Orchestrated" or "Workflow · Preset Fix a layout", with a gray "older run", and its state reads "Older run, read only", never "Closed by you".
-- It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the old one.
-- A run whose step is still working at that launch is left alone, and it retires on a later launch once the step is over. A run you start after that launch is never touched.
+- The first launch of 0.51.0 saves each older run as a read only note in the Artifacts of its session. The note is a report titled "Older run" and the run's goal. It holds the goal, the summary, why the run stopped and every step with its status and what it wrote.
+- The run reads Done with the line "Saved as a note", and its page has an **Open the note** button. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status. It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the note.
+- A session is saved all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions are not held back.
+- A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
 - New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
 - The orchestrator engine goes in a later release, and the rows stay readable after that.
 
@@ -328,13 +329,15 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 ## Under the hood
 
 - Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. `orchestratedRun.sqlite.test.tsx` covers a Copilot step starting and Retry after its agent write failed. Stored rows need no repair.
-- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`), and no migration touches them. `retireOlderRuns` runs `retireOpenWorkflowRuns` after the migrations at boot (`retire-open-workflow-runs.test.ts`, `boot/index.test.ts`).
-  - It stores a cutoff once (`workflow.older-runs-cutoff`) and retires only rows created before it.
-  - It writes the stop kind `retired`, keeps the stored error and reason, and skips the pending steps.
-  - It leaves a run whose step holds a live turn (`turn_is_live`).
+- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`), and no migration touches them. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
+  - It stores a cutoff once (`workflow.older-runs-cutoff`) and exports only rows created before it.
+  - One transaction per session writes a `report` artifact per run. Its id is `older-run-<run id>`, its `reportType` is `older-run`, and `olderRunMarkdownOf` writes the Markdown.
+  - The same transaction sets the stop kind `saved` and the `done` outcome on the open runs, and skips their pending steps.
+  - It ends by writing the done marker `workflow.older-runs-exported:<session id>` in `settings`. A failed transaction writes none of it.
+  - A session whose step holds a live turn (`turn_is_live`) is deferred, and a session with no agent to own the note stays unmarked and untouched.
+  - The next release drops engine rows only for sessions that hold the done marker.
   - `isRunReadOnly` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
-  - The read of the old shape and its row in [versioning.md](../versioning.md) end in 0.51.0.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
 - Run transcript doors: `workflowRun.stepTranscript` and `OrchestratedTailVerb` navigate to the step agent page and close the drawer, keeping one composer (`workflowRun.subagent.test.ts`, `run-pages.test.tsx`, `failure-links.test.tsx`).
 - Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). **Models** pins steps through `pinRoleSteps` and reads them with `rolePinOf`, so a pin reaches step routing as a step pin (`stepRouting.test.tsx`). Scenes: `u52-workflow-create-*`.

@@ -19,6 +19,7 @@ import type {
 import { isStepSize, isWorkflowOrigin } from '@goodboy/types';
 import type { Database, GuardedStatement, PlainStatement, TransactionOutcome } from '../client';
 import { NotFoundError, UniqueViolationError } from '../shared/errors';
+import { isExportedOlderRunSql } from './older-runs-export';
 import {
   guideFieldsOf,
   guideFieldsOfRow,
@@ -328,13 +329,12 @@ const WORKFLOW_RUNNING = 'workflow_running';
 
 const ACTIVE_RUN_PREDICATE = `sw.discarded_at IS NULL
       AND NOT (
-        sw.orchestration_stop_kind = 'retired' OR (sw.orchestration_stop_kind = 'closed' AND sw.orchestration_error IS NOT NULL)
+        ${isExportedOlderRunSql({ alias: 'sw' })} OR (sw.orchestration_stop_kind = 'closed' AND sw.orchestration_error IS NOT NULL)
         OR (
           sw.execution_mode = 'dynamic'
           AND sw.orchestration_outcome = 'done'
           AND NOT EXISTS (
-            SELECT 1 FROM live_agents child
-            WHERE child.workflow_run_id = sw.workflow_run_id
+            SELECT 1 FROM live_agents child WHERE child.workflow_run_id = sw.workflow_run_id
               AND child.parent_agent_id IS NOT NULL
               AND child.status NOT IN ('completed', 'skipped')
           )

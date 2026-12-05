@@ -263,7 +263,6 @@ export const storySpies = {
   listProjectValues: vi.fn(async (_params: unknown) => []),
   markSessionOpened: vi.fn(async (_params: unknown) => undefined),
   listWorkspaces: vi.fn(async () => [] as ReadonlyArray<Workspace>),
-  retireOpenWorkflowRuns: vi.fn(async (_params: unknown) => ({ runsRetired: 0, stepsSkipped: 0 })),
   listProviderCredentials: vi.fn(async () => []),
   updateSessionState: vi.fn(async () => undefined),
   deleteFileVersionsForSession: vi.fn(async () => undefined),

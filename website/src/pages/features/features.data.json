@@ -736,7 +736,7 @@
         },
         {
           "title": "Older runs",
-          "text": "A run started before every run had a Lead stays as it was.",
+          "text": "A run started before every run had a Lead is kept as a note.",
           "group": "Workflows",
           "main": true
         },

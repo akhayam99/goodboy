@@ -9,7 +9,7 @@ import type {
   WorkflowRun,
 } from '@goodboy/types';
 import { isRunHeldForPlan } from '../../store/slices/workflows/workflowPlanApproval';
-import { OLDER_RUN_SENTENCE, ORCHESTRATOR_DECIDING_SENTENCE } from './orchestratorCopy';
+import { ORCHESTRATOR_DECIDING_SENTENCE } from './orchestratorCopy';
 import { isRunPaused } from './isRunPaused';
 import { AGENT_KIND_META, classifyAgent, resolveRootAgent } from '../session/agent-kind';
 
@@ -106,11 +106,11 @@ const STOP_PRESENTATION: Record<WorkflowOrchestrationStopKind, StopPresentation>
     sentence: 'Closed by you',
     showsMessage: false,
   },
-  retired: {
+  saved: {
     phase: 'done',
     tone: 'neutral',
-    sentence: OLDER_RUN_SENTENCE,
-    showsMessage: true,
+    sentence: 'Saved as a note',
+    showsMessage: false,
   },
   'needs-approval': {
     phase: 'needs-approval',
@@ -249,21 +249,20 @@ export const resolveOrchestratorState = ({
       sentence: ORCHESTRATOR_DECIDING_SENTENCE,
     };
   }
+  if (run.orchestrationStop?.kind === 'saved') {
+    return {
+      ...base,
+      phase: STOP_PRESENTATION.saved.phase,
+      tone: STOP_PRESENTATION.saved.tone,
+      sentence: STOP_PRESENTATION.saved.sentence,
+    };
+  }
   if (run.orchestrationStop?.kind === 'closed') {
     return {
       ...base,
       phase: STOP_PRESENTATION.closed.phase,
       tone: STOP_PRESENTATION.closed.tone,
       sentence: STOP_PRESENTATION.closed.sentence,
-    };
-  }
-  if (run.orchestrationStop?.kind === 'retired') {
-    return {
-      ...base,
-      phase: STOP_PRESENTATION.retired.phase,
-      tone: STOP_PRESENTATION.retired.tone,
-      sentence: STOP_PRESENTATION.retired.sentence,
-      detail: run.orchestrationStop.message,
     };
   }
   if (run.orchestrationOutcome === 'done') {

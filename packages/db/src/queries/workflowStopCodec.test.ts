@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { WorkflowOrchestrationStop } from '@goodboy/types';
-import { RETIRED_RUN_MESSAGE } from './retire-open-workflow-runs';
 import { stopKindColumnOf, storedStopOf, withAutoRunFlag } from './workflowStopCodec';
 
 const OPERATOR: WorkflowOrchestrationStop = { kind: 'operator', message: 'You stopped this run.' };
@@ -19,11 +18,22 @@ describe('workflow stop columns', () => {
     expect(stopKindColumnOf({ stop: null })).toBe('failure');
   });
 
-  it('reads a retired run as retired with the retired message, whatever error the row kept', () => {
-    const expected = { kind: 'retired', message: RETIRED_RUN_MESSAGE };
+  it('reads a kind the app no longer writes as a closed run, never as a failure to retry', () => {
+    expect(storedStopOf({ message: null, kind: 'retired' })).toEqual({
+      kind: 'closed',
+      message: '',
+    });
+    expect(storedStopOf({ message: 'The planner failed', kind: 'retired' })).toEqual({
+      kind: 'closed',
+      message: 'The planner failed',
+    });
+  });
 
-    expect(storedStopOf({ message: null, kind: 'retired' })).toEqual(expected);
-    expect(storedStopOf({ message: 'The planner failed', kind: 'retired' })).toEqual(expected);
+  it('reads a saved run with the note message, whatever error the row kept', () => {
+    expect(storedStopOf({ message: 'The planner failed', kind: 'saved' })).toEqual({
+      kind: 'saved',
+      message: 'Saved as a note',
+    });
   });
 
   it('reads no stop for a row with no message and any other kind', () => {
