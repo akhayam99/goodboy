@@ -672,3 +672,9 @@
     line-height: 13px;
   }
 }
+
+.filmStage[data-text-floor] .fmCard {
+  width: max-content;
+  min-width: 102px;
+  padding: 0 6px;
+}

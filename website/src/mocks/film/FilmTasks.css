@@ -236,3 +236,7 @@
     display: none;
   }
 }
+
+.filmStage[data-text-floor] .fmTaskRow {
+  grid-template-columns: 16px max-content minmax(0, 1fr);
+}

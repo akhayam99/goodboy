@@ -12,6 +12,10 @@ import { FilmTitles } from '../../../mocks/film/FilmTitles';
 import { useScrollFilm } from '../../../mocks/useScrollFilm';
 
 const FILM_QUERY = '(prefers-reduced-motion: no-preference)';
+const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
+const TOUCH_TEXT_PX = 13;
+const READABLE_FIT = 0.5;
+const TOUCH_READABLE_FIT = 0.7;
 const HOLDS = FILM_HOLDS.map((hold) => hold / FILM_TOTAL_UNITS);
 const PACE = FILM_PACE_MS * FILM_TOTAL_UNITS;
 const MARKS = FILM_CHAPTERS.map((chapter) => {
@@ -23,17 +27,27 @@ const ENTRY = 0.8;
 const TRAVEL = FILM_TOTAL_UNITS * UNIT_HEIGHT - ENTRY;
 
 export const Film = () => {
-  const { trackRef, stageRef } = useScrollFilm({
+  const { filmRef, trackRef, stageRef } = useScrollFilm({
     beats: FILM_BEATS,
     marks: MARKS,
     holds: HOLDS,
     pace: PACE,
     travel: TRAVEL,
     query: FILM_QUERY,
+    textFloor: TOUCH_TEXT_PX,
+    floorQuery: TOUCH_QUERY,
+    readableFit: READABLE_FIT,
+    touchReadableFit: TOUCH_READABLE_FIT,
   });
 
   return (
-    <section className="film" id="how-it-works" aria-labelledby="film-title" data-scroll-film="">
+    <section
+      ref={filmRef}
+      className="film"
+      id="how-it-works"
+      aria-labelledby="film-title"
+      data-scroll-film=""
+    >
       <div className="shell">
         <h2 id="film-title" className="filmIntro">
           {FILM_OPENER.join(' ')}

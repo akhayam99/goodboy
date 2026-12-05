@@ -872,3 +872,17 @@
     display: none;
   }
 }
+
+.filmStage[data-text-floor] .fmHeadBranch {
+  min-width: max-content;
+}
+
+@media (max-width: 720px) {
+  .filmStage[data-text-floor] .fmHeadFace {
+    padding: 0;
+  }
+
+  .filmStage[data-text-floor] .fmHeadBranch {
+    letter-spacing: -0.035em;
+  }
+}

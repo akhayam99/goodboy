@@ -226,17 +226,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .film {
+  .film:not([data-film-static]) {
     border-block: 0;
   }
 
-  .film .shell {
+  .film:not([data-film-static]) .shell {
     display: block;
     padding-block: 0;
   }
 
-  .filmIntro,
-  .filmChapterText {
+  :where(.film:not([data-film-static])) .filmIntro,
+  :where(.film:not([data-film-static])) .filmChapterText {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -245,15 +245,11 @@
     white-space: nowrap;
   }
 
-  .filmChapterText {
-    display: none;
-  }
-
-  .filmTrack {
+  :where(.film:not([data-film-static])) .filmTrack {
     height: calc(100svh - 64px + 1960vh);
   }
 
-  .filmStage {
+  :where(.film:not([data-film-static])) .filmStage {
     --H: calc(100svh - 64px);
     --P: 24px;
     --T: 96px;
@@ -280,12 +276,12 @@
     padding: var(--P) 0;
   }
 
-  .fmTitles {
+  :where(.film:not([data-film-static])) .fmTitles {
     height: var(--T);
     transform: translateY(calc(var(--Yg) - var(--P) - var(--T) + var(--th)));
   }
 
-  .fmBox {
+  :where(.film:not([data-film-static])) .fmBox {
     transform: translate(
       calc((var(--cw) / 2 - (var(--l) + var(--r)) / 2 * 1px) * var(--fit, 1)),
       calc(
@@ -295,19 +291,19 @@
     );
   }
 
-  .filmScreen {
+  :where(.film:not([data-film-static])) .filmScreen {
     display: grid;
     min-height: 0;
   }
 
-  .filmChapters {
+  :where(.film:not([data-film-static])) .filmChapters {
     position: absolute;
     inset: 0;
     display: block;
     pointer-events: none;
   }
 
-  .filmChapter {
+  :where(.film:not([data-film-static])) .filmChapter {
     position: absolute;
     right: 0;
     left: 0;
@@ -315,7 +311,7 @@
     scroll-margin-top: 64px;
   }
 
-  .filmStill {
+  :where(.film:not([data-film-static])) .filmStill {
     display: none;
   }
 }
