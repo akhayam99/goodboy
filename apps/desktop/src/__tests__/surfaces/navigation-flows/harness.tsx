@@ -468,6 +468,10 @@ export const boot = async ({ seed }: { readonly seed: Seed }): Promise<Ctx> => {
     bootPhase: 'ready',
   });
   traceActions();
+  await Promise.all([
+    import('../../../app/components/KeepAliveWorkSurface'),
+    import('../../../features/session/components/SessionDraftPane'),
+  ]);
   renderApp();
   await waitFor(() => {
     expect(document.querySelector('[data-shell-rail]')).not.toBeNull();
