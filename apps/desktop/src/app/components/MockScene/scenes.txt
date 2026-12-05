@@ -1026,6 +1026,9 @@ story-plan
 story-review
 summarizer-failed
 switcher-pinned
+target-look-agent
+target-look-lead
+target-look-level
 task-links
 task-links-hover
 task-links-undo
