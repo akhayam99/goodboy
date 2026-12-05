@@ -143,4 +143,36 @@ describe('Agents you run', () => {
     await waitFor(() => expect(useAppStore.getState().acpAgents).toEqual([]));
     expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
   });
+
+  it('offers Grok Build prefilled, names the install and the sign in, then adds it once', async () => {
+    await renderSection();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Grok Build' }));
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBe(
+      screen.getByDisplayValue('Grok Build'),
+    );
+    expect(screen.getByRole('textbox', { name: 'Command' })).toBe(screen.getByDisplayValue('grok'));
+    expect(screen.getByRole('textbox', { name: 'Arguments' })).toBe(
+      screen.getByDisplayValue('agent stdio'),
+    );
+
+    answer = { kind: 'notFound' };
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await screen.findByText(/Grok Build isn't installed on this Mac/);
+    screen.getByText(/curl -fsSL https:\/\/x\.ai\/cli\/unified\/install\.sh \| bash/);
+
+    answer = { kind: 'authRequired', message: 'Authentication required' };
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByText(/Grok Build needs you to sign in first. Run grok login/);
+    expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+
+    answer = { kind: 'ok', agentName: 'Grok Build' };
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+
+    await screen.findByText('grok agent stdio');
+    expect(probed.at(-1)).toEqual({ command: 'grok', args: ['agent', 'stdio'] });
+    expect(screen.queryByRole('button', { name: 'Add Grok Build' })).toBeNull();
+    expect(screen.getByText('G')).toBeTruthy();
+    expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
+  });
 });

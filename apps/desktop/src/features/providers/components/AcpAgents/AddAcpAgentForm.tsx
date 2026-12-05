@@ -1,20 +1,22 @@
+import type { AcpPreset } from '@goodboy/core/providers';
 import { Button, FormActions, Input, Notice } from '@goodboy/ui';
 import { Field } from '../CustomProviders/AddCustomProviderForm/Field';
 import { useAddAcpAgent } from './useAddAcpAgent';
 
 type Props = {
+  readonly preset: AcpPreset | null;
   readonly onDone: () => void;
 };
 
-export const AddAcpAgentForm = ({ onDone }: Props) => {
-  const form = useAddAcpAgent({ onDone });
+export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
+  const form = useAddAcpAgent({ preset, onDone });
   const isBusy = form.phase === 'testing' || form.phase === 'saving';
   const isTested = form.phase === 'tested' || form.phase === 'saving';
   const isReady = form.name.trim() !== '' && form.command.trim() !== '';
 
   return (
     <form
-      aria-label="Add an agent"
+      aria-label={preset === null ? 'Add an agent' : `Add ${preset.name}`}
       className="flex max-w-xl flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();

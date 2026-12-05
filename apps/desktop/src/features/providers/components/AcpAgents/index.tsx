@@ -1,14 +1,29 @@
 import { useState } from 'react';
+import { ACP_PRESETS, type AcpPreset } from '@goodboy/core/providers';
 import { Button, EmptyLine, SectionHeader } from '@goodboy/ui';
 import { Plus } from '@goodboy/ui/icons';
+import type { AcpAgent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { AcpAgentRow } from './AcpAgentRow';
 import { AddAcpAgentForm } from './AddAcpAgentForm';
 
+type Adding = { readonly preset: AcpPreset | null } | null;
+
+type PresetParams = {
+  readonly agents: ReadonlyArray<AcpAgent>;
+  readonly preset: AcpPreset;
+};
+
+const isPresetAdded = ({ agents, preset }: PresetParams): boolean =>
+  agents.some(
+    (agent) => [agent.command, ...agent.args].join(' ') === `${preset.command} ${preset.argsText}`,
+  );
+
 export const AcpAgents = () => {
   const agents = useAppStore((state) => state.acpAgents);
   const isLoaded = useAppStore((state) => state.isAcpAgentsLoaded);
-  const [isAdding, setIsAdding] = useState(false);
+  const [adding, setAdding] = useState<Adding>(null);
+  const offered = ACP_PRESETS.filter((preset) => !isPresetAdded({ agents, preset }));
 
   return (
     <section aria-label="Agents you run" className="flex flex-col gap-3">
@@ -21,12 +36,25 @@ export const AcpAgents = () => {
           </span>
         }
         action={
-          isAdding ? null : (
-            <Button size="sm" variant="quiet" onClick={() => setIsAdding(true)}>
-              <Plus aria-hidden />
-              Add an agent
-            </Button>
-          )
+          adding === null ? (
+            <div className="flex items-center gap-2">
+              {offered.map((preset) => (
+                <Button
+                  key={preset.key}
+                  size="sm"
+                  variant="quiet"
+                  onClick={() => setAdding({ preset })}
+                >
+                  <Plus aria-hidden />
+                  {`Add ${preset.name}`}
+                </Button>
+              ))}
+              <Button size="sm" variant="quiet" onClick={() => setAdding({ preset: null })}>
+                <Plus aria-hidden />
+                Add an agent
+              </Button>
+            </div>
+          ) : null
         }
       />
       {agents.length > 0 ? (
@@ -36,10 +64,16 @@ export const AcpAgents = () => {
           ))}
         </ul>
       ) : null}
-      {isLoaded && agents.length === 0 && !isAdding ? (
+      {isLoaded && agents.length === 0 && adding === null ? (
         <EmptyLine>No agent of your own yet</EmptyLine>
       ) : null}
-      {isAdding ? <AddAcpAgentForm onDone={() => setIsAdding(false)} /> : null}
+      {adding === null ? null : (
+        <AddAcpAgentForm
+          key={adding.preset?.key ?? 'custom'}
+          preset={adding.preset}
+          onDone={() => setAdding(null)}
+        />
+      )}
     </section>
   );
 };

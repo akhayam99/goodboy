@@ -108,6 +108,7 @@ import { m249AgentBranch } from './m249-agent-branch';
 import { m250HandoffPrompts } from './m250-handoff-prompts';
 import { m251CustomProviders } from './m251-custom-providers';
 import { m252AcpAgents } from './m252-acp-agents';
+import { m253ChatsAnyProvider } from './m253-chats-any-provider';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
 import { m003SessionProvider } from './m003-session-provider';
@@ -509,4 +510,5 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 250, sql: m250HandoffPrompts },
   { version: 251, sql: m251CustomProviders },
   { version: 252, sql: m252AcpAgents },
+  { version: 253, sql: m253ChatsAnyProvider },
 ];

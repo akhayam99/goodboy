@@ -132,4 +132,4 @@ A summary, a title or a plan on a model of a provider the user added needs the s
 
 ### A stored provider id the app does not know reads as a generic agent
 
-`providerIdOf` maps an id outside `PROVIDER_IDS` to `acp`, so a chat or an answer written by a newer build is still listed, not dropped. Use it for a column that holds a provider id; the `chats` table itself still accepts only the providers its check names.
+`providerIdOf` maps an id outside `PROVIDER_IDS` to `acp`, so a chat or an answer written by a newer build is still listed, not dropped. Use it for a column that holds a provider id. The `chats` table keeps any provider id since m253; whether a chat may run on it is `CHAT_PROVIDER_IDS`.
