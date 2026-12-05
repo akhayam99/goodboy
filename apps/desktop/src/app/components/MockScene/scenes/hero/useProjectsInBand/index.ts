@@ -28,12 +28,17 @@ export const useProjectsInBand = ({ isReady }: Params): void => {
       return;
     }
     const timer = window.setTimeout(() => {
+      const ask = document.querySelector<HTMLElement>('[data-overview-ask]');
+      if (ask !== null) {
+        ask.style.display = 'none';
+      }
       const section = document.querySelector('[data-central-column] [aria-label="Projects"]');
+      const first = section?.children[1] ?? null;
       const scroller = section === null ? null : scrollerOf({ element: section });
-      if (section === null || scroller === null) {
+      if (first === null || scroller === null) {
         return;
       }
-      const offset = section.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      const offset = first.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
       scroller.scrollBy({ top: offset - TOP_GAP_PX });
     }, SCROLL_DELAY_MS);
     return () => window.clearTimeout(timer);
