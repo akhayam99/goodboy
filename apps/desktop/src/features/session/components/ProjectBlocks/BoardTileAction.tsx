@@ -1,5 +1,6 @@
 import { Button, Tooltip } from '@goodboy/ui';
-import { sessionPlace, useAppStore } from '../../../../store';
+import { useAppStore } from '../../../../store';
+import { openQuestion } from '../../openQuestion';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import type { BranchRowAction } from '../../central/board/branchRowOf';
 import { tabForFactOf } from '../../../branch/tabForFactOf';
@@ -76,8 +77,10 @@ export const BoardTileAction = ({ rowId, action, caution }: Props) => {
           intent={look.intent}
           className="pointer-events-auto shrink-0"
           onClick={() =>
-            navigate({
-              to: sessionPlace({ sessionId: session.id }),
+            openQuestion({
+              state: useAppStore.getState(),
+              sessionId: session.id,
+              questionId: action.questionId,
             })
           }
         >

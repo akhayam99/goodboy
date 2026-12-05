@@ -183,11 +183,13 @@ while the agent has not started on the answer (`answer_delivered_at` is still
 empty) and says "The agent already started on your answer" when it has; the
 reopen is one conditional update, so a turn that starts at the same moment wins.
 A question an agent is answering reads **Handed off**, and an archived session
-shows the text with no field. A row of the Activity grid, a run row and a search
-hit still open the Overview tile of their question: `openQuestion` sets
-`questionFocusTarget` and navigates to the Overview, and the tile consumes the
-target once, scrolls to itself and focuses its card. The transcript pill "N
-questions waiting" focuses the card. The same card clears everywhere once the
+shows the text with no field. Every other door (the run header and next action **Answer**, an Activity row,
+the board tile, a search hit, a notification) calls `openQuestion`, which sets
+`questionFocusTarget` and lands on the question's own place (`questionOwnPlace`):
+its run page, else its asker's page, else the Overview. The card that shows the
+question consumes the target once, scrolls to itself and focuses
+(`LiveQuestionCard`), so **Answer** inside a run never leaves it. The transcript
+pill "N questions waiting" focuses the card. The same card clears everywhere once the
 question is answered, because every surface reads the same open questions; a
 second window drops it when the answer reaches the shared store. A stored window
 that still holds a question drawer or target opens on the Overview

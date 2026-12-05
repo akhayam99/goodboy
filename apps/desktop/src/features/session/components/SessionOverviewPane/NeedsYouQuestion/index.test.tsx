@@ -308,7 +308,11 @@ describe('NeedsYouQuestion', () => {
     await renderTiles({ questions: [DB_QUESTION, CACHE_QUESTION] });
     const second = tile('oq-2');
     const scrollIntoView = vi.fn();
-    second.scrollIntoView = scrollIntoView;
+    const anchor = second.querySelector<HTMLElement>('[data-oq-anchor]');
+    if (anchor === null) {
+      throw new Error('no anchor on the second tile');
+    }
+    anchor.scrollIntoView = scrollIntoView;
 
     act(() => {
       useAppStore.getState().requestQuestionFocus({ questionId: CACHE_QUESTION.id });

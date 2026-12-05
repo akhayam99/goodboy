@@ -3,6 +3,7 @@ import type {
   MountId,
   ResolveAttempt,
   ResolveThread,
+  OpenQuestion,
   Session,
   SessionAttentionReason,
   SessionId,
@@ -27,6 +28,8 @@ import {
   type RunWaitEntry,
   type RunWaitState,
 } from '../../store/slices/session-view/runWaitEntriesOf';
+import { questionOwnPlace } from './questionOwnPlace';
+import { waitingQuestionsOf } from './waitingQuestionsOf';
 import { runAwaitsPlanReview } from '../plans/runAwaitsPlanReview';
 import { attentionThreadMountIdOf, type AttentionThreadState } from './attentionThreadMountIdOf';
 
@@ -35,6 +38,7 @@ type State = AutoWaitState &
   AttentionThreadState & {
     readonly sessions: ReadonlyArray<Session>;
     readonly sessionPhaseRuns: Readonly<Record<string, ReadonlyArray<Agent>>>;
+    readonly sessionOpenQuestions?: Readonly<Record<string, ReadonlyArray<OpenQuestion>>>;
     readonly sessionResolveThreads?: Readonly<Record<string, ReadonlyArray<ResolveThread>>>;
     readonly sessionResolveAttempts?: Readonly<Record<string, ReadonlyArray<ResolveAttempt>>>;
     readonly sessionProjectMounts?: Readonly<
@@ -142,7 +146,11 @@ export const attentionPlace = ({
       : agentPlace({ sessionId, agentId: root.id });
   }
   if (reason === 'open-question') {
-    return sessionPlace({ sessionId });
+    const [waiting] = waitingQuestionsOf({
+      questions: state.sessionOpenQuestions?.[sessionId] ?? [],
+      agents: state.sessionPhaseRuns[sessionId] ?? [],
+    });
+    return questionOwnPlace({ sessionId, question: waiting });
   }
   if (reason === 'plan-approval') {
     const heldRun = state.sessions

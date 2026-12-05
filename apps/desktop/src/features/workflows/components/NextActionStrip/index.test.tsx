@@ -275,7 +275,7 @@ describe('NextActionStrip', () => {
     expect(screen.queryByRole('region', { name: 'Next action: answer' })).toBeNull();
   });
 
-  it('sends Answer to the question address when no tree row shows it, on a warning line', () => {
+  it('keeps Answer on the run of the question when no tree row shows it, on a warning line', () => {
     const delegate: Agent = {
       ...agent(1, 'completed'),
       id: 'agent-1' as AgentId,
@@ -311,6 +311,8 @@ describe('NextActionStrip', () => {
     expect(store.navigate).toHaveBeenCalledWith({
       to: sessionPlace({
         sessionId: SESSION_ID,
+        lens: 'workflows',
+        target: { kind: 'run', runId: RUN_ID },
       }),
     });
   });
