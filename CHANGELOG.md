@@ -12,6 +12,57 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.50.4
+
+Runs open on the latest Lead, each terminal gets its own dock tab, and one message box sends text and files to any agent.
+
+### New
+
+#### Run a script and see its page
+<!-- gb area=scripts pr=2661 -->
+
+**Run** at the end of the dock head lists the scripts of the folder. A pick opens a new terminal tab, starts the script and shows the first port it opens in the browser beside the session.
+
+When no port opens within 30 seconds, the tab asks for you. A run that fails shows its exit code and last lines on hover.
+
+#### Send what you point at to the Lead
+<!-- gb area=agents pr=2672 -->
+
+In the browser, **Select an element** opens a message box under the address row, addressed to the Lead of the tab's session. Add a note, files and a model, then **Send** and stay on the page. A line confirms the Lead has it, with **Retry** and **Undo**. With no open Lead, Send starts one.
+
+### Improved
+
+#### Runs open on the latest Lead
+<!-- gb area=workflows pr=2668,2657 -->
+
+The Runs tab opens the latest Lead, or the newest live run, or the Start a run form when there is none. Other runs sit in the title switcher of the Lead, newest first, each with its state. Going up from a Lead or a run lands on the Overview.
+
+The Lead page head is one row: session title, run title, state, one spend chip and a menu with reply length and actions.
+
+#### Each terminal is a dock tab
+<!-- gb area=app pr=2658,2656,2662 -->
+
+The dock Terminal shows one tab per terminal with a state dot, its name and **Restart** once it exits. Hover a tab to see what runs, its folder, branch and uptime, with one button per listening port. `+` opens a terminal in the folder of the page you are on.
+
+Changing page keeps what each dock panel shows.
+
+#### One message box for every agent
+<!-- gb area=agents pr=2669,2663 -->
+
+Chat, Ask, transcript replies, denial reasons, wireframe changes, **Move to Auto**, **Launch session** and **Turn into work** share one message box that takes files. Workspace Ask takes images and a model, and opens the answer in Chat.
+
+The model chip marks a choice that differs from the default and offers **Use default**. `⌘⇧M` opens the picker on the model and `⌘⇧E` on the effort.
+
+#### The meeting head follows the call
+<!-- gb area=app pr=2666 -->
+
+The meeting page head holds one bar that follows the call from **Join call** and **Start transcript** through live, paused and stopping to saved. Capture starts only when you click **Start transcript**. A saved meeting offers **Copy as Markdown** and **Create report**.
+
+#### Agent pages state their outcome once
+<!-- gb area=agents pr=2659 -->
+
+An agent page opens on one row with its role, task and state. The brief folds to two lines, and one outcome line closes the page with **Back to the Lead**.
+
 ## Goodboy v0.50.3
 
 Trust a repository's agent config before it loads, regenerate a report with a hint, and read every message at one size.
