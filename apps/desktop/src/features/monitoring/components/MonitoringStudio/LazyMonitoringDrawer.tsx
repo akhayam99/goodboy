@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { lazyNamed } from '../../../../shared/lib/lazyNamed';
+import { MonitoringDrawerFallback } from './MonitoringDrawerFallback';
 
 const Drawer = lazyNamed({
   load: () => import('./MonitoringDrawer'),
@@ -11,13 +12,7 @@ type Props = {
 };
 
 export const LazyMonitoringDrawer = ({ onClose }: Props) => (
-  <Suspense
-    fallback={
-      <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
-        Opening the monitor
-      </p>
-    }
-  >
+  <Suspense fallback={<MonitoringDrawerFallback onClose={onClose} />}>
     <Drawer onClose={onClose} />
   </Suspense>
 );
