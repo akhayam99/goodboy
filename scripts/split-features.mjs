@@ -66,7 +66,7 @@ const AREAS = [
   [
     'security',
     'Security, backup and updates',
-    ['Security findings', 'Export and import your setup', 'Updates'],
+    ['Security findings', 'Repository agent config', 'Export and import your setup', 'Updates'],
   ],
   ['agents', 'Agents', ['Workspace chat', 'Roles', 'Agent transcript']],
   [

@@ -164,6 +164,8 @@ const storyInvokeHandlers = {
   session_budget_get: null,
   patch_workspace_overrides: null,
   boot_breadcrumb: null,
+  repo_trust_inspect: { repoKey: '', state: 'none', files: [], digest: null },
+  repo_trust_apply: null,
   process_launch_stamp: 0,
   log_provider_standing: null,
   log_render_crash: null,
@@ -247,7 +249,7 @@ export const storySpies = {
     }
     return found;
   }),
-  setSetting: vi.fn(async () => undefined),
+  setSetting: vi.fn(async (_db: unknown, _key: string, _value: string) => undefined),
   getWorkspaceValue: vi.fn<(params: unknown) => Promise<string | null>>(async () => null),
   getSessionById: vi.fn<(db: unknown, id: string) => Promise<Session | null>>(async () => null),
   setWorkspaceValue: vi.fn(async (_params: unknown) => undefined),

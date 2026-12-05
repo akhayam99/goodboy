@@ -4,6 +4,7 @@ import { PermissionsSettings } from '../../../permissions/components/Permissions
 import { WorkspaceStorageNotice } from '../../../storage/components/WorkspaceStorageNotice';
 import { WorkspaceAfterMergeSection } from './WorkspaceAfterMergeSection';
 import { WorkspaceBranchNamingBand } from './WorkspaceBranchNamingBand';
+import { RepoTrustSection } from './RepoTrustSection';
 import { SecurityFindingsSection } from './SecurityFindingsSection';
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';
 import { WorkspaceProjectsSection } from './WorkspaceProjectsSection';
@@ -56,7 +57,12 @@ export const WorkspacePageBody = ({
       return (
         <PermissionsSettings
           workspaceId={workspaceId}
-          afterRules={<SecurityFindingsSection workspaceId={workspaceId} />}
+          afterRules={
+            <>
+              <RepoTrustSection workspaceId={workspaceId} />
+              <SecurityFindingsSection workspaceId={workspaceId} />
+            </>
+          }
         />
       );
     default: {

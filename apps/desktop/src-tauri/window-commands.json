@@ -375,6 +375,8 @@
     "repo_base_divergence",
     "repo_identity",
     "repo_init",
+    "repo_trust_apply",
+    "repo_trust_inspect",
     "resolve_copy_prepare",
     "restart_abort",
     "restart_prepare",

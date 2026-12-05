@@ -388,6 +388,7 @@ fn spawn_one<E: TurnEmitter>(
     let mut command = crate::path_env::command(args.binary);
     command.current_dir(args.working_dir);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
+    crate::repo_trust::withhold_config_env(&mut command, args.binary, Some(args.working_dir));
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Turn);
     crate::process_group::isolate(&mut command);
 
@@ -422,7 +423,11 @@ fn spawn_one<E: TurnEmitter>(
     cli_args.extend(crate::providers::cli_probe::partial_output_args(
         args.binary,
     ));
-    let trust = crate::providers::cli_probe::workspace_trust_args(args.binary, &cli_args);
+    let trust = crate::providers::cli_probe::workspace_trust_args(
+        args.binary,
+        &cli_args,
+        Some(args.working_dir),
+    );
     cli_args.extend(trust);
     for a in &cli_args {
         command.arg(a);

@@ -1655,6 +1655,12 @@
           "shown": true
         },
         {
+          "title": "Repository agent config",
+          "text": "A repository's agent settings, hooks and tool servers load only after you trust them, and ask again when they change. A fork's branch never loads them.",
+          "group": "Security, backup and updates",
+          "also": "repository trust"
+        },
+        {
           "title": "Findings kept out of the export",
           "text": "An export leaves out any script that holds a flagged token, unless you include it on purpose.",
           "group": "Security, backup and updates",
