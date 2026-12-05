@@ -87,7 +87,7 @@ A session has its own limit, from the spend popover or an agent page's
   limit.
 - A run that pauses at its own limit says `Paused at the $3.00 limit for this
 run.` and notifies "Run is over its limit"
-  (`budgetBlock.ts`, `orchestrateNextStep.ts`).
+  (`budgetBlock.ts`).
 - Single agents are never stopped by it.
 
 ## Guidance

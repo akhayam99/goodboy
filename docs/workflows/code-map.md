@@ -37,8 +37,7 @@
   estimate from.
 - `apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/`:
   the editor, drawn on the shared step tree. `presetEdits.ts` marks steps
-  edited from their preset and `providerPool.ts` toggles a run's provider pool,
-  both in `features/workflows/`.
+  edited from their preset, in `features/workflows/`.
 - `apps/desktop/src/features/workflows/components/StepTree/`: the step tree.
   Polish and the estimate note are optional, so a host without a session leaves
   them out.

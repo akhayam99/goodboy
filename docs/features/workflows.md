@@ -162,7 +162,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 
 ## Under the hood
 
-- Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. `orchestratedRun.sqlite.test.tsx` covers a Copilot step starting and Retry after its agent write failed. Stored rows need no repair.
+- Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. Stored rows need no repair.
 - Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`); only `m256-drop-exported-runs.ts` deletes them, and only for a session that holds the done marker. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
   - It stores a cutoff once (`workflow.older-runs-cutoff`) and exports only rows created before it.
   - One transaction per session writes a `report` artifact per run. Its id is `older-run-<run id>`, its `reportType` is `older-run`, and `olderRunMarkdownOf` writes the Markdown.

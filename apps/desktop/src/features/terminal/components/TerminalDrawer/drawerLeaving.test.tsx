@@ -133,6 +133,30 @@ const openDrawerOn = (): void => {
 };
 
 describe('leaving the drawer terminal', () => {
+  it('stays open while another terminal of its worktree remains, and closes with the last', async () => {
+    const second: TerminalTab = {
+      ...TAB,
+      id: brandedId<TerminalTabId>({ value: `${session.id}::t2` }),
+      title: 'dev server',
+    };
+    store.setState({ terminalTabs: { [session.id]: [TAB, second] } });
+    openDrawerOn();
+    renderDrawer({ terminalId: TAB.id });
+    await screen.findByTestId('terminal-panel');
+
+    act(() => {
+      store.getState().closeTerminalTab({ owner: TAB.owner, tabId: TAB.id });
+    });
+    await screen.findByTestId('terminal-panel');
+    expect(onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      store.getState().closeTerminalTab({ owner: second.owner, tabId: second.id });
+    });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(store.getState().terminalTabs[session.id] ?? []).toEqual([]);
+  });
+
   it('moves the same worktree and tab to the Terminal page from Open full page', async () => {
     openDrawerOn();
     renderDrawer({ terminalId: TAB.id });

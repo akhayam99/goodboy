@@ -346,7 +346,6 @@
     "apps/desktop/src/test/storyHarness/builders.ts": 3,
     "apps/desktop/src/test/storyHarness/spies.ts": 1,
     "packages/core/src/artifacts/wireframe/validateWireframeDocument.test.ts": 32,
-    "packages/core/src/orchestrator/client.provider-error.test.ts": 1,
     "packages/core/src/permissions/engine.test.ts": 1,
     "packages/db/src/migrations/m122-runtime-dead-weight.test.ts": 2,
     "packages/db/src/queries/artifact.test.ts": 1,

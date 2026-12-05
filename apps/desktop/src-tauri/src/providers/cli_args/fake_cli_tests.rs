@@ -48,45 +48,23 @@ fn run_side_job_with_stdin(
     let fake = FakeCli::stage("ok");
     let work_dir = fake.work_dir();
     let binary_path = fake.binary(binary);
-    let exit_code = match job {
-        Job::Planner => {
-            crate::planner::run_planner(
-                &registry(),
-                crate::planner::PlannerArgs {
-                    provider_id: provider_id.to_string(),
-                    model: "fake-model".to_string(),
-                    binary: binary_path,
-                    user_message: USER.to_string(),
-                    system_prompt: SYSTEM.to_string(),
-                    working_dir: Some(work_dir),
-                    read_dirs: Vec::new(),
-                    tools_disabled: false,
-                    effort: effort.map(str::to_string),
-                    run_id: None,
-                },
-            )
-            .expect("the planner spawns")
-            .exit_code
-        }
-        _ => {
-            crate::summarize::run_summarize(
-                &registry(),
-                crate::summarize::SummarizeArgs {
-                    provider_id: provider_id.to_string(),
-                    model: "fake-model".to_string(),
-                    binary: binary_path,
-                    user_message: USER.to_string(),
-                    system_prompt: SYSTEM.to_string(),
-                    working_dir: Some(work_dir),
-                    effort: effort.map(str::to_string),
-                    run_id: None,
-                    custom_run: None,
-                },
-            )
-            .expect("the summarizer spawns")
-            .exit_code
-        }
-    };
+    assert_eq!(job, Job::Summarizer);
+    let exit_code = crate::summarize::run_summarize(
+        &registry(),
+        crate::summarize::SummarizeArgs {
+            provider_id: provider_id.to_string(),
+            model: "fake-model".to_string(),
+            binary: binary_path,
+            user_message: USER.to_string(),
+            system_prompt: SYSTEM.to_string(),
+            working_dir: Some(work_dir),
+            effort: effort.map(str::to_string),
+            run_id: None,
+            custom_run: None,
+        },
+    )
+    .expect("the summarizer spawns")
+    .exit_code;
     assert_eq!(exit_code, Some(0));
     (recorded(&fake), fake.work_file("fake-cli-stdin.txt"))
 }
@@ -98,7 +76,7 @@ fn with_prompt(head: &[&str], tail: &[&str]) -> Vec<String> {
     argv
 }
 
-const JOBS: [Job; 2] = [Job::Planner, Job::Summarizer];
+const JOBS: [Job; 1] = [Job::Summarizer];
 const PROVIDERS: [(&str, &str); 6] = [
     ("anthropic", "claude"),
     ("cursor", "cursor-agent"),
@@ -273,7 +251,6 @@ fn no_side_job_spawns_with_a_permission_bypass_flag() {
 #[test]
 fn claude_side_jobs_spawn_without_tools_and_with_the_effort() {
     let summarizer = run_side_job(Job::Summarizer, "anthropic", "claude", Some("medium"));
-    let planner = run_side_job(Job::Planner, "anthropic", "claude", Some("medium"));
 
     let common = [
         "-p",
@@ -296,17 +273,7 @@ fn claude_side_jobs_spawn_without_tools_and_with_the_effort() {
         "--effort",
         "medium",
     ]));
-    let mut expected_planner = strings(&common);
-    expected_planner.extend(strings(&[
-        "--tools",
-        "Read,Grep,Glob",
-        "--disallowedTools",
-        "Bash,Edit,Write,MultiEdit,NotebookEdit,WebFetch,WebSearch,Task,Agent,mcp__*",
-        "--effort",
-        "medium",
-    ]));
     assert_eq!(summarizer, expected_summarizer);
-    assert_eq!(planner, expected_planner);
 }
 
 #[test]
@@ -336,7 +303,7 @@ fn the_other_clis_keep_the_prompt_in_argv_until_their_stdin_is_confirmed() {
         ("copilot", "copilot"),
         ("opencode", "opencode"),
     ] {
-        let (argv, stdin) = run_side_job_with_stdin(Job::Planner, provider_id, binary, None);
+        let (argv, stdin) = run_side_job_with_stdin(Job::Summarizer, provider_id, binary, None);
 
         assert!(
             argv.contains(&COMBINED.to_string()),

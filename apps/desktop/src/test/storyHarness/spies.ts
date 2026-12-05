@@ -178,7 +178,6 @@ const storyInvokeHandlers = {
   integration_credential_forget: null,
   ...IDLE_FILE_VERSIONS_HANDLERS,
   chat_attachments_prune: 0,
-  qa_deciding_workflow_runs: [],
   workspace_script_list_live: [],
   terminal_list_live: [],
   workspace_script_snapshot: { data: '', offset: 0, exitCode: null },

@@ -3,6 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { MonitorSnapshot } from '@goodboy/core/monitoring';
+import { aProject } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -227,5 +228,63 @@ describe('a pinned port', () => {
     await act(() => store.getState().undoLastOperation({}));
     await waitFor(() => expect(portRows(9000)).toHaveLength(1));
     expect(screen.getByText('Mock API')).toBeDefined();
+  });
+});
+
+describe('pinning and hiding a port a workspace script declares', () => {
+  const blog = aProject({ name: 'blog', rootPath: '/Users/dev/blog' });
+
+  const readyWithWorkspace = async (): Promise<void> => {
+    stubStoryInvoke({
+      monitor_snapshot: SNAPSHOT,
+      process_ledger_list: [],
+      monitor_watched_ports: [{ port: 5002, label: 'blog', source: 'vite', relDir: '' }],
+    });
+    store.setState({ projects: [blog] });
+    await ready();
+    const region = await screen.findByRole('region', { name: 'From workspace' });
+    if (portRows(5002).length === 0) {
+      for (const fold of within(region).queryAllByRole('button', { name: /^\d+ free/ })) {
+        fireEvent.click(fold);
+      }
+    }
+    await waitFor(() => expect(portRows(5002)).toHaveLength(1));
+  };
+
+  it('offers exactly Pin and Hide', async () => {
+    await readyWithWorkspace();
+
+    expect(
+      within(openMenu({ port: 5002 }))
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Pin', 'Hide']);
+  });
+
+  it('pins the port with its script name and moves it out of From workspace', async () => {
+    await readyWithWorkspace();
+
+    fireEvent.click(within(openMenu({ port: 5002 })).getByRole('menuitem', { name: 'Pin' }));
+
+    await waitFor(() =>
+      expect(store.getState().monitorPinned).toContainEqual({ port: 5002, description: 'blog' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'From workspace' })).toBeNull(),
+    );
+    expect(portRows(5002)).toHaveLength(1);
+  });
+
+  it('hides the port at once and Undo brings it back', async () => {
+    await readyWithWorkspace();
+
+    fireEvent.click(within(openMenu({ port: 5002 })).getByRole('menuitem', { name: 'Hide' }));
+    await waitFor(() => expect(portRows(5002)).toHaveLength(0));
+    expect(store.getState().monitorHidden).toContainEqual({ port: 5002, source: 'workspace' });
+    expect(screen.getByText('2 hidden')).toBeDefined();
+
+    await act(() => store.getState().undoLastOperation({}));
+    await waitFor(() => expect(portRows(5002)).toHaveLength(1));
+    expect(screen.getByText('1 hidden')).toBeDefined();
   });
 });

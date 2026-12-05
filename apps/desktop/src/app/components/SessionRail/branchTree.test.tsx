@@ -838,6 +838,34 @@ describe('the folder cards of the session level', () => {
     expect(within(card).getByRole('button', { name: 'New branch in ledger-core' })).toBeDefined();
   });
 
+  it('starts one rebase run over both behind branches from Rebase all', async () => {
+    seedTwoProjects({ status: worktreeStatusOf({ behind: 3 }) });
+    await mountRail();
+    const card = screen.getByRole('group', { name: 'Projects' });
+    await waitFor(() => expect(card.querySelector('[data-rebase-all]')).not.toBeNull());
+    const line = card.querySelector<HTMLElement>('[data-rebase-all]');
+    if (line === null) {
+      throw new Error('the Rebase all line is missing');
+    }
+
+    stubStoryInvoke({
+      worktree_status: () => worktreeStatusOf({ behind: 3 }),
+      history_rebase_plan: () => {
+        throw new Error('fetch failed');
+      },
+    });
+    fireEvent.click(within(line).getByRole('button', { name: /Rebase all/ }));
+
+    await waitFor(() =>
+      expect(
+        useAppStore
+          .getState()
+          .rebaseAllRuns[sessionId]?.branches.map((branch) => branch.mountId)
+          .toSorted(),
+      ).toEqual([mount.mountId, ledgerMount.mountId].toSorted()),
+    );
+  });
+
   it('keeps Rebase all out of the Projects card when only one branch is behind', async () => {
     seed({ status: worktreeStatusOf({ behind: 3 }) });
     await mountRail();

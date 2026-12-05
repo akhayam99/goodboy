@@ -102,7 +102,6 @@ the Lead and on Start.
   is written by `startRoutedRun` before the Lead starts.
 - The workspace default is the **New runs** row of Workflows › **Every run**,
   shared with workflows (`changeStopsLevel`, [workflows.md](../workflows.md)).
-  A run's own level is the chip on its settings line (`RunLevelSetting`).
 - `useAutoLevel` (`shared/hooks/`) reads `auto.level` and writes through
   `changeAutoLevel`. It keeps only the latest pick; a failed write keeps the old
   level and calls `reportError`.

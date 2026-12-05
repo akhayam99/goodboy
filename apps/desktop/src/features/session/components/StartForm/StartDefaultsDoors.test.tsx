@@ -59,10 +59,10 @@ describe('the doors from the start form to the run defaults', () => {
       <StartSettingsRow
         items={[
           {
-            key: 'asks',
+            key: 'level',
             node: <span>asks chip</span>,
             isChanged: false,
-            words: { lead: 'Stops', value: 'after the plan' },
+            words: { lead: 'Initiative', value: '3' },
           },
         ]}
       />,

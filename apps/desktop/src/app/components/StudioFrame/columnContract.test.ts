@@ -86,7 +86,7 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
   },
   RunsLanding: {
     kind: 'shell',
-    files: ['features/session/components/SessionWorkspace/parts/RunsLanding.tsx'],
+    files: ['features/session/components/SessionWorkspace/parts/RunsLanding/index.tsx'],
   },
   IntegrationPane: {
     kind: 'shell',

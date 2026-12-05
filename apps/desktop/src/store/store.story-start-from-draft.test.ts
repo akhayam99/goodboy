@@ -59,7 +59,6 @@ beforeEach(() => {
   resetStorySpies();
   stubStoryInvoke({
     gh_run: { stdout: '', stderr: 'no git remotes found', exitCode: 1 },
-    planner_run: { stdout: '', stderr: 'no aux provider in tests', exitCode: 1 },
   });
   storySpies.runTurn.mockImplementation(() => emptyTurnStream());
   storySpies.getWorkspaceById.mockResolvedValue(workspace);

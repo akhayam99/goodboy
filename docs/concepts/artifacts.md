@@ -98,9 +98,7 @@ version, or `open` when it did not.
    planner is idle.
 
 Send is refused, with its reason, when the planner is gone or working, the plan
-was consumed or replaced, or a later step of its workflow run left `pending`. A
-run held for plan approval is the exception, since it does not advance
-(`workflowPlanApproval.ts`), and the bar offers **Approve** beside Send.
+was consumed or replaced, or a later step of its workflow run left `pending`.
 Comments are removed with their artifact.
 
 ## Wireframes
