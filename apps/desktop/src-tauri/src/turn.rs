@@ -37,6 +37,8 @@ pub enum TurnError {
     DeliveryDuplicate(String),
     #[error("the claim for run {0} is gone, so the turn did not start")]
     AdmissionLost(String),
+    #[error("{0}")]
+    ConfigWithheld(String),
 }
 
 crate::util::impl_error_serialize!(TurnError);
@@ -50,6 +52,7 @@ impl TurnError {
             TurnError::ConfinementUnproven(_) => "confinement_unproven",
             TurnError::DeliveryDuplicate(_) => "delivery_duplicate",
             TurnError::AdmissionLost(_) => "admission_lost",
+            TurnError::ConfigWithheld(_) => "config_withheld",
         }
     }
 }
@@ -420,6 +423,12 @@ fn spawn_one<E: TurnEmitter>(
 
     let prompt = turn_stdin(args.binary, &args);
     let mut cli_args = turn_args(args.binary, &args);
+    crate::providers::cli_probe::ensure_config_withheld(
+        args.binary,
+        &cli_args,
+        Some(args.working_dir),
+    )
+    .map_err(TurnError::ConfigWithheld)?;
     cli_args.extend(crate::providers::cli_probe::partial_output_args(
         args.binary,
     ));

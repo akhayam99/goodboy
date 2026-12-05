@@ -272,8 +272,15 @@ pub async fn repo_trust_inspect(path: String) -> Result<Inspection, MessageError
 }
 
 #[tauri::command]
-pub fn repo_trust_apply(entries: Vec<TrustEntry>) {
-    replace_entries(entries);
+pub fn repo_trust_apply(app: tauri::AppHandle) -> Result<(), MessageError> {
+    use tauri::Manager;
+    let Some(database) = app.try_state::<crate::db::Db>() else {
+        return Err(MessageError::Failed(
+            "the local database is not open, so the trust list did not reload".to_string(),
+        ));
+    };
+    hydrate(&lock_or_recover(&database.0));
+    Ok(())
 }
 
 #[cfg(test)]

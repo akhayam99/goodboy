@@ -531,6 +531,20 @@ describe('prepare report', () => {
       REPORT_JSON.summary,
     );
   });
+
+  it('sends nothing to the provider when Stop lands while the meeting is still being read', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+
+    const running = useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+    await useAppStore.getState().stopMeetingReport({ meetingId });
+    const result = await running;
+
+    expect(result).toEqual({ isOk: true, value: null });
+    expect(reportCalls()).toHaveLength(0);
+    expect(await readMeetingReport({ db: storySqlite(), meetingId })).toBeNull();
+  });
 });
 
 describe('undo of a regenerated report', () => {

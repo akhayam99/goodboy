@@ -71,6 +71,9 @@ const runPart = async ({
   hint,
   isCurrent,
 }: RunPartParams): Promise<ReportPart | null> => {
+  if (!isCurrent()) {
+    return null;
+  }
   const runId = crypto.randomUUID();
   activeReportRuns.set(meetingId, runId);
   const result = await reportCommands.run({

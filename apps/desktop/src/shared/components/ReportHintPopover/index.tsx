@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { ConfirmPopover, ICON_SIZE } from '@goodboy/ui';
-import { hintWithChip } from '../utils/hintWithChip';
-import { REPORT_HINT_CHIPS, REPORT_HINT_LIMIT } from '../utils/REPORT_HINT_CHIPS';
-import { CONCEPT_ICONS } from './conceptIcons';
-import { HintChips } from './HintChips';
-import { PromptField } from './PromptField';
+import { hintWithChip } from '../../utils/hintWithChip';
+import { REPORT_HINT_CHIPS, REPORT_HINT_LIMIT } from '../../utils/REPORT_HINT_CHIPS';
+import { CONCEPT_ICONS } from '../conceptIcons';
+import { HintChips } from '../HintChips';
+import { PromptField } from '../PromptField';
 
 type TriggerParams = {
   readonly isArmed: boolean;
@@ -60,7 +60,9 @@ export const ReportHintPopover = ({
           />
           <HintChips
             chips={REPORT_HINT_CHIPS}
-            onPick={(chip) => setHint((was) => hintWithChip({ hint: was, chip }))}
+            onPick={(chip) =>
+              setHint((was) => hintWithChip({ hint: was, chip }).slice(0, REPORT_HINT_LIMIT))
+            }
           />
         </div>
       }

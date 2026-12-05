@@ -37,8 +37,18 @@ export const RepoTrustSection = ({ workspaceId }: Props) => {
       ),
     ),
   );
-  const { rows, isLoading, reload } = useRepoTrustRows({ projects });
+  const { rows, isLoading, error, reload } = useRepoTrustRows({ projects });
   const [isNoticeShown, setIsNoticeShown] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
+
+  const retry = async () => {
+    setIsRetrying(true);
+    try {
+      await reload();
+    } finally {
+      setIsRetrying(false);
+    }
+  };
 
   useEffect(() => {
     void isRepoTrustNoticePending().then(setIsNoticeShown);
@@ -77,7 +87,26 @@ export const RepoTrustSection = ({ workspaceId }: Props) => {
           <SkeletonRow label="Checking repositories" />
         </Band>
       )}
-      {!isLoading && rows.length === 0 && (
+      {error !== null && (
+        <Notice
+          tone="danger"
+          placement="inline"
+          title="Couldn't check the repositories."
+          body={error}
+          actions={
+            <Button
+              variant="secondary"
+              size="sm"
+              isBusy={isRetrying}
+              disabled={isRetrying}
+              onClick={() => void retry()}
+            >
+              Retry
+            </Button>
+          }
+        />
+      )}
+      {!isLoading && error === null && rows.length === 0 && (
         <Band inset="content">
           <EmptyLine icon={ShieldCheck}>No repository here ships agent config.</EmptyLine>
         </Band>

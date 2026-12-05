@@ -52,8 +52,11 @@ const focusFirst = ({ root, selector }: FocusParams) => {
   }
 };
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"])';
+
 const trapTab = (event: KeyboardEvent<HTMLElement>) => {
-  const buttons = [...event.currentTarget.querySelectorAll('button:not([disabled])')].filter(
+  const buttons = [...event.currentTarget.querySelectorAll(FOCUSABLE_SELECTOR)].filter(
     (button): button is HTMLElement => button instanceof HTMLElement,
   );
   const first = buttons[0];

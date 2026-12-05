@@ -23,7 +23,7 @@ Trust a repository's agent config before it loads, regenerate a report with a hi
 
 Settings, Permissions lists each repository that ships its own agent config, with **Trust this config** or **Stop trusting**. A repository's config loads only once you trust it, and Goodboy asks again when the config changes. A fork's branch never loads it.
 
-Repositories you already had stay trusted, with one notice you can dismiss. A turn whose config was held back says so in its first line.
+Repositories you already had stay trusted, with one notice you can dismiss. A turn whose config was held back says so in its first line, and a Cursor turn on Full access waits until you trust the config.
 
 #### Regenerate a report with a hint
 <!-- gb area=artifacts pr=2655 -->

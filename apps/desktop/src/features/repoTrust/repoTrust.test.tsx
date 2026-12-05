@@ -1,7 +1,15 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
@@ -16,6 +24,7 @@ import {
 import type { ReportErrorParams } from '../../store/slices/notifications/reportError';
 import type { RepoInspection } from './types';
 import { RepoTrustSection } from '../settings/components/SettingsStudio/RepoTrustSection';
+import { useRepoTrustRows } from '../settings/hooks/useRepoTrustRows';
 import { decideRepoTrust } from './decideRepoTrust';
 import { repoTrustNoteOf } from './repoTrustNoteOf';
 import { seedRepoTrust } from './seedRepoTrust';
@@ -26,10 +35,28 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../store/storyHarness')).tauriEventModuleMock(),
 );
-const deleteSetting = vi.hoisted(() => vi.fn(async (_db: unknown, _key: string) => undefined));
+type SwapParams = {
+  readonly key: string;
+  readonly expected: string;
+  readonly value: string;
+};
+
+type InsertParams = {
+  readonly key: string;
+  readonly value: string;
+};
+
+const cas = vi.hoisted(() => ({
+  deleteSetting: vi.fn(async (_db: unknown, _key: string) => undefined),
+  replaceSettingIfUnchanged: vi.fn(async (_db: unknown, _params: SwapParams) => false),
+  insertSettingIfAbsent: vi.fn(async (_params: InsertParams) => false),
+}));
+const deleteSetting = cas.deleteSetting;
 vi.mock('@goodboy/db', async () =>
-  (await import('../../store/storyHarness')).dbModuleMock({ deleteSetting }),
+  (await import('../../store/storyHarness')).dbModuleMock({ ...cas }),
 );
+
+const ENTRIES_KEY = 'repo_trust.entries';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const LEDGER = buildStoryProject({
@@ -59,6 +86,24 @@ let settings: Map<string, string>;
 let inspections: Map<string, RepoInspection>;
 let applied: Array<ReadonlyArray<unknown>>;
 
+const storedEntries = (): ReadonlyArray<unknown> => JSON.parse(settings.get(ENTRIES_KEY) ?? '[]');
+
+const swapSetting = async (_db: unknown, { key, expected, value }: SwapParams) => {
+  if (settings.get(key) !== expected) {
+    return false;
+  }
+  settings.set(key, value);
+  return true;
+};
+
+const insertSetting = async ({ key, value }: InsertParams) => {
+  if (settings.has(key)) {
+    return false;
+  }
+  settings.set(key, value);
+  return true;
+};
+
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -72,13 +117,17 @@ beforeEach(async () => {
   storySpies.setSetting.mockImplementation(async (_db, key, value) => {
     settings.set(key, value);
   });
+  cas.replaceSettingIfUnchanged.mockReset();
+  cas.replaceSettingIfUnchanged.mockImplementation(swapSetting);
+  cas.insertSettingIfAbsent.mockReset();
+  cas.insertSettingIfAbsent.mockImplementation(insertSetting);
   storySpies.listWorkspaces.mockResolvedValue([aWorkspace({ id: WORKSPACE })]);
   storySpies.listProjectsForWorkspace.mockResolvedValue([LEDGER, NOTIFY]);
   stubStoryInvoke({
     repo_trust_inspect: async ({ path }: { path: string }) =>
       inspections.get(path) ?? { repoKey: path, state: 'none', files: [], digest: null },
-    repo_trust_apply: async ({ entries }: { entries: ReadonlyArray<unknown> }) => {
-      applied.push(entries);
+    repo_trust_apply: async () => {
+      applied.push(storedEntries());
     },
   });
 });
@@ -105,6 +154,34 @@ describe('upgrade seeding', () => {
     expect(applied).toHaveLength(1);
   });
 
+  it('keeps seeding open while an inspection failed, so the next boot trusts the rest', async () => {
+    inspections.set('/mock/ledger-core', ask('ledger-core'));
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ path }: { path: string }) => {
+        if (path === '/mock/notify-relay') {
+          throw new Error('git is busy');
+        }
+        return inspections.get(path);
+      },
+    });
+
+    expect(await seedRepoTrust()).toBe(1);
+    expect(settings.has('repo_trust.seeded')).toBe(false);
+
+    inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
+    inspections.set('/mock/notify-relay', ask('notify-relay'));
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ path }: { path: string }) => inspections.get(path),
+    });
+
+    expect(await seedRepoTrust()).toBe(1);
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+      { repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: true },
+    ]);
+    expect(settings.get('repo_trust.seeded')).toBe('1');
+  });
+
   it('seeds nothing and shows no notice on a machine without projects that ship config', async () => {
     expect(await seedRepoTrust()).toBe(0);
     expect(settings.has('repo_trust.notice')).toBe(false);
@@ -124,8 +201,43 @@ describe('a trust decision', () => {
     expect(applied.at(-1)).toEqual(stored);
   });
 
+  it('never restores trust another window revoked while this one was saving', async () => {
+    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    cas.replaceSettingIfUnchanged.mockImplementationOnce(async (db, params) => {
+      settings.set(
+        ENTRIES_KEY,
+        JSON.stringify([
+          { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: false },
+        ]),
+      );
+      return swapSetting(db, params);
+    });
+
+    await decideRepoTrust({ inspection: ask('notify-relay'), isTrusted: true });
+
+    const expected = [
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: false },
+      { repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: true },
+    ];
+    expect(storedEntries()).toEqual(expected);
+    expect(applied.at(-1)).toEqual(expected);
+  });
+
+  it('gives up without overwriting when another window wins twice', async () => {
+    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: false });
+    cas.replaceSettingIfUnchanged.mockResolvedValue(false);
+
+    await expect(
+      decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true }),
+    ).rejects.toThrow('Another window changed the trusted repositories');
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: false },
+    ]);
+    expect(applied).toHaveLength(1);
+  });
+
   it('leaves the shell untouched when the record could not be saved', async () => {
-    storySpies.setSetting.mockRejectedValueOnce(new Error('disk full'));
+    cas.insertSettingIfAbsent.mockRejectedValueOnce(new Error('disk full'));
 
     await expect(
       decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true }),
@@ -162,7 +274,7 @@ describe('Repository agent config', () => {
     inspections.set('/mock/ledger-core', ask('ledger-core'));
     const reportError = vi.fn(async (_params: ReportErrorParams) => undefined);
     useAppStore.setState({ reportError });
-    storySpies.setSetting.mockRejectedValueOnce(new Error('disk full'));
+    cas.insertSettingIfAbsent.mockRejectedValueOnce(new Error('disk full'));
     open();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Trust this config' }));
@@ -173,6 +285,45 @@ describe('Repository agent config', () => {
 
     expect(await reportError.mock.calls[0]?.[0].retry?.()).toBe(true);
     expect(applied).toHaveLength(1);
+  });
+
+  it('keeps the rows and offers Retry when an inspection fails', async () => {
+    inspections.set('/mock/ledger-core', ask('ledger-core'));
+    open();
+    await screen.findByText(/ledger-core: its agent config is new or changed/);
+
+    stubStoryInvoke({
+      repo_trust_inspect: async () => {
+        throw new Error('git is busy');
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Trust this config' }));
+
+    await screen.findByText("Couldn't check the repositories.");
+    screen.getByText(/ledger-core: its agent config is new or changed/);
+    expect(screen.queryByText('No repository here ships agent config.')).toBeNull();
+
+    inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ path }: { path: string }) =>
+        inspections.get(path) ?? { repoKey: path, state: 'none', files: [], digest: null },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText(/ledger-core: its agent config loads/);
+    expect(screen.queryByText("Couldn't check the repositories.")).toBeNull();
+  });
+
+  it('shows the first failure as an error, never as a list without config', async () => {
+    stubStoryInvoke({
+      repo_trust_inspect: async () => {
+        throw new Error('git is busy');
+      },
+    });
+    open();
+
+    await screen.findByText("Couldn't check the repositories.");
+    expect(screen.queryByText('No repository here ships agent config.')).toBeNull();
   });
 
   it('never offers trust for a fork branch', async () => {
@@ -191,6 +342,70 @@ describe('Repository agent config', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }));
     expect(screen.queryByText('Your projects keep their agent config.')).toBeNull();
     expect(deleteSetting).toHaveBeenCalledWith(expect.anything(), 'repo_trust.notice');
+  });
+});
+
+describe('the trust rows of a workspace', () => {
+  type Gate = {
+    readonly path: string;
+    readonly release: (inspection: RepoInspection) => void;
+  };
+
+  const gatedInspections = (): Array<Gate> => {
+    const gates: Array<Gate> = [];
+    stubStoryInvoke({
+      repo_trust_inspect: ({ path }: { path: string }) =>
+        new Promise<RepoInspection>((resolve) => {
+          gates.push({ path, release: resolve });
+        }),
+    });
+    return gates;
+  };
+
+  it('applies only the latest of two overlapping reloads', async () => {
+    const gates = gatedInspections();
+    const projects = [LEDGER];
+    const { result } = renderHook(() => useRepoTrustRows({ projects }));
+    await waitFor(() => expect(gates).toHaveLength(1));
+    let second: Promise<void> = Promise.resolve();
+    act(() => {
+      second = result.current.reload();
+    });
+    await waitFor(() => expect(gates).toHaveLength(2));
+
+    await act(async () => {
+      gates[1]?.release({ ...ask('ledger-core'), state: 'trusted' });
+      await second;
+    });
+    await act(async () => {
+      gates[0]?.release(ask('ledger-core'));
+    });
+
+    expect(result.current.rows.map((row) => row.inspection.state)).toEqual(['trusted']);
+  });
+
+  it('drops the rows of the old workspace once the projects change', async () => {
+    const gates = gatedInspections();
+    const { result, rerender } = renderHook(
+      ({ projects }: { readonly projects: ReadonlyArray<typeof LEDGER> }) =>
+        useRepoTrustRows({ projects }),
+      { initialProps: { projects: [LEDGER] } },
+    );
+    await waitFor(() => expect(gates).toHaveLength(1));
+
+    rerender({ projects: [NOTIFY] });
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(gates).toHaveLength(2));
+    await act(async () => {
+      gates[0]?.release(ask('ledger-core'));
+    });
+    expect(result.current.rows).toEqual([]);
+
+    await act(async () => {
+      gates[1]?.release(ask('notify-relay'));
+    });
+    expect(result.current.rows.map((row) => row.project.name)).toEqual(['notify-relay']);
+    expect(result.current.isLoading).toBe(false);
   });
 });
 
