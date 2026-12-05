@@ -213,6 +213,7 @@ export const WireframeWorkspace = ({
           <ChangeComposer
             ask={iteration.ask}
             onAskChange={iteration.setAsk}
+            files={iteration.files}
             screenTitle={iteration.scope === 'screen' ? current.title : null}
             picked={iteration.picked}
             onUnpick={iteration.unpick}

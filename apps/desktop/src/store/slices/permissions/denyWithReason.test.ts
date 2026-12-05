@@ -13,7 +13,7 @@ vi.mock('../../../features/permissions/permissions', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AgentId, ProviderRunId, SessionId, TurnEvent } from '@goodboy/types';
+import type { AgentId, AttachmentInput, ProviderRunId, SessionId, TurnEvent } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import type { SendTurnInput } from '../turn/types';
 import {
@@ -32,6 +32,8 @@ const SESSION_ID: SessionId = session.id;
 
 type FollowUp = { readonly agentId?: AgentId; readonly content: string };
 
+let filesOf: ReadonlyArray<string>;
+
 let useAppStore: StoryStore;
 let followUps: FollowUp[];
 let rowsOf: Array<Pick<SendTurnInput, 'rowOrigin' | 'userText'>>;
@@ -44,17 +46,23 @@ beforeEach(async () => {
   await resetStoryStore();
   followUps = [];
   rowsOf = [];
+  filesOf = [];
   useAppStore.setState({
     sessions: [session],
     sendTurn: async (input) => {
       followUps.push({ agentId: input.agentId, content: input.content });
       rowsOf.push({ rowOrigin: input.rowOrigin, userText: input.userText });
+      filesOf = (input.attachments ?? []).map((file) => file.fileName);
       return { blockedOverBudget: false };
     },
   });
 });
 
-const deny = (params: { readonly toolUseId: string; readonly reason: string }) =>
+const deny = (params: {
+  readonly toolUseId: string;
+  readonly reason: string;
+  readonly attachments?: ReadonlyArray<AttachmentInput>;
+}) =>
   useAppStore.getState().denyWithReason({
     sessionId: SESSION_ID,
     agentId: AGENT_ID,
@@ -104,6 +112,23 @@ describe('denyWithReason', () => {
           'Denied Bash for this one call. Do not run it; carry on another way, or say what you need.',
       },
     ]);
+  });
+
+  it('hands the files with the reason to the next turn of the agent', async () => {
+    await deny({
+      toolUseId: 'tu-7',
+      reason: 'use this export',
+      attachments: [
+        {
+          id: 'file-1',
+          fileName: 'harborline-ledger.csv',
+          mimeType: 'text/csv',
+          dataBase64: 'aGk=',
+        },
+      ],
+    });
+
+    expect(filesOf).toEqual(['harborline-ledger.csv']);
   });
 
   it('does not pile a second turn onto one already running', async () => {

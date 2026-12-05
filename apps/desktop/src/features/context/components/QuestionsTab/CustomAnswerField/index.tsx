@@ -1,11 +1,13 @@
 import type { KeyboardEvent } from 'react';
 import { Pencil } from '@goodboy/ui/icons';
-import { PromptField } from '../../../../../shared/components/PromptField';
+import { AgentComposer } from '../../../../../shared/components/AgentComposer';
+import type { AgentFiles } from '../../../../../shared/hooks/useAgentFiles';
 import type { OpenQuestionSelectMode } from '@goodboy/types';
 import { AnswerOptionRow } from '../../../../../shared/components/AnswerOptionRow';
 import { ICON_SIZE } from '@goodboy/ui';
 
 type Props = {
+  readonly files?: AgentFiles;
   readonly value: string;
   readonly open: boolean;
   readonly mode: OpenQuestionSelectMode;
@@ -20,6 +22,7 @@ type Props = {
 };
 
 export const CustomAnswerField = ({
+  files,
   value,
   open,
   mode,
@@ -52,12 +55,14 @@ export const CustomAnswerField = ({
       onToggle={onToggle}
     >
       {open && !disabled ? (
-        <PromptField
+        <AgentComposer
           kind="message"
-          autoFocus
+          isAutoFocused
           label="Your answer"
-          value={value}
-          onChange={onChange}
+          text={value}
+          attach="files"
+          {...(files !== undefined && { files })}
+          onTextChange={onChange}
           onSubmit={onSubmit}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}

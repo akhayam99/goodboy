@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react';
-import type { AgentId, SessionId } from '@goodboy/types';
+import type { AgentId, SessionId, TurnProviderOverride } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
 import { isReportedError } from '../../../../../store/slices/notifications/reportedError';
 import { restoreDraftOnFailedSend } from '../../../../../shared/utils/restoreDraftOnFailedSend';
-import { usePromptFiles } from '../../../../../shared/hooks/usePromptFiles';
+import { useAgentFiles } from '../../../../../shared/hooks/useAgentFiles';
 import { toStoredAttachment } from '../../../../attachments/pendingAttachment';
 import { TRANSCRIPT_DRAWER_COPY } from '../transcriptDrawerCopy';
 
 type Params = {
   readonly sessionId: SessionId;
   readonly agentId: AgentId;
+  readonly override: TurnProviderOverride | undefined;
 };
 
 type DraftParams = {
   readonly next: string;
 };
 
-export const useTranscriptReply = ({ sessionId, agentId }: Params) => {
+export const useTranscriptReply = ({ sessionId, agentId, override }: Params) => {
   const draft = useAppStore((s) => s.agentDraft?.[agentId] ?? '');
   const setAgentDraft = useAppStore((s) => s.setAgentDraft);
   const hydrateAgentDraft = useAppStore((s) => s.hydrateAgentDraft);
@@ -25,7 +26,11 @@ export const useTranscriptReply = ({ sessionId, agentId }: Params) => {
   const sendAgentMessage = useAppStore((s) => s.sendAgentMessage);
   const reportError = useAppStore((s) => s.reportError);
   const [isSending, setIsSending] = useState(false);
-  const files = usePromptFiles({ note: TRANSCRIPT_DRAWER_COPY.attachNote, isEnabled: !isSending });
+  const files = useAgentFiles({
+    attach: 'files',
+    note: TRANSCRIPT_DRAWER_COPY.attachNote,
+    isEnabled: !isSending,
+  });
 
   const send = async (): Promise<void> => {
     const content = draft.trim();
@@ -42,7 +47,7 @@ export const useTranscriptReply = ({ sessionId, agentId }: Params) => {
       const attachments = await Promise.all(staged.map(toStoredAttachment));
       const delivery = await sendAgentMessage({
         sessionId,
-        turn: { id, agentId, content, attachments, override: undefined },
+        turn: { id, agentId, content, attachments, override },
       });
       const held = (useAppStore.getState().agentQueue[agentId] ?? []).find(
         (item) => item.id === id,
@@ -91,7 +96,6 @@ export const useTranscriptReply = ({ sessionId, agentId }: Params) => {
     setDraft: ({ next }: DraftParams) => setAgentDraft(agentId, next),
     isSending,
     send,
-    files: files.files,
-    notice: files.notice,
+    files,
   };
 };

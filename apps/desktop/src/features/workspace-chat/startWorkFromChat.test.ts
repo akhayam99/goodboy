@@ -115,6 +115,50 @@ describe('turn a chat into work', () => {
     });
   });
 
+  it('hands the files staged on the goal to the new session', async () => {
+    const createSession = vi.fn<AppStore['createSession']>(async () => ({
+      session: aSession(),
+    }));
+    const attachmentInputs = [
+      { id: 'att-1', fileName: 'acme-trace.csv', mimeType: 'text/csv', dataBase64: 'aWQsdG90YWw=' },
+    ];
+
+    await startWorkFromChat({
+      workspaceId: WORKSPACE_ID,
+      brief: BRIEF,
+      target: { kind: 'new', projectIds: [PROJECT_ID] },
+      createSession,
+      attachmentInputs,
+    });
+
+    expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ attachmentInputs }));
+  });
+
+  it('saves the staged files on an existing session and fails before the ask when the save fails', async () => {
+    const createSession = vi.fn<AppStore['createSession']>();
+    const addGoalAttachments = vi.fn<AppStore['addGoalAttachments']>(async () => undefined);
+    const attachmentInputs = [
+      { id: 'att-1', fileName: 'acme-trace.csv', mimeType: 'text/csv', dataBase64: 'aWQsdG90YWw=' },
+    ];
+    const sessionId = aSession().id;
+    const base: Parameters<typeof startWorkFromChat>[0] = {
+      workspaceId: WORKSPACE_ID,
+      brief: BRIEF,
+      target: { kind: 'add', sessionId },
+      createSession,
+      attachmentInputs,
+    };
+
+    await startWorkFromChat({ ...base, addGoalAttachments });
+    expect(addGoalAttachments).toHaveBeenCalledWith(
+      { type: 'session', id: sessionId },
+      attachmentInputs,
+    );
+
+    addGoalAttachments.mockRejectedValueOnce(new Error('disk full'));
+    await expect(startWorkFromChat({ ...base, addGoalAttachments })).rejects.toThrow('disk full');
+  });
+
   it('hands back the brief as the ask for an existing session and creates nothing', async () => {
     const createSession = vi.fn<AppStore['createSession']>();
 

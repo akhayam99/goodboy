@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { isFilePathTool, prefixRuleFor } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
 import { modeCopyOf } from '../../modeCopy';
@@ -23,6 +24,7 @@ type ScopeParams = {
 
 type ReasonParams = {
   readonly reason: string;
+  readonly attachments?: ReadonlyArray<PendingAttachment>;
 };
 
 type BusyParams = {
@@ -114,9 +116,16 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
         void withBusy({ action: () => neverAllowTool({ ...target, pattern: rule.pattern }) });
       }
     },
-    deny: ({ reason }: ReasonParams) => {
+    deny: ({ reason, attachments = [] }: ReasonParams) => {
       if (target !== null) {
-        void withBusy({ action: () => denyWithReason({ ...target, reason }) });
+        void withBusy({
+          action: async () =>
+            denyWithReason({
+              ...target,
+              reason,
+              attachments: await toAttachmentInputs(attachments),
+            }),
+        });
       }
     },
   };

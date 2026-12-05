@@ -287,6 +287,30 @@ describe('WireframeViewer', () => {
     );
   });
 
+  it('sends a pasted file with the request', async () => {
+    renderViewer();
+    await openScreens();
+    const field = screen.getByRole('textbox', { name: 'Ask for a change' });
+    fireEvent.change(field, { target: { value: 'Follow the layout of this export' } });
+    await act(async () => {
+      fireEvent.paste(field, {
+        clipboardData: {
+          files: [new File(['id,total'], 'harborline-flow.csv', { type: 'text/csv' })],
+        },
+      });
+    });
+    await screen.findByRole('button', { name: 'Remove harborline-flow.csv' });
+    fireEvent.click(screen.getByTestId('wireframe-change-send'));
+    await waitFor(() =>
+      expect(state.requestWireframeChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ask: 'Follow the layout of this export',
+          attachments: [expect.objectContaining({ fileName: 'harborline-flow.csv' })],
+        }),
+      ),
+    );
+  });
+
   it('keeps the current version on stage while the next one is drafting', async () => {
     state.wireframeDrafts = {
       'wireframe-1': {

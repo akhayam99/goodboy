@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { setShortcutOverrides } from '../../keyboard/overrides/setShortcutOverrides';
-import { MessageComposer } from '.';
+import { AgentComposer } from '.';
 
 type HarnessParams = {
   readonly isStreaming: boolean;
@@ -11,20 +11,18 @@ type HarnessParams = {
 
 const renderComposer = ({ isStreaming, onStop }: HarnessParams) =>
   render(
-    <MessageComposer
+    <AgentComposer
       label="Ask a question"
       placeholder="Ask a question"
       text=""
       onTextChange={() => undefined}
       onRestoreText={() => undefined}
-      isStreaming={isStreaming}
-      isStopping={false}
-      isImagesOn={false}
+      stream={{ isStreaming, isStopping: false, onStop }}
+      attach="none"
       minRows={1}
       maxRows={4}
       model={null}
       onSend={async () => true}
-      onStop={onStop}
     />,
   );
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 
 type CreateSession = (input: Readonly<Record<string, unknown>>) => Promise<{
@@ -120,6 +120,25 @@ describe('LaunchSessionPanel', () => {
       workspaceId: WORKSPACE_ID,
       goal: 'Fix the flake',
       externalTasks: [EXTERNAL_TASK],
+    });
+  });
+
+  it('starts the session with the files pasted in the goal', async () => {
+    renderPanel();
+    const goal = screen.getByRole('textbox', { name: 'Session goal' });
+    await act(async () => {
+      fireEvent.paste(goal, {
+        clipboardData: { files: [new File(['id,total'], 'acme-trace.csv', { type: 'text/csv' })] },
+      });
+    });
+    await screen.findByRole('button', { name: 'Remove acme-trace.csv' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Start from acme\/web#7/i }));
+
+    await waitFor(() => expect(h.createSession).toHaveBeenCalledOnce());
+    expect(h.createSession.mock.calls[0]?.[0]).toMatchObject({
+      goal: 'Fix the flake',
+      attachmentInputs: [{ fileName: 'acme-trace.csv', mimeType: 'text/csv' }],
     });
   });
 
