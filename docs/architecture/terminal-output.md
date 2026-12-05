@@ -41,6 +41,11 @@ fix to the tail, the offset or the replay lands once.
   subscribes, buffers, writes the snapshot, then only the bytes past its end;
   when the snapshot fails, the bus tail stands in. When WebGL addon setup
   fails, it keeps the normal renderer and disposes the addon.
+  After it writes a snapshot it nudges the size once (one row less, then the
+  real size, a frame apart) so a running program gets a resize and redraws.
+  The panel does not turn a bare line feed into a carriage return and line
+  feed: the pty already does it when the program wants it. Fits are batched to
+  one per frame.
 - **Scripts.** The scripts slice does the same for every live run on boot
   (`registerScriptRunListeners` with `shouldReplay`). A script's transcript
   stays capped at 64KB.
