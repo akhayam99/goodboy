@@ -4,6 +4,7 @@ import { Button, EmptyState, formatError, ICON_SIZE } from '@goodboy/ui';
 import { DEFAULT_SESSION_PROVIDER_PREFERENCE } from '@goodboy/core/providers';
 import { modelOnProvider } from '../../../../providers/roleResolution';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
+import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 import { useAppStore } from '../../../../../store';
 import { useToast } from '../../../../../shared/components/Toast';
 import { undoable } from '../../../../../shared/utils/undoable';
@@ -37,6 +38,7 @@ const errorText = (error: unknown): string => formatError(error);
 export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
   const groups = useSavedSteps({ workspaceId });
   const overrides = useAppStore((state) => state.workspaceOverrides?.[workspaceId] ?? null);
+  const isLoaded = useAppStore((state) => state.stepLibrary[workspaceId] !== undefined);
   const saveStepDef = useAppStore((state) => state.saveStepDef);
   const deleteStepDef = useAppStore((state) => state.deleteStepDef);
   const { showToast } = useToast();
@@ -243,7 +245,12 @@ export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
           </li>
         ) : null}
         {groups.workspace.map(renderRow)}
-        {groups.workspace.length === 0 && !isCreating ? (
+        {!isLoaded ? (
+          <li>
+            <PlaceSkeleton shape="rows" label="Reading saved steps" />
+          </li>
+        ) : null}
+        {isLoaded && groups.workspace.length === 0 && !isCreating ? (
           <li>
             <EmptyState
               size="section"
