@@ -25,7 +25,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
     try {
       await removeCustomProvider({ id: provider.id });
     } catch {
-      setError('Could not remove it. Try again.');
+      setError("Couldn't remove it. Try again.");
       setIsArmed(false);
     }
   };
@@ -43,7 +43,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
         <span className="truncate text-meta text-faint-foreground">
           {count} models · {endpointHostOf({ baseUrl: provider.baseUrl })}
         </span>
-        {error === null ? null : <span className="text-meta text-danger-foreground">{error}</span>}
+        {error === null ? null : <span className="text-meta text-danger">{error}</span>}
       </div>
       <ConfirmPopover
         role="danger"

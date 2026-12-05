@@ -70,7 +70,7 @@ export const useAddCustomProvider = ({ onDone }: Params) => {
       await addCustomProvider({ name, baseUrl, apiKey, models: parsed.models });
     } catch (failure) {
       setPhase('tested');
-      setError(failure instanceof Error ? failure.message : 'Could not save the provider.');
+      setError(failure instanceof Error ? failure.message : "Couldn't save the provider.");
       return;
     }
     onDone();

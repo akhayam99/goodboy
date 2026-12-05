@@ -274,6 +274,7 @@ export const NON_SESSION_STATE_KEYS = [
   'unavailableModels',
   'providerCredentials',
   'customProviders',
+  'isCustomProvidersLoaded',
   'providerCooldowns',
   'helperProviderFailures',
   'providerLimits',

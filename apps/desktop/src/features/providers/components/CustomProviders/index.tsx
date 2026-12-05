@@ -7,6 +7,7 @@ import { CustomProviderRow } from './CustomProviderRow';
 
 export const CustomProviders = () => {
   const providers = useAppStore((state) => state.customProviders);
+  const isLoaded = useAppStore((state) => state.isCustomProvidersLoaded);
   const [isAdding, setIsAdding] = useState(false);
 
   return (
@@ -35,7 +36,7 @@ export const CustomProviders = () => {
           ))}
         </ul>
       ) : null}
-      {providers.length === 0 && !isAdding ? (
+      {isLoaded && providers.length === 0 && !isAdding ? (
         <EmptyLine>No provider of your own yet</EmptyLine>
       ) : null}
       {isAdding ? <AddCustomProviderForm onDone={() => setIsAdding(false)} /> : null}

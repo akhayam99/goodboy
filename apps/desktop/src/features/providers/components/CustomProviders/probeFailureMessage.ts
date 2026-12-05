@@ -13,7 +13,7 @@ export const probeFailureMessage = ({ result }: Params): string => {
         ? `${result.host} answered ${result.status}: it refused the key. Nothing was saved.`
         : `${result.host} answered ${result.status} for its model list. Nothing was saved.`;
     case 'unreachable':
-      return `${result.host} did not answer. Nothing was saved.`;
+      return `${result.host} didn't answer. Nothing was saved.`;
     case 'badAnswer':
       return `${result.host} answered, but not with a model list. Nothing was saved.`;
     case 'invalidUrl':

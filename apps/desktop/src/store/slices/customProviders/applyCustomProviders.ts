@@ -9,5 +9,5 @@ type Params = {
 
 export const applyCustomProviders = ({ set, providers }: Params): void => {
   setCustomProviders({ providers });
-  set({ customProviders: providers });
+  set({ customProviders: providers, isCustomProvidersLoaded: true });
 };

@@ -29,7 +29,6 @@ export const ModelRows = ({ drafts, onPatch }: Props) => (
         <Input
           aria-label={`Name of ${draft.id}`}
           value={draft.label}
-          className="font-mono"
           onChange={(event) => onPatch({ id: draft.id, patch: { label: event.target.value } })}
         />
         <Input

@@ -12,7 +12,7 @@ pub(crate) struct ProviderSpec {
     pub check_auth: fn() -> AuthState,
 }
 
-pub(crate) const PROVIDER_SPECS: [ProviderSpec; 8] = [
+pub(crate) const PROVIDER_SPECS: [ProviderSpec; 9] = [
     ProviderSpec {
         id: "anthropic",
         cli: Cli::Claude,

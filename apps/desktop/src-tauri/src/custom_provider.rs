@@ -100,11 +100,13 @@ pub async fn custom_provider_probe(
         }
     };
     let host = host_of(&base);
-    let client = reqwest::Client::builder()
+    let Ok(client) = reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|_| "could not prepare the key check".to_string())?;
+    else {
+        return Ok(ProbeResult::Unreachable { host });
+    };
     let response = client
         .get(models_url(&base))
         .header("authorization", format!("Bearer {}", api_key.trim()))

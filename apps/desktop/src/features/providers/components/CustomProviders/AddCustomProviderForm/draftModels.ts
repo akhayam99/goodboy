@@ -42,7 +42,7 @@ export const modelsOfDrafts = ({ drafts }: ModelsParams): ModelsResult => {
     const input = priceOf({ text: draft.input });
     const output = priceOf({ text: draft.output });
     if (input === 'invalid' || output === 'invalid') {
-      return { kind: 'invalid', reason: `The price of ${draft.id} is not a number.` };
+      return { kind: 'invalid', reason: `The price of ${draft.id} isn't a number.` };
     }
     if ((input === null) !== (output === null)) {
       return { kind: 'invalid', reason: `Give ${draft.id} both prices, or none.` };

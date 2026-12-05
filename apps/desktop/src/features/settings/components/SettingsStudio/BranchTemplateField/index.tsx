@@ -25,9 +25,9 @@ type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-type Choice = 'plain' | 'task' | 'custom';
+type Choice = 'plain' | 'task' | 'pattern';
 
-const CHOICES: ReadonlyArray<Choice> = ['plain', 'task', 'custom'];
+const CHOICES: ReadonlyArray<Choice> = ['plain', 'task', 'pattern'];
 
 const choiceOf = (template: string): Choice => {
   if (template === NO_TASK_BRANCH_TEMPLATE) {
@@ -36,10 +36,10 @@ const choiceOf = (template: string): Choice => {
   if (template === DEFAULT_BRANCH_TEMPLATE) {
     return 'task';
   }
-  return 'custom';
+  return 'pattern';
 };
 
-const PRESET: Readonly<Record<Exclude<Choice, 'custom'>, string>> = {
+const PRESET: Readonly<Record<Exclude<Choice, 'pattern'>, string>> = {
   plain: NO_TASK_BRANCH_TEMPLATE,
   task: DEFAULT_BRANCH_TEMPLATE,
 };
@@ -79,7 +79,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
     }),
   });
   const template = templateSave.value;
-  const [isCustomOpen, setIsCustomOpen] = useState(choiceOf(template) === 'custom');
+  const [isCustomOpen, setIsCustomOpen] = useState(choiceOf(template) === 'pattern');
   const [draft, setDraft] = useState(template);
   const isBusy = templateSave.isSaving;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -87,13 +87,13 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
 
   useEffect(() => {
     setDraft(template);
-    if (choiceOf(template) === 'custom') {
+    if (choiceOf(template) === 'pattern') {
       setIsCustomOpen(true);
     }
   }, [template]);
 
-  const picked: Choice = isCustomOpen ? 'custom' : choiceOf(template);
-  const shown = picked === 'custom' ? draft : template;
+  const picked: Choice = isCustomOpen ? 'pattern' : choiceOf(template);
+  const shown = picked === 'pattern' ? draft : template;
   const problem = branchTemplateProblem({ template: shown });
   const problemId = useId();
   const problemText =
@@ -117,7 +117,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
   };
 
   const pick = (choice: Choice) => {
-    if (choice === 'custom') {
+    if (choice === 'pattern') {
       setIsCustomOpen(true);
       setDraft(template);
       return;
@@ -171,8 +171,8 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
             buttonRef={(node) => {
               optionRefs.current[index] = node;
             }}
-            label={choice === 'custom' ? 'Custom' : preview(PRESET[choice], choice === 'task')}
-            isMono={choice !== 'custom'}
+            label={choice === 'pattern' ? 'Custom' : preview(PRESET[choice], choice === 'task')}
+            isMono={choice !== 'pattern'}
             hint={
               choice === 'plain'
                 ? 'Without a task id'
@@ -187,7 +187,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
           />
         ))}
       </div>
-      {picked === 'custom' ? (
+      {picked === 'pattern' ? (
         <div className="flex min-w-0 flex-col gap-2 pl-[calc(12px+16px+12px)]">
           <Input
             ref={inputRef}

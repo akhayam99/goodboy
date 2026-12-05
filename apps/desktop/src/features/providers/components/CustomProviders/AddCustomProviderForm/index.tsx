@@ -34,7 +34,7 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
         <Notice
           tone="warning"
           placement="inline"
-          title="opencode is not installed"
+          title="opencode isn't installed"
           body="A provider you add runs through opencode."
           actions={
             <Button
@@ -62,7 +62,6 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
       <Field label="Base URL" help="https, or http on localhost only.">
         <Input
           aria-label="Base URL"
-          className="font-mono"
           value={form.baseUrl}
           onChange={(event) => form.changeField({ field: 'baseUrl', value: event.target.value })}
         />
@@ -74,7 +73,6 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
         <Input
           aria-label="API key"
           type="password"
-          className="font-mono"
           value={form.apiKey}
           onChange={(event) => form.changeField({ field: 'apiKey', value: event.target.value })}
         />
