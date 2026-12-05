@@ -21,7 +21,7 @@ const fitsCap = ({ columns }: ColumnsParams): boolean =>
 
 const movedOf = ({ columns, key, target, isDetached = false }: Params): Columns | null => {
   const isPresent = columns.some((column) => column.includes(key));
-  if (!isPresent && !isDetached) {
+  if ((!isPresent && !isDetached) || target.at === 'bottom') {
     return null;
   }
   if (target.at === 'swap') {

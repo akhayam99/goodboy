@@ -2,11 +2,9 @@ import { useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockRect } from '../dockDropZonesOf';
-import { dockPillPlaceOf } from '../dockPillPlaceOf';
-import { dockFoldLineOf, dockNameOf } from '../dockStatusOf';
+import { dockFoldLineOf } from '../dockStatusOf';
 import { cn } from '../cn';
 import { DROP_CHIP_SURFACE } from '../dropChipSurface';
-import { DockDropPill } from './DockDropPill';
 
 type Props = {
   readonly store: DockDragStore;
@@ -22,8 +20,6 @@ const CHIP_HEIGHT_PX = 28;
 
 const OUTLINE_INSET_PX = 5;
 
-const CROWDED_PILLS = 8;
-
 type InsetParams = {
   readonly rect: DockRect;
 };
@@ -35,7 +31,7 @@ const insetOf = ({ rect }: InsetParams): DockRect => ({
   height: Math.max(0, rect.height - OUTLINE_INSET_PX * 2),
 });
 
-export const DockDropZones = ({ store }: Props) => {
+export const DockDropGhost = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
   const lastOutline = useRef<DockRect | null>(null);
   if (view === null) {
@@ -55,13 +51,7 @@ export const DockDropZones = ({ store }: Props) => {
     view.y + CHIP_OFFSET_Y_PX + CHIP_HEIGHT_PX > document.documentElement.clientHeight;
   const isFlipped = view.x > document.documentElement.clientWidth - CHIP_FLIP_ROOM_PX;
   return createPortal(
-    <div
-      data-dock-drop=""
-      className={cn(
-        'pointer-events-none fixed inset-0 z-drag',
-        view.zones.length > CROWDED_PILLS && '[--drop-chip-blur:8px]',
-      )}
-    >
+    <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
       {shownOutline === null ? null : (
         <div
           data-dock-ghost=""
@@ -74,26 +64,6 @@ export const DockDropZones = ({ store }: Props) => {
           className={cn('drop-ghost absolute', outline === null ? 'opacity-0' : 'opacity-100')}
         />
       )}
-      {view.zones.map((zone) => {
-        const pane =
-          zone.paneKey === null ? null : dockNameOf({ names: view.names, key: zone.paneKey });
-        return (
-          <DockDropPill
-            key={zone.id}
-            zone={zone}
-            anchor={dockPillPlaceOf({ zone, outline })}
-            isHovered={view.hoverId === zone.id}
-            isDimmed={view.hoverId !== null && view.hoverId !== zone.id}
-            detail={
-              zone.placement === 'merge' && pane !== null
-                ? view.isSwap
-                  ? `Swap with ${pane}`
-                  : `as a tab in ${pane}`
-                : null
-            }
-          />
-        );
-      })}
       {fold === null || outline === null ? null : (
         <div
           data-dock-fold=""

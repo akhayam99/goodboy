@@ -3,7 +3,7 @@
 import { createRef, useContext, type ReactElement } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DockGrid } from '../components/DockGrid';
+import { DockGridHarness } from './DockGridHarness';
 import { cellTabsOf } from '../dockCellTabsOf';
 import { DockCellContext } from '../dockCellContext';
 import { DockDragContext } from '../dockDragContext';
@@ -64,7 +64,7 @@ type Params = {
 };
 
 const gridOf = ({ spec, tabs }: Params): ReactElement => (
-  <DockGrid
+  <DockGridHarness
     gridRef={createRef<HTMLDivElement>()}
     spec={spec}
     cell={<Probe />}

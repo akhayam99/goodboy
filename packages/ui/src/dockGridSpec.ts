@@ -47,8 +47,19 @@ export type DockGridMove = {
   readonly isKeyboard?: boolean;
 };
 
+export type DockGridBottomResize = {
+  readonly height: number;
+};
+
+export type DockBottomSpec = {
+  readonly cells: ReadonlyArray<DockGridCell>;
+  readonly height: number | null;
+  readonly onResize?: (params: DockGridBottomResize) => void;
+};
+
 export type DockGridSpec = {
   readonly columns: ReadonlyArray<ReadonlyArray<DockGridCell>>;
+  readonly bottom?: DockBottomSpec;
   readonly focus: string;
   readonly splits?: Readonly<Record<string, number>>;
   readonly foldOrder?: ReadonlyArray<string>;

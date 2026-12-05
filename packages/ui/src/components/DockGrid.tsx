@@ -1,20 +1,17 @@
-import { useMemo, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { DockCellContext } from '../dockCellContext';
 import { cn } from '../cn';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
 import { dockGridTracksOf } from '../dockGridTracksOf';
 import type { DockGridSpec } from '../dockGridSpec';
-import { DockDragContext, type DockDragSource } from '../dockDragContext';
+import { DockDragContext } from '../dockDragContext';
 import { dockFoldedSourceOf } from '../dockFoldedSourceOf';
 import { cellTabsOf } from '../dockCellTabsOf';
 import { DockTabsContext, type DockTabs } from '../dockTabsContext';
-import type { CanDropParams } from '../dockDropZonesOf';
-import { useDockDrag } from '../useDockDrag';
 import { useDockCellMemory } from '../useDockCellMemory';
 import { useDockFoldReport } from '../useDockFoldReport';
+import type { DockMoves } from '../useDockMoves';
 import { DockCellTabs } from './DockCellTabs';
-import { DockDragNote } from './DockDragNote';
-import { DockDropZones } from './DockDropZones';
 import { DockRowHandle } from './DockRowHandle';
 import { SplitHandle, type SplitHandleProps } from './SplitHandle';
 
@@ -27,8 +24,7 @@ type Props = {
   readonly isFramed: boolean;
   readonly isFocusShown: boolean;
   readonly isFloating: boolean;
-  readonly canDrop: (params: CanDropParams) => boolean;
-  readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
+  readonly moves: DockMoves;
 };
 
 const SINGLE_TRACK = 'minmax(0,1fr)';
@@ -49,28 +45,15 @@ export const DockGrid = ({
   isFramed,
   isFocusShown,
   isFloating,
-  canDrop,
-  boxesOf,
+  moves,
 }: Props) => {
   const tracks = dockGridTracksOf({ columns });
-  const keys = columns.map((column) => column.panes.map((pane) => pane.key));
-  const layoutKeys = spec.columns.map((column) => column.map((cell) => cell.key));
   const chosenKeys = Object.fromEntries(
     spec.columns.flatMap((column) =>
       column.flatMap((cell) => (cell.tabs === undefined ? [] : [[cell.key, cell.tabs.keys]])),
     ),
   );
-  const canMove = spec.onMove !== undefined && (isFramed || Object.keys(chosenKeys).length > 0);
-  const drag = useDockDrag({
-    gridRef,
-    columns: layoutKeys,
-    groups: chosenKeys,
-    boxes: columns,
-    canDrop,
-    boxesOf,
-    onMove: canMove ? (spec.onMove ?? null) : null,
-    ...(spec.scope !== undefined && { scope: spec.scope }),
-  });
+  const { drag, canMove, sources } = moves;
   useDockFoldReport({
     ...(spec.scope !== undefined && { scope: spec.scope }),
     keys: spec.columns.flatMap((column) => column.map((cell) => cell.key)),
@@ -81,30 +64,7 @@ export const DockGrid = ({
   const storedStacks = new Set(
     spec.columns.map((column) => column.map((cell) => cell.key).join('/')),
   );
-  const keyList = keys.flat().join('/');
   const { start: startDrag, lift: liftDrag } = drag;
-  const sources = useMemo(
-    () =>
-      new Map<string, DockDragSource>(
-        canMove
-          ? keyList.split('/').map((key) => [
-              key,
-              {
-                onStart: ({ event }) => startDrag({ key, unit: 'cell', event }),
-                onStartPanel: ({ key: panel, event }) =>
-                  startDrag({ key: panel, unit: 'panel', event }),
-                onLift: ({ element, key: panel }) =>
-                  liftDrag({
-                    key: panel ?? key,
-                    unit: panel === undefined ? 'cell' : 'panel',
-                    element,
-                  }),
-              },
-            ])
-          : [],
-      ),
-    [canMove, keyList, startDrag, liftDrag],
-  );
   const { regainFocus, liveKeys, headed, kept, claim, takeFocus } = useDockCellMemory({
     spec,
     columns,
@@ -118,7 +78,6 @@ export const DockGrid = ({
       ref={gridRef}
       data-dock-grid=""
       tabIndex={-1}
-      onKeyDownCapture={(event) => drag.onKeyDown({ event })}
       style={style}
       className="grid min-h-0 min-w-0 flex-1 focus-visible:outline-none"
     >
@@ -248,8 +207,6 @@ export const DockGrid = ({
           ...(rowHandle === null ? [] : [rowHandle]),
         ];
       })}
-      {drag.liftedKey === null ? null : <DockDropZones store={drag.store} />}
-      <DockDragNote text={drag.note} />
     </div>
   );
 };

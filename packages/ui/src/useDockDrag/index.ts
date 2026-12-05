@@ -17,9 +17,9 @@ import { dockFoldedOf, dockGhostOf, type DockGhost, type DockGhostFold } from '.
 import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
-import { dockCardHonestOf } from '../dockCardHonestOf';
-import { dockChipsClipOf } from '../dockChipsClipOf';
 import { dockBoxShapeOf } from '../dockBoxShapeOf';
+import { dockFootOf } from '../dockFootOf';
+import { dockFootZonesOf } from '../dockFootZonesOf';
 import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
 import { dockStatusOf } from '../dockStatusOf';
 import { dockZoneAt } from '../dockZoneAt';
@@ -28,9 +28,12 @@ import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
 import { useDockDragKeys, type DockDragKeys } from '../useDockDragKeys';
 
 type Params = {
+  readonly rootRef: RefObject<HTMLElement | null>;
   readonly gridRef: RefObject<HTMLDivElement | null>;
   readonly columns: ReadonlyArray<ReadonlyArray<string>>;
   readonly groups: DockGroups;
+  readonly bottom: ReadonlyArray<string>;
+  readonly bottomHeight: number | null;
   readonly boxes: ReadonlyArray<DockGridColumnBox>;
   readonly canDrop: (params: CanDropParams) => boolean;
   readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
@@ -76,7 +79,7 @@ type DropParams = {
 };
 
 type ActivateParams = {
-  readonly grid: HTMLElement;
+  readonly root: HTMLElement;
   readonly press: DockPress;
 };
 
@@ -155,9 +158,12 @@ const paneRectOf = ({ grid, key }: PaneRectParams): DockRect | null => {
 };
 
 export const useDockDrag = ({
+  rootRef,
   gridRef,
   columns,
   groups,
+  bottom,
+  bottomHeight,
   boxes,
   canDrop,
   boxesOf,
@@ -173,8 +179,8 @@ export const useDockDrag = ({
   const hoverRef = useRef<string | null>(null);
   const pendingRef = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const pointRef = useRef<PointParams>({ x: 0, y: 0 });
-  const latest = useRef({ columns, groups, boxes, canDrop, boxesOf, onMove });
-  latest.current = { columns, groups, boxes, canDrop, boxesOf, onMove };
+  const latest = useRef({ columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove });
+  latest.current = { columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove };
   const listeners = useRef<AbortController | null>(null);
   const escapeRef = useRef<(() => void) | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -240,7 +246,13 @@ export const useDockDrag = ({
   const ghostOf = useCallback(
     ({ zone, isSwap }: DropParams): DockGhost | null => {
       const press = pressRef.current;
-      if (zone === null || press === null || press.dock === null) {
+      if (zone === null || press === null) {
+        return null;
+      }
+      if (zone.slot !== null) {
+        return { rect: zone.slot, folds: [] };
+      }
+      if (press.dock === null) {
         return null;
       }
       const layout = isSwap && zone.swap !== null ? zone.swap : zone.layout;
@@ -370,40 +382,54 @@ export const useDockDrag = ({
   });
 
   const activate = useCallback(
-    ({ grid, press }: ActivateParams): void => {
+    ({ root, press }: ActivateParams): void => {
+      const dock = gridRef.current;
+      const shared = {
+        dragKey: press.key,
+        unit: press.unit,
+        columns: latest.current.columns,
+        groups: latest.current.groups,
+        bottom: latest.current.bottom,
+        canDrop: latest.current.canDrop,
+      };
+      const inDock =
+        dock === null
+          ? []
+          : dockDropZonesOf({
+              ...shared,
+              panes: dockPaneElementsOf({ grid: dock }).map((element) => ({
+                key: element.dataset.dockPane ?? '',
+                rect: rectOf({ element }),
+                headHeight: headHeightOf({ element }),
+              })),
+              dock: rectOf({ element: dock }),
+              folded: foldedByPaneOf({
+                folded: dockFoldedOf({
+                  boxes: latest.current.boxes,
+                  groups: latest.current.groups,
+                }),
+              }),
+            }).filter((zone) => {
+              const after = latest.current.boxesOf(zone.layout);
+              return (
+                after === null ||
+                dockBoxShapeOf({ boxes: after }) !== dockBoxShapeOf({ boxes: latest.current.boxes })
+              );
+            });
+      const foot = dockFootOf({ root, height: latest.current.bottomHeight });
+      const atFoot =
+        foot === null
+          ? []
+          : dockFootZonesOf({
+              shared,
+              foot,
+              hasDock: dock !== null && latest.current.boxes.length > 0,
+            });
       pressRef.current = {
         ...press,
         isActive: true,
-        zones: dockChipsClipOf({
-          zones: dockDropZonesOf({
-            dragKey: press.key,
-            unit: press.unit,
-            columns: latest.current.columns,
-            groups: latest.current.groups,
-            panes: dockPaneElementsOf({ grid }).map((element) => ({
-              key: element.dataset.dockPane ?? '',
-              rect: rectOf({ element }),
-              headHeight: headHeightOf({ element }),
-            })),
-            dock: rectOf({ element: grid }),
-            folded: foldedByPaneOf({
-              folded: dockFoldedOf({
-                boxes: latest.current.boxes,
-                groups: latest.current.groups,
-              }),
-            }),
-            canDrop: latest.current.canDrop,
-          }).filter((zone) => {
-            const after = latest.current.boxesOf(zone.layout);
-            return (
-              after === null ||
-              (dockBoxShapeOf({ boxes: after }) !==
-                dockBoxShapeOf({ boxes: latest.current.boxes }) &&
-                dockCardHonestOf({ zone, dragKey: press.key, boxes: after }))
-            );
-          }),
-        }),
-        dock: rectOf({ element: grid }),
+        zones: [...inDock, ...atFoot],
+        dock: dock === null ? null : rectOf({ element: dock }),
       };
       document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
       document.body.style.cursor = 'grabbing';
@@ -417,22 +443,22 @@ export const useDockDrag = ({
       });
       restoreRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      grid.focus({ preventScroll: true });
+      root.focus({ preventScroll: true });
       setLifted({ key: press.key, unit: press.unit });
     },
-    [announce, finish],
+    [announce, finish, gridRef],
   );
 
   const lift = useCallback(
     ({ key, unit, element }: LiftParams): void => {
-      const grid = gridRef.current;
-      if (grid === null || latest.current.onMove === null || pressRef.current !== null) {
+      const root = rootRef.current;
+      if (root === null || latest.current.onMove === null || pressRef.current !== null) {
         return;
       }
       const box = rectOf({ element });
       const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       const press = dockPressOf({
-        grid,
+        grid: root,
         key,
         unit,
         groups: latest.current.groups,
@@ -441,7 +467,7 @@ export const useDockDrag = ({
         y: point.y,
         isKeyboard: true,
       });
-      activate({ grid, press });
+      activate({ root, press });
       const active = (): DockPress | null => pressRef.current;
       if ((active()?.zones.length ?? 0) === 0) {
         finish();
@@ -454,7 +480,7 @@ export const useDockDrag = ({
       document.addEventListener(
         'focusin',
         (event) => {
-          if (!(event.target instanceof Node) || !grid.contains(event.target)) {
+          if (!(event.target instanceof Node) || !root.contains(event.target)) {
             announce({ text: `Move of ${press.title} cancelled.` });
             restoreRef.current = null;
             finish();
@@ -467,7 +493,7 @@ export const useDockDrag = ({
         text: `${press.title} lifted. Arrow keys choose a place, Enter drops it, Escape cancels.`,
       });
     },
-    [activate, announce, finish, gridRef, render],
+    [activate, announce, finish, render, rootRef],
   );
 
   const start = useCallback(
@@ -475,15 +501,15 @@ export const useDockDrag = ({
       if (event.button !== 0 || latest.current.onMove === null) {
         return;
       }
-      const grid = gridRef.current;
-      if (grid === null) {
+      const root = rootRef.current;
+      if (root === null) {
         return;
       }
       const holder = event.currentTarget;
       pointRef.current = { x: event.clientX, y: event.clientY };
       const pointerId = typeof event.pointerId === 'number' ? event.pointerId : null;
       pressRef.current = dockPressOf({
-        grid,
+        grid: root,
         key,
         unit,
         groups: latest.current.groups,
@@ -548,7 +574,7 @@ export const useDockDrag = ({
               pointRef.current = { x: move.clientX, y: move.clientY };
             }
             window.getSelection()?.removeAllRanges();
-            activate({ grid, press });
+            activate({ root, press });
           }
           const point = { x: move.clientX, y: move.clientY, isSwap: move.altKey };
           if (frameRef.current !== null) {
@@ -591,7 +617,7 @@ export const useDockDrag = ({
       );
       window.addEventListener('blur', finish, { signal: controller.signal });
     },
-    [activate, clearPending, dropOn, finish, gridRef, render],
+    [activate, clearPending, dropOn, finish, render, rootRef],
   );
 
   return {

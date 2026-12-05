@@ -3,6 +3,7 @@ import type { DrawerGrid, OpenDrawer } from '../state';
 type Params = {
   readonly columns: DrawerGrid['columns'];
   readonly tabs: DrawerGrid['tabs'];
+  readonly bottom?: ReadonlyArray<string>;
 };
 
 type Layout = {
@@ -10,7 +11,7 @@ type Layout = {
   readonly hidden: ReadonlyArray<OpenDrawer>;
 };
 
-export const layoutOf = ({ columns, tabs }: Params): Layout => {
+export const layoutOf = ({ columns, tabs, bottom = [] }: Params): Layout => {
   const members = new Set<string>(
     Object.entries(tabs ?? {}).flatMap(([lead, tab]) =>
       tab === undefined ? [] : tab.keys.filter((key) => key !== lead),
@@ -18,7 +19,9 @@ export const layoutOf = ({ columns, tabs }: Params): Layout => {
   );
   return {
     columns: columns
-      .map((column) => column.filter((panel) => !members.has(panel.kind)))
+      .map((column) =>
+        column.filter((panel) => !members.has(panel.kind) && !bottom.includes(panel.kind)),
+      )
       .filter((column) => column.length > 0),
     hidden: columns.flat().filter((panel) => members.has(panel.kind)),
   };

@@ -93,6 +93,7 @@ export const useDockFrame = ({
   const isDetailShown = isDetailOpen && !isDetailParked;
   const grid = useDockGrid({
     columns,
+    ...(dockGrid?.bottom !== undefined && { extraCells: dockGrid.bottom.cells }),
     splits: dockGrid?.splits ?? NO_SPLITS,
     cellCount: cells.length,
     onResize: isLone ? undefined : dockGrid?.onResize,
