@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import { C08RunScene } from './C08RunScene';
 
 export const U25_C08_PRESET_RUN_SCENES = {
-  'c08-runs': () => <C08RunScene state="working" selection="list" />,
   'c08-run-working': () => <C08RunScene state="working" selection="implementer" />,
   'c08-run-working-other': () => <C08RunScene state="working" selection="scout" />,
   'c08-run-overview': () => <C08RunScene state="working" selection="overview" />,

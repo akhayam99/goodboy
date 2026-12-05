@@ -37,7 +37,7 @@ const DOCS_WORKFLOW_ID = idOf<WorkflowId>('mock-c08-workflow-docs');
 export const C08_RUN_ID = idOf<WorkflowRunId>('mock-c08-run');
 const DOCS_RUN_ID = idOf<WorkflowRunId>('mock-c08-run-docs');
 const OLD_RUN_ID = idOf<WorkflowRunId>('mock-c08-run-old');
-const NEXT_RUN_ID = idOf<WorkflowRunId>('mock-c08-run-next');
+export const C08_NEXT_RUN_ID = idOf<WorkflowRunId>('mock-c08-run-next');
 const SCOUT_STEP = idOf<StepId>('mock-c08-step-scout');
 const IMPLEMENT_STEP = idOf<StepId>('mock-c08-step-implement');
 const REVIEW_STEP = idOf<StepId>('mock-c08-step-review');
@@ -193,7 +193,7 @@ const OTHER_RUNS: ReadonlyArray<WorkflowRun> = [
     discardedAt: at('00:40'),
   },
   {
-    id: NEXT_RUN_ID,
+    id: C08_NEXT_RUN_ID,
     workflowId: DOCS_WORKFLOW_ID,
     ordinal: 4,
     currentStep: 0,

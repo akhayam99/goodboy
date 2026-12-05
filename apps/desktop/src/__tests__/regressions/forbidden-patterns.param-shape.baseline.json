@@ -145,7 +145,6 @@
     "apps/desktop/src/app/components/MockScene/scenes/u25/RebaseRowScene.tsx": 1,
     "apps/desktop/src/app/components/MockScene/scenes/u26/autoResultsSeed.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/u26/centralAutoSeed.ts": 1,
-    "apps/desktop/src/app/components/MockScene/scenes/u26/introsSeed.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/useSelectBoardCards/index.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/workflowSeed.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/workspaceInboxSeed.ts": 1,

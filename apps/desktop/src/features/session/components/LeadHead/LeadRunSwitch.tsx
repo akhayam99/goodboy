@@ -6,16 +6,17 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import { ChevronDown } from '@goodboy/ui/icons';
-import type { AgentId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
+import type { AgentId, Session } from '@goodboy/types';
+import { useSessionRuns } from '../../hooks/useSessionRuns';
+import { sessionRunCountsOf } from '../../sessionRunCountsOf';
 import { LeadRunMenu } from './LeadRunMenu';
 
 type Props = {
-  readonly sessionId: SessionId;
+  readonly session: Session;
   readonly agentId: AgentId;
 };
 
-export const LeadRunSwitch = ({ sessionId, agentId }: Props) => {
+export const LeadRunSwitch = ({ session, agentId }: Props) => {
   const dropdown = useDropdown({
     align: 'start',
     width: 'min-w-[200px]',
@@ -23,8 +24,8 @@ export const LeadRunSwitch = ({ sessionId, agentId }: Props) => {
     expectedHeight: 240,
     expectedWidth: 280,
   });
-  const count = useAppStore((state) => state.autoTreeViews[sessionId]?.length ?? 0);
-  if (count < 2) {
+  const runs = useSessionRuns({ session });
+  if (sessionRunCountsOf({ runs }).runs < 2) {
     return null;
   }
   return (
@@ -42,7 +43,7 @@ export const LeadRunSwitch = ({ sessionId, agentId }: Props) => {
         </MenuTriggerButton>
       }
     >
-      <LeadRunMenu sessionId={sessionId} agentId={agentId} onClose={dropdown.close} />
+      <LeadRunMenu session={session} runs={runs} agentId={agentId} onClose={dropdown.close} />
     </AnchoredPopover>
   );
 };

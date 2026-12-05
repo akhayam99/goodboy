@@ -66,10 +66,6 @@ type TelemetryParams = {
   readonly model: string;
 };
 
-type AgentsSeedParams = {
-  readonly isEmpty: boolean;
-};
-
 type AgentParams = {
   readonly id: AgentId;
   readonly name: string;
@@ -464,9 +460,7 @@ export const seedC06 = ({ state }: StateParams): Agent => {
   return agent;
 };
 
-export const seedC06Agents = ({ isEmpty }: AgentsSeedParams): void => {
+export const seedC06Agents = (): void => {
   seedC06({ state: 'delegating' });
-  if (isEmpty) {
-    useAppStore.setState({ sessionPhaseRuns: { [C06_SESSION_ID]: [] } });
-  }
+  useAppStore.setState({ sessionPhaseRuns: { [C06_SESSION_ID]: [] } });
 };

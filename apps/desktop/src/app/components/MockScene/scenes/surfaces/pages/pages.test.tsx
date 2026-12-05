@@ -59,7 +59,7 @@ const mount = ({ name }: MountParams) => {
   );
 };
 
-const SCENE_NAMES: ReadonlyArray<SceneName> = ['u31-overview', 'u31-runs', 'u31-runs-run'];
+const SCENE_NAMES: ReadonlyArray<SceneName> = ['u31-overview', 'u31-runs-run'];
 
 describe('the u31 pages scenes', () => {
   it('registers every scene for the capture', () => {
@@ -88,26 +88,6 @@ describe('the u31 pages scenes', () => {
     await screen.findByRole('region', { name: 'Projects' }, WAIT);
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { level: 2, name: /^Waiting for you/ })).toBeNull();
-  });
-
-  it('u31-runs groups the runs under level 2 headings, one title and the facts after it', async () => {
-    const { container } = mount({ name: 'u31-runs' });
-
-    await screen.findByRole('heading', { level: 2, name: 'Running' }, WAIT);
-    screen.getByRole('heading', { level: 2, name: 'Finished' });
-    const rows = [...container.querySelectorAll<HTMLElement>('[data-list-grid-row]')];
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      expect(row.querySelectorAll('[data-list-grid-cell="title"]')).toHaveLength(1);
-      expect(row.querySelectorAll('[data-list-grid-cell="word"]')).toHaveLength(1);
-    }
-  });
-
-  it('u31-runs draws no intro line under the tabs', async () => {
-    const { container } = mount({ name: 'u31-runs' });
-
-    await screen.findByRole('heading', { level: 2, name: 'Running' }, WAIT);
-    expect(container.querySelector('[data-slot="session-page-intro"]')).toBeNull();
   });
 
   it('u31-runs-run names the Steps and lists every step under it', async () => {

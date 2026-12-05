@@ -86,7 +86,7 @@ describe('the Esc ladder', () => {
 
     escapeLadder({});
 
-    expect(keyNow()).toBe(`s/${SESSION}/workflows`);
+    expect(keyNow()).toBe(`s/${SESSION}`);
   });
 
   it('treats a focused checkbox as an empty field and goes on to the back row', () => {
@@ -98,7 +98,7 @@ describe('the Esc ladder', () => {
 
     escapeLadder({});
 
-    expect(keyNow()).toBe(`s/${SESSION}/workflows`);
+    expect(keyNow()).toBe(`s/${SESSION}`);
   });
 
   it('leaves the page and the drawer alone while a menu or dialog is open', () => {
@@ -167,7 +167,7 @@ describe('the Esc ladder', () => {
   });
 
   it('comes back with history instead of a new entry when the parent is the page below', () => {
-    useAppStore.getState().navigate({ to: RUNS });
+    useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION }) });
     useAppStore.getState().navigate({ to: RUN });
     const depth = depthNow();
 
@@ -175,6 +175,6 @@ describe('the Esc ladder', () => {
 
     expect(depthNow()).toBe(depth);
     expect(useAppStore.getState().navigation[WORKSPACE]?.index).toBe(depth - 2);
-    expect(keyNow()).toBe(`s/${SESSION}/workflows`);
+    expect(keyNow()).toBe(`s/${SESSION}`);
   });
 });

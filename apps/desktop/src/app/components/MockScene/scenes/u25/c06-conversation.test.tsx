@@ -208,22 +208,6 @@ describe('the c06 conversation scenes', () => {
     expect(within(pane).queryByRole('button', { name: 'Ran 2 commands' })).toBeNull();
   });
 
-  it('c06-agents-list lists the agents as rows of Runs, and a row opens the agent', async () => {
-    await mount({ name: 'c06-agents-list' });
-
-    const rows = screen.getAllByRole('button', { name: /^Open .+, Agent, / });
-    expect(rows.length).toBe(2);
-    const first = rows[0]!;
-    expect(within(first).getAllByText('Running').length).toBeGreaterThan(0);
-    expect(within(first).queryAllByRole('button')).toHaveLength(0);
-    expect(screen.queryByRole('button', { name: 'Start an agent' })).toBeNull();
-    expect(screen.queryByRole('switch', { name: 'Autopilot' })).toBeNull();
-    expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
-    act(() => useAppStore.setState({ selectedAgentId: {} }));
-    fireEvent.click(first);
-    expect(useAppStore.getState().selectedAgentId[C06_SESSION_ID]).toBe(C06_AGENT_ID);
-  });
-
   it('c06-agent-working keeps the turn footer to model, time and cost', async () => {
     await mount({ name: 'c06-agent-working' });
 

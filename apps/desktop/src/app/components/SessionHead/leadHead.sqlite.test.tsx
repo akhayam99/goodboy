@@ -236,7 +236,10 @@ describe('the Lead page head', () => {
 
     await mountLead({ hasSecondRun: true });
     fireEvent.click(await screen.findByRole('button', { name: 'Switch run' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Triage notify-relay alerts/ }));
+    const menu = await screen.findByRole('group', { name: 'Runs' });
+    expect(within(menu).getAllByRole('button')).toHaveLength(2);
+    expect(within(menu).getAllByRole('img')).toHaveLength(2);
+    fireEvent.click(within(menu).getByRole('button', { name: /Triage notify-relay alerts/ }));
 
     expect(captureLocation({ state: useAppStore.getState() }).place).toMatchObject({
       at: 'session',

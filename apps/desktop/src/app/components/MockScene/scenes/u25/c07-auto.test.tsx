@@ -454,37 +454,11 @@ describe('c07 Auto scenes', () => {
     expect(alert?.textContent).toContain('The Lead is still starting. Retry in a moment.');
   });
 
-  it('c07-auto-list lists every Auto conversation on one grid and opens one', async () => {
-    mount({ id: 'c07-auto-list' });
-
-    const list = await screen.findByRole('list', { name: 'Runs' }, WAIT);
-    expect(screen.queryByRole('textbox', { name: 'Describe the work' })).toBeNull();
-    expect(screen.queryByText('No runs yet')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Start an auto' })).toBeNull();
-    const rows = within(list).getAllByRole('button', { name: /, Lead, / });
-    expect(rows).toHaveLength(2);
-    expect(within(list).getByRole('button', { name: /, Lead, Idle$/ })).toBeDefined();
-    expect(within(list).getByRole('button', { name: /, Lead, Done$/ })).toBeDefined();
-    expect(sessionHead()).toBeDefined();
-
-    fireEvent.click(rows[0] ?? list);
-    await waitFor(() => expect(document.querySelector('[data-auto-dock]')).not.toBeNull());
-    expect(screen.queryByRole('region', { name: 'Agents' })).toBeNull();
-    expect(sessionHead()).toBeDefined();
-  });
-
-  it('c07-auto-start starts Auto from the Start a run field on the Runs page, with no Auto form', async () => {
+  it('c07-auto-start starts Auto from the Start a run field of a session with no run, with no Auto form', async () => {
     mount({ id: 'c07-auto-start' });
 
-    await screen.findByRole('list', { name: 'Runs' }, WAIT);
-    expect(screen.queryByRole('button', { name: 'Start a run' })).toBeNull();
-    const sessionId = useAppStore.getState().currentSessionId;
-    act(() => {
-      if (sessionId !== null) {
-        window.dispatchEvent(new CustomEvent(startRunEventName({ sessionId })));
-      }
-    });
     expect(await screen.findByRole('textbox', { name: 'Start a run' }, WAIT)).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Start a run' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Start an auto' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Start an auto' })).toBeNull();
   });

@@ -166,38 +166,11 @@ describe('agent rows stay reachable from the one conversation', () => {
     expect(screen.getAllByRole('button', { name: /Allow|Deny/ }).length).toBeGreaterThan(0);
   });
 
-  it('Agents list and counts: the Runs grid lists running and finished agents', async () => {
-    await mount({ name: 'c06-agents-list' });
-
-    const list = screen.getByRole('list', { name: 'Runs' });
-    expect(within(list).getAllByText('Done').length).toBeGreaterThan(0);
-    expect(within(list).getAllByText('Running').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Completed')).toBeNull();
-  });
-
-  it('Start an agent: the Runs page starts a role from Start a run with @, no popover', async () => {
-    await mount({ name: 'c06-agents-list' });
+  it('Start an agent: a session with no run starts a role from Start a run with @, no popover', async () => {
+    await mount({ name: 'c06-agents-empty' });
 
     expect(screen.queryByRole('button', { name: 'Start an agent' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Start a run' })).toBeNull();
-    const sessionId = useAppStore.getState().currentSessionId;
-    act(() => {
-      if (sessionId !== null) {
-        window.dispatchEvent(new CustomEvent(startRunEventName({ sessionId })));
-      }
-    });
     expect(screen.getByRole('textbox', { name: 'Start a run' })).toBeDefined();
-  });
-
-  it('Rename, close and delete from a list row: the row right click menu keeps them', async () => {
-    await mount({ name: 'c06-agents-list' });
-
-    const [row] = screen.getAllByRole('button', { name: /, Agent, Running$/ });
-    expect(row).toBeDefined();
-    await act(async () => {
-      fireEvent.contextMenu(row!);
-      await vi.advanceTimersByTimeAsync(50);
-    });
-    expect(screen.getByRole('menuitem', { name: /^Delete agent/ })).toBeDefined();
   });
 });

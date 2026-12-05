@@ -68,10 +68,6 @@ const header = (): HTMLElement => nodeOf('[data-run-header-actions]');
 
 const checklist = (): HTMLElement => nodeOf('section[aria-label="Plan and progress"]');
 
-const currentPage = (): string | null =>
-  document.querySelector('[role="tablist"][aria-label="Session pages"] [aria-selected="true"]')
-    ?.textContent ?? null;
-
 describe('the c09 orchestrated scenes', () => {
   it('registers every scene in the mock registry', () => {
     for (const name of Object.keys(U25_C09_ORCHESTRATED_SCENES)) {
@@ -79,31 +75,11 @@ describe('the c09 orchestrated scenes', () => {
     }
   });
 
-  it('c09-orchestrated-list lists the orchestrated run as a plan row of Runs', async () => {
-    await mount('c09-orchestrated-list');
-
-    expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
-
-    expect(currentPage()).toBe('Runs1');
-    const grid = screen.getByRole('list', { name: 'Runs' });
-    expect(
-      within(grid).getByRole('button', { name: /^Open Speed up the export end to end/ }),
-    ).toBeDefined();
-    expect(within(grid).getByText('Workflow · Orchestrated')).toBeDefined();
-  });
-
-  it('c09-orchestrated-empty lands on Runs with no intro line and no orchestrated row', async () => {
-    await mount('c09-orchestrated-empty');
-
-    expect(document.querySelector('[data-slot="session-page-intro"]')).toBeNull();
-    expect(screen.queryByText('Workflow · Orchestrated')).toBeNull();
-  });
-
-  it('c09-orch-running reads as one document under the Runs crumb', async () => {
+  it('c09-orch-running reads as one document under the back arrow to the Overview', async () => {
     await mount('c09-orch-running');
 
     within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-      name: 'Runs',
+      name: 'Back to Overview',
     });
     expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(
       'Speed up the export end to end',

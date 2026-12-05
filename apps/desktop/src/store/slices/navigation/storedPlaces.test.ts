@@ -85,13 +85,9 @@ const STORED_PLACES: ReadonlyArray<Row> = [
   [
     'the Agents panel',
     stored({ lens: 'questions', drawer: { kind: 'spawned', sessionId: S1, payload: null } }),
-    { lens: 'workflows', drawer: null, rows: { [PLACE_ROWS.runsFilter]: 'running' } },
+    { lens: 'workflows', drawer: null },
   ],
-  [
-    'the Agents page',
-    stored({ lens: 'agents' }),
-    { lens: 'workflows', rows: { [PLACE_ROWS.runsFilter]: 'running' } },
-  ],
+  ['the Agents page', stored({ lens: 'agents' }), { lens: 'workflows' }],
   [
     'the Scripts panel',
     panel({ kind: 'scripts', payload: null }),
@@ -284,10 +280,10 @@ const NEW_PLACES: ReadonlyArray<readonly [string, Location]> = [
     }),
   ],
   [
-    'Runs filtered to Running',
+    'the Runs start form',
     saved({
       place: sessionPlace({ sessionId: S1, lens: 'workflows' }),
-      rows: { [PLACE_ROWS.runsFilter]: 'running' },
+      rows: { [PLACE_ROWS.runsStart]: 'open' },
     }),
   ],
   [

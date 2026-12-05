@@ -18,7 +18,17 @@ import { BOARD_PLACE, agentPlace, sessionPlace } from '../../../store/slices/nav
 import { openLens } from '../../../features/session/openLens';
 import { aPlan, aStoredPlan } from '../../../test/planFixtures';
 import userEvent from '@testing-library/user-event';
-import { type Ctx, type Row, WAIT, heading, openPalette, settle, useAppStore } from './harness';
+import {
+  type Ctx,
+  type Row,
+  WAIT,
+  lens,
+  openObjectMenu,
+  openPalette,
+  runMenuItem,
+  settle,
+  useAppStore,
+} from './harness';
 
 const WORKFLOW_ID = 'journey-run-page-workflow' as WorkflowId;
 const RUN_ID = 'journey-run-page-run' as WorkflowRunId;
@@ -198,16 +208,24 @@ const openRunPage = async (ctx: Ctx): Promise<void> => {
   await settle();
   await screen.findByRole('region', RUN_TAIL, WAIT);
   const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
-  expect(crumbs.getByRole('button', { name: 'Runs' })).toBeDefined();
+  expect(crumbs.getByRole('button', { name: 'Back to Overview' })).toBeDefined();
 };
 
-const backToTheList = async (ctx: Ctx): Promise<void> => {
+const backToTheOverview = async (ctx: Ctx): Promise<void> => {
   await waitFor(
     () => expect(useAppStore.getState().focusedWorkflowRunId[ctx.sessionId]).toBeNull(),
     WAIT,
   );
-  await heading('Runs');
+  await lens(null)(ctx);
   expect(runPageNode()).toBeNull();
+};
+
+const stillOnTheLatestRun = async (ctx: Ctx): Promise<void> => {
+  await waitFor(
+    () => expect(useAppStore.getState().focusedWorkflowRunId[ctx.sessionId]).toBe(RUN_ID),
+    WAIT,
+  );
+  await screen.findByRole('region', RUN_TAIL, WAIT);
 };
 
 const pressEscape = async (): Promise<void> => {
@@ -223,7 +241,7 @@ export const RUN_PAGE_ROWS: ReadonlyArray<Row> = [
     lands: stepStartedWithOneToast,
   },
   {
-    name: 'the run page draws no chevron to the other runs, and Esc goes back to the Runs list',
+    name: 'the run page draws no chevron to the other runs, and Esc goes back to the Overview',
     covers: ['navigate'],
     open: async (ctx) => {
       await openRunPage(ctx);
@@ -231,7 +249,24 @@ export const RUN_PAGE_ROWS: ReadonlyArray<Row> = [
       expect(screen.queryByRole('button', { name: /^Expand / })).toBeNull();
       await pressEscape();
     },
-    lands: backToTheList,
+    lands: backToTheOverview,
+  },
+  {
+    name: 'right click a step row of the run page: Open agent',
+    covers: ['navigate', 'rightclick:agent:Open agent'],
+    open: async (ctx) => {
+      await openRunPage(ctx);
+      const row = await screen.findByTestId(`run-tree-row-${IMPLEMENT_AGENT_ID}`, undefined, WAIT);
+      await openObjectMenu(within(row).getByRole('button', { name: /^Step / }));
+      await runMenuItem(/^Open agent/);
+    },
+    lands: async (ctx) => {
+      await waitFor(
+        () =>
+          expect(useAppStore.getState().selectedAgentId[ctx.sessionId]).toBe(IMPLEMENT_AGENT_ID),
+        WAIT,
+      );
+    },
   },
   {
     name: 'Esc on a step page goes one crumb up and lands on its run',
@@ -260,37 +295,16 @@ export const RUN_PAGE_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'Esc on the Runs tab stays there, since a session tab has no crumbs',
-    covers: ['navigate'],
-    open: async (ctx) => {
-      act(() =>
-        useAppStore.getState().navigate({
-          to: sessionPlace({ sessionId: ctx.sessionId, lens: 'workflows' }),
-        }),
-      );
-      await settle();
-      await heading('Runs');
-      await pressEscape();
-    },
-    lands: async (ctx) => {
-      await waitFor(
-        () => expect(useAppStore.getState().activeLens[ctx.sessionId] ?? null).toBe('workflows'),
-        WAIT,
-      );
-      expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
-    },
-  },
-  {
-    name: 'the palette Open Runs on a run page lands on the Runs list, not on the run',
+    name: 'the palette Open Runs on a run page lands on the latest run',
     covers: ['navigate', 'palette:Open Runs'],
     open: async (ctx) => {
       await openRunPage(ctx);
       await openPalette(/^Open Runs$/, 'Open Runs');
     },
-    lands: backToTheList,
+    lands: stillOnTheLatestRun,
   },
   {
-    name: 'a board card Runs door after a run page lands on the Runs list',
+    name: 'a board card Runs door after a run page lands on the latest run',
     covers: ['navigate'],
     open: async (ctx) => {
       await openRunPage(ctx);
@@ -299,6 +313,6 @@ export const RUN_PAGE_ROWS: ReadonlyArray<Row> = [
       act(() => openLens({ sessionId: ctx.sessionId, lens: 'workflows' }));
       await settle();
     },
-    lands: backToTheList,
+    lands: stillOnTheLatestRun,
   },
 ];

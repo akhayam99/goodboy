@@ -1008,13 +1008,14 @@ describe('moving across every place keeps one frame', () => {
       expectPlace({ session: sessionId, lens: 'workflows', studio: null, doors: ['board'] });
       expect(shown('[data-session-crumbs]')).not.toBeNull();
       await escape();
-      expect(currentPage()).toBe('Runs');
+      expect(currentPage()).toBe('Overview');
+      expect(pageRow('Runs').textContent).toBe('Runs2');
+      expect(screen.queryByText(/workflow run/i)).toBeNull();
+      await openPage('Runs');
       const page = requireValue({
         value: document.querySelector<HTMLElement>('main [data-drawer-main]'),
       });
       expect((await within(page).findAllByText(/Ship a fix/, undefined)).length).toBeGreaterThan(0);
-      expect(pageRow('Runs').textContent).toBe('Runs2');
-      expect(screen.queryByText(/workflow run/i)).toBeNull();
 
       const startedRun = currentSession(sessionId).workflowRuns.at(-1)?.id ?? null;
       expect(startedRun).not.toBeNull();

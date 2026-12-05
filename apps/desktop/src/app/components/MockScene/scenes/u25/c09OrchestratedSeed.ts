@@ -67,7 +67,7 @@ export type C09State =
   | 'needs-answers'
   | 'blocked';
 
-export type C09Page = 'document' | 'list' | 'empty' | 'stepPage';
+export type C09Page = 'document' | 'stepPage';
 
 type SeedParams = {
   readonly state: C09State;
@@ -586,11 +586,7 @@ const turnStateOf = ({ state }: StateParams): TurnState =>
     ? { kind: 'running', runId: TEST_RUN, startedAt: at('09:30') }
     : { kind: 'idle', lastActivityAt: C09_NOW };
 
-type SessionParams = RunParams & {
-  readonly page: C09Page;
-};
-
-const sessionOf = ({ state, page, isRouted }: SessionParams): Session => ({
+const sessionOf = ({ state, isRouted }: RunParams): Session => ({
   id: C09_SESSION_ID,
   workspaceId: C09_WORKSPACE_ID,
   goal: 'Ledger export speed up',
@@ -598,7 +594,7 @@ const sessionOf = ({ state, page, isRouted }: SessionParams): Session => ({
   contextSlots: [],
   providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: true },
   permissionMode: 'default',
-  workflowRuns: page === 'empty' ? [PRESET_RUN] : [runOf({ state, isRouted }), PRESET_RUN],
+  workflowRuns: [runOf({ state, isRouted }), PRESET_RUN],
   autoRun: false,
   titleUserEdited: true,
   createdAt: at('00:00'),
@@ -657,21 +653,20 @@ export const seedC09 = ({
   isGuidanceRepeated = false,
   isRouted = false,
 }: SeedParams): Session => {
-  const session = sessionOf({ state, page, isRouted });
-  const isDocument = page === 'document' || page === 'stepPage';
+  const session = sessionOf({ state, isRouted });
   useAppStore.setState({
     currentWorkspaceId: C09_WORKSPACE_ID,
     sessions: [session],
     currentSessionId: C09_SESSION_ID,
-    activeLens: { [C09_SESSION_ID]: isDocument ? 'workflows' : 'orchestrated' },
-    focusedWorkflowRunId: { [C09_SESSION_ID]: isDocument ? C09_RUN_ID : null },
+    activeLens: { [C09_SESSION_ID]: 'workflows' },
+    focusedWorkflowRunId: { [C09_SESSION_ID]: C09_RUN_ID },
     selectedAgentId: { [C09_SESSION_ID]: page === 'stepPage' ? C09_TESTER_ID : null },
     sessionWorkflows: {
       [C09_SESSION_ID]: [workflowOf({ state, isGuidanceRepeated }), PRESET_WORKFLOW],
     },
     phaseTemplates: { [C09_WORKSPACE_ID]: [PRESET_WORKFLOW] },
     sessionPhaseRuns: {
-      [C09_SESSION_ID]: page === 'empty' ? [PRESET_AGENT] : [...agentsOf({ state }), PRESET_AGENT],
+      [C09_SESSION_ID]: [...agentsOf({ state }), PRESET_AGENT],
     },
     sessionTelemetry: {
       [C09_SESSION_ID]: [

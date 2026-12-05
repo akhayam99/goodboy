@@ -457,12 +457,6 @@ describe('the form and the row', () => {
     screen.getByRole('button', { name: 'Done' });
     screen.getByRole('button', { name: /^Edits:/ });
   });
-
-  it('shows the rename field requested for the row', async () => {
-    await mount('u36-f5-row-rename');
-
-    screen.getByRole('textbox', { name: 'Rename run' });
-  });
 });
 
 describe('the Branch page', () => {

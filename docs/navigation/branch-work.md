@@ -1,6 +1,6 @@
 # The Checks and Work tabs
 
-> **Read this when** you change the Checks tab or the Work tab of the Branch page, a check agent on its row, the Runs list or how a run opened from it comes back. **Not for** the header step that starts a check fix ([branch-page.md](branch-page.md#the-one-step)) or the session's own Runs page ([lens-surfaces.md](lens-surfaces.md#runs)).
+> **Read this when** you change the Checks tab or the Work tab of the Branch page, a check agent on its row, the Runs tab of a branch or how a run opened from it comes back. **Not for** the header step that starts a check fix ([branch-page.md](branch-page.md#the-one-step)) or the session's own Runs ([lens-surfaces.md](lens-surfaces.md#runs)).
 
 ## Checks
 
