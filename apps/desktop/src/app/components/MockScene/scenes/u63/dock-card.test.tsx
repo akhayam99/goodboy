@@ -72,9 +72,10 @@ const STATUS = {
 
 type FilesParams = {
   readonly isFailing: boolean;
+  readonly status?: 'ready' | 'failed' | 'empty' | 'partial';
 };
 
-const mockFiles = ({ isFailing }: FilesParams): void => {
+const mockFiles = ({ isFailing, status = 'ready' }: FilesParams): void => {
   storySpies.tauriInvoke.mockImplementation((command, args) => {
     if (typeof command !== 'string') {
       throw new Error('The scene command must be a string.');
@@ -88,7 +89,13 @@ const mockFiles = ({ isFailing }: FilesParams): void => {
       return Promise.reject(new Error('git could not read the folder'));
     }
     if (command === 'worktree_status') {
-      return Promise.resolve(STATUS);
+      if (status === 'failed') {
+        return Promise.reject(new Error('git status failed'));
+      }
+      if (status === 'partial') {
+        return Promise.resolve({});
+      }
+      return Promise.resolve(status === 'empty' ? null : STATUS);
     }
     if (command === 'worktree_diff') {
       return Promise.resolve('');
@@ -179,4 +186,20 @@ describe('the dock card scene', () => {
     fireEvent.click(retry);
     expect(await findAllByRole('button', { name: /^Open src/ })).toHaveLength(3);
   });
+
+  it.each(['failed', 'empty', 'partial'] as const)(
+    'renders the page with failing files and a %s worktree status',
+    async (status) => {
+      mockFiles({ isFailing: true, status });
+      const Scene = U63_DOCK_CARD_SCENES['dock-card-pull-request'];
+      if (Scene === undefined) {
+        throw new Error('the dock card scene is registered');
+      }
+      const { container, findByRole } = render(<Scene />);
+
+      await findByRole('button', { name: /retry/i });
+      expect(container.querySelector('[data-pr-dock]')).not.toBeNull();
+      expect(container.textContent).not.toContain('No changed files.');
+    },
+  );
 });
