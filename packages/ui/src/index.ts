@@ -317,7 +317,12 @@ export type { ScrollerStyle } from './components/ScrollFade/scrollerStyleContext
 export { PageTabs } from './components/PageTabs';
 export type { PageTabOption } from './components/PageTabs';
 export { SegmentedTabs } from './components/SegmentedTabs';
-export type { Props as SegmentedTabsProps, SegmentedTabOption } from './components/SegmentedTabs';
+export type {
+  Props as SegmentedTabsProps,
+  SegmentedTabOption,
+  SegmentNodeParams,
+} from './components/SegmentedTabs';
+export { segmentTabClassName } from './segmentTabClassName';
 export { SectionLabel } from './components/SectionLabel';
 export type { SectionLabelProps } from './components/SectionLabel';
 export { SectionHeader } from './components/SectionHeader';

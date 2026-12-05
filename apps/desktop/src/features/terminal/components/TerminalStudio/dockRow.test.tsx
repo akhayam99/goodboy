@@ -23,11 +23,9 @@ vi.mock('../../dockTerminalPage', () => ({
 vi.mock('../../dockEmptyTerminalPage', () => ({
   dockEmptyTerminalPage: (params: unknown) => dockEmptyTerminalPage(params),
 }));
-vi.mock('../../../monitoring/useTerminalPorts', () => ({
-  useTerminalPorts: () => new Map<string, ReadonlyArray<number>>(),
-}));
 
 import { DockTerminalButton } from './DockTerminalButton';
+import { STRIP_FIXTURE } from './stripFixture';
 import { TerminalTabStrip } from './TerminalTabStrip';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-1' });
@@ -77,6 +75,9 @@ describe('the terminal row', () => {
     const { container } = render(
       <TerminalTabStrip
         label="payments-api"
+        worktree={STRIP_FIXTURE.worktree}
+        exits={STRIP_FIXTURE.exits}
+        portsByTerminal={STRIP_FIXTURE.portsByTerminal}
         tabs={[TAB]}
         selectedId={TAB.id}
         busyIds={new Set<string>()}

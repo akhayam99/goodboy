@@ -86,7 +86,7 @@ export const TerminalScopePicker = ({
         </span>
       }
       align="start"
-      anchorClassName="min-w-0"
+      anchorClassName="max-w-40 min-w-0"
       popupWidth="content"
       onChange={(key) => {
         if (key === ALL_TERMINALS_KEY) {

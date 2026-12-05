@@ -1,5 +1,5 @@
 import { OptionalTooltip } from './OptionalTooltip';
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { IconGlyph } from '../icons';
 import { cn } from '../cn';
@@ -10,6 +10,7 @@ import { tintClasses, type Tone } from '../tint';
 import { ChoiceCards } from './ChoiceCards';
 import { MutedCount } from './MutedCount';
 import { moveTabFocus } from './tabListKeys';
+import { segmentTabClassName } from '../segmentTabClassName';
 
 export type SegmentedTabOption<T extends string = string> = {
   readonly value: T;
@@ -23,6 +24,13 @@ export type SegmentedTabOption<T extends string = string> = {
   readonly accent?: string;
   readonly tone?: Tone;
   readonly handleKey?: string;
+  readonly node?: (params: SegmentNodeParams) => ReactNode;
+};
+
+export type SegmentNodeParams = {
+  readonly isActive: boolean;
+  readonly handleKey: string | undefined;
+  readonly select: () => void;
 };
 
 export type SegmentedTabsSize = 'xs' | 'sm' | 'md';
@@ -41,11 +49,6 @@ export type Props<T extends string = string> = {
 export const SEGMENTED_FRAME_CLASSES = {
   xs: 'h-7',
   sm: 'h-8',
-} as const satisfies Record<'xs' | 'sm', string>;
-
-const TAB_CLASSES = {
-  xs: 'h-6 px-2',
-  sm: 'h-7 px-3',
 } as const satisfies Record<'xs' | 'sm', string>;
 
 type BadgeParams = {
@@ -167,6 +170,18 @@ export const SegmentedTabs = <T extends string>({
             />
           ) : null;
 
+        if (option.node !== undefined) {
+          return (
+            <Fragment key={option.value}>
+              {option.node({
+                isActive,
+                handleKey: option.handleKey,
+                select: () => onChange(option.value),
+              })}
+            </Fragment>
+          );
+        }
+
         return (
           <OptionalTooltip
             key={option.value}
@@ -186,14 +201,7 @@ export const SegmentedTabs = <T extends string>({
               className={cn(
                 isUnderline
                   ? underlineTabClasses({ isActive })
-                  : cn(
-                      'relative flex items-center justify-center gap-2 rounded-sm border border-transparent text-meta motion-safe:transition-colors',
-                      fill && 'w-full',
-                      TAB_CLASSES[step],
-                      isActive
-                        ? 'border-border bg-segment-active text-foreground shadow-sm'
-                        : 'text-muted-foreground hover:bg-hover hover:text-foreground',
-                    ),
+                  : cn(segmentTabClassName({ isActive, step }), fill && 'w-full'),
                 FOCUS_RING,
                 option.disabled === true &&
                   cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),

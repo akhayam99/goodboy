@@ -34,7 +34,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 - **⋯** holds **Send last output**, **Copy worktree path** and **Open session**. In the dock it also holds **Open full page**. A folder with no session has a quiet **Copy folder path** instead.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
-- A port a terminal listens on shows as a chip at the right edge of the tab strip. A click opens localhost on it in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
+- Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
 
 #### Close a tab
 
@@ -260,7 +260,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 #### Links
 
-- A port chip, a running Service's port, a link in a conversation, a decision or an artifact and a web address in a terminal open beside the session. The tab already on that page is shown when there is one. Sign-in and connect links keep opening your own browser.
+- A terminal's port, a running Service's port, a link in a conversation, a decision or an artifact and a web address in a terminal open beside the session. The tab already on that page is shown when there is one. Sign-in and connect links keep opening your own browser.
 - **⌘-click** opens your own browser instead.
 - **Settings › This Mac › Editor, terminal, git › Open with › Links in a session** picks where a plain click goes: **In Goodboy** or **In your browser**.
 - A terminal with no session sends its links to your own browser.

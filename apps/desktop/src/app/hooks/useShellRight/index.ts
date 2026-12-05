@@ -28,6 +28,8 @@ import { detailWidthIdOf } from '../../../store/slices/drawer/detailWidthIdOf';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
 import { selectDetailDrawer } from '../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
+import { TerminalNewTab } from '../../../features/terminal/components/TerminalDock/TerminalNewTab';
+import { terminalTabNode } from '../../../features/terminal/components/TerminalDock/terminalTabNode';
 import { ShellToolRail } from '../../components/ShellToolRail';
 import { STUDIO_META } from '../../components/StudioFrame/studioMeta';
 
@@ -111,6 +113,9 @@ export const useShellRight = ({}: Params): ShellRight => {
         hasActivity: busy.includes(panel.kind),
         label: dockToolLabelOf({ key: panel.kind }),
         ...(hint === undefined ? {} : { hint }),
+        ...(panel.kind === 'terminal'
+          ? { tabNode: terminalTabNode, tabAdd: createElement(TerminalNewTab) }
+          : {}),
       };
     };
     const allPanels = panels.tools.flat();

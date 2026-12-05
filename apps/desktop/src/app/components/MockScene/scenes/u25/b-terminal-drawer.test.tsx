@@ -106,14 +106,13 @@ describe('the terminal drawer scenes', () => {
     expect(within(drawer).getByRole('combobox', { name: 'Terminal folder' }).textContent).toBe(
       'payments-api · hl/fix-webhook-idempotency· gb-7k2q9x',
     );
-    expect(within(drawer).getByRole('heading', { name: 'Terminal' })).toBeDefined();
     expect(within(drawer).queryByRole('combobox', { name: 'New terminal in' })).toBeNull();
     expect(within(drawer).queryByRole('button', { name: 'Open full page' })).toBeNull();
     within(drawer).getByRole('button', { name: /^More on / });
     expect(within(drawer).getByRole('button', { name: 'Close' })).toBeDefined();
-    expect(within(drawer).getByRole('button', { name: 'New tab on payments-api' })).toBeDefined();
+    expect(within(drawer).getByRole('button', { name: 'New terminal' })).toBeDefined();
     const tabs = shellTabsIn({ drawer });
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['shell', 'dev server']);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['shell', 'dev server', 'shell']);
     expect(within(drawer).getByTestId('terminal-panel').getAttribute('data-terminal')).toMatch(
       /::t1$/,
     );
@@ -139,26 +138,28 @@ describe('the terminal drawer scenes', () => {
     fireEvent.click(within(drawer).getByRole('tab', { name: 'dev server' }));
     await settle();
 
-    expect(within(drawer).getByTestId('terminal-panel').getAttribute('data-terminal')).toMatch(
-      /::t3$/,
-    );
+    expect(
+      within(screen.getByRole('region', { name: 'Terminal' }))
+        .getByTestId('terminal-panel')
+        .getAttribute('data-terminal'),
+    ).toMatch(/::t3$/);
     expect(store.getState().drawer?.kind).toBe('terminal');
   });
 
-  it('adds a tab on the same worktree from the drawer plus button', async () => {
+  it('adds a terminal in the folder of the page from the drawer plus button', async () => {
     renderScene({ name: 'terminal-drawer-session' });
     await settle();
     const before = (store.getState().terminalTabs[SESSION_ID] ?? []).length;
 
-    fireEvent.click(screen.getByRole('button', { name: 'New tab on payments-api' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New terminal' }));
     await settle();
 
     const tabs = store.getState().terminalTabs[SESSION_ID] ?? [];
     expect(tabs).toHaveLength(before + 1);
-    expect(tabs.at(-1)?.cwd).toBe('~/code/harborline/payments-api/.goodboy/worktrees/gb-7k2q9x');
-    expect(tabs.at(-1)?.title).toBe('shell 2');
+    expect(tabs.at(-1)?.cwd).toBe('~/code/harborline/payments-api-backfill');
+    expect(tabs.at(-1)?.title).toBe('shell');
     const drawer = screen.getByRole('region', { name: 'Terminal' });
-    expect(shellTabsIn({ drawer })).toHaveLength(3);
+    expect(shellTabsIn({ drawer })).toHaveLength(4);
   });
 
   it('keeps the drawer open while another tab of the worktree remains', async () => {
@@ -170,7 +171,7 @@ describe('the terminal drawer scenes', () => {
     await settle();
 
     expect(store.getState().drawer?.kind).toBe('terminal');
-    expect(shellTabsIn({ drawer })).toHaveLength(1);
+    expect(shellTabsIn({ drawer })).toHaveLength(2);
   });
 
   it('keeps the tab in the list when the drawer closes', async () => {
@@ -220,7 +221,11 @@ describe('the terminal drawer scenes', () => {
     fireEvent.click(within(drawer).getByRole('tab', { name: 'dev server' }));
     await settle();
 
-    fireEvent.click(within(drawer).getByRole('button', { name: /^More on / }));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Terminal' })).getByRole('button', {
+        name: /^More on /,
+      }),
+    );
     fireEvent.click(screen.getByRole('menuitem', { name: /Open full page/ }));
 
     expect(store.getState().drawer?.kind).toBe('terminal');

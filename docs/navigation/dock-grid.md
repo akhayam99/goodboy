@@ -78,8 +78,7 @@ Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/u
 drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, a
 menu, Close in the same place, no grip icon. A head that is not a `DockPanelHead`
 fails `panel-head.test.ts`. The Browser keeps Back, Forward, Reload and the address
-as its body's first row (`BrowserAddressRow`), the Terminal its folder chip, shell tabs
-and Scripts menu as one row (`DockToolRow`, 36px), and Monitor its Pin a port action as
+as its body's first row (`BrowserAddressRow`), the Terminal one tab per shell in its head (`terminal.md`), and Monitor its Pin a port action as
 a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.
