@@ -3,7 +3,7 @@ import { useAppStore } from '../../../../../store';
 import { sceneClock } from '../../sceneClock';
 import { payloadString } from '../audit/ipcPayload';
 import { mockSceneIpc } from '../mockSceneIpc';
-import { checksAnalyzeSeed } from './checksAnalyzeSeed';
+import { checksAnalyzeSeed } from '../u24/checksAnalyzeSeed';
 
 const FIX_ID: AgentId = JSON.parse(JSON.stringify('mock-u24-analyze-fix-implementer'));
 const FIX_COMMIT_SHA = '9e4c1a7d3b5f60718293a4b5c6d7e8f901234567';

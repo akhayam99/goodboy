@@ -199,13 +199,3 @@ export const seedRunsByBranch = (): void => {
   withMounts();
   choose({ groupBy: 'branch' });
 };
-
-export const seedRunsEmpty = (): void => {
-  const state = useAppStore.getState();
-  useAppStore.setState({
-    sessions: state.sessions.map((session) =>
-      session.id === C08_SESSION_ID ? { ...session, workflowRuns: [] } : session,
-    ),
-    sessionPhaseRuns: { [C08_SESSION_ID]: [] },
-  });
-};

@@ -21,7 +21,7 @@ import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
 import {
   BIG_SESSION_ID,
   seedBigSession,
-} from '../../../../app/components/MockScene/scenes/u47/bigSessionSeed';
+} from '../../../../app/components/MockScene/scenes/testing/bigSessionSeed';
 
 let useAppStore: Awaited<ReturnType<typeof importStore>>;
 let CentralColumn: typeof import('./CentralColumn').CentralColumn;

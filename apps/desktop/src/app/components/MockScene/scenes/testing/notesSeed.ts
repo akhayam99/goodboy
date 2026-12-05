@@ -24,7 +24,11 @@ const KEYS: Readonly<Record<NotesVariant, ReadonlyArray<NoteKey>>> = {
   all: ['open', 'openSecond', 'working', 'needs', 'ready', 'failed', 'done'],
 };
 
-export const seedNotesScene = ({ variant }: { readonly variant: NotesVariant }): void => {
+type SeedNotesSceneParams = {
+  readonly variant: NotesVariant;
+};
+
+export const seedNotesScene = ({ variant }: SeedNotesSceneParams): void => {
   seedContextBase({ lens: 'branch' });
   const wanted = new Set(KEYS[variant].map((key) => NOTE_IDS[key]));
   const seeded = resolveNotesFor({

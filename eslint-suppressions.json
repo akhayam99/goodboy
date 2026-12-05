@@ -1045,11 +1045,6 @@
       "count": 13
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u21/sessionMarksSeed.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u21/settings.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2

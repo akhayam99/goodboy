@@ -4,14 +4,14 @@ import {
   type OpenQuestionId,
   type WorkflowOrchestrationStop,
 } from '@goodboy/types';
-import { useAppStore } from '../../../../../../store';
-import { sceneClock } from '../../../sceneClock';
+import { useAppStore } from '../../../../../store';
+import { sceneClock } from '../../sceneClock';
 import {
   BLOCKED_MOUNT_AGENT_ID,
   BLOCKED_MOUNT_RUN_ID,
   BLOCKED_MOUNT_SESSION_ID,
   seedBlockedMountStep,
-} from '../../u30/blockedMountStepSeed';
+} from '../u30/blockedMountStepSeed';
 
 const clock = sceneClock({ anchor: '2026-10-31T15:12:00.000Z' });
 

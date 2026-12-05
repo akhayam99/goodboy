@@ -21,7 +21,7 @@ import {
   BIG_SESSION_ID,
   BIG_SESSION_SIZE,
   seedBigSession,
-} from '../../../../app/components/MockScene/scenes/u47/bigSessionSeed';
+} from '../../../../app/components/MockScene/scenes/testing/bigSessionSeed';
 import { ActivityPage } from './ActivityPage';
 import { LOG_PAGE_ROWS } from './logPageOf';
 

@@ -4,7 +4,6 @@ import {
   type AgentId,
   type IntegrationDraft,
   type IntegrationDraftId,
-  type IsoDateTime,
   type OpenQuestion,
   type OpenQuestionId,
   type ProviderRunId,
@@ -25,14 +24,17 @@ import { useAppStore } from '../../../../../store';
 import type { SessionGithubState } from '../../../../../store/types';
 import { SESSION, WORKSPACE_ID, seedWorkflowScene } from '../workflowSeed';
 import { seedWorkspaceChrome } from '../audit/workspaceChrome';
-import { seedLoadedSession } from './seedLoadedSession';
+import { seedLoadedSession } from '../u21/seedLoadedSession';
 import { sceneClock } from '../../sceneClock';
 
 const clock = sceneClock({ anchor: '2026-10-07T10:00:00.000Z' });
 
-const at = (iso: string): IsoDateTime => clock.iso({ at: iso });
+type SlugParams = {
+  readonly slug: string;
+};
 
-const idOf = (slug: string) => `mock-marks-session-${slug}` as SessionId;
+const idOf = ({ slug }: SlugParams): SessionId =>
+  brandId<SessionId>({ value: `mock-marks-session-${slug}` });
 
 type SessionSeed = {
   readonly slug: string;
@@ -44,37 +46,37 @@ type SessionSeed = {
 
 const sessionOf = ({ slug, goal, openedAt, state, workflowRuns = [] }: SessionSeed): Session => ({
   ...SESSION,
-  id: idOf(slug),
+  id: idOf({ slug }),
   goal,
-  state: state ?? { kind: 'idle', lastActivityAt: at(openedAt) },
+  state: state ?? { kind: 'idle', lastActivityAt: clock.iso({ at: openedAt }) },
   contextSlots: [],
   workflowRuns,
   autoRun: false,
   titleUserEdited: true,
-  createdAt: at('2026-09-20T09:00:00.000Z'),
-  updatedAt: at(openedAt),
-  lastOpenedAt: at(openedAt),
+  createdAt: clock.iso({ at: '2026-09-20T09:00:00.000Z' }),
+  updatedAt: clock.iso({ at: openedAt }),
+  lastOpenedAt: clock.iso({ at: openedAt }),
 });
 
-const runningState = (slug: string): TurnState => ({
+const WORKFLOW_ID = brandId<WorkflowId>({ value: 'mock-marks-workflow' });
+
+const runningState = ({ slug }: SlugParams): TurnState => ({
   kind: 'running',
-  runId: `mock-marks-run-${slug}` as ProviderRunId,
-  startedAt: at('2026-10-07T09:40:00.000Z'),
+  runId: brandId<ProviderRunId>({ value: `mock-marks-run-${slug}` }),
+  startedAt: clock.iso({ at: '2026-10-07T09:40:00.000Z' }),
 });
 
-const heldRun = (slug: string): WorkflowRun => ({
-  id: `mock-marks-run-${slug}` as WorkflowRunId,
-  workflowId: 'mock-marks-workflow' as WorkflowRun['workflowId'],
+const heldRun = ({ slug }: SlugParams): WorkflowRun => ({
+  id: brandId<WorkflowRunId>({ value: `mock-marks-run-${slug}` }),
+  workflowId: WORKFLOW_ID,
   ordinal: 1,
   currentStep: 0,
   autoRun: false,
   triggerMode: 'manual',
   executionMode: 'dynamic',
   orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-  createdAt: at('2026-10-07T08:00:00.000Z'),
+  createdAt: clock.iso({ at: '2026-10-07T08:00:00.000Z' }),
 });
-
-const WORKFLOW_ID = brandId<WorkflowId>({ value: 'mock-marks-workflow' });
 
 type StoppedRunParams = {
   readonly slug: string;
@@ -90,7 +92,7 @@ const stoppedRun = ({ slug, stop }: StoppedRunParams): WorkflowRun => ({
   triggerMode: 'manual',
   executionMode: 'dynamic',
   ...(stop === undefined ? {} : { orchestrationStop: stop }),
-  createdAt: at('2026-10-07T08:00:00.000Z'),
+  createdAt: clock.iso({ at: '2026-10-07T08:00:00.000Z' }),
 });
 
 const WORKFLOW: Workflow = {
@@ -99,8 +101,8 @@ const WORKFLOW: Workflow = {
   name: 'Release checklist',
   description: 'Mock workflow for the session marks scene',
   steps: [],
-  createdAt: at('2026-09-20T09:00:00.000Z'),
-  updatedAt: at('2026-09-20T09:00:00.000Z'),
+  createdAt: clock.iso({ at: '2026-09-20T09:00:00.000Z' }),
+  updatedAt: clock.iso({ at: '2026-09-20T09:00:00.000Z' }),
 };
 
 const SESSIONS: ReadonlyArray<Session> = [
@@ -116,7 +118,7 @@ const SESSIONS: ReadonlyArray<Session> = [
     state: {
       kind: 'error',
       message: 'The agent stopped with an error',
-      failedAt: at('2026-10-07T09:49:00.000Z'),
+      failedAt: clock.iso({ at: '2026-10-07T09:49:00.000Z' }),
     },
   }),
   sessionOf({
@@ -163,7 +165,7 @@ const SESSIONS: ReadonlyArray<Session> = [
     slug: 'plan',
     goal: 'Plan the Cascadia onboarding',
     openedAt: '2026-10-07T09:10:00.000Z',
-    workflowRuns: [heldRun('plan')],
+    workflowRuns: [heldRun({ slug: 'plan' })],
   }),
   sessionOf({
     slug: 'runstop',
@@ -212,7 +214,7 @@ const SESSIONS: ReadonlyArray<Session> = [
     slug: 'working',
     goal: 'Tune the rate limiter',
     openedAt: '2026-10-07T09:55:00.000Z',
-    state: runningState('working'),
+    state: runningState({ slug: 'working' }),
   }),
   sessionOf({
     slug: 'both',
@@ -236,13 +238,12 @@ const SESSIONS: ReadonlyArray<Session> = [
   }),
 ];
 
-const pullRequest = ({
-  number,
-  over,
-}: {
+type PullRequestParams = {
   readonly number: number;
   readonly over: Partial<PullRequestState>;
-}): SessionGithubState => ({
+};
+
+const pullRequest = ({ number, over }: PullRequestParams): SessionGithubState => ({
   pr: {
     number,
     title: 'Retry webhooks with backoff',
@@ -255,7 +256,7 @@ const pullRequest = ({
     isDraft: false,
     reviewDecision: null,
     body: '',
-    updatedAt: at('2026-10-07T09:00:00.000Z'),
+    updatedAt: clock.iso({ at: '2026-10-07T09:00:00.000Z' }),
     ...over,
   },
   linkedIssues: [],
@@ -270,46 +271,47 @@ const pullRequest = ({
 });
 
 const GITHUB: Readonly<Record<string, SessionGithubState>> = {
-  [idOf('checks')]: pullRequest({ number: 312, over: { checks: 'failure' } }),
-  [idOf('approved')]: pullRequest({
+  [idOf({ slug: 'checks' })]: pullRequest({ number: 312, over: { checks: 'failure' } }),
+  [idOf({ slug: 'approved' })]: pullRequest({
     number: 318,
     over: { state: 'approved', reviewDecision: 'approved' },
   }),
-  [idOf('changes')]: pullRequest({ number: 321, over: { reviewDecision: 'changes_requested' } }),
-  [idOf('both')]: pullRequest({
+  [idOf({ slug: 'changes' })]: pullRequest({
+    number: 321,
+    over: { reviewDecision: 'changes_requested' },
+  }),
+  [idOf({ slug: 'both' })]: pullRequest({
     number: 325,
     over: { state: 'approved', reviewDecision: 'approved', checks: 'failure' },
   }),
-  [idOf('review')]: pullRequest({ number: 330, over: {} }),
-  [idOf('queued')]: pullRequest({
+  [idOf({ slug: 'review' })]: pullRequest({ number: 330, over: {} }),
+  [idOf({ slug: 'queued' })]: pullRequest({
     number: 327,
     over: { state: 'queued', reviewDecision: 'approved', mergeQueue: { position: 2 } },
   }),
-  [idOf('merged')]: pullRequest({ number: 304, over: { state: 'merged' } }),
+  [idOf({ slug: 'merged' })]: pullRequest({ number: 304, over: { state: 'merged' } }),
 };
 
-const questionFor = ({ slug }: { readonly slug: string }): OpenQuestion => ({
-  id: `mock-marks-question-${slug}` as OpenQuestionId,
-  sessionId: idOf(slug),
+const questionFor = ({ slug }: SlugParams): OpenQuestion => ({
+  id: brandId<OpenQuestionId>({ value: `mock-marks-question-${slug}` }),
+  sessionId: idOf({ slug }),
   text: 'Which retry window should the webhook use?',
   suggestedAnswers: ['Five minutes', 'One hour'],
   isBlocking: true,
   userAnswer: null,
   status: 'open',
-  createdAt: at('2026-10-07T09:00:00.000Z'),
+  createdAt: clock.iso({ at: '2026-10-07T09:00:00.000Z' }),
 });
 
-const threadFor = ({
-  slug,
-  state,
-  isPush = false,
-}: {
+type ThreadParams = {
   readonly slug: string;
   readonly state: 'needs_answer' | 'failed';
   readonly isPush?: boolean;
-}): ResolveThread => ({
+};
+
+const threadFor = ({ slug, state, isPush = false }: ThreadParams): ResolveThread => ({
   id: `mock-marks-thread-${slug}`,
-  sessionId: idOf(slug),
+  sessionId: idOf({ slug }),
   projectId: null,
   prNumber: 318,
   threadId: `mock-marks-github-thread-${slug}`,
@@ -339,28 +341,23 @@ const threadFor = ({
   updatedAt: Date.parse('2026-10-07T09:00:00.000Z'),
 });
 
-const agentIdOf = (slug: string) => `mock-marks-agent-${slug}` as AgentId;
+const agentIdOf = ({ slug }: SlugParams): AgentId =>
+  brandId<AgentId>({ value: `mock-marks-agent-${slug}` });
 
-const agentFor = ({
-  slug,
-  status,
-  isUnread,
-}: {
+type AgentParams = {
   readonly slug: string;
   readonly status: Agent['status'];
   readonly isUnread: boolean;
-}): Agent => ({
-  id: agentIdOf(slug),
-  sessionId: idOf(slug),
+};
+
+const agentFor = ({ slug, status, isUnread }: AgentParams): Agent => ({
+  id: agentIdOf({ slug }),
+  sessionId: idOf({ slug }),
   ordinal: 0,
   name: 'Implementer',
   status,
-  ...(isUnread && { lastFinishedAt: at('2026-10-07T08:55:00.000Z') }),
+  ...(isUnread && { lastFinishedAt: clock.iso({ at: '2026-10-07T08:55:00.000Z' }) }),
 });
-
-type SlugParams = {
-  readonly slug: string;
-};
 
 const stepAgentFor = ({ slug }: SlugParams): Agent => ({
   ...agentFor({ slug, status: 'completed', isUnread: false }),
@@ -380,8 +377,8 @@ const AUTO_VIEW: AutoTreeView = (() => {
     ...view,
     tree: {
       ...view.tree,
-      sessionId: idOf('autowait'),
-      rootAgentId: agentIdOf('autowait'),
+      sessionId: idOf({ slug: 'autowait' }),
+      rootAgentId: agentIdOf({ slug: 'autowait' }),
     },
   };
 })();
@@ -389,30 +386,30 @@ const AUTO_VIEW: AutoTreeView = (() => {
 const SLACK_DRAFT: IntegrationDraft = {
   id: brandId<IntegrationDraftId>({ value: 'mock-marks-draft-slack' }),
   workspaceId: WORKSPACE_ID,
-  sessionId: idOf('slack'),
+  sessionId: idOf({ slug: 'slack' }),
   provider: 'slack',
   verb: 'reply',
   target: { channelId: 'C-acme-refunds', threadTs: '1760000000.000100' },
   body: 'The refund webhook ships in the next release.',
   status: 'pending',
-  createdAt: at('2026-10-07T09:00:00.000Z'),
-  updatedAt: at('2026-10-07T09:00:00.000Z'),
+  createdAt: clock.iso({ at: '2026-10-07T09:00:00.000Z' }),
+  updatedAt: clock.iso({ at: '2026-10-07T09:00:00.000Z' }),
   decidedAt: null,
 };
 
 const PHASE_RUNS: Readonly<Record<string, ReadonlyArray<Agent>>> = {
-  [idOf('rungo')]: [stepAgentFor({ slug: 'rungo' })],
-  [idOf('autowait')]: [autoRootFor({ slug: 'autowait' })],
-  [idOf('tool')]: [agentFor({ slug: 'tool', status: 'running', isUnread: false })],
-  [idOf('reply')]: [agentFor({ slug: 'reply', status: 'completed', isUnread: true })],
-  [idOf('working')]: [agentFor({ slug: 'working', status: 'running', isUnread: false })],
+  [idOf({ slug: 'rungo' })]: [stepAgentFor({ slug: 'rungo' })],
+  [idOf({ slug: 'autowait' })]: [autoRootFor({ slug: 'autowait' })],
+  [idOf({ slug: 'tool' })]: [agentFor({ slug: 'tool', status: 'running', isUnread: false })],
+  [idOf({ slug: 'reply' })]: [agentFor({ slug: 'reply', status: 'completed', isUnread: true })],
+  [idOf({ slug: 'working' })]: [agentFor({ slug: 'working', status: 'running', isUnread: false })],
 };
 
 const BLOCKED: Readonly<Record<string, TurnState>> = {
-  [agentIdOf('tool')]: {
+  [agentIdOf({ slug: 'tool' })]: {
     kind: 'blocked',
-    runId: 'mock-marks-run-tool' as ProviderRunId,
-    blockedAt: at('2026-10-07T09:14:00.000Z'),
+    runId: brandId<ProviderRunId>({ value: 'mock-marks-run-tool' }),
+    blockedAt: clock.iso({ at: '2026-10-07T09:14:00.000Z' }),
   },
 };
 
@@ -429,26 +426,28 @@ export const seedSessionMarks = (): Session => {
     sessionGithub: { ...state.sessionGithub, ...GITHUB },
     sessionOpenQuestions: {
       ...state.sessionOpenQuestions,
-      [idOf('question')]: [questionFor({ slug: 'question' })],
-      [idOf('working')]: [questionFor({ slug: 'working' })],
+      [idOf({ slug: 'question' })]: [questionFor({ slug: 'question' })],
+      [idOf({ slug: 'working' })]: [questionFor({ slug: 'working' })],
     },
     sessionResolveThreads: {
       ...state.sessionResolveThreads,
-      [idOf('comments')]: [threadFor({ slug: 'comments', state: 'needs_answer' })],
-      [idOf('unfixed')]: [threadFor({ slug: 'unfixed', state: 'failed' })],
-      [idOf('pushfail')]: [threadFor({ slug: 'pushfail', state: 'failed', isPush: true })],
+      [idOf({ slug: 'comments' })]: [threadFor({ slug: 'comments', state: 'needs_answer' })],
+      [idOf({ slug: 'unfixed' })]: [threadFor({ slug: 'unfixed', state: 'failed' })],
+      [idOf({ slug: 'pushfail' })]: [
+        threadFor({ slug: 'pushfail', state: 'failed', isPush: true }),
+      ],
     },
     sessionPhaseRuns: { ...state.sessionPhaseRuns, ...PHASE_RUNS },
     agentTurnState: { ...state.agentTurnState, ...BLOCKED },
     sessionWorkflows: {
       ...state.sessionWorkflows,
-      [idOf('plan')]: [],
-      [idOf('runstop')]: [WORKFLOW],
-      [idOf('runlimit')]: [WORKFLOW],
-      [idOf('rungo')]: [WORKFLOW],
+      [idOf({ slug: 'plan' })]: [],
+      [idOf({ slug: 'runstop' })]: [WORKFLOW],
+      [idOf({ slug: 'runlimit' })]: [WORKFLOW],
+      [idOf({ slug: 'rungo' })]: [WORKFLOW],
     },
-    autoTreeViews: { ...state.autoTreeViews, [idOf('autowait')]: [AUTO_VIEW] },
-    sessionSlackDrafts: { ...state.sessionSlackDrafts, [idOf('slack')]: [SLACK_DRAFT] },
+    autoTreeViews: { ...state.autoTreeViews, [idOf({ slug: 'autowait' })]: [AUTO_VIEW] },
+    sessionSlackDrafts: { ...state.sessionSlackDrafts, [idOf({ slug: 'slack' })]: [SLACK_DRAFT] },
     sessionGroupExpanded: { done: true },
     sessionViewPrefs: {
       [WORKSPACE_ID]: {

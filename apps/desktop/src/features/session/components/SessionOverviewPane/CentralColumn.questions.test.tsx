@@ -20,7 +20,7 @@ import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
 import { BLOCKED_MOUNT_SESSION_ID } from '../../../../app/components/MockScene/scenes/u30/blockedMountStepSeed';
-import { seedStoppedQuestions } from '../../../../app/components/MockScene/scenes/surfaces/stopped-questions/stoppedQuestionsSeed';
+import { seedStoppedQuestions } from '../../../../app/components/MockScene/scenes/testing/stoppedQuestionsSeed';
 
 let useAppStore: Awaited<ReturnType<typeof importStore>>;
 let CentralColumn: typeof import('./CentralColumn').CentralColumn;

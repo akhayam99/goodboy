@@ -21,7 +21,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
-import { seedSessionMarks } from '../../app/components/MockScene/scenes/u21/sessionMarksSeed';
+import { seedSessionMarks } from '../../app/components/MockScene/scenes/testing/sessionMarksSeed';
 import { ATTENTION_REASON_META, attentionWordsOf } from '../../features/session/session-stage';
 import { attentionMarkOf } from '../../features/session/attentionMarkOf';
 import { needsYouEntries } from '../../features/palette/sources/needsYouEntries';

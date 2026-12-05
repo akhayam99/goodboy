@@ -31,7 +31,7 @@ import {
 import {
   BROAD_THREAD_ID,
   seedBroadComment,
-} from '../../../../app/components/MockScene/scenes/u47/seedBroadComment';
+} from '../../../../app/components/MockScene/scenes/testing/seedBroadComment';
 import { DrawerHost } from '../../../../app/components/DrawerHost';
 import { BranchPage } from '../../../branch/components/BranchPage';
 import { COMMENT_RUN_COPY } from '../../commentRunCopy';
