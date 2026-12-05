@@ -12,8 +12,8 @@ true turns it into **holds** and adds its guard. A unit that changes the skeleto
 edits this section first.
 
 1. **Left is where you go. Holds.** The places rail
-   ([surfaces.md](surfaces.md#the-places-rail)) holds New and the places in three
-   groups (every day, reference, set up), each with its meaning, and no tool. An open session keeps the Board lit, since it is the Board's child. Sessions in
+   ([surfaces.md](surfaces.md#the-places-rail)) holds New and the places in one
+   even column (every day, then reference, then set up at the foot), each with its meaning, and no tool. An open session keeps the Board lit, since it is the Board's child. Sessions in
    the top bar moves between sessions without the Board
    (`ShellLeft/index.test.tsx`, `regressions/places-rail.test.tsx`).
 2. **Right is what you hold. Holds.** The right rail sits at the sheet's right edge
