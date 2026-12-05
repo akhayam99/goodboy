@@ -22,6 +22,7 @@ export const dockTabOptionsOf = ({ spec, tabs, shown }: Params): ReadonlyArray<D
       value: key,
       label: cell?.label ?? key,
       ...(cell?.hint === undefined ? {} : { hint: cell.hint }),
+      ...(cell?.tabNode === undefined ? {} : { node: cell.tabNode }),
     };
     return cell?.hasActivity === true && key !== shown
       ? {

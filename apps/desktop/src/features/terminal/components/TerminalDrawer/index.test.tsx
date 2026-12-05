@@ -137,13 +137,13 @@ const shownTerminal = (): TerminalTab | null => {
 };
 
 describe('one scope per track', () => {
-  it('names the branch and the folder in the one row, and lists each mounted project in the menu', async () => {
+  it('names the branch and the folder in the head, and lists each mounted project in the menu', async () => {
     renderDrawer({ terminalId: TAB.id });
 
     const scope = await screen.findByRole('combobox', { name: 'Terminal folder' });
     expect(screen.queryByRole('tablist', { name: 'Worktrees' })).toBeNull();
-    expect(scope.closest('[data-dock-tool-row]')).not.toBeNull();
-    expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(1);
+    expect(scope.closest('[data-dock-panel-head]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(0);
     within(scope).getByText(payments.branch);
     within(scope).getByText(`· ${session.id}`);
 
@@ -285,7 +285,7 @@ describe('the page moves, the terminal stays', () => {
     });
     renderDrawer({ terminalId: TAB.id });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^New tab on/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'New terminal' }));
 
     const opened = store.getState().terminalTabs[other.id] ?? [];
     expect(opened.map((tab) => tab.cwd)).toEqual([otherMount.worktreePath]);
@@ -306,7 +306,7 @@ describe('a shell that ends with an error', () => {
 
     expect(onClose).not.toHaveBeenCalled();
     screen.getByTestId('terminal-panel');
-    screen.getByText('exited');
+    screen.getByRole('img', { name: 'Exited' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Restart payments-api' }));
 

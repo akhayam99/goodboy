@@ -18,6 +18,7 @@ import { useIsNarrow } from '../useIsNarrow';
 import type { DrawerPage } from './DrawerFrame';
 import { DrawerHeadKeys } from './DrawerHeadKeys';
 import { IconButton } from './IconButton';
+import { ScrollFade } from './ScrollFade';
 import { SegmentedTabs } from './SegmentedTabs';
 
 const NARROW_HEAD_PX = 360;
@@ -162,13 +163,20 @@ export const DockPanelHead = ({
         </div>
       ) : (
         <div ref={strip} data-dock-cell-tabs="" className="flex min-w-0 flex-1 items-center">
-          <SegmentedTabs
-            size="xs"
-            ariaLabel="Panels"
-            value={tabs.shown}
-            options={tabs.options.map((option) => ({ ...option, handleKey: option.value }))}
-            onChange={(key) => tabs.onSelect({ key })}
-          />
+          <ScrollFade
+            orientation="horizontal"
+            className="min-w-0 shrink"
+            viewportClassName="flex items-center"
+          >
+            <SegmentedTabs
+              size="xs"
+              ariaLabel="Panels"
+              value={tabs.shown}
+              options={tabs.options.map((option) => ({ ...option, handleKey: option.value }))}
+              onChange={(key) => tabs.onSelect({ key })}
+            />
+          </ScrollFade>
+          {tabs.add}
         </div>
       )}
       <div className="flex shrink-0 items-center gap-1">
