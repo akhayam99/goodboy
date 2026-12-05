@@ -210,10 +210,17 @@ pub(crate) fn partial_output_args(binary: &str) -> Vec<String> {
     }
 }
 
-pub(crate) fn workspace_trust_args(binary: &str, argv: &[String]) -> Vec<String> {
+pub(crate) fn workspace_trust_args(
+    binary: &str,
+    argv: &[String],
+    working_dir: Option<&str>,
+) -> Vec<String> {
     let Some(cli) = Cli::of_binary(binary) else {
         return Vec::new();
     };
+    if !working_dir.is_none_or(crate::repo_trust::loads_config) {
+        return Vec::new();
+    }
     if needs_workspace_trust(cli, argv) && lists_flag(binary, CURSOR_TRUST_FLAG) {
         return vec![CURSOR_TRUST_FLAG.to_string()];
     }
@@ -575,20 +582,45 @@ mod tests {
             .map(|part| part.to_string())
             .collect();
         assert_eq!(
-            workspace_trust_args(&current, &read_only),
+            workspace_trust_args(&current, &read_only, None),
             vec!["--trust".to_string()]
         );
-        assert!(workspace_trust_args(&current, &writer).is_empty());
-        assert!(workspace_trust_args(&old, &read_only).is_empty());
+        assert!(workspace_trust_args(&current, &writer, None).is_empty());
+        assert!(workspace_trust_args(&old, &read_only, None).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn workspace_trust_is_withheld_from_a_repository_whose_config_is_not_trusted() {
+        let dir = std::env::temp_dir().join(format!("goodboy-trust-held-{}", std::process::id()));
+        let bin_dir = dir.join("bin");
+        let repo = dir.join("repo");
+        std::fs::create_dir_all(&bin_dir).expect("temp dir");
+        std::fs::create_dir_all(repo.join(".git")).expect("temp dir");
+        std::fs::create_dir_all(repo.join(".cursor")).expect("temp dir");
+        std::fs::write(repo.join(".cursor/mcp.json"), "{}").expect("config");
+        let binary = script_with_help(&bin_dir, "cursor-agent", "--mode --force --trust");
+        let read_only: Vec<String> = ["-p", "x", "--mode", "plan"]
+            .iter()
+            .map(|part| part.to_string())
+            .collect();
+        assert!(workspace_trust_args(&binary, &read_only, repo.to_str()).is_empty());
+        let clean = dir.join("clean");
+        std::fs::create_dir_all(clean.join(".git")).expect("temp dir");
+        assert_eq!(
+            workspace_trust_args(&binary, &read_only, clean.to_str()),
+            vec!["--trust".to_string()]
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn workspace_trust_is_never_asked_of_another_cli_or_a_missing_binary() {
         let argv: Vec<String> = vec!["-p".to_string(), "x".to_string()];
-        assert!(workspace_trust_args("/nonexistent/cursor-agent", &argv).is_empty());
-        assert!(workspace_trust_args("/nonexistent/claude", &argv).is_empty());
-        assert!(workspace_trust_args("codex", &argv).is_empty());
+        assert!(workspace_trust_args("/nonexistent/cursor-agent", &argv, None).is_empty());
+        assert!(workspace_trust_args("/nonexistent/claude", &argv, None).is_empty());
+        assert!(workspace_trust_args("codex", &argv, None).is_empty());
     }
 
     #[test]

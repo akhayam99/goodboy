@@ -35,7 +35,7 @@ A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/wo
 
 ### A read-only Cursor run takes the trust flag, never the force flag
 
-`cursor-agent` 2026.10.22 and later ends a headless turn with "Workspace Trust Required" unless it gets `--force` or `--trust`. `workspace_trust_args` adds `--trust` after the probe, like `partial_output_args`, so `turn_args` and `side_job_args` stay pure. A fake Cursor CLI lists `--trust` in its `--help`, and a new Cursor spawn site calls it. Never replace `--trust` with `--force` on a read-only job: `--force` grants shell and write rights.
+`cursor-agent` 2026.10.22 and later ends a headless turn with "Workspace Trust Required" unless it gets `--force` or `--trust`. `workspace_trust_args` adds `--trust` after the probe, like `partial_output_args`, so `turn_args` and `side_job_args` stay pure. A fake Cursor CLI lists `--trust` in its `--help`, and a new Cursor spawn site calls it with its working folder: the flag is withheld while the repository's agent config is not trusted. Never replace `--trust` with `--force` on a read-only job: `--force` grants shell and write rights.
 
 Never use `--force` for a read-only job: it grants shell and write rights.
 

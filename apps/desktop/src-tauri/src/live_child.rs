@@ -250,6 +250,7 @@ pub fn run_side_job(
     if crate::aux_spawn::is_copilot_binary(binary) {
         crate::aux_spawn::strip_tokens_copilot_refuses(&mut command);
     }
+    crate::repo_trust::withhold_config_env(&mut command, binary, working_dir);
     let tag = crate::aux_spawn::tag_spawn(&mut command, kind);
     crate::process_group::isolate(&mut command);
     if let Some(dir) = working_dir.filter(|dir| !dir.is_empty()) {

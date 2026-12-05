@@ -712,11 +712,17 @@ fn spawn_chat_turn(
     partial.extend(crate::providers::cli_probe::workspace_trust_args(
         prepared.binary,
         &prepared.cli,
+        Some(&prepared.working_dir),
     ));
     let cli = with_partial_output(prepared.cli, &partial);
     let mut command = crate::path_env::command(prepared.binary);
     command.current_dir(&prepared.working_dir);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
+    crate::repo_trust::withhold_config_env(
+        &mut command,
+        prepared.binary,
+        Some(&prepared.working_dir),
+    );
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Chat);
     crate::process_group::isolate(&mut command);
     crate::turn::apply_push_block(&mut command);

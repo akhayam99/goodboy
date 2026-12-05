@@ -210,13 +210,14 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 [More on storage](docs/features/storage.md)
 
-<a id="security-findings"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
+<a id="security-findings"></a><a id="repository-agent-config"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
 
 ## Security, backup and updates
 
 Keep tokens out of what you save, move your setup between machines, and update without losing data. Goodboy checks locally, backs up before it changes your data, and tells you what each release does.
 
 - **Security findings**: Catch a token pasted into a saved script before it travels.
+- **Repository agent config**: Load a repository's agent settings, hooks and tool servers only once you trust them.
 - **Export and import your setup**: Move your setup to another Mac, or keep a copy.
 - **Updates**: Get updates in the background, then see what is new.
 
