@@ -41,8 +41,12 @@ afterEach(() => {
   cleanup();
 });
 
-const show = async () => {
-  const Scene = HERO_SCENES['hero-diff'];
+type ShowParams = {
+  readonly id?: string;
+};
+
+const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
+  const Scene = HERO_SCENES[id];
   if (Scene === undefined) {
     throw new Error('Unknown hero scene');
   }
@@ -55,8 +59,8 @@ const show = async () => {
 };
 
 describe('the hero scene', () => {
-  it('registers only the diff hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff']);
+  it('registers the diff hero and the live agents hero', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-agents-live']);
   });
 
   it('opens the Overview with three branches in two projects', async () => {
@@ -76,5 +80,17 @@ describe('the hero scene', () => {
       worktreePath: '/w/harborline/payments-api',
       baseBranch: 'main',
     });
+  });
+
+  it('opens the Kimi transcript with its question beside the Overview', async () => {
+    const projects = await show({ id: 'hero-agents-live' });
+    const drawer = await screen.findByRole('region', { name: 'Transcript' });
+
+    expect(within(projects).getByText('hl/dedupe-load-test')).toBeInstanceOf(HTMLElement);
+    expect(
+      await within(drawer).findByText(
+        'Is a duplicate with a different amount dropped or a conflict?',
+      ),
+    ).toBeInstanceOf(HTMLElement);
   });
 });
