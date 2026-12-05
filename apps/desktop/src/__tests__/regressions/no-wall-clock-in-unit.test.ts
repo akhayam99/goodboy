@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'no-wall-clock-in-unit.baseline.json';
 const WALL_CLOCK_BUDGET =
@@ -40,7 +41,9 @@ describe('a unit test never asserts a time budget', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `A time budget fails when the runner is loaded, not when the code is slow. Move it to a *.perf.test.ts file and keep the result assertion in the unit test. docs/testing.md, No stopwatch in the gate, has the rule.\n${grown.join('\n')}`,

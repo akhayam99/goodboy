@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const BASELINE_PATH = join(__dirname, 'escape-and-keys-use-the-stack.baseline.json');
@@ -171,6 +172,7 @@ describe('escape and window keys go through the stack and the registry', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = RULES.flatMap((rule) =>
       Object.entries(current[rule.id] ?? {}).flatMap(([path, count]) => {
         const allowed = baseline[rule.id]?.[path] ?? 0;

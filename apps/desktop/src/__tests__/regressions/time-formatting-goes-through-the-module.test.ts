@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const BASELINE_PATH = join(__dirname, 'time-formatting-goes-through-the-module.baseline.json');
@@ -159,6 +160,7 @@ describe('dates and times are formatted by shared/utils/time', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = RULES.flatMap((rule) =>
       Object.entries(current[rule.id] ?? {}).flatMap(([path, count]) => {
         const allowed = baseline[rule.id]?.[path] ?? 0;

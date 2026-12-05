@@ -6,6 +6,7 @@ import { RETIRED_NAMES } from './retiredNames';
 import { COPY_PROPS } from './copyProps';
 import { scanCopy, scanSubjectCopy } from './scanCopy';
 import type { CopyString } from './scanCopySource';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_PATH = join(__dirname, 'copy-budget.baseline.json');
 const IS_UPDATING = process.env.GOODBOY_UPDATE_BASELINE === '1';
@@ -417,6 +418,7 @@ describe('on-screen copy stays short and plain', () => {
 
   it('adds no long, positional, first-person, lowercase or retired copy outside the baseline', () => {
     const baseline = readBaseline();
+    failOnSlack({ current: measured, baseline });
     const grown = RULES.flatMap((rule) =>
       Object.entries(measured[rule.id] ?? {}).flatMap(([path, count]) => {
         const allowed = baseline[rule.id]?.[path] ?? 0;

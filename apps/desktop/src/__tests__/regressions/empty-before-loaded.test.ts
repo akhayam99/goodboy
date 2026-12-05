@@ -9,6 +9,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'empty-before-loaded.baseline.json';
 
@@ -79,7 +80,9 @@ describe('an empty state never draws before its data is loaded', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       [

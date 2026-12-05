@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const RUST_ROOT = join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src');
@@ -59,6 +60,7 @@ describe('Rust returns reason codes, not failure sentences', () => {
 
   it('never grows a file count past the baseline', () => {
     const baseline = readBaseline();
+    failOnSlack({ current: measured, baseline });
     const grown = Object.entries(measured).filter(([file, count]) => count > (baseline[file] ?? 0));
     expect(Object.fromEntries(grown)).toEqual({});
   });

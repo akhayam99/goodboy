@@ -9,6 +9,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'no-local-plural.baseline.json';
 const LOCAL_PLURAL = /^(?:export )?(?:const|function) plural\s*(?:=|\()/gm;
@@ -49,7 +50,9 @@ describe('a count and its noun come from countNoun, never from a local plural he
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Two helpers that build "1 thing" and "2 things" can disagree on one page. Use countNoun from ${OWNER}. The baseline only falls.\n${grown.join('\n')}`,

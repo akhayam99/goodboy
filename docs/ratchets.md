@@ -314,9 +314,13 @@ Three tests guard a value, not a count.
   the base is a new ratchet: if it starts above zero, the owner lists it once
   with rule `new` and its total as `count`. Prune that entry once the file is
   on main.
-- A baseline above the real count is slack. `forbidden-patterns.test.ts` writes
-  the files, their count and the regenerate command to stderr and never fails a
-  pull request for it. With `GOODBOY_FAIL_ON_SLACK=1` it fails, which is the
-  switch for a run on `main` at release time. It never edits a baseline.
+- A baseline above the real count is slack, and slack fails. Every guard that
+  reads a count baseline fails when an entry sits above what it measures, and
+  names the entry (`failOnSlack.ts` in `__tests__/regressions/`, and
+  `forbidden-patterns.test.ts` for its ledgers). A PR that removes occurrences
+  lowers the baseline in the same commit, and never raises one. The
+  `GOODBOY_UPDATE_BASELINE=1` flag is refused when `CI` is set
+  (`src/test/refuseBaselineUpdateInCi.ts`, and the site copy test for the
+  website): a baseline is rewritten on a branch and reviewed, never by the build.
 - A rule needs a regex only when a line can say it. A rule that needs types
   (truthiness, floating promises, effect dependencies) does not belong here.

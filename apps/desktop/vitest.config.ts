@@ -24,7 +24,7 @@ export default defineConfig({
       'src/test/dbBootDouble.ts',
       'src/test/wideWindow.ts',
     ],
-    globalSetup: ['src/test/consoleBaselineReport.ts'],
+    globalSetup: ['src/test/refuseBaselineUpdateInCi.ts', 'src/test/consoleBaselineReport.ts'],
     css: { include: [/\.css\?raw$/] },
     projects: [
       {

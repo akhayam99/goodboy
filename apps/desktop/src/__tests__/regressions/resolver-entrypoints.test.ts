@@ -10,6 +10,7 @@ import {
   type FileCounts,
 } from './scanControls';
 import { countOldEntryPointImports } from './scanResolverImports';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'resolver-entrypoints.baseline.json';
 
@@ -74,7 +75,9 @@ describe('one resolver answers what runs, so no file asks the old entry points',
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Ask useResolution (React) or selectResolution (store) instead of resolveRoleRouting, resolveTaskModel, resolveAuto or their wrappers (docs/providers.md, Defaults and task models). Moving a call site lowers a count: regenerate the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,
