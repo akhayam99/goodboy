@@ -91,6 +91,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
     ),
   );
   const hasProbed = useAppStore((state) => state.providerProbeSeq > 0);
+  const isProvidersKnown = hasProbed || connectedProviderIds.length > 0;
   const overrides = workspaceOverrides ?? EMPTY_OVERRIDES;
 
   const chatDefault = useChatDefaultModel({ workspaceId });
@@ -148,7 +149,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
 
       <div ref={rowsRef} className="contents">
         <Band label="Providers" ariaLabel="Providers" headingLevel={2} inset="content">
-          {!hasProbed ? (
+          {!isProvidersKnown ? (
             <PlaceSkeleton shape="rows" label="Reading providers" />
           ) : connectedProviderIds.length === 0 ? (
             <FieldRow label="When a provider is out">
