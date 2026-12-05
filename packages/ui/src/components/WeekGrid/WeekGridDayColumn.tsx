@@ -4,6 +4,7 @@ import { blockLayoutOf } from './blockLayoutOf';
 import type { ReactNode } from 'react';
 import type {
   WeekGridDay,
+  WeekGridJoinParams,
   WeekGridMarksParams,
   WeekGridMoreParams,
   WeekGridSelectParams,
@@ -20,6 +21,7 @@ type Props = {
   readonly selectedKey: string | null;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
   readonly onMore: ((params: WeekGridMoreParams) => void) | null;
+  readonly onJoin: ((params: WeekGridJoinParams) => void) | null;
   readonly renderMarks: ((params: WeekGridMarksParams) => ReactNode) | null;
 };
 
@@ -27,6 +29,8 @@ const HOUR_MINUTES = 60;
 
 const NOW_DASHES =
   'repeating-linear-gradient(to right, var(--color-primary-edge) 0, var(--color-primary-edge) 4px, transparent 4px, transparent 8px)';
+
+const NOW_HALO = '0 0 0 1px var(--color-background)';
 
 const HOUR_LINES = `repeating-linear-gradient(to bottom, var(--color-border-soft) 0, var(--color-border-soft) 1px, transparent 1px, transparent ${CAL_HOUR_PX}px)`;
 
@@ -39,6 +43,7 @@ export const WeekGridDayColumn = ({
   selectedKey,
   onSelect,
   onMore,
+  onJoin,
   renderMarks,
 }: Props) => {
   const layout = blockLayoutOf({ blocks: day.blocks, columnWidth, lanesMax });
@@ -56,11 +61,20 @@ export const WeekGridDayColumn = ({
         <div
           aria-hidden="true"
           data-week-now={day.isToday ? 'today' : 'other'}
-          className={cn('pointer-events-none absolute inset-x-0 h-px', day.isToday && 'bg-primary')}
-          style={{ top: nowTop, ...(!day.isToday && { backgroundImage: NOW_DASHES }) }}
+          className={cn(
+            'pointer-events-none absolute inset-x-0 z-10',
+            day.isToday ? 'h-0.5 -translate-y-1/2 bg-primary' : 'h-px',
+          )}
+          style={{
+            top: nowTop,
+            ...(day.isToday ? { boxShadow: NOW_HALO } : { backgroundImage: NOW_DASHES }),
+          }}
         >
           {day.isToday ? (
-            <span className="absolute -left-1 -top-[3px] size-[7px] rounded-full bg-primary" />
+            <span
+              className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
+              style={{ boxShadow: NOW_HALO }}
+            />
           ) : null}
         </div>
       )}
@@ -78,6 +92,7 @@ export const WeekGridDayColumn = ({
               fromMinute={fromMinute}
               isSelected={selectedKey === block.key}
               onSelect={onSelect}
+              onJoin={onJoin}
               marks={renderMarks === null ? null : renderMarks({ blockKey: block.key })}
             />
           );
