@@ -1,5 +1,4 @@
 import type { AutoOutcome } from '@goodboy/db';
-import { publishTextOf, type ResultPublish } from './publish';
 import type { ResultCheck, ResultChecksRun } from './result';
 
 export const OUTCOME_MAX_CHARS = 100;
@@ -159,15 +158,8 @@ export type OutcomeLineParams = Readonly<{
   outcome: AutoOutcome | null;
   checksRun?: ResultChecksRun | null;
   checks?: ReadonlyArray<ResultCheck>;
-  publish?: ResultPublish | null;
   failure?: string | null;
 }>;
-
-const FAILED_PUBLISH_STATES: ReadonlyArray<ResultPublish['state']> = [
-  'failed',
-  'declined',
-  'put_back',
-];
 
 const OUTCOME_TEXT = {
   completed: 'Done',
@@ -201,15 +193,11 @@ export const outcomeLineOf = ({
   outcome,
   checksRun = null,
   checks = [],
-  publish = null,
   failure = null,
 }: OutcomeLineParams): OutcomeLine | null => {
   if (checksRun !== null && checksRun.verdict === 'red') {
     const redCount = checks.filter((check) => check.status === 'fail').length;
     return factsLine({ text: `Checks failed: ${Math.max(redCount, 1)}`, tone: 'danger' });
-  }
-  if (publish !== null && FAILED_PUBLISH_STATES.includes(publish.state)) {
-    return factsLine({ text: publishTextOf({ publish }), tone: 'danger' });
   }
   const line = modelLine === null ? '' : capOutcomeText({ text: modelLine });
   if (outcome === null) {

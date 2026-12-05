@@ -101,7 +101,6 @@
   "apps/desktop/src/features/workspace/hooks/useSessionPinsSync/index.test.ts": 1,
   "apps/desktop/src/features/workspace/hooks/useWindowLayout/index.test.ts": 1,
   "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": 1,
-  "apps/desktop/src/shared/hooks/useAgentHeaderRouting/index.test.tsx": 1,
   "apps/desktop/src/shared/hooks/useMonitorPolling/index.test.ts": 1,
   "apps/desktop/src/store/runtime/auto/autoPublishPorts.test.ts": 1,
   "apps/desktop/src/store/runtime/auto/makeBranchFactsReaders.test.ts": 1,

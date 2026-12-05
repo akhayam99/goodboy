@@ -38,7 +38,9 @@ ran on; `verified.checks` has one `harness` row per script. The outcome stays
 `completed`. `checksVerdictOf` and `checksTextOf`
 (`packages/core/src/auto/checks.ts`) own the verdict and its one line ("Checks
 green: typecheck, lint", "Not checked: timed out"). `unknown` and `timed_out`
-never read green.
+never read green. A card says **Not checked** only when a ticked script could
+not run; with `none_ticked` it says nothing, because the tick is a setting and
+not a fact about the run. "App ran" prefixes only a green or red verdict.
 
 | `reason`        | When                                     |
 | --------------- | ---------------------------------------- |

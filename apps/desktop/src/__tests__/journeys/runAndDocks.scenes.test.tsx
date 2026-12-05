@@ -45,16 +45,15 @@ describe('journey: the Lead page is the chat', () => {
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
 
-  it('opens the Lead page under Overview, Runs, the run, the agent and the lead, with its chat', async () => {
+  it('opens an agent page with one head row, no crumbs and no back arrow, and its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
-    const crumbs = journey.crumbsOf();
-    expect(crumbs[0]).toBe('Overview');
-    expect(crumbs).toHaveLength(5);
-    expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
+    expect(journey.crumbsOf()).toEqual([]);
+    const row = journey.partOf({ selector: '[data-session-head-row]' });
+    expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
+    expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');
     expect(journey.view().agentId).not.toBeNull();
     expect(screen.getAllByRole('button', { name: 'copy message' }).length).toBeGreaterThan(0);
-    screen.getByRole('button', { name: 'Back to Overview' });
   });
 });
 

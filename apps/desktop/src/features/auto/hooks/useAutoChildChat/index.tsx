@@ -42,11 +42,12 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
   const endSlot = useMemo(() => childEndSlotOf({ events }), [events]);
   const executed = useExecutedRoutingOf({ agent });
   const delegation = tree?.kind === 'child' ? tree.delegation : null;
+  const leadAgentId = tree?.view.tree.rootAgentId ?? null;
   const delegations = tree?.view.delegations ?? NO_DELEGATIONS;
   const launchSnapshots = tree?.view.launchSnapshots ?? NO_SNAPSHOTS;
 
   return useMemo(() => {
-    if (delegation === null) {
+    if (delegation === null || leadAgentId === null) {
       return NOT_A_CHILD;
     }
     const isReplaced = isAutoDelegationReplaced({ delegation, delegations });
@@ -74,6 +75,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
           node: (
             <AutoChildEnd
               sessionId={session.id}
+              leadAgentId={leadAgentId}
               delegation={delegation}
               card={card}
               agent={agent}
@@ -85,5 +87,15 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
       composerPlaceholder: `Message ${card.roleLabel}`,
       task: card.task,
     };
-  }, [agent, delegation, delegations, launchSnapshots, executed, images, endSlot, session.id]);
+  }, [
+    agent,
+    delegation,
+    leadAgentId,
+    delegations,
+    launchSnapshots,
+    executed,
+    images,
+    endSlot,
+    session.id,
+  ]);
 };

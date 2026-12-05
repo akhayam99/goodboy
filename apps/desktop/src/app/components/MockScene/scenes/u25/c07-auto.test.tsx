@@ -9,6 +9,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AUTO_BLOCK_TEXT } from '@goodboy/core/auto';
+import { captureLocation } from '../../../../../store/slices/navigation/captureLocation';
 import { startRunEventName } from '../../../../../features/session/startRun/startRunEventName';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { ToastProvider } from '../../../../../shared/components/Toast';
@@ -77,10 +78,26 @@ const leadRow = async (): Promise<HTMLElement> => {
   return row;
 };
 
-const crumbLabels = (): ReadonlyArray<string> =>
-  [...document.querySelectorAll('[data-session-crumbs] li')].map(
-    (crumb) => crumb.textContent ?? '',
-  );
+const headRow = (): HTMLElement => {
+  const row = sessionHead().querySelector<HTMLElement>('[data-session-head-row]');
+  if (row === null) {
+    throw new Error('no head row');
+  }
+  return row;
+};
+
+const rootOf = () => {
+  const root = Object.values(useAppStore.getState().autoTreeViews)[0]?.[0]?.tree.rootAgentId;
+  if (root === undefined) {
+    throw new Error('the scene holds no Auto tree');
+  }
+  return root;
+};
+
+const currentAgentId = () => {
+  const { place } = captureLocation({ state: useAppStore.getState() });
+  return place.at === 'session' ? place.view.agentId : null;
+};
 
 const homeLens = (): string | null => {
   const state = useAppStore.getState();
@@ -193,12 +210,11 @@ describe('c07 Auto scenes', () => {
     ).toBeNull();
     expect(screen.getByPlaceholderText('Message Implementer')).toBeDefined();
     expect(screen.queryByPlaceholderText('Message Lead')).toBeNull();
-    expect(
-      sessionHead().querySelector('[data-slot="pane-title-row"] [data-session-back]'),
-    ).toBeNull();
-    expect(sessionHead().querySelector('[data-session-crumbs] [data-session-back]')).not.toBeNull();
-    screen.getByRole('button', { name: 'Back to Overview' });
-    expect(crumbLabels().at(-2)).toMatch(/^Why does the ledger retry post a second credit/);
+    expect(sessionHead().querySelector('[data-session-crumbs]')).toBeNull();
+    expect(sessionHead().querySelector('[data-session-back]')).toBeNull();
+    within(headRow()).getByRole('button', {
+      name: /^Why does the ledger retry post a second credit/,
+    });
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
     expect(screen.queryByText('Implementer · Implementer')).toBeNull();
     expect(
@@ -221,17 +237,25 @@ describe('c07 Auto scenes', () => {
     expect(screen.queryByRole('complementary', { name: /^Record of/ })).toBeNull();
   });
 
-  it('keeps the session head with its crumbs on a child page', async () => {
+  it('keeps the session head as one row on a child page: links up, the role and task, a state dot', async () => {
     mount({ id: 'c07-auto-child' });
 
     await screen.findByPlaceholderText('Message Implementer', undefined, WAIT);
-    expect(sessionHead().getAttribute('data-head-nav')).toBe('crumbs');
+    const row = headRow();
+    expect(sessionHead().getAttribute('data-head-nav')).toBe('row');
+    expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
+    expect(within(row).queryByTestId('agent-header-provider')).toBeNull();
+    expect(row.querySelector('[data-glance]')).toBeNull();
+    expect(document.querySelector('[data-agent-settings]')).toBeNull();
+    within(row).getByRole('img', { name: 'Implementer' });
+    within(row).getByRole('button', { name: 'More agent actions' });
   });
 
-  it('c07-auto-child-done shows what came back and says Returned to the Lead', async () => {
+  it('c07-auto-child-done shows what came back once and a way back to the Lead', async () => {
     mount({ id: 'c07-auto-child-done' });
 
-    expect(await screen.findByText('Returned to the Lead', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Back to the Lead' }, WAIT)).toBeDefined();
+    expect(screen.queryByText('Returned to the Lead')).toBeNull();
     expect(
       screen.getAllByText('Three tests added in payments-api, all pass.').length,
     ).toBeGreaterThan(0);
@@ -240,13 +264,29 @@ describe('c07 Auto scenes', () => {
     expect(screen.getByRole('button', { name: 'Retry checks' })).toBeDefined();
   });
 
-  it('c07-auto-child-push says the push did not go out and offers one more try', async () => {
+  it('goes up to the Lead from the head link and from Back to the Lead', async () => {
+    mount({ id: 'c07-auto-child-done' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to the Lead' }, WAIT));
+    await waitFor(() => expect(currentAgentId()).toBe(rootOf()));
+
+    cleanup();
+    mount({ id: 'c07-auto-child' });
+    await screen.findByPlaceholderText('Message Implementer', undefined, WAIT);
+    fireEvent.click(
+      within(headRow()).getByRole('button', {
+        name: /^Why does the ledger retry post a second credit/,
+      }),
+    );
+    await waitFor(() => expect(currentAgentId()).toBe(rootOf()));
+  });
+
+  it('c07-auto-child-push keeps the push out of the agent page: it is a line on the Lead', async () => {
     mount({ id: 'c07-auto-child-push' });
 
-    expect(
-      (await screen.findAllByText('Not pushed: connection reset', undefined, WAIT)).length,
-    ).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: 'Retry push' }).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('button', { name: 'Back to the Lead' }, WAIT)).toBeDefined();
+    expect(screen.queryByText('Not pushed: connection reset')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry push' })).toBeNull();
   });
 
   it('c07-auto-project asks where the Implementer works and names the primary by the choice', async () => {

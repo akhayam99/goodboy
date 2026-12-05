@@ -10,7 +10,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { anAgent } from '@goodboy/types/testing';
 import type { AutoDelegation } from '@goodboy/db';
-import type { Agent } from '@goodboy/types';
+import { brandId, type Agent, type AgentId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -23,6 +23,8 @@ import {
   type DelegationDecisionPort,
 } from '../../delegationDecisionPort';
 import { AutoChildEnd } from './index';
+
+const LEAD = brandId<AgentId>({ value: 'agent-auto-lead' });
 
 beforeAll(async () => {
   await importStore();
@@ -49,6 +51,7 @@ const show = ({ delegation, status = 'running', isReplaced = false }: ShowParams
   render(
     <AutoChildEnd
       sessionId={FIXTURE_SESSION}
+      leadAgentId={LEAD}
       delegation={delegation}
       card={card}
       agent={agent}
@@ -182,7 +185,7 @@ describe('the end of an Auto child page', () => {
     expect(document.body.textContent).not.toContain('needs a shell<');
   });
 
-  it('keeps Returned to the Lead at the end of a completed child', () => {
+  it('ends a completed child with one way back to the Lead and no Returned line', () => {
     const delegation = aDelegation({
       key: 'impl',
       role: 'implementer',
@@ -191,7 +194,8 @@ describe('the end of an Auto child page', () => {
     });
     show({ delegation, status: 'completed' });
 
-    screen.getByText('Returned to the Lead');
+    expect(screen.queryByText('Returned to the Lead')).toBeNull();
+    screen.getByRole('button', { name: 'Back to the Lead' });
   });
 
   it.each([

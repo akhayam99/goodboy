@@ -89,10 +89,10 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
   });
 
-  it('Delegation result and Returned to the Lead: the end of the child page', async () => {
+  it('Delegation result and Back to the Lead: the end of the child page', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child-done'] });
 
-    expect(await screen.findByText('Returned to the Lead', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Back to the Lead' }, WAIT)).toBeDefined();
     expect(screen.getByText('Not checked: timed out')).toBeDefined();
   });
 
@@ -149,12 +149,13 @@ describe('Auto: every capability keeps a home in Auto', () => {
     );
   });
 
-  it('Child page notice: the brief holds the task, the back row goes to Auto', async () => {
+  it('Child page notice: the brief holds the task, the head links up to the Lead run', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
     expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
     expect(screen.queryByText('Open the Lead')).toBeNull();
-    expect([...document.querySelectorAll('[data-session-crumbs] li')].at(-2)?.textContent).toMatch(
+    const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+    expect(row?.querySelector('[data-head-parent]')?.textContent).toMatch(
       /^Why does the ledger retry post a second credit/,
     );
   });

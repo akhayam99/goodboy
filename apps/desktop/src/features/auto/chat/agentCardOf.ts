@@ -74,6 +74,14 @@ const claimedChecksTextOf = ({ card }: Params): string | null => {
   return `${who}: ${names} ${failed.length > 0 ? 'failed' : 'passed'}`;
 };
 
+const checksTextOf = ({ card }: Params): string | null => {
+  const text = card.result?.checksText ?? null;
+  if (text === null) {
+    return claimedChecksTextOf({ card });
+  }
+  return card.result?.checksVerdict === 'not_checked' ? text : `App ran: ${text}`;
+};
+
 const changedTextOf = ({ card }: Params): string | null => {
   const result = card.result;
   const count = card.result?.changedPaths.length ?? 0;
@@ -110,8 +118,7 @@ export const agentCardOf = ({ card }: Params): AgentCardLines => {
     said: saidOf({ card }),
     needs: needs === '' || verdict?.word === 'ok' ? null : needs,
     changedText: changedTextOf({ card }),
-    checksText:
-      result.checksText === null ? claimedChecksTextOf({ card }) : `App ran: ${result.checksText}`,
+    checksText: checksTextOf({ card }),
     changedPaths: result.changedPaths,
   };
 };

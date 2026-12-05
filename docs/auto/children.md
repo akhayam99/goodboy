@@ -125,22 +125,27 @@ left edge, the row's own padding.
 Every door (a tree row, a delegation line, the Overview, a notification, Search
 or run) lands on one page with one box (`useAutoChildChat`, `AgentDetailPane`);
 a saved window that held a removed panel opens it too (`withoutRemovedPages`).
-The title is the task Auto gave, or the brief's first line. Top to bottom:
+The head is one row (`AgentHead`): the session title and the Lead run as plain
+links up, the role mark with the role and the task, and a state dot that names
+the state on hover. It holds no model, no state word, no spend and no settings
+line. Top to bottom:
 
-1. `AutoChildBrief`: "The Lead started this agent and reads your messages to
-   it.", why this role, the model and provider (no dollar amount: a child holds
-   no money) and a note when the app changed the model
-   ([Why an agent exists](#why-an-agent-exists)).
+1. `AutoChildBrief`: a **Task** of two lines that opens with **More**, "Done
+   when" inside the open text, one line **N files given** that opens the list,
+   the model and provider (no dollar amount: a child holds no money) and a note
+   when the app changed the model ([Why an agent exists](#why-an-agent-exists)).
 2. The conversation.
-3. `DelegationResult`: the outcome line (a red check or failed push replaces the
-   child's sentence), chips for files, checks, each failing check, **Retry
-   checks**, the push state with **Retry push** and **Undo force push**, open
-   questions (four, then **+N**), and a closed **Earlier in this reply** with the
-   summary, open only when red (`splitArtifactText` drops artifact blocks).
+3. `DelegationResult`, once at the end: the outcome line (a red check replaces
+   the child's sentence), chips for files, checks, each failing check, **Retry
+   checks**, open questions (four, then **+N**), and a closed **Earlier in this
+   reply** with the summary, only when the agent closed without a reply of its
+   own and open only when red (`splitArtifactText` drops artifact blocks). An
+   agent never pushes, so the push state is a row on the Lead, never here.
 4. The tail (`autoChildLive`): **Queued** only while Auto has accepted it and
    not started it, the live line with **Stop agent**,
    **Waiting for your OK** with **Confirm** and **Decline**, **Asked a
-   question**, **Failed: <sentence>** or **Returned to the Lead**.
+   question**, **Failed: <sentence>**, or **Back to the Lead** for a child that
+   came back.
 
 A failed child's tail has no recovery: the dock owns **Retry** through Auto
 (`AutoChildEnd`, `ConversationDock/useAutoChildRecovery`,
