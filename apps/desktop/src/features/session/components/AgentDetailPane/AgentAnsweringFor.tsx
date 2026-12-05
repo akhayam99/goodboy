@@ -29,7 +29,7 @@ export const AgentAnsweringFor = ({ sessionId, question, asker }: Props) => {
           data-answering-question=""
           className="text-body text-foreground"
         >
-          <Markdown text={question.text} className="min-w-0 gap-2 break-words leading-relaxed" />
+          <Markdown text={question.text} className="min-w-0 break-words" />
         </blockquote>
         {asker !== null && (
           <button

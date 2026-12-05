@@ -15,6 +15,6 @@ export const ArtifactProse = ({ text, hasLead = true, measure = 'reading' }: Pro
     data-measure={measure}
     className="artifact-prose min-w-0"
   >
-    <Markdown text={text} className="text-prose" />
+    <Markdown text={text} />
   </div>
 );

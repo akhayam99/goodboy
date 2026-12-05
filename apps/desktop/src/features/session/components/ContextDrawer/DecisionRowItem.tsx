@@ -104,7 +104,7 @@ export const DecisionRowItem = ({
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="line-clamp-2 text-faint-foreground line-through [overflow-wrap:anywhere]">
-            <Markdown text={text} className="text-meta" />
+            <Markdown text={text} />
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -155,7 +155,7 @@ export const DecisionRowItem = ({
             isSwapped && 'motion-safe:animate-text-swap',
           )}
         >
-          <Markdown text={text} className="text-meta" />
+          <Markdown text={text} />
         </div>
         <button
           ref={toggleRef}

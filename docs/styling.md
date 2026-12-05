@@ -111,6 +111,9 @@ The one standing exception for size is relative `em` sizing
 inside prose and markdown rendering. There the size is meant to scale with a
 parent whose size changes from place to place.
 
+`Markdown` owns one reading style: `text-prose` size, the block gaps and inline code
+at `0.9em` with no box. A caller passes a tone or a layout class, never a size or a gap.
+
 ## Surfaces and borders: pick the role, never a shade
 
 A surface takes the role it plays on the six-step ladder (`chrome`,
