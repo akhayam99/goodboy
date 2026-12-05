@@ -19,6 +19,8 @@ type Harness = {
   listeners: Map<string, Listener[]>;
   ring: { bytes: string; total: number };
   snapshotGate: Promise<void> | null;
+  constructed: number;
+  snapshots: number;
 };
 
 const harness = vi.hoisted((): Harness => ({
@@ -26,6 +28,8 @@ const harness = vi.hoisted((): Harness => ({
   listeners: new Map(),
   ring: { bytes: '', total: 0 },
   snapshotGate: null,
+  constructed: 0,
+  snapshots: 0,
 }));
 
 vi.mock('@xterm/xterm/css/xterm.css', () => ({}));
@@ -35,6 +39,11 @@ vi.mock('@xterm/xterm', () => ({
     rows = 24;
     options = {};
     unicode = { activeVersion: '' };
+    constructor() {
+      harness.constructed += 1;
+    }
+    refresh() {}
+    clearTextureAtlas() {}
     loadAddon() {}
     open() {}
     attachCustomKeyEventHandler() {}
@@ -100,6 +109,7 @@ vi.mock('@tauri-apps/api/core', () => ({
     if (command !== 'terminal_snapshot') {
       return undefined;
     }
+    harness.snapshots += 1;
     await harness.snapshotGate;
     const tail = harness.ring.bytes.slice(-262_144);
     return {
@@ -117,6 +127,7 @@ vi.mock('../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalP
 
 import { TerminalStudio } from './index';
 import { terminalOutputBus } from '../../outputBus';
+import { terminalInstanceCache } from '../../../../shared/components/GenericTerminalPanel/terminalInstanceCache';
 import { brandedId } from '../../../../features/history/testing/brandedId';
 
 type IdParams = {
@@ -224,6 +235,8 @@ beforeEach(async () => {
   harness.writes.length = 0;
   harness.ring = { bytes: '', total: 0 };
   harness.snapshotGate = null;
+  harness.constructed = 0;
+  harness.snapshots = 0;
   store.setState({
     sessions: [SESSION],
     terminalTabs: { [SESSION_ID]: [buildTab(BACKGROUND_ID), buildTab(FOREGROUND_ID)] },
@@ -275,5 +288,54 @@ describe('terminal output while a terminal is in the background', () => {
     expect(shown.split('aaaa').length - 1).toBe(1);
     expect(shown.split('bbbb').length - 1).toBe(1);
     expect(shown.split('cccc').length - 1).toBe(1);
+  });
+});
+
+describe('terminals stay alive across tab switches', () => {
+  it('builds one terminal per tab and replays each snapshot once', async () => {
+    const view = mountDock({ activeId: FOREGROUND_ID });
+    await flush();
+    for (const activeId of [BACKGROUND_ID, FOREGROUND_ID, BACKGROUND_ID, FOREGROUND_ID]) {
+      act(() => view.rerender(studioOn({ activeId })));
+      await flush();
+    }
+
+    expect(harness.constructed).toBe(2);
+    expect(harness.snapshots).toBe(2);
+  });
+
+  it('keeps writing the output of the tab you left', async () => {
+    await terminalOutputBus.register();
+    const view = mountDock({ activeId: BACKGROUND_ID });
+    await flush();
+    act(() => view.rerender(studioOn({ activeId: FOREGROUND_ID })));
+    await flush();
+    harness.writes.length = 0;
+
+    emitOutput({ terminalId: BACKGROUND_ID, text: 'settled-batch-17\r\n' });
+    await flush();
+
+    expect(harness.writes.join('')).toContain('settled-batch-17');
+    act(() => view.rerender(studioOn({ activeId: BACKGROUND_ID })));
+    await flush();
+    expect(harness.writes.join('').split('settled-batch-17').length - 1).toBe(1);
+  });
+
+  it('drops the terminal of a tab that closes', async () => {
+    const view = mountDock({ activeId: BACKGROUND_ID });
+    await flush();
+    act(() => view.rerender(studioOn({ activeId: FOREGROUND_ID })));
+    await flush();
+    expect(terminalInstanceCache.sizeOf()).toBe(2);
+
+    act(() =>
+      store.getState().closeTerminalTab({
+        owner: { kind: 'session', sessionId: SESSION_ID },
+        tabId: BACKGROUND_ID,
+      }),
+    );
+    await flush();
+
+    expect(terminalInstanceCache.sizeOf()).toBe(1);
   });
 });

@@ -20,7 +20,9 @@ import {
 } from '@goodboy/types';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
-import { PromptField } from '../../../../shared/components/PromptField';
+import { AgentComposer } from '../../../../shared/components/AgentComposer';
+import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
+import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useAppStore } from '../../../../store';
 import type { ChatHandoff } from '../../chatHandoff';
@@ -89,6 +91,7 @@ export const TurnIntoWorkPanel = ({
   const allProjects = useAppStore((state) => state.projects);
   const allSessions = useAppStore((state) => state.sessions);
   const createSession = useAppStore((state) => state.createSession);
+  const addGoalAttachments = useAppStore((state) => state.addGoalAttachments);
   const recordChatLink = useAppStore((state) => state.recordChatLink);
   const queueChatLink = useAppStore((state) => state.queueChatLink);
   const projects = useMemo(
@@ -125,6 +128,10 @@ export const TurnIntoWorkPanel = ({
   const [sessionId, setSessionId] = useState<SessionId | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const files = useAgentFiles({
+    attach: 'files',
+    note: 'Files go with the session',
+  });
   const [unlinked, setUnlinked] = useState<Landed | null>(null);
 
   const drafterProviders = useMemo<ReadonlyArray<ProviderId>>(() => {
@@ -236,6 +243,10 @@ export const TurnIntoWorkPanel = ({
             ? { kind: 'add', sessionId: target.id }
             : { kind: 'new', projectIds: pickedProjects.map((project) => project.id) },
         createSession,
+        addGoalAttachments,
+        ...(files.attachments.length > 0 && {
+          attachmentInputs: await toAttachmentInputs(files.attachments),
+        }),
       });
       const landed: Landed = {
         sessionId: started.sessionId,
@@ -325,14 +336,16 @@ export const TurnIntoWorkPanel = ({
               </label>
               <div className="flex flex-col gap-2">
                 <span className="text-meta text-muted-foreground">Goal</span>
-                <PromptField
+                <AgentComposer
                   kind="document"
                   label="Goal"
-                  hasPreview
+                  placeholder="What should this session do?"
+                  attach="files"
+                  files={files}
                   minRows={3}
                   maxRows={10}
-                  value={brief.goal}
-                  onChange={(goal) => patch({ next: { goal } })}
+                  text={brief.goal}
+                  onTextChange={(goal) => patch({ next: { goal } })}
                 />
               </div>
               <BriefItems

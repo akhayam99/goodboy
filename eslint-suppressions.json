@@ -2512,11 +2512,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/chat/components/TranscriptCards/UserText.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/chat/components/TranscriptCards/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -7124,10 +7119,10 @@
   },
   "apps/desktop/src/shared/components/GenericTerminalPanel/index.tsx": {
     "@typescript-eslint/naming-convention": {
-      "count": 4
+      "count": 2
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 6
+      "count": 2
     },
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -7867,7 +7862,7 @@
   },
   "apps/desktop/src/store/slices/artifacts/requestWireframeChange.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
+      "count": 7
     }
   },
   "apps/desktop/src/store/slices/artifacts/spawnReportAgent.test.ts": {

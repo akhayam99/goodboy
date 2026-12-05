@@ -36,7 +36,10 @@ describe('CustomAnswerField', () => {
     renderField({ open: true, keyNumber: 3 });
     const row = screen.getByRole('radio', { name: 'Something else' }).closest('[data-selected]');
     expect(row?.textContent).toContain('3');
-    expect(row?.querySelector('svg')).toBeNull();
+    const marks = [...(row?.querySelectorAll('svg') ?? [])].filter(
+      (icon) => icon.closest('[data-composer-surface]') === null,
+    );
+    expect(marks).toHaveLength(0);
   });
 
   it('writes into the inline field once open', () => {

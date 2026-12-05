@@ -1,0 +1,37 @@
+import { useMemo } from 'react';
+import { parseHiddenModels } from '@goodboy/core/providers';
+import { useShallow } from 'zustand/react/shallow';
+import type { WorkspaceId } from '@goodboy/types';
+import { useAppStore } from '../../index';
+import { selectWorkspaceResolvedSettings } from '../../slices/overrides/selectResolvedSettings';
+import { useChatDefaultModel } from '../../../shared/hooks/useChatDefaultModel';
+import { SETTING_HIDDEN_MODELS } from '../../../features/settings/settings';
+import type { ChatRouting } from '../../../features/conversation/chatRouting';
+import { defaultChatRouting } from '../../../features/workspace-chat/defaultChatRouting';
+
+type Params = {
+  readonly workspaceId: WorkspaceId;
+};
+
+export const useDefaultChatRouting = ({ workspaceId }: Params) => {
+  const connected = useAppStore(
+    useShallow((state) =>
+      state.providers
+        .filter((provider) => provider.connection === 'connected')
+        .map((provider) => provider.id),
+    ),
+  );
+  const { saved, read } = useChatDefaultModel({ workspaceId });
+  const workspaceDefaultProvider = useAppStore(
+    (state) => selectWorkspaceResolvedSettings({ state, workspaceId }).defaultProviderOverride,
+  );
+  const rawHidden = useAppStore((state) => state.settings?.[SETTING_HIDDEN_MODELS] ?? null);
+  const hidden = useMemo(() => parseHiddenModels(rawHidden), [rawHidden]);
+  const routing = useMemo<ChatRouting>(
+    () => defaultChatRouting({ connected, saved, workspaceDefaultProvider, hidden }),
+    [connected, saved, workspaceDefaultProvider, hidden],
+  );
+  const resolve = async (): Promise<ChatRouting> =>
+    defaultChatRouting({ connected, saved: await read(), workspaceDefaultProvider, hidden });
+  return { routing, resolve };
+};

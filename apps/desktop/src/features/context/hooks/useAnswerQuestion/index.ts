@@ -3,6 +3,9 @@ import { useCallback } from 'react';
 import type { Agent, OpenQuestion, OpenQuestionId, SessionId } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../store';
 import type { PersistedAnswers } from '../../../../store/slices/open-questions/answerOpenQuestions';
+import { answerFiles } from '../../../../store/slices/open-questions/answerFiles';
+import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
+import { answerDraftFiles } from '../../components/QuestionsTab/answerDraftFiles';
 import { OpenQuestionDeliveryError } from '../../../../store/slices/open-questions/openQuestionDeliveryError';
 import type { QuestionDelegateRequest } from '../../../../store/slices/open-questions/spawnQuestionDelegates';
 import { partitionDelegatedQuestions } from '../../questionDelegate';
@@ -103,6 +106,12 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
         }
       }
       try {
+        for (const pair of pairs) {
+          answerFiles.stage({
+            questionId: pair.id,
+            inputs: await toAttachmentInputs(answerDraftFiles.of({ questionId: pair.id })),
+          });
+        }
         await answerOpenQuestions(sessionId, pairs, askerId, onPersisted);
       } catch (cause) {
         if (!(cause instanceof OpenQuestionDeliveryError)) {
@@ -117,8 +126,12 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
         }
         for (const pair of pairs) {
           clearDraft(pair.id);
+          answerDraftFiles.clear({ questionId: pair.id });
         }
         return;
+      }
+      for (const pair of pairs) {
+        answerDraftFiles.clear({ questionId: pair.id });
       }
       flashAnswered(pairs.map((pair) => pair.id));
     },

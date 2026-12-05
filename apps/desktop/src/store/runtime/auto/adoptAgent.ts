@@ -24,6 +24,7 @@ import {
   type AgentId,
   type AutoDelegationId,
   type AutoTreeId,
+  type MessageAttachment,
   type MountId,
   type ProviderId,
   type SessionId,
@@ -57,6 +58,7 @@ export type AdoptAgentParams = Readonly<{
   sourceAgentId: AgentId;
   source: AdoptSource;
   instruction: string;
+  images?: ReadonlyArray<MessageAttachment>;
   autoRouting: AdoptAutoRouting;
   primaryMountId: string | null;
   capUsd: number | null;
@@ -163,6 +165,7 @@ export const adoptAgent = async ({
   sourceAgentId,
   source,
   instruction,
+  images = [],
   autoRouting,
   primaryMountId,
   capUsd,
@@ -298,6 +301,7 @@ export const adoptAgent = async ({
                 ...EMPTY_USER_FACTS,
                 lastResultArtifactIds: resultArtifacts.map((artifact) => artifact.id),
               },
+              ...(images.length > 0 && { images }),
             },
           },
           nowMs,

@@ -1,4 +1,4 @@
-import type { TurnEvent } from '@goodboy/types';
+import type { AttachmentInput, TurnEvent } from '@goodboy/types';
 import type { WireframeChangeScope, WireframePickedNode } from './buildWireframeChangeRequest';
 
 export type WireframeDraftRequest = Readonly<{
@@ -6,6 +6,7 @@ export type WireframeDraftRequest = Readonly<{
   scope: WireframeChangeScope;
   screenId: string | null;
   picked: ReadonlyArray<WireframePickedNode>;
+  attachments?: ReadonlyArray<AttachmentInput>;
 }>;
 
 export type WireframeDraft = WireframeDraftRequest &

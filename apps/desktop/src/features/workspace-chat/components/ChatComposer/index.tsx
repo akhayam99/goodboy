@@ -1,9 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
-import {
-  MessageComposer,
-  type MessageComposerMessage,
-} from '../../../../shared/components/MessageComposer';
+import { AgentComposer, type AgentMessage } from '../../../../shared/components/AgentComposer';
 import { ComposerTray } from '../../../../shared/components/ComposerTray';
 import { QueuedMessages } from '../../../chat/queuedMessages';
 import { restoreDraftOnFailedSend } from '../../../../shared/utils/restoreDraftOnFailedSend';
@@ -11,11 +8,11 @@ import type { ChatId, WorkspaceId } from '@goodboy/types';
 import type { PendingAttachment } from '../../../attachments/pendingAttachment';
 import type { QueuedChatTurn } from '../../../../store/slices/chatQueue/types';
 import type { ChatRouting } from '../../../conversation/chatRouting';
-import { useChatImagesOn } from '../../hooks/useChatImagesOn';
+import { useChatImagesOn } from '../../../../store/hooks/useChatImagesOn';
 import { useChatQueue } from '../../hooks/useChatQueue';
 import { ChatRoutingPicker } from './ChatRoutingPicker';
 
-export type ChatComposerMessage = MessageComposerMessage;
+export type ChatComposerMessage = AgentMessage;
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -55,7 +52,7 @@ export const ChatComposer = ({
   const queue = useChatQueue({ chatId, isStreaming, onEdit });
 
   return (
-    <MessageComposer
+    <AgentComposer
       label="Message"
       placeholder={placeholder}
       text={text}
@@ -63,13 +60,12 @@ export const ChatComposer = ({
       onRestoreText={({ sent }) =>
         setText((current) => restoreDraftOnFailedSend({ sent, current }))
       }
-      isStreaming={isStreaming}
-      isStopping={isStopping}
-      isImagesOn={isImagesOn}
+      stream={{ isStreaming, isStopping, canQueue: true, onStop }}
+      attach="images"
+      isAttachEnabled={isImagesOn}
       isAutoFocused={isAutoFocused}
-      canQueue
       fieldRef={fieldRef}
-      restoredImages={restored}
+      restoredAttachments={restored}
       renderTray={({ isDraftEmpty }) =>
         queue.rows.length === 0 ? null : (
           <ComposerTray>
@@ -94,7 +90,6 @@ export const ChatComposer = ({
       }
       model={<ChatRoutingPicker workspaceId={workspaceId} routing={routing} onChange={onRouting} />}
       onSend={onSend}
-      onStop={onStop}
     />
   );
 };

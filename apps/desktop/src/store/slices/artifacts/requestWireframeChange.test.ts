@@ -65,6 +65,10 @@ const request = {
   picked: [{ nodeId: 'exception-list', label: 'Exception list' }],
 };
 
+type Parts = Pick<ReturnType<typeof makeStore>, 'set' | 'get'>;
+
+const invoke = ({ set, get }: Parts) => requestWireframeChange(set as never, get as never);
+
 beforeEach(() => {
   artifacts.list.mockReset();
   artifacts.annotate.mockClear();
@@ -74,7 +78,7 @@ describe('requestWireframeChange', () => {
   it('records the ask on the revision that lands and marks the draft ready', async () => {
     artifacts.list.mockResolvedValue([{ ...artifact, revision: 4 }]);
     const { store, set, get } = makeStore({ sendTurn: async () => ({}) });
-    await requestWireframeChange(set as never, get as never)(request);
+    await invoke({ set, get })(request);
     expect(store.sendTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         agentId: 'agent-1',
@@ -90,10 +94,21 @@ describe('requestWireframeChange', () => {
     expect(store.wireframeDrafts['wireframe-1']).toMatchObject({ status: 'ready', toRevision: 4 });
   });
 
+  it('sends the files with the ask and keeps them on the draft for Ask again', async () => {
+    artifacts.list.mockResolvedValue([artifact]);
+    const { store, set, get } = makeStore({ sendTurn: async () => ({}) });
+    const attachments = [
+      { id: 'file-1', fileName: 'harborline-flow.png', mimeType: 'image/png', dataBase64: 'aGk=' },
+    ];
+    await invoke({ set, get })({ ...request, attachments });
+    expect(store.sendTurn).toHaveBeenCalledWith(expect.objectContaining({ attachments }));
+    expect(store.wireframeDrafts['wireframe-1']).toMatchObject({ status: 'failed', attachments });
+  });
+
   it('keeps the old version and says why when the new spec is not kept', async () => {
     artifacts.list.mockResolvedValue([artifact]);
     const { store, set, get } = makeStore({ sendTurn: async () => ({}) });
-    await requestWireframeChange(set as never, get as never)(request);
+    await invoke({ set, get })(request);
     expect(artifacts.annotate).not.toHaveBeenCalled();
     expect(store.wireframeDrafts['wireframe-1']).toMatchObject({
       status: 'failed',
@@ -111,7 +126,7 @@ describe('requestWireframeChange', () => {
         throw new Error('agent is busy');
       },
     });
-    await requestWireframeChange(set as never, get as never)(request);
+    await invoke({ set, get })(request);
     expect(store.wireframeDrafts['wireframe-1']).toMatchObject({
       status: 'failed',
       reason: 'The request did not reach the agent.',

@@ -1,6 +1,7 @@
 import {
   brandId,
   type AgentId,
+  type AttachmentInput,
   type IsoDateTime,
   type ProviderRunId,
   type SessionId,
@@ -23,6 +24,7 @@ type Params = {
   toolName: string;
   runId: ProviderRunId;
   reason: string;
+  attachments?: ReadonlyArray<AttachmentInput>;
 };
 
 export const denyWithReason = (get: GetFn) => {
@@ -33,6 +35,7 @@ export const denyWithReason = (get: GetFn) => {
     toolName,
     runId,
     reason,
+    attachments = [],
   }: Params): Promise<void> => {
     const now = brandId<IsoDateTime>({ value: new Date().toISOString() });
     const trimmed = reason.trim();
@@ -70,6 +73,7 @@ export const denyWithReason = (get: GetFn) => {
         agentId,
         content: withHeldAnswers({ held, prompt }),
         resolvedAsks: NO_RESOLVED_ASKS,
+        ...(attachments.length > 0 && { attachments }),
         ...permissionRowOf({ held, reason: trimmed }),
         ...(held.length > 0 && { permissionOnceAllows: heldOnceAllowsOf({ held }) }),
       }),

@@ -124,7 +124,7 @@ describe('ChatComposer', () => {
 
     fireEvent.keyDown(field(), { key: 'Enter' });
     expect(messages.map((message) => message.text)).toEqual(['']);
-    expect(messages[0]?.images.map((image) => image.fileName)).toEqual(['acme-trace.png']);
+    expect(messages[0]?.attachments.map((image) => image.fileName)).toEqual(['acme-trace.png']);
     expect(screen.queryByRole('button', { name: 'Remove acme-trace.png' })).toBeNull();
   });
 

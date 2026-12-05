@@ -11,14 +11,22 @@ vi.mock('../../../shared/lib/db', () => ({
   },
 }));
 
+vi.mock('../../chat/turn', async () =>
+  (await import('../../../store/storyHarness')).turnModuleMock(),
+);
+vi.mock('../../worktree/worktree', async () =>
+  (await import('../../../store/storyHarness')).worktreeModuleMock(),
+);
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getAdoptionOfAgent, listAutoOutbox, setSetting, type Database } from '@goodboy/db';
 import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type Agent, type AgentId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { useAppStore } from '../../../store';
+import { storySpies } from '../../../store/storyHarness';
 import { invokeAgentList } from '../../workflows/workflows';
 import { AutoReleaseContext } from '../autoReleaseContext';
 import { MoveToAutoPanel } from './MoveToAutoPanel';
@@ -103,6 +111,39 @@ describe('the Move to Auto panel', () => {
     expect(navigate.mock.calls[0]?.[0]).toMatchObject({
       to: { at: 'agent', sessionId: AUTO_SEED_SESSION },
     });
+  });
+
+  it('offers the model of the Lead next to the field', () => {
+    mount();
+
+    expect(screen.getByRole('button', { name: /^Model for the Lead/ })).toBeDefined();
+  });
+
+  it('sends a pasted file to the Lead with the words of the user', async () => {
+    storySpies.scratchDirPrepare.mockResolvedValueOnce('/scratch/harborline');
+    storySpies.writeAttachment.mockResolvedValueOnce('.goodboy/attachments/notes/notify-relay.md');
+    const onClose = vi.fn();
+    mount({ onClose });
+    const field = screen.getByRole('textbox', { name: 'What should the Lead do next?' });
+    fireEvent.change(field, { target: { value: 'Use these notes' } });
+    await act(async () => {
+      fireEvent.paste(field, {
+        clipboardData: {
+          files: [new File(['# notes'], 'notify-relay.md', { type: 'text/markdown' })],
+        },
+      });
+    });
+    await screen.findByRole('button', { name: 'Remove notify-relay.md' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Lead' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    const adoption = await getAdoptionOfAgent({ db, agentId: SOURCE });
+    const rows = await listAutoOutbox({
+      db,
+      treeId: adoption?.treeId ?? brandId({ value: 'none' }),
+    });
+    expect(rows[0]?.payload).toMatchObject({ images: [{ fileName: 'notify-relay.md' }] });
   });
 
   it('keeps the panel open and says why when Auto refuses', async () => {

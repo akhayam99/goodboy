@@ -139,6 +139,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     band: 'Built-in terminal',
   }),
   row({
+    key: 'terminal-plain-renderer',
+    label: 'Plain renderer',
+    help: 'Draws text without the graphics card. For a terminal that looks broken.',
+    page: DEVTOOLS,
+    band: 'Built-in terminal',
+  }),
+  row({
     key: 'check-origin',
     label: 'Check origin',
     help: 'How often base branches are fetched. Nothing is pulled.',

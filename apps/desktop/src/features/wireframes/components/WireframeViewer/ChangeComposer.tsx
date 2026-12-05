@@ -3,7 +3,8 @@ import { Button, Chip, ICON_SIZE, Kbd, SegmentedTabs } from '@goodboy/ui';
 import type { WireframeChangeScope, WireframePickedNode } from '../../buildWireframeChangeRequest';
 
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { PromptField } from '../../../../shared/components/PromptField';
+import { AgentComposer } from '../../../../shared/components/AgentComposer';
+import type { AgentFiles } from '../../../../shared/hooks/useAgentFiles';
 
 const SCOPE_OPTIONS = [
   { value: 'screen', label: 'This screen' },
@@ -13,6 +14,7 @@ const SCOPE_OPTIONS = [
 type Props = {
   readonly ask: string;
   readonly onAskChange: (ask: string) => void;
+  readonly files: AgentFiles;
   readonly screenTitle: string | null;
   readonly picked: ReadonlyArray<WireframePickedNode>;
   readonly onUnpick: (nodeId: string) => void;
@@ -28,6 +30,7 @@ type Props = {
 export const ChangeComposer = ({
   ask,
   onAskChange,
+  files,
   screenTitle,
   picked,
   onUnpick,
@@ -63,20 +66,23 @@ export const ChangeComposer = ({
           ))}
         </div>
       )}
-      <PromptField
+      <AgentComposer
         kind="document"
         label="Ask for a change"
         placeholder={
           screenTitle === null ? 'Ask for a change' : `Ask for a change to ${screenTitle}`
         }
-        value={ask}
-        onChange={onAskChange}
+        text={ask}
+        onTextChange={onAskChange}
+        attach="files"
+        files={files}
         onSubmit={onSend}
         isSubmitBlocked={!canSend}
-        disabled={isBusy}
+        isDisabled={isBusy}
         minRows={2}
         maxRows={8}
         className="bg-background"
+        textClassName="text-body"
       />
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
