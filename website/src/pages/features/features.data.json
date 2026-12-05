@@ -1633,7 +1633,7 @@
           "title": "Worktree folders",
           "text": "Free disk space from the checkout folders of archived, deleted or gone sessions.",
           "group": "Storage",
-          "main": true
+          "also": "worktree folders"
         },
         {
           "title": "Branches",
