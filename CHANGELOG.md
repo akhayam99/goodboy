@@ -12,6 +12,16 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.50.1
+
+The Lead asks for a push once in the chat, the run dock waits while a new plan is written, and Changes opens on a comment with a run to join.
+
+### Fixed
+
+- The Lead asks for a push or force push once, in the chat. When that row is out of view, a Push waiting pill takes you to it. <!-- gb area=agents pr=2625 -->
+- While the Planner writes a new plan version, the run dock no longer offers Approve for the version being replaced. <!-- gb area=agents pr=2619 -->
+- Changes opens on a diff whose review comment has a run to join. <!-- gb area=review pr=2623 -->
+
 ## Goodboy v0.50.0
 
 The Lead works in the chat, writes a plan only when the work needs one, fixes small things itself and keeps notes you can edit.
