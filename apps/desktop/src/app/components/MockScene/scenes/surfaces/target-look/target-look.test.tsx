@@ -1,0 +1,94 @@
+// @vitest-environment happy-dom
+
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MOCK_SCENES } from '../../../registry';
+import { TARGET_LOOK_SCENES } from './target-look';
+
+afterEach(cleanup);
+
+const mount = ({ id }: { readonly id: keyof typeof TARGET_LOOK_SCENES }) => {
+  const Scene = TARGET_LOOK_SCENES[id];
+  return render(<Scene />);
+};
+
+describe('the target look scenes', () => {
+  it('registers the three scenes for the capture', () => {
+    expect(Object.keys(TARGET_LOOK_SCENES)).toEqual([
+      'target-look-lead',
+      'target-look-agent',
+      'target-look-level',
+    ]);
+    for (const [id, Scene] of Object.entries(TARGET_LOOK_SCENES)) {
+      expect(MOCK_SCENES[id]).toBe(Scene);
+    }
+  });
+
+  it('draws the Lead page with one chrome row and a model on every reply', () => {
+    const { container } = mount({ id: 'target-look-lead' });
+
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-shot]')).toHaveLength(1);
+    const replies = container.querySelectorAll('p.text-prose');
+    const lines = container.querySelectorAll('span[title^="Claude"]');
+    expect(replies).toHaveLength(3);
+    expect(lines.length).toBeGreaterThanOrEqual(replies.length);
+    for (const reply of Array.from(replies)) {
+      const line = reply.nextElementSibling;
+      expect(line?.getAttribute('title')).toBe('Claude · Opus 5.5 · High · CLI login');
+      expect(line?.textContent).toMatch(/^Opus 5\.5·\d+s$/);
+    }
+  });
+
+  it('names the agent row model and its effort in the hover', () => {
+    mount({ id: 'target-look-lead' });
+
+    const row = screen.getByRole('region', { name: 'Implementer' });
+    const line = row.querySelector('span[title]');
+    expect(line?.getAttribute('title')).toBe('Claude · Haiku 5.5 · Low · CLI login');
+    within(row).getByText('Haiku 5.5');
+  });
+
+  it('says the model once on the agent page, on the reply line', () => {
+    const { container } = mount({ id: 'target-look-agent' });
+
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(container.textContent?.match(/Haiku 5\.5/g)).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Initiative level/ })).toBeNull();
+  });
+
+  it('swaps the level text on hover and returns to the picked one on leave', async () => {
+    const user = userEvent.setup();
+    mount({ id: 'target-look-level' });
+
+    const dialog = screen.getByRole('dialog', { name: 'Initiative level' });
+    within(dialog).getByText(/After you approve the plan/);
+
+    await user.hover(within(dialog).getByRole('button', { name: /Free to act/ }));
+    within(dialog).getByText(/Never asks you inside the goal/);
+    expect(within(dialog).queryByText(/After you approve the plan/)).toBeNull();
+
+    await user.unhover(within(dialog).getByRole('button', { name: /Free to act/ }));
+    within(dialog).getByText(/After you approve the plan/);
+  });
+
+  it('picks a level, closes the list and shows it on the chip', async () => {
+    const user = userEvent.setup();
+    mount({ id: 'target-look-level' });
+
+    await user.click(screen.getByRole('button', { name: /Asks only when unclear/ }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const chip = screen.getByRole('button', { name: 'Initiative level 4, Asks only when unclear' });
+    expect(chip.getAttribute('aria-expanded')).toBe('false');
+
+    await user.click(chip);
+    const dialog = screen.getByRole('dialog', { name: 'Initiative level' });
+    expect(
+      within(dialog)
+        .getByRole('button', { name: /Asks only when unclear/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+});
