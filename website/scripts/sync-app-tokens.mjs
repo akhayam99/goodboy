@@ -92,18 +92,10 @@ const readTheme = ({ source, start, end }) => {
   return declarations;
 };
 
-const getThemes = ({ source }) => {
+const getTheme = ({ source }) => {
   const themeStart = source.indexOf('@theme');
   const themeEnd = source.indexOf('\n}', themeStart) + 2;
-  const lightStart = source.indexOf("html[data-theme='light']");
-  const lightBlockStart = source.indexOf('{', lightStart) + 1;
-  const lightEnd = source.indexOf('\n}', lightBlockStart) + 2;
-  const dark = readTheme({ source, start: themeStart, end: themeEnd });
-  const light = readTheme({ source, start: lightBlockStart, end: lightEnd });
-  return {
-    dark,
-    light: new Map([...dark, ...light]),
-  };
+  return readTheme({ source, start: themeStart, end: themeEnd });
 };
 
 const resolveValue = ({ theme, property, seen }) => {
@@ -133,13 +125,12 @@ const renderTheme = ({ selector, theme }) => {
   return lines.join('\n');
 };
 
-const render = ({ themes }) =>
-  `${renderTheme({ selector: ':root', theme: themes.light })}\n\n${renderTheme({ selector: ":root[data-theme='dark']", theme: themes.dark })}\n`;
+const render = ({ theme }) => `${renderTheme({ selector: ':root', theme })}\n`;
 
 const main = async () => {
   const source = await readFile(appStylesPath, 'utf8');
-  const themes = getThemes({ source });
-  const expected = render({ themes });
+  const theme = getTheme({ source });
+  const expected = render({ theme });
   const current = await readFile(outputPath, 'utf8').catch(() => '');
   if (checkOnly) {
     if (current !== expected) {

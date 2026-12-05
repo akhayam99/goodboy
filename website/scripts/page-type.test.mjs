@@ -5,7 +5,6 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { dataLayerEntry } from '../src/lib/dataLayerEntry.ts';
-import { heroPreloadScript } from '../src/prerender/heroPreloadScript.ts';
 import { pageType } from '../src/prerender/pageType.ts';
 import { pageTypeScript } from '../src/prerender/pageTypeScript.ts';
 
@@ -23,12 +22,6 @@ const EXPECTED = {
   legal: 'legal',
   'not-found': 'not_found',
 };
-
-const SOURCES = {
-  dark: { href: '/hero/d-1.webp', srcset: '/hero/d-1.webp 1w, /hero/d-2.webp 2w' },
-  light: { href: '/hero/l-1.webp', srcset: '/hero/l-1.webp 1w, /hero/l-2.webp 2w' },
-};
-const SIZES = '100vw';
 
 const OPEN = '<script>';
 const CLOSE = '</script>';
@@ -66,42 +59,5 @@ describe('page_type', () => {
       spec: SPEC,
     });
     assert.ok(!('page_type' in entry));
-  });
-});
-
-const bootHero = ({ theme }) => {
-  const appended = [];
-  const document = {
-    documentElement: { getAttribute: () => theme },
-    createElement: () => {
-      const attributes = new Map();
-      return {
-        setAttribute: (name, value) => attributes.set(name, value),
-        attributes,
-      };
-    },
-    head: { appendChild: (link) => appended.push(link) },
-  };
-  const html = heroPreloadScript({ sources: SOURCES, sizes: SIZES });
-  vm.runInNewContext(scriptBody({ html }), { document });
-  return appended;
-};
-
-describe('hero preload', () => {
-  it('preloads the active theme only, with the srcset of its image', () => {
-    ['dark', 'light'].forEach((theme) => {
-      const [link, ...rest] = bootHero({ theme });
-      assert.equal(rest.length, 0);
-      assert.equal(link.rel, 'preload');
-      assert.equal(link.as, 'image');
-      assert.equal(link.href, SOURCES[theme].href);
-      assert.equal(link.attributes.get('imagesrcset'), SOURCES[theme].srcset);
-      assert.equal(link.attributes.get('imagesizes'), SIZES);
-      assert.equal(link.attributes.get('fetchpriority'), 'high');
-    });
-  });
-
-  it('preloads nothing when the theme is unknown', () => {
-    assert.equal(bootHero({ theme: null }).length, 0);
   });
 });

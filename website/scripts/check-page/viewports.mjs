@@ -12,4 +12,4 @@ export const VIEWPORTS = [
   { name: 'narrow', width: 660, height: 900, isMobile: false },
   { name: 'phone', width: 390, height: 844, isMobile: true, isTouch: true, isFirstScreen: true },
 ];
-export const THEMES = ['dark', 'light'];
+export const THEMES = ['dark'];

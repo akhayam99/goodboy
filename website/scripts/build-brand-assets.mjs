@@ -36,7 +36,7 @@ const providerBrandEntries = parseProviderBrand({ providerBrandSource, providerI
 const accent = extractCssValue({ cssSource: websiteStylesSource, variableName: '--accent' });
 const websiteDarkSource = extractCssBlock({
   stylesSource: websiteStylesSource,
-  selector: ":root[data-theme='dark']",
+  selector: ':root',
 });
 const desktopDarkSource = extractCssBlock({
   stylesSource: desktopStylesSource,

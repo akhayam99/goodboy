@@ -8,15 +8,14 @@ import { chromePathOf, DEFAULT_SHOT_URL } from './lib/figures.mjs';
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIRECTORY = resolve(ROOT_DIRECTORY, 'website/public/hero');
 
-const THEMES = ['dark', 'light'];
-const WIDTH = 1920;
-const HEIGHT = 1200;
+const THEMES = ['dark'];
+const WIDTH = 1680;
+const HEIGHT = 740;
 const SCALE = 4;
 const SETTLE_MS = 12000;
-const SITE_WIDTH = 1208;
-const SITE_CROP_HEIGHT = 840;
-const SITE_DENSITIES = [1, 2, 3];
-const SITE_SCENE = 'hero-diff&brand=1';
+const SITE_CROP_HEIGHT = 740;
+const SITE_WIDTHS = [400, 800, 1208, 2000, 2416, 3624];
+const SITE_SCENE = 'hero-browser-pick&brand=1';
 const APP = process.argv[2]?.startsWith('http') === true ? process.argv[2] : DEFAULT_SHOT_URL;
 
 const pause = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
@@ -139,8 +138,7 @@ const shoot = async ({ theme, workDirectory }) => {
     name: 'site',
   });
   mkdirSync(SITE_DIRECTORY, { recursive: true });
-  const sitePaths = SITE_DENSITIES.map((density) => {
-    const width = SITE_WIDTH * density;
+  const sitePaths = SITE_WIDTHS.map((width) => {
     const output = join(SITE_DIRECTORY, `hero-${theme}-${width}.webp`);
     webp({ input: pngPath, output, width, cropHeight: SITE_CROP_HEIGHT });
     return output;

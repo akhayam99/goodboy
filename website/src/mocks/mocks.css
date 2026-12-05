@@ -3,8 +3,8 @@
   --mk-fs-sm: 12px;
   --mk-win: var(--bg);
   --mk-win-2: var(--raise);
-  --mk-ok: oklch(0.45 0.12 155);
-  --mk-warn: oklch(0.5 0.12 65);
+  --mk-ok: oklch(0.78 0.13 155);
+  --mk-warn: oklch(0.8 0.13 75);
   --mk-win-shadow: 0 0 0 1px var(--win-edge);
   container-type: inline-size;
   min-width: 0;
@@ -15,11 +15,6 @@
   background: var(--g-stage-gradient);
   color: var(--t1);
   font: 400 var(--mk-fs) / 1.45 var(--sans);
-}
-
-:root[data-theme='dark'] .mockStage {
-  --mk-ok: oklch(0.78 0.13 155);
-  --mk-warn: oklch(0.8 0.13 75);
 }
 
 @media (hover: none) and (pointer: coarse) {

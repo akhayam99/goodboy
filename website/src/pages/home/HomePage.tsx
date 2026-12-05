@@ -1,9 +1,7 @@
 import { Analytics } from '@vercel/analytics/react';
 import { Nav } from './sections/Nav';
 import { Hero } from './sections/Hero';
-import { TwoWays } from './sections/TwoWays';
-import { SharedContext } from './sections/SharedContext';
-import { Tour } from './sections/Tour';
+import { Film } from './sections/Film';
 import { Install } from './sections/Install';
 import { Footer } from './sections/Footer';
 import { useReveal } from '../../hooks/useReveal';
@@ -15,9 +13,7 @@ export const HomePage = () => {
       <Nav current="home" />
       <main id="main">
         <Hero />
-        <TwoWays />
-        <SharedContext />
-        <Tour />
+        <Film />
         <Install />
       </main>
       <Footer />
