@@ -54,7 +54,7 @@ pub(crate) fn copy_recursive(from: &Path, to: &Path) -> io::Result<()> {
     if kind.is_file() {
         return std::fs::copy(from, to).map(|_| ());
     }
-    Ok(())
+    Err(io::Error::from(io::ErrorKind::Unsupported))
 }
 
 pub(crate) fn remove_any(path: &Path) -> io::Result<()> {
@@ -65,19 +65,36 @@ pub(crate) fn remove_any(path: &Path) -> io::Result<()> {
     std::fs::remove_file(path)
 }
 
-pub(crate) fn move_path(from: &Path, to: &Path) -> io::Result<()> {
+#[derive(Debug)]
+pub(crate) enum MoveFailure {
+    NotMoved(io::Error),
+    CopiedOriginalLeft(io::Error),
+}
+
+impl MoveFailure {
+    pub(crate) fn into_error(self) -> io::Error {
+        match self {
+            Self::NotMoved(error) => error,
+            Self::CopiedOriginalLeft(error) => io::Error::other(format!(
+                "a copy is in the Trash, removing the original failed: {error}"
+            )),
+        }
+    }
+}
+
+pub(crate) fn move_or_copy(from: &Path, to: &Path) -> Result<(), MoveFailure> {
     if std::fs::rename(from, to).is_ok() {
         return Ok(());
     }
     if let Err(error) = copy_recursive(from, to) {
         let _ = remove_any(to);
-        return Err(error);
+        return Err(MoveFailure::NotMoved(error));
     }
-    remove_any(from).map_err(|error| {
-        io::Error::other(format!(
-            "a copy is in the Trash, removing the original failed: {error}"
-        ))
-    })
+    remove_any(from).map_err(MoveFailure::CopiedOriginalLeft)
+}
+
+pub(crate) fn move_path(from: &Path, to: &Path) -> io::Result<()> {
+    move_or_copy(from, to).map_err(MoveFailure::into_error)
 }
 
 pub(crate) fn path_bytes(path: &Path) -> u64 {

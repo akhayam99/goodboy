@@ -11,6 +11,7 @@ export const useCleanupItems = (): ReadonlyArray<CleanupItem> => {
   const files = useAppStore((state) => state.cleanupFiles);
   const mergedMountIds = useAppStore((state) => state.cleanupMergedMountIds);
   const openTabs = useAppStore(useShallow((state) => Object.values(state.terminalTabs).flat()));
+  const snapshot = useAppStore((state) => state.monitorSnapshot);
   return useMemo(
     () =>
       cleanupItemsOf({
@@ -19,8 +20,9 @@ export const useCleanupItems = (): ReadonlyArray<CleanupItem> => {
         files,
         mergedMountIds,
         terminals: liveTerminalsByFolder({ folders, tabs: { all: openTabs } }),
+        snapshot,
         now: Date.now(),
       }),
-    [folders, roots, files, mergedMountIds, openTabs],
+    [folders, roots, files, mergedMountIds, openTabs, snapshot],
   );
 };

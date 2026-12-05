@@ -31,6 +31,13 @@ pub enum WorktreeTrashRefusal {
     NoTrash,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum WorktreeDiscardResult {
+    Discarded,
+    KeptOriginalGone,
+}
+
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub enum WorktreeTrashResult {
@@ -212,13 +219,22 @@ pub(crate) fn restore_trashed_worktree_with(
     })
 }
 
-fn discard_entry(trash: &Path, receipt: &WorktreeTrashReceipt) -> Result<(), WorktreeError> {
+fn discard_entry(
+    trash: &Path,
+    receipt: &WorktreeTrashReceipt,
+    original: &Path,
+) -> Result<WorktreeDiscardResult, WorktreeError> {
     let Some(entry) = trash_entry(trash, receipt) else {
         return Err(io_error("this is not a copy Goodboy made".to_string()));
     };
+    if std::fs::symlink_metadata(original).is_err() {
+        return Ok(WorktreeDiscardResult::KeptOriginalGone);
+    }
     match remove_any(&entry) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Ok(()) => Ok(WorktreeDiscardResult::Discarded),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Ok(WorktreeDiscardResult::Discarded)
+        }
         Err(error) => Err(error.into()),
     }
 }
@@ -287,12 +303,15 @@ pub async fn worktree_cleanup_restore(
 }
 
 #[tauri::command]
-pub async fn worktree_cleanup_discard(receipt: WorktreeTrashReceipt) -> Result<(), WorktreeError> {
+pub async fn worktree_cleanup_discard(
+    receipt: WorktreeTrashReceipt,
+    path: String,
+) -> Result<WorktreeDiscardResult, WorktreeError> {
     tauri::async_runtime::spawn_blocking(move || {
         let Some(trash) = trash_dir() else {
-            return Ok(());
+            return Ok(WorktreeDiscardResult::Discarded);
         };
-        discard_entry(&trash, &receipt)
+        discard_entry(&trash, &receipt, Path::new(&path))
     })
     .await
     .map_err(blocking_error)?

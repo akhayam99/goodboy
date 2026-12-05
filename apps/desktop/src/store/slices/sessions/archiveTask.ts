@@ -79,8 +79,6 @@ export const archiveTask = (set: SetFn, get: GetFn) => {
       .cleanupSessionMounts({ sessionId, reason: 'archive' })
       .catch(() => undefined);
 
-    await get().trashSessionScratch({ sessionId });
-
     if (isCurrent) {
       return;
     }

@@ -120,7 +120,14 @@ export const restoreTrashedWorktree = ({
 
 type DiscardParams = {
   readonly receipt: WorktreeTrashReceipt;
+  readonly path: string;
 };
 
-export const discardWorktreeTrash = ({ receipt }: DiscardParams): Promise<void> =>
-  invokeCommand<void>('worktree_cleanup_discard', { receipt });
+export type WorktreeDiscardResult =
+  { readonly kind: 'discarded' } | { readonly kind: 'kept-original-gone' };
+
+export const discardWorktreeTrash = ({
+  receipt,
+  path,
+}: DiscardParams): Promise<WorktreeDiscardResult> =>
+  invokeCommand<WorktreeDiscardResult>('worktree_cleanup_discard', { receipt, path });

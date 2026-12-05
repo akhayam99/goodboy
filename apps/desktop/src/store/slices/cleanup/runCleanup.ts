@@ -30,6 +30,9 @@ const doneAfter = ({ previous, entries }: DoneParams): CleanupDone | null => {
 export const runCleanup = ({ set, get }: SliceDeps) => {
   return async ({ ids }: CleanupRunParams): Promise<void> => {
     const state = get();
+    if (state.cleanupDone?.isUndoing === true) {
+      return;
+    }
     const wanted = ids.filter((id) => state.cleanupRunning[id] !== true);
     if (wanted.length === 0) {
       return;
@@ -41,6 +44,7 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
       files: state.cleanupFiles,
       mergedMountIds: state.cleanupMergedMountIds,
       terminals: liveTerminalsByFolder({ folders, tabs: state.terminalTabs }),
+      snapshot: state.monitorSnapshot,
       now: Date.now(),
     }).filter((item) => wanted.includes(item.id));
     if (offered.length === 0) {

@@ -1,12 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace } from '@goodboy/db';
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import type { StorageFolder } from '../storage/types';
 import {
   buildStoryWorkspace,
   connectedAnthropicState,
   importStore,
+  injectDbFault,
   openStorySqlite,
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
@@ -120,16 +121,18 @@ type Stubs = {
   readonly offered?: ReadonlyArray<ReturnType<typeof candidate>>;
   readonly trash?: unknown;
   readonly trashWorktree?: unknown;
+  readonly discard?: unknown;
+  readonly restore?: unknown;
 };
 
-const stub = ({ offered = [], trash = [], trashWorktree }: Stubs = {}) =>
+const stub = ({ offered = [], trash = [], trashWorktree, discard, restore }: Stubs = {}) =>
   stubStoryInvoke({
     cleanup_scan: { offered, kept: [{ name: 'transcribe-small', bytes: 573 }] },
     cleanup_trash: trash,
-    cleanup_restore: [{ status: 'restored', path: SNAPSHOT_PATHS[0] }],
+    cleanup_restore: restore ?? [{ status: 'restored', path: SNAPSHOT_PATHS[0] }],
     worktree_cleanup_trash: trashWorktree ?? { kind: 'trashed', receipt: RECEIPT },
     worktree_cleanup_restore: { kind: 'restored', path: WORKTREE_PATH },
-    worktree_cleanup_discard: null,
+    worktree_cleanup_discard: discard ?? { kind: 'discarded' },
   });
 
 beforeAll(async () => {
@@ -217,6 +220,7 @@ describe('cleanup list', () => {
       files: state.cleanupFiles,
       mergedMountIds: state.cleanupMergedMountIds,
       terminals: new Map(),
+      snapshot: null,
       now: Date.now(),
     });
     expect(items.map((item) => item.id)).toEqual([`worktree:${WORKTREE_PATH}`]);
@@ -227,9 +231,38 @@ describe('cleanup list', () => {
       files: [],
       mergedMountIds: [],
       terminals: new Map([[WORKTREE_PATH, []]]),
+      snapshot: null,
       now: Date.now(),
     });
     expect(withTerminal).toEqual([]);
+    const withProcess = cleanupItemsOf({
+      folders: state.storageFolders,
+      roots: state.storageRoots,
+      files: [],
+      mergedMountIds: [],
+      terminals: new Map(),
+      snapshot: {
+        listeners: [],
+        processes: [
+          {
+            pid: 11,
+            ppid: 1,
+            pgid: 11,
+            name: 'node',
+            cwd: `${WORKTREE_PATH}/server`,
+            startedAt: 1,
+            cpuPercent: 0,
+            rssBytes: 1,
+            uid: 501,
+            argsMasked: 'node server.js',
+          },
+        ],
+        takenAt: 1,
+        isPlatformSupported: true,
+      },
+      now: Date.now(),
+    });
+    expect(withProcess).toEqual([]);
   });
 });
 
@@ -280,12 +313,59 @@ describe('cleaning a worktree', () => {
     storySpies.removeWorktreeFolder.mockRejectedValueOnce(new Error('git refused'));
     await run();
 
-    expect(calls('worktree_cleanup_discard')).toEqual([{ receipt: RECEIPT }]);
+    expect(calls('worktree_cleanup_discard')).toEqual([{ receipt: RECEIPT, path: WORKTREE_PATH }]);
     expect(itemsOf().cleanupFailures[`worktree:${WORKTREE_PATH}`]).toBeDefined();
     expect(itemsOf().cleanupDone).toBeNull();
   });
 
-  it('refuses while a process still runs in the folder', async () => {
+  it('starts no cleanup while an Undo runs, and no Undo while a cleanup runs', async () => {
+    await useAppStore.getState().loadCleanup();
+    useAppStore.setState({
+      cleanupDone: { entries: [], isUndoing: true, undoFailures: [], restoredCount: null },
+    });
+    await useAppStore.getState().runCleanup({ ids: [`worktree:${WORKTREE_PATH}`] });
+
+    expect(calls('worktree_cleanup_trash')).toEqual([]);
+
+    useAppStore.setState({ cleanupDone: null });
+    await run();
+    useAppStore.setState({ cleanupRunning: { 'snapshot:data.db.pre-m90': true } });
+    await useAppStore.getState().undoCleanup();
+
+    expect(calls('worktree_cleanup_restore')).toEqual([]);
+    expect(itemsOf().cleanupDone?.entries).toHaveLength(1);
+  });
+
+  it('keeps Undo for a removed worktree when its proposal cannot be settled', async () => {
+    useAppStore.setState({
+      storageFolders: [
+        folderOf({
+          sessionId: brandId<SessionId>({ value: 'ses-ledger' }),
+          mountId: brandId<MountId>({ value: 'mnt-ledger' }),
+        }),
+      ],
+    });
+    injectDbFault({ match: /mount_operations/i });
+    await run();
+
+    expect(itemsOf().cleanupRunning).toEqual({});
+    expect(itemsOf().cleanupDone?.entries.map((entry) => entry.id)).toEqual([
+      `worktree:${WORKTREE_PATH}`,
+    ]);
+  });
+
+  it('keeps the Trash copy and says so when the folder is already gone', async () => {
+    stub({ discard: { kind: 'kept-original-gone' } });
+    storySpies.removeWorktreeFolder.mockRejectedValueOnce(new Error('database is locked'));
+    await run();
+
+    expect(calls('worktree_cleanup_discard')).toEqual([{ receipt: RECEIPT, path: WORKTREE_PATH }]);
+    expect(itemsOf().cleanupFailures[`worktree:${WORKTREE_PATH}`]?.message).toBe(
+      'Part of it may be gone, and a full copy is in the Trash',
+    );
+  });
+
+  it('never offers or copies a folder while a process runs in it', async () => {
     useAppStore.setState({
       monitorSnapshot: {
         listeners: [],
@@ -309,8 +389,8 @@ describe('cleaning a worktree', () => {
     });
     await run();
 
+    expect(calls('worktree_cleanup_trash')).toEqual([]);
     expect(storySpies.removeWorktreeFolder).not.toHaveBeenCalled();
-    expect(calls('worktree_cleanup_discard')).toHaveLength(1);
     expect(itemsOf().cleanupDone).toBeNull();
   });
 });
@@ -338,6 +418,31 @@ describe('cleaning files', () => {
       { request: { moves: [{ from: SNAPSHOT_PATHS[0], to: '/trash/a.bak' }] } },
     ]);
     expect(itemsOf().cleanupDone?.restoredCount).toBe(1);
+  });
+
+  it('retries only the files Undo could not put back', async () => {
+    const database = { from: '/data/data.dev.db', to: '/trash/a.db' };
+    const wal = { from: '/data/data.dev.db-wal', to: '/trash/a.db-wal' };
+    const moves = [database, wal];
+    stub({
+      offered,
+      trash: [{ status: 'moved', id: ID, moves }],
+      restore: [
+        { status: 'restored', path: database.from },
+        { status: 'refused', path: wal.from, reason: 'place-taken' },
+      ],
+    });
+    await useAppStore.getState().loadCleanup();
+    await useAppStore.getState().runCleanup({ ids: [ID] });
+    await useAppStore.getState().undoCleanup();
+
+    expect(itemsOf().cleanupDone?.undoFailures.map((failure) => failure.message)).toEqual([
+      'something already exists in its place',
+    ]);
+
+    await useAppStore.getState().undoCleanup();
+
+    expect(calls('cleanup_restore')[1]).toEqual({ request: { moves: [wal] } });
   });
 
   it('lists what moved and what stayed after a half way failure, and Retry finishes it', async () => {
@@ -442,37 +547,5 @@ describe('cleaning files', () => {
 
     expect(calls('cleanup_trash')).toEqual([]);
     expect(itemsOf().cleanupFailures[scratch.id]).toBeDefined();
-  });
-});
-
-describe('archiving a session', () => {
-  it('moves the scratch of that session to the Trash', async () => {
-    const sessionId = brandId<SessionId>({ value: 'archived-session' });
-    stub({ trash: [{ status: 'moved', id: `scratch:${sessionId}`, moves: [] }] });
-    await useAppStore.getState().trashSessionScratch({ sessionId });
-
-    expect(calls('cleanup_trash')).toEqual([
-      { request: { ids: [`scratch:${sessionId}`], protectedSessionIds: [] } },
-    ]);
-  });
-
-  it('reports a scratch folder that could not move', async () => {
-    const reportError = vi.fn(async () => undefined);
-    useAppStore.setState({ reportError });
-    const sessionId = brandId<SessionId>({ value: 'archived-session' });
-    stub({
-      trash: [
-        {
-          status: 'failed',
-          id: `scratch:${sessionId}`,
-          message: 'Disk is full',
-          moved: [],
-          stayed: [],
-        },
-      ],
-    });
-    await useAppStore.getState().trashSessionScratch({ sessionId });
-
-    expect(reportError).toHaveBeenCalledTimes(1);
   });
 });

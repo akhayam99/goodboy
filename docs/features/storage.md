@@ -13,7 +13,7 @@ Clean every leftover from one list. **Cleanup**, the first section of **Storage*
 - A row that fails stays in the list with the reason and **Retry**. When a move stops half way, the row names what moved and what stayed.
 - Never offered: a worktree with unpushed commits, changes, an open terminal or a running process.
 - Never offered either: a live session, and the newest copy before a migration, your only way back from one.
-- Archiving a session moves its scratch folder to the Trash. The **Next** row for a merged worktree opens this list.
+- The scratch folder of an archived session shows in the list. The **Next** row for a merged worktree opens this list.
 
 ### Worktrees of a project
 
@@ -86,7 +86,7 @@ This part is for contributors and agents who change the feature.
 - Open terminals: `terminalsInFolder` is the test the removal uses.
 - Undo of a removal: `worktree_folder_restore`.
 - Branch verdict: `is_safe_to_delete` on each scanned branch.
+- The Trash is the system Trash on macOS and `<data>/trash` elsewhere.
 - Cleanup list: `store/slices/cleanup/` (`loadCleanup`, `runCleanup`, `undoCleanup`), shown by `CleanupSection`. `cleanupItemsOf` decides which worktrees are offered. Files and folders go through `cleanup_scan`, `cleanup_trash` and `cleanup_restore` in `storage/cleanup.rs`, which scans again at trash time and refuses what it no longer offers.
 - Worktree trash: `worktree_cleanup_trash` copies the checkout and its git admin folder to the Trash, then `removeStorageFolder` runs `git worktree remove`. `worktree_cleanup_restore` moves both back and runs `git worktree repair`; `worktree_cleanup_discard` drops a copy when the removal failed.
-- Scratch on archive: `archiveTask` calls `trashSessionScratch`. The Trash is the system Trash on macOS and `<data>/trash` elsewhere.
 - Next row: `closeWorktreeAction` calls `openStorageCleanup`.

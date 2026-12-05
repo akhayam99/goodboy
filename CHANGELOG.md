@@ -23,7 +23,7 @@ Clean every leftover from one list in Storage, drag a branch tile into the dock,
 
 **Cleanup**, the first section of **Storage**, lists worktrees past a merged pull request or an archived session, plus scratch folders, database snapshots, dev copies and browser stores that nothing uses. Each row says why it is offered and its size. Untick what you keep, then **Clean**: everything goes to the Trash and **Undo** puts it back.
 
-A worktree with unpushed work, a live session or a running process is never offered. Archiving a session moves its scratch folder to the Trash.
+A worktree with unpushed work, a live session or a running process is never offered.
 
 #### Drag a branch into the dock
 <!-- gb area=app pr=2686 -->

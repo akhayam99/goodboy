@@ -31,17 +31,50 @@ export type CleanWorktreeResult =
 type DiscardParams = {
   readonly get: GetFn;
   readonly receipt: WorktreeTrashReceipt;
+  readonly path: string;
 };
 
-const discardTrashCopy = async ({ get, receipt }: DiscardParams): Promise<void> => {
-  await discardWorktreeTrash({ receipt }).catch((error: unknown) =>
-    get().reportError({
+const TRASH_COPY_KEPT = 'Part of it may be gone, and a full copy is in the Trash';
+
+const discardTrashCopy = async ({ get, receipt, path }: DiscardParams): Promise<boolean> => {
+  try {
+    const result = await discardWorktreeTrash({ receipt, path });
+    return result.kind === 'kept-original-gone';
+  } catch (error) {
+    await get().reportError({
       recovery: CHECK_STATE,
       title: "Couldn't take the unused worktree copy out of the Trash",
       error,
       severity: 'warning',
-    }),
-  );
+    });
+    return false;
+  }
+};
+
+type SettleParams = {
+  readonly get: GetFn;
+  readonly folder: StorageFolder;
+};
+
+const settleRemoved = async ({ get, folder }: SettleParams): Promise<void> => {
+  if (folder.sessionId === null || folder.mountId === null) {
+    return;
+  }
+  try {
+    await get().settleMountCleanup({
+      sessionId: folder.sessionId,
+      mountId: folder.mountId,
+      outcome: 'removed',
+    });
+  } catch (error) {
+    await get().reportError({
+      recovery: CHECK_STATE,
+      title: "Couldn't mark the removed worktree as cleaned up",
+      error,
+      severity: 'warning',
+      sessionId: folder.sessionId,
+    });
+  }
 };
 
 export const cleanWorktreeItem = async ({
@@ -62,7 +95,10 @@ export const cleanWorktreeItem = async ({
   }
   const outcome = await removeStorageFolder({ get, folder, mode: 'safe' });
   if (outcome.kind !== 'removed' || outcome.restore === null) {
-    await discardTrashCopy({ get, receipt });
+    const isCopyKept = await discardTrashCopy({ get, receipt, path: folder.path });
+    if (isCopyKept) {
+      return { kind: 'failed', message: TRASH_COPY_KEPT };
+    }
     const message =
       outcome.kind === 'removed'
         ? 'It cannot be put back, so it stayed'
@@ -71,13 +107,7 @@ export const cleanWorktreeItem = async ({
           : outcome.message;
     return { kind: 'failed', message };
   }
-  if (folder.sessionId !== null && folder.mountId !== null) {
-    await get().settleMountCleanup({
-      sessionId: folder.sessionId,
-      mountId: folder.mountId,
-      outcome: 'removed',
-    });
-  }
+  await settleRemoved({ get, folder });
   return {
     kind: 'done',
     entry: {

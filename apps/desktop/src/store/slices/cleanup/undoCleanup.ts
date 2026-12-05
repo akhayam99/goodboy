@@ -25,7 +25,7 @@ type EntryParams = {
 };
 
 type EntryResult = {
-  readonly isRestored: boolean;
+  readonly left: CleanupDoneEntry | null;
   readonly failures: ReadonlyArray<CleanupUndoFailure>;
 };
 
@@ -39,7 +39,14 @@ const restoreEntry = async ({ entry }: EntryParams): Promise<EntryResult> => {
       }
       return outcome.status === 'failed' ? [{ label: entry.label, message: outcome.message }] : [];
     });
-    return { isRestored: failures.length === 0, failures };
+    const restoredPaths = new Set(
+      outcomes.flatMap((outcome) => (outcome.status === 'restored' ? [outcome.path] : [])),
+    );
+    const moves = restore.moves.filter((move) => !restoredPaths.has(move.from));
+    return {
+      left: moves.length === 0 ? null : { ...entry, restore: { kind: 'files', moves } },
+      failures,
+    };
   }
   const { target, receipt } = restore;
   const result = await restoreTrashedWorktree({
@@ -50,13 +57,13 @@ const restoreEntry = async ({ entry }: EntryParams): Promise<EntryResult> => {
   });
   if (result.kind === 'refused') {
     return {
-      isRestored: false,
+      left: entry,
       failures: [{ label: entry.label, message: RESTORE_REFUSAL_COPY[result.reason] }],
     };
   }
   const problem = await reattachRestoredMount({ target });
   return {
-    isRestored: problem === null,
+    left: null,
     failures: problem === null ? [] : [{ label: entry.label, message: problem }],
   };
 };
@@ -65,6 +72,9 @@ export const undoCleanup = ({ set, get }: SliceDeps) => {
   return async (): Promise<void> => {
     const done = get().cleanupDone;
     if (done === null || done.isUndoing || done.entries.length === 0) {
+      return;
+    }
+    if (Object.keys(get().cleanupRunning).length > 0) {
       return;
     }
     const entries = done.entries;
@@ -77,8 +87,8 @@ export const undoCleanup = ({ set, get }: SliceDeps) => {
       try {
         const result = await restoreEntry({ entry });
         failures.push(...result.failures);
-        if (!result.isRestored) {
-          remaining.push(entry);
+        if (result.left !== null) {
+          remaining.push(result.left);
           continue;
         }
         if (entry.restore.kind === 'worktree') {

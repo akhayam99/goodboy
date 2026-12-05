@@ -1,4 +1,5 @@
 import { formatAge } from '../../../shared/utils/time/formatAge';
+import { processesInWorktree } from '../mount-cleanup/cleanupPolicy';
 import { storageFolderBucket, storageFolderLastChange } from '../storage/classifyStorageFolder';
 import type { StorageFolder, StorageFolderTerminals, StorageRoot } from '../storage/types';
 import type { CleanupFileItem, CleanupGroup, CleanupItem } from './types';
@@ -17,10 +18,11 @@ type Params = {
   readonly files: ReadonlyArray<CleanupFileItem>;
   readonly mergedMountIds: ReadonlyArray<string>;
   readonly terminals: StorageFolderTerminals;
+  readonly snapshot: Parameters<typeof processesInWorktree>[0]['snapshot'];
   readonly now: number;
 };
 
-type FolderParams = Pick<Params, 'terminals' | 'now' | 'mergedMountIds'> & {
+type FolderParams = Pick<Params, 'terminals' | 'snapshot' | 'now' | 'mergedMountIds'> & {
   readonly folder: StorageFolder;
 };
 
@@ -35,7 +37,13 @@ type IdParams = {
 
 export const cleanupWorktreeId = ({ path }: IdParams): string => `worktree:${path}`;
 
-const whyOfFolder = ({ folder, terminals, now, mergedMountIds }: FolderParams): string | null => {
+const whyOfFolder = ({
+  folder,
+  terminals,
+  snapshot,
+  now,
+  mergedMountIds,
+}: FolderParams): string | null => {
   const facts = folder.facts;
   if (folder.branch === '' || facts === null) {
     return null;
@@ -44,6 +52,9 @@ const whyOfFolder = ({ folder, terminals, now, mergedMountIds }: FolderParams): 
     return null;
   }
   if (storageFolderBucket({ folder, now }) === 'kept' || terminals.has(folder.path)) {
+    return null;
+  }
+  if (processesInWorktree({ snapshot, worktreePath: folder.path }).length > 0) {
     return null;
   }
   if (folder.origin === 'in-use') {
@@ -70,10 +81,11 @@ export const cleanupItemsOf = ({
   files,
   mergedMountIds,
   terminals,
+  snapshot,
   now,
 }: Params): ReadonlyArray<CleanupItem> => {
   const worktrees = folders.flatMap((folder): ReadonlyArray<CleanupItem> => {
-    const why = whyOfFolder({ folder, terminals, now, mergedMountIds });
+    const why = whyOfFolder({ folder, terminals, snapshot, now, mergedMountIds });
     if (why === null) {
       return [];
     }

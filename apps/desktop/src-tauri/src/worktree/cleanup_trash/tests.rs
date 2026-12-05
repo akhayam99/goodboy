@@ -251,8 +251,52 @@ fn a_receipt_pointing_outside_the_trash_is_refused_and_not_discarded() {
         bytes: 0,
     };
 
-    assert!(discard_entry(&trash, &receipt).is_err());
+    assert!(discard_entry(&trash, &receipt, &other).is_err());
     assert!(other.is_dir());
+}
+
+fn trash_copy(trash: &Path) -> WorktreeTrashReceipt {
+    let entry = trash.join("goodboy-worktree-copy");
+    std::fs::create_dir_all(&entry).unwrap();
+    std::fs::write(entry.join("notes.md"), "ledger-core").unwrap();
+    WorktreeTrashReceipt {
+        trash_dir: entry.to_string_lossy().into_owned(),
+        admin_name: "x".to_string(),
+        bytes: 0,
+    }
+}
+
+#[test]
+fn the_copy_stays_in_the_trash_when_the_original_folder_is_gone() {
+    let trash = temp_root("discard-gone-trash");
+    let receipt = trash_copy(&trash);
+    let gone = temp_root("discard-gone").join("payments-api");
+
+    let result = discard_entry(&trash, &receipt, &gone).unwrap();
+
+    assert_eq!(result, WorktreeDiscardResult::KeptOriginalGone);
+    assert!(Path::new(&receipt.trash_dir).join("notes.md").is_file());
+}
+
+#[test]
+fn the_copy_is_discarded_while_the_original_folder_stays() {
+    let trash = temp_root("discard-kept-trash");
+    let receipt = trash_copy(&trash);
+    let original = temp_root("discard-kept");
+
+    let result = discard_entry(&trash, &receipt, &original).unwrap();
+
+    assert_eq!(result, WorktreeDiscardResult::Discarded);
+    assert!(!Path::new(&receipt.trash_dir).exists());
+    assert!(original.is_dir());
+}
+
+#[test]
+fn wire_shape_worktree_discard() {
+    assert_wire_value(
+        &WorktreeDiscardResult::KeptOriginalGone,
+        json!({ "kind": "kept-original-gone" }),
+    );
 }
 
 #[test]

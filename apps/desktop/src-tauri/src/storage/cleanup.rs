@@ -9,7 +9,10 @@ use crate::util::MessageError;
 
 pub(crate) mod trash;
 
-use trash::{move_path, newest_modified_ms, path_bytes, trash_dir_under, unique_in};
+use trash::{
+    move_or_copy, move_path, newest_modified_ms, path_bytes, trash_dir_under, unique_in,
+    MoveFailure,
+};
 
 const IDLE_MS: i64 = 24 * 60 * 60 * 1000;
 const RELEASE_DB: &str = "data.db";
@@ -374,6 +377,14 @@ pub(crate) fn scan(roots: &CleanupRoots, now_ms: i64) -> Vec<CleanupCandidate> {
 }
 
 fn trash_candidate(roots: &CleanupRoots, candidate: &CleanupCandidate) -> CleanupOutcome {
+    trash_candidate_with(roots, candidate, &mut move_or_copy)
+}
+
+fn trash_candidate_with(
+    roots: &CleanupRoots,
+    candidate: &CleanupCandidate,
+    mover: &mut dyn FnMut(&Path, &Path) -> Result<(), MoveFailure>,
+) -> CleanupOutcome {
     let id = candidate.id.clone();
     if let Err(error) = std::fs::create_dir_all(&roots.trash) {
         return CleanupOutcome::Failed {
@@ -387,15 +398,21 @@ fn trash_candidate(roots: &CleanupRoots, candidate: &CleanupCandidate) -> Cleanu
     for (index, from) in candidate.paths.iter().enumerate() {
         let source = Path::new(from);
         let to = unique_in(&roots.trash, &file_name_of(source));
-        match move_path(source, &to) {
+        match mover(source, &to) {
             Ok(()) => moved.push(CleanupMove {
                 from: from.clone(),
                 to: text_of(&to),
             }),
-            Err(error) => {
+            Err(failure) => {
+                if matches!(failure, MoveFailure::CopiedOriginalLeft(_)) {
+                    moved.push(CleanupMove {
+                        from: from.clone(),
+                        to: text_of(&to),
+                    });
+                }
                 return CleanupOutcome::Failed {
                     id,
-                    message: error.to_string(),
+                    message: failure.into_error().to_string(),
                     moved,
                     stayed: candidate.paths[index..].to_vec(),
                 };

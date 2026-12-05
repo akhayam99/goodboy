@@ -9,6 +9,7 @@ export const CleanupDoneNotice = () => {
   const done = useAppStore((state) => state.cleanupDone);
   const undo = useAppStore((state) => state.undoCleanup);
   const dismiss = useAppStore((state) => state.dismissCleanupDone);
+  const isCleaning = useAppStore((state) => Object.keys(state.cleanupRunning).length > 0);
   if (done === null) {
     return null;
   }
@@ -36,7 +37,7 @@ export const CleanupDoneNotice = () => {
             <Button
               variant="secondary"
               size="sm"
-              disabled={done.isUndoing}
+              disabled={done.isUndoing || isCleaning}
               onClick={() => void undo()}
             >
               <Undo2 size={ICON_SIZE.row} aria-hidden />

@@ -52,7 +52,10 @@ export const CleanupSection = () => {
         .map((item) => item.id),
     ),
   );
-  const isBusy = useAppStore((state) => Object.keys(state.cleanupRunning).length > 0);
+  const isBusy = useAppStore(
+    (state) =>
+      Object.keys(state.cleanupRunning).length > 0 || state.cleanupDone?.isUndoing === true,
+  );
   const focus = useAppStore((state) => state.storageFocus);
   const focusStorage = useAppStore((state) => state.focusStorage);
   const loadCleanup = useAppStore((state) => state.loadCleanup);
@@ -87,6 +90,7 @@ export const CleanupSection = () => {
     >
       <SectionHeader
         label="Cleanup"
+        headingLevel={2}
         icon={<CleanupIcon size={ICON_SIZE.row} aria-hidden />}
         meta={
           <span className="text-meta text-faint-foreground">

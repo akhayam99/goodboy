@@ -1,12 +1,13 @@
 import { EmptyLine, SectionLabel } from '@goodboy/ui';
 import type { PrComment } from '@goodboy/types';
-import { Person } from '../../../shared/components/Person';
+import { Person } from '../../../../shared/components/Person';
 
 type Props = {
   readonly comments: ReadonlyArray<PrComment>;
+  readonly isHostRead: boolean;
 };
 
-export const PullRequestDockConversation = ({ comments }: Props) => {
+export const PullRequestDockConversation = ({ comments, isHostRead }: Props) => {
   const heads = comments.filter((comment) => comment.inReplyToId === undefined);
   const open = heads.filter((comment) => comment.resolved !== true).length;
   return (
@@ -16,7 +17,9 @@ export const PullRequestDockConversation = ({ comments }: Props) => {
         count={heads.length === 0 ? undefined : `${open} open`}
         headingLevel={3}
       />
-      {heads.length === 0 ? (
+      {!isHostRead ? (
+        <EmptyLine>Open the full page to read the conversation.</EmptyLine>
+      ) : heads.length === 0 ? (
         <EmptyLine>No comments yet.</EmptyLine>
       ) : (
         <ul className="flex flex-col gap-1">

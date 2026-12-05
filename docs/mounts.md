@@ -19,8 +19,9 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
 ## Where a session writes
 
 - Before any mount, a turn runs in `~/.goodboy/scratch/<session-id>`. The
-  directory is created by the first turn that needs it and moves to the Trash
-  when the session is archived or deleted (`trashSessionScratch`).
+  directory is created by the first turn that needs it and removed when the
+  session is deleted. An archived session's folder shows in the Storage
+  Cleanup list.
 - A repository mount is a git worktree at `<repo>/.goodboy/worktrees/gb-<6 chars>`,
   where the six characters are lowercase base36 (for example `gb-7k2q9x`). The
   folder name carries no session and no mount id: the session and the branch

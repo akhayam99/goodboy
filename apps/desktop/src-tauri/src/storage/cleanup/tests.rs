@@ -321,6 +321,55 @@ fn a_move_that_fails_half_way_lists_what_moved_and_what_stayed() {
 }
 
 #[test]
+fn a_copy_left_in_the_trash_stays_listed_for_undo() {
+    let root = temp_root("copy-left");
+    let roots = roots_in(&root, "data.db");
+    let from = roots.data.join("data.a.db");
+    write(&from, "a");
+    let candidate = CleanupCandidate {
+        id: "dev-copy:data.a.db".to_string(),
+        kind: CleanupKind::DevCopy,
+        name: "data.a.db".to_string(),
+        paths: vec![text_of(&from)],
+        bytes: 1,
+        modified_at: 0,
+        reason: CleanupReason::DevCopy,
+    };
+
+    let outcome = trash_candidate_with(&roots, &candidate, &mut |source, to| {
+        std::fs::copy(source, to).unwrap();
+        Err(trash::MoveFailure::CopiedOriginalLeft(
+            std::io::Error::other("permission denied"),
+        ))
+    });
+
+    let CleanupOutcome::Failed { moved, stayed, .. } = outcome else {
+        panic!("expected a failure, got {outcome:?}");
+    };
+    assert_eq!(moved.len(), 1);
+    assert!(Path::new(&moved[0].to).is_file());
+    assert_eq!(stayed, vec![text_of(&from)]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_that_cannot_be_copied_is_never_removed() {
+    let root = temp_root("fifo");
+    let folder = root.join("scratch");
+    std::fs::create_dir_all(&folder).unwrap();
+    let fifo = folder.join("pipe");
+    let made = std::process::Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let target = root.join("copy");
+
+    assert!(trash::copy_recursive(&folder, &target).is_err());
+    assert!(std::fs::symlink_metadata(&fifo).is_ok());
+}
+
+#[test]
 fn undo_puts_everything_back_and_refuses_a_taken_place() {
     let root = temp_root("restore");
     let roots = roots_in(&root, "data.db");

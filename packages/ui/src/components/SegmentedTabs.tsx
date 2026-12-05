@@ -136,6 +136,8 @@ export const SegmentedTabs = <T extends string>({
     ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }
     : undefined;
   const hasNodes = options.some((option) => option.node !== undefined);
+  const hasCloses = options.some((option) => option.onClose !== undefined);
+  const isOwnedList = hasNodes || hasCloses;
   const tabIdOf = ({ value }: TabIdParams): string => `${baseId}-${value}`;
   const ownedIds = options
     .filter((option) => option.node === undefined)
@@ -144,8 +146,8 @@ export const SegmentedTabs = <T extends string>({
   return (
     <div
       ref={tablistRef}
-      role={hasNodes ? undefined : 'tablist'}
-      aria-label={hasNodes ? undefined : ariaLabel}
+      role={isOwnedList ? undefined : 'tablist'}
+      aria-label={isOwnedList ? undefined : ariaLabel}
       data-size={step}
       data-slot={isUnderline ? 'page-tabs' : undefined}
       className={cn(
@@ -160,7 +162,7 @@ export const SegmentedTabs = <T extends string>({
       )}
       style={gridStyle}
     >
-      {hasNodes && ownedIds.length > 0 ? (
+      {isOwnedList && ownedIds.length > 0 ? (
         <div
           role="tablist"
           aria-label={ariaLabel}
@@ -212,7 +214,7 @@ export const SegmentedTabs = <T extends string>({
             <button
               type="button"
               role="tab"
-              id={hasNodes ? tabIdOf({ value: option.value }) : undefined}
+              id={isOwnedList ? tabIdOf({ value: option.value }) : undefined}
               data-dock-tab={option.handleKey}
               aria-selected={isActive}
               tabIndex={index === focusIndex ? 0 : -1}
