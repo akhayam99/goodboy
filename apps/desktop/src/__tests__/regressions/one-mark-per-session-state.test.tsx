@@ -16,6 +16,8 @@ const REASONS: ReadonlyArray<SessionAttentionReason> = Object.keys(ATTENTION_REA
   (key): key is SessionAttentionReason => Object.hasOwn(ATTENTION_REASON_META, key),
 );
 
+const READS_MARK = /const \{[^}]*\bmark\b[^}]*\} = useSessionRowFacts\(/;
+
 const ROW = 'features/workspace/components/SessionsPopover/SessionsRow.tsx';
 
 const HOVER_CARD = 'features/workspace/components/SessionHoverCard/SessionHoverCardBody.tsx';
@@ -62,10 +64,17 @@ afterEach(() => {
 });
 
 describe('one mark per session state', () => {
+  it('spots a second glyph path and a row that does not read its mark from the row facts', () => {
+    expect(SECOND_PATHS.some((pattern) => pattern.test('<StateNode state={state} />'))).toBe(true);
+    expect(SECOND_PATHS.some((pattern) => pattern.test('<WorkNode work={work} />'))).toBe(true);
+    expect(SECOND_PATHS.some((pattern) => pattern.test('<StatusMark mark={mark} />'))).toBe(false);
+    expect(READS_MARK.test('const { mark, words } = useSessionRowFacts({ session });')).toBe(true);
+    expect(READS_MARK.test('const { words } = useSessionRowFacts({ session });')).toBe(false);
+  });
+
   it('reads the row and the hover card mark from the same row facts', () => {
-    const readsMark = /const \{[^}]*\bmark\b[^}]*\} = useSessionRowFacts\(/;
-    expect(readFileSync(join(SRC, ROW), 'utf8')).toMatch(readsMark);
-    expect(readFileSync(join(SRC, HOVER_CARD), 'utf8')).toMatch(readsMark);
+    expect(readFileSync(join(SRC, ROW), 'utf8')).toMatch(READS_MARK);
+    expect(readFileSync(join(SRC, HOVER_CARD), 'utf8')).toMatch(READS_MARK);
   });
 
   it.each(REASONS)('draws %s with the same glyph on the row and everywhere else', (reason) => {

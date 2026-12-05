@@ -38,7 +38,6 @@
   "apps/desktop/src/features/workflows/workflows.test.ts": 1,
   "apps/desktop/src/shared/components/PromptField/index.test.tsx": 1,
   "apps/desktop/src/shared/hooks/usePendingAttachments/index.test.tsx": 1,
-  "apps/desktop/src/shared/hooks/useUnhandledRejectionNotice/index.test.ts": 1,
   "apps/desktop/src/store/slices/agents/spawnAgent.test.ts": 2,
   "apps/desktop/src/store/slices/ask/sendAskQuestion.test.ts": 2,
   "apps/desktop/src/store/runtime/auto/recover.sqlite.test.ts": 2,
