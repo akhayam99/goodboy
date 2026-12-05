@@ -25,9 +25,13 @@ type Props = {
 const MARKS_CLASSES = 'flex shrink-0 items-center gap-1 @max-[60px]:hidden';
 const DOT_CLASSES = '@max-[72px]:hidden';
 const ROW_TIME_CLASSES = 'shrink-0 tabular-nums text-muted-foreground @max-[104px]:hidden';
-const STACK_TIME_CLASSES = 'truncate tabular-nums text-muted-foreground @max-[60px]:hidden';
-const WORD_CLASSES = 'shrink-0 @max-[104px]:hidden';
-const MARK_CLASSES = 'flex size-4 shrink-0 items-center justify-center @min-[105px]:hidden';
+const STACK_MARKS_CLASSES = 'flex shrink-0 items-center gap-1 @max-[139px]:hidden';
+const STACK_RANGE_CLASSES =
+  'shrink-0 whitespace-nowrap tabular-nums text-muted-foreground @max-[119px]:hidden';
+const STACK_SHORT_CLASSES =
+  'shrink-0 whitespace-nowrap tabular-nums text-muted-foreground @min-[120px]:hidden @max-[40px]:hidden';
+const WORD_CLASSES = 'shrink-0 @max-[189px]:hidden';
+const MARK_CLASSES = 'flex size-4 shrink-0 items-center justify-center @min-[190px]:hidden';
 const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
 const MUTED_DOT = 'var(--color-faint-foreground)';
 
@@ -99,7 +103,7 @@ export const WeekGridBlockItem = ({
     );
   const trailing =
     block.hasCallLink === true || marks !== null ? (
-      <span data-week-block-marks="" className={MARKS_CLASSES}>
+      <span data-week-block-marks="" className={isOneLine ? MARKS_CLASSES : STACK_MARKS_CLASSES}>
         {block.hasCallLink === true ? (
           <OptionalTooltip content="Call link" anchorClassName="shrink-0">
             <span
@@ -132,7 +136,8 @@ export const WeekGridBlockItem = ({
         <span className={titleClasses}>{block.title}</span>
       </span>
       <span className="flex min-w-0 items-center gap-1">
-        <span className={STACK_TIME_CLASSES}>{block.rangeLabel ?? block.timeLabel}</span>
+        <span className={STACK_RANGE_CLASSES}>{block.rangeLabel ?? block.timeLabel}</span>
+        <span className={STACK_SHORT_CLASSES}>{block.timeLabel}</span>
         {stateWord}
         {stateMark}
         {trailing}

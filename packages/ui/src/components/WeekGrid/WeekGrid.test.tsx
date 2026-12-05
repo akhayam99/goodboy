@@ -225,7 +225,7 @@ describe('WeekGrid', () => {
     expect(title?.className).not.toContain('hidden');
   });
 
-  it('keeps a one hour block to one title line over a time that drops in a narrow lane', () => {
+  it('keeps a one hour block to one title line over a time that swaps to its short form in a narrow lane', () => {
     const hour: WeekGridDay = {
       key: 'wed',
       label: 'Wed 2 Dec',
@@ -270,8 +270,8 @@ describe('WeekGrid', () => {
     expect(titleOf('hour')?.className).toContain('truncate');
     expect(titleOf('hour')?.className).not.toContain('line-clamp-2');
     expect(titleOf('long')?.className).toContain('line-clamp-2');
-    expect(timeOf('hour', '10:00')?.className).toContain('@max-[60px]:hidden');
-    expect(timeOf('long', '12:00')?.className).toContain('@max-[60px]:hidden');
+    expect(timeOf('hour', '10:00')?.className).toContain('@max-[119px]:hidden');
+    expect(timeOf('long', '12:00')?.className).toContain('@max-[119px]:hidden');
   });
 
   it('sits the chip at the top of the overlap, level with the first block', () => {
@@ -355,13 +355,13 @@ describe('WeekGrid', () => {
     expect(other?.querySelector('[data-week-block-marks]')).toBeNull();
   });
 
-  it('lets a block drop its marks when it is under 60 pixels wide', () => {
+  it('lets a block drop its marks before the time when it is narrow', () => {
     const { container } = render(
       <WeekGrid {...PROPS} renderMarks={({ blockKey }) => <span>{blockKey}</span>} />,
     );
 
     const marks = container.querySelector('[data-week-block="planning"] [data-week-block-marks]');
-    expect(marks?.className).toContain('@max-[60px]:hidden');
+    expect(marks?.className).toContain('@max-[139px]:hidden');
     expect(container.querySelector('[data-week-block="planning"]')?.className).toContain(
       '@container',
     );
@@ -461,6 +461,22 @@ describe('WeekGrid', () => {
     expect(live?.querySelector('[data-week-block-mark="live"]')).not.toBeNull();
     expect(live?.querySelector('[data-week-block-call]')).not.toBeNull();
     expect(live?.textContent).toContain('11:00 to 12:00');
+    const range = Array.from(live?.querySelectorAll('span') ?? []).find(
+      (node) => node.textContent === '11:00 to 12:00',
+    );
+    const short = Array.from(live?.querySelectorAll('span') ?? []).find(
+      (node) => node.textContent === '11:00' && node.className.includes('tabular-nums'),
+    );
+    expect(range?.className).toContain('shrink-0');
+    expect(range?.className).not.toContain('truncate');
+    expect(range?.className).toContain('@max-[119px]:hidden');
+    expect(short?.className).toContain('@min-[120px]:hidden');
+    expect(live?.querySelector('[data-week-block-marks]')?.className).toContain(
+      '@max-[139px]:hidden',
+    );
+    expect(live?.querySelector('[data-week-block-state="live"]')?.className).toContain(
+      '@max-[189px]:hidden',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
     expect(onJoin).toHaveBeenCalledWith({ key: 'live' });
 
