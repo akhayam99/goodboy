@@ -19,7 +19,7 @@ const TOP = 40;
 const TERMINAL: DockPane = { id: 'terminal', sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT };
 const SCRIPTS: DockPane = { id: 'scripts', sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT };
 const ASK: DockPane = { id: 'ask', sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT };
-const BROWSER: DockPane = { id: 'browser', sizing: 'browser', savedWidth: READER_DRAWER_DEFAULT };
+const BROWSER: DockPane = { id: 'browser', sizing: 'tool', savedWidth: READER_DRAWER_DEFAULT };
 const ARTIFACT: DockPane = { id: 'artifact', sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT };
 const READER: DockPane = { id: 'plan', sizing: 'reader', savedWidth: READER_DRAWER_DEFAULT };
 

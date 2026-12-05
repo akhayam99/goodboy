@@ -6,12 +6,12 @@ import { EMPTY_ARRAY, useAppStore, useIsSessionCollectionLoaded } from '../../..
 import { resolveSessionRepo } from '../../../../../store/slices/worktrees/resolveSessionRepo';
 import { resolveActiveMountPath } from '../../../../../store/slices/worktrees/resolveActiveMountPath';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
+import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
 import { openLens } from '../../../openLens';
 import type { LensSurface } from '../../../lens-surface';
 import { SessionOverviewPane } from '../../SessionOverviewPane';
 import { LinkIssueAction } from '../../SessionOverviewPane/LinkIssueAction';
-import { LensSkeleton } from './LensSkeleton';
 import { SessionOverviewLoading } from './SessionOverviewLoading';
 import { WorkflowsPane } from './WorkflowsPane';
 
@@ -100,14 +100,16 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
   }
   if (target === 'activity') {
     return (
-      <Suspense fallback={<LensSkeleton page="activity" label="Loading activity" />}>
+      <Suspense fallback={<PlaceSkeleton shape="rows" page="activity" label="Loading activity" />}>
         <ActivityPage session={session} />
       </Suspense>
     );
   }
   if (target === 'plans') {
     return (
-      <Suspense fallback={<LensSkeleton page="artifacts" label="Loading artifacts" />}>
+      <Suspense
+        fallback={<PlaceSkeleton shape="prose" page="artifacts" label="Loading artifacts" />}
+      >
         <ArtifactStudio sessionId={sessionId} />
       </Suspense>
     );
@@ -117,35 +119,35 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
   }
   if (target === 'branch') {
     return (
-      <Suspense fallback={<LensSkeleton page="branch" label="Loading branch" />}>
+      <Suspense fallback={<PlaceSkeleton shape="prose" page="branch" label="Loading branch" />}>
         <BranchPage session={session} workingDir={workingDir} isActive={isShown} />
       </Suspense>
     );
   }
   if (target === 'linear') {
     return (
-      <Suspense fallback={<LensSkeleton page="overview" label="Loading issues" />}>
+      <Suspense fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading issues" />}>
         <IntegrationPane sessionId={sessionId} workspaceId={workspaceId} provider="linear" />
       </Suspense>
     );
   }
   if (target === 'gitlab_issues') {
     return (
-      <Suspense fallback={<LensSkeleton page="overview" label="Loading issues" />}>
+      <Suspense fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading issues" />}>
         <IntegrationPane sessionId={sessionId} workspaceId={workspaceId} provider="gitlab" />
       </Suspense>
     );
   }
   if (target === 'jira_issues') {
     return (
-      <Suspense fallback={<LensSkeleton page="overview" label="Loading issues" />}>
+      <Suspense fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading issues" />}>
         <IntegrationPane sessionId={sessionId} workspaceId={workspaceId} provider="jira" />
       </Suspense>
     );
   }
   if (target === 'slack_threads') {
     return (
-      <Suspense fallback={<LensSkeleton page="overview" label="Loading issues" />}>
+      <Suspense fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading issues" />}>
         <IntegrationPane sessionId={sessionId} workspaceId={workspaceId} provider="slack" />
       </Suspense>
     );
@@ -153,7 +155,9 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
   if (target === 'github_issue') {
     if (githubIssueNumber != null) {
       return (
-        <Suspense fallback={<LensSkeleton page="overview" label="Loading the issue" />}>
+        <Suspense
+          fallback={<PlaceSkeleton shape="prose" page="overview" label="Loading the issue" />}
+        >
           <GithubTaskDetail
             workspaceId={workspaceId}
             rootPath={sessionRepo?.worktreePath ?? null}
@@ -178,14 +182,16 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
   }
   if (target === 'context') {
     return (
-      <Suspense fallback={<LensSkeleton page="overview" label="Loading context" />}>
+      <Suspense fallback={<PlaceSkeleton shape="prose" page="overview" label="Loading context" />}>
         <ContextTab session={session} />
       </Suspense>
     );
   }
   if (target === 'files') {
     return (
-      <Suspense fallback={<LensSkeleton page="branchChanges" label="Loading files" />}>
+      <Suspense
+        fallback={<PlaceSkeleton shape="rows" page="branchChanges" label="Loading files" />}
+      >
         <FilesPane
           sessionId={sessionId}
           sessionDir={workingDir}

@@ -23,6 +23,7 @@ type Props = {
 
 export const ProviderCredentialsSection = ({ providerId }: Props) => {
   const credentials = useAppStore((s) => s.providerCredentials);
+  const isHydrated = useAppStore((s) => s.hydrated);
   const createCredential = useAppStore((s) => s.createCredential);
   const deleteCredential = useAppStore((s) => s.deleteCredential);
   const refreshProviders = useAppStore((s) => s.refreshProviders);
@@ -102,7 +103,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
         }
       />
 
-      {mine.length === 0 && !isAdding ? (
+      {isHydrated && mine.length === 0 && !isAdding ? (
         <EmptyState
           size="section"
           icon={CONCEPT_ICONS.providers}

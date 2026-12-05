@@ -37,7 +37,7 @@ export const ClosedDecisionRow = ({
     <DecisionNumber number={number} isClosed />
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div className="line-clamp-2 text-faint-foreground line-through [overflow-wrap:anywhere]">
-        <Markdown text={text} className="text-meta" />
+        <Markdown text={text} />
       </div>
       <p className="flex flex-wrap items-center gap-1 text-meta text-faint-foreground">
         <span>{`${byline.author} · ${byline.verb}`}</span>

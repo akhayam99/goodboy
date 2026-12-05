@@ -1,7 +1,7 @@
 {
-  "apps/desktop/src/features/actions/kinds/artifact.ts": 680,
+  "apps/desktop/src/features/actions/kinds/artifact.ts": 662,
   "apps/desktop/src/features/actions/kinds/reviewComment.ts": 613,
-  "apps/desktop/src/features/artifacts/components/ArtifactCreationPane/index.tsx": 330,
+  "apps/desktop/src/features/artifacts/components/ArtifactCreationPane/index.tsx": 329,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactDocumentShell.tsx": 291,
   "apps/desktop/src/features/bootstrap/PublishPanel/index.tsx": 251,
   "apps/desktop/src/features/branch/components/BranchPage/index.tsx": 437,
@@ -63,7 +63,7 @@
   "packages/db/src/queries/session-workflow.ts": 628,
   "packages/db/src/queries/workflow.ts": 614,
   "packages/ui/src/components/Listbox/index.tsx": 348,
-  "packages/ui/src/components/Markdown/index.tsx": 675,
+  "packages/ui/src/components/Markdown/index.tsx": 669,
   "packages/ui/src/components/ReportSheet/index.tsx": 306,
   "packages/ui/src/components/Tooltip.tsx": 319,
   "scripts/validate-scenes.mjs": 891

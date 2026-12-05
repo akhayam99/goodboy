@@ -1298,7 +1298,7 @@ collapsed slot takes no space. It is the only outer margin a primitive may carry
 
 **Skeleton timing.** One hook, `useSkeletonGate`, and one swap component,
 `SkeletonSwap`, in the UI package hold the rule for every skeleton: nothing
-shows for the first 120 ms (`SKELETON_SHOW_AFTER_MS`), a skeleton that has
+shows for the first 150 ms (`SKELETON_SHOW_AFTER_MS`), a skeleton that has
 appeared stays at least 160 ms (`SKELETON_HOLD_MS`), and it fades out over
 120 ms (`SKELETON_FADE_MS`) from the moment the data is there and the hold is
 met. The rule applies to the first mount per key: a mount that already has

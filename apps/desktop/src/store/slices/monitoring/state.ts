@@ -12,6 +12,7 @@ export type MonitoringSliceState = {
   readonly monitorSnapshot: MonitorSnapshot | null;
   readonly monitorLedger: ReadonlyArray<LedgerRow>;
   readonly monitorError: string | null;
+  readonly monitorCheckedAt: number | null;
   readonly monitorScanned: Readonly<Record<string, ReadonlyArray<WatchedPort>>>;
   readonly monitorPinned: ReadonlyArray<PinnedPort>;
   readonly monitorHidden: ReadonlyArray<HiddenPort>;
@@ -24,6 +25,7 @@ export const monitoringInitialState: MonitoringSliceState = {
   monitorSnapshot: null,
   monitorLedger: [],
   monitorError: null,
+  monitorCheckedAt: null,
   monitorScanned: {},
   monitorPinned: [],
   monitorHidden: [],

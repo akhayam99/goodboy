@@ -2,6 +2,7 @@ import { deleteArtifact } from './deleteArtifact';
 import { deleteArtifactPermanently } from './deleteArtifactPermanently';
 import { loadSessionArtifacts } from './loadSessionArtifacts';
 import { markArtifactOpened } from './markArtifactOpened';
+import { regenerateSessionReport, stopSessionReport } from './regenerateSessionReport';
 import { restoreArtifact } from './restoreArtifact';
 import { restoreArtifactRevision } from './restoreArtifactRevision';
 import { importWireframe, replaceWireframeSpec } from './importWireframe';
@@ -36,6 +37,8 @@ export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
     replaceWireframeSpec: replaceWireframeSpec(set),
     requestWireframeChange: requestWireframeChange(set, get),
     settleWireframeDraft: settleWireframeDraft(set),
+    regenerateSessionReport: regenerateSessionReport({ set, get }),
+    stopSessionReport: stopSessionReport({ set, get }),
     spawnReportAgent: spawnReportAgent(get),
     spawnWireframeAgent: spawnWireframeAgent(get),
     startWireframeScouts: startWireframeScouts(set, get),

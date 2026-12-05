@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace, listReminderEntriesOfMeeting } from '@goodboy/db';
 import { readMeeting, readMeetingReport } from '@goodboy/db/meetings';
 import {
@@ -38,6 +38,7 @@ import { CalendarGrid } from '../../calendar/components/CalendarPage/CalendarGri
 import { calendarViewOf } from '../../calendar/calendarViewOf';
 import { MeetingsBand } from '../../settings/components/SettingsStudio/MeetingsBand';
 import { EventMeetingRow } from '../EventMeetingRow';
+import { MeetingPage } from './MeetingPage';
 import { MeetingsHost } from './MeetingsHost';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });
@@ -199,7 +200,7 @@ describe('the Meetings page', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('keeps Copy, Prepare report and Delete in the page head and nothing else beside the text', async () => {
+  it('keeps Copy, Create report and Delete in the page head and nothing else beside the text', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
@@ -209,7 +210,7 @@ describe('the Meetings page', () => {
     const actions = container.querySelector<HTMLElement>('[data-meeting-actions]');
     expect(actions).not.toBeNull();
     screen.getByRole('button', { name: 'Copy as Markdown' });
-    screen.getByRole('button', { name: 'Prepare report' });
+    screen.getByRole('button', { name: 'Create report' });
     screen.getByRole('button', { name: 'Delete transcript' });
     expect(container.querySelector('[data-meeting-side]')).toBeNull();
     expect(screen.queryByText('Ask about this meeting')).toBeNull();
@@ -248,7 +249,10 @@ describe('the Meetings page', () => {
       storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'meeting_report_run');
     expect(ran()).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Prepare report' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create report' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Create report' }),
+    );
 
     await waitFor(async () => {
       expect(await readMeetingReport({ db: storySqlite(), meetingId: sync })).not.toBeNull();
@@ -257,6 +261,115 @@ describe('the Meetings page', () => {
     expect(ran()[0]?.[1]).toMatchObject({ args: { providerId: 'anthropic' } });
     fireEvent.click(screen.getByRole('tab', { name: 'Report' }));
     expect(await screen.findByText(/ship notify-relay on Friday/)).toBeTruthy();
+  });
+
+  it('creates with a chip as the hint, then offers Regenerate and Undo back to the first report', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    useAppStore.setState({ ...connectedAnthropicState() });
+    const replyOf = ({ summary }: { summary: string }) => ({
+      stdout: JSON.stringify({
+        type: 'result',
+        subtype: 'success',
+        is_error: false,
+        result: JSON.stringify({ summary, decisions: [], actions: [] }),
+      }),
+      stderr: '',
+      exitCode: 0,
+      isTimedOut: false,
+      isHistoryOff: true,
+    });
+    stubStoryInvoke({ meeting_report_run: replyOf({ summary: 'The first report.' }) });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create report' }));
+    const createDialog = await screen.findByRole('dialog');
+    fireEvent.click(within(createDialog).getByRole('button', { name: 'Shorter' }));
+    fireEvent.click(within(createDialog).getByRole('button', { name: 'Create report' }));
+
+    await screen.findByRole('button', { name: 'Regenerate' });
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    const firstCall = storySpies.tauriInvoke.mock.calls.find(
+      ([command]) => command === 'meeting_report_run',
+    );
+    expect(JSON.stringify(firstCall)).toContain('Shorter');
+
+    stubStoryInvoke({ meeting_report_run: replyOf({ summary: 'The second report.' }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Regenerate' }),
+    );
+    await screen.findByRole('button', { name: 'Undo' });
+    expect((await readMeetingReport({ db: storySqlite(), meetingId: sync }))?.summary).toBe(
+      'The second report.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    await waitFor(async () => {
+      expect((await readMeetingReport({ db: storySqlite(), meetingId: sync }))?.summary).toBe(
+        'The first report.',
+      );
+    });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
+  });
+
+  it('shows the failure on the Report tab, keeps the report, and Retry report runs the same hint again', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    useAppStore.setState({ ...connectedAnthropicState() });
+    stubStoryInvoke({
+      meeting_report_run: {
+        stdout: '',
+        stderr: 'Credit balance is too low',
+        exitCode: 1,
+        isTimedOut: false,
+        isHistoryOff: true,
+      },
+    });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create report' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'More numbers' }),
+    );
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Create report' }),
+    );
+    fireEvent.click(await screen.findByRole('tab', { name: 'Report' }));
+
+    await screen.findByText(/Credit balance is too low/);
+    expect(await readMeetingReport({ db: storySqlite(), meetingId: sync })).toBeNull();
+    stubStoryInvoke({
+      meeting_report_run: {
+        stdout: JSON.stringify({
+          type: 'result',
+          subtype: 'success',
+          is_error: false,
+          result: JSON.stringify({ summary: 'It worked.', decisions: [], actions: [] }),
+        }),
+        stderr: '',
+        exitCode: 0,
+        isTimedOut: false,
+        isHistoryOff: true,
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry report' }));
+
+    await waitFor(async () => {
+      expect((await readMeetingReport({ db: storySqlite(), meetingId: sync }))?.summary).toBe(
+        'It worked.',
+      );
+    });
+    const calls = storySpies.tauriInvoke.mock.calls.filter(
+      ([command]) => command === 'meeting_report_run',
+    );
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[1])).toContain('More numbers');
   });
 
   it('deletes at once with no confirm, names what stays in the Undo bar, and Undo brings it back', async () => {
@@ -424,6 +537,30 @@ describe('the meeting route', () => {
 
     await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('ready'));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+  });
+});
+
+describe('the meeting page while it loads', () => {
+  it('draws its own skeleton after 150 ms and never titles itself Meetings', async () => {
+    const id = await openedId({ event: SYNC });
+    useAppStore.getState().showMeeting({ meetingId: id });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    render(<MeetingPage meetingId={id} />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+
+    screen.getByRole('status', { name: 'Loading the meeting' });
+    expect(screen.queryByText('Meetings')).toBeNull();
+
+    vi.useRealTimers();
+    await act(async () => {
+      await useAppStore.getState().loadMeetingPage({ meetingId: id });
+    });
+    await waitFor(() => screen.getByText('Harborline weekly sync'));
+    expect(screen.queryByRole('status', { name: 'Loading the meeting' })).toBeNull();
   });
 });
 

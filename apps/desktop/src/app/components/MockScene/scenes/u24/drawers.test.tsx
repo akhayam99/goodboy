@@ -102,14 +102,14 @@ describe('the drawer split scenes', () => {
     );
   });
 
-  it('keeps a side drawer in the side tier, pushed at 1440', async () => {
+  it('opens Scripts in the tool tier, pushed at 1440', async () => {
     renderScene({ id: 'drawer-split-context', windowPx: 1440 });
 
     await screen.findByRole('complementary', { name: 'Side panel' });
     expect(useAppStore.getState().drawer?.kind).toBe('scripts');
-    expect(panel().getAttribute('data-drawer-sizing')).toBe('side');
+    expect(panel().getAttribute('data-drawer-sizing')).toBe('tool');
     expect(panel().getAttribute('data-drawer-mode')).toBe('push');
-    expect(panel().style.width).toBe('412px');
+    expect(panel().style.width).toBe('708px');
   });
 
   it('opens the Explore file drawer in the reader tier, pushed at 1920', async () => {

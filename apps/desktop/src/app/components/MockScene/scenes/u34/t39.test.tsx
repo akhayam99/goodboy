@@ -24,12 +24,12 @@ describe('the u34 load state scenes', () => {
     expect(screen.getAllByRole('status', { name: 'Loading steps' })).toHaveLength(3);
   });
 
-  it('registers the palette loading scene and draws skeleton rows after 120 ms', () => {
+  it('registers the palette loading scene and draws skeleton rows after 150 ms', () => {
     expect(MOCK_SCENES['u34-t39-palette-loading']).toBe(U34_T39_SCENES['u34-t39-palette-loading']);
     const Scene = U34_T39_SCENES['u34-t39-palette-loading'];
     render(<Scene />);
     act(() => {
-      vi.advanceTimersByTime(130);
+      vi.advanceTimersByTime(160);
     });
 
     expect(screen.getAllByRole('status', { name: 'Loading commands' })).toHaveLength(3);

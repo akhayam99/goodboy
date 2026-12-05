@@ -67,10 +67,7 @@ export const MessageRow = ({
         )}
         <Markdown
           text={message.body}
-          className={cn(
-            'text-prose',
-            message.status === 'sent' ? 'text-foreground' : 'text-muted-foreground',
-          )}
+          className={message.status === 'sent' ? undefined : 'text-muted-foreground'}
         />
         {footer}
         {failure == null ? null : <FailedMessageNotice failure={failure} />}

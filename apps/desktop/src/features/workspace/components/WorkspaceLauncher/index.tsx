@@ -63,6 +63,7 @@ export const WorkspaceLauncher = ({ isCreating, onCloseCreate }: Props) => {
   useFolderFacesOnFocus();
   const [query, setQuery] = useState('');
   const hasSearch = workspaces.length >= SEARCH_FROM;
+  const isSearching = hasSearch && query.trim() !== '';
   const view = isCreating ? 'new' : workspaces.length === 0 ? 'empty' : 'list';
   const [firstView] = useState(view);
   const [hasSwapped, setHasSwapped] = useState(false);
@@ -125,7 +126,7 @@ export const WorkspaceLauncher = ({ isCreating, onCloseCreate }: Props) => {
             ariaLabel="Search workspaces or folders"
           />
         ) : null}
-        {shown.length === 0 ? (
+        {isSearching && shown.length === 0 ? (
           <EmptyLine
             action={
               <Button size="xs" variant="quiet" onClick={() => setQuery('')}>

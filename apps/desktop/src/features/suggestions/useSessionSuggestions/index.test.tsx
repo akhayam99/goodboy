@@ -63,6 +63,7 @@ vi.mock('../../../store', () => ({
   useAppStore: <T,>(selector: (state: typeof store) => T) => selector(store),
   useSessionPlans: () => [],
   useSessionOpenQuestions: () => openQuestions.list,
+  useAgentKindOverrides: () => store.agentKindOverride,
 }));
 
 vi.mock('../../resolve/useReviewTally', () => ({

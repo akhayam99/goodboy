@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Check, RefreshCw } from '@goodboy/ui/icons';
 import { Button, cn, Disclosure, ICON_SIZE, IconButton, PopoverPin } from '@goodboy/ui';
 import type { BaseDivergence, Project, ProjectId, WorkspaceId } from '@goodboy/types';
@@ -61,7 +62,9 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   const [isQuietOpen, setIsQuietOpen] = useState(false);
   const isChecking = useAppStore((state) => state.repoCheckInFlight[workspaceId] === true);
   const checkedAt = useAppStore((state) => state.repoCheckedAt[workspaceId]);
-  const pulls = useAppStore((state) => state.repoPull);
+  const pulls = useAppStore(
+    useShallow((state) => entries.map((entry) => state.repoPull[entry.project.id])),
+  );
   const openStatus = useAppStore((state) =>
     openProjectId === null ? null : (state.projectGitStatus[openProjectId] ?? null),
   );
@@ -69,9 +72,9 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   const pullRepoBases = useAppStore((state) => state.pullRepoBases);
   const reportError = useAppStore((state) => state.reportError);
   const { showToast } = useToast();
-  const rows: ReadonlyArray<Row> = entries.map((entry) => ({
+  const rows: ReadonlyArray<Row> = entries.map((entry, index) => ({
     ...entry,
-    facts: repoRowFactsOf({ report: entry.report, pull: pulls[entry.project.id] }),
+    facts: repoRowFactsOf({ report: entry.report, pull: pulls[index] }),
   }));
   const groups = repoGroupsOf({ entries: rows });
   const pullable = rows.filter((row) => row.facts.isPullable);

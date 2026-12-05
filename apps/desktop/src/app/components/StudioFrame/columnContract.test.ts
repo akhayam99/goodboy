@@ -448,7 +448,7 @@ describe('content column contract', () => {
           name !== 'PaneSwap' &&
           name !== 'SkeletonSwap' &&
           name !== 'SessionLensPane' &&
-          name !== 'LensSkeleton' &&
+          name !== 'PlaceSkeleton' &&
           name !== 'UnderTrailContext' &&
           name !== 'PaneBannerContext' &&
           name !== 'PageTrailContext' &&

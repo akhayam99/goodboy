@@ -5,7 +5,7 @@
 > view ([placement.md](placement.md)).
 
 Browser at the foot of the right rail opens the pane in the one side slot, as
-a tool drawer in the browser tier (`DRAWER_KINDS.browser`,
+a tool drawer in the tool tier (`DRAWER_KINDS.browser`,
 `toggleBrowserDock`), and the session rail folds to icons. Search or Run and
 Go › Show or Hide Browser toggle it too.
 
@@ -19,7 +19,7 @@ Go › Show or Hide Browser toggle it too.
 
 The pane opens at 720 and drags from 480 to the room the session column leaves
 (it keeps 560 and the gutters), past the reader tier's 1000 cap. It keeps its
-own width (`goodboy:browser-drawer-width:v1`). When a resize leaves less room,
+width, shared with every tool (`goodboy:browser-drawer-width:v1`). When a resize leaves less room,
 the pane shrinks to the room and keeps pushing while 720 fits; below that it
 lies over the page. A resize never rewrites the saved width, and the saved
 width comes back when the window grows.

@@ -427,9 +427,15 @@ describe('SessionWorkspace agent overlay', () => {
     store.activeLens = { [SESSION_ID]: 'branch' };
     store.selectedAgentId = {};
 
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
     render(<SessionWorkspace session={session} />);
 
+    expect(screen.queryByRole('status', { name: 'Loading branch' })).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
     screen.getByRole('status', { name: 'Loading branch' });
+    vi.useRealTimers();
     await screen.findByTestId('branch-page');
     expect(screen.queryByRole('status', { name: 'Loading branch' })).toBeNull();
   });
@@ -627,7 +633,7 @@ describe('SessionWorkspace page header', () => {
 
 const showSkeleton = () => {
   act(() => {
-    vi.advanceTimersByTime(120);
+    vi.advanceTimersByTime(150);
   });
 };
 

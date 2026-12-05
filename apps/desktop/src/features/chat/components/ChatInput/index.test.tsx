@@ -265,13 +265,12 @@ vi.mock('../../../../store', () => ({
   useAppStore: mockStore,
   EMPTY_ARRAY: [] as never[],
   useExecutedAgentRouting: () => null,
-  useSessionCost: (sessionId: string) => {
-    const records = mockStore.getState().sessionTelemetry[sessionId] ?? [];
-    return records.reduce(
+  useAgentKindOverrides: () => mockStore.getState().agentKindOverride,
+  useSessionCost: (sessionId: string) =>
+    (mockStore.getState().sessionTelemetry[sessionId] ?? []).reduce(
       (sum, record) => (record.kind === 'summarizer' ? sum : sum + record.estimatedCostUsd),
       0,
-    );
-  },
+    ),
 }));
 
 vi.mock('../../../../shared/components/Toast', () => ({

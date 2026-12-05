@@ -21,7 +21,7 @@ const ROW_MIN_PX = 180;
 
 const TOOL = {
   surface: 'tool',
-  sizing: 'side',
+  sizing: 'tool',
   place: 'row',
   rowMin: ROW_MIN_PX,
   openerPane: null,
@@ -41,7 +41,7 @@ const WIDE_READER = { ...READER, sizing: 'reader' } as const;
 export const DRAWER_KINDS = {
   scripts: { ...TOOL, pane: 'scripts' },
   terminal: { ...TOOL, place: 'column', rowMin: 200, pane: 'terminal' },
-  browser: { ...TOOL, sizing: 'browser', place: 'column', rowMin: 240, pane: 'browser' },
+  browser: { ...TOOL, place: 'column', rowMin: 240, pane: 'browser' },
   monitoring: { ...TOOL, pane: 'monitoring' },
   ask: { ...TOOL, rowMin: 260, pane: null },
   'explore-file': WIDE_READER,

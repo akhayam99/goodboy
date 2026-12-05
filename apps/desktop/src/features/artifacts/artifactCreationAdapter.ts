@@ -41,7 +41,7 @@ export type ArtifactCreationAdapter = Readonly<{
   crumbLabel: string;
   generateLabel: string;
   ctaTitle: string;
-  brief: Readonly<{ label: string; placeholder: string }>;
+  brief: Readonly<{ label: string; placeholder: string; chips?: ReadonlyArray<string> }>;
   choice: Readonly<{
     label: string;
     ariaLabel: string;

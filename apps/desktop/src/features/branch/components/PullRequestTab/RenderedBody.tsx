@@ -13,10 +13,10 @@ export const RenderedBody = ({ text, workspaceId, demoteUnder = null }: Props) =
   const shown =
     demoteUnder === null ? text : demoteBodyHeadings({ text, sectionLabel: demoteUnder });
   return workspaceId === null ? (
-    <Markdown text={shown} className="text-prose" />
+    <Markdown text={shown} />
   ) : (
     <ToolImageScope workspaceId={workspaceId} provider="github">
-      <Markdown text={shown} className="text-prose" />
+      <Markdown text={shown} />
     </ToolImageScope>
   );
 };

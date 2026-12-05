@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { formatError } from '@goodboy/ui';
-import type { MeetingId, MeetingTranscriptLine, ProviderId } from '@goodboy/types';
+import type { MeetingId, MeetingReport, MeetingTranscriptLine, ProviderId } from '@goodboy/types';
 import type { PickedRoute } from '../../../../shared/components/RoutingPicker/PickedRoute';
 import { useAppStore } from '../../../../store';
 import { autoRoutableProviders } from '../../../providers/autoRoutableProviders';
@@ -13,6 +13,17 @@ import { reportWordsOf } from '../../report/reportWordsOf';
 type Params = {
   readonly meetingId: MeetingId;
   readonly lines: ReadonlyArray<MeetingTranscriptLine>;
+  readonly report: MeetingReport | null;
+  readonly onChange?: () => void;
+};
+
+type PrepareParams = {
+  readonly hint: string;
+};
+
+type Undoable = {
+  readonly previous: MeetingReport;
+  readonly landed: MeetingReport;
 };
 
 type PickParams = {
@@ -25,17 +36,31 @@ export type PrepareReportView = Readonly<{
   isPinned: boolean;
   connectedProviders: ReadonlyArray<ProviderId>;
   words: number;
+  hasReport: boolean;
   isBusy: boolean;
+  canUndo: boolean;
   problem: string | null;
   pick: (params: PickParams) => void;
-  prepare: () => Promise<void>;
+  prepare: (params: PrepareParams) => Promise<void>;
+  retry: () => Promise<void>;
+  stop: () => Promise<void>;
+  undo: () => Promise<void>;
 }>;
 
-export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportView => {
+export const usePrepareReport = ({
+  meetingId,
+  lines,
+  report,
+  onChange,
+}: Params): PrepareReportView => {
   const [pinned, setPinned] = useState<ReportRoute | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [undoable, setUndoable] = useState<Undoable | null>(null);
+  const [lastHint, setLastHint] = useState('');
   const prepareMeetingReport = useAppStore((state) => state.prepareMeetingReport);
+  const stopMeetingReport = useAppStore((state) => state.stopMeetingReport);
+  const restoreMeetingReport = useAppStore((state) => state.restoreMeetingReport);
   const suggestion = useAppStore(useShallow((state) => reportSuggestionOf({ state })));
   const connectedProviders = useAppStore(
     useShallow((state) =>
@@ -54,9 +79,10 @@ export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportVie
     setPinned({ provider: route.provider, model: route.model, effort: route.effort });
   };
 
-  const prepare = async (): Promise<void> => {
+  const prepare = async ({ hint }: PrepareParams): Promise<void> => {
     setProblem(null);
     setIsBusy(true);
+    setLastHint(hint);
     try {
       const result = await prepareMeetingReport({
         meetingId,
@@ -64,13 +90,47 @@ export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportVie
         provider: effective.provider,
         model: effective.model,
         effort: effective.effort,
+        hint,
       });
       if (!result.isOk) {
         setProblem(`${REPORT_COPY.failedLabel}: ${formatError(result.error)}`);
+        return;
       }
+      if (result.value === null) {
+        return;
+      }
+      setUndoable(report === null ? null : { previous: report, landed: result.value });
+      onChange?.();
     } finally {
       setIsBusy(false);
     }
+  };
+
+  const retry = (): Promise<void> => prepare({ hint: lastHint });
+
+  const stop = (): Promise<void> => stopMeetingReport({ meetingId });
+
+  const undo = async (): Promise<void> => {
+    if (undoable === null) {
+      return;
+    }
+    setProblem(null);
+    const result = await restoreMeetingReport({
+      meetingId,
+      report: undoable.previous,
+      replacedAt: undoable.landed.updatedAt,
+    });
+    if (!result.isOk) {
+      setProblem(`${REPORT_COPY.undoFailedLabel}: ${formatError(result.error)}`);
+      return;
+    }
+    if (result.value === null) {
+      setProblem(REPORT_COPY.changedElsewhereLine);
+      setUndoable(null);
+      return;
+    }
+    setUndoable(null);
+    onChange?.();
   };
 
   return {
@@ -79,9 +139,14 @@ export const usePrepareReport = ({ meetingId, lines }: Params): PrepareReportVie
     isPinned: pinned !== null,
     connectedProviders,
     words: reportWordsOf({ lines }),
+    hasReport: report !== null,
     isBusy,
+    canUndo: undoable !== null,
     problem,
     pick,
     prepare,
+    retry,
+    stop,
+    undo,
   };
 };

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
+import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import type { WritePanelProps } from '../writePanelProps';
 
 const ArtifactCreationPane = lazyNamed({
@@ -15,7 +16,7 @@ export const WritePanel = ({
   onStarted,
   onClose,
 }: WritePanelProps) => (
-  <Suspense key={kind} fallback={null}>
+  <Suspense key={kind} fallback={<PlaceSkeleton shape="panel" label="Loading the editor" />}>
     <ArtifactCreationPane
       sessionId={session.id}
       session={session}

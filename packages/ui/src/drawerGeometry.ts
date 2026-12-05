@@ -7,7 +7,7 @@ export const RIGHT_DRAWER_DEFAULT = 400;
 export const READER_DRAWER_MIN = 480;
 export const READER_DRAWER_MAX = 1000;
 export const READER_DRAWER_DEFAULT = 720;
-export const BROWSER_DRAWER_MAX = 5120;
+export const TOOL_DRAWER_MAX = 5120;
 export const COLUMN_MIN_PUSH = 464;
 const READER_COLUMN_MIN_PUSH = 560;
 export const COLUMN_GUTTERS = 48;
@@ -16,7 +16,7 @@ export const DRAWER_GUTTER = SHELL_GUTTER_PX;
 export const DRAWER_EXIT_MS = DURATION_QUICK_MS;
 export const DRAWER_EXIT_MAX_ELEMENTS = 2000;
 
-export type DrawerSizing = 'side' | 'reader' | 'browser';
+export type DrawerSizing = 'side' | 'reader' | 'tool';
 
 export type DrawerMode = 'closed' | 'push' | 'overlay';
 
@@ -31,7 +31,7 @@ type TierBounds = {
 export const DRAWER_TIERS: Readonly<Record<DrawerSizing, TierBounds>> = {
   side: { min: RIGHT_DRAWER_MIN, max: RIGHT_DRAWER_MAX, fallback: RIGHT_DRAWER_DEFAULT },
   reader: { min: READER_DRAWER_MIN, max: READER_DRAWER_MAX, fallback: READER_DRAWER_DEFAULT },
-  browser: { min: READER_DRAWER_MIN, max: BROWSER_DRAWER_MAX, fallback: READER_DRAWER_DEFAULT },
+  tool: { min: READER_DRAWER_MIN, max: TOOL_DRAWER_MAX, fallback: READER_DRAWER_DEFAULT },
 };
 
 type PushParams = {

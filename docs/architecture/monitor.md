@@ -74,4 +74,6 @@ the ports hidden from a layer. The first load folds the old
 `features/monitoring/splitPortRows.ts` files each port in one layer: Pinned,
 Run by Goodboy, From workspace, then Listening on this Mac. The store slice
 `store/slices/monitoring/` keeps the snapshot and applies a result only if its
-`takenAt` is not older than the one held.
+`takenAt` is not older than the one held. A scan that finds the same listeners,
+processes and ledger keeps the held snapshot and only moves `monitorCheckedAt`,
+so the page that shows the age still reads fresh and nothing else renders.

@@ -210,9 +210,7 @@ export const OrchestratedHintRow = ({
       <div hidden={!isExpanded} className={isExpanded ? 'flex min-w-0' : 'hidden'}>
         <span aria-hidden className="shrink-0" style={{ width: slotWidth }} />
         <div id={bodyId} data-hint-body="" className="min-w-0 flex-1 pl-3 pr-2">
-          {isExpanded ? (
-            <Markdown text={rest === '' ? hint.text : rest} className="text-ui text-foreground" />
-          ) : null}
+          {isExpanded ? <Markdown text={rest === '' ? hint.text : rest} /> : null}
         </div>
       </div>
       {hasFailed ? (

@@ -13,6 +13,10 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
+### Repository agent config
+
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted: its agents still run, and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Settings › Permissions › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. A change to the config asks again, and a branch from a fork never loads it. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+
 ### Findings kept out of the export
 
 Move your setup to a new machine without carrying a flagged token: an export leaves out the script that holds it, unless you include it on purpose.

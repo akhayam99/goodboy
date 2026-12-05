@@ -20,7 +20,7 @@ const SCRIPTS_CELL: DockGridCell = {
 };
 const BROWSER_CELL: DockGridCell = {
   key: 'browser',
-  sizing: 'browser',
+  sizing: 'tool',
   rowMin: 240,
   label: 'Browser',
   savedWidth: READER_DRAWER_DEFAULT,
@@ -75,7 +75,7 @@ describe('a cell with a chosen tab list', () => {
     const merged = dockMergedCellOf({ cell: wide });
 
     expect(merged).toMatchObject({
-      sizing: 'browser',
+      sizing: 'tool',
       rowMin: 240,
       savedWidth: READER_DRAWER_DEFAULT,
     });

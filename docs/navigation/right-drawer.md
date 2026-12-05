@@ -52,7 +52,7 @@ One solver, `dockLayoutOf` in `dockLayout.ts`, lays out every combination, the
 detail as a lane:
 
 1. push at the saved widths;
-2. shrink toward the minimums (browser, reader, then side);
+2. shrink toward the minimums (tools, reader, then side);
 3. let the detail alone lie over the page while the tools keep pushing
    (`isDetailOver`, `data-detail-over`);
 4. when even the tools cannot push, every panel lies over the page.
@@ -71,11 +71,11 @@ and bottom inset while it pushes, the right edge flush.
 
 ## Widths
 
-| Tier    | Kinds                                                                                | Opens at | Resizes                                                                                                       |
-| ------- | ------------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
-| side    | Ask, Context, a fix run or agent transcript, script output, a plan part, an artifact | 400px    | 384 to 560px                                                                                                  |
-| reader  | the plan, report and wireframe document, an Explore file, a file diff                | 720px    | 480 to `min(1000, room)` pushing; over the page, the room left after two gutters and the rail, capped at 1000 |
-| browser | the browser pane                                                                     | 720px    | 480 to `room` pushing, no 1000 cap                                                                            |
+| Tier   | Kinds                                                                           | Opens at | Resizes                                                                                                       |
+| ------ | ------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| side   | Context, a fix run or agent transcript, script output, a plan part, an artifact | 400px    | 384 to 560px                                                                                                  |
+| reader | the plan, report and wireframe document, an Explore file, a file diff           | 720px    | 480 to `min(1000, room)` pushing; over the page, the room left after two gutters and the rail, capped at 1000 |
+| tool   | Terminal, Browser, Monitor, Scripts, Ask                                        | 720px    | 480 to `room` pushing, no 1000 cap                                                                            |
 
 - A tool keeps its width on the session grid ([dock-grid.md](dock-grid.md)).
 - A detail keeps its width per kind everywhere, `goodboy:detail-width:<kind>:v1`

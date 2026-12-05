@@ -4,6 +4,7 @@ import { ChevronRight } from '@goodboy/ui/icons';
 import type { DeletedBranch } from '@goodboy/types';
 import { DELETED_BRANCH_KEEP_DAYS } from '@goodboy/types';
 import { Band, cn, EmptyLine, ICON_SIZE, FOCUS_RING } from '@goodboy/ui';
+import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 
@@ -18,7 +19,7 @@ type Props = {
 };
 
 export const RecentlyDeletedBranches = ({ scope }: Props) => {
-  const entries = useRecentlyDeletedBranches({ scope });
+  const { entries, isLoaded } = useRecentlyDeletedBranches({ scope });
   const projects = useAppStore((state) => state.projects);
   const restoreDeletedBranches = useAppStore((state) => state.restoreDeletedBranches);
   const forgetDeletedBranches = useAppStore((state) => state.forgetDeletedBranches);
@@ -85,14 +86,20 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
           <span className="text-row text-foreground">Recently deleted</span>
         </span>
         <span className="text-meta text-faint-foreground">
-          <span className="tabular-nums">{entries.length}</span> · restorable for{' '}
-          {DELETED_BRANCH_KEEP_DAYS} days
+          {isLoaded ? (
+            <>
+              <span className="tabular-nums">{entries.length}</span> ·{' '}
+            </>
+          ) : null}
+          restorable for {DELETED_BRANCH_KEEP_DAYS} days
         </span>
       </button>
       {isOpen ? (
         <Band>
           <div id={bodyId} className="flex flex-col gap-1 pb-1">
-            {entries.length === 0 ? (
+            {!isLoaded ? (
+              <PlaceSkeleton shape="rows" label="Reading deleted branches" />
+            ) : entries.length === 0 ? (
               <EmptyLine className="px-2 py-2 text-meta text-muted-foreground">
                 Nothing deleted in the last {DELETED_BRANCH_KEEP_DAYS} days.
               </EmptyLine>

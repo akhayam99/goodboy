@@ -106,7 +106,11 @@ pub(crate) fn run_summarize(
     args: SummarizeArgs,
 ) -> Result<SummarizeResult, SummarizeError> {
     let mut cli_args = build_cli_args(&args)?;
-    let trust = crate::providers::cli_probe::workspace_trust_args(&args.binary, &cli_args);
+    let trust = crate::providers::cli_probe::workspace_trust_args(
+        &args.binary,
+        &cli_args,
+        args.working_dir.as_deref(),
+    );
     cli_args.extend(trust);
     let output = run_side_job(RunSideJobParams {
         registry,

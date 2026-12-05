@@ -8,9 +8,14 @@ type Params = {
   readonly scope: BranchScope;
 };
 
+type RecentlyDeleted = {
+  readonly entries: ReadonlyArray<DeletedBranch>;
+  readonly isLoaded: boolean;
+};
+
 const LIST_SEPARATOR = '|';
 
-export const useRecentlyDeletedBranches = ({ scope }: Params): ReadonlyArray<DeletedBranch> => {
+export const useRecentlyDeletedBranches = ({ scope }: Params): RecentlyDeleted => {
   const workspaces = useWorkspaces();
   const deletedBranches = useAppStore((state) => state.deletedBranches);
   const loadDeletedBranches = useAppStore((state) => state.loadDeletedBranches);
@@ -31,9 +36,13 @@ export const useRecentlyDeletedBranches = ({ scope }: Params): ReadonlyArray<Del
 
   return useMemo(() => {
     const ids = workspaceKey === '' ? [] : (workspaceKey.split(LIST_SEPARATOR) as WorkspaceId[]);
-    return ids
+    const entries = ids
       .flatMap((workspaceId) => deletedBranches[workspaceId] ?? [])
       .filter((entry) => entry.restoredAt === null)
       .sort((left, right) => right.deletedAt.localeCompare(left.deletedAt));
+    return {
+      entries,
+      isLoaded: ids.every((workspaceId) => deletedBranches[workspaceId] !== undefined),
+    };
   }, [deletedBranches, workspaceKey]);
 };

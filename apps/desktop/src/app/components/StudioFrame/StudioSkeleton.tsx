@@ -1,6 +1,6 @@
 import { FRAME_BAND_PX, PageSkeleton, Skeleton, type FramePage } from '@goodboy/ui';
 import type { StudioSkeletonSpec } from './studioMeta';
-import { STUDIO_SKELETON_BODIES } from './studioSkeletonBodies';
+import { PLACE_SKELETON_BODIES } from '../../../shared/components/PlaceSkeleton/placeSkeletonBodies';
 
 const RAIL_ITEMS = [0, 1, 2, 3, 4];
 
@@ -40,7 +40,7 @@ export const StudioSkeleton = ({
         hasTitle={page !== null}
         {...(page !== null && { page })}
       >
-        {STUDIO_SKELETON_BODIES[skeleton.shape]}
+        {PLACE_SKELETON_BODIES[skeleton.shape]}
       </PageSkeleton>
     </div>
   </div>

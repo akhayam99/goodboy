@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { SKELETON_SHOW_AFTER_MS } from '@goodboy/ui';
 import { CommandsList } from '.';
 
 type ListProps = Parameters<typeof CommandsList>[0];
@@ -41,13 +42,16 @@ afterEach(() => {
 });
 
 describe('CommandsList load state', () => {
-  it('draws nothing before 120 ms and then a skeleton, never the empty state, while loading', () => {
+  it('draws nothing before the skeleton delay and then a skeleton, never the empty state, while loading', () => {
     renderList({ isLoaded: false });
 
     expect(screen.queryByText('Nothing to do here yet')).toBeNull();
     expect(screen.queryByRole('status', { name: 'Loading commands' })).toBeNull();
 
-    advance(130);
+    advance(SKELETON_SHOW_AFTER_MS - 10);
+    expect(screen.queryByRole('status', { name: 'Loading commands' })).toBeNull();
+
+    advance(20);
 
     expect(screen.getAllByRole('status', { name: 'Loading commands' })).toHaveLength(3);
     expect(screen.queryByText('Nothing to do here yet')).toBeNull();

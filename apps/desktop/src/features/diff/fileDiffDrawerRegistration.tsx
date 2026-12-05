@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { drawerKey } from '../../store/slices/drawer/drawerKey';
 import type { DrawerRegistration } from '../../store/slices/drawer/drawerRegistration';
 import { lazyNamed } from '../../shared/lib/lazyNamed';
+import { PlaceSkeleton } from '../../shared/components/PlaceSkeleton';
 
 const FileWholeDrawer = lazyNamed({
   load: () => import('./components/FileWholeDrawer'),
@@ -18,7 +19,10 @@ export const fileDiffDrawerRegistration: DrawerRegistration<'file-diff'> = {
   render: ({ drawer, closeDrawer }) => {
     if (drawer.payload.whole !== undefined && drawer.payload.source.kind === 'worktree') {
       return (
-        <Suspense key={drawerKey(drawer)} fallback={null}>
+        <Suspense
+          key={drawerKey(drawer)}
+          fallback={<PlaceSkeleton shape="drawer" label="Loading the file" />}
+        >
           <FileWholeDrawer
             worktreePath={drawer.payload.source.worktreePath}
             whole={drawer.payload.whole}
@@ -28,7 +32,10 @@ export const fileDiffDrawerRegistration: DrawerRegistration<'file-diff'> = {
       );
     }
     return (
-      <Suspense key={drawerKey(drawer)} fallback={null}>
+      <Suspense
+        key={drawerKey(drawer)}
+        fallback={<PlaceSkeleton shape="drawer" label="Loading the file" />}
+      >
         <FileDiffDrawer
           sessionId={drawer.sessionId}
           source={drawer.payload.source}

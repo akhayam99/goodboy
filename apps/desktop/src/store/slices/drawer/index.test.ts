@@ -184,10 +184,10 @@ describe('drawer slice', () => {
     expect(selectDrawerSizing(h.get())).toBe('reader');
   });
 
-  it('keeps every other drawer in the side tier', () => {
+  it('lays Scripts in the tool tier', () => {
     h.slice.openDrawer(GOAL_HISTORY);
 
-    expect(selectDrawerSizing(h.get())).toBe('side');
+    expect(selectDrawerSizing(h.get())).toBe('tool');
   });
 
   it('closes on request', () => {

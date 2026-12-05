@@ -72,7 +72,9 @@ const copyFor = ({ scenario, agentCount }: CopyParams): EmptyCopy => {
 };
 
 export const ChatEmptyState = ({ sessionId, selectedAgentId, phaseRuns, hasWorkflow }: Props) => {
-  const agentKindOverride = useAppStore((s) => s.agentKindOverride);
+  const kindOverride = useAppStore((s) =>
+    selectedAgentId == null ? null : (s.agentKindOverride[selectedAgentId] ?? null),
+  );
   const selectedAgent = useMemo(
     () => (selectedAgentId ? (phaseRuns.find((r) => r.id === selectedAgentId) ?? null) : null),
     [selectedAgentId, phaseRuns],
@@ -83,9 +85,9 @@ export const ChatEmptyState = ({ sessionId, selectedAgentId, phaseRuns, hasWorkf
     }
     return classifyAgent({
       agent: selectedAgent,
-      override: agentKindOverride[selectedAgent.id] ?? null,
+      override: kindOverride,
     });
-  }, [selectedAgent, agentKindOverride]);
+  }, [selectedAgent, kindOverride]);
   const openWorkflowBuilder = useCallback(() => {
     dispatchWindowEvent({ name: 'goodboy:open-start-run', detail: { sessionId } });
   }, [sessionId]);

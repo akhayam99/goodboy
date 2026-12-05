@@ -101,7 +101,7 @@ export const DescriptionSection = ({ text, onSave }: Props) => {
       >
         {text.trim() !== '' ? (
           <div className={cn('min-w-0', isClamped && 'line-clamp-[10] [&>*]:block')}>
-            <Markdown text={text} className="text-prose" />
+            <Markdown text={text} />
           </div>
         ) : (
           <EmptyLine>No description.</EmptyLine>

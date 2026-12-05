@@ -83,7 +83,7 @@ const openPanel = ({ sizing, onClose = vi.fn() }: OpenParams) =>
         </>
       }
       drawer={
-        <DrawerFrame title={sizing === 'browser' ? 'Browser' : 'Terminal'} onClose={onClose}>
+        <DrawerFrame title={sizing === 'tool' ? 'Browser' : 'Terminal'} onClose={onClose}>
           <p>Harborline checkout</p>
         </DrawerFrame>
       }
@@ -121,7 +121,7 @@ describe('a 1024 by 700 window', () => {
 
   it('lays the Browser over the page, to the left of the rail, with the page still live', () => {
     stubWindow({ edge: TOOL_RAIL_WIDTH_PX.narrow });
-    const { container } = openPanel({ sizing: 'browser' });
+    const { container } = openPanel({ sizing: 'tool' });
     const rail = panel().querySelector('[data-drawer-edge]');
 
     expect(panel().getAttribute('data-drawer-mode')).toBe('overlay');
@@ -135,7 +135,7 @@ describe('a 1024 by 700 window', () => {
   it('closes the Browser over the page with Esc when the keyboard is outside the web page', () => {
     stubWindow({ edge: TOOL_RAIL_WIDTH_PX.narrow });
     const onClose = vi.fn();
-    openPanel({ sizing: 'browser', onClose });
+    openPanel({ sizing: 'tool', onClose });
 
     screen.getByRole('button', { name: 'Browser' }).focus();
     fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
@@ -146,7 +146,7 @@ describe('a 1024 by 700 window', () => {
   it('keeps the Browser open over the page when a click lands on the page', () => {
     stubWindow({ edge: TOOL_RAIL_WIDTH_PX.narrow });
     const onClose = vi.fn();
-    openPanel({ sizing: 'browser', onClose });
+    openPanel({ sizing: 'tool', onClose });
 
     fireEvent.click(screen.getByRole('button', { name: 'Board' }));
 

@@ -17,6 +17,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { selectLeftovers } from './selectLeftovers';
+import { selectMonitorTakenAt } from './selectMonitorTakenAt';
 import { selectPortRows } from './selectPortRows';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -136,6 +137,64 @@ describe('refreshMonitorSnapshot', () => {
     await useAppStore.getState().refreshMonitorSnapshot();
 
     expect(useAppStore.getState().monitorSnapshot?.takenAt).toBe(200);
+  });
+
+  it('keeps the held snapshot when a scan finds nothing changed, and records the check', async () => {
+    const listener = { port: 4300, address: '127.0.0.1', protocol: 'tcp' as const, pid: 10 };
+    stubStoryInvoke({
+      monitor_snapshot: snapshotAt({ takenAt: 100, listeners: [listener] }),
+      process_ledger_list: [scriptEntry(10)],
+    });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    const held = useAppStore.getState().monitorSnapshot;
+    const heldLedger = useAppStore.getState().monitorLedger;
+
+    stubStoryInvoke({
+      monitor_snapshot: snapshotAt({ takenAt: 105, listeners: [listener] }),
+      process_ledger_list: [scriptEntry(10)],
+    });
+    await useAppStore.getState().refreshMonitorSnapshot();
+
+    expect(useAppStore.getState().monitorSnapshot).toBe(held);
+    expect(useAppStore.getState().monitorLedger).toBe(heldLedger);
+    expect(selectMonitorTakenAt({ state: useAppStore.getState() })).toBe(105);
+  });
+
+  it('replaces the snapshot when a listener or the ledger changed', async () => {
+    stubStoryInvoke({ monitor_snapshot: snapshotAt({ takenAt: 100 }), process_ledger_list: [] });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    const held = useAppStore.getState().monitorSnapshot;
+
+    stubStoryInvoke({
+      monitor_snapshot: snapshotAt({
+        takenAt: 105,
+        listeners: [{ port: 4300, address: '127.0.0.1', protocol: 'tcp', pid: 10 }],
+      }),
+      process_ledger_list: [],
+    });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    expect(useAppStore.getState().monitorSnapshot).not.toBe(held);
+    expect(useAppStore.getState().monitorSnapshot?.listeners).toHaveLength(1);
+
+    const afterListener = useAppStore.getState().monitorSnapshot;
+    stubStoryInvoke({
+      monitor_snapshot: snapshotAt({ takenAt: 110, listeners: afterListener?.listeners }),
+      process_ledger_list: [scriptEntry(10)],
+    });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    expect(useAppStore.getState().monitorLedger).toHaveLength(1);
+  });
+
+  it('clears the error when the next scan matches the held data', async () => {
+    stubStoryInvoke({ monitor_snapshot: snapshotAt({ takenAt: 5 }), process_ledger_list: [] });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    stubStoryInvoke({ monitor_snapshot: null, process_ledger_list: [] });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    expect(useAppStore.getState().monitorError).not.toBeNull();
+
+    stubStoryInvoke({ monitor_snapshot: snapshotAt({ takenAt: 9 }), process_ledger_list: [] });
+    await useAppStore.getState().refreshMonitorSnapshot();
+    expect(useAppStore.getState().monitorError).toBeNull();
   });
 
   it('keeps the old snapshot and shows the error when the command fails', async () => {

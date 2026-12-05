@@ -24,7 +24,7 @@ const TERMINAL: DockGridCell = {
   },
 };
 
-const BROWSER: DockGridCell = { key: 'browser', sizing: 'browser', label: 'Browser' };
+const BROWSER: DockGridCell = { key: 'browser', sizing: 'tool', label: 'Browser' };
 
 type RenderParams = {
   readonly isFramed?: boolean;
