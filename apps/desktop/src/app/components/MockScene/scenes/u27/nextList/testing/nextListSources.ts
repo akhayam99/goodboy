@@ -314,7 +314,7 @@ const SUGGESTIONS: ReadonlyArray<SessionSuggestion> = [
     kind: 'close-worktree',
     priority: 51,
     band: 3,
-    title: 'Remove the harbor-portal worktree',
+    title: 'Review the harbor-portal worktree',
     detail: '#9988 merged · 312 MB',
     targetKey: `worktree:${contact.mountId}`,
     fingerprint: `close-worktree:${contact.mountId}`,

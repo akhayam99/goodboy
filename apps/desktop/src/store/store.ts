@@ -38,6 +38,7 @@ import { createBrowserHostSlice } from './slices/browser-host';
 import { browserVisitsInitialState, createBrowserVisitsSlice } from './slices/browser-visits';
 import { calendarInitialState, createCalendarSlice } from './slices/calendar';
 import { createMonitoringSlice, monitoringInitialState } from './slices/monitoring';
+import { createCleanupSlice, cleanupInitialState } from './slices/cleanup';
 import { createStorageSlice } from './slices/storage';
 import { createDiffCommentsSlice } from './slices/diff-comments';
 import { createFileVersionsSlice } from './slices/file-versions';
@@ -261,6 +262,7 @@ export type AppStore = AppState &
   ReturnType<typeof createBackupSlice> &
   ReturnType<typeof createSentryLinksSlice> &
   ReturnType<typeof createStorageSlice> &
+  ReturnType<typeof createCleanupSlice> &
   ReturnType<typeof createHandoffsSlice> &
   ReturnType<typeof createSecurityFindingsSlice> &
   ReturnType<typeof createBranchCleanupSlice> &
@@ -425,6 +427,7 @@ const initialState: AppState = {
   ...slotsInitialState,
   ...summariesInitialState,
   ...storageInitialState,
+  ...cleanupInitialState,
   ...workflowsInitialState,
   ...agentsInitialState,
   ...overridesInitialState,
@@ -494,6 +497,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createCalendarSlice({ set, get }),
   ...createMonitoringSlice({ set, get }),
   ...createStorageSlice({ set, get }),
+  ...createCleanupSlice({ set, get }),
   ...createDiffCommentsSlice({ set, get }),
   ...createFileVersionsSlice({ set, get }),
   ...createSessionEventsSlice({ set, get }),

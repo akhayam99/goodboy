@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+pub mod cleanup;
 pub mod other_tools;
 
 use crate::worktree::{
@@ -59,7 +60,10 @@ fn empty_facts(
     }
 }
 
-fn registered_worktrees(repo_root: &Path, run_git: RunGit) -> Vec<(PathBuf, Option<String>)> {
+pub(crate) fn registered_worktrees(
+    repo_root: &Path,
+    run_git: RunGit,
+) -> Vec<(PathBuf, Option<String>)> {
     run_git(repo_root, &["worktree", "list", "--porcelain"])
         .map(|stdout| {
             parse_porcelain(&stdout)

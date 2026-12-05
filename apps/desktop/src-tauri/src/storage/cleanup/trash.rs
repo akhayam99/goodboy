@@ -1,0 +1,118 @@
+use std::io;
+use std::path::{Path, PathBuf};
+
+pub(crate) fn trash_dir_under(home: Option<&Path>, data: &Path) -> PathBuf {
+    match (cfg!(target_os = "macos"), home) {
+        (true, Some(home)) => home.join(".Trash"),
+        _ => data.join("trash"),
+    }
+}
+
+pub(crate) fn trash_dir() -> Option<PathBuf> {
+    let data = crate::app_paths::data_dir().ok()?;
+    Some(trash_dir_under(dirs::home_dir().as_deref(), &data))
+}
+
+pub(crate) fn unique_in(dir: &Path, name: &str) -> PathBuf {
+    let first = dir.join(name);
+    if std::fs::symlink_metadata(&first).is_err() {
+        return first;
+    }
+    (2_u32..)
+        .map(|number| dir.join(format!("{name} {number}")))
+        .find(|candidate| std::fs::symlink_metadata(candidate).is_err())
+        .unwrap_or(first)
+}
+
+#[cfg(unix)]
+fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
+    std::os::unix::fs::symlink(std::fs::read_link(from)?, to)
+}
+
+#[cfg(not(unix))]
+fn copy_link(_from: &Path, _to: &Path) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "a link cannot be copied on this system",
+    ))
+}
+
+pub(crate) fn copy_recursive(from: &Path, to: &Path) -> io::Result<()> {
+    let meta = std::fs::symlink_metadata(from)?;
+    let kind = meta.file_type();
+    if kind.is_symlink() {
+        return copy_link(from, to);
+    }
+    if kind.is_dir() {
+        std::fs::create_dir(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            copy_recursive(&entry.path(), &to.join(entry.file_name()))?;
+        }
+        return std::fs::set_permissions(to, meta.permissions());
+    }
+    if kind.is_file() {
+        return std::fs::copy(from, to).map(|_| ());
+    }
+    Ok(())
+}
+
+pub(crate) fn remove_any(path: &Path) -> io::Result<()> {
+    let meta = std::fs::symlink_metadata(path)?;
+    if meta.file_type().is_dir() {
+        return std::fs::remove_dir_all(path);
+    }
+    std::fs::remove_file(path)
+}
+
+pub(crate) fn move_path(from: &Path, to: &Path) -> io::Result<()> {
+    if std::fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    if let Err(error) = copy_recursive(from, to) {
+        let _ = remove_any(to);
+        return Err(error);
+    }
+    remove_any(from).map_err(|error| {
+        io::Error::other(format!(
+            "copied to the Trash, but the original could not be removed: {error}"
+        ))
+    })
+}
+
+pub(crate) fn path_bytes(path: &Path) -> u64 {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return 0;
+    };
+    let own = crate::worktree::allocated_bytes(&meta);
+    if !meta.file_type().is_dir() {
+        return own;
+    }
+    let Ok(entries) = std::fs::read_dir(path) else {
+        return own;
+    };
+    entries.flatten().fold(own, |total, entry| {
+        total.saturating_add(path_bytes(&entry.path()))
+    })
+}
+
+pub(crate) fn newest_modified_ms(path: &Path, depth: u8) -> i64 {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return 0;
+    };
+    let own = meta
+        .modified()
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|elapsed| i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX))
+        .unwrap_or(0);
+    if depth == 0 || !meta.file_type().is_dir() {
+        return own;
+    }
+    let Ok(entries) = std::fs::read_dir(path) else {
+        return own;
+    };
+    entries.flatten().fold(own, |newest, entry| {
+        newest.max(newest_modified_ms(&entry.path(), depth - 1))
+    })
+}

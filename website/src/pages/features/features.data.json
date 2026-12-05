@@ -1617,6 +1617,12 @@
       ],
       "items": [
         {
+          "title": "Cleanup",
+          "text": "Clean every leftover from one list.",
+          "group": "Storage",
+          "main": true
+        },
+        {
           "title": "Worktrees of a project",
           "text": "Manage the worktrees of a project from its block on the session overview.",
           "group": "Storage",

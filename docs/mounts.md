@@ -19,8 +19,8 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
 ## Where a session writes
 
 - Before any mount, a turn runs in `~/.goodboy/scratch/<session-id>`. The
-  directory is created by the first turn that needs it and removed when the
-  session is deleted.
+  directory is created by the first turn that needs it and moves to the Trash
+  when the session is archived or deleted (`trashSessionScratch`).
 - A repository mount is a git worktree at `<repo>/.goodboy/worktrees/gb-<6 chars>`,
   where the six characters are lowercase base36 (for example `gb-7k2q9x`). The
   folder name carries no session and no mount id: the session and the branch
@@ -438,17 +438,21 @@ worktree notice on the overview offers Reopen, which takes the same recovery
 (`recoveryAttachOptionsOf`). When the branch was deleted, Reopen stays offered
 only while the stored link is open on a host with a pull request head ref
 (GitHub or GitLab, `fetchableRequestOf`). Merged and closed work is not attached again. Deleting a directory is always a named user action (unmount, remove,
-detach). The user resolves a proposal from the Overview Next slot
-(`cleanupSuggestionOf`): one row `Remove the <project> worktree` with the reason
-and the size (`#418 merged · 412 MB`, or `Session archived`), or one row
-`Remove 2 merged worktrees` for several. `Remove worktree` asks first, then runs a
-normal unmount for each proposal in turn (`resolveMountCleanup` passes
-`isRemovalRequired`, so a removal git refuses fails the `unmount` operation,
-leaves the mount attached and the proposal pending, and reports the error;
-pressing `Remove worktree` again retries); the row never offers a worktree that a running agent
-or a live Auto tree still uses (`isMountInUse`, shared with Delete local branch: a tree that is not finished or stopped keeps its
-primary mount and the mounts of its delegations, so an agent that can still be continued counts);
-`Not now` hides the row with Undo
+detach). A proposal reaches the Overview Next slot (`cleanupSuggestionOf`) as
+one row `Review the <project> worktree` with the reason and the size
+(`#418 merged · 412 MB`, or `Session archived`), or one row `Review 2 merged
+worktrees` for several. The row only opens the Cleanup list in Storage
+(`openStorageCleanup`); it removes nothing. There the worktree goes with
+`git worktree remove` after its folder and its git admin folder are copied to
+the Trash (`worktree_cleanup_trash`), and Undo moves both back and registers
+the worktree again (`worktree_cleanup_restore`). A proposal settles when its
+worktree is removed (`settleMountCleanup`). The list never offers a worktree
+that has unpushed commits, changes, an open terminal, a running process or an
+agent still using it (`isMountInUse`, shared with Delete local branch: a tree
+that is not finished or stopped keeps its primary mount and the mounts of its
+delegations, so an agent that can still be continued counts); a worktree in use
+is offered only once its pull request is merged. Unmount keeps its own removal,
+since it is the act itself. `Not now` hides the row with Undo
 (the proposal stays pending, keyed by its request ids). Paths that
 outlive their row move to `retained_worktree_paths` and are probed later;
 anything a worktree scan finds that no row, retained path or unsettled
