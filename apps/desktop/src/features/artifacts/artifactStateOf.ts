@@ -22,7 +22,6 @@ import { planRevisingLabel } from '../plans/planRevising';
 type ArtifactStateKey =
   | 'needs'
   | 'ready'
-  | 'approved'
   | 'autoApproved'
   | 'available'
   | 'running'
@@ -60,14 +59,6 @@ const ARTIFACT_STATE_PRESENTATION = {
     tone: 'info',
     icon: CirclePlay,
     group: 'ready',
-  },
-  approved: {
-    key: 'approved',
-    label: 'Approved',
-    reason: 'The run is choosing the next step',
-    tone: 'success',
-    icon: CircleCheck,
-    group: 'running',
   },
   autoApproved: {
     key: 'autoApproved',
@@ -220,9 +211,6 @@ const planState = (params: StoredParams): ArtifactState => {
   }
   if (params.handoff === 'auto-approved') {
     return withDetail({ key: 'autoApproved', detail: partsDetail({ count: params.partCount }) });
-  }
-  if (params.handoff === 'approved-waiting') {
-    return withDetail({ key: 'approved', detail: partsDetail({ count: params.partCount }) });
   }
   return withDetail({ key: 'ready', detail: partsDetail({ count: params.partCount }) });
 };

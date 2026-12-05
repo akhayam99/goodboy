@@ -30,18 +30,3 @@ export const runLimitOf = ({ rules, spendLimitUsd, limitSource }: Params): RunLi
   const usd = usableOf({ usd: spendLimitUsd });
   return { usd, mode, source: usd === null ? null : (limitSource ?? 'run') };
 };
-
-type SnapshotParams = {
-  readonly rules: WorkflowRules;
-  readonly limit: RunLimit;
-};
-
-export const rulesWithLimit = ({ rules, limit }: SnapshotParams): WorkflowRules => {
-  const { limitSource: _previous, ...rest } = rules;
-  return {
-    ...rest,
-    spendLimitUsd: limit.usd,
-    spendLimitMode: limit.mode,
-    ...(limit.source !== null && { limitSource: limit.source }),
-  };
-};

@@ -28,9 +28,7 @@ export const useConversationStop = ({ sessionId, agentId, dock, isRunning }: Par
   const stop = conversationStopOf({
     agentStop,
     scoped: dock?.stop ?? null,
-    stopLabel: dock?.stopLabel ?? null,
     isRunning,
-    sentence: dock?.liveSentence ?? null,
     hasOpenAsk: permissions.length > 0 || questions.length > 0,
     isStoppedAnswer: stopped !== null,
   });

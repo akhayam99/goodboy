@@ -62,9 +62,6 @@ type AtParams = {
 const at = ({ day = 18, time }: AtParams): IsoDateTime =>
   clock.iso({ at: `2026-10-${day}T${time}:00.000Z` });
 
-const ms = ({ day = 18, time }: AtParams): number =>
-  clock.ms({ at: `2026-10-${day}T${time}:00.000Z` });
-
 const GOAL = 'Per-tenant limits on payouts';
 const GOAL_LINE =
   'Add per-tenant payout limits to payments-api and show them in the settlement view.';
@@ -888,7 +885,6 @@ export const seedCentralColumn = ({ kind }: SeedParams): void => {
         { kind: 'blocked', runId: PERMISSION_RUN, blockedAt: at({ time: '10:29' }) },
       ]),
     ]),
-    orchestratingWorkflowRuns: parts.isDeciding ? { [ORCH_RUN_ID]: true } : {},
     sessionTurnSpans: { [SESSION_ID]: spans },
     sessionTelemetry: { [SESSION_ID]: [] },
     sessionGithub: github === null ? {} : { [SESSION_ID]: github },

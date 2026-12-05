@@ -8,10 +8,9 @@ import type {
   Session,
   SessionEvent,
   SessionProjectMount,
-  Workflow,
 } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions, useSessionPlans } from '../../../store';
-import { isResumableAfterRestart } from '../isResumableAfterRestart';
+import { isStoppedByRestart } from '../../../store/slices/turn/isStoppedByRestart';
 import { mountRequestOf } from '../../../store/slices/project-mounts/mountRowModel';
 import {
   changedCount,
@@ -35,13 +34,7 @@ import { mergedMountsOf } from '../signals/mergedMountsOf';
 import { isMountInUse } from '../../../store/slices/branch-cleanup/mountInUse';
 import type { NextStepSignals, SignalQuietAgent } from '../nextStepSignals';
 import { deriveNextSteps } from '../deriveNextSteps';
-import { workflowHasOpenQuestions } from '../../context/openQuestionsGate';
-import { planOwnerOf } from '../../plans/planOwnerOf';
 import { isPlanHeldByAuto } from '../../auto/isPlanHeldByAuto';
-import { splitWorkflowRuns, type AttachedRun } from '../../workflows/activeWorkflowRuns';
-import type { WorkflowAdvanceState } from '../../workflows/advanceGate';
-import { useAttachedWorkflowRuns } from '../../workflows/useAttachedWorkflowRuns';
-import { useWorkflowAdvanceStates } from '../../workflows/useWorkflowAdvanceStates';
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
 import { useAgentKindOverrides } from '../../session/hooks/useAgentKindOverrides';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
@@ -72,8 +65,6 @@ type Params = {
 };
 
 type FromParams = Params & {
-  readonly attachedRuns: ReadonlyArray<AttachedRun>;
-  readonly advanceByRunId: ReadonlyMap<string, WorkflowAdvanceState>;
   readonly isActivityShown?: boolean;
 };
 
@@ -144,8 +135,6 @@ export const useNextStepSignalsFrom = ({
   agents,
   withRebase = true,
   shownQuestionIds = NO_SHOWN_QUESTIONS,
-  attachedRuns,
-  advanceByRunId,
   isActivityShown = true,
 }: FromParams): NextStepSignals => {
   const sessionId = session.id;
@@ -156,10 +145,6 @@ export const useNextStepSignalsFrom = ({
   const plans = useSessionPlans(sessionId);
   const openQuestions = useSessionOpenQuestions(sessionId);
   const autoTreeViews = useAppStore((state) => state.autoTreeViews[sessionId] ?? EMPTY_ARRAY);
-  const { active, agentsByRunId } = useMemo(
-    () => splitWorkflowRuns({ attachedRuns, agents: effectiveAgents }),
-    [attachedRuns, effectiveAgents],
-  );
   const planConsumptions = useAppStore(
     useShallow((state) => plans.map((plan) => state.planConsumptions[plan.id] ?? EMPTY_ARRAY)),
   );
@@ -192,17 +177,6 @@ export const useNextStepSignalsFrom = ({
       .filter((view) => view.diskState === 'missing' || view.diskState === 'removed')
       .map((view) => view.id)
       .join(','),
-  );
-  const recommendedWorkflow = useAppStore(
-    useShallow((state) => {
-      const templates = state.phaseTemplates[session.workspaceId] ?? EMPTY_ARRAY;
-      const library = templates.find((template) => template.origin === 'library');
-      return library == null ? null : { id: library.id, name: library.name };
-    }),
-  );
-  const templates = useAppStore(
-    (state) =>
-      state.phaseTemplates[session.workspaceId] ?? (EMPTY_ARRAY as ReadonlyArray<Workflow>),
   );
   const agentKindOverride = useAgentKindOverrides({ agents: effectiveAgents });
   const blockedAgentIds = useAppStore(
@@ -348,41 +322,13 @@ export const useNextStepSignalsFrom = ({
       projectById(projects, mount.projectId)?.name ?? mount.mountName;
     return {
       sessionId,
-      workflowRuns: active.map(({ run, workflow }) => {
-        const advance = advanceByRunId.get(run.id);
-        return {
-          id: run.id,
-          title: run.title ?? workflow.name,
-          advanceState: {
-            kind: advance?.kind ?? 'blocked',
-            stepId: advance?.kind === 'ready' ? advance.step.id : undefined,
-          },
-          isRunning: (agentsByRunId.get(run.id) ?? []).some((agent) => agent.status === 'running'),
-        };
-      }),
       plans: plans.map((plan) => {
-        const creator = effectiveAgents.find((agent) => agent.id === plan.agentId) ?? null;
-        const workflow =
-          creator?.stepId == null
-            ? null
-            : (attachedRuns.find(({ workflow: candidate }) =>
-                candidate.steps.some((step) => step.id === creator.stepId),
-              )?.workflow ?? null);
         return {
           id: plan.id,
           title: plan.title,
           status: plan.status,
-          isOwnedByRun:
-            planOwnerOf({
-              plan,
-              agents: effectiveAgents,
-              runs: session.workflowRuns,
-              templates,
-            }) !== null || isPlanHeldByAuto({ views: autoTreeViews, planId: plan.id }),
-          creatorHasOpenQuestions:
-            workflow == null
-              ? openQuestions.some((question) => question.status === 'open')
-              : workflowHasOpenQuestions({ questions: openQuestions, workflowId: workflow.id }),
+          isHeldByAuto: isPlanHeldByAuto({ views: autoTreeViews, planId: plan.id }),
+          creatorHasOpenQuestions: openQuestions.some((question) => question.status === 'open'),
         };
       }),
       consumedPlanIds,
@@ -452,11 +398,10 @@ export const useNextStepSignalsFrom = ({
           pendingSignal: pendingAgentSignal({
             events: blockedTranscripts[agent.id] ?? EMPTY_ARRAY,
           }),
-          isStoppedByRestart: isResumableAfterRestart({
+          isStoppedByRestart: isStoppedByRestart({
             agent,
             runs: effectiveAgents,
             views: autoTreeViews,
-            workflowRuns: session.workflowRuns,
           }),
         };
       }) satisfies ReadonlyArray<SuggestionAgent>,
@@ -499,8 +444,6 @@ export const useNextStepSignalsFrom = ({
       seriesStrips,
       isActivityShown,
       hasGoal: session.goal.trim() !== '',
-      hasEverAttachedWorkflow: attachedRuns.some(({ run }) => run.discardedAt == null),
-      recommendedWorkflow,
       dismissedFingerprints,
       demotedKinds,
       checkLogs: checkSignals.checkLogs,
@@ -554,14 +497,10 @@ export const useNextStepSignalsFrom = ({
     mergedFacts,
     mounts,
     dismissedFingerprints,
-    active,
-    advanceByRunId,
     agentKindOverride,
     autoTreeViews,
     inUseMountKey,
     goneMountKey,
-    agentsByRunId,
-    attachedRuns,
     blockedTranscripts,
     checkChains,
     cleanupProposals,
@@ -576,10 +515,7 @@ export const useNextStepSignalsFrom = ({
     scribeWork,
     mountGithubByMountId,
     openQuestions,
-    recommendedWorkflow,
     session.goal,
-    session.workflowRuns,
-    templates,
     planConsumptions,
     plans,
     projects,
@@ -614,21 +550,5 @@ export const useSessionSuggestionsFrom = ({ ...rest }: FromParams): ReadonlyArra
 export const useSessionSuggestions = ({ session, agents, ...rest }: Params) => {
   const storedAgents = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
   const effectiveAgents = agents ?? storedAgents;
-  const attachedRuns = useAttachedWorkflowRuns({ session });
-  const { active } = useMemo(
-    () => splitWorkflowRuns({ attachedRuns, agents: effectiveAgents }),
-    [attachedRuns, effectiveAgents],
-  );
-  const advanceByRunId = useWorkflowAdvanceStates({
-    sessionId: session.id,
-    workflows: active,
-    agents: effectiveAgents,
-  });
-  return useSessionSuggestionsFrom({
-    session,
-    agents: effectiveAgents,
-    attachedRuns,
-    advanceByRunId,
-    ...rest,
-  });
+  return useSessionSuggestionsFrom({ session, agents: effectiveAgents, ...rest });
 };

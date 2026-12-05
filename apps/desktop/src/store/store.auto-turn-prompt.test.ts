@@ -3,7 +3,6 @@ import {
   brandId,
   type Agent,
   type AgentId,
-  type Session,
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -22,12 +21,6 @@ import {
   type StoryStore,
 } from './storyHarness';
 
-const { gates } = vi.hoisted(() => ({ gates: { isDelegationEnabled: true } }));
-
-vi.mock('@goodboy/core/auto', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@goodboy/core/auto')>()),
-  AUTO_GATES: gates,
-}));
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('./storyHarness')).tauriEventModuleMock(),
@@ -126,18 +119,6 @@ describe('the system prompt of an Auto turn', () => {
       expect(prompt).not.toContain('query agent');
       expect(prompt).not.toContain('Application Support');
       storySpies.runTurn.mockClear();
-    }
-  });
-
-  it('is the answer-only prompt while the delegation gate is off', async () => {
-    gates.isDelegationEnabled = false;
-    try {
-      const prompt = await systemPromptOfTurn({ agentId: AUTO_AGENT_ID, isServing: true });
-
-      expect(prompt).toContain('not available yet');
-      expect(prompt).not.toContain('<<auto>>');
-    } finally {
-      gates.isDelegationEnabled = true;
     }
   });
 

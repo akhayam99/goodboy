@@ -8,13 +8,11 @@ import type { TimelineRowItem } from '../../../../timeline/buildTimelineStream';
 import type { TimelineOpenTarget } from '../../../../hooks/useTimelineOpen';
 import { railColumnX, type RailRow } from '../../../../../workTreeModel/railGeometry';
 import { TIMELINE_RHYTHM } from '../../../../../workTreeModel/timelineRhythm';
-import { eventMatches } from '../../../../../../shared/keyboard/dispatcher';
-import { SHORTCUTS } from '../../../../../../shared/keyboard/registry';
 import { TIMELINE_GUTTER } from './timelineLayout';
 import { TimelineClockLabel } from './TimelineClockLabel';
 import { isClocklessRow } from './timelineClock';
 import type { TimelineRowIdentity } from './timelineRowIdentity';
-import { TimelineRail, type TimelineLaneControl, type TimelineLaneTarget } from './TimelineRail';
+import { TimelineRail } from './TimelineRail';
 import { TimelineRowLabel } from './TimelineRowLabel';
 import { TimelineRowMarker } from './TimelineRowMarker';
 import { useRowCard } from './useRowCard';
@@ -36,8 +34,6 @@ type Props = {
   readonly worktrees?: ReadonlyArray<string>;
   readonly meta?: ReactNode;
   readonly progress?: number | null;
-  readonly runLane?: TimelineLaneTarget | null;
-  readonly lanes?: TimelineLaneControl | null;
   readonly onBranchKey?: TimelineBranchKey | null;
   readonly detail?: ReactNode;
   readonly detailHeight?: number;
@@ -74,8 +70,6 @@ export const TimelineStreamRow = ({
   worktrees,
   meta = null,
   progress = null,
-  runLane = null,
-  lanes = null,
   onBranchKey = null,
   detail = null,
   detailHeight = 0,
@@ -105,14 +99,6 @@ export const TimelineStreamRow = ({
         return;
       }
     }
-    if (runLane === null) {
-      return;
-    }
-    if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['activity.openRun'] })) {
-      return;
-    }
-    event.preventDefault();
-    runLane.open();
   };
   const contentClassName = cn(
     'flex min-w-0 flex-1 items-center rounded-md text-left',
@@ -154,11 +140,7 @@ export const TimelineStreamRow = ({
         </span>
       </span>
       <span className="relative shrink-0" style={{ width: railWidth }}>
-        <TimelineRail
-          rail={isAgentRow ? quietRailOf({ rail }) : rail}
-          width={railWidth}
-          lanes={lanes}
-        />
+        <TimelineRail rail={isAgentRow ? quietRailOf({ rail }) : rail} width={railWidth} />
         {rail.markerY == null || isAgentRow ? null : (
           <span
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
@@ -186,7 +168,6 @@ export const TimelineStreamRow = ({
               onBlur={card.handlers.onBlur}
               onPointerDown={card.handlers.onPointerDown}
               aria-description={`${openTarget.label}, Enter`}
-              aria-keyshortcuts={runLane === null ? undefined : 'Shift+Enter'}
               aria-expanded={expansion === null ? undefined : expansion.isExpanded}
               aria-controls={
                 expansion === null || !expansion.isExpanded

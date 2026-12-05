@@ -11,7 +11,6 @@ import { buildPlanCommentRequest } from '../../../features/plans/planComments/bu
 import { planCommentGuard } from '../../../features/plans/planComments/planCommentGuard';
 import { NOT_REVISING, planRevisingOf } from '../../../features/plans/planRevising';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { sessionById } from '../sessions/sessionIndex';
 import { sessionReads } from '../../runtime/state-writes/sessionReads';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
@@ -91,7 +90,6 @@ export const sendArtifactComments = (set: SetFn, get: GetFn) => {
     const guard = planCommentGuard({
       plan,
       agents: get().sessionPhaseRuns[sessionId] ?? [],
-      runs: sessionById(get().sessions, sessionId)?.workflowRuns ?? [],
       revising:
         stored === undefined
           ? NOT_REVISING

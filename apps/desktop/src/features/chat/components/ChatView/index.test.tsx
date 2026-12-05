@@ -109,15 +109,6 @@ vi.mock('../ChatInput', () => ({
   ChatInput: () => null,
 }));
 
-vi.mock('./parts/WorkflowAdvanceStack', () => ({
-  WorkflowAdvanceStack: () =>
-    workflowAdvance.visible ? (
-      <button type="button" data-testid="workflow-advance-slot">
-        Check completion
-      </button>
-    ) : null,
-}));
-
 vi.mock('./TranscriptRows', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./TranscriptRows')>();
   const { createElement } = await import('react');
@@ -385,13 +376,6 @@ describe('ChatView', () => {
   it('renders without throwing on an empty session', () => {
     const { container } = render(<ChatView session={session} />);
     expect(container.firstChild).not.toBeNull();
-  });
-
-  it('shows the workflow advance action above the composer when one is available', () => {
-    state.selectedAgentId = { 'sess-1': 'agent-1' };
-    workflowAdvance.visible = true;
-    render(<ChatView session={session} />);
-    expect(screen.getByTestId('workflow-advance-slot')).toBeDefined();
   });
 
   it('renders nothing above the composer when no workflow action is available', () => {

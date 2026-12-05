@@ -19,7 +19,6 @@ import { AgentStatusIcon } from '../../../session/components/AgentCard/AgentStat
 import { HandoffCardShell } from './HandoffCardShell';
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { selectSpawnedChildren } from '../../../../shared/utils/spawnedChildren';
-import { hasActiveWorkflowRun } from '../../../workflows/activeWorkflowRuns';
 import { openAgentRevealEvent } from '../../../../shared/utils/openAgentReveal';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 
@@ -91,9 +90,6 @@ export const HandoffChip = ({ assistantText, sessionId, sourceAgentId }: Props) 
       : (spawnedChildren.find((child) => child.agent.kind === handoff.kind) ?? null);
 
   if (handoff == null || session == null || sourceAgentId == null || defaultRouting == null) {
-    return null;
-  }
-  if (hasActiveWorkflowRun({ workflowRuns: session.workflowRuns, agents: runs })) {
     return null;
   }
   if (isInAutoTree) {

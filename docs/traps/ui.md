@@ -59,7 +59,7 @@ Rewrite history and the issue chip share `usePointerDrag` (5 px threshold, windo
 
 ### Hover card triggers
 
-- A `FactCard` or `Tooltip` trigger is a DOM element that takes a ref, pointer handlers and `aria-describedby`; a component wrapper drops them and the card never opens. Spread the span props onto the element (`TimelineRunGlyph`) or wrap a native one.
+- A `FactCard` or `Tooltip` trigger is a DOM element that takes a ref, pointer handlers and `aria-describedby`; a component wrapper drops them and the card never opens. Spread the span props onto the element or wrap a native one.
 - Under `PaneSwap` a hover state survives a hide (`Activity` keeps state and runs cleanups; the anchor gets no pointer leave). `useRestHover` drops its target in cleanup, and a new hover hook must too, or the card returns top left on a stale anchor.
 - A focus handler that opens a card checks `isKeyboardFocus`: focus restored after a click or a page change would open a card that never gets a blur or pointer leave.
 

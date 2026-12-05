@@ -31,7 +31,6 @@ import { branchTabPlaceOf } from '../../../branch/branchTabPlaceOf';
 import { at } from '../../../workspace/testing/sessionColumn';
 import { sessionMountViews } from '../../../../store/slices/project-mounts/mountRowModel';
 import { NAMES } from '../../../../shared/utils/names';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import {
   COLUMN_SESSION_ID,
@@ -115,9 +114,7 @@ const setRequestState = ({ state }: StateParams) => {
 const element = () => (
   <ToastProvider>
     <ObjectMenuProvider>
-      <AutoReleaseContext.Provider value>
-        <SessionOverviewPane session={mountedSession()} />
-      </AutoReleaseContext.Provider>
+      <SessionOverviewPane session={mountedSession()} />
     </ObjectMenuProvider>
   </ToastProvider>
 );
@@ -145,14 +142,6 @@ const show = async () => {
 const rowButtons = () => [
   ...document.querySelectorAll<HTMLButtonElement>('[data-board-row] button[role="link"]'),
 ];
-
-const firstRowButton = (): HTMLButtonElement => {
-  const [first] = rowButtons();
-  if (first === undefined) {
-    throw new Error('The board must hold a row.');
-  }
-  return first;
-};
 
 type TileParams = {
   readonly branch: string;

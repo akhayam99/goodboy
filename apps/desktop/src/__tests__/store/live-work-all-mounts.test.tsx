@@ -12,7 +12,7 @@ import type {
   TurnState,
   Workspace,
 } from '@goodboy/types';
-import { aSession, aWorkflowRun, aWorkspace, anAgent, TEST_NOW } from '@goodboy/types/testing';
+import { aSession, aWorkspace, anAgent, TEST_NOW } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -443,21 +443,5 @@ describe('live work across every mount of a session', () => {
     expect(view.columnOf()).toBe('attention');
     expect(view.needsYou()).toBe(1);
     expect(view.chipLabel()).toBeNull();
-  });
-
-  it('shows work that is only deciding its next step on the stage, the board and the chip', () => {
-    const run = aWorkflowRun();
-    session = { ...session, workflowRuns: [run] };
-    useAppStore.setState({
-      sessions: [session],
-      orchestratingWorkflowRuns: { [run.id]: true },
-    });
-    const view = surfaces();
-
-    expect(view.stage()).toMatchObject({ stage: 'running', reason: 'deciding the next step' });
-    expect(view.columnOf()).toBe('running');
-    expect(view.chipLabel()).toBe('1 session running');
-    expect(view.here()).toBe(1);
-    expect(view.footer()).toBe(1);
   });
 });

@@ -305,11 +305,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/__tests__/surfaces/navigation-flows/follow.rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/frame.rows.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -326,11 +321,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/__tests__/surfaces/navigation-flows/keys-rows.rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/lens-entries.rows.tsx": {
@@ -358,11 +348,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/__tests__/surfaces/navigation-flows/plan-drawer.rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/plan-revising.rows.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -378,11 +363,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/__tests__/surfaces/navigation-flows/run-page.rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/settings-frame.rows.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -393,14 +373,9 @@
       "count": 5
     }
   },
-  "apps/desktop/src/__tests__/surfaces/navigation-flows/sidebar-states.rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 13
-    }
-  },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/start-paths.rows.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
+      "count": 9
     }
   },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/states-rest.rows.tsx": {
@@ -454,11 +429,6 @@
     }
   },
   "apps/desktop/src/app/components/AppTopBar/NowChip/NeedsYouSessionRow.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/AppTopBar/NowChip/counts.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -982,16 +952,6 @@
       "count": 68
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/flow-audit/planHoldRun.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/flow-audit/runControl.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/flow-audit/seeds.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -1095,11 +1055,6 @@
       "count": 13
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u21/run-tree.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u21/sessionMarksSeed.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 7
@@ -1115,11 +1070,6 @@
       "count": 5
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/RunStepQuestionScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u23/SummarizerFailedScene.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
@@ -1130,25 +1080,12 @@
       "count": 3
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/lists.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u23/overview.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 9
     },
     "react-hooks/exhaustive-deps": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/policy-failures.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/u23/prPageSeed.ts": {
@@ -1160,11 +1097,6 @@
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/u23/scales.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/topbar.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
     }
@@ -1205,11 +1137,6 @@
   "apps/desktop/src/app/components/MockScene/scenes/u24/p-nav.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u24/p-plan-owner.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/u24/p-reap.tsx": {
@@ -1289,7 +1216,7 @@
   },
   "apps/desktop/src/features/actions/kinds/artifact.runPlan.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
+      "count": 13
     }
   },
   "apps/desktop/src/features/actions/kinds/chat.test.ts": {
@@ -1404,7 +1331,7 @@
   },
   "apps/desktop/src/features/artifacts/artifactCtaState.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/desktop/src/features/artifacts/artifactEvidenceAgents.test.ts": {
@@ -1414,7 +1341,7 @@
   },
   "apps/desktop/src/features/artifacts/artifactListRows.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 38
+      "count": 36
     }
   },
   "apps/desktop/src/features/artifacts/artifactMirror/artifactMirrorInvoke.ts": {
@@ -1520,12 +1447,7 @@
   },
   "apps/desktop/src/features/artifacts/components/ArtifactDocumentDrawer/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/features/artifacts/components/ArtifactList/ArtifactWorkRow/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
+      "count": 3
     }
   },
   "apps/desktop/src/features/artifacts/components/ArtifactList/index.test.tsx": {
@@ -1570,11 +1492,6 @@
   },
   "apps/desktop/src/features/artifacts/components/PlanComments/PlanCommentsProvider.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/artifacts/components/PlanComments/PlanCommentsProvider.tsx": {
-    "@typescript-eslint/naming-convention": {
       "count": 1
     }
   },
@@ -1983,12 +1900,12 @@
   },
   "apps/desktop/src/features/chat/components/ChatInput/hooks/useChatPrefix/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 8
     }
   },
   "apps/desktop/src/features/chat/components/ChatInput/hooks/useChatPrefix/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/naming-convention": {
       "count": 3
@@ -2033,7 +1950,7 @@
       "count": 5
     },
     "@typescript-eslint/naming-convention": {
-      "count": 8
+      "count": 6
     }
   },
   "apps/desktop/src/features/chat/components/ChatInput/hooks/useScopeNudge.ts": {
@@ -2043,7 +1960,7 @@
   },
   "apps/desktop/src/features/chat/components/ChatInput/hooks/useSuggestionCards.owner.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
+      "count": 4
     }
   },
   "apps/desktop/src/features/chat/components/ChatInput/hooks/useSuggestionCards.test.tsx": {
@@ -2180,16 +2097,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/chat/components/ChatView/parts/WorkflowAdvanceRow.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 32
-    }
-  },
-  "apps/desktop/src/features/chat/components/ChatView/parts/WorkflowAdvanceRow.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/chat/components/ChatView/useScrollPin.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -2291,11 +2198,6 @@
   },
   "apps/desktop/src/features/chat/components/OrchestratorDecisionCard/index.tsx": {
     "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/chat/components/PhaseTransitionCard/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
       "count": 2
     }
   },
@@ -2441,29 +2343,6 @@
       "count": 8
     }
   },
-  "apps/desktop/src/features/chat/components/WriteDestinationControl/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
-    }
-  },
-  "apps/desktop/src/features/chat/components/WriteDestinationControl/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    },
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/chat/components/WriteDestinationControl/useWriteDestination/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
-  "apps/desktop/src/features/chat/components/WriteDestinationControl/useWriteDestination/index.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/chat/hooks/useElapsedMs/index.test.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -2569,26 +2448,26 @@
       "count": 9
     },
     "@typescript-eslint/naming-convention": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 37
+      "count": 32
     }
   },
   "apps/desktop/src/features/companion/mobileConfinement.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 8
     }
   },
   "apps/desktop/src/features/companion/mobileConfinement.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 1
     },
     "@typescript-eslint/naming-convention": {
-      "count": 12
+      "count": 9
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/context/components/ContextPanel/strips/GoalAttachmentsStrip.tsx": {
@@ -2639,11 +2518,6 @@
   "apps/desktop/src/features/context/hooks/useAnswerQuestion/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
-    }
-  },
-  "apps/desktop/src/features/context/openQuestionsGate.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
     }
   },
   "apps/desktop/src/features/context/questionDelegate.test.ts": {
@@ -3829,7 +3703,7 @@
   },
   "apps/desktop/src/features/notifications/components/NotificationCenter/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
+      "count": 10
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -3944,7 +3818,7 @@
   },
   "apps/desktop/src/features/palette/components/PaletteOverlay/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/desktop/src/features/palette/components/PaletteOverlay/studioStacking.test.ts": {
@@ -3965,14 +3839,11 @@
   "apps/desktop/src/features/palette/hooks/useSessionPalette/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    },
-    "react-hooks/exhaustive-deps": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/palette/paletteStateMatrix.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/palette/rank.perf.test.ts": {
@@ -3987,7 +3858,7 @@
   },
   "apps/desktop/src/features/palette/resolvePaletteScope.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/desktop/src/features/palette/sources/agentEntries.ts": {
@@ -4021,11 +3892,6 @@
     }
   },
   "apps/desktop/src/features/palette/sources/nextEntries.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/palette/sources/runEntries.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
     }
@@ -4100,11 +3966,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/plans/planApprovedFollow.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/plans/planComments/planCommentAnchors.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
@@ -4115,19 +3976,9 @@
       "count": 3
     }
   },
-  "apps/desktop/src/features/plans/planOwnerOf.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
   "apps/desktop/src/features/plans/planPrimaryOf.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
-  "apps/desktop/src/features/plans/planPrimaryOf.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
+      "count": 3
     }
   },
   "apps/desktop/src/features/plans/planRevising.test.ts": {
@@ -4137,7 +3988,7 @@
   },
   "apps/desktop/src/features/plans/planRunToast.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
+      "count": 3
     }
   },
   "apps/desktop/src/features/plans/plannerQuestions.test.ts": {
@@ -4158,14 +4009,9 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/plans/usePlanOwner/index.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
   "apps/desktop/src/features/plans/usePlanRun/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/desktop/src/features/plans/useRevisingPlans/index.ts": {
@@ -4942,12 +4788,12 @@
   },
   "apps/desktop/src/features/session/ask/askButtons.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/session/ask/askHandles.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/desktop/src/features/session/ask/askRightNow.ts": {
@@ -4957,7 +4803,7 @@
   },
   "apps/desktop/src/features/session/ask/buildAskPack.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 13
+      "count": 11
     }
   },
   "apps/desktop/src/features/session/ask/collectAskPackInput.test.ts": {
@@ -5023,11 +4869,6 @@
   "apps/desktop/src/features/session/components/AgentHeaderActions.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/features/session/components/AgentTree/WorkflowRunStartButton.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/session/components/ContextDrawer/decisionByline.test.ts": {
@@ -5251,11 +5092,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/RunIdentityCard.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineCountRow.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -5268,22 +5104,12 @@
   },
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineRowMarker.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineRunChip.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineRunLabel.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 6
     }
   },
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineStreamRow.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 2
     },
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -5355,11 +5181,6 @@
   "apps/desktop/src/features/session/hooks/useRebaseBranch/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 8
-    }
-  },
-  "apps/desktop/src/features/session/hooks/useSelectedWorkflowRun/index.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "apps/desktop/src/features/session/hooks/useSessionArchive/index.test.tsx": {
@@ -5506,7 +5327,7 @@
   },
   "apps/desktop/src/features/session/timeline/buildTimelineStream/agentRows.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 9
+      "count": 2
     }
   },
   "apps/desktop/src/features/session/timeline/buildTimelineStream/index.test.ts": {
@@ -5545,22 +5366,6 @@
       "count": 6
     }
   },
-  "apps/desktop/src/features/session/timeline/buildTimelineStream/stepSubagents.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/session/timeline/buildTimelineStream/stepsGroup.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/session/timeline/clockSpan.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
@@ -5582,21 +5387,6 @@
     }
   },
   "apps/desktop/src/features/session/timeline/resolveActivity.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/session/timeline/runOpenQuestion.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/features/session/timeline/runTimeLeft.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
-  "apps/desktop/src/features/session/timeline/runWorkTime.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -5806,7 +5596,7 @@
   },
   "apps/desktop/src/features/suggestions/deriveNextSteps.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 40
+      "count": 31
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -5872,7 +5662,7 @@
   },
   "apps/desktop/src/features/suggestions/useSessionSuggestions/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -5880,7 +5670,7 @@
   },
   "apps/desktop/src/features/suggestions/useSuggestionActions/index.test.ts": {
     "@typescript-eslint/no-floating-promises": {
-      "count": 16
+      "count": 13
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
@@ -5901,7 +5691,7 @@
   },
   "apps/desktop/src/features/updater/hooks/useRestartWhenIdle/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -5909,7 +5699,7 @@
   },
   "apps/desktop/src/features/updater/hooks/useRunningAgentCount/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/desktop/src/features/wireframes/buildWireframeContext.test.ts": {
@@ -6047,22 +5837,12 @@
   },
   "apps/desktop/src/features/workTreeModel/rowState.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 7
     }
   },
   "apps/desktop/src/features/workTreeModel/workTime.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 7
-    }
-  },
-  "apps/desktop/src/features/workflows/activeWorkflowRuns.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
-  "apps/desktop/src/features/workflows/advanceGate.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
     }
   },
   "apps/desktop/src/features/workflows/builtinWorkflowState.test.ts": {
@@ -6080,31 +5860,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/workflows/components/NextActionStrip/NextActionDetails.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/workflows/components/NextActionStrip/QuietStepStrip.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
-    }
-  },
-  "apps/desktop/src/features/workflows/components/NextActionStrip/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
-    }
-  },
-  "apps/desktop/src/features/workflows/components/OrchestratorStrip/OrchestratorRoutingRow/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
-  "apps/desktop/src/features/workflows/components/OrchestratorStrip/OrchestratorRoutingRow/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/workflows/components/RunSpendLimitPopover/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 6
@@ -6113,31 +5868,6 @@
   "apps/desktop/src/features/workflows/components/RunSpendLimitPopover/index.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/workflows/components/RunTree/index.folds.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
-  "apps/desktop/src/features/workflows/components/RunTree/index.plan.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/workflows/components/RunTree/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 26
-    }
-  },
-  "apps/desktop/src/features/workflows/components/RunTree/testing/runTreeFixtures.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
-    }
-  },
-  "apps/desktop/src/features/workflows/components/RunTree/useRunTree.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
     }
   },
   "apps/desktop/src/features/workflows/components/StepTree/AddStepRow.tsx": {
@@ -6180,31 +5910,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/workflows/components/WorkflowAddStep/RunStepDraft.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowAddStep/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowAdvance/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowFollowToastBridge/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowFollowToastBridge/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/workflows/components/WorkflowGuidance/AlsoSentLine.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -6213,21 +5918,6 @@
   "apps/desktop/src/features/workflows/components/WorkflowGuidance/GuidanceRecipients.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowNextStepCta/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowNextStepCta/index.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/workflows/components/WorkflowNodeRouting/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
     }
   },
   "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/index.test.tsx": {
@@ -6333,11 +6023,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/workflows/hooks/useAgentSpendById/index.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/workflows/hooks/useRemovedBuiltins/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -6358,11 +6043,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/features/workflows/hooks/useWorkflowRunAdvance/index.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/workflows/isImportableWorkflow.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -6371,29 +6051,6 @@
   "apps/desktop/src/features/workflows/isPresetWorkflow.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/workflows/isWorkflowRunComplete.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
-  "apps/desktop/src/features/workflows/offProviderRouting.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
-  "apps/desktop/src/features/workflows/orchestratorState.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/workflows/orchestratorState.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/workflows/presetEdits.test.ts": {
@@ -6409,34 +6066,14 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/workflows/quietSignal.ts": {
-    "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/workflows/resolveNextAction.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    }
-  },
   "apps/desktop/src/features/workflows/resolveStepRouting.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
     }
   },
-  "apps/desktop/src/features/workflows/revalidateStepRouting.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
   "apps/desktop/src/features/workflows/runAutonomy.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/workflows/runPlanOf.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
     }
   },
   "apps/desktop/src/features/workflows/runProviderPool.test.ts": {
@@ -6457,39 +6094,9 @@
       "count": 8
     }
   },
-  "apps/desktop/src/features/workflows/useAdvanceWorkflowAgent.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/features/workflows/useAttachedWorkflowRuns.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/workflows/useRunPlan/index.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/workflows/useWorkflowAdvanceStates.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 15
-    }
-  },
-  "apps/desktop/src/features/workflows/workflowAdvanceView.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/workflows/workflowAvailabilitySnapshot.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 6
-    }
-  },
-  "apps/desktop/src/features/workflows/workflowKindName.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "apps/desktop/src/features/workflows/workflowRoles.test.ts": {
@@ -6716,18 +6323,12 @@
   },
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/useDynamicActions/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
+      "count": 14
     }
   },
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/useDynamicActions/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
     }
   },
   "apps/desktop/src/features/workspace/components/StageBoard/StageColumn/index.test.tsx": {
@@ -6847,15 +6448,10 @@
   },
   "apps/desktop/src/features/workspace/hooks/useSessionSummary/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/naming-convention": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/workspace/hooks/useSessionSummary/workflowProgress.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
     }
   },
   "apps/desktop/src/features/workspace/hooks/useWindowLayout/index.test.ts": {
@@ -7592,7 +7188,7 @@
   },
   "apps/desktop/src/store/runtime/live-work/selectLiveWork.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/desktop/src/store/runtime/worktreeStatuses/cache.test.ts": {
@@ -7834,7 +7430,7 @@
   },
   "apps/desktop/src/store/slices/boot/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 21
+      "count": 11
     }
   },
   "apps/desktop/src/store/slices/boot/restoreLaunchLayout.test.ts": {
@@ -8512,7 +8108,7 @@
   },
   "apps/desktop/src/store/slices/open-questions/answerOpenQuestions.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 52
+      "count": 49
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 3
@@ -8533,7 +8129,7 @@
   },
   "apps/desktop/src/store/slices/open-questions/dismissOpenQuestion.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
+      "count": 12
     }
   },
   "apps/desktop/src/store/slices/open-questions/dismissOpenQuestion.ts": {
@@ -8640,15 +8236,7 @@
   },
   "apps/desktop/src/store/slices/plans/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 25
-    }
-  },
-  "apps/desktop/src/store/slices/plans/runPlan.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 9
+      "count": 10
     }
   },
   "apps/desktop/src/store/slices/plans/selectors.ts": {
@@ -8688,7 +8276,7 @@
   },
   "apps/desktop/src/store/slices/presence/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 17
+      "count": 16
     }
   },
   "apps/desktop/src/store/slices/project-mounts/attachMount.ts": {
@@ -8956,7 +8544,7 @@
   },
   "apps/desktop/src/store/slices/project-mounts/writeDestination.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
+      "count": 8
     }
   },
   "apps/desktop/src/store/slices/project-relocation/index.test.ts": {
@@ -9778,7 +9366,7 @@
   },
   "apps/desktop/src/store/slices/session-view/stageInfoOf.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
+      "count": 4
     }
   },
   "apps/desktop/src/store/slices/session-view/stageInfoOf.ts": {
@@ -9836,18 +9424,18 @@
   },
   "apps/desktop/src/store/slices/sessions/createSession.routing.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
+      "count": 6
     }
   },
   "apps/desktop/src/store/slices/sessions/createSession.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/naming-convention": {
-      "count": 6
+      "count": 5
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 9
+      "count": 4
     }
   },
   "apps/desktop/src/store/slices/sessions/deleteTask.teardown.test.ts": {
@@ -10211,18 +9799,12 @@
   },
   "apps/desktop/src/store/slices/turn/completeResolvedAgent.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 20
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 7
+      "count": 15
     }
   },
   "apps/desktop/src/store/slices/turn/completeResolvedAgent.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 4
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
+      "count": 3
     }
   },
   "apps/desktop/src/store/slices/turn/deriveHandoffSender.test.ts": {
@@ -10448,7 +10030,7 @@
       "count": 1
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/store/slices/turn/startTurnRun.ts": {
@@ -10482,7 +10064,7 @@
       "count": 6
     },
     "@typescript-eslint/naming-convention": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 8
@@ -10538,21 +10120,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/store/slices/workflowRouting/applyWorkflowNodeRouting.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflowRouting/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 20
-    }
-  },
-  "apps/desktop/src/store/slices/workflowRouting/nodeRoutingContext.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/workflowRouting/resolveWorkflowChildRouting.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -10579,77 +10146,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/store/slices/workflows/activateWorkflowAgent.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 53
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/activateWorkflowAgent.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 8
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/addStepToWorkflowRun.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 44
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/addStepToWorkflowRun.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/addWorkflowOrchestratorHint.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/addWorkflowOrchestratorHint.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/applyQaDecidingPreview.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/attachWorkflowToSession.navigation.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/attachWorkflowToSession.routing.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 22
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/attachWorkflowToSession.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 6
-    }
-  },
   "apps/desktop/src/store/slices/workflows/autoContinue.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
@@ -10665,40 +10161,15 @@
   },
   "apps/desktop/src/store/slices/workflows/budgetBlock.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/buildWorkspaceProjectsBlock.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/cancelRunningSteps.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/chainTriggers.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 86
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/closeWorkflowRun.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/closeWorkflowRun.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 3
     }
   },
   "apps/desktop/src/store/slices/workflows/clusterImplementation.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 130
+      "count": 111
     },
     "@typescript-eslint/naming-convention": {
-      "count": 8
+      "count": 1
     }
   },
   "apps/desktop/src/store/slices/workflows/clusterImplementation.ts": {
@@ -10707,11 +10178,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 8
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/continueWorkflowRun.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
     }
   },
   "apps/desktop/src/store/slices/workflows/copyWorkflowsFromWorkspaces.test.ts": {
@@ -10727,66 +10193,6 @@
   "apps/desktop/src/store/slices/workflows/deleteWorkflow.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/detachWorkflowFromSession.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 21
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/detachWorkflowFromSession.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/discardWorkflow.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/discardWorkflow.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/finalizeWorkflowStep.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 40
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/finalizeWorkflowStep.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 6
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 7
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/findIdleRuns.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/generateWorkflowRunTitle.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/generateWorkflowTitle.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
     }
   },
   "apps/desktop/src/store/slices/workflows/handsFree.test.ts": {
@@ -10812,124 +10218,9 @@
       "count": 7
     }
   },
-  "apps/desktop/src/store/slices/workflows/maybeAutoAdvanceWorkflow.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 42
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/maybeAutoAdvanceWorkflow.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/nextRunMove.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/nextRunMove.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/orchestrateNextStep.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 82
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/orchestrateNextStep.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/orchestratorHintActions.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/orchestratorHintQueue.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/store/slices/workflows/patchWorkflowRun.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/preSpawnWorkflowAgents.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 29
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/recordOrchestratorUsage.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/recordOrchestratorUsage.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/recoverStuckStep.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/renameWorkflowRun.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/reprocessGoalForWorkflow.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/reprocessGoalForWorkflow.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/restoreWorkflow.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/restoreWorkflow.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/retryStepSummary.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 22
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/retryWorkflowOrchestration.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/retryWorkflowOrchestration.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "apps/desktop/src/store/slices/workflows/scoutTree.fanout.test.ts": {
@@ -10953,55 +10244,9 @@
       "count": 4
     }
   },
-  "apps/desktop/src/store/slices/workflows/setWorkflowRunAutoRun.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/setWorkflowRunAutonomy.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/workflows/setWorkflowRunSpendLimit.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 11
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/skipStuckStepAndAdvance.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 17
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/skipStuckStepAndAdvance.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/startWorkflowRun.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/state.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/stepSummaryNotice.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/stopWorkflowRunNow.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 15
     }
   },
   "apps/desktop/src/store/slices/workflows/summarizeAgentOutput.test.ts": {
@@ -11017,26 +10262,6 @@
   "apps/desktop/src/store/slices/workflows/summarizeWorkflowAgentOutput.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 14
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/summarizeWorkflowAgentOutput.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/sweepIdleRuns.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/workflowActivationGate.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
-  "apps/desktop/src/store/slices/workflows/workflowPlanApproval.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/store/slices/workspaces/addWorkspace.ts": {
@@ -11114,7 +10339,7 @@
   },
   "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
+      "count": 13
     }
   },
   "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.ts": {
@@ -11195,7 +10420,7 @@
   },
   "apps/desktop/src/store/store.handoff-sent-text.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 27
+      "count": 16
     }
   },
   "apps/desktop/src/store/store.idle-on-empty-stream.test.ts": {
@@ -11213,7 +10438,7 @@
   },
   "apps/desktop/src/store/store.plan-consumption-ordering.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 30
+      "count": 29
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
@@ -11221,7 +10446,7 @@
   },
   "apps/desktop/src/store/store.sendturn-agent-routing.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 134
+      "count": 119
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 3
@@ -11244,7 +10469,7 @@
   },
   "apps/desktop/src/store/store.sqlite-artifact-comments.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 20
+      "count": 19
     }
   },
   "apps/desktop/src/store/store.sqlite-artifacts.test.ts": {
@@ -11267,27 +10492,9 @@
       "count": 9
     }
   },
-  "apps/desktop/src/store/store.sqlite-orchestrator-wake.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
-  "apps/desktop/src/store/store.sqlite-plan-approval.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
   "apps/desktop/src/store/store.sqlite-projects.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 6
-    }
-  },
-  "apps/desktop/src/store/store.sqlite-run-control.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
     }
   },
   "apps/desktop/src/store/store.sqlite-session-pins.test.ts": {
@@ -11297,33 +10504,12 @@
   },
   "apps/desktop/src/store/store.sqlite-sessions.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/store/store.sqlite-step-conversation.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
+      "count": 3
     }
   },
   "apps/desktop/src/store/store.sqlite-turn.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 9
-    }
-  },
-  "apps/desktop/src/store/store.sqlite-workflow-rules.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 6
-    }
-  },
-  "apps/desktop/src/store/store.sqlite-workflows.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
     }
   },
   "apps/desktop/src/store/store.story-adopt-known-projects.test.ts": {
@@ -11336,7 +10522,7 @@
   },
   "apps/desktop/src/store/store.story-autorun-turn.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 20
+      "count": 17
     }
   },
   "apps/desktop/src/store/store.story-first-session.test.ts": {
@@ -11385,14 +10571,9 @@
       "count": 24
     }
   },
-  "apps/desktop/src/store/store.workflow-stepper.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 43
-    }
-  },
   "apps/desktop/src/store/store.workspace-switch.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 15
+      "count": 9
     }
   },
   "apps/desktop/src/store/types.ts": {
@@ -11693,26 +10874,6 @@
   },
   "packages/core/src/monitoring/attributePorts.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
-  "packages/core/src/orchestrator/client.language.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "packages/core/src/orchestrator/client.provider-error.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "packages/core/src/orchestrator/client.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "packages/core/src/orchestrator/parser.ts": {
-    "@typescript-eslint/naming-convention": {
       "count": 1
     }
   },

@@ -23,7 +23,6 @@ import {
 } from './storyHarness';
 import { mountCleanupBlockers } from './slices/mount-cleanup/cleanupPolicy';
 import { namedMountTarget } from './slices/resolve/mountTarget';
-import { listWriteDestinationCandidates } from './slices/project-mounts/writeDestination';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
 vi.mock('@tauri-apps/api/event', async () =>
@@ -361,15 +360,12 @@ describe('story: a queued fix stays on the worktree it named', () => {
     );
     expect(restored.sessionActiveMount[SESSION_ID]).toBe(MOUNT_A2);
     expect(restored.sessionBranches[SESSION_ID]).toBe('ak/two');
-    const candidates = listWriteDestinationCandidates({
-      mounts: restored.sessionProjectMounts[SESSION_ID] ?? [],
-      projects: restored.projects,
-    });
-    expect(candidates).toHaveLength(3);
+    const attached = (restored.sessionProjectMounts[SESSION_ID] ?? []).filter(
+      (mount) => mount.isAttached && mount.worktreePath !== '',
+    );
+    expect(attached).toHaveLength(3);
     expect(
-      candidates.filter(
-        (candidate) => candidate.mountId === restored.sessionActiveMount[SESSION_ID],
-      ),
+      attached.filter((mount) => mount.mountId === restored.sessionActiveMount[SESSION_ID]),
     ).toHaveLength(1);
 
     await useAppStore

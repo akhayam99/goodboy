@@ -96,32 +96,9 @@ const featureSource = ({ path }: SourceParams): string =>
   readFileSync(join(FEATURES, path), 'utf8');
 
 describe('levels on the overview and the runs pages', () => {
-  it('sets every step of a run at 400 and lets the node and the state word carry the live one', () => {
-    for (const path of [
-      'workflows/components/RunTree/RunTreeChecklistCells.tsx',
-      'workflows/components/RunTree/RunTreeRow.tsx',
-    ]) {
-      expect(featureSource({ path })).not.toMatch(
-        /(?<![\w-])font-(?:medium|semibold|bold)(?![\w-])/,
-      );
-    }
-    expect(featureSource({ path: 'workflows/components/RunTree/RunTreeStepState.tsx' })).toContain(
-      'NAMES.running',
-    );
-  });
-
-  it('sets the run facts at level 5', () => {
-    expect(
-      featureSource({ path: 'session/components/OrchestratedRun/OrchestratedFacts.tsx' }),
-    ).toContain('text-meta text-muted-foreground');
-  });
-
   it('spaces the page groups 32px apart, set by the parent gap', () => {
     expect(PANE_RHYTHM.groups).toContain('gap-8');
-    for (const path of [
-      'session/components/SessionOverviewPane/CentralColumn.tsx',
-      'session/components/OrchestratedRun/index.tsx',
-    ]) {
+    for (const path of ['session/components/SessionOverviewPane/CentralColumn.tsx']) {
       expect(featureSource({ path }), path).toContain('PANE_RHYTHM.groups');
     }
   });

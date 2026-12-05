@@ -24,7 +24,7 @@ import type {
 } from '@goodboy/types';
 import type { SessionWorktree } from '@goodboy/db';
 import { buildTimelineGroups, type TimelineAgentEntry } from './buildTimelineGroups';
-import { runIdentity, runIdentitySeed } from './runIdentity';
+import { runIdentity } from './runIdentity';
 
 type TypedStringParams = {
   readonly value: string;
@@ -35,7 +35,6 @@ const typedString = <Value extends string>({ value }: TypedStringParams): Value 
 
 const SESSION_ID = typedString<SessionId>({ value: 'session-1' });
 const WORKFLOW_RUN_ID = typedString<WorkflowRunId>({ value: 'run-1' });
-const OTHER_RUN_ID = typedString<WorkflowRunId>({ value: 'run-2' });
 
 type AgentParams = {
   readonly id: string;
@@ -221,7 +220,6 @@ const build = ({
   buildTimelineGroups({
     sessionId,
     agents,
-    workflows,
     plans,
     artifacts,
     externalTasks,
@@ -243,250 +241,6 @@ describe('buildTimelineGroups', () => {
     expect(entry?.kind === 'agent' ? entry.hasDuration : true).toBe(false);
   });
 
-  it('anchors a run at its own creation instant, not at its latest step', () => {
-    const model = build({
-      workflows: [
-        attachedWorkflow({ createdAt: '2026-08-17T08:00:00Z' }),
-        attachedWorkflow({
-          runId: OTHER_RUN_ID,
-          name: 'Refactor workflow',
-          createdAt: '2026-08-17T09:00:00Z',
-        }),
-      ],
-      agents: [
-        agent({
-          id: 'late-step',
-          ordinal: 5,
-          startedAt: '2026-08-17T11:00:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-      ],
-    });
-
-    expect(model.entries.map((entry) => entry.id)).toEqual(['run:run-2', 'run:run-1']);
-  });
-
-  it('does not move a workflow when it gains a late child', () => {
-    const withoutLateStep = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({ id: 'standalone', ordinal: 1, startedAt: '2026-08-17T08:30:00Z' }),
-        agent({
-          id: 'first-step',
-          ordinal: 2,
-          startedAt: '2026-08-17T08:10:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-      ],
-    });
-    const withLateStep = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({ id: 'standalone', ordinal: 1, startedAt: '2026-08-17T08:30:00Z' }),
-        agent({
-          id: 'first-step',
-          ordinal: 2,
-          startedAt: '2026-08-17T08:10:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        agent({
-          id: 'late-step',
-          ordinal: 3,
-          startedAt: '2026-08-17T12:00:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-      ],
-    });
-
-    expect(withLateStep.entries.map((entry) => entry.id)).toEqual(
-      withoutLateStep.entries.map((entry) => entry.id),
-    );
-  });
-
-  it('keeps workflow membership and ordinals as run metadata', () => {
-    const model = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({
-          id: 'first',
-          ordinal: 1,
-          startedAt: '2026-08-17T09:00:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        agent({
-          id: 'second',
-          ordinal: 2,
-          startedAt: '2026-08-17T10:00:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        agent({ id: 'standalone', ordinal: 3, startedAt: '2026-08-17T09:30:00Z' }),
-      ],
-    });
-    const run = model.entries.find((entry) => entry.kind === 'run');
-
-    expect(model.entries.map((entry) => entry.id)).toEqual(['agent:standalone', 'run:run-1']);
-    expect(run?.kind === 'run' ? run.children.map((entry) => entry.id) : []).toEqual([
-      'agent:second',
-      'agent:first',
-    ]);
-    expect(
-      run?.kind === 'run'
-        ? run.children.map((entry) => (entry.kind === 'agent' ? entry.stepLabel : null))
-        : [],
-    ).toEqual(['2', '1']);
-  });
-
-  it('assigns runs distinct slots in creation order', () => {
-    const model = build({
-      workflows: [
-        attachedWorkflow({ createdAt: '2026-08-17T08:00:00Z' }),
-        attachedWorkflow({ runId: OTHER_RUN_ID, createdAt: '2026-08-17T09:00:00Z' }),
-      ],
-      agents: [],
-    });
-    const identities = model.entries.flatMap((entry) =>
-      entry.kind === 'run' ? [[entry.run.id, entry.identity.index] satisfies [string, number]] : [],
-    );
-
-    const seed = runIdentitySeed({ sessionId: SESSION_ID });
-
-    expect(identities).toEqual([
-      ['run-2', runIdentity({ laneIndex: 1, seed }).index],
-      ['run-1', runIdentity({ laneIndex: 0, seed }).index],
-    ]);
-  });
-
-  it('files steps, plans and artifacts under their own run when several runs share a session', () => {
-    const model = build({
-      workflows: [
-        attachedWorkflow({ createdAt: '2026-08-17T08:00:00Z' }),
-        attachedWorkflow({ runId: OTHER_RUN_ID, createdAt: '2026-08-17T09:00:00Z' }),
-      ],
-      agents: [
-        agent({
-          id: 'a1',
-          ordinal: 1,
-          startedAt: '2026-08-17T08:10:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        agent({
-          id: 'b1',
-          ordinal: 2,
-          startedAt: '2026-08-17T09:10:00Z',
-          workflowRunId: OTHER_RUN_ID,
-        }),
-        agent({
-          id: 'a2',
-          ordinal: 3,
-          startedAt: '2026-08-17T08:20:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-      ],
-      plans: [
-        plan({
-          id: 'plan-a-old',
-          agentId: 'a1',
-          createdAt: '2026-08-17T08:15:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        plan({
-          id: 'plan-b',
-          agentId: 'b1',
-          createdAt: '2026-08-17T09:15:00Z',
-          workflowRunId: OTHER_RUN_ID,
-        }),
-        plan({
-          id: 'plan-a-new',
-          agentId: 'a2',
-          createdAt: '2026-08-17T08:25:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        plan({ id: 'plan-loose', agentId: 'loose', createdAt: '2026-08-17T10:00:00Z' }),
-      ],
-      artifacts: [
-        artifact({
-          id: 'report-b',
-          kind: 'report',
-          agentId: 'b1',
-          createdAt: '2026-08-17T09:20:00Z',
-          workflowRunId: OTHER_RUN_ID,
-        }),
-        artifact({
-          id: 'report-a',
-          kind: 'report',
-          agentId: 'a2',
-          createdAt: '2026-08-17T08:30:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-      ],
-    });
-    const runs = model.entries.flatMap((entry) =>
-      entry.kind === 'run'
-        ? [
-            {
-              run: entry.run.id,
-              produced: entry.producedPlan?.id ?? null,
-              children: entry.children.map((child) => child.id),
-            },
-          ]
-        : [],
-    );
-
-    expect(runs).toEqual([
-      {
-        run: 'run-2',
-        produced: 'plan-b',
-        children: ['artifact:report-b', 'plan:plan-b', 'agent:b1'],
-      },
-      {
-        run: 'run-1',
-        produced: 'plan-a-new',
-        children: [
-          'artifact:report-a',
-          'plan:plan-a-new',
-          'agent:a2',
-          'plan:plan-a-old',
-          'agent:a1',
-        ],
-      },
-    ]);
-    expect(model.entries.some((entry) => entry.id === 'plan:plan-loose')).toBe(true);
-  });
-
-  it('keeps existing run identities when a later run is appended', () => {
-    const firstTwo = [
-      attachedWorkflow({ createdAt: '2026-08-17T08:00:00Z' }),
-      attachedWorkflow({ runId: OTHER_RUN_ID, createdAt: '2026-08-17T09:00:00Z' }),
-    ];
-    const before = build({ workflows: firstTwo, agents: [] });
-    const after = build({
-      workflows: [
-        ...firstTwo,
-        attachedWorkflow({
-          runId: typedString<WorkflowRunId>({ value: 'run-3' }),
-          createdAt: '2026-08-17T10:00:00Z',
-        }),
-      ],
-      agents: [],
-    });
-    const indexesOf = ({ model }: { readonly model: ReturnType<typeof build> }) =>
-      new Map(
-        model.entries.flatMap((entry) =>
-          entry.kind === 'run'
-            ? [[entry.run.id, entry.identity.index] satisfies [string, number]]
-            : [],
-        ),
-      );
-    const beforeIndexes = indexesOf({ model: before });
-    const afterIndexes = indexesOf({ model: after });
-    const seed = runIdentitySeed({ sessionId: SESSION_ID });
-
-    expect(beforeIndexes.get(WORKFLOW_RUN_ID)).toBe(runIdentity({ laneIndex: 0, seed }).index);
-    expect(beforeIndexes.get(OTHER_RUN_ID)).toBe(runIdentity({ laneIndex: 1, seed }).index);
-    expect(afterIndexes.get(WORKFLOW_RUN_ID)).toBe(runIdentity({ laneIndex: 0, seed }).index);
-    expect(afterIndexes.get(OTHER_RUN_ID)).toBe(runIdentity({ laneIndex: 1, seed }).index);
-  });
-
   it('assigns adjacent lanes different palette indices for every seed', () => {
     for (let seed = 0; seed < 5; seed += 1) {
       for (let laneIndex = 0; laneIndex < 5; laneIndex += 1) {
@@ -496,76 +250,6 @@ describe('buildTimelineGroups', () => {
         expect(current.index).not.toBe(adjacent.index);
       }
     }
-  });
-
-  it('starts different sessions at different lane-zero indices', () => {
-    const firstSessionId = typedString<SessionId>({ value: 'session-alpha' });
-    const secondSessionId = typedString<SessionId>({ value: 'session-beta' });
-    const firstSeed = runIdentitySeed({ sessionId: firstSessionId });
-    const secondSeed = runIdentitySeed({ sessionId: secondSessionId });
-
-    expect(firstSeed).not.toBe(secondSeed);
-
-    const first = build({ sessionId: firstSessionId, workflows: [attachedWorkflow()], agents: [] });
-    const second = build({
-      sessionId: secondSessionId,
-      workflows: [attachedWorkflow()],
-      agents: [],
-    });
-    const firstRun = first.entries.find((entry) => entry.kind === 'run');
-    const secondRun = second.entries.find((entry) => entry.kind === 'run');
-
-    expect(firstRun?.kind === 'run' ? firstRun.identity.index : null).not.toBe(
-      secondRun?.kind === 'run' ? secondRun.identity.index : null,
-    );
-  });
-
-  it('returns identical identity indices for identical builds', () => {
-    const workflows = [
-      attachedWorkflow({ createdAt: '2026-08-17T08:00:00Z' }),
-      attachedWorkflow({ runId: OTHER_RUN_ID, createdAt: '2026-08-17T09:00:00Z' }),
-    ];
-    const identityIndexesOf = ({ model }: { readonly model: ReturnType<typeof build> }) =>
-      model.entries.flatMap((entry) => (entry.kind === 'run' ? [entry.identity.index] : []));
-
-    expect(identityIndexesOf({ model: build({ workflows, agents: [] }) })).toEqual(
-      identityIndexesOf({ model: build({ workflows, agents: [] }) }),
-    );
-  });
-
-  it('nests a sub-agent under its parent with the parent ordinal as its prefix', () => {
-    const model = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({
-          id: 'implement',
-          ordinal: 3,
-          startedAt: '2026-08-17T09:00:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-        agent({
-          id: 'sub-a',
-          ordinal: 4,
-          parentAgentId: 'implement',
-          startedAt: '2026-08-17T09:10:00Z',
-        }),
-        agent({
-          id: 'sub-b',
-          ordinal: 5,
-          parentAgentId: 'implement',
-          startedAt: '2026-08-17T09:20:00Z',
-        }),
-      ],
-    });
-    const run = model.entries.find((entry) => entry.kind === 'run');
-    const step = run?.kind === 'run' ? run.children[0] : null;
-
-    expect(step?.kind === 'agent' ? step.stepLabel : null).toBe('1');
-    expect(
-      step?.kind === 'agent'
-        ? step.children.map((child) => `${child.stepLabel ?? ''}:${child.agent.id}`)
-        : [],
-    ).toEqual(['1.2:sub-b', '1.1:sub-a']);
   });
 
   it('never lists the same entry twice across the model', () => {
@@ -611,26 +295,6 @@ describe('buildTimelineGroups', () => {
 
     expect(model.entries.map((entry) => entry.id)).toEqual(['agent:pending', 'agent:done']);
     expect(model.entries[0]?.at).toBeNull();
-  });
-
-  it('keeps terminal questions from both the agent link and the step ordinal', () => {
-    const model = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({ id: 'first', startedAt: '2026-08-17T09:00:00Z', workflowRunId: WORKFLOW_RUN_ID }),
-      ],
-      questions: [
-        question({ id: 'direct', createdByAgentId: 'first' }),
-        question({ id: 'inferred', workflowRunId: WORKFLOW_RUN_ID, createdByStepOrdinal: 0 }),
-      ],
-    });
-    const run = model.entries.find((entry) => entry.kind === 'run');
-    const child = run?.kind === 'run' ? run.children[0] : null;
-
-    expect(child?.kind === 'agent' ? child.terminalQuestions.map((item) => item.id) : []).toEqual([
-      'direct',
-      'inferred',
-    ]);
   });
 
   it('promotes an answered question into a child row under its parent agent', () => {
@@ -819,38 +483,6 @@ describe('buildTimelineGroups, session events', () => {
 });
 
 describe('buildTimelineGroups, agent chains', () => {
-  it('shares one creation-ordered identity sequence across runs and chains', () => {
-    const model = build({
-      workflows: [
-        attachedWorkflow({ createdAt: '2026-08-17T08:00:00Z' }),
-        attachedWorkflow({ runId: OTHER_RUN_ID, createdAt: '2026-08-17T10:00:00Z' }),
-      ],
-      agents: [
-        agent({ id: 'planner', ordinal: 0, startedAt: '2026-08-17T09:00:00Z' }),
-        agent({
-          id: 'implementer',
-          ordinal: 1,
-          parentAgentId: 'planner',
-          startedAt: '2026-08-17T09:30:00Z',
-        }),
-      ],
-    });
-    const firstRun = model.entries.find((entry) => entry.id === 'run:run-1');
-    const chain = model.entries.find((entry) => entry.id === 'agent:planner');
-    const secondRun = model.entries.find((entry) => entry.id === 'run:run-2');
-    const seed = runIdentitySeed({ sessionId: SESSION_ID });
-
-    expect(firstRun?.kind === 'run' ? firstRun.identity.index : null).toBe(
-      runIdentity({ laneIndex: 0, seed }).index,
-    );
-    expect(chain?.kind === 'agent' ? chain.chain?.identity.index : null).toBe(
-      runIdentity({ laneIndex: 1, seed }).index,
-    );
-    expect(secondRun?.kind === 'run' ? secondRun.identity.index : null).toBe(
-      runIdentity({ laneIndex: 2, seed }).index,
-    );
-  });
-
   it('marks a standalone agent with descendants as a chain without renaming it', () => {
     const model = build({
       agents: [
@@ -876,25 +508,6 @@ describe('buildTimelineGroups, agent chains', () => {
     const root = model.entries.find((entry) => entry.kind === 'agent');
 
     expect(root?.kind === 'agent' ? root.chain : 'missing').toBeNull();
-  });
-
-  it('leaves a workflow step without a chain so the run keeps its own grammar', () => {
-    const model = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({ id: 'step', startedAt: '2026-08-17T09:00:00Z', workflowRunId: WORKFLOW_RUN_ID }),
-        agent({
-          id: 'child',
-          ordinal: 1,
-          parentAgentId: 'step',
-          startedAt: '2026-08-17T09:10:00Z',
-        }),
-      ],
-    });
-    const run = model.entries.find((entry) => entry.kind === 'run');
-    const step = run?.kind === 'run' ? run.children[0] : null;
-
-    expect(step?.kind === 'agent' ? step.chain : 'missing').toBeNull();
   });
 
   it('carries the same chain down every descendant, however deep', () => {
@@ -926,26 +539,6 @@ describe('buildTimelineGroups, agent chains', () => {
     expect(indexes).toHaveLength(4);
     expect(new Set(indexes).size).toBe(1);
     expect(indexes[0]).toEqual(expect.any(Number));
-  });
-
-  it('leaves the descendants of a workflow step without a chain', () => {
-    const model = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({ id: 'step', startedAt: '2026-08-17T09:00:00Z', workflowRunId: WORKFLOW_RUN_ID }),
-        agent({
-          id: 'child',
-          ordinal: 1,
-          parentAgentId: 'step',
-          startedAt: '2026-08-17T09:10:00Z',
-        }),
-      ],
-    });
-    const run = model.entries.find((entry) => entry.kind === 'run');
-    const step = run?.kind === 'run' ? run.children[0] : null;
-    const child = step?.kind === 'agent' ? step.children[0] : null;
-
-    expect(child == null ? 'missing' : child.chain).toBeNull();
   });
 });
 
@@ -1010,30 +603,6 @@ describe('buildTimelineGroups artifacts', () => {
     });
 
     expect(model.entries.some((entry) => entry.id === 'artifact:artifact-report')).toBe(true);
-  });
-
-  it('nests an artifact produced inside a workflow run under that run', () => {
-    const model = build({
-      workflows: [attachedWorkflow()],
-      agents: [
-        agent({ id: 'step', startedAt: '2026-08-17T09:00:00Z', workflowRunId: WORKFLOW_RUN_ID }),
-      ],
-      artifacts: [
-        artifact({
-          id: 'artifact-report',
-          kind: 'report',
-          agentId: 'step',
-          createdAt: '2026-08-17T09:20:00Z',
-          workflowRunId: WORKFLOW_RUN_ID,
-        }),
-      ],
-    });
-    const run = model.entries.find((entry) => entry.kind === 'run');
-
-    expect(run?.kind === 'run' ? run.children.map((child) => child.id) : []).toContain(
-      'artifact:artifact-report',
-    );
-    expect(model.entries.some((entry) => entry.kind === 'artifact')).toBe(false);
   });
 
   it('lays an artifact of a fanned out agent on that chain lane', () => {

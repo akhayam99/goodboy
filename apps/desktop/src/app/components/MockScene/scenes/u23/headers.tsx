@@ -2,7 +2,6 @@ import { useEffect, type ReactNode } from 'react';
 import { BranchPushScene } from '../BranchPushScene';
 import { MountsScene } from '../MountsScene';
 import { ArtifactReportScene } from '../ArtifactScenes';
-import { WorkflowRunScene } from '../flow-audit/WorkflowRunScene';
 import { ScriptsLensScene } from '../SurfaceAuditScenes';
 import { AgentPageScene } from './AgentPageScene';
 
@@ -83,7 +82,7 @@ export const U23_HEADERS_SCENES = {
       <ArtifactReportScene />
     </ClickThrough>
   ),
-  'header-run': () => <WorkflowRunScene />,
+
   'header-branch-push-confirm': () => <BranchPushScene />,
   'header-scripts': () => <ScriptsLensScene />,
 };

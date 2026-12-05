@@ -87,12 +87,8 @@
   "apps/desktop/src/store/slices/updater/applyUpdate.ts": 1,
   "apps/desktop/src/store/slices/updater/checkForUpdates.ts": 1,
   "apps/desktop/src/store/slices/updater/downloadUpdate.ts": 1,
-  "apps/desktop/src/store/slices/workflowRouting/applyWorkflowNodeRouting.ts": 1,
   "apps/desktop/src/store/slices/workflowStudio/loadWorkflowRunHistory.ts": 1,
   "apps/desktop/src/store/slices/workflowStudio/startWorkflowGeneration.ts": 1,
   "apps/desktop/src/store/slices/workflows/autoContinue.ts": 1,
-  "apps/desktop/src/store/slices/workflows/finalizeWorkflowStep.ts": 1,
-  "apps/desktop/src/store/slices/workflows/orchestrateNextStep.ts": 1,
-  "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1,
-  "apps/desktop/src/store/slices/workflows/sweepIdleRuns.ts": 1
+  "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1
 }

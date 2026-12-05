@@ -11,11 +11,9 @@ import type {
 import { activeReviewSourceOf } from '../../../../store/slices/review-source/activeReviewSource';
 import { commentRunPlacesOf } from '../../../resolve/commentRunPlacesOf';
 import { agentThreadIds } from '../../agentThreadIds';
-import { planRevisingStartIn } from '../../../plans/planRevisingStartIn';
 import { useAppStore, useSessionOpenQuestions } from '../../../../store';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoRootsOf } from '../../../auto/autoRootsOf';
-import { useAttachedWorkflowRuns } from '../../../workflows/useAttachedWorkflowRuns';
 import { sessionRunsOf, type SessionRun } from '../../sessionRunsOf';
 import { useRunRoutes } from '../useRunRoutes';
 import { useTouchedMountIds } from '../useTouchedMountIds';
@@ -38,19 +36,9 @@ const NO_COMMENTS: ReadonlyArray<PrComment> = [];
 
 export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> => {
   const sessionId = session.id;
-  const attachedRuns = useAttachedWorkflowRuns({ session });
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
   const kindOverride = useAgentKindOverrides({ agents });
   const autoViews = useAppStore((state) => state.autoTreeViews[sessionId] ?? NO_AUTO_VIEWS);
-  const orchestrating = useAppStore(
-    useShallow((state) =>
-      Object.fromEntries(
-        attachedRuns.flatMap(({ run }) =>
-          state.orchestratingWorkflowRuns[run.id] === true ? [[run.id, true] as const] : [],
-        ),
-      ),
-    ),
-  );
   const questions = useSessionOpenQuestions(sessionId);
   const mounts = useAppStore((state) => state.sessionMounts[sessionId] ?? NO_MOUNTS);
   const projects = useAppStore((state) => state.projects);
@@ -73,18 +61,6 @@ export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> =
       }),
     [agents, comments, notes],
   );
-  const revisingStarts = useAppStore(
-    useShallow((state) => {
-      const starts: Record<string, number> = {};
-      for (const run of session.workflowRuns) {
-        const start = planRevisingStartIn({ state, sessionId, run });
-        if (start !== null) {
-          starts[run.id] = start;
-        }
-      }
-      return starts;
-    }),
-  );
   const rootTurns = useAppStore(
     useShallow((state) => {
       const turns: Record<string, TurnState | undefined> = {};
@@ -100,15 +76,12 @@ export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> =
   return useMemo(
     () =>
       sessionRunsOf({
-        attachedRuns,
         agents,
         kindOverride,
         autoViews,
-        orchestrating,
         questions,
         rootTurns,
         turnByAgentId,
-        revisingStarts,
         mounts,
         projects,
         routes,
@@ -119,15 +92,12 @@ export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> =
       touchedMountIds,
       routes,
       commentPlaces,
-      attachedRuns,
       agents,
       kindOverride,
       autoViews,
-      orchestrating,
       questions,
       rootTurns,
       turnByAgentId,
-      revisingStarts,
       mounts,
       projects,
     ],

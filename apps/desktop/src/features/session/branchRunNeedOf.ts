@@ -17,16 +17,8 @@ type AskedParams = {
   readonly question: OpenQuestion;
 };
 
-const isAskedByRun = ({ run, question }: AskedParams): boolean => {
-  if (question.createdByAgentId !== undefined && run.agentIds.includes(question.createdByAgentId)) {
-    return true;
-  }
-  return (
-    run.open.kind === 'run' &&
-    question.workflowRunId !== undefined &&
-    question.workflowRunId === run.open.runId
-  );
-};
+const isAskedByRun = ({ run, question }: AskedParams): boolean =>
+  question.createdByAgentId !== undefined && run.agentIds.includes(question.createdByAgentId);
 
 export const waitingQuestionOf = ({ run, questions }: Params): OpenQuestion | null => {
   const asked = questions

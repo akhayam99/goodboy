@@ -792,24 +792,10 @@
           "shown": true
         },
         {
-          "title": "Stops",
-          "text": "Choose how often a run stops for you: every step, after the plan, or never. A guard stops an agent after four unattended turns in an hour.",
-          "group": "Workflows",
-          "also": "autonomy",
-          "shown": true
-        },
-        {
           "title": "Limit",
           "text": "Cap what a run or a session can spend, and choose Pause runs or Warn only.",
           "group": "Workflows",
           "main": true
-        },
-        {
-          "title": "Pause, resume and skip",
-          "text": "Pause lets the step in flight finish and starts nothing new, even after a restart. Continue picks up from there, and Skip passes a step that hasn't finished.",
-          "group": "Workflows",
-          "also": "pause and resume",
-          "shown": true
         },
         {
           "title": "Every run",
@@ -817,38 +803,6 @@
           "group": "Workflows",
           "also": "run defaults",
           "shown": true
-        },
-        {
-          "title": "Workflow run",
-          "text": "Follow a run step by step, with its sub-agents under their agent and one button that moves it on.",
-          "group": "Workflows",
-          "main": true
-        },
-        {
-          "title": "Hints to the orchestrator",
-          "text": "Steer a run while it goes. Queue a hint for the next decision, or read it now to stop the step in flight.",
-          "group": "Workflows",
-          "also": "hints",
-          "shown": true
-        },
-        {
-          "title": "Steps that cannot finish",
-          "text": "A step that can't finish ends as Not finished, and the level you picked decides if the run goes on.",
-          "group": "Workflows",
-          "also": "steps that cannot finish",
-          "shown": true
-        },
-        {
-          "title": "Why each step, and the run recap",
-          "text": "See why each step was picked, with a short recap of what is done and what is left.",
-          "group": "Workflows",
-          "also": "run recap"
-        },
-        {
-          "title": "Step handoff summary",
-          "text": "Each step starts from a short brief instead of the whole previous conversation. A failed summary retries on your other models first. Only if all fail is the brief marked degraded.",
-          "group": "Workflows",
-          "also": "handoff summary"
         },
         {
           "title": "Open questions",

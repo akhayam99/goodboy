@@ -43,7 +43,7 @@ Only `listAutoTreesToRecover` sessions get an Auto view at load, because `autoWa
 
 At launch a session without live work holds light rows in `sessionPhaseRuns` ([architecture.md](../architecture.md) → Boot path): no `outputSummary` (but the newest unread), no `domains`, no `sourceThreadIds`, no routing fields. The `Agent` type keeps them optional, so the compiler cannot tell the rows apart.
 
-Code that may read a heavy field of an unopened session (a turn, a workflow advance, an orchestration step, any background engine) awaits `ensureFullAgents` first, as `sendTurn`, `maybeAutoAdvanceWorkflow` and `orchestrateNextStep` do. A new shell input that needs a heavy field is added to the light row and to `agent-summary.test.ts` instead.
+Code that may read a heavy field of an unopened session (a turn, a workflow advance, an orchestration step, any background engine) awaits `ensureFullAgents` first, as `sendTurn` and `maybeAutoAdvanceWorkflow` do. A new shell input that needs a heavy field is added to the light row and to `agent-summary.test.ts` instead.
 
 ## Code loaded on first open
 

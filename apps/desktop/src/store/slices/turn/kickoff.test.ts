@@ -1,23 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { brandId, type AgentId } from '@goodboy/types';
-import {
-  buildGoalKickoffSection,
-  composeKickoff,
-  composePlanSection,
-  composeStepBoundary,
-} from './kickoff';
-
-describe('buildGoalKickoffSection', () => {
-  it('wraps a goal in a labelled line', () => {
-    expect(buildGoalKickoffSection('Ship gitlab.')).toBe('**Goal** Ship gitlab.');
-  });
-
-  it('returns an empty string for a missing or blank goal', () => {
-    expect(buildGoalKickoffSection(undefined)).toBe('');
-    expect(buildGoalKickoffSection('   ')).toBe('');
-  });
-});
+import { composeKickoff, composePlanSection, composeStepBoundary } from './kickoff';
 
 describe('composeKickoff', () => {
   it('joins non-empty sections with a blank line', () => {

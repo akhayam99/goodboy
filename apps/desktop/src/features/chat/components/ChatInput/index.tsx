@@ -22,7 +22,6 @@ import { useComposerSend } from './hooks/useComposerSend';
 import { useComposerSuggestions } from './hooks/useComposerSuggestions';
 import { useFirstMessageFocus } from './hooks/useFirstMessageFocus';
 import { useConversationStop } from './hooks/useConversationStop';
-import { useBlockedStepAnswer } from './hooks/useBlockedStepAnswer';
 import { composerKeyDown } from './composerKeyDown';
 import { composerView } from './composerView';
 import { focusComposerTextarea } from './focusComposerTextarea';
@@ -179,20 +178,10 @@ export const ChatInput = ({
     attachmentCount: attachments.length,
   });
 
-  const {
-    step: blockedStep,
-    placeholder,
-    sendDraft,
-  } = useBlockedStepAnswer({
-    sessionId: session.id,
-    agentId: selectedAgentId,
-    hasDraft: !isEmpty,
-    hasAttachments: attachments.length > 0,
-    isBlocked,
-    override: routing.routingOverride,
-    basePlaceholder: isBlocked ? defaultPlaceholder : (placeholderOverride ?? defaultPlaceholder),
-    onSend,
-  });
+  const placeholder = isBlocked ? defaultPlaceholder : (placeholderOverride ?? defaultPlaceholder);
+  const sendDraft = () => {
+    void onSend();
+  };
 
   useFirstMessageFocus({ wrapperRef, selectedAgentId, shouldFocusFirstMessage });
 
@@ -238,7 +227,6 @@ export const ChatInput = ({
             stop={stop}
             isStopArmed={isArmed}
             failure={dock?.failure ?? null}
-            step={blockedStep}
           />
           <ComposerGates sessionId={session.id} agentId={selectedAgentId} routing={routing} />
           <ComposerAttachments attachments={attachments} onRemove={removeAttachment} />

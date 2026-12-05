@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { Session, SessionId } from '@goodboy/types';
 import { useAppStore, useMountDiffStats } from '../../../../../../../store';
 import { useSessionRoleModels } from '../../../../../../../shared/hooks/useSessionRoleModels';
@@ -10,7 +10,6 @@ import type { ExplodeGroups } from '../../../../../hooks/useExplodeGroups';
 import { useAgentTouchedWorktrees } from '../../../../../hooks/useAgentTouchedWorktrees';
 import { useTimelineOpen } from '../../../../../hooks/useTimelineOpen';
 import type { TimelineEntryRowHandlers } from '../TimelineEntryRow';
-import type { TimelineLaneControl, TimelineLaneTarget } from '../TimelineRail';
 import type { TimelineRowProps } from '../TimelineRow';
 import type { TimelineRows } from '../useTimelineRows';
 
@@ -40,46 +39,8 @@ export const useTimelineRowProps = ({ session, explode, rows }: Params): RowProp
   const roleModels = useSessionRoleModels({ sessionId });
   const sessionProvider = session.providerPreference?.defaultProvider ?? null;
   const sessionEffort = session.effort ?? null;
-  const { worktrees, laneRuns } = rows;
+  const { worktrees } = rows;
   const railWidth = rows.laneGutter;
-
-  const latestLaneRuns = useRef(laneRuns);
-  latestLaneRuns.current = laneRuns;
-
-  const runLaneCache = useRef(new Map<string, TimelineLaneTarget>());
-
-  const runLaneFor = ({ laneId }: { readonly laneId: string }): TimelineLaneTarget | null => {
-    const cached = runLaneCache.current.get(laneId);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const entry = latestLaneRuns.current.runByLaneId.get(laneId);
-    if (entry === undefined) {
-      return null;
-    }
-    const target: TimelineLaneTarget = {
-      laneId,
-      title: entry.run.title ?? entry.workflow.name,
-      open: () => {
-        const latest = latestLaneRuns.current.runByLaneId.get(laneId);
-        if (latest !== undefined) {
-          openTargetFor({ entry: latest })?.open();
-        }
-      },
-    };
-    runLaneCache.current.set(laneId, target);
-    return target;
-  };
-
-  const latestRunLaneFor = useRef(runLaneFor);
-  latestRunLaneFor.current = runLaneFor;
-
-  const lanes = useMemo(
-    (): TimelineLaneControl => ({
-      targetFor: ({ laneId }) => latestRunLaneFor.current({ laneId }),
-    }),
-    [],
-  );
 
   const mountPathByProjectId = useMemo(() => {
     const paths = new Map<string, string>();
@@ -142,12 +103,11 @@ export const useTimelineRowProps = ({ session, explode, rows }: Params): RowProp
     if (rail === undefined) {
       return null;
     }
-    const rowLaneId = item.kind === 'row' ? (laneRuns.laneIdByRowId.get(item.id) ?? null) : null;
     if (item.kind === 'now') {
-      return { kind: 'now', item, rail, railWidth, sessionId, lanes };
+      return { kind: 'now', item, rail, railWidth, sessionId };
     }
     if (item.kind === 'day') {
-      return { kind: 'day', item, rail, railWidth, sessionId, lanes };
+      return { kind: 'day', item, rail, railWidth, sessionId };
     }
     if (item.kind === 'more') {
       return {
@@ -156,7 +116,6 @@ export const useTimelineRowProps = ({ session, explode, rows }: Params): RowProp
         rail,
         railWidth,
         sessionId,
-        lanes,
         onShowAll: explode.showAll,
       };
     }
@@ -167,14 +126,12 @@ export const useTimelineRowProps = ({ session, explode, rows }: Params): RowProp
         rail,
         railWidth,
         sessionId,
-        lanes,
         isExpanded: isGroupExpanded({ id: item.expandId }),
         onSet: explode.set,
       };
     }
     const { entry } = item;
     const agentId = entry.kind === 'agent' ? entry.agent.id : null;
-    const stepId = entry.kind === 'agent' ? entry.agent.stepId : null;
     return {
       kind: 'entry',
       item,
@@ -182,17 +139,9 @@ export const useTimelineRowProps = ({ session, explode, rows }: Params): RowProp
       railWidth,
       sessionId,
       handlers,
-      runLane: rowLaneId === null ? null : runLaneFor({ laneId: rowLaneId }),
-      lanes,
       diffStat: diffStatFor({ item }),
       worktrees: agentId === null ? NO_WORKTREES : (touchedWorktrees.get(agentId) ?? NO_WORKTREES),
-      step: stepId == null ? null : (rows.stepById.get(stepId) ?? null),
-      costUsd:
-        entry.kind === 'agent'
-          ? (rows.spendByAgentId.get(entry.agent.id) ?? 0)
-          : entry.kind === 'run'
-            ? (rows.spendByRunId.get(entry.run.id) ?? 0)
-            : 0,
+      costUsd: entry.kind === 'agent' ? (rows.spendByAgentId.get(entry.agent.id) ?? 0) : 0,
       isExpanded: rows.expandedRows.has(item.id),
       isBranchExpanded:
         item.branches?.some((branch) => isGroupExpanded({ id: branch.expandId })) === true,

@@ -5,7 +5,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { brandId, type AgentId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { MOVE_TO_AUTO_EVENT } from '../../../auto/adopt/moveToAutoEvent';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import { AutoHandoffChip } from './AutoHandoffChip';
 
 const AGENT = brandId<AgentId>({ value: 'agent-source' });
@@ -16,16 +15,8 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-type MountParams = {
-  readonly isReleased?: boolean;
-};
-
-const mount = ({ isReleased = true }: MountParams = {}): void => {
-  render(
-    <AutoReleaseContext.Provider value={isReleased}>
-      <AutoHandoffChip reason="Needs a tester and a reviewer" agentId={AGENT} />
-    </AutoReleaseContext.Provider>,
-  );
+const mount = (): void => {
+  render(<AutoHandoffChip reason="Needs a tester and a reviewer" agentId={AGENT} />);
 };
 
 describe('the chip where an agent suggests Auto', () => {
@@ -50,11 +41,5 @@ describe('the chip where an agent suggests Auto', () => {
     mount();
 
     expect(screen.getByText('Agent suggests: the Lead')).toBeDefined();
-  });
-
-  it('stays hidden while the release gate is closed', () => {
-    mount({ isReleased: false });
-
-    expect(screen.queryByText('Agent suggests: the Lead')).toBeNull();
   });
 });

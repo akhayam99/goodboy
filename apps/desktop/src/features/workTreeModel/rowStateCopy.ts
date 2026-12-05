@@ -1,8 +1,6 @@
-import { formatUsd } from '@goodboy/ui';
 import type { Tone, WorkNodeState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
 import { formatSpan } from '../../shared/utils/time/formatSpan';
-import { ORCHESTRATOR_DECIDING_SENTENCE } from '../workflows/orchestratorCopy';
 import { REVIEW_COMMENT_NODE, REVIEW_COMMENT_TONE } from '../resolve/reviewCommentState';
 import { stoppedPhraseOf } from '../live-state/stoppedPhraseOf';
 import type { RowPhase, RowState, RowStateReason } from './rowState';
@@ -42,19 +40,12 @@ export const quietSentence = ({ quietMs }: QuietParams): string =>
 
 const reasonSentence = ({ reason }: ReasonParams): string | null => {
   switch (reason.kind) {
-    case 'ready':
-      return reason.stepLabel == null ? NAMES.ready : `Step ${reason.stepLabel} is ready`;
     case 'question':
       return reason.stepLabel == null
         ? 'Needs your answer'
         : `Needs your answer in step ${reason.stepLabel}`;
-    case 'stepAsking':
     case 'openQuestions':
       return null;
-    case 'budget':
-      return reason.limitUsd == null
-        ? 'Paused at the limit'
-        : `Paused at the ${formatUsd(reason.limitUsd)} limit`;
     case 'failed':
       return NAMES.failed;
     case 'blocked':
@@ -63,14 +54,6 @@ const reasonSentence = ({ reason }: ReasonParams): string | null => {
       return 'No artifact, use Retry capture in the transcript';
     case 'needsApproval':
       return 'Needs permission';
-    case 'stepFailed':
-      return reason.stepLabel == null ? 'A step failed' : `Step ${reason.stepLabel} failed`;
-    case 'stepBlocked':
-      return reason.stepLabel == null
-        ? "A step isn't finished"
-        : `Step ${reason.stepLabel} not finished`;
-    case 'orchestratorFailed':
-      return 'The orchestrator failed';
     case 'stopped':
       return 'Stopped by you';
     case 'agentStopped':
@@ -78,16 +61,6 @@ const reasonSentence = ({ reason }: ReasonParams): string | null => {
         return NOT_FINISHED;
       }
       return stoppedPhraseOf({ by: reason.by });
-    case 'stepStopped':
-      return reason.stepLabel == null
-        ? 'A step was stopped'
-        : `Step ${reason.stepLabel} stopped by you`;
-    case 'deciding':
-      return ORCHESTRATOR_DECIDING_SENTENCE;
-    case 'briefing':
-      return 'Briefing the next step';
-    case 'chatTurn':
-      return 'Waits for the chat to finish';
     case 'closed':
       return 'Closed by you';
     case 'saved':
@@ -98,18 +71,8 @@ const reasonSentence = ({ reason }: ReasonParams): string | null => {
       return NOT_FINISHED;
     case 'didNotStart':
       return NAMES.notStarted;
-    case 'without':
-      return `Without ${reason.steps}`;
-    case 'paused':
-      return 'Paused by you';
-    case 'planReady':
-      return NAMES.needsApproval;
-    case 'chained':
-      return `Starts after ${reason.afterTitle}`;
     case 'awaitingFirstMessage':
       return 'Write to start';
-    case 'discarded':
-      return null;
     case 'job':
     case 'review':
     case 'auto':
@@ -123,37 +86,18 @@ const reasonSentence = ({ reason }: ReasonParams): string | null => {
 
 const reasonShortSentence = ({ reason }: ReasonParams): string | null => {
   switch (reason.kind) {
-    case 'ready':
-      return reason.stepLabel == null ? 'Ready' : `Step ${reason.stepLabel} ready`;
     case 'question':
       return 'Needs you';
-    case 'stepAsking':
     case 'openQuestions':
       return null;
-    case 'budget':
-    case 'paused':
-      return NAMES.paused;
-    case 'planReady':
-      return 'Plan ready';
-    case 'orchestratorFailed':
-      return 'Orchestrator failed';
     case 'agentStopped':
       return reason.isCutStep === true ? NOT_FINISHED : 'Stopped';
     case 'stopped':
-    case 'stepStopped':
       return 'Stopped';
-    case 'deciding':
-      return 'Choosing';
-    case 'briefing':
-      return 'Preparing';
-    case 'chatTurn':
-      return 'Waits for chat';
     case 'closed':
       return 'Closed';
     case 'saved':
       return 'Saved as a note';
-    case 'chained':
-      return NAMES.queued;
     case 'awaitingFirstMessage':
       return 'Write to start';
     case 'blocked':
@@ -162,19 +106,12 @@ const reasonShortSentence = ({ reason }: ReasonParams): string | null => {
       return 'No artifact';
     case 'needsApproval':
       return 'Needs permission';
-    case 'stepBlocked':
-      return reason.stepLabel == null
-        ? 'Step not finished'
-        : `Step ${reason.stepLabel} not finished`;
     case 'auto':
       return reason.short;
     case 'failed':
-    case 'stepFailed':
     case 'skipped':
     case 'notFinished':
     case 'didNotStart':
-    case 'without':
-    case 'discarded':
     case 'job':
     case 'review':
       return reasonSentence({ reason });
@@ -206,15 +143,12 @@ export const rowStateShortSentence = ({ state }: StateParams): string | null =>
   state.reason == null ? null : reasonShortSentence({ reason: state.reason });
 
 const NEUTRAL_REASONS: ReadonlySet<RowStateReason['kind']> = new Set([
-  'discarded',
-  'stepAsking',
   'openQuestions',
   'agentStopped',
-  'stepStopped',
 ]);
 
 const isRowStoppedByUser = ({ state }: StateParams): boolean =>
-  state.reason?.kind === 'agentStopped' || state.reason?.kind === 'stepStopped';
+  state.reason?.kind === 'agentStopped';
 
 export const rowStateTone = ({ state }: StateParams): Tone => {
   if (state.reason?.kind === 'review') {
@@ -248,18 +182,8 @@ const nodeStateOf = ({ state }: StateParams): RowNode['state'] => {
       if (isRowStoppedByUser({ state })) {
         return 'stopped';
       }
-      if (state.reason?.kind === 'ready') {
-        return 'ready';
-      }
-      if (state.reason?.kind === 'stepAsking') {
-        return 'queued';
-      }
-      if (state.reason?.kind === 'budget' || state.reason?.kind === 'paused') {
-        return 'budget';
-      }
       if (
         state.reason?.kind === 'blocked' ||
-        state.reason?.kind === 'stepBlocked' ||
         state.reason?.kind === 'noArtifact' ||
         state.reason?.kind === 'needsApproval'
       ) {
@@ -290,32 +214,14 @@ export const rowStateNode = ({ state }: StateParams): RowNode => {
   ) {
     return { state: node, label: state.reason.word };
   }
-  if (state.reason?.kind === 'deciding') {
-    return { state: node, label: ORCHESTRATOR_DECIDING_SENTENCE };
-  }
-  if (state.reason?.kind === 'discarded') {
-    return { state: node, label: 'Discarded' };
-  }
-  if (state.reason?.kind === 'paused') {
-    return { state: node, label: 'Paused by you' };
-  }
-  if (state.reason?.kind === 'stepAsking') {
-    return { state: node, label: 'Waiting on a step' };
-  }
   if (state.reason?.kind === 'blocked') {
     return { state: node, label: NAMES.needsYou };
-  }
-  if (state.reason?.kind === 'stepBlocked') {
-    return { state: node, label: NOT_FINISHED };
   }
   if (state.reason?.kind === 'noArtifact') {
     return { state: node, label: 'No artifact' };
   }
   if (state.reason?.kind === 'needsApproval') {
     return { state: node, label: 'Needs permission' };
-  }
-  if (state.reason?.kind === 'planReady') {
-    return { state: node, label: 'Plan ready' };
   }
   if (state.reason?.kind === 'agentStopped' && state.reason.by === 'app') {
     return { state: node, label: 'Stopped by restart' };

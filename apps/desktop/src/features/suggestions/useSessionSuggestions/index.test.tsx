@@ -73,14 +73,6 @@ vi.mock('../hooks/useReviewMountId', () => ({
   useReviewMountId: () => null,
 }));
 
-vi.mock('../../workflows/useAttachedWorkflowRuns', () => ({
-  useAttachedWorkflowRuns: () => [],
-}));
-
-vi.mock('../../workflows/useWorkflowAdvanceStates', () => ({
-  useWorkflowAdvanceStates: () => new Map(),
-}));
-
 vi.mock('../../worktree/worktree', () => ({ worktreeStatus }));
 
 vi.mock('@goodboy/db', async () =>

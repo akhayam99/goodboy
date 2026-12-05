@@ -43,7 +43,6 @@ const entryIdsOf = ({ learnings }: LearningsParams): ReadonlyArray<string> =>
   buildTimelineGroups({
     sessionId: SESSION,
     agents: [],
-    workflows: [],
     plans: [],
     artifacts: [],
     externalTasks: [],

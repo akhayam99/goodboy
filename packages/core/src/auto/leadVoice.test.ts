@@ -47,11 +47,9 @@ describe('the Lead voice', () => {
   it('names neither Goodboy nor Auto in the Lead prompt, at every level, closing or not', () => {
     for (const level of LEVELS) {
       for (const isLeadClosing of [false, true]) {
-        for (const isDelegationEnabled of [false, true]) {
-          const prompt = buildAutoSystemPrompt({ isDelegationEnabled, level, isLeadClosing });
+        const prompt = buildAutoSystemPrompt({ level, isLeadClosing });
 
-          expect(prompt).not.toMatch(THIRD_PARTY_RE);
-        }
+        expect(prompt).not.toMatch(THIRD_PARTY_RE);
       }
     }
   });
@@ -59,7 +57,7 @@ describe('the Lead voice', () => {
   it('keeps the whole delegation prompt under the word budget', () => {
     for (const level of LEVELS) {
       for (const isLeadClosing of [false, true]) {
-        const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level, isLeadClosing });
+        const prompt = buildAutoSystemPrompt({ level, isLeadClosing });
 
         expect(wordsOf(prompt)).toBeLessThan(WORD_BUDGET);
       }
@@ -67,7 +65,7 @@ describe('the Lead voice', () => {
   });
 
   it('teaches the first person and the five voice rules', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('You are the Lead');
     expect(prompt).toContain('Write as "I"');
@@ -78,7 +76,7 @@ describe('the Lead voice', () => {
   });
 
   it('keeps one capability table with a row for every role the Lead can start', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
     const table = autoCapabilityTable();
 
     expect(prompt).toContain(table);

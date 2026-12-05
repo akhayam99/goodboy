@@ -95,7 +95,6 @@ export const planPartRows = ({
               agent,
               isAsking: askingAgentIds.has(agent.id),
               question: null,
-              isReadyStep: false,
             }),
           });
     return {

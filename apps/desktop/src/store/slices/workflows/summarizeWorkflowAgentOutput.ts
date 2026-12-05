@@ -1,5 +1,5 @@
 import { fallbackStepOutputSummary } from '@goodboy/core/summarizer';
-import type { Agent, AgentId, SessionId, TaskModelPreference } from '@goodboy/types';
+import type { Agent, SessionId, TaskModelPreference } from '@goodboy/types';
 import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { routeTaskModel } from '../../../features/providers/taskModelRouting';
 import { modelLabel } from '../../../features/chat/utils/chat-constants';
@@ -50,7 +50,6 @@ const notifyModelUnavailable = ({
     title: `Summarizer model ${label} is unavailable`,
     body: `${label} is not available to this account and ${outcome}. change the summarizer model in Providers then Models.`,
     sessionId,
-    action: { kind: 'retry-step-summary', sessionId, agentId: agent.id as AgentId },
     coalesceKey: `summarizer-model-unavailable:${unavailable.providerId}:${unavailable.model}`,
   });
 };

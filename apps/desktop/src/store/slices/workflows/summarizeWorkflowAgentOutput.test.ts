@@ -341,32 +341,6 @@ describe('summarizeWorkflowAgentOutput', () => {
     expect(emitNotification).toHaveBeenCalledTimes(1);
   });
 
-  it('raises one plain notice per session once every model failed', async () => {
-    summarizeStepOutputSpy.mockRejectedValue(new Error('Claude usage limit reached'));
-    const { call, emitNotification, resolveNotifications } = buildHarness({
-      connected: ['anthropic', 'codex'],
-    });
-
-    await call();
-
-    expect(summarizeStepOutputSpy.mock.calls.map((args) => args[0]?.providerId)).toEqual([
-      'anthropic',
-      'codex',
-    ]);
-    expect(emitNotification).toHaveBeenCalledTimes(1);
-    expect(emitNotification).toHaveBeenCalledWith({
-      kind: 'summarizer-degraded',
-      severity: 'warning',
-      title: 'Step summary unavailable',
-      body: 'Every summarizer model failed (Claude, Codex), so the output of Implement was carried over unsummarized. Retry once a provider is back.',
-      sessionId: SESSION_ID,
-      action: { kind: 'retry-step-summary', sessionId: SESSION_ID, agentId: AGENT_ID },
-      coalesceKey: `step-summary-degraded:${SESSION_ID}`,
-      isOnce: true,
-    });
-    expect(resolveNotifications).not.toHaveBeenCalled();
-  });
-
   it('clears the notice once a summary lands and nothing else is degraded', async () => {
     summarizeStepOutputSpy.mockResolvedValueOnce('three files touched, suite green');
     const { call, resolveNotifications } = buildHarness({ connected: ['anthropic'] });

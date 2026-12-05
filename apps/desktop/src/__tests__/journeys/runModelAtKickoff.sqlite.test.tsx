@@ -130,15 +130,10 @@ afterEach(() => {
 
 const spies = () => {
   const spawnAgent = vi.fn<StoryState['spawnAgent']>(async () => AGENT_ID);
-  const attachWorkflowToSession = vi.fn<StoryState['attachWorkflowToSession']>(
-    async () => undefined,
-  );
   useAppStore.setState({
     spawnAgent,
-    attachWorkflowToSession,
-    generateWorkflowTitle: vi.fn<StoryState['generateWorkflowTitle']>(async () => undefined),
   });
-  return { spawnAgent, attachWorkflowToSession };
+  return { spawnAgent };
 };
 
 const open = () => {
@@ -165,7 +160,7 @@ const pickCursor = () => {
 
 describe('journey: pick the model of a run at the kickoff', () => {
   it('offers Model with no kind pressed, and starts the Lead on the model picked', async () => {
-    const { spawnAgent, attachWorkflowToSession } = spies();
+    const { spawnAgent } = spies();
     open();
 
     pickCursor();
@@ -176,7 +171,6 @@ describe('journey: pick the model of a run at the kickoff', () => {
       kindOverride: 'auto',
       provider: 'cursor',
     });
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
   });
 
   it('starts the Lead of a picked shape on the model picked for that run', async () => {

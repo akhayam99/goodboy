@@ -36,10 +36,6 @@ const mountIdsOf = ({ entry, mounts }: Params): ReadonlyArray<MountId> => {
   switch (entry.kind) {
     case 'agent':
       return agentMountIdsOf({ entry });
-    case 'run':
-      return entry.children.flatMap((child) =>
-        child.kind === 'agent' ? agentMountIdsOf({ entry: child }) : NO_MOUNTS,
-      );
     case 'branch':
       return [brandId<MountId>({ value: entry.worktree.id })];
     case 'work':

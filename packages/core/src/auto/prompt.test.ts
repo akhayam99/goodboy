@@ -6,7 +6,7 @@ import { AUTO_DELEGATE_EXAMPLE, AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from
 
 describe('the delegate rules and the model', () => {
   it('asks for a difficulty and no model per child', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('a difficulty and a done-when line');
     expect(prompt).toContain('light, standard or heavy');
@@ -33,7 +33,7 @@ describe('the delegate rules and the model', () => {
   });
 
   it('carries the flow rules of the orchestrator and the one line of a decide turn', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('FLOW RULES');
     expect(prompt).toContain('soft cap');
@@ -45,7 +45,7 @@ describe('the delegate rules and the model', () => {
   });
 
   it('says every message is whole and keeps no earlier turn', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('the last three exchanges with the user');
     expect(prompt).toContain('you keep no earlier turn');
@@ -66,7 +66,7 @@ describe('the block examples', () => {
 
 describe('buildAutoSystemPrompt', () => {
   it('says the agent is the Lead and never edits', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: false });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('You are the Lead');
     expect(prompt).not.toContain('You are Auto');
@@ -74,7 +74,7 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('lets the Lead read and search the code itself and never start a scout for a lookup', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('You read code with the tools Read, Grep and Glob.');
     expect(prompt).toContain('no scout');
@@ -83,7 +83,7 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('states the size rule: small work is one light agent the app ends, with no planner and no review', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('SIZE RULE.');
     expect(prompt).toContain('at most 2 known files, about 30 lines');
@@ -92,12 +92,12 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('no planner, no reviewer, no turn for you');
     expect(prompt).toContain('continue the same agent once with the reason');
     for (const level of ['step', 'plan', 'run'] as const) {
-      expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level })).toContain('SIZE RULE.');
+      expect(buildAutoSystemPrompt({ level })).toContain('SIZE RULE.');
     }
   });
 
   it('states the plan rule: the Lead writes its own plan, a planner only for a deep plan the user asks for', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('PLAN RULE.');
     expect(prompt).toContain('write a short plan yourself');
@@ -107,15 +107,8 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('fix after its answer');
   });
 
-  it('speaks of no block while delegation is off', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: false });
-
-    expect(prompt).not.toContain('<<auto>>');
-    expect(prompt).toContain('not available yet');
-  });
-
   it('teaches every block action once delegation is on', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain(AUTO_DELEGATE_EXAMPLE);
     for (const action of [
@@ -139,7 +132,7 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('names no command, no bridge, no shell and no capability', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).not.toContain('query agent');
     expect(prompt).not.toContain('GOODBOY');
@@ -148,27 +141,23 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('You have no shell');
   });
 
-  it('carries the capability table in both modes and no language rule of its own', () => {
-    for (const isDelegationEnabled of [false, true]) {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled });
+  it('carries the capability table and no language rule of its own', () => {
+    const prompt = buildAutoSystemPrompt({});
 
-      expect(prompt).toContain('CAPABILITY TABLE');
-      expect(prompt).not.toContain('Answer in the language that message is written in');
-    }
+    expect(prompt).toContain('CAPABILITY TABLE');
+    expect(prompt).not.toContain('Answer in the language that message is written in');
   });
 
   it('has no em dash and no en dash', () => {
-    for (const isDelegationEnabled of [false, true]) {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled });
+    const prompt = buildAutoSystemPrompt({});
 
-      expect(prompt).not.toContain(String.fromCharCode(0x2013));
-      expect(prompt).not.toContain(String.fromCharCode(0x2014));
-    }
+    expect(prompt).not.toContain(String.fromCharCode(0x2013));
+    expect(prompt).not.toContain(String.fromCharCode(0x2014));
   });
 
   it('lets the Lead send finish when it may close the work, and only on request otherwise', () => {
-    const asked = buildAutoSystemPrompt({ isDelegationEnabled: true });
-    const closing = buildAutoSystemPrompt({ isDelegationEnabled: true, isLeadClosing: true });
+    const asked = buildAutoSystemPrompt({});
+    const closing = buildAutoSystemPrompt({ isLeadClosing: true });
 
     expect(asked).toContain('only when the user asked to close this conversation');
     expect(asked).not.toContain('The user let you close the work');
@@ -178,25 +167,22 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('names a hand over by its role and never promises an action of its own', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('Name a hand over by its role');
     expect(prompt).toContain('I asked an implementer to reinstall the dependencies');
   });
 
   it('asks the Lead to name the agents of its results instead of repeating their reports', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain("as the agent's card above your reply");
     expect(prompt).toContain('Never repeat what an agent said');
     expect(prompt).toContain('name it by its title');
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: false })).not.toContain(
-      'Never repeat what an agent said',
-    );
   });
 
   it('teaches the MOUNTS line and the mount field, with the field in the example', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('The MOUNTS line lists folders by id');
     expect(prompt).toContain("a child's `mount`");
@@ -204,7 +190,7 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('hands a report or the approved plan over by reference, never retyped', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('`"artifacts":["<id>"]`');
     expect(prompt).toContain('never retyped');
@@ -213,7 +199,7 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('teaches the publish field and says the Lead pushes, never the agent', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('An agent never pushes');
     expect(prompt).toContain('You push the checked commit once its checks are not red');
@@ -230,14 +216,14 @@ describe('buildAutoSystemPrompt', () => {
   });
 
   it('says a continue keeps the push setting it was started with', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('the same agent goes on in its role, folder and push setting');
     expect(prompt).toContain('Set no role or push setting on it');
   });
 
   it('ships the delegation prompt now the release gate is on', () => {
-    expect(AUTO_SYSTEM_PROMPT).toBe(buildAutoSystemPrompt({ isDelegationEnabled: true }));
+    expect(AUTO_SYSTEM_PROMPT).toBe(buildAutoSystemPrompt({}));
   });
 });
 
@@ -245,7 +231,7 @@ describe('the guidance of one run in the Auto prompt', () => {
   const GUIDANCE = 'Keep every change inside payments-api.';
 
   it('adds one guidance block that holds the text and names it as the run guidance', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: GUIDANCE });
+    const prompt = buildAutoSystemPrompt({ guidance: GUIDANCE });
 
     expect(prompt).toContain(
       `GUIDANCE FOR THIS RUN\nThe user gave this guidance for the whole run. Follow it in every decision. It also goes to each agent you start.\n${GUIDANCE}`,
@@ -254,7 +240,7 @@ describe('the guidance of one run in the Auto prompt', () => {
   });
 
   it('puts the guidance after the level rules and before the capability table', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: GUIDANCE });
+    const prompt = buildAutoSystemPrompt({ guidance: GUIDANCE });
 
     expect(prompt.indexOf('Asks you:')).toBeLessThan(prompt.indexOf('GUIDANCE FOR THIS RUN'));
     expect(prompt.indexOf('GUIDANCE FOR THIS RUN')).toBeLessThan(
@@ -263,16 +249,10 @@ describe('the guidance of one run in the Auto prompt', () => {
   });
 
   it('leaves the prompt byte for byte the same when the guidance is unset, null or blank', () => {
-    const plain = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const plain = buildAutoSystemPrompt({});
 
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: null })).toBe(plain);
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: '  \n ' })).toBe(plain);
+    expect(buildAutoSystemPrompt({ guidance: null })).toBe(plain);
+    expect(buildAutoSystemPrompt({ guidance: '  \n ' })).toBe(plain);
     expect(plain).not.toContain('GUIDANCE FOR THIS RUN');
-  });
-
-  it('adds the guidance when delegation is off too', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: false, guidance: GUIDANCE });
-
-    expect(prompt).toContain(`\n${GUIDANCE}`);
   });
 });

@@ -260,39 +260,4 @@ describe('sessions that wait on you while work goes on', () => {
       reason: 'open-question',
     });
   });
-
-  it('reaches a session whose plan waits for approval, then wraps back', () => {
-    seedWork(idOf(runningAsking));
-    expect(nextNeedsYou({ state: useAppStore.getState() })).toMatchObject({
-      sessionId: idOf(planHeld),
-      reason: 'plan-approval',
-    });
-    seedWork(idOf(planHeld));
-    expect(nextNeedsYou({ state: useAppStore.getState() })?.sessionId).toBe(idOf(runningAsking));
-  });
-
-  it('skips a running session with nothing waiting on you', () => {
-    const reached = new Set<SessionId>();
-    for (const from of [quiet, runningAsking, planHeld]) {
-      seedWork(idOf(from));
-      const next = nextNeedsYou({ state: useAppStore.getState() })?.sessionId;
-      if (next !== undefined) {
-        reached.add(next);
-      }
-    }
-    expect(reached.has(idOf(runningQuiet))).toBe(false);
-    expect(reached.size).toBe(2);
-  });
-
-  it('lands the key on the run page of the held plan', () => {
-    seedWork(idOf(runningAsking));
-    render(<SessionSwitcher />);
-    act(() => {
-      pressShortcut({ id: 'session.nextNeedsYou', target: document.body });
-    });
-    const state = useAppStore.getState();
-    expect(state.currentSessionId).toBe(idOf(planHeld));
-    expect(state.activeLens[planHeld.id]).toBe('workflows');
-    expect(state.focusedWorkflowRunId[planHeld.id]).toBe('run-plan-held');
-  });
 });

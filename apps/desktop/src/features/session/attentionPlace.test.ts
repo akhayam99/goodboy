@@ -11,15 +11,9 @@ import {
   type ResolveThread,
   type SessionAttentionReason,
   type SessionId,
-  type StepId,
   type TurnState,
-  type Workflow,
-  type WorkflowId,
-  type WorkflowRunId,
-  type WorkspaceId,
 } from '@goodboy/types';
-import { aSession, aWorkflowRun } from '@goodboy/types/testing';
-import type { OpenQuestion, OpenQuestionId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import { useOpenQuestions } from '../context/components/QuestionsTab/useOpenQuestions';
 import { aPlanRow, aView } from '../auto/testing/autoViewFixtures';
 import { attentionPlace } from './attentionPlace';
@@ -67,19 +61,8 @@ const AGENTS: ReadonlyArray<Agent> = [
   agent({ id: LATEST, ordinal: 2, status: 'failed' }),
 ];
 
-const HELD = aWorkflowRun({
-  id: brandId<WorkflowRunId>({ value: 'run-held' }),
-  orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-});
-const DISCARDED = aWorkflowRun({
-  id: brandId<WorkflowRunId>({ value: 'run-discarded' }),
-  orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-  discardedAt: AT,
-});
-const RUNNING = aWorkflowRun({ id: brandId<WorkflowRunId>({ value: 'run-going' }) });
-
 const state = {
-  sessions: [aSession({ id: SESSION_ID, workflowRuns: [DISCARDED, RUNNING, HELD] })],
+  sessions: [aSession({ id: SESSION_ID })],
   sessionPhaseRuns: { [SESSION_ID]: AGENTS },
   agentTurnState: {
     [EARLIER]: {
@@ -101,34 +84,6 @@ type DestinationParams = {
 
 const destination = ({ reason }: DestinationParams) =>
   attentionPlace({ state, sessionId: SESSION_ID, reason });
-
-const questionOf = (id: string): OpenQuestion => ({
-  id: brandId<OpenQuestionId>({ value: id }),
-  sessionId: SESSION_ID,
-  text: 'Which ledger?',
-  suggestedAnswers: [],
-  isBlocking: false,
-  userAnswer: null,
-  status: 'open',
-  createdAt: AT,
-});
-
-const delegateOf = (questionId: string): Agent => ({
-  ...agent({ id: brandId<AgentId>({ value: 'agent-delegate' }), ordinal: 3, status: 'running' }),
-  sourceKind: 'open_question',
-  sourceThreadId: questionId,
-});
-
-const questionDestination = (agents: ReadonlyArray<Agent>) =>
-  attentionPlace({
-    state: {
-      ...state,
-      sessionPhaseRuns: { [SESSION_ID]: agents },
-      sessionOpenQuestions: { [SESSION_ID]: [questionOf('q1'), questionOf('q2')] },
-    },
-    sessionId: SESSION_ID,
-    reason: 'open-question',
-  });
 
 afterEach(() => {
   useOpenQuestions.setState({ staged: [] });
@@ -265,22 +220,6 @@ describe('attentionPlace', () => {
     });
   });
 
-  it('opens the page of the run that holds the plan, skipping a discarded one', () => {
-    expect(destination({ reason: 'plan-approval' })).toMatchObject({
-      at: 'session',
-      sessionId: SESSION_ID,
-      view: { lens: 'workflows', target: { kind: 'run', runId: 'run-held' } },
-    });
-  });
-
-  it('opens the runs list when no run holds a plan any more', () => {
-    const settled = { ...state, sessions: [aSession({ id: SESSION_ID, workflowRuns: [RUNNING] })] };
-
-    expect(
-      attentionPlace({ state: settled, sessionId: SESSION_ID, reason: 'plan-approval' }),
-    ).toMatchObject({ at: 'session', view: { lens: 'workflows', target: null } });
-  });
-
   it.each([
     'agent-error',
     'unread-reply',
@@ -295,69 +234,6 @@ describe('attentionPlace', () => {
       });
     },
   );
-});
-
-describe('attentionPlace and the waits of a run', () => {
-  const WORKFLOW_ID = brandId<WorkflowId>({ value: 'workflow-release' });
-  const workflow = (): Workflow => ({
-    id: WORKFLOW_ID,
-    workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
-    name: 'Release checklist',
-    description: '',
-    steps: [],
-    createdAt: AT,
-    updatedAt: AT,
-  });
-  const stopped = aWorkflowRun({
-    id: brandId<WorkflowRunId>({ value: 'run-stopped' }),
-    workflowId: WORKFLOW_ID,
-    executionMode: 'dynamic',
-    orchestrationStop: { kind: 'failure', message: 'Failed.' },
-  });
-  const limited = aWorkflowRun({
-    id: brandId<WorkflowRunId>({ value: 'run-limited' }),
-    workflowId: WORKFLOW_ID,
-    executionMode: 'dynamic',
-    orchestrationStop: { kind: 'budget', message: 'Limit.' },
-  });
-  const waiting = aWorkflowRun({
-    id: brandId<WorkflowRunId>({ value: 'run-waiting' }),
-    workflowId: WORKFLOW_ID,
-    executionMode: 'dynamic',
-  });
-  const stepAgent: Agent = {
-    ...agent({ id: brandId<AgentId>({ value: 'agent-step' }), ordinal: 3, status: 'completed' }),
-    workflowRunId: brandId<WorkflowRunId>({ value: 'run-waiting' }),
-    stepId: brandId<StepId>({ value: 'step-1' }),
-  };
-  const runsState = {
-    ...state,
-    sessions: [aSession({ id: SESSION_ID, workflowRuns: [stopped, limited, waiting] })],
-    sessionPhaseRuns: { [SESSION_ID]: [...AGENTS, stepAgent] },
-    sessionWorkflows: { [SESSION_ID]: [workflow()] },
-  };
-
-  it.each([
-    ['run-stopped', 'run-stopped'],
-    ['run-paused-at-limit', 'run-limited'],
-    ['run-waits-for-go', 'run-waiting'],
-  ] satisfies ReadonlyArray<readonly [SessionAttentionReason, string]>)(
-    'opens the page of the run behind %s',
-    (reason, runId) => {
-      expect(attentionPlace({ state: runsState, sessionId: SESSION_ID, reason })).toMatchObject({
-        at: 'session',
-        sessionId: SESSION_ID,
-        view: { lens: 'workflows', target: { kind: 'run', runId } },
-      });
-    },
-  );
-
-  it('opens the runs list when the run no longer waits', () => {
-    expect(attentionPlace({ state, sessionId: SESSION_ID, reason: 'run-stopped' })).toMatchObject({
-      at: 'session',
-      view: { lens: 'workflows', target: null },
-    });
-  });
 });
 
 describe('attentionPlace and Auto or Slack', () => {

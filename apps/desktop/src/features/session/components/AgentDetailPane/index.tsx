@@ -11,7 +11,6 @@ import { AgentRunSettings } from './AgentRunSettings';
 import { AgentHeader } from './AgentHeader';
 import { useAgentInsertions } from './useAgentInsertions';
 import { AgentPaneTitle } from './AgentPaneTitle';
-import { AgentNextAction } from './AgentNextAction';
 import { AgentStoppedNotice } from './AgentStoppedNotice';
 import { AgentDockLead } from './AgentDockLead';
 import { AgentComposerNotice } from './AgentComposerNotice';
@@ -21,7 +20,6 @@ import { useMoveToAutoOpen } from '../../hooks/useMoveToAutoOpen';
 import { useAutoChat } from '../../../auto/chat/useAutoChat';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
-import { AgentHeadSlots } from './AgentHeadSlots';
 import { AgentHead } from '../AgentHead';
 import { LeadHead } from '../LeadHead';
 import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
@@ -30,33 +28,17 @@ import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
 import type { ActionViewing } from '../../../actions/types';
 
-type RunStepFrame = {
-  readonly heading: ReactNode;
-  readonly actions: ReactNode;
-  readonly tail: ReactNode;
-  readonly stopLabel?: string;
-  readonly liveSentence?: string;
-};
-
 type Props = {
   readonly session: Session;
   readonly agent: Agent;
   readonly isChatActive: boolean;
   readonly onBack: () => void;
   readonly context?: ReactNode;
-  readonly runStep?: RunStepFrame;
 };
 
 const REWRITER_PLACEHOLDER = 'Tell History rewriter what to do next';
 
-export const AgentDetailPane = ({
-  session,
-  agent,
-  isChatActive,
-  onBack,
-  context,
-  runStep,
-}: Props) => {
+export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context }: Props) => {
   const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const kind = classifyAgent({ agent, override: kindOverride });
   const rewriter = useRewriterComposer({
@@ -71,7 +53,6 @@ export const AgentDetailPane = ({
   const membership = useAutoMembership({ sessionId: session.id, agentId: agent.id });
   const adoption = membership.adoption;
   const { isMoveOpen, setIsMoveOpen } = useMoveToAutoOpen({ agentId: agent.id });
-  const [hasNextAction, setHasNextAction] = useState(false);
   const [asksSlot, setAsksSlot] = useState<HTMLElement | null>(null);
   const openDrawer = useAppStore((state) => state.openDrawer);
   const isInHead = useContext(SessionHeadSlotsContext) !== null;
@@ -84,25 +65,21 @@ export const AgentDetailPane = ({
     agent,
     isAutoRoot,
     autoInsertions: autoChat.insertions,
-    runTail: runStep?.tail,
   });
 
   const openTranscript: OpenTranscriptAt = ({ turn }) =>
     openDrawer({ kind: 'transcript', sessionId: session.id, payload: { agentId: agent.id, turn } });
-  const isInWorkflowRun = runStep !== undefined || hasNextAction;
   const hasComposer = !isRewriterFinished && adoption === null && !isMoveOpen;
   const isDocked = hasComposer && session.state.kind !== 'ended';
-  const stoppedNotice =
-    hasNextAction && runStep === undefined ? null : (
-      <AgentStoppedNotice
-        session={session}
-        agent={agent}
-        isAutoChild={isAutoChild}
-        isDocked={isDocked}
-        isRunStep={runStep !== undefined}
-      />
-    );
-  const isLeadPage = isAutoRoot && runStep === undefined;
+  const stoppedNotice = (
+    <AgentStoppedNotice
+      session={session}
+      agent={agent}
+      isAutoChild={isAutoChild}
+      isDocked={isDocked}
+    />
+  );
+  const isLeadPage = isAutoRoot;
   const headStop = isInHead ? autoChat.stop : null;
   const leadTail = isLeadPage ? (
     <LeadHeadTail
@@ -113,45 +90,33 @@ export const AgentDetailPane = ({
       onDeleted={onBack}
     />
   ) : null;
-  const actions =
-    runStep !== undefined ? (
-      runStep.actions
-    ) : isLeadPage ? (
-      leadTail
-    ) : (
-      <>
-        {headStop === null ? null : <DockStopButton stop={headStop} />}
-        <AgentHeaderActions
-          key={agent.id}
-          agent={agent}
-          sessionId={session.id}
-          hasStateButton={false}
-          omit={agentHeaderOmitOf({ isAutoRoot })}
-          onDeleted={onBack}
-        />
-      </>
-    );
+  const actions = isLeadPage ? (
+    leadTail
+  ) : (
+    <>
+      {headStop === null ? null : <DockStopButton stop={headStop} />}
+      <AgentHeaderActions
+        key={agent.id}
+        agent={agent}
+        sessionId={session.id}
+        hasStateButton={false}
+        omit={agentHeaderOmitOf({ isAutoRoot })}
+        onDeleted={onBack}
+      />
+    </>
+  );
   const runSettings =
-    runStep === undefined && !isLeadPage && !isInHead ? (
+    !isLeadPage && !isInHead ? (
       <AgentRunSettings session={session} agent={agent} asksSlotRef={setAsksSlot} />
     ) : null;
   const lead = (
     <>
       {context}
-      {isDocked || isInWorkflowRun ? null : stoppedNotice}
-      {runStep === undefined ? (
-        <AgentNextAction session={session} agent={agent} onShownChange={setHasNextAction} />
-      ) : null}
+      {isDocked ? null : stoppedNotice}
     </>
   );
   const title = (
-    <AgentPaneTitle
-      session={session}
-      agent={agent}
-      brief={brief}
-      runHeading={runStep?.heading}
-      isInline={isInHead}
-    />
+    <AgentPaneTitle session={session} agent={agent} brief={brief} isInline={isInHead} />
   );
   const chat = (
     <TranscriptViewingContext.Provider value={viewing}>
@@ -163,13 +128,9 @@ export const AgentDetailPane = ({
           topInset="tight"
           mode="conversation"
           onOpenTranscript={openTranscript}
-          hasAdvanceRow={runStep === undefined}
           {...(runSettings !== null && { controlSlots: { asks: asksSlot } })}
-          {...(runStep?.stopLabel !== undefined && { stopLabel: runStep.stopLabel })}
-          {...(runStep?.liveSentence !== undefined && { liveSentence: runStep.liveSentence })}
           composerStop={headStop === null ? autoChat.stop : { ...headStop, isButtonInHead: true }}
           isFailureOwned={autoChat.isFailureOwned}
-          {...(runStep !== undefined && agent.stepId != null && { clockStepAgentId: agent.id })}
           hasComposer={hasComposer}
           composerPlaceholder={
             rewriter?.isLive === true ? REWRITER_PLACEHOLDER : autoChat.composerPlaceholder
@@ -181,7 +142,6 @@ export const AgentDetailPane = ({
               autoDock={autoChat.dock}
               stopped={stoppedNotice}
               isDocked={isDocked}
-              isRunStep={runStep !== undefined}
               isTreeAtRest={isAutoRoot ? autoChat.isTreeAtRest : null}
             />
           }
@@ -204,10 +164,8 @@ export const AgentDetailPane = ({
   const headSlots =
     isInHead && isLeadPage ? (
       <LeadHead session={session} agent={agent} title={title} tail={leadTail} />
-    ) : isInHead && runStep === undefined ? (
-      <AgentHead session={session} agent={agent} title={title} tail={actions} />
     ) : isInHead ? (
-      <AgentHeadSlots title={title} actions={actions} />
+      <AgentHead session={session} agent={agent} title={title} tail={actions} />
     ) : null;
 
   return (

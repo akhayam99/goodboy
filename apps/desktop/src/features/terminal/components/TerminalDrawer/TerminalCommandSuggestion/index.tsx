@@ -23,7 +23,6 @@ export const TerminalCommandSuggestion = ({ session, mountId, tab, isTabBusy }: 
   return (
     <TerminalCommandRunner
       session={session}
-      agents={agents}
       moves={moves}
       mountId={mountId}
       tab={tab}

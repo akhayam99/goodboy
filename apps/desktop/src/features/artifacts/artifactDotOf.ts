@@ -8,7 +8,6 @@ type Params = {
 const ARTIFACT_DOT = {
   needs: 'needsYou',
   ready: 'idle',
-  approved: 'done',
   autoApproved: 'done',
   available: 'idle',
   running: 'running',

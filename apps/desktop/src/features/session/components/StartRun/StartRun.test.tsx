@@ -43,7 +43,6 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { providerBudgetStatusFor } from '../../../budget/testing/providerBudgetFixture';
 import type { ProviderDisplayInfo } from '../../../providers/providers';
 import { runRoutesKey } from '../../startRun/runRoutesSetting';
 import { startRunEventName } from '../../startRun/startRunEventName';
@@ -96,7 +95,6 @@ let useAppStore: StoryStore;
 type StoryState = ReturnType<StoryStore['getState']>;
 type SpawnFn = StoryState['spawnAgent'];
 type SaveFn = StoryState['savePhaseTemplate'];
-type AttachFn = StoryState['attachWorkflowToSession'];
 
 const field = () => screen.getByRole('textbox', { name: 'Start a run' });
 
@@ -213,8 +211,7 @@ describe('StartRun', () => {
 
   it('starts one Scout at once for @Scout, with no Auto turn first', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
-    useAppStore.setState({ spawnAgent, attachWorkflowToSession });
+    useAppStore.setState({ spawnAgent });
     renderField({ sessionId: SESSION.id });
 
     ask({ text: `@Scout ${QUESTION}` });
@@ -225,15 +222,13 @@ describe('StartRun', () => {
       SESSION.id,
       expect.objectContaining({ kindOverride: 'scout', initialPrompt: QUESTION }),
     );
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 1, shape: 'lead', role: 'scout' });
   });
 
   it('starts a Lead for a task with an end, never an orchestrated run', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
-    useAppStore.setState({ spawnAgent, attachWorkflowToSession });
+    useAppStore.setState({ spawnAgent });
     renderField({ sessionId: SESSION.id });
 
     ask({ text: 'center every member page' });
@@ -243,7 +238,6 @@ describe('StartRun', () => {
       SESSION.id,
       expect.objectContaining({ kindOverride: 'auto', initialPrompt: 'center every member page' }),
     );
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 3, shape: 'lead' });
   });
@@ -391,10 +385,8 @@ describe('StartRun run as', () => {
 
   it('opens the preset menu on ~ and gives a Lead the preset it picked as its plan', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
     useAppStore.setState({
       spawnAgent,
-      attachWorkflowToSession,
       phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] },
     });
     renderField({ sessionId: SESSION.id });
@@ -404,7 +396,6 @@ describe('StartRun run as', () => {
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(QUESTION);
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({
@@ -530,10 +521,8 @@ describe('StartRun run as', () => {
 
   it('gives a Lead the workflow the Plan row names, free to change its steps', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
     useAppStore.setState({
       spawnAgent,
-      attachWorkflowToSession,
       phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] },
     });
     renderField({ sessionId: SESSION.id });
@@ -546,7 +535,6 @@ describe('StartRun run as', () => {
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({
@@ -588,14 +576,12 @@ describe('StartRun run as', () => {
 
   it('starts a preset Lead with the Stops level and the Edits picked', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
     const changeAutoLevel = vi.fn<StoryState['changeAutoLevel']>(async () => undefined);
     const setSessionPermissionMode = vi.fn<StoryState['setSessionPermissionMode']>(
       async () => undefined,
     );
     useAppStore.setState({
       spawnAgent,
-      attachWorkflowToSession,
       changeAutoLevel,
       setSessionPermissionMode,
       phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] },
@@ -614,7 +600,6 @@ describe('StartRun run as', () => {
       expect.objectContaining({ sessionId: SESSION.id, level: 'run' }),
     );
     expect(setSessionPermissionMode).toHaveBeenCalledWith(SESSION.id, 'plan');
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
   });
 
   it('leaves the session mode alone when no Edits were picked', async () => {
@@ -783,10 +768,8 @@ describe('StartRun model', () => {
   it('starts a preset Lead on the model picked for this run', async () => {
     connectProviders();
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
     useAppStore.setState({
       spawnAgent,
-      attachWorkflowToSession,
       phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] },
     });
     renderField({ sessionId: SESSION.id });
@@ -802,7 +785,6 @@ describe('StartRun model', () => {
       kindOverride: 'auto',
       provider: 'cursor',
     });
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
   });
 
   it('picks the model of a plain Agent from the same chip, for this run only', async () => {
@@ -864,7 +846,6 @@ describe('StartRun guidance', () => {
           workflowRules: { ...DEFAULT_WORKFLOW_RULES, standingGuidance: WORKSPACE_GUIDANCE },
         },
       },
-      generateWorkflowTitle: vi.fn(async () => undefined),
       savePhaseTemplate: vi.fn<SaveFn>(async () => FIX_A_LAYOUT),
     });
   };

@@ -111,7 +111,6 @@ const nav = {
   openUnreadReply: vi.fn(),
   openIDE: vi.fn(),
   openQuestions: vi.fn(),
-  openWorkflows: vi.fn(),
   openPullRequest: vi.fn(),
   openReview: vi.fn(),
 } satisfies BoardNavigation;

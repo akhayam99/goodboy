@@ -84,13 +84,9 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
     kind: 'shell',
     files: ['features/session/central/log/ActivityPage.tsx'],
   },
-  WorkflowsPane: {
+  RunsLanding: {
     kind: 'shell',
-    files: ['features/session/components/SessionWorkspace/parts/WorkflowsPane.tsx'],
-  },
-  OrchestratedRunPage: {
-    kind: 'shell',
-    files: ['features/session/components/OrchestratedRun/index.tsx'],
+    files: ['features/session/components/SessionWorkspace/parts/RunsLanding.tsx'],
   },
   IntegrationPane: {
     kind: 'shell',
@@ -116,13 +112,6 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
     kind: 'shell',
     files: [
       'features/session/components/SessionWorkspace/parts/AgentOverlay.tsx',
-      'features/session/components/AgentDetailPane/index.tsx',
-    ],
-  },
-  PresetRunPage: {
-    kind: 'shell',
-    files: [
-      'features/session/components/PresetRun/RunOverviewPage.tsx',
       'features/session/components/AgentDetailPane/index.tsx',
     ],
   },
@@ -186,7 +175,6 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
 };
 
 const FORM_AND_DETAIL_ROOTS: PlaceRoots = {
-  'Runs > a run': ['features/session/components/OrchestratedRun/index.tsx'],
   'Branch > create pull request': ['features/branch/components/BranchPage/index.tsx'],
   'Create merge request': ['features/integrations/gitlab/MergeRequest/MrDetailPanel/index.tsx'],
   'Session overview loading': [
@@ -314,7 +302,6 @@ describe('content column contract', () => {
     const files = [
       'features/chat/components/ChatView/index.tsx',
       'features/chat/components/ChatInput/index.tsx',
-      'features/chat/components/ChatView/parts/WorkflowAdvanceStack/index.tsx',
     ];
 
     expect(PAGE_MEASURE.agent).toBe('reading');
@@ -323,9 +310,6 @@ describe('content column contract', () => {
     );
     expect(files.filter((file) => !/<ConversationColumn\b/.test(read(file)))).toEqual([]);
     expect(files.filter((file) => /<PageColumn\b/.test(read(file)))).toEqual([]);
-    expect(read('features/workflows/components/WorkflowAdvance/index.tsx')).toMatch(
-      /<PageColumn\s+width=\{PAGE_MEASURE\.agent\}/,
-    );
   });
 
   it('registers every studio, so a new place cannot skip the contract', () => {

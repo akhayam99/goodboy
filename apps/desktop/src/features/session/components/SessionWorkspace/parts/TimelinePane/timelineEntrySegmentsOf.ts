@@ -1,5 +1,4 @@
 import { agentDisplayName } from '../../../../../../shared/utils/agentDisplayName';
-import type { TimelineRunEntry } from '../../../../timeline/buildTimelineGroups';
 import {
   sessionEventLabel,
   sessionEventProjectRunLabel,
@@ -9,7 +8,7 @@ import type { TimelineStreamEntry } from '../../../../timeline/buildTimelineStre
 import { workEventLabel } from '../../../../timeline/workEventLabel';
 
 type Params = {
-  readonly entry: Exclude<TimelineStreamEntry, TimelineRunEntry>;
+  readonly entry: TimelineStreamEntry;
 };
 
 export const timelineEntrySegmentsOf = ({ entry }: Params): ReadonlyArray<TimelineLabelSegment> => {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { AgentId, SessionId, WorkflowRunId, WorkspaceId } from '@goodboy/types';
+import type { AgentId, SessionId, WorkspaceId } from '@goodboy/types';
 import { resolvePaletteScope } from './resolvePaletteScope';
 import type { HeldScope } from './types';
 
@@ -9,7 +9,6 @@ type CommitScope = Extract<HeldScope, { kind: 'commit' }>;
 const WORKSPACE = 'workspace-harborline' as WorkspaceId;
 const SESSION = 'session-payout' as SessionId;
 const AGENT = 'agent-implementer' as AgentId;
-const RUN = 'run-ship-a-fix' as WorkflowRunId;
 
 const base = {
   currentWorkspaceId: WORKSPACE,
@@ -62,14 +61,6 @@ describe('resolvePaletteScope', () => {
     expect(resolvePaletteScope({ ...base, selectedAgentId: AGENT, hasAppStudio: true })).toEqual({
       kind: 'workspace',
       workspaceId: WORKSPACE,
-    });
-  });
-
-  it('is the run on the Runs page with a run in focus', () => {
-    expect(resolvePaletteScope({ ...base, lens: 'workflows', focusedRunId: RUN })).toEqual({
-      kind: 'workflowRun',
-      sessionId: SESSION,
-      runId: RUN,
     });
   });
 

@@ -17,7 +17,7 @@ type LeadEvalPromptParams = {
 };
 
 export const leadEvalPromptOf = ({ scenario, level }: LeadEvalPromptParams): LeadEvalPrompt => ({
-  system: buildAutoSystemPrompt({ isDelegationEnabled: true, level }),
+  system: buildAutoSystemPrompt({ level }),
   message: buildDeliveryText({
     ledgerBlock: '',
     budgetLine: 'BUDGET: 5.00 USD cap, 0.00 USD spent.',

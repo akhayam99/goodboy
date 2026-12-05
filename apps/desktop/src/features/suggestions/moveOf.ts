@@ -33,9 +33,6 @@ const placeAt = ({ tool, mountId = null, agentId = null }: MovePlaceParams): Mov
 
 const movePlaceOf = ({ suggestion }: SuggestionParams): MovePlace => {
   switch (suggestion.kind) {
-    case 'workflow-next-step':
-    case 'continue-with-workflow':
-      return placeAt({ tool: 'workflow' });
     case 'plan-ready':
       return placeAt({ tool: 'plans' });
     case 'resolve-threads':
@@ -129,7 +126,6 @@ const completesWhenOf = ({ suggestion }: SuggestionParams): CompletesWhen => {
         ? { kind: 'move-gone' }
         : { kind: 'rebase-finished', mountId: first.mountId };
     }
-    case 'workflow-next-step':
     case 'plan-ready':
     case 'resolve-threads':
     case 'answer-questions':
@@ -143,7 +139,6 @@ const completesWhenOf = ({ suggestion }: SuggestionParams): CompletesWhen => {
     case 'check-changes':
     case 'move-tracker-item':
     case 'archive-session':
-    case 'continue-with-workflow':
       return { kind: 'move-gone' };
     default: {
       const exhaustive: never = suggestion;

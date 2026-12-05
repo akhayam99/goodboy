@@ -15,7 +15,6 @@ type Props = {
 
 const GLYPH: Readonly<Record<AskTarget['kind'], IconGlyph>> = {
   agent: CONCEPT_ICONS.agents,
-  run: CONCEPT_ICONS.workflows,
   question: CONCEPT_ICONS.questions,
   comment: CONCEPT_ICONS.comments,
   pr: CONCEPT_ICONS.pr,

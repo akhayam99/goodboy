@@ -7,18 +7,14 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   brandId,
-  DEFAULT_WORKFLOW_RULES,
   type AgentId,
   type IsoDateTime,
   type ProviderRunId,
   type Session,
-  type WorkflowId,
-  type WorkflowRun,
-  type WorkflowRunId,
 } from '@goodboy/types';
 import { anAgent, aSession } from '@goodboy/types/testing';
 import { ContextMenu, POPOVER_WIDTH_PX, SHELL_GUTTER_PX } from '@goodboy/ui';
@@ -27,14 +23,6 @@ import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenu
 import { aDelegation, FIXTURE_SESSION } from '../../features/auto/testing/autoViewFixtures';
 import { AutoChildCard } from '../../features/auto/chat/AutoChildCard';
 import { delegationCardOf } from '../../features/auto/chat/delegationCardOf';
-import { RUN_AUTONOMY_HEADER } from '../../features/workflows/runAutonomy';
-import { layoutTimelineRail } from '../../features/workTreeModel/railGeometry';
-import type { TimelineRowItem } from '../../features/session/timeline/buildTimelineStream';
-import { RunTreeRow } from '../../features/workflows/components/RunTree/RunTreeRow';
-import {
-  baseAgents,
-  streamOf,
-} from '../../features/workflows/components/RunTree/testing/runTreeFixtures';
 import { FilterButton } from '../../shared/components/FilterButton';
 import { RoutingPicker } from '../../shared/components/RoutingPicker';
 import { ModelControlChip } from '../../shared/components/ModelControlChip';
@@ -46,7 +34,6 @@ import {
 } from '../../store/storyHarness';
 
 let useAppStore: StoryStore;
-let RunSettingsLine: typeof import('../../features/workflows/components/RunSettingsLine').RunSettingsLine;
 
 const VIEWPORT = { width: 1024, height: 640 };
 const MARGIN = SHELL_GUTTER_PX;
@@ -54,21 +41,7 @@ const POPUP_HEIGHT = 320;
 const LONG_TITLE =
   'Reconcile every duplicated credit in the Harborline ledger export before the Northwind close';
 
-const RUN_ID = brandId<WorkflowRunId>({ value: 'run-popover-placement' });
-
-const RUN: WorkflowRun = {
-  id: RUN_ID,
-  workflowId: brandId<WorkflowId>({ value: 'workflow-orchestrated' }),
-  ordinal: 0,
-  currentStep: 0,
-  autoRun: false,
-  triggerMode: 'immediate',
-  executionMode: 'dynamic',
-  spendLimitUsd: 5,
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step' },
-};
-
-const SESSION: Session = aSession({ goal: 'Close the Northwind books', workflowRuns: [RUN] });
+const SESSION: Session = aSession({ goal: 'Close the Northwind books' });
 
 const PROVIDERS = JSON.parse(
   JSON.stringify(
@@ -145,7 +118,6 @@ const expectInsideTheWindow = ({ popup, widthPx }: FamilyParams): void => {
 
 beforeAll(async () => {
   useAppStore = await importStore();
-  ({ RunSettingsLine } = await import('../../features/workflows/components/RunSettingsLine'));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -160,54 +132,7 @@ afterEach(() => {
   Object.defineProperty(window, 'innerHeight', { value: ORIGINAL_SIZE.height, configurable: true });
 });
 
-const showRunSettings = () => render(<RunSettingsLine session={SESSION} run={RUN} isOpen />);
-
-type ChipParams = {
-  readonly label: string;
-};
-
-const chip = ({ label }: ChipParams) =>
-  within(screen.getByRole('group', { name: 'Run settings' })).getByRole('button', {
-    name: new RegExp(`^${label}:`),
-  });
-
 describe('a popover opens beside its trigger and stays inside the window', () => {
-  const FAMILIES = [
-    { family: 'Stops', label: RUN_AUTONOMY_HEADER },
-    { family: 'run limit', label: 'Limit' },
-    { family: 'run models', label: 'Models' },
-  ] as const;
-
-  for (const { family, label } of FAMILIES) {
-    it(`opens the ${family} popover upward at the bottom edge, shifted in from the right edge`, () => {
-      stubLayout({ corner: 'bottom-right' });
-      showRunSettings();
-
-      fireEvent.click(chip({ label }));
-      const popup = screen.getByRole('dialog', { name: label });
-      const box = boxOf({ popup });
-
-      expect(box.bottom).not.toBeNull();
-      expect(box.top).toBeNull();
-      expect(box.bottom).toBe(VIEWPORT.height - TRIGGER_AT['bottom-right'].top + 4);
-      expectInsideTheWindow({ popup, widthPx: POPOVER_WIDTH_PX.standard });
-    });
-
-    it(`opens the ${family} popover downward at the top edge, shifted in from the left edge`, () => {
-      stubLayout({ corner: 'top-left' });
-      showRunSettings();
-
-      fireEvent.click(chip({ label }));
-      const popup = screen.getByRole('dialog', { name: label });
-      const box = boxOf({ popup });
-
-      expect(box.top).toBe(TRIGGER_AT['top-left'].bottom + 4);
-      expect(box.bottom).toBeNull();
-      expect(box.left).toBe(MARGIN);
-      expectInsideTheWindow({ popup, widthPx: POPOVER_WIDTH_PX.standard });
-    });
-  }
-
   it('opens the model picker on the wide width from the scale, upward at the bottom edge', () => {
     stubLayout({ corner: 'bottom-right' });
     const route = { provider: 'anthropic', model: 'opus', effort: 'high' } as const;
@@ -389,60 +314,7 @@ describe('a trigger never labels itself over its own popover', () => {
   });
 });
 
-describe('a run tree row and a routing pill follow the same rules', () => {
-  it('reaches the cut title of a run tree row from the keyboard and opens its tooltip', async () => {
-    cutTextEverywhere();
-    const stream = streamOf({ agents: baseAgents });
-    const layout = layoutTimelineRail({
-      rows: stream.items,
-      groups: stream.groups,
-      hasSpine: false,
-    });
-    const item = stream.items.find(
-      (candidate): candidate is TimelineRowItem => candidate.kind === 'row',
-    );
-    const rail = layout.rows.find((candidate) => candidate.id === item?.id);
-    if (item === undefined || rail === undefined || item.entry.kind !== 'agent') {
-      throw new Error('the fixture has no agent row');
-    }
-    const { agent } = item.entry;
-    render(
-      <RunTreeRow
-        density="page"
-        item={item}
-        entry={item.entry}
-        rail={rail}
-        railWidth={layout.width}
-        routing={{
-          stepById: new Map(),
-          roleModels: null,
-          sessionProvider: null,
-          sessionEffort: null,
-        }}
-        costUsd={0}
-        isNested={false}
-        hasActionColumn={false}
-        plan={null}
-        parentStepName={null}
-        isSelected={false}
-        isHighlighted={false}
-        onSelect={vi.fn()}
-        onAnswer={vi.fn()}
-      />,
-    );
-    const title = screen
-      .getAllByText(agent.name)
-      .find((node) => node.hasAttribute('data-truncated-text'));
-    const user = userEvent.setup();
-
-    for (let step = 0; step < 8 && document.activeElement !== title; step += 1) {
-      await user.tab();
-    }
-
-    expect(document.activeElement).toBe(title);
-    expect(screen.getByRole('tooltip').textContent).toBe(agent.name);
-  });
-
+describe('a routing pill follows the same rules', () => {
   it('keeps the label of the routing pill away from its own popover', () => {
     render(
       <RoutingPicker

@@ -48,13 +48,12 @@ describe('the u24 composer scene', () => {
   });
 
   it.each([
-    ['stopped', true, false, false],
-    ['next', false, true, false],
-    ['firstlap', false, false, true],
-    ['all', false, true, true],
+    ['stopped', true, false],
+    ['firstlap', false, true],
+    ['all', true, true],
   ])(
     'keeps the lead above the transcript and the message box inside the fill slot for lead=%s',
-    async (lead, hasStopped, hasNext, hasFirstLap) => {
+    async (lead, hasStopped, hasFirstLap) => {
       const { container } = renderScene(lead);
 
       const composer = await screen.findByRole('textbox', undefined, WAIT);
@@ -62,25 +61,15 @@ describe('the u24 composer scene', () => {
       expect(fill.contains(composer)).toBe(true);
       expect(screen.queryByText('First lap') !== null).toBe(hasFirstLap);
       expect(container.querySelector('[data-dock-line="stopped"]') !== null).toBe(hasStopped);
-      expect(screen.queryByTestId('next-action-strip') !== null).toBe(hasNext);
       const leadSlot = container.querySelector('[data-slot="pane-lead"]');
-      if (hasNext || hasFirstLap) {
+      if (hasFirstLap) {
         expect(leadSlot).not.toBeNull();
         expect(leadSlot?.contains(composer)).toBe(false);
       }
     },
   );
 
-  it('opens with the run next action winning over the stopped notice when the address names none', async () => {
-    const { container } = renderScene(null);
-
-    await screen.findByRole('textbox', undefined, WAIT);
-    expect(container.querySelector('[data-dock-line="stopped"]')).toBeNull();
-    expect(screen.getByTestId('next-action-strip')).toBeDefined();
-    expect(screen.getByText('First lap')).toBeDefined();
-  });
-
-  it.each(['stopped', 'next', 'firstlap', 'all'])(
+  it.each(['stopped', 'firstlap', 'all'])(
     'has no accessibility violation for lead=%s',
     async (lead) => {
       const { container } = renderScene(lead);

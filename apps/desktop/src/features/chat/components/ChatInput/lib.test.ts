@@ -58,7 +58,6 @@ describe('VALID_PROVIDERS', () => {
 describe('CHAT_PREFIX_RE', () => {
   it('matches single-token command prefixes', () => {
     expect(CHAT_PREFIX_RE.test('$build')).toBe(true);
-    expect(CHAT_PREFIX_RE.test('~workflow')).toBe(true);
     expect(CHAT_PREFIX_RE.test('@agent')).toBe(true);
   });
 

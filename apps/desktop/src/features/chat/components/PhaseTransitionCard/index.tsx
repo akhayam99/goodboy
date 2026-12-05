@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Milestone } from '@goodboy/ui/icons';
-import { Button, Eyebrow, ICON_SIZE, Markdown, Notice, ScrollFade, tintClasses } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
+import { Eyebrow, ICON_SIZE, Markdown, Notice, ScrollFade, tintClasses } from '@goodboy/ui';
 import type { TranscriptItem } from '../../utils/transcript-items';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { formatDuration } from '../../../../shared/utils/time/formatDuration';
@@ -19,30 +18,13 @@ type Props = {
 
 export const PhaseTransitionCard = ({ item }: Props) => {
   const [open, setOpen] = useState(item.degraded === true);
-  const [isRetrying, setIsRetrying] = useState(false);
-  const retryStepSummary = useAppStore((state) => state.retryStepSummary);
   const timestamp = formatClock({ at: item.at });
   const context = stripWorkflowHandoffHeading({ context: item.carryForwardContext });
   const hasContext = context.trim().length > 0;
-  const canRetry = item.sessionId != null && item.fromAgentId != null;
   const landing = useFreshLanding({
     liveKey: landingLiveKey({ scope: 'transcript-event', id: item.at }),
     text: `${item.fromStep.name} ${item.toStep.name}`,
   });
-  const retry = async () => {
-    const sessionId = item.sessionId;
-    const agentId = item.fromAgentId;
-    if (sessionId == null || agentId == null || isRetrying) {
-      return;
-    }
-    setIsRetrying(true);
-    try {
-      await retryStepSummary({ sessionId, agentId });
-    } finally {
-      setIsRetrying(false);
-    }
-  };
-
   return (
     <div key={landing.fadeKey} {...landing.fade} className="flex min-w-0 flex-col">
       <TranscriptDisclosure
@@ -93,17 +75,7 @@ export const PhaseTransitionCard = ({ item }: Props) => {
             tone="warning"
             placement="inline"
             title="The step summary failed"
-            body="This step kept a short copy. Retry writes a full summary."
-            actions={
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!canRetry || isRetrying}
-                onClick={() => void retry()}
-              >
-                {isRetrying ? 'Retrying summary' : 'Retry summary'}
-              </Button>
-            }
+            body="This step kept a short copy."
           />
         ) : null}
         <Eyebrow label="Passed on" />

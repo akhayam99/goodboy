@@ -33,7 +33,6 @@ export type SuggestionFacts = {
   readonly sessionId: SessionId;
   readonly suggestion: SessionSuggestion;
   readonly startsRole: AgentKind | null;
-  readonly isAutoOn: boolean;
   readonly onNotNow: (() => void) | null;
   readonly foldedVerbs: ReadonlyArray<FoldedVerb>;
 };
@@ -143,7 +142,7 @@ type FixedRowsParams = {
 
 const fixedRowsOf = ({ facts }: FixedRowsParams): number =>
   (facts.suggestion.kind === 'check-changes' ? 2 : 0) +
-  (facts.isAutoOn && facts.startsRole !== null ? 1 : 0) +
+  (facts.startsRole !== null ? 1 : 0) +
   (facts.onNotNow !== null ? 1 : 0);
 
 export const SUGGESTION_KIND: ObjectKindDefinition<SuggestionActionTarget, SuggestionFacts> = {
@@ -152,7 +151,6 @@ export const SUGGESTION_KIND: ObjectKindDefinition<SuggestionActionTarget, Sugge
     sessionId: target.sessionId,
     suggestion: target.suggestion,
     startsRole: target.startsRole,
-    isAutoOn: target.isAutoOn,
     onNotNow: target.onNotNow ?? null,
     foldedVerbs: target.foldedVerbs ?? NO_VERBS,
   }),
@@ -194,7 +192,7 @@ export const SUGGESTION_KIND: ObjectKindDefinition<SuggestionActionTarget, Sugge
       icon: CONCEPT_ICONS.auto,
       iconClassName: agentKindPalette({ kind: 'auto' }).fg,
       group: 'act',
-      when: ({ facts }) => facts.isAutoOn && facts.startsRole !== null,
+      when: ({ facts }) => facts.startsRole !== null,
       run: ({ facts }) =>
         startTalkItThrough({
           sessionId: facts.sessionId,

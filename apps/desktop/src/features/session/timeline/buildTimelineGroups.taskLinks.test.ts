@@ -22,7 +22,6 @@ const issues = ({ tasks }: Params) =>
   buildTimelineGroups({
     sessionId: SESSION,
     agents: [],
-    workflows: [],
     plans: [],
     artifacts: [],
     externalTasks: tasks,

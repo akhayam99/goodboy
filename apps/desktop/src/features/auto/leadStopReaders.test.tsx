@@ -76,15 +76,12 @@ type ViewParams = {
 
 const runsOf = ({ view }: ViewParams) =>
   sessionRunsOf({
-    attachedRuns: [],
     agents: [ROOT],
     kindOverride: {},
     autoViews: [view],
-    orchestrating: {},
     questions: [],
     rootTurns: {},
     turnByAgentId: new Map(),
-    revisingStarts: {},
     mounts: [],
     projects: [],
   });

@@ -160,7 +160,6 @@ const packInput = ({ comments }: PackInputParams): AskPackInput => ({
   summary: '',
   agents: [],
   questions: [],
-  runs: [],
   comments,
   branches: [],
   pullRequest: null,

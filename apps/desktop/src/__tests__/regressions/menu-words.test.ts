@@ -7,7 +7,7 @@ type VerbKey = keyof typeof VERBS;
 type AnyAction = ActionDefinition<never>;
 
 const FAMILIES: Readonly<Record<VerbKey, ReadonlyArray<string>>> = {
-  openInChanges: ['agent.changes', 'workflowRun.diff', 'mount.openDiff'],
+  openInChanges: ['agent.changes', 'mount.openDiff'],
   openInTerminal: [
     'mount.openTerminal',
     'diff.continueRebase',

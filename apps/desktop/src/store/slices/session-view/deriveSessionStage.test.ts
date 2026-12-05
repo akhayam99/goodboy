@@ -120,57 +120,8 @@ describe('deriveSessionStage pull request freshness', () => {
 });
 
 describe('deriveSessionStage orchestrator decision', () => {
-  it('keeps a session awake while its orchestrator chooses the next step', () => {
-    const info = deriveSessionStage({
-      session,
-      pr: null,
-      ...signals,
-      hasRunningAgent: false,
-      isDecidingWorkflow: true,
-    });
-
-    expect(info).toMatchObject({
-      stage: 'running',
-      reason: 'deciding the next step',
-      addsFact: true,
-      attention: null,
-      prState: null,
-    });
-  });
-
-  it('keeps a branchless session awake for the same decision', () => {
-    const info = deriveSessionStage({
-      session,
-      pr: null,
-      ...signals,
-      isBranchless: true,
-      isDecidingWorkflow: true,
-    });
-
-    expect(info).toMatchObject({
-      stage: 'running',
-      reason: 'deciding the next step',
-      addsFact: true,
-      attention: null,
-      prState: null,
-    });
-  });
-
-  it('marks the stage defaults as adding no fact and real signals as adding one', () => {
-    const idle = deriveSessionStage({ session, pr: null, ...signals });
-    const deciding = deriveSessionStage({
-      session,
-      pr: null,
-      ...signals,
-      isDecidingWorkflow: true,
-    });
-
-    expect(idle.addsFact).toBe(false);
-    expect(deciding.addsFact).toBe(true);
-  });
-
   it('reads the same session as idle work once the decision has landed', () => {
-    const info = deriveSessionStage({ session, pr: null, ...signals, isDecidingWorkflow: false });
+    const info = deriveSessionStage({ session, pr: null, ...signals });
 
     expect(info.stage).toBe('building');
   });
@@ -294,7 +245,6 @@ describe('deriveSessionStage error against running', () => {
         pr: null,
         ...signals,
         isBranchless,
-        isDecidingWorkflow: true,
       });
       expect(info.attention).toBe('agent-error');
     },

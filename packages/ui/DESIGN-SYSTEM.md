@@ -1203,21 +1203,8 @@ Three limits keep identity small:
 - Identity colours the lane, the running border, the workspace dot and the
   calendar dot, nothing else. A dot takes it through `StatusDot`'s `color`. Stage stays in the marker on top of the lane, which still goes through
   `tintClasses(tone)` like everything else.
-- `TimelineRunChip` is an 18px glyph circle with the icon of the run's origin
-  and no word. It is neutral at rest and fainter on a discarded run, whatever
-  the run state. The palette never enters `packages/ui`.
 
-A run row carries the glyph, one title and at most one short status line.
-`TimelineRunLabel` prints the run title (`run.title`, falling back to the
-workflow name) with a single `truncate`, and never the run goal: a goal is a
-document and lives in the workflow detail. A preset or custom workflow names itself in the glyph's hover card and
-accessible name.
-When any step of the run, at any depth, waits on an open question,
-`runOpenQuestion` picks the oldest one. The run row then takes the question
-node, says "Needs your answer in step 4.2" in the warning tone, and shows a
-visible Answer as a neutral secondary button. Answer calls `openQuestion` and
-stays on the run and opens that exact question where it shows, scrolled into view and focused. Every Answer on the feed
-(agent and run rows) is the same action.
+Every Answer on the feed is the same action.
 
 One waiting launch is marked once. The agent or run row keeps the amber
 question node and "Needs you" and its one Answer, and everything around it

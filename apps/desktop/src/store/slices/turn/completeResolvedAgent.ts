@@ -1,9 +1,4 @@
-import {
-  extractFanOut,
-  extractReviewComments,
-  extractStepDone,
-  hasBlockingQuestion,
-} from '@goodboy/core/context';
+import { extractFanOut, extractReviewComments } from '@goodboy/core/context';
 import { fanOutCapabilityForRole } from '@goodboy/core/roles';
 import { fallbackStepOutputSummary } from '@goodboy/core/summarizer';
 import { captureArtifactFromTurnText } from '@goodboy/core/artifacts';
@@ -16,7 +11,6 @@ import { summarizeWorkflowAgentOutput } from '../workflows/summarizeWorkflowAgen
 import { classifyAgent, KIND_TO_ROLE } from '../../../features/session/agent-kind';
 import { agentEmittingProvider } from '../workflowRouting/agentEmittingProvider';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
-import { persistOrchestrationStop } from '../workflows/orchestrateNextStep';
 import {
   agentHasArtifact,
   turnArtifactOutcome,
@@ -48,19 +42,10 @@ export const completeResolvedAgent = async ({
   resolveAttemptId,
   runId,
   now,
-}: Params): Promise<boolean | null> => {
+}: Params): Promise<void> => {
   const ranAgent = get().sessionPhaseRuns[sessionId]?.find((run) => run.id === resolvedAgentId);
   if (get().agentTurnState?.[resolvedAgentId]?.kind === 'blocked') {
-    if (ranAgent?.stepId != null && ranAgent.workflowRunId != null) {
-      await persistOrchestrationStop({
-        set,
-        sessionId,
-        workflowRunId: ranAgent.workflowRunId,
-        stop: { kind: 'needs-approval', message: 'Waiting for your permission on a tool call.' },
-      });
-      return false;
-    }
-    return null;
+    return;
   }
   if (ranAgent?.sourceKind === 'comment_recheck') {
     await get().settleThreadRecheck({
@@ -69,11 +54,11 @@ export const completeResolvedAgent = async ({
       assistantText,
       didAgentDie,
     });
-    return null;
+    return;
   }
   if (ranAgent !== undefined && isQuestionDelegate({ agent: ranAgent })) {
     await get().resolveQuestionDelegate({ sessionId, agentId: resolvedAgentId, assistantText });
-    return null;
+    return;
   }
   const ranKind =
     ranAgent !== undefined
@@ -120,14 +105,14 @@ export const completeResolvedAgent = async ({
 
   if (isFanOutNode) {
     await get().advanceScoutTree(sessionId, resolvedAgentId, assistantText);
-    return null;
+    return;
   }
 
   if (fanOutKind === 'cluster') {
     await get().advanceClusterImplementation(sessionId, resolvedAgentId, assistantText, {
       didAgentDie,
     });
-    return null;
+    return;
   }
 
   const captured = captureArtifactFromTurnText({ assistantText, emittingProvider });
@@ -143,10 +128,7 @@ export const completeResolvedAgent = async ({
         }),
       });
 
-  const isWorkflowStep = ranAgent?.stepId != null && ranAgent.workflowRunId != null;
-  const blocksOnMissingArtifact =
-    artifactOutcome === 'missing' &&
-    (!isWorkflowStep || captured.status === 'error' || extractStepDone(assistantText) !== null);
+  const blocksOnMissingArtifact = artifactOutcome === 'missing';
 
   if (blocksOnMissingArtifact) {
     await invokeAgentUpdateStatus(resolvedAgentId, { status: 'blocked', completedAt: now() });
@@ -155,22 +137,7 @@ export const completeResolvedAgent = async ({
       sessionPhaseRuns: { ...state.sessionPhaseRuns, [sessionId]: refreshedRuns },
     }));
     void get().refreshUnreadWorkspaces();
-    return isWorkflowStep ? false : null;
-  }
-
-  if (!!ranAgent?.stepId && !!ranAgent?.workflowRunId) {
-    const planCapturedThisTurn =
-      captured.status === 'captured' &&
-      captured.artifact.kind === 'plan' &&
-      !hasBlockingQuestion({ assistantText });
-    const { shouldAutoAdvance } = await get().finalizeWorkflowStep(
-      sessionId,
-      resolvedAgentId,
-      assistantText,
-      planCapturedThisTurn || artifactOutcome === 'captured',
-      { didAgentDie },
-    );
-    return shouldAutoAdvance;
+    return;
   }
 
   if (ranKind === 'resolver' && ranAgent !== undefined) {
@@ -209,8 +176,6 @@ export const completeResolvedAgent = async ({
     if (reviewComments.length > 0) {
       await get().queueAgentReviewComments(sessionId, resolvedAgentId, reviewComments);
     }
-    return null;
+    return;
   }
-
-  return null;
 };

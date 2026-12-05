@@ -14,9 +14,7 @@ type AgentStop = Readonly<{
 type Params = {
   readonly agentStop: AgentStop;
   readonly scoped: ConversationStop | null;
-  readonly stopLabel: string | null;
   readonly isRunning: boolean;
-  readonly sentence: string | null;
   readonly hasOpenAsk: boolean;
   readonly isStoppedAnswer: boolean;
 };
@@ -24,9 +22,7 @@ type Params = {
 export const conversationStopOf = ({
   agentStop,
   scoped,
-  stopLabel,
   isRunning,
-  sentence,
   hasOpenAsk,
   isStoppedAnswer,
 }: Params): ConversationStop | null => {
@@ -37,9 +33,9 @@ export const conversationStopOf = ({
     return null;
   }
   return {
-    label: stopLabel ?? NAMES.stop,
+    label: NAMES.stop,
     phase: agentStop.phase,
-    sentence: sentence ?? (agentStop.isBlocked && hasOpenAsk ? ASKING_YOU : null),
+    sentence: agentStop.isBlocked && hasOpenAsk ? ASKING_YOU : null,
     stop: agentStop.stop,
   };
 };

@@ -18,14 +18,7 @@ const FAILURE_REASONS: ReadonlyArray<SessionAttentionReason> = [
 
 const isFailureCard = ({ card }: CardParams): boolean => {
   const { source } = card;
-  if (source.kind === 'auto') {
-    return source.target.kind !== 'approve';
-  }
-  return (
-    source.kind === 'owner' &&
-    source.owner.kind === 'agent' &&
-    source.owner.item?.rowState.ask?.kind === 'restartStep'
-  );
+  return source.kind === 'auto' && source.target.kind !== 'approve';
 };
 
 export const cardsOnBoardOf = ({ cards, reasons }: Params): ReadonlyArray<ActionCardModel> => {

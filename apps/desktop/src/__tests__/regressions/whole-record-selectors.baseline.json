@@ -19,6 +19,5 @@
   "apps/desktop/src/features/storage/components/StoragePage/WorktreeGroup.tsx": 1,
   "apps/desktop/src/features/storage/hooks/useRecentlyDeletedBranches/index.ts": 1,
   "apps/desktop/src/features/terminal/hooks/useTerminalStudioModel/index.ts": 3,
-  "apps/desktop/src/features/workflows/components/WorkflowFollowToastBridge/index.tsx": 1,
   "apps/desktop/src/features/worktree/BranchSwitchPanel/index.tsx": 1
 }

@@ -26,7 +26,6 @@ import {
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import {
   COLUMN_SESSION_ID,
@@ -104,10 +103,8 @@ const show = async ({ hasRail }: ShowParams) => {
   render(
     <ToastProvider>
       <ObjectMenuProvider>
-        <AutoReleaseContext.Provider value>
-          {hasRail ? <SessionContextCards session={session} /> : null}
-          <SessionOverviewPane session={session} />
-        </AutoReleaseContext.Provider>
+        {hasRail ? <SessionContextCards session={session} /> : null}
+        <SessionOverviewPane session={session} />
       </ObjectMenuProvider>
     </ToastProvider>,
   );
@@ -223,9 +220,10 @@ describe('the branch menu on an Overview tile', () => {
     if (menu === null) {
       throw new Error('The confirm must stay inside the menu.');
     }
-    expect(menu.textContent).toContain('The 2 uncommitted changes stay on disk.');
+    expect(menu.textContent).toContain('It has 2 uncommitted changes');
+    expect(menu.textContent).toContain('Its folder stays on disk.');
     expect(screen.queryByRole('dialog')).toBeNull();
-    const confirm = within(menu).getByRole('button', { name: 'Unmount anyway' });
+    const confirm = within(menu).getByRole('button', { name: 'Keep the folder' });
     await act(async () => {
       fireEvent.click(confirm);
       await Promise.resolve();
@@ -235,7 +233,7 @@ describe('the branch menu on an Overview tile', () => {
       expect(unmountMount).toHaveBeenCalledWith({
         sessionId: COLUMN_SESSION_ID,
         mountId: mount.mountId,
-        onKeptFolder: 'detach',
+        keepDirectory: true,
       }),
     );
     expect(removeMountWorktree).not.toHaveBeenCalled();
@@ -291,7 +289,7 @@ describe('the branch menu on an Overview tile', () => {
       });
       fireEvent.click(dots);
       fireEvent.click(await screen.findByRole('menuitem', { name: /Close branch/ }));
-      const confirm = await screen.findByRole('button', { name: 'Unmount anyway' });
+      const confirm = await screen.findByRole('button', { name: 'Keep the folder' });
       await act(async () => {
         fireEvent.click(confirm);
         await Promise.resolve();
@@ -301,7 +299,7 @@ describe('the branch menu on an Overview tile', () => {
       expect(unmountMount).toHaveBeenCalledWith({
         sessionId: COLUMN_SESSION_ID,
         mountId: mount.mountId,
-        onKeptFolder: 'detach',
+        keepDirectory: true,
       });
       await vi.waitFor(() =>
         expect(document.activeElement?.closest('[data-row]')?.getAttribute('data-row')).toBe(

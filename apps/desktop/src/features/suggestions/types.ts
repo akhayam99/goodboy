@@ -9,9 +9,6 @@ import type {
   ProviderId,
   SessionEventId,
   SessionId,
-  StepId,
-  WorkflowId,
-  WorkflowRunId,
 } from '@goodboy/types';
 import type { CheckChainState } from '../../store/slices/agents/selectCheckChain';
 import type { TrackerMove } from '../../store/slices/tracker-moves/types';
@@ -19,7 +16,6 @@ import type { CheckOutcome } from '../branch/checks/checkOutcomeOf';
 import type { AgentKind } from '../session/agent-kind';
 
 export const SUGGESTION_KINDS = [
-  'workflow-next-step',
   'plan-ready',
   'resolve-threads',
   'rebase-project',
@@ -37,7 +33,6 @@ export const SUGGESTION_KINDS = [
   'move-tracker-item',
   'close-worktree',
   'archive-session',
-  'continue-with-workflow',
   'run-failing-test',
   'next-script',
   'rerun-check',
@@ -195,10 +190,6 @@ export type OpenPrTarget = {
 
 export type SessionSuggestion =
   | (SuggestionBase & {
-      readonly kind: 'workflow-next-step';
-      readonly payload: { readonly runId: WorkflowRunId; readonly stepId: StepId };
-    })
-  | (SuggestionBase & {
       readonly kind: 'plan-ready';
       readonly payload: { readonly planId: PlanId };
     })
@@ -309,10 +300,6 @@ export type SessionSuggestion =
   | (SuggestionBase & {
       readonly kind: 'archive-session';
       readonly payload: { readonly branchCount: number };
-    })
-  | (SuggestionBase & {
-      readonly kind: 'continue-with-workflow';
-      readonly payload: { readonly workflowId: WorkflowId; readonly workflowName: string };
     })
   | (SuggestionBase & {
       readonly kind: 'run-failing-test';

@@ -9,7 +9,6 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { renderHook } from '@testing-library/react';
 import type { MenuEntry } from '@goodboy/ui';
 import { Pencil } from '@goodboy/ui/icons';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,14 +39,11 @@ import { portRowMenuOf } from '../../features/actions/portRowMenuOf';
 import { sessionMenuOf } from '../../app/components/SessionActions/sessionMenuOf';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
 import { AGENT_HEADER_MENU_IDS } from '../../features/session/components/agentHeaderMenuIds';
-import { runPageOmitOf } from '../../features/session/components/PresetRun/runPageOmitOf';
-import { runHeaderPrimaryOf } from '../../features/session/components/PresetRun/runHeaderPrimaryOf';
-import { useRunView } from '../../features/session/components/AgentTree/useRunView';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
 import { mountRowMenuOf } from '../../features/session/mountRowMenuOf';
 import { HISTORY_ROW_MENU_IDS } from '../../features/history/components/CommitsHistory/historyRowMenuIds';
 import { WORKTREE_ROW_MENU_IDS } from '../../features/storage/components/StoragePage/worktreeRowMenuIds';
-import { AGENT, RUN, SESSION, seedActionState, type ActionSeed } from '../helpers/actionFixtures';
+import { AGENT, SESSION, seedActionState, type ActionSeed } from '../helpers/actionFixtures';
 import { AGENT_STATES } from '../helpers/agentMenuStates';
 import { ARTIFACT_STATES } from '../helpers/artifactMenuStates';
 import {
@@ -57,7 +53,6 @@ import {
   WORKTREE_ROW_STATES,
 } from '../helpers/rowMenuStates';
 import { HAND_BUILT_SURFACE } from '../helpers/handBuiltSurface';
-import { RUN_STATES } from '../helpers/runMenuStates';
 import { SESSION_STATES } from '../helpers/sessionMenuStates';
 
 const BASELINE_PATH = join(__dirname, 'menu-shape.baseline.json');
@@ -215,31 +210,6 @@ const readLedger = (): Ledger => {
 const SESSION_TARGET: ObjectTarget = { kind: 'session', sessionId: SESSION };
 const AGENT_TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
 const AGENT_VIEWING: ActionViewing = { kind: 'agent', id: AGENT };
-const RUN_TARGET: ObjectTarget = {
-  kind: 'workflowRun',
-  sessionId: SESSION,
-  runId: RUN,
-  stepAgentId: null,
-};
-const RUN_VIEWING: ActionViewing = { kind: 'workflowRun', id: RUN };
-const ENDED_RUN_STATES: ReadonlySet<string> = new Set(['done', 'discarded']);
-
-const isSeededRunLive = (): boolean => {
-  const state = useAppStore.getState();
-  const session = state.sessions.find((candidate) => candidate.id === SESSION);
-  const run = session?.workflowRuns.find((candidate) => candidate.id === RUN);
-  const workflow = state.sessionWorkflows[SESSION]?.find(
-    (candidate) => candidate.id === run?.workflowId,
-  );
-  if (session == null || run == null || workflow == null) {
-    throw new Error('The run page needs a seeded session, run and workflow.');
-  }
-  const { result, unmount } = renderHook(() => useRunView({ session, run, workflow }));
-  const header = runHeaderPrimaryOf({ view: result.current });
-  unmount();
-  return header.kind === 'live';
-};
-
 describe('the shape of a menu', () => {
   it('counts every way a menu breaks the rule', () => {
     const item = (label: string): MenuEntry => ({
@@ -298,24 +268,6 @@ describe('the shape of a menu', () => {
             only: AGENT_HEADER_MENU_IDS,
           }),
         });
-      });
-    });
-  });
-
-  describe('run page header', () => {
-    it.each(RUN_STATES)('%s', (state, value) => {
-      seed(value);
-      record({
-        surface: 'workflowRun',
-        state,
-        entries: entriesOfTarget({
-          target: RUN_TARGET,
-          viewing: RUN_VIEWING,
-          omit: runPageOmitOf({
-            isEnded: ENDED_RUN_STATES.has(state),
-            isLive: isSeededRunLive(),
-          }),
-        }),
       });
     });
   });

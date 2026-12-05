@@ -77,9 +77,6 @@ const buildPopulatedState = (): AppState => {
     SESSION_EVICTION.map((rule) => {
       const target = targetByScope[rule.keyedBy];
       const other = otherByScope[rule.keyedBy];
-      if (rule.key === 'pendingAdvanceSessions') {
-        return [rule.key, new Set([target, other])];
-      }
       return [rule.key, { [target]: 'owned', [other]: 'other' }];
     }),
   );
@@ -144,7 +141,7 @@ describe('session eviction registry', () => {
       const target = entryFor({ value: state[rule.key], id: targetByScope[rule.keyedBy] });
       const other = entryFor({ value: state[rule.key], id: otherByScope[rule.keyedBy] });
       if (rule.evictOn === 'delete') {
-        expect(target).toBe(rule.key === 'pendingAdvanceSessions' ? true : 'owned');
+        expect(target).toBe('owned');
         expect(other).not.toBeUndefined();
         continue;
       }
@@ -158,7 +155,7 @@ describe('session eviction registry', () => {
     for (const rule of SESSION_EVICTION) {
       const target = entryFor({ value: state[rule.key], id: targetByScope[rule.keyedBy] });
       const other = entryFor({ value: state[rule.key], id: otherByScope[rule.keyedBy] });
-      expect(target).toBe(rule.key === 'pendingAdvanceSessions' ? false : undefined);
+      expect(target).toBeUndefined();
       expect(other).not.toBeUndefined();
     }
   });

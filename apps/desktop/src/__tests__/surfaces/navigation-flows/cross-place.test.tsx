@@ -185,25 +185,6 @@ const expectRail = (): void => {
   expect(document.querySelector('[data-shell-rail] [inert]')).toBeNull();
 };
 
-type FocusOwner = 'drawer' | 'column' | 'main' | 'studio' | 'none';
-
-const focusOwner = (): FocusOwner => {
-  const active = document.activeElement;
-  if (active === null || active === document.body) {
-    return 'none';
-  }
-  if (active.closest('aside[aria-label="Side panel"]') !== null) {
-    return 'drawer';
-  }
-  if (active.closest('[data-shell-rail]') !== null) {
-    return 'column';
-  }
-  if (active.closest('[data-studio-slot]') !== null) {
-    return 'studio';
-  }
-  return active.closest('[data-drawer-main]') === null ? 'none' : 'main';
-};
-
 type LeftEdge = {
   readonly main: Element | null;
   readonly pageColumn: string | null;
@@ -511,10 +492,6 @@ const openAgentTranscript = async (sessionId: SessionId): Promise<void> => {
   await settle();
   await screen.findByPlaceholderText(/^What should .* build\?/, undefined);
 };
-
-const sessionRuns = (sessionId: SessionId): number =>
-  useAppStore.getState().sessions.find((session) => session.id === sessionId)?.workflowRuns
-    .length ?? 0;
 
 describe('moving across every place keeps one frame', () => {
   it('walks the board, a session and its pages, then Back and Forward retrace them', async () => {
@@ -898,7 +875,6 @@ describe('moving across every place keeps one frame', () => {
     { timeout: 40_000 },
     async () => {
       const { sessionId } = await boot({ seed: 'pr' });
-      seedShipAFix();
 
       await press('session.board');
       await heading('Board');
@@ -997,41 +973,8 @@ describe('moving across every place keeps one frame', () => {
         expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
       }
 
-      const runsBefore = sessionRuns(sessionId);
-      await act(async () => {
-        await useAppStore
-          .getState()
-          .attachWorkflowToSession(sessionId, SHIP_ID, { navigate: true });
-      });
-      await settle();
-      await waitFor(() => expect(sessionRuns(sessionId)).toBe(runsBefore + 1));
-      expectPlace({ session: sessionId, lens: 'workflows', studio: null, doors: ['board'] });
-      expect(shown('[data-session-crumbs]')).not.toBeNull();
-      await escape();
-      expect(currentPage()).toBe('Overview');
-      expect(pageRow('Runs').textContent).toBe('Runs2');
-      expect(screen.queryByText(/workflow run/i)).toBeNull();
-      await openPage('Runs');
-      const page = requireValue({
-        value: document.querySelector<HTMLElement>('main [data-drawer-main]'),
-      });
-      expect((await within(page).findAllByText(/Ship a fix/, undefined)).length).toBeGreaterThan(0);
-
-      const startedRun = currentSession(sessionId).workflowRuns.at(-1)?.id ?? null;
-      expect(startedRun).not.toBeNull();
-      act(() => useAppStore.getState().setFocusedWorkflowRun(sessionId, startedRun));
-      await settle();
-      await press('lens.overview');
-      await settle();
-      expectPlace({ session: sessionId, lens: null, studio: null, doors: ['board'] });
-      expect(useAppStore.getState().focusedWorkflowRunId[sessionId] ?? null).toBeNull();
-      await click(historyButton('Back'));
-      expectPlace({ session: sessionId, lens: 'workflows', studio: null, doors: ['board'] });
-      expect(useAppStore.getState().focusedWorkflowRunId[sessionId]).toBe(startedRun);
-
       await press('lens.plans');
       await settle();
-      expect(useAppStore.getState().focusedWorkflowRunId[sessionId] ?? null).toBeNull();
       act(() => useAppStore.getState().setFocusedArtifactId(sessionId, JOURNEY_ARTIFACT));
       await settle();
       await openPage('Overview');

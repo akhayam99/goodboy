@@ -11,15 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import {
-  brandId,
-  type Agent,
-  type IsoDateTime,
-  type StepId,
-  type Workflow,
-  type WorkflowId,
-  type WorkspaceId,
-} from '@goodboy/types';
+import { type Agent } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   AUTO_SEED_ROOT,
@@ -35,7 +27,6 @@ import {
 } from '../../../../store/storyHarness';
 import { invokeAgentList } from '../../../workflows/workflows';
 import { AgentHeaderActions } from '../AgentHeaderActions';
-import { RunStepHeading } from '../PresetRun/RunStepHeading';
 import { AgentTitle } from './AgentTitle';
 
 let useAppStore: StoryStore;
@@ -102,55 +93,5 @@ describe('agent title rename through the real menu and database', () => {
     }
     render(<AgentTitle agent={reloaded} sessionId={AUTO_SEED_SESSION} />);
     screen.getByText('Northwind ledger review');
-  });
-  it('renames a run step by double click, reloads it, and leaves the workflow step alone', async () => {
-    const db = storySqlite();
-    const workflowId = brandId<WorkflowId>({ value: 'workflow-harborline' });
-    const stepId = brandId<StepId>({ value: 'step-ledger-core' });
-    await db.execute(
-      'INSERT INTO workflows (id, workspace_id, name, created_at, updated_at) VALUES (?, ?, ?, 1, 1)',
-      [workflowId, 'workspace-harborline', 'Harborline'],
-    );
-    await db.execute('INSERT INTO steps (id, workflow_id, ordinal, name) VALUES (?, ?, 0, ?)', [
-      stepId,
-      workflowId,
-      'Implementer',
-    ]);
-    await db.execute('UPDATE agents SET name = ?, kind = ?, step_id = ? WHERE id = ?', [
-      'Implementer',
-      'implementer',
-      stepId,
-      AUTO_SEED_ROOT,
-    ]);
-    const agent = (await invokeAgentList(AUTO_SEED_SESSION))[0];
-    if (agent === undefined) {
-      throw new Error('Harborline step missing');
-    }
-    useAppStore.setState({ sessionPhaseRuns: { [AUTO_SEED_SESSION]: [agent] } });
-    const workflow: Workflow = {
-      id: workflowId,
-      workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
-      name: 'Harborline',
-      description: '',
-      steps: [{ id: stepId, workflowId, ordinal: 0, name: 'Implementer', promptPrefix: '' }],
-      createdAt: brandId<IsoDateTime>({ value: '2026-07-25T00:00:00.000Z' }),
-      updatedAt: brandId<IsoDateTime>({ value: '2026-07-25T00:00:00.000Z' }),
-    };
-    render(<RunStepHeading agent={agent} stepAgent={agent} workflow={workflow} />);
-    fireEvent.doubleClick(screen.getByText('Step 1 · Implementer'));
-    const input = screen.getByRole('textbox', { name: 'Rename agent' });
-    fireEvent.change(input, { target: { value: 'Northwind retry fix' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
-    const reloaded = (await invokeAgentList(AUTO_SEED_SESSION))[0];
-    if (reloaded === undefined) {
-      throw new Error('Harborline step did not reload');
-    }
-    cleanup();
-    render(<RunStepHeading agent={reloaded} stepAgent={reloaded} workflow={workflow} />);
-    screen.getByText('Step 1 · Implementer · Northwind retry fix');
-    expect(await db.select('SELECT name FROM steps WHERE id = ?', [stepId])).toEqual([
-      { name: 'Implementer' },
-    ]);
   });
 });

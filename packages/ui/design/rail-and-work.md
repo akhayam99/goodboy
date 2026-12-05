@@ -119,15 +119,6 @@ workflow: <title>` and its shortcut, Shift+Enter on a focused row does the same
 A row click opens its own leaf: a step its chat, a run its page, a fix run its
 page. A count row never navigates; it only folds and opens.
 
-The recipe is the run page: `layoutTimelineRail` runs there with `hasSpine:
-false`, the run lane takes column 0 and starts on the run's first step, steps
-follow in execution order and children take column 1. Its lanes are `down`
-groups, the feed's are `up` groups; `buildTimelineStream` takes the direction
-from its caller, so the run tree and the agent tree keep their order. There is
-no run row, no NOW and no time column on the run page. Its one count row is the
-fold row of a settled set of sub-agents (`RunTreeFoldRow`): it sits under its
-parent step, one column in, and opens the set downward, oldest first.
-
 Never delete a rail element without the defect it fixes, and never add one the
 grammar already says. The count row is the one mark of a folded group: a head
 node with a stub would land on the lane and not on the step's marker. No elbow
@@ -481,9 +472,7 @@ session ahead of a mount in the queue, and failing checks speak ahead of both.
 
 `plan-approval` names the plan's version when it is known and says "The plan
 waits for your approval" otherwise. Five waits are reasons of the same table, each read from the predicate that already draws it
-elsewhere, so the number is computed once: `run-stopped`, `run-paused-at-limit`
-and `run-waits-for-go` come from the `wait` of `runRowFactsOf` (the run row's
-Failed, Paused at the limit and Waits for you), `auto-needs-you` from
+elsewhere, so the number is computed once: `auto-needs-you` from
 `autoTreeWordOf` (Needs you) or a stuck child, over trees whose root agent is in
 the session and children whose agent is not gone, and `slack-reply-waiting` from
 a pending Slack draft. Each opens its page (`attentionPlace`): the run page, the
@@ -696,7 +685,7 @@ Open plan. A label never passes nine characters and the row title
 names the object. A row has no menu slot.
 
 The role glyph before the title and the model cell are the only two hover
-targets that open a card (`RoleCard`, `RowModelsCard`, `RunIdentityCard`).
+targets that open a card (`RoleCard`, `RowModelsCard`).
 Each one wraps its trigger in a `FactCard` and sends data only (header, facts,
 a footnote, six rows at most: a model list or a run with many steps keeps five
 and a footnote says how many more), so the cards sit on the floating surface

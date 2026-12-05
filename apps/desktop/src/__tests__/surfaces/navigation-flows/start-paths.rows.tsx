@@ -7,9 +7,6 @@ import type {
   SessionId,
   StarredIssue,
   Workflow,
-  WorkflowId,
-  WorkflowRun,
-  WorkflowRunId,
   WorkspaceId,
 } from '@goodboy/types';
 import type { IssueBriefEntry } from '../../../store/slices/issue-briefs/types';
@@ -33,8 +30,6 @@ let newSessionId: SessionId | null = null;
 let bootedSessionId: SessionId | null = null;
 
 const boardSessionId = (): SessionId | null => bootedSessionId;
-
-const NEW_RUN_ID = 'start-paths-run' as WorkflowRunId;
 
 const BRIEF_KEY = `linear:${STARRED_ID}`;
 
@@ -124,28 +119,8 @@ const installFakes = ({ sessionId }: Ctx): void => {
       } as Workflow;
       return saved;
     },
-    generateWorkflowTitle: async () => undefined,
     loadSetting: async () => null,
     loadWorkspaceValue: async () => null,
-    attachWorkflowToSession: async (sessionId, workflowId) => {
-      startCalls.runs.push({ sessionId, workflowId });
-      const run: WorkflowRun = {
-        id: NEW_RUN_ID,
-        workflowId: workflowId as WorkflowId,
-        ordinal: 0,
-        currentStep: 0,
-        autoRun: false,
-        triggerMode: 'immediate',
-        executionMode: 'dynamic',
-      };
-      useAppStore.setState((current) => ({
-        sessions: current.sessions.map((candidate) =>
-          candidate.id === sessionId
-            ? { ...candidate, workflowRuns: [...candidate.workflowRuns, run] }
-            : candidate,
-        ),
-      }));
-    },
     spawnAgent: async (sessionId, args) => {
       startCalls.agents.push({ sessionId, ...args });
       return 'start-paths-agent' as never;

@@ -47,7 +47,6 @@ import { listenUserInput } from './listenUserInput';
 import { useAskDock } from './useAskDock';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
 import { TranscriptSkeleton } from './parts/TranscriptSkeleton';
-import { WorkflowAdvanceStack } from './parts/WorkflowAdvanceStack';
 import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
@@ -74,12 +73,8 @@ type Props = {
   readonly controlSlots?: ComposerControlSlots;
   readonly mode?: ChatViewMode;
   readonly onOpenTranscript?: OpenTranscriptAt;
-  readonly hasAdvanceRow?: boolean;
-  readonly stopLabel?: string;
-  readonly liveSentence?: string;
   readonly composerStop?: ConversationStop | null;
   readonly isFailureOwned?: boolean;
-  readonly clockStepAgentId?: AgentId;
 };
 
 type ChatViewMode = 'conversation' | 'record' | 'steps';
@@ -98,12 +93,8 @@ export const ChatView = ({
   controlSlots,
   mode = 'record',
   onOpenTranscript,
-  hasAdvanceRow = true,
-  stopLabel,
-  liveSentence,
   composerStop = null,
   isFailureOwned = false,
-  clockStepAgentId,
 }: Props) => {
   const storedAgentId = useAppStore((s) => s.selectedAgentId[session.id] ?? null) as AgentId | null;
   const selectedAgentId = agentId === undefined ? storedAgentId : agentId;
@@ -318,12 +309,6 @@ export const ChatView = ({
   }, [scrollerRef, onScroll, userInput]);
 
   const { suspend: suspendAnchor } = useTranscriptAnchor({ scrollerRef, isHolding });
-
-  const onSelectRun = (runId: ProviderRunId) => {
-    suspendAnchor();
-    const column = document.querySelector(`[data-run-column="${runId}"]`);
-    appScrollIntoView({ element: column, behavior: 'smooth', block: 'start' });
-  };
 
   const openDrawer = useAppStore((s) => s.openDrawer);
   const handleOpenDiff = useCallback(
@@ -603,9 +588,6 @@ export const ChatView = ({
           count={otherAgentQuestionCount}
         />
       ) : null}
-      {hasAdvanceRow && hasComposer && !isEnded && selectedAgentId != null ? (
-        <WorkflowAdvanceStack session={session} />
-      ) : null}
       {!hasComposer ? (
         composerNotice === undefined ? null : (
           <ConversationColumn className="py-3">{composerNotice}</ConversationColumn>
@@ -630,11 +612,9 @@ export const ChatView = ({
               phrase: thinkingPhrase,
               startedAt: thinkingStartedAt,
               waitingFor,
-              stepAgentId: clockStepAgentId ?? null,
+              stepAgentId: null,
             },
             stop: composerStop,
-            stopLabel: stopLabel ?? null,
-            liveSentence: liveSentence ?? null,
             failure: dockFailure,
           }}
           {...(controlSlots !== undefined && { controlSlots })}

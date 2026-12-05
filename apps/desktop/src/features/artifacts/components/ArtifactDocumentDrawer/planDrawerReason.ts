@@ -24,9 +24,6 @@ export const planDrawerReasonOf = ({
   if (primary.kind === 'disabled') {
     return primary.reason === PLANNER_QUESTION_REASON ? null : primary.reason;
   }
-  if (state?.key === 'approved') {
-    return state.reason;
-  }
   if (drafts.length > 0) {
     return null;
   }

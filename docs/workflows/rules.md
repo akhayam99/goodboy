@@ -95,18 +95,15 @@ run.` and notifies "Run is over its limit"
 The rules carry a markdown text every new run starts with. An empty text adds
 nothing.
 
-- An orchestrated run sends it to the orchestrator, merged once with the
-  workflow's process text (`orchestratorProcessText`).
 - A custom or preset run adds it to the brief of the roles in the run's copy of
-  the rules, Implementer and Docs by default (`standingGuidanceSection`). The
-  tester or the reviewer get it only when you pick them.
+  the rules, Implementer and Docs by default. The tester or the reviewer get it
+  only when you pick them.
 - A run started with its own guidance snapshots that text instead.
 - A lone agent gets a **Guidance** section ahead of its ask. An Auto agent
   keeps it in the `run.guidance` workspace value and sends it to every child
   ([../auto.md](../auto.md)).
 
-Steps whose role got it show a **Guidance** tag (`guidanceSentTo`, the check
-the brief uses); an orchestrated run tags no step. **Polish** uses `polishWorkflowGuidance` in `packages/core`: one rule per
+Steps whose role got it show a **Guidance** tag. **Polish** uses `polishWorkflowGuidance` in `packages/core`: one rule per
 line, the input's language, every rule kept and none added. The band
 (`RulesGuidanceBand`) names who gets the text (`guidanceRoleNames`,
 `guidanceLeftOutText`) and which roles never read the profile's working rules
@@ -127,32 +124,3 @@ rule:
 The switch is **Provider priority** on the **Models** page
 ([../providers.md](../providers.md#defaults-and-task-models)). The Lead's
 helpers read the workspace rule, not a run copy.
-
-### How a step is placed
-
-- A fixed workflow picks every step when the run is attached
-  (`candidateRoutedStep` in `preSpawnWorkflowAgents`). It counts the steps
-  already placed, so By load spreads one run over the providers.
-- A step that names its own provider, model or effort, or carries a lock or a
-  decision, keeps it. A role pin steers a step; the session's composer model
-  does not.
-- A Reviewer step runs on another model family than the last step that wrote
-  code, unless no other family is left (`writerFamilyOf`).
-- The pick is stored as the agent's `routing_decision`, in words an older build
-  reads (`kind_default`, or `role_default` for a pinned role, and an existing
-  `adjustment`), with a short why
-  line such as "Codex: most room left".
-- When a waiting step starts, `recheckPendingStepRouting` looks again. If its
-  provider went Off, into cooldown, past its budget or out of the run's
-  providers, the step moves to the best candidate and the why line names the
-  cause. A pick you changed by hand is left alone.
-- Fan-out children (`childRoutingBatch`) with no pick take the best candidate
-  and count their siblings. A planner's pick is kept while its provider passes
-  the guards. A session over its budget keeps the older refusal.
-- By load with a limit reading older than 30 minutes asks for one re-read
-  (`probeProviderLimits`). Providers without a reading use the estimate in
-  [../providers.md](../providers.md). With fewer than two connected providers
-  nothing is read.
-
-How the orchestrator's steps use these candidates is in
-[orchestrator.md](orchestrator.md#who-picks-a-steps-model).

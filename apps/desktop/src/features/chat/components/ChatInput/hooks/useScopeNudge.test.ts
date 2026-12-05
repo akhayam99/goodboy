@@ -28,11 +28,9 @@ const MISMATCH = {
   suggestedAgentKind: 'implementer',
 } as unknown as ScopeMismatch;
 
-const session = (workflowRuns: ReadonlyArray<unknown> = []): Session =>
-  ({ id: 'session-1', workflowRuns }) as unknown as Session;
+const session = (): Session => ({ id: 'session-1' }) as unknown as Session;
 
 type Args = {
-  readonly workflowRuns?: ReadonlyArray<unknown>;
   readonly activeAgentKind?: AgentKind | null;
   readonly isRunning?: boolean;
 };
@@ -40,7 +38,7 @@ type Args = {
 const mount = (args: Args = {}) =>
   renderHook(() =>
     useScopeNudge({
-      session: session(args.workflowRuns ?? []),
+      session: session(),
       activeAgentKind:
         args.activeAgentKind === undefined ? ('planner' as AgentKind) : args.activeAgentKind,
       isRunning: args.isRunning ?? false,
@@ -80,26 +78,6 @@ describe('useScopeNudge', () => {
       intercepted = await result.current.checkAndInterceptScope('do it', []);
     });
     expect(intercepted).toBe(false);
-  });
-
-  it('does not intercept when a workflow is attached', async () => {
-    detectScopeMismatchSpy.mockReturnValue(MISMATCH);
-    const { result } = mount({ workflowRuns: [{}] });
-    let intercepted = true;
-    await act(async () => {
-      intercepted = await result.current.checkAndInterceptScope('do it', []);
-    });
-    expect(intercepted).toBe(false);
-  });
-
-  it('intercepts again once every workflow run on the session has concluded', async () => {
-    detectScopeMismatchSpy.mockReturnValue(MISMATCH);
-    const { result } = mount({ workflowRuns: [{ discardedAt: '2026-06-08T10:00:00.000Z' }] });
-    let intercepted = false;
-    await act(async () => {
-      intercepted = await result.current.checkAndInterceptScope('do it', []);
-    });
-    expect(intercepted).toBe(true);
   });
 
   it('does not intercept when there is no mismatch', async () => {

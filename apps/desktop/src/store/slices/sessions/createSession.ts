@@ -15,8 +15,6 @@ import type {
   SessionExternalTaskProvider,
   SessionProviderPreference,
   TurnState,
-  WorkflowId,
-  WorkflowRunId,
   WorkspaceId,
 } from '@goodboy/types';
 import {
@@ -33,10 +31,6 @@ import { AGENT_KIND_META, type AgentKind } from '../../../features/session/agent
 import { SETTING_LAST_SESSION_ID } from '../../../features/settings/settings';
 import { workSurfaceFocus } from '../session-view/workSurfaceFocus';
 import { clampTitle } from './titleLimit';
-import { preSpawnWorkflowAgents } from '../workflows/preSpawnWorkflowAgents';
-import { persistOrchestrationStop } from '../workflows/orchestrateNextStep';
-import { workflowAvailabilitySnapshot } from '../../../features/workflows/workflowAvailabilitySnapshot';
-import { workspacePolicyAvailability } from '../providerLimits/workspacePolicyAvailability';
 import { discardUncreatedSession } from './discardUncreatedSession';
 import { rememberMaterializationSeed } from './materializationSeeds';
 import { mountTaskFolders } from '../project-mounts/mountTaskFolders';
@@ -44,9 +38,7 @@ import { taskLinkedProjectIds } from './taskLinkedProjectIds';
 import { resolveSessionProject } from './resolveSessionProject';
 import type { GetFn, SetFn } from './types';
 import { resolveScopedSettings } from '../overrides/selectResolvedSettings';
-import { scopedRoutingScope } from '../agents/scopedKindRouting';
 import { scopedKindRouting } from '../agents/scopedKindRouting';
-import { selectBlockedModels } from '../providers/selectBlockedModels';
 
 type ExternalTaskInput = {
   provider: SessionExternalTaskProvider;
@@ -71,7 +63,6 @@ type Input = {
   existingWorktreePath?: string;
   isGoalBranchIgnored?: boolean;
   providerPreference?: SessionProviderPreference;
-  workflowId?: WorkflowId;
   autoRun?: boolean;
   firstAgentKind?: AgentKind;
   firstAgentModel?: string;
@@ -97,7 +88,6 @@ export const createSession = (set: SetFn, get: GetFn) => {
     existingWorktreePath,
     isGoalBranchIgnored = false,
     providerPreference,
-    workflowId,
     autoRun,
     firstAgentKind,
     firstAgentModel: requestedModel,
@@ -174,9 +164,6 @@ export const createSession = (set: SetFn, get: GetFn) => {
     const now = new Date().toISOString() as IsoDateTime;
     const initialState: TurnState = { kind: 'draft' };
     const sessionAutoRun = autoRun === true;
-    const runAutoRun = sessionAutoRun && workflowId !== undefined;
-    const workflowRunId =
-      workflowId !== undefined ? (crypto.randomUUID() as WorkflowRunId) : undefined;
     const session: Session = {
       id: sessionId,
       workspaceId,
@@ -185,21 +172,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
       contextSlots: [],
       providerPreference: providerPreference ?? inheritedPreference,
       permissionMode: workspacePermissionMode,
-      workflowRuns:
-        workflowId !== undefined && workflowRunId !== undefined
-          ? [
-              {
-                id: workflowRunId,
-                workflowId,
-                ordinal: 0,
-                currentStep: 0,
-                autoRun: runAutoRun,
-                triggerMode: 'immediate' as const,
-                executionMode: 'static' as const,
-                createdAt: now,
-              },
-            ]
-          : [],
+      workflowRuns: [],
       autoRun: sessionAutoRun,
       titleUserEdited: false,
       createdAt: now,
@@ -367,7 +340,6 @@ export const createSession = (set: SetFn, get: GetFn) => {
     }
 
     let prespawnedRuns: ReadonlyArray<Agent>;
-    let firstStepPromptPrefix = '';
     const agentModelOverrides: Record<string, string> = {};
     const agentKindOverrides: Record<string, string> = {};
     const agentProviderOverrides: Record<string, ProviderId> = {};
@@ -381,65 +353,8 @@ export const createSession = (set: SetFn, get: GetFn) => {
       defaultProviderId: session.providerPreference.defaultProvider,
     });
     const workspaceVerbositySeed = creationSettings.defaultVerbosityOverride ?? undefined;
-    const roleModels = creationSettings.roleModels;
 
-    if (workflowId) {
-      const templates = get().phaseTemplates[workspaceId] ?? [];
-      const template = templates.find((t) => t.id === workflowId) ?? null;
-      const sortedSteps = template ? [...template.steps].sort((a, b) => a.ordinal - b.ordinal) : [];
-
-      if (sortedSteps.length > 0) {
-        const spawned = await preSpawnWorkflowAgents({
-          sessionId: session.id,
-          ...(workflowRunId !== undefined && { workflowRunId }),
-          steps: sortedSteps,
-          mountId: firstMountId,
-          baseOrdinal: 0,
-          defaultProvider: session.providerPreference.defaultProvider,
-          roleModels,
-          scope: scopedRoutingScope({ state: get(), settings: creationSettings }),
-          sessionModel: session.modelOverride ?? null,
-          sessionEffort: session.effort ?? null,
-          ...(workspaceVerbositySeed != null && { defaultVerbosity: workspaceVerbositySeed }),
-          availability: workflowAvailabilitySnapshot({
-            providers: get().providers ?? [],
-            cooldowns: get().providerCooldowns ?? {},
-            alerts: get().budgetAlerts ?? [],
-            hidden: selectBlockedModels({ state: get() }),
-            sessionId: session.id,
-            isRunBudgetBlocked: false,
-            nowMs: Date.now(),
-            ...workspacePolicyAvailability({ state: get(), sessionId: session.id }),
-          }),
-        });
-        if (spawned.blocked.length > 0 && workflowRunId !== undefined) {
-          const firstBlocked = spawned.blocked[0]!;
-          await persistOrchestrationStop({
-            set,
-            sessionId: session.id,
-            workflowRunId,
-            stop: { kind: 'failure', message: firstBlocked.reason },
-          });
-        }
-        Object.assign(agentModelOverrides, spawned.modelOverrides);
-        Object.assign(agentKindOverrides, spawned.kindOverrides);
-        Object.assign(agentProviderOverrides, spawned.providerOverrides);
-        Object.assign(agentEffortOverrides, spawned.effortOverrides);
-        firstStepPromptPrefix = sortedSteps[0]!.promptPrefix;
-        prespawnedRuns = spawned.agents;
-      } else {
-        const fallback = await invokeAgentInsert({
-          sessionId: session.id,
-          ...(workflowRunId !== undefined && { workflowRunId }),
-          ordinal: 0,
-          name: 'agent 1',
-          status: 'pending',
-          ...(firstMountId !== null && { mountId: firstMountId }),
-          ...(workspaceVerbositySeed && { verbosity: workspaceVerbositySeed }),
-        });
-        prespawnedRuns = [fallback];
-      }
-    } else if (firstAgentKind !== undefined) {
+    if (firstAgentKind !== undefined) {
       const agentName = AGENT_KIND_META[firstAgentKind].label.toLowerCase();
       const firstRouting = scopedKindRouting({
         state: get(),
@@ -488,17 +403,6 @@ export const createSession = (set: SetFn, get: GetFn) => {
         [session.id]: goalText.length > 0 ? [{ key: 'goal', value: goalText, enabled: true }] : [],
       },
       sessionPhaseRuns: { ...state.sessionPhaseRuns, [session.id]: prespawnedRuns },
-      sessionWorkflows: {
-        ...state.sessionWorkflows,
-        [session.id]: (() => {
-          if (workflowId == null) {
-            return [];
-          }
-          const templates = state.phaseTemplates[workspaceId] ?? [];
-          const tpl = templates.find((t) => t.id === workflowId);
-          return tpl ? [tpl] : [];
-        })(),
-      },
       ...workSurfaceFocus({
         sessionId: session.id,
         focus: {
@@ -524,14 +428,8 @@ export const createSession = (set: SetFn, get: GetFn) => {
       await get().addGoalAttachments({ type: 'session', id: session.id }, attachmentInputs);
     }
 
-    if (workflowId) {
-      void get().reprocessGoalForWorkflow(session.id);
-    }
-
     const trimmedKickoffPrompt = kickoffPrompt?.trim();
-    if (firstStepPromptPrefix.length > 0) {
-      void get().sendTurn({ sessionId: session.id, content: firstStepPromptPrefix });
-    } else if (firstAgent != null && trimmedKickoffPrompt != null && trimmedKickoffPrompt !== '') {
+    if (firstAgent != null && trimmedKickoffPrompt != null && trimmedKickoffPrompt !== '') {
       void get().sendTurn({ sessionId: session.id, content: trimmedKickoffPrompt });
     } else if (firstAgentKind && firstAgentKind !== 'generic' && goalText.length > 0) {
       void get().sendTurn({ sessionId: session.id, content: goalText });

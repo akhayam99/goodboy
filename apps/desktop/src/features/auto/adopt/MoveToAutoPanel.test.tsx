@@ -28,7 +28,6 @@ import { aSession } from '@goodboy/types/testing';
 import { useAppStore } from '../../../store';
 import { storySpies } from '../../../store/storyHarness';
 import { invokeAgentList } from '../../workflows/workflows';
-import { AutoReleaseContext } from '../autoReleaseContext';
 import { MoveToAutoPanel } from './MoveToAutoPanel';
 
 const SOURCE = brandId<AgentId>({ value: 'agent-source' });
@@ -70,15 +69,10 @@ afterEach(cleanup);
 
 type MountParams = {
   readonly onClose?: () => void;
-  readonly isReleased?: boolean;
 };
 
-const mount = ({ onClose = () => undefined, isReleased = true }: MountParams = {}): void => {
-  render(
-    <AutoReleaseContext.Provider value={isReleased}>
-      <MoveToAutoPanel sessionId={AUTO_SEED_SESSION} agent={source} onClose={onClose} />
-    </AutoReleaseContext.Provider>,
-  );
+const mount = ({ onClose = () => undefined }: MountParams = {}): void => {
+  render(<MoveToAutoPanel sessionId={AUTO_SEED_SESSION} agent={source} onClose={onClose} />);
 };
 
 describe('the Move to Auto panel', () => {
@@ -169,15 +163,6 @@ describe('the Move to Auto panel', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
     expect(await getAdoptionOfAgent({ db, agentId: SOURCE })).not.toBeNull();
-  });
-
-  it('says Auto is not in this build when the release gate is closed, and moves nothing', async () => {
-    mount({ isReleased: false });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Send to Lead' }));
-
-    expect(await screen.findByText("The Lead isn't available in this build.")).toBeDefined();
-    expect(await getAdoptionOfAgent({ db, agentId: SOURCE })).toBeNull();
   });
 
   it('lets the person try again after a failure and cancel at any time', async () => {

@@ -66,7 +66,6 @@ const agentEntry = ({
   const [entry] = buildTimelineGroups({
     sessionId: A_REBASE_SESSION_ID,
     agents: [agent],
-    workflows: [],
     plans: [],
     artifacts: [],
     externalTasks: [],
@@ -97,7 +96,6 @@ const eventEntry = ({ kind, payload }: EventEntryParams): TimelineStreamEntry =>
   const entry = buildTimelineGroups({
     sessionId: A_REBASE_SESSION_ID,
     agents: [],
-    workflows: [],
     plans: [],
     artifacts: [],
     externalTasks: [],

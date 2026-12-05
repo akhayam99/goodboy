@@ -19,7 +19,6 @@ import {
 import { aSession, aWorkflowRun, anAgent } from '@goodboy/types/testing';
 import { useAppStore } from '../../../store';
 import type { RunPlanResult } from '../../../store/slices/plans/types';
-import type { ApprovePlanResult } from '../../../store/slices/workflows/types';
 import {
   PLAN_FIXTURE_ID,
   PLAN_FIXTURE_PLANNER,
@@ -102,7 +101,6 @@ const startRunPlanFromTheMenu = () => {
   const runPlan = vi.fn(async (): Promise<RunPlanResult> => ({
     kind: 'started',
     agentId: brandId<AgentId>({ value: 'agent-impl' }),
-    scope: 'workflow',
   }));
   const plan = aPlan();
   useAppStore.setState({
@@ -132,7 +130,6 @@ describe('Run plan from the palette and the menu', () => {
     const runPlan = await runFromPalette({
       kind: 'started',
       agentId: 'agent-impl' as AgentId,
-      scope: 'workflow',
     });
 
     expect(runPlan).toHaveBeenCalledWith(PLAN_FIXTURE_SESSION, PLAN_FIXTURE_ID);
@@ -140,36 +137,8 @@ describe('Run plan from the palette and the menu', () => {
     expect(showToast.mock.calls[0]?.[0]).toMatchObject({ title: 'Implementer started' });
   });
 
-  it('says why nothing started and offers the run, never "Implementer started"', async () => {
-    await runFromPalette({
-      kind: 'refused',
-      reason: 'The run has no step left for this plan',
-      workflowRunId: 'run-settlement' as WorkflowRunId,
-    });
-
-    expect(showToast).toHaveBeenCalledOnce();
-    expect(showToast.mock.calls[0]?.[0]).toMatchObject({
-      title: 'Plan not started',
-      message: 'The run has no step left for this plan',
-      action: { label: 'Follow' },
-    });
-  });
-
-  it('says a plan started outside its workflow when the run was discarded', async () => {
-    await runFromPalette({
-      kind: 'startedOutside',
-      agentId: 'agent-impl' as AgentId,
-      note: 'Started outside the run, it was discarded',
-    });
-
-    expect(showToast.mock.calls[0]?.[0]).toMatchObject({
-      title: 'Implementer started',
-      message: 'Started outside the run, it was discarded',
-    });
-  });
-
   it('stays quiet when a gate already notified the owner', async () => {
-    await runFromPalette({ kind: 'refused', reason: null, workflowRunId: null });
+    await runFromPalette({ kind: 'refused', reason: null });
 
     expect(showToast).not.toHaveBeenCalled();
   });
@@ -233,8 +202,6 @@ const heldRun = aWorkflowRun({
   orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
   rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
 });
-
-const liveRun = aWorkflowRun({ id: RUN_ID, workflowId: WORKFLOW_ID });
 
 const retryWorkflow: Workflow = {
   id: WORKFLOW_ID,
@@ -334,17 +301,15 @@ const pressPrimary = async ({ ports }: { readonly ports?: ArtifactPorts } = {}) 
   await definition.run({ facts: factsOf({ ports }), env, choice: null });
 };
 
-const stubApprove = (result: ApprovePlanResult) => {
-  const approveWorkflowRunPlan = vi.fn(async () => result);
+const stubRunPlan = () => {
   const reportError = vi.fn(async () => undefined);
   const navigate = vi.fn();
   const runPlan = vi.fn(async (): Promise<RunPlanResult> => ({
     kind: 'started',
     agentId: 'agent-implement' as AgentId,
-    scope: 'workflow',
   }));
-  useAppStore.setState({ approveWorkflowRunPlan, reportError, navigate, runPlan });
-  return { approveWorkflowRunPlan, reportError, navigate, runPlan };
+  useAppStore.setState({ reportError, navigate, runPlan });
+  return { reportError, navigate, runPlan };
 };
 
 const aDraft = (id: string): ArtifactComment => ({
@@ -397,24 +362,6 @@ describe('the primary plan action follows the one rule', () => {
     expect(resolved()?.blockedReason).toBeNull();
   });
 
-  it('asks before approving while comments are not sent, like the drawer', () => {
-    seed({ run: heldRun });
-    useAppStore.setState({ artifactComments: { [PLAN_FIXTURE_SESSION]: [aDraft('draft-1')] } });
-    expect(resolved()?.confirm).toMatchObject({
-      title: 'Approve without your comment?',
-      confirmLabel: 'Approve anyway',
-      role: 'alert',
-    });
-
-    useAppStore.setState({
-      artifactComments: { [PLAN_FIXTURE_SESSION]: [aDraft('draft-1'), aDraft('draft-2')] },
-    });
-    expect(resolved()?.confirm?.title).toBe('Approve without your 2 comments?');
-
-    useAppStore.setState({ artifactComments: {} });
-    expect(resolved()?.confirm).toBeNull();
-  });
-
   it('asks before running a plan no run holds, and fills nothing while comments wait', () => {
     seed({ run: null });
     useAppStore.setState({ artifactComments: { [PLAN_FIXTURE_SESSION]: [aDraft('draft-1')] } });
@@ -430,182 +377,15 @@ describe('the primary plan action follows the one rule', () => {
     expect(resolved()?.confirm).toBeNull();
     expect(resolved()?.isSecondary).toBe(false);
   });
-
-  it('is Approve for the plan a run is held for and Run plan for a session plan', () => {
-    seed({ run: heldRun });
-    expect(resolved()?.label).toBe('Approve and start Implement');
-
-    seed({ run: null });
-    expect(resolved()?.label).toBe('Run plan');
-  });
-
-  it('is Approve for a run plan whose next step consumes it, held or not', () => {
-    seed({ run: liveRun });
-
-    expect(resolved()?.label).toBe('Approve and start Implement');
-  });
-
-  it('says why it waits while the planner revises, and keeps its label', () => {
-    seed({ run: heldRun, isRevising: true });
-
-    expect(resolved()).toMatchObject({
-      label: 'Approve and start Implement',
-      blockedReason: 'The planner is revising this plan',
-    });
-  });
-
-  it('is gone once the plan is approved and the run has taken it', () => {
-    seed({
-      run: aWorkflowRun({
-        id: RUN_ID,
-        workflowId: WORKFLOW_ID,
-        rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
-      }),
-    });
-
-    expect(resolved()).toBeUndefined();
-  });
 });
 
 describe('Approve from the palette, the menu and the Artifacts page', () => {
-  it('approves the holding run and says the run goes on, with a way to follow it', async () => {
-    seed({ run: heldRun });
-    const { approveWorkflowRunPlan, runPlan } = stubApprove({
-      kind: 'approved',
-      next: 'continues',
-      agentId: null,
-    });
-
-    await pressPrimary();
-
-    expect(approveWorkflowRunPlan).toHaveBeenCalledWith(PLAN_FIXTURE_SESSION, RUN_ID);
-    expect(runPlan).not.toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalledOnce();
-    expect(showToast.mock.calls[0]?.[0]).toMatchObject({
-      kind: 'info',
-      title: 'Plan approved',
-      message: 'The run goes on',
-      dedupeKey: `follow:${RUN_ID}`,
-      action: { label: 'Follow the run' },
-    });
-  });
-
-  it('names the step that started', async () => {
-    seed({ run: heldRun });
-    stubApprove({ kind: 'approved', next: 'started', agentId: 'agent-implement' as AgentId });
-
-    await pressPrimary();
-
-    expect(showToast.mock.calls[0]?.[0]).toMatchObject({
-      title: 'Plan approved',
-      message: 'Implement started',
-    });
-  });
-
-  it('takes the user to the run from Follow the run', async () => {
-    seed({ run: heldRun });
-    const { navigate } = stubApprove({ kind: 'approved', next: 'continues', agentId: null });
-    await pressPrimary();
-
-    showToast.mock.calls[0]?.[0].action.onClick();
-
-    expect(navigate).toHaveBeenCalledWith({
-      to: {
-        at: 'session',
-        sessionId: PLAN_FIXTURE_SESSION,
-        view: {
-          lens: 'workflows',
-          agentId: null,
-          target: { kind: 'run', runId: RUN_ID },
-        },
-      },
-    });
-  });
-
-  it('leaves out the action when the run page is where the user is', async () => {
-    seed({ run: heldRun });
-    useAppStore.setState({
-      currentSessionId: PLAN_FIXTURE_SESSION,
-      activeLens: { [PLAN_FIXTURE_SESSION]: 'workflows' },
-      focusedWorkflowRunId: { [PLAN_FIXTURE_SESSION]: RUN_ID },
-    });
-    stubApprove({ kind: 'approved', next: 'continues', agentId: null });
-
-    await pressPrimary();
-
-    expect(showToast).toHaveBeenCalledOnce();
-    expect(showToast.mock.calls[0]?.[0].action).toBeUndefined();
-  });
-
-  it('stays quiet on a noop', async () => {
-    seed({ run: heldRun });
-    const { reportError } = stubApprove({ kind: 'noop', reason: 'not-held' });
-
-    await pressPrimary();
-
-    expect(showToast).not.toHaveBeenCalled();
-    expect(reportError).not.toHaveBeenCalled();
-  });
-
-  it('reports a failure instead of toasting success', async () => {
-    seed({ run: heldRun });
-    const { reportError } = stubApprove({ kind: 'failed', message: 'disk full' });
-
-    await pressPrimary();
-
-    expect(showToast).not.toHaveBeenCalled();
-    expect(reportError).toHaveBeenCalledWith({
-      recovery: { clause: 'check-state' },
-      title: "Couldn't approve the plan",
-      error: new Error('disk full'),
-      sessionId: PLAN_FIXTURE_SESSION,
-    });
-  });
-
-  it('approves even when the page hands it a Run plan port', async () => {
-    seed({ run: heldRun });
-    const { approveWorkflowRunPlan } = stubApprove({
-      kind: 'approved',
-      next: 'continues',
-      agentId: null,
-    });
-    const port = vi.fn(async () => undefined);
-
-    await pressPrimary({ ports: { runPlan: { run: port } } });
-
-    expect(approveWorkflowRunPlan).toHaveBeenCalledOnce();
-    expect(port).not.toHaveBeenCalled();
-  });
-
-  it('runs the plan through its workflow when the run is not held, and still says approved', async () => {
-    seed({ run: liveRun });
-    const { approveWorkflowRunPlan, runPlan } = stubApprove({
-      kind: 'noop',
-      reason: 'not-held',
-    });
-
-    await pressPrimary();
-
-    expect(approveWorkflowRunPlan).not.toHaveBeenCalled();
-    expect(runPlan).toHaveBeenCalledWith(PLAN_FIXTURE_SESSION, PLAN_FIXTURE_ID);
-    expect(showToast).toHaveBeenCalledOnce();
-    expect(showToast.mock.calls[0]?.[0]).toMatchObject({
-      title: 'Plan approved',
-      message: 'Implement started',
-      action: { label: 'Follow the run' },
-    });
-  });
-
   it('keeps the Run plan path for a session plan', async () => {
     seed({ run: null });
-    const { approveWorkflowRunPlan, runPlan } = stubApprove({
-      kind: 'noop',
-      reason: 'not-held',
-    });
+    const { runPlan } = stubRunPlan();
 
     await pressPrimary();
 
-    expect(approveWorkflowRunPlan).not.toHaveBeenCalled();
     expect(runPlan).toHaveBeenCalledOnce();
     expect(showToast.mock.calls[0]?.[0]).toMatchObject({ title: 'Implementer started' });
   });

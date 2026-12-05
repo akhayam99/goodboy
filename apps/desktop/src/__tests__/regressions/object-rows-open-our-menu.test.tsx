@@ -64,11 +64,6 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
     scene: 'c04-session-worktrees',
     selector: 'ul[aria-label="Linked work"] > li button',
   },
-  {
-    row: 'run step in Activity',
-    scene: 'workflow-run-finished-sets',
-    selector: '[data-testid^="run-tree-row-"] button',
-  },
 ];
 
 beforeAll(async () => {
