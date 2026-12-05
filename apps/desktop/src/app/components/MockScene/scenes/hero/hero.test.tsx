@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   importStore,
@@ -40,6 +40,8 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
 });
+
+const PICK_WAIT_MS = 5000;
 
 type ShowParams = {
   readonly id?: string;
@@ -82,12 +84,22 @@ describe('the hero scene', () => {
     });
   });
 
-  it('opens the Browser beside the Overview with the pick toggle', async () => {
+  it('arms the pick toggle and types the instruction into the pick composer', async () => {
     const projects = await show({ id: 'hero-browser-pick' });
 
     expect(within(projects).getByText('hl/fix-duplicate-credit')).toBeInstanceOf(HTMLElement);
-    expect(await screen.findByRole('button', { name: 'Select an element' })).toBeInstanceOf(
-      HTMLElement,
+    const toggle = await screen.findByRole('button', { name: 'Select an element' });
+    await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'), {
+      timeout: PICK_WAIT_MS,
+    });
+    await waitFor(
+      () =>
+        expect(
+          document.querySelector<HTMLTextAreaElement>('[data-browser-pick-composer] textarea')
+            ?.value,
+        ).toBe('Show the pending refund badge next to the total'),
+      { timeout: PICK_WAIT_MS },
     );
+    expect(document.querySelector('[data-browser-stand-in]')).toBeNull();
   });
 });

@@ -116,8 +116,10 @@ type OwnerParams = {
 };
 
 const isProjectOwner = ({ payload }: OwnerParams): boolean => {
-  const owner =
-    typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'owner') : null;
+  const args: unknown =
+    typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'args') : null;
+  const owner: unknown =
+    typeof args === 'object' && args !== null ? Reflect.get(args, 'owner') : null;
   return typeof owner === 'object' && owner !== null && Reflect.get(owner, 'kind') === 'project';
 };
 

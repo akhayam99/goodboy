@@ -33,7 +33,7 @@ export const useProjectsInBand = ({ isReady }: Params): void => {
         ask.style.display = 'none';
       }
       const section = document.querySelector('[data-central-column] [aria-label="Projects"]');
-      const first = section?.children[1] ?? null;
+      const first = section?.querySelector('[data-board-project]') ?? null;
       const scroller = section === null ? null : scrollerOf({ element: section });
       if (first === null || scroller === null) {
         return;
