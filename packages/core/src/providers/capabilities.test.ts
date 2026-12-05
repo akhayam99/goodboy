@@ -33,7 +33,7 @@ describe('getCapabilities', () => {
   });
 
   it('getDefaultTurnModel and defaultModelSelection agree on every provider', () => {
-    for (const id of PROVIDER_IDS) {
+    for (const id of PROVIDER_IDS.filter((candidate) => candidate !== 'custom')) {
       expect(defaultModelSelection({ provider: id }).key, id).toBe(getDefaultTurnModel({ id }));
     }
   });
@@ -55,7 +55,7 @@ describe('getCapabilities', () => {
   });
 
   it('all models have required fields', () => {
-    for (const id of PROVIDER_IDS) {
+    for (const id of PROVIDER_IDS.filter((candidate) => candidate !== 'custom')) {
       const caps = getCapabilities({ id });
       for (const model of caps.models) {
         expect(typeof model.id).toBe('string');

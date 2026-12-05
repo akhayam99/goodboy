@@ -1,0 +1,111 @@
+import { useRef, useState } from 'react';
+import { useAppStore } from '../../../../../../store';
+import { probeCustomProvider } from '../../probeCustomProvider';
+import { probeFailureMessage } from '../../probeFailureMessage';
+import { draftsFromIds, modelsOfDrafts, type DraftModel } from '../draftModels';
+
+export type FormPhase = 'idle' | 'testing' | 'tested' | 'saving';
+
+type Params = {
+  readonly onDone: () => void;
+};
+
+type PatchParams = {
+  readonly id: string;
+  readonly patch: Partial<DraftModel>;
+};
+
+type FieldParams = {
+  readonly field: 'name' | 'baseUrl' | 'apiKey';
+  readonly value: string;
+};
+
+export const useAddCustomProvider = ({ onDone }: Params) => {
+  const addCustomProvider = useAppStore((state) => state.addCustomProvider);
+  const [name, setName] = useState('');
+  const [baseUrl, setBaseUrl] = useState('');
+  const [apiKey, setApiKey] = useState('');
+  const [phase, setPhase] = useState<FormPhase>('idle');
+  const [drafts, setDrafts] = useState<ReadonlyArray<DraftModel>>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [testedHost, setTestedHost] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const edit = () => {
+    latest.current += 1;
+    setPhase('idle');
+    setDrafts([]);
+    setError(null);
+  };
+
+  const test = async () => {
+    latest.current += 1;
+    const request = latest.current;
+    setPhase('testing');
+    setError(null);
+    const result = await probeCustomProvider({ baseUrl, apiKey });
+    if (request !== latest.current) {
+      return;
+    }
+    if (result.kind !== 'ok') {
+      setDrafts([]);
+      setPhase('idle');
+      setError(probeFailureMessage({ result }));
+      return;
+    }
+    setTestedHost(result.host);
+    setDrafts(draftsFromIds({ ids: result.models.map((model) => model.id) }));
+    setPhase('tested');
+  };
+
+  const save = async () => {
+    const parsed = modelsOfDrafts({ drafts });
+    if (parsed.kind === 'invalid') {
+      setError(parsed.reason);
+      return;
+    }
+    setPhase('saving');
+    setError(null);
+    try {
+      await addCustomProvider({ name, baseUrl, apiKey, models: parsed.models });
+    } catch (failure) {
+      setPhase('tested');
+      setError(failure instanceof Error ? failure.message : 'Could not save the provider.');
+      return;
+    }
+    onDone();
+  };
+
+  const patchDraft = ({ id, patch }: PatchParams) =>
+    setDrafts((current) =>
+      current.map((draft) => (draft.id === id ? { ...draft, ...patch } : draft)),
+    );
+
+  const changeField = ({ field, value }: FieldParams) => {
+    if (field === 'name') {
+      setName(value);
+      return;
+    }
+    if (field === 'baseUrl') {
+      setBaseUrl(value);
+    }
+    if (field === 'apiKey') {
+      setApiKey(value);
+    }
+    edit();
+  };
+
+  return {
+    name,
+    baseUrl,
+    apiKey,
+    phase,
+    drafts,
+    error,
+    testedHost,
+    changeField,
+    patchDraft,
+    test,
+    save,
+  };
+};
