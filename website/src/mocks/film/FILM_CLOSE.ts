@@ -1,5 +1,1 @@
-export const FILM_CLOSE: readonly string[] = [
-  'Stop re-explaining yourself',
-  'Time and tokens matter',
-  'Save them',
-];
+export const FILM_CLOSE: readonly string[] = ['Time and tokens matter', 'Save them'];

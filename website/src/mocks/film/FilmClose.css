@@ -41,14 +41,10 @@
   }
 
   .fmCloseLine:nth-child(1) {
-    --base: 30px;
-  }
-
-  .fmCloseLine:nth-child(2) {
     --base: 33px;
   }
 
-  .fmCloseLine:nth-child(3) {
+  .fmCloseLine:nth-child(2) {
     --base: 50px;
   }
 }
