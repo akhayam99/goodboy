@@ -77,14 +77,7 @@ const AREAS = [
   [
     'meetings',
     'Meetings',
-    [
-      'The Meetings page',
-      'The meeting page',
-      'Notes',
-      'Transcript',
-      'Copy and delete',
-      'Settings',
-    ],
+    ['The Meetings page', 'The meeting page', 'Notes', 'Transcript', 'Copy and delete', 'Settings'],
   ],
   ['meeting-report', 'Meeting report', ['Create report', 'Long calls', 'When it fails', 'Actions']],
   [

@@ -72,7 +72,7 @@ export const UserText = ({
       <div className="flex items-center justify-end gap-2">
         <MetaRow
           items={[
-            sentVia ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,
+            sentVia !== undefined ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,
             <span key="time" className="tabular-nums">
               {formatClock({ at })}
             </span>,
