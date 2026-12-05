@@ -11,17 +11,17 @@ export const LEVELS: ReadonlyArray<LevelSpec> = [
   {
     id: 2,
     name: 'Asks before risky steps',
-    help: 'Edits on its own. Asks before commands that write, pushes and new agents.',
+    help: 'Edits on its own. Asks before commands that write and before new agents.',
   },
   {
     id: 3,
     name: 'Works on its own',
-    help: 'After you approve the plan it edits, runs, pushes its own branch and fixes failing checks.',
+    help: 'After you approve the plan it edits, runs commands and fixes failing checks on its own.',
   },
   {
     id: 4,
     name: 'Asks only when unclear',
-    help: 'Approves its own plan, a force push on its own branch and protected files.',
+    help: 'Approves its own plan and edits protected files.',
   },
   {
     id: 5,
