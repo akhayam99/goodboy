@@ -41,12 +41,12 @@ fn origin_lookup_failure(name: &str, cause: &str) -> WorktreeError {
 }
 
 fn reject_option_like(name: &str) -> Result<(), WorktreeError> {
-    if !name.starts_with('-') {
+    let Some(reason) = crate::proc::git::ref_argument_problem(name) else {
         return Ok(());
-    }
+    };
     Err(WorktreeError::InvalidBranchName {
         branch: name.to_string(),
-        reason: "starts-with-dash".to_string(),
+        reason: reason.to_string(),
     })
 }
 
@@ -106,7 +106,16 @@ pub(super) fn add_remote_backed_worktree(
                 path: holder,
             });
         }
-        git(repo_path, &["worktree", "add", target.as_ref(), name])?;
+        git(
+            repo_path,
+            &[
+                "worktree",
+                "add",
+                crate::proc::git::END_OF_OPTIONS,
+                target.as_ref(),
+                name,
+            ],
+        )?;
         return Ok(());
     }
     git(
@@ -117,6 +126,7 @@ pub(super) fn add_remote_backed_worktree(
             "--track",
             "-b",
             name,
+            crate::proc::git::END_OF_OPTIONS,
             target.as_ref(),
             &format!("origin/{name}"),
         ],

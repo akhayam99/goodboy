@@ -71,4 +71,26 @@ describe('workspaceInvocation', () => {
       }),
     ).toBe('composer run-script dev -d apps/api');
   });
+
+  it('quotes a script, package or folder name that a shell would split or run', () => {
+    expect(
+      workspaceInvocation({
+        manager: 'pnpm',
+        packageName: '@northwind/web',
+        relDir: 'apps/web',
+        name: 'dev; touch /tmp/x',
+      }),
+    ).toBe("pnpm --filter @northwind/web run 'dev; touch /tmp/x'");
+    expect(
+      workspaceInvocation({
+        manager: 'npm',
+        packageName: 'web',
+        relDir: 'apps/my web',
+        name: "it's",
+      }),
+    ).toBe("npm run 'it'\\''s' --workspace 'apps/my web'");
+    expect(
+      workspaceInvocation({ manager: 'yarn', packageName: 'northwind', relDir: '', name: '$(id)' }),
+    ).toBe("yarn run '$(id)'");
+  });
 });
