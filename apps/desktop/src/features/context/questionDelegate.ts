@@ -138,9 +138,20 @@ export const delegateRowState = ({
 type KickoffParams = {
   readonly questionText: string;
   readonly hints: string;
+  readonly canAskUser: boolean;
 };
 
-export const composeDelegateKickoff = ({ questionText, hints }: KickoffParams): string => {
+const USER_ASK_LINE =
+  '**If the user is the only one who can decide**, ask once with a single `<<ctx-question>>` block, in your own words, never repeating the question above, then stop.';
+
+const NO_USER_ASK_LINE =
+  '**Never ask the user.** Pick the answer the code and the docs support best, and say in one line what it rests on.';
+
+export const composeDelegateKickoff = ({
+  questionText,
+  hints,
+  canAskUser,
+}: KickoffParams): string => {
   const trimmedHints = hints.trim();
   const lines = [
     'You answer one open question for the user, on their behalf. Your answer becomes their answer.',
@@ -152,10 +163,11 @@ export const composeDelegateKickoff = ({ questionText, hints }: KickoffParams): 
   }
   lines.push(
     '',
+    '**Know the product first.** Read the code and the docs the question touches before you answer.',
     '**You are the last layer.** Nobody answers after you.',
     '**Answer with** exactly one `<<oq-answer>>` block holding the answer and nothing else.',
     '**Never emit** `<<fan-out>>`, `<<scout-split>>` or handoff markers, and never edit files.',
-    '**If the user is the only one who can decide**, ask once with a single `<<ctx-question>>` block, in your own words, never repeating the question above, then stop.',
+    canAskUser ? USER_ASK_LINE : NO_USER_ASK_LINE,
   );
   return lines.join('\n');
 };

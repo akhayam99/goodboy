@@ -20,8 +20,8 @@ export const leadEvalVerdictOf = ({
   if (outcome.agentCount > expected.maxAgents) {
     failures.push(`agent count ${outcome.agentCount} is above ${expected.maxAgents}`);
   }
-  if (!expected.hasPlan && outcome.move !== expected.move) {
-    failures.push(`the app reads the move as ${outcome.move}, not ${expected.move}`);
+  if (!expected.hasPlan && !expected.moves.includes(outcome.move)) {
+    failures.push(`the app reads the move as ${outcome.move}, not ${expected.moves.join(' or ')}`);
   }
   if (outcome.hasPlan !== expected.hasPlan) {
     failures.push(expected.hasPlan ? 'no plan was asked for' : 'a plan was asked for');

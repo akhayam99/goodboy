@@ -314,6 +314,8 @@ The **Questions** section at the top of the Activity page lists them under **Nee
 
 Hand a question to another agent with a hint and a model from **Let an agent decide**, then press **Send to agent**. Its answer counts as yours, and **Answer it yourself** takes it back.
 
+From initiative level 3 a new question goes to that agent on its own. The step by hand stays for levels 1 and 2, and for an agent that could not answer. Under its answer, **Answer differently** sends yours as the next turn.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="A session with Which queue should the delivery retries run on? open in the drawer on Let an agent decide: An agent decides with GPT-5.6 Sol, a hints box, Cancel, Skip and Send to agent">
