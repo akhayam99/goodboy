@@ -18,7 +18,7 @@ vi.mock('../../../../shared/components/Toast', () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
@@ -295,6 +295,34 @@ describe('PermissionRequestCard', () => {
     });
     expect(denyWithReasonMock).toHaveBeenCalledWith(
       expect.objectContaining({ reason: 'this touches production data' }),
+    );
+  });
+
+  it('sends a file with the reason of a denial, and only that', async () => {
+    render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Deny and tell Implementer why…' }));
+    const field = screen.getByPlaceholderText("Say why, so it doesn't try again this way");
+    fireEvent.change(field, { target: { value: 'use the schema in the chart' } });
+    await act(async () => {
+      fireEvent.paste(field, {
+        clipboardData: {
+          files: [new File(['id,total'], 'harborline-ledger.csv', { type: 'text/csv' })],
+        },
+      });
+    });
+    const dialog = screen.getByRole('dialog', { name: 'More permission actions' });
+    await within(dialog).findByRole('button', { name: 'Remove harborline-ledger.csv' });
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Deny' }));
+    });
+    await waitFor(() =>
+      expect(denyWithReasonMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reason: 'use the schema in the chart',
+          attachments: [expect.objectContaining({ fileName: 'harborline-ledger.csv' })],
+        }),
+      ),
     );
   });
 

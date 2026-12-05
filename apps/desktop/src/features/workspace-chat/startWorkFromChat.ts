@@ -1,4 +1,4 @@
-import type { ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import type { AttachmentInput, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
 import { workPromptOf, type WorkBrief } from './workBrief';
 
@@ -16,6 +16,7 @@ type Params = {
   readonly brief: WorkBrief;
   readonly target: WorkTarget;
   readonly createSession: AppStore['createSession'];
+  readonly attachmentInputs?: ReadonlyArray<AttachmentInput>;
 };
 
 export const startWorkFromChat = async ({
@@ -23,6 +24,7 @@ export const startWorkFromChat = async ({
   brief,
   target,
   createSession,
+  attachmentInputs = [],
 }: Params): Promise<StartedWork> => {
   const prompt = workPromptOf({ brief });
   if (target.kind === 'add') {
@@ -33,6 +35,7 @@ export const startWorkFromChat = async ({
     workspaceId,
     goal: prompt,
     title: brief.title,
+    ...(attachmentInputs.length > 0 && { attachmentInputs }),
     ...(primaryProjectId !== undefined && { projectId: primaryProjectId }),
     ...(additionalProjectIds.length > 0 && { additionalProjectIds }),
   });

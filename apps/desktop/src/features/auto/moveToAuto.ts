@@ -7,10 +7,13 @@ import {
   type PickableMount,
 } from '@goodboy/core/auto';
 import type { Database } from '@goodboy/db';
+import { formatError } from '@goodboy/ui';
 import {
   brandId,
   type AgentId,
+  type AttachmentInput,
   type AutoTreeId,
+  type MessageAttachment,
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -19,6 +22,7 @@ import { pausingSessionCapOf } from '../budget/pausingSessionCapOf';
 import { useAppStore } from '../../store';
 import { writeRunGuidance } from '../../store/runtime/runGuidance/writeRunGuidance';
 import { adoptAgent, type AdoptOutcome } from '../../store/runtime/auto/adoptAgent';
+import { storeAutoImages } from '../../store/runtime/auto/storeAutoImages';
 import { scopedKindRouting } from '../../store/slices/agents/scopedKindRouting';
 import { selectResolvedSettings } from '../../store/slices/overrides/selectResolvedSettings';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
@@ -41,6 +45,7 @@ export type MoveToAutoParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
   instruction: string;
+  attachments?: ReadonlyArray<AttachmentInput>;
   guidance?: string | null;
 }>;
 
@@ -85,6 +90,7 @@ export const moveToAuto = async ({
   sessionId,
   agentId,
   instruction,
+  attachments = [],
   guidance = null,
 }: MoveToAutoParams): Promise<MoveToAutoResult> => {
   if (!isReleased) {
@@ -115,6 +121,12 @@ export const moveToAuto = async ({
     sessionCapUsd: pausingSessionCapOf({ budget: state.sessionBudgets[sessionId] }),
     workspaceLimitUsd: runDefaultLimitOf({ state: useAppStore.getState(), workspaceId }),
   });
+  let images: ReadonlyArray<MessageAttachment>;
+  try {
+    images = await storeAutoImages({ sessionId, images: attachments });
+  } catch (error) {
+    return { kind: 'failed', message: formatError(error) };
+  }
   const outcome = await adoptAgent({
     db,
     sessionId,
@@ -131,6 +143,7 @@ export const moveToAuto = async ({
       effort: state.agentEffortOverride[agentId] ?? agent.effort ?? DEFAULT_EFFORT,
     },
     instruction,
+    images,
     autoRouting: routing,
     primaryMountId: primaryMountIdOf({ agentMountId: agent.mountId ?? null, mounts }),
     capUsd,

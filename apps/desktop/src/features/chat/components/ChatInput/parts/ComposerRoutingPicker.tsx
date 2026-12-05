@@ -23,9 +23,10 @@ type ComposerRouting = Pick<
 
 type Props = {
   readonly routing: ComposerRouting;
+  readonly isKeyed?: boolean;
 };
 
-export const ComposerRoutingPicker = ({ routing }: Props) => {
+export const ComposerRoutingPicker = ({ routing, isKeyed = true }: Props) => {
   const overrideDisabledTitle = !routing.allowOverride
     ? 'this session was created without per-turn routing overrides'
     : undefined;
@@ -34,10 +35,12 @@ export const ComposerRoutingPicker = ({ routing }: Props) => {
     <RoutingPicker
       variant="pill"
       ariaLabel="Model routing"
-      openEvent="goodboy:open-model-picker"
-      effortEvent="goodboy:open-effort-picker"
-      shortcut="session.model"
-      effortShortcut="session.effort"
+      {...(isKeyed && {
+        openEvent: 'goodboy:open-model-picker',
+        effortEvent: 'goodboy:open-effort-picker',
+        shortcut: 'session.model',
+        effortShortcut: 'session.effort',
+      })}
       provider={routing.effectiveProvider}
       model={routing.effectiveModelId}
       effort={{ editable: true, value: routing.effectiveEffort }}

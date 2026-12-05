@@ -115,6 +115,25 @@ describe('turn a chat into work', () => {
     });
   });
 
+  it('hands the files staged on the goal to the new session', async () => {
+    const createSession = vi.fn<AppStore['createSession']>(async () => ({
+      session: aSession(),
+    }));
+    const attachmentInputs = [
+      { id: 'att-1', fileName: 'acme-trace.csv', mimeType: 'text/csv', dataBase64: 'aWQsdG90YWw=' },
+    ];
+
+    await startWorkFromChat({
+      workspaceId: WORKSPACE_ID,
+      brief: BRIEF,
+      target: { kind: 'new', projectIds: [PROJECT_ID] },
+      createSession,
+      attachmentInputs,
+    });
+
+    expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ attachmentInputs }));
+  });
+
   it('hands back the brief as the ask for an existing session and creates nothing', async () => {
     const createSession = vi.fn<AppStore['createSession']>();
 

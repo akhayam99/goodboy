@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { Button, FormActions, formatError } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
 import { agentPlace, useAppStore } from '../../../store';
-import { PromptField } from '../../../shared/components/PromptField';
+import { AgentComposer } from '../../../shared/components/AgentComposer';
+import { useAgentFiles } from '../../../shared/hooks/useAgentFiles';
+import { toAttachmentInputs } from '../../attachments/pendingAttachment';
 import { useShowToast } from '../../../shared/components/Toast/useShowToast';
 import { detachFromAuto } from '../detachFromAuto';
 import { moveToAuto } from '../moveToAuto';
@@ -28,6 +30,11 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
   const undoable = useAppStore((state) => state.undoable);
   const showToast = useShowToast();
   const isReleased = useIsAutoReleased();
+  const files = useAgentFiles({
+    attach: 'files',
+    isEnabled: !isMoving,
+    note: 'Files go to the Lead',
+  });
 
   const submit = async (): Promise<void> => {
     if (isMovingRef.current) {
@@ -37,7 +44,13 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
     setIsMoving(true);
     setError(null);
     try {
-      const outcome = await moveToAuto({ sessionId, agentId: agent.id, instruction, isReleased });
+      const outcome = await moveToAuto({
+        sessionId,
+        agentId: agent.id,
+        instruction,
+        isReleased,
+        attachments: await toAttachmentInputs(files.attachments),
+      });
       if (outcome.kind === 'adopted' || outcome.kind === 'exists') {
         navigate({ to: agentPlace({ sessionId, agentId: outcome.autoAgentId }) });
         if (outcome.kind === 'adopted') {
@@ -77,12 +90,14 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
           work to new agents.
         </p>
       </div>
-      <PromptField
+      <AgentComposer
         kind="document"
         label="What should the Lead do next?"
-        value={instruction}
-        onChange={setInstruction}
-        disabled={isMoving}
+        text={instruction}
+        onTextChange={setInstruction}
+        attach="files"
+        files={files}
+        isDisabled={isMoving}
         placeholder={PLACEHOLDER}
         minRows={2}
         maxRows={6}
