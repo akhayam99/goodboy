@@ -7,6 +7,7 @@ import {
 } from '@goodboy/core/providers';
 import type { AutoRoutingSource, ProviderId } from '@goodboy/types';
 import { isProviderId } from '@goodboy/types/helpers';
+import { attributionOf } from '../../chat/utils/attributionOf';
 import { modelLineOf } from '../../providers/modelLine/modelLineOf';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { isJsonRecord, listField, numberField, recordField, textField } from '../chat/readJson';
@@ -96,14 +97,6 @@ const isSameRow = ({ routed, provider, model, effort }: SameParams): boolean =>
   modelKeyOf({ provider, model: routed.model }) === modelKeyOf({ provider, model }) &&
   (routed.effort === null || routed.effort === effort);
 
-const modelLabelOf = ({ provider, model, effort }: ModelParams): string => {
-  const line = modelLineOf({ provider, model, effort });
-  if (line === null) {
-    return model;
-  }
-  return line.effort === null ? line.name : `${line.name} · ${line.effort}`;
-};
-
 type RowParams = {
   readonly row: unknown;
 };
@@ -181,7 +174,7 @@ const weighedRowOf = ({
     key: `${provider}:${model}:${effort ?? ''}:${index}`,
     provider: isProviderId(provider) ? provider : null,
     providerLabel: providerLabelOf({ provider }),
-    modelLabel: modelLabelOf({ provider, model, effort }),
+    modelLabel: attributionOf({ provider, model, effort })?.line ?? model,
     facts,
     isPick,
     isAsked,
