@@ -1,4 +1,3 @@
-import { isMountInUse } from '../../../store/slices/branch-cleanup/mountInUse';
 import { NAMES } from '../../../shared/utils/names';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -42,6 +41,7 @@ import { askAgentAction } from './askAgentAction';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { typedCommandOf } from '../../terminal/typedCommandOf';
 import { closeWorktreeAction } from './closeWorktreeAction';
+import { openStorageCleanup } from '../../storage/openStorageCleanup';
 import { commandAction } from './commandAction';
 import { typedCommandTrackerOf } from './typedCommandTrackerOf';
 import { rerunCheckAction } from './rerunCheckAction';
@@ -120,8 +120,6 @@ export const useSuggestionActions = ({
   const openScribePullRequest = useAppStore((state) => state.openScribePullRequest);
   const stopScribe = useAppStore((state) => state.stopScribe);
   const openRewriteHistory = useAppStore((state) => state.openRewriteHistory);
-  const resolveMountCleanup = useAppStore((state) => state.resolveMountCleanup);
-  const removeMountWorktree = useAppStore((state) => state.removeMountWorktree);
   const runDiscoveredScript = useAppStore((state) => state.runDiscoveredScript);
   const recordTerminalScriptRun = useAppStore((state) => state.recordTerminalScriptRun);
   const unmountMount = useAppStore((state) => state.unmountMount);
@@ -455,21 +453,7 @@ export const useSuggestionActions = ({
       };
     }
     if (suggestion.kind === 'close-worktree') {
-      return {
-        primary: closeWorktreeAction({
-          sessionId,
-          worktrees: suggestion.payload.worktrees,
-          isInUse: ({ mountId }) =>
-            isMountInUse({ state: useAppStore.getState(), sessionId, mountId }),
-          isProposed: ({ requestId }) =>
-            (useAppStore.getState().mountCleanupProposals[sessionId] ?? EMPTY_ARRAY).some(
-              (proposal) => proposal.requestId === requestId,
-            ),
-          resolveCleanup: resolveMountCleanup,
-          removeWorktree: removeMountWorktree,
-        }),
-        onDismiss: null,
-      };
+      return { primary: closeWorktreeAction({ open: openStorageCleanup }), onDismiss: null };
     }
     if (suggestion.kind === 'archive-session') {
       return {

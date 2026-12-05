@@ -162,7 +162,7 @@ beforeEach(async () => {
     fallbackUsed: false,
   });
   storySpies.scratchDirPrepare.mockResolvedValue('/tmp/goodboy-root/scratch/harborline');
-  stubStoryInvoke({ workspaces_with_unread: [], workflows_for_session: [] });
+  stubStoryInvoke({ workspaces_with_unread: [], workflows_for_session: [], cleanup_trash: [] });
   storySpies.cancelTurn.mockResolvedValue(undefined);
   storySpies.listLiveRunIds.mockResolvedValue(new Set<string>());
   storySpies.runTurn.mockImplementation(() => emptyTurnStream());
@@ -263,6 +263,7 @@ describe('archiveTask stops live work first', () => {
       workspaces_with_unread: [],
       workflows_for_session: [],
       browser_session_close: { closed: 0, failed: [{ tabId: 'tab-a', reason: 'tab-gone' }] },
+      cleanup_trash: [],
     });
 
     await useAppStore.getState().archiveTask(sessionId);

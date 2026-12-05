@@ -1324,7 +1324,6 @@
     "apps/desktop/src/store/slices/mount-cleanup/cleanupProposals.ts": 1,
     "apps/desktop/src/store/slices/mount-cleanup/cleanupSessionMounts.ts": 1,
     "apps/desktop/src/store/slices/mount-cleanup/proposeMountCleanup.ts": 1,
-    "apps/desktop/src/store/slices/mount-cleanup/resolveMountCleanup.ts": 3,
     "apps/desktop/src/store/slices/mount-cleanup/retainedPaths.ts": 2,
     "apps/desktop/src/store/slices/mount-request/approveBitbucketPr.ts": 1,
     "apps/desktop/src/store/slices/mount-request/bitbucketPrLink.ts": 1,

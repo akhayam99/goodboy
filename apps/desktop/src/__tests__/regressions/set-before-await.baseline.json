@@ -29,7 +29,6 @@
   "apps/desktop/src/store/slices/history/settleBranchPushFix.ts": 1,
   "apps/desktop/src/store/slices/issue-briefs/requestIssueBrief.ts": 1,
   "apps/desktop/src/store/slices/monitoring/stopProcess.ts": 1,
-  "apps/desktop/src/store/slices/mount-cleanup/resolveMountCleanup.ts": 1,
   "apps/desktop/src/store/slices/mount-request/runBitbucketPrWrite.ts": 1,
   "apps/desktop/src/store/slices/notifications/loadNotifications.ts": 1,
   "apps/desktop/src/store/slices/notifications/loadOlderNotifications.ts": 1,

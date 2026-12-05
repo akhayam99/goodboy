@@ -148,6 +148,8 @@ vi.mock('../../../providers/components/ProviderStudio/DefaultsPanel', () => ({
   ),
 }));
 
+vi.mock('../../../storage/components/CleanupSection', () => ({ CleanupSection: () => null }));
+
 vi.mock('./WorkspaceScopePanel', () => ({
   WorkspaceScopePanel: () => <div>Workspace settings content</div>,
 }));

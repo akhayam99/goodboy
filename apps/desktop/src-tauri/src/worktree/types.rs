@@ -81,6 +81,7 @@ pub enum WorktreeRestoreRefusal {
     PathTaken,
     BranchMissing,
     BranchInUse,
+    TrashMissing,
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]

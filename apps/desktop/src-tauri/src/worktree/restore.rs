@@ -6,13 +6,50 @@ use super::git::{git, RunGit};
 use super::inspect::canonical_path;
 use super::orphans::worktrees_parent;
 use super::types::{WorktreeRestoreRefusal, WorktreeRestoreResult};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn refused(path: &Path, reason: WorktreeRestoreRefusal) -> WorktreeRestoreResult {
     WorktreeRestoreResult::Refused {
         path: path.to_string_lossy().into_owned(),
         reason,
     }
+}
+
+pub(super) fn restore_destination(
+    repo_path: &Path,
+    target: &Path,
+) -> Result<PathBuf, WorktreeRestoreRefusal> {
+    std::fs::create_dir_all(worktrees_parent(repo_path))
+        .map_err(|_| WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
+    let parent = contained_worktrees_parent(repo_path)
+        .ok_or(WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
+    let lexical_parent = target.parent().and_then(canonical_path);
+    let name = target
+        .file_name()
+        .ok_or(WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
+    if lexical_parent.as_deref() != Some(parent.as_path()) {
+        return Err(WorktreeRestoreRefusal::OutsideWorktreeFolder);
+    }
+    let destination = parent.join(name);
+    if std::fs::symlink_metadata(&destination).is_ok() {
+        return Err(WorktreeRestoreRefusal::PathTaken);
+    }
+    Ok(destination)
+}
+
+pub(super) fn restore_branch_refusal(
+    repo_path: &Path,
+    branch: &str,
+    run_git: RunGit<'_>,
+) -> Option<WorktreeRestoreRefusal> {
+    let local_ref = format!("refs/heads/{branch}");
+    if run_git(repo_path, &["rev-parse", "--verify", "--quiet", &local_ref]).is_err() {
+        return Some(WorktreeRestoreRefusal::BranchMissing);
+    }
+    if branch_checkout_path_with(repo_path, branch, run_git).is_some() {
+        return Some(WorktreeRestoreRefusal::BranchInUse);
+    }
+    None
 }
 
 pub(crate) fn restore_worktree_folder_with(
@@ -24,36 +61,12 @@ pub(crate) fn restore_worktree_folder_with(
     if branch_name_problem(branch).is_some() {
         return Ok(refused(target, WorktreeRestoreRefusal::BranchMissing));
     }
-    std::fs::create_dir_all(worktrees_parent(repo_path))?;
-    let Some(parent) = contained_worktrees_parent(repo_path) else {
-        return Ok(refused(
-            target,
-            WorktreeRestoreRefusal::OutsideWorktreeFolder,
-        ));
+    let destination = match restore_destination(repo_path, target) {
+        Ok(found) => found,
+        Err(reason) => return Ok(refused(target, reason)),
     };
-    let lexical_parent = target.parent().and_then(canonical_path);
-    let Some(name) = target.file_name() else {
-        return Ok(refused(
-            target,
-            WorktreeRestoreRefusal::OutsideWorktreeFolder,
-        ));
-    };
-    if lexical_parent.as_deref() != Some(parent.as_path()) {
-        return Ok(refused(
-            target,
-            WorktreeRestoreRefusal::OutsideWorktreeFolder,
-        ));
-    }
-    let destination = parent.join(name);
-    if std::fs::symlink_metadata(&destination).is_ok() {
-        return Ok(refused(target, WorktreeRestoreRefusal::PathTaken));
-    }
-    let local_ref = format!("refs/heads/{branch}");
-    if run_git(repo_path, &["rev-parse", "--verify", "--quiet", &local_ref]).is_err() {
-        return Ok(refused(target, WorktreeRestoreRefusal::BranchMissing));
-    }
-    if branch_checkout_path_with(repo_path, branch, run_git).is_some() {
-        return Ok(refused(target, WorktreeRestoreRefusal::BranchInUse));
+    if let Some(reason) = restore_branch_refusal(repo_path, branch, run_git) {
+        return Ok(refused(target, reason));
     }
     crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
     run_git(
