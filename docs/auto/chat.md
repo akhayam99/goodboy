@@ -76,8 +76,8 @@ the noun of its work (**Plan**, **Build**, **Review**), the agent count and the
 word of the loudest child, then flat rows (`AutoChildCard`,
 [children.md](children.md)).
 
-- A batch sits before the first message sent after it settled; an open batch at
-  the end.
+- A batch sits where the Lead launched it: before the first message sent after
+  its first agent started, never moved by a join or a poll.
 - Your plan approval is a quiet line at the head of the next card, **You ·
   Approved plan v1**, never a bubble: an insertion with `claimsReply` takes the
   replies `claimedRepliesOf` gives it, text from `approvedPlanReply`. A message
@@ -117,7 +117,7 @@ plan's agents). The trace numbers nothing itself.
   stay open; a not ok folds once a later step finished after it settled. A
   finished run folds into its head and one row. A row you open stays open in that
   window only (`useState`, never stored).
-- The trace sits where its first agent's batch settled, as the cards do
+- The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
 - While an agent runs, the live row of the dock says **Now: step 7 of 10 · 2
   running** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
