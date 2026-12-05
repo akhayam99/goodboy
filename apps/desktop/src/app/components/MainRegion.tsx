@@ -1,13 +1,21 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { PaneSwap, type PaneLayer } from '@goodboy/ui';
 import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
 import { HomePage } from '../../features/home/HomePage';
 import { useAppStore } from '../../store';
+import { lazyNamed } from '../../shared/lib/lazyNamed';
 import { selectIsHomeShown } from '../../shared/navigation/selectIsHomeShown';
-import { SessionDraftPane } from '../../features/session/components/SessionDraftPane';
 import { WorkspaceBoard } from '../../features/workspace/components/StageBoard/WorkspaceBoard';
-import { KeepAliveWorkSurface } from './KeepAliveWorkSurface';
 import { SessionFrame } from './SessionRail/SessionFrame';
+
+const SessionDraftPane = lazyNamed({
+  load: () => import('../../features/session/components/SessionDraftPane'),
+  pick: ({ SessionDraftPane }) => SessionDraftPane,
+});
+const KeepAliveWorkSurface = lazyNamed({
+  load: () => import('./KeepAliveWorkSurface'),
+  pick: ({ KeepAliveWorkSurface }) => KeepAliveWorkSurface,
+});
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -55,16 +63,27 @@ export const MainRegion = ({
             key: 'session',
             content: (
               <SessionFrame session={frameSession}>
-                {renderedIds.map((id) => (
-                  <KeepAliveWorkSurface key={id} sessionId={id} isActive={id === activeId} />
-                ))}
+                <Suspense fallback={null}>
+                  {renderedIds.map((id) => (
+                    <KeepAliveWorkSurface key={id} sessionId={id} isActive={id === activeId} />
+                  ))}
+                </Suspense>
               </SessionFrame>
             ),
           },
         ]),
     ...(isHomeShown ? [{ key: 'home', content: <HomePage workspaceId={workspaceId} /> }] : []),
     ...(isDraftShown
-      ? [{ key: 'draft', content: <SessionDraftPane workspaceId={workspaceId} /> }]
+      ? [
+          {
+            key: 'draft',
+            content: (
+              <Suspense fallback={null}>
+                <SessionDraftPane workspaceId={workspaceId} />
+              </Suspense>
+            ),
+          },
+        ]
       : []),
   ];
   return <PaneSwap activeKey={activeKey} layers={layers} />;
