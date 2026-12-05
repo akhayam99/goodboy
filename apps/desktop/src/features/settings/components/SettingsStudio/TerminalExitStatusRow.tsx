@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Band, Switch } from '@goodboy/ui';
+import { Switch } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { NAMES } from '../../../../shared/utils/names';
@@ -10,7 +10,7 @@ import { SettingRow } from './SettingRow';
 
 const HELP = 'A check or a cross after each command. Your dotfiles stay untouched.';
 
-export const TerminalExitStatusBand = () => {
+export const TerminalExitStatusRow = () => {
   const raw = useAppStore((state) => state.settings[SETTING_TERMINAL_EXIT_STATUS]);
   const loadSetting = useAppStore((state) => state.loadSetting);
   const reportError = useAppStore((state) => state.reportError);
@@ -36,23 +36,19 @@ export const TerminalExitStatusBand = () => {
   }, [raw, loadSetting, reportError]);
 
   return (
-    <Band inset="content" label="Built-in terminal" headingLevel={2}>
-      <div className="flex flex-col">
-        <SettingRow
-          label={NAMES.commandStatus}
-          rowKey="command-status"
-          help={HELP}
-          isChanged={!save.value}
-          onReset={() => void save.save({ value: true })}
-          save={save}
-        >
-          <Switch
-            ariaLabel={NAMES.commandStatus}
-            checked={save.value}
-            onChange={(isOn) => void save.save({ value: isOn })}
-          />
-        </SettingRow>
-      </div>
-    </Band>
+    <SettingRow
+      label={NAMES.commandStatus}
+      rowKey="command-status"
+      help={HELP}
+      isChanged={!save.value}
+      onReset={() => void save.save({ value: true })}
+      save={save}
+    >
+      <Switch
+        ariaLabel={NAMES.commandStatus}
+        checked={save.value}
+        onChange={(isOn) => void save.save({ value: isOn })}
+      />
+    </SettingRow>
   );
 };

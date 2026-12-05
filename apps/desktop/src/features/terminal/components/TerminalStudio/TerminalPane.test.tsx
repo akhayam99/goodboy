@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StrictMode } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { nextSessionId } from '@goodboy/types/testing';
 import type { TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
 
@@ -17,7 +17,9 @@ vi.mock('../../terminal', () => ({
   invokeTerminalSnapshot: vi.fn(),
 }));
 vi.mock('../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalPanel', () => ({
-  LazyGenericTerminalPanel: () => <div />,
+  LazyGenericTerminalPanel: ({ renderer }: { readonly renderer?: string }) => (
+    <div data-testid="panel" data-renderer={renderer} />
+  ),
 }));
 
 import {
@@ -254,5 +256,42 @@ describe('TerminalPane after a restart', () => {
     await waitFor(() => expect(h.open).toHaveBeenCalled());
 
     expect(screen.queryByText('pnpm dev ended when the app quit')).toBeNull();
+  });
+});
+
+describe('TerminalPane layout and renderer', () => {
+  it('floats what appears above the terminal so the terminal never changes size', () => {
+    const tab = tabOf({ patch: { isRestored: true, openError: 'spawn failed' } });
+    store.setState({
+      terminalTabs: { [SESSION_ID]: [tab] },
+      endedWork: { at: 1, terminals: { [TAB_ID]: 'pnpm dev' }, scripts: [] },
+    });
+
+    render(<TerminalPane tab={tab} isActive lead={<p>Run pnpm test on ledger-core</p>} />);
+
+    const panel = screen.getByTestId('panel');
+    const floating = [
+      screen.getByRole('alert'),
+      screen.getByText('pnpm dev ended when the app quit'),
+      screen.getByText('Run pnpm test on ledger-core'),
+    ].map((node) => node.closest('.absolute'));
+    expect(floating.every((node) => node !== null && node !== panel.parentElement)).toBe(true);
+    expect(new Set(floating).size).toBe(1);
+    expect(panel.closest('.absolute')).toBeNull();
+  });
+
+  it('asks the terminal for the plain renderer when the setting is on', async () => {
+    const tab = tabOf({ patch: {} });
+    store.setState({
+      terminalTabs: { [SESSION_ID]: [tab] },
+      settings: { 'terminal.plainRenderer': 'true' },
+    });
+
+    const view = render(<TerminalPane tab={tab} isActive />);
+    expect(screen.getByTestId('panel').dataset['renderer']).toBe('plain');
+
+    act(() => store.setState({ settings: { 'terminal.plainRenderer': 'false' } }));
+    expect(screen.getByTestId('panel').dataset['renderer']).toBe('webgl');
+    view.unmount();
   });
 });
