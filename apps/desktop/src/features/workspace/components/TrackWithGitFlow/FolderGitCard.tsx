@@ -124,7 +124,7 @@ export const FolderGitCard = ({ projectId, isInitiallyOpen, isEmbedded = false }
             <Glyph size={ICON_SIZE.hero} aria-hidden className="shrink-0 text-muted-foreground" />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-w-0 items-center gap-2 text-row text-foreground">
+            <span className="flex min-w-0 items-center gap-2 text-ui text-foreground">
               <span className="truncate">{isEmbedded ? 'Git' : project.name}</span>
               <FolderGitChips row={row} branch={probe?.branch ?? null} />
             </span>

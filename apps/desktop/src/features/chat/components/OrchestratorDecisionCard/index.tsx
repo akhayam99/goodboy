@@ -11,7 +11,7 @@ import { TranscriptShell } from '../TranscriptShell';
 
 const infoTint = tintClasses('info');
 
-const LABEL_CLASS = 'text-eyebrow text-muted-foreground';
+const LABEL_CLASS = 'text-meta text-muted-foreground';
 
 type Props = {
   readonly item: Extract<TranscriptItem, { kind: 'orchestrator_decision' }>;

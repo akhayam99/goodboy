@@ -100,7 +100,7 @@ export const ChoiceCards = <T extends string>({
               <span className="flex min-w-0 items-center gap-2">
                 <span
                   className={cn(
-                    'truncate text-row',
+                    'truncate text-ui',
                     option.disabled === true ? 'text-disabled-foreground' : 'text-foreground',
                   )}
                 >

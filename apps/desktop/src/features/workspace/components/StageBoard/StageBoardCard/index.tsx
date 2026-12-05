@@ -53,7 +53,7 @@ const NO_SELECTION: ReadonlyArray<SessionId> = [];
 const noSelectedIds = (): ReadonlyArray<SessionId> => NO_SELECTION;
 
 const TITLE_CLASS: Record<StageBoardCardDensity, string> = {
-  card: 'line-clamp-2 text-row text-foreground',
+  card: 'line-clamp-2 text-ui text-foreground',
   row: 'line-clamp-1 text-ui text-foreground',
 };
 

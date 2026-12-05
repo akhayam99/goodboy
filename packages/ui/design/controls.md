@@ -117,7 +117,7 @@ native `<select>`: the WebKit menu ignores theme, density and keyboard.
 - **Option**: 32px on one line, or two lines with an 11/16 faint description;
   a 16px leading slot, `text-body`, meta on the right. The cursor, mouse or
   keyboard, is `bg-selected`; the current value is a check on the right and
-  `text-row`. No primary tint. A blocked option stays visible in
+  `text-ui`. No primary tint. A blocked option stays visible in
   `disabled-foreground` and says why on its second line. A group label is a
   muted `Eyebrow`. A label that can outgrow the popup is cut at the end with
   `truncate`, in the row and the trigger; text never stays after the ellipsis.

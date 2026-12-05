@@ -45,7 +45,7 @@ export const HistoryDragGhost = ({ drag, title, titleOf }: Props) => {
         aria-hidden
         className="shrink-0 text-faint-foreground"
       />
-      <span className="min-w-0 flex-1 truncate text-row text-foreground">{title}</span>
+      <span className="min-w-0 flex-1 truncate text-ui text-foreground">{title}</span>
       <span
         className={cn(
           'shrink-0 rounded-sm px-2 text-meta',

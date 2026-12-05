@@ -55,7 +55,7 @@ export const StartSettingsRow = ({
             <Fragment key={`${word.lead}${word.value}`}>
               {index === 0 ? null : <span aria-hidden> · </span>}
               {word.lead === '' ? null : `${word.lead} `}
-              <span className="text-eyebrow text-foreground">{word.value}</span>
+              <span className="text-meta text-foreground">{word.value}</span>
             </Fragment>
           ))}
         </p>

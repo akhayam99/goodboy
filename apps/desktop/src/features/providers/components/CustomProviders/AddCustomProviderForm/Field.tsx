@@ -8,7 +8,7 @@ type Props = {
 
 export const Field = ({ label, help, children }: Props) => (
   <label className="flex flex-col gap-1">
-    <span className="text-row text-foreground">{label}</span>
+    <span className="text-ui text-foreground">{label}</span>
     {children}
     <span className="text-meta text-faint-foreground">{help}</span>
   </label>

@@ -151,7 +151,7 @@ export const AutoProjectAsk = ({ sessionId, rootAgentId, ask }: Props) => {
       data-dock-ask="project"
       className="flex min-w-0 flex-col gap-2"
     >
-      <p className="text-row text-foreground">
+      <p className="text-ui text-foreground">
         {card === null ? `Where should the ${ask.roleNoun} work?` : card.title}
       </p>
       {card !== null ? (

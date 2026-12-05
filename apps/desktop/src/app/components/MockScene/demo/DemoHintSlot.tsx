@@ -19,7 +19,7 @@ export const DemoHintSlot = ({ hint, onReveal, onHide }: Props) => (
         FLOATING_SURFACE,
       )}
     >
-      <p className="min-w-0 text-row text-foreground">{hint.copy}</p>
+      <p className="min-w-0 text-ui text-foreground">{hint.copy}</p>
       <Button size="xs" variant="primary" onClick={onReveal}>
         Show control
       </Button>

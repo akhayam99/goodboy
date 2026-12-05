@@ -39,7 +39,7 @@ export const ListensExtra = () => (
       <dl className="flex flex-col gap-2 text-meta">
         {ACTION_VERBS.map((entry) => (
           <div key={entry.verb} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
-            <dt className="text-row text-foreground">{entry.verb}</dt>
+            <dt className="text-ui text-foreground">{entry.verb}</dt>
             <dd className="text-muted-foreground">{entry.meaning}</dd>
           </div>
         ))}
@@ -66,7 +66,7 @@ export const ListensExtra = () => (
       <dl className="flex flex-col gap-2 text-meta">
         {FIELD_KINDS.map((kind) => (
           <div key={kind.name} className="flex flex-col gap-1">
-            <dt className="text-row text-foreground">{kind.name}</dt>
+            <dt className="text-ui text-foreground">{kind.name}</dt>
             <dd className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
               {kind.keys.map((key) => (
                 <span key={key.does} className="flex items-center gap-2">

@@ -9,7 +9,7 @@ export const PlanDrawerRunStub = () => (
       The planner finished step 2. Its plan waits for you.
     </p>
     <div className="flex min-w-0 items-center justify-between gap-3 rounded-md bg-subtle px-3 py-2">
-      <span className="min-w-0 truncate text-row text-foreground">
+      <span className="min-w-0 truncate text-ui text-foreground">
         Planner · Plan the reconciliation
       </span>
       <Button

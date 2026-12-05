@@ -43,7 +43,7 @@ export const TurnFooterDetail = ({ data, duration, outcome = null, turns = null 
 
   return (
     <div className="flex min-w-60 flex-col gap-2 p-2 text-meta">
-      <div className="break-words text-row text-foreground">{heading}</div>
+      <div className="break-words text-ui text-foreground">{heading}</div>
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5">
         {rows.map((row) => (
           <UsageDetailRowView key={row.label} row={row} />

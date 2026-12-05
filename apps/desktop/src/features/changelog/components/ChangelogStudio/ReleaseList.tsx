@@ -113,7 +113,7 @@ export const ReleaseList = ({
                 type="button"
                 onClick={() => setIsOlderOpen((isOpen) => !isOpen)}
                 aria-expanded={isOlderOpen}
-                className="flex items-center gap-1 px-2 py-1 text-eyebrow text-faint-foreground hover:text-muted-foreground"
+                className="flex items-center gap-1 px-2 py-1 text-meta text-faint-foreground hover:text-muted-foreground"
               >
                 <ChevronRight
                   size={ICON_SIZE.row}

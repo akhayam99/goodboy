@@ -72,7 +72,7 @@ export const TaskWorktreeForm = ({ sessionId, task, onBack, onDone }: Props) => 
   return (
     <div className="flex flex-col gap-3 p-3">
       <div className="flex flex-col gap-1">
-        <span className="text-row text-foreground">{`${NAMES.newBranch} for ${task.identifier}`}</span>
+        <span className="text-ui text-foreground">{`${NAMES.newBranch} for ${task.identifier}`}</span>
         <span className="text-meta text-muted-foreground">
           {projectName === '' ? 'It gets its own branch.' : `${projectName} · from its base branch`}
         </span>

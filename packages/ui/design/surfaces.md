@@ -47,12 +47,12 @@ Below it the rail sits above the reading column. The reading column holds, top t
 bottom, the merge box, the description card and the Activity.
 
 The description is a card (`border-soft`, `rounded-lg`): an author row (a 24px
-picture, the name in `text-row-strong`, "opened" and the age, `Edit` at the right),
+picture, the name, "opened" and the age, `Edit` at the right),
 the body, a markdown editor with Write and Preview, `Save` and `Cancel` at its
 end, and a fold at 320px behind `Show the full description`. The Activity is one
 timeline on a 2px `border-soft` spine: each item a 24px picture (a square glyph
 tile for a bot, a round tile with a glyph for a thing nobody did), "name verb" in
-`text-ui` with the name in `text-row-strong`, the age at the right in
+`text-ui`, the age at the right in
 `tabular-nums`, and a quoted body in a card at `text-body`. Pushes by one person in
 a row fold into one line (`pushed 5 commits in 2 pushes`), and every bot folds into
 one row behind the Bots filter (`left 1 comment`). The filter is All, People and
@@ -60,7 +60,7 @@ Bots, with the pushes and the checks under All only. A row that opens something
 takes `ROW_INTERACTIVE` and says what it opens (`Open comments`, `Open checks`), a
 row that opens nothing has no hover.
 
-The rail is four sections in one style: a `text-row` muted label, 8px under it,
+The rail is four sections in one style: a `text-ui` muted label, 8px under it,
 rows of 28px. Reviewers (a 20px picture, the name, the state in words at the right:
 `Not yet reviewed`, `Asked for changes`, `Approved`), Checks (`6 of 7 passed` at the
 label's right, a 4px segmented bar, at most three failing names), People (the
@@ -73,7 +73,7 @@ description card and the timeline take a view model and no host, so the other ho
 adopt them as they are.
 
 Type on the page is three roles: `text-body` for running text and quoted bodies,
-`text-row` and `text-row-strong` for labels and names, `text-meta` for ages, states
+`text-ui` for labels and names, `text-meta` for ages, states
 and notes. Mono (`text-code`) is for numbers of requests, branches and code only.
 The title is the page's `h1` in the fixed 32px title row (`PaneTitleRow`): editing
 swaps its content for an input of the same height, so the page never jumps.

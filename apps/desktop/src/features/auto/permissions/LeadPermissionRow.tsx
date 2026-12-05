@@ -21,7 +21,7 @@ const NOTE_LINE = 'No plan is approved at this setting, so this reads as Ask fir
 export const LeadPermissionRow = ({ copy, value, note, error, isDisabled, onChange }: Props) => (
   <div data-permission-row={copy.key} className={PERMISSION_GRID_CLASS}>
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-row text-foreground">{copy.title}</span>
+      <span className="text-ui text-foreground">{copy.title}</span>
       <span className="text-meta text-muted-foreground">
         {note === 'askWithoutPlan' ? NOTE_LINE : copy.help}
       </span>

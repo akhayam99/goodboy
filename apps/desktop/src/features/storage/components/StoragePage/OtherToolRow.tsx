@@ -40,7 +40,7 @@ export const OtherToolRow = ({ tool, onReveal }: Props) => {
         <ProviderGlyph id={meta.provider} size={ICON_SIZE.control} />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-row text-foreground">{meta.name}</span>
+        <span className="truncate text-ui text-foreground">{meta.name}</span>
         <span className="truncate font-mono text-meta text-faint-foreground">
           {tool.displayPath}
         </span>

@@ -32,7 +32,7 @@ export const LookupHitRow = ({ record, optionId, isSelected, onHover, onOpen }: 
       className={cn('mt-0.5 shrink-0', tintClasses(CONCEPT_TONE.issues).text)}
     />
     <div className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate text-row text-foreground">
+      <span className="truncate text-ui text-foreground">
         <span className="text-code">{record.identifier}</span> {record.title}
       </span>
       <span className="truncate text-meta text-faint-foreground">

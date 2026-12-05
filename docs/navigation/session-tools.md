@@ -33,7 +33,7 @@ under a 1100px window) at the window's right edge on every workspace screen,
 
 ### Buttons
 
-- `SessionToolButton` names each tool under its icon in the 9px `text-rail` role:
+- `SessionToolButton` names each tool under its icon in the `text-chip` role:
   secondary (`TEXT_ROLE.secondary`) closed, label strength open, so captions keep
   their contrast in light mode. One grid cell each, icon over label on one centre
   column; the open tool is a quiet filled tile (`bg-selected`, no border).

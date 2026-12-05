@@ -36,7 +36,7 @@ export const WidgetCard = ({
   >
     <header className="flex h-5 min-w-0 shrink-0 items-center gap-2">
       <Icon size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
-      <h2 className="min-w-0 truncate text-eyebrow text-muted-foreground">{title}</h2>
+      <h2 className="min-w-0 truncate text-meta text-muted-foreground">{title}</h2>
       <CountBadge
         count={count}
         tone={tone === 'warning' || tone === 'danger' ? tone : 'neutral'}

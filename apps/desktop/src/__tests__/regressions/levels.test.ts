@@ -9,13 +9,13 @@ const css = readFileSync(join(__dirname, '..', '..', 'styles.css'), 'utf8');
 
 const GRID_SURFACE = /<ListGrid\b|from '\.\/listGridTemplate'/;
 
-const OFF_LEVEL_ROLE = /(?<![\w-])text-(?:display|body|eyebrow|read)(?![\w-])/g;
+const OFF_LEVEL_ROLE = /(?<![\w-])text-(?:display|body|read)(?![\w-])/g;
 
 const LEVELS = [
   { level: 1, role: 'title', size: 18, lineHeight: 28 },
-  { level: 2, role: 'heading', size: 14, lineHeight: 20 },
+  { level: 2, role: 'heading', size: 15, lineHeight: 24 },
   { level: 3, role: 'prose', size: 15, lineHeight: 24 },
-  { level: 4, role: 'row', size: 13, lineHeight: 20 },
+  { level: 4, role: 'ui', size: 13, lineHeight: 20 },
   { level: 5, role: 'meta', size: 12, lineHeight: 16 },
 ] as const;
 
@@ -45,11 +45,11 @@ describe('the five text levels', () => {
     expect(tokenPx({ token: `--text-${entry.role}--line-height` })).toBe(entry.lineHeight);
   });
 
-  it('steps down from title to meta: 18, 15, 14, 13, 12', () => {
-    const sizes = ['title', 'prose', 'heading', 'row', 'meta'].map((role) =>
+  it('steps down from title to meta: 18, 15, 15, 13, 12', () => {
+    const sizes = ['title', 'prose', 'heading', 'ui', 'meta'].map((role) =>
       tokenPx({ token: `--text-${role}` }),
     );
-    expect(sizes).toEqual([18, 15, 14, 13, 12]);
+    expect(sizes).toEqual([18, 15, 15, 13, 12]);
   });
 
   it('tightens the title by 0.012em and weighs it 600', () => {
@@ -75,13 +75,13 @@ describe('levels on ListGrid surfaces', () => {
     expect(paths).toContain('packages/ui/src/components/ListGrid/ListGrid.tsx');
   });
 
-  it('keeps every file that renders a ListGrid on the five levels, text-ui, text-lead and text-code', () => {
+  it('keeps every file that renders a ListGrid on the five levels, text-ui and text-code', () => {
     const offenders = productSources()
       .filter(({ text }) => GRID_SURFACE.test(text))
       .flatMap(({ path, text }) => offLevelRolesIn({ text }).map((role) => `${path}: ${role}`));
     expect(
       offenders,
-      `A ListGrid surface reads in the five levels (DESIGN-SYSTEM.md, Five levels): title, heading, prose, row or ui, meta. text-display, text-body and text-eyebrow are off the ladder.\n${offenders.join('\n')}`,
+      `A ListGrid surface reads in the five levels (DESIGN-SYSTEM.md, Five levels): title, heading, prose, ui, meta. text-display, text-body and text-read are off the ladder.\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
 });
@@ -101,7 +101,9 @@ describe('levels on the overview and the runs pages', () => {
       'workflows/components/RunTree/RunTreeChecklistCells.tsx',
       'workflows/components/RunTree/RunTreeRow.tsx',
     ]) {
-      expect(featureSource({ path })).not.toMatch(/(?<![\w-])text-row(?:-strong)?(?![\w-])/);
+      expect(featureSource({ path })).not.toMatch(
+        /(?<![\w-])font-(?:medium|semibold|bold)(?![\w-])/,
+      );
     }
     expect(featureSource({ path: 'workflows/components/RunTree/RunTreeStepState.tsx' })).toContain(
       'NAMES.running',

@@ -151,7 +151,7 @@ export const HistoryRunStatus = ({
           : 'Your branch is untouched until you apply.';
   return (
     <div role="status" className="flex flex-col gap-2 rounded-lg bg-fill p-3">
-      <span className="text-row text-foreground text-shimmer">{title}</span>
+      <span className="text-ui text-foreground text-shimmer">{title}</span>
       <span className="text-meta text-muted-foreground">{body}</span>
       {run.phase === 'trying' ? (
         <>

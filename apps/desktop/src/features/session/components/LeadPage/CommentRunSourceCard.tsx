@@ -36,7 +36,7 @@ export const CommentRunSourceCard = ({ source, hostLabel, onOpen }: Props) => {
           <span className="min-w-0 truncate text-code text-faint-foreground">{place}</span>
         )}
       </div>
-      <p className="line-clamp-3 min-w-0 whitespace-pre-wrap text-comment text-foreground">
+      <p className="line-clamp-3 min-w-0 whitespace-pre-wrap text-prose text-foreground">
         {head === null ? COMMENT_RUN_COPY.unavailable : head.body}
       </p>
       <div className="flex min-w-0 items-center gap-2">

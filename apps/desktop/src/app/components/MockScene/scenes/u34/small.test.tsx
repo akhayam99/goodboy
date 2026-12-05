@@ -75,7 +75,6 @@ describe('the small flows scenes', () => {
     expect(rows).toHaveLength(8);
     expect(container.querySelectorAll('[data-testid="state-node-slot"]')).toHaveLength(4);
     expect(container.querySelectorAll('[data-unread-dot]')).toHaveLength(1);
-    expect(container.querySelectorAll('.text-row-strong')).toHaveLength(0);
     for (const row of rows) {
       expect(row.querySelectorAll('[data-node-kind]')).toHaveLength(1);
     }

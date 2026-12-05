@@ -36,7 +36,7 @@ export const ContextCardHead = ({ label, headingId, count, meta, actions, fold }
               aria-expanded={fold.isOpen}
               aria-controls={fold.bodyId}
               onClick={fold.onToggle}
-              className="min-w-0 px-0 text-eyebrow hover:bg-transparent"
+              className="min-w-0 px-0 text-meta hover:bg-transparent"
             >
               <span className="truncate">{label}</span>
               <ChevronDown

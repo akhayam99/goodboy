@@ -44,7 +44,7 @@ export const CurrentWorkspaceRow = ({
       <div className="flex min-w-0 items-center gap-2">
         <WorkspaceTile workspace={workspace} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-row text-foreground">{workspace.name}</span>
+          <span className="truncate text-ui text-foreground">{workspace.name}</span>
           <span className="truncate text-meta text-muted-foreground">
             {foldersLabel} · {activeLabel({ active: running })}
           </span>

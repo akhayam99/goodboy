@@ -9,7 +9,7 @@ const CONNECTED = ['anthropic', 'codex', 'cursor', 'gemini'] satisfies ReadonlyA
 const RoleModelSetAddScene = () => (
   <main className="min-h-screen bg-background p-8 text-foreground">
     <section aria-label="Models for planning" className="flex w-96 flex-col gap-2">
-      <span className="text-row text-foreground">Models for planning</span>
+      <span className="text-ui text-foreground">Models for planning</span>
       <RoutingPicker
         presentation="inline"
         availability="setup"

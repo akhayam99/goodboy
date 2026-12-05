@@ -73,7 +73,7 @@ export const OtherWorkspaceRow = ({
       >
         <WorkspaceTile workspace={workspace} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-row text-foreground">{workspace.name}</span>
+          <span className="truncate text-ui text-foreground">{workspace.name}</span>
           <span className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
             {windowState === 'other-window' ? (
               <AppWindow size={ICON_SIZE.mark} aria-hidden className="shrink-0" />

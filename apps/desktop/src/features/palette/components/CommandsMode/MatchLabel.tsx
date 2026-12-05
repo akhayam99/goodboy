@@ -34,7 +34,7 @@ export const MatchLabel = ({ label, positions }: Props) => {
       <span aria-hidden>
         {segmentsOf({ label, positions }).map((segment, index) =>
           segment.isMatch ? (
-            <span key={index} data-match className="text-row text-foreground">
+            <span key={index} data-match className="text-ui text-foreground">
               {segment.text}
             </span>
           ) : (

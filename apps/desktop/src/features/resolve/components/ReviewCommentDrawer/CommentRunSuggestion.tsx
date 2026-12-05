@@ -23,7 +23,7 @@ export const CommentRunSuggestion = ({ body, path }: Props) => {
         <RunIcon size={ICON_SIZE.control} aria-hidden />
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-row text-foreground">{COMMENT_RUN_COPY.suggestTitle}</p>
+        <p className="text-ui text-foreground">{COMMENT_RUN_COPY.suggestTitle}</p>
         <p className="text-meta text-muted-foreground">
           {sentence.length > 0 ? `${sentence} ` : ''}
           {COMMENT_RUN_COPY.suggestWhy}

@@ -3,7 +3,7 @@ import { cn } from '../cn';
 import { TEXT_ROLE } from '../textRoles';
 import { tintClasses, type Tone } from '../tint';
 
-export const EYEBROW_CLASS = 'text-eyebrow';
+export const EYEBROW_CLASS = 'text-meta';
 
 export type EyebrowProps = {
   readonly label: ReactNode;
