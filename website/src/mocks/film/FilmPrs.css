@@ -1,127 +1,117 @@
 .fmPr {
   --m1: var(--spread);
-  --m2: var(--morph);
-  --m3: var(--calm);
-  --m4: 0;
-  --zt: calc(var(--spread) * (1 - var(--morph)));
-  --phi: calc((var(--swap) + var(--swapBack)) * 180deg);
-  --f: calc(var(--fw) * (1 - var(--fpOut)));
-  --d: calc(var(--f) * (1 - var(--c)) / 2);
-  --ox: calc((var(--fx) + var(--kx)) / 2 + (var(--fx) - var(--kx)) / 2 * var(--c) + var(--rx) * var(--s));
-  --oy: calc(var(--ky) * (1 - var(--c)) / 2);
-  --os: calc(var(--fs) + (var(--ks) - var(--fs)) * (1 - var(--c)) / 2);
-  --rest: calc((1 - var(--f)) * (1 - var(--calm)) * var(--morph));
+  --m2: var(--lift);
+  --m3: var(--morphX);
+  --m3y: var(--morphY);
+  --m5: var(--cleanX);
+  --m5y: var(--cleanY);
+  --zt: calc(clamp(0, var(--lift) * 2.5, 1) * (1 - var(--morph)));
+  --rest: calc(var(--morph) * (1 - var(--fw)));
+  --ink: calc((1 - var(--zt)) * 100%);
+  --mk: calc(1 + (var(--ms) - 1) * var(--m4) * (1 - var(--m5y)));
+  --dk: calc(1 + (var(--ds) - 1) * var(--dr) * (1 - var(--m4)));
+  --ms: 0.9;
+  --ds: 0.97;
+  --bx: 0;
+  --bs: 1;
   overflow: hidden;
-  border-radius: 14px;
-  background: color-mix(
-    in srgb,
-    #171a1d calc((1 - var(--zt)) * 100%),
-    transparent
-  );
+  border-radius: calc(14px - 4px * var(--m5y));
+  background: color-mix(in srgb, #171a1d var(--ink), transparent);
   box-shadow: inset 0 0 0 1px
     color-mix(
       in srgb,
       color-mix(
           in srgb,
-          color-mix(in oklch, var(--lane) 45%, var(--line-strong)) calc(var(--pick) * 100%),
+          color-mix(in oklch, var(--lane) 45%, var(--line-strong))
+            calc(var(--pick) * (1 - var(--m5)) * 100%),
           var(--line)
         )
-        calc((1 - var(--zt)) * 100%),
+        var(--ink),
       transparent
     );
-  z-index: calc(1 + clamp(0, var(--c) * 1000, 1));
-  opacity: calc(var(--repos) * clamp(0, 1 - var(--cleanIn) * 2.2, 1) * (1 - 0.45 * var(--d)));
-  filter: blur(calc(var(--d) * 3px + var(--z) * 5px));
+  opacity: calc(
+    var(--repos) * clamp(0, 1 - var(--fold) * 2, 1) * (1 - 0.6 * var(--dim))
+  );
+  filter: blur(calc(var(--z) * 5px));
   transform: translate(
-      calc((var(--bx) * var(--rest) + var(--ox) * var(--f)) * 1px),
-      calc((var(--by) * var(--rest) + var(--oy) * var(--f)) * 1px)
+      calc((var(--bx) * var(--rest) + var(--dx) * var(--dr) * (1 - var(--m4))) * 1px),
+      calc(var(--dy) * var(--dr) * (1 - var(--m4)) * 1px)
     )
-    scale(calc(1 + (var(--bs) - 1) * var(--rest) + (var(--os) - 1) * var(--f)));
+    scale(calc((1 + (var(--bs) - 1) * var(--rest)) * var(--dk) * var(--mk)));
   transform-origin: center;
 }
 
 .fmPr[data-lane='web'] {
   --lane: var(--web);
-  --c: cos(var(--phi));
-  --s: sin(var(--phi));
   --mg: var(--mergeWeb);
+  --st: var(--settleWeb);
+  --m4: var(--settleWeb);
+  --dim: calc(var(--swap) * (1 - var(--swapBack)));
+  --dr: calc(
+    (var(--fw) + var(--r1) + var(--r2) + var(--r3) + var(--draft) + var(--sent)) / 6
+  );
+  --dx: 0;
+  --dy: -14;
   --x0: 340;
   --y0: 140;
   --w0: 560;
   --h0: 52;
-  --x1: 234;
-  --y1: 40;
-  --w1: 770;
-  --h1: 194;
-  --x2: 60;
-  --y2: 76;
-  --w2: 540;
-  --h2: 520;
-  --x3: 150;
-  --y3: 210;
-  --w3: 450;
-  --h3: 170;
-  --x4: 150;
+  --x1: 340;
+  --y1: 150;
+  --w1: 560;
+  --h1: 64;
+  --x2: 234;
+  --y2: 40;
+  --w2: 770;
+  --h2: 194;
+  --x3: 60;
+  --y3: 76;
+  --w3: 540;
+  --h3: 520;
+  --x4: 60;
   --y4: 210;
-  --w4: 450;
+  --w4: 540;
   --h4: 170;
-  --bx: 0;
-  --by: 0;
-  --bs: 1;
-  --hx: 24;
-  --hy: 88;
-  --fx: 290;
-  --rx: 290;
-  --fs: 1.08;
-  --kx: 380;
-  --ky: -26;
-  --ks: 0.9;
+  --x5: 328;
+  --y5: 251;
+  --w5: 584;
+  --h5: 60;
 }
 
 .fmPr[data-lane='pay'] {
   --lane: var(--pay);
-  --c: calc(-1 * cos(var(--phi)));
-  --s: calc(-1 * sin(var(--phi)));
   --mg: var(--mergePay);
+  --st: var(--settlePay);
+  --m4: var(--settlePay);
+  --m4x: var(--slidePay);
+  --dim: calc(var(--fw) * (1 - var(--swap)));
+  --dr: calc((var(--fp) + var(--d1) + var(--d2) + var(--d3) + var(--ciGreen)) / 5);
+  --dx: 0;
+  --dy: -14;
   --x0: 340;
   --y0: 268;
   --w0: 560;
   --h0: 52;
-  --x1: 234;
-  --y1: 404;
-  --w1: 770;
-  --h1: 196;
-  --x2: 640;
-  --y2: 76;
-  --w2: 540;
-  --h2: 520;
+  --x1: 340;
+  --y1: 234;
+  --w1: 560;
+  --h1: 64;
+  --x2: 234;
+  --y2: 404;
+  --w2: 770;
+  --h2: 196;
   --x3: 640;
-  --y3: 210;
-  --w3: 450;
-  --h3: 170;
+  --y3: 76;
+  --w3: 540;
+  --h3: 520;
   --x4: 640;
   --y4: 210;
-  --w4: 450;
+  --w4: 540;
   --h4: 170;
-  --bx: 0;
-  --by: 0;
-  --bs: 1;
-  --hx: 24;
-  --hy: 84;
-  --fx: -290;
-  --rx: 290;
-  --fs: 1.08;
-  --kx: -200;
-  --ky: -26;
-  --ks: 0.9;
-}
-
-.fmPr .fmDot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lane);
+  --x5: 328;
+  --y5: 319;
+  --w5: 584;
+  --h5: 60;
 }
 
 .fmRepo {
@@ -134,8 +124,12 @@
   opacity: calc(var(--repos) * (1 - var(--spread)) * (1 - 0.55 * var(--pick)));
 }
 
-.fmRepo .fmProjectFace {
+.fmRepo .fmChip {
   --lane: var(--t3);
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
 }
 
 .fmRepo[data-repo='infra'] {
@@ -154,28 +148,82 @@
   top: 460px;
 }
 
-.fmProjectFace {
+.fmPrStack,
+.fmPrTree,
+.fmPrSize,
+.fmPrDone {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px 0 10px;
-  opacity: clamp(0, calc(1 - var(--spread) * 2.8), 1);
+  top: 50%;
+  right: 16px;
+  white-space: nowrap;
+  transform: translateY(-50%);
 }
 
-.fmProjectGlyph {
+.fmProjectStack,
+.fmPrStack {
+  font: 400 13px / 18px var(--sans);
+  color: var(--t4);
+  white-space: nowrap;
+}
+
+.fmRepo .fmProjectStack {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+}
+
+.fmPrStack {
+  opacity: clamp(0, 1 - var(--spread) * 2.8, 1);
+}
+
+.fmPrTree {
+  padding: 1px 8px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--lane) 40%, transparent);
+  font: 500 12px / 18px var(--sans);
+  color: var(--lane);
+  opacity: calc(clamp(0, var(--spread) * 2.4 - 1.4, 1) * clamp(0, 1 - var(--lift) * 3, 1));
+}
+
+.fmPrSize {
+  right: 118px;
+  font: 400 14px / 20px var(--mono);
+  color: var(--t3);
+  text-decoration: line-through
+    color-mix(in oklch, var(--t3) calc(var(--wipe) * 100%), transparent);
+  opacity: calc(clamp(0, var(--cleanIn) * 2.4 - 1.4, 1) * (1 - 0.4 * var(--wipe)));
+}
+
+.fmPrDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 84px;
+  font: 500 14px / 20px var(--sans);
+  color: var(--g-success);
+  opacity: var(--wipe);
+}
+
+.fmChip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.fmChipTile {
   display: grid;
   flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: color-mix(in oklch, var(--t3) 14%, transparent);
-  color: var(--t3);
+  background: color-mix(in oklch, var(--lane) 16%, transparent);
+  color: var(--lane);
 }
 
-.fmPr .fmProjectGlyph {
+.fmPr .fmChipTile {
   background: color-mix(
     in oklch,
     color-mix(in oklch, var(--lane) calc(var(--pick) * 100%), var(--t3)) 16%,
@@ -184,72 +232,59 @@
   color: color-mix(in oklch, var(--lane) calc(var(--pick) * 100%), var(--t3));
 }
 
-.fmProjectName {
-  font: 600 16px / 22px var(--sans);
-  color: var(--t1);
-  white-space: nowrap;
-}
-
-.fmProjectStack {
-  font: 400 13px / 18px var(--sans);
-  color: var(--t4);
-  white-space: nowrap;
-}
-
-.fmProjectBranch {
+.fmChipName {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
+  font: 600 16px / 22px var(--sans);
+  color: var(--t1);
+}
+
+.fmPr .fmChipName {
+  text-decoration: line-through
+    color-mix(in oklch, var(--t3) calc(var(--wipe) * 100%), transparent);
+  opacity: calc(1 - 0.4 * var(--wipe));
+}
+
+.fmChipBranch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font: 400 12px / 16px var(--mono);
   color: var(--t4);
 }
 
-.fmHeadFace {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(var(--w1) * 1px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 12px 16px;
-  opacity: clamp(0, calc(min(var(--spread) * 2.6 - 1.5, 1 - var(--morph) * 2.6)), 1);
-  transform: translate(
-    calc(var(--hx) * (1 - var(--lift)) * 1px),
-    calc(var(--hy) * (1 - var(--lift)) * 1px)
-  );
+.fmPr .fmChipBranch {
+  color: color-mix(in oklch, var(--lane) calc(var(--branch) * 100%), var(--t4));
+  opacity: calc(1 - 0.4 * var(--wipe));
 }
 
-.fmHeadTop {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fmHeadGlyph {
+.fmChipRef {
   display: grid;
-  color: var(--lane);
 }
 
-.fmHeadName {
-  font: 600 15px / 20px var(--sans);
-  color: var(--t1);
-  white-space: nowrap;
+.fmChipRef > span {
+  grid-area: 1 / 1;
 }
 
-.fmHeadBranch {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: 400 13px / 18px var(--mono);
-  color: var(--lane);
-  white-space: nowrap;
+.fmPr .fmChipMain {
+  opacity: clamp(0, 1 - var(--branch) * 2.4, 1);
+}
+
+.fmChipNew {
   clip-path: inset(0 calc((1 - var(--branch)) * 100%) 0 0);
 }
 
-.fmHeadOk {
+.fmChipNum {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 12px / 16px var(--mono);
+  color: color-mix(in oklch, var(--g-merged) calc(var(--mg) * 100%), var(--t3));
+  opacity: calc(clamp(0, var(--morph) * 2.2 - 1.2, 1) * (1 - 0.4 * var(--wipe)));
+}
+
+.fmChipOk {
   display: grid;
   place-items: center;
   width: 16px;
@@ -257,33 +292,67 @@
   border-radius: 50%;
   background: var(--g-success-solid);
   color: var(--g-on-success);
-  opacity: var(--review);
+  opacity: calc(var(--review) * (1 - var(--morph)));
+}
+
+.fmPr > .fmChip {
+  --c0x: 10;
+  --c0y: 26;
+  --c0c: 1;
+  --c1x: 14;
+  --c1y: 32;
+  --c1c: 1;
+  --c2x: 16;
+  --c2y: 12;
+  --c2c: 0;
+  --c2s: 0.85;
+  --c3x: 22;
+  --c3y: 18;
+  --c5x: 18;
+  --c5y: 30;
+  --cx: calc(
+    var(--c0x) + (var(--c1x) - var(--c0x)) * var(--m1) + (var(--c2x) - var(--c1x)) * var(--m2) +
+      (var(--c3x) - var(--c2x)) * var(--m3) + (var(--c5x) - var(--c3x)) * var(--m5)
+  );
+  --cy: calc(
+    var(--c0y) + (var(--c1y) - var(--c0y)) * var(--m1) + (var(--c2y) - var(--c1y)) * var(--m2) +
+      (var(--c3y) - var(--c2y)) * var(--m3y) + (var(--c5y) - var(--c3y)) * var(--m5y)
+  );
+  --cc: calc(
+    var(--c0c) + (var(--c1c) - var(--c0c)) * var(--m1) + (var(--c2c) - var(--c1c)) * var(--m2) +
+      var(--m5y)
+  );
+  --cs: calc(1 + (var(--c2s) - 1) * var(--m2) * (1 - var(--m3)));
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(calc(var(--cx) * 1px), calc(var(--cy) * 1px - var(--cc) * 50%))
+    scale(var(--cs));
+  transform-origin: 0 0;
+}
+
+.fmPrGhost {
+  visibility: hidden;
 }
 
 .fmPrFace {
   position: absolute;
   top: 0;
   left: 0;
-  width: calc((var(--w2) + (var(--w3) - var(--w2)) * var(--m3)) * 1px);
+  width: calc(var(--w3) * 1px);
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 18px 22px;
-  opacity: clamp(0, calc(var(--morph) * 2.2 - 0.88), 1);
+  opacity: calc(
+    clamp(0, var(--morph) * 2.2 - 0.88, 1) * clamp(0, 1 - var(--cleanIn) * 3.5, 1)
+  );
 }
 
 .fmPrTop {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-}
-
-.fmPrBranch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 400 12px / 16px var(--mono);
-  color: var(--t3);
 }
 
 .fmMerge {
@@ -307,21 +376,6 @@
 
 .fmMergeDone {
   opacity: clamp(0, var(--mg) * 2.2 - 1.2, 1);
-}
-
-.fmCursorMerge {
-  position: absolute;
-  top: 58%;
-  left: 62%;
-  opacity: 0;
-}
-
-.fmPr[data-lane='web'] .fmCursorMerge {
-  opacity: calc(var(--calm) * (1 - var(--mergeWeb)));
-}
-
-.fmPr[data-lane='pay'] .fmCursorMerge {
-  opacity: calc(var(--mergeWeb) * (1 - var(--mergePay)));
 }
 
 .fmPrTitle {
@@ -370,7 +424,7 @@
   border-bottom: 1px solid var(--line);
   font: 400 14px / 20px var(--sans);
   color: var(--t3);
-  opacity: calc(1 - var(--calm));
+  opacity: clamp(0, 1 - var(--st) * 2.4, 1);
 }
 
 .fmPrTabs > span {
@@ -389,7 +443,7 @@
 }
 
 .fmPrBody {
-  opacity: calc(1 - var(--calm));
+  opacity: clamp(0, 1 - var(--st) * 4.5, 1);
 }
 
 .fmPrReady {
@@ -401,7 +455,7 @@
   gap: 8px;
   font: 500 13px / 18px var(--sans);
   color: var(--t2);
-  opacity: var(--calm);
+  opacity: clamp(0, var(--st) * 2 - 1, 1);
 }
 
 .fmThread,
@@ -593,13 +647,6 @@
   opacity: calc(0.4 + 0.6 * var(--draft));
 }
 
-.fmCursorReply {
-  position: absolute;
-  top: 58%;
-  left: 62%;
-  opacity: calc(var(--draft) * (1 - var(--sent)));
-}
-
 .fmSent {
   align-self: start;
   opacity: clamp(0, var(--sent) * 2 - 0.9, 1);
@@ -670,70 +717,108 @@
 }
 
 @media (max-width: 720px) {
+  .fmPr {
+    --ms: 1;
+    --ds: 1;
+  }
+
   .fmPr[data-lane='web'] {
+    --bx: -87.5;
+    --bs: 0.5;
+    --dy: 0;
     --x0: 0;
     --y0: 100;
     --w0: 350;
-    --x1: -4;
-    --y1: 88;
-    --w1: 118;
-    --h1: 428;
-    --x2: 0;
-    --y2: 60;
-    --w2: 350;
-    --h2: 490;
+    --x1: 0;
+    --y1: 108;
+    --w1: 350;
+    --x2: -4;
+    --y2: 88;
+    --w2: 118;
+    --h2: 428;
     --x3: 0;
-    --y3: 120;
+    --y3: 60;
     --w3: 350;
-    --h3: 170;
+    --h3: 490;
     --x4: 0;
     --y4: 120;
     --w4: 350;
     --h4: 170;
-    --bx: 0;
-    --by: -146;
-    --bs: 0.56;
-    --hx: 8;
-    --hy: 96;
-    --fx: 0;
-    --rx: 172;
-    --fs: 1;
-    --kx: 16;
-    --ky: -40;
-    --ks: 0.92;
+    --x5: 14;
+    --y5: 224;
+    --w5: 322;
   }
 
   .fmPr[data-lane='pay'] {
+    --bx: -282.5;
+    --bs: 0.5;
+    --dy: 0;
     --x0: 0;
     --y0: 220;
     --w0: 350;
-    --x1: 236;
-    --y1: 88;
-    --w1: 118;
-    --h1: 428;
-    --x2: 0;
-    --y2: 60;
-    --w2: 350;
-    --h2: 490;
-    --x3: 0;
-    --y3: 320;
+    --x1: 0;
+    --y1: 188;
+    --w1: 350;
+    --x2: 236;
+    --y2: 88;
+    --w2: 118;
+    --h2: 428;
+    --x3: 370;
+    --y3: 60;
     --w3: 350;
-    --h3: 170;
+    --h3: 490;
     --x4: 0;
     --y4: 320;
     --w4: 350;
     --h4: 170;
-    --bx: 0;
-    --by: 146;
-    --bs: 0.56;
-    --hx: 8;
-    --hy: 96;
-    --fx: 0;
-    --rx: 172;
-    --fs: 1;
-    --kx: 16;
-    --ky: -40;
-    --ks: 0.92;
+    --x5: 14;
+    --y5: 292;
+    --w5: 322;
+  }
+
+  .fmPr > .fmChip {
+    --c1x: 12;
+    --c2x: 6;
+    --c2y: 8;
+    --c2s: 0.74;
+    --c3x: 14;
+    --c3y: 14;
+    --c5x: 12;
+  }
+
+  .fmChip {
+    display: grid;
+    grid-template-columns: 32px auto auto;
+    grid-template-areas:
+      'tile name num'
+      'tile branch branch';
+    column-gap: 10px;
+    row-gap: 0;
+    justify-items: start;
+  }
+
+  .fmChipTile {
+    grid-area: tile;
+  }
+
+  .fmChipName {
+    grid-area: name;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .fmChipBranch {
+    grid-area: branch;
+    font-family: var(--sans);
+    font-size: 11px;
+  }
+
+  .fmChipNum {
+    grid-area: num;
+  }
+
+  .fmChipOk {
+    display: none;
   }
 
   .fmRepo {
@@ -757,31 +842,29 @@
     top: 400px;
   }
 
-  .fmProjectStack {
+  .fmProjectStack,
+  .fmPrStack {
     display: none;
   }
 
-  .fmHeadFace {
-    gap: 2px 8px;
-    padding: 8px 10px;
+  .fmPrStack,
+  .fmPrTree,
+  .fmPrSize,
+  .fmPrDone {
+    right: 12px;
   }
 
-  .fmHeadName {
-    font-size: 14px;
+  .fmPrSize {
+    display: none;
   }
 
-  .fmHeadBranch {
-    font-size: 11px;
-    line-height: 14px;
+  .fmPrDone {
+    min-width: 0;
   }
 
   .fmPrFace {
     gap: 8px;
     padding: 14px 14px;
-  }
-
-  .fmPrBranch {
-    display: none;
   }
 
   .fmPrTitle {
@@ -840,15 +923,15 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .fmProjectBranch,
-  .fmHeadBranch,
+  .fmPrTree,
+  .fmChipBranch,
+  .fmChipNum,
   .fmBadge,
   .fmPrMeta,
   .fmAvatar,
   .fmCheckRow,
   .fmCheckPass,
   .fmCheckFail,
-  .fmPrBranch,
   .fmOnHost,
   .fmAge,
   .fmFile,
@@ -862,24 +945,20 @@
   }
 }
 
-@media (max-width: 720px) {
-  .fmHeadBranch {
-    flex-basis: 100%;
-    font-family: var(--sans);
-  }
+.filmStage[data-text-floor] .fmPr > .fmChip {
+  --c2s: 1;
+}
 
-  .fmHeadBranch svg {
+@media (max-width: 720px) {
+  .filmStage[data-text-floor] .fmChipTile {
     display: none;
   }
-}
 
-.filmStage[data-text-floor] .fmHeadBranch {
-  min-width: max-content;
-}
-
-@media (max-width: 720px) {
-  .filmStage[data-text-floor] .fmHeadFace {
-    padding: 0;
+  .filmStage[data-text-floor] .fmChip {
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'name num'
+      'branch branch';
   }
 }
 
@@ -908,17 +987,13 @@
 
 @media (max-width: 720px) {
   .filmStage[data-text-floor] .fmPr[data-lane='web'] {
-    --w1: 160;
-    --y3: 100;
-    --h3: 204;
+    --w2: 160;
     --y4: 100;
     --h4: 204;
   }
 
   .filmStage[data-text-floor] .fmPr[data-lane='pay'] {
-    --w1: 160;
-    --y3: 322;
-    --h3: 204;
+    --w2: 160;
     --y4: 322;
     --h4: 204;
   }

@@ -1,12 +1,14 @@
 import { BrandMark } from '../../components/BrandIcons';
 import { FilmAgentChain } from './FilmAgentChain';
-import { FilmCursor } from './FilmCursor';
+import type { FilmVars } from './FilmVars';
 
 const STEPS = [
   { text: 'Read the comment and the badge code', beat: 'r1' },
   { text: 'Hide the badge while the refund is pending', beat: 'r2' },
   { text: 'Pushed a3f9c21 with a test', beat: 'r3' },
 ];
+
+const PRESS: FilmVars = { '--press': 'var(--pressReply)' };
 
 export const FilmThread = () => (
   <div className="fmThread">
@@ -38,9 +40,8 @@ export const FilmThread = () => (
         </p>
         <span className="fmComposerFoot">
           <span className="fmDrafted">Drafted by Resolver</span>
-          <span className="fmPrimary fmReply">
+          <span className="fmPrimary fmReply fmPress" data-film-click="pressReply" style={PRESS}>
             Reply
-            <FilmCursor className="fmCursorReply" />
           </span>
         </span>
       </div>

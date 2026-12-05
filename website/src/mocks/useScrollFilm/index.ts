@@ -89,6 +89,9 @@ const readCurve = ({ curve, value, axis }: CurveParams) => {
 const isNotched = ({ deltaY, deltaMode }: WheelParams) =>
   deltaMode !== 0 || (Number.isInteger(deltaY) && Math.abs(deltaY) >= NOTCH_PX);
 
+const CLICK_X = 0.62;
+const CLICK_Y = 0.58;
+
 const hasOwnText = ({ element }: ElementParams) =>
   Array.from(element.childNodes).some(
     (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== '',
@@ -134,6 +137,8 @@ export const useScrollFilm = ({
         : Array.from(canvas.querySelectorAll<HTMLElement>('*')).filter((element) =>
             hasOwnText({ element }),
           );
+    const clicks =
+      canvas === null ? [] : Array.from(canvas.querySelectorAll<HTMLElement>('[data-film-click]'));
     const written = new Map<string, string>();
     let shown = -1;
     let frame = 0;
@@ -191,6 +196,28 @@ export const useScrollFilm = ({
       });
     };
 
+    const aimClicks = ({ scale }: ScaleParams) => {
+      if (canvas === null || clicks.length === 0) {
+        return;
+      }
+      const aims = clicks.map((element) => {
+        const name = element.dataset.filmClick ?? '';
+        paint({ progress: beats[name]?.[0] ?? 0 });
+        const origin = canvas.getBoundingClientRect();
+        const rect = element.getBoundingClientRect();
+        return {
+          name,
+          x: (rect.left + rect.width * CLICK_X - origin.left) / scale,
+          y: (rect.top + rect.height * CLICK_Y - origin.top) / scale,
+        };
+      });
+      aims.forEach(({ name, x, y }) => {
+        write({ name: `--cx-${name}`, value: x.toFixed(1) });
+        write({ name: `--cy-${name}`, value: y.toFixed(1) });
+      });
+      paint({ progress: Math.max(0, shown) });
+    };
+
     const clearLayout = () => {
       track.style.removeProperty('height');
       chapters.forEach((chapter) => {
@@ -239,6 +266,7 @@ export const useScrollFilm = ({
       base = track.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT - entry;
       write({ name: '--fit', value: scale.toFixed(4) });
       floorText({ scale });
+      aimClicks({ scale });
     };
 
     const readTarget = () => {

@@ -59,25 +59,29 @@
   left: calc(
     (
         var(--x0) + (var(--x1) - var(--x0)) * var(--m1) + (var(--x2) - var(--x1)) * var(--m2) +
-          (var(--x3) - var(--x2)) * var(--m3) + (var(--x4) - var(--x3)) * var(--m4)
+          (var(--x3) - var(--x2)) * var(--m3) + (var(--x4) - var(--x3)) * var(--m4x, var(--m4)) +
+          (var(--x5, var(--x4)) - var(--x4)) * var(--m5, 0)
       ) * 1px
   );
   top: calc(
     (
         var(--y0) + (var(--y1) - var(--y0)) * var(--m1) + (var(--y2) - var(--y1)) * var(--m2y, var(--m2)) +
-          (var(--y3) - var(--y2)) * var(--m3) + (var(--y4) - var(--y3)) * var(--m4)
+          (var(--y3) - var(--y2)) * var(--m3y, var(--m3)) + (var(--y4) - var(--y3)) * var(--m4) +
+          (var(--y5, var(--y4)) - var(--y4)) * var(--m5y, var(--m5, 0))
       ) * 1px
   );
   width: calc(
     (
         var(--w0) + (var(--w1) - var(--w0)) * var(--m1) + (var(--w2) - var(--w1)) * var(--m2) +
-          (var(--w3) - var(--w2)) * var(--m3) + (var(--w4) - var(--w3)) * var(--m4)
+          (var(--w3) - var(--w2)) * var(--m3) + (var(--w4) - var(--w3)) * var(--m4) +
+          (var(--w5, var(--w4)) - var(--w4)) * var(--m5, 0)
       ) * 1px
   );
   height: calc(
     (
         var(--h0) + (var(--h1) - var(--h0)) * var(--m1) + (var(--h2) - var(--h1)) * var(--m2) +
-          (var(--h3) - var(--h2)) * var(--m3) + (var(--h4) - var(--h3)) * var(--m4)
+          (var(--h3) - var(--h2)) * var(--m3y, var(--m3)) + (var(--h4) - var(--h3)) * var(--m4) +
+          (var(--h5, var(--h4)) - var(--h4)) * var(--m5y, var(--m5, 0))
       ) * 1px
   );
 }
@@ -543,15 +547,6 @@
 
 .fmEffortStep[data-on='on'] {
   background: var(--t3);
-}
-
-.fmCursor {
-  z-index: 20;
-  fill: var(--t1);
-  stroke: var(--bg);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-  transform-origin: 3px 2px;
 }
 
 @media (max-width: 720px) {
