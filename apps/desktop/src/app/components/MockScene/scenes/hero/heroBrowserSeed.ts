@@ -11,8 +11,6 @@ import { SESSION_ID } from '../activityRunSeed';
 import { mockSceneIpc } from '../mockSceneIpc';
 import { heroIpc, seedHero, type IpcParams } from './heroSeed';
 
-export const HERO_PAY_ID = 'hero-pay-button';
-
 const BROWSER_SHARE = 0.78;
 const BROWSER_WIDTH_PX = 640;
 const CHECKOUT_TAB_ID = 'mock-hero-browser-checkout';
