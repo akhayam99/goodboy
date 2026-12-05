@@ -80,7 +80,6 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
               actions={actions}
             />
           ))}
-          <span aria-hidden data-rail-break="reference" className="h-2 shrink-0" />
           {REFERENCE_DOORS.map((door) => (
             <RailDoor
               key={door.id}

@@ -184,7 +184,7 @@ describe('the ux39 right dock scenes', () => {
     );
   });
 
-  it('ux39-p4-column-folded shows the workspace, New, the places in three groups, Settings and Help, no tool, on the places rail', async () => {
+  it('ux39-p4-column-folded shows the workspace, New, the places in one column, Settings and Help, no tool, on the places rail', async () => {
     await mount('ux39-p4-column-folded');
 
     const places = Array.from(

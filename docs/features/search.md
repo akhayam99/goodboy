@@ -4,7 +4,7 @@ Find any session, message, plan or action, and reach it from the keyboard. The p
 
 ### Places rail
 
-Move between your places from the rail on the left, in three groups: every day, reference and set up. Hover a place to read what it is for.
+Move between your places from the rail on the left, in one even column, with set up at the foot. Hover a place to read what it is for.
 
 #### The rail
 

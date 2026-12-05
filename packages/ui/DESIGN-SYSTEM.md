@@ -616,8 +616,9 @@ row grid of a page follows from it. `paneRhythm.test.ts` holds the edges, the
 gaps and the first row.
 
 The places rail has one icon column: `ShellRail` centers every item, so New,
-the places and Settings share one axis at either width. The places come in three
-groups split by space, never by a line: every day, reference (muted) and set up.
+the places and Settings share one axis at either width. The places sit in one column
+at one gap, with no break and never a line: every day, reference (muted) and set up,
+where set up is pinned at the foot.
 An item's tooltip is its name and its one-sentence meaning.
 `places-rail.test.tsx` reads the order and the width in the `r4-column-dark`
 and `r4-column-light` scenes, and with a sidebar fold an older window saved.
