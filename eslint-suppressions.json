@@ -67,16 +67,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/__tests__/keyboard/lens-shortcuts.test.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 4
-    }
-  },
-  "apps/desktop/src/__tests__/keyboard/navigation.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
   "apps/desktop/src/__tests__/mount-operations.persistence.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 8
@@ -1718,11 +1708,6 @@
   "apps/desktop/src/features/budget/components/spend/lib.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
-    }
-  },
-  "apps/desktop/src/features/budget/hooks/useWorkspaceSpend/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/budget/hooks/useWorkspaceSpend/index.ts": {
@@ -5689,14 +5674,6 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/updater/hooks/useRestartWhenIdle/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/updater/hooks/useRunningAgentCount/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -6115,11 +6092,6 @@
     },
     "@typescript-eslint/naming-convention": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/workspace-chat/askInChat.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
     }
   },
   "apps/desktop/src/features/workspace-chat/buildChatTurnPrompt.test.ts": {
@@ -6941,11 +6913,6 @@
   },
   "apps/desktop/src/shared/hooks/useProjectLinking/index.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/shared/hooks/useProviderRefreshOnFocus/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
   },

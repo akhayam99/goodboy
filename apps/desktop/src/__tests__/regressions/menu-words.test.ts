@@ -128,6 +128,12 @@ describe('the request noun comes from one place', () => {
     'pullRequest.ts': 1,
   };
 
+  it('spots a literal pull request in a label and leaves the shared noun alone', () => {
+    expect(LITERAL_REQUEST.test("label: 'Copy pull request link',")).toBe(true);
+    expect(LITERAL_REQUEST.test("title: 'Open PR',")).toBe(true);
+    expect(LITERAL_REQUEST.test('label: requestNoun({ count: 1 }),')).toBe(false);
+  });
+
   it('keeps a literal pull request out of an action label outside the known debt', () => {
     const grown = Object.entries(sources)
       .filter(([path]) => !path.endsWith('.test.ts'))

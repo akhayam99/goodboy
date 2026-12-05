@@ -1,7 +1,6 @@
 {
   "apps/desktop/src/__tests__/actions/menuParity.test.tsx": 2,
   "apps/desktop/src/__tests__/journeys/removeMergedWorktree.sqlite.test.tsx": 1,
-  "apps/desktop/src/__tests__/keyboard/navigation.test.tsx": 3,
   "apps/desktop/src/__tests__/regressions/class-assertions.test.ts": 1,
   "apps/desktop/src/__tests__/regressions/content-sheet-frame.test.tsx": 2,
   "apps/desktop/src/__tests__/snapshots/empty-error-states.test.tsx": 5,

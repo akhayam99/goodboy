@@ -61,6 +61,15 @@ const isDrawerFile = ({ rel }: Source): boolean =>
   rel.split(sep).some((segment) => segment.includes('Drawer'));
 
 describe('the one frame rule', () => {
+  it('spots a geometry decision, a raw frame number and a private width rule', () => {
+    expect(GEOMETRY_NAMES.test('const mode = drawerModeOf({ width });')).toBe(true);
+    expect(GEOMETRY_NAMES.test('const mode = DrawerColumn;')).toBe(false);
+    expect(RAW_FRAME_NUMBERS.test('const reserve = 384;')).toBe(true);
+    expect(RAW_FRAME_NUMBERS.test('const reserve = 385;')).toBe(false);
+    expect(OWN_WIDTH_RULES.test('const observer = new ResizeObserver(measure);')).toBe(true);
+    expect(OWN_WIDTH_RULES.test('const observer = useDrawerWidth();')).toBe(false);
+  });
+
   it('keeps the push, stack or overlay decision inside drawerGeometry, dockLayout and DrawerColumn', () => {
     const owned = ({ rel }: Source): boolean => GEOMETRY_OWNERS.has(rel) || rel === 'index.ts';
     const offenders = [
