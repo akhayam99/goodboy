@@ -88,7 +88,7 @@ export const ReleaseBody = ({
         </div>
       ) : null}
       {release.shape === 'markdown' && release.markdown !== null ? (
-        <Markdown text={release.markdown} className="text-prose" />
+        <Markdown text={release.markdown} />
       ) : null}
     </div>
   );

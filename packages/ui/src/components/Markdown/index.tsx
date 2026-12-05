@@ -28,10 +28,7 @@ type MarkdownProps = {
 
 const CHIP_CLASS = `mx-0.5 inline-flex items-center gap-1 rounded-sm px-2 py-0.5 align-baseline ${EYEBROW_CLASS}`;
 
-const INLINE_CODE_CLASS: Record<MarkdownVariant, string> = {
-  document: 'rounded-md bg-muted px-1 py-0 text-code text-foreground wrap-anywhere',
-  preview: 'text-code text-foreground wrap-anywhere',
-};
+const INLINE_CODE_CLASS = 'font-mono text-[0.9em] text-foreground wrap-anywhere';
 
 type InlineRenderParams = {
   readonly nodes: ReadonlyArray<InlineNode>;
@@ -47,7 +44,7 @@ const renderInlineNodes = ({ nodes, keyPrefix, variant }: InlineRenderParams): R
     }
     if (node.kind === 'code') {
       return (
-        <code key={key} className={INLINE_CODE_CLASS[variant]}>
+        <code key={key} className={INLINE_CODE_CLASS}>
           {node.value}
         </code>
       );
@@ -283,7 +280,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
             <li
               key={`${key}-${j}`}
               data-task={item.task ?? undefined}
-              className={cn('text-prose wrap-anywhere', item.task !== null && 'relative list-none')}
+              className={cn('wrap-anywhere', item.task !== null && 'relative list-none')}
             >
               {item.task !== null && renderTaskMark({ task: item.task })}
               {item.children.length === 0 ? (
@@ -312,7 +309,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
       return (
         <blockquote
           key={key}
-          className="flex flex-col gap-2 border-l-2 border-border-soft pl-3 text-prose text-muted-foreground wrap-anywhere"
+          className="flex flex-col gap-2 border-l-2 border-border-soft pl-3 text-muted-foreground wrap-anywhere"
         >
           {block.lines.map((ln, j) => (
             <p key={`${key}-${j}`}>{renderInline(ln, `${key}-${j}`, variant)}</p>
@@ -379,7 +376,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
           </div>
           <div
             data-block="callout-body"
-            className="flex flex-col gap-2 text-prose text-foreground wrap-anywhere"
+            className="flex flex-col gap-2 text-foreground wrap-anywhere"
           >
             {block.blocks.map((child, ci) =>
               renderBlock({ block: child, id: `${key}-c${ci}`, variant, depth }),
@@ -415,7 +412,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
               <dt className="pt-px leading-5">
                 <Eyebrow label={renderInline(entry.label, `${key}-f${ei}-l`, variant)} />
               </dt>
-              <dd className="min-w-0 text-prose text-foreground wrap-anywhere">
+              <dd className="min-w-0 text-foreground wrap-anywhere">
                 {renderInline(entry.value, `${key}-f${ei}-v`, variant)}
                 {entry.hint !== null && (
                   <span className="text-muted-foreground">
@@ -482,7 +479,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
               <span className="text-[0.9em] text-muted-foreground tabular-nums">
                 {renderInline(entry.label, `${key}-t${ei}-l`, variant)}
               </span>
-              <span className="min-w-0 text-prose text-foreground wrap-anywhere">
+              <span className="min-w-0 text-foreground wrap-anywhere">
                 {renderInline(entry.value, `${key}-t${ei}-v`, variant)}
                 {entry.hint !== null && (
                   <span className="text-muted-foreground">
@@ -582,10 +579,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
         <p
           key={key}
           data-block={block.isTree ? 'tree' : undefined}
-          className={cn(
-            'text-prose wrap-anywhere',
-            block.isTree && 'whitespace-pre-wrap font-mono',
-          )}
+          className={cn('wrap-anywhere', block.isTree && 'whitespace-pre-wrap font-mono')}
         >
           {block.isTree
             ? renderInline(block.content, key, variant)
@@ -699,7 +693,7 @@ const MarkdownImpl = ({ text, className, variant = 'document', fresh }: Markdown
   return (
     <div
       data-reading-region=""
-      className={cn('flex flex-col gap-6 text-body text-foreground', className)}
+      className={cn('flex flex-col gap-6 text-prose text-foreground', className)}
     >
       {content}
     </div>

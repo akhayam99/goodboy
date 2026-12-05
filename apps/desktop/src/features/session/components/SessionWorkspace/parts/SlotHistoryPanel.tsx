@@ -61,14 +61,14 @@ const HistoryEntry = ({
         {expanded ? (
           <div className="rounded-sm text-meta text-foreground">
             {renderAsMarkdown ? (
-              <Markdown text={entry.value} className="text-meta" />
+              <Markdown text={entry.value} />
             ) : (
               <p className="whitespace-pre-wrap">{entry.value}</p>
             )}
           </div>
         ) : renderAsMarkdown ? (
           <div className="text-meta text-foreground line-clamp-3">
-            <Markdown text={entry.value} className="text-meta" />
+            <Markdown text={entry.value} />
           </div>
         ) : (
           <p className="whitespace-pre-wrap text-meta text-foreground line-clamp-3">

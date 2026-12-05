@@ -15,7 +15,6 @@ type Props = {
   readonly onStartWork?: (messageId: ChatMessageId) => void;
 };
 
-const PROSE_CLASS = 'text-prose';
 const REPLY_ITEM_KEY = 'reply';
 
 const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props) => {
@@ -32,7 +31,7 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
   if (message.status === 'failed') {
     return (
       <div data-chat-message="assistant" className="flex flex-col gap-2">
-        {hasText ? <Markdown text={message.content} className={PROSE_CLASS} /> : null}
+        {hasText ? <Markdown text={message.content} /> : null}
         <Notice
           tone="danger"
           placement="inline"
@@ -50,9 +49,7 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
       aria-busy={isWriting ? true : undefined}
       className="group/answer flex flex-col gap-2"
     >
-      {hasText && reveal.text !== '' ? (
-        <Markdown text={reveal.text} fresh={reveal.fresh} className={PROSE_CLASS} />
-      ) : null}
+      {hasText && reveal.text !== '' ? <Markdown text={reveal.text} fresh={reveal.fresh} /> : null}
       {isWriting && reveal.text === '' ? <ChatTyping workspaceName={workspaceName} /> : null}
       <ChatReads reads={message.reads} />
       {message.status === 'stopped' ? (

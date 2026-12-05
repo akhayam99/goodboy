@@ -77,7 +77,7 @@ export const BranchPrMediaScene = () => {
     >
       <div ref={bodyRef} className="flex max-w-[var(--measure)] flex-col gap-6 p-6">
         <section aria-label="Description" className="flex flex-col gap-3">
-          <Markdown text={DESCRIPTION} className="text-prose" />
+          <Markdown text={DESCRIPTION} />
         </section>
         <section aria-label="Comment" className="flex flex-col gap-2">
           <Markdown text={COMMENT} variant="preview" className="text-body text-foreground" />

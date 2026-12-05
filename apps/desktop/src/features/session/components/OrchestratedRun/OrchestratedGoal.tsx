@@ -44,7 +44,7 @@ export const OrchestratedGoal = ({ session, view }: Props) => {
         </button>
       ) : null}
       {isGuidanceShown && guidance !== '' ? (
-        <Markdown text={guidance} className="text-ui text-muted-foreground" />
+        <Markdown text={guidance} className="text-muted-foreground" />
       ) : null}
       <GoalAttachmentsStrip owner={{ type: 'workflow_run', id: run.id }} />
     </section>

@@ -6,22 +6,13 @@ type Props = {
   readonly itemKey: string;
   readonly text: string;
   readonly isComplete?: boolean;
-  readonly className?: string;
 };
 
-export const RevealedMarkdown = ({
-  liveKey,
-  itemKey,
-  text,
-  isComplete = true,
-  className,
-}: Props) => {
+export const RevealedMarkdown = ({ liveKey, itemKey, text, isComplete = true }: Props) => {
   const reveal = useRevealedMarkdown({ runId: liveKey, itemKey, text, isComplete });
   return (
     <div ref={reveal.rootRef} aria-busy={reveal.isRevealing ? true : undefined} className="min-w-0">
-      {reveal.text === '' ? null : (
-        <Markdown text={reveal.text} fresh={reveal.fresh} className={className} />
-      )}
+      {reveal.text === '' ? null : <Markdown text={reveal.text} fresh={reveal.fresh} />}
     </div>
   );
 };
