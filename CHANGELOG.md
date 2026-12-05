@@ -51,7 +51,6 @@ A newly paired iPhone can reply and approve. Merging pull requests stays off unt
 - Scrolling up a long transcript keeps its trackpad momentum. <!-- gb area=agents pr=2632 -->
 - The terminal types accented letters, moves with Option and Command arrows, and redraws full screen programs after a tab switch. <!-- gb area=app pr=2629 -->
 - Git, editor and script commands handle unusual branch names and paths safely. <!-- gb area=app pr=2635 -->
-- Session pages read cleaner: the head links up with no back arrow, the level popover previews a level on hover, and an agent task folds to two lines. <!-- gb area=sessions pr=2636 -->
 - The places in the left rail sit at one even gap. <!-- gb area=app pr=2640 -->
 
 ## Goodboy v0.50.1
