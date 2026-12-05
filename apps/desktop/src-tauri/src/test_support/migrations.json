@@ -994,5 +994,9 @@
   {
     "version": 249,
     "sql": "\nALTER TABLE agents ADD COLUMN branch TEXT;\nALTER TABLE agents ADD COLUMN project_id TEXT;\n\nUPDATE agents\n   SET branch = (SELECT branch FROM session_worktrees WHERE id = agents.mount_id),\n       project_id = (SELECT project_id FROM session_worktrees WHERE id = agents.mount_id)\n WHERE mount_id IS NOT NULL;\n"
+  },
+  {
+    "version": 250,
+    "sql": "\nCREATE TABLE handoff_prompts (\n  hash TEXT PRIMARY KEY,\n  text TEXT NOT NULL\n);\n\nINSERT INTO handoff_prompts (hash, text)\nSELECT 'legacy-' || MIN(rowid), sent_system\n  FROM agent_handoffs\n WHERE sent_system IS NOT NULL\n GROUP BY sent_system;\n\nALTER TABLE agent_handoffs ADD COLUMN sent_system_hash TEXT REFERENCES handoff_prompts(hash) ON DELETE RESTRICT;\n\nUPDATE agent_handoffs\n   SET sent_system_hash = (SELECT hash FROM handoff_prompts WHERE text = agent_handoffs.sent_system)\n WHERE sent_system IS NOT NULL;\n\nALTER TABLE agent_handoffs DROP COLUMN sent_system;\n\nDROP TABLE resolve_session_settings;\n"
   }
 ]

@@ -43,6 +43,10 @@ A new window pragma or indexed table needs a `db.rs` test that writes through `r
 
 A session delete is soft: `purgeSessionForDelete` frees the transcript, file versions, slots, decisions and images and keeps the row with `deleted_at`. Never add `s.deleted_at IS NULL` to `packages/db/src/queries/impact.ts` or `impact-pull-requests.ts` (`impact-lifecycle.test.ts` fails); the `a.deleted_at` filters stay, as they mean agents removed from a workflow. Windows and durations read `COALESCE(last_activity_at, updated_at)`, and the purge keeps `updated_at`, so a session deleted today stays in its last activity's window.
 
+### Boot hygiene prunes by age only what nobody reads back
+
+`runDatabaseHygiene` deletes `telemetry_records` older than 35 days (a 31-day month has to stay whole for the provider budgets), `agent_turn_spans` older than 30 days, and settled `auto_outbox` and `auto_reservations` rows older than 30 days of a tree that is `finished` or `stopped`; a live tree keeps them because settled reservations are what its cap counts. `messages`, `session_decisions` and `agent_handoffs` never go by age: they go with their session and the tombstone sweep. A new prune on a table that a total reads (`summarizeSessionTelemetry`, `budget.rs`) changes that total, so check the readers first.
+
 ### Impact never reads `github_pr_cache`
 
 Boot hygiene (`runDatabaseHygiene`) deletes cache rows whose branch has no live session, which is exactly the shipped work. Merged pull requests come from `mount_pr_links` and `pr_merged` session events, keyed by host, repository and number. A detached project deletes its mount and links, so the same cleanup writes a `pr_merged` event for each merged link without one (`backfillMergedPullRequestEvents`). A merge done in Goodboy carries host and repository (`mountPrEventPayload`), so it and the observed transition dedupe to one event.

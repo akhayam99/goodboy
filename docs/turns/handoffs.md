@@ -23,8 +23,11 @@ updated, only in the local database and with the workspace profile:
 - Who sent it (`HandoffSender`), the ask in one line, the why and `doneWhen`.
 - One-line sections: ask, instructions, goal, earlier steps, plan, files,
   threads, scope and rules, about you, role instructions.
-- The exact text sent: `sent_system` only for Claude, `sent_message` for every
-  provider.
+- The exact text sent: the system prompt only for Claude, `sent_message` for
+  every provider. A system prompt is stored once in `handoff_prompts`, keyed by
+  its SHA-256, and the row points to it through `sent_system_hash`. Boot hygiene
+  deletes a prompt that no handoff points to. `getAgentHandoff` joins it back, so
+  As sent still shows the whole prompt.
 
 ### Who sent it
 
