@@ -79,7 +79,7 @@ const keysFor = (overrides: Overrides): ReadonlyArray<string> =>
     acceptSessionNudgeHandoff: asyncNoop,
   }).map((suggestion) => suggestion.key);
 
-const planReady = { kind: 'plan-ready', planTitle: 'the plan' } as unknown as SessionNudge;
+const planReady = { kind: 'plan-ready' } as unknown as SessionNudge;
 
 describe('useSuggestionCards', () => {
   it('returns nothing when no suggestion applies', () => {

@@ -212,7 +212,6 @@ const seed = ({ hasScribeJob }: SeedParams): void => {
         status: 'idle',
         lastUpdate: NOW,
         error: null,
-        lastUsage: null,
         lastAttempt: null,
       },
     },

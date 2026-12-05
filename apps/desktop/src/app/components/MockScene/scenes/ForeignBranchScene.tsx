@@ -329,7 +329,6 @@ export const ForeignBranchScene = ({ state = 'stranded' }: Props) => {
           status: 'idle',
           lastUpdate: NOW,
           error: null,
-          lastUsage: null,
           lastAttempt: null,
         },
       },

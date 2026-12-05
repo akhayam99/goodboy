@@ -324,7 +324,6 @@ describe('NextActionStrip', () => {
         status: 'running',
         lastUpdate: null,
         error: null,
-        lastUsage: null,
         lastAttempt: null,
       },
     };

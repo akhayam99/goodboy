@@ -57,7 +57,6 @@ const nudge: SessionNudge = {
   id: 'nudge-1',
   agentId: PLANNER_ID,
   planId: PLAN_ID,
-  planTitle: 'Retry-safe webhook credits',
 };
 
 const noop = () => undefined;
