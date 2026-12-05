@@ -76,12 +76,14 @@ const blockOf = ({ event, roles, dayStart, now }: BlockParams): WeekGridBlock =>
 const allDayOf = ({ event, roles }: EventParams): WeekGridAllDay => {
   const kind = eventKindOf({ event, roles });
   const title = eventTitleOf({ event, kind });
+  const isCancelled = event.status === 'cancelled';
   return {
     key: event.id,
     title,
     color: calendarIdentity({ sourceId: event.sourceId, calendarId: event.calendarId }),
-    isQuiet: kind === 'busy',
-    ariaLabel: `All day ${title}`,
+    isQuiet: kind === 'busy' || isCancelled,
+    isStruck: isCancelled,
+    ariaLabel: isCancelled ? `All day ${title}, cancelled` : `All day ${title}`,
   };
 };
 

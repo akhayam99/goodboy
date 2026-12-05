@@ -24,6 +24,7 @@ export type WeekGridAllDay = {
   readonly title: string;
   readonly color: string;
   readonly isQuiet?: boolean;
+  readonly isStruck?: boolean;
   readonly ariaLabel: string;
 };
 
