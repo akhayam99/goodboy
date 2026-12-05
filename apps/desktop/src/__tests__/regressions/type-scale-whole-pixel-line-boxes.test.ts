@@ -126,6 +126,12 @@ describe('type scale line boxes', () => {
     });
   });
 
+  it('weighs the strong modifier at 600 and gives it no size', () => {
+    expect(utilityBlock({ name: 'text-strong' })?.replace(/\s+/g, ' ').trim()).toBe(
+      'font-weight: 600;',
+    );
+  });
+
   it('declares no rem inside the theme', () => {
     expect(themeBlock()).not.toMatch(/\d(?:\.\d+)?rem\b/);
   });

@@ -528,7 +528,7 @@ first, and by colour second.
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.groups` spaces the groups of a page 32px apart.
+`text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.groups` spaces the groups of a page 32px apart.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
 `text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
@@ -565,7 +565,7 @@ fails when a file that renders `ListGrid` reaches for `text-display`,
 on a title, a list with times, counts and costs, a chip and a meta line.
 
 A role carries its weight: `text-chip` is a chip at 500. Weights are 400, 500 and 600, and
-600 belongs to display, title and heading. `text-chip`
+600 belongs to display, title, heading and `text-strong`. `text-chip`
 carries 500 itself, so a weight utility next to a role is redundant, and
 `forbidden-patterns.test.ts` counts it (`raw-font-weight`). Tracking lives only inside
 the roles. A leading utility still composes with a role

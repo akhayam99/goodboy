@@ -15,6 +15,9 @@ describe('cn', () => {
     expect(cn('text-ui', 'text-muted-foreground')).toBe('text-ui text-muted-foreground');
     expect(cn('text-meta', 'text-faint-foreground')).toBe('text-meta text-faint-foreground');
     expect(cn('text-meta', 'text-danger')).toBe('text-meta text-danger');
+    expect(cn('text-ui', 'text-strong', 'text-foreground')).toBe(
+      'text-ui text-strong text-foreground',
+    );
   });
 
   it('lets a later role or size replace an earlier one', () => {

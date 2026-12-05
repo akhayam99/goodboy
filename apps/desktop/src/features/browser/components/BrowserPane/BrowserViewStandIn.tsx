@@ -13,7 +13,9 @@ export const BrowserViewStandIn = ({ tab, title }: Props) => (
   <div data-browser-stand-in="" aria-hidden className="flex min-h-0 flex-1 flex-col bg-background">
     <div className="flex h-10 shrink-0 items-center gap-2 bg-subtle px-4">
       <BrowserFavicon url={tab.url} />
-      <span className="truncate text-ui text-foreground">{hostOf({ url: tab.url })}</span>
+      <span className="truncate text-ui text-strong text-foreground">
+        {hostOf({ url: tab.url })}
+      </span>
     </div>
     <div className="flex flex-col gap-3 p-5">
       <span className="text-title text-foreground">{title}</span>

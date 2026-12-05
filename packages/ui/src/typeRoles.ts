@@ -9,3 +9,5 @@ export const TYPE_ROLES = [
   'chip',
   'code',
 ] as const;
+
+export const TYPE_WEIGHTS = ['strong'] as const;

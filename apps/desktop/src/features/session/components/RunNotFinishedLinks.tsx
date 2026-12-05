@@ -22,7 +22,7 @@ export const RunNotFinishedLinks = ({ session, view }: Props) => {
       data-run-not-finished=""
       className="flex min-w-0 flex-wrap items-center gap-x-2 text-ui text-muted-foreground"
     >
-      <span className="text-ui text-warning">
+      <span className="text-ui text-strong text-warning">
         {finishedWithGapsPhrase({ count: notFinished.length })}
       </span>
       {notFinished.map(({ agent, number }) => (
