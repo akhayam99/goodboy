@@ -5,9 +5,8 @@
 
 Select an element sits in the address row before Console, in the pane and on
 the Browser page, with the `SquareDashedMousePointer` glyph. `browser.pick`
-(⌘⇧C, Chrome's inspect key) toggles it while a tab is shown and the session has
-a live agent, and as a page key it works with focus in the page. On the page
-the session is the shown tab's, and Add keeps you on the page.
+(⌘⇧C) toggles it while a tab is shown, and as a page key it works with focus
+in the page. The session is the shown tab's, and Send keeps you on the page.
 
 ## In the page
 
@@ -47,7 +46,7 @@ seen. It refuses like the console read (`session_tab`), runs with
 (`pick::pick_answer_of`): at most 200 kB, a load id, four picks with every
 field capped, a rect only when finite and at least one point each way, a
 source only with an absolute path and a line. When a later round brings picks
-it gives focus back to the app window, so the note takes the keys.
+it gives focus back to the app window, so the message box takes the keys.
 
 `useElementPick` sends `start` on the gesture, turns on only after the page
 answers, then reads every 150 ms, dropping answers for an older gesture.
@@ -57,18 +56,21 @@ answers, then reads every 150 ms, dropping answers for an older gesture.
 - A failed read, another tab, a hidden pane and an unmount send `stop`, even
   for a start not yet answered.
 
-## The note
+## The message box
 
-`BrowserPickNote` sits under the address row, not over the page, since
-anything over the native view covers it. It is typed in the app, so a page
-never writes into the draft. Its head is the component and `path:line`, or the
-element count; the target is the agent `useHandOutputToAgent` names, or a menu
-when the session has several. Enter adds, ⇧Enter is a new line, Esc leaves and
-stops the page.
+`BrowserPickComposer` sits under the address row, not over the page, since
+anything over the native view covers it. `PickToLeadField` (in
+`work/sendToLead`) is an `AgentComposer`, typed in the app, so a page never writes into a message. Its
+head is the component and `path:line`, or the element count. The **To** chip
+(`PickLeadTarget`) is the open Lead `useLeadChoice` finds in the tab's
+session, or a menu when there are several, or "To a new Lead" when there is
+none. The model chip is the one of that Lead and has no effort row: the Lead
+keeps its own level. Attach adds files next to the picks. Enter and **Send**
+send, ⇧Enter is a new line, Esc leaves and stops the page.
 
-## Add
+## Send
 
-`addPickedElements` captures the tab, load id, agent, picks and note at the
+`pickedAttachmentsOf` captures the tab, load id, picks and page title at the
 gesture.
 
 1. It sends `stop`, so the overlay goes and the rects are fresh.
@@ -81,15 +83,17 @@ gesture.
    content note, heading, file line, selector, size, text, styles and HTML cut
    at 4,000 characters, through `redactSecrets`, with a source of kind
    `element` and a PNG when there is a crop (`dataBase64`).
-4. The files go through `queueOutputHandoff` and the note joins the agent's
-   draft. Nothing is sent. The pane opens that session when another one is on
-   screen; the page passes `shouldOpenSession: false` and stays.
+4. The files and the note go to the Lead as one message: `sendToLead` with the
+   chosen model, or `startNewLead` when there is no Lead. Without a note the
+   message reads "Look at what I picked on the page." The entry sits under the
+   key from `pickLeadKeyOf`, and `BrowserLeadLine` shows it with `SentToLeadRow`
+   (Retry, Undo). The pane never opens another session.
 
 `elementFileOf` maps the served path into the worktree only when the page's
 loopback port is listening for a process this session owns (worktree, then the
 process folder, then the path); a climbing path gives none. The app stops
-reading the page while it adds, and a failed add keeps the picks and the note
-for a retry.
+reading the page while it sends. A send that was not saved stays on the line
+with its files and goes again on Retry.
 
 ## Under the hood
 

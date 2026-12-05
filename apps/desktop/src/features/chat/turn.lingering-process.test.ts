@@ -50,6 +50,7 @@ const OWNER: TurnOwner = {
   provider: 'anthropic',
   model: 'claude-sonnet-5-5',
   effort: null,
+  route: null,
   startedAt: TEST_NOW,
   workingDir: '/tmp/harborline',
   mountId: null,

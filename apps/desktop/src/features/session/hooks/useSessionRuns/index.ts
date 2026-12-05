@@ -11,14 +11,13 @@ import type {
 import { activeReviewSourceOf } from '../../../../store/slices/review-source/activeReviewSource';
 import { commentRunPlacesOf } from '../../../resolve/commentRunPlacesOf';
 import { agentThreadIds } from '../../agentThreadIds';
-import { useAppStore, useSessionOpenQuestions } from '../../../../store';
+import { useAgentKindOverrides, useAppStore, useSessionOpenQuestions } from '../../../../store';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoRootsOf } from '../../../auto/autoRootsOf';
 import { sessionRunsOf, type SessionRun } from '../../sessionRunsOf';
 import { useRunRoutes } from '../useRunRoutes';
 import { useTouchedMountIds } from '../useTouchedMountIds';
 import { useLiveAgentTurns } from '../../../../shared/hooks/useLiveAgentTurns';
-import { useAgentKindOverrides } from '../useAgentKindOverrides';
 
 type Params = {
   readonly session: Session;

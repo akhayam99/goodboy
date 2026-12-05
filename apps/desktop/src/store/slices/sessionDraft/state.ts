@@ -1,5 +1,4 @@
 import type {
-  ClaudePermissionMode,
   ProjectId,
   RunRouteCloseness,
   SessionId,
@@ -29,12 +28,8 @@ export type SessionDraft = {
   readonly hasChosenStart: boolean;
   readonly presetCloseness: RunRouteCloseness;
   readonly autonomy: WorkflowAutonomy;
-  readonly permissionMode: ClaudePermissionMode | null;
   readonly guidance: string | null;
-  readonly issueQuery: string;
   readonly pickedIssues: ReadonlyArray<IssueCandidate>;
-  readonly focusedIssueKey: string | null;
-  readonly hasPickedStep: boolean;
   readonly workflowGoal: string;
   readonly workflowId: WorkflowId | null;
   readonly agentPrompt: string;
@@ -53,13 +48,9 @@ export const EMPTY_SESSION_DRAFT: SessionDraft = {
   startShape: null,
   hasChosenStart: false,
   presetCloseness: 'adapt',
-  autonomy: 'step',
-  permissionMode: null,
+  autonomy: 1,
   guidance: null,
-  issueQuery: '',
   pickedIssues: [],
-  focusedIssueKey: null,
-  hasPickedStep: false,
   workflowGoal: '',
   workflowId: null,
   agentPrompt: '',

@@ -1,5 +1,5 @@
 import type { AgentId, SessionId } from '@goodboy/types';
-import type { useTurnRouting } from '../hooks/useTurnRouting';
+import type { useTurnRouting } from '../../../../../shared/hooks/useTurnRouting';
 import { WriterWaitBand } from '../../WriteDestinationControl/WriterWaitBand';
 import { ComposerCliGate } from './ComposerCliGate';
 

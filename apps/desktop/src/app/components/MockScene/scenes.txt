@@ -376,10 +376,7 @@ inbox
 inbox-source
 inbox-states
 integration-issue-focused
-lead-details-drawer
 lead-permission-wait
-lead-permissions-level-menu
-lead-permissions-page
 limit-continue
 link-scope
 linkwork-star
@@ -592,7 +589,6 @@ settings-projects-rows
 settings-providers
 settings-providers-rail
 settings-providers-scope
-settings-runs-tuned
 settings-tools
 settings-workspace
 shell

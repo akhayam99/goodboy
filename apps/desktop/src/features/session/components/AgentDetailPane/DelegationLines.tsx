@@ -1,6 +1,6 @@
 import { Button, TruncatedText, cn, type WorkNodeState } from '@goodboy/ui';
 import type { Agent, AgentStatus, SessionId } from '@goodboy/types';
-import { agentPlace, useAppStore } from '../../../../store';
+import { agentPlace, useAgentKindOverrides, useAppStore } from '../../../../store';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
 import { autoChildStatusOf } from '../../../auto/autoChildStatusOf';
 import { autoTreeOfAgent } from '../../../auto/autoTreeOfAgent';
@@ -9,7 +9,6 @@ import { leadTreeInkOf } from '../../leadTreeInkOf';
 import { delegationNodeOf } from '../../../auto/chat/delegationNodeOf';
 import { AGENT_KIND_META, classifyAgent } from '../../agent-kind';
 import { describeAgentStatus } from '../../agent-status';
-import { useAgentKindOverrides } from '../../hooks/useAgentKindOverrides';
 
 type Props = {
   readonly sessionId: SessionId;

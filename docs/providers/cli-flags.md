@@ -45,16 +45,22 @@ only after you trust it. `repo_trust.rs` reads these files in the working folder
   new key and asks again; a file put back to a trusted content is trusted again.
   No such file means nothing to trust, and everything loads as before
 - **Records live in the `settings` table** under `repo_trust.entries`, written by
-  `saveTrustEntries` and pushed to the shell with `repo_trust_apply`. The shell
-  reads the same row at launch (`repo_trust::hydrate`). Existing projects are
-  trusted once at the first launch of the version (`seedRepoTrust`) and
-  `repo_trust.notice` shows a notice until it is dismissed
+  `saveTrustEntries` with a compare and swap, so a window never writes over a
+  decision another window saved meanwhile. `repo_trust_apply` then makes the
+  shell read the row again (`repo_trust::hydrate`), as it does at launch.
+  Existing projects are trusted once at the first launch of the version
+  (`seedRepoTrust`), and `repo_trust.notice` shows a notice until it is
+  dismissed. A failed inspection leaves seeding open, so the next launch tries
+  again
 - **A fork's branch never loads it.** A branch whose `branch.<name>.remote` is a
   URL (what a fork pull request checkout sets) is `fork`, trusted or not
 - **Held back, per CLI:** Claude gets `--setting-sources ""` and
   `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`;
-  Cursor gets no `--trust`. Codex keeps its own project trust, and Antigravity
-  its own folder trust (no flag of it was checked here)
+  Cursor gets no `--trust`, and a Full access Cursor turn does not start,
+  because `--force` would load the config anyway (`ensure_config_withheld` in
+  `providers/cli_probe.rs`, its error is the first line). Codex keeps its own
+  project trust, and Antigravity its own folder trust (no flag of it was
+  checked here)
 - **It never changes the level.** Trust only decides whether the config loads.
   The permission mode, the allow rules and the confinement of a role are the same
   either way

@@ -13,6 +13,7 @@ export type TurnFooterData = {
   readonly provider: ProviderName | null;
   readonly model: string | null;
   readonly effort: string | null;
+  readonly route: string | null;
   readonly inputTokens: number;
   readonly outputTokens: number;
   readonly cachedInputTokens: number;
@@ -50,6 +51,7 @@ export const useTurnFooter = ({
     const provider = routing?.provider ?? last?.provider ?? null;
     const model = routing?.model ?? last?.model ?? null;
     const effort = routing?.effort ?? null;
+    const route = routing?.route ?? null;
 
     if (forRun.length === 0) {
       const cost = fallbackUsage.estimatedCostUsd;
@@ -57,6 +59,7 @@ export const useTurnFooter = ({
         provider,
         model,
         effort,
+        route,
         inputTokens: fallbackUsage.inputTokens,
         outputTokens: fallbackUsage.outputTokens,
         cachedInputTokens: fallbackUsage.cachedInputTokens,
@@ -83,6 +86,7 @@ export const useTurnFooter = ({
       provider,
       model,
       effort,
+      route,
       inputTokens,
       outputTokens,
       cachedInputTokens,

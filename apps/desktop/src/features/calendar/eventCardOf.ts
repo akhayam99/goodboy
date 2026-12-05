@@ -23,7 +23,7 @@ type ReplyParams = {
 const MINUTE_MS = 60_000;
 const SOON_MS = 10 * MINUTE_MS;
 
-const phaseOf = ({ event, now }: PhaseParams): WeekGridPhase => {
+const eventPhaseOf = ({ event, now }: PhaseParams): WeekGridPhase => {
   if (event.end <= now) {
     return 'past';
   }
@@ -67,7 +67,7 @@ const REPLY_LABELS = new Map<WeekGridReply, string>([
 const startsInOf = ({ event, now }: Params): string =>
   `in ${Math.max(1, Math.ceil((event.start - now) / MINUTE_MS))} min`;
 
-const labelOf = ({ phase, reply, event, now }: LabelParams): string | null => {
+const stateLabelOf = ({ phase, reply, event, now }: LabelParams): string | null => {
   if (reply === 'cancelled' || reply === 'declined') {
     return REPLY_LABELS.get(reply) ?? null;
   }
@@ -84,14 +84,14 @@ const labelOf = ({ phase, reply, event, now }: LabelParams): string | null => {
 };
 
 export const eventCardOf = ({ event, now }: Params): EventCard => {
-  const phase = phaseOf({ event, now });
+  const phase = eventPhaseOf({ event, now });
   const reply = replyOf({ event });
   const isDropped = reply === 'cancelled' || reply === 'declined';
   const hasCallLink = event.callLink !== null && phase !== 'past' && !isDropped;
   return {
     phase,
     reply,
-    stateLabel: labelOf({ phase, reply, event, now }),
+    stateLabel: stateLabelOf({ phase, reply, event, now }),
     hasCallLink,
     isJoinable: hasCallLink && event.isCallLinkTrusted && (phase === 'live' || phase === 'soon'),
   };

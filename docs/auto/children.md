@@ -156,7 +156,7 @@ delegation's `settledAt`, so a later plain turn reads below an older Failed.
 
 ## Why an agent exists
 
-`AutoChildBrief` (`apps/desktop/src/features/auto/child/AutoChildBrief.tsx`,
+`AutoChildBrief` (`apps/desktop/src/features/auto/child/AutoChildBrief/index.tsx`,
 inserted by `useAutoChildChat`) tops the transcript with four lines, all from the
 stored delegation through `delegationCardOf`: the task (`task`, and Done when
 from `doneWhen`), the model line with its step word, what it was given, and

@@ -143,7 +143,7 @@ const runOf = ({
           executionMode: 'dynamic' as const,
           rulesSnapshot: {
             ...DEFAULT_WORKFLOW_RULES,
-            autonomy: 'plan' as const,
+            autonomy: 3,
             planApproved: true,
           },
         }

@@ -1,8 +1,8 @@
 import { Button } from '@goodboy/ui';
 import type { AgentId, Session } from '@goodboy/types';
 import { AgentComposer } from '../../../../shared/components/AgentComposer';
-import { ComposerRoutingPicker } from '../ChatInput/parts/ComposerRoutingPicker';
-import { useTurnRouting } from '../ChatInput/hooks/useTurnRouting';
+import { ComposerRoutingPicker } from '../../ComposerRoutingPicker';
+import { useTurnRouting } from '../../../../shared/hooks/useTurnRouting';
 import { TRANSCRIPT_DRAWER_COPY } from './transcriptDrawerCopy';
 import { useTranscriptReply } from './useTranscriptReply';
 

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { ChatMessage } from '@goodboy/types';
-import { UserText } from '../../../../shared/components/UserText';
+import { UserText } from '../../../chat/UserText';
 import { ChatImageTile } from './ChatImageTile';
 
 type Props = {

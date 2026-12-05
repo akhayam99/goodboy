@@ -210,7 +210,7 @@ keyboard with cmd or ctrl plus Enter.
 **Add to a session** sends no turn: it records an `add` link and opens the same
 field in that session with the title and brief.
 
-The Project field (`ProjectField.tsx`) is a searchable multiple `Listbox` with
+The Project field (`ProjectPicker`) is a searchable multiple `Listbox` with
 removable chips and a "No folder" state, and hides in "Add to a session" mode.
 It starts with the projects the answer named files in, or none; the first pick is `createSession`'s `projectId`, the others
 `additionalProjectIds`. The Session field (`SessionField.tsx`) lists Active,

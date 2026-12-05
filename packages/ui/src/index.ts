@@ -294,6 +294,7 @@ export type { RevealProps } from './components/Reveal';
 export type { SplitHandleProps } from './components/SplitHandle';
 export { PaneShell } from './components/PaneShell';
 export { PaneTitleRow } from './components/PaneShell/PaneTitleRow';
+export { PaneRowTitle } from './components/PaneShell/PaneRowTitle';
 export { PageHeader } from './components/PaneShell/PageHeader';
 export type { PageHeaderProps } from './components/PaneShell/PageHeader';
 export { PageSkeleton } from './components/PaneShell/PageSkeleton';

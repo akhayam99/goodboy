@@ -71,9 +71,9 @@ folder` as labels.
 - **Needs you** is the one name for anything that waits on you, followed by its
   reason ("Needs your answer in step 2"). "Waiting on you" is retired. A tool asks for **permission** (Allow,
   Deny); only a plan waits for **approval**.
-- **Stops** decides how often a run stops for you: **Every step**, **After
-  the plan** or **Never**. An agent's permission mode sits under the same chip,
-  with **Ask first** as its asking word.
+- **Initiative** is one level from 1 to 5: how much a run does on its own
+  inside its goal. No level merges, releases or deploys. A plain agent keeps its
+  permission mode, with **Ask first** as its asking word.
 - **Reply length** is **Short**, **Normal** or **Long**; the stored keys
   (`brief`, `normal`, `verbose`) and the provider directive do not change.
   **Brief** stays the agent tab and a text you edit before something starts.

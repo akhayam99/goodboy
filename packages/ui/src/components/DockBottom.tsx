@@ -94,7 +94,10 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
             side="bottom"
             value={height}
             min={DOCK_BOTTOM_HEIGHT_PX.min}
-            max={heightClampOf({ value: Number.POSITIVE_INFINITY, room })}
+            max={heightClampOf({
+              value: Number.POSITIVE_INFINITY,
+              room: room ?? window.innerHeight,
+            })}
             ariaLabel="Resize bottom panels"
             onActivityChange={(activity) => setIsDragging(activity === 'drag')}
             onChange={(size) => {

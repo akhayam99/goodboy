@@ -60,6 +60,7 @@ const OWNER: TurnOwner = {
   provider: 'codex',
   model: 'gpt-5.6-sol',
   effort: null,
+  route: null,
   startedAt: '2026-09-27T10:00:00.000Z' as IsoDateTime,
   workingDir: '/tmp/worktree',
   mountId: null,

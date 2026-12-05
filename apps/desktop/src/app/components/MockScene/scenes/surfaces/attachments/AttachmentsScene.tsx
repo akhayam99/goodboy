@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UserText } from '../../../../../../shared/components/UserText';
+import { UserText } from '../../../../../../features/chat/UserText';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { ATTACHMENTS_SEED } from './attachmentsSeed';
 

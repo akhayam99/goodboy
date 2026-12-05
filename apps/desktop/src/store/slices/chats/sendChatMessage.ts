@@ -25,6 +25,7 @@ import { patchChatMessage } from './patchChatMessage';
 import { patchChatSummary } from './patchChatSummary';
 import { planChatTurn } from './planChatTurn';
 import { saveChatImages } from './saveChatImages';
+import { runRouteOf } from '../../../features/providers/runRouteOf';
 import type { GetFn, SendChatMessageParams, SetFn } from './types';
 
 const PREVIEW_LENGTH = 240;
@@ -149,6 +150,7 @@ export const sendChatMessage =
       provider: chat.provider,
       model: chat.model,
       effort: chat.effort,
+      route: runRouteOf({ provider: chat.provider, model: chat.model }),
     });
     const title =
       history.length === 0 && chat.title === NEW_CHAT_TITLE

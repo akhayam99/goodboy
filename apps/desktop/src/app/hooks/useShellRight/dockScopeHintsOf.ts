@@ -1,6 +1,7 @@
 import type { Session, SessionId } from '@goodboy/types';
 import { sessionTitle } from '../../../shared/utils/sessionTitle';
 import type { OpenDrawer } from '../../../store/slices/drawer/state';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 
 type Params = {
   readonly panels: ReadonlyArray<OpenDrawer>;
@@ -18,7 +19,7 @@ export const dockScopeHintsOf = ({
       if (panel.sessionId === null || panel.sessionId === currentSessionId) {
         return [];
       }
-      const session = sessions.find((candidate) => candidate.id === panel.sessionId);
+      const session = sessionById(sessions, panel.sessionId);
       return session === undefined ? [] : [[panel.kind, `From ${sessionTitle({ session })}`]];
     }),
   );

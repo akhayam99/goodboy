@@ -30,10 +30,10 @@ type StepParams = {
   readonly step: OlderRunStep;
 };
 
-const textOf = ({ text }: TextParams): string => text?.trim() ?? '';
+const trimmedTextOf = ({ text }: TextParams): string => text?.trim() ?? '';
 
-const quoted = ({ text }: TextParams): string =>
-  textOf({ text })
+const blockQuoteOf = ({ text }: TextParams): string =>
+  trimmedTextOf({ text })
     .split('\n')
     .map((line) => `> ${line}`)
     .join('\n');
@@ -41,13 +41,13 @@ const quoted = ({ text }: TextParams): string =>
 export const olderRunTitleOf = ({ run }: FactsParams): string => {
   const name =
     [run.title, run.goal, run.workflowName]
-      .map((text) => textOf({ text }))
+      .map((text) => trimmedTextOf({ text }))
       .find((text) => text !== '') ?? 'Untitled run';
   return `Older run: ${(name.split('\n')[0] ?? name).slice(0, 120)}`;
 };
 
 const stepLines = ({ step }: StepParams): ReadonlyArray<string> => {
-  const summary = textOf({ text: step.outputSummary });
+  const summary = trimmedTextOf({ text: step.outputSummary });
   return [`### ${step.name} (${step.status})`, ...(summary === '' ? [] : ['', summary]), ''];
 };
 
@@ -56,11 +56,11 @@ type SectionParams = {
   readonly body: string;
 };
 
-const sectionOf = ({ heading, body }: SectionParams): ReadonlyArray<string> =>
+const markdownSectionOf = ({ heading, body }: SectionParams): ReadonlyArray<string> =>
   body === '' ? [] : [`## ${heading}`, '', body, ''];
 
 export const olderRunMarkdownOf = ({ run }: FactsParams): string => {
-  const outcome = textOf({ text: run.outcome });
+  const outcome = trimmedTextOf({ text: run.outcome });
   const facts = [
     `- Workflow: ${run.workflowName}`,
     `- Started: ${new Date(run.createdAt).toISOString()}`,
@@ -68,15 +68,15 @@ export const olderRunMarkdownOf = ({ run }: FactsParams): string => {
     ...(outcome === '' ? [] : [`- Outcome: ${outcome}`]),
   ];
   const sections = [
-    sectionOf({ heading: 'Goal', body: textOf({ text: run.goal }) }),
-    sectionOf({ heading: 'Summary', body: textOf({ text: run.summary }) }),
-    sectionOf({
+    markdownSectionOf({ heading: 'Goal', body: trimmedTextOf({ text: run.goal }) }),
+    markdownSectionOf({ heading: 'Summary', body: trimmedTextOf({ text: run.summary }) }),
+    markdownSectionOf({
       heading: 'Stopped with',
-      body: textOf({ text: run.error }) === '' ? '' : quoted({ text: run.error }),
+      body: trimmedTextOf({ text: run.error }) === '' ? '' : blockQuoteOf({ text: run.error }),
     }),
-    sectionOf({
+    markdownSectionOf({
       heading: 'Reason',
-      body: textOf({ text: run.reason }) === '' ? '' : quoted({ text: run.reason }),
+      body: trimmedTextOf({ text: run.reason }) === '' ? '' : blockQuoteOf({ text: run.reason }),
     }),
     run.steps.length === 0
       ? []

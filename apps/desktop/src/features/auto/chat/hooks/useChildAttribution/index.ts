@@ -20,12 +20,13 @@ export const useChildAttribution = ({ sessionId, card }: Params): Attribution | 
   const asked = { provider: card.provider, model: card.model };
   const shown = executedRoutingOf({
     executed,
-    fallback: { provider: card.provider, model: card.model, effort: card.effort },
+    fallback: { provider: card.provider, model: card.model, effort: card.effort, route: null },
   });
   return attributionOf({
     provider: shown.provider,
     model: shown.model,
     effort: shown.effort,
+    route: shown.route,
     asked,
     reason: card.modelReason,
   });

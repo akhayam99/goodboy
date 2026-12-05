@@ -24,7 +24,7 @@ report or the release candidate merge:
    and says the delete is final, and the confirm of Delete all transcripts in
    Settings, which also drops any Undo still waiting. There is no confirm on
    the chip and no delete on the chip.
-3. The Prepare report disclosure.
+3. The Create report disclosure.
 4. [SECURITY.md](../../SECURITY.md) → Meetings you transcribe, and the changes
    to Your calendar and Network requests.
 

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { AttachmentInput, SessionId, WireframeArtifact } from '@goodboy/types';
+import type { SessionId, WireframeArtifact } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useAgentFiles, type AgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import type { WireframeChangeScope, WireframePickedNode } from '../../buildWireframeChangeRequest';
-import type { WireframeDraft } from '../../wireframeDraft';
+import type { WireframeDraft, WireframeDraftRequest } from '../../wireframeDraft';
 
 const READY_OFFER_MS = 10_000;
 
@@ -61,13 +61,7 @@ export const useWireframeIteration = ({
   }, []);
 
   const submit = useCallback(
-    (params: {
-      readonly ask: string;
-      readonly scope: WireframeChangeScope;
-      readonly screenId: string | null;
-      readonly picked: ReadonlyArray<WireframePickedNode>;
-      readonly attachments: ReadonlyArray<AttachmentInput>;
-    }) => {
+    (params: WireframeDraftRequest) => {
       setIsPicking(false);
       void requestWireframeChange({
         sessionId,
@@ -79,30 +73,21 @@ export const useWireframeIteration = ({
     [artifact, requestWireframeChange, screen, sessionId],
   );
 
-  const staged = files.attachments;
   const send = useCallback(() => {
     if (ask.trim().length === 0 || draft?.status === 'drafting') {
       return;
     }
     const request = { ask, scope, screenId: screen?.id ?? null, picked };
-    if (staged.length === 0) {
-      submit({ ...request, attachments: [] });
-      return;
-    }
-    void toAttachmentInputs(staged).then((attachments) => submit({ ...request, attachments }));
-  }, [ask, draft, picked, scope, screen, staged, submit]);
+    void toAttachmentInputs(files.attachments).then((attachments) =>
+      submit({ ...request, attachments }),
+    );
+  }, [ask, draft, files.attachments, picked, scope, screen, submit]);
 
   const askAgain = useCallback(() => {
     if (draft === null || draft.status !== 'failed') {
       return;
     }
-    submit({
-      ask: draft.ask,
-      scope: draft.scope,
-      screenId: draft.screenId,
-      picked: draft.picked,
-      attachments: draft.attachments ?? [],
-    });
+    submit(draft);
   }, [draft, submit]);
 
   useEffect(() => {

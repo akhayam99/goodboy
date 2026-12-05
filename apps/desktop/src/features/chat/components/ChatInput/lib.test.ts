@@ -1,59 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WORKSPACE_FEATURES } from '../../../../shared/lib/features';
-import {
-  asEffortLevel,
-  asProvider,
-  CHAT_PREFIX_RE,
-  CHAT_PREFIXES,
-  composerPlaceholder,
-  VALID_PROVIDERS,
-} from './lib';
-
-describe('asEffortLevel', () => {
-  it('accepts a valid effort level', () => {
-    expect(asEffortLevel('high')).toBe('high');
-  });
-
-  it('rejects an unknown value', () => {
-    expect(asEffortLevel('bogus')).toBeNull();
-  });
-
-  it('rejects null and empty input', () => {
-    expect(asEffortLevel(null)).toBeNull();
-    expect(asEffortLevel('')).toBeNull();
-  });
-});
-
-describe('asProvider', () => {
-  it('accepts a valid provider', () => {
-    expect(asProvider('anthropic')).toBe('anthropic');
-  });
-
-  it('rejects a provider not in the allow list', () => {
-    expect(asProvider('openai')).toBeNull();
-  });
-
-  it('rejects null input', () => {
-    expect(asProvider(null)).toBeNull();
-  });
-});
-
-describe('VALID_PROVIDERS', () => {
-  it('keeps its order', () => {
-    expect(VALID_PROVIDERS).toEqual([
-      'anthropic',
-      'cursor',
-      'codex',
-      'gemini',
-      'copilot',
-      'opencode',
-      'openrouter',
-      'moonshot',
-      'custom',
-      'acp',
-    ]);
-  });
-});
+import { CHAT_PREFIX_RE, CHAT_PREFIXES, composerPlaceholder } from './lib';
 
 describe('CHAT_PREFIX_RE', () => {
   it('matches single-token command prefixes', () => {

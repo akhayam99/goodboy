@@ -25,7 +25,6 @@ import { StartWorkflowPill } from './StartWorkflowPill';
 import { StartWorkflowSteps } from './StartWorkflowSteps';
 import { useDraftStartKind } from './useDraftStartKind';
 import { useEveryRunFacts } from './useEveryRunFacts';
-import { useStartEditsMode } from './useStartEditsMode';
 import {
   startAsksOf,
   startFormNoteOf,
@@ -35,6 +34,7 @@ import {
   startWhoWordsOf,
 } from './startFormWords';
 import { startModelWordsOf } from './startModelWordsOf';
+import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { startSettingItemsOf } from './startSettingItemsOf';
 
 type Props = {
@@ -70,7 +70,6 @@ export const NewSessionStartForm = ({
         workflowId: current.workflowId,
         presetCloseness: current.presetCloseness,
         agentKind: current.agentKind,
-        permissionMode: current.permissionMode,
         autonomy: current.autonomy,
         guidance: current.guidance,
       };
@@ -83,10 +82,6 @@ export const NewSessionStartForm = ({
     (state) => selectSessionDraft({ state, workspaceId }).pickedIssues.length > 0,
   );
   const templates = useAppStore((state) => state.phaseTemplates[workspaceId] ?? EMPTY_ARRAY);
-  const workspaceName = useAppStore(
-    (state) =>
-      state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? 'the workspace',
-  );
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
   const discardSessionDraft = useAppStore((state) => state.discardSessionDraft);
   const reasonId = useId();
@@ -102,7 +97,6 @@ export const NewSessionStartForm = ({
   const steps = liveStepsOf({ workflow });
   const where = useDraftProjects({ workspaceId });
   const everyRun = useEveryRunFacts({ workspaceId });
-  const edits = useStartEditsMode({ workspaceId, sessionId: null, picked: draft.permissionMode });
   const reason = startReasonOf({ hasGoal });
   const { route } = autoRun;
   const suggestion = kind === null ? autoRun.suggestion : null;
@@ -137,13 +131,12 @@ export const NewSessionStartForm = ({
     });
   };
 
+  const reach = useMergeReachLine({ workspaceId });
   const settings = startSettingItemsOf({
+    reach,
     kind,
     workspaceId,
-    sessionId: null,
-    workspaceName,
     isDisabled,
-    model,
     where: {
       node: <WhereChip workspaceId={workspaceId} match={match} isDisabled={isDisabled} />,
       names: where.projects.length === 0 ? null : where.names,
@@ -157,11 +150,6 @@ export const NewSessionStartForm = ({
     autonomy: {
       value: draft.autonomy,
       onPick: ({ next }) => patchSessionDraft({ workspaceId, patch: { autonomy: next } }),
-    },
-    edits: {
-      value: draft.permissionMode,
-      mode: edits.mode,
-      onPick: ({ next }) => patchSessionDraft({ workspaceId, patch: { permissionMode: next } }),
     },
     guidance: {
       value: draft.guidance,

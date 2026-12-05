@@ -12,6 +12,192 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.51.0
+
+One initiative level sets how far the Lead goes on its own, you can add your own providers and agents, and tools can sit under the page.
+
+This version updates your data in one direction. To go back to 0.50, restore the backup Goodboy made before updating.
+
+### New
+
+#### One initiative level from 1 to 5
+<!-- gb area=agents pr=2680,2684 -->
+
+One **Initiative** chip on the Lead page and on Start replaces the Stops, Edits and Asks chips. Its five levels run from **Asks often** to **Free to act**, and `⌘⇧P` opens it. No level merges, releases, deploys or publishes. After the update, each workspace shows one note that lists what now asks.
+
+From level 3, a new question goes first to an agent who knows the product. **Answer differently** sends your own answer as the next turn.
+
+#### Choose when a run may merge
+<!-- gb area=settings pr=2688,2685 -->
+
+**Settings › Permissions** has **What a goal may reach**, with one Merging row: when the goal or the workflow says so, never, or once reviews and checks pass. A sentence under the row says what this workspace does, and the level chip follows it.
+
+Agents get your GitHub access only when their goal reaches a pull request.
+
+#### Add a provider with your own key
+<!-- gb area=providers screen=settings/providers pr=2673 -->
+
+**Add a provider** takes a name, an address and a key. Goodboy tests the key, lists the models it finds and lets you pick the ones agents may use, with optional prices. The key stays in your system keychain. Without a price, spend says price unknown.
+
+#### Run an agent of your choice
+<!-- gb area=providers screen=settings/providers pr=2675,2676 -->
+
+**Agents you run** adds any agent that speaks the Agent Client Protocol, from its command and arguments, or from a ready preset. **Test the agent** starts it once and names what went wrong before anything is saved. A saved agent shows in the model picker under its own name.
+
+#### Tools under the page
+<!-- gb area=app pr=2674 -->
+
+Drag a dock tab to the foot of the page to keep the tool under it, on any page, up to two side by side. A preview shows the layout before you drop. `Esc` puts it back and `⌘Z` undoes the move.
+
+### Improved
+
+#### Terminals stay alive
+<!-- gb area=app pr=2671 -->
+
+Switching terminal tabs or moving a terminal between the dock and the page keeps it as it was, and a tab you left keeps receiving output. Errors and suggestions float over the terminal, so it never changes size while you type. **Plain renderer** in Settings draws without the graphics card.
+
+#### Back returns to every place
+<!-- gb area=app pr=2679 -->
+
+Calendar, Your list and a meeting come back after a reload, and Back returns to the last place you were.
+
+#### Replies name the route that ran them
+<!-- gb area=agents pr=2682 -->
+
+The model hover on a reply or an agent row ends with what ran it: a sign in, a key's name or a gateway. Older replies show no route.
+
+#### Older runs become read only notes
+<!-- gb area=workflows pr=2678 -->
+
+Each run from the earlier workflow engine is saved once as a read only report in its session's Artifacts, titled **Older run** with its goal.
+
+### Fixed
+
+- A new terminal now uses its real width from the first line. <!-- gb area=app pr=2694 -->
+
+## Goodboy v0.50.4
+
+Runs open on the latest Lead, each terminal gets its own dock tab, and one message box sends text and files to any agent.
+
+### New
+
+#### Run a script and see its page
+<!-- gb area=scripts pr=2661 -->
+
+**Run** at the end of the dock head lists the scripts of the folder. A pick opens a new terminal tab, starts the script and shows the first port it opens in the browser beside the session.
+
+When no port opens within 30 seconds, the tab asks for you. A run that fails shows its exit code and last lines on hover.
+
+#### Send what you point at to the Lead
+<!-- gb area=agents pr=2672 -->
+
+In the browser, **Select an element** opens a message box under the address row, addressed to the Lead of the tab's session. Add a note, files and a model, then **Send** and stay on the page. A line confirms the Lead has it, with **Retry** and **Undo**. With no open Lead, Send starts one.
+
+### Improved
+
+#### Runs open on the latest Lead
+<!-- gb area=workflows pr=2668,2657 -->
+
+The Runs tab opens the latest Lead, or the newest live run, or the Start a run form when there is none. Other runs sit in the title switcher of the Lead, newest first, each with its state. Going up from a Lead or a run lands on the Overview.
+
+The Lead page head is one row: session title, run title, state, one spend chip and a menu with reply length and actions.
+
+#### Each terminal is a dock tab
+<!-- gb area=app pr=2658,2656,2662 -->
+
+The dock Terminal shows one tab per terminal with a state dot, its name and **Restart** once it exits. Hover a tab to see what runs, its folder, branch and uptime, with one button per listening port. `+` opens a terminal in the folder of the page you are on.
+
+Changing page keeps what each dock panel shows.
+
+#### One message box for every agent
+<!-- gb area=agents pr=2669,2663 -->
+
+Chat, Ask, transcript replies, denial reasons, wireframe changes, **Move to Auto**, **Launch session** and **Turn into work** share one message box that takes files. Workspace Ask takes images and a model, and opens the answer in Chat.
+
+The model chip marks a choice that differs from the default and offers **Use default**. `⌘⇧M` opens the picker on the model and `⌘⇧E` on the effort.
+
+#### The meeting head follows the call
+<!-- gb area=app pr=2666 -->
+
+The meeting page head holds one bar that follows the call from **Join call** and **Start transcript** through live, paused and stopping to saved. Capture starts only when you click **Start transcript**. A saved meeting offers **Copy as Markdown** and **Create report**.
+
+#### Agent pages state their outcome once
+<!-- gb area=agents pr=2659 -->
+
+An agent page opens on one row with its role, task and state. The brief folds to two lines, and one outcome line closes the page with **Back to the Lead**.
+
+## Goodboy v0.50.3
+
+Trust a repository's agent config before it loads, regenerate a report with a hint, and read every message at one size.
+
+### New
+
+#### Trust a repository's agent config
+<!-- gb area=settings pr=2649 -->
+
+Settings, Permissions lists each repository that ships its own agent config, with **Trust this config** or **Stop trusting**. A repository's config loads only once you trust it, and Goodboy asks again when the config changes. A fork's branch never loads it.
+
+Repositories you already had stay trusted, with one notice you can dismiss. A turn whose config was held back says so in its first line, and a Cursor turn on Full access waits until you trust the config.
+
+#### Regenerate a report with a hint
+<!-- gb area=artifacts pr=2655 -->
+
+Meeting and session reports share **Create report** and **Regenerate**, with a hint field and three chips: Shorter, More numbers, For a non developer. Regenerate rewrites the report in place and keeps the current one readable while it writes. **Undo** brings back the report before, and a failure keeps your report and offers **Retry report**.
+
+### Improved
+
+#### One reading size for messages and documents
+<!-- gb area=agents pr=2651 -->
+
+Replies, comments, documents and drawers read at one size and one spacing. Inline code scales with its text without a box, artifact headings keep their proportion and code blocks run full width. Chat, Ask and the session page show your messages in the same bubble.
+
+### Fixed
+
+- Pages, drawers and panels that are still loading show a skeleton in their own shape instead of a blank space. <!-- gb area=app pr=2648 -->
+- Providers, saved steps, deleted branches, linked issues and API keys wait for their data before saying they are empty. <!-- gb area=app pr=2650 -->
+- Terminal, Monitor, Scripts and Ask in the dock widen as far as the browser when you drag their edge. <!-- gb area=app pr=2653 -->
+
+## Goodboy v0.50.2
+
+Answer a question where it shows, read each meeting's state on the calendar, and see the model behind every reply in one line.
+
+### Improved
+
+#### Answer a question where it shows
+<!-- gb area=agents pr=2637 -->
+
+The dock, the chat, the run page, plan notes and the plan card show a question's options and **Write an answer**, so **Answer** no longer leaves the page. After you send, **Answer sent** offers **Undo** until the agent starts on your answer.
+
+#### Calendar cards show each meeting's state
+<!-- gb area=app pr=2630,2638,2639 -->
+
+A meeting card says when it is live, starting soon, waiting for your reply, a maybe, declined or cancelled, and offers **Join call** when the call link is known. The now line draws over every meeting, with its time in the hour margin. A card keeps its title first and its full time range.
+
+#### One line names the model on every reply
+<!-- gb area=agents pr=2641 -->
+
+Every reply footer, Chat and Ask answer and agent card shows the model and the time in one line. Effort and route sit in its hover. A run that switched provider shows both models.
+
+#### Merging from an iPhone is its own switch
+<!-- gb area=settings pr=2634 -->
+
+A newly paired iPhone can reply and approve. Merging pull requests stays off until you turn on its switch in Settings, iPhone. An iPhone paired earlier has merging turned off once, with a notice on its row.
+
+#### Clear browser data from the browser
+<!-- gb area=app pr=2642 -->
+
+**Clear browser data** in the browser's page menu clears **This site** or **Everything** and says how many sites it removed. The Settings row opens the browser there.
+
+### Fixed
+
+- A failed session start shows its cause on the start form of its own workspace and keeps your goal. <!-- gb area=sessions pr=2647 -->
+- Switching agents shows the transcript at once, or a skeleton while it loads, and a failed load offers **Retry**. <!-- gb area=agents pr=2643 -->
+- Agent results and Lead batch cards keep their place next to your replies. <!-- gb area=agents pr=2626 -->
+- Scrolling up a long transcript keeps its trackpad momentum. <!-- gb area=agents pr=2632 -->
+- The terminal types accented letters, moves with Option and Command arrows, and redraws full screen programs after a tab switch. <!-- gb area=app pr=2629 -->
+- Git, editor and script commands handle unusual branch names and paths safely. <!-- gb area=app pr=2635 -->
+- The places in the left rail sit at one even gap. <!-- gb area=app pr=2640 -->
+
 ## Goodboy v0.50.1
 
 The Lead asks for a push once in the chat, the run dock waits while a new plan is written, and Changes opens on a comment with a run to join.

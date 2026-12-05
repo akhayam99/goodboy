@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WorkflowOrchestrationStop } from '@goodboy/types';
-import { stopKindColumnOf, storedStopOf, withAutoRunFlag } from './workflowStopCodec';
+import { stopKindColumnOf, storedStopOf } from './workflowStopCodec';
 
 const OPERATOR: WorkflowOrchestrationStop = { kind: 'operator', message: 'You stopped this run.' };
 
@@ -11,7 +11,14 @@ describe('workflow stop columns', () => {
 
   it('keeps a plain operator stop plain, so a saved row reads as before', () => {
     expect(stopKindColumnOf({ stop: OPERATOR })).toBe('operator');
-    expect(withAutoRunFlag({ stop: OPERATOR })).toEqual(OPERATOR);
+    expect(storedStopOf({ message: OPERATOR.message, kind: 'operator' })).toEqual(OPERATOR);
+  });
+
+  it('reads a stop that turned auto run off back as an operator stop Continue can lift', () => {
+    expect(storedStopOf({ message: 'You stopped this run.', kind: 'operator:auto-run' })).toEqual({
+      ...OPERATOR,
+      wasAutoRun: true,
+    });
   });
 
   it('writes the column default for no stop', () => {

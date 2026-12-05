@@ -1,6 +1,7 @@
 export { useAppStore, type ProviderSpendEntry } from './store';
 
 export {
+  useAgentKindOverrides,
   useNonResolverStandaloneAgents,
   useSessionHasUnread,
   useSessionLastTurnFinishedAt,

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PaneRowTitle } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
 import { HeadSlotPortal } from '../HeadSlotPortal';
@@ -19,7 +20,7 @@ export const LeadHead = ({ session, agent, title, tail }: Props) => (
       /
     </span>
     <span className="flex min-w-0 shrink items-center gap-1">
-      <h1 className="flex min-w-0 text-ui text-foreground">{title}</h1>
+      <PaneRowTitle>{title}</PaneRowTitle>
       <LeadRunSwitch session={session} agentId={agent.id} />
     </span>
     <AgentKindChip kind="auto" density="bare" />

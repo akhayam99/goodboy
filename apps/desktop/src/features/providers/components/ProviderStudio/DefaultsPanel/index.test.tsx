@@ -752,6 +752,13 @@ describe('DefaultsPanel', () => {
     state.providers = connected;
   });
 
+  it('draws the provider rows when connected providers are known before the first probe', () => {
+    state.providerProbeSeq = 0;
+    render(<DefaultsPanel workspaceId={WORKSPACE_ID} />);
+    expect(screen.queryByText('Provider order')).not.toBeNull();
+    state.providerProbeSeq = 1;
+  });
+
   it('shows the providers and background tasks on one page, with no role row', () => {
     render(<DefaultsPanel workspaceId={'ws-1' as never} />);
 

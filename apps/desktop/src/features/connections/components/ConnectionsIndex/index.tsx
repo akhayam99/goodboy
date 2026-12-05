@@ -24,8 +24,8 @@ import { openConnection } from '../../openConnection';
 import { ConnectionsSection } from './ConnectionsSection';
 import { IntegrationTile } from './IntegrationTile';
 import { ProviderTile } from './ProviderTile';
-import { AcpAgents } from '../../../providers/components/AcpAgents';
-import { CustomProviders } from '../../../providers/components/CustomProviders';
+import { AcpAgents } from '../AcpAgents';
+import { CustomProviders } from '../CustomProviders';
 import { SetupTile } from './SetupTile';
 import { ToolGlyph } from './ToolGlyph';
 

@@ -110,7 +110,9 @@ describe('the Move to Auto panel', () => {
   it('offers the model of the Lead next to the field', () => {
     mount();
 
-    expect(screen.getByRole('button', { name: /^Model for the Lead/ })).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: /^Model for the Lead/ }).hasAttribute('disabled'),
+    ).toBe(false);
   });
 
   it('sends a pasted file to the Lead with the words of the user', async () => {

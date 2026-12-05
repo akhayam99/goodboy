@@ -201,7 +201,7 @@ describe('diagnoseAdmission with a guide', () => {
     remainingUsd: 5,
     artifacts: [],
     isPlanApprovalRequired: false,
-    permissions: LEAD_PERMISSION_PRESETS.run,
+    permissions: LEAD_PERMISSION_PRESETS[4],
     guide,
   });
 

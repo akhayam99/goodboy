@@ -115,13 +115,13 @@ export const sendAnswersToSettledAgents = async ({
   sessionId,
   askingAgentIds,
 }: SendAnswersToSettledAgentsParams): Promise<void> => {
-  const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
   const answered = get().sessionAnsweredQuestions[sessionId] ?? [];
   const failures: unknown[] = [];
   let hasDelivered = false;
   answersInFlight.begin({ sessionId });
   try {
     for (const agentId of askingAgentIds) {
+      const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
       const hasOpenLeft = stillOpen.some((question) => askingAgentOf(question) === agentId);
       if (hasOpenLeft) {
         continue;

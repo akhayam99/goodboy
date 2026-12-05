@@ -41,7 +41,7 @@ afterEach(() => {
 
 describe('the model of an agent page', () => {
   it(
-    'is picked in the composer, and the Settings line under the title has no model',
+    'is picked in the composer, and nowhere else on the page',
     async () => {
       render(
         <ToastProvider>
@@ -57,9 +57,6 @@ describe('the model of an agent page', () => {
       const pickers = screen.getAllByRole('button', { name: /^Model routing:/ });
       expect(pickers).toHaveLength(1);
       expect(within(composer).getByRole('button', { name: /^Model routing:/ })).toBe(pickers[0]);
-
-      const settings = await screen.findByRole('group', { name: 'Run settings' }, WAIT);
-      expect(within(settings).queryByRole('button', { name: /^Model routing:/ })).toBeNull();
     },
     TEST_TIMEOUT_MS,
   );

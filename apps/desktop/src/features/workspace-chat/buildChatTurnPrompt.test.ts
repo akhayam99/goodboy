@@ -24,6 +24,7 @@ const message = (patch: Partial<ChatMessage>): ChatMessage => ({
   provider: null,
   model: null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
   ...patch,

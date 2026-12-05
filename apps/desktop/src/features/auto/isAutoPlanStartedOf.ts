@@ -1,4 +1,4 @@
-import { effectiveApproval } from '@goodboy/core/auto';
+import { effectiveApproval, isPlanApprovalSkippedAt } from '@goodboy/core/auto';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { dockPlanOf } from './dockPlanOf';
 
@@ -7,7 +7,7 @@ type Params = {
 };
 
 export const isAutoPlanStartedOf = ({ view }: Params): boolean => {
-  if (view.level === 'run') {
+  if (view.level !== undefined && isPlanApprovalSkippedAt({ level: view.level })) {
     return true;
   }
   const plan = dockPlanOf({ view });

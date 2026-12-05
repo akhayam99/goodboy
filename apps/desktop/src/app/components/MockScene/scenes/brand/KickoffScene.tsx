@@ -147,7 +147,6 @@ const seedKickoff = (): void => {
         ...EMPTY_SESSION_DRAFT,
         choice: 'task',
         pickedIssues: [PICKED],
-        hasPickedStep: true,
       },
     },
     openSessionDraftWorkspaceId: WORKSPACE_ID,

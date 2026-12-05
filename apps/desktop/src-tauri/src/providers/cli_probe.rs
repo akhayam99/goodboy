@@ -233,6 +233,25 @@ pub(crate) fn workspace_trust_args(
     Vec::new()
 }
 
+pub(crate) const CONFIG_WITHHELD_FIRST_LINE: &str = "This repository's agent config is not trusted, and Cursor with full access would load it, so the turn did not start. Trust it in Settings, Permissions, or pick an access that asks first.";
+
+pub(crate) fn ensure_config_withheld(
+    binary: &str,
+    argv: &[String],
+    working_dir: Option<&str>,
+) -> Result<(), String> {
+    let Some(cli) = Cli::of_binary(binary) else {
+        return Ok(());
+    };
+    if cli != Cli::Cursor || working_dir.is_none_or(crate::repo_trust::loads_config) {
+        return Ok(());
+    }
+    if needs_workspace_trust(cli, argv) {
+        return Ok(());
+    }
+    Err(CONFIG_WITHHELD_FIRST_LINE.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -618,6 +637,40 @@ mod tests {
             workspace_trust_args(&binary, &read_only, clean.to_str()),
             vec!["--trust".to_string()]
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_full_access_cursor_turn_is_refused_where_the_config_is_withheld() {
+        let dir = std::env::temp_dir().join(format!("goodboy-force-held-{}", std::process::id()));
+        let repo = dir.join("repo");
+        std::fs::create_dir_all(repo.join(".git")).expect("temp dir");
+        std::fs::create_dir_all(repo.join(".cursor")).expect("temp dir");
+        std::fs::write(repo.join(".cursor/mcp.json"), "{}").expect("config");
+        let clean = dir.join("clean");
+        std::fs::create_dir_all(clean.join(".git")).expect("temp dir");
+        let writer: Vec<String> = ["-p", "x", "--force"]
+            .iter()
+            .map(|part| part.to_string())
+            .collect();
+        let read_only: Vec<String> = ["-p", "x", "--mode", "plan"]
+            .iter()
+            .map(|part| part.to_string())
+            .collect();
+        assert_eq!(
+            ensure_config_withheld("cursor-agent", &writer, repo.to_str()),
+            Err(CONFIG_WITHHELD_FIRST_LINE.to_string())
+        );
+        assert!(ensure_config_withheld("cursor-agent", &read_only, repo.to_str()).is_ok());
+        assert!(ensure_config_withheld("cursor-agent", &writer, clean.to_str()).is_ok());
+        assert!(ensure_config_withheld("claude", &writer, repo.to_str()).is_ok());
+        let inspection = crate::repo_trust::inspect(&repo);
+        crate::repo_trust::add_entry_for_test(crate::repo_trust::TrustEntry {
+            repo_key: inspection.repo_key,
+            digest: inspection.digest.expect("digest"),
+            is_trusted: true,
+        });
+        assert!(ensure_config_withheld("cursor-agent", &writer, repo.to_str()).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

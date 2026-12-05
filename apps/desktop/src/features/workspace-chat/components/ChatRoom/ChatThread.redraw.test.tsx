@@ -51,6 +51,7 @@ const base = {
   provider: null,
   model: null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
 } as const;

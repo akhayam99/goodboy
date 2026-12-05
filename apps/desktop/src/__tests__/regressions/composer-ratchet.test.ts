@@ -23,6 +23,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/context/components/QuestionsTab/CustomAnswerField/index.tsx': ['message'],
   'features/context/components/QuestionsTab/QuestionCard/QuestionAnswerInput.tsx': ['message'],
   'features/context/components/QuestionsTab/DelegateAnswerRow/index.tsx': ['document'],
+  'features/chat/components/ChatView/AnswerDifferently.tsx': ['message'],
   'features/resolve/components/FixCommentsDrawer/OutcomeQuestion.tsx': ['document'],
   'features/resolve/components/FixCommentsDrawer/OutcomeReply.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GoalField.tsx': ['document'],
@@ -30,6 +31,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/workflows/components/WorkflowRulesPanel/RulesGuidanceBand.tsx': ['document'],
   'features/workflows/components/StepTree/StepEditorFields.tsx': ['document', 'document'],
   'features/artifacts/components/ArtifactCreationPane/ArtifactBriefField.tsx': ['document'],
+  'shared/components/ReportHintPopover/index.tsx': ['document'],
   'shared/components/CommentComposer/index.tsx': ['document'],
   'features/wireframes/components/WireframeViewer/ChangeComposer.tsx': ['document'],
   'features/workspace-chat/components/TurnIntoWorkPanel/index.tsx': ['document'],
@@ -38,8 +40,8 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/chat/components/AgentTranscriptDrawer/TranscriptReplyField.tsx': ['message'],
   'features/permissions/components/PermissionRequestCard/index.tsx': ['document'],
   'features/integrations/components/LaunchSessionPanel/index.tsx': ['document'],
-  'features/browser/components/BrowserPane/BrowserPickNote.tsx': ['message'],
-  'features/session/ask/components/WorkspaceAskPane.tsx': ['message'],
+  'features/work/sendToLead/PickToLeadField.tsx': ['message'],
+  'features/session/ask/components/WorkspaceAskPane/index.tsx': ['message'],
 };
 
 const NOT_AGENT: Readonly<Record<string, string>> = {

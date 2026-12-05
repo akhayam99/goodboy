@@ -25,8 +25,8 @@ type InsertParams = {
 export const insertAgentTurnSpan = async ({ db, span }: InsertParams): Promise<void> => {
   await db.execute(
     `INSERT INTO agent_turn_spans
-       (run_id, agent_id, session_id, workspace_id, workflow_run_id, step_role, provider, model, effort, started_at, ended_at, end_reason, cost_usd, touched_mount_ids)
-     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+       (run_id, agent_id, session_id, workspace_id, workflow_run_id, step_role, provider, model, effort, route, started_at, ended_at, end_reason, cost_usd, touched_mount_ids)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
        (SELECT SUM(estimated_cost_usd) FROM telemetry_records WHERE run_id = ?), ?
      WHERE true
      ON CONFLICT (run_id) DO NOTHING`,
@@ -40,6 +40,7 @@ export const insertAgentTurnSpan = async ({ db, span }: InsertParams): Promise<v
       span.provider,
       span.model,
       span.effort,
+      span.route,
       Date.parse(span.startedAt),
       Date.parse(span.endedAt),
       span.endReason,
@@ -224,6 +225,7 @@ type RouteRow = {
   readonly provider: ProviderName;
   readonly model: string;
   readonly effort: string | null;
+  readonly route: string | null;
 };
 
 export const listAgentTurnSpanRoutes = async ({
@@ -231,7 +233,7 @@ export const listAgentTurnSpanRoutes = async ({
   sessionId,
 }: SessionListParams): Promise<ReadonlyArray<AgentTurnSpanRoute>> => {
   const rows = await db.select<RouteRow>(
-    `SELECT run_id, agent_id, provider, model, effort
+    `SELECT run_id, agent_id, provider, model, effort, route
        FROM agent_turn_spans
       WHERE session_id = ? AND agent_id IS NOT NULL
       ORDER BY started_at ASC`,
@@ -243,5 +245,6 @@ export const listAgentTurnSpanRoutes = async ({
     provider: row.provider,
     model: row.model,
     effort: row.effort,
+    route: row.route,
   }));
 };

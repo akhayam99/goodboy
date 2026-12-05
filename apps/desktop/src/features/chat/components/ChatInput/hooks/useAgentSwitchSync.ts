@@ -1,7 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { AgentId, EffortLevel, ProviderId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { asEffortLevel, asProvider } from '../lib';
+import { asEffortLevel } from '../../../../../shared/utils/asEffortLevel';
+import { asProvider } from '../../../../../shared/utils/asProvider';
 
 type UseAgentSwitchSyncArgs = {
   readonly session: Session;
@@ -61,20 +62,22 @@ export const useAgentSwitchSync = ({
           )
         : null;
     const state = useAppStore.getState();
-    const restoredProvider = asProvider(
-      selectedAgentId !== null
-        ? (state.agentProviderOverride[selectedAgentId] ?? restoredAgent?.providerOverride)
-        : null,
-    );
+    const restoredProvider = asProvider({
+      value:
+        selectedAgentId !== null
+          ? (state.agentProviderOverride[selectedAgentId] ?? restoredAgent?.providerOverride)
+          : null,
+    });
     const restoredModel =
       selectedAgentId !== null
         ? (state.agentModelOverride[selectedAgentId] ?? restoredAgent?.modelOverride ?? null)
         : null;
-    const restoredEffort = asEffortLevel(
-      selectedAgentId !== null
-        ? (state.agentEffortOverride[selectedAgentId] ?? restoredAgent?.effort)
-        : null,
-    );
+    const restoredEffort = asEffortLevel({
+      value:
+        selectedAgentId !== null
+          ? (state.agentEffortOverride[selectedAgentId] ?? restoredAgent?.effort)
+          : null,
+    });
 
     setIsPicked(false);
     setSelectedProviderState(restoredProvider);

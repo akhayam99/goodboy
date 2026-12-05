@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { AutoLevel } from '@goodboy/core/auto';
-import type { Session, WorkspaceId } from '@goodboy/types';
+import type { ClaudePermissionMode, Session, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import type { SessionDraftMount } from '../../../../../store/slices/sessionDraft/startSessionFromDraft';
@@ -25,9 +25,10 @@ type Params = {
   readonly mount: SessionDraftMount | null;
   readonly prepare: () => StartLimit;
   readonly settleLimit: () => void;
-  readonly model: RunModelModel;
+  readonly model: Pick<RunModelModel, 'clear' | 'pinFor'>;
   readonly level: AutoLevel | null;
-  readonly files: PromptFieldFiles;
+  readonly toolMode: ClaudePermissionMode;
+  readonly files: Pick<PromptFieldFiles, 'attachments' | 'onRemove'>;
 };
 
 export type StartShapeModel = Readonly<{
@@ -45,23 +46,44 @@ export const useStartShape = ({
   settleLimit,
   model,
   level,
+  toolMode,
   files,
 }: Params): StartShapeModel => {
   const { clear: clearModel, pinFor } = model;
   const filesRef = useRef(files);
   filesRef.current = files;
   const [isStarting, setIsStarting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
+  const error = useAppStore((state) => selectSessionDraft({ state, workspaceId }).startError);
+  const setError = useCallback(
+    (message: string | null) => {
+      const current = selectSessionDraft({ state: useAppStore.getState(), workspaceId });
+      if (current.startError === message) {
+        return;
+      }
+      patchSessionDraft({ workspaceId, patch: { startError: message } });
+    },
+    [patchSessionDraft, workspaceId],
+  );
   const isStartingRef = useRef(false);
   const latestRef = useRef(createLatestOnly());
   const startFromDraft = useStartFromDraft();
   const pickedShape = useAppStore((state) => selectSessionDraft({ state, workspaceId }).startShape);
+  const pickedGoal = useAppStore(
+    (state) => selectSessionDraft({ state, workspaceId }).workflowGoal,
+  );
 
+  const editedRef = useRef({ workspaceId, pickedShape, pickedGoal });
   useEffect(() => {
-    if (!isStartingRef.current) {
+    const previous = editedRef.current;
+    editedRef.current = { workspaceId, pickedShape, pickedGoal };
+    if (previous.workspaceId !== workspaceId || isStartingRef.current) {
+      return;
+    }
+    if (previous.pickedShape !== pickedShape || previous.pickedGoal !== pickedGoal) {
       setError(null);
     }
-  }, [pickedShape]);
+  }, [workspaceId, pickedShape, pickedGoal, setError]);
 
   useEffect(() => {
     const latest = latestRef.current;
@@ -69,7 +91,6 @@ export const useStartShape = ({
       latest.cancel({ key: START_KEY });
       isStartingRef.current = false;
       setIsStarting(false);
-      setError(null);
     };
   }, [workspaceId]);
 
@@ -112,7 +133,7 @@ export const useStartShape = ({
       const staged = filesRef.current.attachments;
       const attachments = await toAttachmentInputs(staged);
       const run = async (created: Session): Promise<void> => {
-        await applyStartEdits({ sessionId: created.id, mode: draft.permissionMode });
+        await applyStartEdits({ sessionId: created.id, mode: shape === 'agent' ? null : toolMode });
         await startRoutedRun({
           sessionId: created.id,
           result,
@@ -143,7 +164,18 @@ export const useStartShape = ({
         setIsStarting(false);
       }
     }
-  }, [clearModel, level, mount, pinFor, prepare, settleLimit, startFromDraft, workspaceId]);
+  }, [
+    clearModel,
+    level,
+    mount,
+    pinFor,
+    prepare,
+    setError,
+    settleLimit,
+    startFromDraft,
+    toolMode,
+    workspaceId,
+  ]);
 
   return { start, isStarting, error };
 };

@@ -34,7 +34,11 @@ export const MeetingPage = ({ meetingId }: Props) => {
   const deleteMeetingWithUndo = useAppStore((state) => state.deleteMeetingWithUndo);
   const detail = page?.meetingId === meetingId && page.status === 'ready' ? page.detail : null;
   const isDeleted = page?.meetingId === meetingId && page.status === 'deleted';
-  const prepare = usePrepareReport({ meetingId, lines: detail?.lines ?? NO_LINES });
+  const prepare = usePrepareReport({
+    meetingId,
+    lines: detail?.lines ?? NO_LINES,
+    report: detail?.report ?? null,
+  });
   const meeting = detail?.state.meeting ?? null;
   const subtitle =
     meeting === null

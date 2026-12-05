@@ -20,6 +20,7 @@ import type {
   AutoTreeId,
   LeadEditFile,
   MessageAttachment,
+  PrMergeMethod,
   ProviderId,
   SessionId,
   WorkflowModelPick,
@@ -277,7 +278,19 @@ export type PublishScribeParams = Readonly<{
   agentId: AgentId;
   output: ExtractedScribeText;
   sha: string;
+  isDraft: boolean;
 }>;
+
+export type TurnOnAutoMergeParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+  number: number;
+  method: PrMergeMethod;
+  sha: string;
+}>;
+
+export type TurnOnAutoMergeOutcome =
+  Readonly<{ kind: 'on' }> | Readonly<{ kind: 'off'; message: string }>;
 
 export type ScribePublication =
   | Readonly<{ kind: 'opened'; number: number; url: string }>
@@ -430,6 +443,7 @@ export type AutoPorts = Readonly<{
   isRunLive: (params: IsRunLiveParams) => Promise<boolean>;
   readRunOutcome: (params: ReadRunOutcomeParams) => Promise<RunOutcome | null>;
   publishScribePullRequest: (params: PublishScribeParams) => Promise<ScribePublication>;
+  turnOnAutoMerge: (params: TurnOnAutoMergeParams) => Promise<TurnOnAutoMergeOutcome>;
   pushBranch: (params: PushBranchParams) => Promise<PushBranchOutcome>;
   createBackup: (params: CreateBackupParams) => Promise<string>;
   restoreBackup: (params: RestoreBackupParams) => Promise<RestoreBackupOutcome>;

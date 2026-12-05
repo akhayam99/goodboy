@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AutoLevel } from '@goodboy/core/auto';
-import { formatError } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
+import { NOTHING_CHANGED, READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
+import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { parseAutoLevelSetting } from '../../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { stopsLevelOf, type StopsLevel } from '../../stopsLevelOf';
 
@@ -31,18 +31,16 @@ export const useStopsLevel = ({ workspaceId }: Params) => {
   const changeStopsLevel = useAppStore((state) => state.changeStopsLevel);
   const reportError = useAppStore((state) => state.reportError);
   const [held, setHeld] = useState<Held | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const isSavingRef = useRef(false);
   const live = stopsLevelOf({ autonomy, autoLevel: parseAutoLevelSetting({ raw }).defaultLevel });
   const isBusy = held !== null && held.workspaceId === workspaceId;
   const stops = isBusy ? held.stops : live;
 
   useEffect(() => {
-    setError(null);
     loadWorkspaceValue({ workspaceId, key: LEVEL_KEY }).catch((failure: unknown) => {
       void reportError({
         recovery: READ_FAILED,
-        title: "Couldn't read when runs stop for you",
+        title: "Couldn't read the initiative level",
         error: failure,
         workspaceId,
       });
@@ -59,20 +57,24 @@ export const useStopsLevel = ({ workspaceId }: Params) => {
       }
       isSavingRef.current = true;
       setHeld({ workspaceId, stops: live });
-      setError(null);
       try {
         await changeStopsLevel({ workspaceId, level: next });
         return true;
       } catch (failure) {
-        setError(`Couldn't change it. ${formatError(failure)}`);
+        void reportError({
+          recovery: NOTHING_CHANGED,
+          title: LEVEL_PICK_FAILED,
+          error: failure,
+          workspaceId,
+        });
         return false;
       } finally {
         isSavingRef.current = false;
         setHeld(null);
       }
     },
-    [changeStopsLevel, live, workspaceId],
+    [changeStopsLevel, live, reportError, workspaceId],
   );
 
-  return { stops, error, isBusy, pick };
+  return { stops, isBusy, pick };
 };

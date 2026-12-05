@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 import {
   Button,
   DrawerFrame,
@@ -10,14 +9,7 @@ import {
   SegmentedTabs,
   Skeleton,
 } from '@goodboy/ui';
-import {
-  isChatProvider,
-  type ChatMessage,
-  type ChatMessageId,
-  type ChatSummary,
-  type ProviderId,
-  type SessionId,
-} from '@goodboy/types';
+import type { ChatMessage, ChatMessageId, ChatSummary, SessionId } from '@goodboy/types';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 import { AgentComposer } from '../../../../shared/components/AgentComposer';
@@ -36,6 +28,7 @@ import {
 } from '../../workDrafter';
 import type { WorkBriefDrafts } from '../../hooks/useWorkBriefDrafts';
 import { useWorkBrief } from './useWorkBrief';
+import { useDrafterProviders } from './useDrafterProviders';
 import { BriefItems } from './BriefItems';
 import { DraftedBy } from './DraftedBy';
 import { ProjectPicker } from '../../../../shared/components/ProjectPicker';
@@ -112,13 +105,6 @@ export const TurnIntoWorkPanel = ({
       ),
     [allSessions, chat.workspaceId],
   );
-  const connectedProviders = useAppStore(
-    useShallow((state) =>
-      state.providers
-        .filter((provider) => provider.connection === 'connected')
-        .map((provider) => provider.id),
-    ),
-  );
   const loadSetting = useAppStore((state) => state.loadSetting);
   const saveSetting = useAppStore((state) => state.saveSetting);
   const drafterKey = workDrafterSettingKey({ workspaceId: chat.workspaceId });
@@ -134,11 +120,7 @@ export const TurnIntoWorkPanel = ({
   });
   const [unlinked, setUnlinked] = useState<Landed | null>(null);
 
-  const drafterProviders = useMemo<ReadonlyArray<ProviderId>>(() => {
-    const offered: ReadonlyArray<ProviderId> = connectedProviders.filter(isChatProvider);
-    const current = drafter?.provider ?? chat.provider;
-    return offered.includes(current) ? offered : [...offered, current];
-  }, [connectedProviders, drafter?.provider, chat.provider]);
+  const drafterProviders = useDrafterProviders({ chat, drafter });
 
   useEffect(() => {
     let isCurrent = true;

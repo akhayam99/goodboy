@@ -79,6 +79,37 @@ const denialsOf = (): ReadonlyArray<{ readonly toolUseId: string; readonly scope
     )
     .map((event) => ({ toolUseId: event.toolUseId, scope: event.scope }));
 
+type AskParams = {
+  readonly toolUseId: string;
+};
+
+const askOf = ({ toolUseId }: AskParams): TurnEvent => ({
+  kind: 'permission_request',
+  runId: RUN_ID,
+  toolUseId,
+  toolName: 'Bash',
+  input: { command: 'pnpm test' },
+  at: STORY_NOW,
+});
+
+const seedTwoAsks = (): void => {
+  useAppStore.setState({
+    transcripts: { [AGENT_ID]: [askOf({ toolUseId: 'tu-8' }), askOf({ toolUseId: 'tu-9' })] },
+    agentTurnState: { [AGENT_ID]: { kind: 'blocked', runId: RUN_ID, blockedAt: STORY_NOW } },
+  });
+};
+
+type FileParams = {
+  readonly fileName: string;
+};
+
+const fileOf = ({ fileName }: FileParams): AttachmentInput => ({
+  id: fileName,
+  fileName,
+  mimeType: 'text/csv',
+  dataBase64: 'aGk=',
+});
+
 describe('denyWithReason', () => {
   it('denies this call only and tells the agent why in the same session', async () => {
     await deny({ toolUseId: 'tu-1', reason: 'this would touch production data' });
@@ -126,6 +157,44 @@ describe('denyWithReason', () => {
           dataBase64: 'aGk=',
         },
       ],
+    });
+
+    expect(filesOf).toEqual(['harborline-ledger.csv']);
+  });
+
+  it('keeps the files of a denial that waits for the rest of its batch, up to the turn', async () => {
+    seedTwoAsks();
+
+    await deny({
+      toolUseId: 'tu-8',
+      reason: 'use this export',
+      attachments: [fileOf({ fileName: 'harborline-ledger.csv' })],
+    });
+    expect(followUps).toEqual([]);
+    await deny({
+      toolUseId: 'tu-9',
+      reason: 'and this one',
+      attachments: [fileOf({ fileName: 'northwind-payouts.csv' })],
+    });
+
+    expect(filesOf).toEqual(['harborline-ledger.csv', 'northwind-payouts.csv']);
+  });
+
+  it('sends the files of a held denial when the last ask of the batch is allowed', async () => {
+    seedTwoAsks();
+
+    await deny({
+      toolUseId: 'tu-8',
+      reason: 'use this export',
+      attachments: [fileOf({ fileName: 'harborline-ledger.csv' })],
+    });
+    await useAppStore.getState().allowAndContinue({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      toolUseId: 'tu-9',
+      toolName: 'Bash',
+      input: { command: 'pnpm test' },
+      runId: RUN_ID,
     });
 
     expect(filesOf).toEqual(['harborline-ledger.csv']);

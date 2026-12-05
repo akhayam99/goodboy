@@ -26,7 +26,7 @@ The page head holds one bar that follows the call from before it starts to saved
 - Paused: **Continue** and **Stop**.
 - You left the call: the transcript pauses, and the bar offers **Keep going** or **Stop**.
 - Stopping: a dot, until the text is saved.
-- Saved: **Copy as Markdown** and **Prepare report**.
+- Saved: **Copy as Markdown** and **Create report** (**Regenerate** once a report exists).
 
 Nothing starts by itself. Capture starts only when you press **Start transcript**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Delete transcript** sits in the head too, apart from the bar. The call chip mirrors the same controls while Goodboy is not in front. The calendar card keeps **Join call**.
 

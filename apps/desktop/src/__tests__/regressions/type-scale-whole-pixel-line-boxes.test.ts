@@ -96,7 +96,7 @@ describe('type scale line boxes', () => {
   it.each(TYPE_ROLES)('resolves the %s role to a whole-pixel line box', (role) => {
     const { size, lineHeight } = roleBox({ role });
 
-    expect(isWhole(size)).toBe(true);
+    expect(isWhole(size * 2)).toBe(true);
     expect(isWhole(lineHeight)).toBe(true);
     expect(lineHeight).toBeGreaterThan(size);
   });

@@ -573,9 +573,7 @@ the default branch, the monitor snapshot, the folder lookups and the search
 index size (`demoIpcHandlers.ts`, `isEmptyRead.ts`, which only matches the
 Impact queries and never a read that loads the sessions), and a directed frame
 seeds a loaded Context for each session (`installDemoContext.ts`) and a quiet
-Monitoring snapshot (`installDemoMonitor.ts`), and answers the Lead's
-permissions itself (`installLeadPermissions.ts`), since no Auto tree row exists
-for the Lead strip to read. Start on a plan, and any next
+Monitoring snapshot (`installDemoMonitor.ts`). Start on a plan, and any next
 step that spawns an agent, runs `createSimulatedSpawn.ts`: it adds the agent to
 the session, opens it and streams a short reply, and a timeline that has its
 own spawn (Auto) keeps it for its session.
@@ -697,8 +695,7 @@ scene restarts from the beginning (`hints/settledProgressOf.ts`, `settle` in
 made against an older epoch is dropped, so a stale tab cannot bring a replayed
 group back. A `tried` report is accepted only for the step that is next, in
 `useDemoHints`, as well as in the engine. Every group has its data file:
-`onboardingHints.ts`, `agentHints.ts`, `orchestrateHints.ts`, `findHints.ts` and
-`reviewHints.ts`. `data-demo-anchor` marks only controls with no stable name:
+`bringHints.ts`, `directionHints.ts`, `guideHints.ts` and `shipHints.ts`. `data-demo-anchor` marks only controls with no stable name:
 the setup buttons, Start session on a task, the Start button of the New session
 page, Auto's approve button, Start fix and the storage Remove button. Every group is walked to
 its last step in a test.

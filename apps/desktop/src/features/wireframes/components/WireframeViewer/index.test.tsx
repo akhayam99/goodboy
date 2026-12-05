@@ -277,13 +277,15 @@ describe('WireframeViewer', () => {
       target: { value: 'Make Review the only primary' },
     });
     fireEvent.click(screen.getByTestId('wireframe-change-send'));
-    expect(state.requestWireframeChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        ask: 'Make Review the only primary',
-        scope: 'screen',
-        screenId: 'batches',
-        picked: [{ nodeId: 'review', label: 'Review' }],
-      }),
+    await waitFor(() =>
+      expect(state.requestWireframeChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ask: 'Make Review the only primary',
+          scope: 'screen',
+          screenId: 'batches',
+          picked: [{ nodeId: 'review', label: 'Review' }],
+        }),
+      ),
     );
   });
 

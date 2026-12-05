@@ -6,9 +6,8 @@ import { NAMES } from '../../../../shared/utils/names';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { SpendLimitFields } from '../SpendLimitFields';
 import { parseSpendLimit } from '../../parseSpendLimit';
-import { runAutonomyOf } from '../../../workflows/runAutonomy';
 
-const NEVER_STOPS = runAutonomyOf({ autoRun: true, autonomy: 'run' }).fact;
+const NEVER_STOPS = 'Never stops';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -71,7 +70,7 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
         await setSessionAutoRun(sessionId, isAutoRunChosen);
       } catch (cause) {
         throw new Error(
-          `Saved the limit, but couldn't change "${NAMES.stops}". Save again to retry it. ${formatError(cause)}`,
+          `Saved the limit, but couldn't change "${NAMES.initiative}". Save again to retry it. ${formatError(cause)}`,
           { cause },
         );
       }

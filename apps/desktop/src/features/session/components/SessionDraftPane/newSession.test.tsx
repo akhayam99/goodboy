@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { AutoLevel } from '@goodboy/core/auto';
 import { DEFAULT_WORKFLOW_RULES } from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import type { AgentId, IsoDateTime, Session, StepId, Workflow, WorkflowId } from '@goodboy/types';
@@ -27,6 +28,7 @@ import {
   WORKSPACE_ID,
   seedBoardScene,
 } from '../../../../app/components/MockScene/scenes/BoardScene';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { SessionDraftPane } from '.';
 
 let useAppStore: StoryStore;
@@ -65,6 +67,7 @@ const PRESET: Workflow = {
 const save = vi.fn<AppStore['savePhaseTemplate']>();
 const createSession = vi.fn<AppStore['createSession']>();
 const spawnAgent = vi.fn<AppStore['spawnAgent']>();
+const setToolMode = vi.fn<AppStore['setSessionPermissionMode']>();
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -92,13 +95,33 @@ beforeEach(async () => {
   createSession.mockImplementation(async () => ({ session: cameFrom }));
   spawnAgent.mockReset();
   spawnAgent.mockResolvedValue(brandedId<AgentId>({ value: 'agent-1' }));
+  setToolMode.mockReset();
+  setToolMode.mockResolvedValue(undefined);
   useAppStore.setState({
     phaseTemplates: { [WORKSPACE_ID]: [PRESET] },
     savePhaseTemplate: save,
     createSession,
     spawnAgent,
+    setSessionPermissionMode: setToolMode,
   });
 });
+
+const LEVEL_CHIP = new RegExp(`^${LEVEL_TITLE} level`);
+
+type LevelParams = {
+  readonly level: AutoLevel;
+};
+
+const pickLevel = async ({ level }: LevelParams): Promise<void> => {
+  fireEvent.click(screen.getByRole('button', { name: LEVEL_CHIP }));
+  await settle();
+  const menu = within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
+  fireEvent.click(menu.getByText(LEVEL_COPY[level].name));
+  await settle();
+};
+
+const levelChipOf = ({ level }: LevelParams): HTMLElement =>
+  screen.getByRole('button', { name: `${LEVEL_TITLE} level ${level}, ${LEVEL_COPY[level].name}` });
 
 afterEach(() => {
   cleanup();
@@ -339,10 +362,7 @@ describe('New session page', () => {
   it('keeps the goal and the values that still apply when you switch kind', async () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
-    fireEvent.click(screen.getByRole('button', { name: /^Stops:/ }));
-    await settle();
-    fireEvent.click(screen.getByRole('tab', { name: 'Never' }));
-    await settle();
+    await pickLevel({ level: 4 });
     useAppStore.getState().patchSessionDraft({
       workspaceId: WORKSPACE_ID,
       patch: { workflowGoal: GOAL },
@@ -353,7 +373,7 @@ describe('New session page', () => {
 
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.workflowGoal).toBe(GOAL);
     expect(textBox('Goal').value).toBe(GOAL);
-    screen.getByRole('button', { name: /^Stops: Never/ });
+    levelChipOf({ level: 4 });
   });
 
   it('keeps the Limit chip under Auto picks, and drops it once the route is an agent', async () => {
@@ -469,19 +489,19 @@ describe('New session page', () => {
     );
   });
 
-  it('shows Stops on every kind but a plain agent, named like the run page', async () => {
+  it('shows the level on every kind but a plain agent, named like the run page', async () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
-    screen.getByRole('button', { name: /^Stops: / });
+    screen.getByRole('button', { name: LEVEL_CHIP });
 
     await pickKind({ name: /^Lead/ });
-    screen.getByRole('button', { name: /^Stops: / });
+    screen.getByRole('button', { name: LEVEL_CHIP });
 
     await pickKind({ name: /^Agent/ });
-    expect(screen.queryByRole('button', { name: /^Stops/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: LEVEL_CHIP })).toBeNull();
   });
 
-  it('starts the preset Lead on the Stops level you picked', async () => {
+  it('starts the preset Lead on the level you picked', async () => {
     const changeAutoLevel = vi.fn<AppStore['changeAutoLevel']>(async () => undefined);
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
@@ -491,16 +511,13 @@ describe('New session page', () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
     await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
-    fireEvent.click(screen.getByRole('button', { name: /^Stops:/ }));
-    await settle();
-    fireEvent.click(screen.getByRole('tab', { name: 'Never' }));
-    await settle();
+    await pickLevel({ level: 4 });
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(changeAutoLevel).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: cameFrom.id, level: 'run' }),
+      expect.objectContaining({ sessionId: cameFrom.id, level: 4 }),
     );
   });
 
@@ -841,11 +858,12 @@ describe('New session settings row', () => {
 
     await pickKind({ name: /^Preset/ });
     expect(chipNames()).toEqual(
-      expect.arrayContaining(['Stops', 'Edits', expect.stringMatching(/^Limit/)]),
+      expect.arrayContaining([expect.stringMatching(/^3 /), expect.stringMatching(/^Limit/)]),
     );
+    expect(chipNames()).not.toContain('Edits');
     await pickKind({ name: /^Agent/ });
-    expect(chipNames()).toEqual(expect.arrayContaining(['Edits']));
-    expect(chipNames().some((name) => name.startsWith('Limit') || name === 'Stops')).toBe(false);
+    expect(chipNames().some((name) => name.startsWith('Limit') || name === 'Edits')).toBe(false);
+    expect(screen.queryByRole('button', { name: LEVEL_CHIP })).toBeNull();
     screen.getByRole('combobox', { name: 'Role' });
   });
 
@@ -854,7 +872,7 @@ describe('New session settings row', () => {
     await pickKind({ name: /^Preset/ });
 
     const row = within(screen.getByRole('group', { name: 'Run settings' }));
-    const chips: ReadonlyArray<RegExp> = [/^Stops:/, /^Edits:/, /^Limit: /, /^Guidance:/];
+    const chips: ReadonlyArray<RegExp> = [LEVEL_CHIP, /^Limit: /, /^Guidance:/];
     for (const name of chips) {
       fireEvent.click(row.getByRole('button', { name }));
       await settle();
@@ -864,44 +882,34 @@ describe('New session settings row', () => {
     }
   });
 
-  it('starts with the Edits you picked', async () => {
-    const setMode = vi.fn<AppStore['setSessionPermissionMode']>(async () => undefined);
+  it('starts a Lead in the tool mode of the level you picked', async () => {
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
-      setSessionPermissionMode: setMode,
+      changeAutoLevel: vi.fn<AppStore['changeAutoLevel']>(async () => undefined),
     });
     await openPage();
     await pickKind({ name: /^Lead/ });
     typeGoal(GOAL);
-    fireEvent.click(screen.getByRole('button', { name: /^Edits:/ }));
-    await settle();
-    fireEvent.click(screen.getByRole('tab', { name: /^Read only/ }));
-    await settle();
-    screen.getByRole('button', { name: /^Edits: Read only, this session/ });
+    await pickLevel({ level: 2 });
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(setMode).toHaveBeenCalledWith(cameFrom.id, 'plan');
+    expect(setToolMode).toHaveBeenCalledWith(cameFrom.id, 'acceptEdits');
   });
 
-  it('writes no Edits when the person picked none', async () => {
-    const setMode = vi.fn<AppStore['setSessionPermissionMode']>(async () => undefined);
-    useAppStore.setState({
-      startSessionFromDraft: startThenRun,
-      loadSetting: noSetting,
-      setSessionPermissionMode: setMode,
-    });
+  it('writes no tool mode for a plain agent', async () => {
+    useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
     await openPage();
-    await pickKind({ name: /^Lead/ });
+    await pickKind({ name: /^Agent/ });
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(setMode).not.toHaveBeenCalled();
+    expect(setToolMode).not.toHaveBeenCalled();
   });
 
-  it('starts the Auto agent on the Stops level picked for it', async () => {
+  it('starts the Lead on the level picked for it', async () => {
     const changeAutoLevel = vi.fn<AppStore['changeAutoLevel']>(async () => undefined);
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
@@ -911,15 +919,12 @@ describe('New session settings row', () => {
     await openPage();
     await pickKind({ name: /^Lead/ });
     typeGoal(GOAL);
-    fireEvent.click(screen.getByRole('button', { name: /^Stops:/ }));
-    await settle();
-    fireEvent.click(screen.getByRole('tab', { name: 'Never' }));
-    await settle();
+    await pickLevel({ level: 4 });
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(changeAutoLevel).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: cameFrom.id, level: 'run' }),
+      expect.objectContaining({ sessionId: cameFrom.id, level: 4 }),
     );
   });
 });

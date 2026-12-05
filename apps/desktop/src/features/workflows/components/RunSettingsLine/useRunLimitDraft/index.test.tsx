@@ -38,7 +38,7 @@ const RUN: WorkflowRun = {
   triggerMode: 'immediate',
   executionMode: 'dynamic',
   spendLimitUsd: 5,
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1 },
 };
 
 beforeAll(async () => {

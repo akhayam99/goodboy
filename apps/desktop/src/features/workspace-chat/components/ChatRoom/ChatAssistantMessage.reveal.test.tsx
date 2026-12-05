@@ -40,6 +40,7 @@ const replyOf = ({ content, status }: Pick<ChatMessage, 'content' | 'status'>): 
   provider: null,
   model: null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
 });

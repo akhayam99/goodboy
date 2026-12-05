@@ -161,9 +161,9 @@ function buildProviderMenu(): {
     models: ReadonlyArray<{ id: string; label: string; tier: string }>;
   }>;
 } {
-  const known = useAppStore.getState().providers;
-  const providers = PROVIDER_MENU_ORDER.map((id) => {
-    const info = known.find((p) => p.id === id);
+  const menuIds = PROVIDER_MENU_ORDER.filter((id) => PROVIDER_CAPABILITIES[id].models.length > 0);
+  const providers = menuIds.map((id) => {
+    const info = useAppStore.getState().providers.find((p) => p.id === id);
     return {
       id,
       label: info?.label ?? PROVIDER_LABEL[id],

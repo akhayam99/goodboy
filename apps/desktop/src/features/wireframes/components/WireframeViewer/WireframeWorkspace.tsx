@@ -211,19 +211,10 @@ export const WireframeWorkspace = ({
       renderComposer={(current) =>
         isOld ? null : (
           <ChangeComposer
-            ask={iteration.ask}
-            onAskChange={iteration.setAsk}
-            files={iteration.files}
+            iteration={iteration}
             screenTitle={iteration.scope === 'screen' ? current.title : null}
-            picked={iteration.picked}
-            onUnpick={iteration.unpick}
-            isPicking={iteration.isPicking}
-            onTogglePick={() => iteration.setIsPicking(!iteration.isPicking)}
-            scope={iteration.scope}
-            onScopeChange={iteration.setScope}
             modelLabel={model === null ? null : modelLabel(model)}
             isBusy={isDrafting}
-            onSend={iteration.send}
           />
         )
       }

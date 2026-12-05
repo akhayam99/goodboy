@@ -26,6 +26,7 @@ import type { ChatTurnOutcome } from '../../../features/conversation/chatTurnOut
 import { loadPreferredLanguage } from '../settings/loadPreferredLanguage';
 import { chatTitleFromQuestion } from '../chats/chatTitleFromQuestion';
 import { sessionById } from '../sessions/sessionIndex';
+import { runRouteOf } from '../../../features/providers/runRouteOf';
 import { askRoutingOf } from './askRoutingOf';
 import { settleAskRoutingWrite } from './askRoutingWrites';
 import { advanceAskThread } from './askThreadOrder';
@@ -175,6 +176,7 @@ export const sendAskQuestion =
       provider: routing.provider,
       model: routing.model,
       effort: routing.effort,
+      route: runRouteOf({ provider: routing.provider, model: routing.model }),
     });
     const runId = crypto.randomUUID() as ProviderRunId;
     const state = get();

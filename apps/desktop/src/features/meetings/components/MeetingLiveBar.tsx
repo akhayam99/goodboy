@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, StatusDot, copyToClipboard } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
-import { UnknownLinkConfirm } from '../../calendar/components/UnknownLinkConfirm';
+import { UnknownLinkConfirm } from '../../calendar/UnknownLinkConfirm';
 import { useMeetingBar } from '../hooks/useMeetingBar';
 import { meetingMarkdownOf } from '../meetingMarkdownOf';
 import { speakerNamesOf } from '../transcriptOf';

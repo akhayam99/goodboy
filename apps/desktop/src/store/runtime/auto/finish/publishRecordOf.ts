@@ -7,6 +7,7 @@ import {
 import { remoteOf } from '../attemptBaseline';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { readChangeRules } from '../launchGuard/readChangeRules';
+import { readIsOwnBranch } from '../level/readIsOwnBranch';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import { planPublish } from '../planPublish';
 import type { ReviseParams } from './reviseParams';
@@ -34,12 +35,16 @@ export const publishRecordOf = async ({
   if (!isPublisher || typeof mountId !== 'string' || typeof worktreePath !== 'string') {
     return null;
   }
-  const { push } = await readPublishPermissions({ db: ctx.db, treeId: delegation.treeId });
+  const { push, forcePush } = await readPublishPermissions({
+    db: ctx.db,
+    treeId: delegation.treeId,
+  });
+  const branchName = typeof branch === 'string' && branch !== '' ? branch : null;
   return planPublish({
     ports: ctx.ports,
     sessionId: params.tree.sessionId,
     worktreePath,
-    branch: typeof branch === 'string' && branch !== '' ? branch : null,
+    branch: branchName,
     wanted,
     baseline: attempt.baseline,
     remote: remoteOf({ baseline: attempt.baseline }),
@@ -50,6 +55,13 @@ export const publishRecordOf = async ({
     endHead: attribution.endHead,
     tries: 0,
     push,
+    forcePush,
+    isOwnBranch: await readIsOwnBranch({
+      db: ctx.db,
+      sessionId: params.tree.sessionId,
+      mountId,
+      branch: branchName,
+    }),
     changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt }),
   });
 };

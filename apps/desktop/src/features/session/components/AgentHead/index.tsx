@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StatusDot } from '@goodboy/ui';
+import { PaneRowTitle, StatusDot } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { HeadSlotPortal } from '../HeadSlotPortal';
 import { LeadSessionTitle } from '../LeadHead/LeadSessionTitle';
@@ -24,7 +24,7 @@ export const AgentHead = ({ session, agent, title, tail }: Props) => {
         /
       </span>
       <AgentHeadParent sessionId={session.id} />
-      <h1 className="flex min-w-0 shrink items-center text-ui text-foreground">{title}</h1>
+      <PaneRowTitle>{title}</PaneRowTitle>
       <StatusDot
         tone={glance.tone}
         size="sm"

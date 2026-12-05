@@ -66,15 +66,16 @@ describe('the target look scenes', () => {
     expect(container.textContent?.match(/Haiku 5\.5/g)).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /Initiative level/ })).toBeNull();
 
-    const task = screen.getByText(/The included list inside/);
-    expect(task.className).toContain('line-clamp-2');
-    const taskBlock = task.parentElement;
+    const taskBlock = screen.getByText(/The included list inside/).parentElement;
     if (taskBlock === null) {
       throw new Error('task block missing');
     }
-    await user.click(within(taskBlock).getByRole('button', { name: 'More' }));
-    expect(task.className).not.toContain('line-clamp-2');
-    screen.getByRole('button', { name: 'Less' });
+    const more = within(taskBlock).getByRole('button', { name: 'More' });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    await user.click(more);
+    expect(
+      within(taskBlock).getByRole('button', { name: 'Less' }).getAttribute('aria-expanded'),
+    ).toBe('true');
   });
 
   it('swaps the level text on hover and returns to the picked one on leave', async () => {
@@ -84,11 +85,13 @@ describe('the target look scenes', () => {
     const dialog = screen.getByRole('dialog', { name: 'Initiative level' });
     within(dialog).getByText(/After you approve the plan/);
     expect(within(dialog).queryByRole('checkbox')).toBeNull();
-    within(dialog).getByText('This goal reaches a pull request. Merging is yours.');
+    within(dialog).getByText(
+      'This goal reaches a pull request. It merges only when the goal or the workflow says so.',
+    );
     expect(within(dialog).queryByText(/push/i)).toBeNull();
 
     await user.hover(within(dialog).getByRole('button', { name: /Free to act/ }));
-    within(dialog).getByText(/Never asks you inside the goal/);
+    within(dialog).getByText(/Never asks inside the goal/);
     expect(within(dialog).queryByText(/After you approve the plan/)).toBeNull();
 
     await user.unhover(within(dialog).getByRole('button', { name: /Free to act/ }));

@@ -5,7 +5,6 @@ import type { MountRowView } from '../../store/slices/project-mounts/mountRowMod
 import { aMountRow, aRequest } from './central/branches/testing/aMountRow';
 import { branchGroupRunsOf } from './branchGroupRunsOf';
 import {
-  alsoOnOf,
   branchGroupShownCountOf,
   branchGroupsOf,
   branchKeysOf,
@@ -116,10 +115,6 @@ describe('branchGroupsOf', () => {
     const groups = branchGroupsOf({ runs: [move], mounts: MOUNTS });
 
     expect(keysOf(groups)).toEqual(['series:series-rec', `mount:${RETRY.mountId}`]);
-    expect(alsoOnOf({ run: move, groupKey: 'series:series-rec', mounts: MOUNTS })).toEqual([RETRY]);
-    expect(alsoOnOf({ run: move, groupKey: `mount:${RETRY.mountId}`, mounts: MOUNTS })).toEqual([
-      REC2,
-    ]);
   });
 
   it('puts a run without a branch in No branch', () => {
@@ -161,8 +156,6 @@ describe('branchGroupsOf', () => {
       [`mount:${DUP.mountId}`, false],
       [`mount:${RETRY.mountId}`, true],
     ]);
-    expect(alsoOnOf({ run, groupKey: `mount:${DUP.mountId}`, mounts })).toEqual([RETRY]);
-    expect(alsoOnOf({ run, groupKey: `mount:${RETRY.mountId}`, mounts })).toEqual([DUP]);
   });
 
   it('keeps a series live while one of its parts is still attached', () => {

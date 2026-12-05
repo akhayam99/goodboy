@@ -2,6 +2,7 @@ import { actionNounOf, oncePatternText } from '@goodboy/core/permissions';
 import type { AgentId, IsoDateTime, ProviderRunId, SessionId } from '@goodboy/types';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
+import { heldDenialFiles } from './heldDenialFiles';
 import { heldOnceAllowsOf } from './heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from './noResolvedAsks';
 import { recordPermissionDecision } from './recordPermissionDecision';
@@ -67,6 +68,7 @@ export const allowAndContinue = (get: GetFn) => {
     if (isWaiting) {
       return;
     }
+    const files = heldDenialFiles.of({ held });
     throwIfRefused({
       result: await get().sendTurn({
         sessionId,
@@ -74,8 +76,10 @@ export const allowAndContinue = (get: GetFn) => {
         content: withHeldAnswers({ held, prompt: continuePromptOf({ toolName }) }),
         permissionOnceAllows: [...heldOnceAllowsOf({ held }), oncePatternText({ toolName, input })],
         resolvedAsks: NO_RESOLVED_ASKS,
+        ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held }),
       }),
     });
+    heldDenialFiles.forget({ held });
   };
 };

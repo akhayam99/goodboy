@@ -65,7 +65,7 @@ A run puts its session at the top of **Running** on the board, and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Every run**: stops, limit, edits, reply length and every role's model read "Same as Every run" until you change them.
+**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Every run**: initiative, limit, reply length and every role's model read "Same as Every run" until you change them.
 
 The page asks, in order:
 
@@ -101,10 +101,9 @@ Put a light model on a scout and a strong one on the planner. A step follows its
 
 Set what every new run starts with on the **Every run** tab of Workflows, between **Workflows** and **Saved steps**. It is the one home of these rows: Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
 
-- **Edits** sets the mode new sessions start in.
 - **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
 - **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that isn't discarded.
-- **When a run stops for you** holds **Stops**, one level for workflows and the Lead.
+- **Initiative** holds **New runs**, one level for workflows and the Lead.
 - **Spending** holds the **Limit** with **Pause** or **Warn only**.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
@@ -147,6 +146,8 @@ The **Questions** section at the top of the Activity page lists them under **Nee
 ### Let an agent decide
 
 Hand a question to another agent with a hint and a model from **Let an agent decide**, then press **Send to agent**. Its answer counts as yours, and **Answer it yourself** takes it back.
+
+From initiative level 3 a new question goes to that agent on its own. The step by hand stays for levels 1 and 2, and for an agent that could not answer. Under its answer, **Answer differently** sends yours as the next turn.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">

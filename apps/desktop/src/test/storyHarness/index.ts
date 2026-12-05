@@ -64,6 +64,7 @@ export {
   buildStoryProject,
   buildStorySession,
   buildStoryAgent,
+  buildStoryReportArtifact,
   connectedAnthropicState,
   emptyTurnStream,
   assistantTurnStream,

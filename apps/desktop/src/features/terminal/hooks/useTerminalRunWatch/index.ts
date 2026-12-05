@@ -58,7 +58,12 @@ export const useTerminalRunWatch = (): void => {
           continue;
         }
         state.settleTerminalRun({ terminalId, outcome: { phase: 'opened', url } });
-        void showRunPage({ sessionId: run.sessionId, url, port: step.listener.port });
+        void showRunPage({
+          terminalId,
+          sessionId: run.sessionId,
+          url,
+          port: step.listener.port,
+        });
       }
       if (step.kind === 'quiet') {
         state.settleTerminalRun({ terminalId, outcome: { phase: 'quiet' } });

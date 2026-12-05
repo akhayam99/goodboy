@@ -1,0 +1,3 @@
+I asked a scout to read the ledger-core retry policy and find where MAX_RETRIES is set and read. Its answer will show above my reply, and I'll sum it up once it's back. I need nothing from you for now.
+
+<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"m1","title":"Find MAX_RETRIES use in retry policy","task":"In ledger-core on the branch ak/fix-retry, find where MAX_RETRIES is defined and explain what it does in the retry policy (what it limits, its value, what happens when the limit is reached). List every place it is read, with file path and line. Read only, change nothing. Report: a short explanation, then the list of readers.","reason":"Reading code to answer a question about the retry limit.","difficulty":"light"}]}<</auto>>

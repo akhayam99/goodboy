@@ -13,6 +13,7 @@ import {
   resetStoryStore,
 } from '../../../../store/storyHarness';
 import { useAppStore } from '../../../../store';
+import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { SESSION } from './workflowSeed';
 import { ShellScene } from './ShellScene';
 
@@ -47,7 +48,7 @@ const renderShell = async () => {
 };
 
 describe('the shell scene mounts the real session workspace', () => {
-  it('moves to Runs and Artifacts from the page tabs', async () => {
+  it('moves to Artifacts, then Runs opens the run of the session', async () => {
     await renderShell();
     const session = document.querySelector('[data-session-crumbs] [data-session-back]');
     if (session !== null) {
@@ -56,16 +57,20 @@ describe('the shell scene mounts the real session workspace', () => {
       });
     }
     await waitFor(() => expect(screen.getAllByRole('tab').length).toBeGreaterThan(0));
-    const moves: ReadonlyArray<readonly [string, string]> = [
-      ['Runs', 'workflows'],
-      ['Artifacts', 'plans'],
-    ];
-    for (const [label, lens] of moves) {
-      act(() => {
-        fireEvent.click(pageTab(label));
-      });
-      await waitFor(() => expect(useAppStore.getState().activeLens[SESSION.id]).toBe(lens));
-    }
+    act(() => {
+      fireEvent.click(pageTab('Artifacts'));
+    });
+    await waitFor(() => expect(useAppStore.getState().activeLens[SESSION.id]).toBe('plans'));
+    act(() => {
+      fireEvent.click(pageTab('Runs'));
+    });
+    await waitFor(() => {
+      const { place } = captureLocation({ state: useAppStore.getState() });
+      if (place.at !== 'session') {
+        throw new Error(`Runs left the session for ${place.at}`);
+      }
+      expect(place.view.agentId !== null || place.view.lens === 'workflows').toBe(true);
+    });
   });
 
   it('opens Settings as a page beside the live rail and Back to app returns to the session', async () => {

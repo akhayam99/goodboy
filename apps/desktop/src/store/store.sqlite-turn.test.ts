@@ -1,14 +1,16 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace } from '@goodboy/db';
-import type {
-  AgentId,
-  IsoDateTime,
-  MountId,
-  ProjectId,
-  ProviderRunId,
-  SessionId,
-  TurnEvent,
-  WorkspaceId,
+import {
+  brandId,
+  type AgentId,
+  type CredentialId,
+  type IsoDateTime,
+  type MountId,
+  type ProjectId,
+  type ProviderRunId,
+  type SessionId,
+  type TurnEvent,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { faultingSqliteDatabase } from '../test/sqliteDb';
 import { summarizerQueues } from './slices/turn/turnHelpers';
@@ -56,6 +58,7 @@ vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).
 
 const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
 const AT = '2026-09-30T09:00:00.000Z' as IsoDateTime;
+const CRED_ID = brandId<CredentialId>({ value: 'cred-harborline' });
 
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
 
@@ -130,6 +133,11 @@ const spans = () =>
     sql: 'SELECT run_id, end_reason FROM agent_turn_spans ORDER BY started_at, rowid',
   });
 
+const routes = () =>
+  rowsOf<{ route: string | null }>({
+    sql: 'SELECT route FROM agent_turn_spans ORDER BY started_at, rowid',
+  });
+
 const messages = () =>
   rowsOf<{ role: string; content: string }>({
     sql: 'SELECT role, content FROM messages WHERE agent_id = ? ORDER BY created_at, rowid',
@@ -202,6 +210,32 @@ afterEach(async () => {
 });
 
 describe('sendTurn on sqlite: a turn that completes', () => {
+  it('stores the sign in a turn ran on, and the key name when a key is bound', async () => {
+    storySpies.runTurn.mockImplementation(({ runId }: RunArgs) =>
+      streamOf({ events: [text({ runId, delta: 'Ledger reconciled.' })] })(),
+    );
+    openTurnStartWindow({ agentId });
+    await send();
+
+    useAppStore.setState({
+      providerCredentials: [
+        {
+          id: CRED_ID,
+          providerId: 'anthropic',
+          label: 'Harborline team key',
+          hint: 'sk-...abcd',
+          createdAt: AT,
+        },
+      ],
+    });
+    await useAppStore.getState().setWorkspaceProviderBinding(WORKSPACE_ID, 'anthropic', CRED_ID);
+    openTurnStartWindow({ agentId });
+    await send('Reconcile the Northwind export');
+
+    expect(await routes()).toEqual([{ route: 'Sign in' }, { route: 'Harborline team key' }]);
+    expect(JSON.stringify(await routes())).not.toContain('sk-');
+  });
+
   it('leaves one user and one assistant message, one succeeded run and one span', async () => {
     storySpies.runTurn.mockImplementation(({ runId }: RunArgs) =>
       streamOf({ events: [text({ runId, delta: 'Ledger reconciled.' })] })(),

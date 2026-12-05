@@ -878,7 +878,7 @@ describe('advanceClusterImplementation', () => {
         kind: 'error',
         severity: 'warning',
         title: expect.stringContaining('Subagent blocked'),
-        body: expect.stringContaining('is set to Every step'),
+        body: expect.stringContaining('Initiative is set to Asks often'),
         sessionId: SID,
       }),
     );

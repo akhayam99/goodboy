@@ -1137,7 +1137,6 @@ export const seedArtifactScene = ({ focusedArtifactId, withStates = false }: See
         status: 'idle',
         lastUpdate: NOW,
         error: null,
-        lastUsage: null,
         lastAttempt: null,
       },
     },

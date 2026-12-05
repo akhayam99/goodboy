@@ -11,6 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AutoLevel } from '@goodboy/core/auto';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
@@ -38,7 +39,7 @@ beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
   await seedAutoSession({ db: storySqlite() });
-  await writeAutoLevel({ db: storySqlite(), target: SESSION, level: 'plan' });
+  await writeAutoLevel({ db: storySqlite(), target: SESSION, level: 3 });
 });
 
 afterEach(() => {
@@ -47,9 +48,15 @@ afterEach(() => {
 });
 
 type HoldParams = {
-  readonly level: string;
-  readonly until: string;
+  readonly level: AutoLevel;
+  readonly until: AutoLevel;
 };
+
+type EntryParams = {
+  readonly level: AutoLevel;
+};
+
+const sessionEntryOf = ({ level }: EntryParams): string => `"${AUTO_SEED_SESSION}":${level}`;
 
 const holdWriteOf = ({ level, until }: HoldParams) => {
   const db = storySqlite();
@@ -62,7 +69,7 @@ const holdWriteOf = ({ level, until }: HoldParams) => {
   vi.spyOn(db, 'execute').mockImplementation(async (sql, args) => {
     const isUpdate = sql.startsWith('UPDATE workspace_values');
     const written = String(args?.[0] ?? '');
-    if (isUpdate && !isHeld && written.includes(`"${level}"`)) {
+    if (isUpdate && !isHeld && written.includes(sessionEntryOf({ level }))) {
       isHeld = true;
       await Promise.race([
         opened,
@@ -70,7 +77,7 @@ const holdWriteOf = ({ level, until }: HoldParams) => {
       ]);
     }
     const result = await real(sql, args);
-    if (isUpdate && written.includes(`"${until}"`)) {
+    if (isUpdate && written.includes(sessionEntryOf({ level: until }))) {
       release();
     }
     return result;
@@ -79,22 +86,22 @@ const holdWriteOf = ({ level, until }: HoldParams) => {
 
 describe('changeAutoLevel', () => {
   it('keeps the last pick when an older pick would land after a newer one', async () => {
-    holdWriteOf({ level: 'step', until: 'run' });
+    holdWriteOf({ level: 1, until: 4 });
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const { changeAutoLevel } = useAppStore.getState();
 
     const picks = Promise.all([
-      changeAutoLevel({ workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION, level: 'step' }),
-      changeAutoLevel({ workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION, level: 'run' }),
+      changeAutoLevel({ workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION, level: 1 }),
+      changeAutoLevel({ workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION, level: 4 }),
     ]);
     for (let tick = 0; tick <= NEWER_LANDS_FIRST_MS; tick += 1) {
       await vi.advanceTimersByTimeAsync(1);
     }
     await picks;
 
-    expect(await readAutoLevel({ db: storySqlite(), target: SESSION })).toBe('run');
+    expect(await readAutoLevel({ db: storySqlite(), target: SESSION })).toBe(4);
     const held = useAppStore.getState().workspaceValues[WORKSPACE]?.['auto.level'] ?? '';
-    expect(JSON.parse(held).sessions[AUTO_SEED_SESSION]).toBe('run');
+    expect(JSON.parse(held).sessions[AUTO_SEED_SESSION]).toBe(4);
   });
 
   it('lets a pick after a failed one write and report only its own failure', async () => {
@@ -105,16 +112,16 @@ describe('changeAutoLevel', () => {
     const failed = changeAutoLevel({
       workspaceId: WORKSPACE,
       sessionId: AUTO_SEED_SESSION,
-      level: 'step',
+      level: 1,
     });
     const next = changeAutoLevel({
       workspaceId: WORKSPACE,
       sessionId: AUTO_SEED_SESSION,
-      level: 'run',
+      level: 4,
     });
 
     await expect(failed).rejects.toThrow('disk unavailable');
     await next;
-    expect(await readAutoLevel({ db, target: SESSION })).toBe('run');
+    expect(await readAutoLevel({ db, target: SESSION })).toBe(4);
   });
 });

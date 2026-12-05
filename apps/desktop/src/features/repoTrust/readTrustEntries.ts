@@ -8,7 +8,16 @@ type ValueParams = {
   readonly value: unknown;
 };
 
-const entryOf = ({ value }: ValueParams): ReadonlyArray<TrustEntry> =>
+type RawParams = {
+  readonly raw: string;
+};
+
+export type StoredTrustEntries = {
+  readonly raw: string | null;
+  readonly entries: ReadonlyArray<TrustEntry>;
+};
+
+const trustEntryOf = ({ value }: ValueParams): ReadonlyArray<TrustEntry> =>
   isRecord(value) &&
   typeof value.repoKey === 'string' &&
   typeof value.digest === 'string' &&
@@ -16,15 +25,19 @@ const entryOf = ({ value }: ValueParams): ReadonlyArray<TrustEntry> =>
     ? [{ repoKey: value.repoKey, digest: value.digest, isTrusted: value.isTrusted }]
     : [];
 
-export const readTrustEntries = async (): Promise<ReadonlyArray<TrustEntry>> => {
-  const raw = await getSetting(tauriDatabase, SETTING_REPO_TRUST_ENTRIES);
-  if (raw === null) {
-    return [];
-  }
+const parseTrustEntries = ({ raw }: RawParams): ReadonlyArray<TrustEntry> => {
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.flatMap((value: unknown) => entryOf({ value })) : [];
+    return Array.isArray(parsed) ? parsed.flatMap((value: unknown) => trustEntryOf({ value })) : [];
   } catch {
     return [];
   }
+};
+
+export const readTrustEntries = async (): Promise<StoredTrustEntries> => {
+  const raw = await getSetting(tauriDatabase, SETTING_REPO_TRUST_ENTRIES);
+  if (raw === null) {
+    return { raw, entries: [] };
+  }
+  return { raw, entries: parseTrustEntries({ raw }) };
 };

@@ -22,15 +22,6 @@ const STOP_KIND_BY_NAME: ReadonlyMap<string, WorkflowOrchestrationStopKind> = ne
   STOP_KINDS.map((kind) => [kind, kind]),
 );
 
-type StoredStopParams = {
-  readonly stop: WorkflowOrchestrationStop;
-};
-
-export const withAutoRunFlag = ({ stop }: StoredStopParams): WorkflowOrchestrationStop =>
-  String(stop.kind) === OPERATOR_STOP_OF_AUTO_RUN
-    ? { ...stop, kind: 'operator', wasAutoRun: true }
-    : stop;
-
 type StopKindParams = {
   readonly stop: WorkflowOrchestrationStop | null;
 };
@@ -56,11 +47,14 @@ export const storedStopOf = ({
   if (kind === SAVED_RUN_STOP_KIND) {
     return { kind: SAVED_RUN_STOP_KIND, message: SAVED_RUN_MESSAGE };
   }
-  const knownKind = STOP_KIND_BY_NAME.get(kind);
+  const knownKind = kind === OPERATOR_STOP_OF_AUTO_RUN ? 'operator' : STOP_KIND_BY_NAME.get(kind);
   if (knownKind === undefined) {
     return { kind: 'closed', message: message ?? '' };
   }
-  return message == null || message === ''
-    ? null
-    : withAutoRunFlag({ stop: { kind: knownKind, message } });
+  if (message == null || message === '') {
+    return null;
+  }
+  return kind === OPERATOR_STOP_OF_AUTO_RUN
+    ? { kind: 'operator', message, wasAutoRun: true }
+    : { kind: knownKind, message };
 };

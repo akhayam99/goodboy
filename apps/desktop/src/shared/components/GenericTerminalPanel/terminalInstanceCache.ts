@@ -34,7 +34,7 @@ const acquire = ({ terminalId, isKeptAlive, create }: AcquireParams): TerminalIn
   return fresh;
 };
 
-const release = ({ instance, isKeptAlive }: ReleaseParams): void => {
+const releaseInstance = ({ instance, isKeptAlive }: ReleaseParams): void => {
   if (!isKeptAlive) {
     instance.dispose();
   }
@@ -59,6 +59,13 @@ const disposeAll = (): void => {
   }
 };
 
-const sizeOf = (): number => instances.size;
+const cachedCount = (): number => instances.size;
 
-export const terminalInstanceCache = { acquire, release, dispose, sweep, disposeAll, sizeOf };
+export const terminalInstanceCache = {
+  acquire,
+  release: releaseInstance,
+  dispose,
+  sweep,
+  disposeAll,
+  sizeOf: cachedCount,
+};

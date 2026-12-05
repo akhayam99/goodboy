@@ -1,7 +1,7 @@
 {
   "apps/desktop/src/__tests__/actions/stateMatrix.test.ts": 1752,
   "apps/desktop/src/app/components/SessionRail/branchTree.test.tsx": 1062,
-  "apps/desktop/src/features/chat/components/ChatInput/index.test.tsx": 1162,
+  "apps/desktop/src/features/chat/components/ChatInput/index.test.tsx": 1161,
   "apps/desktop/src/features/companion/commandExecutor.commands.test.ts": 1109,
   "apps/desktop/src/features/session/timeline/buildTimelineStream/index.test.ts": 1471,
   "apps/desktop/src/features/workTreeModel/railGeometry.test.ts": 1031,

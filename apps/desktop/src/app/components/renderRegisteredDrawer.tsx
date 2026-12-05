@@ -9,7 +9,6 @@ import { fileDiffDrawerRegistration } from '../../features/diff/fileDiffDrawerRe
 import { drawerKey } from '../../store/slices/drawer/drawerKey';
 import { historyVersionsDrawerRegistration } from '../../features/history/historyVersionsDrawerRegistration';
 import { leadNotesDrawerRegistration } from '../../features/auto/notes/leadNotesDrawerRegistration';
-import { leadDetailsDrawerRegistration } from '../../features/auto/permissions/leadDetailsDrawerRegistration';
 import { monitoringDrawerRegistration } from '../../features/monitoring/monitoringDrawerRegistration';
 import { planPartDrawerRegistration } from '../../features/plans/planPartDrawerRegistration';
 import { terminalDrawerRegistration } from '../../features/terminal/terminalDrawerRegistration';
@@ -37,7 +36,6 @@ type RegisteredDrawer = Extract<
       | 'file-diff'
       | 'history-versions'
       | 'identifier-peek'
-      | 'lead-details'
       | 'lead-notes'
       | 'monitoring'
       | 'plan-part'
@@ -93,8 +91,6 @@ export const renderRegisteredDrawer = ({
           />
         </Suspense>
       );
-    case 'lead-details':
-      return leadDetailsDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'lead-notes':
       return leadNotesDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'monitoring':

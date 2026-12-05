@@ -90,12 +90,12 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       paragraphs: [
         'A Goodboy workflow puts several agents in one session, each step with its own role, model and effort. Nine roles come with the app: Scout, Debug, Plan, Implement, Review, Test, Resolve, Docs and Generalist. The built-in steps are Scout, Investigate, Plan, Implement, Test, Review and Update docs, and the built-in workflows are Refactor, Plan and ship, and Fix a bug.',
         'Each step starts from a short brief and not from the whole previous chat. The goal, the decisions and the running summary travel with the session, and a plan goes straight to the implementer.',
-        'You choose how often a run stops for you: at every step, after the plan, or never. A limit on the run, the session or the month caps what it can spend, and Pin a model gives one step its own provider, model and effort. The board shows the session in its lane while it runs.',
+        'One Initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. A limit on the run, the session or the month caps what it can spend, and Pin a model gives one step its own provider, model and effort. The board shows the session in its lane while it runs.',
       ],
       links: [
         { label: 'Workflows', href: SITE.doc('workflows') },
         { label: 'Roles', href: `${SITE.doc('agents')}#roles` },
-        { label: 'Stops', href: `${SITE.doc('workflows')}#stops` },
+        { label: 'Initiative', href: `${SITE.doc('workflows')}#initiative` },
         { label: 'Model per step', href: `${SITE.doc('workflows')}#model-per-step` },
         { label: 'Use several coding agents together', href: SITE.guides.together },
       ],

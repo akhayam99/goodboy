@@ -5,12 +5,16 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../store/storyHarness')).tauriEventModuleMock(),
 );
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
@@ -28,6 +32,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
   useAppStore.setState({ currentWorkspaceId: HARBORLINE });
 });
 
@@ -43,7 +48,7 @@ describe('opening a studio through the one door', () => {
     expect(useAppStore.getState().appStudio).toBeNull();
   });
 
-  it('keeps the old state and opens no studio when the other workspace never opens', async () => {
+  it('keeps the old state, opens no studio and says so when the other workspace never opens', async () => {
     const openWorkspace = vi.fn(async () => {
       throw new Error('workspace unavailable');
     });
@@ -56,6 +61,14 @@ describe('opening a studio through the one door', () => {
     expect(openWorkspace).toHaveBeenCalledTimes(1);
     expect(useAppStore.getState().currentWorkspaceId).toBe(HARBORLINE);
     expect(useAppStore.getState().appStudio).toBeNull();
+    await vi.waitFor(() =>
+      expect(
+        useAppStore
+          .getState()
+          .notifications.filter((notification) => notification.kind === 'error')
+          .map((notification) => notification.title),
+      ).toEqual(["Couldn't open this workspace"]),
+    );
   });
 
   it('opens Settings from a door over the open studio without stacking it', () => {

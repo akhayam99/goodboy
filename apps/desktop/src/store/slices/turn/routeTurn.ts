@@ -11,6 +11,7 @@ import {
 } from '@goodboy/core/providers';
 import type { EffortLevel, ProviderId, ProviderRunId, TurnProviderOverride } from '@goodboy/types';
 import { resolveProviderForTurn } from '../../../features/providers/routing';
+import { runRouteOf } from '../../../features/providers/runRouteOf';
 import { encodeAuthRequiredMessage } from '../../../features/chat/turn';
 import { EFFORT_LEVELS } from '../../../features/chat/utils/chat-constants';
 import { KIND_TO_ROLE, classifyAgent } from '../../../features/session/agent-kind';
@@ -275,6 +276,11 @@ export const routeTurn = async ({ get, ctx }: Params) => {
     (boundCredentialId === undefined || boundCredentialId === CLI_CREDENTIAL)
       ? get().providerCredentials.find((credential) => credential.providerId === provider)?.id
       : boundCredentialId;
+  const keyLabel =
+    effectiveCredentialId === undefined || effectiveCredentialId === CLI_CREDENTIAL
+      ? null
+      : (get().providerCredentials.find((credential) => credential.id === effectiveCredentialId)
+          ?.label ?? null);
   const apiKeyEnv = PROVIDER_API_KEY_ENV[provider];
   const apiKeyBinding =
     effectiveCredentialId !== undefined &&
@@ -330,6 +336,7 @@ export const routeTurn = async ({ get, ctx }: Params) => {
       modelSelection,
       resolvedModel,
       effortFlag,
+      route: runRouteOf({ provider, model: spawnModel, keyLabel }),
       apiKeyBinding,
       connectedProviders,
       childTurn,

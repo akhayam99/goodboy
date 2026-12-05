@@ -54,7 +54,7 @@ const seedLive = ({ shouldRun }: LiveParams) => {
     },
     runRouting: {
       [agent.id]: {
-        [runId]: { provider: 'cursor', model: 'harborline-model', effort: null },
+        [runId]: { provider: 'cursor', model: 'harborline-model', effort: null, route: null },
       },
     },
   });

@@ -30,6 +30,8 @@ export type PlanPublishParams = Readonly<{
   endHead: string | null;
   tries: number;
   push: LeadPermissionValue<'push'>;
+  forcePush: LeadPermissionValue<'forcePush'>;
+  isOwnBranch: boolean;
   changes: ChangeRules;
 }>;
 
@@ -174,10 +176,15 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     state: 'awaiting_confirm',
     message: null,
   };
+  const isAsked = isPublishAskedOf({
+    mode: wanted.mode,
+    push: params.push,
+    forcePush: params.forcePush,
+    isOwnBranch: params.isOwnBranch,
+  });
+  const state = isAsked ? record.state : 'pushing';
   if (wanted.mode === 'push') {
-    return isPublishAskedOf({ mode: wanted.mode, push: params.push })
-      ? record
-      : { ...record, state: 'pushing' };
+    return { ...record, state };
   }
   if (remote === null || remote.kind === 'unknown') {
     return held({
@@ -217,14 +224,14 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     }
   }
   if (remote.kind === 'absent') {
-    return { ...record, leaseSha: null, backupRef: null };
+    return { ...record, state, leaseSha: null, backupRef: null };
   }
   try {
     const backupRef = await ports.createBackup({ worktreePath, branch, sha: remote.sha });
     if (startHead !== remote.sha) {
       await ports.createBackup({ worktreePath, branch, sha: startHead });
     }
-    return { ...record, leaseSha: remote.sha, backupRef };
+    return { ...record, state, leaseSha: remote.sha, backupRef };
   } catch (error) {
     return held({
       wanted,

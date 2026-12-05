@@ -18,7 +18,7 @@ const scopeOf = (over: Partial<WorkspaceScope> = {}): WorkspaceScope =>
     presets: [{ id: 'preset-layout', name: 'Fix a layout' }],
     projects: [{ id: 'proj-ledger', name: 'ledger-core' }],
     defaultLimitUsd: 8,
-    defaultLevel: 'plan',
+    defaultLevel: 3,
     ...over,
   });
 
@@ -64,18 +64,18 @@ describe('the start offer', () => {
       ['Agent · Scout', false],
     ]);
     expect(offer.stopsChoices.map((choice) => [choice.stops, choice.label])).toEqual([
-      ['everyStep', 'Every step'],
-      ['afterPlan', 'After the plan'],
-      ['never', 'Never'],
+      ['everyStep', '1 Asks often'],
+      ['afterPlan', '3 Works on its own'],
+      ['never', '4 Asks only when unclear'],
     ]);
   });
 
   it('defaults the stops to the level of the workspace', () => {
     expect(startOfferOf({ scope: scopeOf(), now: 1_000 }).defaultStops).toBe('afterPlan');
-    expect(
-      startOfferOf({ scope: scopeOf({ defaultLevel: 'step' }), now: 1_000 }).defaultStops,
-    ).toBe('everyStep');
-    expect(startOfferOf({ scope: scopeOf({ defaultLevel: 'run' }), now: 1_000 }).defaultStops).toBe(
+    expect(startOfferOf({ scope: scopeOf({ defaultLevel: 1 }), now: 1_000 }).defaultStops).toBe(
+      'everyStep',
+    );
+    expect(startOfferOf({ scope: scopeOf({ defaultLevel: 4 }), now: 1_000 }).defaultStops).toBe(
       'never',
     );
   });

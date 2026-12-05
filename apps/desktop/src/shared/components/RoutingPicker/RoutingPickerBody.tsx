@@ -32,6 +32,7 @@ import type { PickedRoute } from './PickedRoute';
 import { resolveRouting, type Recommendation } from './resolveRouting';
 import { selectionForModel } from './selectionForModel';
 import { useCursorMaxModeModels } from './useCursorMaxModeModels';
+import { useFocusPickedChip } from './useFocusPickedChip';
 
 type PickProviderParams = {
   readonly next: ProviderId | '';
@@ -186,19 +187,7 @@ export const RoutingPickerBody = ({
     provider,
   ]);
 
-  useEffect(() => {
-    if (focusRoot == null || isViewProviderConnected === false) {
-      return;
-    }
-    const root = focusRoot.current;
-    const effort = root?.querySelector<HTMLButtonElement>(
-      '[role="group"][aria-label="Effort"] button[aria-pressed="true"]',
-    );
-    const model = root?.querySelector<HTMLButtonElement>(
-      '[role="group"][aria-label="Model"] button[aria-pressed="true"]',
-    );
-    (focusRequest.group === 'Effort' ? (effort ?? model) : model)?.focus();
-  }, [focusRoot, isViewProviderConnected, focusRequest]);
+  useFocusPickedChip({ focusRoot, isConnected: isViewProviderConnected, focusRequest });
 
   const onPickSelection = ({ next, provider: nextProvider }: PickSelectionParams) => {
     const resolved = resolvePickerSelection({

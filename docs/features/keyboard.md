@@ -104,7 +104,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
-| **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip.                                          |
+| **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip, or the level chip on a Lead.             |
 | **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |
 
 #### Reload
@@ -286,10 +286,11 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 - **Select an element**, the button before Console in the pane and on the Browser page, or **⌘⇧C** turns the pointer into a crosshair, and the page says "Select an element".
 - The part under the pointer gets an outline with its name and size. On your dev server the name is the component.
-- Click it and a note opens under the address row: "What should change?". **⇧-click** adds more parts to the same note, up to four.
-- **Enter** puts a chip and a picture for each part on the message box, and your note in the text. **Esc** leaves. Nothing goes until you send. On the Browser page the message box is the one of the tab's session, and you stay on the page.
-- The agent gets the address, the part's text, its HTML up to 4,000 characters, a few styles and its picture. On a dev server this session runs, it also gets the file and line. A key or a token is hidden.
-- The note names the agent it adds to. With more than one agent in the session, it is a menu.
+- Click it and the message box opens under the address row, addressed to the Lead of the tab's session. **⇧-click** adds more parts, up to four.
+- Type a note, attach files and choose the model, then press **Send** or **Enter**. The Lead gets the parts and the note, and you stay on the page. **Esc** leaves and sends nothing.
+- The Lead gets the address, the part's text, its HTML up to 4,000 characters, a few styles and its picture. On a dev server this session runs, it also gets the file and line. A key or a token is hidden.
+- The **To** chip names the Lead. With more than one Lead in the session, it is a menu. With none, **Send** starts one.
+- A line under the address row says the Lead has it, and offers **Retry** when it was not saved and **Undo** until the Lead reads it.
 
 #### Browser keys
 
@@ -348,7 +349,7 @@ This part is for contributors and agents who change the feature.
 - Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and `DockGrid` keeps the `data-dock-note` live region. `moveShellPanel` focuses the moved head with `focusPanelHead`. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.
 - Archived sessions group: `terminalGroups` and `CloseGroupButton` build the group and its **Close all**.
 - Process on a tab: `terminal_list_live` returns `foregroundCommand`, shaped by `foregroundLabelOf`. `terminalCommandOf` is the fallback.
-- Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran.
+- Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran. A resize that lands before the PTY opens fails with `not_open`, so the fit after the first output sends the size again.
 - Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, `terminalActivityOf` words the row from them and never from typed keys. The setting is `terminal.exitStatus`, read by Rust when a terminal opens; only `false` turns it off.
 - Terminal kept alive: `TerminalPane` passes `isKeptAlive`. `terminalInstanceCache` then keeps one `TerminalInstance` per terminal id. A tab switch moves its host element into the new container. `attach` fits and refreshes the atlas, and no snapshot is read.
 - The instance keeps its output and exit listeners while detached. `TerminalPane` sweeps the cache against `liveTerminalIdsOf` whenever the tabs change, so a closed tab frees its terminal. A panel without `isKeptAlive`, such as the provider login, builds and disposes as before.
@@ -367,7 +368,7 @@ This part is for contributors and agents who change the feature.
 - Browser doors: [browser.md](../browser.md#doors) owns `openInBrowser`, the click rule, the peek and the `browser.address` scope beside `ask.open`.
 - Add to message: `sendPageToAgent` reads through `browser_page_text` and queues the file for the agent `useHandOutputToAgent` names; [browser.md](../browser.md#doors) owns the rule and `browser.sendToAgent` is the key.
 - Browser console: `useConsoleEntries` pulls `browser_console_read`, and `applyConsoleRead` keeps the latest cursor. `BrowserToolsDock` places the dock, and `browserToolsDockPref` keeps its side and size per surface. `BrowserConsole` draws the console list, and `consoleAttachmentOf` the file. `NetworkTab` draws the request table (`networkRowsOf` filters it, `networkSummaryOf` writes the line under it) and `NetworkDetail` one request; `requestAttachmentOf` writes its file and `isHiddenHeader` keeps sensitive headers out of both. `consoleCounts` owns every count, the red one on Console (`BrowserToolsCapsule`) included, and `useBrowserTools` opens and closes the dock. `errorGroupsOf` groups the errors, `sourceFileOf` maps a frame to a worktree file, `ErrorsTab` draws them and `errorsAttachmentOf` writes the file. [browser.md](../browser.md#console) owns the hook, the read and the caps. `browser.console` is the key.
-- Pick an element: `useElementPick` drives `browser_pick` (`page_runtime/pick.js`), `BrowserPickNote` draws the note and `addPickedElements` queues `elementAttachmentOf` files with the `browser_element_snapshot` picture. [browser.md](../browser.md#pick-an-element) owns the runtime, the read and the caps. `browser.pick` is the key; `pick.test.tsx` covers the flow.
+- Pick an element: `useElementPick` drives `browser_pick` (`page_runtime/pick.js`), `PickToLeadField` draws the message box. `pickedAttachmentsOf` builds the `elementAttachmentOf` files with the `browser_element_snapshot` picture. `sendToLead` or `startNewLead` delivers them and `BrowserLeadLine` shows the answer. [browser.md](../browser.md#pick-an-element) owns the runtime, the read and the caps. `browser.pick` is the key; `pick.test.tsx` covers the flow.
 - Files: the Changes page switches between **Changed** and **All files** (`useChangesMode`); the file chord opens it on All files.
 
 - Context entry: `togglePane` and `openContextDrawer` default to Goal; `withoutRemovedPages` restores former Context addresses beside Overview.

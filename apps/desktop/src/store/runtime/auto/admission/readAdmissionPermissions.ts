@@ -14,9 +14,9 @@ export const readAdmissionPermissions = async ({
 }: Params): Promise<AdmissionPermissions> => {
   const { rows } = await readLeadPermissions({ db, target: { treeId } });
   return {
-    approvePlan: rows.approvePlan.value,
-    startReaders: rows.startReaders.value,
-    startWriters: rows.startWriters.value,
-    addProject: rows.addProject.value,
+    approvePlan: rows.approvePlan,
+    startReaders: rows.startReaders,
+    startWriters: rows.startWriters,
+    addProject: rows.addProject,
   };
 };

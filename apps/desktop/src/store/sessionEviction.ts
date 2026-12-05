@@ -365,7 +365,6 @@ export const NON_SESSION_STATE_KEYS = [
   'lastSettingsFocus',
   'sessionsCardPhase',
   'lastChatByWorkspace',
-  'leadPermissionsRevisionByWorkspace',
   'terminalNames',
   'terminalRuns',
   'terminalOrdinals',

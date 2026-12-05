@@ -182,7 +182,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session pages',
-        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview. Runs holds every run and the agents you started. Context holds the Projects and Linked cards. Under a tab, Esc goes one up.',
+        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview. Runs opens the latest Lead. Context holds the Projects and Linked cards. Under a tab, Esc goes one up.',
       },
       {
         term: 'Session actions',
@@ -215,7 +215,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Runs page',
-        desc: 'Every run, grouped by branch or by state. Each agent opens as one page with its brief and what came back.',
+        desc: 'The latest Lead. Switch run lists the others, newest first. Each agent opens as one page with its brief and what came back.',
       },
       {
         term: 'The Lead',

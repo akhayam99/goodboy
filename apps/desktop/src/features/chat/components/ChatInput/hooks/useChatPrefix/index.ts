@@ -2,7 +2,12 @@ import { CHECK_STATE } from '../../../../../../store/slices/notifications/errorR
 import { useCallback, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Agent, Session } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore, agentPlace } from '../../../../../../store';
+import {
+  EMPTY_ARRAY,
+  useAppStore,
+  agentPlace,
+  useAgentKindOverrides,
+} from '../../../../../../store';
 import { parseQuery } from '../../../../../quick-actions/grammar';
 import {
   buildAgentActions,
@@ -13,7 +18,6 @@ import type { QuickActionItem } from '../../../../../quick-actions/types';
 import { scriptEmptyHint } from '../../../../../quick-actions/scriptEmptyHint';
 import { discoveredScriptCwd } from '../../../../../scripts/scripts';
 import { useSessionScripts } from '../../../../../scripts/hooks/useSessionScripts';
-import { useAgentKindOverrides } from '../../../../../session/hooks/useAgentKindOverrides';
 import { CHAT_PREFIX_RE } from '../../lib';
 
 const NO_RUNS: Readonly<Record<string, { readonly status: string }>> = {};

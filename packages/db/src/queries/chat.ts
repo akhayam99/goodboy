@@ -55,6 +55,7 @@ type MessageRow = {
   readonly provider: string | null;
   readonly model: string | null;
   readonly effort: string | null;
+  readonly route: string | null;
   readonly createdAt: number;
   readonly updatedAt: number;
 };
@@ -94,7 +95,7 @@ const CHAT_COLUMNS = `c.id, c.workspace_id AS workspaceId, c.title, c.provider, 
     WHERE m.chat_id = c.id AND m.role = 'assistant' AND m.content != ''
     ORDER BY m.created_at DESC, m.rowid DESC LIMIT 1) AS preview`;
 
-const MESSAGE_COLUMNS = `id, chat_id AS chatId, role, content, status, reads, error, provider, model, effort,
+const MESSAGE_COLUMNS = `id, chat_id AS chatId, role, content, status, reads, error, provider, model, effort, route,
   created_at AS createdAt, updated_at AS updatedAt`;
 
 const toMs = (iso: IsoDateTime): number => Date.parse(iso);
@@ -169,6 +170,7 @@ const toMessage = ({ row, attachments }: ToMessageParams): ChatMessage | null =>
     provider: row.provider === null ? null : providerIdOf({ value: row.provider }),
     model: row.model,
     effort: toEffort(row.effort),
+    route: row.route,
     attachments,
     createdAt: isoFromMs({ ms: row.createdAt }),
     updatedAt: isoFromMs({ ms: row.updatedAt }),
@@ -390,8 +392,8 @@ export const insertChatMessage = async ({
     statements: [
       {
         sql: `INSERT INTO chat_messages (id, chat_id, role, content, status, reads, error,
-                provider, model, effort, created_at, updated_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                provider, model, effort, route, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [
           message.id,
           message.chatId,
@@ -403,6 +405,7 @@ export const insertChatMessage = async ({
           message.provider,
           message.model,
           message.effort,
+          message.route,
           toMs(message.createdAt),
           toMs(message.updatedAt),
         ],
@@ -444,7 +447,7 @@ export const finishChatMessage = async ({
     statements: [
       {
         sql: `UPDATE chat_messages SET content = ?, status = ?, reads = ?, error = ?, provider = ?,
-                model = ?, effort = ?, updated_at = ?
+                model = ?, effort = ?, route = ?, updated_at = ?
               WHERE id = ?`,
         params: [
           message.content,
@@ -454,6 +457,7 @@ export const finishChatMessage = async ({
           message.provider,
           message.model,
           message.effort,
+          message.route,
           toMs(message.updatedAt),
           message.id,
         ],

@@ -127,6 +127,7 @@ describe('sendAskQuestion', () => {
     const [question, reply] = messagesOf();
     expect(question?.content).toBe('What needs me?');
     expect(reply?.status).toBe('done');
+    expect(reply?.route).toBe('Sign in');
     expect(reply?.content).toBe(
       '**Planner waits on [[question:q-1|Question 1]].** [[A9]] is not real.',
     );

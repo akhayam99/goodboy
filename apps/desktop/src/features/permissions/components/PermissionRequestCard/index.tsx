@@ -18,6 +18,7 @@ import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
 import { PermissionDockAsk } from './PermissionDockAsk';
+import { askedCommandOf } from './askedCommandOf';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
 
 const warningTint = tintClasses('warning');
@@ -33,18 +34,6 @@ type Props = {
 };
 
 type OverflowView = 'menu' | 'denyReason';
-
-type CommandParams = {
-  readonly input: unknown;
-};
-
-const askedCommandOf = ({ input }: CommandParams): string | null => {
-  if (typeof input !== 'object' || input === null) {
-    return null;
-  }
-  const value: unknown = Reflect.get(input, 'command');
-  return typeof value === 'string' ? value : null;
-};
 
 export const PermissionRequestCard = ({
   item,

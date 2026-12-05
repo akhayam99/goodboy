@@ -4,7 +4,7 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import type { ChipCall } from '../../chip/callChipTypes';
 import { joinMeeting } from '../../joinMeeting';
-import { UnknownLinkConfirm } from '../UnknownLinkConfirm';
+import { UnknownLinkConfirm } from '../../UnknownLinkConfirm';
 
 type Props = {
   readonly link: string;

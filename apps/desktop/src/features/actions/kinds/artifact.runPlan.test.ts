@@ -200,7 +200,7 @@ const heldRun = aWorkflowRun({
   id: RUN_ID,
   workflowId: WORKFLOW_ID,
   orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 });
 
 const retryWorkflow: Workflow = {

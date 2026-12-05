@@ -1381,7 +1381,6 @@ export const seedActivityRunScene = () => {
         status: UPDATES === 'failed' ? 'error' : 'idle',
         lastUpdate: NOW,
         error: UPDATES === 'failed' ? "Haiku 4.5 didn't answer in time." : null,
-        lastUsage: null,
         lastAttempt:
           UPDATES === 'failed'
             ? { turnInput: 'Ship the fix', turnOutput: 'Fixed', workingDir: null }

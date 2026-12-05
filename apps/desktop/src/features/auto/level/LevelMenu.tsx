@@ -1,0 +1,79 @@
+import { useState, type ReactNode } from 'react';
+import { AUTO_LEVELS, type AutoLevel } from '@goodboy/core/auto';
+import { ICON_SIZE, SelectableRow, cn } from '@goodboy/ui';
+import { GitPullRequestArrow } from '@goodboy/ui/icons';
+import { shortcutGlyphs } from '../../../shared/keyboard/registry';
+import { LevelThermometer } from './LevelThermometer';
+import { LEVEL_COPY, LEVEL_TITLE } from './levelCopy';
+
+type PickParams = {
+  readonly next: AutoLevel;
+};
+
+type Props = {
+  readonly value: AutoLevel;
+  readonly reach: string | null;
+  readonly isDisabled: boolean;
+  readonly hasShortcut: boolean;
+  readonly notice?: ReactNode;
+  readonly onPick: (params: PickParams) => void;
+};
+
+export const LevelMenu = ({ value, reach, isDisabled, hasShortcut, notice, onPick }: Props) => {
+  const [hovered, setHovered] = useState<AutoLevel | null>(null);
+  const shown = hovered ?? value;
+  const isPreview = shown !== value;
+  return (
+    <div className="flex flex-col gap-2 p-2">
+      <div className="flex items-center justify-between px-2 pt-1 text-meta text-faint-foreground">
+        <span>{LEVEL_TITLE}</span>
+        {hasShortcut ? (
+          <kbd className="font-sans">{shortcutGlyphs('session.permissions')}</kbd>
+        ) : null}
+      </div>
+      {notice}
+      <ul className="flex flex-col" onMouseLeave={() => setHovered(null)}>
+        {AUTO_LEVELS.map((level) => (
+          <li
+            key={level}
+            onMouseEnter={() => setHovered(level)}
+            onFocus={() => setHovered(level)}
+            onBlur={() => setHovered(null)}
+          >
+            <SelectableRow
+              selected={level === value}
+              isPressed={level === value}
+              onClick={() => {
+                if (!isDisabled) {
+                  onPick({ next: level });
+                }
+              }}
+              className="items-center gap-2 px-2 py-1 text-ui"
+            >
+              <span className="w-3 text-meta tabular-nums text-muted-foreground">{level}</span>
+              <span className="flex-1 text-foreground">{LEVEL_COPY[level].name}</span>
+              <LevelThermometer level={level} />
+            </SelectableRow>
+          </li>
+        ))}
+      </ul>
+      <p
+        key={shown}
+        aria-live="polite"
+        data-level-help={isPreview ? 'preview' : 'picked'}
+        className={cn(
+          'min-h-10 rounded-md px-2 py-1 text-meta text-foreground motion-safe:animate-text-swap',
+          isPreview ? 'bg-muted' : '',
+        )}
+      >
+        {LEVEL_COPY[shown].help}
+      </p>
+      {reach === null ? null : (
+        <p className="flex items-center gap-2 px-2 text-meta text-muted-foreground">
+          <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
+          {reach}
+        </p>
+      )}
+    </div>
+  );
+};

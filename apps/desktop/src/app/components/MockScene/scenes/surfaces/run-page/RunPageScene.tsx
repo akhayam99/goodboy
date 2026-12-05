@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { leadPermissionsOf } from '@goodboy/core/auto';
 import { SessionWorkspace } from '../../../../../../features/session/components/SessionWorkspace';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
@@ -33,16 +32,6 @@ type Props = {
 };
 
 const keepScene = ({ scene }: ExtendParams): AutoSceneData => scene;
-
-const LEAD_PERMISSIONS = leadPermissionsOf({
-  leadRows: {},
-  defaultRows: {},
-  sessionLevel: 'plan',
-  workspaceLevel: null,
-  isPlanApprovalOff: false,
-  isWorkFlowOn: true,
-  spendLimitUsd: 10,
-});
 
 export const RunPageScene = ({
   state,
@@ -79,7 +68,6 @@ export const RunPageScene = ({
       agentEffortOverride: { [AUTO_ROOT_ID]: 'medium' },
       autoTreeViews: { [AUTO_SESSION.id]: [scene.view] },
       loadAutoTrees: async () => undefined,
-      readLeadPermissions: async () => LEAD_PERMISSIONS,
       selectedAgentId: { [AUTO_SESSION.id]: shownAgentId },
       agentTurnState: { [AUTO_ROOT_ID]: scene.rootTurn },
       agentQueue: { [AUTO_ROOT_ID]: [] },

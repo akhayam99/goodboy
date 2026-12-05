@@ -41,6 +41,9 @@ export const seedRepoTrust = async (): Promise<number> => {
     });
     await setSetting(tauriDatabase, SETTING_REPO_TRUST_NOTICE, '1');
   }
+  if (inspections.some((inspection) => inspection === NOT_INSPECTED)) {
+    return seeded.length;
+  }
   await setSetting(tauriDatabase, SETTING_REPO_TRUST_SEEDED, '1');
   return seeded.length;
 };

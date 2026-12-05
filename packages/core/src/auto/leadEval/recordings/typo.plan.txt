@@ -1,2 +1,0 @@
-I'm correcting "recieve" to "receive" in the ledger-core README retry section. It's a one-word change, so no agent is needed. It goes in as a commit on the ak/fix-retry branch.
-<<auto>>{"action":"edit","requestId":"r1","mount":"m1","message":"docs(ledger-core): fix spelling of receive in README","edits":[{"file":"README.md","old":"recieve","new":"receive"}]}<</auto>>

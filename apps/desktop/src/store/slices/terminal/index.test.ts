@@ -495,6 +495,28 @@ describe('store contract', () => {
       expect(store.getState().activeTerminalTab[SESSION_ID]).toBe(first);
     });
 
+    it('forgets the script run of a closed tab, so the browser no longer names it', async () => {
+      const store = useAppStore;
+      const tab = store.getState().addTerminalTab({ owner: SESSION_OWNER, cwd: null });
+      store.getState().startTerminalRun({
+        terminalId: tab,
+        run: {
+          scriptName: 'dev',
+          projectName: 'payments-api',
+          sessionId: SESSION_ID,
+          startedAt: 0,
+        },
+      });
+      store.getState().settleTerminalRun({
+        terminalId: tab,
+        outcome: { phase: 'opened', url: 'http://localhost:5173' },
+      });
+
+      store.getState().closeTerminalTab({ owner: SESSION_OWNER, tabId: tab });
+
+      expect(store.getState().terminalRuns[tab]).toBeUndefined();
+    });
+
     it('never reuses the id of a tab that exited, so a new terminal starts empty', async () => {
       const store = useAppStore;
       await store.getState().reattachTerminalTabs();

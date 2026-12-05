@@ -177,7 +177,7 @@ type FactsParams = {
   readonly steps: ReadonlyArray<StepRow>;
 };
 
-const factsOf = ({ row, steps }: FactsParams): OlderRunFacts => ({
+const olderRunFactsOf = ({ row, steps }: FactsParams): OlderRunFacts => ({
   id: row.workflow_run_id,
   workflowName: row.workflow_name,
   title: row.title,
@@ -260,7 +260,7 @@ export const exportOlderRunsOfSession = async ({
   const outcome = await db.transaction({
     statements: [
       ...runs.flatMap((row) =>
-        artifactStatementsOf({ sessionId, agentId, facts: factsOf({ row, steps }), now }),
+        artifactStatementsOf({ sessionId, agentId, facts: olderRunFactsOf({ row, steps }), now }),
       ),
       {
         sql: `UPDATE agents

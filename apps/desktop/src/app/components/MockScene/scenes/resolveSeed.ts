@@ -1313,7 +1313,6 @@ export const seedResolveScene = ({
         status: 'idle',
         lastUpdate: NOW_ISO,
         error: null,
-        lastUsage: null,
         lastAttempt: null,
       },
     },

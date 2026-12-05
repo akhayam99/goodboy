@@ -67,8 +67,8 @@ crumbs, no title row above it and no settings or glance line under it.
   on a failure, keeps the old length and says why), then **Rename** and **Mark
   finished** while Auto rests and its turn is not running. Steps open from a
   turn's summary line.
-- The **Stops** level chip and the permission chips sit in the composer toolbar
-  until one level chip replaces them.
+- The level chip (`LevelSetting`) sits in the composer toolbar; ⌘⇧P opens it
+  ([permissions.md](permissions.md#the-level-chip)).
 - The tree of what Auto spawned is on the Lead page
   ([lead-page.md](lead-page.md#the-lead-page)). Every state word comes from one
   map (`autoTreeWordOf` for Auto, `delegationCardOf` for a child).
@@ -160,14 +160,14 @@ and **Open Implementer**. Push, pull request and grant asks are in
 `dockPlanOf` decides the line; the glance, the placeholder and the retry targets
 read it too.
 
-| State     | Line                                                                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Waits     | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan** |
-| Updating  | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                              |
-| Failed    | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                             |
-| Approved  | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                  |
-| Used      | "Plan v1 used"                                                                                                                                                    |
-| **Never** | "Plan v1 · no approval needed" (`planAwaitsYou`)                                                                                                                  |
+| State    | Line                                                                                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan** |
+| Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                              |
+| Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                             |
+| Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                  |
+| Used     | "Plan v1 used"                                                                                                                                                    |
+| Level 4+ | "Plan v1 · no approval needed" (`planAwaitsYou`)                                                                                                                  |
 
 - The label is `planApproveLabelOf`, shared with the run plan button. The button
   uses `useAutoPlanApproval`, like the plan view, and tells the Auto root.

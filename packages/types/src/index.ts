@@ -160,7 +160,7 @@ export {
   DEFAULT_WORKFLOW_RULES,
   parseWorkflowRules,
   parseWorkflowRulesText,
-  WORKFLOW_AUTONOMY_VALUES,
+  LEGACY_WORKFLOW_AUTONOMY,
   type WorkflowAutonomy,
   type WorkflowRules,
 } from './workflow-rules';
@@ -435,8 +435,7 @@ export type {
   WorkspaceMatchAction,
 } from './config-bundle';
 export { CONFIG_BUNDLE_SCHEMA_VERSION, DEFAULT_EXPORT_GROUPS } from './config-bundle';
-export type { OverrideColumn } from './override-columns';
-export { OVERRIDE_COLUMNS, OVERRIDE_COLUMN_OF_KEY } from './override-columns';
+export { OVERRIDE_COLUMNS, OVERRIDE_COLUMN_OF_KEY, type OverrideColumn } from './override-columns';
 export type {
   ClaudePermissionMode,
   PermissionAuditEntry,

@@ -6,7 +6,6 @@ import { autoTreeWordOf } from '../autoTreeWordOf';
 import { AUTO_STATE_TONE } from './autoStateTone';
 import type { AskBar } from './askBarOf';
 import { useAnswerAsk } from './hooks/useAnswerAsk';
-import { useAskPermissionRow } from './hooks/useAskPermissionRow';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -22,7 +21,6 @@ export const AutoDockAsk = ({ sessionId, view, rootAgent, bar, moreCount }: Prop
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgent.id] ?? null);
   const word = autoTreeWordOf({ view, rootTurn });
   const model = useAnswerAsk({ sessionId });
-  const rowText = useAskPermissionRow({ treeId: view.tree.id, rowKey: bar.rowKey });
   const isBusy = model.busyId === bar.askId;
   const error = model.failure?.askId === bar.askId ? model.failure.message : null;
   return (
@@ -66,12 +64,6 @@ export const AutoDockAsk = ({ sessionId, view, rootAgent, bar, moreCount }: Prop
         >
           {bar.declineLabel}
         </Button>
-        <span className="min-w-0 flex-1" />
-        {rowText === null ? null : (
-          <span data-ask-row="" className="min-w-0 truncate text-right text-faint-foreground">
-            {rowText}
-          </span>
-        )}
       </div>
       {error === null ? null : (
         <p role="alert" className="text-danger">

@@ -389,7 +389,6 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             status: 'error',
             lastUpdate: now(),
             error: 'every summarizer provider is cooling down',
-            lastUsage: prev?.lastUsage ?? null,
             lastAttempt: { turnInput, turnOutput, workingDir },
           },
         },
@@ -416,7 +415,6 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
           status: 'running',
           lastUpdate: prev?.lastUpdate ?? null,
           error: null,
-          lastUsage: prev?.lastUsage ?? null,
           lastAttempt: { turnInput, turnOutput, workingDir },
         },
       },
@@ -652,11 +650,6 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
           status: 'idle',
           lastUpdate: now(),
           error: null,
-          lastUsage: {
-            inputTokens: result.usage.inputTokens,
-            outputTokens: result.usage.outputTokens,
-            estimatedCostUsd: result.usage.estimatedCostUsd,
-          },
           lastAttempt: null,
         },
       },
@@ -698,7 +691,6 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             status: 'error',
             lastUpdate: now(),
             error: message,
-            lastUsage: prev?.lastUsage ?? null,
             lastAttempt: prev?.lastAttempt ?? { turnInput, turnOutput, workingDir },
           },
         },
@@ -1099,7 +1091,6 @@ export const emitTurnNudges = async (
         id,
         agentId,
         planId: capturedPlan.id,
-        planTitle: capturedPlan.title,
       };
     }
   }

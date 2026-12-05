@@ -2,16 +2,18 @@
 
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { storySpies } from '../../store/storyHarness';
 import { useTerminalLedger } from './hooks/useTerminalLedger';
 import { useTerminalLive } from './hooks/useTerminalLive';
 
-const { listLive } = vi.hoisted(() => ({
-  listLive: vi.fn(async () => [
-    { id: 'term-1', pid: 10, foregroundPid: 11, foregroundCommand: 'pnpm dev' },
-  ]),
-}));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
 
-vi.mock('./terminal', () => ({ invokeTerminalListLive: listLive }));
+const LIVE = [{ id: 'term-1', pid: 10, foregroundPid: 11, foregroundCommand: 'pnpm dev' }];
+
+const listLiveCalls = (): number =>
+  storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'terminal_list_live').length;
 
 const advance = async (ms: number): Promise<void> => {
   await act(async () => {
@@ -21,7 +23,10 @@ const advance = async (ms: number): Promise<void> => {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  listLive.mockClear();
+  storySpies.tauriInvoke.mockReset();
+  storySpies.tauriInvoke.mockImplementation(async (command?: unknown) =>
+    command === 'terminal_list_live' ? LIVE : null,
+  );
 });
 
 afterEach(() => {
@@ -36,23 +41,23 @@ describe('the terminal live poll', () => {
     await advance(0);
     await advance(4000);
 
-    expect(listLive).toHaveBeenCalledTimes(3);
+    expect(listLiveCalls()).toBe(3);
     expect([...first.result.current.busy]).toEqual(['term-1']);
     expect(second.result.current).toHaveLength(1);
 
     first.unmount();
     await advance(2000);
-    expect(listLive).toHaveBeenCalledTimes(4);
+    expect(listLiveCalls()).toBe(4);
 
     second.unmount();
     await advance(10_000);
-    expect(listLive).toHaveBeenCalledTimes(4);
+    expect(listLiveCalls()).toBe(4);
   });
 
   it('asks nothing while no terminal is shown', async () => {
     renderHook(() => useTerminalLive({ isEnabled: false }));
     await advance(10_000);
 
-    expect(listLive).not.toHaveBeenCalled();
+    expect(listLiveCalls()).toBe(0);
   });
 });

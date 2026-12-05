@@ -36,6 +36,7 @@ import type {
   Session,
 } from '@goodboy/types';
 import { GH_STATUS_ABSENT } from './ghStatusAbsent';
+import { IDLE_FILE_VERSIONS_HANDLERS } from './idleFileVersionsHandlers';
 import { IDLE_MEETING_HANDLERS } from './idleMeetingHandlers';
 
 export const STORY_NOW: IsoDateTime = TEST_NOW;
@@ -175,30 +176,7 @@ const storyInvokeHandlers = {
   codex_rate_limits_latest: null,
   integration_credentials_adopt: 0,
   integration_credential_forget: null,
-  file_versions_list_staged_snapshots: { runs: [], skipped: [] },
-  file_versions_purge_session: null,
-  file_versions_folder_list_staged: [],
-  file_versions_folder_sessions: [],
-  file_versions_folder_status: {
-    folderPath: '',
-    isReady: true,
-    isTurnOpen: false,
-    fileCount: 0,
-    keptBytes: 0,
-    skipped: [],
-    method: null,
-  },
-  file_versions_folder_begin: {
-    runId: '',
-    wasReady: true,
-    copied: 0,
-    method: null,
-    skipped: [],
-    recovered: [],
-  },
-  file_versions_folder_finalize: { sessionId: '', runId: '', turn: null, kept: [] },
-  file_versions_folder_discard: true,
-  file_versions_folder_list_turns: [],
+  ...IDLE_FILE_VERSIONS_HANDLERS,
   chat_attachments_prune: 0,
   qa_deciding_workflow_runs: [],
   workspace_script_list_live: [],

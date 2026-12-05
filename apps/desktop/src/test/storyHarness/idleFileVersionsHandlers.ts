@@ -1,0 +1,26 @@
+export const IDLE_FILE_VERSIONS_HANDLERS = {
+  file_versions_list_staged_snapshots: { runs: [], skipped: [] },
+  file_versions_purge_session: null,
+  file_versions_folder_list_staged: [],
+  file_versions_folder_sessions: [],
+  file_versions_folder_status: {
+    folderPath: '',
+    isReady: true,
+    isTurnOpen: false,
+    fileCount: 0,
+    keptBytes: 0,
+    skipped: [],
+    method: null,
+  },
+  file_versions_folder_begin: {
+    runId: '',
+    wasReady: true,
+    copied: 0,
+    method: null,
+    skipped: [],
+    recovered: [],
+  },
+  file_versions_folder_finalize: { sessionId: '', runId: '', turn: null, kept: [] },
+  file_versions_folder_discard: true,
+  file_versions_folder_list_turns: [],
+};

@@ -8,7 +8,7 @@ type Params = {
   readonly row: PortRow;
 };
 
-const sessionIdOf = ({ row }: Params): string | null => {
+const ownerSessionIdOf = ({ row }: Params): string | null => {
   const owner = row.owner;
   if (owner === null) {
     return null;
@@ -21,7 +21,7 @@ const sessionIdOf = ({ row }: Params): string | null => {
 
 export const usePortOwnerPresentation = ({ row }: Params): OwnerPresentation | null => {
   const projects = useAppStore((state) => state.projects);
-  const sessionId = sessionIdOf({ row });
+  const sessionId = ownerSessionIdOf({ row });
   const mounts = useAppStore((state) =>
     sessionId === null ? undefined : state.sessionMounts[sessionId],
   );

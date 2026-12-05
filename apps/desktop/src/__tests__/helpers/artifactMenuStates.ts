@@ -82,7 +82,6 @@ export const base: Omit<
   plannerQuestionCount: 0,
   isPlanHeldByAuto: false,
   generation: null,
-  kickoff: 'a kickoff',
   ports: {},
 };
 

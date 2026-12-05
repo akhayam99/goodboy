@@ -331,7 +331,7 @@ describe('ChatView', () => {
     state.selectedAgentId = { 'sess-1': 'agent-1' };
     state.transcripts = {};
     render(<ChatView session={session} isActive />);
-    expect(screen.getByRole('status', { name: 'Loading transcript' })).toBeDefined();
+    screen.getByRole('status', { name: 'Loading transcript' });
     expect(state.loadAgentTranscript).toHaveBeenCalledWith('sess-1', 'agent-1', {
       isSelecting: true,
     });

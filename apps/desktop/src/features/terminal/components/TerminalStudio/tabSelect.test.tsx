@@ -33,7 +33,7 @@ const tabOf = ({ ordinal, title }: TabParams) =>
 const FIRST = tabOf({ ordinal: 1, title: 'pnpm dev' });
 const SECOND = tabOf({ ordinal: 2, title: 'zsh' });
 
-import { STRIP_FIXTURE } from './stripFixture';
+import { STRIP_FIXTURE } from '../../testing/stripFixture';
 import { TerminalTabStrip } from './TerminalTabStrip';
 
 const mountStrip = (selected: TerminalTab) => {

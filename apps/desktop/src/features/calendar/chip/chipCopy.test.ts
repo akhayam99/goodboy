@@ -172,7 +172,7 @@ describe('the call chip copy', () => {
 
   it('says it keeps the text and no audio once saved, and never says deleted', () => {
     expect(TRANSCRIBE_CHIP_COPY.savedLine).toBe(
-      'I kept the text and no audio. Open the meeting to name voices and prepare a report.',
+      'I kept the text and no audio. Open the meeting to name voices and create a report.',
     );
     expect(TRANSCRIBE_CHIP_COPY.savedLine).not.toMatch(/deleted/i);
     expect(TRANSCRIBE_CHIP_COPY.hiddenLine).toBe(

@@ -18,7 +18,6 @@ import type {
   ArtifactStatus,
   ArtifactId,
   PlanWithCount,
-  ReportArtifact,
   SessionArtifact,
   WireframeArtifact,
   SessionId,
@@ -38,17 +37,15 @@ import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
 import { agentPlace, sessionPlace } from '../../../store/slices/navigation/place';
 import type { ArtifactGeneration } from '../../artifacts/artifactCollection';
 import {
-  artifactKickoff,
   artifactSourceContents,
   openArtifactCopy,
-  regenerateReport,
   retryArtifactGeneration,
   revealArtifactCopy,
   saveArtifactSource,
   spawnWireframeVariant,
 } from '../../artifacts/artifactActionRuns';
 import { artifactSourceExport } from '../../artifacts/hooks/useArtifactExport/artifactSourceExport';
-import { REGENERATE_BLOCKED_HINT, REGENERATE_READY_HINT } from '../../reports/useReportRegenerate';
+import { ARTIFACT_REGENERATE_EVENT } from '../../reports/ARTIFACT_REGENERATE_EVENT';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import { DRAFT_RUN_WORDS } from '../../plans/planComments/DRAFT_RUN_WORDS';
 import { guardDraftRun } from '../../plans/planComments/guardDraftRun';
@@ -77,7 +74,6 @@ export type ArtifactFacts = ArtifactPlanFacts & {
   readonly status: ArtifactStatus | null;
   readonly isPlanRunning: boolean;
   readonly generation: ArtifactGeneration | null;
-  readonly kickoff: string | null;
   readonly ports: ArtifactPorts;
 };
 
@@ -99,13 +95,8 @@ const noCopyReason = ({ facts }: FactsOnly): string | null =>
 const idOf = ({ facts }: FactsOnly): ArtifactId | null =>
   facts.plan?.id ?? facts.stored?.id ?? null;
 
-const reportOf = ({ facts }: FactsOnly): ReportArtifact | null =>
-  facts.stored?.kind === 'report' ? facts.stored : null;
-
 const wireframeOf = ({ facts }: FactsOnly): WireframeArtifact | null =>
   facts.stored?.kind === 'wireframe' ? facts.stored : null;
-
-const sentence = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 const isIdlePlan = ({ facts }: FactsOnly): boolean =>
   facts.kind === 'plan' && artifactOf({ facts }) !== null && !facts.isPlanRunning;
@@ -355,23 +346,17 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     icon: RotateCcw,
     group: 'act',
     when: ({ facts }) => facts.kind === 'report' && isLiveStored({ facts }),
-    description: ({ facts }) => (facts.kickoff === null ? null : REGENERATE_READY_HINT),
-    blockedReason: ({ facts }) =>
-      portBlocked({ facts, id: 'regenerate' }) ??
-      (facts.kickoff === null ? sentence(REGENERATE_BLOCKED_HINT) : null),
+    description: () => 'Write this report again, with a hint if you want',
+    blockedReason: ({ facts }) => portBlocked({ facts, id: 'regenerate' }),
     isBusy: ({ facts }) => portBusy({ facts, id: 'regenerate' }),
     run: ported({
       id: 'regenerate',
-      fallback: async ({ facts, env }) => {
-        const report = reportOf({ facts });
-        if (report !== null && facts.kickoff !== null) {
-          await regenerateReport({
-            getState: env.getState,
-            sessionId: facts.sessionId,
-            artifact: report,
-            kickoff: facts.kickoff,
-          });
-        }
+      fallback: ({ facts, env }) => {
+        openArtifact({ facts, env });
+        dispatchAfterNavigation({
+          name: ARTIFACT_REGENERATE_EVENT,
+          detail: { artifactId: artifactOf({ facts })?.id ?? null },
+        });
       },
     }),
   },
@@ -615,7 +600,6 @@ export const ARTIFACT_KIND: ObjectKindDefinition<ArtifactActionTarget, ArtifactF
         plannerQuestionCount: 0,
         isPlanHeldByAuto: false,
         generation,
-        kickoff: null,
         ports,
       };
     }
@@ -652,10 +636,6 @@ export const ARTIFACT_KIND: ObjectKindDefinition<ArtifactActionTarget, ArtifactF
         isPlan: kind === 'plan',
       }),
       generation: null,
-      kickoff:
-        stored?.kind === 'report'
-          ? artifactKickoff({ getState: () => state, artifact: stored })
-          : null,
       ports,
     };
   },

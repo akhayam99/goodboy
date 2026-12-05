@@ -1,10 +1,9 @@
 import { Crosshair, X } from '@goodboy/ui/icons';
 import { Button, Chip, ICON_SIZE, Kbd, SegmentedTabs } from '@goodboy/ui';
-import type { WireframeChangeScope, WireframePickedNode } from '../../buildWireframeChangeRequest';
-
+import type { WireframeChangeScope } from '../../buildWireframeChangeRequest';
+import type { WireframeIteration } from '../../hooks/useWireframeIteration';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { AgentComposer } from '../../../../shared/components/AgentComposer';
-import type { AgentFiles } from '../../../../shared/hooks/useAgentFiles';
 
 const SCOPE_OPTIONS = [
   { value: 'screen', label: 'This screen' },
@@ -12,37 +11,16 @@ const SCOPE_OPTIONS = [
 ] satisfies ReadonlyArray<{ readonly value: WireframeChangeScope; readonly label: string }>;
 
 type Props = {
-  readonly ask: string;
-  readonly onAskChange: (ask: string) => void;
-  readonly files: AgentFiles;
+  readonly iteration: WireframeIteration;
   readonly screenTitle: string | null;
-  readonly picked: ReadonlyArray<WireframePickedNode>;
-  readonly onUnpick: (nodeId: string) => void;
-  readonly isPicking: boolean;
-  readonly onTogglePick: () => void;
-  readonly scope: WireframeChangeScope;
-  readonly onScopeChange: (scope: WireframeChangeScope) => void;
   readonly modelLabel: string | null;
   readonly isBusy: boolean;
-  readonly onSend: () => void;
 };
 
-export const ChangeComposer = ({
-  ask,
-  onAskChange,
-  files,
-  screenTitle,
-  picked,
-  onUnpick,
-  isPicking,
-  onTogglePick,
-  scope,
-  onScopeChange,
-  modelLabel,
-  isBusy,
-  onSend,
-}: Props) => {
+export const ChangeComposer = ({ iteration, screenTitle, modelLabel, isBusy }: Props) => {
+  const { ask, picked, isPicking, scope, send } = iteration;
   const canSend = !isBusy && ask.trim().length > 0;
+  const prompt = screenTitle === null ? 'Ask for a change' : `Ask for a change to ${screenTitle}`;
   return (
     <section
       aria-label="Ask for a change"
@@ -60,7 +38,7 @@ export const ChangeComposer = ({
               trailing={<X size={ICON_SIZE.row} aria-hidden />}
               as="button"
               ariaLabel={`Remove ${node.label}`}
-              onClick={() => onUnpick(node.nodeId)}
+              onClick={() => iteration.unpick(node.nodeId)}
               testId="wireframe-picked-chip"
             />
           ))}
@@ -69,14 +47,12 @@ export const ChangeComposer = ({
       <AgentComposer
         kind="document"
         label="Ask for a change"
-        placeholder={
-          screenTitle === null ? 'Ask for a change' : `Ask for a change to ${screenTitle}`
-        }
+        placeholder={prompt}
         text={ask}
-        onTextChange={onAskChange}
+        onTextChange={iteration.setAsk}
         attach="files"
-        files={files}
-        onSubmit={onSend}
+        files={iteration.files}
+        onSubmit={send}
         isSubmitBlocked={!canSend}
         isDisabled={isBusy}
         minRows={2}
@@ -88,7 +64,7 @@ export const ChangeComposer = ({
         <Button
           variant="ghost"
           size="sm"
-          onClick={onTogglePick}
+          onClick={() => iteration.setIsPicking(!isPicking)}
           aria-pressed={isPicking}
           disabled={isBusy}
           data-testid="wireframe-pick"
@@ -101,7 +77,7 @@ export const ChangeComposer = ({
           ariaLabel="Scope"
           options={SCOPE_OPTIONS}
           value={scope}
-          onChange={onScopeChange}
+          onChange={iteration.setScope}
           size="sm"
         />
         <span className="ml-auto flex min-w-0 items-center gap-2">
@@ -111,7 +87,7 @@ export const ChangeComposer = ({
           <Button
             variant="primary"
             size="sm"
-            onClick={onSend}
+            onClick={send}
             disabled={!canSend}
             isBusy={isBusy}
             data-testid="wireframe-change-send"

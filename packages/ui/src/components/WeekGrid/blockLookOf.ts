@@ -64,8 +64,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   }
   if (phase === 'soon') {
     return {
-      className:
-        'border-warning-edge text-foreground shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-warning)_14%,transparent)]',
+      className: 'border-warning-edge text-foreground ring-2 ring-warning-subtle',
       background: mixOf({ tone: 'var(--color-warning)', share: 9 }),
       isStruck: false,
       labelClassName: 'text-warning',

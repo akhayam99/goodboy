@@ -220,8 +220,7 @@ export const ArtifactCreationPane = ({
           </span>
         )}
         <ArtifactBriefField
-          label={adapter.brief.label}
-          placeholder={placeholder}
+          brief={{ ...adapter.brief, placeholder }}
           value={brief}
           goal={goal.editorText}
           isGoalPending={isGoalPending}

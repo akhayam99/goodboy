@@ -108,7 +108,7 @@ describe('the meeting scenes', () => {
     expect(bar).not.toBeNull();
     expect(page.contains(bar)).toBe(false);
     within(bar ?? document.body).getByRole('button', { name: 'Copy as Markdown' });
-    within(bar ?? document.body).getByRole('button', { name: 'Prepare report' });
+    within(bar ?? document.body).getByRole('button', { name: 'Regenerate' });
     within(actions ?? document.body).getByRole('button', { name: 'Delete transcript' });
     expect(document.querySelector('[data-meeting-side]')).toBeNull();
     expect(document.querySelector('[data-meeting-ask]')).toBeNull();

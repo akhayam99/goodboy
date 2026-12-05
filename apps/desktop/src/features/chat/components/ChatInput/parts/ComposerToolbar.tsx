@@ -2,8 +2,8 @@ import type { ChangeEvent, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { AgentId, Session } from '@goodboy/types';
 import { autoTreeOfAgent } from '../../../../auto/autoTreeOfAgent';
-import { AutoLevelSetting } from '../../../../auto/level/AutoLevelSetting';
-import { useAutoTreeViews } from '../../../../auto/useAutoTreeViews';
+import { LevelSetting } from '../../../../auto/level/LevelSetting';
+import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { PermissionModePicker } from '../../../../permissions/components/PermissionModePicker';
 import { ATTACHMENT_ACCEPT } from '../../../attachment-kinds';
 import { ATTACHMENT_LIMIT } from '../../../../attachments/pendingAttachment';
@@ -11,14 +11,15 @@ import { ComposerAttachmentCount } from '../../../../../shared/components/Compos
 import { ComposerFooter } from '../../../../../shared/components/ComposerSurface/ComposerFooter';
 import { SettingLookContext } from '../../../../../shared/components/SettingChip/settingLookContext';
 import type { ComposerControlSlots } from '../composerControlSlots';
-import type { useTurnRouting } from '../hooks/useTurnRouting';
+import type { useTurnRouting } from '../../../../../shared/hooks/useTurnRouting';
 import { ComposerPlusMenu } from './ComposerPlusMenu';
-import { ComposerRoutingPicker } from './ComposerRoutingPicker';
+import { ComposerRoutingPicker } from '../../../ComposerRoutingPicker';
 import { SendControl } from './SendControl';
 
 type Props = {
   readonly session: Session;
   readonly routing: ReturnType<typeof useTurnRouting>;
+  readonly views: ReadonlyArray<AutoTreeView>;
   readonly isBlocked: boolean;
   readonly agentId: AgentId | null;
   readonly controlSlots?: ComposerControlSlots;
@@ -37,6 +38,7 @@ type Props = {
 export const ComposerToolbar = ({
   session,
   routing,
+  views,
   isBlocked,
   agentId,
   controlSlots,
@@ -51,12 +53,11 @@ export const ComposerToolbar = ({
   onSend,
   onSendNow,
 }: Props) => {
-  const views = useAutoTreeViews({ sessionId: session.id });
   const autoTree = agentId === null ? null : autoTreeOfAgent({ views, agentId });
   const asks =
-    autoTree?.kind === 'child' ? null : (
+    autoTree === null ? (
       <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
-    );
+    ) : null;
   const isInline = controlSlots === undefined;
   return (
     <div data-composer-toolbar="" className="@container min-w-0">
@@ -79,11 +80,7 @@ export const ComposerToolbar = ({
               onChange={onFileInputChange}
             />
             {autoTree?.kind === 'root' ? (
-              <AutoLevelSetting
-                sessionId={session.id}
-                workspaceId={session.workspaceId}
-                treeId={autoTree.view.tree.id}
-              />
+              <LevelSetting sessionId={session.id} workspaceId={session.workspaceId} />
             ) : null}
             {isInline ? asks : null}
             <ComposerAttachmentCount

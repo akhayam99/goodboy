@@ -28,6 +28,7 @@ export const AgentUsageFooter = ({ aggregate, contextUsage, turns }: Props) => {
     provider: dominant?.provider ?? null,
     model: dominant?.model ?? null,
     effort: null,
+    route: null,
     inputTokens: dominant?.inputTokens ?? aggregate?.inputTokens ?? 0,
     outputTokens: dominant?.outputTokens ?? aggregate?.outputTokens ?? 0,
     cachedInputTokens: dominant?.cachedInputTokens ?? 0,

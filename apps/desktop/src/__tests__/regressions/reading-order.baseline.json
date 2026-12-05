@@ -4,5 +4,6 @@
   "apps/desktop/src/features/chat/components/OrchestratorDecisionCard/index.tsx": 3,
   "apps/desktop/src/features/chat/components/PhaseTransitionCard/index.tsx": 1,
   "apps/desktop/src/features/chat/components/ResolverThreadsCard/ResolverThreadVerdictRow.tsx": 1,
-  "apps/desktop/src/features/chat/reveal/RevealedMarkdown.tsx": 1
+  "apps/desktop/src/features/chat/reveal/RevealedMarkdown.tsx": 1,
+  "apps/desktop/src/features/chat/UserText/index.tsx": 1
 }

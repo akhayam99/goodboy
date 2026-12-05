@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Agent, SessionId } from '@goodboy/types';
+import type { Agent, AgentId, SessionId } from '@goodboy/types';
 import {
   selectNonResolverStandaloneAgents,
   type AgentKind,
@@ -9,6 +9,24 @@ import { useAppStore } from '../../store';
 import { agentHasUnread } from './agentHasUnread';
 
 const EMPTY_AGENTS: ReadonlyArray<Agent> = [];
+
+type AgentKindOverridesParams = {
+  readonly agents: ReadonlyArray<{ readonly id: AgentId }>;
+};
+
+export const useAgentKindOverrides = ({
+  agents,
+}: AgentKindOverridesParams): Readonly<Record<AgentId, AgentKind>> =>
+  useAppStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        agents.flatMap((agent) => {
+          const kind = state.agentKindOverride[agent.id];
+          return kind === undefined ? [] : [[agent.id, kind] as const];
+        }),
+      ),
+    ),
+  );
 
 export const useSessionLastTurnFinishedAt = (sessionId: SessionId | null): string | null =>
   useAppStore((s) => {

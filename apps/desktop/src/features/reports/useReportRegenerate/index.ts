@@ -1,76 +1,89 @@
 import { useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { SessionArtifact, SessionId } from '@goodboy/types';
+import type { ReportArtifact, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
-import { asReportType } from '../reportTypes';
-import { openAgentRevealEvent } from '../../../shared/utils/openAgentReveal';
-
-export const REGENERATE_READY_HINT = 'Run the report again on the same evidence pack';
-
-export const REGENERATE_BLOCKED_HINT =
-  'the evidence pack this report was built from is no longer in memory, so regenerating would build a different report';
 
 export type ReportRegenerateHandle = Readonly<{
-  isSupported: boolean;
-  canRegenerate: boolean;
   isRegenerating: boolean;
-  hint: string;
+  canUndo: boolean;
   error: string | null;
-  regenerate: () => void;
+  regenerate: (params: RegenerateParams) => Promise<void>;
+  retry: () => Promise<void>;
+  stop: () => Promise<void>;
+  undo: () => Promise<void>;
 }>;
+
+type RegenerateParams = {
+  readonly hint: string;
+};
 
 type Params = Readonly<{
   sessionId: SessionId;
-  artifact: SessionArtifact;
+  artifact: ReportArtifact;
 }>;
+
+const CHANGED_ELSEWHERE_LINE = 'This report was changed in another window. Nothing was rewritten.';
 
 export const useReportRegenerate = ({ sessionId, artifact }: Params): ReportRegenerateHandle => {
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const spawnReportAgent = useAppStore((state) => state.spawnReportAgent);
-  const kickoff = useAppStore((state) => {
-    const events = state.transcripts?.[artifact.agentId] ?? [];
-    const first = events.find((event) => event.kind === 'user_text');
-    return first?.kind === 'user_text' ? first.text : null;
-  });
-  const isSupported = artifact.kind === 'report';
-  const canRegenerate = isSupported && kickoff !== null && kickoff.trim().length > 0;
+  const [backTo, setBackTo] = useState<number | null>(null);
+  const [lastHint, setLastHint] = useState('');
+  const regenerateSessionReport = useAppStore((state) => state.regenerateSessionReport);
+  const stopSessionReport = useAppStore((state) => state.stopSessionReport);
+  const restoreArtifactRevision = useAppStore((state) => state.restoreArtifactRevision);
 
   useEffect(() => {
     setError(null);
+    setBackTo(null);
     setIsRegenerating(false);
   }, [artifact.id]);
 
-  const regenerate = () => {
-    if (isRegenerating || !canRegenerate || artifact.kind !== 'report' || kickoff === null) {
+  const regenerate = async ({ hint }: RegenerateParams): Promise<void> => {
+    if (isRegenerating) {
       return;
     }
     setIsRegenerating(true);
     setError(null);
-    spawnReportAgent({
-      sessionId,
-      reportType: asReportType({ value: artifact.metadata.reportType }) ?? 'session-summary',
-      workflowRunId: artifact.workflowRunId,
-      attachments: [],
-      evidence: kickoff,
-    })
-      .then(() => {
-        window.dispatchEvent(openAgentRevealEvent());
-      })
-      .catch((cause: unknown) => {
-        setError(formatError(cause));
-      })
-      .finally(() => {
-        setIsRegenerating(false);
-      });
+    setLastHint(hint);
+    try {
+      const outcome = await regenerateSessionReport({ sessionId, artifact, hint });
+      if (outcome.kind === 'done') {
+        setBackTo(outcome.fromRevision);
+        return;
+      }
+      if (outcome.kind === 'dropped') {
+        setError(CHANGED_ELSEWHERE_LINE);
+        return;
+      }
+      if (outcome.kind === 'failed') {
+        setError(outcome.message);
+      }
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  const undo = async (): Promise<void> => {
+    if (backTo === null) {
+      return;
+    }
+    setError(null);
+    try {
+      await restoreArtifactRevision({ sessionId, artifact, revision: backTo });
+      setBackTo(null);
+    } catch (cause) {
+      setError(formatError(cause));
+    }
   };
 
   return {
-    isSupported,
-    canRegenerate,
     isRegenerating,
-    hint: canRegenerate ? REGENERATE_READY_HINT : REGENERATE_BLOCKED_HINT,
+    canUndo: backTo !== null,
     error,
     regenerate,
+    retry: () => regenerate({ hint: lastHint }),
+    stop: () => stopSessionReport({ sessionId, artifact }),
+    undo,
   };
 };

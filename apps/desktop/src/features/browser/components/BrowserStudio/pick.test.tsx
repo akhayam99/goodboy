@@ -1,20 +1,23 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { AgentId, SessionId } from '@goodboy/types';
-import { nextAgentId, nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { insertAgent } from '@goodboy/db';
+import type { SessionId } from '@goodboy/types';
+import { nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStoryAgent,
   buildStoryProject,
   buildStorySession,
   importStore,
   openStorySqlite,
+  storySqlite,
   resetStoryStore,
   storySpies,
   stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { FIXTURE_ROOT, FIXTURE_TREE, aView } from '../../../auto/testing/autoViewFixtures';
 import { mountFixture } from '../../../../__tests__/helpers/actionFixtures';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import type { BrowserTab, TabOwner } from '../../../../store/slices/browser/types';
@@ -36,8 +39,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 const WORKSPACE_ID = nextWorkspaceId();
 const CHECKOUT_SESSION = nextSessionId();
 const ROUNDING_SESSION = nextSessionId();
-const IMPLEMENTER = nextAgentId();
-const REVIEWER = nextAgentId();
+const LEAD = FIXTURE_ROOT;
 const PAYMENTS_API = buildStoryProject({
   id: nextProjectId(),
   workspaceId: WORKSPACE_ID,
@@ -64,7 +66,6 @@ type PickArgs = {
   readonly args: { readonly tabId: string; readonly op: 'start' | 'stop' | 'read' };
 };
 type PayloadParams = { readonly payload: unknown };
-type AgentParams = { readonly agentId: AgentId };
 type ClickParams = { readonly elements: ReadonlyArray<BrowserPickedElement> };
 type StudioParams = { readonly sessionId: SessionId; readonly tabId: string };
 type CropMode = 'ok' | 'wait';
@@ -177,9 +178,7 @@ const pickCalls = () =>
     .filter(([name]) => name === 'browser_pick')
     .map(([, payload]) => opOf({ payload }));
 
-const queued = ({ agentId }: AgentParams) => store.getState().outputHandoffs[agentId] ?? [];
-
-const draftOf = ({ agentId }: AgentParams) => store.getState().agentDraft[agentId] ?? '';
+const leadQueue = () => store.getState().agentQueue[LEAD] ?? [];
 
 const studioOf = ({ sessionId, tabId }: StudioParams) => (
   <ToastProvider>
@@ -231,7 +230,7 @@ const startPicking = async () => {
 
 const clickInPage = async ({ elements }: ClickParams) => {
   page = { ...page, round: page.round + 1, picks: elements };
-  return screen.findByRole('textbox', { name: 'What should change?' });
+  return screen.findByRole('textbox', { name: 'Note for the Lead' });
 };
 
 beforeAll(async () => {
@@ -276,7 +275,23 @@ beforeEach(async () => {
     }),
   ];
   await resetStoryStore();
-  await openStorySqlite();
+  const db = await openStorySqlite();
+  await db.execute(
+    'INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, 1, 1)',
+    [WORKSPACE_ID, 'Harborline', 'harborline'],
+  );
+  await db.execute(
+    'INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1)',
+    [ROUNDING_SESSION, WORKSPACE_ID, 'Fix the rounding drift', 'idle'],
+  );
+  await insertAgent(storySqlite(), {
+    id: LEAD,
+    sessionId: ROUNDING_SESSION,
+    ordinal: 0,
+    name: 'Lead',
+    status: 'running',
+    kind: 'auto',
+  });
   store.setState({
     currentWorkspaceId: WORKSPACE_ID,
     projects: [PAYMENTS_API],
@@ -295,11 +310,24 @@ beforeEach(async () => {
     currentSessionId: CHECKOUT_SESSION,
     sessionPhaseRuns: {
       [ROUNDING_SESSION]: [
-        buildStoryAgent({ id: IMPLEMENTER, sessionId: ROUNDING_SESSION, name: 'Implementer' }),
-        buildStoryAgent({ id: REVIEWER, sessionId: ROUNDING_SESSION, name: 'Reviewer' }),
+        buildStoryAgent({ id: LEAD, sessionId: ROUNDING_SESSION, name: 'Lead', kind: 'auto' }),
       ],
     },
-    selectedAgentId: { [ROUNDING_SESSION]: IMPLEMENTER },
+    workWorkspaceId: WORKSPACE_ID,
+    workLeads: [
+      {
+        treeId: FIXTURE_TREE,
+        sessionId: ROUNDING_SESSION,
+        sessionGoal: 'Fix the rounding drift',
+        projectId: null,
+        branches: [],
+        projectIds: [],
+        places: [],
+        view: aView({}),
+      },
+    ],
+    loadWorkLeads: vi.fn(async () => undefined),
+    drainAgentQueue: vi.fn(async () => undefined),
     sessionProjectMounts: {
       [ROUNDING_SESSION]: [
         mountFixture({ sessionId: ROUNDING_SESSION, projectId: PAYMENTS_API.id }),
@@ -335,19 +363,19 @@ describe('select an element on the browser page', () => {
     await waitFor(() => expect(pickCalls()).toEqual(expect.arrayContaining(['start'])));
   });
 
-  it('opens the note under the row on the page and names the agent of the tab session', async () => {
+  it('opens the note under the row on the page and names the Lead of the tab session', async () => {
     await openLedgerPage();
     await startPicking();
 
     await clickInPage({ elements: [TOTAL] });
 
-    const card = screen.getByRole('group', { name: 'Note for the picked element' });
+    const card = screen.getByRole('group', { name: 'Send what you picked to the Lead' });
     expect(card.closest('[data-browser-page]')).not.toBeNull();
     expect(card.textContent).toContain('<LedgerTotal>  src/ledger/LedgerTotal.tsx:17');
-    expect(card.textContent).toContain('To Implementer');
+    expect(card.textContent).toContain('To the Lead of Fix the rounding drift');
   });
 
-  it('adds to the composer of the tab session and keeps the user on the Browser page', async () => {
+  it('sends to the Lead of the tab session and keeps the user on the Browser page', async () => {
     await openLedgerPage();
     await startPicking();
     const note = await clickInPage({ elements: [TOTAL] });
@@ -357,9 +385,9 @@ describe('select an element on the browser page', () => {
       fireEvent.keyDown(note, { key: 'Enter' });
     });
 
-    await waitFor(() => expect(queued({ agentId: IMPLEMENTER })).toHaveLength(2));
-    expect(draftOf({ agentId: IMPLEMENTER })).toBe(NOTE);
-    expect(queued({ agentId: REVIEWER })).toEqual([]);
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    expect(leadQueue()[0]?.content).toBe(NOTE);
+    expect(leadQueue()[0]?.attachments).toHaveLength(2);
     expect(store.getState().currentSessionId).toBe(CHECKOUT_SESSION);
     expect(store.getState().appStudio).toEqual(
       expect.objectContaining({ kind: 'browser', sessionId: ROUNDING_SESSION }),
@@ -384,8 +412,8 @@ describe('select an element on the browser page', () => {
       releaseCrop?.();
     });
 
-    await waitFor(() => expect(queued({ agentId: IMPLEMENTER })).toHaveLength(1));
-    expect(queued({ agentId: IMPLEMENTER })[0]?.mimeType).toBe('text/markdown');
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    expect(leadQueue()[0]?.attachments.map((file) => file.mimeType)).toEqual(['text/markdown']);
   });
 
   it('drops a late picture once a tab of another session is shown', async () => {
@@ -408,7 +436,7 @@ describe('select an element on the browser page', () => {
       releaseCrop?.();
     });
 
-    await waitFor(() => expect(queued({ agentId: IMPLEMENTER })).toHaveLength(1));
-    expect(queued({ agentId: IMPLEMENTER })[0]?.mimeType).toBe('text/markdown');
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    expect(leadQueue()[0]?.attachments.map((file) => file.mimeType)).toEqual(['text/markdown']);
   });
 });

@@ -193,23 +193,23 @@ describe('each terminal is a tab of the dock', () => {
 
     const strip = await screen.findByRole('tablist', { name: 'Terminals' });
     expect(
-      within(strip)
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent),
+      (strip.getAttribute('aria-owns') ?? '')
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent),
     ).toEqual(['dev', 'shell']);
     expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(0);
 
-    fireEvent.click(within(strip).getByRole('tab', { name: 'shell' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'shell' }));
 
     expect(shownId()).toBe(SHELL.id);
   });
 
   it('draws a state dot before each name: running, then the error of the last command', async () => {
     renderDock();
-    const strip = await screen.findByRole('tablist', { name: 'Terminals' });
+    await screen.findByRole('tablist', { name: 'Terminals' });
 
-    await waitFor(() => within(strip).getByRole('img', { name: 'Running' }));
-    within(strip).getByRole('img', { name: 'Last command failed, exit 1' });
+    await waitFor(() => screen.getByRole('img', { name: 'Running' }));
+    screen.getByRole('img', { name: 'Last command failed, exit 1' });
   });
 
   it('opens a new terminal in the folder of the page, never in the folder of the tab shown', async () => {
@@ -225,8 +225,8 @@ describe('each terminal is a tab of the dock', () => {
 
   it('closes the tab shown by showing its neighbour, and the dock when none is left', async () => {
     renderDock();
-    const strip = await screen.findByRole('tablist', { name: 'Terminals' });
-    fireEvent.click(within(strip).getByRole('tab', { name: 'shell' }));
+    await screen.findByRole('tablist', { name: 'Terminals' });
+    fireEvent.click(screen.getByRole('tab', { name: 'shell' }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Close shell' }));
 
@@ -238,8 +238,8 @@ describe('each terminal is a tab of the dock', () => {
 describe('closing a terminal that runs a command', () => {
   it('asks first on the close shortcut and keeps the tab until you confirm', async () => {
     renderDock();
-    const strip = await screen.findByRole('tablist', { name: 'Terminals' });
-    await waitFor(() => within(strip).getByRole('img', { name: 'Running' }));
+    await screen.findByRole('tablist', { name: 'Terminals' });
+    await waitFor(() => screen.getByRole('img', { name: 'Running' }));
 
     await waitFor(() => {
       fireEvent.keyDown(window, { code: 'KeyW', metaKey: true });
@@ -261,10 +261,10 @@ describe('closing a terminal that runs a command', () => {
 describe('the hover on a terminal tab', () => {
   it('names what runs, the folder, the branch, the session and the uptime', async () => {
     renderDock();
-    const strip = await screen.findByRole('tablist', { name: 'Terminals' });
-    await waitFor(() => within(strip).getByRole('img', { name: 'Running' }));
+    await screen.findByRole('tablist', { name: 'Terminals' });
+    await waitFor(() => screen.getByRole('img', { name: 'Running' }));
 
-    fireEvent.pointerEnter(within(strip).getByRole('tab', { name: 'shell' }));
+    fireEvent.pointerEnter(screen.getByRole('tab', { name: 'shell' }));
 
     const card = await screen.findByTestId('terminal-tab-card', undefined, { timeout: 2000 });
     within(card).getByText('Folder');
@@ -276,10 +276,10 @@ describe('the hover on a terminal tab', () => {
 
   it('lists the ports of a running terminal and opens one', async () => {
     renderDock();
-    const strip = await screen.findByRole('tablist', { name: 'Terminals' });
-    await waitFor(() => within(strip).getByRole('img', { name: 'Running' }));
+    await screen.findByRole('tablist', { name: 'Terminals' });
+    await waitFor(() => screen.getByRole('img', { name: 'Running' }));
 
-    fireEvent.pointerEnter(within(strip).getByRole('tab', { name: 'dev' }));
+    fireEvent.pointerEnter(screen.getByRole('tab', { name: 'dev' }));
 
     const card = await screen.findByTestId('terminal-tab-card', undefined, { timeout: 2000 });
     within(card).getByText('pnpm dev');

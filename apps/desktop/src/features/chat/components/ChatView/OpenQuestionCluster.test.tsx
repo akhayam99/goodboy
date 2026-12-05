@@ -139,6 +139,7 @@ describe('OpenQuestionCluster', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Postgres' }));
     fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalled());
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
 
     await screen.findByText('The agent already started on your answer');

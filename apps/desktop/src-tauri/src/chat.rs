@@ -412,6 +412,7 @@ fn build_chat_cli_args(
         confined_role: None,
         blocks_push: true,
         is_auto_child: false,
+        can_reach_pull_request: false,
         excludes_tmp: true,
         launch_guard: None,
     };

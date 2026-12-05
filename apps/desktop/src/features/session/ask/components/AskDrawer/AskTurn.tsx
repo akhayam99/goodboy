@@ -4,7 +4,7 @@ import type { ChatMessage, ChatMessageId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { useRevealedMarkdown } from '../../../../chat/reveal/useRevealedMarkdown';
 import { StartWorkFromChatButton } from '../../../../../shared/components/StartWorkFromChatButton';
-import { UserText } from '../../../../../shared/components/UserText';
+import { UserText } from '../../../../chat/UserText';
 import { NAMES } from '../../../../../shared/utils/names';
 import type { AskButtonFacts } from '../../askButtons';
 import type { AskHandle } from '../../askHandles';

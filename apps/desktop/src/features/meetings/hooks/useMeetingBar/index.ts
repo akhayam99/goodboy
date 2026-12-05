@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { Meeting } from '@goodboy/types';
 import { callChipCommands } from '../../../calendar/chip/callChipCommands';
+import { useCallChipRecorderStore } from '../../../calendar/chip/callChipRecorderStore';
 import type { TranscribeAction } from '../../../calendar/chip/callChipTranscribeTypes';
 import { isRecorderActive } from '../../../calendar/chip/isRecorderActive';
 import { reportChipError } from '../../../calendar/chip/reportChipError';
 import { joinMeeting } from '../../../calendar/joinMeeting';
 import { formatRecordingClock } from '../../../meeting-recorder/formatRecordingClock';
 import { meetingRecorderCommands } from '../../../meeting-recorder/meetingRecorderCommands';
-import { useMeetingRecorder } from '../../../meeting-recorder/hooks/useMeetingRecorder';
 import { recordingClockMsOf } from '../../../meeting-recorder/recordingClockMsOf';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { meetingBarOf, type MeetingBarActionKey, type MeetingBarView } from '../../meetingBarOf';
@@ -44,7 +44,7 @@ type ActionParams = {
   readonly meetingKey: string;
 };
 
-const actionOf = ({ key, meetingKey }: ActionParams): TranscribeAction => {
+const meetingActionOf = ({ key, meetingKey }: ActionParams): TranscribeAction => {
   if (key === 'keep-going') {
     return { kind: 'keep-going', meetingKey };
   }
@@ -52,7 +52,8 @@ const actionOf = ({ key, meetingKey }: ActionParams): TranscribeAction => {
 };
 
 export const useMeetingBar = ({ meeting, minutes, canCopy }: Params): MeetingBar => {
-  const { snapshot, receivedAt } = useMeetingRecorder();
+  const snapshot = useCallChipRecorderStore((state) => state.snapshot);
+  const receivedAt = useCallChipRecorderStore((state) => state.receivedAt);
   const call = useMeetingCall({ meeting });
   const [isBusy, setIsBusy] = useState(false);
   const [isLinkAsked, setIsLinkAsked] = useState(false);
@@ -127,7 +128,7 @@ export const useMeetingBar = ({ meeting, minutes, canCopy }: Params): MeetingBar
       }
       return;
     }
-    guarded({ task: () => callChipCommands.act({ action: actionOf({ key, meetingKey }) }) });
+    guarded({ task: () => callChipCommands.act({ action: meetingActionOf({ key, meetingKey }) }) });
   };
 
   return {

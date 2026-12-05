@@ -34,6 +34,7 @@ import {
 } from '../../../store/storyHarness';
 import { modelStatusOf } from '../../transcribe/testing/modelStatusOf';
 import { MeetingsHost } from './MeetingsHost';
+import { ChipRecorderFeed } from '../../../app/components/ChipRecorderFeed';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });
 const NOW = Date.now();
@@ -116,7 +117,12 @@ const mount = async ({ link, recorder, isOtherMeeting = false, chipAct }: MountP
     open_url: null,
     transcribe_model_status: () => modelStatusOf({ state: 'ready' }),
   });
-  render(<MeetingsHost />);
+  render(
+    <>
+      <ChipRecorderFeed />
+      <MeetingsHost />
+    </>,
+  );
   await act(async () => undefined);
 };
 
@@ -335,7 +341,7 @@ describe('the live bar in the meeting head', () => {
     screen.getByRole('button', { name: 'Start transcript' });
   });
 
-  it('offers Copy as Markdown and Prepare report once the transcript is saved', async () => {
+  it('offers Copy as Markdown and Create report once the transcript is saved', async () => {
     await mount({ link: LINK, recorder: null });
     const db = storySqlite();
     await db.execute(
@@ -352,7 +358,7 @@ describe('the live bar in the meeting head', () => {
 
     expect(bar.textContent).toContain('Saved, 10 min');
     screen.getByRole('button', { name: 'Copy as Markdown' });
-    screen.getByRole('button', { name: 'Prepare report' });
+    screen.getByRole('button', { name: 'Create report' });
     expect(screen.queryByRole('button', { name: 'Start transcript' })).toBeNull();
   });
 });
