@@ -21,6 +21,7 @@ import { dockIsMerge } from '../dockIsMerge';
 import { dockFoldedByPaneOf } from '../dockFoldedByPaneOf';
 import { dockIsPresentIn } from '../dockIsPresentIn';
 import { dockDropIntake } from '../dockDropIntake';
+import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
 import { dockFootOf } from '../dockFootOf';
 import { dockFootZonesOf } from '../dockFootZonesOf';
 import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
@@ -133,6 +134,7 @@ export const useDockDrag = ({
   const [note, setNote] = useState('');
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressRef = useRef<DockPress | null>(null);
+  const layoutAtPressRef = useRef('');
   const frameRef = useRef<number | null>(null);
   const hoverRef = useRef<string | null>(null);
   const pendingRef = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
@@ -285,7 +287,9 @@ export const useDockDrag = ({
         return;
       }
       if (press.intake !== null) {
-        dockDropIntake({ intake: press.intake, zone, grid: gridRef.current });
+        const grid = gridRef.current;
+        const isLayoutCurrent = dockLayoutKeyOf(latest.current) === layoutAtPressRef.current;
+        dockDropIntake({ intake: press.intake, zone, grid, isLayoutCurrent, announce });
         return;
       }
       const isSwapped = isSwap && zone.swap !== null && zone.paneKey !== null;
@@ -489,6 +493,7 @@ export const useDockDrag = ({
         return;
       }
       const holder = event.currentTarget;
+      layoutAtPressRef.current = dockLayoutKeyOf(latest.current);
       pointRef.current = { x: event.clientX, y: event.clientY };
       const pointerId = typeof event.pointerId === 'number' ? event.pointerId : null;
       pressRef.current = dockPressOf({

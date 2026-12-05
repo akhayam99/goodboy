@@ -3,28 +3,14 @@ import { selectActiveMount, selectMountForPath } from '../project-mounts/selecto
 import type { TerminalOwner, TerminalTab, TerminalTabId } from '../../../shared/types/terminal';
 import { nextTerminalTitle, terminalOwnerKey, terminalTabIdOf } from './terminalOwner';
 import { terminalWorktreeKeyIn } from './terminalWorktree';
+import { nextTerminalOrdinal } from './nextTerminalOrdinal';
 import { saveTerminalTabs } from './saveTerminalTabs';
 import type { GetFn, SetFn } from './types';
 
 type AddParams = {
   readonly owner: TerminalOwner;
   readonly cwd: string | null;
-};
-
-type ScopeParams = {
-  readonly tabs: readonly TerminalTab[];
-};
-
-const nextOrdinal = ({ tabs }: ScopeParams): number => {
-  let max = 0;
-  for (const tab of tabs) {
-    const trailing = Number.parseInt(tab.id.slice(tab.id.lastIndexOf('t') + 1), 10);
-    const ordinal = Number.isNaN(trailing) ? 1 : trailing;
-    if (ordinal > max) {
-      max = ordinal;
-    }
-  }
-  return max + 1;
+  readonly ordinal?: number;
 };
 
 type Scope = {
@@ -52,10 +38,11 @@ const scopeOf = ({ state, owner, cwd }: ScopeOfParams): Scope => {
 };
 
 export const addTerminalTab = (set: SetFn, get: GetFn) => {
-  return ({ owner, cwd }: AddParams): TerminalTabId => {
+  return ({ owner, cwd, ordinal: wanted }: AddParams): TerminalTabId => {
     const key = terminalOwnerKey({ owner });
     const tabs = get().terminalTabs[key] ?? [];
-    const ordinal = Math.max(nextOrdinal({ tabs }), (get().terminalOrdinals[key] ?? 0) + 1);
+    const next = nextTerminalOrdinal({ tabs, saved: get().terminalOrdinals[key] });
+    const ordinal = wanted === undefined ? next : Math.max(wanted, next);
     const id = terminalTabIdOf({ owner, ordinal });
     const draft: TerminalTab = {
       id,

@@ -22,13 +22,16 @@ const GRID = new DOMRect(0, 0, 812, 600);
 type HarnessProps = {
   readonly intake: DockIntake;
   readonly onMove: DockGridSpec['onMove'];
+  readonly isSwapped?: boolean;
 };
 
-const Harness = ({ intake, onMove }: HarnessProps) => {
+const Harness = ({ intake, onMove, isSwapped = false }: HarnessProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const terminal = [{ key: 'terminal', sizing: 'side' as const }];
+  const browser = [{ key: 'browser', sizing: 'tool' as const }];
   const spec: DockGridSpec = {
-    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'tool' }]],
+    columns: isSwapped ? [browser, terminal] : [terminal, browser],
     focus: 'page',
     onFocus: () => undefined,
     onMove,
@@ -97,8 +100,11 @@ const mount = ({ intake }: { readonly intake: DockIntake }) => {
     return key === null ? original.call(this) : (RECTS[key] ?? original.call(this));
   });
   const onMove = vi.fn();
-  render(<Harness intake={intake} onMove={onMove} />);
-  return { onMove };
+  const { rerender } = render(<Harness intake={intake} onMove={onMove} />);
+  return {
+    onMove,
+    swap: () => rerender(<Harness intake={intake} onMove={onMove} isSwapped />),
+  };
 };
 
 const pointer = ({
@@ -174,6 +180,19 @@ describe('dragging a card into the dock', () => {
     });
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+  });
+
+  it('drops nothing and says why when the dock changed during the drag', async () => {
+    const intake = intakeOf();
+    const { swap } = mount({ intake });
+    await dragCardTo({ x: 790, y: 300 });
+    swap();
+    pointer({ type: 'pointerup', x: 790, y: 300, isHeld: false });
+
+    expect(intake.onDrop).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain(
+      'Pull request did not open. The dock changed while you dragged.',
+    );
   });
 
   it('drops nothing when Escape cancels the drag', async () => {
