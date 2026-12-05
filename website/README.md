@@ -14,7 +14,7 @@ Find a file by what you want to change.
 
 | I want to change                              | Look in                                                                                                          |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section               | `src/pages/home/sections/` (`Hero.tsx`, `Tour.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
+| the hero or any landing section               | `src/pages/home/sections/` (`Hero.tsx`, `Film.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
 | a product mock shown on the page              | `src/mocks/` (`kit/` is the shared app look)                                                                     |
 | the features page or its copy                 | `src/pages/features/`, copy in `features.data.json`                                                              |
 | the ADE guide page and its copy               | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
