@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PAGE_MEASURE } from '@goodboy/ui';
 import { brandId, type OpenQuestionId, type Session, type SessionId } from '@goodboy/types';
 import { questionPlace } from '../../../../store/slices/navigation/place';
@@ -137,7 +137,7 @@ const session: Session = {
 beforeEach(() => {
   state.sessions = [session];
   state.selectedAgentId = {};
-  state.transcripts = {};
+  state.transcripts = { 'agent-1': [], 'agent-2': [] };
   state.sessionPhaseRuns = {};
   state.sessionWorktrees = {};
   state.sessionBranches = {};
@@ -322,6 +322,33 @@ describe('ChatView', () => {
 
     expect(content?.hasAttribute('aria-live')).toBe(false);
     expect(content?.closest('[aria-live]')).toBeNull();
+  });
+
+  it('shows the skeleton, never the empty state, while the transcript is not cached', () => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    state.transcripts = {};
+    render(<ChatView session={session} isActive />);
+    expect(screen.getByRole('status', { name: 'Loading transcript' })).toBeDefined();
+    expect(state.loadAgentTranscript).toHaveBeenCalledWith('sess-1', 'agent-1', {
+      isSelecting: true,
+    });
+  });
+
+  it('shows no skeleton when the transcript is already cached', () => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    render(<ChatView session={session} isActive />);
+    expect(screen.queryByRole('status', { name: 'Loading transcript' })).toBeNull();
+  });
+
+  it('falls back to the empty state when the transcript load fails', async () => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    state.transcripts = {};
+    state.loadAgentTranscript.mockRejectedValueOnce(new Error('disk read failed'));
+    render(<ChatView session={session} isActive />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole('status', { name: 'Loading transcript' })).toBeNull();
   });
 
   it('renders without throwing on an empty session', () => {
