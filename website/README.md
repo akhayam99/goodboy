@@ -171,7 +171,9 @@ is too long.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
   Film, Install, Footer. Film is one scroll-driven story: a sticky stage whose
   every move is a beat in `website/src/mocks/film/FILM_BEATS.ts`, played by
-  `useScrollFilm` from the scroll position alone. The anchors `#tour`,
+  `useScrollFilm` from the scroll position alone. The page never scrolls by
+  itself, and a stretch where nothing moves gets only a short rest of scroll
+  (`REST_UNITS` in `website/src/mocks/film/FILM_CURVE.ts`). The anchors `#tour`,
   `#workspace` and `#context` map to points in that story. With reduced motion
   the same chapters render as stacked still sections.
 - `/features`, one cluster per topic, from `website/features.html` and

@@ -246,7 +246,7 @@
   }
 
   :where(.film:not([data-film-static])) .filmTrack {
-    height: calc(100svh - 64px + 1960vh);
+    height: calc(100svh - 64px + 1547vh);
   }
 
   :where(.film:not([data-film-static])) .filmStage {
