@@ -209,6 +209,7 @@ export const QuestionCard = ({
       )}
       {isLive && !isWaiting && (
         <QuestionAnswerInput
+          questionId={question.id}
           inputMode={inputMode}
           suggestions={suggestions}
           recommended={recommended}

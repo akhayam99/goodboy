@@ -14,6 +14,8 @@ vi.mock('../../../../store', () => ({
   useSessionOpenQuestions: () => openQuestions,
 }));
 
+import { answerFiles } from '../../../../store/slices/open-questions/answerFiles';
+import { answerDraftFiles } from '../../components/QuestionsTab/answerDraftFiles';
 import { useOpenQuestions } from '../../components/QuestionsTab/useOpenQuestions';
 import { useAnswerQuestion } from '.';
 
@@ -68,6 +70,34 @@ describe('useAnswerQuestion', () => {
       undefined,
     );
     expect(useOpenQuestions.getState().staged).toEqual([]);
+  });
+
+  it('stages the files drafted for an answer before it goes out', async () => {
+    useOpenQuestions.getState().toggleSuggestion(Q3.id, 'a');
+    answerDraftFiles.set({
+      questionId: Q3.id,
+      attachments: [
+        {
+          id: 'att-1',
+          fileName: 'acme-trace.csv',
+          mimeType: 'text/csv',
+          blob: new Blob(['id'], { type: 'text/csv' }),
+          relPath: null,
+        },
+      ],
+    });
+    answerOpenQuestions.mockImplementationOnce(async () => {
+      expect(answerFiles.of({ questionIds: [Q3.id] })).toMatchObject([
+        { fileName: 'acme-trace.csv', mimeType: 'text/csv' },
+      ]);
+    });
+    const { result } = renderHook(() => useAnswerQuestion({ sessionId: SESSION }));
+
+    await act(() => result.current.answer(Q3));
+
+    expect(answerOpenQuestions).toHaveBeenCalledOnce();
+    expect(answerDraftFiles.of({ questionId: Q3.id })).toEqual([]);
+    answerFiles.clear({ questionIds: [Q3.id] });
   });
 
   it('sends a lone question of another agent at once', async () => {

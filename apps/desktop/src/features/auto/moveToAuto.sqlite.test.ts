@@ -97,9 +97,14 @@ const setRunLimit = ({ usd }: RunLimitParams): void => {
 type MoveParams = {
   readonly instruction?: string;
   readonly attachments?: Parameters<typeof moveToAuto>[0]['attachments'];
+  readonly routing?: Parameters<typeof moveToAuto>[0]['routing'];
 };
 
-const move = ({ instruction = 'Test it, then review it.', attachments }: MoveParams = {}) =>
+const move = ({
+  instruction = 'Test it, then review it.',
+  attachments,
+  routing,
+}: MoveParams = {}) =>
   moveToAuto({
     db,
     isReleased: true,
@@ -107,6 +112,7 @@ const move = ({ instruction = 'Test it, then review it.', attachments }: MovePar
     agentId: SOURCE,
     instruction,
     ...(attachments !== undefined && { attachments }),
+    ...(routing !== undefined && { routing }),
   });
 
 describe('moving an agent to Auto from the app', () => {
@@ -149,6 +155,21 @@ describe('moving an agent to Auto from the app', () => {
     expect(useAppStore.getState().autoTreeViews[AUTO_SEED_SESSION]?.[0]?.delegations).toHaveLength(
       1,
     );
+  });
+
+  it('starts the Lead on the model the person picked', async () => {
+    const outcome = await move({
+      routing: { provider: 'codex', model: 'gpt-5', effort: 'high' },
+    });
+
+    expect(outcome.kind).toBe('adopted');
+    if (outcome.kind !== 'adopted') {
+      return;
+    }
+    const lead = useAppStore
+      .getState()
+      .sessionPhaseRuns[AUTO_SEED_SESSION]?.find((agent) => agent.id === outcome.autoAgentId);
+    expect(lead).toMatchObject({ providerOverride: 'codex', modelOverride: 'gpt-5' });
   });
 
   it('hands the files to the Lead with the first message, and nothing when there are none', async () => {

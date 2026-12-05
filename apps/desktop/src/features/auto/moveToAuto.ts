@@ -14,6 +14,7 @@ import {
   type AttachmentInput,
   type AutoTreeId,
   type MessageAttachment,
+  type ProviderId,
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -23,13 +24,12 @@ import { useAppStore } from '../../store';
 import { writeRunGuidance } from '../../store/runtime/runGuidance/writeRunGuidance';
 import { adoptAgent, type AdoptOutcome } from '../../store/runtime/auto/adoptAgent';
 import { storeAutoImages } from '../../store/runtime/auto/storeAutoImages';
-import { scopedKindRouting } from '../../store/slices/agents/scopedKindRouting';
-import { selectResolvedSettings } from '../../store/slices/overrides/selectResolvedSettings';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { AGENT_KIND_META, classifyAgent } from '../session/agent-kind';
 import { isTurnStateLive } from '../session/agent-lifecycle';
 import { lastReplyOf } from '../session/lastReplyOf';
 import { invokeAgentList } from '../workflows/workflows';
+import { autoDefaultRouting } from './autoDefaultRouting';
 import { currentAutoDrivePort } from './autoDrivePort';
 import { runDefaultLimitOf } from '../../store/slices/workflows/runLimit/runDefaultLimitOf';
 
@@ -47,6 +47,7 @@ export type MoveToAutoParams = Readonly<{
   instruction: string;
   attachments?: ReadonlyArray<AttachmentInput>;
   guidance?: string | null;
+  routing?: Readonly<{ provider: ProviderId; model: string; effort: string }>;
 }>;
 
 export type MoveToAutoResult = AdoptOutcome | Readonly<{ kind: 'off'; message: string }>;
@@ -92,6 +93,7 @@ export const moveToAuto = async ({
   instruction,
   attachments = [],
   guidance = null,
+  routing: pickedRouting,
 }: MoveToAutoParams): Promise<MoveToAutoResult> => {
   if (!isReleased) {
     return { kind: 'off', message: OFF_MESSAGE };
@@ -114,8 +116,7 @@ export const moveToAuto = async ({
     isAttached: view.isAttached,
     diskState: view.diskState,
   }));
-  const settings = selectResolvedSettings({ state, sessionId });
-  const routing = scopedKindRouting({ state, settings, kind: 'auto' });
+  const routing = pickedRouting ?? autoDefaultRouting({ state, sessionId });
   const workspaceId = brandId<WorkspaceId>({ value: session.workspaceId });
   const capUsd = autoTreeCapUsd({
     sessionCapUsd: pausingSessionCapOf({ budget: state.sessionBudgets[sessionId] }),

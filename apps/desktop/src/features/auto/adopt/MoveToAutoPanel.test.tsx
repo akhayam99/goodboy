@@ -113,6 +113,12 @@ describe('the Move to Auto panel', () => {
     });
   });
 
+  it('offers the model of the Lead next to the field', () => {
+    mount();
+
+    expect(screen.getByRole('button', { name: /^Model for the Lead/ })).toBeDefined();
+  });
+
   it('sends a pasted file to the Lead with the words of the user', async () => {
     storySpies.scratchDirPrepare.mockResolvedValueOnce('/scratch/harborline');
     storySpies.writeAttachment.mockResolvedValueOnce('.goodboy/attachments/notes/notify-relay.md');

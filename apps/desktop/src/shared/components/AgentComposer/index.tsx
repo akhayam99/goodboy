@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 import { cn } from '@goodboy/ui';
-import { PromptField, type PromptFieldFiles } from '../PromptField';
+import { PromptField, type PromptFieldFiles, type PromptSubmitMode } from '../PromptField';
 import type { PromptFieldKind } from '../PromptField/promptKeyAction';
+import type { PromptKeyLabels } from '../PromptField/keyHintsOf';
 import { SendStopControl } from '../SendStopControl';
 import { useEscapeArm } from '../../hooks/useEscapeArm';
 import { useAgentFiles, type AgentAttach, type AgentFiles } from '../../hooks/useAgentFiles';
@@ -61,7 +62,12 @@ type Props = {
   readonly className?: string;
   readonly textClassName?: string;
   readonly onSend?: (message: AgentMessage) => Promise<boolean>;
-  readonly onSubmit?: () => void;
+  readonly onSubmit?: (mode: PromptSubmitMode) => void;
+  readonly canSendNow?: boolean;
+  readonly hasPreview?: boolean;
+  readonly keyLabels?: PromptKeyLabels;
+  readonly id?: string;
+  readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
 };
 
 type NounParams = {
@@ -106,6 +112,11 @@ export const AgentComposer = ({
   textClassName,
   onSend,
   onSubmit,
+  canSendNow = false,
+  hasPreview = false,
+  keyLabels,
+  id,
+  onKeyDown,
 }: Props) => {
   const { isStreaming, isStopping, canQueue = false, onStop } = stream;
   const [sendNotice, setSendNotice] = useState<string | null>(null);
@@ -160,8 +171,13 @@ export const AgentComposer = ({
       onChange={onTextChange}
       onSubmit={onSend === undefined ? onSubmit : send}
       isSubmitBlocked={isDisabled || isSubmitBlocked}
+      canSendNow={canSendNow}
+      hasPreview={hasPreview}
+      keyLabels={keyLabels}
+      id={id}
       disabled={isDisabled}
       onKeyDown={(event) => {
+        onKeyDown?.(event);
         if (
           !event.nativeEvent.isComposing &&
           eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['agent.stop'] }) &&

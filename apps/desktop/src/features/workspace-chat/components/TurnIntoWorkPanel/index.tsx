@@ -91,6 +91,7 @@ export const TurnIntoWorkPanel = ({
   const allProjects = useAppStore((state) => state.projects);
   const allSessions = useAppStore((state) => state.sessions);
   const createSession = useAppStore((state) => state.createSession);
+  const addGoalAttachments = useAppStore((state) => state.addGoalAttachments);
   const recordChatLink = useAppStore((state) => state.recordChatLink);
   const queueChatLink = useAppStore((state) => state.queueChatLink);
   const projects = useMemo(
@@ -129,8 +130,7 @@ export const TurnIntoWorkPanel = ({
   const [error, setError] = useState<string | null>(null);
   const files = useAgentFiles({
     attach: 'files',
-    note: 'Files go with the new session',
-    isEnabled: mode === 'new',
+    note: 'Files go with the session',
   });
   const [unlinked, setUnlinked] = useState<Landed | null>(null);
 
@@ -243,10 +243,10 @@ export const TurnIntoWorkPanel = ({
             ? { kind: 'add', sessionId: target.id }
             : { kind: 'new', projectIds: pickedProjects.map((project) => project.id) },
         createSession,
-        ...(mode === 'new' &&
-          files.attachments.length > 0 && {
-            attachmentInputs: await toAttachmentInputs(files.attachments),
-          }),
+        addGoalAttachments,
+        ...(files.attachments.length > 0 && {
+          attachmentInputs: await toAttachmentInputs(files.attachments),
+        }),
       });
       const landed: Landed = {
         sessionId: started.sessionId,
@@ -340,7 +340,7 @@ export const TurnIntoWorkPanel = ({
                   kind="document"
                   label="Goal"
                   placeholder="What should this session do?"
-                  attach={mode === 'new' ? 'files' : 'none'}
+                  attach="files"
                   files={files}
                   minRows={3}
                   maxRows={10}

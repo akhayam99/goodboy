@@ -1,10 +1,16 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Button, FormActions, formatError } from '@goodboy/ui';
+import { resolveStoredModelSelection } from '@goodboy/core/providers';
 import type { Agent, SessionId } from '@goodboy/types';
 import { agentPlace, useAppStore } from '../../../store';
 import { AgentComposer } from '../../../shared/components/AgentComposer';
 import { useAgentFiles } from '../../../shared/hooks/useAgentFiles';
 import { toAttachmentInputs } from '../../attachments/pendingAttachment';
+import { RoutingPicker } from '../../../shared/components/RoutingPicker';
+import type { PickedRoute } from '../../../shared/components/RoutingPicker/PickedRoute';
+import { autoRoutableProviders } from '../../providers/autoRoutableProviders';
+import { autoDefaultRouting } from '../autoDefaultRouting';
 import { useShowToast } from '../../../shared/components/Toast/useShowToast';
 import { detachFromAuto } from '../detachFromAuto';
 import { moveToAuto } from '../moveToAuto';
@@ -30,6 +36,19 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
   const undoable = useAppStore((state) => state.undoable);
   const showToast = useShowToast();
   const isReleased = useIsAutoReleased();
+  const connected = useAppStore(
+    useShallow((state) => autoRoutableProviders({ providers: state.providers })),
+  );
+  const defaults = useMemo(
+    () => autoDefaultRouting({ state: useAppStore.getState(), sessionId }),
+    [sessionId],
+  );
+  const [picked, setPicked] = useState<PickedRoute | null>(null);
+  const route = picked ?? {
+    provider: defaults.provider,
+    model: defaults.model,
+    effort: defaults.effort,
+  };
   const files = useAgentFiles({
     attach: 'files',
     isEnabled: !isMoving,
@@ -49,6 +68,8 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
         agentId: agent.id,
         instruction,
         isReleased,
+        ...(picked !== null &&
+          picked.provider !== '' && { routing: { ...picked, provider: picked.provider } }),
         attachments: await toAttachmentInputs(files.attachments),
       });
       if (outcome.kind === 'adopted' || outcome.kind === 'exists') {
@@ -102,6 +123,31 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
         minRows={2}
         maxRows={6}
         textClassName="text-meta"
+        model={
+          <RoutingPicker
+            ariaLabel="Model for the Lead"
+            variant="pill"
+            availability="run"
+            connectedProviders={connected}
+            provider={route.provider}
+            model={route.model}
+            effort={{ editable: true, value: route.effort }}
+            disabled={isMoving}
+            onChange={(next) =>
+              setPicked(
+                next.provider === ''
+                  ? null
+                  : {
+                      ...next,
+                      model: resolveStoredModelSelection({
+                        provider: next.provider,
+                        id: next.model,
+                      }).selection.key,
+                    },
+              )
+            }
+          />
+        }
       />
       <FormActions error={error}>
         <Button

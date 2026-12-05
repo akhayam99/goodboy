@@ -177,8 +177,9 @@ Write to an agent the same way everywhere.
 - A message sends on **Enter** with the same **Send** button in the session, Ask and Chat composers. A document saves on **⌘Enter**.
 - What you type in the message box, in **New session** and in an answer to a question survives a reload and an archive. A send that lands clears it.
 - When every provider is over its limit, a button that sends says so instead of doing nothing.
-- Files go wherever text goes to an agent. That covers Chat, Ask, a reply, a denial reason and a wireframe change. It covers **Move to Auto**, **Launch session** and a new session from **Turn into work**.
-- A model chip sits only where a turn starts: Chat, Ask and a reply. A field that stays on your machine offers neither.
+- Files go wherever text goes to an agent. That covers Chat, Ask, a reply, an answer to a question, a hint and a denial reason. It also covers a wireframe change, **Move to Auto**, **Launch session** and **Turn into work**.
+- A model chip sits where a turn starts: Chat, Ask, a reply and **Move to Auto**. A field that stays on your machine offers neither.
+- Files on an answer wait in memory until the agent gets them. A reload before that drops them.
 
 ### The Lead page
 
