@@ -181,3 +181,52 @@ pub(crate) fn remove_records<Keep>(
         msg_send![&*store, fetchDataRecordsOfTypes: &*types, completionHandler: &*handler]
     };
 }
+
+pub(crate) fn remove_everything(
+    platform: tauri::webview::PlatformWebview,
+    sender: SyncSender<Option<usize>>,
+) {
+    let view = platform.inner().cast::<AnyObject>();
+    if view.is_null() {
+        let _ = sender.try_send(None);
+        return;
+    }
+    let Some(store) = store_of(view) else {
+        let _ = sender.try_send(None);
+        return;
+    };
+    let types: Option<Retained<AnyObject>> =
+        unsafe { msg_send![class!(WKWebsiteDataStore), allWebsiteDataTypes] };
+    let Some(types) = types else {
+        let _ = sender.try_send(None);
+        return;
+    };
+    let held_store = store.clone();
+    let held_types = types.clone();
+    let handler = RcBlock::new(move |records: *mut AnyObject| {
+        let count: usize = match records.is_null() {
+            true => 0,
+            false => unsafe { msg_send![records, count] },
+        };
+        let since: Option<Retained<AnyObject>> = unsafe { msg_send![class!(NSDate), distantPast] };
+        let Some(since) = since else {
+            let _ = sender.try_send(None);
+            return;
+        };
+        let answer = sender.clone();
+        let done = RcBlock::new(move || {
+            let _ = answer.try_send(Some(count));
+        });
+        let _: () = unsafe {
+            msg_send![
+                &*held_store,
+                removeDataOfTypes: &*held_types,
+                modifiedSince: &*since,
+                completionHandler: &*done
+            ]
+        };
+    });
+    let _: () = unsafe {
+        msg_send![&*store, fetchDataRecordsOfTypes: &*types, completionHandler: &*handler]
+    };
+}

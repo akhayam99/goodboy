@@ -19,7 +19,7 @@ import { browserDevelopRowsOf } from './browserDevelopRowsOf';
 import { browserMenuTabsOf, type BrowserMenuTab } from './browserMenuTabsOf';
 import { browserMoreOffOf } from './browserMoreRows';
 import { browserTabRowsOf } from './browserTabRowsOf';
-import { siteDataRowOf } from './siteDataRowOf';
+import { clearDataRowOf } from './clearDataRowOf';
 import { SiteDataPanel } from './SiteDataPanel';
 import { devicePresetOf } from '../../devicePresets';
 
@@ -55,14 +55,14 @@ export const BrowserMoreMenu = ({ model, menuTabs }: Props) => {
     hasAddress: model.address !== '',
     hasTab: shown !== null,
     hasView: model.hasShownView,
-    hasSite: model.siteHost !== null,
     isPinShown: shown?.isPin === true,
     canOpenOutside: model.canOpenOutside,
   });
-  const siteData = siteDataRowOf({
+  const clearData = clearDataRowOf({
     host: model.siteHost,
     extraHosts: model.siteTrail,
     isWholeStore: currentPlatform() !== 'darwin',
+    clear: model.clearData,
   });
   const tabs: ReadonlyArray<MenuEntry> =
     menuTabs.length === 0
@@ -102,13 +102,13 @@ export const BrowserMoreMenu = ({ model, menuTabs }: Props) => {
         ]),
     {
       kind: 'item',
-      key: 'clearSiteData',
-      label: siteData.label,
+      key: 'clearBrowserData',
+      label: clearData.label,
       icon: Trash2,
-      isDestructive: actionIntentOf({ verb: siteData.label }) === 'destructive',
-      isDisabled: isOff.isClearSiteDataOff,
-      confirm: siteData.confirm,
-      onSelect: model.clearSiteData,
+      isDestructive: actionIntentOf({ verb: clearData.label }) === 'destructive',
+      isDisabled: isOff.isClearDataOff,
+      confirm: clearData.confirm,
+      onSelect: clearData.onSelect,
     },
     { kind: 'separator', key: 'page-end' },
     {
