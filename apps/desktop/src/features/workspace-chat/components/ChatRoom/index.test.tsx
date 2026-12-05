@@ -86,6 +86,21 @@ vi.mock('../../../../store', () => ({
   }),
 }));
 
+vi.mock('../../../session/startRun/openStartRun', async () => {
+  const { startRunEventName } = await import('../../../session/startRun/startRunEventName');
+  return {
+    openStartRun: ({
+      sessionId,
+      text = '',
+    }: {
+      readonly sessionId: SessionId;
+      readonly text?: string;
+    }) => {
+      store.navigate({ to: { at: 'session', sessionId } });
+      window.dispatchEvent(new CustomEvent(startRunEventName({ sessionId }), { detail: { text } }));
+    },
+  };
+});
 vi.mock('../../../providers/hooks/useHiddenModels', () => ({ useHiddenModels: () => ({}) }));
 
 vi.mock('../../activeChatBackend', () => ({
