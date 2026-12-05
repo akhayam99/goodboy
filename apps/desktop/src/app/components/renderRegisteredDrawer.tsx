@@ -13,6 +13,7 @@ import { leadDetailsDrawerRegistration } from '../../features/auto/permissions/l
 import { monitoringDrawerRegistration } from '../../features/monitoring/monitoringDrawerRegistration';
 import { planPartDrawerRegistration } from '../../features/plans/planPartDrawerRegistration';
 import { terminalDrawerRegistration } from '../../features/terminal/terminalDrawerRegistration';
+import { pullRequestDrawerRegistration } from './PullRequestDock/pullRequestDrawerRegistration';
 import { askDrawerRegistration } from '../../features/session/ask/askDrawerRegistration';
 import { scriptsDrawerRegistration } from '../../features/scripts/scriptsDrawerRegistration';
 
@@ -40,6 +41,7 @@ type RegisteredDrawer = Extract<
       | 'lead-notes'
       | 'monitoring'
       | 'plan-part'
+      | 'pull-request'
       | 'scripts'
       | 'terminal';
   }
@@ -99,6 +101,8 @@ export const renderRegisteredDrawer = ({
       return monitoringDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'plan-part':
       return planPartDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
+    case 'pull-request':
+      return pullRequestDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'scripts':
       return scriptsDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'terminal':

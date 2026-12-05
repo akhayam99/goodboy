@@ -1,4 +1,4 @@
-import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
@@ -72,6 +72,13 @@ const storedEntryOf = ({ kind, sessionId, payload }: EntryParams): OpenDrawer | 
       return { kind, sessionId, payload: { projectId } };
     }
     return payload === null ? { kind, sessionId, payload } : null;
+  }
+  if (kind === 'pull-request') {
+    if (sessionId === null || !isRecord(payload) || typeof payload.mountId !== 'string') {
+      return null;
+    }
+    const mountId = brandId<MountId>({ value: payload.mountId });
+    return { kind, sessionId, payload: { mountId } };
   }
   if (payload !== null) {
     return null;

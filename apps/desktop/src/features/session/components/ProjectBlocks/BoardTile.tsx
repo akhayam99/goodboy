@@ -7,6 +7,8 @@ import { useMountRowMenu } from '../../hooks/useMountRowMenu';
 import { MountRowMenuButton } from '../MountRowMenuButton';
 import { boardRowCellsOf } from '../../central/board/boardRowCellsOf';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
+import { useDockCardDrag } from '../../hooks/useDockCardDrag';
+import type { DockCardTool } from '../../dockCards/dockCardTool';
 import { useBranchRow } from './useBranchRow';
 import { BoardBranchName } from './BoardBranchName';
 import { BoardTileAction } from './BoardTileAction';
@@ -39,6 +41,26 @@ const BoardTileView = ({ rowId }: Props) => {
     anchorKey: `board-mount-${rowId}`,
   });
   const row = rowById.get(rowId);
+  const cardTool: DockCardTool | null = (() => {
+    if (entry === null) {
+      return null;
+    }
+    if (entry.fact.request !== null) {
+      return { kind: 'pull-request', sessionId: session.id, mountId: entry.fact.mountId };
+    }
+    return entry.fact.mountPath === null
+      ? null
+      : { kind: 'terminal', sessionId: session.id, cwd: entry.fact.mountPath };
+  })();
+  const drag = useDockCardDrag({
+    title:
+      entry === null
+        ? ''
+        : entry.fact.request === null
+          ? entry.fact.branch
+          : `${entry.fact.request.noun}${entry.fact.request.number} ${entry.fact.branch}`,
+    tool: cardTool,
+  });
   const runningCount = runningByRowId.get(rowId) ?? 0;
   const branchRow = useBranchRow({
     sessionId: session.id,
@@ -82,6 +104,7 @@ const BoardTileView = ({ rowId }: Props) => {
     <div
       data-board-row={rowId}
       data-row={`board-mount-${rowId}`}
+      onPointerDown={drag === null ? undefined : (event) => drag.start({ event })}
       onContextMenu={menu.onContextMenu}
       onKeyDown={menu.onKeyDown}
       className={cn(
@@ -92,6 +115,7 @@ const BoardTileView = ({ rowId }: Props) => {
       <Button
         variant="quiet"
         role="link"
+        data-card-handle=""
         aria-label={`Open ${title} overview`}
         onClick={openOverview}
         className="absolute inset-0 h-auto w-auto rounded-md px-0 hover:bg-transparent"

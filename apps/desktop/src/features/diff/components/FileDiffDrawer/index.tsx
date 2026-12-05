@@ -20,12 +20,13 @@ type Props = {
   readonly source: FileDiffSource;
   readonly path: string | null;
   readonly onClose: () => void;
+  readonly back?: { readonly label: string; readonly onBack: () => void };
 };
 
 const matches = (filePath: string, path: string): boolean =>
   filePath === path || path.endsWith(`/${filePath}`) || filePath.endsWith(`/${path}`);
 
-export const FileDiffDrawer = ({ sessionId, source, path, onClose }: Props) => {
+export const FileDiffDrawer = ({ sessionId, source, path, onClose, back }: Props) => {
   const sessionWorktree = useAppStore(
     (state) => resolveSessionRepo({ state, sessionId })?.worktreePath ?? null,
   );
@@ -118,6 +119,7 @@ export const FileDiffDrawer = ({ sessionId, source, path, onClose }: Props) => {
       iconClassName="text-muted-foreground"
       onClose={onClose}
       scroll="self"
+      {...(back !== undefined && { back })}
       {...(openInDiff !== null && {
         page: { tooltip: 'Open in Changes', onOpen: openInDiff },
       })}
