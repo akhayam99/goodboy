@@ -198,6 +198,7 @@ A provider the user adds (`custom`) shares the `opencode` binary. `custom_provid
 
 A provider id that is not built in reads as a generic agent (`acp`, `providerIdOf`). An agent you add speaks the Agent Client Protocol over stdio and runs through `src-tauri/src/acp.rs`:
 
+- Grok Build is a preset, not a provider: `ACP_PRESETS` in `packages/core/src/providers/acp/acpPresets.ts` holds its command `grok`, its arguments `agent stdio`, the install line and the sign in line. The Providers page prefills the form from it, and `acpProbeMessage` names the install or the sign in when the probe says not found or auth required. The row it saves is an ordinary `acp_agents` row
 - the command and arguments come from `acp_agents` through `acpRunOf`, one resolver for the turn; the pseudo binary is `goodboy-acp`
 - the handshake is `initialize`, `session/new`, `session/set_mode`, `session/prompt`. Goodboy offers no file or terminal capability, so any other request from the agent gets "method not found"
 - the safest mode is chosen from the modes the agent offers: read-only first, then one that asks, then edit. An agent that offers modes but none of them asks is refused at add time (`acp_agent_probe`), and a turn stops when a tool that changes something runs with no ask before it

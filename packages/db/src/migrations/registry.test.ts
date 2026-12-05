@@ -309,6 +309,7 @@ const SHIPPED_MIGRATION_SQL_SHA256: Readonly<Record<number, string>> = {
   250: 'ba0d81c0643096c72f635b10ad67b55a81a4700972690606eb6ad7e188ff590e',
   251: 'adb61f2bf70908793d36faa84456395e5b8b6ee95caed8e93429597f78d11b3f',
   252: 'b10af165b625fe98e2ad87fb23cb69dfc28dec09e300ba270a8892b1b504292d',
+  253: '9fdac73a5131ca1aa01792243c332e4b3eac844f9f1768af62744b42d9f13d65',
 };
 
 const MIN_CONVERGENCE_SAMPLE_POINTS = 10;
@@ -509,6 +510,7 @@ const REBUILDS_THAT_NARROW_A_CHECK: Readonly<Record<number, ReadonlyArray<string
   123: ['diff_comments.status:deleted'],
   126: ['provider_runs.provider:*', 'session_external_tasks.provider:*'],
   131: ['integration_credentials.provider:*'],
+  253: ['chats.provider:*'],
 };
 
 describe('table rebuild CHECK lists', () => {

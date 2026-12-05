@@ -33,6 +33,7 @@ export { customOpencodeProviderId, customModelsOf } from './custom/customModels'
 
 export { setAcpAgents } from './acp/acpCatalog';
 export { acpRunOf, type AcpRun } from './acp/acpRun';
+export { ACP_PRESETS, type AcpPreset } from './acp/acpPresets';
 export { checkAcpCommand, splitAcpArgs, type AcpCommandCheck } from './acp/acpCommand';
 
 export { CLI_CREDENTIAL } from './provider-credential';

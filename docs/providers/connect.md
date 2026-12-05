@@ -121,6 +121,8 @@ A provider you add is off for Auto until you turn it on in **Provider order**.
 3. Click **Test the agent**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
 4. Click **Add agent**
 
+To run Grok Build, click **Add Grok Build** instead: it fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Test the agent** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
+
 The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
 
 An agent you add is off for Auto until you turn it on in **Provider order**.

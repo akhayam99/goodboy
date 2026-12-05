@@ -1117,20 +1117,6 @@ CREATE TABLE search_excluded_projects (
   FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );
 
-CREATE TABLE chats (
-  id TEXT PRIMARY KEY,
-  workspace_id TEXT NOT NULL,
-  title TEXT NOT NULL,
-  provider TEXT NOT NULL CHECK (provider IN ('anthropic', 'codex')),
-  model TEXT NOT NULL,
-  pinned_at INTEGER NULL,
-  archived_at INTEGER NULL,
-  last_activity_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL, effort TEXT NULL, session_id TEXT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
-);
-
 CREATE TABLE chat_messages (
   id TEXT PRIMARY KEY,
   chat_id TEXT NOT NULL,
@@ -1652,6 +1638,22 @@ CREATE TABLE acp_agents (
   updated_at INTEGER NOT NULL
 );
 
+CREATE TABLE "chats" (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  pinned_at INTEGER NULL,
+  archived_at INTEGER NULL,
+  last_activity_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  effort TEXT NULL,
+  session_id TEXT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -1968,8 +1970,6 @@ CREATE INDEX idx_search_docs_project ON search_docs(project_id);
 
 CREATE INDEX idx_search_docs_occurred ON search_docs(occurred_at);
 
-CREATE INDEX idx_chats_workspace_activity ON chats (workspace_id, archived_at, last_activity_at);
-
 CREATE INDEX idx_chat_messages_chat_created ON chat_messages (chat_id, created_at);
 
 CREATE INDEX idx_resolve_batches_session ON resolve_batches(session_id, created_at);
@@ -2028,8 +2028,6 @@ CREATE INDEX idx_telemetry_session_kind ON telemetry_records(session_id, kind);
 CREATE INDEX idx_telemetry_recorded_at ON telemetry_records(recorded_at);
 
 CREATE INDEX idx_telemetry_provider ON telemetry_records(provider);
-
-CREATE INDEX idx_chats_session_activity ON chats (session_id, last_activity_at);
 
 CREATE INDEX idx_agents_auto_roots ON agents(session_id, ordinal) WHERE kind = 'auto' AND parent_agent_id IS NULL AND deleted_at IS NULL;
 
@@ -2094,6 +2092,10 @@ CREATE INDEX idx_meeting_captures_meeting ON meeting_captures(meeting_id);
 CREATE INDEX idx_reminders_workspace ON reminders(workspace_id, done_at, due_at);
 
 CREATE INDEX idx_reminders_meeting ON reminders(meeting_id) WHERE meeting_id IS NOT NULL;
+
+CREATE INDEX idx_chats_workspace_activity ON chats (workspace_id, archived_at, last_activity_at);
+
+CREATE INDEX idx_chats_session_activity ON chats (session_id, last_activity_at);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 

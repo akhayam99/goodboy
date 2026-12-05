@@ -76,6 +76,8 @@ Add any service that answers like the OpenAI API, such as a gateway, a hosted mo
 
 Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it is not found, is not an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 
+**Add Grok Build** fills in the name, the command and the arguments for you. If Grok Build is not installed, or needs a sign in, the message names the step to take and nothing is saved.
+
 The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown. It stays off for Auto.
 
 ### Model picker

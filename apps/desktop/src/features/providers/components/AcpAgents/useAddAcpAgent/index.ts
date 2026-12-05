@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { checkAcpCommand } from '@goodboy/core/providers';
+import { checkAcpCommand, type AcpPreset } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../store';
 import { acpProbeMessage } from '../acpProbeMessage';
 import { probeAcpAgent } from '../probeAcpAgent';
@@ -7,6 +7,7 @@ import { probeAcpAgent } from '../probeAcpAgent';
 export type FormPhase = 'idle' | 'testing' | 'tested' | 'saving';
 
 type Params = {
+  readonly preset: AcpPreset | null;
   readonly onDone: () => void;
 };
 
@@ -15,11 +16,11 @@ type FieldParams = {
   readonly value: string;
 };
 
-export const useAddAcpAgent = ({ onDone }: Params) => {
+export const useAddAcpAgent = ({ preset, onDone }: Params) => {
   const addAcpAgent = useAppStore((state) => state.addAcpAgent);
-  const [name, setName] = useState('');
-  const [command, setCommand] = useState('');
-  const [argsText, setArgsText] = useState('');
+  const [name, setName] = useState(preset?.name ?? '');
+  const [command, setCommand] = useState(preset?.command ?? '');
+  const [argsText, setArgsText] = useState(preset?.argsText ?? '');
   const [phase, setPhase] = useState<FormPhase>('idle');
   const [error, setError] = useState<string | null>(null);
   const latest = useRef(0);
@@ -40,7 +41,7 @@ export const useAddAcpAgent = ({ onDone }: Params) => {
     }
     if (result.kind !== 'ok') {
       setPhase('idle');
-      setError(acpProbeMessage({ result }));
+      setError(acpProbeMessage({ result, preset }));
       return;
     }
     setPhase('tested');
