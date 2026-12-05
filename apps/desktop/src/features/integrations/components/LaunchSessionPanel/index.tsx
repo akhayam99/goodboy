@@ -27,7 +27,9 @@ import { BriefStrip } from './BriefStrip';
 import { LaunchMountRow } from './LaunchMountRow';
 import type { LaunchMount } from '../../../inbox/launchMountFor';
 
-import { PromptField } from '../../../../shared/components/PromptField';
+import { AgentComposer } from '../../../../shared/components/AgentComposer';
+import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
+import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 
@@ -77,6 +79,7 @@ export const LaunchSessionPanel = ({
   const briefTitle = isShowingBrief && readyBrief !== null ? readyBrief.brief.title : null;
   const [goal, setGoal] = useState(seed);
   const [isBusy, setBusy] = useState(false);
+  const files = useAgentFiles({ attach: 'files', note: 'Files go with the goal' });
   const [error, setError] = useState<string | null>(null);
   const mountSeed = mount?.selectedId ?? null;
   const [projectId, setProjectId] = useState<ProjectId | null>(mountSeed);
@@ -140,6 +143,9 @@ export const LaunchSessionPanel = ({
       const { session } = await createSession({
         workspaceId,
         goal,
+        ...(files.attachments.length > 0 && {
+          attachmentInputs: await toAttachmentInputs(files.attachments),
+        }),
         ...(briefTitle !== null && { title: briefTitle }),
         ...(mount !== null && projectId !== null && { projectId, projectReason: mount.reason }),
         externalTasks: [externalTask],
@@ -191,19 +197,21 @@ export const LaunchSessionPanel = ({
           }}
         />
       )}
-      <PromptField
-        variant="bare"
+      <AgentComposer
         kind="document"
-        value={goal}
-        onChange={setGoal}
+        text={goal}
+        onTextChange={setGoal}
+        attach="files"
+        files={files}
         onSubmit={() => void launch()}
         isSubmitBlocked={!canLaunch}
         minRows={2}
         maxRows={10}
-        disabled={isBusy}
+        isDisabled={isBusy}
         label="Session goal"
         placeholder="What should this session do?"
-        textClassName="px-2 leading-relaxed"
+        className="bg-background"
+        textClassName="leading-relaxed"
       />
 
       {error != null ? (
