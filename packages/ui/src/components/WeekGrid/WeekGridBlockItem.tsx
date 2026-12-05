@@ -4,6 +4,7 @@ import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { ICON_SIZE } from '../../iconSize';
 import { Link } from '../../icons';
 import { Button } from '../Button';
+import { OptionalTooltip } from '../OptionalTooltip';
 import { SelectableRow } from '../SelectableRow';
 import { StatusDot } from '../StatusDot';
 import { blockDensityOf } from './blockDensityOf';
@@ -25,8 +26,10 @@ const MARKS_CLASSES = 'flex shrink-0 items-center gap-1 @max-[60px]:hidden';
 const DOT_CLASSES = '@max-[72px]:hidden';
 const ROW_TIME_CLASSES = 'shrink-0 tabular-nums text-muted-foreground @max-[104px]:hidden';
 const STACK_TIME_CLASSES = 'truncate tabular-nums text-muted-foreground @max-[60px]:hidden';
-const LABEL_CLASSES = 'flex shrink-0 items-center gap-1 @max-[104px]:hidden';
+const WORD_CLASSES = 'shrink-0 @max-[104px]:hidden';
+const MARK_CLASSES = 'flex size-4 shrink-0 items-center justify-center @min-[105px]:hidden';
 const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
+const MUTED_DOT = 'var(--color-faint-foreground)';
 
 const HOUR_MINUTES = 60;
 
@@ -66,10 +69,31 @@ export const WeekGridBlockItem = ({
     density === 'tall' ? 'line-clamp-2' : 'truncate',
     look.isStruck && 'line-through decoration-faint-foreground',
   );
-  const label =
+  const dotColor = look.isDotMuted ? MUTED_DOT : block.color;
+  const dot = (
+    <span className={cn('flex shrink-0 items-center', DOT_CLASSES)}>
+      <StatusDot tone="neutral" color={dotColor} size="sm" />
+    </span>
+  );
+  const stateMark =
     stateLabel === null ? null : (
-      <span data-week-block-state={phase} className={cn(LABEL_CLASSES, look.labelClassName)}>
-        {isLive ? <StatusDot tone="neutral" color="currentColor" size="sm" pulsing /> : null}
+      <OptionalTooltip content={stateLabel} anchorClassName="shrink-0">
+        <span
+          role="img"
+          aria-label={stateLabel}
+          data-week-block-mark={phase}
+          className={cn(
+            isOneLine ? 'flex size-4 shrink-0 items-center justify-center' : MARK_CLASSES,
+            look.labelClassName,
+          )}
+        >
+          <StatusDot tone="neutral" color="currentColor" size="sm" pulsing={isLive} />
+        </span>
+      </OptionalTooltip>
+    );
+  const stateWord =
+    stateLabel === null || isOneLine ? null : (
+      <span data-week-block-state={phase} className={cn(WORD_CLASSES, look.labelClassName)}>
         {stateLabel}
       </span>
     );
@@ -77,39 +101,40 @@ export const WeekGridBlockItem = ({
     block.hasCallLink === true || marks !== null ? (
       <span data-week-block-marks="" className={MARKS_CLASSES}>
         {block.hasCallLink === true ? (
-          <span
-            role="img"
-            aria-label="Call link"
-            data-week-block-call=""
-            className="flex size-4 items-center justify-center text-muted-foreground"
-          >
-            <Link size={ICON_SIZE.row} aria-hidden />
-          </span>
+          <OptionalTooltip content="Call link" anchorClassName="shrink-0">
+            <span
+              role="img"
+              aria-label="Call link"
+              data-week-block-call=""
+              className="flex size-4 items-center justify-center text-muted-foreground"
+            >
+              <Link size={ICON_SIZE.row} aria-hidden />
+            </span>
+          </OptionalTooltip>
         ) : null}
         {marks}
       </span>
     ) : null;
   const content = isOneLine ? (
     <>
-      <span className={cn('flex shrink-0 items-center', DOT_CLASSES)}>
-        <StatusDot tone="neutral" color={block.color} size="sm" />
-      </span>
+      {dot}
       <span className={titleClasses}>{block.title}</span>
       <span className={ROW_TIME_CLASSES}>{block.timeLabel}</span>
-      {label}
+      {stateMark}
       {trailing}
     </>
   ) : (
     <>
       <span className="flex min-w-0 items-start gap-1">
         <span className={cn('flex h-4 shrink-0 items-center', DOT_CLASSES)}>
-          <StatusDot tone="neutral" color={block.color} size="sm" />
+          <StatusDot tone="neutral" color={dotColor} size="sm" />
         </span>
         <span className={titleClasses}>{block.title}</span>
-        {label}
       </span>
-      <span className="flex min-w-0 items-center justify-between gap-1">
+      <span className="flex min-w-0 items-center gap-1">
         <span className={STACK_TIME_CLASSES}>{block.rangeLabel ?? block.timeLabel}</span>
+        {stateWord}
+        {stateMark}
         {trailing}
       </span>
     </>

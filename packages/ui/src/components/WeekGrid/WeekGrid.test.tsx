@@ -126,11 +126,13 @@ describe('WeekGrid', () => {
     expect(screen.getByRole('list', { name: 'Mon 30 Nov all day' }).children).toHaveLength(0);
   });
 
-  it('draws a now line across every column, solid on today', () => {
+  it('draws a solid now line across every column', () => {
     const { container } = render(<WeekGrid {...PROPS} nowMinute={680} nowLabel="11:20" />);
 
     expect(container.querySelectorAll('[data-week-now="today"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-week-now="other"]')).toHaveLength(1);
+    const other = container.querySelector<HTMLElement>('[data-week-now="other"]');
+    expect(other?.className).toContain('h-0.5');
+    expect(other?.className).toContain('bg-primary');
     expect(screen.getByText('11:20')).toBeTruthy();
   });
 
@@ -424,6 +426,18 @@ describe('WeekGrid', () => {
           ariaLabel: '15:00 Cascadia roadmap Maybe',
         },
         {
+          key: 'waiting',
+          title: 'Northwind review',
+          startMinute: 1020,
+          endMinute: 1080,
+          timeLabel: '17:00',
+          rangeLabel: '17:00 to 18:00',
+          color: 'var(--color-identity-2)',
+          reply: 'waiting',
+          stateLabel: 'Reply',
+          ariaLabel: '17:00 Northwind review Reply',
+        },
+        {
           key: 'past',
           title: 'Acme check in',
           startMinute: 480,
@@ -442,7 +456,9 @@ describe('WeekGrid', () => {
     );
 
     const live = container.querySelector('[data-week-block="live"]');
+    expect(live?.querySelector('button')?.firstElementChild?.textContent).toBe('Harborline sync');
     expect(live?.querySelector('[data-week-block-state="live"]')?.textContent).toBe('Live');
+    expect(live?.querySelector('[data-week-block-mark="live"]')).not.toBeNull();
     expect(live?.querySelector('[data-week-block-call]')).not.toBeNull();
     expect(live?.textContent).toContain('11:00 to 12:00');
     fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
@@ -453,6 +469,9 @@ describe('WeekGrid', () => {
     expect(cancelled?.querySelector('[data-week-block-join]')).toBeNull();
     expect(container.querySelector('[data-week-block="maybe"] button')?.className).toContain(
       'border-dashed',
+    );
+    expect(container.querySelector('[data-week-block="waiting"] button')?.className).toContain(
+      'border-primary-edge',
     );
     expect(container.querySelector('[data-week-block="past"] button')?.className).not.toContain(
       'opacity-',

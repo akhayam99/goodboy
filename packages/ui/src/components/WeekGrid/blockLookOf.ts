@@ -5,6 +5,7 @@ export type BlockLook = {
   readonly background: string | null;
   readonly isStruck: boolean;
   readonly labelClassName: string;
+  readonly isDotMuted: boolean;
 };
 
 type Params = {
@@ -31,6 +32,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
       background: 'transparent',
       isStruck: true,
       labelClassName: LABEL_MUTED,
+      isDotMuted: true,
     };
   }
   if (reply === 'declined') {
@@ -39,6 +41,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
       background: 'transparent',
       isStruck: true,
       labelClassName: LABEL_MUTED,
+      isDotMuted: true,
     };
   }
   if (phase === 'past') {
@@ -47,6 +50,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
       background: 'transparent',
       isStruck: false,
       labelClassName: LABEL_MUTED,
+      isDotMuted: true,
     };
   }
   if (phase === 'live') {
@@ -55,6 +59,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
       background: mixOf({ tone: 'var(--color-primary)', share: 11 }),
       isStruck: false,
       labelClassName: 'text-primary',
+      isDotMuted: false,
     };
   }
   if (phase === 'soon') {
@@ -64,14 +69,16 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
       background: mixOf({ tone: 'var(--color-warning)', share: 9 }),
       isStruck: false,
       labelClassName: 'text-warning',
+      isDotMuted: false,
     };
   }
   if (reply === 'waiting') {
     return {
-      className: 'border-primary text-foreground',
+      className: 'border-dashed border-primary-edge text-foreground',
       background: 'var(--color-background)',
       isStruck: false,
       labelClassName: 'text-primary',
+      isDotMuted: false,
     };
   }
   if (reply === 'maybe') {
@@ -80,6 +87,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
       background: mixOf({ tone: color, share: 16 }),
       isStruck: false,
       labelClassName: LABEL_MUTED,
+      isDotMuted: true,
     };
   }
   return {
@@ -87,5 +95,6 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
     background: mixOf({ tone: color, share: 16 }),
     isStruck: false,
     labelClassName: LABEL_MUTED,
+    isDotMuted: false,
   };
 };
