@@ -1,21 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WORKSPACE_FEATURES } from '../../../../shared/lib/features';
-import { CHAT_PREFIX_RE, CHAT_PREFIXES, composerPlaceholder, VALID_PROVIDERS } from './lib';
-
-describe('VALID_PROVIDERS', () => {
-  it('keeps its order', () => {
-    expect(VALID_PROVIDERS).toEqual([
-      'anthropic',
-      'cursor',
-      'codex',
-      'gemini',
-      'copilot',
-      'opencode',
-      'openrouter',
-      'moonshot',
-    ]);
-  });
-});
+import { CHAT_PREFIX_RE, CHAT_PREFIXES, composerPlaceholder } from './lib';
 
 describe('CHAT_PREFIX_RE', () => {
   it('matches single-token command prefixes', () => {

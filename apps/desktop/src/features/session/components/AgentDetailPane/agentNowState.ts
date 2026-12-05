@@ -1,6 +1,6 @@
 import type { Agent, TurnEvent, TurnState } from '@goodboy/types';
 import { agentStatusWord } from '../../agentStatusWord';
-import { NEEDS_PERMISSION_WORD, effectiveAgentStatusOf } from '../../../workTreeModel/agentStateOf';
+import { NEEDS_PERMISSION_WORD } from '../../../workTreeModel/agentStateOf';
 import { humanTurnErrorOf } from '../../../chat/humanTurnErrorOf';
 
 type AgentNowState = {
@@ -33,14 +33,6 @@ type NowStateParams = {
   readonly transcript: ReadonlyArray<TurnEvent>;
   readonly isWaitingForWriter?: boolean;
 };
-
-type StatusParams = {
-  readonly agent: Agent;
-  readonly turnState: TurnState | null;
-};
-
-export const effectiveAgentStatus = ({ agent, turnState }: StatusParams): Agent['status'] =>
-  effectiveAgentStatusOf({ agent, turn: turnState });
 
 export const agentNowState = ({
   agent,

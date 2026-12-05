@@ -200,11 +200,6 @@ export const seedRunsByBranch = (): void => {
   choose({ groupBy: 'branch' });
 };
 
-export const seedRunsByState = (): void => {
-  withMounts();
-  choose({ groupBy: 'state' });
-};
-
 export const seedRunsEmpty = (): void => {
   const state = useAppStore.getState();
   useAppStore.setState({

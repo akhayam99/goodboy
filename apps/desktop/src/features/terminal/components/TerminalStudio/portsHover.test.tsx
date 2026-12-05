@@ -18,7 +18,7 @@ const { openWebLink } = vi.hoisted(() => ({ openWebLink: vi.fn(async () => undef
 
 vi.mock('../../../browser/openWebLink', () => ({ openWebLink }));
 
-import { STRIP_FIXTURE } from './stripFixture';
+import { STRIP_FIXTURE } from '../../testing/stripFixture';
 import { TerminalTabStrip } from './TerminalTabStrip';
 import { TerminalToolbar } from './TerminalToolbar';
 

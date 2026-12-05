@@ -264,8 +264,8 @@ describe('Run replaces the Scripts menu', () => {
       },
     });
 
-    const strip = await screen.findByRole('tablist', { name: 'Terminals' });
-    await waitFor(() => within(strip).getByRole('img', { name: 'Running, no port yet' }), {
+    await screen.findByRole('tablist', { name: 'Terminals' });
+    await waitFor(() => screen.getByRole('img', { name: 'Running, no port yet' }), {
       timeout: 8000,
     });
     fireEvent.pointerEnter(tabElementOf({ id }));

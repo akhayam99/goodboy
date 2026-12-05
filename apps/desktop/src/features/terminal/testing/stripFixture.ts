@@ -1,5 +1,5 @@
-import type { TerminalExit } from '../../terminalActivityOf';
-import type { TerminalWorktree } from '../../terminalWorktrees';
+import type { TerminalExit } from '../terminalActivityOf';
+import type { TerminalWorktree } from '../terminalWorktrees';
 
 export const STRIP_FIXTURE = {
   worktree: {

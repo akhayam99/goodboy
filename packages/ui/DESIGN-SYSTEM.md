@@ -213,7 +213,10 @@ changed dot) stays; a
 caller shows the switch only when two or more options have content (one option
 is a disabled select, not a switch), and never inside a pane. No ring and no
 primary tint mark a selection; the focus ring stays the only ring, so focus and selection read
-apart, as in VS Code and Linear lists.
+apart, as in VS Code and Linear lists. An option with a `node` draws its own tabs (the
+terminals of the Terminal dock, each with a close button). Then the track is no tablist: a
+hidden tablist owns the plain tabs through `aria-owns`, and the node owns its tabs the same way,
+so no button or status dot ever sits inside a tablist.
 
 `PageTabs` is the page tab row: `SegmentedTabs` with the `underline` variant, a 36px row on a
 hairline, each tab a label with its count beside it as a quiet number and the selected one

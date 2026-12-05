@@ -237,12 +237,3 @@ export const alsoOnBranchesOf = ({
     return true;
   });
 };
-
-type AlsoParams = {
-  readonly run: SessionRun;
-  readonly groupKey: string;
-  readonly mounts: ReadonlyArray<MountRowView>;
-};
-
-export const alsoOnOf = ({ run, groupKey, mounts }: AlsoParams): ReadonlyArray<WorkBranch> =>
-  alsoOnBranchesOf({ branches: runBranchMembershipOf({ run }), groupKey, mounts });

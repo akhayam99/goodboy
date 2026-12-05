@@ -25,7 +25,7 @@ vi.mock('../../dockEmptyTerminalPage', () => ({
 }));
 
 import { DockTerminalButton } from './DockTerminalButton';
-import { STRIP_FIXTURE } from './stripFixture';
+import { STRIP_FIXTURE } from '../../testing/stripFixture';
 import { TerminalTabStrip } from './TerminalTabStrip';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-1' });

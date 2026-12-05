@@ -1,5 +1,5 @@
 import { OptionalTooltip } from './OptionalTooltip';
-import { Fragment, useRef } from 'react';
+import { Fragment, useId, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { IconGlyph } from '../icons';
 import { cn } from '../cn';
@@ -87,6 +87,10 @@ const underlineTabClasses = ({ isActive }: UnderlineParams): string =>
       : 'text-muted-foreground hover:text-foreground',
   );
 
+type TabIdParams = {
+  readonly value: string;
+};
+
 const GLYPH = {
   xs: ICON_SIZE.row,
   sm: ICON_SIZE.control,
@@ -103,6 +107,7 @@ export const SegmentedTabs = <T extends string>({
   fill = false,
 }: Props<T>) => {
   const tablistRef = useRef<HTMLDivElement>(null);
+  const baseId = useId();
 
   if (variant === 'card') {
     return (
@@ -128,12 +133,17 @@ export const SegmentedTabs = <T extends string>({
   const gridStyle: CSSProperties | undefined = fill
     ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }
     : undefined;
+  const hasNodes = options.some((option) => option.node !== undefined);
+  const tabIdOf = ({ value }: TabIdParams): string => `${baseId}-${value}`;
+  const ownedIds = options
+    .filter((option) => option.node === undefined)
+    .map((option) => tabIdOf({ value: option.value }));
 
   return (
     <div
       ref={tablistRef}
-      role="tablist"
-      aria-label={ariaLabel}
+      role={hasNodes ? undefined : 'tablist'}
+      aria-label={hasNodes ? undefined : ariaLabel}
       data-size={step}
       data-slot={isUnderline ? 'page-tabs' : undefined}
       className={cn(
@@ -148,6 +158,14 @@ export const SegmentedTabs = <T extends string>({
       )}
       style={gridStyle}
     >
+      {hasNodes && ownedIds.length > 0 ? (
+        <div
+          role="tablist"
+          aria-label={ariaLabel}
+          aria-owns={ownedIds.join(' ')}
+          className="sr-only"
+        />
+      ) : null}
       {options.map((option, index) => {
         const isActive = option.value === value;
         const Icon = option.icon;
@@ -191,6 +209,7 @@ export const SegmentedTabs = <T extends string>({
             <button
               type="button"
               role="tab"
+              id={hasNodes ? tabIdOf({ value: option.value }) : undefined}
               data-dock-tab={option.handleKey}
               aria-selected={isActive}
               tabIndex={index === focusIndex ? 0 : -1}

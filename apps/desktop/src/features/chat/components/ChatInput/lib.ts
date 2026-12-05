@@ -1,4 +1,3 @@
-import { PROVIDER_IDS } from '@goodboy/types';
 import type { AgentId, TurnProviderOverride } from '@goodboy/types';
 import type { StoredAttachment } from '../../../attachments/pendingAttachment';
 import { PREFIXES, type QuickActionGroup } from '../../../quick-actions/grammar';
@@ -34,8 +33,6 @@ export const composerPlaceholder = ({
   }
   return 'Message the agent';
 };
-
-export const VALID_PROVIDERS = PROVIDER_IDS;
 
 export type QueuedTurn = {
   readonly id: string;

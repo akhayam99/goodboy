@@ -33,6 +33,7 @@ export const TerminalHeadTabsList = ({ workspaceId, isShown, handleKey, onShow }
   const own = useTerminalCloseArm();
   const closeArm = useContext(TerminalCloseArmContext) ?? own;
   const tabs = terminals.map((terminal) => terminal.tab);
+  const domIdOf = ({ tab }: ShowParams): string => `${stripId}-${tab.id}`;
 
   const show = ({ tab }: ShowParams): void => {
     showTerminalTab({ tab });
@@ -66,11 +67,19 @@ export const TerminalHeadTabsList = ({ workspaceId, isShown, handleKey, onShow }
 
   return (
     <div ref={listRef} onKeyDown={(event) => handleKeyDown({ event })} className="contents">
+      {tabs.length > 0 ? (
+        <div
+          role="tablist"
+          aria-label="Terminals"
+          aria-owns={tabs.map((tab) => domIdOf({ tab })).join(' ')}
+          className="sr-only"
+        />
+      ) : null}
       {terminals.map((terminal) => (
         <TerminalHeadTab
           key={terminal.tab.id}
           terminal={terminal}
-          domId={`${stripId}-${terminal.tab.id}`}
+          domId={domIdOf({ tab: terminal.tab })}
           handleKey={handleKey}
           isSelected={isShown && terminal.tab.id === selectedId}
           isBusy={dock.busyIds.has(terminal.tab.id)}
