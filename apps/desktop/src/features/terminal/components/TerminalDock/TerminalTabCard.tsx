@@ -1,4 +1,4 @@
-import { StateDot, cn } from '@goodboy/ui';
+import { StateDot, TruncatedText, cn } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { HoverCard } from '../../../../shared/components/HoverCard';
@@ -6,7 +6,7 @@ import { terminalRunNoteOf } from '../../terminalRunNoteOf';
 import { terminalTabCardRowsOf, type TerminalCardSubject } from '../../terminalTabCardRowsOf';
 import { terminalTabStateWords, type TerminalTabState } from '../../terminalTabStateOf';
 import type { TerminalExit } from '../../terminalActivityOf';
-import { PortLinkButton } from '../PortLinkButton';
+import { PortLinkButton } from '../../../browser/PortLinkButton';
 
 type Props = {
   readonly anchor: HTMLElement | null;
@@ -68,12 +68,12 @@ export const TerminalTabCard = ({
         {rows.map((row) => (
           <div key={row.label} className="contents">
             <dt className="truncate text-muted-foreground">{row.label}</dt>
-            <dd
-              className={cn('min-w-0 truncate text-foreground', row.isMono && 'font-mono')}
-              title={row.value}
+            <TruncatedText
+              as="dd"
+              className={cn('min-w-0 text-foreground', row.isMono && 'font-mono')}
             >
               {row.value}
-            </dd>
+            </TruncatedText>
           </div>
         ))}
         {ports.length === 0 ? null : (

@@ -3,7 +3,7 @@ import { StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
-import { useTerminalPorts } from '../../../monitoring/useTerminalPorts';
+import { useTerminalPorts } from '../../hooks/useTerminalPorts';
 import type { TerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { pickerRowCount } from '../../pickerRowCount';
 import { TERMINAL_PICKER_EVENTS } from '../../terminalPickerEvents';

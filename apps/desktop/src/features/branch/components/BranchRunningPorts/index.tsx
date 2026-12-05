@@ -1,9 +1,9 @@
-import { Button, StateDot } from '@goodboy/ui';
+import { Button, StateDot, TruncatedText } from '@goodboy/ui';
 import type { Session, SessionProjectMount } from '@goodboy/types';
 import { HoverCard } from '../../../../shared/components/HoverCard';
 import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
 import { useAppStore } from '../../../../store';
-import { PortLinkButton } from '../../../terminal/components/PortLinkButton';
+import { PortLinkButton } from '../../../browser/PortLinkButton';
 import { useRunningHere } from '../../hooks/useRunningHere';
 
 type Props = {
@@ -54,9 +54,9 @@ export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) =
             {items.map((item) => (
               <li key={item.key} className="flex min-w-0 items-center gap-2">
                 <PortLinkButton port={item.port} sessionId={session.id} />
-                <span className="min-w-0 flex-1 truncate text-foreground" title={item.label}>
+                <TruncatedText className="min-w-0 flex-1 text-foreground">
                   {item.label}
-                </span>
+                </TruncatedText>
                 {item.word === null ? null : (
                   <span className="shrink-0 text-faint-foreground">{`${item.word} opened it`}</span>
                 )}
