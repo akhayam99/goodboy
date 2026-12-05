@@ -539,7 +539,6 @@ export const seedWorkflowScene = () => {
         status: 'idle',
         lastUpdate: NOW,
         error: null,
-        lastUsage: null,
         lastAttempt: null,
       },
     },

@@ -65,6 +65,7 @@ describe('useAnswerQuestion', () => {
         { id: Q2.id, text: Q2.text, answer: 'b' },
       ],
       'planner',
+      undefined,
     );
     expect(useOpenQuestions.getState().staged).toEqual([]);
   });

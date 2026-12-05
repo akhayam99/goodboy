@@ -9,6 +9,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const BASELINE_FILE = 'duplicate-helper.baseline.json';
@@ -124,6 +125,7 @@ describe('a helper is written once, never copied into three files', () => {
       return;
     }
     const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
     const grown = grownEntries({ current, baseline }).map((line) => {
       const name = line.trim().replace(/^- /, '').split(':')[0] ?? '';
       return `${line}, ${hintFor({ name })}`;

@@ -26,6 +26,7 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
   storySqlite,
   stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
@@ -62,6 +63,17 @@ const REVIEW: CalendarEvent = {
   status: 'confirmed',
   isBusyOnly: false,
 };
+
+const liveCallOf = (): CalendarEvent => ({
+  ...REVIEW,
+  id: 'src-this-mac:sync:1',
+  uid: 'sync@harborline',
+  title: 'Harborline sync',
+  start: Date.now() - 5 * 60_000,
+  end: Date.now() + 55 * 60_000,
+  callLink: 'https://meet.example/harborline-sync',
+  isCallLinkTrusted: true,
+});
 
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
@@ -263,6 +275,7 @@ describe('every way the week can look empty after a relaunch', () => {
       calendarDay: {
         range: { from: 0, to: 1_000 },
         events: [REVIEW],
+        cancelled: [],
         hiddenCount: 0,
         failedSources: [],
       },
@@ -360,5 +373,64 @@ describe('Your list on the calendar page', () => {
     fireEvent.click(entry);
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
+  });
+});
+
+describe('a card in the week grid', () => {
+  it('shows a live call with its state and joins it from the card', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({ items: [liveCallOf()], failedSources: [] }),
+      open_url: () => null,
+    });
+    relaunch();
+    showPage();
+
+    const card = await screen.findByRole('button', { name: /Harborline sync Live$/ });
+    within(card).getByText('Live');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
+
+    await waitFor(() =>
+      expect(storySpies.tauriInvoke).toHaveBeenCalledWith('open_url', {
+        url: 'https://meet.example/harborline-sync',
+      }),
+    );
+  });
+
+  it('keeps a meeting you declined struck through with no Join', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({
+        items: [
+          {
+            ...liveCallOf(),
+            attendees: [{ name: 'Ana Acme', status: 'declined', isOrganizer: false, isYou: true }],
+          },
+        ],
+        failedSources: [],
+      }),
+    });
+    relaunch();
+    showPage();
+
+    const card = await screen.findByRole('button', { name: /Harborline sync Declined$/ });
+    expect(card.querySelector('.line-through')?.textContent).toBe('Harborline sync');
+    expect(screen.queryByRole('button', { name: 'Join Harborline sync' })).toBeNull();
+  });
+
+  it('shows a cancelled meeting struck through, quiet, with no Join', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({
+        items: [{ ...liveCallOf(), status: 'cancelled' }],
+        failedSources: [],
+      }),
+    });
+    relaunch();
+    showPage();
+
+    const card = await screen.findByRole('button', { name: /Harborline sync Cancelled$/ });
+    expect(card.querySelector('.line-through')?.textContent).toBe('Harborline sync');
+    expect(screen.queryByRole('button', { name: 'Join Harborline sync' })).toBeNull();
+    expect(useAppStore.getState().calendarDay?.events).toEqual([]);
+    expect(useAppStore.getState().calendarDay?.cancelled).toHaveLength(1);
   });
 });

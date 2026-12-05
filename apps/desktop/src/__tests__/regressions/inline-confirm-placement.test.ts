@@ -11,6 +11,7 @@ import {
   type FileCounts,
   type SourceFile,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'inline-confirm-placement.baseline.json';
 const CONFIRM_POPOVER_PATH = 'packages/ui/src/components/ConfirmPopover.tsx';
@@ -121,6 +122,7 @@ describe('confirm placement', () => {
       return;
     }
     const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
     const grown = grownEntries({ current, baseline });
 
     expect(baseline).toEqual({});

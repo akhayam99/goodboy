@@ -92,7 +92,7 @@ so they never sit under a view.
 - `createNativePlacement.ts`, `hooks/useNativePlacement` and
   `createOverlayWatch.ts`.
 - Tests: `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,
-  `faceSwapCover.test.tsx`, `splitDragCover.test.ts`,
+  `splitDragCover.test.ts`,
   `keeps_a_page_live_under_a_drag_cover_and_shows_it_at_the_release_place` in
   `registry.rs`, and `BrowserPane/index.test.tsx`.
 - Scene: `browser-pane-cover`, light and dark.

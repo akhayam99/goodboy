@@ -63,12 +63,15 @@ const mount = async (): Promise<HTMLElement> => {
 };
 
 describe('the u47 Lead asks scene', () => {
-  it('docks the Lead question as a read-only line with Answer, under a composer that names the Lead', async () => {
+  it('docks the Lead question as an answer field, under a composer that names the Lead', async () => {
     const dock = await mount();
 
     within(dock).getByText('Where should the payment retry live?');
     within(dock).getAllByRole('button', { name: 'Answer' });
-    expect(within(dock).queryAllByRole('textbox', { name: 'Your answer' })).toHaveLength(0);
+    expect(
+      within(dock).queryAllByRole('radio').length +
+        within(dock).queryAllByRole('textbox', { name: 'Your answer' }).length,
+    ).toBeGreaterThan(0);
     const composer = document.querySelector<HTMLTextAreaElement>('[data-composer-field] textarea');
     expect(composer?.placeholder).toBe('Message Lead');
   });

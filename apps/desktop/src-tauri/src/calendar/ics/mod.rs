@@ -266,9 +266,6 @@ impl ParsedCalendar {
         let moved = self.moved_occurrences();
         let mut found = Vec::new();
         for (index, event) in self.events.iter().enumerate() {
-            if status_of(event) == EventStatus::Cancelled {
-                continue;
-            }
             let Some(timing) = self.timing_of(event) else {
                 continue;
             };

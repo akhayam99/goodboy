@@ -106,10 +106,7 @@ describe('forbidden code patterns only ever shrink', () => {
         `${slack.length} baseline entr${slack.length === 1 ? 'y' : 'ies'} above the real count. ` +
         `Lower them with GOODBOY_UPDATE_BASELINE=1 pnpm --filter @goodboy/desktop exec vitest ` +
         `run src/__tests__/regressions/forbidden-patterns.test.ts\n${slack.join('\n')}`;
-      if (process.env.GOODBOY_FAIL_ON_SLACK === '1') {
-        throw new Error(note);
-      }
-      process.stderr.write(`${note}\n`);
+      throw new Error(note);
     }
     const grown = grownOffenses({ counts: current, baselines }).map((offense) =>
       describeOffense({ offense }),

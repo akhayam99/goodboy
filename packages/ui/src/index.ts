@@ -402,8 +402,11 @@ export type {
   WeekGridAllDay,
   WeekGridBlock,
   WeekGridDay,
+  WeekGridJoinParams,
   WeekGridMarksParams,
   WeekGridMoreParams,
+  WeekGridPhase,
+  WeekGridReply,
   WeekGridSelectParams,
 } from './components/WeekGrid/types';
 export { Switch } from './components/Switch';

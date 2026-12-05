@@ -111,15 +111,18 @@ describe('the u32 run questions scene', () => {
   });
 
   it.each(['dynamic', 'static'] as const)(
-    'shows the three questions of a %s run as read-only lines with Answer',
+    'opens the three questions of a %s run as answer fields in place',
     async (executionMode) => {
       const block = await mount({ executionMode });
 
-      expect(block.querySelectorAll('[data-open-question-link]')).toHaveLength(3);
+      expect(block.querySelectorAll('[data-open-question-row]')).toHaveLength(3);
       within(block).getByText('Should refunds older than 90 days be batched too?');
       within(block).getByText('Which batch size should refunds use?');
       expect(within(block).getAllByRole('button', { name: 'Answer' })).toHaveLength(3);
-      expect(within(block).queryAllByRole('radio')).toHaveLength(0);
+      expect(
+        within(block).queryAllByRole('radio').length +
+          within(block).queryAllByRole('textbox').length,
+      ).toBeGreaterThan(0);
     },
   );
 });

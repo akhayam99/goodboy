@@ -48,4 +48,14 @@ describe('relative vi.mock targets', () => {
       `A vi.mock whose target does not exist mocks nothing: the test keeps passing while the real module runs. Delete the mock or point it at the moved file:\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
+
+  it('reads the target of a relative mock and skips a package mock', () => {
+    const relative = ['vi', ".mock('./gone', () => ({}));"].join('');
+    const upward = ['vi', '.doMock("../up/gone");'].join('');
+    const named = ['vi', ".mock('zustand');"].join('');
+
+    expect(Array.from(relative.matchAll(RELATIVE_MOCK), (match) => match[1])).toEqual(['./gone']);
+    expect(Array.from(upward.matchAll(RELATIVE_MOCK), (match) => match[1])).toEqual(['../up/gone']);
+    expect(Array.from(named.matchAll(RELATIVE_MOCK), (match) => match[1])).toEqual([]);
+  });
 });

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { scanCopy } from './scanCopy';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_PATH = join(__dirname, 'contractions-copy.baseline.json');
 const UPDATE_FLAG = process.env.GOODBOY_UPDATE_BASELINE;
@@ -55,6 +56,7 @@ describe('on-screen copy uses contractions', () => {
 
   it('adds no spelled out negation to rendered copy outside the baseline', () => {
     const baseline = readBaseline();
+    failOnSlack({ current: measured, baseline });
     const grown = Object.entries(measured).flatMap(([path, count]) => {
       const allowed = baseline[path] ?? 0;
       return count > allowed

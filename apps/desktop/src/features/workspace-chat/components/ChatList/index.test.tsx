@@ -56,7 +56,6 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import type { ChatBackend } from '../../chatBackend';
-import { chatModelLabel } from '../../chatModelLabel';
 import { ageTokenOf } from './ageToken';
 import type { RemovedChats } from '../../nextChatAfter';
 import { ChatList } from './index';

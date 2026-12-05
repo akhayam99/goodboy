@@ -2,6 +2,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { useCallback } from 'react';
 import type { Agent, OpenQuestion, OpenQuestionId, SessionId } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../store';
+import type { PersistedAnswers } from '../../../../store/slices/open-questions/answerOpenQuestions';
 import { OpenQuestionDeliveryError } from '../../../../store/slices/open-questions/openQuestionDeliveryError';
 import type { QuestionDelegateRequest } from '../../../../store/slices/open-questions/spawnQuestionDelegates';
 import { partitionDelegatedQuestions } from '../../questionDelegate';
@@ -19,6 +20,7 @@ import {
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly onPersisted?: (persisted: PersistedAnswers) => void;
 };
 
 export type AnswerQuestionControls = {
@@ -53,7 +55,7 @@ const delegateRequestsFor = ({
     ];
   });
 
-export const useAnswerQuestion = ({ sessionId }: Params): AnswerQuestionControls => {
+export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQuestionControls => {
   const openQuestions = useSessionOpenQuestions(sessionId);
   const agents = useAppStore((state) => state.sessionPhaseRuns?.[sessionId] ?? NO_AGENTS);
   const answerOpenQuestions = useAppStore((state) => state.answerOpenQuestions);
@@ -101,7 +103,7 @@ export const useAnswerQuestion = ({ sessionId }: Params): AnswerQuestionControls
         }
       }
       try {
-        await answerOpenQuestions(sessionId, pairs, askerId);
+        await answerOpenQuestions(sessionId, pairs, askerId, onPersisted);
       } catch (cause) {
         if (!(cause instanceof OpenQuestionDeliveryError)) {
           unstageAnswer(question.id);
@@ -125,6 +127,7 @@ export const useAnswerQuestion = ({ sessionId }: Params): AnswerQuestionControls
       answerOpenQuestions,
       clearDraft,
       flashAnswered,
+      onPersisted,
       openQuestions,
       reportError,
       sessionId,

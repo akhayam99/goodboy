@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'no-real-wait.baseline.json';
 const REAL_WAIT =
@@ -43,7 +44,9 @@ describe('a test waits on a condition or a fake clock, never on real time', () =
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Use fake timers or wait on the condition (waitFor, findBy). docs/testing.md, Content and rules, has the rule.\n${grown.join('\n')}`,

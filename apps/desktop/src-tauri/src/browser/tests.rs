@@ -23,7 +23,7 @@ use super::lifecycle::{
 use super::load::{report_load, LoadPhase, TAB_LOAD_EVENT};
 use super::local::{self, LocalFile};
 use super::page_keys::{route_page_key, PageKeys, PAGE_KEY_EVENT};
-use super::profile::{begin_clear, begin_site_clear, ProfileId};
+use super::profile::{begin_site_clear, ProfileId};
 use super::reason::{
     BROWSER_CALLER, INVALID_ADDRESS, NEEDLE_TOO_LONG, NOT_WEB_ADDRESS, OTHER_WINDOW, PROFILE_BUSY,
     SESSION_CLOSING, TAB_CLOSED, TAB_GONE, TOO_MANY_POPUPS,
@@ -342,9 +342,8 @@ fn registers_the_site_data_commands_behind_the_wall() {
     let walled = walled_commands();
     let ledger = ledger_commands();
     for name in [
-        "browser_profile_clear",
         "browser_profile_isolation",
-        "browser_site_data_clear",
+        "browser_data_clear",
         "browser_site_data_list",
         "browser_site_data_clear_records",
         "browser_tab_trail",
@@ -1253,51 +1252,39 @@ fn a_popup_opens_in_the_workspace_of_its_opener() {
 fn a_clear_names_the_live_views_it_clears_in_place() {
     let app = app_with_windows(&["main"]);
     let id = open_for(&app, "main", northwind(), "harborline");
-    let lease = begin_clear(app.handle(), "northwind").expect("a live view clears in place");
+    let lease = begin_site_clear(app.handle(), &id).expect("a live view clears in place");
     assert_eq!(lease.open, vec![id.clone()]);
     drop(lease);
     hide_tab(app.handle(), &id, now_ms()).expect("hides");
-    let lease = begin_clear(app.handle(), "northwind").expect("a hidden view clears in place");
+    let lease = begin_site_clear(app.handle(), &id).expect("a hidden view clears in place");
     assert_eq!(lease.open, vec![id]);
 }
 
 #[test]
-fn a_workspace_with_closed_views_clears_its_whole_store() {
+fn a_workspace_with_closed_views_has_none_to_reopen() {
     let app = app_with_windows(&["main"]);
     let id = open_for(&app, "main", northwind(), "harborline");
     let other = open_for(&app, "main", acme(), "cascadia");
     assert_eq!(state_of(&app, &id), Some(TabState::Closed));
-    assert!(begin_clear(app.handle(), "northwind")
+    assert!(begin_site_clear(app.handle(), &id)
         .expect("closed")
         .open
         .is_empty());
     assert_eq!(
-        begin_clear(app.handle(), "acme").expect("live").open,
+        begin_site_clear(app.handle(), &other).expect("live").open,
         vec![other]
     );
-}
-
-#[cfg(target_os = "macos")]
-#[test]
-fn a_clear_in_place_that_fails_says_why_and_frees_the_workspace() {
-    let app = app_with_windows(&["main"]);
-    open_for(&app, "main", northwind(), "harborline");
-    let outcome = tauri::async_runtime::block_on(super::profile::clear(app.handle(), "northwind"));
-    assert!(matches!(
-        outcome,
-        Err(MessageError::Failed(code)) if code == super::reason::SITE_DATA_UNAVAILABLE
-    ));
-    assert!(begin_clear(app.handle(), "northwind").is_ok());
 }
 
 #[test]
 fn leaves_other_workspaces_alone_while_one_is_clearing() {
     let app = app_with_windows(&["main"]);
-    let lease = begin_clear(app.handle(), "northwind").expect("nothing is live");
+    let id = open_for(&app, "main", northwind(), "harborline");
+    let lease = begin_site_clear(app.handle(), &id).expect("live");
     let other = open_for(&app, "main", acme(), "cascadia");
     assert!(is_live_webview(&app, &other));
     drop(lease);
-    assert!(begin_clear(app.handle(), "northwind").is_ok());
+    assert!(begin_site_clear(app.handle(), &id).is_ok());
 }
 
 #[test]
@@ -1305,7 +1292,7 @@ fn refuses_to_open_or_bring_back_a_view_while_its_workspace_clears() {
     let app = app_with_windows(&["main"]);
     let id = open_for(&app, "main", northwind(), "harborline");
     open_for(&app, "main", acme(), "cascadia");
-    let lease = begin_clear(app.handle(), "northwind").expect("northwind is closed");
+    let lease = begin_site_clear(app.handle(), &id).expect("northwind is closed");
     let refused = open_tab(
         &window(&app, "main"),
         OpenTab::at(
@@ -1329,35 +1316,13 @@ fn refuses_to_open_or_bring_back_a_view_while_its_workspace_clears() {
 #[test]
 fn clearing_twice_at_once_is_refused() {
     let app = app_with_windows(&["main"]);
-    let lease = begin_clear(app.handle(), "northwind").expect("first");
+    let id = open_for(&app, "main", northwind(), "harborline");
+    let lease = begin_site_clear(app.handle(), &id).expect("first");
     assert!(matches!(
-        begin_clear(app.handle(), "northwind"),
+        begin_site_clear(app.handle(), &id),
         Err(MessageError::Refused(code)) if code == PROFILE_BUSY
     ));
     drop(lease);
-}
-
-#[test]
-fn a_site_clear_and_a_workspace_clear_never_run_together() {
-    let app = app_with_windows(&["main"]);
-    let id = open_for(&app, "main", northwind(), "harborline");
-    let workspace = begin_clear(app.handle(), "northwind").expect("first");
-    assert!(matches!(
-        begin_site_clear(app.handle(), &id),
-        Err(MessageError::Refused(code)) if code == PROFILE_BUSY
-    ));
-    drop(workspace);
-    let site = begin_site_clear(app.handle(), &id).expect("free again");
-    assert!(matches!(
-        begin_clear(app.handle(), "northwind"),
-        Err(MessageError::Refused(code)) if code == PROFILE_BUSY
-    ));
-    assert!(matches!(
-        begin_site_clear(app.handle(), &id),
-        Err(MessageError::Refused(code)) if code == PROFILE_BUSY
-    ));
-    drop(site);
-    assert!(begin_clear(app.handle(), "northwind").is_ok());
 }
 
 #[test]
@@ -1382,15 +1347,6 @@ fn refuses_to_clear_the_site_of_a_tab_that_is_gone() {
     assert!(matches!(
         begin_site_clear(app.handle(), "gone"),
         Err(MessageError::Failed(code)) if code == TAB_GONE
-    ));
-}
-
-#[test]
-fn refuses_to_clear_a_blank_workspace() {
-    let app = app_with_windows(&["main"]);
-    assert!(matches!(
-        begin_clear(app.handle(), " "),
-        Err(MessageError::Refused(_))
     ));
 }
 

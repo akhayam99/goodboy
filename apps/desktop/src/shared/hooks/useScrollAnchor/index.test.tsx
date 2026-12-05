@@ -9,6 +9,7 @@ type Layout = {
   heights: number[];
   scrollTop: number;
   viewportTop?: number;
+  writes?: number;
 };
 
 type HarnessProps = {
@@ -71,6 +72,7 @@ const Harness = ({ layout, shouldHold, isTopTracked, onRowMeasured, onSuspend }:
       configurable: true,
       get: () => layout.scrollTop,
       set: (value: number) => {
+        layout.writes = (layout.writes ?? 0) + 1;
         layout.scrollTop = value;
       },
     });
@@ -133,16 +135,31 @@ const resizeRows = ({ entries }: ResizeParams) => {
   });
 };
 
+const GESTURE_IDLE_MS = 200;
+
 const scroll = ({ viewport }: ScrollParams) => {
   act(() => {
     viewport.dispatchEvent(new Event('scroll'));
   });
 };
 
+const scrollAndSettle = ({ viewport }: ScrollParams) => {
+  scroll({ viewport });
+  act(() => {
+    vi.advanceTimersByTime(GESTURE_IDLE_MS);
+  });
+};
+
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   vi.useFakeTimers({
-    toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+    toFake: [
+      'setTimeout',
+      'clearTimeout',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'performance',
+    ],
   });
 });
 
@@ -164,7 +181,7 @@ describe('useScrollAnchor', () => {
   it('keeps the row under the reader still when a row above grows', () => {
     const layout = { heights: [100, 100, 100, 100], scrollTop: 250 };
     const { getByTestId, container } = render(<Harness layout={layout} />);
-    scroll({ viewport: getByTestId('viewport') });
+    scrollAndSettle({ viewport: getByTestId('viewport') });
 
     layout.heights[0] = 400;
     resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
@@ -175,7 +192,7 @@ describe('useScrollAnchor', () => {
   it('keeps the reader still while rows above swap their estimates for measured heights at once', () => {
     const layout = { heights: [200, 72, 72, 344, 100, 100], scrollTop: 700 };
     const { getByTestId, container } = render(<Harness layout={layout} />);
-    scroll({ viewport: getByTestId('viewport') });
+    scrollAndSettle({ viewport: getByTestId('viewport') });
     const rows = container.querySelectorAll('li');
     const anchorTop = rows[4]!.getBoundingClientRect().top;
 
@@ -191,7 +208,7 @@ describe('useScrollAnchor', () => {
   it('scrolls up by the shrink of a collapsed cluster above', () => {
     const layout = { heights: [400, 100, 100, 100], scrollTop: 450 };
     const { getByTestId, container } = render(<Harness layout={layout} />);
-    scroll({ viewport: getByTestId('viewport') });
+    scrollAndSettle({ viewport: getByTestId('viewport') });
 
     layout.heights[0] = 32;
     resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
@@ -202,7 +219,7 @@ describe('useScrollAnchor', () => {
   it('leaves the view alone while the bottom pin holds it', () => {
     const layout = { heights: [100, 100, 100, 100], scrollTop: 250 };
     const { getByTestId, container } = render(<Harness layout={layout} shouldHold={() => true} />);
-    scroll({ viewport: getByTestId('viewport') });
+    scrollAndSettle({ viewport: getByTestId('viewport') });
 
     layout.heights[0] = 400;
     resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
@@ -214,7 +231,7 @@ describe('useScrollAnchor', () => {
     const layout = { heights: [100, 100, 100, 100], scrollTop: 250 };
     const { getByTestId, container } = render(<Harness layout={layout} />);
     const viewport = getByTestId('viewport');
-    scroll({ viewport });
+    scrollAndSettle({ viewport });
 
     act(() => {
       getByTestId('thumb').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -244,7 +261,7 @@ describe('useScrollAnchor', () => {
       />,
     );
     const viewport = getByTestId('viewport');
-    scroll({ viewport });
+    scrollAndSettle({ viewport });
     act(() => suspend?.());
 
     layout.heights[0] = 120;
@@ -253,6 +270,7 @@ describe('useScrollAnchor', () => {
 
     act(() => {
       viewport.dispatchEvent(new Event('wheel'));
+      vi.advanceTimersByTime(GESTURE_IDLE_MS);
     });
     layout.heights[0] = 170;
     resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
@@ -264,7 +282,7 @@ describe('useScrollAnchor', () => {
     const { getByTestId, container } = render(<Harness layout={layout} isTopTracked />);
     const viewport = getByTestId('viewport');
     const row = container.querySelectorAll('li')[2]!;
-    scroll({ viewport });
+    scrollAndSettle({ viewport });
     const readAt = row.getBoundingClientRect().top;
 
     layout.viewportTop = 208;
@@ -284,7 +302,7 @@ describe('useScrollAnchor', () => {
     const layout = { heights: [100, 100, 100, 100], scrollTop: 120, viewportTop: 160 };
     const { getByTestId } = render(<Harness layout={layout} />);
     const viewport = getByTestId('viewport');
-    scroll({ viewport });
+    scrollAndSettle({ viewport });
 
     layout.viewportTop = 208;
     resizeRows({ entries: [viewport] });
@@ -298,12 +316,84 @@ describe('useScrollAnchor', () => {
       <Harness layout={layout} isTopTracked shouldHold={() => true} />,
     );
     const viewport = getByTestId('viewport');
-    scroll({ viewport });
+    scrollAndSettle({ viewport });
 
     layout.viewportTop = 208;
     resizeRows({ entries: [viewport] });
 
     expect(layout.scrollTop).toBe(120);
+  });
+
+  it('queues the shifts of a live fling and writes scrollTop once when it idles', () => {
+    const layout: Layout = { heights: [100, 100, 100, 100, 100], scrollTop: 450, writes: 0 };
+    const { getByTestId, container } = render(<Harness layout={layout} />);
+    const viewport = getByTestId('viewport');
+    const rows = container.querySelectorAll('li');
+    scrollAndSettle({ viewport });
+
+    act(() => {
+      viewport.dispatchEvent(new Event('wheel'));
+    });
+    layout.scrollTop = 400;
+    scroll({ viewport });
+    layout.heights[0] = 160;
+    resizeRows({ entries: [rows[0]!] });
+    act(() => {
+      vi.advanceTimersByTime(40);
+    });
+    layout.scrollTop = 330;
+    scroll({ viewport });
+    layout.heights[1] = 130;
+    resizeRows({ entries: [rows[1]!] });
+
+    expect(layout.writes).toBe(0);
+    expect(layout.scrollTop).toBe(330);
+
+    act(() => {
+      vi.advanceTimersByTime(GESTURE_IDLE_MS);
+    });
+
+    expect(layout.writes).toBe(1);
+    expect(layout.scrollTop).toBe(420);
+  });
+
+  it('drops a queued shift when the bottom pin takes the view before the fling idles', () => {
+    const layout: Layout = { heights: [100, 100, 100, 100], scrollTop: 250, writes: 0 };
+    let isPinned = false;
+    const { getByTestId, container } = render(
+      <Harness layout={layout} shouldHold={() => isPinned} />,
+    );
+    const viewport = getByTestId('viewport');
+    scrollAndSettle({ viewport });
+
+    act(() => {
+      viewport.dispatchEvent(new Event('wheel'));
+    });
+    layout.heights[0] = 160;
+    resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
+    isPinned = true;
+    act(() => {
+      vi.advanceTimersByTime(GESTURE_IDLE_MS);
+    });
+
+    expect(layout.writes).toBe(0);
+    expect(layout.scrollTop).toBe(250);
+  });
+
+  it('does not take its own write for a gesture', () => {
+    const layout: Layout = { heights: [100, 100, 100, 100], scrollTop: 250, writes: 0 };
+    const { getByTestId, container } = render(<Harness layout={layout} />);
+    const viewport = getByTestId('viewport');
+    scrollAndSettle({ viewport });
+
+    layout.heights[0] = 160;
+    resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
+    scroll({ viewport });
+    layout.heights[0] = 200;
+    resizeRows({ entries: [container.querySelectorAll('li')[0]!] });
+
+    expect(layout.writes).toBe(2);
+    expect(layout.scrollTop).toBe(350);
   });
 
   it('watches a row that arrives after mount, once per frame', async () => {

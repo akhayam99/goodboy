@@ -140,4 +140,11 @@ describe('a caution or destructive verb takes its intent', () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  it('finds the toned verb a button opens with and leaves a neutral verb alone', () => {
+    expect(plainTextOf({ body: ' Discard {count} ' })).toBe('Discard');
+    expect(tonedVerbOf({ text: 'Delete branch' })).toBe('delete branch');
+    expect(tonedVerbOf({ text: 'Open file' })).toBeNull();
+    expect(tonedVerbOf({ text: 'Stop keeping' })).toBeNull();
+  });
 });

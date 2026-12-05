@@ -11,6 +11,7 @@ import {
   type FileCounts,
   type SourceFile,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'rust-spawn-sites.baseline.json';
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
@@ -97,7 +98,9 @@ describe('processes are started and killed through src-tauri/src/proc', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Start and stop processes through src-tauri/src/proc (docs/architecture.md, Processes Goodboy starts). A cleanup that lowers a count regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,

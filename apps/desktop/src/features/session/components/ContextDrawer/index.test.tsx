@@ -155,7 +155,6 @@ const setSummarizer = ({ status }: StatusParams) =>
         status,
         lastUpdate: AT,
         error: null,
-        lastUsage: null,
         lastAttempt: null,
       },
     },

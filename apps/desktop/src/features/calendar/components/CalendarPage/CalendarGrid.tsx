@@ -1,5 +1,6 @@
 import { EmptyLine, WeekGrid, type WeekGridMoreParams } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
+import { useJoinEvent } from '../../hooks/useJoinEvent';
 import { EventMarks } from '../../../meetings/EventMarks';
 import type { CalendarViewModel } from '../../calendarViewOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore }: Props) => {
+  const onJoin = useJoinEvent({ events });
   if (span === 'week' && model.isEmpty) {
     return <EmptyLine>Nothing this week</EmptyLine>;
   }
@@ -44,6 +46,7 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
           selectedKey={selectedId}
           onSelect={({ key, anchor }) => onSelect({ id: key, anchor })}
           onMore={onMore}
+          onJoin={onJoin}
           renderMarks={renderMarks}
         />
       )}

@@ -13,7 +13,7 @@ const OFF_LEVEL_ROLE = /(?<![\w-])text-(?:display|body|eyebrow|read)(?![\w-])/g;
 
 const LEVELS = [
   { level: 1, role: 'title', size: 18, lineHeight: 28 },
-  { level: 2, role: 'heading', size: 14, lineHeight: 20 },
+  { level: 2, role: 'heading', size: 15, lineHeight: 24 },
   { level: 3, role: 'prose', size: 15, lineHeight: 24 },
   { level: 4, role: 'row', size: 13, lineHeight: 20 },
   { level: 5, role: 'meta', size: 12, lineHeight: 16 },
@@ -45,11 +45,11 @@ describe('the five text levels', () => {
     expect(tokenPx({ token: `--text-${entry.role}--line-height` })).toBe(entry.lineHeight);
   });
 
-  it('steps down from title to meta: 18, 15, 14, 13, 12', () => {
+  it('steps down from title to meta: 18, 15, 15, 13, 12', () => {
     const sizes = ['title', 'prose', 'heading', 'row', 'meta'].map((role) =>
       tokenPx({ token: `--text-${role}` }),
     );
-    expect(sizes).toEqual([18, 15, 14, 13, 12]);
+    expect(sizes).toEqual([18, 15, 15, 13, 12]);
   });
 
   it('tightens the title by 0.012em and weighs it 600', () => {

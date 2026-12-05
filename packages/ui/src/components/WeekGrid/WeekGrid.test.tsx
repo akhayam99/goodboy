@@ -126,27 +126,28 @@ describe('WeekGrid', () => {
     expect(screen.getByRole('list', { name: 'Mon 30 Nov all day' }).children).toHaveLength(0);
   });
 
-  it('draws a now line across every column, solid on today', () => {
+  it('draws a solid now line across every column', () => {
     const { container } = render(<WeekGrid {...PROPS} nowMinute={680} nowLabel="11:20" />);
 
     expect(container.querySelectorAll('[data-week-now="today"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-week-now="other"]')).toHaveLength(1);
+    const other = container.querySelector<HTMLElement>('[data-week-now="other"]');
+    expect(other?.className).toContain('h-0.5');
+    expect(other?.className).toContain('bg-primary');
     expect(screen.getByText('11:20')).toBeTruthy();
   });
 
-  it('draws the now line under the blocks so it never crosses their text', () => {
+  it('draws the now line above the blocks, in a readable pill in the gutter', () => {
     const { container } = render(<WeekGrid {...PROPS} nowMinute={680} nowLabel="11:20" />);
 
-    const column = container.querySelector<HTMLElement>('[data-week-day]');
-    const line = column?.querySelector<HTMLElement>('[data-week-now]');
-    const blocks = column?.querySelector<HTMLElement>('ul');
-    expect(line).not.toBeNull();
-    expect(blocks).not.toBeNull();
-    expect(line?.compareDocumentPosition(blocks ?? document.body)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(line?.className).not.toContain('z-');
+    const line = container.querySelector<HTMLElement>('[data-week-now="today"]');
+    const blocks = line?.parentElement?.querySelector<HTMLElement>('ul');
+    expect(line?.className).toContain('z-10');
+    expect(line?.className).toContain('bg-primary');
     expect(blocks?.className).not.toContain('z-');
+    const pill = container.querySelector<HTMLElement>('[data-week-now-pill]');
+    expect(pill?.textContent).toBe('11:20');
+    expect(pill?.className).toContain('bg-primary');
+    expect(pill?.className).toContain('text-background');
   });
 
   it('sizes the grid by its container and only caps it at the width it is given', () => {
@@ -224,7 +225,7 @@ describe('WeekGrid', () => {
     expect(title?.className).not.toContain('hidden');
   });
 
-  it('keeps a one hour block to one title line over a time that drops in a narrow lane', () => {
+  it('keeps a one hour block to one title line over a time that swaps to its short form in a narrow lane', () => {
     const hour: WeekGridDay = {
       key: 'wed',
       label: 'Wed 2 Dec',
@@ -269,8 +270,8 @@ describe('WeekGrid', () => {
     expect(titleOf('hour')?.className).toContain('truncate');
     expect(titleOf('hour')?.className).not.toContain('line-clamp-2');
     expect(titleOf('long')?.className).toContain('line-clamp-2');
-    expect(timeOf('hour', '10:00')?.className).toContain('@max-[60px]:hidden');
-    expect(timeOf('long', '12:00')?.className).toContain('@max-[60px]:hidden');
+    expect(timeOf('hour', '10:00')?.className).toContain('@max-[119px]:hidden');
+    expect(timeOf('long', '12:00')?.className).toContain('@max-[119px]:hidden');
   });
 
   it('sits the chip at the top of the overlap, level with the first block', () => {
@@ -354,13 +355,13 @@ describe('WeekGrid', () => {
     expect(other?.querySelector('[data-week-block-marks]')).toBeNull();
   });
 
-  it('lets a block drop its marks when it is under 60 pixels wide', () => {
+  it('lets a block drop its marks before the time when it is narrow', () => {
     const { container } = render(
       <WeekGrid {...PROPS} renderMarks={({ blockKey }) => <span>{blockKey}</span>} />,
     );
 
     const marks = container.querySelector('[data-week-block="planning"] [data-week-block-marks]');
-    expect(marks?.className).toContain('@max-[60px]:hidden');
+    expect(marks?.className).toContain('@max-[139px]:hidden');
     expect(container.querySelector('[data-week-block="planning"]')?.className).toContain(
       '@container',
     );
@@ -375,5 +376,124 @@ describe('WeekGrid', () => {
     rerender(<WeekGrid {...PROPS} scrollToMinute={660} scrollKey="w2" />);
 
     expect(viewport?.scrollTop).toBe(200);
+  });
+
+  it('draws each card state from the data of its block', () => {
+    const stateful: WeekGridDay = {
+      key: 'wed',
+      label: 'Wed 2 Dec',
+      weekday: 'Wed',
+      date: '2',
+      isToday: true,
+      isWeekend: false,
+      blocks: [
+        {
+          key: 'live',
+          title: 'Harborline sync',
+          startMinute: 660,
+          endMinute: 720,
+          timeLabel: '11:00',
+          rangeLabel: '11:00 to 12:00',
+          color: 'var(--color-identity-2)',
+          phase: 'live',
+          stateLabel: 'Live',
+          hasCallLink: true,
+          isJoinable: true,
+          ariaLabel: '11:00 Harborline sync Live',
+        },
+        {
+          key: 'cancelled',
+          title: 'notify-relay planning',
+          startMinute: 780,
+          endMinute: 840,
+          timeLabel: '13:00',
+          rangeLabel: '13:00 to 14:00',
+          color: 'var(--color-identity-2)',
+          reply: 'cancelled',
+          stateLabel: 'Cancelled',
+          ariaLabel: '13:00 notify-relay planning Cancelled',
+        },
+        {
+          key: 'maybe',
+          title: 'Cascadia roadmap',
+          startMinute: 900,
+          endMinute: 960,
+          timeLabel: '15:00',
+          rangeLabel: '15:00 to 16:00',
+          color: 'var(--color-identity-2)',
+          reply: 'maybe',
+          stateLabel: 'Maybe',
+          ariaLabel: '15:00 Cascadia roadmap Maybe',
+        },
+        {
+          key: 'waiting',
+          title: 'Northwind review',
+          startMinute: 1020,
+          endMinute: 1080,
+          timeLabel: '17:00',
+          rangeLabel: '17:00 to 18:00',
+          color: 'var(--color-identity-2)',
+          reply: 'waiting',
+          stateLabel: 'Reply',
+          ariaLabel: '17:00 Northwind review Reply',
+        },
+        {
+          key: 'past',
+          title: 'Acme check in',
+          startMinute: 480,
+          endMinute: 540,
+          timeLabel: '08:00',
+          rangeLabel: '08:00 to 09:00',
+          color: 'var(--color-identity-2)',
+          phase: 'past',
+          ariaLabel: '08:00 Acme check in',
+        },
+      ],
+    };
+    const onJoin = vi.fn();
+    const { container } = render(
+      <WeekGrid {...PROPS} days={[stateful]} onSelect={() => undefined} onJoin={onJoin} />,
+    );
+
+    const live = container.querySelector('[data-week-block="live"]');
+    expect(live?.querySelector('button')?.firstElementChild?.textContent).toBe('Harborline sync');
+    expect(live?.querySelector('[data-week-block-state="live"]')?.textContent).toBe('Live');
+    expect(live?.querySelector('[data-week-block-mark="live"]')).not.toBeNull();
+    expect(live?.querySelector('[data-week-block-call]')).not.toBeNull();
+    expect(live?.textContent).toContain('11:00 to 12:00');
+    const range = Array.from(live?.querySelectorAll('span') ?? []).find(
+      (node) => node.textContent === '11:00 to 12:00',
+    );
+    const short = Array.from(live?.querySelectorAll('span') ?? []).find(
+      (node) => node.textContent === '11:00' && node.className.includes('tabular-nums'),
+    );
+    expect(range?.className).toContain('shrink-0');
+    expect(range?.className).not.toContain('truncate');
+    expect(range?.className).toContain('@max-[119px]:hidden');
+    expect(short?.className).toContain('@min-[120px]:hidden');
+    expect(live?.querySelector('[data-week-block-marks]')?.className).toContain(
+      '@max-[139px]:hidden',
+    );
+    expect(live?.querySelector('[data-week-block-state="live"]')?.className).toContain(
+      '@max-[189px]:hidden',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
+    expect(onJoin).toHaveBeenCalledWith({ key: 'live' });
+
+    const cancelled = container.querySelector('[data-week-block="cancelled"]');
+    expect(cancelled?.querySelector('.line-through')?.textContent).toBe('notify-relay planning');
+    expect(cancelled?.querySelector('[data-week-block-join]')).toBeNull();
+    expect(container.querySelector('[data-week-block="maybe"] button')?.className).toContain(
+      'border-dashed',
+    );
+    expect(container.querySelector('[data-week-block="waiting"] button')?.className).toContain(
+      'border-primary-edge',
+    );
+    expect(container.querySelector('[data-week-block="past"] button')?.className).not.toContain(
+      'opacity-',
+    );
+    expect(container.querySelector('[data-week-block="past"] button')?.className).toContain(
+      'text-muted-foreground',
+    );
   });
 });

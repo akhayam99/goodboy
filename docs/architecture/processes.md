@@ -70,8 +70,10 @@ The window never names a binary, a command or an app.
   only the names that table lists (`NO_OPEN_BROWSER`).
 - **Editors.** `open_in_editor`, `open_file_in_workspace` and `explore_open`
   take an id from `KNOWN_EDITORS` (`editor.rs`). An optional `line` and
-  `column` are spelled per editor by `EDITOR_LINE_STYLES`. `explore_open` still
-  resolves the path inside the session folder first.
+  `column` are spelled per editor by `EDITOR_LINE_STYLES`. Both commands pass
+  the path as an absolute canonical path after `--`, and `open_file_in_workspace`
+  refuses a file that resolves outside the workspace (`editor_outside_workspace`).
+  `explore_open` still resolves the path inside the session folder first.
 - **External terminals.** `open_in_external_terminal` takes an existing folder
   and an optional id from `KNOWN_TERMINALS` (`external_terminal.rs`: terminal,
   iterm, warp, ghostty). Without an id it reads `terminal.app` from `settings`

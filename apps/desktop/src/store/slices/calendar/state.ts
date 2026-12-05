@@ -11,6 +11,7 @@ import { captureInitialState, type CaptureState } from '../capture/state';
 export type CalendarDay = Readonly<{
   range: CalendarRange;
   events: ReadonlyArray<CalendarEvent>;
+  cancelled: ReadonlyArray<CalendarEvent>;
   hiddenCount: number;
   failedSources: ReadonlyArray<CalendarSourceFailure>;
 }>;

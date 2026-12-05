@@ -15,7 +15,7 @@ impl Default for Permissions {
     fn default() -> Self {
         Self {
             can_decide: true,
-            can_merge: true,
+            can_merge: false,
             can_start: false,
         }
     }
@@ -110,11 +110,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_new_phone_may_decide_and_merge_but_not_start_sessions() {
+    fn a_new_phone_may_decide_but_not_merge_or_start_sessions() {
         let defaults = Permissions::default();
 
         assert!(defaults.can_decide);
-        assert!(defaults.can_merge);
+        assert!(!defaults.can_merge);
         assert!(!defaults.can_start);
     }
 

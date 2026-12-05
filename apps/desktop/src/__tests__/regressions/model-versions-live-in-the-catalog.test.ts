@@ -50,4 +50,12 @@ describe('model versions live in the catalog', () => {
     const found = offenders();
     expect(ALLOWED_TODAY.filter((path) => !found.includes(path))).toEqual([]);
   });
+
+  it('matches a quoted version id and leaves a family name alone', () => {
+    expect(VERSIONED_ID.test("'claude-sonnet-4'")).toBe(true);
+    expect(VERSIONED_ID.test('"gpt-5"')).toBe(true);
+    expect(VERSIONED_ID.test('`gemini-2`')).toBe(true);
+    expect(VERSIONED_ID.test("'sonnet'")).toBe(false);
+    expect(VERSIONED_ID.test("'opus'")).toBe(false);
+  });
 });

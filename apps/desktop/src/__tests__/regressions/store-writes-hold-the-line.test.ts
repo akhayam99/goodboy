@@ -15,6 +15,7 @@ import {
   countSessionAmbientReads,
   hasSetBeforeAwait,
 } from './scanStateWrites';
+import { failOnSlack } from './failOnSlack';
 
 const SLICE = 'apps/desktop/src/store/slices/x/y.ts';
 const RUNTIME = 'apps/desktop/src/store/runtime/x/y.ts';
@@ -114,7 +115,9 @@ describe('the store write rules hold the line', () => {
       writeBaseline({ file: rule.file, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: rule.file }) });
+    const baseline = readBaseline({ file: rule.file });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `${rule.hint} A cleanup that lowers a count regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,

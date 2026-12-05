@@ -44,7 +44,6 @@ type TranscriptCardProps = {
   readonly permission?: PermissionState;
   readonly turnOutcome?: TurnOutcome;
   readonly turnStartedAt?: IsoDateTime | null;
-  readonly previousRunId?: ProviderRunId | null;
   readonly isReadOnly?: boolean;
   readonly clampLines?: number;
   readonly turn?: number | null;
@@ -64,7 +63,6 @@ const TranscriptCardImpl = ({
   permission,
   turnOutcome,
   turnStartedAt,
-  previousRunId = null,
   isReadOnly = false,
   clampLines,
   errorDock = null,
@@ -139,7 +137,6 @@ const TranscriptCardImpl = ({
           agentId={agentId}
           outcome={turnOutcome}
           startedAt={turnStartedAt}
-          previousRunId={previousRunId}
         />
       );
     case 'error': {
@@ -232,7 +229,6 @@ export const TranscriptCard = memo(
     prev.permission?.decision === next.permission?.decision &&
     prev.turnOutcome === next.turnOutcome &&
     prev.turnStartedAt === next.turnStartedAt &&
-    prev.previousRunId === next.previousRunId &&
     prev.isReadOnly === next.isReadOnly &&
     prev.clampLines === next.clampLines &&
     prev.turn === next.turn,

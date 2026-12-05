@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const RUST_ROOT = join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src');
@@ -59,7 +60,15 @@ describe('Rust returns reason codes, not failure sentences', () => {
 
   it('never grows a file count past the baseline', () => {
     const baseline = readBaseline();
+    failOnSlack({ current: measured, baseline });
     const grown = Object.entries(measured).filter(([file, count]) => count > (baseline[file] ?? 0));
     expect(Object.fromEntries(grown)).toEqual({});
+  });
+
+  it('matches a quoted failure sentence and leaves a reason code alone', () => {
+    expect(FAILURE_SENTENCE.test('Err("Could not open the file".into())')).toBe(true);
+    expect(FAILURE_SENTENCE.test('Err("we cannot continue")')).toBe(true);
+    expect(FAILURE_SENTENCE.test('Err("dirty_worktree".into())')).toBe(false);
+    expect(FAILURE_SENTENCE.test('// could not happen')).toBe(false);
   });
 });

@@ -31,10 +31,7 @@ export type SessionDraft = {
   readonly autonomy: WorkflowAutonomy;
   readonly permissionMode: ClaudePermissionMode | null;
   readonly guidance: string | null;
-  readonly issueQuery: string;
   readonly pickedIssues: ReadonlyArray<IssueCandidate>;
-  readonly focusedIssueKey: string | null;
-  readonly hasPickedStep: boolean;
   readonly workflowGoal: string;
   readonly workflowId: WorkflowId | null;
   readonly agentPrompt: string;
@@ -56,10 +53,7 @@ export const EMPTY_SESSION_DRAFT: SessionDraft = {
   autonomy: 'step',
   permissionMode: null,
   guidance: null,
-  issueQuery: '',
   pickedIssues: [],
-  focusedIssueKey: null,
-  hasPickedStep: false,
   workflowGoal: '',
   workflowId: null,
   agentPrompt: '',

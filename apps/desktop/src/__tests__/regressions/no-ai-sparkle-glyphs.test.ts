@@ -48,4 +48,11 @@ describe('AI iconography', () => {
       `Sparkles and Wand2 say "AI" and nothing else. Name the concept instead (CONCEPT_ICONS.orchestrator, .enhance, .suggestion, .autorun, .agents):\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
+
+  it('matches a sparkle or a wand glyph and leaves other names alone', () => {
+    expect(BANNED.test('<Sparkles />')).toBe(true);
+    expect(BANNED.test('<Wand2 />')).toBe(true);
+    expect(BANNED.test('<WandSparkles />')).toBe(true);
+    expect(BANNED.test('<Sparkline />')).toBe(false);
+  });
 });

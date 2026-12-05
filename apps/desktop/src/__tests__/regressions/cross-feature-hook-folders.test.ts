@@ -10,6 +10,7 @@ import {
   type SourceImport,
 } from '../helpers/sourceImports';
 import { IS_UPDATING } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 type Counts = Readonly<Record<string, number>>;
 
@@ -95,6 +96,7 @@ describe('a feature does not reach into a hook folder of another feature', () =>
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current: actual, baseline });
     const keys = [...new Set([...Object.keys(actual), ...Object.keys(baseline)])].sort();
     const drifted = keys.filter((key) => (actual[key] ?? 0) !== (baseline[key] ?? 0));
     expect(

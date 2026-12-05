@@ -1,7 +1,6 @@
 {
   "apps/desktop/src/app/components/AppTopBar/CommandCenter.tsx": 1,
   "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": 1,
-  "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 1,
   "apps/desktop/src/app/components/AppTopBar/NowChip/NeedsYouSessionRow.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactPlanRuns.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactShellDetails.tsx": 1,
@@ -77,7 +76,6 @@
   "apps/desktop/src/features/notifications/components/NotificationRow/RetryWithPicker.tsx": 1,
   "apps/desktop/src/features/notifications/components/NotificationsStudio/index.tsx": 2,
   "apps/desktop/src/features/onboarding/OnboardingWizard/steps/ApiKeyAgents.tsx": 1,
-  "apps/desktop/src/features/onboarding/OnboardingWizard/steps/FirstSessionStep.tsx": 1,
   "apps/desktop/src/features/onboarding/OnboardingWizard/steps/StepListRow.tsx": 1,
   "apps/desktop/src/features/onboarding/SetupChecklist/StepRow.tsx": 1,
   "apps/desktop/src/features/permissions/components/PermissionModePicker/index.tsx": 1,

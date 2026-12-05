@@ -1,13 +1,21 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PAGE_MEASURE } from '@goodboy/ui';
-import { brandId, type OpenQuestionId, type Session, type SessionId } from '@goodboy/types';
-import { questionPlace } from '../../../../store/slices/navigation/place';
+import {
+  brandId,
+  type AgentId,
+  type OpenQuestionId,
+  type Session,
+  type SessionId,
+} from '@goodboy/types';
+import { agentPlace } from '../../../../store/slices/navigation/place';
 
 const transcriptRowsMock = vi.hoisted(() => vi.fn());
 const workflowAdvance = vi.hoisted(() => ({ visible: false }));
+
+const noQuestions = vi.hoisted((): Record<string, ReadonlyArray<unknown>> => ({}));
 
 const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(() => ({
   openQuestions: { current: [] as ReadonlyArray<unknown> },
@@ -24,6 +32,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     advanceClusterImplementation: vi.fn(async () => undefined),
     markAgentViewed: vi.fn(async () => undefined),
     sessionPhaseRuns: {} as Record<string, ReadonlyArray<unknown>>,
+    sessionOpenQuestions: noQuestions,
     sessionResolveAttempts: {} as Record<string, ReadonlyArray<unknown>>,
     sessionPlans: {} as Record<string, ReadonlyArray<unknown>>,
     sessionWorktrees: {} as Record<string, ReadonlyArray<string>>,
@@ -58,7 +67,9 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
 vi.mock('../../../../store', async () => ({
   ...(await import('../../../../store/slices/navigation/place')),
   EMPTY_ARRAY: [] as readonly never[],
-  useAppStore: <T,>(selector: (s: typeof state) => T) => selector(state),
+  useAppStore: Object.assign(<T,>(selector: (s: typeof state) => T) => selector(state), {
+    getState: () => state,
+  }),
   useSessionLoading: () => ({ transcript: false }),
   useSessionOpenQuestions: () => openQuestions.current,
   useSessionAnsweredQuestions: () => answeredQuestions.current,
@@ -137,7 +148,8 @@ const session: Session = {
 beforeEach(() => {
   state.sessions = [session];
   state.selectedAgentId = {};
-  state.transcripts = {};
+  state.sessionOpenQuestions = {};
+  state.transcripts = { 'agent-1': [], 'agent-2': [] };
   state.sessionPhaseRuns = {};
   state.sessionWorktrees = {};
   state.sessionBranches = {};
@@ -324,6 +336,52 @@ describe('ChatView', () => {
     expect(content?.closest('[aria-live]')).toBeNull();
   });
 
+  it('shows the skeleton, never the empty state, while the transcript is not cached', () => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    state.transcripts = {};
+    render(<ChatView session={session} isActive />);
+    screen.getByRole('status', { name: 'Loading transcript' });
+    expect(state.loadAgentTranscript).toHaveBeenCalledWith('sess-1', 'agent-1', {
+      isSelecting: true,
+    });
+  });
+
+  it('shows no skeleton when the transcript is already cached', () => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    render(<ChatView session={session} isActive />);
+    expect(screen.queryByRole('status', { name: 'Loading transcript' })).toBeNull();
+  });
+
+  it('shows the load error, then the rows after Retry reloads that agent', async () => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    state.transcripts = {};
+    transcriptItems.current = [
+      { kind: 'user_text', key: 'u0', text: 'hi', at: '2026-06-13T00:00:00.000Z' },
+    ];
+    state.loadAgentTranscript.mockRejectedValueOnce(new Error('disk read failed'));
+    const { rerender } = render(<ChatView session={session} isActive />);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('disk read failed');
+    expect(screen.queryByRole('status', { name: 'Loading transcript' })).toBeNull();
+
+    state.loadAgentTranscript.mockImplementationOnce(async () => {
+      state.transcripts = { 'agent-1': [] };
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(state.loadAgentTranscript).toHaveBeenCalledTimes(2);
+    expect(state.loadAgentTranscript).toHaveBeenLastCalledWith('sess-1', 'agent-1', {
+      isSelecting: true,
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    transcriptRowsMock.mockClear();
+    rerender(<ChatView session={session} isActive />);
+    expect(screen.queryByRole('status', { name: 'Loading transcript' })).toBeNull();
+    expect(transcriptRowsMock).toHaveBeenCalled();
+  });
+
   it('renders without throwing on an empty session', () => {
     const { container } = render(<ChatView session={session} />);
     expect(container.firstChild).not.toBeNull();
@@ -333,7 +391,7 @@ describe('ChatView', () => {
     state.selectedAgentId = { 'sess-1': 'agent-1' };
     workflowAdvance.visible = true;
     render(<ChatView session={session} />);
-    expect(screen.getByTestId('workflow-advance-slot')).toBeDefined();
+    screen.getByTestId('workflow-advance-slot');
   });
 
   it('renders nothing above the composer when no workflow action is available', () => {
@@ -425,14 +483,15 @@ describe('ChatView', () => {
         createdAt: '2026-06-13T00:00:00.000Z',
       },
     ];
+    state.sessionOpenQuestions = { 'sess-1': openQuestions.current };
 
     render(<ChatView session={session} />);
     fireEvent.click(screen.getByRole('button', { name: '1 open question from implementer' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
+      to: agentPlace({
         sessionId: brandId<SessionId>({ value: 'sess-1' }),
-        questionId: brandId<OpenQuestionId>({ value: 'q-other-agent' }),
+        agentId: brandId<AgentId>({ value: 'agent-2' }),
       }),
     });
     expect(state.requestQuestionFocus).toHaveBeenCalledWith({

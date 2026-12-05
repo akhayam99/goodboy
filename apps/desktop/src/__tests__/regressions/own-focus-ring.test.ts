@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const BASELINE_PATH = join(__dirname, 'own-focus-ring.baseline.json');
@@ -86,6 +87,7 @@ describe('a control takes its focus ring from FOCUS_RING', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = Object.entries(current).flatMap(([path, count]) => {
       const allowed = baseline[path] ?? 0;
       return count > allowed ? [`  - ${path}: ${count} (baseline ${allowed})`] : [];
