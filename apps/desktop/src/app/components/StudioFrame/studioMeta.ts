@@ -1,10 +1,11 @@
 import type { FramePage, Tone } from '@goodboy/ui';
 import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
+import type { PlaceShape } from '../../../shared/components/PlaceSkeleton/placeSkeletonBodies';
 import { NAMES } from '../../../shared/utils/names';
 import type { StudioKind } from '../../../store';
 
-export type StudioSkeletonShape = 'rows' | 'prose' | 'room' | 'terminal' | 'cards';
+export type StudioSkeletonShape = Exclude<PlaceShape, 'drawer' | 'panel'>;
 
 export type StudioSkeletonSpec = {
   readonly shape: StudioSkeletonShape;

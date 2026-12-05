@@ -3,6 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
+import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 
 const AskPaneBody = lazyNamed({
   load: () => import('./AskPaneBody'),
@@ -20,7 +21,7 @@ export const AskPane = ({ sessionId, onClose }: Props) => {
     return null;
   }
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PlaceSkeleton shape="room" label="Loading ask" />}>
       <AskPaneBody key={sessionId} session={session} onClose={onClose} />
     </Suspense>
   );

@@ -392,7 +392,7 @@ A page root names its kind (`page="overview"`, `page="terminal"`) and
 A loading page draws `PageSkeleton` with the same kind, so its title bar and
 body start where the page will: `STUDIO_META[kind].skeleton` names the body shape
 of each studio (`rows`, `prose`, `room`, `terminal`, `cards`) and whether it has a
-rail, and the Sessions list loads on list rows, the board on lanes. A page empty
+rail, and the Sessions list loads on list rows, the board on lanes. A lazy boundary or a page waiting on its first data draws `PlaceSkeleton` (`shared/components/PlaceSkeleton`) in the shape of what lands, after 150 ms and never over cached content. A page empty
 state sits on the page column at the top left, at the title's left edge (the
 empty chat stage stays centred). `app/components/StudioFrame/pageLayout.test.ts` fails when a
 door or session page skips the primitive, sets its own header padding, picks a

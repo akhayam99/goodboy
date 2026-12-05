@@ -1,13 +1,14 @@
 import type { ReactElement } from 'react';
 import { Skeleton, SkeletonText } from '@goodboy/ui';
-import type { StudioSkeletonShape } from './studioMeta';
+
+export type PlaceShape = 'rows' | 'prose' | 'room' | 'terminal' | 'cards' | 'drawer' | 'panel';
 
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
 const BLOCKS = [0, 1, 2];
 const CARDS = [0, 1, 2, 3];
 const TABS = [0, 1, 2];
 
-export const STUDIO_SKELETON_BODIES: Readonly<Record<StudioSkeletonShape, ReactElement>> = {
+export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> = {
   rows: (
     <div className="flex flex-col gap-1">
       {ROWS.map((row) => (
@@ -60,6 +61,28 @@ export const STUDIO_SKELETON_BODIES: Readonly<Record<StudioSkeletonShape, ReactE
       {CARDS.map((card) => (
         <Skeleton key={card} className="h-20 rounded-lg" />
       ))}
+    </div>
+  ),
+  drawer: (
+    <div className="flex flex-col gap-6 px-4 py-4">
+      <div className="flex min-h-8 items-center gap-3">
+        <Skeleton className="h-4 w-40" />
+        <span className="flex-1" />
+        <Skeleton className="size-6 shrink-0 rounded-md" />
+      </div>
+      {BLOCKS.map((block) => (
+        <div key={block} className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-1/3" />
+          <SkeletonText lines={3} />
+        </div>
+      ))}
+    </div>
+  ),
+  panel: (
+    <div className="flex flex-col gap-3 p-3">
+      <Skeleton className="h-4 w-1/3" />
+      <SkeletonText lines={2} />
+      <Skeleton className="h-9 w-full rounded-md" />
     </div>
   ),
 };
