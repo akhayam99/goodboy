@@ -1,7 +1,12 @@
 import { Folder, GitBranch } from '@goodboy/ui/icons';
 import { cn, ICON_SIZE, ListGridRow, StateDot, TEXT_ROLE } from '@goodboy/ui';
 
-import type { TerminalActivity } from '../../terminalActivityOf';
+import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
+import type { SessionId } from '@goodboy/types';
+import type { TerminalTab } from '../../../../shared/types/terminal';
+import type { TerminalActivity, TerminalExit } from '../../terminalActivityOf';
+import { terminalTabStateOf, terminalTabStateWords } from '../../terminalTabStateOf';
+import { TerminalTabCard } from '../TerminalDock/TerminalTabCard';
 import type { TerminalWorktree } from '../../terminalWorktrees';
 
 type Props = {
@@ -9,7 +14,12 @@ type Props = {
   readonly isSelected: boolean;
   readonly isBusy: boolean;
   readonly activity?: TerminalActivity | null;
+  readonly lead: TerminalTab | undefined;
+  readonly place: string;
+  readonly exit: TerminalExit | undefined;
+  readonly command: string | null;
   readonly ports: ReadonlyArray<number>;
+  readonly sessionId: SessionId | null;
   readonly onSelect: () => void;
 };
 
@@ -21,31 +31,12 @@ const ACTIVITY_TONE: Readonly<Record<TerminalActivity['tone'], string>> = {
 
 type TooltipParams = {
   readonly worktree: TerminalWorktree;
-  readonly ports: ReadonlyArray<number>;
   readonly activity: TerminalActivity | null;
 };
 
-const tooltipOf = ({ worktree, ports, activity }: TooltipParams): string => {
+const tooltipOf = ({ worktree, activity }: TooltipParams): string => {
   const folder = worktree.path ?? worktree.folder ?? worktree.projectName;
-  const parts = [
-    folder,
-    ...(ports.length === 0 ? [] : [ports.map((port) => `:${port}`).join(' ')]),
-    ...(activity === null ? [] : [activity.text]),
-  ];
-  return parts.join(' · ');
-};
-
-type PortParams = {
-  readonly ports: ReadonlyArray<number>;
-  readonly isSelected: boolean;
-};
-
-const portCellOf = ({ ports, isSelected }: PortParams): string => {
-  const first = ports[0];
-  if (isSelected || first === undefined) {
-    return '';
-  }
-  return `:${first}`;
+  return [folder, ...(activity === null ? [] : [activity.text])].join(' · ');
 };
 
 export const TerminalWorktreeRow = ({
@@ -53,9 +44,17 @@ export const TerminalWorktreeRow = ({
   isSelected,
   isBusy,
   activity = null,
+  lead,
+  place,
+  exit,
+  command,
   ports,
+  sessionId,
   onSelect,
 }: Props) => {
+  const hover = useHoverCardAnchor();
+  const state = lead === undefined ? 'idle' : terminalTabStateOf({ tab: lead, isBusy, exit });
+  const words = lead === undefined ? 'Idle' : terminalTabStateWords({ state, exit, tab: lead });
   const Icon = worktree.branch === null ? Folder : GitBranch;
   const name =
     worktree.branch === null
@@ -66,7 +65,7 @@ export const TerminalWorktreeRow = ({
       rowHeight={28}
       isSelected={isSelected}
       ariaLabel={name}
-      tooltip={tooltipOf({ worktree, ports, activity })}
+      tooltip={tooltipOf({ worktree, activity })}
       onSelect={onSelect}
       cells={[
         <Icon size={ICON_SIZE.row} aria-hidden className={TEXT_ROLE.hint} />,
@@ -89,8 +88,26 @@ export const TerminalWorktreeRow = ({
             </span>
           )}
         </>,
-        portCellOf({ ports, isSelected }),
-        isBusy ? <StateDot state="running" label="Running a process" isLive /> : '',
+        '',
+        <>
+          <span {...hover.anchorProps} className="inline-flex">
+            <StateDot state={state} label={words} isLive />
+          </span>
+          {hover.target === null || lead === undefined ? null : (
+            <TerminalTabCard
+              anchor={hover.target}
+              terminal={{ tab: lead, worktree, place }}
+              state={state}
+              exit={exit}
+              command={command}
+              ports={ports}
+              pageSessionId={sessionId}
+              onKeep={hover.keep}
+              onLeave={hover.leave}
+              onClose={hover.close}
+            />
+          )}
+        </>,
       ]}
     />
   );

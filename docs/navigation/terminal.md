@@ -122,9 +122,8 @@ owns the single `New terminal`.
   `Open session` arrow, the terminal count), `Workspace folder` last with no action.
   Inside, one 28px row per worktree (`terminalWorktrees.ts`, key
   `<sessionId>#m:<mountId>`, or `#p:<cwd>` with no mount): branch or folder icon,
-  project and branch, the first port (hidden on the selected row, whose ports sit at
-  the tab strip's end) and a running dot; the path and every port in the tooltip
-  (`TerminalWorktreeRow`).
+  project and branch and a state dot that opens the same hover card as a tab, with the
+  ports in it and none in the row; the path in the tooltip (`TerminalWorktreeRow`).
 - **Tabs.** A selected row shows its terminals as tabs (`TerminalTabStrip`) with a
   `+`. No terminal header: the strip's end carries `TerminalStripActions`, a `⋯` with
   `Open session` and `Copy worktree path` (or `Copy folder path`) from the

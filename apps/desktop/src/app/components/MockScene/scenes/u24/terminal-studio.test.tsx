@@ -111,7 +111,7 @@ describe('the terminal studio scenes', () => {
     expect(counts).toEqual(['2', undefined, undefined]);
   });
 
-  it('shows the first port as quiet text on a row that is not selected, and the ports in the hover card of the tab', async () => {
+  it('keeps port text off every row and lists the ports in the hover card of the tab', async () => {
     renderScene('terminal-studio');
     await settle();
 
@@ -136,7 +136,14 @@ describe('the terminal studio scenes', () => {
 
     expect(
       worktreeRow({ session: PAYMENTS_SESSION, project: 'payments-api' }).textContent,
-    ).toContain(':5173');
+    ).not.toMatch(/:\d+/);
+    fireEvent.pointerEnter(
+      within(worktreeRow({ session: PAYMENTS_SESSION, project: 'payments-api' })).getByRole('img', {
+        name: 'Running',
+      }),
+    );
+    const rowCard = await screen.findByTestId('terminal-tab-card', undefined, { timeout: 2000 });
+    await waitFor(() => within(rowCard).getByRole('button', { name: 'Open localhost:5173' }));
     expect(
       worktreeRow({ session: PAYMENTS_SESSION, project: 'ledger-core' }).textContent,
     ).not.toMatch(/:\d+/);

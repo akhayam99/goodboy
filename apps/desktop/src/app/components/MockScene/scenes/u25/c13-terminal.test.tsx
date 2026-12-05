@@ -78,7 +78,7 @@ describe('c13 terminal scenes', () => {
 
     const payments = row('payments-api · mara/ledger-export');
     expect(payments.getAttribute('aria-current')).toBe('true');
-    expect(within(payments).getByRole('img', { name: 'Running a process' })).toBeDefined();
+    expect(within(payments).getByRole('img', { name: 'Running' })).toBeDefined();
     expect(payments.textContent).not.toContain(':10350');
     expect(within(grid()).queryByText('HBL-412')).toBeNull();
     expect(within(grid()).queryByText('+117')).toBeNull();
@@ -86,11 +86,11 @@ describe('c13 terminal scenes', () => {
     expect(screen.queryByRole('button', { name: 'Open localhost:10350' })).toBeNull();
   });
 
-  it('shows the port on the dev server row once another worktree is selected', async () => {
+  it('keeps the port off the dev server row once another worktree is selected', async () => {
     await renderScene('c13-terminal-other');
 
     expect(row('ledger-core · mara/ledger-export').getAttribute('aria-current')).toBe('true');
-    expect(row('payments-api · mara/ledger-export').textContent).toContain(':10350');
+    expect(row('payments-api · mara/ledger-export').textContent).not.toContain(':10350');
   });
 
   it('opens the menu of the tab strip with Copy worktree path and Open session', async () => {
