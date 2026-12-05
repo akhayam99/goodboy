@@ -951,7 +951,7 @@ describe('the browser pane', () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       sendRow(),
       pinRow(),
-      'Clear site data',
+      'Clear browser data',
       'This tab',
       'DevelopDesktop',
     ]);

@@ -1,6 +1,5 @@
-import { capitalized } from '../../shared/utils/capitalized';
 import type { AgentId, ResolveAttempt } from '@goodboy/types';
-import { modelLabel } from '../chat/utils/chat-constants';
+import { attributionOf } from '../chat/utils/attributionOf';
 import { launchKeyOf } from '../../store/slices/resolve/resolveLaunch';
 import type { ResolveWord } from './commentProjection';
 import { fixingCountText, threadCountText, type FixingCount } from './reviewLaunchCopy';
@@ -23,11 +22,6 @@ export type FixRun = {
   readonly isLive: boolean;
   readonly model: string;
 };
-
-export const fixRunModelLabel = ({ attempt }: { readonly attempt: ResolveAttempt }): string =>
-  attempt.effort === null
-    ? modelLabel(attempt.model)
-    : `${modelLabel(attempt.model)} · ${capitalized({ text: attempt.effort })}`;
 
 const isShown = ({ tally }: { readonly tally: ReviewTally }): boolean =>
   tally.working + tally.needsYou + tally.readyToPush > 0;
@@ -71,7 +65,12 @@ export const fixRunOf = ({
       total: members.length + waiting.length,
       tally,
       isLive: tally.working > 0,
-      model: fixRunModelLabel({ attempt: newest.attempt }),
+      model:
+        attributionOf({
+          provider: newest.attempt.provider,
+          model: newest.attempt.model,
+          effort: newest.attempt.effort,
+        })?.line ?? '',
     };
   }
   return latest;

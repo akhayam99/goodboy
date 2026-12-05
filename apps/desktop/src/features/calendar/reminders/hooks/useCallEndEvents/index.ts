@@ -3,7 +3,7 @@ import type { CalendarEvent, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { startPoll } from '../../../../../shared/lib/usePoll/startPoll';
 import { reportChipError } from '../../../chip/reportChipError';
-import { listCalendarEvents } from '../../../listCalendarEvents';
+import { listLiveCalendarEvents } from '../../../listLiveCalendarEvents';
 
 type Params = {
   readonly workspaceId: WorkspaceId | null;
@@ -49,7 +49,7 @@ export const useCallEndEvents = ({ workspaceId, today }: Params): ReadonlyArray<
       latest += 1;
       const mine = latest;
       const now = Date.now();
-      const listed = await listCalendarEvents({
+      const listed = await listLiveCalendarEvents({
         sources: sources.map((source) => ({ id: source.id, kind: source.kind })),
         from: Math.max(oldestAt - DAY_MS, now - LONGEST_LOOK_BACK_MS),
         to: now + DAY_MS,

@@ -1,5 +1,9 @@
-import { EmptyLine, WeekGrid, type WeekGridMoreParams } from '@goodboy/ui';
+import { useCallback } from 'react';
+import { EmptyLine, WeekGrid, type WeekGridJoinParams, type WeekGridMoreParams } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
+import { useAppStore } from '../../../../store';
+import { callsOf } from '../../chip/callsOf';
+import { joinMeeting } from '../../joinMeeting';
 import { EventMarks } from '../../../meetings/EventMarks';
 import type { CalendarViewModel } from '../../calendarViewOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
@@ -14,6 +18,18 @@ type Props = {
 };
 
 export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore }: Props) => {
+  const roles = useAppStore((state) => state.calendarRoles);
+  const onJoin = useCallback(
+    ({ key }: WeekGridJoinParams) => {
+      const event = events.find((candidate) => candidate.id === key);
+      if (event === undefined || event.callLink === null) {
+        return;
+      }
+      const call = callsOf({ events: [event], roles, now: Date.now() })[0] ?? null;
+      void joinMeeting({ link: event.callLink, call });
+    },
+    [events, roles],
+  );
   if (span === 'week' && model.isEmpty) {
     return <EmptyLine>Nothing this week</EmptyLine>;
   }
@@ -44,6 +60,7 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
           selectedKey={selectedId}
           onSelect={({ key, anchor }) => onSelect({ id: key, anchor })}
           onMore={onMore}
+          onJoin={onJoin}
           renderMarks={renderMarks}
         />
       )}

@@ -109,6 +109,7 @@ const setCallEnd = ({ end }: { readonly end: number }): void => {
     calendarDay: {
       range: { from: 0, to: end + HOUR_MS },
       events: [{ ...CALL, start: end - HOUR_MS, end }],
+      cancelled: [],
       hiddenCount: 0,
       failedSources: [],
     },

@@ -416,6 +416,32 @@ fn a_prefix_with_a_slash_cuts_the_full_name_into_one_flat_folder() {
 }
 
 #[test]
+fn an_existing_branch_shaped_like_an_option_is_refused_before_git_runs() {
+    let root = std::fs::canonicalize(init_repo("option-branch")).unwrap();
+    commit(&root, "base.txt", "base\n", "base");
+    let parent = root.join(".goodboy").join("worktrees");
+
+    for name in ["--detach", "-b", "hl/pay ments", "hl/x:y"] {
+        let error = worktree_create_blocking(CreateArgs {
+            repo_path: root.to_string_lossy().into_owned(),
+            branch_name: String::new(),
+            parent_dir: Some(parent.to_string_lossy().into_owned()),
+            existing_branch: Some(name.to_string()),
+            fallback_ref: None,
+            base_branch: None,
+            dir_name: Some("payments".to_string()),
+        })
+        .unwrap_err();
+        assert!(
+            matches!(error, WorktreeError::InvalidBranchName { .. }),
+            "{name}: {error:?}"
+        );
+    }
+    assert!(!parent.join("payments").exists());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn a_branch_name_the_validator_refuses_fails_before_anything_is_created() {
     let root = std::fs::canonicalize(init_repo("invalid-branch")).unwrap();
     commit(&root, "base.txt", "base\n", "base");

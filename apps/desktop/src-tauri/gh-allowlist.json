@@ -16,7 +16,7 @@
       "flags": [
         { "name": "--repo", "slot": "slug" },
         { "name": "--json", "slot": "fields" },
-        { "name": "--jq", "slot": "text" }
+        { "name": "--jq", "values": [".files[].path"] }
       ]
     },
     {
@@ -192,8 +192,8 @@
       "positional": ["{slug}?"],
       "flags": [
         { "name": "--json", "slot": "fields" },
-        { "name": "--jq", "slot": "text" },
-        { "name": "-q", "slot": "text" }
+        { "name": "--jq", "values": [".defaultBranchRef.name"] },
+        { "name": "-q", "values": [".nameWithOwner"] }
       ]
     },
     {
@@ -273,19 +273,19 @@
       "id": "api-collaborators",
       "verb": ["api"],
       "positional": ["repos/{slug}/collaborators?per_page=100"],
-      "flags": [{ "name": "--jq", "slot": "text" }]
+      "flags": [{ "name": "--jq", "values": [".[] | [.login, .avatar_url] | @tsv"] }]
     },
     {
       "id": "api-repo-read",
       "verb": ["api"],
       "positional": ["repos/{slug}"],
-      "flags": [{ "name": "--jq", "slot": "text" }]
+      "flags": [{ "name": "--jq", "values": [".delete_branch_on_merge"] }]
     },
     {
       "id": "api-branches",
       "verb": ["api"],
       "positional": ["repos/{owner}/{repo}/branches?per_page=100"],
-      "flags": [{ "name": "--jq", "slot": "text" }]
+      "flags": [{ "name": "--jq", "values": [".[].name"] }]
     },
     {
       "id": "api-commit-diff",

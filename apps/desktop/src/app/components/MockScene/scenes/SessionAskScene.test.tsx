@@ -135,7 +135,7 @@ describe('the session Ask scene', () => {
     const answer = await screen.findByTestId('ask-answer');
     expect(answer.querySelector('strong')?.textContent).toContain('One question is blocking');
     expect(within(answer).getAllByTestId('ask-chip').length).toBeGreaterThan(1);
-    expect(screen.getByTestId('ask-footer').textContent).toMatch(/· 6s$/);
+    expect(screen.getByTestId('ask-footer').textContent).toMatch(/·6s$/);
     expect(factCardOf({ element: screen.getByTestId('ask-footer') }).rows).toEqual([
       ['Cost', '$0.04'],
       ['Read', '2 files'],

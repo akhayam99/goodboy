@@ -9,10 +9,11 @@
 
 ### Scroll anchoring in the webview
 
-`overflow-anchor: auto` does nothing in WKWebView or WebKitGTK, where WebKit keeps CSS scroll anchoring behind a flag. A long scroller whose rows change height above the reader (`content-visibility` rows, late images, rows inserted above) needs `useScrollAnchor` (`shared/hooks/useScrollAnchor`); today the chat transcript and the diff. Never add the CSS property back: the hook sets `overflow-anchor: none`, because Chromium-based WebView2 on Windows would compensate twice.
+`overflow-anchor: auto` does nothing in WKWebView or WebKitGTK, where WebKit keeps CSS scroll anchoring behind a flag. A long scroller whose rows change height above the reader (`content-visibility` rows, late images, rows inserted above) needs `useScrollAnchor` (`shared/hooks/useScrollAnchor`); today the chat transcript, the diff and the session log. Never add the CSS property back: the hook sets `overflow-anchor: none`, because Chromium-based WebView2 on Windows would compensate twice.
 
 - A new smooth `scrollTo` or `scrollIntoView` there calls the hook's `suspend()` first, or the first compensation cancels it halfway.
 - A settle loop that snaps the view (the diff's `anchorTo`, the chat's bottom pin, the reveal hold) passes `shouldHold`, or the two fight for `scrollTop`. In the chat that is `isHolding` from `useScrollPin`, so one of them owns `scrollTop` at any moment.
+- Never write `scrollTop` from a second hook next to it. A write while a fling is live cancels the momentum, so the hook queues shifts until the scroll idles.
 - An answer growing below the reader does not move the anchor row's top, so the hook shifts nothing.
 
 Row estimates still matter: the content stays still, but each estimate error changes `scrollHeight`, and the overlay thumb resizes and slides.

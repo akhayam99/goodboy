@@ -104,12 +104,10 @@ measures only from its usage event. `ChatView` computes this once per render.
 
 ### The line and the detail
 
-The line (`TurnFooterSummary`) carries the provider mark, model, premium
-requests and duration.
+The line (`TurnFooterSummary`) carries `AttributionLine` (provider mark, model
+and duration, from `attributionOf`) and premium requests. Every footer names its
+model; the effort is in the line's hover, and nothing hides a repeat.
 
-- A `done` footer on the same provider and model as the footer before it
-  (`previousRunId`) drops the mark and the model, so the speaker is named once.
-  A stopped or failed footer always names it.
 - A `stopped` or `failed` footer shows its `WorkNode` glyph and a token count,
   never the full stats line.
 - A `done` footer's glyph is the provider's. Clicking it (or `ⓘ`) opens
@@ -140,6 +138,10 @@ and WebKitGTK have no CSS scroll anchoring
    paint.
 3. When the anchor moved, `anchorShift` adds the difference to `scrollTop` in
    that frame.
+4. While a wheel, touch or scroll event is under 120 ms old, the shift is
+   queued, not written: a write during trackpad momentum makes the web view
+   cancel the inertia. The queued sum is written once, 120 ms after the last
+   event. The hook's own write never counts as a gesture.
 
 `ChatView` also tracks the viewport top (`isTopTracked`), so a box above the
 transcript that grows, such as the run glance line's Settings, leaves the text

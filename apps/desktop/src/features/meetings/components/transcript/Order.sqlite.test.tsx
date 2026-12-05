@@ -99,6 +99,7 @@ const openTranscript = async (): Promise<void> => {
     calendarDay: {
       range: { from: START, to: START + 1 },
       events: [EVENT],
+      cancelled: [],
       hiddenCount: 0,
       failedSources: [],
     },

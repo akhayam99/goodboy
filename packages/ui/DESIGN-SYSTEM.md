@@ -409,15 +409,15 @@ empty weekend at half width or hidden.
 The head sticks to the top of the one `ScrollFade`: each day as its weekday in
 `text-eyebrow` and its date in `text-heading`, today's date filled
 `bg-primary-solid`, then an All day strip when a day has one. The gutter carries
-one `text-chip` label per hour and the now time in `text-primary`. A day column
+one `text-chip` label per hour and the now time in a `bg-primary` pill with `text-background` (9.3:1 dark, 5.9:1 light), which hides the hour label under it. A day column
 is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
-and a faint primary tint for today. The now line is `border-primary`, solid
-over today and dashed over the other days; `danger` never marks time.
+and a faint primary tint for today. The now line is a 2px `bg-primary` line at the local `z-10`, over every block and under the sticky head, with a background halo, solid
+over every day and with its dot over today; `danger` never marks time.
 
 A block sits at its start and spans its length at 52px an hour, as a tinted
 `bg-background` mix of its identity colour behind a 6px `StatusDot`, two lines
-of title and the start time (`blockDensityOf`: title and time on one row under 42px, one title line over the time under 58px, two title lines above), and a lane under 104px drops the time on a row and under 60px on a stack, so a time is never clipped. `isQuiet` drops the tint for a
-block that only says Busy, `isPast` fades it. `blockLayoutOf` places overlaps:
+of title and the start time (`blockDensityOf`: title and time on one row under 42px, one title line over the time under 58px, two title lines above), and a lane under 104px drops the time on a row. On a stack the time never truncates: it is the full range, or the start time under 120px, and marks drop at 140px and the state word at 190px (a dot stays), so a time is never clipped. `isQuiet` drops the tint for a
+block that only says Busy. `phase` and `reply` set the look through `blockLookOf`: past is transparent with `muted-foreground` text (never an opacity, so it keeps 4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed neutral edge on a light tint, declined and cancelled struck and muted. `rangeLabel` replaces the start time on a stack, the title always owns its row and never shares it with a word: the state is a word after the time on a stack or tall block and a mark with a tooltip on a block under 42px or a lane under 104px, and `hasCallLink`, transcript and report draw icon marks with a tooltip on the time row; `hasCallLink` draws the link mark and `isJoinable` with `onJoin` draws Join from a stack up, over 176px of lane. `blockLayoutOf` places overlaps:
 blocks that start within 10 minutes sit side by side (two lanes in Week, four
 in Day, never under 76px a lane), a block that starts later cascades over the
 earlier one indented 14% a level, and what does not fit folds into a 30px `+N`
@@ -483,25 +483,25 @@ only, so emphasis gets a synthetic slant. The boot shell in
 `apps/desktop/index.html` stays on `system-ui`, because it paints before the
 stylesheet loads, and the exported report embeds the same file as a data URI.
 
-| role            | measure                   | used for                                                                                    |
-| --------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
-| `text-display`  | 24/32, 600, -0.01em       | onboarding titles and the Impact title                                                      |
-| `text-title`    | 18/28, 600, -0.012em      | level 1: the one pane title (h1) of a surface, h1 and h2 inside a message                   |
-| `text-heading`  | 14/20, 600                | level 2: a page-grade section, a popover title, a kickoff question                          |
-| `text-row`      | 13/20, 500                | level 4: a top-level row label, a card title                                                |
-| `text-body`     | 14/20                     | running text; text with no class inherits it from the body                                  |
-| `text-prose`    | 15/24                     | level 3, the one reading size: messages, markdown, artifacts, goals, descriptions           |
-| `text-comment`  | 14/22                     | the body of a comment: `CommentBody` in the review pane, the diff and the pull request page |
-| `text-eyebrow`  | 12/16, 500, sentence case | a section label: `Eyebrow`, or direct in a sidebar group, `SettingChip`, `LevelCard`        |
-| `text-meta`     | 12/16                     | level 5: controls, a nested row, a status label, time, ordinal, cost, count, a second line  |
-| `text-control`  | 12/16, 500                | a control label: a field label, a tooltip, a small button, a name inside a level 5 row      |
-| `text-chip`     | 11/16, 500                | the label inside a chip, a badge, a key cap, a count pill                                   |
-| `text-rail`     | 9/12                      | the caption under every icon and over each group of the session tool rail                   |
-| `text-code`     | mono 12/18                | branch, path, command, inline code                                                          |
-| `text-code-row` | mono 13/20                | a branch row of the session rail, beside a level 4 name                                     |
-| `text-ui`       | 13/20                     | level 4: every line of a list surface that is not its title or prose                        |
-| `text-lead`     | 15/24, 500                | the title of a list surface                                                                 |
-| `document`      | 15/25                     | the report document body (screen and file); a reading exception, not a `--text-*` role      |
+| role            | measure              | used for                                                                                      |
+| --------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| `text-display`  | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                        |
+| `text-title`    | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                 |
+| `text-heading`  | 15/24, 600           | level 2: a page-grade section, a popover title, a kickoff question, h1 to h3 inside a message |
+| `text-row`      | 13/20, 500           | level 4: a top-level row label, a card title                                                  |
+| `text-body`     | 14/20                | running text; text with no class inherits it from the body                                    |
+| `text-prose`    | 15/24                | level 3, the one reading size: messages, markdown, artifacts, goals, descriptions             |
+| `text-comment`  | 14/22                | the body of a comment: `CommentBody` in the review pane, the diff and the pull request page   |
+| `text-eyebrow`  | 12/16, sentence case | a section label: `Eyebrow`, or direct in a sidebar group, `SettingChip`, `LevelCard`          |
+| `text-meta`     | 12/16                | level 5: controls, a nested row, a status label, time, ordinal, cost, count, a second line    |
+| `text-control`  | 12/16                | a control label: a field label, a tooltip, a small button, a name inside a level 5 row        |
+| `text-chip`     | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill                                     |
+| `text-rail`     | 9/12                 | the caption under every icon and over each group of the session tool rail                     |
+| `text-code`     | mono 12.5/20         | branch, path, command, inline code                                                            |
+| `text-code-row` | mono 13/20           | a branch row of the session rail, beside a level 4 name                                       |
+| `text-ui`       | 13/20                | level 4: every line of a list surface that is not its title or prose                          |
+| `text-lead`     | 15/24, 500           | the title of a list surface                                                                   |
+| `document`      | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role        |
 
 Mono is for code: a branch, a path, a command, a sha and code. Money, counts,
 durations, percentages, ages and key letters are the sans stack with
@@ -524,7 +524,7 @@ first, and by colour second.
 | level | role                     | measure           | colour                              |
 | ----- | ------------------------ | ----------------- | ----------------------------------- |
 | 1     | `text-title`             | 18/28, 600        | foreground                          |
-| 2     | `text-heading`           | 14/20, 600        | foreground                          |
+| 2     | `text-heading`           | 15/24, 600        | foreground                          |
 | 3     | `text-prose`             | 15/24, 400        | foreground                          |
 | 4     | `text-row` and `text-ui` | 13/20, 500 or 400 | foreground                          |
 | 5     | `text-meta`              | 12/16, 400        | muted, or faint for time and counts |
@@ -566,10 +566,9 @@ fails when a file that renders `ListGrid` reaches for `text-display`,
 `text-body` or `text-eyebrow`. Scene `u31-text-levels` shows the five levels
 on a title, a list with times, counts and costs, a chip and a meta line.
 
-A role carries its weight: `text-control` is a control label at 500, the
-`text-meta` measure, and `text-chip` a chip. Weights are 400, 500 and 600, and
-600 belongs to display, title and heading. `text-row`, `text-lead`, `text-chip`,
-`text-control` and `text-eyebrow` carry 500 themselves, so a weight utility next to a role is redundant, and
+A role carries its weight: `text-control` is the `text-meta` measure at 400, and `text-chip` a chip at 500. Weights are 400, 500 and 600, and
+600 belongs to display, title and heading. `text-row`, `text-lead` and `text-chip`
+carry 500 themselves, so a weight utility next to a role is redundant, and
 `forbidden-patterns.test.ts` counts it (`role-weight-override`). Tracking lives only inside
 the roles. A leading utility still composes with a role
 (`text-chip leading-none` for a one-line badge), because the role reads
@@ -616,8 +615,9 @@ row grid of a page follows from it. `paneRhythm.test.ts` holds the edges, the
 gaps and the first row.
 
 The places rail has one icon column: `ShellRail` centers every item, so New,
-the places and Settings share one axis at either width. The places come in three
-groups split by space, never by a line: every day, reference (muted) and set up.
+the places and Settings share one axis at either width. The places sit in one column
+at one gap, with no break and never a line: every day, reference (muted) and set up,
+where set up is pinned at the foot.
 An item's tooltip is its name and its one-sentence meaning.
 `places-rail.test.tsx` reads the order and the width in the `r4-column-dark`
 and `r4-column-light` scenes, and with a sidebar fold an older window saved.
@@ -669,8 +669,7 @@ artifact.
 
 **Markdown blocks.** `Markdown` lays a body out in sections: a heading is 8px
 above its text, the blocks of a body are 12px apart and sections 24px apart, so
-a heading belongs to the text after it. `h1` and `h2` take `text-title`, `h3`
-`text-heading`. A fenced block is `CodeBlockFrame`, one `bg-muted` surface with a
+a heading belongs to the text after it. `h1` to `h3` take `text-heading`. A fenced block is `CodeBlockFrame`, one `bg-muted` surface with a
 header row (language in `text-meta`, then **Wrap** and the host's
 `CodeBlockActionsContext` actions, only where a host provides them, so Markdown
 inside a button holds no button) over `text-ui font-mono` code in a horizontal
@@ -683,7 +682,7 @@ that becomes a skeleton at 16:9 while the host answers, then a `<video>` over a 
 URL released on unmount, with size and length under it once. A refusal keeps the row
 with the reason, **Retry** on the play button and **Open on the host**. Without a
 `loadVideo` in the loader provider the row has no **Play**. A `<details>` is a `Disclosure`. A failed image keeps its place with the
-reason and **Open on the host**; no raw HTML reaches the page. Inline code is `text-ui`, never
+reason and **Open on the host**; no raw HTML reaches the page. Inline code is `text-code`, never
 a fraction of the text size. A table (`renderTable`) has a `text-meta` header,
 one hairline between rows and `tabular-nums` on a number column.
 `ScrollFade` takes one of two top edges: `fade` (the default) or `line` (a

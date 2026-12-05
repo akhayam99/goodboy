@@ -61,6 +61,7 @@ pub(crate) fn restore_worktree_folder_with(
         &[
             "worktree",
             "add",
+            crate::proc::git::END_OF_OPTIONS,
             destination.to_string_lossy().as_ref(),
             branch,
         ],

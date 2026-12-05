@@ -75,8 +75,9 @@ of the id, so no id can reach another path.
 | Windows and Linux  | The folder `browser/profiles/<name>` in the app data folder, which gets its own WebView2 environment or WebKit context, so the stores are apart in one window. |
 
 - On macOS 13 and older `browser_profile_isolation` answers `shared`
-  (`perWorkspace` elsewhere) so the pane can warn, and `browser_profile_clear`
-  refuses with `profile-shared`, because it would wipe every workspace.
+  (`perWorkspace` elsewhere) so the pane can warn, and `browser_data_clear` with
+  scope `everything` refuses with `profile-shared`, because it would wipe every
+  workspace.
 - On Windows and Linux the folder is made before another workspace's views are
   closed, so a failure leaves the running workspace as it was. Linux needs no
   window of its own for this; its limit that child webviews do not take their
@@ -100,55 +101,41 @@ the views that did close stay closed.
 `generate_handler!` and `window-commands.json`: no page calls it. Register it
 together with the pane's shared profile warning.
 
-### Clearing a profile
+### Clearing browser data
 
-`browser_profile_clear` is the **Clear browser data** row of the workspace
-Danger zone. It takes a `workspaceId`.
+`browser_data_clear` is the one door, the **Clear browser data** row of the
+page menu. It takes `{ tabId, scope, host, extraHosts }`, with `scope` `site`
+or `everything`. The settings row only opens the browser.
 
-- It refuses with `profile-busy` while the same profile is being cleared.
-  While it runs, opening or showing a closed tab of that workspace fails with
+- It holds a lease on the tab's profile until the tabs are closed. A second
+  clear answers `profile-busy`, also on a Mac with one shared store. While it
+  runs, opening or showing a closed tab of that profile fails with
   `profile-busy`.
-- The lease names the live and asleep tabs of the workspace. With open tabs,
-  the store is emptied in place through the first of them (every data record
-  on macOS, `clear_all_browsing_data` elsewhere), then each open tab reloads
-  from origin, and the answer is `shouldRestart: false`.
-- With no open tab, it removes the WebKit store on macOS and the folder
-  elsewhere, up to three tries 400 ms apart for a webview still shutting down,
-  then fails with the platform's error. It answers `{ shouldRestart }`: `true`
-  on Linux, which keeps its WebKit context and its cookies in memory for the
-  life of the app, `false` elsewhere.
-- The row drops an answer that comes back after it moved to another
-  workspace.
-
-### Clearing one site
-
-`browser_site_data_clear` takes `{ tabId, host, extraHosts }`: the host the
-menu row showed and the sign-in hosts its confirm listed when the user
-confirmed.
-
-- It refuses `not-web-address` for a page that is not http or https, and
+- `site` refuses `not-web-address` for a page that is not http or https, and
   `site-moved` when the live page is on another host by then or when an extra
   host is not in the tab's trail (below). The pane never names a site the
-  host did not record.
-- It holds the same lease as the workspace clear, on the tab's profile, until
-  the reload is sent. A second clear of either kind answers `profile-busy`,
-  also on a Mac with one shared store.
-- On macOS it fetches every data record of the tab's store and removes those
-  whose display name is the site or one of the extra hosts: `localhost`,
-  `*.localhost` and an IP match only themselves, any other host matches its
-  registrable domain. Ports share one record, so clearing `localhost:5005`
-  clears every localhost port. Then the acting tab reloads from origin, and
-  the answer is `{ host, extraHosts, scope: site }`. Other tabs on those sites
-  are not reloaded and keep their page; the line under the address says so.
-- WebKit names a record by the registrable domain of the public suffix list:
-  `app.harborline.dev` is `harborline.dev`, `shop.acme.co.uk` is `acme.co.uk`.
-  A tenant under a shared suffix keeps its own host, so `harborline.github.io`
-  is its own record and clearing it leaves every other tenant alone. A record
-  holds cookies, disk and fetch cache, IndexedDB, local and session storage.
-- Off macOS it clears the whole store of the workspace and answers
-  `scope: workspace`, which is why the row there says **Clear browser data**.
+  host did not record. On macOS it fetches every data record of the tab's
+  store and removes those whose display name is the site or one of the extra
+  hosts: `localhost`, `*.localhost` and an IP match only themselves, any other
+  host matches its registrable domain. Ports share one record, so clearing
+  `localhost:5005` clears every localhost port.
+- `everything` takes no host. On macOS it counts the records of the store,
+  then removes every data type modified since the beginning, with no record
+  matching, so data WebKit does not list goes too.
+- Off macOS both scopes call `clear_all_browsing_data`, the scope is answered
+  as `everything` and `removed` is `null`: the platform gives no count.
+- The answer is `{ scope, names, removed, reopened, isDevBuild }`. `removed`
+  is the number of records. `0` says **Nothing left to clear** and leaves the
+  tabs open. Otherwise the tabs of the profile (for `site`, those on the
+  site or its trail) close, the ones shown in the acting window are shown
+  again from their address, and `reopened` counts the closed ones. A reload
+  would leave WebContent running, able to write back what was just removed.
+  Tabs of another window reopen when that window shows them.
+- `isDevBuild` is `cfg!(debug_assertions)`. A dev build and the installed app
+  keep separate stores for the same workspace, so the line under the address
+  names the dev build and says it cleared its own store.
 - A removal that does not answer within 10 s fails with
-  `site-data-unavailable`, and the page is not reloaded.
+  `site-data-unavailable`, and no tab is closed.
 
 ### The sign-in trail
 
@@ -211,24 +198,26 @@ Windows and Linux have no such call in wry, so it is a plain reload there.
   switch and the clear. `browser/site_data.rs` holds the site match
   (`is_site_record`, and `is_record_of_any` for a list), the site and trail
   checks (`check_site`, `check_trail`), the record list (`listed_records`,
-  `kinds_of`, `tie_of`, `touches_tab`) and the in-place clears;
+  `kinds_of`, `tie_of`, `touches_tab`) and the clear;
   `platform/web_site_data.rs` the WebKit calls (`read_records`,
-  `remove_records`). The trail is `hosts` on the
+  `remove_records`, `remove_everything`). The trail is `hosts` on the
   registry `Tab` (`remember_host`, `trail_of`), fed by `load::remember_load`
-  from `report_load`. The settings row is `WorkspaceBrowserDataRow` through
-  `useClearBrowserData`; the menu row is `siteDataRowOf`, its trail
-  `hooks/useSiteTrail`.
+  from `report_load`. The settings row is `WorkspaceBrowserDataRow`, a button that opens the
+  browser; the menu row is `clearDataRowOf` and its text `dataClearedText`, its
+  trail `hooks/useSiteTrail`.
 - Tests: `site_data.rs` covers the host match, the list match, the site and
-  trail checks, the 10 s wait, the type filter, the ties and the reload rule;
-  `commands.rs` the order of the records clear (no live host, lease before the
-  removal) and a list without a lease; `registry.rs` the ring, sleep and wake, the
-  popup union, the closed popup and the depth cap; `browser::tests` the lease
-  and a failed clear in place; `BrowserPane/siteData.test.tsx` the confirm and
-  its sign-in notes, the line, a failure, a busy retry, a pending and a late
+  trail checks, the 10 s wait, the type filter, the ties, the reload rule and the answer
+  shape;
+  `commands.rs` the order of the data clear (the shared store refusal, the
+  site and trail checks, then the lease, the removal, the close and the reopen)
+  and the records clear and a list without a lease; `registry.rs` the ring, sleep and wake, the
+  popup union, the closed popup and the depth cap; `browser::tests` the lease; `BrowserPane/siteData.test.tsx` the scope pick
+  and its sign-in notes, the line with its count, the dev build, **Nothing left to
+  clear** on a second clear, a failure, a busy retry, a pending and a late
   trail and a late answer, and the site data panel (the row only with a store
   per workspace on macOS, the row confirm, cancel, a failed clear and a late
   list); `scopedReload.test.tsx` ⌘⇧R and ⇧-click;
-  `WorkspaceBrowserDataRow.test.tsx` the busy refusal and a late answer.
+  `WorkspaceBrowserDataRow.test.tsx` the link to the browser.
 - `browser/site_data/tests/native_tests.rs` drives a real WKWebView by hand
   (`cargo test --lib site_data::tests::native_tests -- --ignored --nocapture`): it
   relaunches the test binary so WebKit gets the main thread, serves its own

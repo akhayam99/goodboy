@@ -102,7 +102,7 @@ its foot ([shell.md](shell.md#the-rail-foot)).
    inside the window); ⌘1 to ⌘9 switch without it.
 2. **New** (⌘N, an outlined tile; a dot and `New session, draft in progress` while a
    draft waits).
-3. **The places, in three groups** split by space, never by a line. Every day: Home,
+3. **The places, in one even column** with the same gap between every place, no break and never a line. Every day: Home,
    Board (⌘⇧H), Tasks, Chat, Calendar. Reference, muted: Workflows and Impact. Set
    up, at the foot: Accounts, Settings (⌘,) and Help. Each place declares its
    `group` and its `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order

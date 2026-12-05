@@ -178,7 +178,7 @@ describe('calendarWeekOf', () => {
   it('fades what already ended and labels each block with its start', () => {
     const week = calendarWeekOf({ events: EVENTS, roles: ROLES, now: NOW, shown: SHOWN });
     const blocks = week.days[3]?.blocks ?? [];
-    expect(blocks.some((block) => block.isPast === true)).toBe(true);
+    expect(blocks.some((block) => block.phase === 'past')).toBe(true);
     expect(blocks.every((block) => /^\d\d:\d\d$/.test(block.timeLabel))).toBe(true);
   });
 

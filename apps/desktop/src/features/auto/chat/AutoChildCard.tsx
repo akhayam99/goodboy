@@ -1,6 +1,7 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { InteractiveRow, TruncatedText, cn, tintClasses } from '@goodboy/ui';
+import { AttributionLine } from '../../../shared/components/AttributionLine';
 import { AgentKindChip } from '../../../shared/components/AgentKindChip';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
 import { delegationMountIdOf } from '../delegationMountIdOf';
@@ -11,6 +12,7 @@ import { autoChildCardFactsOf } from './autoChildCardFactsOf';
 import type { DelegationCardModel } from './delegationCardOf';
 import { DelegationClock } from './DelegationClock';
 import { useAgentLiveLine } from './hooks/useAgentLiveLine';
+import { useChildAttribution } from './hooks/useChildAttribution';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -35,6 +37,7 @@ export const AutoChildCard = ({
 }: Props) => {
   const facts = autoChildCardFactsOf({ card });
   const lines = agentCardOf({ card });
+  const attribution = useChildAttribution({ sessionId, card });
   const isRunning = card.status.state === 'running';
   const liveLine = useAgentLiveLine({ agentId: card.childAgentId, isRunning });
   const links = (
@@ -81,7 +84,14 @@ export const AutoChildCard = ({
             ) : (
               <AgentCardVerdict verdict={lines.verdict} />
             )}
-            <span className="flex w-16 shrink-0 justify-end">
+            <span className="flex shrink-0 items-center justify-end gap-2">
+              {attribution === null ? null : (
+                <AttributionLine
+                  provider={attribution.provider}
+                  label={attribution.label}
+                  hover={attribution.hover}
+                />
+              )}
               <DelegationClock agentId={card.childAgentId} isLive={card.status.isLive} />
             </span>
           </span>

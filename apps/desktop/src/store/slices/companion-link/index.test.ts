@@ -28,7 +28,8 @@ const phone = (name: string) => ({
   pairedAt: '2026-11-20T10:00:00.000Z',
   lastSeen: null,
   liveSince: null,
-  permissions: { canDecide: true, canMerge: true, canStart: false },
+  permissions: { canDecide: true, canMerge: false, canStart: false },
+  hasMergeNotice: false,
 });
 
 const status = (enrolledCount: number) => ({

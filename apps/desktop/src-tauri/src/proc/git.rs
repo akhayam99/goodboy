@@ -7,6 +7,8 @@ use std::time::{Duration, Instant};
 
 const NON_INTERACTIVE_EDITOR: &str = "true";
 const BATCH_SSH_COMMAND: &str = "ssh -oBatchMode=yes";
+const DENY_EXT_PROTOCOL: [&str; 2] = ["-c", "protocol.ext.allow=never"];
+pub(crate) const END_OF_OPTIONS: &str = "--end-of-options";
 const INHERITED_REPO_ENV: [&str; 3] = ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"];
 const NETWORK_VERBS: [&str; 8] = [
     "fetch",
@@ -330,6 +332,7 @@ impl Git {
         if self.push_block {
             crate::turn::apply_push_block(&mut command);
         }
+        command.args(DENY_EXT_PROTOCOL);
         command.args(&self.args);
         if let Some(cwd) = &self.cwd {
             command.current_dir(cwd);
@@ -373,6 +376,35 @@ impl Git {
             .stderr(Stdio::null());
         command.spawn()
     }
+}
+
+fn is_forbidden_ref_char(c: char) -> bool {
+    matches!(c, '~' | '^' | ':' | '?' | '*' | '[' | '\\') || c.is_ascii_control()
+}
+
+pub(crate) fn ref_argument_problem(name: &str) -> Option<&'static str> {
+    if name.is_empty() {
+        return Some("empty");
+    }
+    if name.chars().any(char::is_whitespace) {
+        return Some("whitespace");
+    }
+    if name.chars().any(is_forbidden_ref_char) {
+        return Some("character");
+    }
+    if name.contains("..") {
+        return Some("double-dot");
+    }
+    if name.contains("@{") {
+        return Some("at-brace");
+    }
+    if name == "@" {
+        return Some("lone-at");
+    }
+    if name.starts_with('-') {
+        return Some("starts-with-dash");
+    }
+    None
 }
 
 fn is_subcommand_name(verb: &str) -> bool {
@@ -775,7 +807,7 @@ mod tests {
 
         assert_eq!(
             fake.work_file("fake-git-argv.txt").unwrap(),
-            "-c\ncore.pager=cat\nlog\n"
+            "-c\nprotocol.ext.allow=never\n-c\ncore.pager=cat\nlog\n"
         );
         assert_eq!(recorded_env(&fake, "GH_TOKEN"), "ghp_fixture");
         let cwd = recorded_env(&fake, "cwd");
@@ -1089,6 +1121,32 @@ mod tests {
         assert_eq!(timeout_of(&["rebase", "origin/main"]), WRITE_TIMEOUT);
         assert_eq!(timeout_of(&["worktree", "add", "-b", "x"]), WRITE_TIMEOUT);
         assert_eq!(timeout_of(&[]), WRITE_TIMEOUT);
+    }
+
+    #[test]
+    fn every_git_call_denies_the_ext_transport_before_its_own_arguments() {
+        let command = Git::new().args(["fetch", "--", "origin"]).into_command();
+        let argv: Vec<String> = command
+            .get_args()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(argv[..4], ["-c", "protocol.ext.allow=never", "fetch", "--"]);
+    }
+
+    #[test]
+    fn a_ref_argument_that_could_read_as_an_option_or_revision_syntax_is_refused() {
+        for (name, reason) in [
+            ("", "empty"),
+            ("--detach", "starts-with-dash"),
+            ("a b", "whitespace"),
+            ("a:b", "character"),
+            ("a..b", "double-dot"),
+            ("a@{1}", "at-brace"),
+            ("@", "lone-at"),
+        ] {
+            assert_eq!(ref_argument_problem(name), Some(reason), "{name}");
+        }
+        assert_eq!(ref_argument_problem("hl/payments-retry"), None);
     }
 
     #[test]

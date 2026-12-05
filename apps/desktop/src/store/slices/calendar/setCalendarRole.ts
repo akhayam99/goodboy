@@ -6,6 +6,7 @@ import {
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 import { calendarWrites } from './calendarWrites';
+import { cancelledEventsOf } from './cancelledEventsOf';
 import { eventsWithRoles } from './eventsWithRoles';
 import type { SetCalendarRoleParams } from './types';
 
@@ -43,7 +44,11 @@ export const setCalendarRole = ({ set, get }: SliceDeps) => {
                 calendarDay:
                   day === null
                     ? null
-                    : { ...day, events: eventsWithRoles({ events: day.events, roles }) },
+                    : {
+                        ...day,
+                        events: eventsWithRoles({ events: day.events, roles }),
+                        cancelled: cancelledEventsOf({ events: day.cancelled, roles }),
+                      },
               };
             });
           },

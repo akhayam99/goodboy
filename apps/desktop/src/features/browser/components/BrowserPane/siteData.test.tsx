@@ -16,8 +16,9 @@ import {
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type {
   BrowserIsolation,
+  BrowserDataCleared,
+  BrowserDataScope,
   BrowserRecordsCleared,
-  BrowserSiteCleared,
   BrowserSiteRecord,
   BrowserTabFacts,
   BrowserTabState,
@@ -46,9 +47,10 @@ type OpenArgs = {
 };
 type TabArgs = { readonly args: { readonly tabId: string } };
 type SaveArgs = { readonly args: { readonly id: string } };
-type SiteArgs = {
+type DataArgs = {
   readonly args: {
     readonly tabId: string;
+    readonly scope: BrowserDataScope;
     readonly host: string;
     readonly extraHosts: ReadonlyArray<string>;
   };
@@ -61,7 +63,7 @@ type RecordsArgs = {
 };
 type ListAnswer = ReadonlyArray<BrowserSiteRecord> | Promise<ReadonlyArray<BrowserSiteRecord>>;
 type ClearParams = {
-  readonly clear: (params: SiteArgs) => BrowserSiteCleared | Promise<BrowserSiteCleared>;
+  readonly clear: (params: DataArgs) => BrowserDataCleared | Promise<BrowserDataCleared>;
   readonly trail?: (params: TabArgs) => TrailAnswer;
   readonly isolation?: BrowserIsolation | null;
   readonly list?: (params: TabArgs) => ListAnswer;
@@ -70,7 +72,8 @@ type ClearParams = {
   ) => BrowserRecordsCleared | Promise<BrowserRecordsCleared>;
 };
 type PageParams = { readonly address: string; readonly shows: number };
-type HostsParams = { readonly host: string; readonly extraHosts: ReadonlyArray<string> };
+type ScopeParams = { readonly scope: BrowserDataScope };
+type ClearedParams = Partial<BrowserDataCleared>;
 
 const NO_TRAIL = (): ReadonlyArray<string> => [];
 const SIGN_IN_TRAIL = (): ReadonlyArray<string> => ['localhost', 'login.cascadia-id.com'];
@@ -122,7 +125,7 @@ const stubHost = ({
     },
     browser_tab_reload: null,
     browser_tab_reload_from_origin: null,
-    browser_site_data_clear: clear,
+    browser_data_clear: clear,
     browser_tab_trail: trail,
     browser_profile_isolation: isolation,
     browser_site_data_list: list,
@@ -145,11 +148,18 @@ const renderPane = () => {
   );
 };
 
-const cleared = ({ host, extraHosts }: HostsParams): BrowserSiteCleared => ({
-  host,
-  extraHosts,
-  scope: 'site',
-});
+const cleared = ({
+  scope = 'site',
+  names = ['localhost'],
+  removed = 3,
+  reopened = 1,
+  isDevBuild = false,
+}: ClearedParams = {}): BrowserDataCleared => ({ scope, names, removed, reopened, isDevBuild });
+
+const answerOf = ({ args }: DataArgs): BrowserDataCleared =>
+  args.scope === 'site'
+    ? cleared({ names: [args.host, ...args.extraHosts] })
+    : cleared({ scope: 'everything', names: [], removed: 12 });
 
 const openPage = async (
   { address, shows }: PageParams = { address: 'localhost:5005/login', shows: 1 },
@@ -214,12 +224,21 @@ const waitForPoll = async () => {
 
 const reloadButton = () => screen.getByRole('button', { name: 'Reload' });
 
-const confirmClear = async () => {
+const openConfirm = async () => {
   const menu = openMore();
-  fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear site data/ }));
-  await screen.findByText('Clear data for localhost?');
-  fireEvent.click(screen.getByRole('button', { name: 'Clear site data' }));
+  fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear browser data/ }));
+  await screen.findByRole('group', { name: 'Clear browser data' });
 };
+
+const confirmClear = async ({ scope }: ScopeParams = { scope: 'site' }) => {
+  await openConfirm();
+  if (scope === 'everything') {
+    fireEvent.click(screen.getByRole('tab', { name: 'Everything' }));
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+};
+
+const clearCalls = () => callsOf({ command: 'browser_data_clear' });
 
 beforeAll(async () => {
   store = await importStore();
@@ -235,7 +254,7 @@ beforeEach(async () => {
     currentSessionId: SESSION_ID,
     sessions: [buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID })],
   });
-  stubHost({ clear: ({ args }) => cleared(args) });
+  stubHost({ clear: answerOf });
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(MAC_AGENT);
 });
 
@@ -244,7 +263,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('clear site data', () => {
+describe('clear browser data', () => {
   it('offers no page menu and keeps Reload off while no tab is shown', async () => {
     renderPane();
 
@@ -258,134 +277,183 @@ describe('clear site data', () => {
 
     expect(reloadButton().hasAttribute('disabled')).toBe(false);
     openMore();
-    const clear = screen.getByRole('menuitem', { name: /Clear site data/ });
+    const clear = screen.getByRole('menuitem', { name: /Clear browser data/ });
     expect(clear.getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('says the row clears the whole workspace browser off macOS', async () => {
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(LINUX_AGENT);
+  it('asks first, then clears the site of the shown tab and counts what closed', async () => {
     renderPane();
     await openPage();
 
-    const menu = openMore();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear browser data/ }));
+    await openConfirm();
+    screen.getByRole('tab', { name: 'This site, localhost' });
+    screen.getByText(/Open tabs close and reopen, so unsaved form text is lost\./);
+    expect(clearCalls()).toEqual([]);
 
-    await screen.findByText('Clear browser data for this workspace?');
-    expect(within(menu).queryByRole('menuitem', { name: /Clear site data/ })).toBeNull();
-  });
-
-  it('asks first, clears the site of the shown tab and says so in the pane', async () => {
-    renderPane();
-    await openPage();
-
-    const menu = openMore();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear site data/ }));
-    await screen.findByText('Clear data for localhost?');
-    expect(callsOf({ command: 'browser_site_data_clear' })).toEqual([]);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Clear site data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
 
     await waitFor(() =>
-      expect(callsOf({ command: 'browser_site_data_clear' })).toEqual([
+      expect(clearCalls()).toEqual([
         [
-          'browser_site_data_clear',
-          { args: { tabId: 'live-1', host: 'localhost', extraHosts: [] } },
+          'browser_data_clear',
+          { args: { tabId: 'live-1', scope: 'site', host: 'localhost', extraHosts: [] } },
         ],
       ]),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Cleared data for localhost. Other tabs on it keep their page until you reload them.',
+      'Removed the data of localhost. 1 tab closed and reopened.',
+    );
+    expect(callsOf({ command: 'browser_tab_reload_from_origin' })).toEqual([]);
+    expect(callsOf({ command: 'browser_tab_reload' })).toEqual([]);
+  });
+
+  it('clears everything from the same confirm and counts the sites', async () => {
+    renderPane();
+    await openPage();
+
+    await openConfirm();
+    fireEvent.click(screen.getByRole('tab', { name: 'Everything' }));
+    screen.getByText(/of every site in this workspace go\. Signs you out of all of them\./);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+
+    await waitFor(() =>
+      expect(clearCalls()).toEqual([
+        [
+          'browser_data_clear',
+          { args: { tabId: 'live-1', scope: 'everything', host: '', extraHosts: [] } },
+        ],
+      ]),
+    );
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Removed the data of 12 sites. 1 tab closed and reopened.',
+    );
+  });
+
+  it('says Nothing left to clear on the second clear and closes no tab', async () => {
+    let isFirst = true;
+    stubHost({
+      clear: ({ args }) => {
+        if (isFirst) {
+          isFirst = false;
+          return answerOf({ args });
+        }
+        return cleared({ scope: args.scope, names: [], removed: 0, reopened: 0 });
+      },
+    });
+    renderPane();
+    await openPage();
+
+    await confirmClear({ scope: 'everything' });
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Removed the data of 12 sites. 1 tab closed and reopened.',
+    );
+    await confirmClear({ scope: 'everything' });
+
+    await waitFor(() => expect(clearCalls()).toHaveLength(2));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe('Nothing left to clear.'),
+    );
+  });
+
+  it('says Nothing left to clear for the site when it holds nothing', async () => {
+    stubHost({ clear: () => cleared({ names: ['localhost'], removed: 0, reopened: 0 }) });
+    renderPane();
+    await openPage();
+
+    await confirmClear();
+
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Nothing left to clear for localhost.',
+    );
+  });
+
+  it('names a dev build, which clears its own store', async () => {
+    stubHost({ clear: () => cleared({ isDevBuild: true }) });
+    renderPane();
+    await openPage();
+
+    await confirmClear();
+
+    expect((await screen.findByRole('status')).textContent).toBe(
+      "Removed the data of localhost. 1 tab closed and reopened. Dev build: this clears the dev build's own store, not the installed app's.",
+    );
+  });
+
+  it('asks for everything alone off macOS, where the platform gives no count', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(LINUX_AGENT);
+    stubHost({ clear: () => cleared({ scope: 'everything', names: [], removed: null }) });
+    renderPane();
+    await openPage();
+
+    await openConfirm();
+    expect(screen.queryByRole('tab')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+
+    await waitFor(() =>
+      expect(clearCalls()).toEqual([
+        [
+          'browser_data_clear',
+          { args: { tabId: 'live-1', scope: 'everything', host: '', extraHosts: [] } },
+        ],
+      ]),
+    );
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Cleared browser data for this workspace. 1 tab closed and reopened.',
     );
   });
 
   it('names the sign-in sites the tab went through and clears them with it', async () => {
-    stubHost({ clear: ({ args }) => cleared(args), trail: SIGN_IN_TRAIL });
+    stubHost({ clear: answerOf, trail: SIGN_IN_TRAIL });
     renderPane();
     await openPage();
     await waitForTrail();
 
-    const menu = openMore();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear site data/ }));
-    await screen.findByText('Signs you out of these sites. Other sites keep their data.');
+    await openConfirm();
     screen.getByText('localhost, this site');
     screen.getByText('login.cascadia-id.com, a sign-in this tab went through');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear site data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
 
     await waitFor(() =>
-      expect(callsOf({ command: 'browser_site_data_clear' })).toEqual([
+      expect(clearCalls()).toEqual([
         [
-          'browser_site_data_clear',
+          'browser_data_clear',
           {
-            args: { tabId: 'live-1', host: 'localhost', extraHosts: ['login.cascadia-id.com'] },
+            args: {
+              tabId: 'live-1',
+              scope: 'site',
+              host: 'localhost',
+              extraHosts: ['login.cascadia-id.com'],
+            },
           },
         ],
       ]),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Cleared data for localhost and login.cascadia-id.com. Other tabs on these sites keep their page until you reload them.',
+      'Removed the data of localhost and login.cascadia-id.com. 1 tab closed and reopened.',
     );
   });
 
   it('leaves out of the sign-in list a host that shares the page site', async () => {
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       trail: () => ['app.harborline.dev', 'harborline.dev', 'login.cascadia-id.com'],
     });
     renderPane();
     await openPage({ address: 'https://app.harborline.dev/login', shows: 1 });
     await waitForTrail();
 
-    const menu = openMore();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear site data/ }));
+    await openConfirm();
 
-    await screen.findByText('app.harborline.dev, this site');
+    screen.getByText('app.harborline.dev, this site');
     screen.getByText('login.cascadia-id.com, a sign-in this tab went through');
     expect(screen.queryByText(/^harborline\.dev/)).toBeNull();
-  });
-
-  it('names a tenant under the page host, which the site clear leaves alone', async () => {
-    stubHost({
-      clear: ({ args }) => cleared(args),
-      trail: () => ['github.io', 'harborline.github.io'],
-    });
-    renderPane();
-    await openPage({ address: 'https://github.io/login', shows: 1 });
-    await waitForTrail();
-
-    const menu = openMore();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear site data/ }));
-
-    await screen.findByText('github.io, this site');
-    screen.getByText('harborline.github.io, a sign-in this tab went through');
-  });
-
-  it('asks about the site alone while the trail is still being read', async () => {
-    stubHost({
-      clear: ({ args }) => cleared(args),
-      trail: () => new Promise<ReadonlyArray<string>>(() => undefined),
-    });
-    renderPane();
-    await openPage();
-    await waitForTrail();
-
-    await confirmClear();
-
-    expect(screen.queryByText(/a sign-in this tab went through/)).toBeNull();
-    await waitFor(() =>
-      expect(callsOf({ command: 'browser_site_data_clear' })).toEqual([
-        [
-          'browser_site_data_clear',
-          { args: { tabId: 'live-1', host: 'localhost', extraHosts: [] } },
-        ],
-      ]),
-    );
   });
 
   it('drops a trail that answers after another tab took its place', async () => {
     let answer: (hosts: ReadonlyArray<string>) => void = () => undefined;
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       trail: ({ args }) =>
         args.tabId === 'live-1'
           ? new Promise<ReadonlyArray<string>>((resolve) => {
@@ -408,10 +476,9 @@ describe('clear site data', () => {
     await act(async () => {
       answer(['localhost', 'login.cascadia-id.com']);
     });
-    const menu = openMore();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear site data/ }));
+    await openConfirm();
 
-    await screen.findByText('Clear data for 127.0.0.1?');
+    screen.getByRole('tab', { name: 'This site, 127.0.0.1' });
     expect(screen.queryByText(/cascadia/)).toBeNull();
   });
 
@@ -423,7 +490,7 @@ describe('clear site data', () => {
           isBusy = false;
           throw { kind: 'refused', message: 'profile-busy' };
         }
-        return cleared(args);
+        return answerOf({ args });
       },
       trail: SIGN_IN_TRAIL,
     });
@@ -435,22 +502,28 @@ describe('clear site data', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Browser data is already clearing. Try again in a moment.',
     );
-    expect(callsOf({ command: 'browser_tab_reload_from_origin' })).toEqual([]);
 
     await confirmClear();
 
-    await waitFor(() => expect(callsOf({ command: 'browser_site_data_clear' })).toHaveLength(2));
-    expect(callsOf({ command: 'browser_site_data_clear' })[1]).toEqual([
-      'browser_site_data_clear',
-      { args: { tabId: 'live-1', host: 'localhost', extraHosts: ['login.cascadia-id.com'] } },
+    await waitFor(() => expect(clearCalls()).toHaveLength(2));
+    expect(clearCalls()[1]).toEqual([
+      'browser_data_clear',
+      {
+        args: {
+          tabId: 'live-1',
+          scope: 'site',
+          host: 'localhost',
+          extraHosts: ['login.cascadia-id.com'],
+        },
+      },
     ]);
     expect((await screen.findByRole('status')).textContent).toMatch(
-      /^Cleared data for localhost and login\.cascadia-id\.com\./,
+      /^Removed the data of localhost and login\.cascadia-id\.com\./,
     );
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows the error and leaves the page alone when the clear fails', async () => {
+  it('shows the error and says no tab closed when the clear fails', async () => {
     stubHost({
       clear: () => {
         throw { kind: 'failed', message: 'site-data-unavailable' };
@@ -462,11 +535,9 @@ describe('clear site data', () => {
     await confirmClear();
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      "Couldn't clear the site data. The page stays as it was.",
+      "Couldn't clear the browser data. The page stays as it was.",
     );
-    expect(screen.queryByText(/Cleared data/)).toBeNull();
-    expect(callsOf({ command: 'browser_tab_reload_from_origin' })).toEqual([]);
-    expect(callsOf({ command: 'browser_tab_reload' })).toEqual([]);
+    expect(screen.queryByText(/Removed the data/)).toBeNull();
   });
 
   it('clears the site of a page the open menu has hidden', async () => {
@@ -476,19 +547,12 @@ describe('clear site data', () => {
     await coverPage({ menu });
     await waitForPoll();
 
-    const row = within(menu).getByRole('menuitem', { name: /Clear site data/ });
+    const row = within(menu).getByRole('menuitem', { name: /Clear browser data/ });
     expect(row.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(row);
-    fireEvent.click(await screen.findByRole('button', { name: 'Clear site data' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear browser data' }));
 
-    await waitFor(() =>
-      expect(callsOf({ command: 'browser_site_data_clear' })).toEqual([
-        [
-          'browser_site_data_clear',
-          { args: { tabId: 'live-1', host: 'localhost', extraHosts: [] } },
-        ],
-      ]),
-    );
+    await waitFor(() => expect(clearCalls()).toHaveLength(1));
   });
 
   it('turns the clear row off once the page view is closed', async () => {
@@ -498,7 +562,7 @@ describe('clear site data', () => {
     hiddenState = 'closed';
     await coverPage({ menu });
 
-    const row = within(menu).getByRole('menuitem', { name: /Clear site data/ });
+    const row = within(menu).getByRole('menuitem', { name: /Clear browser data/ });
     await waitFor(() => expect(row.getAttribute('aria-disabled')).toBe('true'), POLLED);
   });
 
@@ -506,14 +570,14 @@ describe('clear site data', () => {
     let fail: (reason: unknown) => void = () => undefined;
     stubHost({
       clear: () =>
-        new Promise<BrowserSiteCleared>((_, reject) => {
+        new Promise<BrowserDataCleared>((_, reject) => {
           fail = reject;
         }),
     });
     renderPane();
     await openPage();
     await confirmClear();
-    await waitFor(() => expect(callsOf({ command: 'browser_site_data_clear' })).toHaveLength(1));
+    await waitFor(() => expect(clearCalls()).toHaveLength(1));
 
     fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
     await act(async () => {
@@ -524,24 +588,24 @@ describe('clear site data', () => {
   });
 
   it('drops the line of a clear that answers after the tab changed', async () => {
-    let finish: (value: BrowserSiteCleared) => void = () => undefined;
+    let finish: (value: BrowserDataCleared) => void = () => undefined;
     stubHost({
       clear: () =>
-        new Promise<BrowserSiteCleared>((resolve) => {
+        new Promise<BrowserDataCleared>((resolve) => {
           finish = resolve;
         }),
     });
     renderPane();
     await openPage();
     await confirmClear();
-    await waitFor(() => expect(callsOf({ command: 'browser_site_data_clear' })).toHaveLength(1));
+    await waitFor(() => expect(clearCalls()).toHaveLength(1));
 
     fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
     await act(async () => {
-      finish(cleared({ host: 'localhost', extraHosts: [] }));
+      finish(cleared());
     });
 
-    expect(screen.queryByText(/Cleared data/)).toBeNull();
+    expect(screen.queryByText(/Removed the data/)).toBeNull();
   });
 });
 
@@ -582,7 +646,7 @@ const askToClear = async ({ panel, name }: RowParams) => {
 
 describe('show site data', () => {
   it('shows the site data row only on macOS with a store per workspace', async () => {
-    stubHost({ clear: ({ args }) => cleared(args), isolation: 'perWorkspace', list: LISTED });
+    stubHost({ clear: answerOf, isolation: 'perWorkspace', list: LISTED });
     renderPane();
     await openPage();
     await waitFor(() => expect(callsOf({ command: 'browser_profile_isolation' })).toHaveLength(1));
@@ -593,7 +657,7 @@ describe('show site data', () => {
   });
 
   it('leaves the row out on a Mac whose workspaces share one store', async () => {
-    stubHost({ clear: ({ args }) => cleared(args), isolation: 'shared', list: LISTED });
+    stubHost({ clear: answerOf, isolation: 'shared', list: LISTED });
     renderPane();
     await openPage();
     await waitFor(() => expect(callsOf({ command: 'browser_profile_isolation' })).toHaveLength(1));
@@ -605,7 +669,7 @@ describe('show site data', () => {
 
   it('leaves the row out off macOS and never asks for the store', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(LINUX_AGENT);
-    stubHost({ clear: ({ args }) => cleared(args), isolation: 'perWorkspace', list: LISTED });
+    stubHost({ clear: answerOf, isolation: 'perWorkspace', list: LISTED });
     renderPane();
     await openPage();
 
@@ -618,7 +682,7 @@ describe('show site data', () => {
   });
 
   it('lists every site of the workspace with its kinds and its tie to the tab', async () => {
-    stubHost({ clear: ({ args }) => cleared(args), isolation: 'perWorkspace', list: LISTED });
+    stubHost({ clear: answerOf, isolation: 'perWorkspace', list: LISTED });
     renderPane();
     await openPage();
 
@@ -632,15 +696,13 @@ describe('show site data', () => {
     within(rowOf({ panel, name: 'harborline.dev' })).getByText('This tab');
     within(rowOf({ panel, name: 'cascadia-id.com' })).getByText('Sign-in for this tab');
     expect(rowOf({ panel, name: 'notify-relay.dev' }).textContent).not.toMatch(/tab/);
-    within(panel).getByText(
-      'To clear every site, use Clear browser data in the workspace settings.',
-    );
+    within(panel).getByText('To clear every site, use Clear browser data in the page menu.');
     expect(within(panel).queryByRole('button', { name: /Clear all/ })).toBeNull();
   });
 
   it('asks on the row, then clears that record and says the tab reloaded', async () => {
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       isolation: 'perWorkspace',
       list: LISTED,
       clearRecords: ({ args }) => ({ names: args.names, wasReloaded: true }),
@@ -669,11 +731,11 @@ describe('show site data', () => {
     );
     rowOf({ panel, name: 'harborline.dev' });
     screen.getByText('Cleared data for cascadia-id.com. This tab reloaded without cache.');
-    expect(callsOf({ command: 'browser_site_data_clear' })).toEqual([]);
+    expect(clearCalls()).toEqual([]);
   });
 
   it('says other tabs keep their page when the cleared site is not the tab one', async () => {
-    stubHost({ clear: ({ args }) => cleared(args), isolation: 'perWorkspace', list: LISTED });
+    stubHost({ clear: answerOf, isolation: 'perWorkspace', list: LISTED });
     renderPane();
     await openPage();
     const panel = await openSiteData();
@@ -690,7 +752,7 @@ describe('show site data', () => {
   });
 
   it('keeps the row when the ask is cancelled', async () => {
-    stubHost({ clear: ({ args }) => cleared(args), isolation: 'perWorkspace', list: LISTED });
+    stubHost({ clear: answerOf, isolation: 'perWorkspace', list: LISTED });
     renderPane();
     await openPage();
     const panel = await openSiteData();
@@ -707,7 +769,7 @@ describe('show site data', () => {
   it('keeps the row and shows the error when the clear fails, then clears on a retry', async () => {
     let isBusy = true;
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       isolation: 'perWorkspace',
       list: LISTED,
       clearRecords: ({ args }) => {
@@ -749,7 +811,7 @@ describe('show site data', () => {
     let finishClear: (value: BrowserRecordsCleared) => void = () => undefined;
     let answerList: (records: ReadonlyArray<BrowserSiteRecord>) => void = () => undefined;
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       isolation: 'perWorkspace',
       list: ({ args }) =>
         args.tabId === 'live-1'
@@ -789,7 +851,7 @@ describe('show site data', () => {
     const answers: Array<(records: ReadonlyArray<BrowserSiteRecord>) => void> = [];
     let isFirst = true;
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       isolation: 'perWorkspace',
       list: () => {
         if (isFirst) {
@@ -835,7 +897,7 @@ describe('show site data', () => {
   it('drops a list that answers after another tab took its place', async () => {
     let answer: (records: ReadonlyArray<BrowserSiteRecord>) => void = () => undefined;
     stubHost({
-      clear: ({ args }) => cleared(args),
+      clear: answerOf,
       isolation: 'perWorkspace',
       list: ({ args }) =>
         args.tabId === 'live-1'

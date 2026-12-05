@@ -124,16 +124,24 @@ fn a_series_across_the_clock_change_keeps_its_local_hour() {
 }
 
 #[test]
-fn a_cancelled_event_and_a_cancelled_occurrence_are_dropped() {
+fn a_cancelled_event_and_a_cancelled_occurrence_are_kept_as_cancelled() {
     let events = read(
         &calendar("BEGIN:VEVENT\r\nUID:gone@acme\r\nSUMMARY:Acme gone\r\nSTATUS:CANCELLED\r\nDTSTART:20261127T080000Z\r\nDTEND:20261127T090000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:daily@notify-relay\r\nSUMMARY:notify-relay daily\r\nDTSTART:20261126T070000Z\r\nDTEND:20261126T071500Z\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:daily@notify-relay\r\nRECURRENCE-ID:20261127T070000Z\r\nSTATUS:CANCELLED\r\nSUMMARY:notify-relay daily\r\nDTSTART:20261127T070000Z\r\nDTEND:20261127T071500Z\r\nEND:VEVENT\r\n"),
         "20261126T000000",
         "20261130T000000",
     );
-    let starts: Vec<i64> = events.iter().map(|event| event.start).collect();
+    let seen: Vec<(i64, EventStatus)> = events
+        .iter()
+        .map(|event| (event.start, event.status))
+        .collect();
     assert_eq!(
-        starts,
-        vec![utc_ms("20261126T070000"), utc_ms("20261128T070000")]
+        seen,
+        vec![
+            (utc_ms("20261126T070000"), EventStatus::Confirmed),
+            (utc_ms("20261127T070000"), EventStatus::Cancelled),
+            (utc_ms("20261127T080000"), EventStatus::Cancelled),
+            (utc_ms("20261128T070000"), EventStatus::Confirmed),
+        ]
     );
 }
 

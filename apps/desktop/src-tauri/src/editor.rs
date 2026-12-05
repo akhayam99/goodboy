@@ -56,12 +56,15 @@ pub enum EditorError {
     Io(#[from] std::io::Error),
     #[error("unknown editor '{0}'")]
     Unknown(String),
+    #[error("'{0}' is outside the workspace")]
+    OutsideWorkspace(String),
 }
 
 impl EditorError {
     pub(crate) fn kind(&self) -> &'static str {
         match self {
             EditorError::Unknown(_) => "editor_unknown",
+            EditorError::OutsideWorkspace(_) => "editor_outside_workspace",
             EditorError::NotFound(_) => "editor_missing",
             EditorError::Spawn { .. } => "spawn",
             EditorError::Io(_) => "io",
@@ -95,15 +98,13 @@ pub(crate) fn open_in_editor_blocking(
 ) -> Result<(), EditorError> {
     let binary = resolve_editor(editor)?.to_string();
 
-    let abs_path = std::fs::canonicalize(&path)
-        .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_else(|_| path.clone());
+    let abs_path = std::fs::canonicalize(&path)?;
 
     let mut cmd = crate::path_env::command(&binary);
     if binary == "cursor" || binary == "code" {
         cmd.arg("--new-window");
     }
-    cmd.arg(&abs_path);
+    cmd.arg("--").arg(&abs_path);
 
     match cmd.spawn() {
         Ok(child) => {
@@ -179,7 +180,7 @@ fn file_args(
             args.push(file_path.to_string());
             args
         }
-        LineStyle::PathOnly => vec![file_path.to_string()],
+        LineStyle::PathOnly => vec!["--".to_string(), file_path.to_string()],
     }
 }
 
@@ -198,6 +199,18 @@ pub async fn open_file_in_workspace(
     .map_err(|e| EditorError::Io(std::io::Error::other(e.to_string())))?
 }
 
+fn confined_file(workspace_path: &str, file_path: &str) -> Result<(String, String), EditorError> {
+    let workspace = std::fs::canonicalize(workspace_path)?;
+    let file = std::fs::canonicalize(workspace.join(file_path))?;
+    if !file.starts_with(&workspace) {
+        return Err(EditorError::OutsideWorkspace(file_path.to_string()));
+    }
+    Ok((
+        workspace.to_string_lossy().into_owned(),
+        file.to_string_lossy().into_owned(),
+    ))
+}
+
 pub(crate) fn open_file_in_workspace_blocking(
     workspace_path: String,
     file_path: String,
@@ -206,6 +219,7 @@ pub(crate) fn open_file_in_workspace_blocking(
     column: Option<u32>,
 ) -> Result<(), EditorError> {
     let binary = resolve_editor(editor)?.to_string();
+    let (workspace_path, file_path) = confined_file(&workspace_path, &file_path)?;
 
     let mut cmd = crate::path_env::command(&binary);
     cmd.args(file_args(
@@ -540,10 +554,10 @@ fn privacy_pane(pane: PrivacyPane) -> Result<&'static str, MessageError> {
 #[cfg(test)]
 mod tests {
     use super::{
-        chosen_launch, file_args, is_openable_url, privacy_pane, resolve_editor, setting_value,
-        BrowserLaunch, KnownBrowser, Platform, PrivacyPane, CALENDAR_PRIVACY_PANE,
-        CONTACTS_PRIVACY_PANE, FOLDER_PRIVACY_PANE, KNOWN_BROWSERS, MAX_URL_LEN,
-        MICROPHONE_PRIVACY_PANE, SCREEN_RECORDING_PRIVACY_PANE, SETTING_BROWSER_APP,
+        chosen_launch, confined_file, file_args, is_openable_url, privacy_pane, resolve_editor,
+        setting_value, BrowserLaunch, EditorError, KnownBrowser, Platform, PrivacyPane,
+        CALENDAR_PRIVACY_PANE, CONTACTS_PRIVACY_PANE, FOLDER_PRIVACY_PANE, KNOWN_BROWSERS,
+        MAX_URL_LEN, MICROPHONE_PRIVACY_PANE, SCREEN_RECORDING_PRIVACY_PANE, SETTING_BROWSER_APP,
     };
     use std::path::PathBuf;
 
@@ -817,8 +831,50 @@ mod tests {
         for binary in ["vim", "nvim"] {
             assert_eq!(
                 file_args(binary, ROOT, FILE, Some(42), Some(13)),
-                vec![FILE]
+                vec!["--", FILE]
             );
         }
+    }
+
+    fn workspace_fixture(label: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "goodboy-editor-{label}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(root.join("ledger-core/src")).unwrap();
+        std::fs::write(root.join("ledger-core/src/rounding.ts"), "x").unwrap();
+        std::fs::write(root.join("outside.ts"), "x").unwrap();
+        root
+    }
+
+    #[test]
+    fn a_file_inside_the_workspace_resolves_to_an_absolute_path() {
+        let root = workspace_fixture("inside");
+        let workspace = root.join("ledger-core");
+        let (resolved_workspace, resolved_file) =
+            confined_file(workspace.to_str().unwrap(), "src/rounding.ts").unwrap();
+        assert!(resolved_file.starts_with(&resolved_workspace));
+        assert!(resolved_file.ends_with("src/rounding.ts"));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_file_outside_the_workspace_or_option_shaped_is_refused() {
+        let root = workspace_fixture("outside");
+        let workspace = root.join("ledger-core");
+        let workspace_text = workspace.to_str().unwrap();
+        let sibling = root.join("outside.ts");
+        for escaping in [sibling.to_str().unwrap(), "../outside.ts"] {
+            assert!(matches!(
+                confined_file(workspace_text, escaping),
+                Err(EditorError::OutsideWorkspace(_))
+            ));
+        }
+        assert!(confined_file(workspace_text, "--help").is_err());
+        let _ = std::fs::remove_dir_all(root);
     }
 }

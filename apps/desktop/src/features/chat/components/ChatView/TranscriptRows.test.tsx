@@ -14,17 +14,7 @@ import type { TranscriptItem } from '../../utils/transcript-items';
 import type { TranscriptRow } from '../../utils/cluster-operations';
 
 vi.mock('../TranscriptCards', () => ({
-  TranscriptCard: ({
-    item,
-    previousRunId,
-  }: {
-    item: TranscriptItem;
-    previousRunId?: string | null;
-  }) => (
-    <div data-testid="card" data-previous-run={previousRunId ?? ''}>
-      {item.kind}
-    </div>
-  ),
+  TranscriptCard: ({ item }: { item: TranscriptItem }) => <div data-testid="card">{item.kind}</div>,
 }));
 
 vi.mock('../OperationsCluster', () => ({
@@ -338,32 +328,6 @@ describe('the transcript rhythm', () => {
       expect(turn.children).toHaveLength(1);
       expect(turn.firstElementChild?.tagName).toBe('UL');
     }
-  });
-
-  it('hands each turn footer the run of the footer before it, so the speaker is named once', () => {
-    const usage = (key: string, runId: string): TranscriptItem => ({
-      kind: 'usage',
-      key,
-      runId: brandId<ProviderRunId>({ value: runId }),
-      at: brandId<IsoDateTime>({ value: new Date(2026, 4, 15, 9, 1, 0).toISOString() }),
-      usage: {
-        inputTokens: 1,
-        outputTokens: 1,
-        cachedInputTokens: 0,
-        estimatedCostUsd: 0,
-      },
-    });
-    const { container } = renderRows([
-      itemRow(userText('user-1', new Date(2026, 4, 15, 9, 0, 0))),
-      itemRow(usage('usage-1', 'run-1')),
-      itemRow(userText('user-2', new Date(2026, 4, 15, 9, 2, 0))),
-      itemRow(usage('usage-2', 'run-2')),
-    ]);
-
-    const previous = [...container.querySelectorAll('[data-testid="card"]')]
-      .filter((card) => card.textContent === 'usage')
-      .map((card) => card.getAttribute('data-previous-run'));
-    expect(previous).toEqual(['', 'run-1']);
   });
 
   it('puts the thinking tail in the last turn, not in a turn of its own', () => {

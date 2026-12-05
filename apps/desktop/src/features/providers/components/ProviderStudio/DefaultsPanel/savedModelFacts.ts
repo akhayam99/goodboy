@@ -2,7 +2,7 @@ import { TASKS } from '@goodboy/core/settings';
 import type { AuxTaskId, Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { pluralize } from '../../../../../shared/utils/pluralize';
 import type { SavedProjectModels } from '../../../../../store/slices/saved-project-models/state';
-import { modelNameOf } from './modelNameOf';
+import { attributionOf } from '../../../../chat/utils/attributionOf';
 
 export type SavedModelFacts = {
   readonly projectId: ProjectId;
@@ -37,7 +37,9 @@ const factsOf = ({ models }: FactsParams): ReadonlyArray<string> => {
       return [];
     }
     const noun = TASK_NOUN[task.id] ?? task.label.toLowerCase();
-    return [`${noun} ${modelNameOf({ provider: preference.providerId, model: preference.model })}`];
+    return [
+      `${noun} ${attributionOf({ provider: preference.providerId, model: preference.model })?.label ?? preference.model}`,
+    ];
   });
   const roleCount = Object.keys(models.roleModels ?? {}).length;
   return [...taskFacts, ...(roleCount > 0 ? [pluralize(roleCount, 'role')] : [])];

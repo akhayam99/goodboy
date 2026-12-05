@@ -377,6 +377,7 @@ pub struct PhoneView {
     last_seen: Option<String>,
     live_since: Option<String>,
     permissions: Permissions,
+    has_merge_notice: bool,
 }
 
 #[tauri::command]
@@ -414,6 +415,7 @@ pub async fn bridge_phones(state: State<'_, BridgeState>) -> Result<Vec<PhoneVie
             last_seen: p.last_seen.clone(),
             live_since: state.live.since(&p.key),
             permissions: p.permissions,
+            has_merge_notice: p.has_merge_notice,
         })
         .collect())
 }
@@ -435,6 +437,19 @@ pub async fn bridge_set_permissions(
             "that iPhone is no longer paired".into(),
         )),
     }
+}
+
+#[tauri::command]
+pub async fn bridge_dismiss_merge_notice(
+    state: State<'_, BridgeState>,
+    phone_id: String,
+) -> Result<(), BridgeError> {
+    state
+        .identity
+        .lock()
+        .await
+        .dismiss_merge_notice(&phone_id)?;
+    Ok(())
 }
 
 #[tauri::command]

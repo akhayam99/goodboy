@@ -2,7 +2,7 @@
 
 use std::net::IpAddr;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{Runtime, Url, Webview};
 
 use super::guard::{self, AppOrigins};
@@ -16,20 +16,21 @@ use crate::util::MessageError;
 #[cfg(target_os = "macos")]
 const SITE_DATA_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) enum SiteScope {
+pub(crate) enum DataScope {
     Site,
-    #[cfg_attr(target_os = "macos", allow(dead_code))]
-    Workspace,
+    Everything,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct SiteCleared {
-    pub(crate) host: String,
-    pub(crate) extra_hosts: Vec<String>,
-    pub(crate) scope: SiteScope,
+pub(crate) struct DataCleared {
+    pub(crate) scope: DataScope,
+    pub(crate) names: Vec<String>,
+    pub(crate) removed: Option<usize>,
+    pub(crate) reopened: usize,
+    pub(crate) is_dev_build: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -313,47 +314,56 @@ pub(crate) async fn clear_records<R: Runtime>(
     Err(reason::refused(UNSUPPORTED_PLATFORM))
 }
 
+pub(crate) fn scope_here(scope: DataScope) -> DataScope {
+    match cfg!(target_os = "macos") {
+        true => scope,
+        false => DataScope::Everything,
+    }
+}
+
+pub(crate) fn needs_reopen(removed: Option<usize>) -> bool {
+    removed != Some(0)
+}
+
 #[cfg(target_os = "macos")]
-pub(crate) async fn clear_site<R: Runtime>(
-    tab: &Webview<R>,
-    host: &str,
-    extra_hosts: Vec<String>,
-) -> Result<SiteCleared, MessageError> {
-    let key = host_key(host);
-    let mut sites = vec![key.clone()];
-    sites.extend(extra_hosts.iter().cloned());
-    remove_where(tab, move |record| is_record_of_any(record, &sites)).await?;
-    Ok(SiteCleared {
-        host: key,
-        extra_hosts,
-        scope: SiteScope::Site,
+async fn remove_everything<R: Runtime>(tab: &Webview<R>) -> Result<usize, MessageError> {
+    use super::reason::SITE_DATA_UNAVAILABLE;
+    if std::any::TypeId::of::<R>() != std::any::TypeId::of::<tauri::Wry>() {
+        return Err(reason::failed(SITE_DATA_UNAVAILABLE));
+    }
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    tab.with_webview(move |platform| {
+        crate::platform::web_site_data::remove_everything(platform, sender)
     })
+    .map_err(|_| reason::failed(SITE_DATA_UNAVAILABLE))?;
+    answered_within(receiver, SITE_DATA_WAIT).await
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) async fn clear_data<R: Runtime>(
+    tab: &Webview<R>,
+    scope: DataScope,
+    names: &[String],
+) -> Result<Option<usize>, MessageError> {
+    let removed = match scope {
+        DataScope::Site => {
+            let sites = names.to_vec();
+            remove_where(tab, move |record| is_record_of_any(record, &sites)).await?
+        }
+        DataScope::Everything => remove_everything(tab).await?,
+    };
+    Ok(Some(removed))
 }
 
 #[cfg(not(target_os = "macos"))]
-pub(crate) async fn clear_site<R: Runtime>(
+pub(crate) async fn clear_data<R: Runtime>(
     tab: &Webview<R>,
-    host: &str,
-    extra_hosts: Vec<String>,
-) -> Result<SiteCleared, MessageError> {
+    _scope: DataScope,
+    _names: &[String],
+) -> Result<Option<usize>, MessageError> {
     tab.clear_all_browsing_data()
         .map_err(|error| MessageError::Failed(error.to_string()))?;
-    Ok(SiteCleared {
-        host: host_key(host),
-        extra_hosts,
-        scope: SiteScope::Workspace,
-    })
-}
-
-#[cfg(target_os = "macos")]
-pub(crate) async fn clear_store<R: Runtime>(tab: &Webview<R>) -> Result<(), MessageError> {
-    remove_where(tab, |_| true).await.map(|_| ())
-}
-
-#[cfg(not(target_os = "macos"))]
-pub(crate) async fn clear_store<R: Runtime>(tab: &Webview<R>) -> Result<(), MessageError> {
-    tab.clear_all_browsing_data()
-        .map_err(|error| MessageError::Failed(error.to_string()))
+    Ok(None)
 }
 
 #[cfg(test)]
@@ -691,19 +701,57 @@ mod tests {
     }
 
     #[test]
-    fn wire_shape_site_cleared() {
+    fn wire_shape_data_cleared() {
         assert_wire_value(
-            &SiteCleared {
-                host: "app.harborline.dev".into(),
-                extra_hosts: hosts(&["login.cascadia-id.com"]),
-                scope: SiteScope::Site,
+            &DataCleared {
+                scope: DataScope::Site,
+                names: hosts(&["app.harborline.dev", "login.cascadia-id.com"]),
+                removed: Some(3),
+                reopened: 2,
+                is_dev_build: true,
             },
             json!({
-                "host": "app.harborline.dev",
-                "extraHosts": ["login.cascadia-id.com"],
                 "scope": "site",
+                "names": ["app.harborline.dev", "login.cascadia-id.com"],
+                "removed": 3,
+                "reopened": 2,
+                "isDevBuild": true,
             }),
         );
-        assert_wire_value(&SiteScope::Workspace, json!("workspace"));
+        assert_wire_value(
+            &DataCleared {
+                scope: DataScope::Everything,
+                names: vec![],
+                removed: None,
+                reopened: 0,
+                is_dev_build: false,
+            },
+            json!({
+                "scope": "everything",
+                "names": [],
+                "removed": null,
+                "reopened": 0,
+                "isDevBuild": false,
+            }),
+        );
+    }
+
+    #[test]
+    fn a_clear_that_removed_nothing_leaves_the_tabs_open() {
+        assert!(!needs_reopen(Some(0)));
+        assert!(needs_reopen(Some(4)));
+        assert!(needs_reopen(None));
+    }
+
+    #[test]
+    fn only_macos_can_clear_one_site() {
+        assert_eq!(
+            scope_here(DataScope::Site),
+            match cfg!(target_os = "macos") {
+                true => DataScope::Site,
+                false => DataScope::Everything,
+            }
+        );
+        assert_eq!(scope_here(DataScope::Everything), DataScope::Everything);
     }
 }

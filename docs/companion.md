@@ -17,8 +17,13 @@ to either raises it. The desktop refuses a phone that speaks an older version.
 **Pairing a phone grants it rights on this machine, and you choose them per
 phone.** Every paired phone reads sessions. By default it may also reply and
 approve (send a message, advance a step, resolve a comment, set a context
-slot) and merge pull requests. Starting sessions (spawn an agent or a workflow,
-create a session from an issue) is off until you switch it on for that phone.
+slot). Merging pull requests and starting sessions (spawn an agent or a
+workflow, create a session from an issue) are off until you switch each on for
+that phone. No autonomy level and no other setting turns a merge on: it is an
+explicit act on that pairing. A pairing made before merging had its own switch
+lost it once on load (`Identity::drop_merge_once`, guarded by `permissions_rev`),
+and its row shows a notice until `bridge_dismiss_merge_notice` clears it or the
+merge switch is touched.
 A session the phone starts with the start action runs with the Edits level it
 chose, Read only, Ask first or Edits allowed, never with permissions bypassed.
 A session started the older way (spawn, create from an issue) runs with
@@ -98,7 +103,7 @@ phone with those rights like a second keyboard, not like a viewer.
 | ------ | ----------------------------------------------------------------------------------------- | --------- |
 | read   | the projections and the read-only queries (providers, issues, file diff)                  | always on |
 | decide | send, advance step, resolve comment, set context slot, send a chat message, create a chat | on        |
-| merge  | merge a pull request, merge in order, stop the train after this one                       | on        |
+| merge  | merge a pull request, merge in order, stop the train after this one                       | off       |
 | start  | start a session, spawn agent, spawn workflow, create session from issue                   | off       |
 
 The bridge checks the right of the phone that sent the command, read from the

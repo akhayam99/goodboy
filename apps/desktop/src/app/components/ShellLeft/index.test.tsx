@@ -116,7 +116,7 @@ afterEach(() => {
 });
 
 describe('the places rail', () => {
-  it('draws the workspace, New, then the places in three groups, ending with Settings and Help, at 64px with a word under each', () => {
+  it('draws the workspace, New, then the places in one column, ending with Settings and Help, at 64px with a word under each', () => {
     mount({});
 
     expect(rail().style.width).toBe('64px');
@@ -138,7 +138,7 @@ describe('the places rail', () => {
     within(rail()).getByRole('button', { name: 'Accounts' });
   });
 
-  it('splits the places into every day, reference and set up with a break, never a line', () => {
+  it('keeps every place at one gap, with nothing between Calendar and Workflows, and only the foot pinned apart', () => {
     mount({});
     const sequence = Array.from(
       rail().querySelectorAll('[data-shell-rail-item], [data-rail-break]'),
@@ -155,7 +155,6 @@ describe('the places rail', () => {
       'inbox',
       'chat',
       'calendar',
-      'break:reference',
       'workflows',
       'impact',
       'break:setup',

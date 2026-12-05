@@ -150,6 +150,8 @@ const Harness = ({ layout, answerIndex, anchorKey }: HarnessProps) => {
   );
 };
 
+const GESTURE_IDLE_MS = 200;
+
 const fireResize = ({ isReversed }: FireParams) => {
   const order = isReversed ? [...callbacks].reverse() : [...callbacks];
   act(() => {
@@ -183,7 +185,13 @@ beforeEach(() => {
   callbacks.length = 0;
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   vi.useFakeTimers({
-    toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+    toFake: [
+      'setTimeout',
+      'clearTimeout',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'performance',
+    ],
   });
 });
 
@@ -229,6 +237,9 @@ describe('useScrollPin with the shared scroll anchor', () => {
     layout.heights[0] = 300;
     layout.writes = 0;
     fireResize({ isReversed: false });
+    act(() => {
+      vi.advanceTimersByTime(GESTURE_IDLE_MS);
+    });
 
     expect(layout.scrollTop).toBe(400);
     expect(layout.writes).toBe(1);
