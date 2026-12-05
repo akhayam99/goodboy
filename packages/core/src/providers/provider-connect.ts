@@ -58,4 +58,12 @@ export const PROVIDER_CONNECT_CAPABILITIES = {
     loginEnv: {},
     manualReason: null,
   },
+  custom: {
+    tier: 'manual',
+    browserOwner: 'none',
+    reauthSignsOut: false,
+    loginEnv: {},
+    manualReason:
+      'A provider you add has no sign in. Give it a base URL and a key in Settings, Providers.',
+  },
 } satisfies Readonly<Record<ProviderId, ProviderConnectCapability>>;

@@ -36,6 +36,7 @@ export const PROVIDER_ID_TO_NAME: Readonly<Record<ProviderId, ProviderName>> = {
   opencode: 'opencode',
   openrouter: 'openrouter',
   moonshot: 'moonshot',
+  custom: 'custom',
 };
 
 export const resolveProvider = async (input: ResolveProviderInput): Promise<RoutingDecision> => {

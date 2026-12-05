@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROVIDER_IDS, type CatalogModel, type ProviderId } from '@goodboy/types';
+
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
 import { runAuxOneShot } from './aux-spawn';
 import { AuxTimedOutError } from './auxTimedOut';
 import { cliModelId } from './cliModelId';
@@ -23,6 +25,7 @@ const ACCEPTED_IDS = {
   opencode: OPENCODE_AGENT_MODEL_IDS,
   openrouter: OPENROUTER_AGENT_MODEL_IDS,
   moonshot: MOONSHOT_AGENT_MODEL_IDS,
+  custom: [],
 } satisfies Readonly<Record<ProviderId, ReadonlyArray<string>>>;
 
 const capture = () => {
@@ -46,6 +49,7 @@ const expectedCliId = ({ model }: ExpectedCliIdParams): string => {
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return model.cliId;
     case 'codex':
       return model.variants[0]?.cliId ?? '';
@@ -127,7 +131,7 @@ describe('cliModelId', () => {
   });
 
   it('resolves every provider cheap model to an id that provider cli accepts', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const cheapModel = getCheapModel(provider);
       const mapped = cliModelId({ provider, model: cheapModel });
       expect(ACCEPTED_IDS[provider]).toContain(mapped);
@@ -145,7 +149,7 @@ describe('cliModelId', () => {
   });
 
   it('is idempotent, so a resolved id survives a second pass', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       for (const model of MODEL_CATALOGS[provider]) {
         const once = cliModelId({ provider, model: model.key });
         expect(cliModelId({ provider, model: once })).toBe(once);

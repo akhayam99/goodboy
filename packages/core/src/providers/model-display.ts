@@ -11,6 +11,7 @@ const PROVIDER_RANK: Readonly<Record<ProviderId, number>> = {
   cursor: 5,
   openrouter: 6,
   copilot: 7,
+  custom: 8,
 };
 
 const PROVIDER_PRIORITY: ReadonlyArray<ProviderId> = (
@@ -51,6 +52,7 @@ const tiersOf = ({ provider }: { readonly provider: ProviderId }): Tiers => {
       case 'opencode':
       case 'openrouter':
       case 'moonshot':
+      case 'custom':
         set({ into: real, key: model.cliId, descriptor });
         break;
       case 'codex':

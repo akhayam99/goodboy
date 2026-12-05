@@ -2,6 +2,7 @@ import type {
   EffortLevel,
   ModelCostTier,
   ModelFamily,
+  ModelPrice,
   ModelTier,
   ProviderId,
 } from './provider-registry';
@@ -96,6 +97,15 @@ export type MoonshotModel = BaseModel & {
   readonly defaultEffort: EffortLevel;
 };
 
+export type CustomModel = BaseModel & {
+  readonly provider: 'custom';
+  readonly cliId: string;
+  readonly efforts: ReadonlyArray<EffortLevel>;
+  readonly defaultEffort: EffortLevel;
+  readonly customProviderId: string;
+  readonly price: ModelPrice | null;
+};
+
 export type CatalogModel =
   | AnthropicModel
   | CodexModel
@@ -104,7 +114,8 @@ export type CatalogModel =
   | CopilotModel
   | OpencodeModel
   | OpenRouterModel
-  | MoonshotModel;
+  | MoonshotModel
+  | CustomModel;
 
 export type ModelSelection = {
   readonly key: ModelKey;

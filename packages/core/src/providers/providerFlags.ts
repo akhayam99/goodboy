@@ -67,6 +67,13 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasAccountTest: false,
     canFollowRules: false,
   },
+  custom: {
+    binary: 'opencode',
+    statusSlot: null,
+    shouldReplayHistoryAsText: false,
+    hasAccountTest: false,
+    canFollowRules: false,
+  },
 };
 
 type Params = {

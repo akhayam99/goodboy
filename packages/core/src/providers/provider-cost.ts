@@ -32,6 +32,7 @@ export const computeProviderCostUsd = ({
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return computeOpenCodeCostUsd({ usage, model });
     default: {
       const exhaustive: never = providerId;

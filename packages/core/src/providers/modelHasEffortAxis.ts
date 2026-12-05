@@ -13,6 +13,7 @@ export const modelHasEffortAxis = ({ model }: Params): boolean => {
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return model.efforts.length > 0;
     case 'cursor':
       return model.combos.some((combo) => combo.effort != null);

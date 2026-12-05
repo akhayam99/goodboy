@@ -25,6 +25,11 @@ export { PROVIDER_CONNECT_CAPABILITIES } from './provider-connect';
 
 export { DEFAULT_SESSION_PROVIDER_PREFERENCE } from './provider-preference';
 
+export { setCustomProviders } from './custom/customCatalog';
+export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
+export { customProviderMark } from './custom/customProviderMark';
+export { customOpencodeProviderId, customModelsOf } from './custom/customModels';
+
 export { CLI_CREDENTIAL } from './provider-credential';
 
 export { PROVIDER_API_KEY_ENV } from './provider-api-key-env';
