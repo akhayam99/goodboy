@@ -39,8 +39,10 @@ See [../browser.md](../browser.md) → Profiles.
 
 - `WebviewBuilder::data_store_identifier` does nothing on macOS 13 and older, where wry silently uses the app's one store and sign-ins leak across workspaces. Ask `browser::profile::isolation()`, never assume.
 - On Windows and Linux isolation is the data directory, so every tab webview goes through `spawn_webview` and `profile::scope`, or it lands in the default store.
-- Linux keeps a WebKit context alive after the last webview closes, so deleting a profile folder leaves cookies in memory; `browser_profile_clear` answers `shouldRestart: true`.
+- Linux keeps a WebKit context alive after the last webview closes, so deleting a profile folder leaves cookies in memory; Goodboy clears through the store of an open tab instead of deleting the folder.
 - Each WebView2 profile is its own process group, so one runs at a time: an open closes other profiles' views under the registry lock, and a clear holds a lease against opens.
+- A dev build and the installed app keep separate stores for the same workspace: clearing in one leaves the other. The result line names a dev build.
+- A reload leaves WebContent running and able to write back what a clear removed, so a clear closes the tabs and shows them again.
 
 ### A window that holds a tab is invisible to `webview_windows()`
 

@@ -10,13 +10,14 @@ use super::lifecycle;
 use super::local::{self, LocalFile};
 use super::page_keys::PageKeys;
 use super::pick::{self, PickOp, PickRead, PickRect};
-use super::profile::{self, ClearOutcome, Isolation, ProfileId};
+use super::profile::{self, Isolation, ProfileId};
 use super::reason::{
     self, BROWSER_CALLER, HOST_UNKNOWN, INVALID_ADDRESS, INVALID_PRESET, NOT_WEB_ADDRESS,
-    OTHER_SESSION, OTHER_WINDOW, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE, TAB_CLOSED, TAB_GONE,
+    OTHER_SESSION, OTHER_WINDOW, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE, PROFILE_SHARED, TAB_CLOSED,
+    TAB_GONE,
 };
 use super::registry::{BrowserRegistry, TabFacts, TabState};
-use super::site_data::{self, RecordsCleared, SiteCleared, SiteRecord};
+use super::site_data::{self, DataCleared, DataScope, RecordsCleared, SiteRecord};
 use super::snapshot;
 use crate::platform::web_history::{HistoryState, HistoryStep};
 use crate::platform::web_text::{self, PageText};
@@ -75,9 +76,12 @@ pub(crate) struct TabArgs {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct SiteDataArgs {
+pub(crate) struct DataClearArgs {
     tab_id: String,
+    scope: DataScope,
+    #[serde(default)]
     host: String,
+    #[serde(default)]
     extra_hosts: Vec<String>,
 }
 
@@ -148,12 +152,6 @@ pub(crate) struct PageKeysArgs {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SessionArgs {
     session_id: String,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct WorkspaceArgs {
-    workspace_id: String,
 }
 
 fn refuse_browser_caller<R: Runtime>(caller: &Webview<R>) -> Result<(), MessageError> {
@@ -247,15 +245,6 @@ pub async fn browser_tab_navigate_local(
 }
 
 #[tauri::command]
-pub async fn browser_profile_clear(
-    webview: Webview,
-    args: WorkspaceArgs,
-) -> Result<ClearOutcome, MessageError> {
-    refuse_browser_caller(&webview)?;
-    profile::clear(webview.app_handle(), &args.workspace_id).await
-}
-
-#[tauri::command]
 pub async fn browser_profile_isolation(webview: Webview) -> Result<Isolation, MessageError> {
     refuse_browser_caller(&webview)?;
     Ok(profile::isolation())
@@ -302,24 +291,91 @@ pub async fn browser_tab_reload_from_origin(
     host::reload_from_origin(&owned_tab(&webview, &args.tab_id)?)
 }
 
+fn reopen_targets<R: Runtime>(
+    caller: &Webview<R>,
+    open: &[String],
+    names: &[String],
+) -> Vec<String> {
+    let app = caller.app_handle();
+    open.iter()
+        .filter(|id| {
+            if names.is_empty() {
+                return true;
+            }
+            let Ok(tab) = host::webview_of(app, id) else {
+                return false;
+            };
+            let sites = sites_of(caller, &tab, id);
+            site_data::touches_tab(names, sites.site.as_deref(), &sites.trail)
+        })
+        .cloned()
+        .collect()
+}
+
+fn close_for_reopen<R: Runtime>(caller: &Webview<R>, targets: &[String]) -> Vec<String> {
+    let app = caller.app_handle();
+    let registry = app.state::<BrowserRegistry>();
+    let label = caller.window().label().to_string();
+    let was_shown: Vec<String> = targets
+        .iter()
+        .filter(|id| {
+            registry.facts(id).is_some_and(|facts| facts.is_shown)
+                && registry.window_of(id).as_deref() == Some(label.as_str())
+        })
+        .cloned()
+        .collect();
+    let gate = registry.gate();
+    if let Err(error) = lifecycle::close_for_switch(app, targets, &gate) {
+        log::warn!("[browser] data_clear_close_failed reason={error}");
+    }
+    drop(gate);
+    was_shown
+}
+
 #[tauri::command]
-pub async fn browser_site_data_clear(
+pub async fn browser_data_clear(
     webview: Webview,
-    args: SiteDataArgs,
-) -> Result<SiteCleared, MessageError> {
+    args: DataClearArgs,
+) -> Result<DataCleared, MessageError> {
     let tab = owned_tab(&webview, &args.tab_id)?;
-    let live = web_url::live_url_of(&tab).ok_or_else(|| reason::failed(TAB_GONE))?;
-    site_data::check_site(&live, &args.host, &AppOrigins::of_app(webview.app_handle()))?;
-    let trail = site_data::trail_of(
-        &webview.state::<BrowserRegistry>(),
-        &args.tab_id,
-        profile::isolation(),
-    );
-    let extra_hosts = site_data::check_trail(&trail, &args.host, &args.extra_hosts)?;
-    let _lease = profile::begin_site_clear(webview.app_handle(), &args.tab_id)?;
-    let cleared = site_data::clear_site(&tab, &args.host, extra_hosts).await?;
-    host::reload_from_origin(&tab)?;
-    Ok(cleared)
+    let scope = site_data::scope_here(args.scope);
+    if scope == DataScope::Everything && profile::isolation() == Isolation::Shared {
+        return Err(reason::refused(PROFILE_SHARED));
+    }
+    let mut names: Vec<String> = Vec::new();
+    if scope == DataScope::Site {
+        let live = web_url::live_url_of(&tab).ok_or_else(|| reason::failed(TAB_GONE))?;
+        site_data::check_site(&live, &args.host, &AppOrigins::of_app(webview.app_handle()))?;
+        let trail = site_data::trail_of(
+            &webview.state::<BrowserRegistry>(),
+            &args.tab_id,
+            profile::isolation(),
+        );
+        let extra_hosts = site_data::check_trail(&trail, &args.host, &args.extra_hosts)?;
+        names.push(site_data::host_key(&args.host));
+        names.extend(extra_hosts);
+    }
+    let lease = profile::begin_site_clear(webview.app_handle(), &args.tab_id)?;
+    let removed = site_data::clear_data(&tab, scope, &names).await?;
+    let mut targets: Vec<String> = Vec::new();
+    let mut was_shown: Vec<String> = Vec::new();
+    if site_data::needs_reopen(removed) {
+        targets = reopen_targets(&webview, &lease.open, &names);
+        was_shown = close_for_reopen(&webview, &targets);
+    }
+    drop(lease);
+    for id in &was_shown {
+        if let Err(error) = lifecycle::show_tab(&webview.window(), id, now_ms()) {
+            log::warn!("[browser] data_clear_reopen_failed reason={error}");
+        }
+    }
+    Ok(DataCleared {
+        scope,
+        names,
+        removed,
+        reopened: targets.len(),
+        is_dev_build: cfg!(debug_assertions),
+    })
 }
 
 fn sites_of<R: Runtime>(caller: &Webview<R>, tab: &Webview<R>, tab_id: &str) -> TabSites {
@@ -669,7 +725,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::util::wire_shape::{assert_wire_reads, assert_wire_value};
+    use crate::util::wire_shape::assert_wire_reads;
 
     #[test]
     fn wire_shape_tab_open_args() {
@@ -901,51 +957,52 @@ mod tests {
     }
 
     #[test]
-    fn wire_shape_site_data_args() {
-        assert_wire_reads::<SiteDataArgs>(json!({
+    fn wire_shape_data_clear_args() {
+        let site: DataClearArgs = serde_json::from_value(json!({
             "tabId": "0f1e",
+            "scope": "site",
             "host": "app.harborline.dev",
             "extraHosts": ["login.cascadia-id.com"],
-        }));
+        }))
+        .expect("a site clear reads");
+        assert_eq!(site.scope, DataScope::Site);
+        assert_eq!(site.host, "app.harborline.dev");
+        assert_eq!(site.extra_hosts, ["login.cascadia-id.com"]);
+        let everything: DataClearArgs =
+            serde_json::from_value(json!({ "tabId": "0f1e", "scope": "everything" }))
+                .expect("an everything clear needs no host");
+        assert_eq!(everything.scope, DataScope::Everything);
+        assert!(everything.host.is_empty() && everything.extra_hosts.is_empty());
     }
 
     #[test]
-    fn site_data_checks_the_extra_hosts_against_the_tab_trail_before_the_lease() {
-        let command = include_str!("commands.rs");
-        let start = command
-            .find("pub async fn browser_site_data_clear")
-            .expect("the command");
-        let body = &command[start..start + command[start..].find("\n}\n").expect("end")];
+    fn a_data_clear_checks_the_site_and_trail_before_the_lease_and_counts_before_closing() {
+        let body = command_body("browser_data_clear");
         let site = body.find("check_site(").expect("site");
         let trail = body
             .find("check_trail(&trail, &args.host, &args.extra_hosts)")
             .expect("trail");
-        let leased = body.find("begin_site_clear(").expect("lease");
-        assert!(site < trail && trail < leased, "{body}");
-        let read = command
-            .find("pub async fn browser_tab_trail")
-            .expect("the read");
-        let read = &command[read..read + command[read..].find("\n}\n").expect("end")];
-        assert!(!read.contains("begin_"), "{read}");
-    }
-
-    #[test]
-    fn site_data_is_cleared_after_the_site_check_and_the_page_reloads_after() {
-        let command = include_str!("commands.rs");
-        let start = command
-            .find("pub async fn browser_site_data_clear")
-            .expect("the command");
-        let body = &command[start..start + command[start..].find("\n}\n").expect("end")];
-        let checked = body.find("check_site(").expect("check");
+        let shared = body.find("PROFILE_SHARED").expect("shared store");
         let leased = body
-            .find("let _lease = profile::begin_site_clear(")
+            .find("let lease = profile::begin_site_clear(")
             .expect("lease");
-        let cleared = body.find("clear_site(&tab").expect("clear");
-        let reloaded = body.find("reload_from_origin(&tab)").expect("reload");
+        let cleared = body.find("clear_data(&tab").expect("clear");
+        let closed = body.find("close_for_reopen(").expect("close");
+        let released = body.find("drop(lease)").expect("release");
+        let reopened = body.find("lifecycle::show_tab(").expect("reopen");
         assert!(
-            checked < leased && leased < cleared && cleared < reloaded,
+            shared < site
+                && site < trail
+                && trail < leased
+                && leased < cleared
+                && cleared < closed
+                && closed < released
+                && released < reopened,
             "{body}"
         );
+        assert!(!body.contains("reload_from_origin"), "{body}");
+        let read = command_body("browser_tab_trail");
+        assert!(!read.contains("begin_"), "{read}");
     }
 
     fn command_body(name: &str) -> &'static str {
@@ -1001,20 +1058,5 @@ mod tests {
         let listable = body.find("check_listable(").expect("store");
         let read = body.find("read_records(&tab)").expect("read");
         assert!(owned < listable && listable < read, "{body}");
-    }
-
-    #[test]
-    fn wire_shape_workspace_args() {
-        assert_wire_reads::<WorkspaceArgs>(json!({ "workspaceId": "northwind" }));
-    }
-
-    #[test]
-    fn wire_shape_clear_outcome() {
-        assert_wire_value(
-            &ClearOutcome {
-                should_restart: true,
-            },
-            json!({ "shouldRestart": true }),
-        );
     }
 }
