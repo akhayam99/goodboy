@@ -103,23 +103,4 @@ describe('the u27 one flow scenes', () => {
     const tag = document.querySelector('[data-plan-change="added"]');
     expect(tag?.textContent).toBe('Added');
   });
-
-  it('lists every run of the session newest first, old kinds included', async () => {
-    mount({ id: 'u27-one-flow-after-runs' });
-
-    const list = await screen.findByRole('list', { name: 'Runs' }, WAIT);
-    const rows = within(list)
-      .getAllByRole('button')
-      .filter((button) => button.hasAttribute('data-list-grid-row'));
-    expect(rows).toHaveLength(4);
-    expect(
-      rows.filter((row) => row.getAttribute('aria-label')?.includes(', Workflow, ') === true),
-    ).toHaveLength(2);
-    expect(
-      rows.filter((row) => row.getAttribute('aria-label')?.includes(', Agent, ') === true),
-    ).toHaveLength(1);
-    expect(
-      rows.filter((row) => row.getAttribute('aria-label')?.includes(', Lead, ') === true),
-    ).toHaveLength(1);
-  });
 });

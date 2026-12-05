@@ -17,8 +17,7 @@ const field = (): HTMLElement => screen.getByRole('textbox', { name: 'Start a ru
 describe('journey: the New menu starts a run inside the session', () => {
   it('New menu opens the field in Runs', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
-    await journey.clickButton({ name: 'Runs' });
-    await journey.clickTab({ name: /^Overview/ });
+    await journey.clickButton({ name: 'Back to Overview' });
     const sessionId = journey.store().getState().currentSessionId;
 
     await journey.clickButton({ name: /^New/ });

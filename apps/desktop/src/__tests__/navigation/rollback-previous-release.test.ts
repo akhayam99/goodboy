@@ -107,10 +107,10 @@ const PLACE_ROWS_SAVED: ReadonlyArray<Row> = [
     }),
   ],
   [
-    'Runs filtered to Running',
+    'the Runs start form',
     textOf({
       place: sessionPlace({ sessionId: SESSION, lens: 'workflows' }),
-      rows: { [PLACE_ROWS.runsFilter]: 'running' },
+      rows: { [PLACE_ROWS.runsStart]: 'open' },
     }),
   ],
   [

@@ -91,7 +91,7 @@ describe('the meeting scenes', () => {
     expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
   });
 
-  it('puts the meeting page in the body of its page, with its actions in the page head', async () => {
+  it('puts the meeting page in the body of its page, with its bar and actions in the page head', async () => {
     mount({ id: 'meeting-transcript' });
 
     const page = await waitFor(() => {
@@ -104,8 +104,11 @@ describe('the meeting scenes', () => {
     const actions = document.querySelector<HTMLElement>('[data-meeting-actions]');
     expect(actions).not.toBeNull();
     expect(page.contains(actions)).toBe(false);
-    within(actions ?? document.body).getByRole('button', { name: 'Copy as Markdown' });
-    within(actions ?? document.body).getByRole('button', { name: 'Prepare report' });
+    const bar = document.querySelector<HTMLElement>('[data-meeting-bar]');
+    expect(bar).not.toBeNull();
+    expect(page.contains(bar)).toBe(false);
+    within(bar ?? document.body).getByRole('button', { name: 'Copy as Markdown' });
+    within(bar ?? document.body).getByRole('button', { name: 'Prepare report' });
     within(actions ?? document.body).getByRole('button', { name: 'Delete transcript' });
     expect(document.querySelector('[data-meeting-side]')).toBeNull();
     expect(document.querySelector('[data-meeting-ask]')).toBeNull();

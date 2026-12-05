@@ -1,44 +1,51 @@
 import { useMemo } from 'react';
-import { SelectableRow, TruncatedText } from '@goodboy/ui';
-import type { AgentId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
-import { autoRunTitleOf } from '../../autoRunTitleOf';
+import { SelectableRow, StateDot, TruncatedText } from '@goodboy/ui';
+import type { AgentId, Session } from '@goodboy/types';
+import { NAMES } from '../../../../shared/utils/names';
+import type { SessionRun } from '../../sessionRunsOf';
+import { openSessionRun } from '../RunRow/openSessionRun';
 
 type Props = {
-  readonly sessionId: SessionId;
+  readonly session: Session;
+  readonly runs: ReadonlyArray<SessionRun>;
   readonly agentId: AgentId;
   readonly onClose: () => void;
 };
 
-export const LeadRunMenu = ({ sessionId, agentId, onClose }: Props) => {
-  const navigate = useAppStore((state) => state.navigate);
-  const runs = useMemo(() => {
-    const state = useAppStore.getState();
-    return (state.autoTreeViews[sessionId] ?? []).map((view) => {
-      const rootId = view.tree.rootAgentId;
-      return {
-        id: rootId,
-        title: autoRunTitleOf({ state, sessionId, agentId: rootId }) ?? 'Lead',
-        word: autoTreeWordOf({ view, rootTurn: state.agentTurnState[rootId] ?? null }).word,
-      };
-    });
-  }, [sessionId]);
+type OpenRunParams = {
+  readonly run: SessionRun;
+  readonly agentId: AgentId;
+};
+
+const isOpenRun = ({ run, agentId }: OpenRunParams) =>
+  run.open.kind !== 'run' && run.open.agentId === agentId;
+
+export const LeadRunMenu = ({ session, runs, agentId, onClose }: Props) => {
+  const newestFirst = useMemo(
+    () => runs.filter((run) => !run.isArchived).sort((a, b) => b.startedAt - a.startedAt),
+    [runs],
+  );
   return (
     <div role="group" aria-label="Runs" className="flex flex-col gap-0.5 p-1">
-      {runs.map((run) => (
+      {newestFirst.map((run) => (
         <SelectableRow
           key={run.id}
-          selected={run.id === agentId}
-          ariaCurrent={run.id === agentId ? 'true' : undefined}
+          selected={isOpenRun({ run, agentId })}
+          ariaCurrent={isOpenRun({ run, agentId }) ? 'true' : undefined}
           onClick={() => {
-            navigate({ to: { at: 'agent', sessionId, agentId: run.id } });
+            openSessionRun({ sessionId: session.id, run });
             onClose();
           }}
         >
-          <span className="flex min-w-0 flex-1 items-baseline gap-3 px-2 py-1">
+          <span className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1">
+            <StateDot state={run.dot} label={run.stateWord} isLive={run.dot === 'running'} />
             <TruncatedText className="min-w-0 flex-1 truncate">{run.title}</TruncatedText>
-            <span className="shrink-0 text-meta text-muted-foreground">{run.word}</span>
+            {run.isOlderRun ? (
+              <span className="shrink-0 text-meta text-faint-foreground">
+                {NAMES.runKind.olderRun}
+              </span>
+            ) : null}
+            <span className="shrink-0 text-meta text-muted-foreground">{run.stateWord}</span>
           </span>
         </SelectableRow>
       ))}

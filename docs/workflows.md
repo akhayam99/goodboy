@@ -117,7 +117,7 @@ something, else re-kicked once on a hands-free run, then skipped or blocked
   step editor, saved steps, run titles and when a run starts.
 - [rules.md](workflows/rules.md): the Every run tab, limits, guidance and
   provider priority.
-- [runs-list.md](workflows/runs-list.md): the Runs page, its grouping, routed
+- [runs-list.md](workflows/runs-list.md): the Runs tab, the run switcher, its grouping, routed
   starts and the run kind chip.
 - [run-pages.md](workflows/run-pages.md): the page of a run, its header, tail,
   composer and menu.

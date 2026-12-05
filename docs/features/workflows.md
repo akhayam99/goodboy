@@ -228,20 +228,13 @@ The checklist sits under a **Steps** label and reads top down. Each step is one 
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
-#### The Runs page
+#### Runs
 
-Runs opens on your runs. **New** in the head starts the next one, and **Start a run** from ⌘K opens the field above the list, where **Esc** closes it. With no run yet the field is the page.
+Runs opens your newest Lead. The other runs are the switcher after the run title, newest first. Each shows its state dot and word, and a run from an older release carries an **older run** tag.
 
-The groups are **Needs you**, **Running**, **Idle**, **Finished** and **Archived**. Inside them, a row reads **Stopped** for an agent you stopped and **Ready** for a preset that hasn't started.
+**New** in the head starts the next run. **Start a run** from ⌘K opens the field, where **Esc** closes it. With no run yet the field is the page. Back and **Esc** from a run return to the Overview.
 
-The row always offers the real **Continue** or **Start**, and **Connect** when the provider is signed out. A row names the branch its run works on, and the rest as `+N`.
-
-With two or more branches a switch groups the page **By branch** or **By state**, one choice per session. The choice stays after a reload.
-
-- **By branch** has a group per branch or pull request series, and **No branch** comes last.
-- Groups that need you come first, finished runs fold, and archived runs fold apart, last.
-- A run on several branches stands in each, with **Also on feat/retry-budget**.
-- With one branch the page is the same list.
+A row reads **Stopped** for an agent you stopped and **Ready** for a preset that hasn't started. A saved Runs address opens the newest Lead too.
 
 A row's branch chip opens the Branch page, and a title click opens the run at once. Right click a row and pick **Rename** to edit its title.
 
@@ -340,7 +333,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
   - It writes the stop kind `retired`, keeps the stored error and reason, and skips the pending steps.
   - It leaves a run whose step holds a live turn (`turn_is_live`).
   - `isRunReadOnly` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
-  - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `RunsGridRow` adds the `NAMES.runKind.olderRun` tag.
+  - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
   - The read of the old shape and its row in [versioning.md](../versioning.md) end in 0.51.0.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
 - Run transcript doors: `workflowRun.stepTranscript` and `OrchestratedTailVerb` navigate to the step agent page and close the drawer, keeping one composer (`workflowRun.subagent.test.ts`, `run-pages.test.tsx`, `failure-links.test.tsx`).

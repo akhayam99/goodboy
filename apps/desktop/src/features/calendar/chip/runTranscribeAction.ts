@@ -1,8 +1,6 @@
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
-import { parsedModelStatusOf } from '../../transcribe/parsedModelStatusOf';
 import { transcribeCommands } from '../../transcribe/transcribeCommands';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
 import { abandonTranscribeStart } from './abandonTranscribeStart';
 import { applyChipInput } from './applyChipInput';
 import type { TranscribeAction } from './callChipTranscribeTypes';
@@ -13,10 +11,10 @@ import type { ChipCall } from './callChipTypes';
 import { ensureMeetingOfCall } from './ensureMeetingOfCall';
 import { openChipMeeting } from './openChipMeeting';
 import { reportChipError } from './reportChipError';
+import { startCapture } from './startCapture';
+import { transcribableStatusOf } from './transcribableStatusOf';
 
 const MINUTE_MS = 60_000;
-const UNAVAILABLE_TITLE = "Transcription isn't available on this Mac";
-const UNAVAILABLE_LINE = "The speech model isn't offered for this build.";
 
 type Params = {
   readonly action: TranscribeAction;
@@ -47,31 +45,13 @@ const callOfChip = (): ChipCall | null => {
 
 const clearIntent = (): void => setIntent({ intent: { kind: 'none' } });
 
-type CaptureParams = {
-  readonly status: ModelStatus;
-  readonly meetingKey: string;
-  readonly title: string;
-};
-
-const startCapture = async ({ status, meetingKey, title }: CaptureParams): Promise<void> => {
-  if (status.state === 'ready') {
-    await meetingRecorderCommands.start({ meetingKey, hasConsent: false });
-    return;
-  }
-  setIntent({ intent: { kind: 'model', meetingKey, title } });
-  if (status.state === 'idle' || status.state === 'failed') {
-    await transcribeCommands.retry();
-  }
-};
-
 const beginTranscribe = async ({ now }: Pick<Params, 'now'>): Promise<void> => {
   const call = callOfChip();
   if (call === null) {
     return;
   }
-  const status = parsedModelStatusOf({ value: await transcribeCommands.status() });
-  if (status === null || status.state === 'not-offered' || status.state === 'unpublished') {
-    reportChipError({ title: UNAVAILABLE_TITLE, error: new Error(UNAVAILABLE_LINE) });
+  const status = await transcribableStatusOf();
+  if (status === null) {
     return;
   }
   const meeting = await ensureMeetingOfCall({ call, now });

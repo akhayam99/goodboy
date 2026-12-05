@@ -3,8 +3,8 @@ import { ListGridRow, StateDot, TEXT_ROLE, TruncatedText, cn } from '@goodboy/ui
 import type { BranchRunNeed } from '../../branchRunNeedOf';
 import { useRunRowMenu } from '../../hooks/useRunRowMenu';
 import type { SessionRun } from '../../sessionRunsOf';
-import { RunRowTitle } from '../SessionWorkspace/parts/RunsGrid/RunRowTitle';
-import { runTimeCellOf } from '../SessionWorkspace/parts/RunsGrid/runTimeCellOf';
+import { RunRowTitle } from '../RunRow/RunRowTitle';
+import { runTimeCellOf } from '../RunRow/runTimeCellOf';
 import { BranchWorkRunVerb } from './BranchWorkRunVerb';
 
 type Props = {
