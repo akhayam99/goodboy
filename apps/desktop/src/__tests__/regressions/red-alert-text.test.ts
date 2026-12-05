@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'red-alert-text.baseline.json';
 
@@ -52,7 +53,9 @@ describe('an error is FieldError, reportError or ErrorStrip, never a red alert s
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       [

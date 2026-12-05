@@ -4,6 +4,7 @@ import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { DESKTOP_SRC, importsOf } from '../helpers/sourceImports';
 import { IS_UPDATING, readBaseline, writeBaseline, type FileCounts } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'drawer-host-imports.baseline.json';
 const HOST_PATH = 'app/components/DrawerHost.tsx';
@@ -39,6 +40,7 @@ describe('the drawer host reaches features through registrations', () => {
       return;
     }
     const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
     const now = current[KEY] ?? 0;
     const allowed = baseline[KEY] ?? 0;
     expect(

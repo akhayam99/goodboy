@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const ALL_BASELINE = 'raw-button.baseline.json';
 const ROW_BASELINE = 'raw-row-button.baseline.json';
@@ -92,7 +93,9 @@ describe('a clickable control comes from a primitive, and the raw buttons only f
       writeBaseline({ file: ALL_BASELINE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: ALL_BASELINE }) });
+    const baseline = readBaseline({ file: ALL_BASELINE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       [
@@ -111,7 +114,9 @@ describe('a clickable control comes from a primitive, and the raw buttons only f
       writeBaseline({ file: ROW_BASELINE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: ROW_BASELINE }) });
+    const baseline = readBaseline({ file: ROW_BASELINE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       [

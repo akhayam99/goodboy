@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'panel-head.baseline.json';
 
@@ -65,7 +66,9 @@ describe('every dock panel starts with one head', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `A dock panel opens its DrawerFrame with isDock so DockPanelHead draws the head, and the whole head is the handle: no grip icon, no useDockGrip in the panel.\n${grown.join('\n')}`,

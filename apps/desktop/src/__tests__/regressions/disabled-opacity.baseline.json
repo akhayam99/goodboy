@@ -18,7 +18,6 @@
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/GoalField.tsx": 1,
   "apps/desktop/src/shared/components/Conversation/MessageAction.tsx": 1,
   "apps/desktop/src/shared/components/ProfileForm/ChipsInput.tsx": 1,
-  "apps/desktop/src/shared/components/PromptField/index.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/index.tsx": 2,
   "apps/desktop/src/shared/components/RoutingPicker/PickerChip.tsx": 1,
   "packages/ui/src/components/SelectionCheckbox.tsx": 1

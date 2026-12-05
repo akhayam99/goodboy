@@ -11,6 +11,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'scale-rules.baseline.json';
 const MONO_CODE_FILE = 'scale-rules.mono-code.json';
@@ -138,6 +139,7 @@ describe('the scale rules for new code only ever shrink', () => {
       return;
     }
     const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
     const grown = Object.entries(current).flatMap(([key, count]) => {
       const allowed = baseline[key] ?? 0;
       return count > allowed ? [`  - ${key}: ${count} (baseline ${allowed})`] : [];

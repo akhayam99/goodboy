@@ -14,6 +14,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'artifact-family-cycles.baseline.json';
 const FAMILY: ReadonlySet<string> = new Set(['artifacts', 'plans', 'reports', 'wireframes']);
@@ -93,6 +94,7 @@ describe('artifacts, plans, reports and wireframes do not import each other in c
       return;
     }
     const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
     const grown = grownEntries({ current, baseline });
     const stale = Object.entries(baseline)
       .filter(([key, allowed]) => (current[key] ?? 0) < allowed)

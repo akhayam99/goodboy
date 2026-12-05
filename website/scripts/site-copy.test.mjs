@@ -1,12 +1,5 @@
 import assert from 'node:assert/strict';
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -213,6 +206,8 @@ describe('the site copy', () => {
       context.skip('set GOODBOY_UPDATE_BASELINE=1 to regenerate');
       return;
     }
+    const isCi = [undefined, '', 'false'].includes(process.env.CI) === false;
+    assert.equal(isCi, false, 'GOODBOY_UPDATE_BASELINE=1 is refused when CI is set');
     assert.deepEqual(growthLines({ measured, baseline }), [], 'a baseline never grows');
     writeFileSync(BASELINE_PATH, `${JSON.stringify(baselineOf({ measured }), null, 2)}\n`);
   });
