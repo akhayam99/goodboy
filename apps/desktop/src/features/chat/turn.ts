@@ -128,6 +128,7 @@ type SpawnArgs = {
   readonly cursorMaxMode?: boolean;
   readonly blocksPush?: boolean;
   readonly isAutoChild?: boolean;
+  readonly canReachPullRequest?: boolean;
   readonly excludesTmp?: boolean;
   readonly launchGuard?: LaunchGuardRules;
   readonly hasAdmission?: boolean;
