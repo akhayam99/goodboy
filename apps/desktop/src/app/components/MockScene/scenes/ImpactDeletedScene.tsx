@@ -14,6 +14,7 @@ import {
 } from './impactDeletedSeed';
 import { mockWorkspace, seedStudioChrome } from './shellChrome';
 import { StudioFrame } from './StudioFrame';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const WORKSPACE_NAME = 'Harborline';
 
@@ -69,7 +70,7 @@ const seedScene = (): void => {
     loadSessionTelemetry: noop,
     loadSessionBudget: noop,
     refreshDormantPullRequests: async () => 0,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   });
 };
 

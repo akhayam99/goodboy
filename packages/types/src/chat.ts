@@ -75,6 +75,7 @@ export type ChatMessage = Readonly<{
   provider: ProviderId | null;
   model: string | null;
   effort: EffortLevel | null;
+  route: string | null;
   attachments: ReadonlyArray<ChatMessageAttachment>;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;

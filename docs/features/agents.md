@@ -307,7 +307,7 @@ Run a plan part by part. An implementer given a plan splits into one sub-agent p
 
 ### Lead
 
-A Lead hands work to helpers, plans only work with parts and asks you only for what your [permission rows](start.md#permission-rows) say. It answers a question itself and reads the code itself. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files. **Undo edit** takes it back until you push.
+A Lead hands work to helpers, plans only work with parts and asks you only when your [level of initiative](start.md#initiative) says so. It answers a question itself and reads the code itself. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files. **Undo edit** takes it back until you push.
 
 Work with parts gets a plan: a short approach and its steps. Each helper says which step it works. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, and an added or split step asks you again.
 
@@ -396,7 +396,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this request** in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
-- A Lead page shows **Stops** in that line, which opens its permission rows. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
+- A Lead page shows its level of initiative in the message box; **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
 
 #### Messages to a Lead
 
@@ -508,7 +508,7 @@ This part is for contributors and agents who change the feature.
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.
 - Answer and Copy: the 12 line budget is `READING_BUDGETS.answerClampLines`. Copy is `row-actions` on the message root, which is a `group/row`.
 - Anchoring: `useScrollPin` anchors the last `[data-turn]` at `ANCHOR_TOP_PX` when `anchorKeyOf` gives a new key, and `TRANSCRIPT_FLOOR_PX` is the 24 px tail. The `u31-chat-anchoring` scene shows a message just sent.
-- Speaker: every footer, chat answer and Auto agent card draws `AttributionLine` from `attributionOf`. It shows the mark, the model and the time. The hover holds effort and route. A fallback shows both models. The `u31-chat-reading` scene shows a long Auto exchange.
+- Speaker: every footer, chat answer and Auto agent card draws `AttributionLine` from `attributionOf`. It shows the mark, the model and the time. The hover holds effort and route. Each reply stores its route when it starts (`agent_turn_spans.route`, `chat_messages.route`): a sign in, a key's display name or a gateway, never a key value, and an older reply shows none. A fallback shows both models. The `u31-chat-reading` scene shows a long Auto exchange.
 - Agent states: `agentStateOf` words an agent for the grid, the page count and the Running card.
 - Run cost: `runCostUsdOf` gives the Runs grid row and a step run's page one cost. An agent's spend already holds its helpers (`agentSpendById`), so it adds only the agents whose parent is outside the run (`runCostUsdOf.test.ts`).
 - Header glance and dock: `useConversationGlance` and `conversationAskOf` give both one word, `useConversationAsks` lists what asks; `useAutoTreeActions` opens the child page. `AutoChildEnd` leaves a failed child's Retry to `DockFailureLine`; `p10-agent-page.test.tsx` proves there is one and it retries the child. It also leaves Stop to the dock whenever the dock draws one (`isAgentStopInDockOf`, which `isAgentStopInDockOf.test.ts` holds to `conversationStopOf`). An Auto child's head word and the lines of the agents it started (`DelegationLines`) read `autoChildStatusOf`. That is the status of its last delegation, and `delegationGlanceOf` turns it into the head glance. The run name is `autoRunTitleOf` for the crumbs (`placeTitleOf`) and the run page crumb. `run-agent.test.tsx` checks all of it on the run page scenes.

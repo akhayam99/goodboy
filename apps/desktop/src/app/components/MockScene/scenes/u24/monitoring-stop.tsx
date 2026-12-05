@@ -145,7 +145,7 @@ const MonitoringStopScene = ({ variant }: Props) => {
       monitorStopping: {},
       monitorSweptCount: variant === 'leftovers' ? 3 : 0,
     });
-    useAppStore.getState().openStudio({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
 

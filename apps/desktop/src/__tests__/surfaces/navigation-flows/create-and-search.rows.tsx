@@ -230,7 +230,7 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
       const settings = startSettingsRowOf({
         group: screen.getByRole('group', { name: 'Run settings' }),
       });
-      settings.getByRole('button', { name: /^Edits:/ });
+      settings.getByRole('button', { name: /^Initiative level \d/ });
       expect(settings.queryByRole('combobox', { name: 'Projects' })).toBeNull();
     },
   },
@@ -246,7 +246,7 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
   ...SEARCH_JUMPS.map((jump): Row => ({
     name: `search: a ${jump.kind} hit lands in context`,
     covers: [
-      jump.action ?? (jump.kind === 'workflow' ? 'openStudio' : 'navigate'),
+      jump.action ?? (jump.kind === 'workflow' ? 'navigate' : 'navigate'),
       `search:${jump.kind}`,
     ],
     open: (ctx) => searchAndOpen({ ctx, overrides: jump.overrides }),

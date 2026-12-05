@@ -1,3 +1,4 @@
+import { stopsOfLevel } from '@goodboy/core/auto';
 import { updateWorkflowRunOrchestrationStop } from '@goodboy/db';
 import type {
   PlanWithCount,
@@ -34,7 +35,9 @@ export const heldAdmissionBlock = ({ run }: RunParams): WorkflowAdmissionBlock |
 };
 
 const waitsForPlanApproval = ({ run }: { readonly run: WorkflowRun }): boolean =>
-  run.rulesSnapshot?.autonomy === 'plan' && run.rulesSnapshot.planApproved !== true;
+  run.rulesSnapshot !== undefined &&
+  stopsOfLevel({ level: run.rulesSnapshot.autonomy }) === 'afterPlan' &&
+  run.rulesSnapshot.planApproved !== true;
 
 type GateParams = {
   readonly run: WorkflowRun;

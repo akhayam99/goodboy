@@ -254,4 +254,28 @@ describe('after the app reloads', () => {
     expect(args).not.toContain('--draft');
     expect(args[args.indexOf('--base') + 1]).toBe('release/0.19');
   });
+
+  it('opens a ready request when a run will turn on its auto merge, on a fresh and a kept text', async () => {
+    rejectCreate({ stderr: 'gh: command not found' });
+    await askAndSettle();
+    const agentId = scribeAgentIdOf({ useAppStore });
+    const output = work()?.output;
+    if (output === undefined || output === null) {
+      throw new Error('the Scribe text was expected');
+    }
+
+    await useAppStore
+      .getState()
+      .resumeScribePullRequest({ sessionId, mountId: MOUNT_ID, agentId, output, isDraft: false });
+    expect(createCalls().at(-1)?.[0] ?? []).not.toContain('--draft');
+
+    await reloadScribeAgent({ useAppStore, sessionId });
+    acceptCreate();
+    await useAppStore
+      .getState()
+      .resumeScribePullRequest({ sessionId, mountId: MOUNT_ID, agentId, output, isDraft: false });
+
+    expect(work()).toMatchObject({ status: 'created' });
+    expect(createCalls().at(-1)?.[0] ?? []).not.toContain('--draft');
+  });
 });

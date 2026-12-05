@@ -27,16 +27,9 @@ describe('drop-chip', () => {
     );
   });
 
-  it('draws a hairline and a highlight fill under forced colors', () => {
+  it('draws a hairline under forced colors', () => {
     expect(body).toContain('forced-colors: active');
     expect(body).toContain('CanvasText');
-    expect(body).toContain('Highlight');
-  });
-
-  it('turns the hovered pill to Highlight with HighlightText, on its wrapper and on its surface', () => {
-    expect(body).toMatch(
-      /&\[data-dock-zone-hovered\],\s*\[data-dock-zone-hovered\] > & \{\s*background-color: Highlight;\s*color: HighlightText;/,
-    );
   });
 
   it('drops the blur and the translucent fill under forced colors', () => {

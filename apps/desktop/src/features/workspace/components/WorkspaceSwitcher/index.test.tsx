@@ -31,18 +31,12 @@ const { state } = vi.hoisted(() => ({
     switchWorkspaceHere: vi.fn(async () => undefined),
     reconnectWorkspaceById: vi.fn(async () => undefined),
     loadDisconnectedWorkspaces: vi.fn(async () => undefined),
+    navigate: vi.fn(),
   },
 }));
 
-vi.mock('../../../../store', () => ({
-  useWorkspaces: () => state.workspaces,
-  useDisconnectedWorkspaces: () => state.disconnectedWorkspaces,
-  useCurrentWorkspace: () => state.currentWorkspace,
-  useWorkspaceHasUnread: () => false,
-  useWorkspaceAttentionEntry: ({ workspaceId }: { readonly workspaceId: string }) =>
-    state.attention.get(workspaceId) ?? null,
-  useRunningHere: () => state.running,
-  useAppStore: (
+vi.mock('../../../../store', () => {
+  const useAppStore = (
     selector: (s: {
       openWorkspace: typeof state.openWorkspace;
       switchWorkspaceHere: typeof state.switchWorkspaceHere;
@@ -59,8 +53,19 @@ vi.mock('../../../../store', () => ({
       loadDisconnectedWorkspaces: state.loadDisconnectedWorkspaces,
       projects: state.projects,
       windowPresence: state.windowPresence,
-    }),
-}));
+    });
+  useAppStore.getState = () => ({ navigate: state.navigate });
+  return {
+    useAppStore,
+    useWorkspaces: () => state.workspaces,
+    useDisconnectedWorkspaces: () => state.disconnectedWorkspaces,
+    useCurrentWorkspace: () => state.currentWorkspace,
+    useWorkspaceHasUnread: () => false,
+    useWorkspaceAttentionEntry: ({ workspaceId }: { readonly workspaceId: string }) =>
+      state.attention.get(workspaceId) ?? null,
+    useRunningHere: () => state.running,
+  };
+});
 
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { WorkspaceSwitcher } from './index';
@@ -70,6 +75,7 @@ type DigitParams = {
 };
 
 beforeEach(() => {
+  state.navigate.mockClear();
   state.workspaces = [
     { id: 'ws-a', name: 'alpha', slug: 'alpha' } as Workspace,
     { id: 'ws-b', name: 'bravo', slug: 'bravo' } as Workspace,
@@ -271,29 +277,21 @@ describe('WorkspaceSwitcher', () => {
 
   it('opens New workspace through the one door event, closing the popover', () => {
     const onClose = vi.fn();
-    const spy = vi.fn();
-    window.addEventListener('goodboy:add-workspace', spy);
     render(<WorkspaceSwitcher onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'New workspace' }));
-    expect(spy).toHaveBeenCalledOnce();
+    expect(state.navigate).toHaveBeenCalledWith({ studio: { kind: 'addWorkspace' } });
     expect(onClose).toHaveBeenCalledOnce();
-    window.removeEventListener('goodboy:add-workspace', spy);
   });
 
   it('opens workspace settings from the current row gear, closing the popover', () => {
     const onClose = vi.fn();
-    const spy = vi.fn();
-    window.addEventListener('goodboy:open-settings', spy);
     render(<WorkspaceSwitcher onClose={onClose} />);
 
     fireEvent.click(screen.getByLabelText('Workspace settings'));
-    expect(spy).toHaveBeenCalledOnce();
-    expect((spy.mock.calls[0]?.[0] as CustomEvent).detail).toEqual({
-      scope: 'workspace',
-      section: undefined,
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'settings', focus: { scope: 'workspace' } },
     });
     expect(onClose).toHaveBeenCalledOnce();
-    window.removeEventListener('goodboy:open-settings', spy);
   });
 
   it('offers no current-workspace row or manage-folders action without a workspace', () => {
@@ -354,20 +352,14 @@ describe('WorkspaceSwitcher', () => {
 
   it('opens the workspace folders from Manage folders in one click', () => {
     const onClose = vi.fn();
-    const details: Array<unknown> = [];
-    const listener = (event: Event) => {
-      if (event instanceof CustomEvent) {
-        details.push(event.detail);
-      }
-    };
-    window.addEventListener('goodboy:open-settings', listener);
     render(<WorkspaceSwitcher onClose={onClose} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Manage folders' }));
 
-    expect(details).toEqual([{ scope: 'workspace', section: 'projects' }]);
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } },
+    });
     expect(onClose).toHaveBeenCalledOnce();
-    window.removeEventListener('goodboy:open-settings', listener);
   });
 
   it('says New workspace once and keeps no project door', () => {

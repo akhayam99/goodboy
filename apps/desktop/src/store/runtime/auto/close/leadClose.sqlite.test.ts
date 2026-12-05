@@ -195,7 +195,7 @@ describe('the Lead manages its own agents and plans', () => {
     await writeAutoLevel({
       db: world.state.world.db,
       target: { sessionId: AUTO_SEED_SESSION },
-      level: 'plan',
+      level: 3,
     });
 
     const outcome = await close({
@@ -225,7 +225,7 @@ describe('the Lead manages its own agents and plans', () => {
   it('discards an artifact whatever the "as" of the close says', async () => {
     const world = await leadWorld();
     const db = world.state.world.db;
-    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 'run' });
+    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 4 });
 
     const outcome = await close({
       world,
@@ -242,7 +242,7 @@ describe('the Lead manages its own agents and plans', () => {
   it('drops plan v1 at once when the user lets plans go, and the dock shows the new plan only', async () => {
     const world = await leadWorld();
     const db = world.state.world.db;
-    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 'run' });
+    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 4 });
     await registerPlan({
       world: world.state.world,
       id: 'plan-2',

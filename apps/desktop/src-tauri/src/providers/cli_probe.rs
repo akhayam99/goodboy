@@ -56,6 +56,7 @@ fn required_flags(cli: Cli, access: RoleAccess) -> &'static [&'static str] {
         (Cli::Agy, _) => &["--mode", "--sandbox"],
         (Cli::Copilot, _) => &["--deny-tool", "--allow-all-tools"],
         (Cli::Opencode, _) => &["--agent"],
+        (Cli::Acp, _) => &[],
     }
 }
 
@@ -134,6 +135,11 @@ pub(crate) fn ensure_confinement(binary: &str, role: &str) -> Verdict {
     let access = role_access(role).ok_or_else(|| format!("role {role} is not a confined role"))?;
     let cli = Cli::of_binary(binary)
         .ok_or_else(|| format!("{binary} is not a supported agent binary"))?;
+    if cli == Cli::Acp {
+        return Err(format!(
+            "A {role} turn does not run on an agent you added, because it is not confined. Use Claude or Codex for it."
+        ));
+    }
     if access == RoleAccess::ReadOnly && cli == Cli::Opencode {
         return Err(format!(
             "A read-only {role} turn does not run on OpenCode, because OpenCode can still run shell commands there. Use Claude or Codex for it."

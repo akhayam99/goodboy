@@ -83,7 +83,7 @@ describe('the Every run tab', () => {
     act(() => useAppStore.getState().setWorkflowStudioView('every'));
 
     expect(selectedTab()).toEqual(['Every run']);
-    await screen.findByRole('region', { name: 'When a run stops for you' });
+    await screen.findByRole('region', { name: 'Initiative' });
     screen.getByRole('region', { name: 'Roles' });
     expect(useAppStore.getState().workflowStudioView).toBe('workflows');
   });

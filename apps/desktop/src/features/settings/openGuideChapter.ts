@@ -7,5 +7,5 @@ type Params = {
 
 export const openGuideChapter = ({ id }: Params): void => {
   requestGuideChapter(id);
-  useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
+  useAppStore.getState().navigate({ studio: { kind: 'guide' } });
 };

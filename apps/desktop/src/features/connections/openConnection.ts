@@ -12,5 +12,5 @@ export const openConnection = ({ focus, isUp = false }: Params): void => {
     state.amendStudio({ studio: { kind: 'connections', focus } });
     return;
   }
-  state.openStudio({ studio: { kind: 'connections', focus } });
+  state.navigate({ studio: { kind: 'connections', focus } });
 };

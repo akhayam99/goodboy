@@ -17,8 +17,7 @@ const itemOf = ({ key, words }: ItemParams): StartSettingItem => ({
 
 const ITEMS: ReadonlyArray<StartSettingItem> = [
   itemOf({ key: 'where', words: { lead: '', value: 'harbor-portal' } }),
-  itemOf({ key: 'asks', words: { lead: 'Stops', value: 'after the plan' } }),
-  itemOf({ key: 'edits', words: { lead: 'Edits', value: 'full access' } }),
+  itemOf({ key: 'level', words: { lead: 'Initiative', value: '3, works on its own' } }),
   itemOf({ key: 'limit', words: { lead: 'Limit', value: '$8.00' } }),
   itemOf({ key: 'guidance', words: null }),
 ];
@@ -28,11 +27,11 @@ const line = (): string => document.querySelector('[data-start-settings-line]')?
 describe('StartSettingsRow', () => {
   afterEach(cleanup);
 
-  it('reads the settings as one sentence, stops first and the projects last', () => {
+  it('reads the settings as one sentence, the level first and the projects last', () => {
     render(<StartSettingsRow items={ITEMS} />);
 
-    expect(line()).toBe('Stops after the plan · Edits full access · Limit $8.00 · harbor-portal');
-    expect(screen.queryByText('edits chip')).toBeNull();
+    expect(line()).toBe('Initiative 3, works on its own · Limit $8.00 · harbor-portal');
+    expect(screen.queryByText('level chip')).toBeNull();
   });
 
   it('opens every control under Change and closes them on Done', () => {
@@ -40,7 +39,7 @@ describe('StartSettingsRow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
 
-    for (const key of ['where', 'asks', 'edits', 'limit', 'guidance']) {
+    for (const key of ['where', 'level', 'limit', 'guidance']) {
       screen.getByText(`${key} chip`);
     }
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
@@ -53,28 +52,26 @@ describe('StartSettingsRow', () => {
         items={ITEMS}
         lead={[{ lead: '', value: 'Lead plans it' }]}
         tail={[{ lead: '', value: 'Sonnet 5.5' }]}
-        shown={['asks', 'limit', 'where']}
+        shown={['level', 'limit', 'where']}
       />,
     );
 
     expect(line()).toBe(
-      'Lead plans it · Stops after the plan · Limit $8.00 · harbor-portal · Sonnet 5.5',
+      'Lead plans it · Initiative 3, works on its own · Limit $8.00 · harbor-portal · Sonnet 5.5',
     );
   });
 
-  it('names Edits on the shown line only when it was changed', () => {
-    const changedEdits = ITEMS.map((item) =>
-      item.key === 'edits' ? { ...item, isChanged: true } : item,
+  it('names the limit on the shown line only when it was changed', () => {
+    const changedLimit = ITEMS.map((item) =>
+      item.key === 'limit' ? { ...item, isChanged: true } : item,
     );
-    const { rerender } = render(
-      <StartSettingsRow items={ITEMS} shown={['asks', 'limit', 'where']} />,
-    );
+    const { rerender } = render(<StartSettingsRow items={ITEMS} shown={['level', 'where']} />);
 
-    expect(line()).not.toContain('Edits');
+    expect(line()).not.toContain('Limit');
 
-    rerender(<StartSettingsRow items={changedEdits} shown={['asks', 'limit', 'where']} />);
+    rerender(<StartSettingsRow items={changedLimit} shown={['level', 'where']} />);
 
-    expect(line()).toBe('Stops after the plan · Edits full access · Limit $8.00 · harbor-portal');
+    expect(line()).toBe('Initiative 3, works on its own · Limit $8.00 · harbor-portal');
   });
 
   it('opens the plan above the controls and the model line below them', () => {

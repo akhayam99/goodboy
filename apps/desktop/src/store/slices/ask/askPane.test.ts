@@ -137,7 +137,7 @@ describe('the Ask panel of a session', () => {
 
   it('stays open beside a page, in the dock grid', () => {
     useAppStore.getState().openAsk({ sessionId: SESSION });
-    useAppStore.getState().openStudio({ studio: { kind: 'notifications' } });
+    useAppStore.getState().navigate({ studio: { kind: 'notifications' } });
 
     expect(selectIsAskOpen({ state: useAppStore.getState(), sessionId: SESSION })).toBe(true);
   });

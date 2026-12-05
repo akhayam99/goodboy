@@ -206,15 +206,6 @@ describe('runTailOf', () => {
     ).toMatchObject({ phrase: 'Stopped', verb: null });
   });
 
-  it('says Older run, read only on a retired run and offers no verb', () => {
-    expect(
-      tailOf({
-        run: aWorkflowRun({ orchestrationStop: { kind: 'retired', message: 'Older runs.' } }),
-        restartStoppedCount: 2,
-      }),
-    ).toMatchObject({ phrase: 'Older run, read only', verb: null });
-  });
-
   it('draws no tail on an archived run, whose Restore is in the header', () => {
     expect(
       tailOf({ run: aWorkflowRun({ discardedAt: JSON.parse('"2026-10-16T10:00:00.000Z"') }) }),

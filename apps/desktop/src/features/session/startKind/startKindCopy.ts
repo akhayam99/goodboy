@@ -52,10 +52,6 @@ export const START_KIND_COPY = {
   done: 'Done',
   defaultsDoor: 'Defaults live in Workflows, Every run',
   words: {
-    stops: 'Stops',
-    stopsStep: 'at every step',
-    stopsPlan: 'after the plan',
-    stopsNever: 'Never stops',
     limit: NAMES.spendCap,
     limitNone: 'none',
     limitPause: 'then pause',
@@ -65,11 +61,6 @@ export const START_KIND_COPY = {
     projectsAuto: 'picked for you',
     projectCount: ({ count }: CountParams) => `${count} projects`,
     guidanceOwn: 'for this run',
-  },
-  edits: {
-    label: NAMES.edits,
-    help: 'What agents may do in this session. The chat box changes it later.',
-    thisSession: 'this session',
   },
   guidance: {
     label: NAMES.guidance,

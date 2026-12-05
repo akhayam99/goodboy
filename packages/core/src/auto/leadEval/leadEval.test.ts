@@ -132,7 +132,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
   });
 
   it('a typo or a small change reads as solo at every level', () => {
-    for (const key of ['typo.plan', 'small.plan', 'small.run']) {
+    for (const key of ['typo.3', 'small.3', 'small.4']) {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
 
       expect(outcome.move).toBe('solo');
@@ -141,14 +141,16 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     }
   });
 
-  it('a question starts no agent', () => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'answer.plan' }) });
+  it('a question at level 3 is answered by the Lead or by one scout that reads', () => {
+    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'answer.3' }) });
 
-    expect(outcome).toMatchObject({ move: 'answer', agentCount: 0, hasPlan: false });
+    expect(outcome.agentCount).toBeLessThanOrEqual(1);
+    expect(outcome.roles.every((role) => role === 'scout')).toBe(true);
+    expect(outcome.hasPlan).toBe(false);
   });
 
   it('one area starts one implementer and no plan at every level', () => {
-    for (const key of ['area.plan', 'area.run']) {
+    for (const key of ['area.3', 'area.4']) {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
 
       expect(outcome.roles).toEqual(['implementer']);
@@ -170,7 +172,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
   });
 
   it('two repos with an order ask for a plan', () => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'ordered.plan' }) });
+    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'ordered.3' }) });
 
     expect(outcome.hasPlan).toBe(true);
   });
@@ -272,7 +274,7 @@ describe('the Lead eval can fail', () => {
     ]);
   });
 
-  it('flags a scout for a question', () => {
+  it('passes one light scout for a question at level 3', () => {
     const outcome = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [
@@ -282,7 +284,31 @@ describe('the Lead eval can fail', () => {
     });
 
     expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'answer' }).expected, outcome })).toEqual(
-      expect.arrayContaining(['agent count 1 is above 0']),
+      [],
+    );
+  });
+
+  it('flags a writer or a second scout for a question', () => {
+    const writer = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [{ role: 'implementer', title: 'Fix it', task: 't', reason: 'r' }],
+      }),
+    });
+    const twoScouts = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [
+          { role: 'scout', title: 'Find it', task: 't', reason: 'r' },
+          { role: 'scout', title: 'Find more', task: 't', reason: 'r' },
+        ],
+      }),
+    });
+    const expected = scenarioOf({ id: 'answer' }).expected;
+
+    expect(leadEvalVerdictOf({ expected, outcome: writer })).toEqual([
+      'roles outside scout: implementer',
+    ]);
+    expect(leadEvalVerdictOf({ expected, outcome: twoScouts })).toEqual(
+      expect.arrayContaining(['agent count 2 is above 1']),
     );
   });
 });
@@ -300,8 +326,8 @@ describe('the prompt a scenario is replayed through', () => {
   it('builds a different prompt for each level', () => {
     const scenario = scenarioOf({ id: 'small' });
 
-    expect(leadEvalPromptOf({ scenario, level: 'plan' }).system).not.toBe(
-      leadEvalPromptOf({ scenario, level: 'run' }).system,
+    expect(leadEvalPromptOf({ scenario, level: 3 }).system).not.toBe(
+      leadEvalPromptOf({ scenario, level: 4 }).system,
     );
   });
 });

@@ -7,6 +7,8 @@ import {
 import { buildClaudeFlags, resolveModeFor, type ClaudeFlagSet } from '@goodboy/core/permissions';
 import type { PermissionRule } from '@goodboy/types';
 import { invokePermissionRuleList } from '../../../features/permissions/permissions';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { readSessionToolMode } from '../../runtime/auto/level/readSessionToolMode';
 import { composeChildRoutingPrompt } from '../../../features/workflows/composeChildRoutingPrompt';
 import { workflowAvailabilitySnapshot } from '../../../features/workflows/workflowAvailabilitySnapshot';
 import { workspacePolicyAvailability } from '../providerLimits/workspacePolicyAvailability';
@@ -52,7 +54,10 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const { session, activeAgentId, phaseDefinition, provider, model, turnAgentKind } = ctx;
   const providerInfo = get().providers.find((p) => p.id === provider);
 
-  const permissionMode = resolveModeFor({ provider, mode: session.permissionMode });
+  const permissionMode = resolveModeFor({
+    provider,
+    mode: await readSessionToolMode({ db: tauriDatabase, session }),
+  });
   let claudeFlags: Partial<ClaudeFlagSet> = { permissionMode };
   let effectiveRules: ReadonlyArray<PermissionRule> = [];
   if (provider === 'anthropic') {
@@ -84,6 +89,10 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
         permissionMode,
       };
     }
+  }
+
+  if (providerFlags({ id: provider }).hasAcpAgent && permissionOnceAllows.length > 0) {
+    claudeFlags = { permissionMode, allowedTools: permissionOnceAllows };
   }
 
   const sharedSlots = get().sessionSlots[sessionId] ?? [];

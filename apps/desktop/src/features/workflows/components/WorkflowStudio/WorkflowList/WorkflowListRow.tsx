@@ -85,7 +85,7 @@ export const WorkflowListRow = ({
           </span>
         </span>
         <span className={cn('min-w-0 truncate', TEXT_ROLE.hint)}>
-          {builtin === 'custom' ? '' : builtin === 'edited' ? 'Edited' : 'Built in'}
+          {builtin === 'edited' ? 'Edited' : builtin === 'builtin' ? 'Built in' : ''}
         </span>
         <WorkflowRoleNames workflow={workflow} />
         <span className={cn(END_CELL, TEXT_ROLE.secondary)}>

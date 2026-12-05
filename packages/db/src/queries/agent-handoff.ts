@@ -15,10 +15,27 @@ type InsertParams = {
   readonly handoff: AgentHandoff;
 };
 
+type HashParams = {
+  readonly text: string;
+};
+
+const hashPrompt = async ({ text }: HashParams): Promise<string> => {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), (value) => value.toString(16).padStart(2, '0')).join('');
+};
+
 export const insertAgentHandoff = async ({ db, handoff }: InsertParams): Promise<void> => {
+  const sentSystemHash =
+    handoff.sentSystem === null ? null : await hashPrompt({ text: handoff.sentSystem });
+  if (handoff.sentSystem !== null && sentSystemHash !== null) {
+    await db.execute('INSERT OR IGNORE INTO handoff_prompts (hash, text) VALUES (?, ?)', [
+      sentSystemHash,
+      handoff.sentSystem,
+    ]);
+  }
   await db.execute(
     `INSERT INTO agent_handoffs
-       (agent_id, sender_json, ask, why, done_when, sections_json, sent_system, sent_message, provider, created_at)
+       (agent_id, sender_json, ask, why, done_when, sections_json, sent_system_hash, sent_message, provider, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (agent_id) DO NOTHING`,
     [
@@ -28,7 +45,7 @@ export const insertAgentHandoff = async ({ db, handoff }: InsertParams): Promise
       handoff.why,
       handoff.doneWhen,
       JSON.stringify(handoff.sections),
-      handoff.sentSystem,
+      sentSystemHash,
       handoff.sentMessage,
       handoff.provider,
       Date.parse(handoff.createdAt),
@@ -97,9 +114,14 @@ type GetParams = {
 };
 
 export const getAgentHandoff = async ({ db, agentId }: GetParams): Promise<AgentHandoff | null> => {
-  const rows = await db.select<HandoffRow>('SELECT * FROM agent_handoffs WHERE agent_id = ?', [
-    agentId,
-  ]);
+  const rows = await db.select<HandoffRow>(
+    `SELECT h.agent_id, h.sender_json, h.ask, h.why, h.done_when, h.sections_json,
+            p.text AS sent_system, h.sent_message, h.provider, h.created_at
+       FROM agent_handoffs h
+       LEFT JOIN handoff_prompts p ON p.hash = h.sent_system_hash
+      WHERE h.agent_id = ?`,
+    [agentId],
+  );
   const row = rows[0];
   return row === undefined ? null : toHandoff({ row });
 };

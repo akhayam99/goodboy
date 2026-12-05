@@ -1,3 +1,4 @@
+import { dockBottomMove, isBottomMove } from './dockBottomMove';
 import { dockColumnsAfterMove } from './dockColumnsAfterMove';
 import { dockGroupLeadOf } from './dockGroupLeadOf';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
@@ -9,6 +10,7 @@ export type DockGroups = Readonly<Record<string, ReadonlyArray<string>>>;
 export type DockLayout = {
   readonly columns: Columns;
   readonly groups: DockGroups;
+  readonly bottom?: ReadonlyArray<string>;
 };
 
 type Params = DockLayout & {
@@ -40,8 +42,8 @@ const groupsWith = ({ groups, lead, keys }: WithParams): DockGroups => ({
 const groupsWithout = ({ groups, lead }: WithoutParams): DockGroups =>
   Object.fromEntries(Object.entries(groups).filter(([known]) => known !== lead));
 
-const layoutShapeOf = ({ columns, groups }: DockLayout): string =>
-  JSON.stringify({ columns, groups });
+const layoutShapeOf = ({ columns, groups, bottom = [] }: DockLayout): string =>
+  JSON.stringify({ columns, groups, bottom });
 
 type ChangedParams = {
   readonly before: DockLayout;
@@ -104,7 +106,7 @@ const tearOutOf = ({ columns, groups, key, target, lead }: TearParams): DockLayo
   const group = groups[lead] ?? [];
   const remaining = group.filter((candidate) => candidate !== key);
   const nextLead = key === lead ? remaining[0] : lead;
-  if (nextLead === undefined || target.at === 'swap') {
+  if (nextLead === undefined || target.at === 'swap' || target.at === 'bottom') {
     return null;
   }
   const relead = ({ at }: AtParams): string => (key === lead && at === lead ? nextLead : at);
@@ -134,20 +136,41 @@ const tearOutOf = ({ columns, groups, key, target, lead }: TearParams): DockLayo
   return moved === null ? null : { columns: moved, groups: kept };
 };
 
+type MovedParams = {
+  readonly params: Params;
+  readonly bottom: ReadonlyArray<string>;
+  readonly lead: string | null;
+};
+
+const dockMovedOf = ({ params, bottom, lead }: MovedParams): DockLayout | null => {
+  const { columns, groups, key, unit, target } = params;
+  if (isBottomMove({ bottom, key, target })) {
+    return dockBottomMove({ columns, groups, bottom, key, target });
+  }
+  return unit === 'panel' && lead !== null ? tearOutOf({ ...params, lead }) : cellMoveOf(params);
+};
+
 export const dockLayoutAfterMove = ({
   columns,
   groups,
+  bottom = [],
   key,
   unit,
   target,
 }: Params): DockLayout | null => {
+  const before = { columns, groups, bottom };
   const lead = dockGroupLeadOf({ groups, key });
   const params = { columns, groups, key, unit, target };
-  const moved =
-    unit === 'panel' && lead !== null ? tearOutOf({ ...params, lead }) : cellMoveOf(params);
-  const after =
+  const moved = dockMovedOf({ params, bottom, lead });
+  const kept =
     moved === null || target.at !== 'tab' || target.keeps === undefined
       ? moved
       : layoutKeeping({ layout: moved, lead: target.key, keeps: target.keeps });
-  return after === null ? null : changed({ before: { columns, groups }, after });
+  if (kept === null) {
+    return null;
+  }
+  return changed({
+    before,
+    after: kept.bottom === undefined && bottom.length > 0 ? { ...kept, bottom } : kept,
+  });
 };

@@ -24,7 +24,7 @@ the content sheet over the page it replaces.
 ## History and frame
 
 - **An open studio is a history entry.** Opening a studio, or switching to
-  another, pushes an entry over the page underneath (`openStudio`). Reopening the
+  another, pushes an entry over the page underneath (`navigate({ studio })`). Reopening the
   same studio, a Settings scope change and the Tasks' provider and record amend it
   (`amendStudio`), so Back from Workflows reopens Tasks with its record. Close and
   Esc fold every studio entry stacked on the same page into that page

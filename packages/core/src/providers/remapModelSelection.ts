@@ -25,6 +25,8 @@ const selectionFor = ({ model, effort }: SelectionParams): ModelSelection => {
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
+    case 'acp':
       return { key: model.key, effort: effort ?? model.defaultEffort };
     case 'codex':
       return {

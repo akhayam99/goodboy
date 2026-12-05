@@ -15,6 +15,8 @@ import type { DrawerColumnProps } from './drawerColumnProps';
 import { SplitHandle } from './SplitHandle';
 import { DrawerDetailGroup } from './DrawerDetailGroup';
 import { DrawerDockBox } from './DrawerDockBox';
+import { DrawerColumnFoot } from './DrawerColumnFoot';
+import { useDockMoves } from '../useDockMoves';
 import { useDrawerPanel } from '../useDrawerPanel';
 import { useDrawerPreview } from '../useDrawerPreview';
 import { useEdgeHost } from '../useEdgeHost';
@@ -68,6 +70,14 @@ export const DrawerColumn = ({
     resizeLabel,
   });
   const { isOpen, detailWidths, layout } = dock;
+  const moves = useDockMoves({
+    rootRef: column.ref,
+    gridRef: dock.grid.gridRef,
+    spec: dockGrid,
+    boxes: dock.grid.frame.columns,
+    canDrop: dock.grid.canDrop,
+    boxesOf: dock.grid.boxesOf,
+  });
   const mode: DrawerMode = isOpen || isDetailOpen ? layout.mode : 'closed';
   const isOverlay = mode === 'overlay';
   const isDetailOver = layout.isDetailOver && !isOverlay;
@@ -116,7 +126,7 @@ export const DrawerColumn = ({
   const asideFrameClass = isFloating
     ? cn('pointer-events-none absolute bottom-0 right-0 z-20', isSheet ? 'top-px' : 'top-0')
     : cn(
-        'relative motion-safe:transition-[width]',
+        'relative col-start-2 row-span-2 row-start-1 motion-safe:transition-[width]',
         isDetailOverPage ? 'overflow-visible' : 'overflow-clip',
       );
 
@@ -126,8 +136,11 @@ export const DrawerColumn = ({
     >
       <div
         ref={column.ref}
+        data-dock-scene=""
+        tabIndex={-1}
+        onKeyDownCapture={(event) => moves.drag.onKeyDown({ event })}
         className={cn(
-          'relative flex min-h-0 min-w-0 flex-1 overflow-hidden',
+          'relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] overflow-hidden focus-visible:outline-none',
           isSheet && isBesideRail && 'pb-3',
           className,
         )}
@@ -138,14 +151,16 @@ export const DrawerColumn = ({
           {...pageFocusPropsOf({ dockGrid })}
           {...(isSheet && { 'data-sheet': sheetState })}
           className={cn(
-            'flex min-h-0 min-w-0 flex-1 flex-col focus-visible:outline-none',
+            'col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col focus-visible:outline-none',
             isSheet && 'overflow-hidden bg-background',
             isSheet && SHEET_CLASSES[sheetState],
           )}
         >
           <DrawerEdgeContext.Provider value={edge.host}>{main}</DrawerEdgeContext.Provider>
         </div>
-        {isFloating ? <DrawerSpacer railWidth={railWidth} /> : null}
+        {isFloating ? (
+          <DrawerSpacer railWidth={railWidth} className="col-start-2 row-span-2 row-start-1" />
+        ) : null}
         <aside
           ref={setAside}
           aria-label={ariaLabel}
@@ -213,6 +228,7 @@ export const DrawerColumn = ({
                   frame={dock}
                   drawer={drawer}
                   isFloating={isFloating}
+                  moves={moves}
                 />
               }
               panelKey={dockGrid === null ? drawerKey : dock.gridKey}
@@ -228,6 +244,7 @@ export const DrawerColumn = ({
             />
           </div>
         </aside>
+        <DrawerColumnFoot dockGrid={dockGrid} drawer={drawer} moves={moves} rootRef={column.ref} />
       </div>
     </DrawerContentContext.Provider>
   );

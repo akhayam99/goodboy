@@ -74,6 +74,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     model,
     rawEffort,
     effortFlag,
+    route,
     isCopyTurn,
     runId,
     isFirstTurn,
@@ -330,6 +331,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     provider,
     model,
     effort: effortFlag ?? null,
+    route,
     startedAt: now(),
   };
   const turnMounts = scopeMounts.filter(isTurnWritableMount);

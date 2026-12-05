@@ -2,11 +2,7 @@ import { formatUsd } from '@goodboy/ui';
 import type { Tone, WorkNodeState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
 import { formatSpan } from '../../shared/utils/time/formatSpan';
-import {
-  OLDER_RUN_SENTENCE,
-  OLDER_RUN_WORD,
-  ORCHESTRATOR_DECIDING_SENTENCE,
-} from '../workflows/orchestratorCopy';
+import { ORCHESTRATOR_DECIDING_SENTENCE } from '../workflows/orchestratorCopy';
 import { REVIEW_COMMENT_NODE, REVIEW_COMMENT_TONE } from '../resolve/reviewCommentState';
 import { stoppedPhraseOf } from '../live-state/stoppedPhraseOf';
 import type { RowPhase, RowState, RowStateReason } from './rowState';
@@ -94,8 +90,8 @@ const reasonSentence = ({ reason }: ReasonParams): string | null => {
       return 'Waits for the chat to finish';
     case 'closed':
       return 'Closed by you';
-    case 'retired':
-      return OLDER_RUN_SENTENCE;
+    case 'saved':
+      return 'Saved as a note';
     case 'skipped':
       return 'Skipped';
     case 'notFinished':
@@ -154,8 +150,8 @@ const reasonShortSentence = ({ reason }: ReasonParams): string | null => {
       return 'Waits for chat';
     case 'closed':
       return 'Closed';
-    case 'retired':
-      return OLDER_RUN_WORD;
+    case 'saved':
+      return 'Saved as a note';
     case 'chained':
       return NAMES.queued;
     case 'awaitingFirstMessage':
@@ -296,9 +292,6 @@ export const rowStateNode = ({ state }: StateParams): RowNode => {
   }
   if (state.reason?.kind === 'deciding') {
     return { state: node, label: ORCHESTRATOR_DECIDING_SENTENCE };
-  }
-  if (state.reason?.kind === 'retired') {
-    return { state: node, label: OLDER_RUN_WORD };
   }
   if (state.reason?.kind === 'discarded') {
     return { state: node, label: 'Discarded' };

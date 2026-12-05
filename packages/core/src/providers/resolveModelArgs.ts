@@ -88,7 +88,8 @@ export const resolveModelArgs = ({ provider, selection }: Params): ResolvedModel
     case 'copilot':
     case 'opencode':
     case 'openrouter':
-    case 'moonshot': {
+    case 'moonshot':
+    case 'custom': {
       const { modelFlag, effortFlag } = PROVIDER_ARG_FLAGS[model.provider];
       if (model.efforts.length === 0) {
         return { args: [modelFlag, model.cliId] };
@@ -101,6 +102,8 @@ export const resolveModelArgs = ({ provider, selection }: Params): ResolvedModel
         applied,
       });
     }
+    case 'acp':
+      return { args: [PROVIDER_ARG_FLAGS.acp.modelFlag, model.cliId] };
     default: {
       const exhaustive: never = model;
       throw new Error(`unknown catalog model: ${String(exhaustive)}`);

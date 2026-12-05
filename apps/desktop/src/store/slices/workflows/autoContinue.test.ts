@@ -205,7 +205,7 @@ describe('continueOrPause', () => {
         kind: 'error',
         severity: 'warning',
         title: 'Step blocked on cluster 1',
-        body: expect.stringContaining('is set to Every step'),
+        body: expect.stringContaining('Initiative is set to Asks often'),
         sessionId: SESSION_ID,
       }),
     );

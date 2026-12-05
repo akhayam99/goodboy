@@ -91,10 +91,10 @@
           "also": "start form"
         },
         {
-          "title": "Permission rows",
-          "text": "A Lead's autonomy is nine rows you can read and change.",
+          "title": "Initiative",
+          "text": "A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal.",
           "group": "Start a task",
-          "also": "permission rows"
+          "also": "level of initiative"
         },
         {
           "title": "The Kind chip",
@@ -648,8 +648,8 @@
           "shown": true
         },
         {
-          "title": "Stops",
-          "text": "Choose when a new run in this workspace stops for your go: every step, after the plan or never.",
+          "title": "Initiative",
+          "text": "Choose how much a new run in this workspace does on its own, from 1 to 5.",
           "group": "Workspaces and folders",
           "also": "Lead asks you"
         },
@@ -736,7 +736,7 @@
         },
         {
           "title": "Older runs",
-          "text": "A run started before every run had a Lead stays as it was.",
+          "text": "A run started before every run had a Lead is kept as a note.",
           "group": "Workflows",
           "main": true
         },
@@ -792,8 +792,8 @@
           "shown": true
         },
         {
-          "title": "Stops",
-          "text": "Choose how often a run stops for you: every step, after the plan, or never. A guard stops an agent after four unattended turns in an hour.",
+          "title": "Initiative",
+          "text": "Choose how much a run does on its own, from 1 to 5. No level merges, releases or deploys. A guard stops an agent after four unattended turns in an hour.",
           "group": "Workflows",
           "also": "autonomy",
           "shown": true
@@ -1353,10 +1353,23 @@
           "shown": true
         },
         {
+          "title": "Your own provider",
+          "text": "Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server.",
+          "group": "Providers, limits and cost",
+          "main": true
+        },
+        {
+          "title": "Agents you run",
+          "text": "Run any agent that speaks the Agent Client Protocol.",
+          "group": "Providers, limits and cost",
+          "main": true
+        },
+        {
           "title": "Model picker",
           "text": "Pick a model with the reason next to it.",
           "group": "Providers, limits and cost",
-          "main": true
+          "also": "model picker",
+          "shown": true
         },
         {
           "title": "Impact",
@@ -1659,6 +1672,12 @@
           "text": "A repository's agent settings, hooks and tool servers load only after you trust them, and ask again when they change. A fork's branch never loads them.",
           "group": "Security, backup and updates",
           "also": "repository trust"
+        },
+        {
+          "title": "What a goal may reach",
+          "text": "Choose when a run's pull request merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
+          "group": "Security, backup and updates",
+          "also": "merging"
         },
         {
           "title": "Findings kept out of the export",

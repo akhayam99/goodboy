@@ -1,3 +1,4 @@
+import { bottomOf } from './dockBottom/bottomOf';
 import type { DrawerGrid, DrawerGridTabs, OpenDrawer } from './state';
 
 type Params = {
@@ -28,6 +29,10 @@ export const gridWithout = ({ grid, kinds }: Params): DrawerGrid => {
     return grid;
   }
   const tabs = tabsWithout({ grid, kinds });
+  const bottom = bottomOf({
+    keys: (grid.bottom?.keys ?? []).filter((key) => !kinds.some((kind) => kind === key)),
+    height: grid.bottom?.height,
+  });
   return {
     columns: grid.columns
       .map((column) => column.filter((panel) => !kinds.includes(panel.kind)))
@@ -37,5 +42,6 @@ export const gridWithout = ({ grid, kinds }: Params): DrawerGrid => {
     widths: grid.widths,
     splits: grid.splits,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
+    ...bottom,
   };
 };

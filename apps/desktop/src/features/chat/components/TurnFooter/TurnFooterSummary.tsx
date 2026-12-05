@@ -20,6 +20,7 @@ export const TurnFooterSummary = ({ data, duration, outcome = null }: Props) => 
     provider: data.provider,
     model: data.model,
     effort: data.effort,
+    route: data.route,
   });
   const premium = premiumRequestsLabelOf({ premiumRequests: data.premiumRequests });
 

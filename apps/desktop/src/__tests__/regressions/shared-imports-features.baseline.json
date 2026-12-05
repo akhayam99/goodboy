@@ -52,7 +52,6 @@
   "apps/desktop/src/shared/hooks/useWindowShortcuts/index.ts": 1,
   "apps/desktop/src/shared/hooks/useWorkspaceKindRouting/index.ts": 1,
   "apps/desktop/src/shared/keyboard/overrides/useShortcutOverrides/index.ts": 1,
-  "apps/desktop/src/shared/lib/dispatchWindowEvent/windowEvents.ts": 1,
   "apps/desktop/src/shared/lib/editorSettings.ts": 1,
   "apps/desktop/src/shared/lib/serveHandoff/index.ts": 1,
   "apps/desktop/src/shared/utils/scribeProposal.ts": 1

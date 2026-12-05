@@ -17,6 +17,16 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted: its agents still run, and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Settings › Permissions › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. A change to the config asks again, and a branch from a fork never loads it. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
+### What a goal may reach
+
+Choose when a run's pull request merges. **Settings › Permissions › What a goal may reach** saves each choice at once.
+
+- **When the goal or the workflow says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
+- **Never merge** keeps every merge yours, even when a goal asks.
+- **Merge when green** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.
+
+Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why.
+
 ### Findings kept out of the export
 
 Move your setup to a new machine without carrying a flagged token: an export leaves out the script that holds it, unless you include it on purpose.

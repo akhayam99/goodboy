@@ -58,6 +58,8 @@ const effortsFor = ({ model, selection, fallback }: EffortParams): ReadonlyArray
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
+    case 'acp':
       return model.efforts;
     case 'cursor': {
       const thinking = selection.toggles?.thinking ?? model.combos[0]?.thinking ?? false;

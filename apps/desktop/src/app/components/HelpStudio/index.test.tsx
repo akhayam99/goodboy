@@ -90,7 +90,7 @@ describe('HelpStudio', () => {
 
   it('switches the tab by opening the other studio, so Back returns to the first tab', () => {
     renderHelp();
-    useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
+    useAppStore.getState().navigate({ studio: { kind: 'guide' } });
 
     expect(tab('Guide').getAttribute('aria-selected')).toBe('true');
     fireEvent.click(tab("What's new"));

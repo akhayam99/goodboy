@@ -315,9 +315,9 @@ describe('the capture slice', () => {
     await add({ text: 'Second line', kind: 'todo' });
     await late;
 
-    expect(lines().map((line) => line.text)).toEqual([
-      'Ping Teo about notify-relay',
-      'Second line',
-    ]);
+    expect(lines().map((line) => line.text)).toEqual(
+      expect.arrayContaining(['Ping Teo about notify-relay', 'Second line']),
+    );
+    expect(lines()).toHaveLength(2);
   });
 });

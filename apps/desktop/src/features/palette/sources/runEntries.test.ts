@@ -32,7 +32,7 @@ const facts = (
   canSaveAsPreset: false,
   summary: '',
   skipStep: null,
-  autonomy: 'step',
+  autonomy: 1,
   stepAgentId: null,
   ...overrides,
 });

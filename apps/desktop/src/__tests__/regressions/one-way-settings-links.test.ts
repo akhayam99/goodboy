@@ -7,7 +7,7 @@ const FEATURES = join(__dirname, '..', '..', 'features');
 const SETTINGS = join(FEATURES, 'settings');
 const WORKFLOWS = join(FEATURES, 'workflows');
 
-const OPENS_SETTINGS = /openSettings\(|goodboy:open-settings/;
+const OPENS_SETTINGS = /openSettings\(/;
 const OPENS_WORKFLOW_RULES = /openWorkflowRules/;
 
 const WORKFLOW_PANELS_THAT_OPEN_SETTINGS: ReadonlyArray<string> = [
@@ -48,9 +48,8 @@ describe('links between Settings and Workflows go one way', () => {
     expect(gone, 'These no longer open Settings: remove them from the list.').toEqual([]);
   });
 
-  it('matches the two ways to open Settings and the workflow rules, and nothing else', () => {
+  it('matches the way to open Settings and the workflow rules, and nothing else', () => {
     expect(OPENS_SETTINGS.test('openSettings({ tab })')).toBe(true);
-    expect(OPENS_SETTINGS.test('goodboy:open-settings')).toBe(true);
     expect(OPENS_SETTINGS.test('openSettingsLabel')).toBe(false);
     expect(OPENS_WORKFLOW_RULES.test('openWorkflowRules()')).toBe(true);
     expect(OPENS_WORKFLOW_RULES.test('openWorkflows()')).toBe(false);

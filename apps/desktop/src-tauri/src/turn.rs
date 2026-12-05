@@ -145,6 +145,10 @@ pub struct SpawnArgs {
     #[serde(default)]
     pub credential_id: Option<String>,
     #[serde(default)]
+    pub custom_run: Option<crate::custom_provider::CustomRun>,
+    #[serde(default)]
+    pub acp_run: Option<crate::acp::AcpRun>,
+    #[serde(default)]
     pub cursor_max_mode: bool,
     #[serde(default)]
     pub writer_lease: Option<WriterLeaseBinding>,
@@ -156,6 +160,8 @@ pub struct SpawnArgs {
     pub blocks_push: bool,
     #[serde(default)]
     pub is_auto_child: bool,
+    #[serde(default)]
+    pub can_reach_pull_request: bool,
     #[serde(default)]
     pub excludes_tmp: bool,
     #[serde(default)]
@@ -230,6 +236,8 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub effort: Option<&'a str>,
     pub api_key_env: Option<&'a str>,
     pub credential_id: Option<&'a str>,
+    pub custom_run: Option<&'a crate::custom_provider::CustomRun>,
+    pub acp_run: Option<&'a crate::acp::AcpRun>,
     pub workspace_id: Option<&'a str>,
     pub session_id: Option<&'a str>,
     pub mount_id: Option<&'a str>,
@@ -241,6 +249,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub confined_role: Option<&'a str>,
     pub blocks_push: bool,
     pub is_auto_child: bool,
+    pub can_reach_pull_request: bool,
     pub excludes_tmp: bool,
     pub launch_guard: Option<&'a crate::providers::launch_guard::LaunchGuardArgs>,
 }
@@ -289,27 +298,56 @@ pub(crate) fn apply_push_block(command: &mut Command) {
     remove_host_tokens(command);
 }
 
-fn apply_git_host_access(command: &mut Command, args: &SpawnOneArgs<'_>) {
-    apply_git_host_access_with(command, args, crate::github::token_for_workspace);
+const TOKEN_REASON_GOAL_REACHES_PULL_REQUEST: &str = "the goal reaches a pull request";
+
+#[derive(Debug, PartialEq)]
+pub(crate) struct HostTokenUse {
+    pub run_id: String,
+    pub workspace_id: Option<String>,
+    pub reason: &'static str,
 }
 
-fn apply_git_host_access_with<F>(command: &mut Command, args: &SpawnOneArgs<'_>, token_for: F)
+fn apply_git_host_access(command: &mut Command, args: &SpawnOneArgs<'_>) {
+    let token_use = apply_git_host_access_with(command, args, crate::github::token_for_workspace);
+    if let Some(used) = token_use {
+        log::info!(
+            "[goodboy] github token set for run {} in workspace {}: {}",
+            used.run_id,
+            used.workspace_id.as_deref().unwrap_or("none"),
+            used.reason
+        );
+    }
+}
+
+fn apply_git_host_access_with<F>(
+    command: &mut Command,
+    args: &SpawnOneArgs<'_>,
+    token_for: F,
+) -> Option<HostTokenUse>
 where
     F: FnOnce(Option<&str>) -> Option<String>,
 {
     if args.blocks_push {
         apply_push_block(command);
-        return;
+        return None;
     }
     if args.is_auto_child {
         apply_push_block_config(command, AUTO_CHILD_PUSH_BLOCK_URL);
         remove_host_tokens(command);
-        return;
+        return None;
     }
-    if let Some(token) = token_for(args.workspace_id) {
-        command.env("GH_TOKEN", &token);
-        command.env("GITHUB_TOKEN", &token);
+    if !args.can_reach_pull_request {
+        remove_host_tokens(command);
+        return None;
     }
+    let token = token_for(args.workspace_id)?;
+    command.env("GH_TOKEN", &token);
+    command.env("GITHUB_TOKEN", &token);
+    Some(HostTokenUse {
+        run_id: args.run_id.to_string(),
+        workspace_id: args.workspace_id.map(str::to_string),
+        reason: TOKEN_REASON_GOAL_REACHES_PULL_REQUEST,
+    })
 }
 
 fn max_mode_config_dir_for(binary: &str, cursor_max_mode: bool) -> Option<std::path::PathBuf> {
@@ -388,10 +426,14 @@ fn spawn_one<E: TurnEmitter>(
     leases: &crate::worktree_writer::WriterLeaseRegistry,
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
-    let mut command = crate::path_env::command(args.binary);
+    let program = args.acp_run.map_or(args.binary, |run| run.command.as_str());
+    let mut command = crate::path_env::command(program);
     command.current_dir(args.working_dir);
+    if let Some(run) = args.acp_run {
+        command.args(&run.args);
+    }
     crate::aux_spawn::scrub_nested_session_env(&mut command);
-    crate::repo_trust::withhold_config_env(&mut command, args.binary, Some(args.working_dir));
+    crate::repo_trust::withhold_config_env(&mut command, program, Some(args.working_dir));
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Turn);
     crate::process_group::isolate(&mut command);
 
@@ -403,6 +445,10 @@ fn spawn_one<E: TurnEmitter>(
         if let Ok(Some(secret)) = crate::secrets::read(&format!("provider_credential.{cred_id}")) {
             command.env(env_name, secret);
         }
+    }
+
+    if let Some(run) = args.custom_run {
+        command.envs(crate::custom_provider::env_for(run));
     }
 
     crate::providers::launch_guard::apply_launch_guard_env(&mut command, args.launch_guard);
@@ -454,6 +500,7 @@ fn spawn_one<E: TurnEmitter>(
     let (
         Spawned {
             live,
+            stdin,
             stdout,
             stderr,
         },
@@ -463,6 +510,7 @@ fn spawn_one<E: TurnEmitter>(
             command: &mut command,
             tag: &tag,
             prompt,
+            is_stdin_kept: args.acp_run.is_some(),
             session_id: args.session_id.map(str::to_string),
             mount_path: args.writer_lease.map(|binding| binding.path.clone()),
             owner: crate::proc::ledger::LedgerOwner {
@@ -519,6 +567,13 @@ fn spawn_one<E: TurnEmitter>(
     let backlog_clone = backlog.clone();
     let run_id_owned = args.run_id.to_string();
 
+    let acp_turn = args.acp_run.map(|run| crate::acp::Turn {
+        prompt: args.prompt.to_string(),
+        cwd: args.working_dir.to_string(),
+        permission_mode: args.permission_mode.to_string(),
+        allowed_tools: args.allowed_tools.to_vec(),
+        agent_name: run.name.clone(),
+    });
     let stderr_activity = live.activity.clone();
     let stderr_handle = thread::spawn(move || capture_stderr(stderr, &stderr_activity));
 
@@ -530,7 +585,16 @@ fn spawn_one<E: TurnEmitter>(
             scope: scope.as_ref(),
         };
         let ((), exited) = run_to_exit(&live, &registry_clone, &run_id_owned, None, || {
-            forward_lines(&sink, &live, stdout, "agent")
+            match (acp_turn, stdin) {
+                (Some(turn), Some(stdin)) => crate::acp::drive(crate::acp::DriveParams {
+                    sink: &sink,
+                    live: &live,
+                    stdin,
+                    stdout,
+                    turn,
+                }),
+                _ => forward_lines(&sink, &live, stdout, "agent"),
+            }
         });
         let stderr_buf = stderr_handle.join().unwrap_or_default();
         if !is_exiting() {
@@ -688,6 +752,8 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             effort: args.effort.as_deref(),
             api_key_env: args.api_key_env.as_deref(),
             credential_id: args.credential_id.as_deref(),
+            custom_run: args.custom_run.as_ref(),
+            acp_run: args.acp_run.as_ref(),
             workspace_id: args.workspace_id.as_deref(),
             session_id: args.session_id.as_deref(),
             mount_id: args.mount_id.as_deref(),
@@ -699,6 +765,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             confined_role: args.confined_role.as_deref(),
             blocks_push: args.blocks_push,
             is_auto_child: args.is_auto_child,
+            can_reach_pull_request: args.can_reach_pull_request,
             excludes_tmp: args.excludes_tmp,
             launch_guard: args.launch_guard.as_ref(),
         },
@@ -902,6 +969,9 @@ mod fake_cli_tests;
 
 #[cfg(all(test, unix))]
 mod argv_fixture_tests;
+
+#[cfg(all(test, unix))]
+mod acp_agent_tests;
 
 #[cfg(test)]
 mod wire_shape;
@@ -1304,6 +1374,8 @@ mod tests {
             effort: None,
             api_key_env: None,
             credential_id: None,
+            custom_run: None,
+            acp_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,
@@ -1315,6 +1387,7 @@ mod tests {
             confined_role: None,
             blocks_push: false,
             is_auto_child: false,
+            can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
         };
@@ -1345,6 +1418,8 @@ mod tests {
             effort: None,
             api_key_env: None,
             credential_id: None,
+            custom_run: None,
+            acp_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,
@@ -1356,9 +1431,34 @@ mod tests {
             confined_role: None,
             blocks_push: false,
             is_auto_child: false,
+            can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
         }
+    }
+
+    fn git_host_run<F>(
+        args: &SpawnOneArgs<'_>,
+        token_for: F,
+    ) -> (
+        std::collections::BTreeMap<String, Option<String>>,
+        Option<HostTokenUse>,
+    )
+    where
+        F: FnOnce(Option<&str>) -> Option<String>,
+    {
+        let mut command = Command::new("claude");
+        let token_use = apply_git_host_access_with(&mut command, args, token_for);
+        let env = command
+            .get_envs()
+            .map(|(key, value)| {
+                (
+                    key.to_string_lossy().into_owned(),
+                    value.map(|value| value.to_string_lossy().into_owned()),
+                )
+            })
+            .collect();
+        (env, token_use)
     }
 
     fn git_host_env<F>(
@@ -1368,17 +1468,7 @@ mod tests {
     where
         F: FnOnce(Option<&str>) -> Option<String>,
     {
-        let mut command = Command::new("claude");
-        apply_git_host_access_with(&mut command, args, token_for);
-        command
-            .get_envs()
-            .map(|(key, value)| {
-                (
-                    key.to_string_lossy().into_owned(),
-                    value.map(|value| value.to_string_lossy().into_owned()),
-                )
-            })
-            .collect()
+        git_host_run(args, token_for).0
     }
 
     fn no_token_lookup(_: Option<&str>) -> Option<String> {
@@ -1409,12 +1499,13 @@ mod tests {
     }
 
     #[test]
-    fn a_hand_started_turn_gets_the_workspace_token_as_gh_and_github_token() {
+    fn a_turn_whose_goal_reaches_a_pull_request_gets_the_workspace_token_and_logs_the_use() {
         let empty: Vec<String> = vec![];
         let mut args = make_args(None, None, &empty);
         args.workspace_id = Some("ws-harborline");
+        args.can_reach_pull_request = true;
         let mut asked = None;
-        let env = git_host_env(&args, |workspace_id| {
+        let (env, token_use) = git_host_run(&args, |workspace_id| {
             asked = workspace_id.map(str::to_string);
             Some("harborline-token".to_string())
         });
@@ -1423,15 +1514,36 @@ mod tests {
         assert_eq!(env["GH_TOKEN"].as_deref(), Some("harborline-token"));
         assert_eq!(env["GITHUB_TOKEN"].as_deref(), Some("harborline-token"));
         assert_eq!(env.len(), 2);
+        let used = token_use.expect("a use record");
+        assert_eq!(used.run_id, "run-1");
+        assert_eq!(used.workspace_id.as_deref(), Some("ws-harborline"));
+        assert_eq!(used.reason, TOKEN_REASON_GOAL_REACHES_PULL_REQUEST);
+        assert!(!format!("{used:?}").contains("harborline-token"));
     }
 
     #[test]
-    fn a_hand_started_turn_without_a_workspace_token_leaves_the_parent_env_as_is() {
+    fn a_turn_that_cannot_reach_a_pull_request_strips_every_host_token_and_reads_none() {
         let empty: Vec<String> = vec![];
-        let args = make_args(None, None, &empty);
-        let env = git_host_env(&args, |_| None);
+        let mut args = make_args(None, None, &empty);
+        args.workspace_id = Some("ws-harborline");
+        let (env, token_use) = git_host_run(&args, no_token_lookup);
+
+        assert!(token_use.is_none());
+        assert_eq!(env.len(), HOST_TOKEN_ENV.len());
+        for name in HOST_TOKEN_ENV {
+            assert_eq!(env.get(*name), Some(&None), "{name} is removed");
+        }
+    }
+
+    #[test]
+    fn a_turn_that_reaches_a_pull_request_without_a_workspace_token_leaves_the_env_as_is() {
+        let empty: Vec<String> = vec![];
+        let mut args = make_args(None, None, &empty);
+        args.can_reach_pull_request = true;
+        let (env, token_use) = git_host_run(&args, |_| None);
 
         assert!(env.is_empty());
+        assert!(token_use.is_none());
     }
 
     #[test]
@@ -1440,6 +1552,7 @@ mod tests {
         let mut args = make_args(None, None, &empty);
         args.workspace_id = Some("ws-harborline");
         args.is_auto_child = true;
+        args.can_reach_pull_request = true;
         let env = git_host_env(&args, no_token_lookup);
 
         assert_push_blocked_without_host_tokens(&env, AUTO_CHILD_PUSH_BLOCK_URL);
@@ -1450,6 +1563,7 @@ mod tests {
         let empty: Vec<String> = vec![];
         let mut args = make_args(None, None, &empty);
         args.blocks_push = true;
+        args.can_reach_pull_request = true;
         let env = git_host_env(&args, no_token_lookup);
 
         assert_push_blocked_without_host_tokens(&env, PUSH_BLOCK_URL);

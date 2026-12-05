@@ -17,6 +17,7 @@ A provider is one row of two tables that a test keeps equal, plus the catalog, t
 8. Add the screens' words: the label in `providerLabel.ts`, the brand mark in `components/provider-brand.ts`, the order in `ProviderStudio/providerOrder.ts`, the picker copy in `shared/components/RoutingPicker/`, and the Connect guide in `ProviderConnect/guides.ts`.
 9. Add the fake CLI: a POSIX `sh` script named like the binary in `apps/desktop/src-tauri/tests/fixtures/fake-cli/`, and a recorded `streams/` file ([testing.md](../testing.md) → fake CLI).
 10. A new database column needs a migration: [migration](migration.md). A stored provider name does not: `provider_runs.provider` has had no CHECK list since m126, and `check-parity.test.ts` lists the CHECKs that remain.
+11. An agent that speaks the Agent Client Protocol needs none of this: the user adds it from its command, and it reads as `acp` ([cli-flags.md](../providers/cli-flags.md) → An agent you run). A stored provider id outside the list reads as `acp` through `providerIdOf`.
 
 ## Test
 

@@ -11,13 +11,12 @@ const RUN: WorkflowRun = {
   autoRun: true,
   triggerMode: 'immediate',
   executionMode: 'dynamic',
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 };
 
 const BASE = {
   run: RUN,
   workspaceName: 'Harborline',
-  workspaceAutonomy: 'step' as const,
   sessionCapUsd: 8,
   spentUsd: 0.92,
   sessionSpentUsd: 3.4,
@@ -26,20 +25,6 @@ const BASE = {
 };
 
 describe('runSettingsOf', () => {
-  it('says the run wins when it asks differently from the workspace', () => {
-    const { asks } = runSettingsOf(BASE);
-
-    expect(asks.source).toBe('this run');
-    expect(asks.chain).toMatch(/^This run: .+\. Harborline: .+\. The run wins\.$/);
-  });
-
-  it('names the workspace as the source when the run kept its default', () => {
-    const { asks } = runSettingsOf({ ...BASE, workspaceAutonomy: 'plan' });
-
-    expect(asks.source).toBe('from Harborline');
-    expect(asks.chain).toMatch(/^From Harborline: /);
-  });
-
   it('counts the run against its own limit when that limit comes first', () => {
     const own = runSettingsOf({ ...BASE, run: { ...RUN, spendLimitUsd: 5 } }).limit;
     expect(own).toEqual({

@@ -19,7 +19,7 @@ export const askInChat = async ({ question }: Params): Promise<void> => {
     if (effort !== null) {
       await state.setChatModel({ chatId, provider, model, effort });
     }
-    useAppStore.getState().openStudio({ studio: { kind: 'chat', chatId } });
+    useAppStore.getState().navigate({ studio: { kind: 'chat', chatId } });
     await useAppStore.getState().sendChatMessage({ chatId, content: text });
   } catch (error) {
     void useAppStore

@@ -76,7 +76,7 @@ const seedHeldRun = ({ sessionId }: Ctx): void => {
     triggerMode: 'immediate',
     executionMode: 'static',
     orchestrationStop: { kind: 'plan-approval', message: HELD_MESSAGE },
-    rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+    rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
   };
   const agents: ReadonlyArray<Agent> = [
     {

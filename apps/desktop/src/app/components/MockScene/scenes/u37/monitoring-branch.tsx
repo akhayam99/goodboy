@@ -76,9 +76,7 @@ const MonitoringBranchScene = () => {
       monitorHidden: [],
       monitorLearned: PORTS_LEARNED,
     });
-    useAppStore
-      .getState()
-      .openStudio({ studio: { kind: 'monitoring', target: MONITORING_TARGET } });
+    useAppStore.getState().navigate({ studio: { kind: 'monitoring', target: MONITORING_TARGET } });
     setIsReady(true);
   }, []);
 

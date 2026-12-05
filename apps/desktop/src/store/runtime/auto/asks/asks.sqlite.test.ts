@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { AutoLevel } from '@goodboy/core/auto';
 import {
   getAutoGrant,
   insertAutoAttemptStatement,
@@ -18,7 +19,6 @@ import { createAutoBridgeClient } from '../../../../features/auto/bridge/createA
 import { serveAutoBridge } from '../../../../features/auto/bridge/serveAutoBridge';
 import { readAutoTreeViews } from '../../../slices/auto-view/readAutoTreeViews';
 import { writeAutoLevel } from '../level/writeAutoLevel';
-import { writeLeadPermission } from '../level/writeLeadPermission';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -37,10 +37,10 @@ const NEED = 'I need nock 14.0.1 to stub the host.';
 const CUT_SHORT = { exit: 'error' } as const;
 
 type WorldParams = {
-  readonly level?: 'run' | 'step';
+  readonly level?: AutoLevel;
 };
 
-const testerWorld = async ({ level = 'run' }: WorldParams = {}): Promise<RuntimeWorld> => {
+const testerWorld = async ({ level = 4 }: WorldParams = {}): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld();
   await writeAutoLevel({ db: world.state.world.db, target, level });
   await userSays({ world, id: 'outbox-acme', text: 'cover the payments-api retries' });
@@ -280,7 +280,7 @@ describe('Lead asks as rows', () => {
   });
 
   it('still lists and answers a start that waits for your confirmation', async () => {
-    const world = await testerWorld({ level: 'step' });
+    const world = await testerWorld({ level: 1 });
     const db = world.state.world.db;
     const asks = await asksNow({ world });
     const delegation = (await listAutoDelegations({ db, treeId: world.treeId }))[0];
@@ -293,18 +293,13 @@ describe('Lead asks as rows', () => {
     expect(await asksNow({ world })).toEqual([]);
   });
 
-  it('asks again for a start the row turned to Ask before it launched, then starts it once', async () => {
+  it('asks again for a start the level turned to asking before it launched, then starts it once', async () => {
     const world = await makeRuntimeWorld();
     const db = world.state.world.db;
-    await writeAutoLevel({ db, target, level: 'run' });
+    await writeAutoLevel({ db, target, level: 4 });
     await userSays({ world, id: 'outbox-acme', text: 'cover the payments-api retries' });
     await autoDelegates({ world, spec: [tester] });
-    await writeLeadPermission({
-      db,
-      target: { treeId: world.treeId },
-      change: { key: 'startReaders', value: 'ask' },
-      nowMs: world.state.world.clock.now(),
-    });
+    await writeAutoLevel({ db, target, level: 1 });
     await autoTurnEnds({ world });
 
     expect(world.state.ports.childTurns).toEqual([]);

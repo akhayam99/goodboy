@@ -13,6 +13,7 @@ import { SETTINGS_STORAGE_FOLDERS } from './audit/settingsSeed';
 import { shellArrangement } from '../../../shellArrangement';
 import { useShellRight } from '../../../hooks/useShellRight';
 import { useSceneShell } from './useSceneShell';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const noop = () => undefined;
 
@@ -30,7 +31,7 @@ const seedBoardChrome = (): void => {
     clearNotifications: async () => undefined,
     scriptRuns: {},
     projectScripts: {},
-    ...(isDirectedScene() ? {} : { navigate: () => undefined }),
+    ...(isDirectedScene() ? {} : { navigate: studioOnlyNavigate() }),
     ...(sceneParam({ key: 'storage' }) === 'reclaimable'
       ? { storageFolders: [...SETTINGS_STORAGE_FOLDERS] }
       : {}),

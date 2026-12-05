@@ -46,10 +46,7 @@ const run = ({ kit, kind, fields }: RunParams) => {
   });
 };
 
-const STOPS = [
-  { kind: 'retired', message: 'Older runs are read only now. Start a new run with the Lead.' },
-  { kind: 'closed', message: 'Closed by you' },
-] as const;
+const STOPS = [{ kind: 'closed', message: 'Closed by you' }] as const;
 
 const STATUSES = ['blocked', 'failed', 'stopped'] as const;
 

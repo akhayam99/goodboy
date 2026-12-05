@@ -1,8 +1,8 @@
 import type { SessionId } from '@goodboy/types';
-import { dockFitProbe, type DockMoveTarget } from '@goodboy/ui';
+import { dockFitProbe } from '@goodboy/ui';
 import { LayoutGrid, RotateCcw } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../store';
-import { dockMovesOf } from '../../../store/slices/drawer/dockMovesOf';
+import { dockMovesOf, type DockMove } from '../../../store/slices/drawer/dockMovesOf';
 import { gridAtRest } from '../../../store/slices/drawer/gridAtRest';
 import {
   WORKSPACE_TOOL_KINDS,
@@ -28,7 +28,7 @@ type ToolParams = {
 
 type LabelParams = {
   readonly name: string;
-  readonly target: DockMoveTarget;
+  readonly target: DockMove['target'];
 };
 
 type StepParams = ToolParams & {

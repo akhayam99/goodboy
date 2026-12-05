@@ -27,8 +27,6 @@ export const INBOX_PROVIDERS: ReadonlyArray<InboxProvider> = [
 
 export type InboxKind = 'issue' | 'pr' | 'mr' | 'thread' | 'error';
 
-export const INBOX_KINDS: ReadonlyArray<InboxKind> = ['issue', 'pr', 'mr', 'thread', 'error'];
-
 export type InboxState = 'open' | 'active' | 'done' | 'alert';
 
 type Payload =

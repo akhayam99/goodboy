@@ -186,26 +186,6 @@ describe('resolveOrchestratorState', () => {
     expect(state.sentence).toBe('Closed by you');
   });
 
-  it('reads an older run the sweep retired as read only, never as closed by you', () => {
-    const state = resolve({
-      run: makeRun({
-        orchestrationOutcome: 'done',
-        orchestrationStop: {
-          kind: 'retired',
-          message: 'Older runs are read only now. Start a new run with the Lead.',
-        },
-      }),
-      agents: [makeAgent(0, 'completed'), makeAgent(1, 'failed')],
-      costUsd: 1.5,
-    });
-
-    expect(state.phase).toBe('done');
-    expect(state.tone).toBe('neutral');
-    expect(state.sentence).toBe('Older run, read only');
-    expect(state.sentence).not.toContain('you');
-    expect(state.detail).toBe('Older runs are read only now. Start a new run with the Lead.');
-  });
-
   it('reports blocked and leaves its reason to the decisions under the goal', () => {
     const state = resolve({
       run: makeRun({ orchestrationOutcome: 'blocked', orchestrationReason: 'needs a decision' }),

@@ -1,5 +1,6 @@
 import type { AutoLedgerEntry } from './ledger';
 import type { AutoLevel } from './level';
+import { isPlanApprovalSkippedAt } from './permissions';
 import type { UserFacts } from './outboxPayload';
 
 type Params = {
@@ -8,7 +9,7 @@ type Params = {
 };
 
 export const waitingPlanOf = ({ entries, level }: Params): UserFacts['waitingPlan'] => {
-  if (level === 'run') {
+  if (isPlanApprovalSkippedAt({ level })) {
     return null;
   }
   const waiting = entries.filter(

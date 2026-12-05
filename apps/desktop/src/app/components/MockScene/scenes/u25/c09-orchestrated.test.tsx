@@ -87,16 +87,12 @@ describe('the c09 orchestrated scenes', () => {
     expect(screen.getByText(/times out over 10k rows/)).toBeDefined();
     const facts = nodeOf('[data-orchestrated-facts]');
     const settings = within(facts).getByRole('group', { name: 'Run settings' });
-    const autonomy = within(settings).getByRole('button', { name: /^Stops: After the plan/ });
+    const autonomy = within(settings).getByRole('button', { name: /^Initiative level 3, / });
     act(() => {
       autonomy.click();
     });
-    const asks = screen.getByRole('dialog', { name: 'Stops' });
-    expect(
-      within(asks)
-        .getAllByRole('tab')
-        .map((item) => item.textContent),
-    ).toEqual(['Every step', 'After the plan', 'Never']);
+    const asks = screen.getByRole('dialog', { name: 'Initiative level' });
+    expect(within(asks).getAllByRole('button', { pressed: false })).toHaveLength(4);
     act(() => {
       autonomy.click();
     });

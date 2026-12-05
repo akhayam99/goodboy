@@ -75,11 +75,11 @@ describe('the u30 start form scenes', () => {
       'Fix a layout',
     );
     expect(document.querySelector('[data-start-settings-line]')?.textContent).toMatch(
-      /^Workflow Fix a layout · Stops after the plan · Limit \$8\.00, then pause · /,
+      /^Workflow Fix a layout · Limit \$8\.00, then pause · /,
     );
     row.getByRole('combobox', { name: 'Projects' });
-    row.getByRole('button', { name: /^Stops:/ });
-    row.getByRole('button', { name: /^Edits:/ });
+    row.getByRole('button', { name: /^Initiative level 3, / });
+    expect(row.queryByRole('button', { name: /^Edits:/ })).toBeNull();
     row.getByRole('button', { name: /^Limit: \$8\.00/ });
     within(screen.getByRole('list', { name: 'Workflow steps' })).getAllByRole('listitem');
     screen.getByRole('checkbox', { name: 'Keep its steps as written' });
@@ -87,20 +87,20 @@ describe('the u30 start form scenes', () => {
     expect(document.body.textContent).not.toMatch(/preset/i);
   });
 
-  it('draws the agent kind with a role and no limit or Stops', async () => {
+  it('draws the agent kind with a role and no limit or level', async () => {
     mount({ id: 'u30-start-form-agent' });
 
     const row = await settingsRow();
     expect(screen.getByRole('combobox', { name: 'Role' }).textContent).toContain('Scout');
     expect(row.queryByRole('button', { name: /^Limit: / })).toBeNull();
-    expect(row.queryByRole('button', { name: /^Stops:/ })).toBeNull();
+    expect(row.queryByRole('button', { name: /^Initiative level/ })).toBeNull();
     screen.getByRole('button', { name: 'Start' });
   });
 
   it('draws the Auto and Orchestrated kinds', async () => {
     mount({ id: 'u30-start-form-auto' });
     screen.getByRole('button', { name: 'Start' });
-    (await settingsRow()).getByRole('button', { name: /^Stops:/ });
+    (await settingsRow()).getByRole('button', { name: /^Initiative level/ });
     cleanup();
 
     mount({ id: 'u30-start-form-orchestrated' });
@@ -118,10 +118,10 @@ describe('the u30 start form scenes', () => {
     );
   });
 
-  it('opens the Edits and the Limit popovers inside the window', async () => {
-    mount({ id: 'u30-start-form-edits-open' });
-    const edits = await screen.findByRole('dialog', { name: 'Edits' }, WAIT);
-    expect(within(edits).getAllByRole('tab')).toHaveLength(4);
+  it('opens the level and the Limit popovers inside the window', async () => {
+    mount({ id: 'u30-start-form-level-open' });
+    const level = await screen.findByRole('dialog', { name: 'Initiative level' }, WAIT);
+    expect(within(level).getAllByRole('button', { pressed: false })).toHaveLength(4);
     cleanup();
 
     mount({ id: 'u30-start-form-limit-open' });

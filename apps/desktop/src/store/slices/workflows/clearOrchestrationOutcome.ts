@@ -2,7 +2,6 @@ import type { SessionId, WorkflowRunId } from '@goodboy/types';
 import { clearWorkflowRunStop } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
-import { isRunRetired } from '../../../features/workflows/isRunRetired';
 import { patchWorkflowRun, withoutKeys } from './patchWorkflowRun';
 import type { SetFn } from './types';
 
@@ -33,10 +32,7 @@ export const clearOrchestrationOutcome = async ({
     sessionId,
     workflowRunId,
     patch: (current) => {
-      const isKept = shouldReopenClosed
-        ? isRunRetired({ run: current })
-        : isRunReadOnly({ run: current });
-      if (isKept) {
+      if (!shouldReopenClosed && isRunReadOnly({ run: current })) {
         return current;
       }
       return withoutKeys(current, [

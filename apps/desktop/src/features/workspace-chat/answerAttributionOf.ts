@@ -15,6 +15,7 @@ export const answerAttributionOf = ({ message }: Params): AnswerAttribution | nu
     provider: message.provider,
     model: message.model,
     effort: message.effort,
+    route: message.route,
   });
   if (attribution === null) {
     return null;

@@ -16,7 +16,7 @@ export const ConnectionsProviderScene = ({ provider, theme }: Props) => (
         seedConnectionsProviders();
         useAppStore
           .getState()
-          .openStudio({ studio: { kind: 'connections', focus: { kind: 'provider', provider } } });
+          .navigate({ studio: { kind: 'connections', focus: { kind: 'provider', provider } } });
       }}
     />
   </ThemedScene>

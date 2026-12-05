@@ -29,13 +29,10 @@ describe('stuckActionOf', () => {
     expect(stuckActionOf({ agent: BLOCKED, state: NOT_FINISHED, run: RUN })).not.toBeNull();
   });
 
-  it.each(['retired', 'closed'] as const)(
-    'offers nothing on a blocked step of a %s run',
-    (kind) => {
-      const run = aWorkflowRun({ orchestrationStop: { kind, message: 'Done' } });
+  it('offers nothing on a blocked step of a closed run', () => {
+    const run = aWorkflowRun({ orchestrationStop: { kind: 'closed', message: 'Done' } });
 
-      expect(stuckActionOf({ agent: BLOCKED, state: WAITING, run })).toBeNull();
-      expect(stuckActionOf({ agent: BLOCKED, state: NOT_FINISHED, run })).toBeNull();
-    },
-  );
+    expect(stuckActionOf({ agent: BLOCKED, state: WAITING, run })).toBeNull();
+    expect(stuckActionOf({ agent: BLOCKED, state: NOT_FINISHED, run })).toBeNull();
+  });
 });

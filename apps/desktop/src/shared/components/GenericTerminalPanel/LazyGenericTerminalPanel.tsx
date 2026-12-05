@@ -1,8 +1,11 @@
 import { Suspense, lazy } from 'react';
 import type { ComponentProps } from 'react';
+import { loadTerminalFont } from './terminalFont';
 
 const Panel = lazy(() =>
-  import('./index').then((module) => ({ default: module.GenericTerminalPanel })),
+  Promise.all([import('./index'), loadTerminalFont()]).then(([module]) => ({
+    default: module.GenericTerminalPanel,
+  })),
 );
 
 type Props = ComponentProps<typeof Panel>;

@@ -2,21 +2,8 @@ import { applyLocation } from './applyLocation';
 import { captureLocation } from './captureLocation';
 import { currentStack, stackKey } from './currentStack';
 import { goHistory } from './goHistory';
-import { pushEntry, replaceTop } from './history';
+import { replaceTop } from './history';
 import { EMPTY_FOCUS, type GetFn, type Location, type SetFn, type StudioParams } from './types';
-
-export const openStudio = (set: SetFn, get: GetFn) => {
-  return ({ studio }: StudioParams): void => {
-    const state = get();
-    const stack = currentStack(state);
-    const live = captureLocation({ state });
-    const updated = pushEntry({ stack, next: { ...live, studio, focus: EMPTY_FOCUS } });
-    set((current) => ({
-      navigation: { ...current.navigation, [stackKey(current)]: updated },
-      appStudio: studio,
-    }));
-  };
-};
 
 export const amendStudio = (set: SetFn, get: GetFn) => {
   return ({ studio }: StudioParams): void => {
@@ -30,23 +17,6 @@ export const amendStudio = (set: SetFn, get: GetFn) => {
       return;
     }
     const updated = replaceTop({ stack, next: { ...top, studio } });
-    set((current) => ({
-      navigation: { ...current.navigation, [stackKey(current)]: updated },
-      appStudio: studio,
-    }));
-  };
-};
-
-export const switchStudio = (set: SetFn, get: GetFn) => {
-  return ({ studio }: StudioParams): void => {
-    const state = get();
-    const live = captureLocation({ state });
-    if (live.studio === null) {
-      get().openStudio({ studio });
-      return;
-    }
-    const stack = currentStack(state);
-    const updated = replaceTop({ stack, next: { ...live, studio, focus: EMPTY_FOCUS } });
     set((current) => ({
       navigation: { ...current.navigation, [stackKey(current)]: updated },
       appStudio: studio,

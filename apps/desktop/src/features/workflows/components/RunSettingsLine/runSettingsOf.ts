@@ -1,16 +1,13 @@
 import { formatUsd } from '@goodboy/ui';
 import type { SettingWords } from '../../../../shared/components/SettingChip/settingWords';
-import type { ProviderId, WorkflowAutonomy, WorkflowRun } from '@goodboy/types';
+import type { ProviderId, WorkflowRun } from '@goodboy/types';
 import { limitTiersOf, type MonthTier } from '../../../budget/limitTiersOf';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
-import { asksWordsOf } from '../../asksWordsOf';
 import { runLimitSourceOf } from '../../runLimitSourceOf';
-import { runAutonomyOf } from '../../runAutonomy';
 
 export type RunSettingWords = SettingWords;
 
 export type RunSettings = Readonly<{
-  asks: RunSettingWords;
   limit: RunSettingWords;
   models: RunSettingWords;
 }>;
@@ -18,7 +15,6 @@ export type RunSettings = Readonly<{
 type Params = {
   readonly run: WorkflowRun;
   readonly workspaceName: string;
-  readonly workspaceAutonomy: WorkflowAutonomy;
   readonly sessionCapUsd: number | null;
   readonly spentUsd: number;
   readonly sessionSpentUsd: number;
@@ -32,15 +28,6 @@ type ProvidersParams = {
 
 const namesOf = ({ providers }: ProvidersParams): string =>
   providers.map((provider) => PROVIDER_LABEL[provider]).join(', ');
-
-type AsksParams = Pick<Params, 'run' | 'workspaceName' | 'workspaceAutonomy'>;
-
-const asksOf = ({ run, workspaceName, workspaceAutonomy }: AsksParams): RunSettingWords =>
-  asksWordsOf({
-    own: runAutonomyOf({ autoRun: run.autoRun, autonomy: run.rulesSnapshot?.autonomy }),
-    workspaceName,
-    workspaceAutonomy,
-  });
 
 type LimitParams = Pick<
   Params,
@@ -115,14 +102,12 @@ const modelsOf = ({ run, workspaceName, providers }: ModelsParams): RunSettingWo
 export const runSettingsOf = ({
   run,
   workspaceName,
-  workspaceAutonomy,
   sessionCapUsd,
   spentUsd,
   sessionSpentUsd,
   months,
   providers,
 }: Params): RunSettings => ({
-  asks: asksOf({ run, workspaceName, workspaceAutonomy }),
   limit: limitOf({ run, sessionCapUsd, spentUsd, sessionSpentUsd, months }),
   models: modelsOf({ run, workspaceName, providers }),
 });

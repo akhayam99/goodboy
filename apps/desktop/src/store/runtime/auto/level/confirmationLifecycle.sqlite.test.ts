@@ -1,17 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { storedResultOf } from '@goodboy/core/auto';
 import { getAutoDelegation, listAutoDelegations, listAutoOutbox, type Database } from '@goodboy/db';
-import { AUTO_SEED_NOW, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type AutoDelegationId } from '@goodboy/types';
 import { confirmDelegation } from '../confirmDelegation';
-import {
-  batchInput,
-  childInput,
-  makeAutoWorld,
-  planRef,
-  registerPlan,
-  WORLD_TREE,
-} from '../testing/autoWorld';
+import { batchInput, childInput, makeAutoWorld, planRef, registerPlan } from '../testing/autoWorld';
 import { makeFakePorts } from '../testing/fakePorts';
 import {
   autoDelegates,
@@ -22,7 +15,6 @@ import {
   userSays,
 } from '../testing/runtimeWorld';
 import { writeAutoLevel } from './writeAutoLevel';
-import { writeLeadPermission } from './writeLeadPermission';
 
 const target = { sessionId: AUTO_SEED_SESSION };
 const scout = { role: 'scout', task: 'read ledger-core', reason: 'find the callers' };
@@ -33,7 +25,7 @@ type DeclineParams = {
 
 const declineOneStep = async ({ world }: DeclineParams) => {
   const db = world.state.world.db;
-  await writeAutoLevel({ db, target, level: 'run' });
+  await writeAutoLevel({ db, target, level: 4 });
   await userSays({ world, id: 'outbox-acme', text: 'read ledger-core' });
   await autoDelegates({ world, spec: [{ ...scout, confirm: true }] });
   await autoTurnEnds({ world });
@@ -51,22 +43,17 @@ type ApprovePlanParams = {
 };
 
 const setApprovePlan = ({ db, value }: ApprovePlanParams): Promise<void> =>
-  writeLeadPermission({
-    db,
-    target: { treeId: WORLD_TREE },
-    change: { key: 'approvePlan', value },
-    nowMs: AUTO_SEED_NOW,
-  });
+  writeAutoLevel({ db, target, level: value === 'skip' ? 4 : 3 });
 
 describe('Auto confirmation lifecycle', () => {
   it('keeps confirmation pending after a level change, a drive and recovery', async () => {
     const world = await makeRuntimeWorld();
     const db = world.state.world.db;
-    await writeAutoLevel({ db, target, level: 'step' });
+    await writeAutoLevel({ db, target, level: 1 });
     await userSays({ world, id: 'outbox-acme', text: 'read ledger-core' });
     await autoDelegates({ world, spec: [scout] });
     await autoTurnEnds({ world });
-    await writeAutoLevel({ db, target, level: 'run' });
+    await writeAutoLevel({ db, target, level: 4 });
     await world.runtime.drive(world.treeId);
     expect(world.state.ports.childTurns).toHaveLength(0);
     const restarted = restartedWorld({ world });
@@ -81,7 +68,7 @@ describe('Auto confirmation lifecycle', () => {
   it('preserves an explicit confirmation on a retry after the user confirmed the first attempt', async () => {
     const world = await makeRuntimeWorld();
     const db = world.state.world.db;
-    await writeAutoLevel({ db, target, level: 'run' });
+    await writeAutoLevel({ db, target, level: 4 });
     await userSays({ world, id: 'outbox-acme', text: 'read ledger-core' });
     await autoDelegates({ world, spec: [{ ...scout, confirm: true }] });
     await autoTurnEnds({ world });
@@ -132,22 +119,11 @@ describe('Auto confirmation lifecycle', () => {
   it('keeps a proposal waiting when Start agents that read loosens after it', async () => {
     const world = await makeRuntimeWorld();
     const db = world.state.world.db;
-    const tree = { treeId: world.treeId };
-    await writeLeadPermission({
-      db,
-      target: tree,
-      change: { key: 'startReaders', value: 'ask' },
-      nowMs: AUTO_SEED_NOW,
-    });
+    await writeAutoLevel({ db, target, level: 1 });
     await userSays({ world, id: 'outbox-acme', text: 'read ledger-core' });
     await autoDelegates({ world, spec: [scout] });
     await autoTurnEnds({ world });
-    await writeLeadPermission({
-      db,
-      target: tree,
-      change: { key: 'startReaders', value: 'free' },
-      nowMs: AUTO_SEED_NOW,
-    });
+    await writeAutoLevel({ db, target, level: 2 });
     await world.runtime.drive(world.treeId);
     expect(world.state.ports.childTurns).toHaveLength(0);
     const delegation = (await listAutoDelegations({ db, treeId: world.treeId }))[0];
@@ -160,7 +136,7 @@ describe('Auto confirmation lifecycle', () => {
     ).toBe('confirmed');
   });
 
-  it('refuses a confirm after Approve the plan tightened and keeps the proposal', async () => {
+  it('refuses a confirm after the level drops below plan approval and keeps the proposal', async () => {
     const world = await makeAutoWorld({
       agentIds: ['agent-planner'],
       planIds: [{ id: 'plan-acme', agentId: 'agent-planner' }],
@@ -178,6 +154,7 @@ describe('Auto confirmation lifecycle', () => {
       key: 'implementer',
       role: 'implementer',
       inputArtifacts: [planRef({ id: 'plan-acme', revision: 1 })],
+      isConfirmForced: true,
     });
     await world.scheduler.admit(batchInput({ children: [child] }));
     const delegationId = child.delegationId;

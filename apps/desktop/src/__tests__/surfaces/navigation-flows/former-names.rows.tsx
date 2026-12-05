@@ -8,7 +8,7 @@ export const FORMER_NAME_ROWS: ReadonlyArray<Row> = [
     open: () => openPalette(/^Run defaults are in Workflows/, former),
     lands: both(
       () => studio('Workflows'),
-      () => visible('region', 'When a run stops for you'),
+      () => visible('region', 'Initiative'),
     ),
   })),
   {

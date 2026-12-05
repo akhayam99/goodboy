@@ -101,40 +101,45 @@ none: its tabs are the head's.
   the empty head moves the tab shown. The tab leaves the cell as one panel, the solver
   solves the rest again, and a `Merge` on its own cell is never drawn. The ghost and the
   committed move read the same layout (`dockLayoutAfterMove`), so a torn tab lands where
-  its pill says (`dockFoldedTear.test.ts`).
+  its ghost shows (`dockFoldedTear.test.ts`).
   1. A press becomes a drag after 4px, so a click stays a click (the pointer is
      captured only past the 4px, since an early capture sends the click of a tab
      segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropZones` draws one floating pill per target (`Place left` and
-     `Place right` at the dock edges, `Merge`, `Place above` and `Place below` on the panel under
-     the pointer) and one soft outline of the landing slot (`dockGhostOf`). The page is not dimmed.
-     A pill is drawn only when the committed layout does what its words say (`dockCardHonestOf`: a
-     Place pill leaves the panel alone in that spot, a Merge pill makes it a tab there), and no two
-     hit areas overlap and no two pills stand within 12px of each other (`dockChipsClipOf`, with the pill width from `dockPillRectOf`); the pill of the lower layer yields. A pill that would change nothing, or that the solver with
-     the real widths refuses (`canDrop` from `useDockGrid`, `dockMoveFits`), is not drawn. A pill
-     sits at the anchor of its zone (`DockDropZone.anchor`): an above pill sits under the panel head,
-     never over its title, and the side pills move to 34% of the height under 440px. A pill never
-     straddles the outline (`dockPillPlaceOf`). The pill under the pointer turns solid and the others
-     step back; a target takes 80 ms of hover before the outline moves. The outline of a `Merge` is the target panel itself, and the merge keeps the tabs the solver had folded into that panel (`keeps` on the `tab` target), so the result matches the pill's words. The fold line sits inside the outline of the hovered target, and only when something folds. The overlay redraws from a small store at most once a
-     frame (`dockDragStore`), so panels render only at drag start and end.
-     The pills are `aria-hidden`: the status line (`data-dock-status`) is the one live region and
-     keeps the words. Under forced colors a pill is a Canvas box with a CanvasText hairline, the
-     hovered one is Highlight, and the outline is a 2px Highlight border; under reduced transparency
-     the surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`). The
-     label holds 4.5:1 over a white and a black page in both themes (`token-contrast-floor.test.ts`).
-     The scenes `dock-dropchips-merge`, `dock-dropchips-below` and `dock-dropchips-edge` run a real
-     pointer drag on the window dock for a capture.
+  2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`) and
+     nothing else: no pill, no label, no menu, the page is not dimmed. The pointer decides the
+     target (`dockZoneAt`, the highest layer wins): the edges of the dock and the panel under the
+     pointer (side, above, below, merge), the foot of the page and the cells of the bottom region.
+     A target is live only when the committed layout is a real change and the solver with the real
+     widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
+     start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
+     before the outline moves. The outline of a merge is the target panel itself, and the merge keeps
+     the tabs the solver had folded into it (`keeps` on the `tab` target). The fold line sits inside
+     the outline of the hovered target, and only when something folds. The overlay redraws from a
+     small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
+     The status line (`data-dock-status`) is the one live region and keeps the words for a screen
+     reader. Under forced colors the outline is a 2px Highlight border; under reduced transparency the
+     surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`).
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser page hides under
      its cover.
-  4. Esc cancels through the escape stack; pointer up drops through `moveDockPanel`.
+  4. Esc cancels through the escape stack and puts everything back; pointer up drops through
+     `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast).
+- **Under the page.** Any tool can sit in a bottom region under whatever page is open (`DockBottom`),
+  up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
+  layout under the pointer: the empty foot shows the region's landing slot, a region with one cell
+  shows two halves (before or after it), and a full region swaps with the cell under the pointer
+  (`dockFootZonesOf`). The region opens in 150 ms and the cells slide to make room. The region height
+  is saved on the grid (`bottom.height`, kept per window, a drag of its handle writes it through
+  `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
+  least 240px). A tool dragged from the foot to an empty dock lands beside the page. There is no
+  command, menu or label for it: the drag is the only way, with the keyboard path below.
 - **Lifting with the keyboard.** Tab reaches a head (`Move {title}`, a focusable group). Enter or
   Space lifts the cell, or the shown tab of a folded cell; Shift Enter on a tab segment lifts
-  that tool alone (`DockDragSource.onLift`, `useDockDrag.lift`). The pills show as in a pointer
-  drag, the arrows walk the pills in screen order (`dockZoneStepOf`), Enter drops on the chosen
-  card and chooses nothing before one is chosen, Esc cancels (`registerEscapeLayer`), and so
-  does the focus leaving the grid. A polite live region says the lift, each card with its place
+  that tool alone (`DockDragSource.onLift`, `useDockDrag.lift`). The preview shows as in a pointer
+  drag, the arrows walk the targets in screen order (`dockZoneStepOf`), Enter drops on the chosen
+  target and chooses nothing before one is chosen, Esc cancels (`registerEscapeLayer`), and so
+  does the focus leaving the grid. A polite live region says the lift, each target with its place
   in the list and what folds, the drop and the cancel (`data-dock-status`, `data-dock-note`).
   After a drop the focus goes to the head of the moved panel (`focusPanelHead`, through
   `DockGridMove.isKeyboard`).
@@ -152,9 +157,10 @@ to a session and back, and no place opens or closes a tool. Each session
 remembers the layout of its grid (columns, each tool column's width, the height of
 two stacked panels in an optional `splits` field, the tab choice, the focus) in
 `session_dock_grids` (m244), one row per session, deleted with it. The Board, Home
-and the draft keep the window's grid and save nothing. The row is version 2 since
-Scripts and Ask joined; a version 1 row is no longer read and its session opens with the default layout, and a
-build that knows only version 1 shows the default layout.
+and the draft keep the window's grid and save nothing. The row is version 3 since
+the bottom region joined: 0.51.0 reads versions 2 and 3, and stops reading version 2 in 0.53.0
+([versioning.md](../versioning.md#retired-state)). A version 1 row is no longer read and its session opens
+with the default layout, and a build that knows only version 2 shows the default layout.
 
 - `useSessionDockGrid` (started by `useWindowLayout`) runs `watchSessionDockGrid`,
   keyed on `currentSessionId`.
@@ -185,6 +191,7 @@ build that knows only version 1 shows the default layout.
 | State change    | The live grid moves at once; the row changes only when the write lands.                                                                                                                                      |
 | Failed save     | The row keeps the grid before it, and `reportError` shows the error on the session. Opening the session again brings that grid back.                                                                         |
 | Retry           | The next change writes the whole grid again.                                                                                                                                                                 |
+| Undo            | ⌘Z after a move writes the earlier layout back and changes nothing once the grid moved again (`moveDockPanel`); Esc during a drag changes nothing.                                                           |
 | Late read       | A row that answers after the window left the session, or after the user opened or closed a tool, is dropped (`dockGridRecalls`).                                                                             |
 | Order           | The writes and the read of one session queue in call order (`dockGridWrites`).                                                                                                                               |
 | Second window   | The last write wins: a write older than the row (`updated_at`) changes nothing. A window taking focus writes its waiting change, then rereads the row, so it shows the newer grid and never one panel twice. |

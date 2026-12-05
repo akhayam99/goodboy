@@ -65,39 +65,30 @@ const mapAction = (action: NotificationAction) =>
   });
 
 describe('recovery actions of a reported error', () => {
-  let opened: Array<unknown>;
-  const onOpenSettings = (event: Event) => {
-    opened.push(event instanceof CustomEvent ? event.detail : null);
-  };
-
   beforeEach(async () => {
     await resetStoryStore();
     vi.clearAllMocks();
-    opened = [];
     useAppStore.setState({
       pushBranch: pushBranchSpy,
       reportError: reportErrorSpy,
       resolveNotifications: resolveNotificationsSpy,
     });
-    window.addEventListener('goodboy:open-settings', onOpenSettings);
-  });
-
-  afterEach(() => {
-    window.removeEventListener('goodboy:open-settings', onOpenSettings);
   });
 
   it('open-settings: opens the named settings page', () => {
     const toastAction = mapAction({ kind: 'open-settings', scope: 'app', section: 'general' });
     expect(toastAction?.label).toBe('Open settings');
     toastAction?.onClick();
-    expect(opened).toEqual([{ scope: 'app', section: 'general' }]);
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'app', section: 'general' },
+    });
   });
 
   it('open-settings: a stored providers action opens Accounts', () => {
     const toastAction = mapAction({ kind: 'open-settings', scope: 'providers' });
     expect(toastAction?.label).toBe('Open Accounts');
     toastAction?.onClick();
-    expect(opened).toEqual([]);
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });
 
@@ -113,7 +104,6 @@ describe('recovery actions of a reported error', () => {
     const toastAction = mapAction({ kind: 'open-settings', scope: 'tools', tool: 'gitlab' });
     expect(toastAction?.label).toBe('Reconnect GitLab');
     toastAction?.onClick();
-    expect(opened).toEqual([]);
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'tool', tool: 'gitlab' },

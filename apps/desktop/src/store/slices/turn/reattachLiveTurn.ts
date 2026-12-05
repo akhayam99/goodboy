@@ -162,6 +162,7 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
         provider: owner.provider,
         model: owner.model,
         effort: owner.effort,
+        route: owner.route,
         startedAt: owner.startedAt,
         endedAt: now(),
         endReason: failure === null ? turnSpanEndReason({ wasCancelled, assistantText }) : 'failed',

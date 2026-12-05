@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { brandId, type SessionId } from '@goodboy/types';
 
 const { githubAuth } = vi.hoisted(() => ({ githubAuth: { isAuthenticated: false } }));
 
@@ -51,11 +52,7 @@ const { state, workspace, storeListeners } = vi.hoisted(() => {
       set appStudio(next: { readonly kind: string } | null) {
         studioState.appStudio = next;
       },
-      openStudio: ({ studio }: { readonly studio: { readonly kind: string } }) => {
-        studioState.appStudio = studio;
-        notify();
-      },
-      switchStudio: ({ studio }: { readonly studio: { readonly kind: string } }) => {
+      navigate: ({ studio }: { readonly studio: { readonly kind: string } }) => {
         studioState.appStudio = studio;
         notify();
       },
@@ -239,6 +236,7 @@ vi.mock('../features/updater/hooks/useUpdaterPolling', () => ({ useUpdaterPollin
 vi.mock('../features/artifacts/hooks/useArtifactMirror', () => ({ useArtifactMirror: vi.fn() }));
 
 import { App } from '../App';
+import { openImpactStudio } from '../features/impact/openImpactStudio';
 
 beforeEach(() => {
   state.appStudio = null;
@@ -254,15 +252,13 @@ afterEach(() => {
 });
 
 describe('Spend reachability through the impact studio', () => {
-  it('opens the impact studio at a session scope from the impact studio event', async () => {
+  it('opens the impact studio at a session scope through the impact studio helper', async () => {
     render(<App />);
 
     act(() =>
-      window.dispatchEvent(
-        new CustomEvent('goodboy:open-impact-studio', {
-          detail: { scope: { kind: 'session', sessionId: 'session-1' } },
-        }),
-      ),
+      openImpactStudio({
+        scope: { kind: 'session', sessionId: brandId<SessionId>({ value: 'session-1' }) },
+      }),
     );
 
     const studio = await screen.findByTestId('impact-studio');
@@ -270,16 +266,10 @@ describe('Spend reachability through the impact studio', () => {
     expect(studio.getAttribute('data-session')).toBe('session-1');
   });
 
-  it('opens the impact studio at a provider scope from the impact studio event', () => {
+  it('opens the impact studio at a provider scope through the impact studio helper', () => {
     render(<App />);
 
-    act(() =>
-      window.dispatchEvent(
-        new CustomEvent('goodboy:open-impact-studio', {
-          detail: { scope: { kind: 'provider', provider: 'anthropic' } },
-        }),
-      ),
-    );
+    act(() => openImpactStudio({ scope: { kind: 'provider', provider: 'anthropic' } }));
 
     expect(screen.getByTestId('impact-studio').getAttribute('data-scope')).toBe('provider');
     expect(screen.queryByTestId('settings-studio')).toBeNull();

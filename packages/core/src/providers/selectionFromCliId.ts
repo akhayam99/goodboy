@@ -15,6 +15,8 @@ export const selectionFromCliId = ({ provider, id }: Params): ModelSelection | n
       case 'opencode':
       case 'openrouter':
       case 'moonshot':
+      case 'custom':
+      case 'acp':
         if (model.cliId === id) {
           return { key: model.key };
         }

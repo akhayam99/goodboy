@@ -1,15 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { Notice, formatError } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import type { TerminalTab } from '../../../../shared/types/terminal';
+import { terminalInstanceCache } from '../../../../shared/components/GenericTerminalPanel/terminalInstanceCache';
 import { LazyGenericTerminalPanel } from '../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalPanel';
 import { useAppStore } from '../../../../store';
 import { createTerminalDriver } from '../../terminalDriver';
 import { openTerminalOnce } from '../../openTerminalOnce';
+import { liveTerminalIdsOf } from '../../liveTerminalIdsOf';
 import { WebLinkPeek } from '../../../browser/WebLinkPeek';
 import { useTerminalFileLinks } from '../../hooks/useTerminalFileLinks';
 import { useTerminalWebLinks } from '../../hooks/useTerminalWebLinks';
 import { useTerminalOutputHandoff } from '../../hooks/useTerminalOutputHandoff';
+import { useTerminalRenderer } from '../../hooks/useTerminalRenderer';
 import { EndedCommandStrip } from './EndedCommandStrip';
 
 type Props = {
@@ -18,6 +21,7 @@ type Props = {
   readonly sessionId?: SessionId | null;
   readonly projectName?: string | null;
   readonly branch?: string | null;
+  readonly lead?: ReactNode;
 };
 
 export const TerminalPane = ({
@@ -26,6 +30,7 @@ export const TerminalPane = ({
   sessionId = null,
   projectName = null,
   branch = null,
+  lead = null,
 }: Props) => {
   const handoff = useTerminalOutputHandoff({ sessionId, tab, projectName, branch });
   const setTerminalTabStatus = useAppStore((s) => s.setTerminalTabStatus);
@@ -36,6 +41,18 @@ export const TerminalPane = ({
     tab.isRestored === true ? (s.endedWork?.terminals[tab.id] ?? null) : null,
   );
   const dismissEndedTerminal = useAppStore((s) => s.dismissEndedTerminal);
+  const renderer = useTerminalRenderer();
+
+  useEffect(
+    () =>
+      useAppStore.subscribe((state, previous) => {
+        if (state.terminalTabs === previous.terminalTabs) {
+          return;
+        }
+        terminalInstanceCache.sweep({ liveIds: liveTerminalIdsOf({ tabs: state.terminalTabs }) });
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (tab.status === 'exited') {
@@ -59,41 +76,44 @@ export const TerminalPane = ({
   }, [tab.id, tab.cwd, tab.owner, tab.status, tab.prefill, setTerminalTabStatus]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {tab.openError === undefined ? null : (
-        <Notice
-          tone="danger"
-          placement="inline"
-          role="alert"
-          title="Couldn't open this terminal"
-          body={tab.openError}
-        />
-      )}
-      {endedCommand === null ? null : (
-        <EndedCommandStrip
-          command={endedCommand}
-          onRunAgain={() => {
-            driver.write(`${endedCommand}\r`);
-            dismissEndedTerminal({ terminalId: tab.id });
-          }}
-          onDismiss={() => dismissEndedTerminal({ terminalId: tab.id })}
-        />
-      )}
-      <div className="relative min-h-0 flex-1">
-        <LazyGenericTerminalPanel
-          key={tab.id}
-          terminalId={tab.id}
-          driver={driver}
-          isActive={isActive}
-          {...(handoff.canHandOff && {
-            selectionAction: { label: handoff.askLabel, onAct: handoff.sendSelection },
-          })}
-          onOpenFileLink={onOpenFileLink}
-          onOpenWebLink={webLinks.onOpenWebLink}
-          onWebLinkHover={webLinks.onWebLinkHover}
-        />
-        {webLinks.peek === null ? null : <WebLinkPeek target={webLinks.peek} />}
+    <div className="relative min-h-0 flex-1">
+      <LazyGenericTerminalPanel
+        key={tab.id}
+        terminalId={tab.id}
+        driver={driver}
+        isActive={isActive}
+        isKeptAlive
+        renderer={renderer}
+        {...(handoff.canHandOff && {
+          selectionAction: { label: handoff.askLabel, onAct: handoff.sendSelection },
+        })}
+        onOpenFileLink={onOpenFileLink}
+        onOpenWebLink={webLinks.onOpenWebLink}
+        onWebLinkHover={webLinks.onWebLinkHover}
+      />
+      <div className="absolute inset-x-0 top-0 z-10 flex flex-col gap-2">
+        {tab.openError === undefined ? null : (
+          <Notice
+            tone="danger"
+            placement="inline"
+            role="alert"
+            title="Couldn't open this terminal"
+            body={tab.openError}
+          />
+        )}
+        {endedCommand === null ? null : (
+          <EndedCommandStrip
+            command={endedCommand}
+            onRunAgain={() => {
+              driver.write(`${endedCommand}\r`);
+              dismissEndedTerminal({ terminalId: tab.id });
+            }}
+            onDismiss={() => dismissEndedTerminal({ terminalId: tab.id })}
+          />
+        )}
+        {lead}
       </div>
+      {webLinks.peek === null ? null : <WebLinkPeek target={webLinks.peek} />}
     </div>
   );
 };

@@ -91,7 +91,7 @@ describe('the dock grid as the session stores it', () => {
 
   it.each([
     ['text that is not JSON', 'terminal'],
-    ['a version it does not know', raw({ value: { version: 3, columns: [] } })],
+    ['a version it does not know', raw({ value: { version: 4, columns: [] } })],
     [
       'a version 1 row, which is no longer read',
       raw({
@@ -157,11 +157,11 @@ describe('the dock grid as the session stores it', () => {
     });
   });
 
-  it('writes the row heights under version 2, beside the fields an older build reads', () => {
+  it('writes the row heights under version 3, beside the fields an older build reads', () => {
     const stored: unknown = JSON.parse(storedDockGridOf({ grid: GRID }));
     const plain: unknown = JSON.parse(storedDockGridOf({ grid: { ...GRID, splits: {} } }));
 
-    expect(stored).toMatchObject({ version: 2, splits: { 'browser/terminal': 0.64 } });
+    expect(stored).toMatchObject({ version: 3, splits: { 'browser/terminal': 0.64 } });
     expect(plain).not.toHaveProperty('splits');
     expect({ ...Object(stored), splits: undefined }).toEqual({
       ...Object(plain),
@@ -186,5 +186,57 @@ describe('the dock grid as the session stores it', () => {
     });
 
     expect(parsed?.splits).toEqual({ 'browser/terminal': 0.3 });
+  });
+
+  it('boots a saved grid from the old version 2 shape, with no bottom', () => {
+    const parsed = parseStoredDockGrid({
+      raw: raw({
+        value: {
+          version: 2,
+          columns: [
+            [{ kind: 'browser', sessionId: null, payload: null }],
+            [{ kind: 'monitoring', sessionId: null, payload: null }],
+          ],
+          used: ['monitoring', 'browser'],
+          focus: { at: 'page' },
+          widths: { browser: 700 },
+        },
+      }),
+    });
+
+    expect(parsed?.columns).toHaveLength(2);
+    expect(parsed).not.toHaveProperty('bottom');
+  });
+
+  it('writes and reads the bottom region with its height', () => {
+    const grid: DrawerGrid = {
+      ...GRID,
+      bottom: { keys: ['monitoring'], height: 320 },
+    };
+    const stored: unknown = JSON.parse(storedDockGridOf({ grid }));
+
+    expect(stored).toMatchObject({ version: 3, bottom: { keys: ['monitoring'], height: 320 } });
+    expect(parseStoredDockGrid({ raw: JSON.stringify(stored) })).toEqual(grid);
+  });
+
+  it.each([
+    ['a key that is not open', { keys: ['scripts'] }],
+    ['a repeated key', { keys: ['monitoring', 'monitoring'] }],
+    ['more cells than the region holds', { keys: ['monitoring', 'browser', 'terminal'] }],
+  ])('refuses a bottom with %s', (_name, bottom) => {
+    const stored = { ...JSON.parse(storedDockGridOf({ grid: GRID })), bottom };
+
+    expect(parseStoredDockGrid({ raw: JSON.stringify(stored) })).toBeNull();
+  });
+
+  it('drops a bottom height it cannot read and keeps the keys', () => {
+    const stored = {
+      ...JSON.parse(storedDockGridOf({ grid: GRID })),
+      bottom: { keys: ['monitoring'], height: 20 },
+    };
+
+    expect(parseStoredDockGrid({ raw: JSON.stringify(stored) })?.bottom).toEqual({
+      keys: ['monitoring'],
+    });
   });
 });

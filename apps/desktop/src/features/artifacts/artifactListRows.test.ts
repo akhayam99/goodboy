@@ -129,7 +129,7 @@ describe('buildArtifactListRows', () => {
     const approved = aWorkflowRun({
       id: 'run-orchestrated' as WorkflowRunId,
       executionMode: 'dynamic',
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
     });
     const [row] = build({ plans: [owned], runs: [approved], agents: [] });
     expect(row?.state).toMatchObject({ key: 'approved', label: 'Approved' });

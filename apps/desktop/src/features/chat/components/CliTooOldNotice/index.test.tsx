@@ -42,6 +42,8 @@ const seedClaude = ({ version }: { readonly version: string }) => {
         opencode: null,
         openrouter: null,
         moonshot: null,
+        custom: null,
+        acp: null,
       },
       { anthropic: { state: 'connected', identity: null } },
       new Set(),
@@ -179,7 +181,7 @@ describe('CliTooOldNotice', () => {
       },
       runRouting: {
         ['agent-1' as AgentId]: {
-          [RUN]: { provider: 'anthropic', model: 'claude-opus-5', effort: null },
+          [RUN]: { provider: 'anthropic', model: 'claude-opus-5', effort: null, route: null },
         },
       },
     });

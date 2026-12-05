@@ -70,7 +70,7 @@ export const SettingsStudio = ({
   const rememberFocus = useAppStore((state) => state.rememberSettingsFocus);
   const setWorkflowStudioView = useAppStore((state) => state.setWorkflowStudioView);
   const setEveryRunFocusRow = useAppStore((state) => state.setEveryRunFocusRow);
-  const switchStudio = useAppStore((state) => state.switchStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const focus = resolveSettingsFocus({ focus: requestedFocus, last: lastFocus, groups });
   const isRedirect = !isSamePage({ left: focus, right: requestedFocus });
   const isRunDefaults = hasWorkspace && isRunDefaultsFocus(focus);
@@ -81,7 +81,7 @@ export const SettingsStudio = ({
   const openEveryRun = useEffectEvent(() => {
     setEveryRunFocusRow({ row: focus.row ?? null });
     setWorkflowStudioView('every');
-    switchStudio({ studio: { kind: 'workflow' } });
+    navigate({ studio: { kind: 'workflow' }, mode: 'replace' });
   });
   const rememberPage = useEffectEvent(() =>
     rememberFocus(pageFocusOf({ scope: availableScope, focus })),

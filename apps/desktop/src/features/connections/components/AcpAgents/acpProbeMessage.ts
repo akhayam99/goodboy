@@ -1,0 +1,30 @@
+import type { AcpPreset } from '@goodboy/core/providers';
+import type { AcpProbeResult } from './probeAcpAgent';
+
+type Params = {
+  readonly result: Exclude<AcpProbeResult, { readonly kind: 'ok' }>;
+  readonly preset: AcpPreset | null;
+};
+
+export const acpProbeMessage = ({ result, preset }: Params): string => {
+  switch (result.kind) {
+    case 'notFound':
+      return preset === null
+        ? "That command wasn't found on this Mac. Nothing was saved."
+        : `${preset.name} isn't installed on this Mac. Install it with ${preset.installCommand}, then try again. Nothing was saved.`;
+    case 'notAcp':
+      return "It started, but it doesn't speak the Agent Client Protocol. Nothing was saved.";
+    case 'neverAsks':
+      return "It never asks before it changes something, so a level can't hold it. Nothing was saved.";
+    case 'authRequired':
+      return preset === null
+        ? `It needs you to sign in first: ${result.message}. Nothing was saved.`
+        : `${preset.name} needs you to sign in first. Run ${preset.signInCommand} in a terminal, then try again. Nothing was saved.`;
+    case 'failed':
+      return `It failed to start a session: ${result.message}. Nothing was saved.`;
+    default: {
+      const exhaustive: never = result;
+      return exhaustive;
+    }
+  }
+};

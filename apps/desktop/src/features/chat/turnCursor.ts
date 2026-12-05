@@ -34,6 +34,25 @@ const isCursor = (value: unknown): value is TurnCursor => {
   return typeof candidate.seq === 'number' && typeof candidate.index === 'number';
 };
 
+type OwnerShape = {
+  readonly route?: unknown;
+};
+
+type CursorParams = {
+  readonly cursor: TurnCursor;
+};
+
+const withRoute = ({ cursor }: CursorParams): TurnCursor => {
+  if (cursor.owner === null) {
+    return cursor;
+  }
+  const stored: OwnerShape = cursor.owner;
+  return {
+    ...cursor,
+    owner: { ...cursor.owner, route: typeof stored.route === 'string' ? stored.route : null },
+  };
+};
+
 const cursorPref = ({ runId }: RunParams) =>
   persistedPref<TurnCursor | null>({
     key: keyFor({ runId }),
@@ -41,7 +60,7 @@ const cursorPref = ({ runId }: RunParams) =>
     fallback: null,
     parse: (raw) => {
       const parsed: unknown = JSON.parse(raw);
-      return isCursor(parsed) ? parsed : undefined;
+      return isCursor(parsed) ? withRoute({ cursor: parsed }) : undefined;
     },
   });
 

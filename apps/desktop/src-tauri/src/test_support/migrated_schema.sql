@@ -771,7 +771,7 @@ CREATE TABLE agent_turn_spans (
   ended_at INTEGER NOT NULL CHECK (ended_at >= started_at),
   end_reason TEXT NOT NULL CHECK (end_reason IN ('succeeded', 'failed', 'cancelled', 'awaiting_user')),
   cost_usd REAL
-, touched_mount_ids TEXT);
+, touched_mount_ids TEXT, route TEXT);
 
 CREATE TABLE agent_queued_messages (
   id TEXT PRIMARY KEY,
@@ -830,11 +830,10 @@ CREATE TABLE agent_handoffs (
   why TEXT,
   done_when TEXT,
   sections_json TEXT NOT NULL CHECK (json_valid(sections_json)),
-  sent_system TEXT,
   sent_message TEXT NOT NULL,
   provider TEXT NOT NULL,
   created_at INTEGER NOT NULL
-);
+, sent_system_hash TEXT REFERENCES handoff_prompts(hash) ON DELETE RESTRICT);
 
 CREATE TABLE security_findings (
   id TEXT PRIMARY KEY,
@@ -1118,20 +1117,6 @@ CREATE TABLE search_excluded_projects (
   FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );
 
-CREATE TABLE chats (
-  id TEXT PRIMARY KEY,
-  workspace_id TEXT NOT NULL,
-  title TEXT NOT NULL,
-  provider TEXT NOT NULL CHECK (provider IN ('anthropic', 'codex')),
-  model TEXT NOT NULL,
-  pinned_at INTEGER NULL,
-  archived_at INTEGER NULL,
-  last_activity_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL, effort TEXT NULL, session_id TEXT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
-);
-
 CREATE TABLE chat_messages (
   id TEXT PRIMARY KEY,
   chat_id TEXT NOT NULL,
@@ -1141,7 +1126,7 @@ CREATE TABLE chat_messages (
   reads TEXT NULL,
   error TEXT NULL,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL, provider TEXT NULL, model TEXT NULL, effort TEXT NULL,
+  updated_at INTEGER NOT NULL, provider TEXT NULL, model TEXT NULL, effort TEXT NULL, route TEXT,
   FOREIGN KEY (chat_id) REFERENCES chats(id) ON DELETE CASCADE
 );
 
@@ -1151,12 +1136,6 @@ CREATE TABLE resolve_batches (
   thread_ids_json TEXT NOT NULL CHECK (json_valid(thread_ids_json)),
   launch_choice_json TEXT NOT NULL CHECK (json_valid(launch_choice_json)),
   created_at INTEGER NOT NULL
-);
-
-CREATE TABLE resolve_session_settings (
-  session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
-  parallel_limit INTEGER NOT NULL DEFAULT 4 CHECK (parallel_limit BETWEEN 1 AND 16),
-  updated_at INTEGER NOT NULL
 );
 
 CREATE TABLE chat_session_links (
@@ -1623,6 +1602,58 @@ CREATE TABLE "reminders" (
   CHECK (trigger_kind <> 'call_end' OR target_kind IS 'event')
 );
 
+CREATE TABLE handoff_prompts (
+  hash TEXT PRIMARY KEY,
+  text TEXT NOT NULL
+);
+
+CREATE TABLE custom_providers (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  base_url TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE custom_provider_models (
+  id TEXT PRIMARY KEY,
+  provider_id TEXT NOT NULL REFERENCES custom_providers(id) ON DELETE CASCADE,
+  model_id TEXT NOT NULL,
+  label TEXT NOT NULL,
+  is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),
+  input_per_mtok REAL,
+  output_per_mtok REAL,
+  position INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (provider_id, model_id)
+);
+
+CREATE TABLE acp_agents (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  command TEXT NOT NULL,
+  args TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE "chats" (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  pinned_at INTEGER NULL,
+  archived_at INTEGER NULL,
+  last_activity_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  effort TEXT NULL,
+  session_id TEXT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -1939,8 +1970,6 @@ CREATE INDEX idx_search_docs_project ON search_docs(project_id);
 
 CREATE INDEX idx_search_docs_occurred ON search_docs(occurred_at);
 
-CREATE INDEX idx_chats_workspace_activity ON chats (workspace_id, archived_at, last_activity_at);
-
 CREATE INDEX idx_chat_messages_chat_created ON chat_messages (chat_id, created_at);
 
 CREATE INDEX idx_resolve_batches_session ON resolve_batches(session_id, created_at);
@@ -1999,8 +2028,6 @@ CREATE INDEX idx_telemetry_session_kind ON telemetry_records(session_id, kind);
 CREATE INDEX idx_telemetry_recorded_at ON telemetry_records(recorded_at);
 
 CREATE INDEX idx_telemetry_provider ON telemetry_records(provider);
-
-CREATE INDEX idx_chats_session_activity ON chats (session_id, last_activity_at);
 
 CREATE INDEX idx_agents_auto_roots ON agents(session_id, ordinal) WHERE kind = 'auto' AND parent_agent_id IS NULL AND deleted_at IS NULL;
 
@@ -2065,6 +2092,10 @@ CREATE INDEX idx_meeting_captures_meeting ON meeting_captures(meeting_id);
 CREATE INDEX idx_reminders_workspace ON reminders(workspace_id, done_at, due_at);
 
 CREATE INDEX idx_reminders_meeting ON reminders(meeting_id) WHERE meeting_id IS NOT NULL;
+
+CREATE INDEX idx_chats_workspace_activity ON chats (workspace_id, archived_at, last_activity_at);
+
+CREATE INDEX idx_chats_session_activity ON chats (session_id, last_activity_at);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 

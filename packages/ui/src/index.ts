@@ -471,7 +471,7 @@ export type { KbdLook, KbdProps } from './components/Kbd';
 export { ROW_HOVER, ROW_INTERACTIVE } from './rowInteractive';
 export { SELECTED_ROW_CLASSES } from './selectedRow';
 export { drawerAsideWidthOf } from './drawerGeometry';
-export { DOCK_GRID_CAP } from './dockGridCap';
+export { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from './dockGridCap';
 export type { DrawerLayout, PanelPairLayout } from './drawerGeometry';
 export type { ChipKind } from './components/Chip';
 export type { IconButtonSize } from './components/IconButton';

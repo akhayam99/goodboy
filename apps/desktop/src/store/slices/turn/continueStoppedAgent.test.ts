@@ -218,13 +218,7 @@ describe('continueStoppedAgent on a workflow step', () => {
 });
 
 describe('continueStoppedAgent on a read only run', () => {
-  const STOPS = [
-    {
-      kind: 'retired' as const,
-      message: 'Older runs are read only now. Start a new run with the Lead.',
-    },
-    { kind: 'closed' as const, message: 'Closed by you' },
-  ];
+  const STOPS = [{ kind: 'closed' as const, message: 'Closed by you' }];
   const STATUSES = ['blocked', 'failed', 'stopped'] as const;
   const CASES = STOPS.flatMap((stop) => STATUSES.map((status) => ({ stop, status })));
 

@@ -278,6 +278,9 @@ describe('runDatabaseHygiene', () => {
       turnEvents: { maxAgeDays: 90, maxRows: 200_000 },
       providerRuns: { maxAgeDays: 90 },
       inFlightProviderRuns: { cancelAfterDays: 1 },
+      telemetryRecords: { maxAgeDays: 35 },
+      agentTurnSpans: { maxAgeDays: 30 },
+      settledAutoRows: { maxAgeDays: 30 },
     });
   });
 
@@ -302,7 +305,7 @@ describe('runDatabaseHygiene', () => {
       `INSERT INTO telemetry_records
          (id, run_id, session_id, kind, provider, model, input_tokens, output_tokens, estimated_cost_usd, recorded_at)
        VALUES ('spend-1', 'with-spend', 'session-1', 'turn', 'anthropic', 'model', 1, 1, 1, ?)`,
-      [old],
+      [NOW - 10 * DAY_MS],
     );
     await db.execute("UPDATE agents SET provider_run_id = 'with-agent' WHERE id = 'agent-1'");
     await db.execute(

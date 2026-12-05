@@ -17,11 +17,11 @@ implementer runs `git worktree add`.
 (`mountAutoProject`, which calls `ensureProjectMounted` with the branch as
 written):
 
-| Row                                             | Mount                                                                      |
-| ----------------------------------------------- | -------------------------------------------------------------------------- |
-| Allow (**Never**)                               | At once                                                                    |
-| When the session allows it (**After the plan**) | Only inside the materialization allowance of `mountTaskFolders`, else asks |
-| Ask (**Every step**)                            | Always asks                                                                |
+| Row                                  | Mount                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| Allow (levels 4 and 5)               | At once                                                                    |
+| When the session allows it (level 3) | Only inside the materialization allowance of `mountTaskFolders`, else asks |
+| Ask (levels 1 and 2)                 | Always asks                                                                |
 
 The result is a `refusal` row with a `mount` note (`state` `ask` or `done`), so
 replay, recovery and one row per turn work as for a refused delegate. An unknown

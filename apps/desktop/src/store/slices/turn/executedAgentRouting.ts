@@ -4,6 +4,7 @@ export type ExecutedAgentRouting = Readonly<{
   provider: ProviderName;
   model: string;
   effort: string | null;
+  route: string | null;
 }>;
 
 type Params = {
@@ -38,7 +39,12 @@ export const executedAgentRouting = ({
     const record = latestByRunId.get(runId);
     const live = liveRouting[runId];
     if (record != null) {
-      return { provider: record.provider, model: record.model, effort: live?.effort ?? null };
+      return {
+        provider: record.provider,
+        model: record.model,
+        effort: live?.effort ?? null,
+        route: live?.route ?? null,
+      };
     }
     if (live != null) {
       return live;

@@ -150,9 +150,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const CASES = (['retired', 'closed'] as const).flatMap((stop) =>
-  (['blocked', 'failed', 'stopped'] as const).map((agentStatus) => ({ stop, agentStatus })),
-);
+const CASES = (['blocked', 'failed', 'stopped'] as const).map((agentStatus) => ({
+  stop: 'closed' as const,
+  agentStatus,
+}));
 
 describe.each(CASES)(
   'a $stop run with a $agentStatus step is read only',

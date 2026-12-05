@@ -6,5 +6,5 @@ export const enterMeetingsStudio = ({ get }: Params): void => {
   if (get().appStudio?.kind === 'calendarMeeting') {
     return;
   }
-  get().openStudio({ studio: { kind: 'calendarMeeting' } });
+  get().navigate({ studio: { kind: 'calendarMeeting' } });
 };

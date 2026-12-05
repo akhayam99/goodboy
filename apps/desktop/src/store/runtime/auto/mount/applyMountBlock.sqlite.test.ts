@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { isRefusalPayload, mountNoteOf } from '@goodboy/core/auto';
+import { isRefusalPayload, mountNoteOf, type AutoLevel } from '@goodboy/core/auto';
 import { getAutoTree, listAutoOutbox } from '@goodboy/db';
-import { AUTO_SEED_NOW, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { writeAutoLevel } from '../level/writeAutoLevel';
-import { writeLeadPermission } from '../level/writeLeadPermission';
 import type { MountProjectOutcome } from '../ports';
 import {
   autoDelegates,
@@ -20,10 +19,12 @@ const MOUNT = {
   reason: 'The user asked for a worktree.',
 };
 
-const mountTurn = async (
-  level: 'step' | 'plan' | 'run',
-  outcome: MountProjectOutcome,
-): Promise<RuntimeWorld> => {
+type MountTurnParams = {
+  readonly level: AutoLevel;
+  readonly outcome: MountProjectOutcome;
+};
+
+const mountTurn = async ({ level, outcome }: MountTurnParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
   await writeAutoLevel({
     db: world.state.world.db,
@@ -48,11 +49,14 @@ const refusalOf = async (world: RuntimeWorld) => {
 };
 
 describe('the mount action of the block', () => {
-  it('mounts at once at Never with the branch the user named and says it is done', async () => {
-    const world = await mountTurn('run', {
-      kind: 'mounted',
-      name: 'ledger-core',
-      branch: 'ak/feat-new-explore',
+  it('mounts at once at level 4 with the branch the user named and says it is done', async () => {
+    const world = await mountTurn({
+      level: 4,
+      outcome: {
+        kind: 'mounted',
+        name: 'ledger-core',
+        branch: 'ak/feat-new-explore',
+      },
     });
 
     expect(world.state.ports.mountProjectCalls).toEqual([
@@ -71,20 +75,23 @@ describe('the mount action of the block', () => {
   });
 
   it('mounts after the plan only when the allowance covers it, else shows the card', async () => {
-    const allowed = await mountTurn('plan', {
-      kind: 'mounted',
-      name: 'ledger-core',
-      branch: 'ak/feat-new-explore',
+    const allowed = await mountTurn({
+      level: 3,
+      outcome: {
+        kind: 'mounted',
+        name: 'ledger-core',
+        branch: 'ak/feat-new-explore',
+      },
     });
-    const gated = await mountTurn('plan', { kind: 'ask', name: 'ledger-core' });
+    const gated = await mountTurn({ level: 3, outcome: { kind: 'ask', name: 'ledger-core' } });
 
     expect(allowed.state.ports.mountProjectCalls[0]?.mode).toBe('allowance');
     expect((await refusalOf(allowed)).mount?.state).toBe('done');
     expect((await refusalOf(gated)).mount).toMatchObject({ state: 'ask', project: 'ledger-core' });
   });
 
-  it('always shows the card at Every step', async () => {
-    const world = await mountTurn('step', { kind: 'ask', name: 'ledger-core' });
+  it('always shows the card at level 1', async () => {
+    const world = await mountTurn({ level: 1, outcome: { kind: 'ask', name: 'ledger-core' } });
 
     expect(world.state.ports.mountProjectCalls[0]?.mode).toBe('ask');
     const refusal = await refusalOf(world);
@@ -93,10 +100,13 @@ describe('the mount action of the block', () => {
   });
 
   it('keeps the card with the reason when the mount fails', async () => {
-    const world = await mountTurn('run', {
-      kind: 'failed',
-      name: 'ledger-core',
-      error: 'the branch is in use',
+    const world = await mountTurn({
+      level: 4,
+      outcome: {
+        kind: 'failed',
+        name: 'ledger-core',
+        error: 'the branch is in use',
+      },
     });
 
     const refusal = await refusalOf(world);
@@ -105,7 +115,7 @@ describe('the mount action of the block', () => {
   });
 
   it('falls back to the folder list when the project is unknown', async () => {
-    const world = await mountTurn('run', { kind: 'unknown' });
+    const world = await mountTurn({ level: 4, outcome: { kind: 'unknown' } });
 
     const refusal = await refusalOf(world);
     expect(refusal.payload.code).toBe('mount_missing');
@@ -113,10 +123,13 @@ describe('the mount action of the block', () => {
   });
 
   it('counts a mounted turn as neither a refusal nor a turn without progress', async () => {
-    const world = await mountTurn('run', {
-      kind: 'mounted',
-      name: 'ledger-core',
-      branch: 'ak/feat-new-explore',
+    const world = await mountTurn({
+      level: 4,
+      outcome: {
+        kind: 'mounted',
+        name: 'ledger-core',
+        branch: 'ak/feat-new-explore',
+      },
     });
 
     const tree = await getAutoTree({ db: world.state.world.db, treeId: world.treeId });
@@ -125,11 +138,14 @@ describe('the mount action of the block', () => {
   });
 
   it('tells Auto the real branch when the project is already added on another one', async () => {
-    const world = await mountTurn('run', {
-      kind: 'elsewhere',
-      name: 'ledger-core',
-      branch: 'ak/old-branch',
-      requested: 'ak/feat-new-explore',
+    const world = await mountTurn({
+      level: 4,
+      outcome: {
+        kind: 'elsewhere',
+        name: 'ledger-core',
+        branch: 'ak/old-branch',
+        requested: 'ak/feat-new-explore',
+      },
     });
 
     const refusal = await refusalOf(world);
@@ -140,22 +156,21 @@ describe('the mount action of the block', () => {
   });
 
   it('writes exactly one row for the turn', async () => {
-    const world = await mountTurn('run', { kind: 'unknown' });
+    const world = await mountTurn({ level: 4, outcome: { kind: 'unknown' } });
 
     expect((await refusalOf(world)).count).toBe(1);
   });
 
   it.each([
-    ['ask', 'ask'],
-    ['whenAllowed', 'allowance'],
-    ['allow', 'mount'],
-  ] as const)('reads Add a project %s as the %s mode', async (value, mode) => {
+    [2, 'ask'],
+    [3, 'allowance'],
+    [4, 'mount'],
+  ] as const)('reads Add a project at level %s as the %s mode', async (level, mode) => {
     const world = await makeRuntimeWorld({ capUsd: 10 });
-    await writeLeadPermission({
+    await writeAutoLevel({
       db: world.state.world.db,
-      target: { treeId: world.treeId },
-      change: { key: 'addProject', value },
-      nowMs: AUTO_SEED_NOW,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level,
     });
     world.state.ports.setMountProjectOutcome({ kind: 'ask', name: 'ledger-core' });
     await userSays({ world, id: 'outbox-user-1', text: 'create a worktree on ledger-core' });
@@ -167,15 +182,14 @@ describe('the mount action of the block', () => {
 
 describe('a writer delegated to a project that is not added', () => {
   it.each([
-    ['ask', 0],
-    ['whenAllowed', 1],
-  ] as const)('adds nothing for it while Add a project says %s', async (value, calls) => {
+    [2, 0],
+    [3, 1],
+  ] as const)('adds nothing for it while the level is %s', async (level, calls) => {
     const world = await makeRuntimeWorld({ capUsd: 10 });
-    await writeLeadPermission({
+    await writeAutoLevel({
       db: world.state.world.db,
-      target: { treeId: world.treeId },
-      change: { key: 'addProject', value },
-      nowMs: AUTO_SEED_NOW,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level,
     });
     await userSays({ world, id: 'outbox-user-1', text: 'fix the retries in payments-api' });
     const outcome = await autoDelegates({

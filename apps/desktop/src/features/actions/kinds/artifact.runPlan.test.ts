@@ -231,7 +231,7 @@ const heldRun = aWorkflowRun({
   id: RUN_ID,
   workflowId: WORKFLOW_ID,
   orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 });
 
 const liveRun = aWorkflowRun({ id: RUN_ID, workflowId: WORKFLOW_ID });
@@ -459,7 +459,7 @@ describe('the primary plan action follows the one rule', () => {
       run: aWorkflowRun({
         id: RUN_ID,
         workflowId: WORKFLOW_ID,
-        rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+        rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
       }),
     });
 

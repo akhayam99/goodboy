@@ -105,6 +105,8 @@ fn run_scenario(binary: &str, scenario: &Scenario) -> (Run, Vec<String>) {
         effort: scenario.effort,
         api_key_env: None,
         credential_id: None,
+        custom_run: None,
+        acp_run: None,
         workspace_id: None,
         session_id: None,
         mount_id: None,
@@ -116,6 +118,7 @@ fn run_scenario(binary: &str, scenario: &Scenario) -> (Run, Vec<String>) {
         confined_role: None,
         blocks_push: true,
         is_auto_child: false,
+        can_reach_pull_request: false,
         excludes_tmp: false,
         launch_guard: None,
     };

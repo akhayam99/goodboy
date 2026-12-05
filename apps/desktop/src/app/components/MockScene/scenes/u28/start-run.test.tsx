@@ -66,20 +66,12 @@ describe('the u28 start run scenes', () => {
     expect(within(kinds).getAllByRole('tab')).toHaveLength(2);
   });
 
-  it('opens the Edits menu with the four things an agent may do', async () => {
-    mount({ id: 'u28-start-run-edits-menu' });
+  it('opens the level menu with the five levels and the one that is picked', async () => {
+    mount({ id: 'u28-start-run-level-menu' });
 
-    const menu = await screen.findByRole('dialog', { name: 'Edits' }, WAIT);
-    expect(
-      within(menu)
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent?.split('.')[0]),
-    ).toEqual([
-      expect.stringContaining('Read only'),
-      expect.stringContaining('Ask first'),
-      expect.stringContaining('Edits allowed'),
-      expect.stringContaining('Full access'),
-    ]);
+    const menu = await screen.findByRole('dialog', { name: 'Initiative level' }, WAIT);
+    expect(within(menu).getAllByRole('button', { pressed: true })).toHaveLength(1);
+    expect(within(menu).getAllByRole('button', { pressed: false })).toHaveLength(4);
   });
 
   it('names the model of the Lead on the Where it runs line, not in the route line', async () => {

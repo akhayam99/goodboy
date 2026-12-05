@@ -399,6 +399,8 @@ fn build_chat_cli_args(
         effort: args.effort.as_deref(),
         api_key_env: None,
         credential_id: None,
+        custom_run: None,
+        acp_run: None,
         workspace_id: None,
         session_id: None,
         mount_id: None,
@@ -410,6 +412,7 @@ fn build_chat_cli_args(
         confined_role: None,
         blocks_push: true,
         is_auto_child: false,
+        can_reach_pull_request: false,
         excludes_tmp: true,
         launch_guard: None,
     };
@@ -731,10 +734,12 @@ fn spawn_chat_turn(
         live,
         stdout,
         stderr,
+        ..
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
         prompt: None,
+        is_stdin_kept: false,
         session_id: None,
         mount_path: None,
         owner: crate::proc::ledger::LedgerOwner::default(),
@@ -1305,6 +1310,7 @@ mod tests {
             "opencode",
             "openrouter",
             "moonshot",
+            "custom",
         ] {
             let error = prepare(&args_for(provider)).err().unwrap();
             assert!(matches!(error, ChatError::NotReadOnly(_)));

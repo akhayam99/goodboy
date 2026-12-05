@@ -3,7 +3,7 @@
 import { createRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { DockGrid } from '../components/DockGrid';
+import { DockGridHarness } from './DockGridHarness';
 import type { DockGridSpec } from '../dockGridSpec';
 
 type RenderParams = {
@@ -18,7 +18,7 @@ const renderStack = ({ stored }: RenderParams) => {
     onSplit: () => undefined,
   };
   render(
-    <DockGrid
+    <DockGridHarness
       gridRef={createRef<HTMLDivElement>()}
       spec={spec}
       cell={null}

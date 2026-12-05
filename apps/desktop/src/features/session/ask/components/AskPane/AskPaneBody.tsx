@@ -50,7 +50,7 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
   const stopAskReply = useAppStore((state) => state.stopAskReply);
   const createSession = useAppStore((state) => state.createSession);
   const reportError = useAppStore((state) => state.reportError);
-  const openStudio = useAppStore((state) => state.openStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const scope = useToolScope({ sessionId });
   const rightNow = useAskRightNow({ session });
   const facts = useAskActionFacts({ sessionId });
@@ -183,7 +183,7 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
       page={{
         label: NAMES.openFullPage,
         tooltip: 'Open this conversation in Chat',
-        onOpen: () => openStudio({ studio: { kind: 'chat', chatId: threadId } }),
+        onOpen: () => navigate({ studio: { kind: 'chat', chatId: threadId } }),
       }}
       dock={composer}
     >

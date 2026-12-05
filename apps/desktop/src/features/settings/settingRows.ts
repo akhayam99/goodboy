@@ -1,7 +1,7 @@
 import { DEFAULT_GROUPS } from '@goodboy/core/settings';
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
-import { STOPS_LEVEL_COPY } from '../workflows/stopsLevelCopy';
+import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { RUN_DEFAULTS_SECTION } from './openRunDefaults';
 import type { WorkspaceSettingField } from './pageKeys';
 import type { SettingsPageScope, SettingsStudioScope } from './settingsFocus';
@@ -135,6 +135,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'command-status',
     label: NAMES.commandStatus,
     help: 'A check or a cross after each command. Your dotfiles stay untouched.',
+    page: DEVTOOLS,
+    band: 'Built-in terminal',
+  }),
+  row({
+    key: 'terminal-plain-renderer',
+    label: 'Plain renderer',
+    help: 'Draws text without the graphics card. For a terminal that looks broken.',
     page: DEVTOOLS,
     band: 'Built-in terminal',
   }),
@@ -305,16 +312,19 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   row({
     key: 'stops-for-ok',
-    label: STOPS_LEVEL_COPY.label,
-    help: STOPS_LEVEL_COPY.help,
+    label: LEVEL_SETTING_COPY.label,
+    help: LEVEL_SETTING_COPY.help,
     page: EVERY_RUN,
-    band: 'When a run stops for you',
+    band: LEVEL_SETTING_COPY.band,
     formerNames: [
       'Asks you',
       `${NAMES.runKind.workflow} asks you`,
       `${NAMES.lead} asks you`,
       'Auto asks you',
       'Auto runs ask you',
+      'Stops',
+      'Default mode',
+      'Permission mode',
     ],
   }),
   row({
@@ -368,13 +378,6 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     help: 'Fixup targets the commit that added the line.',
     band: 'Commits',
     formerNames: ['Commit style'],
-  }),
-  fieldRow({
-    key: 'permission-default',
-    field: 'permissionMode',
-    help: 'Read only, Ask first, Edits allowed or Full access.',
-    band: 'Edits',
-    formerNames: ['Default mode', 'Permission mode'],
   }),
   row({
     key: 'provider-order',

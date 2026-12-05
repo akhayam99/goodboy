@@ -56,6 +56,7 @@ export type ResumeScribePullRequestInput = {
   readonly output: ExtractedScribeText;
   readonly kickoff?: string | null;
   readonly pushSha?: string;
+  readonly isDraft?: boolean;
 };
 
 export type RequestScribeInput = {

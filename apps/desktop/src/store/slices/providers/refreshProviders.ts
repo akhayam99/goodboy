@@ -4,6 +4,7 @@ import {
   type ProviderStatus,
   type AuthState,
 } from '../../../features/providers/providers';
+import { ACP_STATUS } from '../../../features/providers/acpStatus';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyProviderProbe, takeProbeSeq } from './applyProviderProbe';
 import { SIGNED_OUT_CONFIRM_MS, hasPendingSignedOut } from './providerHealth';
@@ -57,6 +58,8 @@ const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
     opencode: storedStatus({ get, providerId: 'opencode' }),
     openrouter: storedStatus({ get, providerId: 'openrouter' }),
     moonshot: storedStatus({ get, providerId: 'moonshot' }),
+    custom: storedStatus({ get, providerId: 'custom' }),
+    acp: storedStatus({ get, providerId: 'acp' }),
   };
   const authResults: Partial<Record<ProviderId, AuthState | null>> = { ...previousAuthResults };
   const only: ProviderId[] = [];
@@ -86,11 +89,15 @@ const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
               authResults[apiId] = await checkProviderAuth(apiId);
               only.push(apiId);
             }
+            statuses.custom = { ...status, id: 'custom' };
+            only.push('custom');
           }
         },
       }),
     ),
   );
+  statuses.acp = ACP_STATUS;
+  only.push('acp');
   const {
     anthropic: providerStatus,
     cursor: cursorStatus,

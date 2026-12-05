@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { clampEffortForModel } from '@goodboy/core/providers';
 import { useResolution } from '../../../providers/hooks/useResolution';
 import type { Agent, OpenQuestion, ProviderId, SessionId } from '@goodboy/types';
 import { useAppStore, agentPlace } from '../../../../store';
@@ -15,6 +14,7 @@ import {
   type DelegateRouting,
 } from '../../components/QuestionsTab/useOpenQuestions';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { delegateRoutingOf } from '../../delegateRoutingOf';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -58,19 +58,7 @@ export const useQuestionDelegateControls = ({
     ),
   );
 
-  const defaultRouting = useMemo((): DelegateRouting => {
-    const requestedEffort = resolution.effort ?? 'medium';
-    return {
-      provider: resolution.provider,
-      model: resolution.model,
-      effort:
-        clampEffortForModel({
-          model: resolution.model,
-          effort: requestedEffort,
-          provider: resolution.provider,
-        }) ?? requestedEffort,
-    };
-  }, [resolution]);
+  const defaultRouting = useMemo(() => delegateRoutingOf({ resolution }), [resolution]);
 
   const asker =
     question.createdByAgentId == null

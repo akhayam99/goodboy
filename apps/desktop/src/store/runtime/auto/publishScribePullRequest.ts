@@ -28,6 +28,7 @@ export const publishScribePullRequest = async ({
     agentId: params.agentId,
     output,
     pushSha: params.sha,
+    isDraft: params.isDraft,
   });
   const work = getState().scribeWork[scribeKeyOf({ mountId, kind: 'pr' })];
   if (work === undefined || work.agentId !== params.agentId) {

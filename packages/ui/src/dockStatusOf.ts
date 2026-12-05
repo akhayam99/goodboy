@@ -43,6 +43,13 @@ const placeLineOf = ({
   if (zone === null) {
     return DOCK_IDLE_STATUS;
   }
+  if (zone.scope === 'foot') {
+    const name = zone.paneKey === null ? '' : dockNameOf({ names, key: zone.paneKey });
+    if (zone.target.at === 'bottom') {
+      return `Bottom row, position ${zone.target.index + 1}`;
+    }
+    return `Swap with ${name}`;
+  }
   if (zone.scope === 'dock') {
     return `${zone.label} of the dock`;
   }

@@ -10,7 +10,7 @@ type Props = {
 
 const openConnections = (): void => {
   seedPolicyScene({ workspaceId: WORKSPACE_ID });
-  useAppStore.getState().openStudio({ studio: { kind: 'connections' } });
+  useAppStore.getState().navigate({ studio: { kind: 'connections' } });
 };
 
 export const ConnectionsDoorScene = ({ theme }: Props) => (

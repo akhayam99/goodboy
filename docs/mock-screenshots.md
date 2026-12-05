@@ -573,9 +573,7 @@ the default branch, the monitor snapshot, the folder lookups and the search
 index size (`demoIpcHandlers.ts`, `isEmptyRead.ts`, which only matches the
 Impact queries and never a read that loads the sessions), and a directed frame
 seeds a loaded Context for each session (`installDemoContext.ts`) and a quiet
-Monitoring snapshot (`installDemoMonitor.ts`), and answers the Lead's
-permissions itself (`installLeadPermissions.ts`), since no Auto tree row exists
-for the Lead strip to read. Start on a plan, and any next
+Monitoring snapshot (`installDemoMonitor.ts`). Start on a plan, and any next
 step that spawns an agent, runs `createSimulatedSpawn.ts`: it adds the agent to
 the session, opens it and streams a short reply, and a timeline that has its
 own spawn (Auto) keeps it for its session.

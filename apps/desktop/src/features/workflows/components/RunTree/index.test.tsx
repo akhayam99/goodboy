@@ -601,7 +601,7 @@ describe('RunTree standing guidance', () => {
     ...run,
     executionMode,
     rulesSnapshot: {
-      autonomy: 'step',
+      autonomy: 1,
       spendLimitUsd: null,
       spendLimitMode: 'pause',
       spreadByHeadroom: false,

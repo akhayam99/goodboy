@@ -122,7 +122,11 @@ describe('delegateRowState', () => {
 
 describe('composeDelegateKickoff', () => {
   it('asks for one answer block and forbids the fan-out markers', () => {
-    const kickoff = composeDelegateKickoff({ questionText: 'pick a database', hints: '' });
+    const kickoff = composeDelegateKickoff({
+      questionText: 'pick a database',
+      hints: '',
+      canAskUser: true,
+    });
     expect(kickoff).toContain('pick a database');
     expect(kickoff).toContain('`<<oq-answer>>`');
     expect(kickoff).toContain('`<<fan-out>>`');
@@ -130,13 +134,20 @@ describe('composeDelegateKickoff', () => {
     expect(kickoff).toContain('last layer');
   });
 
+  it('never lets the agent ask the user when the level keeps doubts away from them', () => {
+    const kickoff = composeDelegateKickoff({ questionText: 'q', hints: '', canAskUser: false });
+    expect(kickoff).not.toContain('`<<ctx-question>>`');
+    expect(kickoff).toContain('Never ask the user');
+    expect(kickoff).toContain('Know the product first');
+  });
+
   it('carries the hints only when the user wrote some', () => {
-    expect(composeDelegateKickoff({ questionText: 'q', hints: '   ' })).not.toContain(
-      'Hints from the user',
-    );
-    expect(composeDelegateKickoff({ questionText: 'q', hints: 'weigh the cost' })).toContain(
-      '**Hints from the user** weigh the cost',
-    );
+    expect(
+      composeDelegateKickoff({ questionText: 'q', hints: '   ', canAskUser: true }),
+    ).not.toContain('Hints from the user');
+    expect(
+      composeDelegateKickoff({ questionText: 'q', hints: 'weigh the cost', canAskUser: true }),
+    ).toContain('**Hints from the user** weigh the cost');
   });
 });
 

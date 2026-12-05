@@ -21,6 +21,8 @@ import type {
   AttachMountOutcome,
   ListChecksParams,
   PublishScribeParams,
+  TurnOnAutoMergeOutcome,
+  TurnOnAutoMergeParams,
   PushBranchOutcome,
   PushBranchParams,
   ReadBranchFactsParams,
@@ -185,6 +187,8 @@ export type FakePorts = AutoPorts &
     setCancelSink: (sink: ((params: CancelRunParams) => Promise<void>) | null) => void;
     setEnsureFailure: (error: Error | null) => void;
     publications: Array<PublishScribeParams>;
+    autoMerges: Array<TurnOnAutoMergeParams>;
+    setAutoMergeOutcome: (next: TurnOnAutoMergeOutcome | Error) => void;
     setPublications: (next: ReadonlyArray<ScribePublication>) => void;
     pushes: Array<PushBranchParams>;
     setPushOutcomes: (next: ReadonlyArray<PushBranchOutcome | Error>) => void;
@@ -265,6 +269,8 @@ export const makeFakePorts = ({
   const childMessages: Array<QueueChildMessageParams> = [];
   let childMessageSink: ((params: QueueChildMessageParams) => Promise<void>) | null = null;
   const publications: Array<PublishScribeParams> = [];
+  const autoMerges: Array<TurnOnAutoMergeParams> = [];
+  let autoMergeOutcome: TurnOnAutoMergeOutcome | Error = { kind: 'on' };
   const publicationQueue: Array<ScribePublication> = [];
   const pushes: Array<PushBranchParams> = [];
   const pushQueue: Array<PushBranchOutcome | Error> = [];
@@ -547,6 +553,17 @@ export const makeFakePorts = ({
     publishScribePullRequest: async (params) => {
       publications.push(params);
       return publicationQueue.shift() ?? OPENED_PR;
+    },
+    autoMerges,
+    setAutoMergeOutcome: (next) => {
+      autoMergeOutcome = next;
+    },
+    turnOnAutoMerge: async (params) => {
+      autoMerges.push(params);
+      if (autoMergeOutcome instanceof Error) {
+        throw autoMergeOutcome;
+      }
+      return autoMergeOutcome;
     },
     pushes,
     setPushOutcomes: (next) => {

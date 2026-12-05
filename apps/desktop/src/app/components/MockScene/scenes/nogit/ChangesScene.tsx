@@ -27,6 +27,7 @@ import {
   changesRestore,
   changesWorld,
 } from './changesSeed';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 type ChangesSceneView = 'list' | 'conflict' | 'restored' | 'added' | 'overview' | 'chat';
 
@@ -288,7 +289,7 @@ export const ChangesScene = ({ theme, view }: Props) => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       refreshProviders: async () => undefined,
       recordSessionEvent: async () => undefined,

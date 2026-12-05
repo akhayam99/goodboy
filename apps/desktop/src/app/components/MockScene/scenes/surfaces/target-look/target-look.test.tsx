@@ -85,11 +85,13 @@ describe('the target look scenes', () => {
     const dialog = screen.getByRole('dialog', { name: 'Initiative level' });
     within(dialog).getByText(/After you approve the plan/);
     expect(within(dialog).queryByRole('checkbox')).toBeNull();
-    within(dialog).getByText('This goal reaches a pull request. Merging is yours.');
+    within(dialog).getByText(
+      'This goal reaches a pull request. It merges only when the goal or the workflow says so.',
+    );
     expect(within(dialog).queryByText(/push/i)).toBeNull();
 
     await user.hover(within(dialog).getByRole('button', { name: /Free to act/ }));
-    within(dialog).getByText(/Never asks you inside the goal/);
+    within(dialog).getByText(/Never asks inside the goal/);
     expect(within(dialog).queryByText(/After you approve the plan/)).toBeNull();
 
     await user.unhover(within(dialog).getByRole('button', { name: /Free to act/ }));

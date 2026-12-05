@@ -1,10 +1,10 @@
 import { Band } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import type { IntegrationGlyphProvider } from '../../../../shared/components/IntegrationGlyph';
-import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { toolUseRowsOf, type ToolUseSource } from '../../model/toolUseRowsOf';
 import { ToolSection } from '../IntegrationDetail/ToolSection';
 import { ToolUseRow } from './ToolUseRow';
+import { openInboxStudio } from '../../../inbox/openInboxStudio';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -27,10 +27,7 @@ const openUse = ({ workspaceId, tool, source, onOpenChannels }: OpenParams): voi
     onOpenChannels();
     return;
   }
-  dispatchWindowEvent({
-    name: 'goodboy:open-inbox',
-    detail: { provider: tool, kind: source.inboxKind, workspaceId },
-  });
+  openInboxStudio({ workspaceId, focus: { provider: tool, kind: source.inboxKind } });
 };
 
 export const ToolUsesSection = ({

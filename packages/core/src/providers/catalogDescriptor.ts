@@ -86,6 +86,8 @@ const effortFor = ({ model }: Params) => {
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
+    case 'acp':
       return model.efforts.length > 0 ? model.efforts : null;
     case 'cursor': {
       const efforts = model.combos.map((combo) => combo.effort).filter((effort) => effort != null);

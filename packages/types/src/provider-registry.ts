@@ -1,7 +1,16 @@
 import type { ModelRoutingProfile } from './workflow-routing';
 
 export type ProviderId =
-  'anthropic' | 'cursor' | 'codex' | 'gemini' | 'copilot' | 'opencode' | 'openrouter' | 'moonshot';
+  | 'anthropic'
+  | 'cursor'
+  | 'codex'
+  | 'gemini'
+  | 'copilot'
+  | 'opencode'
+  | 'openrouter'
+  | 'moonshot'
+  | 'custom'
+  | 'acp';
 
 export const PROVIDER_IDS = [
   'anthropic',
@@ -12,6 +21,8 @@ export const PROVIDER_IDS = [
   'opencode',
   'openrouter',
   'moonshot',
+  'custom',
+  'acp',
 ] as const satisfies readonly ProviderId[];
 
 type Expect<T extends true> = T;

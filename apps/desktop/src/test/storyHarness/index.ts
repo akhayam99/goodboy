@@ -23,13 +23,14 @@ export {
 export { resetStoryStore } from './resetStoryStore';
 export { storyDbStubs } from './dbStubs';
 export { sliceInitialStates } from './sliceStates';
+export { olderRunsSpies } from './olderRunsSpies';
 export {
   dbModuleMock,
   tauriCoreModuleMock,
   tauriEventModuleMock,
   dbLibModuleMock,
   dbBootModuleMock,
-  retireRunsModuleMock,
+  olderRunsExportModuleMock,
   onboardingStoreModuleMock,
   turnModuleMock,
   permissionsModuleMock,

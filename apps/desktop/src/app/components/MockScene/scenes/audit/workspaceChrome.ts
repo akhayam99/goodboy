@@ -4,6 +4,7 @@ import { DEFAULT_PREFS, LENS_KINDS } from '../../../../../store/slices/session-v
 import { SESSION } from '../workflowSeed';
 import { sceneParam } from './sceneParams';
 import { sceneClock } from '../../sceneClock';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-08-25T18:00:00.000Z' });
 
@@ -104,7 +105,7 @@ export const seedWorkspaceChrome = ({ session, siblings }: ChromeParams): void =
     loadNotifications: async () => undefined,
     markNotificationsRead: async () => undefined,
     loadArchivedSessions: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
     loadSessionEvents: async () => undefined,
     loadSessionArtifacts: async () => undefined,
     loadSessionAnsweredQuestions: async () => undefined,

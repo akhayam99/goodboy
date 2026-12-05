@@ -53,6 +53,9 @@ const STUDIOS: Readonly<Record<string, object>> = {
   chat: { kind: 'chat', chatId: 'chat-northwind' },
   browser: { kind: 'browser', sessionId: SESSION, tabId: 'tab-checkout' },
   terminal: { kind: 'terminal', terminalId: 'terminal-1', sessionId: SESSION, worktree: null },
+  calendar: { kind: 'calendar' },
+  yourList: { kind: 'yourList' },
+  calendarMeeting: { kind: 'calendarMeeting' },
 };
 
 const DRAWERS: Readonly<Record<string, unknown>> = {
@@ -120,27 +123,6 @@ const STUDIO_BLOBS: ReadonlyArray<StudioBlob> = [
     blob: blobOf({ place: SESSION_PLACE, studio: SETTINGS_PROVIDER_PAGE }),
     stored: SETTINGS_PROVIDER_PAGE,
     expected: { kind: 'connections', focus: { kind: 'provider', provider: 'anthropic' } },
-  },
-  {
-    name: 'studio calendar, saved as the place behind it',
-    kind: 'calendar',
-    blob: blobOf({ place: SESSION_PLACE }),
-    stored: null,
-    expected: null,
-  },
-  {
-    name: 'studio your list, saved as the place behind it',
-    kind: 'yourList',
-    blob: blobOf({ place: SESSION_PLACE }),
-    stored: null,
-    expected: null,
-  },
-  {
-    name: 'studio meetings, saved as the place behind it',
-    kind: 'calendarMeeting',
-    blob: blobOf({ place: SESSION_PLACE }),
-    stored: null,
-    expected: null,
   },
 ];
 

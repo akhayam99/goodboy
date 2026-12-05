@@ -70,7 +70,6 @@ const { store, summarize } = vi.hoisted(() => ({
     agentDraft: {} as Record<string, string>,
     navigate: vi.fn(),
     setFocusedWorkflowRun: vi.fn(),
-    openStudio: vi.fn(),
     currentWorkspaceId: null,
     currentSessionId: null,
     drawer: null,
@@ -104,6 +103,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { startRunDetailOf } from '../../../session/startRun/startRunDetailOf';
 import { startRunEventName } from '../../../session/startRun/startRunEventName';
 import { ChatRoom } from './index';
+import { spokenStatuses } from '../../../../__tests__/helpers/spokenStatuses';
 
 const startWork = (): HTMLElement => {
   const buttons = screen.getAllByRole('button', { name: NAMES.startWorkFromChat });
@@ -173,6 +173,7 @@ const messageOf = ({
   provider: null,
   model: null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
 });
@@ -653,7 +654,7 @@ describe('ChatRoom', () => {
     renderRoom({ chat: CHAT });
 
     expect(screen.queryByRole('button', { name: /Linked sessions/ })).toBeNull();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(spokenStatuses()).toEqual([]);
   });
 
   it('lists the linked sessions from the chip and opens one', () => {
@@ -853,7 +854,7 @@ describe('ChatRoom', () => {
     store.chatStreams = { [CHAT_ID]: { runId: 'run-1', messageId: 'x', isStopping: false } };
     renderRoom({ chat: CHAT });
 
-    expect(screen.getByRole('status').textContent).toBe('Reading Harborline');
+    expect(spokenStatuses()).toEqual(['Reading Harborline']);
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
   });
 

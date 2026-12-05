@@ -2,7 +2,6 @@ import { useContext } from 'react';
 import { PANE_RHYTHM, PaneShell, TERMINAL_DIM, cn } from '@goodboy/ui';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 import type { Session } from '@goodboy/types';
-import { isRunRetired } from '../../../workflows/isRunRetired';
 import { RunAddStep } from '../AgentTree/RunAddStep';
 import { RunWriteDestination } from '../AgentTree/RunWriteDestination';
 import type { RunView } from '../AgentTree/useRunView';
@@ -11,6 +10,8 @@ import { OrchestratedChecklist } from '../OrchestratedRun/OrchestratedChecklist'
 import { OrchestratedGoal } from '../OrchestratedRun/OrchestratedGoal';
 import { OrchestratedResult } from '../OrchestratedRun/OrchestratedResult';
 import { RunPageHead } from '../RunPage/RunPageHead';
+import { isRunSaved } from '../../../workflows/isRunSaved';
+import { RunSavedNote } from './RunSavedNote';
 import { RunTail } from './RunTail';
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
 export const RunOverviewPage = ({ session, view }: Props) => {
   const { run, workflow, isDiscarded, isCompleted } = view;
   const sessionId = session.id;
-  const isAddStepHidden = isDiscarded || isRunRetired({ run });
+  const isAddStepHidden = isDiscarded;
   const isInHead = useContext(SessionHeadSlotsContext) !== null;
   const runningStep =
     view.agents.find((agent) => agent.parentAgentId == null && agent.status === 'running') ?? null;
@@ -63,6 +64,9 @@ export const RunOverviewPage = ({ session, view }: Props) => {
           </div>
           {isCompleted ? <OrchestratedResult session={session} view={view} /> : null}
           <RunTail session={session} view={view} selectedAgentId={null} />
+          {isRunSaved({ run }) ? (
+            <RunSavedNote sessionId={sessionId} workflowRunId={run.id} />
+          ) : null}
         </article>
       </PaneShell>
     </HintRowStateProvider>

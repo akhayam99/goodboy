@@ -181,6 +181,8 @@ pub enum TerminalError {
     Backlogged,
     #[error("the terminal input is closed")]
     InputClosed,
+    #[error("the terminal is not open yet")]
+    NotOpen,
 }
 
 crate::util::impl_error_serialize!(TerminalError);
@@ -192,6 +194,7 @@ impl TerminalError {
             TerminalError::Io(_) => "io",
             TerminalError::Backlogged => "backlogged",
             TerminalError::InputClosed => "input_closed",
+            TerminalError::NotOpen => "not_open",
         }
     }
 }
@@ -582,24 +585,35 @@ pub fn terminal_resize(
     cols: u16,
     rows: u16,
 ) -> Result<(), TerminalError> {
+    resize_session(&registry, &session_id, cols, rows)
+}
+
+fn resize_session(
+    registry: &TerminalRegistry,
+    session_id: &str,
+    cols: u16,
+    rows: u16,
+) -> Result<(), TerminalError> {
     let slot = {
         let map = registry.0.lock().map_err(|_| TerminalError::Poisoned)?;
-        map.get(&session_id).map(|entry| Arc::clone(&entry.slot))
+        map.get(session_id).map(|entry| Arc::clone(&entry.slot))
     };
-
-    if let Some(slot) = slot {
-        if let Ok(guard) = slot.lock() {
-            if let Some(session) = guard.as_ref() {
-                let _ = session.master.resize(PtySize {
-                    rows,
-                    cols,
-                    pixel_width: 0,
-                    pixel_height: 0,
-                });
-            }
-        }
-    }
-    Ok(())
+    let Some(slot) = slot else {
+        return Err(TerminalError::NotOpen);
+    };
+    let guard = slot.lock().map_err(|_| TerminalError::Poisoned)?;
+    let Some(session) = guard.as_ref() else {
+        return Err(TerminalError::NotOpen);
+    };
+    session
+        .master
+        .resize(PtySize {
+            rows,
+            cols,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|e| TerminalError::Io(e.to_string()))
 }
 
 #[tauri::command]
@@ -1092,6 +1106,44 @@ mod tests {
                 last_exit: Arc::new(Mutex::new(None)),
             },
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_resize_before_the_pty_opens_fails_so_the_window_sends_it_again() {
+        let dir = crate::proc::ledger::test_support::scratch_dir("terminal-resize");
+        let app = tauri::test::mock_app();
+        let registry = TerminalRegistry::new();
+        assert!(matches!(
+            resize_session(&registry, "session-8::t1", 72, 18),
+            Err(TerminalError::NotOpen)
+        ));
+
+        spawn_terminal(TerminalSpawnRequest {
+            scrollback_dir: None,
+            hook_dir: None,
+            app: app.handle().clone(),
+            registry: Arc::clone(&registry.0),
+            exited: Arc::clone(&registry.1),
+            session_id: "session-8::t1".to_string(),
+            mount_id: None,
+            port: None,
+            cwd: Some(dir.to_string_lossy().into_owned()),
+            cols: 100,
+            rows: 24,
+        })
+        .expect("open the terminal");
+        resize_session(&registry, "session-8::t1", 72, 18).expect("resize");
+
+        let slot = Arc::clone(&registry.0.lock().unwrap()["session-8::t1"].slot);
+        let size = slot
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map(|session| session.master.get_size().expect("pty size"));
+        assert_eq!(size.map(|s| (s.cols, s.rows)), Some((72, 18)));
+        close_session(&registry.0, &registry.1, "session-8::t1").expect("close");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

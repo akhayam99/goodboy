@@ -21,7 +21,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { RUN_AUTONOMY_OPTIONS } from '../../workflows/runAutonomy';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../auto/level/levelCopy';
 import { resolveActions } from '../resolveActions';
 import { SESSION_KIND } from './session';
 import { WORKFLOW_RUN_KIND, type WorkflowRunFacts } from './workflowRun';
@@ -57,7 +57,7 @@ const sessionLabels = (): ReadonlyArray<string> => {
   );
 };
 
-describe('the one Stops setting', () => {
+describe('the one initiative setting', () => {
   it('offers no two-valued toggle on a session, whatever its state', () => {
     const labels = sessionLabels();
 
@@ -65,20 +65,15 @@ describe('the one Stops setting', () => {
     expect(labels).not.toContain('Ask before starting each step');
   });
 
-  it('names the live run setting Stops, with the three values the chip shows', () => {
+  it('names the live run setting after the level chip', () => {
     const action = WORKFLOW_RUN_KIND.actions.find(
       (candidate) => candidate.id === 'workflowRun.autonomy',
     );
 
-    expect(action?.label).toBe('Stops');
-    expect(RUN_AUTONOMY_OPTIONS.map((option) => option.label)).toEqual([
-      'Every step',
-      'After the plan',
-      'Never',
-    ]);
+    expect(action?.label).toBe(LEVEL_TITLE);
   });
 
-  it('offers the three Stops values from the palette and marks the one the run holds', () => {
+  it('offers the five levels from the palette and marks the one the run holds', () => {
     const action = WORKFLOW_RUN_KIND.actions.find(
       (candidate) => candidate.id === 'workflowRun.autonomy',
     );
@@ -101,19 +96,21 @@ describe('the one Stops setting', () => {
       canSaveAsPreset: false,
       summary: '',
       skipStep: null,
-      autonomy: 'plan',
+      autonomy: 3,
       stepAgentId: null,
     };
 
     const choices = action?.choices?.({ facts }) ?? [];
 
     expect(choices.map((choice) => choice.label)).toEqual([
-      'Every step',
-      'After the plan',
-      'Never',
+      `1 ${LEVEL_COPY[1].name}`,
+      `2 ${LEVEL_COPY[2].name}`,
+      `3 ${LEVEL_COPY[3].name}`,
+      `4 ${LEVEL_COPY[4].name}`,
+      `5 ${LEVEL_COPY[5].name}`,
     ]);
     expect(
       choices.filter((choice) => choice.isCurrent === true).map((choice) => choice.id),
-    ).toEqual(['plan']);
+    ).toEqual(['3']);
   });
 });
