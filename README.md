@@ -103,7 +103,7 @@ When the Lead asks you after the plan or at every step, a planner reads the code
 
 ### Providers and limits
 
-Goodboy runs the agents you already pay for: Claude, Codex, Cursor and five more. When one hits its usage limit, the work moves to the next and keeps what it knew.
+Goodboy runs the agents you already pay for: Claude, Codex, Cursor and six more. When one hits its usage limit, the work moves to the next and keeps what it knew.
 
 [Docs →](./docs/features/providers.md#fallback-when-a-limit-is-hit)
 
@@ -264,7 +264,7 @@ Or pick a package from the [latest release](https://github.com/akhayam99/goodboy
 - **macOS**: the `.dmg`, then drop Goodboy in Applications
 - **Linux**: `AppImage`, `.deb` or `.rpm`
 
-Goodboy runs the agents you already pay for: Claude, Codex, Cursor and five more. You sign in to each from the app, or paste its key, and keys stay in your system credential store.
+Goodboy runs the agents you already pay for: Claude, Codex, Cursor and six more. You sign in to each from the app, or paste its key, and keys stay in your system credential store.
 
 <br>
 

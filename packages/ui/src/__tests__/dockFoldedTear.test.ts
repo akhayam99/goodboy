@@ -144,13 +144,13 @@ describe('at 1440 the solver folds the tools beyond the first two cells into tab
 });
 
 describe('tearing a tab out of a cell the solver folded', () => {
-  it('offers the dock edges, the other cells and the bands, never a merge into its own cell', () => {
+  it('offers the dock edges and both halves of the other cells, never a merge into its own cell', () => {
     const ids = zonesOf({ key: 'scripts' }).map((zone) => zone.id);
 
     expect(ids).toContain('dock-left');
     expect(ids).toContain('dock-right');
     expect(ids).toContain('merge:terminal');
-    expect(ids).toContain('above:terminal');
+    expect(ids).toContain('below:terminal');
     expect(ids).not.toContain('merge:browser');
   });
 

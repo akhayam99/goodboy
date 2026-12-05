@@ -293,6 +293,7 @@ const UNASSIGNED_NOTES: ReadonlyArray<DiffComment> = [
 
 type Props = {
   readonly variant?: MountsVariant;
+  readonly onSeeded?: () => void;
 };
 
 const viewsOf = (seeds: ReadonlyArray<MountSeed>): ReadonlyArray<SessionMountView> =>
@@ -874,7 +875,7 @@ const DEFAULT_VARIANT: MountsVariant =
     ? 'task-split'
     : 'mounts';
 
-export const MountsScene = ({ variant = DEFAULT_VARIANT }: Props) => {
+export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const seeds =
     variant === 'many' || variant === 'many-open'
@@ -1057,6 +1058,7 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT }: Props) => {
       telemetryAt: NOW,
       lens: null,
     });
+    onSeeded?.();
     setIsReady(true);
   }, []);
 

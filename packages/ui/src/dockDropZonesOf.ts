@@ -9,14 +9,13 @@ export type DockRect = {
   readonly height: number;
 };
 
-export type DockZonePlacement = 'left' | 'right' | 'above' | 'below' | 'merge' | 'bottom';
+export type DockZonePlacement = 'left' | 'right' | 'below' | 'merge' | 'bottom';
 
 export type DockZoneScope = 'dock' | 'panel' | 'foot';
 
 export const DOCK_ZONE_LABELS: Readonly<Record<DockZonePlacement, string>> = {
   left: 'Place left',
   right: 'Place right',
-  above: 'Place above',
   below: 'Place below',
   merge: 'Merge',
   bottom: 'Place at the bottom',
@@ -39,7 +38,6 @@ export type DockDropZone = {
 export type PaneRect = {
   readonly key: string;
   readonly rect: DockRect;
-  readonly headHeight?: number;
 };
 
 export type CanDropParams = DockLayout;
@@ -51,11 +49,12 @@ type Params = DockLayout & {
   readonly dock: DockRect | null;
   readonly folded?: Readonly<Record<string, ReadonlyArray<string>>>;
   readonly canDrop: (params: CanDropParams) => boolean;
+  readonly isIncoming?: boolean;
 };
 
 export type DockZoneShared = Pick<
   Params,
-  'dragKey' | 'unit' | 'columns' | 'groups' | 'bottom' | 'canDrop' | 'folded'
+  'dragKey' | 'unit' | 'columns' | 'groups' | 'bottom' | 'canDrop' | 'folded' | 'isIncoming'
 >;
 
 export type DockZoneCandidate = {
@@ -86,23 +85,12 @@ type DockEdgeParams = {
   readonly dock: DockRect | null;
 };
 
-type SizeParams = {
-  readonly value: number;
-};
-
 const DOCK_EDGE_PX = 140;
 const SIDE_PX = 140;
-const BAND_SHARE = 0.25;
-const BAND_CAP_SHARE = 0.4;
-const HEAD_CLEARANCE_PX = 24;
-const FOOT_BAND_FLOOR_PX = 56;
 
 const LAYER_DOCK = 3;
 const LAYER_SIDE = 2;
-const LAYER_BAND = 1;
-const LAYER_MERGE = 0;
-
-const roomOf = ({ value }: SizeParams): number => Math.max(0, value);
+const LAYER_HALF = 0;
 
 type TabTargetParams = {
   readonly key: string;
@@ -115,7 +103,7 @@ const tabTargetOf = ({ key, folded }: TabTargetParams): DockMoveTarget => {
 };
 
 export const dockZoneOf = ({ shared, candidate }: ZoneParams): DockDropZone | null => {
-  const { dragKey, unit, columns, groups, bottom, canDrop } = shared;
+  const { dragKey, unit, columns, groups, bottom, canDrop, isIncoming = false } = shared;
   const layout = dockLayoutAfterMove({
     columns,
     groups,
@@ -123,6 +111,7 @@ export const dockZoneOf = ({ shared, candidate }: ZoneParams): DockDropZone | nu
     key: dragKey,
     unit,
     target: candidate.target,
+    isIncoming,
   });
   if (layout === null || !canDrop(layout)) {
     return null;
@@ -136,6 +125,7 @@ export const dockZoneOf = ({ shared, candidate }: ZoneParams): DockDropZone | nu
           key: dragKey,
           unit,
           target: { at: 'swap', key: candidate.paneKey },
+          isIncoming,
         })
       : null;
   return {
@@ -179,6 +169,35 @@ const dockZonesOf = ({ shared, dock }: DockEdgeParams): ReadonlyArray<DockDropZo
   const last = shared.columns[shared.columns.length - 1]?.find((key) => key !== moving);
   const left = first === undefined ? null : { key: first, side: 'before' as const };
   const right = last === undefined ? null : { key: last, side: 'after' as const };
+  const rightRect = edgeRectOf({ dock, side: 'right' });
+  const column =
+    right === null
+      ? null
+      : dockZoneOf({
+          shared,
+          candidate: {
+            id: 'dock-right',
+            target: { at: 'beside', ...right },
+            paneKey: null,
+            placement: 'right',
+            layer: LAYER_DOCK,
+            rect: rightRect,
+          },
+        });
+  const stack =
+    right === null || column !== null
+      ? null
+      : dockZoneOf({
+          shared,
+          candidate: {
+            id: 'dock-right',
+            target: { at: 'below', key: right.key },
+            paneKey: null,
+            placement: 'below',
+            layer: LAYER_DOCK,
+            rect: rightRect,
+          },
+        });
   return [
     left === null
       ? null
@@ -193,19 +212,8 @@ const dockZonesOf = ({ shared, dock }: DockEdgeParams): ReadonlyArray<DockDropZo
             rect: edgeRectOf({ dock, side: 'left' }),
           },
         }),
-    right === null
-      ? null
-      : dockZoneOf({
-          shared,
-          candidate: {
-            id: 'dock-right',
-            target: { at: 'beside', ...right },
-            paneKey: null,
-            placement: 'right',
-            layer: LAYER_DOCK,
-            rect: edgeRectOf({ dock, side: 'right' }),
-          },
-        }),
+    column,
+    stack,
   ].filter((zone): zone is DockDropZone => zone !== null);
 };
 
@@ -215,48 +223,10 @@ const paneZonesOf = ({
   isOwn,
   isFoldedHere,
 }: PaneParams): ReadonlyArray<DockDropZone | null> => {
-  const { key, rect, headHeight = 0 } = pane;
-  const share = rect.height * BAND_SHARE;
-  const cap = rect.height * BAND_CAP_SHARE;
-  const topBand = Math.min(cap, Math.max(share, headHeight + HEAD_CLEARANCE_PX));
-  const bottomBand = Math.min(cap, Math.max(share, FOOT_BAND_FLOOR_PX));
+  const { key, rect } = pane;
+  const half = rect.height / 2;
   const side = Math.min(SIDE_PX, rect.width / 4);
   const full = { paneKey: key } as const;
-  const above = dockZoneOf({
-    shared,
-    candidate: {
-      ...full,
-      id: `above:${key}`,
-      target: { at: 'above', key },
-      placement: 'above',
-      layer: LAYER_BAND,
-      rect: { x: rect.x, y: rect.y, width: rect.width, height: topBand },
-    },
-  });
-  const below = dockZoneOf({
-    shared,
-    candidate: {
-      ...full,
-      id: `below:${key}`,
-      target: { at: 'below', key },
-      placement: 'below',
-      layer: LAYER_BAND,
-      rect: {
-        x: rect.x,
-        y: rect.y + rect.height - bottomBand,
-        width: rect.width,
-        height: bottomBand,
-      },
-    },
-  });
-  const top = above === null ? rect.y : rect.y + topBand;
-  const bottom = below === null ? rect.y + rect.height : rect.y + rect.height - bottomBand;
-  const middle: DockRect = {
-    x: rect.x,
-    y: top,
-    width: rect.width,
-    height: roomOf({ value: bottom - top }),
-  };
   const merge = isFoldedHere
     ? null
     : dockZoneOf({
@@ -266,10 +236,21 @@ const paneZonesOf = ({
           id: `merge:${key}`,
           target: tabTargetOf({ key, folded: shared.folded }),
           placement: 'merge',
-          layer: LAYER_MERGE,
-          rect: middle,
+          layer: LAYER_HALF,
+          rect: { x: rect.x, y: rect.y, width: rect.width, height: half },
         },
       });
+  const below = dockZoneOf({
+    shared,
+    candidate: {
+      ...full,
+      id: `below:${key}`,
+      target: { at: 'below', key },
+      placement: 'below',
+      layer: LAYER_HALF,
+      rect: { x: rect.x, y: rect.y + half, width: rect.width, height: rect.height - half },
+    },
+  });
   const tear = isOwn
     ? [
         dockZoneOf({
@@ -296,7 +277,7 @@ const paneZonesOf = ({
         }),
       ]
     : [];
-  return [tear[0] ?? null, above, merge, below, tear[1] ?? null];
+  return [tear[0] ?? null, merge, below, tear[1] ?? null];
 };
 
 export const dockDropZonesOf = ({
@@ -309,6 +290,7 @@ export const dockDropZonesOf = ({
   dock,
   folded,
   canDrop,
+  isIncoming = false,
 }: Params): ReadonlyArray<DockDropZone> => {
   const shared: DockZoneShared = {
     dragKey,
@@ -318,6 +300,7 @@ export const dockDropZonesOf = ({
     ...(bottom === undefined ? {} : { bottom }),
     canDrop,
     folded,
+    isIncoming,
   };
   const edges = dockZonesOf({ shared, dock });
   const taken = new Set(edges.map((zone) => zoneShapeOf({ zone })));

@@ -6,18 +6,21 @@ import {
   type DockDragStore,
   type DockDragView,
 } from '../dockDragStore';
-import {
-  dockDropZonesOf,
-  type CanDropParams,
-  type DockDropZone,
-  type DockRect,
-} from '../dockDropZonesOf';
+import { dockDropZonesOf, type CanDropParams, type DockDropZone } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
-import { dockFoldedOf, dockGhostOf, type DockGhost, type DockGhostFold } from '../dockGhostOf';
+import { dockFoldedOf, dockGhostOf, type DockGhost } from '../dockGhostOf';
 import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
 import { dockBoxShapeOf } from '../dockBoxShapeOf';
+import type { DockIntake, DockIntakeStart } from '../dockIntake';
+import { dockOpenZoneOf } from '../dockOpenZoneOf';
+import { dockRectOf } from '../dockRectOf';
+import { dockPaneRectOf } from '../dockPaneRectOf';
+import { dockIsMerge } from '../dockIsMerge';
+import { dockFoldedByPaneOf } from '../dockFoldedByPaneOf';
+import { dockIsPresentIn } from '../dockIsPresentIn';
+import { dockDropIntake } from '../dockDropIntake';
 import { dockFootOf } from '../dockFootOf';
 import { dockFootZonesOf } from '../dockFootZonesOf';
 import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
@@ -44,6 +47,7 @@ type Params = {
 type StartParams = DockDragStart & {
   readonly key: string;
   readonly unit: DockMoveUnit;
+  readonly intake?: DockIntake;
 };
 
 type PointParams = {
@@ -98,6 +102,7 @@ type DockDrag = {
   readonly store: DockDragStore;
   readonly note: string;
   readonly start: (params: StartParams) => void;
+  readonly startIntake: (params: DockIntakeStart) => void;
   readonly lift: (params: LiftParams) => void;
   readonly onKeyDown: DockDragKeys['onKeyDown'];
 };
@@ -109,53 +114,6 @@ const HOVER_INTENT_MS = 80;
 const DRAG_AXIS = 'move';
 
 const NOTE_MS = 4000;
-
-const rectOf = ({ element }: ElementParams): DockRect => {
-  const box = element.getBoundingClientRect();
-  return { x: box.left, y: box.top, width: box.width, height: box.height };
-};
-
-const headHeightOf = ({ element }: ElementParams): number => {
-  const head = element.querySelector('[data-dock-panel-head]');
-  return head === null
-    ? 0
-    : Math.max(0, head.getBoundingClientRect().bottom - element.getBoundingClientRect().top);
-};
-
-type FoldedByPaneParams = {
-  readonly folded: ReadonlyArray<DockGhostFold>;
-};
-
-const foldedByPaneOf = ({ folded }: FoldedByPaneParams): Record<string, ReadonlyArray<string>> => {
-  const byPane: Record<string, string[]> = {};
-  folded.forEach((fold) => {
-    byPane[fold.into] = [...(byPane[fold.into] ?? []), fold.key];
-  });
-  return byPane;
-};
-
-type MergeParams = {
-  readonly zone: DockDropZone;
-  readonly isSwap: boolean;
-};
-
-const isMerge = ({ zone, isSwap }: MergeParams): boolean =>
-  zone.placement === 'merge' && !isSwap && zone.paneKey !== null;
-
-type PaneRectParams = {
-  readonly grid: HTMLElement | null;
-  readonly key: string | null;
-};
-
-const paneRectOf = ({ grid, key }: PaneRectParams): DockRect | null => {
-  if (grid === null || key === null) {
-    return null;
-  }
-  const element = Array.from(grid.querySelectorAll<HTMLElement>('[data-dock-pane]')).find(
-    (candidate) => candidate.dataset.dockPane === key,
-  );
-  return element === undefined ? null : rectOf({ element });
-};
 
 export const useDockDrag = ({
   rootRef,
@@ -267,8 +225,8 @@ export const useDockDrag = ({
         groups: layout.groups,
         was: dockFoldedOf({ boxes: latest.current.boxes, groups: latest.current.groups }),
       });
-      const target = isMerge({ zone, isSwap })
-        ? paneRectOf({ grid: gridRef.current, key: zone.paneKey })
+      const target = dockIsMerge({ zone, isSwap })
+        ? dockPaneRectOf({ grid: gridRef.current, key: zone.paneKey })
         : null;
       return target === null ? ghost : { ...ghost, rect: target };
     },
@@ -302,13 +260,15 @@ export const useDockDrag = ({
         position,
         status: isSame
           ? before.status
-          : dockStatusOf({
-              zone,
-              names: press.names,
-              isSwap,
-              folds: ghost?.folds ?? [],
-              position,
-            }),
+          : press.intake?.isOpen === true && zone !== null
+            ? `${press.title} is already open here.`
+            : dockStatusOf({
+                zone,
+                names: press.names,
+                isSwap,
+                folds: ghost?.folds ?? [],
+                position,
+              }),
       };
       hoverRef.current = view.hoverId;
       store.set({ view });
@@ -322,6 +282,10 @@ export const useDockDrag = ({
       const folds = store.get()?.ghost?.folds;
       finish();
       if (press === null || zone === null) {
+        return;
+      }
+      if (press.intake !== null) {
+        dockDropIntake({ intake: press.intake, zone, grid: gridRef.current });
         return;
       }
       const isSwapped = isSwap && zone.swap !== null && zone.paneKey !== null;
@@ -350,7 +314,7 @@ export const useDockDrag = ({
         });
       });
     },
-    [announce, finish, store],
+    [announce, finish, gridRef, store],
   );
 
   const choose = useCallback(
@@ -384,6 +348,7 @@ export const useDockDrag = ({
   const activate = useCallback(
     ({ root, press }: ActivateParams): void => {
       const dock = gridRef.current;
+      const isOpenIntake = press.intake?.isOpen === true;
       const shared = {
         dragKey: press.key,
         unit: press.unit,
@@ -391,19 +356,26 @@ export const useDockDrag = ({
         groups: latest.current.groups,
         bottom: latest.current.bottom,
         canDrop: latest.current.canDrop,
+        isIncoming:
+          press.intake !== null &&
+          !dockIsPresentIn({
+            columns: latest.current.columns,
+            groups: latest.current.groups,
+            bottom: latest.current.bottom,
+            key: press.key,
+          }),
       };
       const inDock =
-        dock === null
+        dock === null || isOpenIntake
           ? []
           : dockDropZonesOf({
               ...shared,
               panes: dockPaneElementsOf({ grid: dock }).map((element) => ({
                 key: element.dataset.dockPane ?? '',
-                rect: rectOf({ element }),
-                headHeight: headHeightOf({ element }),
+                rect: dockRectOf({ element }),
               })),
-              dock: rectOf({ element: dock }),
-              folded: foldedByPaneOf({
+              dock: dockRectOf({ element: dock }),
+              folded: dockFoldedByPaneOf({
                 folded: dockFoldedOf({
                   boxes: latest.current.boxes,
                   groups: latest.current.groups,
@@ -418,18 +390,29 @@ export const useDockDrag = ({
             });
       const foot = dockFootOf({ root, height: latest.current.bottomHeight });
       const atFoot =
-        foot === null
+        foot === null || isOpenIntake
           ? []
           : dockFootZonesOf({
               shared,
               foot,
               hasDock: dock !== null && latest.current.boxes.length > 0,
             });
+      const dockBox = dock === null ? null : dockRectOf({ element: dock });
       pressRef.current = {
         ...press,
         isActive: true,
-        zones: [...inDock, ...atFoot],
-        dock: dock === null ? null : rectOf({ element: dock }),
+        zones:
+          isOpenIntake && dockBox !== null
+            ? [
+                dockOpenZoneOf({
+                  key: press.key,
+                  dock: dockBox,
+                  pane: dockPaneRectOf({ grid: dock, key: press.key }),
+                  layout: shared,
+                }),
+              ]
+            : [...inDock, ...atFoot],
+        dock: dockBox,
       };
       document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
       document.body.style.cursor = 'grabbing';
@@ -455,7 +438,7 @@ export const useDockDrag = ({
       if (root === null || latest.current.onMove === null || pressRef.current !== null) {
         return;
       }
-      const box = rectOf({ element });
+      const box = dockRectOf({ element });
       const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       const press = dockPressOf({
         grid: root,
@@ -497,8 +480,8 @@ export const useDockDrag = ({
   );
 
   const start = useCallback(
-    ({ key, unit, event }: StartParams): void => {
-      if (event.button !== 0 || latest.current.onMove === null) {
+    ({ key, unit, event, intake }: StartParams): void => {
+      if (event.button !== 0 || (intake === undefined && latest.current.onMove === null)) {
         return;
       }
       const root = rootRef.current;
@@ -517,6 +500,7 @@ export const useDockDrag = ({
         x: event.clientX,
         y: event.clientY,
         isKeyboard: false,
+        ...(intake !== undefined && { intake }),
       });
       listeners.current?.abort();
       const controller = new AbortController();
@@ -576,7 +560,11 @@ export const useDockDrag = ({
             window.getSelection()?.removeAllRanges();
             activate({ root, press });
           }
-          const point = { x: move.clientX, y: move.clientY, isSwap: move.altKey };
+          const point = {
+            x: move.clientX,
+            y: move.clientY,
+            isSwap: press.intake === null && move.altKey,
+          };
           if (frameRef.current !== null) {
             cancelAnimationFrame(frameRef.current);
           }
@@ -599,7 +587,7 @@ export const useDockDrag = ({
               ? null
               : dockZoneAt({ zones: press.zones, x: up.clientX, y: up.clientY });
           if (press !== null && press.isActive) {
-            dropOn({ zone, isSwap: up.altKey });
+            dropOn({ zone, isSwap: press.intake === null && up.altKey });
             return;
           }
           finish();
@@ -620,12 +608,19 @@ export const useDockDrag = ({
     [activate, clearPending, dropOn, finish, render, rootRef],
   );
 
+  const startIntake = useCallback(
+    ({ intake, event }: DockIntakeStart): void =>
+      start({ key: intake.key, unit: 'cell', event, intake }),
+    [start],
+  );
+
   return {
     liftedKey: lifted?.key ?? null,
     liftedUnit: lifted?.unit ?? 'cell',
     store,
     note,
     start,
+    startIntake,
     lift,
     onKeyDown: keys.onKeyDown,
   };

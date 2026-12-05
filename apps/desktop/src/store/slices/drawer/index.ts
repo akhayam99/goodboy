@@ -5,6 +5,7 @@ import { closeDrawerEntry } from './closeDrawerEntry';
 import { focusDrawerPanel } from './focusDrawerPanel';
 import { moveDockPanel } from './moveDockPanel';
 import { resetDockGrid } from './dockGridMemory/resetDockGrid';
+import { openDockTool } from './openDockTool';
 import { openDrawer } from './openDrawer';
 import { recallDockGrid } from './dockGridMemory/recallDockGrid';
 import { rememberDockGrid } from './dockGridMemory/rememberDockGrid';
@@ -16,6 +17,7 @@ import type { SliceDeps } from '../../slice-types';
 
 export const createDrawerSlice = ({ set, get }: SliceDeps) => {
   return {
+    openDockTool: openDockTool({ set, get }),
     openDrawer: openDrawer(set),
     announceDockFold: announceDockFold({ set, get }),
     closeDrawer: closeDrawer(set),

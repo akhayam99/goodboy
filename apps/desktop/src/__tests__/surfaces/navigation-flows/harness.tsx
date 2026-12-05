@@ -97,6 +97,7 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
   browser_session_close: { closed: 0, failed: [] },
   browser_session_tab_rows_delete: 0,
   browser_stale_tab_sessions: [],
+  cleanup_trash: [],
   checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 2 },
   worktree_changed_files: {
     paths: ['src/importer.ts'],

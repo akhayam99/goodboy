@@ -146,6 +146,7 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
     case 'lead-notes':
     case 'monitoring':
     case 'plan-part':
+    case 'pull-request':
     case 'scripts':
     case 'terminal':
       return renderRegisteredDrawer({ drawer, closeDrawer, openDrawer });

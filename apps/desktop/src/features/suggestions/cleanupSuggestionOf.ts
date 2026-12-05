@@ -46,10 +46,10 @@ const sizeOf = ({ proposals }: Pick<ProposalsParams, 'proposals'>): string | nul
 const titleOf = ({ proposals }: Pick<ProposalsParams, 'proposals'>): string => {
   const [only] = proposals;
   if (proposals.length === 1 && only !== undefined) {
-    return `Remove the ${only.projectName} worktree`;
+    return `Review the ${only.projectName} worktree`;
   }
   const isAllMerged = proposals.every((proposal) => proposal.prNumber !== null);
-  return `Remove ${proposals.length} ${isAllMerged ? 'merged worktrees' : 'worktrees'}`;
+  return `Review ${proposals.length} ${isAllMerged ? 'merged worktrees' : 'worktrees'}`;
 };
 
 const detailOf = ({ proposals, now }: ProposalsParams): string => {

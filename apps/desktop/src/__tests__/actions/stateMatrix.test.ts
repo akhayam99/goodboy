@@ -88,7 +88,7 @@ const bridge = (command: string, args?: BridgeArgs): Promise<unknown> => {
   if (command === 'db_execute') {
     return Promise.resolve({ rowsAffected: 1, lastInsertId: 0 });
   }
-  return Promise.resolve(command.includes('_list') ? [] : null);
+  return Promise.resolve(command.includes('_list') || command === 'cleanup_trash' ? [] : null);
 };
 
 let useAppStore: StoryStore;

@@ -99,6 +99,10 @@ export type DrawerContent =
       readonly payload: null;
     }
   | {
+      readonly kind: 'pull-request';
+      readonly payload: { readonly mountId: MountId };
+    }
+  | {
       readonly kind: 'history-versions';
       readonly payload: { readonly mountId: MountId; readonly worktreePath: string };
     }
@@ -139,7 +143,8 @@ export type FileDiffSource =
   | { readonly kind: 'worktree'; readonly worktreePath: string }
   | { readonly kind: 'commit'; readonly repo: string; readonly sha: string };
 
-export type WorkspaceToolKind = 'terminal' | 'browser' | 'monitoring' | 'scripts' | 'ask';
+export type WorkspaceToolKind =
+  'terminal' | 'browser' | 'monitoring' | 'scripts' | 'ask' | 'pull-request';
 
 export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
   'terminal',
@@ -147,9 +152,10 @@ export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
   'monitoring',
   'scripts',
   'ask',
+  'pull-request',
 ];
 
-type SessionlessToolKind = WorkspaceToolKind;
+type SessionlessToolKind = Exclude<WorkspaceToolKind, 'pull-request'>;
 
 export type DrawerRequest =
   | (DrawerContent & { readonly sessionId: SessionId })
