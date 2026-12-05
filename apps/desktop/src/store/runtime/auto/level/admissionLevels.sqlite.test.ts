@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { AutoLevel } from '@goodboy/core/auto';
+import { AUTO_LEVELS, type AutoLevel } from '@goodboy/core/auto';
 import {
   approveAutoArtifact,
   getAutoDelegation,
   readAutoArtifactLiveState,
   listAutoDelegations,
-  setSetting,
 } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type AutoDelegationId, type ArtifactId } from '@goodboy/types';
@@ -24,7 +23,21 @@ import { makeFakePorts, WORLD_GRANT } from '../testing/fakePorts';
 import { writeAutoLevel } from './writeAutoLevel';
 
 const target = { sessionId: AUTO_SEED_SESSION };
-const levels: ReadonlyArray<AutoLevel> = ['step', 'plan', 'run'];
+const levels: ReadonlyArray<AutoLevel> = AUTO_LEVELS;
+
+type StatesParams = {
+  readonly level: AutoLevel;
+};
+
+const childStatesOf = ({ level }: StatesParams): ReadonlyArray<string> => {
+  if (level === 1) {
+    return ['awaiting_confirm', 'awaiting_confirm', 'awaiting_confirm'];
+  }
+  if (level === 2) {
+    return ['accepted', 'accepted', 'awaiting_confirm'];
+  }
+  return ['accepted', 'accepted', 'accepted'];
+};
 
 describe('Auto level admission', () => {
   it.each(levels)(
@@ -43,11 +56,11 @@ describe('Auto level admission', () => {
       );
       expect(outcome.kind).toBe('accepted');
       const rows = await listAutoDelegations({ db: world.db, treeId: WORLD_TREE });
-      const state = level === 'step' ? 'awaiting_confirm' : 'accepted';
-      expect(rows.map((row) => row.state)).toEqual([state, state, state]);
+      const states = childStatesOf({ level });
+      expect(rows.map((row) => row.state)).toEqual(states);
       expect(
         outcome.kind === 'accepted' ? outcome.receipt.delegations.map((row) => row.state) : [],
-      ).toEqual([state, state, state]);
+      ).toEqual(states);
     },
   );
 
@@ -72,19 +85,19 @@ describe('Auto level admission', () => {
         }),
       );
       expect(outcome.kind === 'refused' ? outcome.code : outcome.kind).toBe(
-        level === 'run' ? 'accepted' : 'artifact_unapproved',
+        level >= 4 ? 'accepted' : 'artifact_unapproved',
       );
       const rows = await listAutoDelegations({ db: world.db, treeId: WORLD_TREE });
-      expect(rows).toHaveLength(level === 'run' ? 1 : 0);
+      expect(rows).toHaveLength(level >= 4 ? 1 : 0);
       const plan = await readAutoArtifactLiveState({
         db: world.db,
         artifactId: brandId<ArtifactId>({ value: 'plan-acme' }),
       });
-      expect(plan?.status).toBe(level === 'run' ? 'consumed' : 'active');
+      expect(plan?.status).toBe(level >= 4 ? 'consumed' : 'active');
     },
   );
 
-  it('reads a second writer after a refusal and keeps the revision pinned at Never', async () => {
+  it('reads a second writer after a refusal and keeps the revision pinned at level 4', async () => {
     const world = await makeAutoWorld({
       agentIds: ['agent-planner'],
       planIds: [{ id: 'plan-acme', agentId: 'agent-planner' }],
@@ -99,7 +112,7 @@ describe('Auto level admission', () => {
     ];
     const first = await world.scheduler.admit(batchInput({ children }));
     expect(first).toMatchObject({ kind: 'refused', code: 'artifact_unapproved' });
-    await writeAutoLevel({ db: { ...world.db }, target, level: 'run' });
+    await writeAutoLevel({ db: { ...world.db }, target, level: 4 });
     const stale = await world.scheduler.admit(
       batchInput({
         requestId: 'request-stale',
@@ -124,7 +137,7 @@ describe('Auto level admission', () => {
       planIds: [{ id: 'plan-acme', agentId: 'agent-planner' }],
     });
     await registerPlan({ world, id: 'plan-acme', agentId: 'agent-planner' });
-    await writeAutoLevel({ db: world.db, target, level: 'plan' });
+    await writeAutoLevel({ db: world.db, target, level: 3 });
     const approved = await approveAutoArtifact({
       db: world.db,
       artifactId: brandId<ArtifactId>({ value: 'plan-acme' }),
@@ -154,32 +167,7 @@ describe('Auto level admission', () => {
     expect(cited.kind).toBe('accepted');
   });
 
-  it('rereads the global off switch at admission without a runtime tick', async () => {
-    const world = await makeAutoWorld({
-      agentIds: ['agent-planner'],
-      planIds: [{ id: 'plan-acme', agentId: 'agent-planner' }],
-    });
-    await registerPlan({ world, id: 'plan-acme', agentId: 'agent-planner' });
-    const children = [
-      childInput({
-        key: 'implementer',
-        role: 'implementer',
-        inputArtifacts: [planRef({ id: 'plan-acme', revision: 1 })],
-      }),
-    ];
-    await setSetting(world.db, 'agents.autoPlanApproval', 'false');
-    await setSetting(world.db, 'agents.autoPlanApproval', 'true');
-    expect(await world.scheduler.admit(batchInput({ children }))).toMatchObject({
-      kind: 'refused',
-      code: 'artifact_unapproved',
-    });
-    await setSetting(world.db, 'agents.autoPlanApproval', 'false');
-    expect(
-      (await world.scheduler.admit(batchInput({ requestId: 'request-off', children }))).kind,
-    ).toBe('accepted');
-  });
-
-  it('keeps each pending confirmation after Never and confirms only the named child', async () => {
+  it('keeps each pending confirmation after level 4 and confirms only the named child', async () => {
     const world = await makeAutoWorld();
     const ctx = {
       db: world.db,
@@ -187,12 +175,12 @@ describe('Auto level admission', () => {
       ports: makeFakePorts(),
       now: world.clock.now,
     };
-    await writeAutoLevel({ db: world.db, target, level: 'step' });
+    await writeAutoLevel({ db: world.db, target, level: 1 });
     const batch = batchInput({
       children: [childInput({ key: 'acme' }), childInput({ key: 'cascadia' })],
     });
     await world.scheduler.admit(batch);
-    await writeAutoLevel({ db: world.db, target, level: 'run' });
+    await writeAutoLevel({ db: world.db, target, level: 4 });
     const replay = await world.scheduler.admit(batch);
     expect(replay).toMatchObject({
       kind: 'replayed',
@@ -245,7 +233,7 @@ describe('Auto level admission', () => {
     const changedPorts = {
       ...ports,
       resolveRouting: async (params: Parameters<typeof resolveRouting>[0]) => {
-        await writeAutoLevel({ db: { ...world.db }, target, level: 'step' });
+        await writeAutoLevel({ db: { ...world.db }, target, level: 1 });
         return resolveRouting(params);
       },
     };

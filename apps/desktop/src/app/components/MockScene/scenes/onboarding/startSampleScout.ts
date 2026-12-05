@@ -151,8 +151,6 @@ export const startSampleScout = async ({
   sampleScoutRuns.cancel();
   const state = useAppStore.getState();
   const { provider, model } = routingOf({ state, workspaceId, start });
-  const permissionMode =
-    state.sessionDrafts[workspaceId]?.permissionMode ?? DEFAULT_PERMISSION_MODE;
   const focus = focusOf({ start }).trim();
   const projectId = state.sessionDrafts[workspaceId]?.projectIds[0] ?? null;
   const folder = projectById(state.projects, projectId)?.name ?? 'this workspace';
@@ -167,7 +165,7 @@ export const startSampleScout = async ({
     state: { kind: 'idle', lastActivityAt: at },
     contextSlots: [],
     providerPreference: { defaultProvider: provider, allowTurnOverride: true },
-    permissionMode,
+    permissionMode: DEFAULT_PERMISSION_MODE,
     workflowRuns: [],
     autoRun: false,
     titleUserEdited: false,

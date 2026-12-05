@@ -4,8 +4,7 @@ import { startSettingsOf } from './startSettingsOf';
 
 const NODES = {
   where: 'where',
-  asks: 'asks',
-  edits: 'edits',
+  level: 'level',
   limit: 'limit',
   replies: 'replies',
   guidance: 'guidance',
@@ -19,15 +18,15 @@ const keysOf = ({ kind }: KeysParams): ReadonlyArray<string> =>
   startSettingsOf({ kind, nodes: NODES, words: {}, changed: [] }).map((item) => item.key);
 
 describe('startSettingsOf', () => {
-  it('gives every kind that asks and limits the same chip order', () => {
-    const expected = ['where', 'asks', 'edits', 'limit', 'replies', 'guidance'];
+  it('gives every kind that limits the same chip order, with one level chip', () => {
+    const expected = ['where', 'level', 'limit', 'replies', 'guidance'];
     expect(keysOf({ kind: null })).toEqual(expected);
     expect(keysOf({ kind: 'lead' })).toEqual(expected);
     expect(keysOf({ kind: 'preset' })).toEqual(expected);
   });
 
-  it('drops Asks you and Limit for one agent, whose role sits in the Plan row', () => {
-    expect(keysOf({ kind: 'agent' })).toEqual(['where', 'edits', 'replies', 'guidance']);
+  it('drops Limit for one agent, whose role sits in the Plan row', () => {
+    expect(keysOf({ kind: 'agent' })).toEqual(['where', 'level', 'replies', 'guidance']);
   });
 
   it('marks the changed settings and keeps the words of each', () => {
@@ -43,6 +42,6 @@ describe('startSettingsOf', () => {
       lead: 'Limit',
       value: '$8.00',
     });
-    expect(items.find((item) => item.key === 'edits')?.words).toBeNull();
+    expect(items.find((item) => item.key === 'level')?.words).toBeNull();
   });
 });

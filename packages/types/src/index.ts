@@ -160,7 +160,7 @@ export {
   DEFAULT_WORKFLOW_RULES,
   parseWorkflowRules,
   parseWorkflowRulesText,
-  WORKFLOW_AUTONOMY_VALUES,
+  LEGACY_WORKFLOW_AUTONOMY,
   type WorkflowAutonomy,
   type WorkflowRules,
 } from './workflow-rules';

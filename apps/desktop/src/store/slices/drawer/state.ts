@@ -1,13 +1,4 @@
-import type {
-  AgentId,
-  ArtifactId,
-  AutoTreeId,
-  FileDiff,
-  MountId,
-  ProjectId,
-  SessionId,
-  WorkspaceId,
-} from '@goodboy/types';
+import type { AgentId, ArtifactId, FileDiff, MountId, ProjectId, SessionId } from '@goodboy/types';
 import type { ExploreEntry } from '../../../features/explore/explore';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 
@@ -122,10 +113,6 @@ export type DrawerContent =
   | {
       readonly kind: 'lead-notes';
       readonly payload: null;
-    }
-  | {
-      readonly kind: 'lead-details';
-      readonly payload: { readonly workspaceId: WorkspaceId; readonly treeId: AutoTreeId };
     }
   | {
       readonly kind: 'identifier-peek';

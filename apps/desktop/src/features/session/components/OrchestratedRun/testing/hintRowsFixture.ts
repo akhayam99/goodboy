@@ -82,7 +82,7 @@ const run = ({ hints }: RunParams): WorkflowRun =>
     executionMode: 'dynamic',
     title: 'Stop the checkout retry storm',
     goal: 'Checkout retries hammer payments-api after a webhook timeout.',
-    rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+    rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
     orchestratorHints: hints,
   });
 

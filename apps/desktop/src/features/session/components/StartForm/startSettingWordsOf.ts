@@ -1,17 +1,12 @@
 import { formatUsd } from '@goodboy/ui';
-import type { WorkflowAutonomy, WorkflowSpendLimitMode } from '@goodboy/types';
-import { MODE_COPY, type PickerMode } from '../../../permissions/modeCopy';
+import type { AutoLevel } from '@goodboy/core/auto';
+import type { WorkflowSpendLimitMode } from '@goodboy/types';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import type { StartSettingKey } from './startFormKinds';
 import type { StartSettingWords } from './startSettingsOf';
 
 const WORDS = START_KIND_COPY.words;
-
-const STOPS_WORDS = {
-  step: { lead: WORDS.stops, value: WORDS.stopsStep },
-  plan: { lead: WORDS.stops, value: WORDS.stopsPlan },
-  run: { lead: '', value: WORDS.stopsNever },
-} as const satisfies Record<WorkflowAutonomy, StartSettingWords>;
 
 type ProjectsParams = {
   readonly names: ReadonlyArray<string>;
@@ -29,8 +24,7 @@ const projectWordsOf = ({ names }: ProjectsParams): StartSettingWords => {
 };
 
 type Params = {
-  readonly autonomy: WorkflowAutonomy | null;
-  readonly editsMode: PickerMode;
+  readonly level: AutoLevel | null;
   readonly limitUsd: number | null;
   readonly limitMode: WorkflowSpendLimitMode;
   readonly replies: string;
@@ -39,16 +33,17 @@ type Params = {
 };
 
 export const startSettingWordsOf = ({
-  autonomy,
-  editsMode,
+  level,
   limitUsd,
   limitMode,
   replies,
   hasOwnGuidance,
   projectNames,
 }: Params): Readonly<Record<StartSettingKey, StartSettingWords | null>> => ({
-  asks: autonomy === null ? null : STOPS_WORDS[autonomy],
-  edits: { lead: START_KIND_COPY.edits.label, value: MODE_COPY[editsMode].label.toLowerCase() },
+  level:
+    level === null
+      ? null
+      : { lead: LEVEL_TITLE, value: `${level}, ${LEVEL_COPY[level].name.toLowerCase()}` },
   limit: {
     lead: WORDS.limit,
     value:

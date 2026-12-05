@@ -5,6 +5,7 @@ export const WORKSPACE_VALUE_KEYS = [
   'auto.treeLimitUsd',
   'auto.level',
   'auto.permissions',
+  'auto.levelNotice',
   'run.guidance',
   'run.limit',
   'run.locks',

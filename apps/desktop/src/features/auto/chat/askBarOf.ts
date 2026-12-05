@@ -1,4 +1,4 @@
-import { pullRequestOfResult, type LeadPermissionKey } from '@goodboy/core/auto';
+import { pullRequestOfResult } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import { leadAsksOf, type LeadAsk } from '../../../store/runtime/auto/asks/leadAsksOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -13,7 +13,6 @@ export type AskBar = Readonly<{
   detail: string;
   allowLabel: string;
   declineLabel: string;
-  rowKey: LeadPermissionKey;
 }>;
 
 export type AskBars = Readonly<{
@@ -54,7 +53,6 @@ const pullRequestBarOf = ({ ask, delegation }: AskParams): AskBar => {
         : `${title} · A Scribe wrote it. It publishes after your OK.`,
     allowLabel: 'Open the pull request',
     declineLabel: 'Not yet',
-    rowKey: 'pullRequest',
   };
 };
 
@@ -70,7 +68,6 @@ const grantBarOf = ({ ask, delegation }: AskParams): AskBar => {
       : 'It stopped before changing it: no file was changed.',
     allowLabel: `Allow ${ask.subject}`,
     declineLabel: 'Do it without',
-    rowKey: isDependency ? 'dependencies' : 'protectedFiles',
   };
 };
 

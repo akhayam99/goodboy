@@ -17,7 +17,7 @@ export const COMPOSER_SHORTCUTS = {
   },
   'session.permissions': {
     combo: 'cmd+shift+KeyP',
-    label: 'Permission picker',
+    label: 'Initiative or edits picker',
     plane: 'session',
     group: 'session',
     scope: 'composer',

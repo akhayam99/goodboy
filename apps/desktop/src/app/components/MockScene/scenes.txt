@@ -635,11 +635,7 @@ inbox-error
 inbox-source
 inbox-states
 integration-issue-focused
-lead-details-drawer
 lead-permission-wait
-lead-permissions-head
-lead-permissions-level-menu
-lead-permissions-page
 limit-continue
 link-scope
 linkwork-star
@@ -989,7 +985,6 @@ settings-providers
 settings-providers-rail
 settings-providers-scope
 settings-runs-split
-settings-runs-tuned
 settings-theme-dark
 settings-theme-light
 settings-theme-system
@@ -1254,7 +1249,7 @@ u28-run-orchestrator-model
 u28-run-step-blocked
 u28-running-list-dark
 u28-running-list-light
-u28-start-run-edits-menu
+u28-start-run-level-menu
 u28-start-run-model-menu
 u28-start-run-no-limit
 u28-start-run-orchestrated
@@ -1276,7 +1271,7 @@ u30-start-form
 u30-start-form-agent
 u30-start-form-auto
 u30-start-form-auto-picks
-u30-start-form-edits-open
+u30-start-form-level-open
 u30-start-form-limit-open
 u30-start-form-orchestrated
 u30-start-guidance
@@ -1639,8 +1634,6 @@ work-lead-dependency
 work-lead-plan
 work-lead-push
 work-lead-working
-work-permissions
-work-permissions-custom
 workflow
 workflow-run
 workflow-run-finished-sets

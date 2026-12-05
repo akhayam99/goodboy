@@ -1,41 +1,42 @@
 {
-  "answer.plan": {
+  "answer.3": {
     "sha256": "0568ebbad83d810faac3b360575f385c04542912445803e8f607b160c84b9b7c",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05"
+    "date": "2026-12-05",
+    "staleSince": "0.50.1"
   },
-  "typo.plan": {
-    "sha256": "1edf0b980cff5fb3398215f3dc3bed66748fef9612c3b48c0a917aaa39fd4015",
+  "typo.3": {
+    "sha256": "12948b16ceb51c2c212cae2c17b96c375681271fd8d8933e2ec8322232cdbe05",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   },
-  "small.plan": {
-    "sha256": "1f0fffe1657ffd20c93ed191de81a13853055e807daeb6985a53e06af7cb1d5c",
+  "small.3": {
+    "sha256": "b99718eea7bf1fd257411230e6b185fa5789632bb27fda3265db006f33b8c13f",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   },
-  "small.run": {
-    "sha256": "3e1b338f9955e43f2f1d23b016bd1cf1fea04cece6aec026de9dfc56ded0d91f",
+  "small.4": {
+    "sha256": "d3eb46e3f0c1188a91ee523301ca6ed7a387f6b7f42c9c3351b9d4d5e20fb263",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   },
-  "area.plan": {
-    "sha256": "7fb46f5ba1a1fab5270063f858fe65067c96e1d57692c499fcc226f0559d22bb",
+  "area.3": {
+    "sha256": "3d54413f01f5f032a8b6d2aab159769c1ba8e15b5794851cf064bcabfc8e41b5",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   },
-  "area.run": {
-    "sha256": "a32c1381d0671709a95cfb70db378e3c479ffbfc5221cc870c73d4923f330635",
+  "area.4": {
+    "sha256": "113ab35c917600450325586876f49a55e3205eb9df64d8cd63ee6630294b4b7a",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   },
-  "chain.plan": {
-    "sha256": "86e8214c2ea489acea5b30a062c9b8dc588cfeae518812b52cb2092acfdb2a4d",
+  "chain.3": {
+    "sha256": "dba178cb1d1279b0fe675aabd9d4229bfaa6c09ef168600ebac25494a62403f3",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   },
-  "ordered.plan": {
-    "sha256": "89960c157e40c5cc3391f0b31996176b01540e0be144d78e6e845259ca10009d",
+  "ordered.3": {
+    "sha256": "ba5e9bf2525d960fd9d63fef5e7e25f220a6d3425a3fa4c5ee893f054aa1dad7",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-05"
   }

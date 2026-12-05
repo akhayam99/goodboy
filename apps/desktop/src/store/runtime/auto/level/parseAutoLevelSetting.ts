@@ -1,4 +1,4 @@
-import type { AutoLevel } from '@goodboy/core/auto';
+import { parseAutoLevel, type AutoLevel } from '@goodboy/core/auto';
 import { isRecord } from '@goodboy/types/helpers';
 
 export type AutoLevelSettings = Readonly<{
@@ -7,14 +7,6 @@ export type AutoLevelSettings = Readonly<{
 }>;
 
 type Params = { readonly raw: string | null };
-type LevelParams = { readonly value: unknown };
-
-const parseStoredLevel = ({ value }: LevelParams): AutoLevel | null => {
-  if (value === 'step' || value === 'plan' || value === 'run') {
-    return value;
-  }
-  return null;
-};
 
 export const parseAutoLevelSetting = ({ raw }: Params): AutoLevelSettings => {
   let parsed: unknown = null;
@@ -29,13 +21,13 @@ export const parseAutoLevelSetting = ({ raw }: Params): AutoLevelSettings => {
   const entries = isRecord(parsed['sessions']) ? Object.entries(parsed['sessions']) : [];
   const sessions: Array<readonly [string, AutoLevel]> = [];
   for (const [sessionId, value] of entries) {
-    const level = parseStoredLevel({ value });
+    const level = parseAutoLevel({ value });
     if (level !== null) {
       sessions.push([sessionId, level]);
     }
   }
   return {
-    defaultLevel: parseStoredLevel({ value: parsed['defaultLevel'] }),
+    defaultLevel: parseAutoLevel({ value: parsed['defaultLevel'] }),
     sessions: Object.fromEntries(sessions),
   };
 };

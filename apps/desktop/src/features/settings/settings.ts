@@ -18,5 +18,4 @@ export const DEFAULT_BRANCH_PREFIX = 'goodboy';
 export const SETTING_SHORTCUT_OVERRIDES = 'shortcuts.overrides';
 export const SETTING_CONTEXT_LEARNINGS = 'context.learnings';
 export const SETTING_CHAT_IMAGES = 'chat.images';
-export const SETTING_AUTO_PLAN_APPROVAL = 'agents.autoPlanApproval';
 export const SETTING_REPO_CHECK_MINUTES = 'repos.checkMinutes';

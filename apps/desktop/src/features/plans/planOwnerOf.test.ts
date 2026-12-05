@@ -143,7 +143,7 @@ describe('planOwnerOf', () => {
       id: RUN_ID,
       workflowId: WORKFLOW_ID,
       executionMode: 'dynamic',
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
     });
 
     it('returns an approved orchestrated run that has no next step yet', () => {
@@ -209,7 +209,7 @@ describe('planOwnerOf', () => {
     const approved = aWorkflowRun({
       id: RUN_ID,
       workflowId: WORKFLOW_ID,
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
     });
 
     const found = planOwnerOf({

@@ -1,6 +1,5 @@
 import type { WorkflowRules } from '@goodboy/types';
-import { NAMES } from '../../shared/utils/names';
-import { RUN_AUTONOMY_OPTIONS } from './runAutonomy';
+import { LEVEL_COPY, LEVEL_TITLE } from '../auto/level/levelCopy';
 
 type AmountParams = {
   readonly usd: number;
@@ -14,7 +13,7 @@ const capAmount = ({ usd }: AmountParams): string =>
   Number.isInteger(usd) ? `$${usd}` : `$${usd.toFixed(2)}`;
 
 const autonomyLabel = ({ rules }: RulesParams): string =>
-  RUN_AUTONOMY_OPTIONS.find((option) => option.key === rules.autonomy)?.label ?? NAMES.everyStep;
+  `${LEVEL_TITLE} ${rules.autonomy}, ${LEVEL_COPY[rules.autonomy].name}`;
 
 const spendRuleText = ({ rules }: RulesParams): string =>
   rules.spendLimitUsd === null

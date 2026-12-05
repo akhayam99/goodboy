@@ -33,7 +33,7 @@ Connect your trackers, code hosts and Slack once. Their work lands in one list c
 
 [More on tasks and your tools](docs/features/inbox.md)
 
-<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a>
+<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a><a id="initiative"></a>
 
 ## Start a task
 
@@ -42,7 +42,7 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 - **The New session page**: Start a session from your goal: write it or pick an issue, then choose the kind of run.
 - **Start a run**: Write what you want done and press Start.
 - **Start from a task**: Start a session from an issue in Tasks, with the issue linked and its goal written in.
-- **Permission rows**: A Lead's autonomy is nine rows you can read and change.
+- **Initiative**: A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal.
 - **Review a pull request**: A pull request waiting on you in Tasks shows Review pull request in place of Start.
 
 [More on starting a task](docs/features/start.md)
@@ -138,7 +138,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 - **Roles**: Give each agent the job it is good at.
 - **Transcript**: Follow one agent's work as one conversation you can write in.
 - **The Lead page**: A Lead run and every agent under it share one page, with one session head and no side column.
-- **Lead**: A Lead hands work to helpers, plans only work with parts and asks you only for what your permission rows say.
+- **Lead**: A Lead hands work to helpers, plans only work with parts and asks you only when your level of initiative says so.
 
 [More on agents](docs/features/agents.md)
 

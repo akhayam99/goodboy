@@ -120,15 +120,14 @@ then it waits for **Start run**. A run saved to start **After** another run
 starts by itself once that run completes, and **Start run** starts it by hand.
 Nothing in the desktop creates a new chained run.
 
-**Stops** comes from the workspace rules, **Every step** until you change
-them:
+The level of initiative comes from the workspace rules, level 1 until you
+change them (`stopsOfLevel`):
 
-- **Every step**: the run waits for your go after each step.
-- **After the plan**: the run goes on its own but holds once the plan is
+- **1**: the run waits for your go after each step.
+- **2** and **3**: the run goes on its own but holds once the plan is
   written, until you approve it ([plans.md](plans.md)).
-- **Never**: each next step starts by itself.
+- **4** and **5**: each next step starts by itself.
 
-The words live in `NAMES` (`stops`, `everyStep`, `afterThePlan`,
-`asksNever`); search finds older names through `FORMER_NAMES`. The choice is
-stored as the run's autorun flag plus the run's copy of the rules, and changes
-later from the run's **Stops** chip.
+No level merges, releases or deploys. Search finds older names such as
+**Stops** through `FORMER_NAMES`. The choice is stored as the run's autorun flag
+plus the run's copy of the rules, and changes later from the run's level chip.

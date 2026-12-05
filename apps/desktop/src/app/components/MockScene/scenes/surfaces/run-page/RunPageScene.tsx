@@ -35,15 +35,7 @@ type Props = {
 
 const keepScene = ({ scene }: ExtendParams): AutoSceneData => scene;
 
-const LEAD_PERMISSIONS = leadPermissionsOf({
-  leadRows: {},
-  defaultRows: {},
-  sessionLevel: 'plan',
-  workspaceLevel: null,
-  isPlanApprovalOff: false,
-  isWorkFlowOn: true,
-  spendLimitUsd: 10,
-});
+const LEAD_PERMISSIONS = leadPermissionsOf({ level: 3, pullRequest: null, spendLimitUsd: 10 });
 
 export const RunPageScene = ({
   state,

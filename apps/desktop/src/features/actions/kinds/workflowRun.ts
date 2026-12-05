@@ -23,7 +23,9 @@ import type {
   WorkflowRun,
 } from '@goodboy/types';
 import { isAgentStatusHalted, isAgentStatusSettled } from '@goodboy/core/workflows';
-import { RUN_AUTONOMY_OPTIONS, runAutonomyOf } from '../../workflows/runAutonomy';
+import { AUTO_LEVELS } from '@goodboy/core/auto';
+import { LEVEL_COPY } from '../../auto/level/levelCopy';
+import { runLevelOf } from '../../workflows/runAutonomy';
 import { skipStepDescription, skipStepTitle } from '../../workflows/skipStepCopy';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { NAMES } from '../../../shared/utils/names';
@@ -264,7 +266,7 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
             steps: workflow?.steps ?? [],
             stepAgentId: target.stepAgentId ?? null,
           }),
-      autonomy: runAutonomyOf({ autoRun: run.autoRun, autonomy: run.rulesSnapshot?.autonomy }).key,
+      autonomy: runLevelOf({ autoRun: run.autoRun, autonomy: run.rulesSnapshot?.autonomy }),
       stepAgentId: target.stepAgentId ?? null,
     };
   },
@@ -456,23 +458,23 @@ export const WORKFLOW_RUN_KIND: ObjectKindDefinition<WorkflowRunActionTarget, Wo
     },
     {
       id: 'workflowRun.autonomy',
-      label: NAMES.stops,
+      label: NAMES.initiative,
       icon: SlidersHorizontal,
       group: 'act',
       when: ({ facts }) => isWorkflowRunLive({ facts }),
       choices: ({ facts }) =>
-        RUN_AUTONOMY_OPTIONS.map((option) => ({
-          id: option.key,
-          label: option.label,
-          detail: option.hint,
-          isCurrent: option.key === facts.autonomy,
+        AUTO_LEVELS.map((level) => ({
+          id: String(level),
+          label: `${level} ${LEVEL_COPY[level].name}`,
+          detail: LEVEL_COPY[level].help,
+          isCurrent: level === facts.autonomy,
         })),
       run: async ({ facts, env, choice }) => {
-        const picked = RUN_AUTONOMY_OPTIONS.find((option) => option.key === choice);
-        if (picked === undefined || picked.key === facts.autonomy) {
+        const picked = AUTO_LEVELS.find((level) => String(level) === choice);
+        if (picked === undefined || picked === facts.autonomy) {
           return;
         }
-        await env.getState().setWorkflowRunAutonomy(facts.sessionId, facts.run.id, picked.key);
+        await env.getState().setWorkflowRunAutonomy(facts.sessionId, facts.run.id, picked);
       },
     },
     {

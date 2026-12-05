@@ -1,7 +1,14 @@
 import { vi } from 'vitest';
-import { publishOfResult, type MountSnapshot, type ResultPublish } from '@goodboy/core/auto';
+import {
+  publishOfResult,
+  type AutoLevel,
+  type MountSnapshot,
+  type ResultPublish,
+} from '@goodboy/core/auto';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type { AutoDelegationId } from '@goodboy/types';
+import { writeAutoLevel } from '../level/writeAutoLevel';
 import type { AutoCheckScript } from '../ports';
 import { makeGate } from './makeGate';
 import {
@@ -38,14 +45,23 @@ export type SettleParams = {
   readonly publishes: ReadonlyArray<Readonly<{ publish: PublishSpec; mount: string }>>;
   readonly checks?: ReadonlyArray<AutoCheckScript>;
   readonly configure?: (world: RuntimeWorld) => void;
+  readonly level?: AutoLevel;
 };
 
 export const settle = async ({
   publishes,
   checks = [],
   configure,
+  level,
 }: SettleParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld();
+  if (level !== undefined) {
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level,
+    });
+  }
   await userSays({ world, id: 'outbox-user-1', text: 'tidy the history and push it' });
   world.state.ports.setChecks(checks);
   world.state.ports.setSnapshots(LEDGER_PATH, [START, END]);

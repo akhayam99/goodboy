@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { COLLAPSED_RAIL_WIDTH, DrawerColumn } from '@goodboy/ui';
-import { leadPermissionsOf, type StoredLeadPermissionRows } from '@goodboy/core/auto';
+import { leadPermissionsOf, type AutoLevel } from '@goodboy/core/auto';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { brandId, type AgentId, type IsoDateTime } from '@goodboy/types';
 import type { AgentQueuedTurn } from '../../../../../store/slices/agentQueue/types';
@@ -30,7 +30,7 @@ type Props = {
   readonly mountAct?: 'pending' | 'failing';
   readonly hasLeadPage?: boolean;
   readonly viewOf?: (params: ViewOfParams) => AutoTreeView;
-  readonly leadRows?: StoredLeadPermissionRows;
+  readonly level?: AutoLevel;
 };
 
 type ViewOfParams = {
@@ -69,7 +69,7 @@ export const AutoChatScene = ({
   mountAct,
   hasLeadPage = false,
   viewOf,
-  leadRows,
+  level,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const sizing = useAppStore(selectDrawerSizing);
@@ -95,19 +95,11 @@ export const AutoChatScene = ({
       agentModelOverride: { [AUTO_ROOT_ID]: 'opus-5.5' },
       agentEffortOverride: { [AUTO_ROOT_ID]: 'medium' },
       autoTreeViews: { [AUTO_SESSION.id]: [view] },
-      ...(leadRows === undefined
+      ...(level === undefined
         ? {}
         : {
             readLeadPermissions: async () =>
-              leadPermissionsOf({
-                leadRows,
-                defaultRows: {},
-                sessionLevel: 'plan',
-                workspaceLevel: null,
-                isPlanApprovalOff: false,
-                isWorkFlowOn: true,
-                spendLimitUsd: 10,
-              }),
+              leadPermissionsOf({ level, pullRequest: null, spendLimitUsd: 10 }),
           }),
       loadAutoTrees: async () => undefined,
       selectedAgentId: { [AUTO_SESSION.id]: selectedId },
@@ -166,7 +158,7 @@ export const AutoChatScene = ({
       });
     }, PLAN_OPEN_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [state, isPlanOpen, selectedId, mountAct, viewOf, leadRows]);
+  }, [state, isPlanOpen, selectedId, mountAct, viewOf, level]);
 
   if (!isReady || agent === null) {
     return null;

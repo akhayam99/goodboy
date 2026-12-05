@@ -36,13 +36,12 @@ rows live in `auto_trees` ([architecture.md](architecture.md)).
 A stop moves the generation on, so a late answer for an older generation writes
 nothing.
 
-The permission rows are the rules for everyone. The engine reads them on every
+The level of initiative is the rule for everyone
+([auto/permissions.md](auto/permissions.md)). The engine reads its rows on every
 launch, publish, admission and finish (`readLaunchPermissions`,
 `readPublishPermissions`, `readAdmissionPermissions`, `readIsLeadClosing`), and a
 message reaches the Lead while its agents work. A `work.enabled` row left in the
-settings table is never read: `upgradeFromSwitchOff.sqlite.test.ts` pins that
-pending asks survive, and `upgradeFromSwitchOn.sqlite.test.ts` that the rows a
-Lead set for itself stay and a new Lead takes the workspace default.
+settings table is never read (`admissionRows.sqlite.test.ts`).
 
 ## Names
 

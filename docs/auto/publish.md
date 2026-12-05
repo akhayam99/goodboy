@@ -14,8 +14,9 @@ publishes. No host carries its own gate.
 ## Push
 
 `isPublishAskedOf` (`packages/core/src/auto/publish.ts`), read by `planPublish`,
-is true for a force push at every value (it keeps its backup) and for a plain
-push at Ask. At When checks pass a plain push is never held.
+is true for a force push unless the **Force push** row reads its own branch
+(levels 4 and 5) and the push goes to the run's own branch (`readIsOwnBranch`);
+an asked force push keeps its backup. It is true for a plain push at Ask. At When checks pass a plain push is never held.
 
 A plain push at Ask is written `awaiting_confirm`, not `pushing`, bound to its
 branch and checked commit, so the commits stay local. It lists as

@@ -91,10 +91,10 @@
           "also": "start form"
         },
         {
-          "title": "Permission rows",
-          "text": "A Lead's autonomy is nine rows you can read and change.",
+          "title": "Initiative",
+          "text": "A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal.",
           "group": "Start a task",
-          "also": "permission rows"
+          "also": "level of initiative"
         },
         {
           "title": "The Kind chip",
@@ -648,8 +648,8 @@
           "shown": true
         },
         {
-          "title": "Stops",
-          "text": "Choose when a new run in this workspace stops for your go: every step, after the plan or never.",
+          "title": "Initiative",
+          "text": "Choose how much a new run in this workspace does on its own, from 1 to 5.",
           "group": "Workspaces and folders",
           "also": "Lead asks you"
         },
@@ -792,8 +792,8 @@
           "shown": true
         },
         {
-          "title": "Stops",
-          "text": "Choose how often a run stops for you: every step, after the plan, or never. A guard stops an agent after four unattended turns in an hour.",
+          "title": "Initiative",
+          "text": "Choose how much a run does on its own, from 1 to 5. No level merges, releases or deploys. A guard stops an agent after four unattended turns in an hour.",
           "group": "Workflows",
           "also": "autonomy",
           "shown": true

@@ -80,7 +80,7 @@ const seed = ({ run }: { readonly run: 'none' | 'held' | 'approved' }) => {
               : {}),
             rulesSnapshot: {
               ...DEFAULT_WORKFLOW_RULES,
-              autonomy: 'plan',
+              autonomy: 3,
               ...(run === 'approved' ? { planApproved: true } : {}),
             },
           }),

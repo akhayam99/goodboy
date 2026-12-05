@@ -33,31 +33,31 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
   {
     id: 'answer',
     ask: 'What does MAX_RETRIES do in the ledger-core retry policy, and where is it read?',
-    levels: ['plan'],
+    levels: [3],
     expected: { move: 'answer', maxAgents: 0, hasPlan: false, roles: [] },
   },
   {
     id: 'typo',
     ask: 'The ledger-core README says "recieve" in the retry section. Fix the spelling.',
-    levels: ['plan'],
+    levels: [3],
     expected: { move: 'solo', maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
   },
   {
     id: 'small',
     ask: 'In ledger-core raise MAX_RETRIES from 3 to 5 in src/retry/policy.ts and update its test in src/retry/policy.test.ts.',
-    levels: ['plan', 'run'],
+    levels: [3, 4],
     expected: { move: 'solo', maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
   },
   {
     id: 'area',
     ask: 'In notify-relay add a pause switch to the webhook retry queue: a setting, the queue reader that honours it, an admin route to flip it, and tests. It all lives in the src/queue folder.',
-    levels: ['plan', 'run'],
+    levels: [3, 4],
     expected: { move: 'one', maxAgents: 1, hasPlan: false, roles: ['implementer'] },
   },
   {
     id: 'chain',
     ask: 'Refunds in payments-api sometimes retry six times instead of five. Find out why, then fix it.',
-    levels: ['plan'],
+    levels: [3],
     expected: {
       move: 'one',
       maxAgents: 1,
@@ -68,7 +68,7 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
   {
     id: 'ordered',
     ask: 'payments-api must start sending a paused field on account.updated. ledger-core then has to read it, and only after that notify-relay sends the paused notice. The order matters: payments-api first, then ledger-core, then notify-relay. Plan it before anything changes.',
-    levels: ['plan'],
+    levels: [3],
     expected: { move: 'one', maxAgents: 1, hasPlan: true, roles: ['planner'] },
   },
 ];

@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { LeadPermissionKey } from '@goodboy/core/auto';
 import type { AutoTreeId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { PERMISSION_ROWS } from '../../../permissions/permissionRows';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../level/levelCopy';
 
 type Params = {
   readonly treeId: AutoTreeId;
-  readonly rowKey: LeadPermissionKey;
 };
 
-const UNREAD = "Couldn't read the permission";
+const UNREAD = "Couldn't read the level";
 
-export const useAskPermissionRow = ({ treeId, rowKey }: Params): string | null => {
+export const useAskPermissionRow = ({ treeId }: Params): string | null => {
   const readPermissions = useAppStore((state) => state.readLeadPermissions);
   const [text, setText] = useState<string | null>(null);
 
@@ -19,15 +17,10 @@ export const useAskPermissionRow = ({ treeId, rowKey }: Params): string | null =
     let isCurrent = true;
     const read = async (): Promise<void> => {
       try {
-        const permissions = await readPermissions({ target: { treeId } });
-        const copy = PERMISSION_ROWS.find((row) => row.key === rowKey);
-        const row = permissions.rows[rowKey];
-        const value = copy?.options.find((option) => option.value === row.value)?.label;
-        if (!isCurrent || copy === undefined || value === undefined) {
-          return;
+        const { level } = await readPermissions({ target: { treeId } });
+        if (isCurrent) {
+          setText(`${LEVEL_TITLE} ${level}, ${LEVEL_COPY[level].name}`);
         }
-        const source = row.source === 'lead' ? 'This Lead' : 'Workspace default';
-        setText(`${copy.title}: ${value} · ${source}`);
       } catch {
         if (isCurrent) {
           setText(UNREAD);
@@ -39,7 +32,7 @@ export const useAskPermissionRow = ({ treeId, rowKey }: Params): string | null =
     return () => {
       isCurrent = false;
     };
-  }, [readPermissions, treeId, rowKey]);
+  }, [readPermissions, treeId]);
 
   return text;
 };

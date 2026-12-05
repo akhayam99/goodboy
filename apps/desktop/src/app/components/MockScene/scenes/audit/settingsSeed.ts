@@ -65,7 +65,7 @@ const SETTINGS_OVERRIDES: OverrideSettings = {
   resolveCommitStyle: null,
   afterMerge: null,
   defaultBranchTemplate: null,
-  workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 };
 
 const autoLevelValueOf = ({ level }: AutoLevelParams): string =>
@@ -340,7 +340,7 @@ export const seedSettingsBase = (): void => {
     projects: [...SETTINGS_PROJECTS],
     workspaceOverrides: { [SETTINGS_WORKSPACE_ID]: SETTINGS_OVERRIDES },
     workspaceValues: {
-      [SETTINGS_WORKSPACE_ID]: { 'auto.level': autoLevelValueOf({ level: 'plan' }) },
+      [SETTINGS_WORKSPACE_ID]: { 'auto.level': autoLevelValueOf({ level: 3 }) },
     },
     loadWorkspaceValue: async ({ workspaceId, key }: WorkspaceValueParams) =>
       useAppStore.getState().workspaceValues[workspaceId]?.[key] ?? null,

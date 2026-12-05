@@ -10,9 +10,8 @@ import { readAutoTreeViews } from '../../../slices/auto-view/readAutoTreeViews';
 import { createAskAnswerer } from '../asks/createAskAnswerer';
 import { leadAsksOf } from '../asks/leadAsksOf';
 import { parseLeadAskId } from '../asks/parseLeadAskId';
-import { writeLeadPermission } from '../level/writeLeadPermission';
+import { writeAutoLevel } from '../level/writeAutoLevel';
 import { LEDGER_MOUNT } from '../testing/fakePorts';
-import { WORLD_NOW } from '../testing/autoWorld';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -34,23 +33,11 @@ const worldOf = async ({ dependencies, protectedFiles }: Rows) => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
   world.state.ports.setMounts([LEDGER_MOUNT]);
   const db = world.state.world.db;
-  const target = { treeId: world.treeId };
-  if (dependencies !== undefined) {
-    await writeLeadPermission({
-      db,
-      target,
-      change: { key: 'dependencies', value: dependencies },
-      nowMs: WORLD_NOW,
-    });
-  }
-  if (protectedFiles !== undefined) {
-    await writeLeadPermission({
-      db,
-      target,
-      change: { key: 'protectedFiles', value: protectedFiles },
-      nowMs: WORLD_NOW,
-    });
-  }
+  await writeAutoLevel({
+    db,
+    target: { sessionId: AUTO_SEED_SESSION },
+    level: dependencies === 'ask' || protectedFiles === 'ask' ? 3 : 4,
+  });
   await userSays({ world, id: 'outbox-user-1', text: 'cover the payments-api retries' });
   const outcome = await autoDelegates({
     world,
@@ -164,11 +151,10 @@ describe('the launch guard of an agent', () => {
 
   it('keeps the stored rules of a started attempt when the row changes later', async () => {
     const world = await worldOf({ dependencies: 'ask' });
-    await writeLeadPermission({
+    await writeAutoLevel({
       db: world.state.world.db,
-      target: { treeId: world.treeId },
-      change: { key: 'dependencies', value: 'allow' },
-      nowMs: WORLD_NOW,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level: 4,
     });
 
     expect((await guardOf({ world, index: 0 }))?.dependencies).toBe('ask');
@@ -251,11 +237,11 @@ describe('the launch guard of an agent', () => {
     const rules = guard === null ? null : launchGuardRulesOf({ guard });
     expect(rules?.deniedTools).not.toContain('Edit(.github/workflows/**)');
     expect(rules?.deniedTools).toContain('Edit(CODEOWNERS)');
-    expect(rules?.isNetworkOff).toBe(false);
+    expect(rules?.isNetworkOff).toBe(true);
   });
 
-  it('asks nothing when the row allows what the agent names', async () => {
-    const world = await worldOf({ protectedFiles: 'ask' });
+  it('asks nothing when the level allows what the agent names', async () => {
+    const world = await worldOf({});
     await childNeeds({ world, need: 'dependency', line: DEPENDENCY_NEED });
 
     expect(await grantAsksOf({ world })).toEqual([]);

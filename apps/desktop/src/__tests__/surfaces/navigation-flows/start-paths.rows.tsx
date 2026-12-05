@@ -278,8 +278,7 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
       ).toBe('true');
       expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
       settings.getByRole('combobox', { name: 'Projects' });
-      settings.getByRole('button', { name: /^Stops:/ });
-      settings.getByRole('button', { name: /^Edits:/ });
+      settings.getByRole('button', { name: /^Initiative level \d/ });
       settings.getByRole('button', { name: /^Limit:/ });
     },
   },

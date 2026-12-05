@@ -279,7 +279,7 @@ const runOf = ({ state, isRouted }: RunParams): WorkflowRun => ({
   providerPool: ['anthropic', 'codex'],
   rulesSnapshot: {
     ...DEFAULT_WORKFLOW_RULES,
-    autonomy: state === 'ready' ? 'step' : 'plan',
+    autonomy: state === 'ready' ? 1 : 3,
     standingGuidance: STANDING_GUIDANCE,
     ...(isRouted ? { route: ORCHESTRATED_ROUTE } : {}),
   },
