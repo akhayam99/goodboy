@@ -192,5 +192,4 @@ const ModelsOverApp = ({ hasSavedModels }: Props) => {
 
 export const U24_P_MODELS_SCENES: Readonly<Record<string, ComponentType>> = {
   modelswilluse: () => <ModelsOverApp hasSavedModels />,
-  'modelswilluse-cleared': () => <ModelsOverApp hasSavedModels={false} />,
 };

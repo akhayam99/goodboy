@@ -1075,16 +1075,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u21/board.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u21/board.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u21/branch.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
@@ -1096,11 +1086,6 @@
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/u21/keys-rows.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u21/plan-drawer.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -1125,27 +1110,12 @@
       "count": 2
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u21/sidebarListSeed.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u23/AgentPageScene.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/CommitsToolbarScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u23/RunStepQuestionScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/StartPanelSlackScene.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -1155,65 +1125,9 @@
       "count": 5
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/agent-brief.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/bitbucket.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u23/bitbucketMarksSeed.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/bitbucketSeed.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/controls.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/controls/ControlsHintsScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/controls/ControlsTopbarScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/drawer-chrome.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/drawerChrome/FloatingSurfacesScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/gitlab.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/gitlabSeed.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/u23/lists.test.tsx": {
@@ -1237,11 +1151,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/pr-page.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u23/prPageSeed.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -1258,11 +1167,6 @@
   "apps/desktop/src/app/components/MockScene/scenes/u23/topbar.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u23/topbar/PaletteStableHeightScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/u23/topbar/topbarSeed.ts": {
@@ -1308,19 +1212,9 @@
       "count": 1
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u24/p-preflight.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u24/p-reap.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 7
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/u25/c03-panes.test.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/workflowSeed.ts": {

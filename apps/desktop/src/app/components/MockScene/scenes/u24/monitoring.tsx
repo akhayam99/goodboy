@@ -99,7 +99,4 @@ const MonitoringScene = ({ variant }: Props) => {
 
 export const U24_MONITORING_SCENES = {
   'monitoring-ports': () => <MonitoringScene variant="ports" />,
-  'monitoring-alsolistening': () => <MonitoringScene variant="alsolistening" />,
-  'monitoring-empty': () => <MonitoringScene variant="empty" />,
-  'monitoring-failed': () => <MonitoringScene variant="failed" />,
 };

@@ -226,59 +226,6 @@ const seedFinishedSets = (): void => {
   seedWith({ agents });
 };
 
-const NESTED_LEAD = childOf({
-  key: 'backfill-lead',
-  step: AGENT_BACKFILL_ID,
-  parent: AGENT_BACKFILL_ID,
-  ordinal: 3.1,
-  name: 'Map the retry path in notify-relay',
-  summary: 'Three modules touch a retry, two of them already count attempts.',
-  kind: 'scout',
-  startedAt: at({ time: '10:35' }),
-  completedAt: at({ time: '10:48' }),
-});
-
-const NESTED_SECOND = childOf({
-  key: 'backfill-second',
-  step: AGENT_BACKFILL_ID,
-  parent: AGENT_BACKFILL_ID,
-  ordinal: 3.2,
-  name: 'Check the retry backoff in notify-relay',
-  summary: '',
-  kind: 'scout',
-  startedAt: at({ time: '10:49' }),
-});
-
-const NESTED_GRANDCHILDREN: ReadonlyArray<Agent> = [
-  childOf({
-    key: 'grand-queue',
-    step: AGENT_BACKFILL_ID,
-    parent: NESTED_LEAD.id,
-    ordinal: 3.11,
-    name: 'Read the delivery queue worker',
-    summary: 'The worker re-enqueues a failed delivery with no attempt count.',
-    kind: 'scout',
-    startedAt: at({ time: '10:36' }),
-    completedAt: at({ time: '10:42' }),
-  }),
-  childOf({
-    key: 'grand-sender',
-    step: AGENT_BACKFILL_ID,
-    parent: NESTED_LEAD.id,
-    ordinal: 3.12,
-    name: 'Read the sender client',
-    summary: '',
-    kind: 'scout',
-    startedAt: at({ time: '10:43' }),
-  }),
-];
-
-const seedNested = (): void => {
-  seedWith({
-    agents: [...FLOW_AGENTS, NESTED_LEAD, NESTED_SECOND, ...NESTED_GRANDCHILDREN],
-  });
-};
-
 type SceneProps = {
   readonly seed: () => void;
   readonly theme?: 'light' | 'dark';
@@ -322,6 +269,4 @@ const RunTreeScene = ({ seed, theme }: SceneProps) => {
 
 export const U21_RUN_TREE_SCENES = {
   'workflow-run-finished-sets': () => <RunTreeScene seed={seedFinishedSets} />,
-  'workflow-run-nested': () => <RunTreeScene seed={seedNested} />,
-  'workflow-run-nested-light': () => <RunTreeScene seed={seedNested} theme="light" />,
 };

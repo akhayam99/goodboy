@@ -141,6 +141,5 @@ const OverviewVariantScene = ({ variant }: Props) => {
 };
 
 export const U23_OVERVIEW_SCENES = {
-  'overview-mount-mismatch': () => <OverviewVariantScene variant="mismatch" />,
   'overview-header-provenance': () => <OverviewVariantScene variant="provenance" />,
 };

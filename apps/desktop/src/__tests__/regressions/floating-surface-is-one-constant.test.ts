@@ -15,8 +15,6 @@ const HAND_PAINTED_FILL_BASELINE: ReadonlyArray<string> = [
   'apps/desktop/src/app/components/MockScene/scenes/DesignScaleScene.tsx',
   'apps/desktop/src/app/components/MockScene/scenes/ListboxScenePanel.tsx',
   'apps/desktop/src/app/components/MockScene/scenes/audit/FormsAuditScene.tsx',
-  'apps/desktop/src/app/components/MockScene/scenes/u23/topbar/WorkspaceSwitcherSingleScene.tsx',
-  'apps/desktop/src/app/components/MockScene/scenes/u24/settings-projects/PickerStarredScene.tsx',
   'packages/ui/src/components/Dialog.tsx',
 ];
 
