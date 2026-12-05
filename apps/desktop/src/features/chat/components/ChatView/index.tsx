@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { AgentId, OpenQuestion, ProviderRunId, Session } from '@goodboy/types';
-import { PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } from '@goodboy/ui';
+import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } from '@goodboy/ui';
 import {
   EMPTY_ARRAY,
   useAppStore,
@@ -120,7 +120,10 @@ export const ChatView = ({
   const transcriptCached = useAppStore((s) =>
     selectedAgentId ? s.transcripts[selectedAgentId] !== undefined : true,
   );
-  const [failedAgentId, setFailedAgentId] = useState<AgentId | null>(null);
+  const [loadFailure, setLoadFailure] = useState<{
+    readonly agentId: AgentId;
+    readonly error: Error;
+  } | null>(null);
   const loadAgentTranscript = useAppStore((s) => s.loadAgentTranscript);
   const loadSessionArtifacts = useAppStore((s) => s.loadSessionArtifacts);
   const markAgentViewed = useAppStore((s) => s.markAgentViewed);
@@ -133,10 +136,26 @@ export const ChatView = ({
     if (!isActive || !selectedAgentId || transcriptCached) {
       return;
     }
+    if (loadFailure?.agentId === selectedAgentId) {
+      return;
+    }
     void loadAgentTranscript(session.id, selectedAgentId, {
       isSelecting: agentId === undefined,
-    }).catch(() => setFailedAgentId(selectedAgentId));
-  }, [isActive, selectedAgentId, transcriptCached, loadAgentTranscript, session.id, agentId]);
+    }).catch((error: unknown) =>
+      setLoadFailure({
+        agentId: selectedAgentId,
+        error: error instanceof Error ? error : new Error(String(error)),
+      }),
+    );
+  }, [
+    isActive,
+    selectedAgentId,
+    transcriptCached,
+    loadFailure,
+    loadAgentTranscript,
+    session.id,
+    agentId,
+  ]);
 
   useEffect(() => {
     if (!isActive) {
@@ -178,7 +197,9 @@ export const ChatView = ({
     (question) => question.createdByAgentId === selectedAgentId,
   ).length;
   const isTranscriptReady = !transcriptStale && transcriptCached && !loading.transcript;
-  const isTranscriptPending = !transcriptCached && failedAgentId !== selectedAgentId;
+  const failedLoad =
+    !transcriptCached && loadFailure?.agentId === selectedAgentId ? loadFailure : null;
+  const isTranscriptPending = !transcriptCached && failedLoad === null;
   const anchorKey = useMemo(
     () => (isTranscriptReady ? anchorKeyOf({ items: deferredItems }) : undefined),
     [isTranscriptReady, deferredItems],
@@ -487,6 +508,12 @@ export const ChatView = ({
           <ConversationColumn className="h-full">
             {isTranscriptPending || (loading.transcript && deferredItems.length === 0) ? (
               <TranscriptSkeleton />
+            ) : failedLoad !== null ? (
+              <ErrorStrip
+                labels={['this transcript']}
+                error={failedLoad.error}
+                onRetry={() => setLoadFailure(null)}
+              />
             ) : deferredItems.length === 0 &&
               oqByTurnOrdinal.size === 0 &&
               slackDrafts.length === 0 &&
