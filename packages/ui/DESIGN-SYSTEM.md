@@ -412,12 +412,12 @@ The head sticks to the top of the one `ScrollFade`: each day as its weekday in
 one `text-chip` label per hour and the now time in a `bg-primary` pill with `text-background` (9.3:1 dark, 5.9:1 light), which hides the hour label under it. A day column
 is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
 and a faint primary tint for today. The now line is a 2px `bg-primary` line at the local `z-10`, over every block and under the sticky head, with a background halo, solid
-over today and dashed over the other days; `danger` never marks time.
+over every day and with its dot over today; `danger` never marks time.
 
 A block sits at its start and spans its length at 52px an hour, as a tinted
 `bg-background` mix of its identity colour behind a 6px `StatusDot`, two lines
 of title and the start time (`blockDensityOf`: title and time on one row under 42px, one title line over the time under 58px, two title lines above), and a lane under 104px drops the time on a row and under 60px on a stack, so a time is never clipped. `isQuiet` drops the tint for a
-block that only says Busy. `phase` and `reply` set the look through `blockLookOf`: past is transparent with `muted-foreground` text (never an opacity, so it keeps 4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge with its minutes and Join, waiting a solid `primary` edge, maybe a dashed edge, declined and cancelled struck and muted. `rangeLabel` replaces the start time on a stack, `hasCallLink` draws the link mark and `isJoinable` with `onJoin` draws Join from a stack up, over 176px of lane. `blockLayoutOf` places overlaps:
+block that only says Busy. `phase` and `reply` set the look through `blockLookOf`: past is transparent with `muted-foreground` text (never an opacity, so it keeps 4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed neutral edge on a light tint, declined and cancelled struck and muted. `rangeLabel` replaces the start time on a stack, the title always owns its row and never shares it with a word: the state is a word after the time on a stack or tall block and a mark with a tooltip on a block under 42px or a lane under 104px, and `hasCallLink`, transcript and report draw icon marks with a tooltip on the time row; `hasCallLink` draws the link mark and `isJoinable` with `onJoin` draws Join from a stack up, over 176px of lane. `blockLayoutOf` places overlaps:
 blocks that start within 10 minutes sit side by side (two lanes in Week, four
 in Day, never under 76px a lane), a block that starts later cascades over the
 earlier one indented 14% a level, and what does not fit folds into a 30px `+N`

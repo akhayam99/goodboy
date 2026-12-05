@@ -27,9 +27,6 @@ type Props = {
 
 const HOUR_MINUTES = 60;
 
-const NOW_DASHES =
-  'repeating-linear-gradient(to right, var(--color-primary-edge) 0, var(--color-primary-edge) 4px, transparent 4px, transparent 8px)';
-
 const NOW_HALO = '0 0 0 1px var(--color-background)';
 
 const HOUR_LINES = `repeating-linear-gradient(to bottom, var(--color-border-soft) 0, var(--color-border-soft) 1px, transparent 1px, transparent ${CAL_HOUR_PX}px)`;
@@ -61,14 +58,8 @@ export const WeekGridDayColumn = ({
         <div
           aria-hidden="true"
           data-week-now={day.isToday ? 'today' : 'other'}
-          className={cn(
-            'pointer-events-none absolute inset-x-0 z-10',
-            day.isToday ? 'h-0.5 -translate-y-1/2 bg-primary' : 'h-px',
-          )}
-          style={{
-            top: nowTop,
-            ...(day.isToday ? { boxShadow: NOW_HALO } : { backgroundImage: NOW_DASHES }),
-          }}
+          className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-primary"
+          style={{ top: nowTop, boxShadow: NOW_HALO }}
         >
           {day.isToday ? (
             <span

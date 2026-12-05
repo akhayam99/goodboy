@@ -20,7 +20,7 @@ Meetings that overlap sit side by side in equal lanes, each with its title first
 
 A meeting shows its state without opening it. A meeting that is on says **Live** with a soft pulse. One that starts within ten minutes says how many minutes are left. Both offer **Join call** when Goodboy knows the call link.
 
-A meeting that waits for your answer has a primary edge and says **Reply**. A maybe has a dashed edge. A meeting you declined is struck through and muted. A cancelled meeting stays in its place, struck through and quiet, says Cancelled and never offers Join. A call link shows a link mark, and a past meeting shows a transcript or a report mark when it has them. What already ended stays readable, only quieter.
+A meeting that waits for your answer has a dashed blue edge and says **Reply**. A maybe has a dashed grey edge on a light tint. A title always keeps its row: the state sits after the time, or is a small mark on a short block. A meeting you declined is struck through and muted. A cancelled meeting stays in its place, struck through and quiet, says Cancelled and never offers Join. A call link, a transcript and a report show as small icons next to the time, each with a tooltip. What already ended stays readable, only quieter.
 
 The page never shows an empty grid for a calendar it can't read. While the first answer is on its way, it says Reading your calendar.
 
