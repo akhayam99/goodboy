@@ -159,12 +159,9 @@ build that knows only version 1 shows the default layout.
 
 - `useSessionDockGrid` (started by `useWindowLayout`) runs `watchSessionDockGrid`,
   keyed on `currentSessionId`.
-- **Changing place** keeps the grid (`dockAfterPlace`) and binds each panel to the
-  place entered (`reboundDockGrid`): a session id inside a session, none on Home, the
-  Board and the draft. A Terminal stays when its tab is a shell of the workspace or of
-  the session entered; otherwise it shows the workspace shell, or closes when the
-  workspace has none. A panel of a session that no longer exists drops out
-  (`slotWithGrid`).
+- **Changing place** keeps the grid as it is (`dockAfterPlace`): no panel is rebound,
+  moved or replaced, and a Terminal keeps its shell. A panel of a session that no
+  longer exists drops out (`slotWithGrid`).
 - **Entering a session** reads its row (`recallDockGrid`) and lays the saved sizes,
   splits, columns and tab choice onto the tools already open (`layoutOntoGrid`). The row
   never opens a tool and never closes one, so a row saved with other tools changes

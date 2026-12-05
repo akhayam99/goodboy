@@ -1,4 +1,5 @@
 import { createElement, useMemo, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   dockFoldOrderOf,
   type DockGridCell,
@@ -18,6 +19,7 @@ import { announceShellFold } from '../../../shared/shellFocus/announceShellFold'
 import { monitoringSignalOf } from '../../../features/monitoring/monitoringSignalOf';
 import { hasTerminalActivityOf } from './hasTerminalActivityOf';
 import { dockBusyKindsOf } from './dockBusyKindsOf';
+import { dockScopeHintsOf } from './dockScopeHintsOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
@@ -75,6 +77,15 @@ export const useShellRight = ({}: Params): ShellRight => {
   const drawerGrid = useAppStore((state) => state.drawerGrid);
   const currentSessionId = useAppStore((state) => state.currentSessionId);
   const appStudio = useAppStore((state) => state.appStudio);
+  const scopeHints = useAppStore(
+    useShallow((state) =>
+      dockScopeHintsOf({
+        panels: (state.drawerGrid ?? EMPTY_DRAWER_GRID).columns.flat(),
+        currentSessionId: state.currentSessionId,
+        sessions: state.sessions,
+      }),
+    ),
+  );
   const hasTerminalActivity = useAppStore((state) => hasTerminalActivityOf({ state }));
   const hasDownPin = useAppStore(
     (state) =>
@@ -90,14 +101,18 @@ export const useShellRight = ({}: Params): ShellRight => {
       state: { drawer, drawerBack, drawerGrid, currentSessionId, appStudio },
     });
     const busy = dockBusyKindsOf({ hasTerminalActivity, hasDownPin, isAskStreaming: isAskBusy });
-    const cellOf = ({ panel }: CellParams): DockGridCell => ({
-      key: panel.kind,
-      sizing: DRAWER_KINDS[panel.kind].sizing,
-      savedWidth: drawerGrid.widths[panel.kind],
-      rowMin: DRAWER_KINDS[panel.kind].rowMin,
-      hasActivity: busy.includes(panel.kind),
-      label: dockToolLabelOf({ key: panel.kind }),
-    });
+    const cellOf = ({ panel }: CellParams): DockGridCell => {
+      const hint = scopeHints[panel.kind];
+      return {
+        key: panel.kind,
+        sizing: DRAWER_KINDS[panel.kind].sizing,
+        savedWidth: drawerGrid.widths[panel.kind],
+        rowMin: DRAWER_KINDS[panel.kind].rowMin,
+        hasActivity: busy.includes(panel.kind),
+        label: dockToolLabelOf({ key: panel.kind }),
+        ...(hint === undefined ? {} : { hint }),
+      };
+    };
     const allPanels = panels.tools.flat();
     return {
       columns: panels.layout.map((column) =>
@@ -140,6 +155,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     hasTerminalActivity,
     hasDownPin,
     isAskBusy,
+    scopeHints,
   ]);
   return {
     dockGrid,

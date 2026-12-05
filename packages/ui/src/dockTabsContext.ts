@@ -3,6 +3,7 @@ import { createContext, type ReactNode } from 'react';
 export type DockTabOption = {
   readonly value: string;
   readonly label: string;
+  readonly hint?: string;
   readonly badge?: ReactNode;
 };
 

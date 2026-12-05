@@ -31,7 +31,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { worktreeStatusOf } from '../../../../test/worktreeStatusOf';
-import { sessionPlace } from '../../../../store/slices/navigation/place';
+import { BOARD_PLACE, sessionPlace } from '../../../../store/slices/navigation/place';
 import { selectGridTool } from '../../../../store/slices/drawer/selectGridTool';
 import { registerShortcut } from '../../../../shared/keyboard/dispatcher';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
@@ -238,6 +238,60 @@ describe('the terminal of a session', () => {
     fireEvent.click(within(head).getByRole('button', { name: /^More on/ }));
 
     within(screen.getByRole('menu')).getByRole('menuitem', { name: /Open full page/ });
+  });
+});
+
+describe('the page moves, the terminal stays', () => {
+  const other = sessionOf({ goal: 'Reconcile the ledger' });
+
+  const otherMount = mountOf({ session: other, project: ledgerCore });
+
+  const seedOther = (): void => {
+    store.setState({
+      sessions: [session, other],
+      sessionProjectMounts: { [session.id]: [payments, relay], [other.id]: [otherMount] },
+    });
+  };
+
+  it('keeps the shell you read when the page changes to the Board or to another session', async () => {
+    seedOther();
+    store.getState().openDrawer({
+      kind: 'terminal',
+      sessionId: session.id,
+      payload: { terminalId: TAB.id },
+    });
+
+    await act(async () => {
+      store.getState().navigate({ to: BOARD_PLACE });
+    });
+    expect(shownTerminal()?.id).toBe(TAB.id);
+
+    await act(async () => {
+      store.getState().navigate({ to: sessionPlace({ sessionId: other.id }) });
+    });
+    expect(shownTerminal()?.id).toBe(TAB.id);
+    expect(store.getState().terminalTabs[other.id] ?? []).toHaveLength(0);
+  });
+
+  it('opens the new terminal in the folder of the page and shows it', async () => {
+    seedOther();
+    store.getState().openDrawer({
+      kind: 'terminal',
+      sessionId: session.id,
+      payload: { terminalId: TAB.id },
+    });
+    await act(async () => {
+      store.getState().navigate({ to: sessionPlace({ sessionId: other.id }) });
+    });
+    renderDrawer({ terminalId: TAB.id });
+
+    fireEvent.click(await screen.findByRole('button', { name: /^New tab on/ }));
+
+    const opened = store.getState().terminalTabs[other.id] ?? [];
+    expect(opened.map((tab) => tab.cwd)).toEqual([otherMount.worktreePath]);
+    expect(store.getState().terminalTabs[session.id]).toHaveLength(1);
+    const entry = selectGridTool({ state: store.getState(), kind: 'terminal' });
+    expect(entry?.kind === 'terminal' ? entry.payload.terminalId : null).toBe(opened[0]?.id);
   });
 });
 
