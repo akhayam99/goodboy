@@ -1,18 +1,19 @@
 import { useEffect, useMemo } from 'react';
+import { Play } from '@goodboy/ui/icons';
 import { Listbox, type ListboxOption } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { buildSessionScripts } from '../../../scripts/buildSessionScripts';
-import { openSessionTerminal } from '../../openSessionTerminal';
-import { scriptCommandOf } from '../../scriptCommandOf';
+import { startScriptRun } from '../../startScriptRun';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly workspaceId: WorkspaceId;
   readonly worktreePath: string;
+  readonly projectName: string;
 };
 
-export const TerminalScriptsMenu = ({ sessionId, workspaceId, worktreePath }: Props) => {
+export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectName }: Props) => {
   const mounts = useAppStore((state) => state.sessionProjectMounts[sessionId] ?? EMPTY_ARRAY);
   const projects = useAppStore((state) => state.projects);
   const saved = useAppStore((state) => state.projectScripts[workspaceId] ?? EMPTY_ARRAY);
@@ -35,7 +36,7 @@ export const TerminalScriptsMenu = ({ sessionId, workspaceId, worktreePath }: Pr
   }, [mounts, projects, saved, discovered, worktreePath]);
   const options: ReadonlyArray<ListboxOption<string>> = scripts.map((script) => ({
     value: script.key,
-    label: script.name,
+    label: `Run ${script.name}`,
   }));
   return (
     <Listbox<string>
@@ -43,22 +44,28 @@ export const TerminalScriptsMenu = ({ sessionId, workspaceId, worktreePath }: Pr
       value={null}
       trigger="quiet"
       size="sm"
-      ariaLabel="Scripts"
+      ariaLabel="Run a script"
       noun="script"
       emptyLabel="No scripts in this folder"
       searchable
-      valueLabel={<span className="text-ui">Scripts</span>}
+      valueLabel={
+        <span className="flex items-center gap-1 text-ui">
+          <Play className="size-3" aria-hidden />
+          Run
+        </span>
+      }
       popupWidth="content"
       onChange={(key) => {
         const script = scripts.find((candidate) => candidate.key === key);
         if (script === undefined) {
           return;
         }
-        openSessionTerminal({
+        startScriptRun({
           state: useAppStore.getState(),
           sessionId,
           cwd: worktreePath,
-          prefill: scriptCommandOf({ script }),
+          script,
+          projectName,
         });
       }}
     />

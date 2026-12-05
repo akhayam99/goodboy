@@ -36,6 +36,12 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
 
+#### Run a script
+
+- **Run** at the end of the dock head lists the scripts of the folder, one **Run** each. A pick opens a new tab and starts the script.
+- The first port the script opens shows in the browser beside the session, once per run. The browser names where it came from, for example **from dev in payments-api**. If a browser tab is already on that port, nothing opens.
+- With no port after 30 seconds, the tab's dot asks for you and its hover says so. A script that exits with an error shows its exit code and the last lines of output.
+
 #### Close a tab
 
 - Typing `exit` closes the tab. The next New terminal is a new tab with an empty prompt.

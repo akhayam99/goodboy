@@ -13,6 +13,7 @@ import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminal
 import { dockTerminalsOf } from '../../dockTerminalsOf';
 import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
+import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
 import { openSessionTerminal } from '../../openSessionTerminal';
@@ -24,7 +25,7 @@ import { pickElsewhereShell } from '../../pickElsewhereShell';
 import type { TerminalTarget } from '../../terminalTargets';
 import { allWorktrees } from '../../terminalWorktrees';
 import { TerminalPane } from '../TerminalStudio/TerminalPane';
-import { TerminalScriptsMenu } from '../TerminalStudio/TerminalScriptsMenu';
+import { TerminalRunMenu } from '../TerminalStudio/TerminalRunMenu';
 import { TerminalStripActions } from '../TerminalStudio/TerminalStripActions';
 import { TerminalDockHead } from '../TerminalDock/TerminalDockHead';
 import { TerminalCloseArmContext } from '../TerminalDock/terminalCloseArmContext';
@@ -54,6 +55,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
       sessionId !== null && isBranchlessSession({ branch: state.sessionBranches[sessionId] }),
   );
   const reportError = useAppStore((state) => state.reportError);
+  useTerminalRunWatch();
   const tracks = useWorktreeTabs({ sessionId, isBranchless });
   const { worktree, selected, groups, busyIds, targets } = model;
   const busyPaths = useMemo(
@@ -178,10 +180,11 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
             />
             {sessionId === null || worktree.path === null ? null : (
-              <TerminalScriptsMenu
+              <TerminalRunMenu
                 sessionId={sessionId}
                 workspaceId={workspaceId}
                 worktreePath={worktree.path}
+                projectName={worktree.projectName}
               />
             )}
           </>

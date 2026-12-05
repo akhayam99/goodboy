@@ -478,7 +478,6 @@
     "apps/desktop/src/features/monitoring/components/MonitoringStudio/PinPortPopover.tsx": 1,
     "apps/desktop/src/features/monitoring/hooks/useMonitoringModel/index.ts": 3,
     "apps/desktop/src/features/monitoring/listenOrphansSwept.ts": 1,
-    "apps/desktop/src/features/monitoring/portsOfProcessTree.ts": 1,
     "apps/desktop/src/features/notifications/components/NotificationRow/index.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationsStudio/index.tsx": 6,
     "apps/desktop/src/features/notifications/components/NotificationToastBridge/index.tsx": 2,

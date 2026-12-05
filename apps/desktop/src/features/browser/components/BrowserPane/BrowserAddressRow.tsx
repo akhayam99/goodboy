@@ -13,6 +13,7 @@ import type { BrowserPaneModel } from '../../types';
 import { BrowserCommandPanel } from './BrowserCommandPanel';
 import { BrowserFindBar } from './BrowserFindBar';
 import { BrowserLoadLine } from './BrowserLoadLine';
+import { BrowserRunChip } from './BrowserRunChip';
 import { BrowserTabStrip } from './BrowserTabStrip';
 import type { BrowserStripGroups } from './browserStripGroupsOf';
 import { BrowserToolsCapsule } from './BrowserToolsCapsule';
@@ -112,6 +113,9 @@ export const BrowserAddressRow = ({
           />
         )}
         <BrowserTabStrip model={model} field={field} page={page} isNarrow={isNarrow} />
+        {isNarrow || model.shown === null ? null : (
+          <BrowserRunChip sessionId={model.sessionId} address={model.shown.tab.url} />
+        )}
         <BrowserToolsCapsule tools={tools} pick={pick} hasTab={canStep} />
         {onDock === undefined ? null : (
           <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />

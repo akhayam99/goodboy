@@ -8,6 +8,9 @@ import { loadTerminalWorkspaceFolder } from './loadTerminalWorkspaceFolder';
 import { reattachTerminalTabs } from './reattachTerminalTabs';
 import { renameTerminalTab } from './renameTerminalTab';
 import { setActiveTerminalTab } from './setActiveTerminalTab';
+import { forgetTerminalRun } from './forgetTerminalRun';
+import { settleTerminalRun } from './settleTerminalRun';
+import { startTerminalRun } from './startTerminalRun';
 import { setTerminalPrefill } from './setTerminalPrefill';
 import { rememberTerminalScope } from './rememberTerminalScope';
 import { setTerminalSelection } from './setTerminalSelection';
@@ -32,5 +35,8 @@ export const createTerminalSlice = ({ set, get }: SliceDeps) => {
     closeSessionTerminals: closeSessionTerminals(set, get),
     noteTerminalFinished: noteTerminalFinished({ set }),
     clearTerminalFinished: clearTerminalFinished({ set }),
+    startTerminalRun: startTerminalRun({ set }),
+    settleTerminalRun: settleTerminalRun({ set }),
+    forgetTerminalRun: forgetTerminalRun({ set }),
   };
 };

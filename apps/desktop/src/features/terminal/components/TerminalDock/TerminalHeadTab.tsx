@@ -2,6 +2,7 @@ import { RotateCcw } from '@goodboy/ui/icons';
 import { IconButton, StateDot, cn, segmentTabClassName } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import type { DockTerminal } from '../../dockTerminalsOf';
+import { useAppStore } from '../../../../store';
 import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
 import type { TerminalExit } from '../../terminalActivityOf';
 import { terminalTabStateOf, terminalTabStateWords } from '../../terminalTabStateOf';
@@ -48,7 +49,8 @@ export const TerminalHeadTab = ({
 }: Props) => {
   const { tab } = terminal;
   const hover = useHoverCardAnchor();
-  const state = terminalTabStateOf({ tab, isBusy, exit });
+  const run = useAppStore((store) => store.terminalRuns[tab.id]);
+  const state = terminalTabStateOf({ tab, isBusy, exit, run });
   const isBusyNow = state === 'running';
   return (
     <>
