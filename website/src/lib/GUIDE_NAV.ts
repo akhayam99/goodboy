@@ -12,4 +12,6 @@ export const GUIDE_NAV = {
   agentsMd: 'AGENTS.md vs CLAUDE.md',
   forget: 'Why agents forget',
   workflow: 'Multi-agent workflow',
+  reviewPrs: 'Review agent PRs',
+  sessions: 'Manage sessions',
 } as const satisfies Record<keyof typeof SITE.guides, string>;

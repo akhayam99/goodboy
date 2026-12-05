@@ -181,7 +181,7 @@ Whatever its reason, the pull request's Merge says **Conflicts with main. Resolv
 A branch that conflicts goes to one Lead run. The Lead resolves the conflicts one by one and asks only when one is ambiguous.
 
 - While it runs, the card line reads **Rebasing 2 of 9** with **Abort**. Once The Lead has the rest, it reads **The Lead has the rest**.
-- **Abort** stops the branches that have not started and leaves the finished ones rebased. A failure on one branch never undoes the others.
+- **Abort** stops the branches that haven't started and leaves the finished ones rebased. A failure on one branch never undoes the others.
 - Each branch shows its own state on its row in the tree:
 
 | Chip                    | Means                                                         |
@@ -202,7 +202,7 @@ The **Rebase N branches** step in Next opens the same flow as an inline picker.
 
 #### When a stop settles
 
-A **Conflict** or **Failed** from a rebase is a record of where the branch stood when the rebase stopped. It is not the branch's state forever.
+A **Conflict** or **Failed** from a rebase is a record of where the branch stood when the rebase stopped. It isn't the branch's state forever.
 
 An agent or the terminal can finish the rebase outside this flow, for example a fixer, a Lead started elsewhere, or `git rebase --continue`. The stop then settles as soon as git shows all of these:
 
@@ -222,15 +222,15 @@ The backup stays, so **Undo** is still in the commits history.
 
 ### After a pull request merges
 
-Decide what happens to a merged branch: **Ask first**, **Delete on this Mac** or **Also on origin**, per workspace or project, with 14 days to restore it. A branch with later commits, uncommitted changes, or one Goodboy did not create is left alone.
+Decide what happens to a merged branch: **Ask first**, **Delete on this Mac** or **Also on origin**, per workspace or project, with 14 days to restore it. A branch with later commits, uncommitted changes, or one Goodboy didn't create is left alone.
 
 A merged branch is done. It shows no behind count, no warning dot, no rebase offer and no rebase conflict, and says "Merged, work complete".
 
 **Delete local branch…** deletes the local branch and its folder after one inline confirmation. The pull request stays, and the branch on origin stays unless the after-merge setting removes it. The delete stops and says why when the folder holds uncommitted or unpushed work.
 
-- The confirmation offers **Close branch** instead, which keeps the local branch and removes the folder, and counts the files that are not committed.
+- The confirmation offers **Close branch** instead, which keeps the local branch and removes the folder, and counts the files that aren't committed.
 - **Undo** brings the branch back in a fresh folder.
-- **Close branch** shows on its own only on a branch that did not merge.
+- **Close branch** shows on its own only on a branch that didn't merge.
 - With two or more merged branches in a session, **Clean up N merged** does the same for each.
 
 ## Under the hood

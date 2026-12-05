@@ -33,7 +33,7 @@ const limitLabel = (): string =>
   screen.getByRole('button', { name: /^Limit: / }).getAttribute('aria-label') ?? '';
 
 describe('journey: a Lead page with a pending ask, whatever the old Work switch row says', () => {
-  it('keeps the push ask and names the Lead in every label', async () => {
+  it('keeps the push ask in the chat only, never again in the composer, and names the Lead in every label', async () => {
     await journey.mount({ name: 'work-lead-push' });
 
     for (const value of OLD_SWITCH_ROWS) {
@@ -42,7 +42,8 @@ describe('journey: a Lead page with a pending ask, whatever the old Work switch 
       expect(hasButton('Push')).toBe(true);
       expect(hasButton("Don't push")).toBe(true);
       expect(hasButton('Stop run')).toBe(true);
-      screen.getByText('Push a branch: Ask first · This Lead');
+      expect(document.querySelectorAll('[data-push-ask]')).toHaveLength(1);
+      expect(document.querySelector('[data-ask-bar="push"]')).toBeNull();
       expect(limitLabel()).toBe('Limit: $10.00, this Lead');
     }
   });

@@ -39,6 +39,7 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
     <div
       role="group"
       aria-label={isForce ? 'Confirm the force push' : 'Confirm the push'}
+      data-push-ask={isForce ? 'force' : 'push'}
       className="flex min-w-0 items-center gap-3 text-meta text-foreground"
     >
       <p className="min-w-0 flex-1">

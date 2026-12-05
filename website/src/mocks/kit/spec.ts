@@ -344,12 +344,12 @@ export const reasonShortSentence = (reason: RowSentenceReason): string => {
   }
 };
 
-export const NEUTRAL_REASONS: ReadonlySet<RowSentenceReason['kind']> = new Set([
+const NEUTRAL_REASONS: ReadonlySet<RowSentenceReason['kind']> = new Set([
   'agentStopped',
   'stepStopped',
 ]);
 
-export const PHASE_TONE: Record<RowPhase, Tone> = {
+const PHASE_TONE: Record<RowPhase, Tone> = {
   queued: 'neutral',
   running: 'neutral',
   waiting: 'warning',

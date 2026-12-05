@@ -60,9 +60,6 @@ type Downloads = {
   readonly versions: AssetVersions;
   readonly primary: {
     readonly label: string;
-    readonly href: string;
-    readonly version: string;
-    readonly os: 'macos' | 'linux';
     readonly packageName: 'dmg' | 'appimage';
   };
 };
@@ -87,20 +84,8 @@ export const useDownloads = (): Downloads => {
 
   const primary: Downloads['primary'] =
     platform === 'linux'
-      ? {
-          label: 'Download for Linux',
-          href: urls.appimage,
-          version: versions.appimage,
-          os: 'linux',
-          packageName: 'appimage',
-        }
-      : {
-          label: 'Download for macOS',
-          href: urls.dmg,
-          version: versions.dmg,
-          os: 'macos',
-          packageName: 'dmg',
-        };
+      ? { label: 'Download for Linux', packageName: 'appimage' }
+      : { label: 'Download for macOS', packageName: 'dmg' };
 
   return { platform, urls, versions, primary };
 };

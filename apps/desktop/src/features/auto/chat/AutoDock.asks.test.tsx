@@ -79,12 +79,14 @@ describe('AutoDock asks', () => {
     expect(document.querySelectorAll('[data-ask-bar] button')).toHaveLength(2);
   });
 
-  it('draws the push ask first and counts the pull request behind it', () => {
+  it('leaves the push to its row in the chat and draws only the pull request ask', () => {
     renderDock({ view: workLeadPushView(), port: vi.fn<AskAnswerPort>(async () => 'allowed') });
 
-    screen.getByRole('button', { name: 'Push' });
-    screen.getByRole('button', { name: "Don't push" });
-    screen.getByText('+1 more');
+    expect(screen.queryByRole('button', { name: 'Push' })).toBeNull();
+    expect(screen.queryByRole('button', { name: "Don't push" })).toBeNull();
+    expect(document.querySelector('[data-ask-bar="push"]')).toBeNull();
+    screen.getByRole('button', { name: 'Open the pull request' });
+    expect(screen.queryByText('+1 more')).toBeNull();
   });
 
   it('answers by ask id once and drops a second answer to the same ask', async () => {

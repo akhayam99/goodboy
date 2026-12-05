@@ -53,7 +53,7 @@ Under the order, three lines help you read the state:
 
 #### What Auto picks
 
-Each role shows what Auto picks for it: the model with its mark, the effort, and Auto or Pinned. A pin that cannot run shows a warning glyph with the reason in its tooltip. One line above the roles offers **Back to Auto** for those pins.
+Each role shows what Auto picks for it: the model with its mark, the effort, and Auto or Pinned. A pin that can't run shows a warning glyph with the reason in its tooltip. One line above the roles offers **Back to Auto** for those pins.
 
 Auto also sizes each agent by its step. Open a role to read what a small, a normal and a large step run. The same view lists the candidates the Lead picks from right now, with a check on the one your priority prefers. Each background task shows the model it uses.
 
@@ -70,7 +70,7 @@ While the workspace has an older plan run, the **Older plan runs** band of **Wor
 
 ### Model picker
 
-Pick a model with the reason next to it. The picker leads with **Auto** and what it resolves to now, then the provider, model family, version and effort. When a provider is not a plain choice, it says why, such as **Backup only** or **At limit until 18:40**.
+Pick a model with the reason next to it. The picker leads with **Auto** and what it resolves to now, then the provider, model family, version and effort. When a provider isn't a plain choice, it says why, such as **Backup only** or **At limit until 18:40**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-dark.webp">
@@ -81,7 +81,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 ### Impact
 
-See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below; a tile jumps to the section it counts. The top bar does not show the cost: **Spend** is here. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
+See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below; a tile jumps to the section it counts. The top bar doesn't show the cost: **Spend** is here. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
 
 **Agents** shows which roles did the work, on which models, at which effort and for what cost; open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 

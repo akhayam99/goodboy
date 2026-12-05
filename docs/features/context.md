@@ -58,7 +58,7 @@ Every card has the same head: its title, a count from two, and its actions on th
 
 See which agents read each part of the context. **Change visibility** in the card menu lists the roles that receive that part.
 
-- Planners, implementers, reviewers, debuggers and resolvers get the decisions. Scouts and docs agents do not.
+- Planners, implementers, reviewers, debuggers and resolvers get the decisions. Scouts and docs agents don't.
 - You always see everything.
 - Agents the Lead starts read only their brief, so every part but the goal says "Lead children read only their brief".
 
@@ -68,7 +68,7 @@ Two roles have their own row. Agents the Lead starts read only the goal. An Ask 
 
 ### Explanations
 
-Read back what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears on the **Explanations** card when an agent explains one. **Dismiss** hides it, with **Undo**. It is not the summary's **Learned** block, which is what the work found out, written for the next agent.
+Read back what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears on the **Explanations** card when an agent explains one. **Dismiss** hides it, with **Undo**. It isn't the summary's **Learned** block, which is what the work found out, written for the next agent.
 
 ### Context budgets
 

@@ -214,15 +214,20 @@ settled. Another window answers through the bridge
 
 ## Action bar asks
 
-`AutoDock` draws the first push, pull request, dependency or protected file ask
+`AutoDock` draws the first pull request, dependency or protected file ask
 (`chat/askBarOf.ts`) in `AutoDockAsk`, after the plan and the next step: one
 state, one primary, one quiet answer, and "+N more".
 
 | Ask              | Labels                                          |
 | ---------------- | ----------------------------------------------- |
-| Push             | Push or Force push / Don't push                 |
 | Pull request     | Open the pull request / Not yet                 |
 | Dependency, file | Allow the named package or file / Do it without |
+
+A push or force push is never drawn in the dock: it is answered on its row in
+the chat (`PublishPushAsk`, `data-push-ask`). When that row is out of the
+transcript's view, a "Force push waiting" or "Push waiting" pill points at it
+(`ChatView/useOffscreenPushAsk`, `PushWaitingPill`). The pill looks only inside
+this Lead's own transcript, so another Lead's push never shows here.
 
 - The right end names the row, its value and its source
   (`chat/hooks/useAskPermissionRow/index.ts`).

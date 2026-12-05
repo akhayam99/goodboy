@@ -80,7 +80,7 @@ export const AGENTS_MD_GUIDE = {
       heading: 'Why a brief file is not enough',
       paragraphs: [
         'A brief file describes the project. It does not describe the task. When one agent hands work to the next, the next agent also needs the goal, what is already decided and where the work stands.',
-        'Goodboy carries those three with the session, on top of whatever brief file each agent reads. A decision is recorded once with its reason, and planners, implementers, reviewers, debuggers and resolvers read it. A running summary lists what comes next and what the work learned, written for the next agent. Keep the file for the project and the session context for the task.',
+        'Goodboy carries those three with the session, on top of whatever brief file each agent reads. A decision is recorded once with its reason, and planners, implementers, reviewers, debuggers and resolvers read it. A running summary lists what comes next and what the work learned, written for the next agent.',
       ],
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
@@ -119,7 +119,7 @@ export const AGENTS_MD_GUIDE = {
     ],
   },
   cta: {
-    heading: 'One brief, and the task context on top',
+    heading: 'Keep your brief file and add the task context',
     lead: 'Install Goodboy, keep your AGENTS.md as it is, and let the goal and decisions travel with the session.',
   },
   related: [SITE.guides.handoff, SITE.guides.together, SITE.guides.glossary],

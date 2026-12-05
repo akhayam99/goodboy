@@ -99,7 +99,7 @@ export const NavMenu = ({ links }: Props) => {
           <ThemeToggle />
         </div>
         <div className="navSheetAction onlyCoarse">
-          <StarButton location="nav_sheet" />
+          <StarButton location="nav_sheet" variant="touch" />
         </div>
       </div>
     </span>

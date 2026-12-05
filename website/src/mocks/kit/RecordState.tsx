@@ -17,7 +17,7 @@ type Presentation = {
   readonly tone: Tone;
 };
 
-export const INBOX_STATE_PRESENTATION: Record<InboxState, Presentation> = {
+const INBOX_STATE_PRESENTATION: Record<InboxState, Presentation> = {
   open: { icon: Circle, tone: 'info' },
   active: { icon: Contrast, tone: 'warning' },
   done: { icon: CircleCheck, tone: 'neutral' },

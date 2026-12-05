@@ -79,7 +79,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       id: 'stop-rules',
       heading: 'Stop rules',
       paragraphs: [
-        'A plan and review loop can run forever, because a reviewer asked to find problems will always find something. Set a cap on the rounds and a cap on the spend before the first step starts.',
+        'A plan and review loop can go on without end, because a reviewer asked to find problems will always find something. Set a cap on the rounds and a cap on the spend before the first step starts.',
         'Tell the reviewer what to skip, such as style a linter already checks, or you end up with extra layers for cases that cannot happen.',
       ],
       links: [{ label: 'Control coding agent costs', href: SITE.guides.costs }],

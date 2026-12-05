@@ -7,7 +7,10 @@ Every object's actions are written once, in the action registry
 `kinds/artifact.ts` and the rest) lists each verb with its label, icon, group,
 shortcut from `SHORTCUTS`, when it shows, why it is blocked, and its confirm or undo
 rule. `useObjectActions` resolves one target's verbs live from the store, and
-`useActionEnv` runs them. The overflow menu (`ObjectOverflowMenu`), the right click
+`useActionEnv` runs them. A kind rebuilds its facts on every store read, so
+`useObjectActions` keeps the last snapshot while `isSameFacts` finds them equal
+all the way down (lists of objects included); a shallower check loops React
+(error #185). The overflow menu (`ObjectOverflowMenu`), the right click
 (`useObjectMenuTrigger` and the one `ObjectMenuProvider` in `App`) and the palette
 read the same list, so a verb never lives on one surface only.
 

@@ -181,14 +181,6 @@ code {
   font-family: var(--mono);
 }
 
-.vh {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 .shell {
   max-width: 1320px;
@@ -260,12 +252,6 @@ code {
   background: var(--hover);
 }
 
-.btn.small {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 14px;
-}
-
 .ctaRow {
   display: flex;
   flex-wrap: wrap;
@@ -285,8 +271,7 @@ code {
     font-size: 13px;
     letter-spacing: 0.06em;
   }
-  .btn,
-  .btn.small {
+  .btn {
     min-height: 44px;
   }
 }

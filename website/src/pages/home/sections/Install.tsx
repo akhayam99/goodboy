@@ -1,9 +1,9 @@
 import './Install.css';
 import { useEffect, useRef, useState } from 'react';
 import { Chapter } from '../../../components/Chapter';
+import { DownloadLink } from '../../../components/DownloadLink';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
-import { downloadTrack } from '../../../lib/downloadTrack';
 import { SITE } from '../../../lib/site';
 import { trackAttributes } from '../../../lib/trackAttributes';
 
@@ -55,75 +55,55 @@ export const Install = () => {
       <div className="install">
         <div className="installCta" data-reveal="">
           <div className="onlyFine">
-            <a
+            <DownloadLink
+              packageName={primary.packageName}
+              location="install"
+              urls={urls}
+              versions={versions}
               className="btn installMain"
-              href={primary.href}
-              data-download
-              {...downloadTrack({
-                os: primary.os,
-                packageName: primary.packageName,
-                location: 'install',
-                version: primary.version,
-              })}
             >
               {primary.label}
-            </a>
+            </DownloadLink>
             <p className="installAlt">
               {platform === 'linux' ? (
                 <>
                   Also as{' '}
-                  <a
-                    href={urls.deb}
-                    data-download
-                    {...downloadTrack({
-                      os: 'linux',
-                      packageName: 'deb',
-                      location: 'install',
-                      version: versions.deb,
-                    })}
+                  <DownloadLink
+                    packageName="deb"
+                    location="install"
+                    urls={urls}
+                    versions={versions}
                   >
                     .deb
-                  </a>{' '}
+                  </DownloadLink>{' '}
                   and{' '}
-                  <a
-                    href={urls.rpm}
-                    data-download
-                    {...downloadTrack({
-                      os: 'linux',
-                      packageName: 'rpm',
-                      location: 'install',
-                      version: versions.rpm,
-                    })}
+                  <DownloadLink
+                    packageName="rpm"
+                    location="install"
+                    urls={urls}
+                    versions={versions}
                   >
                     .rpm
-                  </a>
+                  </DownloadLink>
                   .{' '}
-                  <a
-                    href={urls.dmg}
-                    data-download
-                    {...downloadTrack({
-                      os: 'macos',
-                      packageName: 'dmg',
-                      location: 'install',
-                      version: versions.dmg,
-                    })}
+                  <DownloadLink
+                    packageName="dmg"
+                    location="install"
+                    urls={urls}
+                    versions={versions}
                   >
                     macOS build
-                  </a>
+                  </DownloadLink>
                 </>
               ) : (
-                <a
-                  href={urls.appimage}
-                  data-download
-                  {...downloadTrack({
-                    os: 'linux',
-                    packageName: 'appimage',
-                    location: 'install',
-                    version: versions.appimage,
-                  })}
+                <DownloadLink
+                  packageName="appimage"
+                  location="install"
+                  urls={urls}
+                  versions={versions}
                 >
                   Linux build
-                </a>
+                </DownloadLink>
               )}
             </p>
             {platform === 'mac' ? (
@@ -154,7 +134,7 @@ export const Install = () => {
             </p>
           </div>
           <div className="onlyCoarse">
-            <StarButton location="install" />
+            <StarButton location="install" variant="touch" />
             <p className="installAlt">
               Goodboy runs on macOS and Linux. Star it now and find it on your computer later.
             </p>
