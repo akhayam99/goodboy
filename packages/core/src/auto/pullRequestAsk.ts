@@ -90,10 +90,13 @@ export const pullRequestAskTextOf = ({ pullRequest }: TextParams): string => {
       return pullRequest.message ?? `The pull request waits for the push of its branch: ${title}`;
     case 'opening':
       return `Opening the pull request: ${title}`;
-    case 'opened':
-      return pullRequest.number === null || pullRequest.url === null
-        ? `Pull request is open: ${title}`
-        : `Pull request #${pullRequest.number} is open: ${pullRequest.url}`;
+    case 'opened': {
+      const line =
+        pullRequest.number === null || pullRequest.url === null
+          ? `Pull request is open: ${title}`
+          : `Pull request #${pullRequest.number} is open: ${pullRequest.url}`;
+      return pullRequest.message === null ? line : `${line} ${pullRequest.message}`;
+    }
     case 'declined':
       return `Not opened yet, the text is kept: ${title}`;
     case 'failed':

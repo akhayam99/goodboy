@@ -1,6 +1,10 @@
+import type { MergeReach } from '@goodboy/core/auto';
+
 type Params = Readonly<{
   goal: string;
   content: string;
+  guidance: string | null;
+  merging: MergeReach;
 }>;
 
 type TextParams = Readonly<{
@@ -18,5 +22,8 @@ const isReachedIn = ({ text }: TextParams): boolean =>
     .split(SENTENCE_BREAKS)
     .some((sentence) => PULL_REQUEST_WORDS.test(sentence) && !REFUSAL_WORDS.test(sentence));
 
-export const canReachPullRequest = ({ goal, content }: Params): boolean =>
-  isReachedIn({ text: goal }) || isReachedIn({ text: content });
+export const canReachPullRequest = ({ goal, content, guidance, merging }: Params): boolean =>
+  merging === 'green' ||
+  isReachedIn({ text: goal }) ||
+  isReachedIn({ text: content }) ||
+  isReachedIn({ text: guidance ?? '' });

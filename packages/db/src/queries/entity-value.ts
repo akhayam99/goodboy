@@ -14,6 +14,7 @@ export const WORKSPACE_VALUE_KEYS = [
   'home.layout',
   'session.language',
   'calendar.span',
+  'reach.merging',
 ] as const;
 
 export type WorkspaceValueKey = (typeof WORKSPACE_VALUE_KEYS)[number];

@@ -10,6 +10,8 @@ import { readPublishPermissions } from '../level/readPublishPermissions';
 import type { AgentVerbContext } from '../verbContext';
 import { holdScribePullRequest } from './holdScribePullRequest';
 import { pullRequestPushGateOf } from './pullRequestPushGateOf';
+import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
+import { runMergeOf } from './runMergeOf';
 
 const NO_TEXT = 'Scribe wrote no title or description.';
 
@@ -84,19 +86,29 @@ export const scribePublicationOf = async ({
       raisedPush: gate.raise,
     };
   }
+  const merge = await runMergeOf({ ctx, delegation });
   const published = await ctx.ports.publishScribePullRequest({
     sessionId: tree.sessionId,
     mountId,
     agentId: delegation.childAgentId,
     output,
     sha: gate.sha,
+    isDraft: merge.kind === 'off',
   });
   if (published.kind === 'failed') {
     return published;
   }
+  const note = await runAutoMergeNoteOf({
+    ctx,
+    merge,
+    sessionId: tree.sessionId,
+    mountId,
+    number: published.number,
+    sha: gate.sha,
+  });
   return {
     kind: 'done',
-    line: `Pull request #${published.number} is open: ${published.url}`,
+    line: `Pull request #${published.number} is open: ${published.url}${note === null ? '' : ` ${note}`}`,
     pullRequest: null,
     raisedPush: null,
   };

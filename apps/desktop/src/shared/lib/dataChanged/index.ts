@@ -12,7 +12,8 @@ type WorkspaceDataKey =
   | 'overrides'
   | 'home.layout'
   | 'session.language'
-  | 'calendar.span';
+  | 'calendar.span'
+  | 'reach.merging';
 
 export type SessionFactKind = 'open-question' | 'slack-draft' | 'agent-seen';
 

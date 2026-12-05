@@ -4,7 +4,6 @@ import type { WorkflowAutonomy, WorkflowSpendLimitMode, WorkspaceId } from '@goo
 import { AutoLimitChip } from '../../../auto/AutoLimitChip';
 import type { AutoLimitKind } from '../../../auto/autoLimitCopy';
 import { LevelChip } from '../../../auto/level/LevelChip';
-import { LEVEL_REACH } from '../../../auto/level/levelCopy';
 import { openRunDefaults } from '../../../settings/openRunDefaults';
 import { StartGuidanceSetting } from './StartGuidanceSetting';
 import { StartRepliesChip } from './StartRepliesChip';
@@ -48,6 +47,7 @@ type Params = {
     readonly mode: WorkflowSpendLimitMode;
   };
   readonly replies: string;
+  readonly reach: string;
 };
 
 type ShownLevelParams = {
@@ -74,6 +74,7 @@ export const startSettingItemsOf = ({
   guidance,
   limit,
   replies,
+  reach,
 }: Params): ReadonlyArray<StartSettingItem> => {
   const shown = shownLevelOf({ asks, level: level.value, autonomy: autonomy.value });
   return startSettingsOf({
@@ -97,7 +98,7 @@ export const startSettingItemsOf = ({
         shown === null ? null : (
           <LevelChip
             value={shown}
-            reach={asks === 'level' ? LEVEL_REACH : null}
+            reach={asks === 'level' ? reach : null}
             isDisabled={isDisabled}
             hasShortcut={false}
             onPick={asks === 'level' ? level.onPick : autonomy.onPick}

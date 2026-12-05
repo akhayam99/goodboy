@@ -104,7 +104,9 @@ describe('the level chip on the Lead', () => {
     });
 
     await waitFor(() => menu().getByText(LEVEL_COPY[3].help));
-    menu().getByText('This goal reaches a pull request. Merging is yours.');
+    menu().getByText(
+      'This goal reaches a pull request. It merges only when the goal or the workflow says so.',
+    );
     expect(menu().queryByRole('checkbox')).toBeNull();
   });
 

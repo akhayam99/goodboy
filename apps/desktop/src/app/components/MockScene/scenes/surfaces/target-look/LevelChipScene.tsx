@@ -22,7 +22,7 @@ export const LevelChipScene = () => {
         level={
           <LevelChip
             value={level}
-            reach={LEVEL_REACH}
+            reach={LEVEL_REACH.goal}
             isDisabled={false}
             hasShortcut
             onPick={({ next }) => setLevel(next)}

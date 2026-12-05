@@ -1673,6 +1673,12 @@
           "also": "repository trust"
         },
         {
+          "title": "What a goal may reach",
+          "text": "Choose when a run's pull request merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
+          "group": "Security, backup and updates",
+          "also": "merging"
+        },
+        {
           "title": "Findings kept out of the export",
           "text": "An export leaves out any script that holds a flagged token, unless you include it on purpose.",
           "group": "Security, backup and updates",

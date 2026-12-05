@@ -1,7 +1,6 @@
 import { changeAutoLevel } from './changeAutoLevel';
 import { changeStopsLevel } from './changeStopsLevel';
 import { loadSetting } from './loadSetting';
-import { readLeadPermissionsAction } from './readLeadPermissionsAction';
 import { loadWorkspaceValue } from './loadWorkspaceValue';
 import { readProjectValue } from './readProjectValue';
 import { saveSetting } from './saveSetting';
@@ -13,7 +12,6 @@ export const createSettingsSlice = ({ set, get }: SliceDeps) => {
   return {
     changeAutoLevel: changeAutoLevel({ set, get }),
     changeStopsLevel: changeStopsLevel({ get }),
-    readLeadPermissions: readLeadPermissionsAction(),
     loadSetting: loadSetting(set),
     loadWorkspaceValue: loadWorkspaceValue({ set }),
     readProjectValue: readProjectValue(),

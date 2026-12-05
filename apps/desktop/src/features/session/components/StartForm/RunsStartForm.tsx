@@ -28,6 +28,7 @@ import {
   startWhoWordsOf,
 } from './startFormWords';
 import { startModelWordsOf } from './startModelWordsOf';
+import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { startSettingItemsOf } from './startSettingItemsOf';
 
 type Props = {
@@ -114,7 +115,9 @@ export const RunsStartForm = ({
         ? null
         : startFormNoteOf({ kind, workflow, closeness });
 
+  const reach = useMergeReachLine({ workspaceId });
   const settings = startSettingItemsOf({
+    reach,
     kind,
     workspaceId,
     isDisabled: isStarting,
