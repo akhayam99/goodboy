@@ -1368,7 +1368,8 @@
           "title": "Model picker",
           "text": "Pick a model with the reason next to it.",
           "group": "Providers, limits and cost",
-          "main": true
+          "also": "model picker",
+          "shown": true
         },
         {
           "title": "Impact",
