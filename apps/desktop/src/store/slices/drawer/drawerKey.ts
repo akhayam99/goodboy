@@ -32,6 +32,8 @@ export const drawerKey = (content: DrawerContent): string => {
       return 'monitoring';
     case 'ask':
       return 'ask';
+    case 'pull-request':
+      return `pull-request:${content.payload.mountId}`;
     case 'history-versions':
       return `history-versions:${content.payload.mountId}`;
     case 'file-diff':

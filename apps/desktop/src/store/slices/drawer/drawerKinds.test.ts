@@ -25,9 +25,13 @@ describe('the drawer kind table', () => {
     expect(Object.keys(DRAWER_KINDS).sort()).toEqual([...writtenKinds()].sort());
   });
 
-  it('gives every tool a pane and no other surface one, the Ask having its own rail place', () => {
+  it('gives every tool a pane and no other surface one, the Ask and the pull request opening from elsewhere', () => {
     for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
-      const isPaneTool = row.surface === 'tool' && row.openerPane === null && kind !== 'ask';
+      const isPaneTool =
+        row.surface === 'tool' &&
+        row.openerPane === null &&
+        kind !== 'ask' &&
+        kind !== 'pull-request';
       expect(row.pane !== null, kind).toBe(isPaneTool);
     }
   });
@@ -65,7 +69,7 @@ describe('the drawer kind table', () => {
 
   it('lays every tool in the one tool tier and every reading panel in a reading tier', () => {
     for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
-      const isTool = row.pane !== null || kind === 'ask';
+      const isTool = row.pane !== null || kind === 'ask' || kind === 'pull-request';
       expect(row.sizing === 'tool', kind).toBe(isTool);
     }
   });

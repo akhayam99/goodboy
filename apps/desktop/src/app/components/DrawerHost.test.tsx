@@ -315,6 +315,12 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'ask', sessionId: SESSION, payload: null },
   },
   {
+    kind: 'pull-request',
+    region: 'Pull request',
+    seed: seedSession,
+    drawer: { kind: 'pull-request', sessionId: SESSION, payload: { mountId: MOUNT_ID } },
+  },
+  {
     kind: 'monitoring',
     region: 'Ports',
     seed: seedSession,

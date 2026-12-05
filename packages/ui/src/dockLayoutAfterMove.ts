@@ -1,6 +1,7 @@
 import { dockBottomMove, isBottomMove } from './dockBottomMove';
 import { dockColumnsAfterMove } from './dockColumnsAfterMove';
 import { dockGroupLeadOf } from './dockGroupLeadOf';
+import { dockIncomingMove } from './dockIncomingMove';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
 
 type Columns = ReadonlyArray<ReadonlyArray<string>>;
@@ -17,6 +18,7 @@ type Params = DockLayout & {
   readonly key: string;
   readonly unit: DockMoveUnit;
   readonly target: DockMoveTarget;
+  readonly isIncoming?: boolean;
 };
 
 type AtParams = {
@@ -143,7 +145,10 @@ type MovedParams = {
 };
 
 const dockMovedOf = ({ params, bottom, lead }: MovedParams): DockLayout | null => {
-  const { columns, groups, key, unit, target } = params;
+  const { columns, groups, key, unit, target, isIncoming = false } = params;
+  if (isIncoming) {
+    return dockIncomingMove({ columns, groups, bottom, key, target });
+  }
   if (isBottomMove({ bottom, key, target })) {
     return dockBottomMove({ columns, groups, bottom, key, target });
   }
@@ -157,10 +162,11 @@ export const dockLayoutAfterMove = ({
   key,
   unit,
   target,
+  isIncoming = false,
 }: Params): DockLayout | null => {
   const before = { columns, groups, bottom };
   const lead = dockGroupLeadOf({ groups, key });
-  const params = { columns, groups, key, unit, target };
+  const params = { columns, groups, key, unit, target, isIncoming };
   const moved = dockMovedOf({ params, bottom, lead });
   const kept =
     moved === null || target.at !== 'tab' || target.keeps === undefined

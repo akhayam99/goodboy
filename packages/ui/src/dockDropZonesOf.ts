@@ -49,11 +49,12 @@ type Params = DockLayout & {
   readonly dock: DockRect | null;
   readonly folded?: Readonly<Record<string, ReadonlyArray<string>>>;
   readonly canDrop: (params: CanDropParams) => boolean;
+  readonly isIncoming?: boolean;
 };
 
 export type DockZoneShared = Pick<
   Params,
-  'dragKey' | 'unit' | 'columns' | 'groups' | 'bottom' | 'canDrop' | 'folded'
+  'dragKey' | 'unit' | 'columns' | 'groups' | 'bottom' | 'canDrop' | 'folded' | 'isIncoming'
 >;
 
 export type DockZoneCandidate = {
@@ -102,7 +103,7 @@ const tabTargetOf = ({ key, folded }: TabTargetParams): DockMoveTarget => {
 };
 
 export const dockZoneOf = ({ shared, candidate }: ZoneParams): DockDropZone | null => {
-  const { dragKey, unit, columns, groups, bottom, canDrop } = shared;
+  const { dragKey, unit, columns, groups, bottom, canDrop, isIncoming = false } = shared;
   const layout = dockLayoutAfterMove({
     columns,
     groups,
@@ -110,6 +111,7 @@ export const dockZoneOf = ({ shared, candidate }: ZoneParams): DockDropZone | nu
     key: dragKey,
     unit,
     target: candidate.target,
+    isIncoming,
   });
   if (layout === null || !canDrop(layout)) {
     return null;
@@ -123,6 +125,7 @@ export const dockZoneOf = ({ shared, candidate }: ZoneParams): DockDropZone | nu
           key: dragKey,
           unit,
           target: { at: 'swap', key: candidate.paneKey },
+          isIncoming,
         })
       : null;
   return {
@@ -287,6 +290,7 @@ export const dockDropZonesOf = ({
   dock,
   folded,
   canDrop,
+  isIncoming = false,
 }: Params): ReadonlyArray<DockDropZone> => {
   const shared: DockZoneShared = {
     dragKey,
@@ -296,6 +300,7 @@ export const dockDropZonesOf = ({
     ...(bottom === undefined ? {} : { bottom }),
     canDrop,
     folded,
+    isIncoming,
   };
   const edges = dockZonesOf({ shared, dock });
   const taken = new Set(edges.map((zone) => zoneShapeOf({ zone })));

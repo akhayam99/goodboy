@@ -117,6 +117,8 @@ The run count of a tile holds every run that worked on its worktree, also a run 
 
 #### The tile menu
 
+Drag a branch tile to the right and it opens in the dock where the pointer lands. A pull request opens as a page with its title, checks, files and conversation. A branch with no pull request opens a terminal in its folder. **Files** opens the diff inside the page, with a way back. The same drop rules as a tool's head apply: **Esc** cancels and ⌘Z undoes. A tool that is already open flashes and gets no second copy. A click still opens the tile as before.
+
 Every tile has the same **⋯** menu as the branch on the **Projects** card: open, terminal, editor, copy the name, push, close the branch and the rest. A right click on the tile opens the full menu at the pointer.
 
 **Close branch** is red and asks first, inside the menu. A clean branch offers **Remove the folder** and **Keep the folder**. A branch with uncommitted changes or commits not pushed says so and offers only **Keep the folder**. The branch and any pull request stay. When the folder can't be removed, the branch stays attached and a message says why.

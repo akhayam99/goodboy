@@ -138,6 +138,16 @@ none: its tabs are the head's.
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
   least 240px). A tool dragged from the foot to an empty dock lands beside the page. There is no
   command, menu or label for it: the drag is the only way, with the keyboard path below.
+- **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDockCardDrag`,
+  `DockIntakeHost` in `DrawerColumn`). The key is not in the layout yet, so every zone and the foot
+  zones run with `isIncoming` and `dockIncomingMove` builds the layout: no swap, a tab joins the cell
+  without removing anything, the foot takes one new cell. A tool that is already open becomes one
+  synthetic zone over its pane and a drop flashes it (`data-dock-flash`) with no second copy. Drop
+  runs `openDockTool`: one committed grid write with the opened slot, and one silent undo. The
+  pull request tool (`pull-request`) is one panel per kind like the others, keyed by
+  its `mountId`; its tab reads `#number` from `pullRequestLabelsOf`, and **Files** swaps the body for
+  `FileDiffDrawer` with a `back` control. Run cards are not sources. `dockIncomingMove.test.ts`,
+  `dockIntakeDrag.test.tsx`, `openDockTool.test.ts` and the `dock-card-pull-request` scene cover it.
 - **Lifting with the keyboard.** Tab reaches a head (`Move {title}`, a focusable group). Enter or
   Space lifts the cell, or the shown tab of a folded cell; Shift Enter on a tab segment lifts
   that tool alone (`DockDragSource.onLift`, `useDockDrag.lift`). The preview shows as in a pointer

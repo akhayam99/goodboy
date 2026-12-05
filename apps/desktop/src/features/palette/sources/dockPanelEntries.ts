@@ -41,6 +41,7 @@ const PANEL_NAMES: Readonly<Record<WorkspaceToolKind, string>> = {
   monitoring: NAMES.ports,
   scripts: NAMES.scripts,
   ask: 'Ask',
+  'pull-request': 'Pull request',
 };
 
 const toolOf = ({ kind }: KindParams): WorkspaceToolKind | null =>

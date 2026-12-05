@@ -62,6 +62,7 @@ export type DockBottomSpec = {
 export type DockGridSpec = {
   readonly columns: ReadonlyArray<ReadonlyArray<DockGridCell>>;
   readonly bottom?: DockBottomSpec;
+  readonly incoming?: ReadonlyArray<DockGridCell>;
   readonly focus: string;
   readonly splits?: Readonly<Record<string, number>>;
   readonly foldOrder?: ReadonlyArray<string>;

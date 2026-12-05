@@ -121,7 +121,7 @@ Close the last tool and the page is whole again. The tools stay open as you move
 #### In the dock
 
 - Terminal, Browser, Ports, Scripts and Ask fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
-- The agent or a pull request opens beside them.
+- The agent or a pull request opens beside them. Drag a branch tile from the Overview into the dock to open it where the pointer lands.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
 - Drag a tool by its head to place it anywhere in the dock. Small floating labels show only the places that change the layout, and one outline shows where the tool lands.
 - **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it.
