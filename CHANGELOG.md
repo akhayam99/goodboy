@@ -71,6 +71,10 @@ The model hover on a reply or an agent row ends with what ran it: a sign in, a k
 
 Each run from the earlier workflow engine is saved once as a read only report in its session's Artifacts, titled **Older run** with its goal.
 
+### Fixed
+
+- A new terminal now uses its real width from the first line. <!-- gb area=app pr=2694 -->
+
 ## Goodboy v0.50.4
 
 Runs open on the latest Lead, each terminal gets its own dock tab, and one message box sends text and files to any agent.
