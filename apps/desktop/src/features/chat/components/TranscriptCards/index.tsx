@@ -26,7 +26,7 @@ import { DecisionNoteRow } from './DecisionNoteRow';
 import { StoppedProcessesLine } from './StoppedProcessesLine';
 import { TranscriptErrorRow } from './TranscriptErrorRow';
 import { FileEditBlock } from './FileEditBlock';
-import { UserText } from '../../../../shared/components/UserText';
+import { UserText } from '../../UserText';
 import type { ErrorDock } from './errorDock';
 
 type TranscriptCardProps = {

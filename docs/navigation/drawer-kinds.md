@@ -52,7 +52,7 @@ entry, `selectIsAskOpen` reads it ([session-tools.md](session-tools.md#opening-t
 - The thread on screen lives in the `ask` slice (`askThreadId` per session, `null`
   for a fresh one). `AskPaneBody` (`features/session/ask/components/AskPane/`) puts
   it in the frame's `ScrollFade` and the composer in its `dock`.
-- The question bubble (`UserText`, the one user bubble of every page, in `shared/components`) and **Start work from this**
+- The question bubble (`UserText`, the one user bubble of every page, in `features/chat/UserText/`, outside `components/` so every feature can use it) and **Start work from this**
   (`StartWorkFromChatButton`) are Chat's; the composer is
   the `MessageComposer` that `ChatComposer` wraps, without images, its model picker
   in the `model` slot.

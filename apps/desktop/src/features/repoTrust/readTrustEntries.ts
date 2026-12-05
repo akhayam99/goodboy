@@ -8,7 +8,7 @@ type ValueParams = {
   readonly value: unknown;
 };
 
-const entryOf = ({ value }: ValueParams): ReadonlyArray<TrustEntry> =>
+const trustEntryOf = ({ value }: ValueParams): ReadonlyArray<TrustEntry> =>
   isRecord(value) &&
   typeof value.repoKey === 'string' &&
   typeof value.digest === 'string' &&
@@ -23,7 +23,7 @@ export const readTrustEntries = async (): Promise<ReadonlyArray<TrustEntry>> => 
   }
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.flatMap((value: unknown) => entryOf({ value })) : [];
+    return Array.isArray(parsed) ? parsed.flatMap((value: unknown) => trustEntryOf({ value })) : [];
   } catch {
     return [];
   }

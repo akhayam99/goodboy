@@ -2,12 +2,12 @@ import { useContext, type ReactNode } from 'react';
 import { Markdown, MetaRow, PANE_RHYTHM } from '@goodboy/ui';
 
 import type { AgentId, MessageAttachment, SessionId, UserTurnSentVia } from '@goodboy/types';
-import { AttachmentStrip } from '../../features/attachments/AttachmentStrip';
+import { AttachmentStrip } from '../../attachments/AttachmentStrip';
 import { CopyButton } from '@goodboy/ui';
-import { formatClock } from '../utils/time/formatClock';
-import { useObjectMenuTrigger } from '../../features/actions/useObjectMenuTrigger';
-import { TranscriptViewingContext } from '../../features/chat/transcriptViewingContext';
-import { ClampedText } from './ClampedText';
+import { formatClock } from '../../../shared/utils/time/formatClock';
+import { useObjectMenuTrigger } from '../../actions/useObjectMenuTrigger';
+import { TranscriptViewingContext } from '../transcriptViewingContext';
+import { ClampedText } from '../../../shared/components/ClampedText';
 
 type Props = {
   text: string;

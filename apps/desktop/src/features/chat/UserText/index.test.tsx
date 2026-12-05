@@ -1,20 +1,22 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
-vi.mock('../lib/db', async () => (await import('../../store/storyHarness')).dbLibModuleMock());
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+);
 
 type Read = { readonly dir: string; readonly relPath: string };
 
 const { reads } = vi.hoisted<{ reads: Read[] }>(() => ({ reads: [] }));
 
-vi.mock('../../features/chat/turn', async () => ({
-  ...(await import('../../store/storyHarness')).turnModuleMock(),
+vi.mock('../turn', async () => ({
+  ...(await import('../../../store/storyHarness')).turnModuleMock(),
   readAttachment: async (dir: string, relPath: string) => {
     reads.push({ dir, relPath });
     return 'data:image/png;base64,QUJD';
@@ -24,8 +26,8 @@ vi.mock('../../features/chat/turn', async () => ({
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { MessageAttachment } from '@goodboy/types';
-import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
-import { UserText } from './UserText';
+import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../../store/storyHarness';
+import { UserText } from '.';
 
 beforeAll(async () => {
   await importStore();

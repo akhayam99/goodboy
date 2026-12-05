@@ -12,7 +12,7 @@ import { activeReviewSourceOf } from '../../../../store/slices/review-source/act
 import { commentRunPlacesOf } from '../../../resolve/commentRunPlacesOf';
 import { agentThreadIds } from '../../agentThreadIds';
 import { planRevisingStartIn } from '../../../plans/planRevisingStartIn';
-import { useAppStore, useSessionOpenQuestions } from '../../../../store';
+import { useAgentKindOverrides, useAppStore, useSessionOpenQuestions } from '../../../../store';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoRootsOf } from '../../../auto/autoRootsOf';
 import { useAttachedWorkflowRuns } from '../../../workflows/useAttachedWorkflowRuns';
@@ -20,7 +20,6 @@ import { sessionRunsOf, type SessionRun } from '../../sessionRunsOf';
 import { useRunRoutes } from '../useRunRoutes';
 import { useTouchedMountIds } from '../useTouchedMountIds';
 import { useLiveAgentTurns } from '../../../../shared/hooks/useLiveAgentTurns';
-import { useAgentKindOverrides } from '../useAgentKindOverrides';
 
 type Params = {
   readonly session: Session;

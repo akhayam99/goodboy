@@ -10,7 +10,13 @@ import type {
   SessionProjectMount,
   Workflow,
 } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions, useSessionPlans } from '../../../store';
+import {
+  EMPTY_ARRAY,
+  useAgentKindOverrides,
+  useAppStore,
+  useSessionOpenQuestions,
+  useSessionPlans,
+} from '../../../store';
 import { isResumableAfterRestart } from '../isResumableAfterRestart';
 import { mountRequestOf } from '../../../store/slices/project-mounts/mountRowModel';
 import {
@@ -43,14 +49,14 @@ import type { WorkflowAdvanceState } from '../../workflows/advanceGate';
 import { useAttachedWorkflowRuns } from '../../workflows/useAttachedWorkflowRuns';
 import { useWorkflowAdvanceStates } from '../../workflows/useWorkflowAdvanceStates';
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
-import { useAgentKindOverrides } from '../../session/hooks/useAgentKindOverrides';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import {
   type SuggestionAgent,
   type SuggestionCheckOutcome,
   type SuggestionFailedCheck,
-  type SuggestionRebaseRequest,
 } from '../deriveNextSteps';
+import { latestRebaseRequests } from '../latestRebaseRequests';
+import { rebaseRequestKey } from '../rebaseRequestKey';
 import { useReviewTally } from '../../resolve/useReviewTally';
 import { toMountEvents } from '../../../store/slices/project-mounts/materializationProposals';
 import { pendingAgentSignal } from '../pendingAgentSignal';
@@ -95,16 +101,6 @@ const NO_FAILED_CHECKS: ReadonlyArray<SuggestionFailedCheck> = [];
 
 const NO_CHECK_OUTCOMES: ReadonlyArray<SuggestionCheckOutcome> = [];
 
-type LatestRebaseRequestsParams = {
-  readonly events: ReadonlyArray<SessionEvent>;
-  readonly agents: ReadonlyArray<Agent>;
-};
-
-type RebaseRequestKeyParams = {
-  readonly mountId: string | null;
-  readonly projectId: string;
-};
-
 type RebaseTargetIdParams = {
   readonly mountId: string;
 };
@@ -112,32 +108,7 @@ type RebaseTargetIdParams = {
 const NO_TARGETS: ReadonlyArray<{ readonly worktreePath: string; readonly baseBranch?: string }> =
   [];
 
-const rebaseRequestKey = ({ mountId, projectId }: RebaseRequestKeyParams): string =>
-  mountId == null ? `project:${projectId}` : `mount:${mountId}`;
-
 const rebaseTargetId = ({ mountId }: RebaseTargetIdParams): string => `mount:${mountId}`;
-
-const latestRebaseRequests = ({
-  events,
-  agents,
-}: LatestRebaseRequestsParams): ReadonlyMap<string, SuggestionRebaseRequest> => {
-  const requests = new Map<string, SuggestionRebaseRequest>();
-  const agentsById = new Map<string, Agent>(agents.map((agent) => [agent.id, agent]));
-  for (const event of events) {
-    const projectId = event.payload?.projectId;
-    if (event.kind !== 'rebase_requested' || projectId == null) {
-      continue;
-    }
-    const agentId = event.payload?.agentId ?? null;
-    const agent = agentId == null ? null : (agentsById.get(agentId) ?? null);
-    requests.set(rebaseRequestKey({ mountId: event.payload?.mountId ?? null, projectId }), {
-      behind: event.payload?.behind ?? null,
-      baseBranch: event.payload?.branch ?? null,
-      agentStatus: agent?.status ?? null,
-    });
-  }
-  return requests;
-};
 
 export const useNextStepSignalsFrom = ({
   session,
