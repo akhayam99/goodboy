@@ -18,17 +18,17 @@ type Props = {
 };
 
 export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore }: Props) => {
-  const roles = useAppStore((state) => state.calendarRoles);
   const onJoin = useCallback(
     ({ key }: WeekGridJoinParams) => {
       const event = events.find((candidate) => candidate.id === key);
       if (event === undefined || event.callLink === null) {
         return;
       }
+      const roles = useAppStore.getState().calendarRoles;
       const call = callsOf({ events: [event], roles, now: Date.now() })[0] ?? null;
       void joinMeeting({ link: event.callLink, call });
     },
-    [events, roles],
+    [events],
   );
   if (span === 'week' && model.isEmpty) {
     return <EmptyLine>Nothing this week</EmptyLine>;

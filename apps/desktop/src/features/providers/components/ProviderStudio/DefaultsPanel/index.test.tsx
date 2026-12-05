@@ -27,6 +27,7 @@ const { state } = vi.hoisted(() => ({
   state: {
     workspaceOverrides: {} as Record<string, OverrideSettings>,
     workspaces: [{ id: 'ws-1', name: 'Harborline' }],
+    providerProbeSeq: 1,
     providers: [
       { id: 'anthropic', connection: 'connected' },
       { id: 'cursor', connection: 'connected' },
@@ -736,6 +737,19 @@ describe('DefaultsPanel', () => {
         },
       }),
     );
+  });
+
+  it('draws no empty providers state before the first probe lands', () => {
+    const connected = state.providers;
+    state.providerProbeSeq = 0;
+    state.providers = [];
+    render(<DefaultsPanel workspaceId={WORKSPACE_ID} />);
+    expect(screen.queryByText('No providers connected')).toBeNull();
+    state.providerProbeSeq = 1;
+    cleanup();
+    render(<DefaultsPanel workspaceId={WORKSPACE_ID} />);
+    expect(screen.queryByText('No providers connected')).not.toBeNull();
+    state.providers = connected;
   });
 
   it('shows the providers and background tasks on one page, with no role row', () => {

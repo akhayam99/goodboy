@@ -192,6 +192,7 @@ export const ArtifactSection = ({ scope }: Props) => {
       </Band>
       {filter === 'review' ? (
         <ArtifactBulkDeleteBar
+          artifacts={artifacts}
           suggested={suggested}
           suggestAfterDays={suggestAfterDays}
           selected={selected}

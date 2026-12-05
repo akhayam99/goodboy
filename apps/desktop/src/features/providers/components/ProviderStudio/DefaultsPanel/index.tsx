@@ -13,6 +13,7 @@ import {
   appScrollIntoView,
 } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
+import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useChatDefaultModel } from '../../../../../shared/hooks/useChatDefaultModel';
@@ -89,6 +90,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
         .map((provider) => provider.id),
     ),
   );
+  const hasProbed = useAppStore((state) => state.providerProbeSeq > 0);
   const overrides = workspaceOverrides ?? EMPTY_OVERRIDES;
 
   const chatDefault = useChatDefaultModel({ workspaceId });
@@ -146,7 +148,9 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
 
       <div ref={rowsRef} className="contents">
         <Band label="Providers" ariaLabel="Providers" headingLevel={2} inset="content">
-          {connectedProviderIds.length === 0 ? (
+          {!hasProbed ? (
+            <PlaceSkeleton shape="rows" label="Reading providers" />
+          ) : connectedProviderIds.length === 0 ? (
             <FieldRow label="When a provider is out">
               <EmptyState
                 size="section"
