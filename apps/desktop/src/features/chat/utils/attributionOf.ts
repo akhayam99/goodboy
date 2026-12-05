@@ -1,5 +1,6 @@
-import { EFFORT_LEVELS, type ProviderId } from '@goodboy/types';
-import { EFFORT_LABEL, modelLabel } from './chat-constants';
+import type { ProviderId } from '@goodboy/types';
+import { modelLabel } from './chat-constants';
+import { modelLineOf } from '../../providers/modelLine/modelLineOf';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { joinFacts } from '../../../shared/utils/joinFacts';
 import { providerIdOf } from '../../../shared/utils/providerIdOf';
@@ -19,32 +20,33 @@ type Params = Routed & {
 export type Attribution = Readonly<{
   provider: ProviderId | null;
   label: string;
+  line: string;
   hover: string;
 }>;
 
-type NameParams = {
-  readonly provider: ProviderId | null;
+type Shown = Readonly<{
+  provider: ProviderId | null;
+  name: string;
+  effort: string | null;
+}>;
+
+type ShownParams = {
+  readonly provider: string | null;
   readonly model: string;
-};
-
-const shortNameOf = ({ provider, model }: NameParams): string => modelLabel(model, provider);
-
-const fullNameOfModel = ({ provider, model }: NameParams): string =>
-  provider === null
-    ? shortNameOf({ provider, model })
-    : `${PROVIDER_LABEL[provider]} ${shortNameOf({ provider, model })}`;
-
-type EffortParams = {
   readonly effort: string | null;
 };
 
-const effortWordOf = ({ effort }: EffortParams): string | null => {
-  if (effort === null) {
-    return null;
+const shownOf = ({ provider, model, effort }: ShownParams): Shown => {
+  const line = modelLineOf({ provider, model, effort });
+  const providerId = providerIdOf({ value: provider }) ?? line?.provider ?? null;
+  if (line === null || line.isUnknown) {
+    return { provider: providerId, name: modelLabel(model, providerId), effort: null };
   }
-  const level = EFFORT_LEVELS.find((candidate) => candidate === effort);
-  return level === undefined ? effort : EFFORT_LABEL[level];
+  return { provider: providerId, name: line.name, effort: line.effort };
 };
+
+const fullNameOf = ({ provider, name }: Shown): string =>
+  provider === null ? name : `${PROVIDER_LABEL[provider]} ${name}`;
 
 export const attributionOf = ({
   provider,
@@ -57,26 +59,28 @@ export const attributionOf = ({
   if (model === null) {
     return null;
   }
-  const providerId = providerIdOf({ value: provider });
-  const label = shortNameOf({ provider: providerId, model });
-  const askedModel = asked?.model ?? null;
-  const askedProvider = providerIdOf({ value: asked?.provider ?? null });
+  const ran = shownOf({ provider, model, effort });
+  const askedShown =
+    asked === null || asked.model === null
+      ? null
+      : shownOf({ provider: asked.provider, model: asked.model, effort: null });
   const isFallback =
-    askedModel !== null &&
-    (askedProvider !== providerId ||
-      shortNameOf({ provider: askedProvider, model: askedModel }) !== label);
-  const shown =
-    askedModel !== null && isFallback
-      ? `${fullNameOfModel({ provider: askedProvider, model: askedModel })} → ${fullNameOfModel({ provider: providerId, model })}`
-      : label;
+    askedShown !== null && (askedShown.provider !== ran.provider || askedShown.name !== ran.name);
+  const label =
+    askedShown !== null && isFallback ? `${fullNameOf(askedShown)} → ${fullNameOf(ran)}` : ran.name;
   const hover = joinFacts({
     facts: [
       isFallback ? reason : null,
-      providerId === null ? null : PROVIDER_LABEL[providerId],
-      label,
-      effortWordOf({ effort }),
+      ran.provider === null ? null : PROVIDER_LABEL[ran.provider],
+      ran.name,
+      ran.effort,
       route,
     ],
   });
-  return { provider: providerId, label: shown, hover };
+  return {
+    provider: ran.provider,
+    label,
+    line: joinFacts({ facts: [ran.name, ran.effort] }),
+    hover,
+  };
 };
