@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { agentPlace, branchPlace, questionPlace } from '../../../store/slices/navigation/place';
+import { agentPlace, branchPlace, sessionPlace } from '../../../store/slices/navigation/place';
 import { renderHook } from '@testing-library/react';
 import type {
   Agent,
@@ -638,9 +638,8 @@ describe('useSuggestionActions', () => {
 
     expect(onSelectQuestions).not.toHaveBeenCalled();
     expect(spies.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
+      to: sessionPlace({
         sessionId: SESSION_ID,
-        questionId: brandId<OpenQuestionId>({ value: 'question-1' }),
       }),
     });
   });
@@ -681,9 +680,8 @@ describe('useSuggestionActions', () => {
 
     expect(onSelectQuestions).not.toHaveBeenCalled();
     expect(spies.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
+      to: sessionPlace({
         sessionId: SESSION_ID,
-        questionId: brandId<OpenQuestionId>({ value: 'question-1' }),
       }),
     });
   });

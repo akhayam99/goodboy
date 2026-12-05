@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../store';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { classifyAgent } from '../../../session/agent-kind';
 import { useAnswerQuestion } from '../../hooks/useAnswerQuestion';
+import { useOfferAnswerUndo } from '../../hooks/useOfferAnswerUndo';
 import {
   canSendQuestionAsMessage,
   useSendQuestionAsMessage,
@@ -48,7 +49,8 @@ export const LiveQuestionCard = ({
   const toggleCustomField = useOpenQuestions((state) => state.toggleCustomField);
   const setCustomAnswer = useOpenQuestions((state) => state.setCustomAnswer);
   const delegate = useQuestionDelegateControls({ sessionId, question });
-  const { answer, undo } = useAnswerQuestion({ sessionId });
+  const offerAnswerUndo = useOfferAnswerUndo({ sessionId });
+  const { answer, undo } = useAnswerQuestion({ sessionId, onPersisted: offerAnswerUndo });
   const sendAsMessage = useSendQuestionAsMessage({ sessionId });
   const menu = useObjectMenuTrigger({
     target: {

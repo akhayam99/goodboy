@@ -1,5 +1,5 @@
 import type { OpenQuestionId, SessionId } from '@goodboy/types';
-import { questionPlace } from '../../store/slices/navigation/place';
+import { sessionPlace } from '../../store/slices/navigation/place';
 import type { AppStore } from '../../store/store';
 
 type Params = {
@@ -10,5 +10,5 @@ type Params = {
 
 export const openQuestion = ({ state, sessionId, questionId }: Params): void => {
   state.requestQuestionFocus({ questionId });
-  state.navigate({ to: questionPlace({ sessionId, questionId }) });
+  state.navigate({ to: sessionPlace({ sessionId }) });
 };

@@ -1,16 +1,13 @@
 import type {
   Agent,
   MountId,
-  OpenQuestion,
-  OpenQuestionId,
   ResolveAttempt,
   ResolveThread,
   Session,
   SessionAttentionReason,
   SessionId,
 } from '@goodboy/types';
-import { agentPlace, branchPlace, questionPlace, sessionPlace } from '../../store';
-import { waitingQuestionsOf } from './waitingQuestionsOf';
+import { agentPlace, branchPlace, sessionPlace } from '../../store';
 import type { NotificationPlaceReason } from './notificationPlaceReason';
 import { branchLandingTabOf } from '../branch/branchLandingTab';
 import { isTurnStatePermissionBlocked } from './agent-lifecycle';
@@ -38,7 +35,6 @@ type State = AutoWaitState &
   AttentionThreadState & {
     readonly sessions: ReadonlyArray<Session>;
     readonly sessionPhaseRuns: Readonly<Record<string, ReadonlyArray<Agent>>>;
-    readonly sessionOpenQuestions?: Readonly<Record<string, ReadonlyArray<OpenQuestion>>>;
     readonly sessionResolveThreads?: Readonly<Record<string, ReadonlyArray<ResolveThread>>>;
     readonly sessionResolveAttempts?: Readonly<Record<string, ReadonlyArray<ResolveAttempt>>>;
     readonly sessionProjectMounts?: Readonly<
@@ -59,7 +55,6 @@ type Params = {
   readonly reason: SessionAttentionReason | NotificationPlaceReason | null;
   readonly mountId?: MountId | null;
   readonly subject?: 'note' | 'comment';
-  readonly questionId?: OpenQuestionId | null;
 };
 
 type MountPathParams = {
@@ -96,7 +91,6 @@ export const attentionPlace = ({
   reason,
   mountId = null,
   subject,
-  questionId = null,
 }: Params): PlaceRequest => {
   const threadMountId =
     mountId ??
@@ -148,14 +142,7 @@ export const attentionPlace = ({
       : agentPlace({ sessionId, agentId: root.id });
   }
   if (reason === 'open-question') {
-    const questions = waitingQuestionsOf({
-      questions: state.sessionOpenQuestions?.[sessionId] ?? [],
-      agents: state.sessionPhaseRuns[sessionId] ?? [],
-    });
-    const waiting = questions.find((question) => question.id === questionId) ?? questions[0];
-    return waiting === undefined
-      ? sessionPlace({ sessionId })
-      : questionPlace({ sessionId, questionId: waiting.id });
+    return sessionPlace({ sessionId });
   }
   if (reason === 'plan-approval') {
     const heldRun = state.sessions

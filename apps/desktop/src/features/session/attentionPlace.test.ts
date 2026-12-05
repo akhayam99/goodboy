@@ -170,16 +170,6 @@ const waitingThread = ({ id, originKind }: WaitingParams): ResolveThread => ({
 });
 
 describe('attentionPlace', () => {
-  it('skips a delegated question and a staged one when it picks the question to open', () => {
-    expect(questionDestination([delegateOf('q1')])).toMatchObject({
-      view: { target: { kind: 'question', questionId: 'q2' } },
-    });
-    useOpenQuestions.setState({ staged: [brandId<OpenQuestionId>({ value: 'q2' })] });
-    expect(questionDestination([delegateOf('q1')])).toMatchObject({
-      view: { lens: null, target: null },
-    });
-  });
-
   it('opens the Overview for an open question, where Needs you lists it', () => {
     expect(destination({ reason: 'open-question' })).toMatchObject({
       at: 'session',

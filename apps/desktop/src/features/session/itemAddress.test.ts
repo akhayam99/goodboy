@@ -12,7 +12,7 @@ import {
 } from '../../store/storyHarness';
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
 import { parentPlace } from '../../store/slices/navigation/parentPlace';
-import { branchPlace, questionPlace, sessionPlace } from '../../store/slices/navigation/place';
+import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../store/storyHarness')).tauriCoreModuleMock(),
@@ -110,7 +110,7 @@ describe('an open thread is held once, by the address', () => {
 describe('the close key and a question', () => {
   it('opens no drawer for a question, so the close key has nothing of it to close', () => {
     state().navigate({ to: sessionPlace({ sessionId: SESSION }) });
-    state().navigate({ to: questionPlace({ sessionId: SESSION, questionId: QUESTION }) });
+    state().navigate({ to: sessionPlace({ sessionId: SESSION }) });
 
     expect(state().drawer ?? null).toBeNull();
     expect(state().activeLens[SESSION] ?? null).toBeNull();

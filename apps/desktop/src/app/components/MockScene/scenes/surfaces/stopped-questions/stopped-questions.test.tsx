@@ -230,7 +230,7 @@ describe('the u33 stopped run questions scene', () => {
       expect(clusters()).toHaveLength(1);
       const cluster = clusters()[0]!;
       expect(cluster.dataset.runOpenQuestion).toBe(STOPPED_FIRST_QUESTION_ID);
-      expect(cluster.querySelectorAll('[data-open-question-link]')).toHaveLength(2);
+      expect(cluster.querySelectorAll('[data-open-question-row]')).toHaveLength(2);
       within(tailLine()).getByText(stopCase.phrase);
       expect(cluster.compareDocumentPosition(tailLine()) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -238,23 +238,30 @@ describe('the u33 stopped run questions scene', () => {
     },
   );
 
-  it.each(STOP_CASES)('holds no answer box on the run page on the $name stop', async (stopCase) => {
-    await mount({ stop: stopCase.stop });
+  it.each(STOP_CASES)(
+    'opens an answer field on the run page on the $name stop',
+    async (stopCase) => {
+      await mount({ stop: stopCase.stop });
+      const cluster = within(clusters()[0]!);
 
-    expect(within(clusters()[0]!).queryAllByRole('radio')).toHaveLength(0);
-    expect(within(clusters()[0]!).queryAllByRole('textbox')).toHaveLength(0);
-  });
+      expect(
+        cluster.queryAllByRole('radio').length + cluster.queryAllByRole('textbox').length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
-  it('sends the Answer button of the run page to the Overview tile', async () => {
+  it('answers on the run page without leaving it', async () => {
     await mount({ stop: STOP_CASES[0]!.stop });
     const navigate = vi.fn();
     act(() => {
       useAppStore.setState({ navigate });
     });
+    const cluster = within(clusters()[0]!);
 
-    await click({ node: within(clusters()[0]!).getAllByRole('button', { name: 'Answer' })[0]! });
+    await click({ node: cluster.getAllByRole('radio')[0]! });
+    await click({ node: cluster.getAllByRole('button', { name: 'Answer' })[0]! });
 
-    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   const tiles = (): ReadonlyArray<HTMLElement> =>
@@ -385,7 +392,7 @@ describe('the open questions of a paused preset run', () => {
     await mountPreset({ status });
 
     expect(clusters()).toHaveLength(1);
-    expect(clusters()[0]!.querySelectorAll('[data-open-question-link]')).toHaveLength(2);
+    expect(clusters()[0]!.querySelectorAll('[data-open-question-row]')).toHaveLength(2);
     expect(document.querySelector('[aria-label="Run state"] [data-tail]')).not.toBeNull();
   });
 });

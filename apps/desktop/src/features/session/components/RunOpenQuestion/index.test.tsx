@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
@@ -19,7 +19,6 @@ import {
   type WorkflowRunId,
 } from '@goodboy/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { questionPlace } from '../../../../store/slices/navigation/place';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryAgent,
@@ -116,24 +115,33 @@ const mount = async ({ questions }: MountParams) => {
   return navigate;
 };
 
+const accountCard = (): HTMLElement => {
+  const card = document.querySelector<HTMLElement>(`[data-question-card="${ACCOUNT_QUESTION.id}"]`);
+  if (card === null) {
+    throw new Error('no card for the account question');
+  }
+  return card;
+};
+
 describe('the run page question', () => {
-  it('shows the question as a line with Answer, and holds no answer box', async () => {
-    await mount({ questions: [WINDOW_QUESTION] });
-
-    screen.getByText(WINDOW_QUESTION.text);
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
-    expect(screen.getAllByRole('button', { name: 'Answer' })).toHaveLength(1);
-  });
-
-  it('sends Answer to the Overview tile of the question', async () => {
+  it('opens each question as an answer field on the run page, with no box to leave for', async () => {
     const navigate = await mount({ questions: [WINDOW_QUESTION, ACCOUNT_QUESTION] });
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Answer' })[1]!);
+    screen.getByRole('heading', { name: WINDOW_QUESTION.text });
+    screen.getByRole('heading', { name: ACCOUNT_QUESTION.text });
+    expect(screen.getAllByRole('radio', { name: 'Skip them' })).toHaveLength(1);
+    expect(screen.getAllByRole('checkbox', { name: 'Payments' })).toHaveLength(1);
+    expect(navigate).not.toHaveBeenCalled();
+  });
 
-    expect(navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: ACCOUNT_QUESTION.id }),
-    });
+  it('answers a question where it shows without leaving the run page', async () => {
+    const navigate = await mount({ questions: [WINDOW_QUESTION, ACCOUNT_QUESTION] });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Refunds' }));
+    fireEvent.click(within(accountCard()).getByRole('button', { name: 'Answer' }));
+
+    within(accountCard()).getByText('Answered · sends with the rest');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('draws nothing without a question', async () => {

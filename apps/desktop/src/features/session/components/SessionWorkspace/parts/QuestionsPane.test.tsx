@@ -50,7 +50,7 @@ vi.mock('@goodboy/ui', async (importOriginal) => ({
 }));
 
 import { PaneSwap } from '@goodboy/ui';
-import { questionPlace } from '../../../../../store/slices/navigation/place';
+import { sessionPlace } from '../../../../../store/slices/navigation/place';
 import { useOpenQuestions } from '../../../../context/components/QuestionsTab/useOpenQuestions';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { QuestionsPane } from './QuestionsPane';
@@ -314,7 +314,7 @@ describe('QuestionsPane', () => {
     fireEvent.click(row('Which events should be retried?'));
     expect(screen.queryByRole('article')).toBeNull();
     expect(actions.navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: Q2.id }),
+      to: sessionPlace({ sessionId: SESSION_ID }),
     });
     expect(actions.requestQuestionFocus).toHaveBeenCalledWith({ questionId: Q2.id });
   });
@@ -395,7 +395,7 @@ describe('QuestionsPane', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show' }));
     fireEvent.click(row('Which branch should the fix land on?'));
     expect(actions.navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: ANSWERED_A1.id }),
+      to: sessionPlace({ sessionId: SESSION_ID }),
     });
   });
 

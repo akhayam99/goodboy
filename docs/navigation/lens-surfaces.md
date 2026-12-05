@@ -163,30 +163,35 @@ old Questions page lands on the Overview (`withoutRemovedPages`).
 
 ### Answering a question
 
-A question is answered in one place: its tile in **Needs you** on the Overview
-(`NeedsYouQuestion`, a `LiveQuestionCard` in the compact variant). There is no
-question drawer. The tile holds the options with the Recommended one picked, a
-field for your own answer, **Send**, and **More** with **Let an agent decide**,
-**Send as message** and **Dismiss question** (`questionMenuOf`). A question is
-never a move, so J, K and S skip it (`overviewMovesOf` drops the cards that
-only answer a question). Its keys live on the tile: the first tile takes focus
-when Needs you opens with no Move in front and nothing else focused
-(`NeedsYouSection`), and then a number key and Enter answer it. **Dismiss
-question** shows a toast with **Undo**, which calls
+A question is answered where it shows: its tile in **Needs you** on the Overview
+(`NeedsYouQuestion`), the Ask dock, the transcript, the run tail, the plan notes
+and the plan generation card (`OpenQuestionCluster`, one `OpenQuestionRow` per
+question). Each one is the same `LiveQuestionCard` in the compact variant, so the
+drafts and the staged answers are shared. There is no question drawer. The card
+holds the options with the Recommended one picked, a field for your own answer,
+**Answer**, and **More** with **Let an agent decide**, **Send as message** and
+**Dismiss question** (`questionMenuOf`). A question is never a move, so J, K and
+S skip it (`overviewMovesOf` drops the cards that only answer a question). On the
+Overview the first tile takes focus when Needs you opens with no Move in front
+and nothing else focused (`NeedsYouSection`), and then a number key and Enter
+answer it. **Dismiss question** shows a toast with **Undo**, which calls
 `restoreDismissedOpenQuestion`; a failed dismiss shows no Undo.
 
-Every other surface shows the question read-only with **Answer**:
-the transcript, the run tail, the Ask dock, the plan notes and the plan
-generation card (`OpenQuestionCluster`, `OpenQuestionLink`), and the rows of the
-Activity grid. A question an agent is answering reads **Handed off** with
-**Open question**, and an archived session shows no button. **Answer** calls
-`openQuestion`, which sets `questionFocusTarget` and navigates to the Overview;
-the tile of that question consumes the target once, scrolls to itself and focuses
-its card (`NeedsYouQuestion`). The transcript pill "N questions waiting" focuses
-the link's button. `canonicalLocation` drops the question target and opens no drawer. The same tile
-clears everywhere once the question is answered, because every surface reads the
-same open questions. A stored window that still holds a question drawer opens on
-the Overview (`withoutRemovedPages`). A row's right click is the `question` kind
+**Answer sent** shows a toast with **Undo** from the moment the answer is saved
+(`useOfferAnswerUndo`). Undo calls `takeAnswerBack`, which reopens the question
+while the agent has not started on the answer (`answer_delivered_at` is still
+empty) and says "The agent already started on your answer" when it has; the
+reopen is one conditional update, so a turn that starts at the same moment wins.
+A question an agent is answering reads **Handed off**, and an archived session
+shows the text with no field. A row of the Activity grid, a run row and a search
+hit still open the Overview tile of their question: `openQuestion` sets
+`questionFocusTarget` and navigates to the Overview, and the tile consumes the
+target once, scrolls to itself and focuses its card. The transcript pill "N
+questions waiting" focuses the card. The same card clears everywhere once the
+question is answered, because every surface reads the same open questions; a
+second window drops it when the answer reaches the shared store. A stored window
+that still holds a question drawer or target opens on the Overview
+(`withoutRemovedPages`). A row's right click is the `question` kind
 (`features/actions/kinds/question.ts`): **Open question** and **Open agent**
 (hidden for a deleted asker).
 

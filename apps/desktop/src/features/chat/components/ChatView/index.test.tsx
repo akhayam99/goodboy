@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PAGE_MEASURE } from '@goodboy/ui';
 import { brandId, type OpenQuestionId, type Session, type SessionId } from '@goodboy/types';
-import { questionPlace } from '../../../../store/slices/navigation/place';
+import { sessionPlace } from '../../../../store/slices/navigation/place';
 
 const transcriptRowsMock = vi.hoisted(() => vi.fn());
 const workflowAdvance = vi.hoisted(() => ({ visible: false }));
@@ -430,9 +430,8 @@ describe('ChatView', () => {
     fireEvent.click(screen.getByRole('button', { name: '1 open question from implementer' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
+      to: sessionPlace({
         sessionId: brandId<SessionId>({ value: 'sess-1' }),
-        questionId: brandId<OpenQuestionId>({ value: 'q-other-agent' }),
       }),
     });
     expect(state.requestQuestionFocus).toHaveBeenCalledWith({

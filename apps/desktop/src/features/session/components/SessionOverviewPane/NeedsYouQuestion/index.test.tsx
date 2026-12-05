@@ -191,6 +191,7 @@ describe('NeedsYouQuestion', () => {
           { id: 'oq-2', text: 'Redis or Memcached?', answer: 'Redis' },
         ],
         SCOUT_ID,
+        expect.any(Function),
       ),
     );
   });
@@ -207,6 +208,7 @@ describe('NeedsYouQuestion', () => {
         SESSION_ID,
         [{ id: 'oq-1', text: 'Use Postgres or SQLite?', answer: 'SQLite' }],
         SCOUT_ID,
+        expect.any(Function),
       ),
     );
   });
@@ -248,6 +250,7 @@ describe('NeedsYouQuestion', () => {
           },
         ],
         SCOUT_ID,
+        expect.any(Function),
       ),
     );
   });
@@ -401,6 +404,7 @@ describe('NeedsYouQuestion, a blocking question the agent asked in prose', () =>
         SESSION_ID,
         [{ id: 'oq-prose', text: PROSE_QUESTION.text, answer: 'Yes, push it.' }],
         SCOUT_ID,
+        expect.any(Function),
       ),
     );
     expect(sendQuestionAsMessage).not.toHaveBeenCalled();

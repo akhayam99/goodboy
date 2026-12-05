@@ -536,22 +536,7 @@ export {
   type AddPlanConsumptionInput,
 } from './queries/plan';
 export * from './queries/project-script';
-export {
-  insertOpenQuestion,
-  getOpenQuestionById,
-  listOpenQuestionsForSession,
-  listOpenQuestionsForSessions,
-  listResolvedQuestionTextsForSession,
-  markOpenQuestionAnswered,
-  markOpenQuestionAnswersDelivered,
-  markOpenQuestionDismissed,
-  markOpenQuestionsResolvedByText,
-  restoreOpenQuestion,
-  supersedeEarlierBlockingQuestions,
-  type InsertOpenQuestionInput,
-  type InsertOpenQuestionResult,
-  type OpenQuestionAnswerProvenance,
-} from './queries/open-question';
+export * from './queries/open-question';
 
 export {
   listPendingSlackDrafts,

@@ -51,8 +51,15 @@ const deliverToAgent = async ({
   get,
   sessionId,
   agentId,
-  questions,
+  questions: candidates,
 }: DeliverParams): Promise<void> => {
+  const stillAnswered = get().sessionAnsweredQuestions[sessionId] ?? [];
+  const questions = candidates.filter((candidate) =>
+    stillAnswered.some((answered) => answered.id === candidate.id),
+  );
+  if (questions.length === 0) {
+    return;
+  }
   let marking: Promise<unknown> | null = null;
   const mark = (): Promise<unknown> => {
     marking ??= markOpenQuestionAnswersDelivered({

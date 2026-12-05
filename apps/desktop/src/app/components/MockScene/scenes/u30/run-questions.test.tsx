@@ -80,12 +80,13 @@ describe('the u30 run questions scene', () => {
     expect(frame?.querySelector('[data-run-open-question]')).not.toBeNull();
   });
 
-  it('shows the questions as read-only lines with Answer, and no answer box', async () => {
+  it('opens the questions as answer fields in place', async () => {
     const open = await mount();
 
-    expect(open.querySelectorAll('[data-open-question-link]').length).toBeGreaterThan(0);
+    expect(open.querySelectorAll('[data-open-question-row]').length).toBeGreaterThan(0);
     within(open).getAllByRole('button', { name: 'Answer' });
-    expect(within(open).queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.queryByPlaceholderText('Answer the question')).toBeNull();
+    expect(
+      within(open).queryAllByRole('radio').length + within(open).queryAllByRole('textbox').length,
+    ).toBeGreaterThan(0);
   });
 });

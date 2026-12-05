@@ -17,8 +17,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
-import { questionPlace, sessionPlace } from '../../store/slices/navigation/place';
-import type { Location } from '../../store/slices/navigation/types';
+import { sessionPlace } from '../../store/slices/navigation/place';
 import { QUESTION_KIND } from '../actions/kinds/question';
 import { WORKFLOW_RUN_KIND } from '../actions/kinds/workflowRun';
 import type { ActionEnv } from '../actions/types';
@@ -228,21 +227,6 @@ describe('every door to a question', () => {
 
     expect(selectIsAskOpen({ state: state(), sessionId: SESSION })).toBe(true);
     expect(selectDetailDrawer({ state: state() })).toBeNull();
-  });
-
-  it('opens a saved question address on the Overview with no drawer', async () => {
-    const saved: Location = {
-      workspaceId: state().currentWorkspaceId,
-      place: questionPlace({ sessionId: SESSION, questionId: SECOND }),
-      studio: null,
-      focus: { drawer: null, scroll: {} },
-    };
-
-    await act(async () => {
-      await state().restoreLocation({ location: saved });
-    });
-
-    landedOnOverview();
   });
 
   it('saves the Overview as the address, not a question', async () => {
