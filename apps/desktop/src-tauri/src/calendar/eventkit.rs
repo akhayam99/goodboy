@@ -114,7 +114,7 @@ impl EventKitSource<'_> {
 
     fn event_of(&self, raw: RawEvent) -> Option<CalendarEvent> {
         let status = match raw.status {
-            STATUS_CANCELLED => return None,
+            STATUS_CANCELLED => EventStatus::Cancelled,
             STATUS_TENTATIVE => EventStatus::Tentative,
             _ => EventStatus::Confirmed,
         };
@@ -447,7 +447,7 @@ mod tests {
         assert_eq!(calendars[0].source_id, "mac");
         assert_eq!(calendars[0].account.as_deref(), Some("Exchange"));
         let events = source.events(range()).unwrap();
-        assert_eq!(events.len(), 2);
+        assert_eq!(events.len(), 3);
         assert_eq!(events[0].status, EventStatus::Tentative);
         assert_eq!(events[0].uid, "e1@northwind");
         assert_eq!(events[0].id, "mac:e1:1000");
@@ -473,8 +473,9 @@ mod tests {
                 },
             ]
         );
-        assert_eq!(events[1].uid, "e3");
-        assert_eq!(events[1].call_link, None);
+        assert_eq!(events[1].status, EventStatus::Cancelled);
+        assert_eq!(events[2].uid, "e3");
+        assert_eq!(events[2].call_link, None);
         assert_eq!(store.request_count(), 0);
     }
 }

@@ -21,7 +21,7 @@ import { listenCallBannerTaps } from '../../../../notifications/away/listenCallB
 import { showAwayBanner } from '../../../../notifications/away/showAwayBanner';
 import { showCallBanner } from '../../../../notifications/away/showCallBanner';
 import { linkHostOf } from '../../../linkHostOf';
-import { listCalendarEvents } from '../../../listCalendarEvents';
+import { listLiveCalendarEvents } from '../../../listLiveCalendarEvents';
 import { applyChipInput } from '../../applyChipInput';
 import { callChipCommands } from '../../callChipCommands';
 import { callChipEvents } from '../../callChipEvents';
@@ -223,7 +223,7 @@ export const useCallChipBridge = (): CallChipBridge => {
         refs.length === 0
           ? []
           : (
-              await listCalendarEvents({
+              await listLiveCalendarEvents({
                 sources: refs,
                 from: now - LOOK_BACK_MS,
                 to: now + LOOK_AHEAD_MS,
