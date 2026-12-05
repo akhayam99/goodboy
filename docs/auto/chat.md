@@ -76,10 +76,12 @@ crumbs, no title row above it and no settings or glance line under it.
 ### The glance line
 
 `RunGlanceLine` is one component for the other run kinds (orchestrated, preset,
-plain agent): a dot, the state word, one sentence, the spend and the run settings
-as words, built by `agentGlanceOf` or `runGlanceOf` through `glanceOf`. It sets
-`SettingLookContext` to `fact`, so each setting is one dotted word that opens its
-own menu. The Lead page draws none.
+a plain agent outside the session head): a dot, the state word, one sentence, the
+spend and the run settings as words, built by `agentGlanceOf` or `runGlanceOf`
+through `glanceOf`. It sets `SettingLookContext` to `fact`, so each setting is
+one dotted word that opens its own menu. The Lead page and an agent page in the
+session head draw none: their head row holds a state dot (`AgentHead`,
+`useAgentGlance`).
 
 - The words are always mounted, so an open event
   (`goodboy:open-permission-picker`) opens its popover on its word. The composer's

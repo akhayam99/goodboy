@@ -444,12 +444,12 @@ The agent keeps its chat and its files, but you can only read it from then on. *
 
 - In a project's settings, a script row has a second button, **Use as an Auto check**.
 - After an agent that writes finishes on a clean tree, Goodboy runs the scripts you ticked. It runs them one at a time with a 5 minute limit each.
-- The agent's card says **Checks green**, **Checks red** with the script names, or **Not checked** with the reason. The Lead reads the same line.
-- **Not checked** gives one of these reasons: nothing ticked, timed out, the tree changed or has uncommitted changes, or the checks couldn't run.
+- The agent's card says **Checks green**, **Checks red** with the script names, or **Not checked** with the reason. The Lead reads the same line. With no script ticked the card says nothing about checks.
+- **Not checked** gives one of these reasons: timed out, the tree changed or has uncommitted changes, or the checks couldn't run.
 - **Retry checks** on the card repeats them on the same commit from any window.
-- When you ask the Lead to push, Goodboy pushes the checked commit after the agent finishes and its checks aren't red. The card says **Pushed**, **Not pushed** with the reason, or **Waiting for you to confirm**.
+- When you ask the Lead to push, Goodboy pushes the checked commit after the agent finishes and its checks aren't red. The Lead's row says **Pushed**, **Not pushed** with the reason, or **Waiting for you to confirm**. An agent's own page never shows the push.
 - A force push keeps a backup of the online version it replaces. It pushes exactly the commit that was checked and waits for one **Force push** for the whole batch. You answer it on its row in the chat, never in the message box; when the row is out of view, a **Force push waiting** pill takes you to it. The button reads **Pushing** while it works, and it still reads so after a reload or in a second window.
-- Then the row shows each branch in place: pushed, **Not pushed**, or the reason with **Retry push**. **Undo force push** on the card restores the branch on origin first, then here.
+- Then the row shows each branch in place: pushed, **Not pushed**, or the reason with **Retry push**. **Undo force push** on that row restores the branch on origin first, then here.
 - A push that Goodboy lost by closing midway turns into a failure with **Retry push**, once it has been pushing for 100 minutes. A push that ran but whose result couldn't be saved is reported, and Goodboy keeps trying to save the real result until it can. Both show their reason and **Retry push**.
 - **Retry push** appears once, for a failure that can still pass. If the retry is held again, the row stays with the new reason.
 
@@ -500,7 +500,7 @@ This part is for contributors and agents who change the feature.
 - Who reads it: `agentRanModels`, the Auto child card and the Runs grid model column, which renders `AgentModelLine`; the `u30-model-lines` scene shows the cards.
 - Role card: `RoleCard` (`features/workTreeModel/RoleCard`) wraps the role glyph, and `AgentRoleCard` feeds it a timeline row. The pure `roleCardSpec` builds its task, state line, model lines and facts. `FactCard` draws them with `EffortMeter` (`RoleCard/index.test.tsx`, `FactCard/parts.test.tsx`). The `timeline-cards` scene and its light twin show it.
 - Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. Both `OrchestratedTailVerb` and `workflowRun.stepTranscript` open the step page and close the drawer. The step page's own **Step actions** menu leaves `workflowRun.stepTranscript` out, because it would reopen the page you are on. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
-- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows; `AgentHeadSlots` claims it for the session head.
+- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows; `useReadingClaim` claims it for the session head.
 - Smooth scroll: `useRowPreload` marks rows a screen above and below the view (`data-row-near`), which turns off their `content-visibility` skip, and `rowEstimatePx` sizes a finished answer at its clamp.
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.
 - Answer and Copy: the 12 line budget is `READING_BUDGETS.answerClampLines`. Copy is `row-actions` on the message root, which is a `group/row`.

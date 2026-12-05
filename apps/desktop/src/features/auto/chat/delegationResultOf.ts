@@ -4,7 +4,6 @@ import {
   checksTextOf,
   outcomeLineOf,
   parseOutcomeLine,
-  publishOfResult,
   storedEnvelopeOf,
   stripOutcomeLine,
   type ChildEnvelope,
@@ -12,7 +11,6 @@ import {
 } from '@goodboy/core/auto';
 import type { AutoOutcome } from '@goodboy/db';
 import { delegationReasonTextOf } from '../delegationReasonTextOf';
-import { publishLineOf, type PublishLine } from './publishLineOf';
 import {
   isJsonRecord,
   listField,
@@ -58,7 +56,6 @@ export type DelegationResultView = Readonly<{
   checksText: string | null;
   checksVerdict: 'green' | 'red' | 'not_checked' | null;
   canRerunChecks: boolean;
-  publish: PublishLine | null;
 }>;
 
 const REMOTE_MOVED_CARD = 'The branch changed online while this agent worked.';
@@ -181,7 +178,6 @@ export const delegationResultOf = ({
   const reasonOf = isOutcomeGiven ? null : textField({ source: result, key: 'reason' });
   const checks = mapped({ items: listField({ source: verified, key: 'checks' }), read: checkOf });
   const checksRun = checksRunOfResult({ result });
-  const publish = publishOfResult({ result });
   const declaredSummary = textField({ source: declared, key: 'summary' });
   const changedFiles = listField({ source: verified, key: 'changedFiles' });
   const summary = proseSummaryOf({ summary: declaredSummary });
@@ -199,12 +195,10 @@ export const delegationResultOf = ({
         status: check.status,
         source: check.isClaimed ? 'child_claim' : 'harness',
       })),
-      publish,
       failure: reasonText,
     }),
-    publish: publish === null ? null : publishLineOf({ publish }),
     checksText:
-      checksRun === null
+      checksRun === null || checksRun.reason === 'none_ticked'
         ? null
         : checksTextOf({
             run: checksRun,

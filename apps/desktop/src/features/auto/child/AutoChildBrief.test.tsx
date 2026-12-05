@@ -1,0 +1,74 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { aDelegation } from '../testing/autoViewFixtures';
+import { delegationCardOf } from '../chat/delegationCardOf';
+import type { GivenSnapshotItem } from '../chat/launchSnapshotOf';
+import { AutoChildBrief } from './AutoChildBrief';
+
+const LONG_TASK =
+  'The included list inside the Northwind drawer card has no list styling, so the bullets hang outside the card. Make them sit inside the card, aligned with its content, and report the classes and the check results.';
+
+const GIVEN: ReadonlyArray<GivenSnapshotItem> = [
+  { kind: 'result', ref: 'result-1', label: 'Scout result', detail: null },
+  { kind: 'artifact', ref: 'artifact-1', label: 'Retry audit', detail: null },
+];
+
+type ShowParams = {
+  readonly task: string;
+  readonly doneWhen?: string;
+  readonly given?: ReadonlyArray<GivenSnapshotItem> | null;
+};
+
+const show = ({ task, doneWhen, given = null }: ShowParams) => {
+  const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
+  const card = delegationCardOf({
+    delegation: {
+      ...delegation,
+      request: { ...delegation.request, task, ...(doneWhen === undefined ? {} : { doneWhen }) },
+    },
+    childAgent: null,
+  });
+  render(
+    <AutoChildBrief
+      card={card}
+      routing={{ provider: card.provider, model: card.model, effort: card.effort }}
+      images={[]}
+      given={given}
+    />,
+  );
+};
+
+afterEach(cleanup);
+
+describe('the brief at the top of an Auto child page', () => {
+  it('folds a long task and its done-when line until More opens them, and Less folds them again', () => {
+    show({ task: LONG_TASK, doneWhen: 'The bullets sit inside the card.' });
+
+    const more = screen.getByRole('button', { name: 'More' });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText(/The bullets sit inside the card/)).toBeNull();
+    fireEvent.click(more);
+    const less = screen.getByRole('button', { name: 'Less' });
+    expect(less.getAttribute('aria-expanded')).toBe('true');
+    screen.getByText(/The bullets sit inside the card/);
+    fireEvent.click(less);
+    expect(screen.queryByText(/The bullets sit inside the card/)).toBeNull();
+  });
+
+  it('shows a short task whole, with no More', () => {
+    show({ task: 'Fix the retry in payments-api.' });
+
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+  });
+
+  it('says the given files on one line that opens the list', () => {
+    show({ task: 'Fix the retry in payments-api.', given: GIVEN });
+
+    expect(screen.queryByRole('list', { name: 'Given to the agent' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '2 files given' }));
+    const list = screen.getByRole('list', { name: 'Given to the agent' });
+    expect(list.textContent).toContain('Scout result');
+    expect(list.textContent).toContain('Retry audit');
+  });
+});

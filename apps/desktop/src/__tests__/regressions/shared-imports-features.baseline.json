@@ -40,8 +40,6 @@
   "apps/desktop/src/shared/detail-fields/linearIssueFields.tsx": 4,
   "apps/desktop/src/shared/detail-fields/linearStateCategory.ts": 1,
   "apps/desktop/src/shared/detail-fields/sentryIssueFields.tsx": 3,
-  "apps/desktop/src/shared/hooks/useAgentHeaderRouting/agentHeaderRouting.ts": 1,
-  "apps/desktop/src/shared/hooks/useAgentHeaderRouting/index.ts": 3,
   "apps/desktop/src/shared/hooks/useAgentOutcome/index.ts": 1,
   "apps/desktop/src/shared/hooks/useChatDefaultModel/index.ts": 2,
   "apps/desktop/src/shared/hooks/useCheckFixCommitSync/index.ts": 1,

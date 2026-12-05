@@ -66,14 +66,12 @@ describe('the c06 conversation scenes', () => {
     }
   });
 
-  it('c06-agent-working keeps one header row with role, title, provider and the menu, and no tabs, model, state word or Stop', async () => {
+  it('c06-agent-working keeps one header row with role, title and the menu, and no tabs, provider, model, state word or Stop', async () => {
     await mount({ name: 'c06-agent-working' });
 
     const row = titleRow();
     expect(within(row).getByText('Reinstall dependencies in payments-api')).toBeDefined();
-    const mark = within(row).getByTestId('agent-header-provider');
-    expect(mark.getAttribute('aria-label')).toBe('Claude');
-    expect(mark.textContent).toBe('');
+    expect(within(row).queryByTestId('agent-header-provider')).toBeNull();
     expect(within(row).queryByRole('button', { name: 'Rename agent' })).toBeNull();
     expect(within(row).queryByRole('button', { name: 'Open transcript' })).toBeNull();
     expect(within(row).getByRole('button', { name: 'More agent actions' })).toBeDefined();

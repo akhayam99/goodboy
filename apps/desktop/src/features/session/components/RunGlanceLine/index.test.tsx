@@ -32,7 +32,6 @@ const mount = ({ spend }: { readonly spend: string | null }) =>
       glance={glanceOf({ state: 'running', sentence: '1 of 3 steps' })}
       spend={spend}
       settings={<LimitFact />}
-      trailing={<button type="button">Stop run</button>}
     />,
   );
 
@@ -94,14 +93,6 @@ describe('RunGlanceLine', () => {
     });
 
     screen.getByRole('dialog', { name: 'Limit' });
-  });
-
-  it('keeps the action after the settings, outside the announced status', () => {
-    mount({ spend: null });
-    const stop = screen.getByRole('button', { name: 'Stop run' });
-
-    expect(stop.closest('[data-glance-actions]')).not.toBeNull();
-    expect(screen.getByRole('status').contains(stop)).toBe(false);
   });
 
   it('draws no spend when there is nothing to say', () => {

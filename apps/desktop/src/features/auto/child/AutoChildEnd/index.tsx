@@ -1,6 +1,9 @@
+import { useMemo } from 'react';
+import { Button } from '@goodboy/ui';
 import type { AutoDelegation } from '@goodboy/db';
-import type { Agent, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
+import type { Agent, AgentId, SessionId } from '@goodboy/types';
+import { useAppStore, useTranscript } from '../../../../store';
+import { lastReplyOf } from '../../../session/lastReplyOf';
 import { isAgentStopInDockOf } from '../../../chat/isAgentStopInDockOf';
 import { TailLine } from '../../../live-state/TailLine';
 import { autoChildLive } from '../../../live-state/adapters/autoChildLive';
@@ -8,13 +11,13 @@ import type { TailActionId, TailFacts } from '../../../live-state/tailFacts';
 import { DelegationResult } from '../../chat/DelegationResult';
 import { useChecksRerun } from '../../chat/useChecksRerun';
 import { useDelegationDecision } from '../../chat/useDelegationDecision';
-import { usePublishAct } from '../../chat/usePublishAct';
 import type { DelegationDecision } from '../../delegationDecisionPort';
 import type { DelegationCardModel } from '../../chat/delegationCardOf';
 import { isAgentStopDeliberate } from '../../isAgentStopDeliberate';
 
 type Props = {
   readonly sessionId: SessionId;
+  readonly leadAgentId: AgentId;
   readonly delegation: AutoDelegation;
   readonly card: DelegationCardModel;
   readonly agent: Agent;
@@ -32,11 +35,20 @@ const RETURNED: TailFacts = {
   actions: [],
 };
 
-export const AutoChildEnd = ({ sessionId, delegation, card, agent, isReplaced }: Props) => {
+export const AutoChildEnd = ({
+  sessionId,
+  leadAgentId,
+  delegation,
+  card,
+  agent,
+  isReplaced,
+}: Props) => {
   const turn = useAppStore((state) => state.agentTurnState[agent.id] ?? null);
   const cancelCurrentTurn = useAppStore((state) => state.cancelCurrentTurn);
   const { runningId, rerun } = useChecksRerun();
-  const publishing = usePublishAct();
+  const navigate = useAppStore((state) => state.navigate);
+  const events = useTranscript(agent.id);
+  const hasClosingReply = useMemo(() => lastReplyOf({ events }) !== null, [events]);
   const decision = useDelegationDecision();
   if (turn?.kind === 'running' || turn?.kind === 'starting') {
     return null;
@@ -77,18 +89,24 @@ export const AutoChildEnd = ({ sessionId, delegation, card, agent, isReplaced }:
       {card.result === null ? null : (
         <DelegationResult
           result={card.result}
+          hasClosingReply={hasClosingReply}
           isRerunningChecks={runningId === delegation.id}
           onRerunChecks={() => void rerun({ delegationId: delegation.id, sessionId })}
-          isActingPublish={publishing.busyIds.includes(delegation.id)}
-          onRetryPublish={() =>
-            void publishing.act({ act: 'retry', delegationIds: [delegation.id], sessionId })
-          }
-          onPutBackPublish={() =>
-            void publishing.act({ act: 'put_back', delegationIds: [delegation.id], sessionId })
-          }
         />
       )}
-      {facts === null ? null : (
+      {facts === RETURNED ? (
+        <div>
+          <Button
+            variant="quiet"
+            size="xs"
+            className="px-0"
+            onClick={() => navigate({ to: { at: 'agent', sessionId, agentId: leadAgentId } })}
+          >
+            Back to the Lead
+          </Button>
+        </div>
+      ) : null}
+      {facts === null || facts === RETURNED ? null : (
         <div role="status" aria-live="polite">
           <TailLine facts={facts} onAction={(id) => handlers[id]?.()} />
         </div>

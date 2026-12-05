@@ -51,6 +51,7 @@ export const P18DrawerScene = ({ theme }: Props) => {
       sessions: [{ ...SESSION, permissionMode: 'bypassPermissions' }],
       agentProviderOverride: { ...current.agentProviderOverride, [TESTER_ID]: 'anthropic' },
       agentModelOverride: { ...current.agentModelOverride, [TESTER_ID]: 'opus-5.5' },
+      transcripts: { ...current.transcripts, [TESTER_ID]: [] },
       autoTreeViews: {
         ...current.autoTreeViews,
         [SESSION.id]: (current.autoTreeViews[SESSION.id] ?? []).map((view) => withAnswer({ view })),

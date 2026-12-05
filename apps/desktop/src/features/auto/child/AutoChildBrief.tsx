@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { MessageAttachment } from '@goodboy/types';
-import { Chip } from '@goodboy/ui';
+import { Button, Chip, cn } from '@goodboy/ui';
 import { AttributionLine } from '../../../shared/components/AttributionLine';
 import { NAMES } from '../../../shared/utils/names';
 import { modelLineOf } from '../../providers/modelLine/modelLineOf';
@@ -18,8 +19,10 @@ type Props = {
 };
 
 const THE_LEAD = `the ${NAMES.lead}`;
+const FOLD_AFTER_CHARS = 160;
 
 export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
+  const [isOpen, setIsOpen] = useState(false);
   const shownImages = given === null ? images : [];
   const attribution = attributionOf({
     provider: routing.provider,
@@ -38,15 +41,46 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
     shownLine?.name === card.modelLine?.name &&
     shownLine?.rawId === card.modelLine?.rawId;
   const shownWhy = isStoredPickShown ? card.routingWhy : null;
+  const task = card.task;
+  const isFoldable =
+    (task !== null && (task.length > FOLD_AFTER_CHARS || task.includes('\n'))) ||
+    card.doneWhen !== null;
   return (
-    <section aria-label="The task" className="flex min-w-0 flex-col gap-2 text-ui">
-      {card.task === null ? null : <p className="text-foreground">{card.task}</p>}
-      {card.doneWhen === null ? null : (
-        <p data-auto-child-done-when="" className="text-foreground">
-          <span className="text-muted-foreground">Done when: </span>
+    <section aria-label="The task" className="flex min-w-0 flex-col gap-1 text-ui">
+      <span className="text-eyebrow text-faint-foreground">Task</span>
+      {task === null ? null : (
+        <p
+          data-auto-child-task=""
+          className={cn(
+            'whitespace-pre-wrap break-words text-muted-foreground',
+            !isOpen && 'line-clamp-2',
+          )}
+        >
+          {task}
+        </p>
+      )}
+      {card.doneWhen === null || !isOpen ? null : (
+        <p data-auto-child-done-when="" className="text-muted-foreground">
+          <span className="text-faint-foreground">Done when: </span>
           {card.doneWhen}
         </p>
       )}
+      {isFoldable || given !== null ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
+          {isFoldable ? (
+            <Button
+              variant="quiet"
+              size="xs"
+              aria-expanded={isOpen}
+              className="px-0"
+              onClick={() => setIsOpen((wasOpen) => !wasOpen)}
+            >
+              {isOpen ? 'Less' : 'More'}
+            </Button>
+          ) : null}
+          {given === null ? null : <AutoChildGiven items={given} />}
+        </div>
+      ) : null}
       <p className="flex min-w-0 items-center gap-1 text-muted-foreground">
         {attribution === null ? null : (
           <AttributionLine
@@ -59,7 +93,6 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
           <span data-auto-child-step="">{`· ${card.stepWord}`}</span>
         )}
       </p>
-      {given === null ? null : <AutoChildGiven items={given} />}
       {shownImages.length === 0 ? null : (
         <ul aria-label={`Images ${THE_LEAD} passed on`} className="flex min-w-0 flex-wrap gap-1">
           {shownImages.map((image) => (

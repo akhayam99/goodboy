@@ -22,6 +22,7 @@ import { useAutoChat } from '../../../auto/chat/useAutoChat';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 import { AgentHeadSlots } from './AgentHeadSlots';
+import { AgentHead } from '../AgentHead';
 import { LeadHead } from '../LeadHead';
 import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
@@ -131,18 +132,11 @@ export const AgentDetailPane = ({
       </>
     );
   const runSettings =
-    runStep === undefined && !isLeadPage ? (
-      <AgentRunSettings
-        session={session}
-        agent={agent}
-        asksSlotRef={setAsksSlot}
-        isInHead={isInHead}
-        trailing={isInHead ? actions : null}
-      />
+    runStep === undefined && !isLeadPage && !isInHead ? (
+      <AgentRunSettings session={session} agent={agent} asksSlotRef={setAsksSlot} />
     ) : null;
   const lead = (
     <>
-      {isInHead ? runSettings : null}
       {context}
       {isDocked || isInWorkflowRun ? null : stoppedNotice}
       {runStep === undefined ? (
@@ -170,7 +164,7 @@ export const AgentDetailPane = ({
           mode="conversation"
           onOpenTranscript={openTranscript}
           hasAdvanceRow={runStep === undefined}
-          {...(runStep === undefined && !isLeadPage && { controlSlots: { asks: asksSlot } })}
+          {...(runSettings !== null && { controlSlots: { asks: asksSlot } })}
           {...(runStep?.stopLabel !== undefined && { stopLabel: runStep.stopLabel })}
           {...(runStep?.liveSentence !== undefined && { liveSentence: runStep.liveSentence })}
           composerStop={headStop === null ? autoChat.stop : { ...headStop, isButtonInHead: true }}
@@ -210,8 +204,10 @@ export const AgentDetailPane = ({
   const headSlots =
     isInHead && isLeadPage ? (
       <LeadHead session={session} agent={agent} title={title} tail={leadTail} />
+    ) : isInHead && runStep === undefined ? (
+      <AgentHead session={session} agent={agent} title={title} tail={actions} />
     ) : isInHead ? (
-      <AgentHeadSlots title={title} actions={actions} isRunStep={runStep !== undefined} />
+      <AgentHeadSlots title={title} actions={actions} />
     ) : null;
 
   return (
