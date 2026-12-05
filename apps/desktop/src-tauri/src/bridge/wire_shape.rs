@@ -34,7 +34,7 @@ fn wire_shape_qr_payload() {
             "token": "t",
             "endpoints": [{ "host": "10.0.0.2", "port": 4000 }],
             "serviceName": "goodboy",
-            "permissions": { "canRead": true, "canDecide": true, "canMerge": true, "canStart": false },
+            "permissions": { "canRead": true, "canDecide": true, "canMerge": false, "canStart": false },
         }),
     );
 }
@@ -49,6 +49,7 @@ fn wire_shape_phone_view() {
             last_seen: None,
             live_since: None,
             permissions: Permissions::default(),
+            has_merge_notice: false,
         },
         json!({
             "id": "key",
@@ -56,7 +57,8 @@ fn wire_shape_phone_view() {
             "pairedAt": "2026-11-25T10:00:00.000Z",
             "lastSeen": null,
             "liveSince": null,
-            "permissions": { "canDecide": true, "canMerge": true, "canStart": false },
+            "permissions": { "canDecide": true, "canMerge": false, "canStart": false },
+            "hasMergeNotice": false,
         }),
     );
 }

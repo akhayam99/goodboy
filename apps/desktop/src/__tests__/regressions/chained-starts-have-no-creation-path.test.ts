@@ -38,4 +38,15 @@ describe('chained starts have no creation path', () => {
       ]),
     );
   });
+
+  it('matches a write of a chained run and leaves a read alone', () => {
+    const hits = [
+      "triggerMode: 'after_run'",
+      'chainAfterId: previous.id',
+      'run.chainAfterId',
+      'chainAfterId === null',
+    ].map((text) => CREATES_A_CHAIN.some((pattern) => pattern.test(text)));
+
+    expect(hits).toEqual([true, true, false, false]);
+  });
 });

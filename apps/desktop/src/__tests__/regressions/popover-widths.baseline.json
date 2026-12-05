@@ -1,6 +1,5 @@
 {
   "apps/desktop/src/features/diff/components/DiffViewSelector/index.tsx": 1,
   "apps/desktop/src/features/review/components/WriteReview/ReviewPanelButton.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionOverviewPane/LinkIssueAction.tsx": 1,
   "apps/desktop/src/features/workflows/components/WorkflowStudio/ImportPopover/index.tsx": 2
 }

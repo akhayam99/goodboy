@@ -1,7 +1,8 @@
 import { FactCard } from '@goodboy/ui';
 import type { ChatMessage } from '@goodboy/types';
 import { askReplyDetail } from '../../askReplyDetail';
-import { askReplyFooter } from '../../askReplyFooter';
+import { AttributionLine } from '../../../../../shared/components/AttributionLine';
+import { answerAttributionOf } from '../../../../workspace-chat/answerAttributionOf';
 
 type Props = {
   readonly message: ChatMessage;
@@ -9,11 +10,19 @@ type Props = {
 };
 
 export const AskReplyFooter = ({ message, costUsd }: Props) => {
+  const attribution = answerAttributionOf({ message });
   const facts = askReplyDetail({ readCount: message.reads.length, costUsd });
   const footer = (
-    <p data-testid="ask-footer" className="w-fit text-meta text-faint-foreground">
-      {askReplyFooter({ message })}
-    </p>
+    <div data-testid="ask-footer" className="w-fit">
+      {attribution === null ? null : (
+        <AttributionLine
+          provider={attribution.provider}
+          label={attribution.label}
+          hover={attribution.hover}
+          time={attribution.time}
+        />
+      )}
+    </div>
   );
   if (facts.length === 0) {
     return footer;

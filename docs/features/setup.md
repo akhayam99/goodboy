@@ -149,10 +149,10 @@ Tell agents once who you are and how you like to work, in four short fields. **S
 
 ### iPhone
 
-Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network. Every paired phone reads sessions. By default it can also reply, approve and merge pull requests, and starting sessions stays off until you switch it on for that phone.
+Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network. Every paired phone reads sessions. By default it can also reply and approve. Merging pull requests and starting sessions stay off until you switch each on for that phone.
 
 - **Pair an iPhone** in Search or run shows a QR code to scan with the phone.
-- The **iPhone** page in Settings lists your paired phones and what each may do. It joins the Settings pages once a phone is paired.
+- The **iPhone** page in Settings lists your paired phones and what each may do. A phone paired before merging got its own switch has it off, and its row says so until you read it. It joins the Settings pages once a phone is paired.
 - A phone icon sits before the bell in the top bar and shows whether the phone is Live or Offline.
 
 ### Settings

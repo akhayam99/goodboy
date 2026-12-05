@@ -4,7 +4,6 @@
   "Cap": 1,
   "Changelog": 1,
   "Companion": 1,
-  "Context": 1,
   "Defaults": 1,
   "Detach": 1,
   "Diff": 1,
@@ -14,9 +13,6 @@
   "Resolve comments": 1,
   "Rules": 1,
   "Security findings": 1,
-  "Session": 1,
   "Shortcuts": 1,
-  "Unlink": 1,
-  "Wipe": 1,
-  "Workflows": 1
+  "Wipe": 1
 }

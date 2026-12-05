@@ -3,7 +3,7 @@ import type { ResolveAttempt } from '@goodboy/types';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { formatDuration } from '../../../../shared/utils/time/formatDuration';
-import { fixRunModelLabel } from '../../fixRun';
+import { attributionOf } from '../../../chat/utils/attributionOf';
 import type { FixRunStatus } from '../../fixRunStatus';
 import { FIX_RUN_COPY } from '../../reviewFlowCopy';
 
@@ -40,7 +40,8 @@ export const FixRunStatusLine = ({
     WORD[status],
     ...(status === 'queued' ? [] : [formatDuration({ durationMs: Math.max(0, until - since) })]),
     ...(shared === null || status !== 'ended' ? [] : [FIX_RUN_COPY.sharedState(shared)]),
-    fixRunModelLabel({ attempt }),
+    attributionOf({ provider: attempt.provider, model: attempt.model, effort: attempt.effort })
+      ?.line,
   ];
   return (
     <p

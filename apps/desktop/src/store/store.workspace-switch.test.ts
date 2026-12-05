@@ -96,7 +96,6 @@ describe('setCurrentWorkspace, session-scoped state cleanup', () => {
           status: 'idle',
           lastUpdate: null,
           error: null,
-          lastUsage: null,
           lastAttempt: null,
         },
       },

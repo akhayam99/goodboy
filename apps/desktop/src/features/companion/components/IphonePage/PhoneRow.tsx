@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Smartphone, Unlink, Unplug } from '@goodboy/ui/icons';
-import { Button, ConfirmPopover, ICON_SIZE, StatusMark, Switch } from '@goodboy/ui';
+import { Button, ConfirmPopover, ICON_SIZE, Notice, StatusMark, Switch } from '@goodboy/ui';
 
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import type { PairedPhone, PhonePermissions } from '../../bridge';
@@ -18,6 +18,10 @@ type SetPermissionsParams = {
   readonly permissions: PhonePermissions;
 };
 
+type DismissParams = {
+  readonly phoneId: string;
+};
+
 type RevokeParams = {
   readonly phoneId: string;
 };
@@ -28,10 +32,19 @@ type Props = {
   readonly isFaulted: boolean;
   readonly isBusy: boolean;
   readonly onSetPermissions: (params: SetPermissionsParams) => Promise<void>;
+  readonly onDismissMergeNotice: (params: DismissParams) => Promise<void>;
   readonly onRevoke: (params: RevokeParams) => Promise<void>;
 };
 
-export const PhoneRow = ({ phone, now, isFaulted, isBusy, onSetPermissions, onRevoke }: Props) => {
+export const PhoneRow = ({
+  phone,
+  now,
+  isFaulted,
+  isBusy,
+  onSetPermissions,
+  onDismissMergeNotice,
+  onRevoke,
+}: Props) => {
   const [isConfirming, setIsConfirming] = useState(false);
   const state = phoneStateOf({ phone });
 
@@ -68,6 +81,24 @@ export const PhoneRow = ({ phone, now, isFaulted, isBusy, onSetPermissions, onRe
             />
           ))}
         </div>
+        {phone.hasMergeNotice ? (
+          <Notice
+            tone="info"
+            placement="inline"
+            title="Merging from this iPhone is off"
+            body="Merging now has its own switch. Turn it on to merge pull requests."
+            actions={
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isBusy}
+                onClick={() => void onDismissMergeNotice({ phoneId: phone.id })}
+              >
+                Dismiss notice
+              </Button>
+            }
+          />
+        ) : null}
       </div>
       <div className="flex shrink-0 items-center">
         <ConfirmPopover

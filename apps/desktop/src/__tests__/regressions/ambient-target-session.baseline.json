@@ -5,18 +5,15 @@
   "apps/desktop/src/store/slices/agents/selectAgent.ts": 3,
   "apps/desktop/src/store/slices/agents/selectors.ts": 5,
   "apps/desktop/src/store/slices/agents/spawnAgent.ts": 1,
-  "apps/desktop/src/store/slices/attachments/addGoalAttachments.ts": 1,
-  "apps/desktop/src/store/slices/attachments/removeGoalAttachment.ts": 1,
   "apps/desktop/src/store/slices/drawer/selectOpenDrawer.ts": 1,
   "apps/desktop/src/store/slices/navigation/applyLocation.ts": 2,
-  "apps/desktop/src/store/slices/navigation/captureLocation.ts": 4,
+  "apps/desktop/src/store/slices/navigation/captureLocation.ts": 3,
   "apps/desktop/src/store/slices/project-mounts/materializationGate.ts": 2,
   "apps/desktop/src/store/slices/project-mounts/unmount/unmountMount.ts": 4,
   "apps/desktop/src/store/slices/review-source/sweepRequests.ts": 1,
   "apps/desktop/src/store/slices/session-sync/resyncSession.ts": 1,
   "apps/desktop/src/store/slices/session-view/artifactConversation.ts": 2,
   "apps/desktop/src/store/slices/session-view/artifactCreation.ts": 1,
-  "apps/desktop/src/store/slices/session-view/selectors.ts": 13,
   "apps/desktop/src/store/slices/session-view/workSurface.ts": 1,
   "apps/desktop/src/store/slices/session-view/workSurfaceFocus.ts": 4,
   "apps/desktop/src/store/slices/sessionDraft/closeSessionDraft.ts": 1,
@@ -34,5 +31,5 @@
   "apps/desktop/src/store/slices/workflows/activateWorkflowAgent.ts": 1,
   "apps/desktop/src/store/slices/workflows/isWatchingWorkflowLens.ts": 1,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1,
-  "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.ts": 7
+  "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.ts": 6
 }

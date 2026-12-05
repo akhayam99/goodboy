@@ -225,12 +225,14 @@ describe('the P9 dock scenes', () => {
     screen.getByText(OVER_LIMIT);
   });
 
-  it('u36-p9-question shows the question in the dock as a read-only line with Answer', async () => {
+  it('u36-p9-question opens the question in the dock as an answer field', async () => {
     const dock = await mount({ name: 'u36-p9-question' });
 
-    expect(dock.querySelectorAll('[data-open-question-link]').length).toBeGreaterThan(0);
+    expect(dock.querySelectorAll('[data-open-question-row]').length).toBeGreaterThan(0);
     within(dock).getAllByRole('button', { name: 'Answer' });
-    expect(within(dock).queryAllByRole('radio')).toHaveLength(0);
+    expect(
+      within(dock).queryAllByRole('radio').length + within(dock).queryAllByRole('textbox').length,
+    ).toBeGreaterThan(0);
   });
 
   it('u36-p9-auto-asks brings a subagent ask to Auto and names the agent, oldest first', async () => {

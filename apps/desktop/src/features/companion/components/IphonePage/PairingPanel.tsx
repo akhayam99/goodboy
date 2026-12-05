@@ -11,7 +11,7 @@ const PAIRING_STEPS = [
 ] as const;
 
 const NEW_PHONE_NOTE =
-  'A new iPhone can read, reply, approve and merge. Starting sessions stays off. Change it per iPhone after it pairs.';
+  'A new iPhone can read, reply and approve. Merging and starting sessions stay off. Change it per iPhone after it pairs.';
 
 type Props = {
   readonly info: QrInfo | null;

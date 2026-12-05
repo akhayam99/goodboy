@@ -1,8 +1,4 @@
 {
-  "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewComment.tsx": {
-    "notices": 1,
-    "emptyLines": 0
-  },
   "apps/desktop/src/features/resolve/components/ReviewFlow/ThreadGitEvidence.tsx": {
     "notices": 1,
     "emptyLines": 0

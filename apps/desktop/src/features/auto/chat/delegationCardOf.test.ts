@@ -434,21 +434,27 @@ describe('batches, waiting text and composer line', () => {
   const settled = (key: string, at: number) =>
     aDelegation({ key, role: 'planner', state: 'settled', outcome: 'completed', settledAt: at });
 
-  it('groups delegations by batch and anchors a batch on its last settle time', () => {
+  it('groups delegations by batch and anchors a batch on its launch, settled or not', () => {
     const view = aView({
       phase: 'waiting',
       delegations: [
-        settled('a', 100),
-        aDelegation({ key: 'b', role: 'implementer', state: 'running', batch: 'batch-2' }),
-        aDelegation({ key: 'c', role: 'tester', state: 'accepted', batch: 'batch-2' }),
+        { ...settled('a', 100), createdAt: 40 },
+        {
+          ...aDelegation({ key: 'b', role: 'implementer', state: 'running', batch: 'batch-2' }),
+          createdAt: 70,
+        },
+        {
+          ...aDelegation({ key: 'c', role: 'tester', state: 'accepted', batch: 'batch-2' }),
+          createdAt: 60,
+        },
       ],
     });
 
     const batches = batchesOf({ view });
 
     expect(batches.map((batch) => [batch.key, batch.delegations.length, batch.beforeMs])).toEqual([
-      ['batch-1', 1, 100],
-      ['batch-2', 2, null],
+      ['batch-1', 1, 40],
+      ['batch-2', 2, 60],
     ]);
   });
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { agentPlace, branchPlace, questionPlace } from '../../../store/slices/navigation/place';
+import { agentPlace, branchPlace, sessionPlace } from '../../../store/slices/navigation/place';
 import { renderHook } from '@testing-library/react';
 import type {
   Agent,
@@ -146,6 +146,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
       bulkUnarchiveTask,
       requestOpenQuestionScroll: vi.fn(),
       requestQuestionFocus: vi.fn(),
+      sessionOpenQuestions: record<ReadonlyArray<unknown>>(),
       currentSessionId: 'session-elsewhere',
       activeLens: record<string>(),
       branchTab: record<string>(),
@@ -247,6 +248,7 @@ beforeEach(() => {
   storeState.mountGithub = {};
   storeState.mountRequests = {};
   storeState.projects = [];
+  storeState.sessionOpenQuestions = {};
   spies.worktreeStatuses.mockReturnValue(new Map());
   onSelectQuestions.mockReset();
   for (const spy of Object.values(spies)) {
@@ -617,6 +619,11 @@ describe('useSuggestionActions', () => {
   });
 
   it('opens the first question on its address even when several are open', () => {
+    storeState.sessionOpenQuestions = {
+      [SESSION_ID]: [
+        { id: brandId<OpenQuestionId>({ value: 'question-1' }), createdByAgentId: AGENT_ID },
+      ],
+    };
     const actions = actionsFor({
       suggestion: {
         ...suggestionBase,
@@ -638,10 +645,7 @@ describe('useSuggestionActions', () => {
 
     expect(onSelectQuestions).not.toHaveBeenCalled();
     expect(spies.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
-        sessionId: SESSION_ID,
-        questionId: brandId<OpenQuestionId>({ value: 'question-1' }),
-      }),
+      to: agentPlace({ sessionId: SESSION_ID, agentId: AGENT_ID }),
     });
   });
 
@@ -661,6 +665,11 @@ describe('useSuggestionActions', () => {
   });
 
   it('opens the question on its address when one question is out of view', () => {
+    storeState.sessionOpenQuestions = {
+      [SESSION_ID]: [
+        { id: brandId<OpenQuestionId>({ value: 'question-1' }), createdByAgentId: AGENT_ID },
+      ],
+    };
     const actions = actionsFor({
       suggestion: {
         ...suggestionBase,
@@ -681,10 +690,7 @@ describe('useSuggestionActions', () => {
 
     expect(onSelectQuestions).not.toHaveBeenCalled();
     expect(spies.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
-        sessionId: SESSION_ID,
-        questionId: brandId<OpenQuestionId>({ value: 'question-1' }),
-      }),
+      to: agentPlace({ sessionId: SESSION_ID, agentId: AGENT_ID }),
     });
   });
 

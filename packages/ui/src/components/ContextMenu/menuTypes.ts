@@ -8,12 +8,20 @@ type IconProps = {
 
 export type MenuConfirmRole = 'primary' | 'alert' | 'danger';
 
+export type MenuConfirmOption = {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly notes?: ReadonlyArray<string>;
+};
+
 export type MenuConfirm = {
   readonly title: string;
   readonly description: string;
   readonly confirmLabel: string;
   readonly role: MenuConfirmRole;
   readonly notes?: ReadonlyArray<string>;
+  readonly options?: ReadonlyArray<MenuConfirmOption>;
   readonly alt?: {
     readonly label: string;
     readonly onSelect: () => void | Promise<void>;

@@ -9,6 +9,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const KEY_PREFIX = 'apps/desktop/src/';
@@ -117,6 +118,7 @@ const expectLedgerOnlyFalls = ({ file, measure, hint }: LedgerParams): void => {
     return;
   }
   const baseline = readBaseline({ file });
+  failOnSlack({ current, baseline });
   const grown = grownEntries({ current, baseline });
   const stale = Object.keys(baseline)
     .filter((key) => current[key] === undefined)

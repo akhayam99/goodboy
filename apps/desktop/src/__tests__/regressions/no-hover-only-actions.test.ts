@@ -130,4 +130,12 @@ describe('no action shows only on hover (G17)', () => {
 
     expect(missing).toEqual([]);
   });
+
+  it('counts a hidden element revealed on hover, and leaves a reveal with no hidden twin alone', () => {
+    expect(revealsIn({ text: 'opacity-0 group-hover:opacity-100' })).toBe(1);
+    expect(revealsIn({ text: 'invisible hover:visible' })).toBe(1);
+    expect(revealsIn({ text: 'hidden group-hover/row:flex' })).toBe(1);
+    expect(revealsIn({ text: 'group-hover:opacity-100' })).toBe(0);
+    expect(revealsIn({ text: 'opacity-0 transition-opacity' })).toBe(0);
+  });
 });

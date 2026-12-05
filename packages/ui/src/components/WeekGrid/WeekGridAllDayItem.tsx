@@ -29,7 +29,9 @@ export const WeekGridAllDayItem = ({ item, isSelected, onSelect }: Props) => {
   const content = (
     <>
       <StatusDot tone="neutral" color={item.color} size="sm" />
-      <span className="min-w-0 truncate">{item.title}</span>
+      <span className={cn('min-w-0 truncate', item.isStruck === true && 'line-through')}>
+        {item.title}
+      </span>
     </>
   );
   if (onSelect === null) {

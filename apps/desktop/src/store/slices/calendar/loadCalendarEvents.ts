@@ -3,6 +3,7 @@ import type { CalendarEvent, CalendarList } from '@goodboy/types';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
 import { calendarWrites } from './calendarWrites';
+import { cancelledEventsOf } from './cancelledEventsOf';
 import { eventsWithRoles } from './eventsWithRoles';
 import { hiddenCountOf } from './hiddenCountOf';
 import type { LoadCalendarEventsParams } from './types';
@@ -27,6 +28,7 @@ export const loadCalendarEvents = ({ set, get }: SliceDeps) => {
           calendarDay: {
             range,
             events,
+            cancelled: cancelledEventsOf({ events: listed.items, roles: state.calendarRoles }),
             hiddenCount: hiddenCountOf({ events: listed.items, roles: state.calendarRoles }),
             failedSources: listed.failedSources,
           },

@@ -9,6 +9,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'fill-child-uses-min-h-0.baseline.json';
 const SCOPES = ['apps/desktop/src/features/', 'apps/desktop/src/shared/'];
@@ -48,7 +49,9 @@ describe('a flex column that fills its parent is min-h-0 flex-1, never h-full be
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `A flex column that fills its parent is "flex min-h-0 flex-1 flex-col". "h-full" beside a shrink-0 sibling overflows by the sibling's height and the sheet clips the composer. See docs/styling.md, Layout: fixed-height shell.\n${grown.join('\n')}`,

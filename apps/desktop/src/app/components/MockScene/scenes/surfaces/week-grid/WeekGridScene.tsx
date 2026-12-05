@@ -1,4 +1,14 @@
-import { PageColumn, WeekGrid, type WeekGridBlock, type WeekGridDay } from '@goodboy/ui';
+import {
+  PageColumn,
+  WeekGrid,
+  type WeekGridBlock,
+  type WeekGridDay,
+  type WeekGridMarksParams,
+  type WeekGridPhase,
+  type WeekGridReply,
+} from '@goodboy/ui';
+import { MeetingGridMarks } from '../../../../../../features/meetings/components/MeetingGridMarks';
+import { meetingMarksOf } from '../../../../../../features/meetings/meetingMarksOf';
 import { calendarIdentity } from '../../../../../../features/session/timeline/calendarIdentity';
 import { ThemedScene } from '../../u37/ThemedScene';
 
@@ -17,7 +27,11 @@ type BlockParams = {
   readonly hours: number;
   readonly color: string;
   readonly isQuiet?: boolean;
-  readonly isPast?: boolean;
+  readonly phase?: WeekGridPhase;
+  readonly reply?: WeekGridReply;
+  readonly stateLabel?: string | null;
+  readonly hasCallLink?: boolean;
+  readonly isJoinable?: boolean;
 };
 
 const HOUR = 60;
@@ -38,7 +52,11 @@ const blockOf = ({
   hours,
   color,
   isQuiet = false,
-  isPast = false,
+  phase = 'future',
+  reply = 'accepted',
+  stateLabel = null,
+  hasCallLink = false,
+  isJoinable = false,
 }: BlockParams): WeekGridBlock => ({
   key,
   title,
@@ -47,7 +65,12 @@ const blockOf = ({
   timeLabel: clockOf({ from }),
   color,
   isQuiet,
-  isPast,
+  phase,
+  reply,
+  stateLabel,
+  hasCallLink,
+  isJoinable,
+  rangeLabel: `${clockOf({ from })} to ${clockOf({ from: from + hours })}`,
   ariaLabel: `${clockOf({ from })} ${title}`,
 });
 
@@ -89,9 +112,9 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         from: 9,
         hours: 1.5,
         color: WORK,
-        isPast: true,
+        phase: 'past',
       }),
-      blockOf({ key: 'mon-2', title: 'Focus', from: 13, hours: 1, color: FOCUS, isPast: true }),
+      blockOf({ key: 'mon-2', title: 'Focus', from: 13, hours: 1, color: FOCUS, phase: 'past' }),
     ],
   }),
   dayOf({
@@ -105,9 +128,9 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         from: 8.5,
         hours: 0.5,
         color: WORK,
-        isPast: true,
+        phase: 'past',
       }),
-      blockOf({ key: 'tue-2', title: 'Focus', from: 11, hours: 2, color: FOCUS, isPast: true }),
+      blockOf({ key: 'tue-2', title: 'Focus', from: 11, hours: 2, color: FOCUS, phase: 'past' }),
       blockOf({
         key: 'tue-3',
         title: 'Busy',
@@ -115,7 +138,7 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         hours: 1,
         color: PERSONAL,
         isQuiet: true,
-        isPast: true,
+        phase: 'past',
       }),
     ],
   }),
@@ -131,12 +154,41 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         from: 8.5,
         hours: 0.5,
         color: WORK,
-        isPast: true,
+        phase: 'past',
       }),
-      blockOf({ key: 'wed-2', title: 'Northwind sync', from: 11, hours: 1, color: WORK }),
+      blockOf({
+        key: 'wed-2',
+        title: 'Northwind sync',
+        from: 11,
+        hours: 1,
+        color: WORK,
+        phase: 'live',
+        stateLabel: 'Live',
+        hasCallLink: true,
+        isJoinable: true,
+      }),
       blockOf({ key: 'wed-3', title: 'Acme onboarding', from: 11, hours: 1, color: WORK }),
-      blockOf({ key: 'wed-4', title: 'Cascadia design crit', from: 11.5, hours: 1, color: WORK }),
-      blockOf({ key: 'wed-5', title: 'notify-relay review', from: 14, hours: 1, color: WORK }),
+      blockOf({
+        key: 'wed-4',
+        title: 'Cascadia design crit',
+        from: 11.5,
+        hours: 1,
+        color: WORK,
+        phase: 'soon',
+        stateLabel: 'in 10 min',
+        hasCallLink: true,
+        isJoinable: true,
+      }),
+      blockOf({
+        key: 'wed-5',
+        title: 'notify-relay review',
+        from: 14,
+        hours: 1,
+        color: WORK,
+        reply: 'waiting',
+        stateLabel: 'Reply',
+        hasCallLink: true,
+      }),
       blockOf({
         key: 'wed-6',
         title: 'Busy',
@@ -152,9 +204,25 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
     weekday: 'Thu',
     date: '3',
     blocks: [
-      blockOf({ key: 'thu-1', title: 'Northwind sync', from: 10.5, hours: 0.5, color: WORK }),
+      blockOf({
+        key: 'thu-1',
+        title: 'Northwind sync',
+        from: 10.5,
+        hours: 0.5,
+        color: WORK,
+        reply: 'declined',
+        stateLabel: 'Declined',
+      }),
       blockOf({ key: 'thu-2', title: 'Focus', from: 12, hours: 1.5, color: FOCUS }),
-      blockOf({ key: 'thu-3', title: 'payments-api review', from: 14, hours: 1, color: WORK }),
+      blockOf({
+        key: 'thu-3',
+        title: 'payments-api review',
+        from: 14,
+        hours: 1,
+        color: WORK,
+        reply: 'maybe',
+        stateLabel: 'Maybe',
+      }),
     ],
   }),
   dayOf({
@@ -162,7 +230,15 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
     weekday: 'Fri',
     date: '4',
     blocks: [
-      blockOf({ key: 'fri-1', title: 'ledger-core standup', from: 8.5, hours: 0.5, color: WORK }),
+      blockOf({
+        key: 'fri-1',
+        title: 'ledger-core standup',
+        from: 8.5,
+        hours: 0.5,
+        color: WORK,
+        reply: 'cancelled',
+        stateLabel: 'Cancelled',
+      }),
       blockOf({ key: 'fri-2', title: 'Focus', from: 10, hours: 3, color: FOCUS }),
     ],
   }),
@@ -171,6 +247,18 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
 ];
 
 const NOOP = () => undefined;
+
+const MARKS = new Map([
+  ['mon-1', { hasNotes: false, hasTranscript: true, hasReport: true, isTranscribing: false }],
+  ['tue-1', { hasNotes: false, hasTranscript: true, hasReport: false, isTranscribing: false }],
+  ['wed-1', { hasNotes: false, hasTranscript: true, hasReport: true, isTranscribing: false }],
+  ['wed-2', { hasNotes: false, hasTranscript: true, hasReport: false, isTranscribing: true }],
+]);
+
+const renderMarks = ({ blockKey }: WeekGridMarksParams) => {
+  const params = MARKS.get(blockKey);
+  return params === undefined ? null : <MeetingGridMarks marks={meetingMarksOf(params)} />;
+};
 
 export const WeekGridScene = ({ theme }: Props) => (
   <ThemedScene theme={theme}>
@@ -191,6 +279,8 @@ export const WeekGridScene = ({ theme }: Props) => (
           selectedKey="wed-2"
           onSelect={NOOP}
           onMore={NOOP}
+          onJoin={NOOP}
+          renderMarks={renderMarks}
         />
       </PageColumn>
     </main>

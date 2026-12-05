@@ -51,8 +51,15 @@ const deliverToAgent = async ({
   get,
   sessionId,
   agentId,
-  questions,
+  questions: candidates,
 }: DeliverParams): Promise<void> => {
+  const stillAnswered = get().sessionAnsweredQuestions[sessionId] ?? [];
+  const questions = candidates.filter((candidate) =>
+    stillAnswered.some((answered) => answered.id === candidate.id),
+  );
+  if (questions.length === 0) {
+    return;
+  }
   let marking: Promise<unknown> | null = null;
   const mark = (): Promise<unknown> => {
     marking ??= markOpenQuestionAnswersDelivered({
@@ -103,13 +110,13 @@ export const sendAnswersToSettledAgents = async ({
   sessionId,
   askingAgentIds,
 }: SendAnswersToSettledAgentsParams): Promise<void> => {
-  const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
   const answered = get().sessionAnsweredQuestions[sessionId] ?? [];
   const failures: unknown[] = [];
   let hasDelivered = false;
   answersInFlight.begin({ sessionId });
   try {
     for (const agentId of askingAgentIds) {
+      const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
       const hasOpenLeft = stillOpen.some((question) => askingAgentOf(question) === agentId);
       if (hasOpenLeft) {
         continue;

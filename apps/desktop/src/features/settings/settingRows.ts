@@ -227,7 +227,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'clear-browser-data',
     label: 'Clear browser data',
-    help: 'Cookies, storage and cache of every site in the browser of this workspace.',
+    help: "Use the browser's ⋯ menu. It picks this site or everything.",
     page: PROJECTS,
     band: 'Danger zone',
     formerNames: ['Clear cookies', 'Clear cache', 'Browser cookies'],

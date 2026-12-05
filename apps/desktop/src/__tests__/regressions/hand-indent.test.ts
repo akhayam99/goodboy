@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const FEATURES_ROOT = join(REPO_ROOT, 'apps', 'desktop', 'src', 'features');
@@ -77,6 +78,7 @@ describe('hand-indented disclosure bodies only ever shrink', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = Object.entries(current).flatMap(([path, count]) => {
       const allowed = baseline[path] ?? 0;
       return count > allowed ? [`  - ${path}: ${count} (baseline ${allowed})`] : [];

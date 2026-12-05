@@ -57,11 +57,11 @@ const mountBrief = async ({ Scene }: MountParams): Promise<HTMLElement> => {
   return screen.getByRole('region', { name: 'The task' });
 };
 
-describe('an agent names its provider, model and why', () => {
-  it("names Codex and the step size, keeps the Lead's words out, and lists the candidates it weighed", async () => {
+describe('an agent names its model and why', () => {
+  it("names the model and the step size, keeps the Lead's words out, and lists the candidates it weighed", async () => {
     const brief = await mountBrief({ Scene: U53_AGENT_WHY_SCENES['u53-agent-lead-pick'] });
 
-    within(brief).getByText('Codex');
+    within(brief).getByText('GPT-6.1 Sol');
     within(brief).getByText('· Standard step');
     expect(within(brief).queryByText('Why the Lead chose Codex:', { exact: false })).toBeNull();
     expect(within(brief).queryByText(/Claude is at 62%, so I keep it for the review/)).toBeNull();
@@ -86,7 +86,7 @@ describe('an agent names its provider, model and why', () => {
   it('says why the pick changed inside the fold, and never in the Lead words', async () => {
     const brief = await mountBrief({ Scene: U53_AGENT_WHY_SCENES['u53-agent-moved-pick'] });
 
-    within(brief).getByText('Claude');
+    within(brief).getByText('Sonnet 5.5');
     expect(within(brief).queryByText('Why Claude:', { exact: false })).toBeNull();
 
     fireEvent.click(within(brief).getByRole('button', { name: 'Candidates it weighed' }));
@@ -102,7 +102,7 @@ describe('an agent names its provider, model and why', () => {
   it('keeps the line of an older delegation, with no why and no candidates', async () => {
     const brief = await mountBrief({ Scene: RUN_LEAD_AGENT_SCENES['run-page-lead-agent'] });
 
-    within(brief).getByText('Claude');
+    within(brief).getByText('Sonnet 5.5');
     expect(brief.querySelector('[data-routing-why]')).toBeNull();
     expect(within(brief).queryByRole('button', { name: 'Candidates it weighed' })).toBeNull();
   });

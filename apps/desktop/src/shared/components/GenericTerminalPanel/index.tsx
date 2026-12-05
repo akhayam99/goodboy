@@ -10,9 +10,9 @@ import { getAppliedTheme, subscribeAppliedTheme } from '../../lib/theme';
 import { resolveTerminalTheme } from './terminal-theme';
 import { IconButton } from '@goodboy/ui';
 import { bufferText, registerTerminalText } from './terminalText';
-import { isTerminalAppChord } from './isTerminalAppChord';
-import { terminalFindKey } from './terminalFindKey';
+import { nudgeTerminalSize } from './nudgeTerminalSize';
 import { terminalFindOptions } from './terminalFindDecorations';
+import { terminalKeyHandler } from './terminalKeyHandler';
 import { TerminalFindBar, type TerminalFindController } from './TerminalFindBar';
 import { TerminalSelectionButton } from './TerminalSelectionButton';
 import type { TerminalFileLink } from './fileLinkProvider';
@@ -104,7 +104,6 @@ export const GenericTerminalPanel = ({
     }
 
     const term = new Terminal({
-      convertEol: true,
       scrollback: 5000,
       fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
       fontSize: 12,
@@ -124,30 +123,16 @@ export const GenericTerminalPanel = ({
     const searchAddon = new SearchAddon();
     term.loadAddon(searchAddon);
     searchRef.current = searchAddon;
-    term.attachCustomKeyEventHandler((event) => {
-      if (isTerminalAppChord({ event })) {
-        return false;
-      }
-      const key = terminalFindKey({ event, isOpen: isFindOpenRef.current });
-      if (key === null) {
-        return true;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      if (key === 'open') {
-        setFindStep((previous) => (previous ?? 0) + 1);
-        return false;
-      }
-      const findTerm = findTermRef.current;
-      const options = terminalFindOptions({ theme: getAppliedTheme() });
-      if (findTerm.length > 0 && key === 'next') {
-        searchAddon.findNext(findTerm, options);
-      }
-      if (findTerm.length > 0 && key === 'previous') {
-        searchAddon.findPrevious(findTerm, options);
-      }
-      return false;
-    });
+    term.attachCustomKeyEventHandler(
+      terminalKeyHandler({
+        term,
+        searchAddon,
+        isReadOnly: readOnly,
+        isFindOpenRef,
+        findTermRef,
+        onOpenFind: () => setFindStep((previous) => (previous ?? 0) + 1),
+      }),
+    );
     term.open(container);
 
     loadWebglRenderer({ term });
@@ -185,6 +170,7 @@ export const GenericTerminalPanel = ({
     let hasExited = false;
     let snapshotEnd: number | null = null;
     let isReplaying = driver.snapshot !== undefined;
+    let cancelNudge = () => {};
     const pending: TerminalChunk[] = [];
 
     const writeChunk = (chunk: TerminalChunk) => {
@@ -255,6 +241,11 @@ export const GenericTerminalPanel = ({
           term.write(snapshot.bytes);
           firstOutputSynced = true;
           fitAndSync();
+          cancelNudge();
+          cancelNudge = nudgeTerminalSize({
+            size: () => term,
+            resize: driver.resize,
+          });
         }
       }
       isReplaying = false;
@@ -271,6 +262,7 @@ export const GenericTerminalPanel = ({
 
     return () => {
       mounted = false;
+      cancelNudge();
       unregisterText();
       selectionDisposable.dispose();
       dataDisposable?.dispose();

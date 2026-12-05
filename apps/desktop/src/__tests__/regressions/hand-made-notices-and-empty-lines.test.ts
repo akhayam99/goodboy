@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const BASELINE_PATH = join(__dirname, 'hand-made-notices-and-empty-lines.baseline.json');
@@ -123,6 +124,7 @@ describe('hand-made notices and bare empty lines only ever shrink', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = Object.entries(current).flatMap(([path, counts]) => {
       const allowed = baseline[path] ?? { notices: 0, emptyLines: 0 };
       return counts.notices > allowed.notices || counts.emptyLines > allowed.emptyLines

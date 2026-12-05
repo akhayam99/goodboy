@@ -54,6 +54,11 @@ const STORED_PLACES: ReadonlyArray<Row> = [
   ['the Artifacts page', stored({ lens: 'plans' }), { lens: 'plans' }],
   ['the old Questions page', stored({ lens: 'questions' }), { lens: null }],
   [
+    'a question address from an older build',
+    stored({ lens: null, target: { kind: 'question', questionId: 'question-1' } }),
+    { lens: null, target: null },
+  ],
+  [
     'the Changes page',
     stored({ lens: 'files', target: { kind: 'diff', mountPath: WORKTREE, focus: null } }),
     { lens: 'files', target: { kind: 'diff', mountPath: WORKTREE, focus: null } },

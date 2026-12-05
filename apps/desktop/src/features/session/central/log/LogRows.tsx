@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Button, EmptyLine } from '@goodboy/ui';
 import type { IsoDateTime, Session } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
@@ -14,9 +6,8 @@ import type { TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
 import { useRowPreload } from '../../../../shared/hooks/useRowPreload';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { scrollParentOf } from '../../../../shared/utils/scrollParentOf';
-import { countRowIdOf } from '../../timeline/buildTimelineStream';
-import { useExplodeGroups, type ExplodeGroups } from '../../hooks/useExplodeGroups';
-import { useScrollAnchor } from '../../hooks/useScrollAnchor';
+import { useExplodeGroups } from '../../hooks/useExplodeGroups';
+import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
 import { WorkTimeProvider } from '../../../workTreeModel/WorkTimeProvider';
 import { TimelineEmpty } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineEmpty';
 import { TimelineRevealRow } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineRevealRow';
@@ -67,7 +58,6 @@ export const LogRows = ({
   const sessionId = session.id;
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLElement | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(LOG_PAGE_ROWS);
   const [isShowingMore, startShowingMore] = useTransition();
   useLayoutEffect(() => {
@@ -75,27 +65,8 @@ export const LogRows = ({
       rootRef.current === null ? null : scrollParentOf({ element: rootRef.current });
   }, []);
   useRowPreload({ viewportRef, rowSelector: LOG_ROW_SELECTOR });
-  const anchor = useScrollAnchor({ listRef });
-  const groups = useExplodeGroups();
-  const { set: setGroup, showAll: showAllGroup } = groups;
-  const setAnchored = useCallback<ExplodeGroups['set']>(
-    ({ id, isExpanded }) => {
-      anchor({ rowId: countRowIdOf({ expandId: id }) });
-      setGroup({ id, isExpanded });
-    },
-    [anchor, setGroup],
-  );
-  const showAllAnchored = useCallback<ExplodeGroups['showAll']>(
-    ({ id }) => {
-      anchor({ rowId: id });
-      showAllGroup({ id });
-    },
-    [anchor, showAllGroup],
-  );
-  const explode = useMemo(
-    (): ExplodeGroups => ({ ...groups, set: setAnchored, showAll: showAllAnchored }),
-    [groups, setAnchored, showAllAnchored],
-  );
+  useScrollAnchor({ viewportRef, rowSelector: LOG_ROW_SELECTOR });
+  const explode = useExplodeGroups();
   const rows = useTimelineRows({
     session,
     view: 'all',
@@ -171,7 +142,7 @@ export const LogRows = ({
   return (
     <div ref={rootRef} className="flex flex-col gap-1">
       <WorkTimeProvider sessionId={sessionId} workspaceId={session.workspaceId}>
-        <div ref={listRef} className="@container flex flex-col [overflow-anchor:none]">
+        <div className="@container flex flex-col [overflow-anchor:none]">
           {shownItems.map((item, index) => {
             const props = rowPropsFor({ item, index });
             if (props === null) {

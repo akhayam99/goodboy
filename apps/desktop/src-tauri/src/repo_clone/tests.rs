@@ -329,6 +329,8 @@ fn clone_argv_names_its_target() {
         argv(CloneRoute::Git),
         [
             "git",
+            "-c",
+            "protocol.ext.allow=never",
             "clone",
             "--progress",
             "--",

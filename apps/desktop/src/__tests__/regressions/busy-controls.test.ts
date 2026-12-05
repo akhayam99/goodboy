@@ -11,6 +11,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'busy-controls.baseline.json';
 const ASYNC_CLICK = /onClick=\{\(\) => void (?!copy\b)[A-Za-z_$][\w$.]*\(/;
@@ -52,7 +53,9 @@ const runRatchet = ({
     writeBaseline({ file, counts: current });
     return;
   }
-  const grown = grownEntries({ current, baseline: readBaseline({ file }) });
+  const baseline = readBaseline({ file });
+  failOnSlack({ current, baseline });
+  const grown = grownEntries({ current, baseline });
   expect(grown, `${fix}\n${grown.join('\n')}`).toEqual([]);
 };
 

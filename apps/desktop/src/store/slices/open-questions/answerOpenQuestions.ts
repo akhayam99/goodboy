@@ -1,4 +1,4 @@
-import type { AgentId, SessionId } from '@goodboy/types';
+import type { AgentId, OpenQuestionId, SessionId } from '@goodboy/types';
 import { cancelQuestionDelegates } from './cancelQuestionDelegates';
 import {
   persistOpenQuestionAnswers,
@@ -38,11 +38,16 @@ const resolveAskingAgents = ({
   return agents;
 };
 
+export type PersistedAnswers = {
+  readonly questionIds: ReadonlyArray<OpenQuestionId>;
+};
+
 export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
   return async (
     sessionId: SessionId,
     pairs: ReadonlyArray<OpenQuestionAnswerPair>,
     targetAgentId: AgentId | null,
+    onPersisted?: (persisted: PersistedAnswers) => void,
   ) => {
     const valid = pairs.filter((pair) => pair.answer.trim().length > 0);
     if (valid.length === 0) {
@@ -57,6 +62,7 @@ export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
       questionIds: valid.map((pair) => pair.id),
     });
     await persistOpenQuestionAnswers({ get, sessionId, pairs: valid });
+    onPersisted?.({ questionIds: valid.map((pair) => pair.id) });
     const attemptId = crypto.randomUUID();
     try {
       await sendAnswersToSettledAgents({ get, sessionId, askingAgentIds });

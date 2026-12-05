@@ -10,6 +10,7 @@ import {
   type FileCounts,
 } from './scanControls';
 import { countSwallowedCatches } from './scanStateWrites';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'catch-swallow.baseline.json';
 
@@ -43,7 +44,9 @@ describe('a failure is reported, not swallowed by an empty catch', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Report the failure through commitAfterConfirm or reportError (docs/typescript/state-writes.md). A cleanup that lowers a count regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,

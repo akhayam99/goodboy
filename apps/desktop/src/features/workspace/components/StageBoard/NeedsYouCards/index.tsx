@@ -57,7 +57,6 @@ export const NeedsYouCards = ({ workspaceId, sessions, cards }: Props) => {
         sessionId: card.sessionId,
         reason: card.move.reason,
         agentId: null,
-        ...(card.move.questionId === null ? {} : { questionId: card.move.questionId }),
       },
     }).catch((error: unknown) =>
       useAppStore

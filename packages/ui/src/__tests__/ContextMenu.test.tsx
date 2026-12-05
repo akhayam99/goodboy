@@ -133,6 +133,44 @@ describe('ContextMenu', () => {
     expect(spies.remove).toHaveBeenCalledTimes(1);
   });
 
+  it('lets a confirm pick one option and runs the row with it', async () => {
+    const onSelect = vi.fn<Select>();
+    render(
+      <ContextMenu
+        label="Data actions"
+        point={{ x: 20, y: 20 }}
+        entries={[
+          {
+            kind: 'item',
+            key: 'clear',
+            label: 'Clear data',
+            icon: Trash2,
+            confirm: {
+              title: 'Clear data',
+              description: 'Everything goes.',
+              confirmLabel: 'Clear data',
+              role: 'danger',
+              options: [
+                { id: 'site', label: 'This site', description: 'Only this site goes.' },
+                { id: 'all', label: 'Everything', description: 'Every site goes.' },
+              ],
+            },
+            onSelect,
+          },
+        ]}
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: /Clear data/ }));
+    screen.getByText('Only this site goes.');
+    fireEvent.click(screen.getByRole('tab', { name: 'Everything' }));
+    screen.getByText('Every site goes.');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Clear data' }));
+    });
+    expect(onSelect).toHaveBeenCalledWith('all');
+  });
+
   it('cancels the confirm on Escape before it closes the menu', () => {
     const { onClose } = renderMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: /Delete/ }));

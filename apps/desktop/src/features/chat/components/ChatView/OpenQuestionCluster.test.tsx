@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
@@ -18,15 +18,17 @@ import {
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { questionPlace } from '../../../../store/slices/navigation/place';
+import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryAgent,
   buildStorySession,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { useOpenQuestions } from '../../../context/components/QuestionsTab/useOpenQuestions';
 import { OpenQuestionCluster } from './OpenQuestionCluster';
 
 type State = ReturnType<StoryStore['getState']>;
@@ -63,6 +65,8 @@ const CACHE_QUESTION = ask({ id: 'oq-2', text: 'Redis or Memcached?' });
 
 let useAppStore: StoryStore;
 let navigate: ReturnType<typeof vi.fn<State['navigate']>>;
+let answerOpenQuestions: ReturnType<typeof vi.fn<State['answerOpenQuestions']>>;
+let takeAnswerBack: ReturnType<typeof vi.fn<State['takeAnswerBack']>>;
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -70,47 +74,77 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
+  useOpenQuestions.setState({ drafts: {}, staged: [] });
   navigate = vi.fn<State['navigate']>();
+  answerOpenQuestions = vi.fn<State['answerOpenQuestions']>(
+    async (_sessionId, pairs, _askerId, onPersisted) => {
+      onPersisted?.({ questionIds: pairs.map((pair) => pair.id) });
+    },
+  );
+  takeAnswerBack = vi.fn<State['takeAnswerBack']>(async () => 'reopened');
   act(() => {
-    useAppStore.setState({ navigate });
+    useAppStore.setState({ navigate, answerOpenQuestions, takeAnswerBack });
   });
 });
 
 afterEach(cleanup);
 
 const renderCluster = (questions: ReadonlyArray<OpenQuestion>) =>
-  render(<OpenQuestionCluster questions={questions} sessionId={SESSION_ID} />);
+  render(
+    <ToastProvider>
+      <OpenQuestionCluster questions={questions} sessionId={SESSION_ID} />
+    </ToastProvider>,
+  );
 
 describe('OpenQuestionCluster', () => {
-  it('shows each open question as a line with Answer, and no answer box', () => {
+  it('opens each open question as an answer field in place, and never leaves the page', () => {
     renderCluster([DB_QUESTION, CACHE_QUESTION]);
 
-    screen.getByText('Use Postgres or SQLite?');
-    screen.getByText('Redis or Memcached?');
+    screen.getByRole('heading', { name: 'Use Postgres or SQLite?' });
+    screen.getByRole('heading', { name: 'Redis or Memcached?' });
+    expect(screen.getAllByRole('radio', { name: 'Postgres' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Answer' })).toHaveLength(2);
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('sends Answer to the Overview tile of that question', () => {
-    renderCluster([DB_QUESTION, CACHE_QUESTION]);
+  it('answers where it shows and offers Undo, which takes the answer back', async () => {
+    renderCluster([DB_QUESTION]);
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Answer' })[1]!);
+    fireEvent.click(screen.getByRole('radio', { name: 'SQLite' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
 
-    expect(navigate).toHaveBeenCalledWith({
-      to: questionPlace({ sessionId: SESSION_ID, questionId: CACHE_QUESTION.id }),
-    });
+    await waitFor(() =>
+      expect(answerOpenQuestions).toHaveBeenCalledWith(
+        SESSION_ID,
+        [{ id: DB_QUESTION.id, text: DB_QUESTION.text, answer: 'SQLite' }],
+        AGENT_ID,
+        expect.any(Function),
+      ),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() =>
+      expect(takeAnswerBack).toHaveBeenCalledWith({
+        sessionId: SESSION_ID,
+        questionIds: [DB_QUESTION.id],
+      }),
+    );
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('asks the tile of that exact question to scroll and take focus', () => {
-    renderCluster([DB_QUESTION, CACHE_QUESTION]);
+  it('says so when the agent already started on the answer and Undo is too late', async () => {
+    takeAnswerBack.mockResolvedValue('refused');
+    renderCluster([DB_QUESTION]);
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Answer' })[1]!);
+    fireEvent.click(screen.getByRole('radio', { name: 'Postgres' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
 
-    expect(useAppStore.getState().questionFocusTarget).toBe(CACHE_QUESTION.id);
+    await screen.findByText('The agent already started on your answer');
   });
 
-  it('marks a question an agent is answering and opens it instead of offering Answer', () => {
+  it('shows a question an agent is answering as handed off, not as a field to fill', () => {
     act(() => {
       useAppStore.setState({
         sessionPhaseRuns: {
@@ -127,14 +161,12 @@ describe('OpenQuestionCluster', () => {
         },
       });
     });
-    renderCluster([DB_QUESTION, CACHE_QUESTION]);
+    renderCluster([DB_QUESTION]);
 
-    screen.getByText('Handed off');
-    screen.getByRole('button', { name: 'Open question' });
-    expect(screen.getAllByRole('button', { name: 'Answer' })).toHaveLength(1);
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
   });
 
-  it('offers no Answer on an archived session, which has no tile to answer on', () => {
+  it('shows only the text on an archived session, which has nothing to answer', () => {
     act(() => {
       useAppStore.setState({
         sessions: [
@@ -150,6 +182,7 @@ describe('OpenQuestionCluster', () => {
 
     screen.getByText('Use Postgres or SQLite?');
     expect(screen.queryByRole('button', { name: 'Answer' })).toBeNull();
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
   });
 
   it('keeps an answered question as a collapsed record', () => {

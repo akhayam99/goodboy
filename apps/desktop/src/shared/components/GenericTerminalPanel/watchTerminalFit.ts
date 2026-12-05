@@ -14,7 +14,16 @@ type Watch = {
 
 export const watchTerminalFit = ({ container, onFit }: Params): (() => void) => {
   const watch: Watch = { query: null, frame: 0 };
-  const resize = new ResizeObserver(() => onFit());
+  const schedule = (): void => {
+    if (watch.frame !== 0) {
+      return;
+    }
+    watch.frame = window.requestAnimationFrame(() => {
+      watch.frame = 0;
+      onFit();
+    });
+  };
+  const resize = new ResizeObserver(schedule);
   resize.observe(container);
   const arm = ({ listener }: ArmParams): void => {
     watch.query?.removeEventListener('change', listener);

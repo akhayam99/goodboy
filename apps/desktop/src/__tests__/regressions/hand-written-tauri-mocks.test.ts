@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const REPO_ROOT = join(DESKTOP_SRC, '..', '..', '..');
@@ -116,6 +117,7 @@ describe('hand-written Tauri and db mocks only ever shrink', () => {
         return;
       }
       const baseline = readBaseline(baselinePath);
+      failOnSlack({ current, baseline });
       const grown = Object.entries(current).flatMap(([path, count]) => {
         const allowed = baseline[path] ?? 0;
         return count > allowed ? [`  - ${path}: ${count} (baseline ${allowed})`] : [];

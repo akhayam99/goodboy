@@ -74,7 +74,6 @@ export {
   HOME_PLACE,
   agentPlace,
   branchPlace,
-  questionPlace,
   sessionPlace,
 } from './slices/navigation/place';
 export type { Location as NavigationLocation } from './slices/navigation/types';

@@ -46,7 +46,7 @@ export const ConversationDockAsk = ({ sessionId, agentId, isMessageTyped }: Prop
   }
   return (
     <div data-dock-row="" data-dock-ask="question" className="min-w-0">
-      <OpenQuestionCluster questions={questions} sessionId={sessionId} />
+      <OpenQuestionCluster questions={questions} sessionId={sessionId} isDocked />
     </div>
   );
 };

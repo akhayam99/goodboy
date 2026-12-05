@@ -26,4 +26,11 @@ describe('the resolve panel reads its container, never the viewport', () => {
       .map((path) => relative(SRC, path).split(sep).join('/'));
     expect(offenders).toEqual([]);
   });
+
+  it('matches a viewport breakpoint and leaves a container query alone', () => {
+    expect(VIEWPORT_BREAKPOINT.test('className="md:flex"')).toBe(true);
+    expect(VIEWPORT_BREAKPOINT.test('className="gap-2 2xl:w-4"')).toBe(true);
+    expect(VIEWPORT_BREAKPOINT.test('className="@md:flex"')).toBe(false);
+    expect(VIEWPORT_BREAKPOINT.test('className="hover:flex"')).toBe(false);
+  });
 });

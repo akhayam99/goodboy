@@ -260,7 +260,7 @@ const setSummarizer = (status: SummarizerStatus): void => {
   useAppStore.setState((state) => ({
     summarizerStatus: {
       ...state.summarizerStatus,
-      [sessionId]: { status, lastUpdate: null, error: null, lastUsage: null, lastAttempt: null },
+      [sessionId]: { status, lastUpdate: null, error: null, lastAttempt: null },
     },
   }));
 };
