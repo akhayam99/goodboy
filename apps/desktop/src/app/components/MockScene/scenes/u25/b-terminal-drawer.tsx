@@ -114,7 +114,7 @@ const TerminalPageScene = ({}: SeedParams) => {
           ],
         },
       });
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: {
           kind: 'terminal',
           terminalId: SESSION_TERMINAL,

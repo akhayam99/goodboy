@@ -13,6 +13,7 @@ pub(crate) enum Cli {
     Copilot,
     Codex,
     Opencode,
+    Acp,
 }
 
 impl Cli {
@@ -68,7 +69,7 @@ pub(crate) fn partial_output_flag(cli: Cli) -> Option<&'static str> {
     match cli {
         Cli::Claude => Some("--include-partial-messages"),
         Cli::Cursor => Some("--stream-partial-output"),
-        Cli::Agy | Cli::Copilot | Cli::Codex | Cli::Opencode => None,
+        Cli::Agy | Cli::Copilot | Cli::Codex | Cli::Opencode | Cli::Acp => None,
     }
 }
 
@@ -97,7 +98,7 @@ pub(crate) fn effort_args(cli: Cli, effort: Option<&str>) -> Vec<String> {
         ],
         Cli::Opencode => vec!["--variant".to_string(), level.to_string()],
         Cli::Copilot => vec!["--reasoning-effort".to_string(), level.to_string()],
-        Cli::Cursor => Vec::new(),
+        Cli::Cursor | Cli::Acp => Vec::new(),
     }
 }
 
@@ -205,6 +206,13 @@ pub(crate) fn read_only_policy(cli: Cli, job: Job) -> Policy {
             switches: &[],
             forbidden: &[],
             prompt_after_separator: true,
+            prompt_on_stdin: false,
+        },
+        (Cli::Acp, _) => Policy {
+            pairs: &[],
+            switches: &[],
+            forbidden: &[],
+            prompt_after_separator: false,
             prompt_on_stdin: false,
         },
     }
@@ -328,6 +336,7 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
     let model = side.model.to_string();
     let effort = effort_args(cli, side.effort);
     let argv: Vec<String> = match cli {
+        Cli::Acp => return Err(ArgsError::UnknownProvider(side.provider_id.to_string())),
         Cli::Claude => {
             let mut v = vec![
                 "-p".to_string(),
@@ -449,7 +458,7 @@ pub(crate) fn side_job_stdin(side: &SideJob<'_>) -> Option<String> {
     match cli {
         Cli::Claude => Some(side.user_message.to_string()),
         Cli::Codex => Some(format!("{}\n\n{}", side.system_prompt, side.user_message)),
-        Cli::Cursor | Cli::Agy | Cli::Copilot | Cli::Opencode => None,
+        Cli::Cursor | Cli::Agy | Cli::Copilot | Cli::Opencode | Cli::Acp => None,
     }
 }
 
@@ -577,6 +586,7 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
     let permission_mode =
         effective_permission_mode(EffectivePermissionModeParams { cli, args, access });
     match cli {
+        Cli::Acp => Vec::new(),
         Cli::Cursor => {
             let mut v = vec![
                 "-p".to_string(),
@@ -1141,6 +1151,8 @@ mod tests {
             effort: None,
             api_key_env: None,
             credential_id: None,
+            custom_run: None,
+            acp_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,
@@ -1152,6 +1164,7 @@ mod tests {
             confined_role,
             blocks_push: false,
             is_auto_child: false,
+            can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
         }

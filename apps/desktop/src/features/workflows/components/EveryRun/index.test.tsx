@@ -29,7 +29,8 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { buildProviderList, type ProviderStatus } from '../../../providers/providers';
-import { StartAsksSetting } from '../../../session/components/SessionKickoff/StartAsksSetting';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
+import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { EveryRun } from './index';
 
 let useAppStore: StoryStore;
@@ -59,6 +60,8 @@ const connectedProviders = () => ({
       opencode: null,
       openrouter: null,
       moonshot: null,
+      custom: null,
+      acp: null,
     },
     { anthropic: signedIn, codex: signedIn },
   ),
@@ -128,16 +131,25 @@ type PageParams = {
 
 const page = ({ name }: PageParams) => within(screen.getByRole('region', { name }));
 
-const selectedStops = ({ name }: PageParams) =>
-  within(page({ name }).getByRole('tablist', { name: 'Stops' }))
-    .getAllByRole('tab')
-    .filter((tab) => tab.getAttribute('aria-selected') === 'true')
-    .map((tab) => tab.textContent);
+const shownLevel = ({ name }: PageParams) =>
+  page({ name })
+    .getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) })
+    .getAttribute('aria-label');
 
-const stopsTab = ({ name, tab }: PageParams & { readonly tab: RegExp }) =>
-  within(page({ name }).getByRole('tablist', { name: 'Stops' })).getByRole('tab', {
-    name: tab,
-  });
+type PickParams = PageParams & {
+  readonly level: AutoLevel;
+};
+
+const pickLevel = ({ name, level }: PickParams) => {
+  fireEvent.click(
+    page({ name }).getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) }),
+  );
+  const menu = within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
+  fireEvent.click(menu.getByText(LEVEL_COPY[level].name));
+};
+
+const labelOf = ({ level }: LevelParams) =>
+  `${LEVEL_TITLE} level ${level}, ${LEVEL_COPY[level].name}`;
 
 const limitInput = ({ name }: PageParams) =>
   page({ name }).getByLabelText<HTMLInputElement>('Limit in dollars');
@@ -168,9 +180,8 @@ describe('Every run', () => {
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
-      'When a run stops for you',
+      LEVEL_TITLE,
       'Spending',
-      'Edits',
       'Agents',
       'Runs',
       'Roles',
@@ -184,29 +195,29 @@ describe('Every run', () => {
     screen.getByText('Reply length');
   });
 
-  it('saves Stops once and another window shows the same level', async () => {
-    seed({ rules: { autonomy: 'step' } });
-    storeLeadLevel({ level: 'step' });
+  it('saves the level once and another window shows the same level', async () => {
+    seed({ rules: { autonomy: 1 } });
+    storeLeadLevel({ level: 1 });
     renderBoth();
 
-    fireEvent.click(stopsTab({ name: 'Every run tab', tab: /After the plan/ }));
+    pickLevel({ name: 'Every run tab', level: 3 });
 
     await waitFor(() =>
-      expect(selectedStops({ name: 'Every run in another window' })).toEqual(['After the plan']),
+      expect(shownLevel({ name: 'Every run in another window' })).toBe(labelOf({ level: 3 })),
     );
-    expect(selectedStops({ name: 'Every run tab' })).toEqual(['After the plan']);
+    expect(shownLevel({ name: 'Every run tab' })).toBe(labelOf({ level: 3 }));
     expect(writeCount()).toBe(1);
-    expect(savedOverrides()?.workflowRules?.autonomy).toBe('plan');
+    expect(savedOverrides()?.workflowRules?.autonomy).toBe(3);
   });
 
   it('shows a level picked in another window on Every run', async () => {
-    seed({ rules: { autonomy: 'step' } });
-    storeLeadLevel({ level: 'step' });
+    seed({ rules: { autonomy: 1 } });
+    storeLeadLevel({ level: 1 });
     renderBoth();
 
-    fireEvent.click(stopsTab({ name: 'Every run in another window', tab: /^Never/ }));
+    pickLevel({ name: 'Every run in another window', level: 4 });
 
-    await waitFor(() => expect(selectedStops({ name: 'Every run tab' })).toEqual(['Never']));
+    await waitFor(() => expect(shownLevel({ name: 'Every run tab' })).toBe(labelOf({ level: 4 })));
   });
 
   it('saves the limit from Every run and another window reads the same amount', async () => {
@@ -225,26 +236,23 @@ describe('Every run', () => {
     expect(savedOverrides()?.workflowRules?.spendLimitUsd).toBe(20);
   });
 
-  it('gives the launcher the level saved on Every run as the workspace default', async () => {
-    seed({ rules: { autonomy: 'step' } });
-    storeLeadLevel({ level: 'step' });
-    render(<EveryRun workspaceId={HARBORLINE.id} />);
-
-    fireEvent.click(screen.getByRole('tab', { name: /After the plan/ }));
-    await waitFor(() => expect(savedOverrides()?.workflowRules?.autonomy).toBe('plan'));
-    cleanup();
-
-    const { container } = render(
-      <StartAsksSetting
-        workspaceId={HARBORLINE.id}
-        autonomy="plan"
-        isDisabled={false}
-        onPick={vi.fn()}
-      />,
+  it('gives new workflow runs and the Lead the level saved on Every run', async () => {
+    seed({ rules: { autonomy: 1 } });
+    storeLeadLevel({ level: 1 });
+    render(
+      <section aria-label="Every run tab">
+        <EveryRun workspaceId={HARBORLINE.id} />
+      </section>,
     );
 
-    expect(container.textContent).toContain('After the plan');
-    expect(container.textContent).not.toContain('this run');
+    pickLevel({ name: 'Every run tab', level: 3 });
+
+    await waitFor(() => expect(savedOverrides()?.workflowRules?.autonomy).toBe(3));
+    expect(leadWrites).toHaveBeenCalledWith({
+      workspaceId: HARBORLINE.id,
+      sessionId: null,
+      level: 3,
+    });
   });
 
   it('removes a role model on Every run and writes the role key once', async () => {
@@ -295,50 +303,24 @@ describe('Every run', () => {
     expect(screen.queryByText('Models in older plan runs')).toBeNull();
   });
 
-  it('saves the edit mode new sessions start in, the default Settings, Permissions used to hold', async () => {
-    stubStoryInvoke({ patch_workspace_overrides: null, db_select: () => [], db_execute: null });
-    render(<EveryRun workspaceId={HARBORLINE.id} />);
-    const edits = within(screen.getByRole('region', { name: 'Edits' }));
-
-    expect(edits.getByRole('radio', { name: /Full access/ }).getAttribute('aria-checked')).toBe(
-      'true',
-    );
-    fireEvent.click(edits.getByRole('radio', { name: /Read only/ }));
-
-    await waitFor(() =>
-      expect(
-        useAppStore.getState().workspaces.find((workspace) => workspace.id === HARBORLINE.id)
-          ?.defaultPermissionMode,
-      ).toBe('plan'),
-    );
-    expect(edits.getByRole('radio', { name: /Read only/ }).getAttribute('aria-checked')).toBe(
-      'true',
-    );
-  });
-
-  it('keeps the edit mode and shows the error when the save fails', async () => {
+  it('keeps the level and reports why when the Lead write fails', async () => {
     const reportError = vi.fn(async () => undefined);
     useAppStore.setState({ reportError });
-    stubStoryInvoke({
-      patch_workspace_overrides: null,
-      db_select: () => [],
-      db_execute: () => {
-        throw new Error('database is locked');
-      },
-    });
-    render(<EveryRun workspaceId={HARBORLINE.id} />);
-    const edits = within(screen.getByRole('region', { name: 'Edits' }));
+    seed({ rules: { autonomy: 1 } });
+    storeLeadLevel({ level: 1 });
+    leadWrites.mockRejectedValueOnce(new Error('database is locked'));
+    renderBoth();
 
-    fireEvent.click(edits.getByRole('radio', { name: /Read only/ }));
+    pickLevel({ name: 'Every run tab', level: 3 });
 
     await waitFor(() =>
       expect(reportError).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "Couldn't change the default mode" }),
+        expect.objectContaining({ title: LEVEL_PICK_FAILED, workspaceId: HARBORLINE.id }),
       ),
     );
-    expect(edits.getByRole('radio', { name: /Full access/ }).getAttribute('aria-checked')).toBe(
-      'true',
-    );
+    expect(shownLevel({ name: 'Every run tab' })).toBe(labelOf({ level: 1 }));
+    expect(shownLevel({ name: 'Every run in another window' })).toBe(labelOf({ level: 1 }));
+    expect(savedOverrides()?.workflowRules?.autonomy).toBe(1);
   });
 
   it('opens Advanced on a searched Parallel agents row, scrolls to it and hands the row back', async () => {

@@ -94,7 +94,7 @@ const PortsScene = ({ variant }: Props) => {
       monitorHidden: [],
       monitorLearned: PORTS_LEARNED,
     });
-    useAppStore.getState().openStudio({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
 

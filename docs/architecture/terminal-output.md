@@ -37,8 +37,11 @@ lifecycle buffer and the script events are three configurations of it, so a
 fix to the tail, the offset or the replay lands once.
 
 - **Terminals.** `features/terminal/outputBus.ts` is registered at boot
-  (`reattachTerminalTabs`) and by every driver. `GenericTerminalPanel`
-  subscribes, buffers, writes the snapshot, then only the bytes past its end;
+  (`reattachTerminalTabs`) and by every driver. A `TerminalInstance` (made by
+  `GenericTerminalPanel`, kept per id in `terminalInstanceCache` for the dock
+  and page terminals) subscribes, buffers, writes the snapshot, then only the
+  bytes past its end. It subscribes once and stays subscribed while its tab is
+  not on screen, so a tab switch reads no snapshot;
   when the snapshot fails, the bus tail stands in. When WebGL addon setup
   fails, it keeps the normal renderer and disposes the addon.
   After it writes a snapshot it nudges the size once (one row less, then the

@@ -5,9 +5,8 @@ import type { DotState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
 import { workflowRunOpenQuestions } from '../context/openQuestionsGate';
 import { isRunPaused } from './isRunPaused';
+import { isRunSaved } from './isRunSaved';
 import { isRunReadOnly } from './isRunReadOnly';
-import { isRunRetired } from './isRunRetired';
-import { OLDER_RUN_WORD } from './orchestratorCopy';
 import type { RunPrimaryKind } from './runPrimaryOf';
 import { isRunHeldForPlan } from '../../store/slices/workflows/workflowPlanApproval';
 
@@ -18,7 +17,6 @@ export type RunWait = 'stopped' | 'limit' | 'go';
 export type RunStateKind =
   | 'archived'
   | 'closed'
-  | 'retired'
   | 'done'
   | 'paused'
   | 'plan-hold'
@@ -59,7 +57,6 @@ type Facts = {
 const FACTS = {
   archived: { word: 'Archived', tone: 'idle', primary: 'restore' },
   closed: { word: 'Stopped', tone: 'idle', primary: null },
-  retired: { word: OLDER_RUN_WORD, tone: 'idle', primary: null },
   done: { word: 'Done', tone: 'done', primary: null },
   paused: { word: 'Paused', tone: 'idle', primary: 'resume' },
   'plan-hold': { word: 'Needs approval', tone: 'needsYou', primary: null },
@@ -186,8 +183,8 @@ const runStateKindOf = ({
   if (run.discardedAt != null) {
     return 'archived';
   }
-  if (isRunRetired({ run })) {
-    return 'retired';
+  if (isRunSaved({ run })) {
+    return 'done';
   }
   if (isRunReadOnly({ run })) {
     return 'closed';

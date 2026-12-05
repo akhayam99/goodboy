@@ -274,18 +274,15 @@ describe('StartRun limit by kind', () => {
   });
 
   it('opens the Run defaults page from the Change default link of the chip', async () => {
-    const details: Array<unknown> = [];
-    const opened = (event: Event): void => {
-      details.push(event instanceof CustomEvent ? event.detail : null);
-    };
-    window.addEventListener('goodboy:open-settings', opened);
     renderField({ sessionId: SESSION.id });
     fireEvent.click(await screen.findByRole('button', { name: RUN_DEFAULT }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Change default' }));
 
-    window.removeEventListener('goodboy:open-settings', opened);
-    expect(details).toEqual([{ scope: 'workspace', section: 'general' }]);
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'general' },
+    });
   });
 
   it('keeps a typed amount across kinds and leaves the Run defaults alone', async () => {

@@ -96,17 +96,17 @@ describe('the run page scenes', () => {
     expect(container.querySelectorAll('[data-agent-settings]')).toHaveLength(0);
   });
 
-  it('run-head-menu opens the stop rule as one menu from the composer, with nothing under the head row', async () => {
+  it('run-head-menu opens the level as one menu from the composer, with nothing under the head row', async () => {
     const container = await mount({ name: 'run-head-menu' });
-    const stops = screen.getByRole('button', { name: 'Stops: After the plan' });
+    const chip = screen.getByRole('button', { name: /^Initiative level \d/ });
 
-    expect(stops.closest('[data-composer-toolbar]')).not.toBeNull();
-    if (stops.getAttribute('aria-expanded') !== 'true') {
-      fireEvent.click(stops);
+    expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
+    if (chip.getAttribute('aria-expanded') !== 'true') {
+      fireEvent.click(chip);
     }
-    expect(stops.getAttribute('aria-expanded')).toBe('true');
-    const menu = screen.getByRole('menu', { name: 'Stops' });
-    expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(3);
+    expect(chip.getAttribute('aria-expanded')).toBe('true');
+    const menu = screen.getByRole('dialog', { name: 'Initiative level' });
+    expect(within(menu).getAllByRole('button', { pressed: true })).toHaveLength(1);
     expect(container.querySelector('[data-session-head-meta]')).toBeNull();
   });
 

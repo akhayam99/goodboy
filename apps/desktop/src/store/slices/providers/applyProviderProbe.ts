@@ -57,9 +57,11 @@ export const applyProviderProbe = ({
     return false;
   }
   const at = Date.now();
-  const credentialProviderIds = new Set(
-    (state.providerCredentials ?? []).map((item) => item.providerId),
-  );
+  const credentialProviderIds = new Set<ProviderId>([
+    ...(state.providerCredentials ?? []).map((item) => item.providerId),
+    ...((state.customProviders ?? []).length > 0 ? (['custom'] as const) : []),
+    ...((state.acpAgents ?? []).length > 0 ? (['acp'] as const) : []),
+  ]);
   const previous: ProviderHealthMap = state.providerHealth ?? INITIAL_HEALTH_MAP;
   const next: Record<ProviderId, ProviderHealth> = { ...previous };
   const logged: Logged[] = [];

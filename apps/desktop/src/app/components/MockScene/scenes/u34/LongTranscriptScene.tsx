@@ -12,6 +12,7 @@ import {
   LONG_TRANSCRIPT_WORKSPACE_ID,
   longTranscriptRows,
 } from './longTranscriptSeed';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 type Props = {
   readonly rowCount?: number;
@@ -50,7 +51,7 @@ export const LongTranscriptScene = ({ rowCount = LONG_TRANSCRIPT_ROWS }: Props) 
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       refreshProviders: async () => undefined,
       recordSessionEvent: async () => undefined,

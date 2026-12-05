@@ -3,7 +3,7 @@
 import { createRef, useContext, useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DockGrid } from '../components/DockGrid';
+import { DockGridHarness } from './DockGridHarness';
 import { DockPanelHead } from '../components/DockPanelHead';
 import { DockCellContext } from '../dockCellContext';
 import type { DockGridCell, DockGridSpec } from '../dockGridSpec';
@@ -38,7 +38,7 @@ const Harness = () => {
     onMove: () => undefined,
   };
   return (
-    <DockGrid
+    <DockGridHarness
       gridRef={createRef<HTMLDivElement>()}
       spec={spec}
       cell={<Body />}

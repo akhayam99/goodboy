@@ -162,25 +162,18 @@ const CONNECTIONS_PAGES: ReadonlyArray<Extract<StudioPlace, { readonly kind: 'co
   { kind: 'connections' },
 ];
 
+const ONE_WAY_STUDIOS = ['calendar', 'yourList', 'calendarMeeting'] as const;
+
 const STUDIOS_SAVED: ReadonlyArray<Row> = [
-  ...PREVIOUS_BUILD_BLOBS.studios.map((entry): Row => [
-    `the ${entry.kind} page`,
-    JSON.stringify(entry.blob),
-  ]),
+  ...PREVIOUS_BUILD_BLOBS.studios
+    .filter((entry) => !ONE_WAY_STUDIOS.some((kind) => kind === entry.kind))
+    .map((entry): Row => [`the ${entry.kind} page`, JSON.stringify(entry.blob)]),
   ...CONNECTIONS_PAGES.map((studio): Row => [
     `the connections page on ${studio.focus?.kind ?? 'its list'}`,
     JSON.stringify({
       location: READ_BACK(textOf({ place: BOARD_PLACE, studio: storedStudioOf({ studio }) })),
     }),
   ]),
-  [
-    'the calendar page, saved as the place behind it',
-    JSON.stringify({
-      location: READ_BACK(
-        textOf({ place: BOARD_PLACE, studio: storedStudioOf({ studio: { kind: 'calendar' } }) }),
-      ),
-    }),
-  ],
 ];
 
 describe('rehearsal: the previous release opens every place this build saves', () => {
@@ -196,6 +189,22 @@ describe('rehearsal: the previous release opens every place this build saves', (
     const blob: { readonly location: Location } = JSON.parse(text);
     expect(opensInPreviousRelease({ location: blob.location }), text).toBe(true);
   });
+
+  it.each(ONE_WAY_STUDIOS)(
+    'is a one-way door for the %s page, which the previous release does not know',
+    (kind) => {
+      const saved = JSON.parse(
+        JSON.stringify({
+          location: READ_BACK(
+            textOf({ place: BOARD_PLACE, studio: storedStudioOf({ studio: { kind } }) }),
+          ),
+        }),
+      );
+
+      expect(saved.location.studio).toEqual({ kind });
+      expect(opensInPreviousRelease({ location: saved.location })).toBe(false);
+    },
+  );
 
   it('would refuse a place kind and a studio the previous release never knew', () => {
     const future = READ_BACK(textOf({ place: BOARD_PLACE }));

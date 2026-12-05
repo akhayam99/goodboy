@@ -67,6 +67,8 @@ const PROVIDER_DOCS: Record<ProviderId, string> = {
   opencode: 'https://opencode.ai/docs',
   openrouter: 'https://openrouter.ai/docs',
   moonshot: 'https://platform.moonshot.ai/docs',
+  custom: 'https://opencode.ai/docs/providers',
+  acp: 'https://agentclientprotocol.com',
 };
 
 const TAURI_REFRESH_CMD: Record<ProviderId, string> = {
@@ -78,6 +80,8 @@ const TAURI_REFRESH_CMD: Record<ProviderId, string> = {
   opencode: 'refresh_opencode_status',
   openrouter: 'refresh_openrouter_status',
   moonshot: 'refresh_moonshot_status',
+  custom: 'refresh_opencode_status',
+  acp: 'refresh_opencode_status',
 };
 
 const EMPTY_CAPABILITIES: ProviderInfoBase['capabilities'] = {
@@ -225,6 +229,8 @@ export type ProviderStatuses = {
   readonly opencode: ProviderStatus | null;
   readonly openrouter: ProviderStatus | null;
   readonly moonshot: ProviderStatus | null;
+  readonly custom: ProviderStatus | null;
+  readonly acp: ProviderStatus | null;
 };
 
 export const buildProviderList = (

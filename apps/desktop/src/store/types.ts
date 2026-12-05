@@ -72,6 +72,8 @@ import type { PresenceState } from './slices/presence/state';
 import type { SettingsState } from './slices/settings/state';
 import type { ProvidersState } from './slices/providers/state';
 import type { CredentialsState } from './slices/credentials/state';
+import type { CustomProvidersState } from './slices/customProviders/state';
+import type { AcpAgentsState } from './slices/acpAgents/state';
 import type { IntegrationsState } from './slices/integrations/state';
 import type { BootState } from './slices/boot/state';
 import type { TranscriptsState } from './slices/transcripts/state';
@@ -84,7 +86,6 @@ import type { SettingsLastPageState } from './slices/settings-last-page/state';
 import type { MonitoringViewState } from './slices/monitoring-view/state';
 import type { LocalChecksState } from './slices/local-checks/state';
 import type { ChatLastOpenState } from './slices/chat-last-open/state';
-import type { LeadPermissionsState } from './slices/lead-permissions/state';
 import type { SessionGroupingState } from './slices/session-grouping/state';
 import type { NextViewState } from './slices/next-view/state';
 import type { TrackerMovesState } from './slices/tracker-moves/state';
@@ -205,6 +206,8 @@ type AppSliceState = ArtifactsState &
   SettingsState &
   ProvidersState &
   CredentialsState &
+  CustomProvidersState &
+  AcpAgentsState &
   IntegrationsState &
   BootState &
   TranscriptsState &
@@ -221,7 +224,6 @@ type AppSliceState = ArtifactsState &
   MonitoringViewState &
   LocalChecksState &
   ChatLastOpenState &
-  LeadPermissionsState &
   SessionGroupingState &
   NextViewState &
   TrackerMovesState &

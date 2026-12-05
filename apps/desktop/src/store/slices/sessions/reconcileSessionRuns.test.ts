@@ -53,6 +53,7 @@ const OWNER: TurnOwner = {
   provider: 'anthropic',
   model: 'claude-sonnet-5',
   effort: null,
+  route: null,
   startedAt: NOW,
   workingDir: '/tmp/worktree',
   mountId: null,

@@ -274,7 +274,7 @@ describe('ImpactStudio on the real database', () => {
       await screen.findByRole('button', { name: 'How cost is counted, in the Guide' }),
     );
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'guide' });
+    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
     expect(peekGuideChapter()).toBe('tokens');
   });
 
@@ -296,7 +296,7 @@ describe('ImpactStudio on the real database', () => {
     screen.getByText('What got done, and what it cost.');
     fireEvent.click(screen.getByRole('button', { name: 'Read the guide' }));
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'guide' });
+    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
     expect(peekGuideChapter()).toBe('impact');
   });
 

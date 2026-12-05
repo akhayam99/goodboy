@@ -26,7 +26,7 @@ const fn same(provider: &'static str, action: &'static str, command: &'static st
     }
 }
 
-const OPENCODE_FAMILY: [&str; 3] = ["opencode", "openrouter", "moonshot"];
+const OPENCODE_FAMILY: [&str; 4] = ["opencode", "openrouter", "moonshot", "custom"];
 
 const ROWS: &[Row] = &[
     same(

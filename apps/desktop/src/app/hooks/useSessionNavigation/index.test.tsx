@@ -140,7 +140,7 @@ describe('walking while opening each session', () => {
     seedColumn({ store: useAppStore, sessions: rows, currentSessionId: first.id });
     const visited: string[] = [];
     const navigateAndOpen: Navigate = ({ to }) => {
-      if (to.at !== 'session') {
+      if (to?.at !== 'session') {
         return;
       }
       visited.push(rows.find((row) => row.id === to.sessionId)?.goal ?? '');

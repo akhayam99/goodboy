@@ -7,4 +7,5 @@ export const PROVIDER_API_KEY_ENV: Readonly<Partial<Record<ProviderId, string>>>
   gemini: 'GEMINI_API_KEY',
   openrouter: 'OPENROUTER_API_KEY',
   moonshot: 'MOONSHOT_API_KEY',
+  custom: 'GOODBOY_CUSTOM_PROVIDER_KEY',
 };

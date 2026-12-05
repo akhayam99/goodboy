@@ -25,7 +25,9 @@ export const ConnectionsFrame = ({ focus, hasWorkspace = true, seed = noop }: Pr
     installSettingsInvokeMocks();
     seedSettingsBase();
     seed();
-    useAppStore.getState().switchStudio({ studio: { kind: 'connections', focus: initial } });
+    useAppStore
+      .getState()
+      .navigate({ studio: { kind: 'connections', focus: initial }, mode: 'replace' });
     setIsReady(true);
   }, [seed, initial]);
   if (!isReady) {

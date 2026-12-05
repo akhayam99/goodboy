@@ -302,8 +302,6 @@ describe('ConnectionsIndex', () => {
 
   it('opens the provider page inside Accounts from its tile and the role models in Settings', async () => {
     seed({ hasKey: true });
-    const onOpen = vi.fn();
-    window.addEventListener('goodboy:open-settings', onOpen);
     renderAccounts({ workspace: WORKSPACE });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Claude, Signed in' }));
@@ -316,43 +314,35 @@ describe('ConnectionsIndex', () => {
     screen.getByText('Which model each role uses is in Settings, Models.');
     fireEvent.click(screen.getByRole('button', { name: 'Open Models' }));
 
-    expect(onOpen.mock.calls.map(([event]) => event.detail)).toEqual([
-      { scope: 'workspace', section: 'models' },
-    ]);
-    window.removeEventListener('goodboy:open-settings', onOpen);
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'models' },
+    });
   });
 
   it('opens the setup of a provider that is not set up on its page inside Accounts', async () => {
     seed({ hasKey: true });
-    const onOpen = vi.fn();
-    window.addEventListener('goodboy:open-settings', onOpen);
     renderAccounts({ workspace: WORKSPACE });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Gemini, Install CLI' }));
 
-    expect(onOpen).not.toHaveBeenCalled();
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'provider', provider: 'gemini', action: 'install' },
     });
-    window.removeEventListener('goodboy:open-settings', onOpen);
   });
 
   it('opens an integration page inside Accounts from its tile', async () => {
     seed({ hasKey: true });
-    const onOpen = vi.fn();
-    window.addEventListener('goodboy:open-settings', onOpen);
     renderAccounts({ workspace: WORKSPACE });
     openTab({ name: 'Integrations' });
 
     fireEvent.click(await screen.findByRole('button', { name: /^Linear, / }));
 
-    expect(onOpen).not.toHaveBeenCalled();
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
       focus: { kind: 'tool', tool: 'linear' },
     });
-    window.removeEventListener('goodboy:open-settings', onOpen);
   });
 
   it('opens the page of an integration that is not set up inside Accounts', async () => {

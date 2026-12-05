@@ -8,7 +8,6 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { leadPermissionsOf } from '@goodboy/core/auto';
 import { brandId, type AgentId } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import {
@@ -52,16 +51,6 @@ const renderDock = ({ view, port }: RenderParams) => {
   useAppStore.setState({
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
     loadAutoTrees: async () => undefined,
-    readLeadPermissions: async () =>
-      leadPermissionsOf({
-        leadRows: { push: 'ask', dependencies: 'ask' },
-        defaultRows: {},
-        sessionLevel: 'plan',
-        workspaceLevel: null,
-        isPlanApprovalOff: false,
-        isWorkFlowOn: true,
-        spendLimitUsd: 10,
-      }),
   });
   return render(<AutoDockUnderTest view={view} rootAgent={ROOT} onOpenArtifact={vi.fn()} />);
 };

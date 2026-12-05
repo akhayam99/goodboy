@@ -84,10 +84,16 @@ export const CHECKS_RED_HOLD = 'the checks are red';
 type AskedParams = {
   readonly mode: PublishMode;
   readonly push: LeadPermissionValue<'push'>;
+  readonly forcePush: LeadPermissionValue<'forcePush'>;
+  readonly isOwnBranch: boolean;
 };
 
-export const isPublishAskedOf = ({ mode, push }: AskedParams): boolean =>
-  mode === 'force' || push === 'ask';
+export const isPublishAskedOf = ({ mode, push, forcePush, isOwnBranch }: AskedParams): boolean => {
+  if (mode === 'force') {
+    return forcePush === 'ask' || !isOwnBranch;
+  }
+  return push === 'ask';
+};
 
 export const publishGateOf = ({
   outcome,

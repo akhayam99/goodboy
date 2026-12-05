@@ -74,7 +74,7 @@ describe('the u27 start page scenes', () => {
     expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toContain('Auto');
   });
 
-  it('gives the agent a role, Edits and no limit, and its model on the Where it runs line', async () => {
+  it('gives the agent a role, no level and no limit, and its model on the Where it runs line', async () => {
     mount({ id: 'u27-start-page-after-agent-form' });
 
     const row = startSettingsRowOf({
@@ -89,9 +89,9 @@ describe('the u27 start page scenes', () => {
     ).toBeNull();
     const where = within(screen.getByRole('group', { name: 'Where it runs' }));
     where.getByRole('button', { name: /^Change the Scout model for this run/ });
-    row.getByRole('button', { name: /^Edits: / });
+    expect(row.queryByRole('button', { name: /^Edits: / })).toBeNull();
     expect(row.queryByText(/Limit/)).toBeNull();
-    expect(row.queryByRole('button', { name: /^Stops/ })).toBeNull();
+    expect(row.queryByRole('button', { name: /^Initiative level/ })).toBeNull();
     screen.getByRole('button', { name: 'Start' });
   });
 
@@ -106,8 +106,7 @@ describe('the u27 start page scenes', () => {
     ).toHaveLength(3);
     screen.getByRole('checkbox', { name: 'Keep its steps as written' });
     const row = startSettingsRowOf({ group: screen.getByRole('group', { name: 'Run settings' }) });
-    row.getByRole('button', { name: /^Stops: / });
-    expect(row.queryByRole('button', { name: /^Stops: Every step/ })).toBeNull();
+    row.getByRole('button', { name: /^Initiative level 3, / });
     expect(row.getByRole('combobox', { name: 'Projects' }).textContent).toContain('harbor-portal');
     screen.getByText('Member pages drift left on wide screens');
     screen.getByRole('button', { name: 'Start' });

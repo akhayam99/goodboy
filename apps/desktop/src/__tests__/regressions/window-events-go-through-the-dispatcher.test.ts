@@ -65,8 +65,8 @@ describe('window events go through the dispatcher', () => {
     expect(countLiteralEvents("window.dispatchEvent(new CustomEvent('goodboy:new-session'))")).toBe(
       1,
     );
-    expect(countLiteralEvents("new CustomEvent(\n  'goodboy:open-settings', {})")).toBe(1);
-    expect(countLiteralEvents('new CustomEvent(NOTIFICATIONS_STUDIO_EVENT)')).toBe(0);
+    expect(countLiteralEvents("new CustomEvent(\n  'goodboy:reveal-chat', {})")).toBe(1);
+    expect(countLiteralEvents('new CustomEvent(REVEAL_CHAT_EVENT)')).toBe(0);
     expect(countLiteralEvents("dispatchWindowEvent({ name: 'goodboy:new-session' })")).toBe(0);
   });
 
@@ -79,21 +79,9 @@ describe('window events go through the dispatcher', () => {
     expect(
       grown,
       `send a window event with dispatchWindowEvent from shared/lib/dispatchWindowEvent, and ` +
-        `the settings studio with openSettings (docs/event-bus.md). The allowlist only ` +
+        `a studio with navigate({ studio }) (docs/event-bus.md). The allowlist only ` +
         `shrinks:\n${grown.join('\n')}`,
     ).toEqual([]);
-  });
-
-  it('keeps the settings studio event behind openSettings', () => {
-    const offenders = productSources().filter((path) => {
-      if (path === 'features/settings/openSettings.ts') {
-        return false;
-      }
-      const text = readFileSync(join(DESKTOP_SRC, path), 'utf8');
-      return /name:\s*'goodboy:open-settings'/.test(text);
-    });
-
-    expect(offenders).toEqual([]);
   });
 
   it('drops an allowlist entry once its hand-built event is gone', () => {

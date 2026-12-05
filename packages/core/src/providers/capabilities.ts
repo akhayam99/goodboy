@@ -28,6 +28,16 @@ export const PROVIDER_CAPABILITIES: Readonly<Record<ProviderId, ProviderRegistry
   moonshot: {
     models: MODEL_CATALOGS.moonshot.map((model) => catalogDescriptor({ model })),
   },
+  custom: {
+    get models() {
+      return MODEL_CATALOGS.custom.map((model) => catalogDescriptor({ model }));
+    },
+  },
+  acp: {
+    get models() {
+      return MODEL_CATALOGS.acp.map((model) => catalogDescriptor({ model }));
+    },
+  },
 };
 
 type Params = {

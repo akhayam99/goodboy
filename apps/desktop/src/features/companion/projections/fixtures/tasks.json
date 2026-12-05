@@ -72,18 +72,18 @@
     "stopsChoices": [
       {
         "stops": "everyStep",
-        "label": "Every step",
-        "promise": "Stops for your go after every step."
+        "label": "1 Asks often",
+        "promise": "Asks before edits, commands and each agent."
       },
       {
         "stops": "afterPlan",
-        "label": "After the plan",
-        "promise": "Stops once, when the plan is written."
+        "label": "3 Works on its own",
+        "promise": "After you approve the plan, it edits, runs commands and fixes checks."
       },
       {
         "stops": "never",
-        "label": "Never",
-        "promise": "Runs to the end without stopping."
+        "label": "4 Asks only when unclear",
+        "promise": "Approves its own plan, force pushes its own branch, edits protected files."
       }
     ],
     "defaultStops": "afterPlan",

@@ -59,7 +59,7 @@ const dynamicHoldOf = (run: WorkflowRun): WorkflowRun => {
 };
 
 const PLAN_HOLD_RULES: NonNullable<WorkflowRun['rulesSnapshot']> = {
-  autonomy: 'plan',
+  autonomy: 3,
   spendLimitUsd: 12,
   spendLimitMode: 'pause',
   spreadByHeadroom: false,

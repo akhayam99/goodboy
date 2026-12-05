@@ -151,6 +151,7 @@ const turnEnds = async ({ agentId, model = 'claude-sonnet-5-5' }: TurnParams): P
       provider: 'anthropic',
       model,
       effort: null,
+      route: null,
       startedAt: brandId<IsoDateTime>({ value: '2026-11-20T10:00:00.000Z' }),
       endedAt: brandId<IsoDateTime>({ value: '2026-11-20T10:01:00.000Z' }),
       endReason: 'succeeded',

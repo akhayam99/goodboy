@@ -263,7 +263,7 @@ const runOf = (workflowRunId: WorkflowRunId) =>
     .sessions.find((candidate) => candidate.id === sessionId)
     ?.workflowRuns.find((candidate) => candidate.id === workflowRunId);
 
-const PLAN_RULES: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' };
+const PLAN_RULES: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 };
 
 const planFor = (workflowRunId: WorkflowRunId): PlanWithCount => ({
   id: 'plan-retry' as PlanId,
@@ -384,13 +384,13 @@ describe('store on sqlite: workflow rules', () => {
       ...DEFAULT_WORKFLOW_RULES,
       spendLimitUsd: 25,
       limitSource: 'default',
-      autonomy: 'step',
+      autonomy: 1,
     });
     expect((await storedRun(second))?.rulesSnapshot).toEqual({
       ...DEFAULT_WORKFLOW_RULES,
       spendLimitUsd: 10,
       limitSource: 'default',
-      autonomy: 'run',
+      autonomy: 4,
     });
   });
 });
@@ -608,7 +608,7 @@ describe('store on sqlite: ask after the plan', () => {
 
     expect(startedNames()).toEqual(['Plan']);
     expect(runOf(workflowRunId)?.orchestrationStop?.kind).toBe('plan-approval');
-    expect(runOf(workflowRunId)?.rulesSnapshot?.autonomy).toBe('plan');
+    expect(runOf(workflowRunId)?.rulesSnapshot?.autonomy).toBe(3);
   });
 
   it('does not hold a run whose plan step wrote no plan', async () => {
@@ -637,23 +637,23 @@ describe('store on sqlite: ask after the plan', () => {
     expect(storySpies.runTurn).not.toHaveBeenCalled();
   });
 
-  it('leaves a run that asks before each step or runs on its own as it is today', async () => {
-    const workflowRunId = await attachAutoRun({ rules: { ...PLAN_RULES, autonomy: 'run' } });
+  it('leaves a run at level 4 to start its next step on its own', async () => {
+    const workflowRunId = await attachAutoRun({ rules: { ...PLAN_RULES, autonomy: 4 } });
     await finishPlanStep(workflowRunId);
 
     await vi.waitFor(() => expect(startedNames()).toEqual(['Plan', 'Implement']));
     expect(runOf(workflowRunId)?.orchestrationStop).toBeUndefined();
   });
 
-  it('drops the hold when you switch the run to run on its own', async () => {
+  it('drops the hold when you raise the run to level 4', async () => {
     const workflowRunId = await attachPlanRun();
     await finishPlanStep(workflowRunId);
     await useAppStore.getState().maybeAutoAdvanceWorkflow(sessionId);
 
-    await useAppStore.getState().setWorkflowRunAutonomy(sessionId, workflowRunId, 'run');
+    await useAppStore.getState().setWorkflowRunAutonomy(sessionId, workflowRunId, 4);
 
     await vi.waitFor(() => expect(startedNames()).toEqual(['Plan', 'Implement']));
-    expect((await storedRun(workflowRunId))?.rulesSnapshot?.autonomy).toBe('run');
+    expect((await storedRun(workflowRunId))?.rulesSnapshot?.autonomy).toBe(4);
   });
 });
 

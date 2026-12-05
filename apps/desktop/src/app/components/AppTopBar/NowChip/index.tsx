@@ -76,7 +76,6 @@ export const NowChip = ({ onOpenScript }: Props) => {
   const { running } = useNowSessions({});
   const scripts = useRunningScripts();
   const navigate = useAppStore((state) => state.navigate);
-  const openStudio = useAppStore((state) => state.openStudio);
   const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? null);
   const { chips, nowMs } = useLimitsChips();
   const { hasNoProvider } = useProvidersConnection();
@@ -120,7 +119,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
 
   const openMonitoring = () => {
     close();
-    openStudio({ studio: { kind: 'monitoring' } });
+    navigate({ studio: { kind: 'monitoring' } });
   };
 
   const stopScript = (run: RunningScript) => {

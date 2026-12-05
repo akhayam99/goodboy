@@ -1,27 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import type { AutoLevel } from '@goodboy/core/auto';
 import { listAutoDelegations, setSetting } from '@goodboy/db';
-import { brandId, type WorkspaceId } from '@goodboy/types';
-import { writeLeadPermission, type LeadPermissionChange } from '../level/writeLeadPermission';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { writeAutoLevel } from '../level/writeAutoLevel';
 import {
   batchInput,
   childInput,
   makeAutoWorld,
   planRef,
   registerPlan,
-  WORLD_NOW,
   WORLD_TREE,
   type AutoWorld,
 } from '../testing/autoWorld';
 
-const WORKSPACE = { workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }) };
-
-type RowParams = {
-  readonly world: AutoWorld;
-  readonly change: LeadPermissionChange;
-};
-
-const setLeadRow = ({ world, change }: RowParams): Promise<void> =>
-  writeLeadPermission({ db: world.db, target: { treeId: WORLD_TREE }, change, nowMs: WORLD_NOW });
+const SESSION = { sessionId: AUTO_SEED_SESSION };
 
 type AdmitParams = {
   readonly world: AutoWorld;
@@ -48,22 +40,33 @@ const admitOne = async ({ world, role, hasPlan }: AdmitParams) => {
   };
 };
 
-const planWorld = async (): Promise<AutoWorld> => {
+type LevelWorldParams = {
+  readonly level: AutoLevel;
+};
+
+const planWorld = async ({ level }: LevelWorldParams): Promise<AutoWorld> => {
   const world = await makeAutoWorld({
     agentIds: ['agent-planner'],
     planIds: [{ id: 'plan-acme', agentId: 'agent-planner' }],
   });
   await registerPlan({ world, id: 'plan-acme', agentId: 'agent-planner' });
+  await writeAutoLevel({ db: world.db, target: SESSION, level });
   return world;
 };
 
-describe('admission reads the permission rows', () => {
+const levelWorld = async ({ level }: LevelWorldParams): Promise<AutoWorld> => {
+  const world = await makeAutoWorld();
+  await writeAutoLevel({ db: world.db, target: SESSION, level });
+  return world;
+};
+
+describe('admission reads the rows of the level', () => {
   it.each([
-    ['ask', 'awaiting_confirm'],
-    ['free', 'accepted'],
-  ] as const)('starts a reader with Start agents that read %s as %s', async (value, state) => {
-    const world = await makeAutoWorld();
-    await setLeadRow({ world, change: { key: 'startReaders', value } });
+    [1, 'awaiting_confirm'],
+    [2, 'accepted'],
+    [5, 'accepted'],
+  ] as const)('starts a reader at level %s as %s', async (level, state) => {
+    const world = await levelWorld({ level });
     expect(await admitOne({ world, role: 'scout', hasPlan: false })).toEqual({
       kind: 'accepted',
       state,
@@ -71,12 +74,11 @@ describe('admission reads the permission rows', () => {
   });
 
   it.each([
-    ['ask', 'awaiting_confirm'],
-    ['afterPlan', 'accepted'],
-    ['free', 'accepted'],
-  ] as const)('starts a writer with Start agents that write %s as %s', async (value, state) => {
-    const world = await makeAutoWorld();
-    await setLeadRow({ world, change: { key: 'startWriters', value } });
+    [2, 'awaiting_confirm'],
+    [3, 'accepted'],
+    [4, 'accepted'],
+  ] as const)('starts a writer at level %s as %s', async (level, state) => {
+    const world = await levelWorld({ level });
     expect(await admitOne({ world, role: 'implementer', hasPlan: false })).toEqual({
       kind: 'accepted',
       state,
@@ -84,40 +86,20 @@ describe('admission reads the permission rows', () => {
   });
 
   it.each([
-    ['ask', { kind: 'artifact_unapproved', state: null }],
-    ['skip', { kind: 'accepted', state: 'awaiting_confirm' }],
-  ] as const)(
-    'gates a writer on an unapproved plan with Approve the plan %s',
-    async (value, expected) => {
-      const world = await planWorld();
-      await setLeadRow({ world, change: { key: 'approvePlan', value } });
-      expect(await admitOne({ world, role: 'implementer', hasPlan: true })).toEqual(expected);
-    },
-  );
-
-  it('starts a writer at once with Approve the plan skip and writers free', async () => {
-    const world = await planWorld();
-    await setLeadRow({ world, change: { key: 'approvePlan', value: 'skip' } });
-    await setLeadRow({ world, change: { key: 'startWriters', value: 'free' } });
-    expect(await admitOne({ world, role: 'implementer', hasPlan: true })).toEqual({
-      kind: 'accepted',
-      state: 'accepted',
-    });
+    [3, { kind: 'artifact_unapproved', state: null }],
+    [4, { kind: 'accepted', state: 'accepted' }],
+  ] as const)('gates a writer on an unapproved plan at level %s', async (level, expected) => {
+    const world = await planWorld({ level });
+    expect(await admitOne({ world, role: 'implementer', hasPlan: true })).toEqual(expected);
   });
 
   it.each([[null], ['true'], ['false']] as const)(
-    'reads the workspace default whatever the old Work switch row says (%s)',
+    'reads the level whatever the old Work switch row says (%s)',
     async (oldSwitch) => {
-      const world = await makeAutoWorld();
+      const world = await levelWorld({ level: 1 });
       if (oldSwitch !== null) {
         await setSetting(world.db, 'work.enabled', oldSwitch);
       }
-      await writeLeadPermission({
-        db: world.db,
-        target: WORKSPACE,
-        change: { key: 'startReaders', value: 'ask' },
-        nowMs: WORLD_NOW,
-      });
       expect(await admitOne({ world, role: 'scout', hasPlan: false })).toEqual({
         kind: 'accepted',
         state: 'awaiting_confirm',

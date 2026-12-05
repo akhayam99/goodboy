@@ -31,7 +31,7 @@ export const installStoryDirection = ({ store }: Params): void => {
         hasChosenStart: true,
         startKind: 'workflow',
         startShape: 'orchestrated',
-        autonomy: 'plan',
+        autonomy: 3,
       },
     });
     const brief = selectSessionDraft({

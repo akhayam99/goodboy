@@ -1,4 +1,5 @@
 import type { DockLayout } from '@goodboy/ui';
+import { bottomOf } from '../dockBottom/bottomOf';
 import type { DrawerGrid, DrawerGridTabs, OpenDrawer } from '../state';
 
 type Params = {
@@ -34,12 +35,21 @@ export const gridWithLayout = ({ grid, layout, active }: Params): DrawerGrid => 
       return [[lead, { keys, active: shown ?? keys[0] ?? lead }]];
     }),
   );
+  const bottomKeys = (layout.bottom ?? []).filter((key) => byKind.has(key));
+  const bottom = bottomOf({ keys: bottomKeys, height: grid.bottom?.height });
   return {
-    columns,
+    columns: [
+      ...columns,
+      ...bottomKeys.flatMap((key) => {
+        const panel = byKind.get(key);
+        return panel === undefined ? [] : [[panel]];
+      }),
+    ],
     used: grid.used,
     focus: grid.focus,
     widths: grid.widths,
     splits: grid.splits,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
+    ...bottom,
   };
 };

@@ -28,30 +28,30 @@ all-pages Restore
 defaults and Copy from in the workspace settings menu still carry the run
 defaults and list them as Every run.
 
-The tab has one row per setting (`FieldRow`). `WorkflowRulesPanel` owns **When
-a run stops for you**, **Spending** and **Guidance**; `EveryRun` passes in
-**Edits** (`DefaultModeCards`), **Agents**, the Lead (`RunsSection`), the
+The tab has one row per setting (`FieldRow`). `WorkflowRulesPanel` owns
+**Initiative**, **Spending** and **Guidance**; `EveryRun` passes in
+**Agents**, the Lead (`RunsSection`), the
 roles (`RoleRow`), **Older plan runs** (`OlderPlanRunsBand`, only while
 `useHasPlanRuns`) and, last and closed, **Advanced** with **Parallel agents**
 (`RunsAdvancedBand`). Advanced says **Parallel agents on** beside its title
 while the switch is on. A failed save keeps the old value and shows the error
 under its row.
 
-### Stops
+### Initiative
 
-**Stops** (`DefaultAsksSetting`, `useStopsLevel`) offers Every
-step, After the plan or Never, one level for workflows and the Lead.
+**New runs** (`DefaultLevelSetting`, `useStopsLevel`) offers the five levels of
+initiative ([auto/permissions.md](../auto/permissions.md)), one level for
+workflows and the Lead. The menu also holds the upgrade note.
 
 1. A pick runs `changeStopsLevel`. It writes `WorkflowRules.autonomy`, then the
    workspace `auto.level` for the named workspace.
-2. If the second write fails, it puts the first back and the row shows the
-   error.
-3. The tabs keep the old level until both writes land. A second pick waits for
+2. If the second write fails, it puts the first back and reports the error.
+3. The chip keeps the old level until both writes land. A second pick waits for
    the first.
 
-`stopsLevelOf` reads both keys, an unsaved key as its own default (workflows
-`step`, Lead `plan`). When they differ, the row names both and selects none,
-and nothing is written until you pick. Both keys reach other windows on the
+`stopsLevelOf` reads both keys, an unsaved key as its own default (workflows 1,
+Lead 3). When they differ, the row names both, and nothing is written until you
+pick. Both keys reach other windows on the
 data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`).
 `auto.permissions` is not touched.
 

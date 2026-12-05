@@ -13,7 +13,7 @@ import { AUTO_DELEGATION_ROLES } from './roles';
 import { rerouteHintOf, roleCannotRunCommandsMessage } from './roleTools';
 
 const THIRD_PARTY_RE = /\bGoodboy\b|\bGOODBOY\b|\bAuto\b/;
-const LEVELS = ['step', 'plan', 'run'] as const;
+const LEVELS = [1, 2, 3, 4, 5] as const;
 const WORD_BUDGET = 1500;
 
 const wordsOf = (text: string): number => text.split(/\s+/).length;

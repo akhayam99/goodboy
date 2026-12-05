@@ -41,7 +41,7 @@ const DrawerSplitChat = () => {
       providers: [CLAUDE],
       sessions: [...state.sessions, ...mockChatSessions({ workspaceId: WORKSPACE_ID })],
     }));
-    useAppStore.getState().openStudio({ studio: { kind: 'chat', chatId: CONSENT_CHAT_ID } });
+    useAppStore.getState().navigate({ studio: { kind: 'chat', chatId: CONSENT_CHAT_ID } });
     setIsReady(true);
   }, []);
 

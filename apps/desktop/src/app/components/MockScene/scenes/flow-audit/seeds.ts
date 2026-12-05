@@ -52,6 +52,7 @@ import {
   PARALLEL_TELEMETRY,
   PARALLEL_TURNS,
 } from './parallelRun';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-16T11:20:00.000Z' });
 
@@ -169,7 +170,7 @@ const seedFlowAuditBase = () => {
     loadGoalAttachments: async () => undefined,
     loadSessionEvents: async () => undefined,
     loadSessionArtifacts: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
     loadAgentTranscript: async () => undefined,
   });
 };

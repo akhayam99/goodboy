@@ -203,8 +203,8 @@ describe('WorkspaceLinkStudio', () => {
 
   it('lands a plain code folder without git and asks nothing more, the pick row already offered git', async () => {
     const onClose = vi.fn();
-    const openStudio = vi.fn();
-    useAppStore.setState({ openStudio });
+    const navigate = vi.fn();
+    useAppStore.setState({ navigate });
     render(<WorkspaceLinkStudio onClose={onClose} />);
 
     await createFrom({ path: SITE });
@@ -213,7 +213,7 @@ describe('WorkspaceLinkStudio', () => {
     expect(createWorkspaceWithFolders.mock.lastCall?.[0].folders).toEqual([
       { kind: 'plain', rootPath: SITE, purpose: 'code' },
     ]);
-    expect(openStudio).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('opens a documents folder in its workspace', async () => {

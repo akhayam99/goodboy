@@ -113,7 +113,9 @@ describe('the rest of a reload', () => {
   it('comes back to the Browser page on the tab it showed, after the tab was picked on the page', async () => {
     const before = restoreTestStore();
     before.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
-    before.getState().switchStudio({ studio: { kind: 'browser', sessionId: S1, tabId: null } });
+    before
+      .getState()
+      .navigate({ studio: { kind: 'browser', sessionId: S1, tabId: null }, mode: 'replace' });
     before
       .getState()
       .amendStudio({ studio: { kind: 'browser', sessionId: S1, tabId: 'tab-checkout' } });
@@ -132,6 +134,40 @@ describe('the rest of a reload', () => {
     before.getState().back();
     expect(before.getState().appStudio).toBeNull();
     expect(before.getState().currentSessionId).toBe(S1);
+  });
+
+  it.each([{ kind: 'calendar' }, { kind: 'yourList' }, { kind: 'calendarMeeting' }] as const)(
+    'comes back to the $kind studio after a reload and Back returns to the page',
+    async (studio) => {
+      const before = restoreTestStore();
+      before.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
+      before.getState().navigate({ studio });
+      const saved = parseLocation({
+        value: JSON.parse(JSON.stringify(captureWindowLocation({ state: before.getState() }))),
+      });
+
+      const after = restoreTestStore();
+      await after.getState().restoreLocation({ location: saved! });
+
+      expect(after.getState().appStudio).toEqual(studio);
+      before.getState().back();
+      expect(before.getState().appStudio).toBeNull();
+      expect(before.getState().currentSessionId).toBe(S1);
+    },
+  );
+
+  it('opens a drawer over a studio without adding a place to go back to', () => {
+    const store = restoreTestStore();
+    store.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
+    store.getState().navigate({ studio: { kind: 'calendar' } });
+    const before = store.getState().navigation[WS]?.entries.length;
+
+    store.getState().openDrawer({ kind: 'transcript', sessionId: S1, payload: { agentId: AGENT } });
+
+    expect(store.getState().navigation[WS]?.entries.length).toBe(before);
+    store.getState().back();
+    expect(store.getState().appStudio).toBeNull();
+    expect(store.getState().currentSessionId).toBe(S1);
   });
 
   it('brings Back to the Runs row the page was left from', () => {

@@ -62,13 +62,13 @@ beforeEach(async () => {
   announced.length = 0;
   await openStorySqlite();
   await seedAutoSession({ db: storySqlite() });
-  await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 'plan' });
+  await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 3 });
   stubStoryInvoke({ patch_workspace_overrides: null });
   useAppStore.setState({
     workspaceOverrides: {
       [WORKSPACE]: {
         ...EMPTY_OVERRIDES,
-        workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step', spendLimitUsd: 12 },
+        workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1, spendLimitUsd: 12 },
       },
     },
   });
@@ -80,20 +80,20 @@ afterEach(() => {
 
 describe('changeStopsLevel', () => {
   it('starts from workflows at every step and the Lead after the plan, then writes one level', async () => {
-    await useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 'run' });
+    await useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 });
 
-    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe('run');
-    expect(workflowAutonomy()).toBe('run');
+    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe(4);
+    expect(workflowAutonomy()).toBe(4);
     expect(patchCount()).toBe(1);
     expect(useAppStore.getState().workspaceOverrides[WORKSPACE]?.workflowRules).toMatchObject({
       spendLimitUsd: 12,
     });
     const held = useAppStore.getState().workspaceValues[WORKSPACE]?.['auto.level'] ?? '';
-    expect(JSON.parse(held).defaultLevel).toBe('run');
+    expect(JSON.parse(held).defaultLevel).toBe(4);
   });
 
   it('tells the other windows to read both keys again once both are written', async () => {
-    await useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 'run' });
+    await useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 });
 
     expect(announced).toEqual([
       { kind: 'workspace', workspaceId: WORKSPACE, key: 'auto.level' },
@@ -105,11 +105,11 @@ describe('changeStopsLevel', () => {
     vi.spyOn(storySqlite(), 'execute').mockRejectedValueOnce(new Error('disk unavailable'));
 
     await expect(
-      useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 'run' }),
+      useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 }),
     ).rejects.toThrow('disk unavailable');
 
-    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe('plan');
-    expect(workflowAutonomy()).toBe('step');
+    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe(3);
+    expect(workflowAutonomy()).toBe(1);
     expect(patchCount()).toBe(2);
   });
 
@@ -121,10 +121,10 @@ describe('changeStopsLevel', () => {
     });
 
     await expect(
-      useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 'run' }),
+      useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 }),
     ).rejects.toThrow('database is locked');
 
-    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe('plan');
-    expect(workflowAutonomy()).toBe('step');
+    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe(3);
+    expect(workflowAutonomy()).toBe(1);
   });
 });

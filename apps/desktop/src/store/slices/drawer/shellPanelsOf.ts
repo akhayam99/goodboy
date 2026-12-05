@@ -1,4 +1,5 @@
 import type { AppState } from '../../types';
+import { bottomPanelsOf } from './dockBottom/bottomPanelsOf';
 import { layoutOf } from './dockTabs/layoutOf';
 import { gridWithout } from './gridWithout';
 import { panelsOf } from './panelsOf';
@@ -16,6 +17,7 @@ export type ShellPanels = {
   readonly detail: OpenDrawer | null;
   readonly tools: DrawerGrid['columns'];
   readonly layout: DrawerGrid['columns'];
+  readonly bottom: ReadonlyArray<OpenDrawer>;
   readonly focus: DrawerFocus;
 };
 
@@ -36,7 +38,9 @@ export const shellPanelsOf = ({ state }: Params): ShellPanels => {
   return {
     detail: state.appStudio === null ? selectDetailDrawer({ state }) : null,
     tools: shown.columns,
-    layout: layoutOf({ columns: shown.columns, tabs: shown.tabs }).columns,
+    layout: layoutOf({ columns: shown.columns, tabs: shown.tabs, bottom: shown.bottom?.keys })
+      .columns,
+    bottom: bottomPanelsOf({ grid: shown }),
     focus: panels.focus,
   };
 };

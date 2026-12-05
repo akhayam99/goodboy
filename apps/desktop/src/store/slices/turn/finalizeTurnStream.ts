@@ -216,6 +216,9 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
     if (result.openQuestionsChanged) {
       liveTextRegistry.mark({ runId: landingLiveKey({ scope: 'questions', id: sessionId }) });
       await get().loadSessionOpenQuestions(sessionId);
+      void get()
+        .delegateDoubts({ sessionId })
+        .catch((error: unknown) => console.error('delegating doubts failed', error));
       if (result.supersededQuestionIds.length > 0) {
         await get().loadSessionAnsweredQuestions(sessionId);
       }

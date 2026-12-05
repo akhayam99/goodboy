@@ -65,14 +65,11 @@ describe('AuthRequiredCallout', () => {
   });
 
   it('opens the provider login step inline when Sign in again is clicked', async () => {
-    const handler = vi.fn();
-    window.addEventListener('goodboy:open-settings', handler);
     seedHealth({ providerId: 'codex', health: { standing: 'signed_out' } });
     render(<AuthRequiredCallout providerId="codex" onRefresh={() => undefined} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
-    window.removeEventListener('goodboy:open-settings', handler);
     expect(await screen.findByText(/Connect codex/i)).toBeDefined();
-    expect(handler).not.toHaveBeenCalled();
+    expect(useAppStore.getState().appStudio).toBeNull();
   });
 
   it('has no Refresh status button any more', async () => {

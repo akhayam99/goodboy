@@ -286,10 +286,10 @@ describe('the Lead page head', () => {
     expect(within(lead).queryByRole('alert')).toBeNull();
   });
 
-  it('keeps the Stops chip and the permission chips in the composer, off the head', async () => {
+  it('keeps the level chip in the composer, off the head', async () => {
     const { container } = await mountLead();
 
-    const chip = await screen.findByRole('button', { name: /^Stops: / });
+    const chip = await screen.findByRole('button', { name: /^Initiative level \d/ });
     expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
     expect(container.querySelector('[data-session-head-row]')?.contains(chip)).toBe(false);
   });

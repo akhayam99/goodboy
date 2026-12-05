@@ -5,7 +5,7 @@ import { isWatchingWorkflowLens } from '../../../../store/slices/workflows/isWat
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { useToast } from '../../../../shared/components/Toast';
 import { isUserStart } from '../../../../shared/lib/userStarts';
-import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
+import { openWorkflowStudio } from '../../openWorkflowStudio';
 
 type StepStartedDetail = {
   readonly sessionId: SessionId;
@@ -49,7 +49,7 @@ export const WorkflowFollowToastBridge = () => {
         message: 'Your workflow is ready.',
         action: {
           label: 'Open',
-          onClick: () => dispatchWindowEvent({ name: 'goodboy:open-workflow-studio' }),
+          onClick: openWorkflowStudio,
         },
       });
     }

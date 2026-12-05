@@ -25,6 +25,7 @@ import { sceneClock } from '../sceneClock';
 import { shellArrangement } from '../../../shellArrangement';
 import { useSceneShell } from './useSceneShell';
 import { isDirectedScene } from '../../../../shared/utils/isDirectedScene';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-20T09:00:00.000Z' });
 
@@ -93,7 +94,7 @@ export const seedShellChrome = ({
     markNotificationsRead: async () => undefined,
     clearNotifications: async () => undefined,
     loadArchivedSessions: async () => undefined,
-    ...(isDirectedScene() ? {} : { navigate: () => undefined }),
+    ...(isDirectedScene() ? {} : { navigate: studioOnlyNavigate() }),
   });
 };
 
@@ -158,7 +159,7 @@ export const seedStudioChrome = (): void => {
     loadNotifications: async () => undefined,
     markNotificationsRead: async () => undefined,
     clearNotifications: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   });
 };
 

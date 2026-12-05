@@ -353,6 +353,7 @@ export const extractAuxOutput = ({ providerId, stdout }: Params): AuxOutput => {
     case 'anthropic':
       return extractAnthropicEnvelope(trimmed);
     case 'gemini':
+    case 'acp':
       return plainText({ text: trimmed, envelopeDecoded: true });
     case 'copilot': {
       const lines = readJsonLines(trimmed);
@@ -377,7 +378,8 @@ export const extractAuxOutput = ({ providerId, stdout }: Params): AuxOutput => {
     }
     case 'opencode':
     case 'openrouter':
-    case 'moonshot': {
+    case 'moonshot':
+    case 'custom': {
       const lines = readJsonLines(trimmed);
       if (!hasEventOfType(lines, OPENCODE_EVENT_TYPES)) {
         return plainText({ text: trimmed, envelopeDecoded: true });

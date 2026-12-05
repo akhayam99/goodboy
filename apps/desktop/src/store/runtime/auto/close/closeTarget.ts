@@ -137,7 +137,7 @@ const closeArtifact = async ({
     registered.approvalState === 'needs_approval' &&
     registered.openReviseDelegationId === null;
   const isOwnPlan = isLeadPlanOwner({ ownerDelegationId: registered.ownerDelegationId });
-  if (isWaitingForUser && !isOwnPlan && permissions.rows.approvePlan.value === 'ask') {
+  if (isWaitingForUser && !isOwnPlan && permissions.rows.approvePlan === 'ask') {
     const nowMs = ctx.now();
     await ctx.db.execute(
       `UPDATE auto_delegations SET request_json = json_set(request_json, '$.planDiscardAsk', json(?))

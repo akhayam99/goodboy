@@ -4,11 +4,16 @@ import { placeWithThread } from './branchThread';
 import { canonicalLocation } from './canonicalLocation';
 import { currentStack, stackKey } from './currentStack';
 import { pushEntry, replaceTop } from './history';
+import { navigateToStudio } from './navigateToStudio';
 import { EMPTY_FOCUS, type GetFn, type Location, type NavigateParams, type SetFn } from './types';
 import { withKnownMount } from './withKnownMount';
 
 export const navigate = (set: SetFn, get: GetFn) => {
-  return ({ to, mode, drawer = null }: NavigateParams): void => {
+  return ({ to, studio, mode, drawer = null }: NavigateParams): void => {
+    if (studio !== undefined) {
+      navigateToStudio({ set, get, studio, mode: mode ?? 'push' });
+      return;
+    }
     const state = get();
     const request = to.at === 'agent' ? to : withKnownMount({ state, place: to });
     const canonical = canonicalLocation({ state, request });

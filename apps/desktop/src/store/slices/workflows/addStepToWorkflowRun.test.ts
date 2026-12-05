@@ -603,22 +603,22 @@ describe('addStepToWorkflowRun', () => {
   });
 
   it.each(['static', 'dynamic'] as const)(
-    'refuses a retired %s run and leaves it retired',
+    'refuses a %s run saved as a note and leaves it saved',
     async (executionMode) => {
       const state = baseState();
       const current = makeSession();
-      const retired = [
+      const saved = [
         {
           ...current,
           workflowRuns: current.workflowRuns.map((run) => ({
             ...run,
             executionMode,
             orchestrationOutcome: 'done' as const,
-            orchestrationStop: { kind: 'retired' as const, message: 'Older run' },
+            orchestrationStop: { kind: 'saved' as const, message: 'Saved as a note' },
           })),
         },
       ];
-      state['sessions'] = retired;
+      state['sessions'] = saved;
       const { add } = harness(state);
 
       const result = await add({
@@ -628,13 +628,11 @@ describe('addStepToWorkflowRun', () => {
         role: 'reviewer',
       });
 
-      expect(result).toEqual({ kind: 'refused', reason: 'this run is read only' });
-      expect(state['sessions']).toEqual(retired);
+      expect(result).toEqual({ kind: 'refused', reason: 'this run is saved as a note' });
+      expect(state['sessions']).toEqual(saved);
       expect(clearStopSpy).not.toHaveBeenCalled();
       expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
       expect(invokeAgentInsertSpy).not.toHaveBeenCalled();
-      expect(preSpawnSpy).not.toHaveBeenCalled();
-      expect(state['maybeAutoAdvanceWorkflow']).not.toHaveBeenCalled();
     },
   );
 

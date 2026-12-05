@@ -50,11 +50,23 @@ describe('the publish gate of a writer', () => {
 });
 
 describe('which publish waits for you', () => {
-  it('asks a force push at every push value and a plain push only at Ask', () => {
-    expect(isPublishAskedOf({ mode: 'force', push: 'whenChecksPass' })).toBe(true);
-    expect(isPublishAskedOf({ mode: 'force', push: 'ask' })).toBe(true);
-    expect(isPublishAskedOf({ mode: 'push', push: 'ask' })).toBe(true);
-    expect(isPublishAskedOf({ mode: 'push', push: 'whenChecksPass' })).toBe(false);
+  it('asks a plain push only at Ask', () => {
+    const own = { forcePush: 'ask', isOwnBranch: true } as const;
+    expect(isPublishAskedOf({ mode: 'push', push: 'ask', ...own })).toBe(true);
+    expect(isPublishAskedOf({ mode: 'push', push: 'whenChecksPass', ...own })).toBe(false);
+  });
+
+  it('lets a force push go alone only on the run own branch at levels 4 and 5', () => {
+    const push = 'whenChecksPass';
+    expect(isPublishAskedOf({ mode: 'force', push, forcePush: 'ask', isOwnBranch: true })).toBe(
+      true,
+    );
+    expect(
+      isPublishAskedOf({ mode: 'force', push, forcePush: 'ownBranch', isOwnBranch: false }),
+    ).toBe(true);
+    expect(
+      isPublishAskedOf({ mode: 'force', push, forcePush: 'ownBranch', isOwnBranch: true }),
+    ).toBe(false);
   });
 });
 

@@ -25,6 +25,17 @@ export { PROVIDER_CONNECT_CAPABILITIES } from './provider-connect';
 
 export { DEFAULT_SESSION_PROVIDER_PREFERENCE } from './provider-preference';
 
+export { setCustomProviders } from './custom/customCatalog';
+export { customRunOf, type CustomRun } from './custom/customRun';
+export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
+export { customProviderMark } from './custom/customProviderMark';
+export { customOpencodeProviderId, customModelsOf } from './custom/customModels';
+
+export { setAcpAgents } from './acp/acpCatalog';
+export { acpRunOf, type AcpRun } from './acp/acpRun';
+export { ACP_PRESETS, type AcpPreset } from './acp/acpPresets';
+export { checkAcpCommand, splitAcpArgs, type AcpCommandCheck } from './acp/acpCommand';
+
 export { CLI_CREDENTIAL } from './provider-credential';
 
 export { PROVIDER_API_KEY_ENV } from './provider-api-key-env';

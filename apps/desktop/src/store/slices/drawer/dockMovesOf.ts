@@ -14,8 +14,10 @@ type Params = {
   readonly fits: (params: FitParams) => boolean;
 };
 
+export type DockMoveTargetBesideDock = Exclude<DockMoveTarget, { readonly at: 'bottom' }>;
+
 export type DockMove = {
-  readonly target: DockMoveTarget;
+  readonly target: DockMoveTargetBesideDock;
   readonly isFitting: boolean;
 };
 
@@ -23,8 +25,8 @@ type TargetsParams = {
   readonly others: ReadonlyArray<string>;
 };
 
-const moveTargetsOf = ({ others }: TargetsParams): ReadonlyArray<DockMoveTarget> => [
-  ...others.flatMap((key): ReadonlyArray<DockMoveTarget> => [
+const moveTargetsOf = ({ others }: TargetsParams): ReadonlyArray<DockMoveTargetBesideDock> => [
+  ...others.flatMap((key): ReadonlyArray<DockMoveTargetBesideDock> => [
     { at: 'tab', key },
     { at: 'above', key },
     { at: 'below', key },
@@ -35,13 +37,22 @@ const moveTargetsOf = ({ others }: TargetsParams): ReadonlyArray<DockMoveTarget>
 ];
 
 export const dockMovesOf = ({ grid, kind, fits }: Params): ReadonlyArray<DockMove> => {
-  const columns = layoutOf({ columns: grid.columns, tabs: grid.tabs }).columns.map((column) =>
-    column.map((panel) => panel.kind),
-  );
+  const columns = layoutOf({
+    columns: grid.columns,
+    tabs: grid.tabs,
+    bottom: grid.bottom?.keys,
+  }).columns.map((column) => column.map((panel) => panel.kind));
   const groups = tabGroupsOf({ tabs: grid.tabs });
   const seen = new Set<string>();
   return moveTargetsOf({ others: columns.flat() }).flatMap((target) => {
-    const moved = dockLayoutAfterMove({ columns, groups, key: kind, unit: 'panel', target });
+    const moved = dockLayoutAfterMove({
+      columns,
+      groups,
+      bottom: grid.bottom?.keys ?? [],
+      key: kind,
+      unit: 'panel',
+      target,
+    });
     const shape = JSON.stringify(moved);
     if (moved === null || seen.has(shape)) {
       return [];

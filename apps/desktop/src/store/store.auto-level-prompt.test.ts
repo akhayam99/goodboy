@@ -67,14 +67,14 @@ beforeEach(async () => {
 });
 
 describe('Auto level instructions at the provider boundary', () => {
-  it('includes the After the plan rules on every Auto turn', async () => {
+  it('includes the level 3 rules on every Auto turn', async () => {
     for (const content of ['Fix the Harborline retry path', 'Continue with the approved plan']) {
       storySpies.runTurn.mockClear();
       await useAppStore.getState().sendTurn({ sessionId: session.id, agentId: agent.id, content });
 
       expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
       const prompt = storySpies.runTurn.mock.calls[0]?.[0]?.systemPrompt;
-      expect(prompt).toContain('Asks you: After the plan');
+      expect(prompt).toContain('Initiative 3 of 5');
       expect(prompt).not.toContain('delegate to a planner first');
       expect(prompt).toContain('Once the user approves a plan, writers start without asking');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
@@ -82,8 +82,8 @@ describe('Auto level instructions at the provider boundary', () => {
       expect(prompt).toContain(
         '"publish":{"mode":"force"}` for a history rewrite (the user confirms it first)',
       );
-      expect(prompt).not.toContain('Asks you: Every step');
-      expect(prompt).not.toContain('Asks you: Never');
+      expect(prompt).not.toContain('Initiative 1 of 5');
+      expect(prompt).not.toContain('Initiative 5 of 5');
     }
   });
 });

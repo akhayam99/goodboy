@@ -24,6 +24,7 @@ const { state, gitStatuses, groups } = vi.hoisted(() => ({
     bulkUnarchiveTask: vi.fn(async () => undefined),
     reportError: vi.fn(async () => undefined),
     captureEntries: [],
+    navigate: vi.fn(),
   },
   gitStatuses: { current: {} as Record<string, WorkspaceGitStatus | null> },
   groups: { current: [] as ReadonlyArray<{ key: string; sessions: ReadonlyArray<Session> }> },
@@ -43,7 +44,9 @@ vi.mock('./NeedsYouCards/useNeedsYou', () => ({
 
 vi.mock('../../../../store', () => ({
   EMPTY_ARRAY: [],
-  useAppStore: (selector: (s: typeof state) => unknown) => selector(state),
+  useAppStore: Object.assign((selector: (s: typeof state) => unknown) => selector(state), {
+    getState: () => state,
+  }),
   useStageGroupedSessions: () => groups.current,
   useWorkspaceAttention: () => ({
     count: 0,
@@ -368,8 +371,7 @@ describe('StageBoard git gate', () => {
   });
 
   it('explains an empty board whose only project is not usable yet', () => {
-    const listener = vi.fn();
-    window.addEventListener('goodboy:open-settings', listener);
+    state.navigate.mockClear();
     gitStatuses.current = { 'proj-1': statusOf('absent') };
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
 
@@ -381,10 +383,9 @@ describe('StageBoard git gate', () => {
     expect(screen.queryByText('No sessions yet')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open workspace settings' }));
 
-    expect(listener).toHaveBeenCalledOnce();
-    const [event] = listener.mock.calls[0] ?? [];
-    expect(event instanceof CustomEvent ? event.detail : null).toEqual({ scope: 'workspace' });
-    window.removeEventListener('goodboy:open-settings', listener);
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'settings', focus: { scope: 'workspace' } },
+    });
   });
 
   it('offers the first commit itself, as the one action, when the repository has none', () => {

@@ -47,6 +47,7 @@ const messageOf = ({ id, role, content, status }: MessageParams): ChatMessage =>
   provider: 'anthropic',
   model: null,
   effort: null,
+  route: null,
   createdAt: NOW,
   updatedAt: NOW,
 });

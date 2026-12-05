@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Tooltip, FOCUS_RING, cn } from '@goodboy/ui';
-import { openChangelogStudio } from '../../../changelog/changelogStudioEvent';
+import { openChangelogStudio } from '../../../changelog/openChangelogStudio';
 import { useUpdateCardState } from '../../hooks/useUpdateCardState';
 import { updatePillLabel } from '../../updateCardCopy';
 import { toggleUpdateCard } from '../../updateCardRequest';

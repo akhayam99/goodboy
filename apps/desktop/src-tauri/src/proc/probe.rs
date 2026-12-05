@@ -44,6 +44,16 @@ pub(crate) fn spawn(command: &mut Command) -> std::io::Result<Child> {
     command.spawn()
 }
 
+pub(crate) fn spawn_with_stdin(command: &mut Command) -> std::io::Result<Child> {
+    command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    crate::aux_spawn::tag_spawn(command, crate::aux_spawn::SpawnKind::Probe);
+    crate::process_group::isolate(command);
+    command.spawn()
+}
+
 #[cfg(unix)]
 fn spawn_in_session(command: &mut Command) -> std::io::Result<Child> {
     use std::os::unix::process::CommandExt;

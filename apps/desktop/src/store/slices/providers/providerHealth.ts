@@ -107,6 +107,8 @@ export const INITIAL_HEALTH_MAP: ProviderHealthMap = {
   opencode: INITIAL_HEALTH,
   openrouter: INITIAL_HEALTH,
   moonshot: INITIAL_HEALTH,
+  custom: INITIAL_HEALTH,
+  acp: INITIAL_HEALTH,
 };
 
 type WithinParams = {

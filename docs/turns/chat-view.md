@@ -76,8 +76,11 @@ permission events). One `usage` item merges every `usage` event of a `runId`
 
 - Tokens, context size and cost: `sessionTelemetry[sessionId]` summed for the
   item's `runId`.
-- Provider, model and effort: `runRouting[agentId][runId]`, which
-  `listAgentTurnSpanRoutes` seeds from persisted spans on reload.
+- Provider, model, effort and route: `runRouting[agentId][runId]`, which
+  `listAgentTurnSpanRoutes` seeds from persisted spans on reload. The route is
+  the name of how the run was paid for (`runRouteOf`): `Sign in`, a key's
+  display name or a gateway's name, never a key value. A run from before the
+  column has none, and the hover leaves it out.
 - Until telemetry lands (it can lag one store write), the item's own
   `ProviderUsage` numbers, with no provider or model.
 - A cost of exactly zero hides the cost entry: zero usually means unknown.
@@ -106,7 +109,7 @@ measures only from its usage event. `ChatView` computes this once per render.
 
 The line (`TurnFooterSummary`) carries `AttributionLine` (provider mark, model
 and duration, from `attributionOf`) and premium requests. Every footer names its
-model; the effort is in the line's hover, and nothing hides a repeat.
+model; the effort and the route are in the line's hover, and nothing hides a repeat.
 
 - A `stopped` or `failed` footer shows its `WorkNode` glyph and a token count,
   never the full stats line.

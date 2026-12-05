@@ -32,7 +32,7 @@ const show = ({ task, doneWhen, given = null }: ShowParams) => {
   render(
     <AutoChildBrief
       card={card}
-      routing={{ provider: card.provider, model: card.model, effort: card.effort }}
+      routing={{ provider: card.provider, model: card.model, effort: card.effort, route: null }}
       images={[]}
       given={given}
     />,

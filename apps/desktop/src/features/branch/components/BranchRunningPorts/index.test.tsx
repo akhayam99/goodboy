@@ -206,15 +206,15 @@ describe('BranchRunningPorts', () => {
 
   it('opens Monitoring filtered to the branch from the Ports link', async () => {
     seed({ snapshot: RUNNING, ledger: LEDGER });
-    const openStudio = vi.fn();
-    act(() => useAppStore.setState({ openStudio }));
+    const navigate = vi.fn();
+    act(() => useAppStore.setState({ navigate }));
     render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
 
     await waitFor(() => screen.getByRole('button', { name: 'Open Ports on this branch' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open Ports on this branch' }));
 
     expect(outside).toEqual([]);
-    expect(openStudio).toHaveBeenCalledWith({
+    expect(navigate).toHaveBeenCalledWith({
       studio: {
         kind: 'monitoring',
         target: { workspaceId: WORKSPACE_ID, projectId: PROJECT_ID, branch: BRANCH },

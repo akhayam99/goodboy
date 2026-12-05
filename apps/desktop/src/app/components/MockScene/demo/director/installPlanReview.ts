@@ -16,7 +16,12 @@ export const installPlanReview = ({ store }: Params): void => {
   if (installed.has(navigate)) {
     return;
   }
-  const reviewNavigate = (({ to, mode, drawer }) => {
+  const reviewNavigate = ((params) => {
+    const { to, mode, drawer } = params;
+    if (to === undefined) {
+      navigate(params);
+      return;
+    }
     const state = store.getState();
     const isLead =
       to.at === 'agent' && to.sessionId === STORY_SESSION_ID && to.agentId === STORY_ROOT_ID;

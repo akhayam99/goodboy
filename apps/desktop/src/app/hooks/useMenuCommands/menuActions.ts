@@ -1,5 +1,4 @@
 import { useAppStore } from '../../../store';
-import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
 import type { PageDestinationId } from '../../../shared/navigation/destinations';
 import { destinationOf } from '../../../shared/navigation/destinationOf';
 import { openDestination } from '../../../shared/navigation/openDestination';
@@ -8,6 +7,7 @@ import { openSessionTerminalHere } from '../../../features/terminal/openSessionT
 import { openWorkspaceTerminal } from '../../../features/terminal/openWorkspaceTerminal';
 import { toggleBrowserDock } from '../../../features/browser/toggleBrowserDock';
 import { NAMES } from '../../../shared/utils/names';
+import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
 
 type MenuAction = {
   readonly label: string;
@@ -64,7 +64,7 @@ export const MENU_ACTIONS = {
   'menu.newTerminal': { label: 'New terminal', run: openNewTerminal },
   'menu.newWorkspace': {
     label: 'New workspace',
-    run: () => dispatchWindowEvent({ name: 'goodboy:add-workspace' }),
+    run: openNewWorkspace,
   },
   'menu.home': destinationAction({ id: 'home' }),
   'menu.tasks': destinationAction({ id: 'inbox' }),

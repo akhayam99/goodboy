@@ -24,6 +24,8 @@ import { openConnection } from '../../openConnection';
 import { ConnectionsSection } from './ConnectionsSection';
 import { IntegrationTile } from './IntegrationTile';
 import { ProviderTile } from './ProviderTile';
+import { AcpAgents } from '../AcpAgents';
+import { CustomProviders } from '../CustomProviders';
 import { SetupTile } from './SetupTile';
 import { ToolGlyph } from './ToolGlyph';
 
@@ -161,6 +163,8 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
               setup={providerSetup}
               empty={null}
             />
+            <CustomProviders />
+            <AcpAgents />
           </>
         ) : null}
         {tab === 'calendar' ? <CalendarAccounts /> : null}

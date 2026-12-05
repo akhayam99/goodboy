@@ -26,6 +26,7 @@ import { releaseHeldPullRequests } from './asks/releaseHeldPullRequests';
 import { delegationRoleOf } from './attemptEnvelope';
 import { executePublish } from './executePublish';
 import { readChangeRules } from './launchGuard/readChangeRules';
+import { readIsOwnBranch } from './level/readIsOwnBranch';
 import { readPublishPermissions } from './level/readPublishPermissions';
 import { planPublish } from './planPublish';
 import type { PushBranchOutcome, RestoreBackupOutcome } from './ports';
@@ -346,7 +347,16 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
     record.mode === 'force'
       ? await remoteNowOf({ ports: ctx.ports, worktreePath, branch: record.branch })
       : remoteOf({ baseline });
-  const { push } = await readPublishPermissions({ db: ctx.db, treeId: delegation.treeId });
+  const { push, forcePush } = await readPublishPermissions({
+    db: ctx.db,
+    treeId: delegation.treeId,
+  });
+  const isOwnBranch = await readIsOwnBranch({
+    db: ctx.db,
+    sessionId: params.sessionId,
+    mountId: params.mountId,
+    branch: record.branch,
+  });
   const planned = await planPublish({
     ports: ctx.ports,
     sessionId: params.sessionId,
@@ -362,6 +372,8 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
     endHead: record.sha,
     tries: record.tries + 1,
     push,
+    forcePush,
+    isOwnBranch,
     changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt: ended }),
   });
   if (planned.state !== 'pushing') {

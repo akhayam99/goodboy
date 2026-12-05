@@ -83,6 +83,7 @@ const bareRetry = (retryOf: string) => ({
   retryOf,
   replaces: null,
   shouldConfirm: false,
+  isMergeAsked: false,
   step: null,
 });
 

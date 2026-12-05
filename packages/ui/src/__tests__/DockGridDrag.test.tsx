@@ -3,7 +3,7 @@
 import { createRef, useContext } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DockGrid } from '../components/DockGrid';
+import { DockGridHarness } from './DockGridHarness';
 import { DrawerFrame } from '../components/DrawerFrame';
 import { DockCellContext } from '../dockCellContext';
 import type { DockGridSpec } from '../dockGridSpec';
@@ -49,7 +49,7 @@ const renderGrid = ({ isRoomy = true, isWide = false }: RenderParams = {}) => {
     onMove,
   };
   render(
-    <DockGrid
+    <DockGridHarness
       gridRef={createRef<HTMLDivElement>()}
       spec={spec}
       cell={<GridCell />}
@@ -122,10 +122,9 @@ const dragTo = async ({ x, y }: Pick<PointerParams, 'x' | 'y'>) => {
   await nextFrame();
 };
 
-const labelsOf = (): ReadonlyArray<string> =>
-  Array.from(document.querySelectorAll('[data-dock-zone-label]')).map(
-    (card) => card.getAttribute('data-dock-zone-label') ?? '',
-  );
+const statusOf = (): string => document.querySelector('[data-dock-status]')?.textContent ?? '';
+
+const IDLE = 'Drop on a highlighted area, Esc to cancel.';
 
 afterEach(() => {
   cleanup();
@@ -199,21 +198,21 @@ describe('dragging a panel by its head', () => {
     });
   });
 
-  it('offers only the cards that change the layout, in the five fixed words', async () => {
+  it('offers no landing on the side the panel is already on', async () => {
     renderGrid();
 
-    await dragTo({ x: 600, y: 300 });
+    await dragTo({ x: 10, y: 300 });
 
-    expect(labelsOf()).toEqual(['Place above', 'Merge', 'Place below', 'Place right']);
-    expect(screen.queryByText('Place left')).toBeNull();
+    expect(statusOf()).toBe(IDLE);
+    expect(document.querySelector('[data-dock-zone]')).toBeNull();
   });
 
-  it('offers no card where the page would lose its room, and drops nothing', async () => {
+  it('offers no landing where the page would lose its room, and drops nothing', async () => {
     const { onMove } = renderGrid({ isRoomy: false });
 
     await dragTo({ x: 600, y: 300 });
 
-    expect(labelsOf()).toEqual([]);
+    expect(statusOf()).toBe(IDLE);
     pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
     expect(onMove).not.toHaveBeenCalled();
   });
@@ -241,21 +240,15 @@ describe('dragging a panel by its head', () => {
     );
   });
 
-  it('waits 80 ms before the ghost moves to another card', async () => {
+  it('waits 80 ms before the ghost moves to another landing', async () => {
     renderGrid();
 
     await dragTo({ x: 600, y: 300 });
     pointer({ type: 'pointermove', x: 600, y: 50 });
     await nextFrame();
-    expect(document.querySelector('[data-dock-zone-hovered]')?.getAttribute('data-dock-zone')).toBe(
-      'merge:browser',
-    );
+    expect(statusOf()).toContain('Merge into');
 
-    await vi.waitFor(() =>
-      expect(
-        document.querySelector('[data-dock-zone-hovered]')?.getAttribute('data-dock-zone'),
-      ).toBe('above:browser'),
-    );
+    await vi.waitFor(() => expect(statusOf()).toContain('Place above'));
   });
 
   it('walks the cards with the arrows and drops on Enter, choosing nothing before', async () => {
@@ -274,9 +267,7 @@ describe('dragging a panel by its head', () => {
       'Place above Browser, 1 of 4',
     );
     fireEvent.keyDown(grid, { key: 'ArrowRight' });
-    expect(document.querySelector('[data-dock-zone-hovered]')?.getAttribute('data-dock-zone')).toBe(
-      'merge:browser',
-    );
+    expect(statusOf()).toBe('Merge into Browser as a tab, 2 of 4');
     fireEvent.keyDown(grid, { key: 'Enter' });
 
     expect(onMove).toHaveBeenCalledWith({
@@ -286,14 +277,13 @@ describe('dragging a panel by its head', () => {
     });
   });
 
-  it('draws every pill with the label of its zone and the target of its drop', async () => {
+  it('draws no label on any landing while it drags', async () => {
     renderGrid();
 
     await dragTo({ x: 100, y: 300 });
 
-    const pill = document.querySelector('[data-dock-zone="above:browser"]');
-    expect(pill?.getAttribute('data-dock-zone-label')).toBe('Place above');
-    expect(pill?.textContent).toBe('Place above');
+    expect(document.querySelector('[data-dock-zone]')).toBeNull();
+    expect(document.querySelector('[data-dock-chip]')?.textContent).toBe('Terminal');
   });
 
   it('cancels with Esc', async () => {

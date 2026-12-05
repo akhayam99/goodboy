@@ -8,7 +8,7 @@
 
 ## The hold after the plan
 
-A run whose copy of the rules says `plan` (**After the plan**) holds once a
+A run whose copy of the rules holds level 2 or 3 holds once a
 plan for that run exists (`active` or `consumed`). A plan step that writes no
 plan never holds.
 

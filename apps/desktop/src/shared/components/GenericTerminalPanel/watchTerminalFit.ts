@@ -1,6 +1,7 @@
 type Params = {
   readonly container: HTMLElement;
   readonly onFit: () => void;
+  readonly onPixelRatioChange?: () => void;
 };
 
 type ArmParams = {
@@ -12,7 +13,11 @@ type Watch = {
   frame: number;
 };
 
-export const watchTerminalFit = ({ container, onFit }: Params): (() => void) => {
+export const watchTerminalFit = ({
+  container,
+  onFit,
+  onPixelRatioChange,
+}: Params): (() => void) => {
   const watch: Watch = { query: null, frame: 0 };
   const schedule = (): void => {
     if (watch.frame !== 0) {
@@ -35,6 +40,7 @@ export const watchTerminalFit = ({ container, onFit }: Params): (() => void) => 
     watch.query.addEventListener('change', listener);
   };
   const refit = (): void => {
+    onPixelRatioChange?.();
     window.cancelAnimationFrame(watch.frame);
     watch.frame = window.requestAnimationFrame(() => {
       watch.frame = 0;

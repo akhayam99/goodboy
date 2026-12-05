@@ -3,9 +3,10 @@ import type { WorkflowRules, WorkspaceId } from '@goodboy/types';
 import { Band } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { useWorkflowRules } from '../../hooks/useWorkflowRules';
-import { DefaultAsksSetting } from './DefaultAsksSetting';
+import { DefaultLevelSetting } from './DefaultLevelSetting';
 import { DefaultLimitSetting } from './DefaultLimitSetting';
 import { RulesGuidanceBand } from './RulesGuidanceBand';
+import { LEVEL_SETTING_COPY } from '../../levelSettingCopy';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 
 type Props = {
@@ -31,11 +32,11 @@ export const WorkflowRulesPanel = ({ workspaceId, children, advanced }: Props) =
     <div data-testid="workflow-rules" className="contents">
       <Band
         inset="content"
-        label="When a run stops for you"
-        ariaLabel="When a run stops for you"
+        label={LEVEL_SETTING_COPY.band}
+        ariaLabel={LEVEL_SETTING_COPY.band}
         headingLevel={2}
       >
-        <DefaultAsksSetting workspaceId={workspaceId} />
+        <DefaultLevelSetting workspaceId={workspaceId} />
       </Band>
       <Band inset="content" label="Spending" ariaLabel="Spending" headingLevel={2}>
         <DefaultLimitSetting workspaceId={workspaceId} rules={rules} patch={patch} />

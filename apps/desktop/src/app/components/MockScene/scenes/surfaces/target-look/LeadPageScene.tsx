@@ -1,25 +1,20 @@
 import { AgentRow } from './AgentRow';
 import { AttributionLine } from './AttributionLine';
 import { InlineCode } from './InlineCode';
-import { LevelChip } from './LevelChip';
+import { LevelChip } from '../../../../../../features/auto/level/LevelChip';
+import { LEVEL_REACH } from '../../../../../../shared/utils/levelReach';
 import { ReplyText } from './ReplyText';
 import { TargetComposer } from './TargetComposer';
 import { TargetFrame } from './TargetFrame';
 import { TargetHead } from './TargetHead';
 import { ToolFoldLine } from './ToolFoldLine';
 import { UserBubble } from './UserBubble';
-import { DEFAULT_LEVEL, LEVELS } from './levels';
 
 const FRAME_WIDTH = 760;
 
 const noop = () => undefined;
 
 export const LeadPageScene = () => {
-  const level = LEVELS.find((candidate) => candidate.id === DEFAULT_LEVEL) ?? LEVELS[0];
-  if (level === undefined) {
-    return null;
-  }
-
   return (
     <TargetFrame width={FRAME_WIDTH}>
       <TargetHead
@@ -75,7 +70,15 @@ export const LeadPageScene = () => {
         <TargetComposer
           placeholder="Message the Lead"
           model="Opus 5.5"
-          level={<LevelChip level={level} isOpen={false} onToggle={noop} />}
+          level={
+            <LevelChip
+              value={3}
+              reach={LEVEL_REACH.goal}
+              isDisabled={false}
+              hasShortcut={false}
+              onPick={noop}
+            />
+          }
         />
       </div>
     </TargetFrame>

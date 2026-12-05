@@ -4,6 +4,7 @@ import type { OpenDrawer } from '../drawer/state';
 import type { StudioPlace } from './studio';
 
 export type { SetFn, GetFn } from '../../slice-types';
+export type { StudioPlace } from './studio';
 
 export type BranchTab = 'pr' | 'comments' | 'files' | 'commits' | 'checks' | 'work';
 
@@ -72,13 +73,23 @@ export type NavigationStack = {
   readonly index: number;
 };
 
-type NavigateMode = 'push' | 'replace';
+export type NavigateMode = 'push' | 'replace';
 
-export type NavigateParams = {
+type NavigateToPlace = {
   readonly to: PlaceRequest;
+  readonly studio?: undefined;
   readonly mode?: NavigateMode;
   readonly drawer?: OpenDrawer | null;
 };
+
+type NavigateToStudio = {
+  readonly studio: StudioPlace;
+  readonly to?: undefined;
+  readonly mode?: NavigateMode;
+  readonly drawer?: undefined;
+};
+
+export type NavigateParams = NavigateToPlace | NavigateToStudio;
 
 export type CanonicalPlace = {
   readonly place: Place;

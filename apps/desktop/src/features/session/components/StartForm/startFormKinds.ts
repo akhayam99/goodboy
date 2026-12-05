@@ -3,34 +3,27 @@ import type { StartKind, StartShape } from '../../../../store/slices/sessionDraf
 
 export type StartFormKind = 'lead' | 'preset' | 'agent';
 
-export type StartSettingKey = 'where' | 'asks' | 'edits' | 'limit' | 'replies' | 'guidance';
+export type StartSettingKey = 'where' | 'level' | 'limit' | 'replies' | 'guidance';
 
 export const START_SENTENCE_ORDER: ReadonlyArray<StartSettingKey> = [
-  'asks',
-  'edits',
+  'level',
   'limit',
   'replies',
   'guidance',
   'where',
 ];
 
-export const START_QUIET_SETTINGS: ReadonlyArray<StartSettingKey> = [
-  'asks',
-  'limit',
-  'guidance',
-  'where',
-];
+export const START_QUIET_SETTINGS: ReadonlyArray<StartSettingKey> = ['limit', 'guidance', 'where'];
 
 const START_KIND_SETTINGS = {
-  lead: ['where', 'asks', 'edits', 'limit', 'replies', 'guidance'],
-  preset: ['where', 'asks', 'edits', 'limit', 'replies', 'guidance'],
-  agent: ['where', 'edits', 'replies', 'guidance'],
+  lead: ['where', 'level', 'limit', 'replies', 'guidance'],
+  preset: ['where', 'level', 'limit', 'replies', 'guidance'],
+  agent: ['where', 'level', 'replies', 'guidance'],
 } as const satisfies Record<StartFormKind, ReadonlyArray<StartSettingKey>>;
 
 const START_PICK_SETTINGS = [
   'where',
-  'asks',
-  'edits',
+  'level',
   'limit',
   'replies',
   'guidance',

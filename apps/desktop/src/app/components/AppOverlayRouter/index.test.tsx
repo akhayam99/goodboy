@@ -56,7 +56,7 @@ const HomeRouter = () => {
 
 describe('AppOverlayRouter on Home', () => {
   it("keeps Help open when the Guide tab switches to What's new", async () => {
-    useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
+    useAppStore.getState().navigate({ studio: { kind: 'guide' } });
     render(<HomeRouter />);
 
     const whatsNew = await screen.findByRole('tab', { name: "What's new" });

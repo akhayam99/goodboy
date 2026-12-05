@@ -199,10 +199,8 @@ describe('answerBlockedStep', () => {
     expect(sendTurn).toHaveBeenCalledWith(expect.objectContaining({ override }));
   });
 
-  it.each([
-    { kind: 'retired' as const, message: 'Older runs are read only now.' },
-    { kind: 'closed' as const, message: 'Closed by you' },
-  ])('refuses an answer to a blocked step of a $kind run', async (stop) => {
+  it('refuses an answer to a blocked step of a closed run', async () => {
+    const stop = { kind: 'closed' as const, message: 'Closed by you' };
     const run = aWorkflowRun({ orchestrationStop: stop });
     const stepAgent: Agent = { ...blockedAgent, workflowRunId: run.id };
     useAppStore.setState({

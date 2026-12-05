@@ -1,6 +1,5 @@
 import { formatError } from '@goodboy/ui';
 import type {
-  Agent,
   AgentId,
   IsoDateTime,
   EffortLevel,
@@ -19,6 +18,7 @@ import {
   questionDelegates,
 } from '../../../features/context/questionDelegate';
 import { invokeAgentList, invokeAgentUpdateStatus } from '../../../features/workflows/workflows';
+import { questionAskerOf } from './questionAskerOf';
 import type { GetFn } from './types';
 
 export type QuestionDelegateRequest = {
@@ -27,6 +27,7 @@ export type QuestionDelegateRequest = {
   readonly provider: ProviderId | '';
   readonly model: string;
   readonly effort: EffortLevel;
+  readonly canAskUser?: boolean;
 };
 
 export type QuestionDelegateOutcome = {
@@ -70,19 +71,6 @@ const settleStrandedDelegates = async ({
   }
 };
 
-const askerOf = ({
-  agents,
-  question,
-}: {
-  readonly agents: ReadonlyArray<Agent>;
-  readonly question: OpenQuestion;
-}): Agent | null => {
-  if (question.createdByAgentId == null) {
-    return null;
-  }
-  return agents.find((agent) => agent.id === question.createdByAgentId) ?? null;
-};
-
 export const spawnQuestionDelegates = (get: GetFn) => {
   return async ({
     sessionId,
@@ -93,7 +81,7 @@ export const spawnQuestionDelegates = (get: GetFn) => {
     for (const request of requests) {
       const { question } = request;
       const agents = get().sessionPhaseRuns[sessionId] ?? [];
-      const asker = askerOf({ agents, question });
+      const asker = questionAskerOf({ agents, question });
 
       if (!canDelegateQuestion({ asker })) {
         outcomes.push({ questionId: question.id, agentId: null, kind: 'refused' });
@@ -127,6 +115,7 @@ export const spawnQuestionDelegates = (get: GetFn) => {
           initialPrompt: composeDelegateKickoff({
             questionText: question.text,
             hints: request.hints,
+            canAskUser: request.canAskUser ?? true,
           }),
           sourceKind: QUESTION_DELEGATE_SOURCE_KIND,
           sourceThreadId: question.id,

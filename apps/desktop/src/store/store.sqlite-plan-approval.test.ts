@@ -75,7 +75,7 @@ const WORKFLOW_ID = 'workflow-retry-payments' as WorkflowId;
 const STEP_NAMES = ['Plan', 'Implement', 'Test'] as const;
 const STEP_ROLES = ['planner', 'implementer', 'tester'] as const;
 const AT = '2026-10-03T09:00:00.000Z' as IsoDateTime;
-const PLAN_RULES: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' };
+const PLAN_RULES: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 };
 
 const harborline = buildStoryWorkspace({
   id: WORKSPACE_ID,
@@ -194,6 +194,13 @@ afterEach(async () => {
   for (const turn of turns) {
     turn.finish();
   }
+  await vi.waitFor(() =>
+    expect(
+      (useAppStore.getState().sessionPhaseRuns[sessionId] ?? []).filter(
+        (agent) => agent.status === 'running',
+      ),
+    ).toEqual([]),
+  );
   await vi.waitFor(() => expect(summarizerQueues.size).toBe(0));
 });
 

@@ -127,7 +127,7 @@ export const ChatRoomScene = ({ chat, activity }: Props) => {
       })),
     }));
     seedChatActivity({ activity: activity ?? sceneParam({ key: 'activity' }) });
-    useAppStore.getState().openStudio({
+    useAppStore.getState().navigate({
       studio: {
         kind: 'chat',
         chatId: initialChatId({ key: chat ?? sceneParam({ key: 'chat' }) }),

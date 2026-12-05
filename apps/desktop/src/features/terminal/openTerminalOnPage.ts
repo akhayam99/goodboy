@@ -22,8 +22,11 @@ export const openTerminalOnPage = ({
   const worktree = tab === null ? null : terminalWorktreeKeyIn({ state, tab });
   state.setTerminalSelection({ selection: { sessionId, worktree, terminalId } });
   if (isSwitch) {
-    state.switchStudio({ studio: { kind: 'terminal', terminalId, sessionId, worktree } });
+    state.navigate({
+      studio: { kind: 'terminal', terminalId, sessionId, worktree },
+      mode: 'replace',
+    });
     return;
   }
-  state.openStudio({ studio: { kind: 'terminal', terminalId, sessionId, worktree } });
+  state.navigate({ studio: { kind: 'terminal', terminalId, sessionId, worktree } });
 };

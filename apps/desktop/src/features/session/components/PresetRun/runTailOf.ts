@@ -5,9 +5,8 @@ import type { TailState } from '../../../live-state/tailFacts';
 import type { NextAction } from '../../../workflows/resolveNextAction';
 import { openStepLabelOf, type RunPrimary } from '../../../workflows/runPrimaryOf';
 import { runStateOfPrimary } from '../../../workflows/runStateOf';
+import { isRunSaved } from '../../../workflows/isRunSaved';
 import { isRunReadOnly } from '../../../workflows/isRunReadOnly';
-import { isRunRetired } from '../../../workflows/isRunRetired';
-import { OLDER_RUN_SENTENCE } from '../../../workflows/orchestratorCopy';
 import { stepNumberOf } from './stepNumberOf';
 import { stoppedQuestionTailOf } from './stoppedQuestionTailOf';
 
@@ -149,8 +148,8 @@ export const runTailOf = ({
   if (run.discardedAt != null) {
     return null;
   }
-  if (isRunRetired({ run })) {
-    return { state: 'stopped', phrase: OLDER_RUN_SENTENCE, stepAgentId: null, verb: null };
+  if (isRunSaved({ run })) {
+    return { state: 'stopped', phrase: 'Saved as a note', stepAgentId: null, verb: null };
   }
   if (isRunReadOnly({ run })) {
     return { state: 'stopped', phrase: NAMES.stopped, stepAgentId: null, verb: null };

@@ -237,6 +237,8 @@ export const modelAxes = ({ model, selection, catalog }: Params): ModelAxes => {
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
+    case 'acp':
       return {
         ...selections,
         effort: effortAxis({ label: 'Effort', efforts: model.efforts }),

@@ -82,7 +82,7 @@ export const attachWorkflowToSession = (set: SetFn, get: GetFn) => {
     const rulesSnapshot = rulesWithLimit({
       rules: options?.rulesSnapshot ?? {
         ...workspaceRules,
-        autonomy: autoRun ? 'run' : 'step',
+        autonomy: autoRun ? 4 : 1,
       },
       limit,
     });

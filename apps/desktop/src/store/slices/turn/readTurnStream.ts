@@ -1,5 +1,10 @@
 import { launchGuardRulesOf } from '@goodboy/core/auto';
-import { resolveStoredModelSelection } from '@goodboy/core/providers';
+import {
+  acpRunOf,
+  customRunOf,
+  providerFlags,
+  resolveStoredModelSelection,
+} from '@goodboy/core/providers';
 import { turnReducer } from '@goodboy/core/turn';
 import { updateSessionState } from '@goodboy/db';
 import type { TurnEvent } from '@goodboy/types';
@@ -27,6 +32,8 @@ import { copilotTurnUsage } from './copilotTurnUsage';
 import type { GetFn, SetFn } from './types';
 import { confinedRoleOf, READ_ONLY_ANSWER_ROLE } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
+import { canReachPullRequest } from './reach/canReachPullRequest';
+import { readReachSources } from './reach/readReachSources';
 import { publishTurnSpawn } from './childTurn/publishTurnSpawn';
 import type { TurnContext } from './turnContext';
 
@@ -84,6 +91,17 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
           workingDir,
         })
       : [];
+  const customRun = providerFlags({ id: provider }).hasCustomEndpoint
+    ? customRunOf({ model: spawnModel })
+    : null;
+  const acpRun = providerFlags({ id: provider }).hasAcpAgent
+    ? acpRunOf({ model: spawnModel })
+    : null;
+  const reach = await readReachSources({
+    db: tauriDatabase,
+    workspaceId: session.workspaceId,
+    agentId: activeAgentId,
+  });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
   for await (const rawEvent of runTurn(
@@ -114,9 +132,19 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...(isAutoChildTurn({ input: ctx.input, confinedRole, childTurn: ctx.childTurn }) && {
         isAutoChild: true,
       }),
+      ...(canReachPullRequest({
+        goal: session.goal,
+        content: ctx.input.content,
+        guidance: reach.guidance,
+        merging: reach.merging,
+      }) && {
+        canReachPullRequest: true,
+      }),
       ...(rewriterCopy !== null && { excludesTmp: true }),
       ...(launchGuard !== null && { launchGuard }),
       ...(apiKeyBinding ?? {}),
+      ...(customRun !== null && { customRun }),
+      ...(acpRun !== null && { acpRun }),
       ...claudeFlags,
     },
     now,
@@ -132,6 +160,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
         provider,
         model: turnSpanBase.model,
         effort: turnSpanBase.effort,
+        route: turnSpanBase.route,
         startedAt: turnSpanBase.startedAt,
         workingDir,
         mountId: turnMountId,

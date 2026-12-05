@@ -85,12 +85,9 @@ describe('the palette entries of the workspace doors', () => {
   });
 
   it('lists New workspace once, found by its former names, and opens the one door', () => {
-    const onNew = vi.fn();
-    window.addEventListener('goodboy:add-workspace', onNew);
     const keys = entryKeys();
     const entry = entryFor('action:new-workspace');
     entry?.run();
-    window.removeEventListener('goodboy:add-workspace', onNew);
 
     expect(keys.filter((key) => key === 'action:new-workspace')).toHaveLength(1);
     expect(keys).not.toContain('goto:start-new-project');
@@ -99,7 +96,7 @@ describe('the palette entries of the workspace doors', () => {
     expect(entry?.secondary).toEqual(
       expect.arrayContaining(['Open a folder', 'Start a new project']),
     );
-    expect(onNew).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'addWorkspace' });
   });
 
   it('offers Theme: dark, light and system, each writing its own preference', () => {
@@ -337,7 +334,7 @@ describe('the palette New terminal entry', () => {
 
   it('keeps the plain label and the Terminal page when a studio covers the session', () => {
     act(() => {
-      useAppStore.getState().openStudio({ studio: { kind: 'monitoring' } });
+      useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     });
 
     expect(newTerminal()?.label).toBe('New terminal');

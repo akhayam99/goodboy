@@ -75,8 +75,7 @@ Go to Connections (`settingsPaletteEntries`).
 
 Old links keep working:
 
-- a `goodboy:open-settings` event on scope providers or tools opens Connections
-  (`settingsOverlayFromEvent`), and so does a stored notification action
+- a stored notification action on scope providers or tools opens Connections
   (`mapRecoveryAction`);
 - a restored window on a provider or tool page lands on its Connections page
   (`withoutRemovedPages`);

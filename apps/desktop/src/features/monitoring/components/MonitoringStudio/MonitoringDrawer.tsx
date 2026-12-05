@@ -21,7 +21,7 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
   useMonitorPolling();
   const model = useMonitoringModel();
   const setMonitoringQuery = useAppStore((state) => state.setMonitoringQuery);
-  const openStudio = useAppStore((state) => state.openStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const now = useNow(5_000);
   const body = useElementWidth();
   const isReady = model.status === 'ready';
@@ -55,7 +55,7 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
       }
       page={{
         label: NAMES.openFullPage,
-        onOpen: () => openStudio({ studio: { kind: 'monitoring' } }),
+        onOpen: () => navigate({ studio: { kind: 'monitoring' } }),
       }}
       onClose={onClose}
       scroll="self"

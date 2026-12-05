@@ -35,7 +35,7 @@ describe('m218 run rules snapshot', () => {
     );
 
     await migrate(db, migrations);
-    const rules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' as const, spendLimitUsd: 25 };
+    const rules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 as const, spendLimitUsd: 25 };
     await attachWorkflowToSession({
       db,
       workflowRunId: 'new' as WorkflowRunId,

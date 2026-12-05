@@ -64,6 +64,7 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
     spawnModel,
     routingDecision,
     effortFlag,
+    route,
     resolvedOverride,
   } = ctx;
   const runId = ctx.reservedRunId ?? ctx.input.runId ?? (crypto.randomUUID() as ProviderRunId);
@@ -85,7 +86,7 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
         ...state.runRouting,
         [activeAgentId]: {
           ...state.runRouting[activeAgentId],
-          [runId]: { provider, model: spawnModel, effort: effortFlag ?? null },
+          [runId]: { provider, model: spawnModel, effort: effortFlag ?? null, route },
         },
       },
     };

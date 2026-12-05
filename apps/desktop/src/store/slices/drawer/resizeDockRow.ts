@@ -18,7 +18,11 @@ export const resizeDockRow = ({ set }: Params) => {
   return ({ kinds, share }: SplitParams): void => {
     set((state) => {
       const grid = state.drawerGrid ?? EMPTY_DRAWER_GRID;
-      const isStacked = layoutOf({ columns: grid.columns, tabs: grid.tabs }).columns.some(
+      const isStacked = layoutOf({
+        columns: grid.columns,
+        tabs: grid.tabs,
+        bottom: grid.bottom?.keys,
+      }).columns.some(
         (column) =>
           column.length === kinds.length &&
           column.every((panel, index) => panel.kind === kinds[index]),

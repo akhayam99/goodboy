@@ -1,12 +1,12 @@
 import { Smartphone } from '@goodboy/ui/icons';
 import { ICON_SIZE, SelectableRow, StatusMark } from '@goodboy/ui';
-import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { NAMES } from '../../../../shared/utils/names';
 import type { BridgeFault } from '../../bridge';
 import type { Link } from '../../linkOf';
 import { entryToneOf } from './entryToneOf';
 import { iphoneWordOf } from './iphoneWordOf';
+import { openPairDevice } from '../../openPairDevice';
 
 type Props = {
   readonly link: Link;
@@ -28,7 +28,7 @@ export const IphoneEntry = ({ link, fault, onSelect }: Props) => {
         ariaLabel={`${NAMES.iphone}, ${word}`}
         onClick={() => {
           onSelect();
-          dispatchWindowEvent({ name: 'goodboy:open-pair-device' });
+          openPairDevice();
         }}
         className="min-h-8 items-center gap-2 rounded-sm px-2 text-meta"
       >

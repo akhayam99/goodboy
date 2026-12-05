@@ -22,6 +22,7 @@ import type {
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { sceneClock } from '../sceneClock';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-28T10:05:00.000Z' });
 
@@ -299,7 +300,7 @@ export const seedActivityQuestionScene = () => {
     loadSessionEvents: async () => undefined,
     loadSessionAnsweredQuestions: async () => undefined,
     loadSessionDismissedQuestions: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
     loadAgentTranscript: async () => undefined,
   });
 };

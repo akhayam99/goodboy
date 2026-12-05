@@ -56,7 +56,7 @@ describe('journey: a Lead page with a pending ask, whatever the old Work switch 
 
       expect(hasButton('Allow nock@14.0.1')).toBe(true);
       expect(hasButton('Do it without')).toBe(true);
-      screen.getByText('Add or upgrade dependencies: Ask first · This Lead');
+      screen.getByRole('button', { name: 'Initiative level 3, Works on its own' });
     }
   });
 

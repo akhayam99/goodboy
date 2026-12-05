@@ -57,7 +57,6 @@ const { sessionList, stateOrder, state } = vi.hoisted(() => {
     agentKindOverride: {},
     sessionWorktrees: {},
     appStudio: null,
-    openStudio: vi.fn(),
     amendStudio: vi.fn(),
     closeStudio: vi.fn(),
     amendFocus: vi.fn(),

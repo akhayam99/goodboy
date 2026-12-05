@@ -14,7 +14,7 @@ const ChatFirstRunScene = () => {
     seedBoardScene();
     seedStudioChrome();
     useAppStore.setState({ navigate });
-    useAppStore.getState().openStudio({ studio: { kind: 'chat', chatId: null } });
+    useAppStore.getState().navigate({ studio: { kind: 'chat', chatId: null } });
     const clearChats = async (): Promise<void> => {
       const all = await activeChatBackend.listChats({
         workspaceId: WORKSPACE_ID,

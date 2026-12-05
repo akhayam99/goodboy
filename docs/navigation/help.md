@@ -7,7 +7,7 @@ What's new, and one search (`RailSearch`, "Search help") over both: a result
 opens its tab and its chapter or release.
 
 - A tab is a studio kind, `guide` or `changelog`, so switching tabs is a
-  `switchStudio` and the tab you read is the history entry. The band title reads
+  `navigate({ studio, mode: 'replace' })` and the tab you read is the history entry. The band title reads
   "Guide" or "What's new".
 - The band holds `Back to app` with the Esc chip at the top left and there is no
   Close (`close: 'back'`, pinned by `StudioFrame/index.test.tsx`). Its one other

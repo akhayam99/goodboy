@@ -115,7 +115,7 @@ const MonitoringRowsScene = ({ variant }: Props) => {
       monitorLearned: variant === 'empty' ? {} : BUSY_LEARNED,
       monitorStopping: {},
     });
-    useAppStore.getState().openStudio({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
 

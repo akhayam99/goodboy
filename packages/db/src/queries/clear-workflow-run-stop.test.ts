@@ -76,8 +76,8 @@ describe('clearWorkflowRunStop', () => {
     });
   });
 
-  it.each(['closed', 'retired'])('leaves a %s run exactly as it was', async (stopKind) => {
-    await seed({ stopKind });
+  it('leaves a closed run exactly as it was', async () => {
+    await seed({ stopKind: 'closed' });
 
     const isCleared = await clearWorkflowRunStop({
       db,
@@ -88,13 +88,13 @@ describe('clearWorkflowRunStop', () => {
 
     expect(isCleared).toBe(false);
     expect(await rowOf()).toEqual({
-      orchestration_stop_kind: stopKind,
+      orchestration_stop_kind: 'closed',
       orchestration_error: 'Stopped',
       orchestration_outcome: 'done',
     });
   });
 
-  it('reopens a closed run only when asked, and never a retired one', async () => {
+  it('reopens a closed run only when asked', async () => {
     await seed({ stopKind: 'closed' });
 
     expect(
@@ -106,20 +106,6 @@ describe('clearWorkflowRunStop', () => {
       }),
     ).toBe(true);
     expect((await rowOf()).orchestration_stop_kind).toBe('failure');
-
-    await db.execute(
-      "UPDATE session_workflows SET orchestration_stop_kind = 'retired' WHERE workflow_run_id = ?",
-      [RUN_ID],
-    );
-    expect(
-      await clearWorkflowRunStop({
-        db,
-        workflowRunId: RUN_ID,
-        shouldClearOutcome: true,
-        shouldReopenClosed: true,
-      }),
-    ).toBe(false);
-    expect((await rowOf()).orchestration_stop_kind).toBe('retired');
   });
 
   it('keeps the outcome when only the stop is lifted', async () => {

@@ -128,6 +128,7 @@ pub(crate) fn run_planner(
         run_id: args.run_id.as_deref(),
         idle: SIDE_JOB_IDLE,
         max_stdout_bytes: MAX_SIDE_JOB_STDOUT_BYTES,
+        env: &[],
     })?;
     Ok(PlannerResult {
         stdout: output.stdout,

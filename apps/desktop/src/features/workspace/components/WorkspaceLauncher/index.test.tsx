@@ -79,7 +79,6 @@ const openWorkspace = vi.fn();
 const disconnectWorkspace = vi.fn();
 const saveSetting = vi.fn();
 const createWorkspaceWithFolders = vi.fn();
-const onNew = vi.fn();
 const onOpenWizard = vi.fn();
 
 type RenderParams = {
@@ -126,14 +125,11 @@ beforeEach(async () => {
     saveSetting,
     createWorkspaceWithFolders,
   });
-  onNew.mockReset();
   onOpenWizard.mockReset();
-  window.addEventListener('goodboy:add-workspace', onNew);
   window.addEventListener(OPEN_WIZARD_EVENT, onOpenWizard);
 });
 
 afterEach(() => {
-  window.removeEventListener('goodboy:add-workspace', onNew);
   window.removeEventListener(OPEN_WIZARD_EVENT, onOpenWizard);
   cleanup();
 });
@@ -269,12 +265,16 @@ describe('Workspaces', () => {
   });
 
   it('opens New workspace through the one door, from the button and from Cmd+N', () => {
+    const navigate = vi.spyOn(useAppStore.getState(), 'navigate');
     renderHome();
 
     fireEvent.click(screen.getByRole('button', { name: /^New workspace/ }));
     pressShortcut({ id: 'home.newWorkspace', target: document.body });
 
-    expect(onNew).toHaveBeenCalledTimes(2);
+    expect(navigate.mock.calls).toEqual([
+      [{ studio: { kind: 'addWorkspace' } }],
+      [{ studio: { kind: 'addWorkspace' } }],
+    ]);
     expect(screen.queryByText('Open a folder')).toBeNull();
     expect(screen.queryByText('Start a new project')).toBeNull();
   });
@@ -428,6 +428,6 @@ describe('Workspaces with no workspace yet', () => {
 
     expect(screen.queryByRole('button', { name: 'Resume setup' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'New workspace' }));
-    expect(onNew).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'addWorkspace' });
   });
 });

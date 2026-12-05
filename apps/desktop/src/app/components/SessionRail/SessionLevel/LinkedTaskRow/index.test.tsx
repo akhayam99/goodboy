@@ -56,8 +56,6 @@ describe('Linked work row', () => {
       url: 'https://example.test/harborline/42',
       createdAt: brandId<IsoDateTime>({ value: '2026-11-01T09:00:00.000Z' }),
     };
-    const opened = vi.fn();
-    window.addEventListener('goodboy:open-inbox', opened);
     render(<LinkedTaskRow sessionId={SESSION_ID} task={task} branches={[]} isShown={false} />);
     fireEvent.click(
       screen.getByRole('button', {
@@ -66,7 +64,10 @@ describe('Linked work row', () => {
     );
     if (provider === 'sentry') {
       expect(screen.queryByText('Open in Tasks')).toBeNull();
-      expect(opened).toHaveBeenCalledOnce();
+      expect(store.getState().appStudio).toMatchObject({
+        kind: 'inbox',
+        focus: { provider: 'sentry', sessionId: SESSION_ID },
+      });
     }
     if (provider !== 'sentry' && provider !== 'github' && provider !== 'bitbucket') {
       expect(store.getState().focusedExternalTask[SESSION_ID]?.provider).toBe(provider);
@@ -74,7 +75,6 @@ describe('Linked work row', () => {
     if (provider === 'github') {
       expect(store.getState().focusedGithubIssueNumber[SESSION_ID]).toBe(42);
     }
-    window.removeEventListener('goodboy:open-inbox', opened);
   });
 
   it('gives two Sentry rows their own names', () => {

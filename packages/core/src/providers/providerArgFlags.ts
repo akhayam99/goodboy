@@ -14,6 +14,8 @@ export const PROVIDER_ARG_FLAGS = {
   opencode: { modelFlag: '-m', effortFlag: '--variant' },
   openrouter: { modelFlag: '-m', effortFlag: '--variant' },
   moonshot: { modelFlag: '-m', effortFlag: '--variant' },
+  custom: { modelFlag: '-m', effortFlag: '--variant' },
+  acp: { modelFlag: '--acp-agent', effortFlag: null },
 } as const satisfies Readonly<Record<ProviderId, ProviderArgFlags>>;
 
 type ExtractSpawnModelParams = {

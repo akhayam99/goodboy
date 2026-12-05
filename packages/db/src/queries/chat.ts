@@ -25,7 +25,7 @@ import {
 } from '@goodboy/types';
 import type { Database } from '../client';
 import { isStringArray, parseJsonColumn } from '../shared/parseJsonColumn';
-import { isProviderId } from '@goodboy/types/helpers';
+import { providerIdOf } from '@goodboy/types/helpers';
 
 const PREVIEW_LENGTH = 240;
 
@@ -55,6 +55,7 @@ type MessageRow = {
   readonly provider: string | null;
   readonly model: string | null;
   readonly effort: string | null;
+  readonly route: string | null;
   readonly createdAt: number;
   readonly updatedAt: number;
 };
@@ -94,7 +95,7 @@ const CHAT_COLUMNS = `c.id, c.workspace_id AS workspaceId, c.title, c.provider, 
     WHERE m.chat_id = c.id AND m.role = 'assistant' AND m.content != ''
     ORDER BY m.created_at DESC, m.rowid DESC LIMIT 1) AS preview`;
 
-const MESSAGE_COLUMNS = `id, chat_id AS chatId, role, content, status, reads, error, provider, model, effort,
+const MESSAGE_COLUMNS = `id, chat_id AS chatId, role, content, status, reads, error, provider, model, effort, route,
   created_at AS createdAt, updated_at AS updatedAt`;
 
 const toMs = (iso: IsoDateTime): number => Date.parse(iso);
@@ -117,15 +118,12 @@ type ToSummaryParams = {
   readonly messageCount: number;
 };
 
-const toSummary = ({ row, modelsUsed, messageCount }: ToSummaryParams): ChatSummary | null => {
-  if (!isProviderId(row.provider)) {
-    return null;
-  }
+const toSummary = ({ row, modelsUsed, messageCount }: ToSummaryParams): ChatSummary => {
   return {
     id: row.id as ChatId,
     workspaceId: row.workspaceId as WorkspaceId,
     title: row.title,
-    provider: row.provider,
+    provider: providerIdOf({ value: row.provider }),
     model: row.model,
     effort: toEffort(row.effort),
     pinnedAt: row.pinnedAt === null ? null : isoFromMs({ ms: row.pinnedAt }),
@@ -169,9 +167,10 @@ const toMessage = ({ row, attachments }: ToMessageParams): ChatMessage | null =>
     status: row.status,
     reads: parseJsonColumn({ value: row.reads, isValid: isStringArray, fallback: [] }),
     error: row.error,
-    provider: row.provider !== null && isProviderId(row.provider) ? row.provider : null,
+    provider: row.provider === null ? null : providerIdOf({ value: row.provider }),
     model: row.model,
     effort: toEffort(row.effort),
+    route: row.route,
     attachments,
     createdAt: isoFromMs({ ms: row.createdAt }),
     updatedAt: isoFromMs({ ms: row.updatedAt }),
@@ -210,27 +209,21 @@ export const listChats = async ({
   const countByChat = new Map<string, number>();
   for (const entry of tally) {
     countByChat.set(entry.chatId, (countByChat.get(entry.chatId) ?? 0) + entry.messages);
-    if (
-      entry.replies === 0 ||
-      entry.provider === null ||
-      entry.model === null ||
-      !isProviderId(entry.provider)
-    ) {
+    if (entry.replies === 0 || entry.provider === null || entry.model === null) {
       continue;
     }
     modelsByChat.set(entry.chatId, [
       ...(modelsByChat.get(entry.chatId) ?? []),
-      { provider: entry.provider, model: entry.model },
+      { provider: providerIdOf({ value: entry.provider }), model: entry.model },
     ]);
   }
-  return rows.flatMap((row) => {
-    const summary = toSummary({
+  return rows.map((row) =>
+    toSummary({
       row,
       modelsUsed: modelsByChat.get(row.id) ?? [],
       messageCount: countByChat.get(row.id) ?? 0,
-    });
-    return summary === null ? [] : [summary];
-  });
+    }),
+  );
 };
 
 type ChatParams = {
@@ -399,8 +392,8 @@ export const insertChatMessage = async ({
     statements: [
       {
         sql: `INSERT INTO chat_messages (id, chat_id, role, content, status, reads, error,
-                provider, model, effort, created_at, updated_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                provider, model, effort, route, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [
           message.id,
           message.chatId,
@@ -412,6 +405,7 @@ export const insertChatMessage = async ({
           message.provider,
           message.model,
           message.effort,
+          message.route,
           toMs(message.createdAt),
           toMs(message.updatedAt),
         ],
@@ -453,7 +447,7 @@ export const finishChatMessage = async ({
     statements: [
       {
         sql: `UPDATE chat_messages SET content = ?, status = ?, reads = ?, error = ?, provider = ?,
-                model = ?, effort = ?, updated_at = ?
+                model = ?, effort = ?, route = ?, updated_at = ?
               WHERE id = ?`,
         params: [
           message.content,
@@ -463,6 +457,7 @@ export const finishChatMessage = async ({
           message.provider,
           message.model,
           message.effort,
+          message.route,
           toMs(message.updatedAt),
           message.id,
         ],

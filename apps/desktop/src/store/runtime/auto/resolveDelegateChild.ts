@@ -196,6 +196,13 @@ export const resolveDelegateChild = async ({
       message: `"publish" is for an implementer or a CI fixer: they commit work that can be pushed. Drop "publish" from this ${role} child, or send it to an implementer. Nothing was started`,
     });
   }
+  if (child.isMergeAsked && role !== 'scribe') {
+    return refuse({
+      slot,
+      code: 'spec_invalid',
+      message: `"merge" is for the scribe that opens the pull request. Drop "merge" from this ${role} child. Nothing was started`,
+    });
+  }
   const fit = narrowerFitOf({ role, child, revise, retry, continueWith });
   if (fit !== null && child.roleReason === null) {
     return refuse({
@@ -386,6 +393,7 @@ export const resolveDelegateChild = async ({
             },
           }),
         ...(child.publish !== null && { publish: child.publish }),
+        ...(child.isMergeAsked && { merge: true }),
         ...(continueWith !== null && { continueWith }),
       },
       target: {

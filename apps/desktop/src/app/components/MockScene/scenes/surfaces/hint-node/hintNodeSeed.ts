@@ -153,7 +153,7 @@ const HINT_NODE_RUN: WorkflowRun = {
   goal: 'Checkout retries hammer payments-api after a webhook timeout. Cap the retries without losing a payment.',
   createdAt: at({ minute: '01:00' }),
   providerPool: ['anthropic'],
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
   orchestratorHints: [READ_HINT, QUEUED_HINT],
 };
 

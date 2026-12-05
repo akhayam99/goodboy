@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AutoLevel } from '@goodboy/core/auto';
+import { AUTO_LEVELS } from '@goodboy/core/auto';
 import {
   AUTO_SEED_ROOT,
   AUTO_SEED_SESSION,
@@ -35,9 +35,6 @@ import { writeAutoLevel } from './writeAutoLevel';
 const TARGET = { sessionId: AUTO_SEED_SESSION };
 const MISSING = brandId<SessionId>({ value: 'session-notify-relay' });
 
-const LABEL = { step: 'Every step', plan: 'After the plan', run: 'Never' } as const;
-const LEVELS: ReadonlyArray<AutoLevel> = ['step', 'plan', 'run'];
-
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
@@ -45,33 +42,33 @@ beforeEach(async () => {
 });
 
 describe('autoSystemPromptOf', () => {
-  it('uses After the plan for an Auto session that never picked a level', async () => {
+  it('uses level 3 for an Auto session that never picked a level', async () => {
     const prompt = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
 
-    expect(prompt).toContain('Asks you: After the plan');
+    expect(prompt).toContain('Initiative 3 of 5');
   });
 
-  for (const level of LEVELS) {
-    it(`carries the saved level ${LABEL[level]} and no other`, async () => {
+  for (const level of AUTO_LEVELS) {
+    it(`carries the saved level ${level} and no other`, async () => {
       await writeAutoLevel({ db: storySqlite(), target: TARGET, level });
 
       const prompt = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
 
-      expect(prompt).toContain(`Asks you: ${LABEL[level]}`);
-      for (const other of LEVELS.filter((candidate) => candidate !== level)) {
-        expect(prompt).not.toContain(`Asks you: ${LABEL[other]}`);
+      expect(prompt).toContain(`Initiative ${level} of 5`);
+      for (const other of AUTO_LEVELS.filter((candidate) => candidate !== level)) {
+        expect(prompt).not.toContain(`Initiative ${other} of 5`);
       }
     });
   }
 
   it('follows a level changed between two turns', async () => {
-    await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 'step' });
+    await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 1 });
     const first = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
-    await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 'run' });
+    await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 4 });
     const second = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
 
-    expect(first).toContain('Asks you: Every step');
-    expect(second).toContain('Asks you: Never');
+    expect(first).toContain('Initiative 1 of 5');
+    expect(second).toContain('Initiative 4 of 5');
   });
 
   it('fails the prompt instead of guessing a level for a session it cannot read', async () => {
@@ -110,7 +107,7 @@ describe('autoSystemPromptOf with the guidance of the run', () => {
       agentId: AUTO_SEED_ROOT,
       text: GUIDANCE,
     });
-    await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 'step' });
+    await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 1 });
 
     const first = await autoSystemPromptOf({
       sessionId: AUTO_SEED_SESSION,

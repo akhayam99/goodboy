@@ -33,6 +33,13 @@ const panelNamesOf = ({ grid }: GridParams): Readonly<Record<string, string>> =>
             element.querySelector('section')?.getAttribute('aria-label') ?? '',
           ] as const,
       ),
+      ...Array.from(grid.querySelectorAll<HTMLElement>('[data-dock-bottom-pane]')).map(
+        (element) =>
+          [
+            element.dataset.dockBottomPane ?? '',
+            element.querySelector('section')?.getAttribute('aria-label') ?? '',
+          ] as const,
+      ),
       ...Array.from(grid.querySelectorAll<HTMLElement>('[data-dock-tab]')).map(
         (tab) => [tab.dataset.dockTab ?? '', tab.textContent ?? ''] as const,
       ),

@@ -5,15 +5,12 @@ import { ICON_SIZE } from '@goodboy/ui';
 import { ObjectOverflowMenu } from '../../../../../../features/actions/ObjectOverflowMenu';
 import type { AgentActionTarget } from '../../../../../../features/actions/types';
 import { SESSION_ID, seedActivityRunScene } from '../../activityRunSeed';
-import { AsksYouChip } from '../../../../../../features/workflows/AsksYouChip';
-import { RUN_AUTONOMY_HEADER } from '../../../../../../features/workflows/runAutonomy';
+import { LevelChip } from '../../../../../../features/auto/level/LevelChip';
 import { QuickActionsPopover } from '../../../../../../features/quick-actions/QuickActionsPopover';
 import { ModelControlChip } from '../../../../../../shared/components/ModelControlChip';
 import { useOpenTriggers } from '../useOpenTriggers';
 
 const ROUTE = { provider: 'anthropic', model: 'opus', effort: 'high' } as const;
-
-const WORDS = { value: 'Ask me', source: 'this run', chain: 'This run, then the workspace' };
 
 const noop = () => undefined;
 
@@ -53,14 +50,7 @@ export const PopoversStage = () => {
         />
       </div>
       <div data-open-on-mount="" className="fixed right-2 top-2">
-        <AsksYouChip
-          value="step"
-          words={WORDS}
-          help="When the run stops and waits for your go."
-          error={null}
-          isDisabled={false}
-          onPick={noop}
-        />
+        <LevelChip value={1} reach={null} isDisabled={false} hasShortcut={false} onPick={noop} />
       </div>
       <div data-open-on-mount="" className="fixed bottom-2 left-2">
         <ModelControlChip
@@ -72,14 +62,7 @@ export const PopoversStage = () => {
         />
       </div>
       <div data-open-on-mount="" className="fixed bottom-2 right-2">
-        <AsksYouChip
-          value="step"
-          words={{ ...WORDS, value: RUN_AUTONOMY_HEADER }}
-          help="When the run stops and waits for your go."
-          error={null}
-          isDisabled={false}
-          onPick={noop}
-        />
+        <LevelChip value={5} reach={null} isDisabled={false} hasShortcut={false} onPick={noop} />
       </div>
       <div className="fixed bottom-16 left-1/2 w-3/5 -translate-x-1/2">
         <div className="relative flex h-14 items-center gap-2 rounded-lg border border-border-soft bg-subtle px-3 text-meta text-faint-foreground">

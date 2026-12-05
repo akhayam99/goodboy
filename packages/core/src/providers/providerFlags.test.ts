@@ -23,6 +23,8 @@ describe('PROVIDER_FLAGS', () => {
       opencode: 'opencode',
       openrouter: 'opencode',
       moonshot: 'opencode',
+      custom: 'opencode',
+      acp: 'goodboy-acp',
     });
     for (const id of PROVIDER_IDS) {
       expect(getDefaultBinary(id), id).toBe(providerFlags({ id }).binary);
@@ -34,11 +36,13 @@ describe('PROVIDER_FLAGS', () => {
       'opencode',
       'openrouter',
       'moonshot',
+      'custom',
     ]);
     expect(providersOnSameBinary({ id: 'moonshot' })).toEqual([
       'opencode',
       'openrouter',
       'moonshot',
+      'custom',
     ]);
     expect(providersOnSameBinary({ id: 'anthropic' })).toEqual(['anthropic']);
     expect(providersOnSameBinary({ id: 'gemini' })).toEqual(['gemini']);
@@ -52,11 +56,20 @@ describe('PROVIDER_FLAGS', () => {
     expect(new Set(slots).size).toBe(slots.length);
   });
 
-  it('replays the transcript as text for cursor, codex and gemini only', () => {
+  it('sends an endpoint and a catalog from the database for the custom provider only', () => {
+    expect(idsWhere((id) => providerFlags({ id }).hasCustomEndpoint)).toEqual(['custom']);
+  });
+
+  it('sends a command and arguments from the database for agents you run only', () => {
+    expect(idsWhere((id) => providerFlags({ id }).hasAcpAgent)).toEqual(['acp']);
+  });
+
+  it('replays the transcript as text for cursor, codex, gemini and agents you run only', () => {
     expect(idsWhere((id) => providerFlags({ id }).shouldReplayHistoryAsText)).toEqual([
       'cursor',
       'codex',
       'gemini',
+      'acp',
     ]);
   });
 

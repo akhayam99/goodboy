@@ -112,13 +112,6 @@ describe('PushBanner', () => {
   });
 
   it('names the commit style setting as a link that opens Replies and commits', () => {
-    const details: Array<unknown> = [];
-    const onOpenSettings = (event: Event) => {
-      if (event instanceof CustomEvent) {
-        details.push(event.detail);
-      }
-    };
-    window.addEventListener('goodboy:open-settings', onOpenSettings);
     render(
       <PushBanner
         sessionId={SESSION.id}
@@ -131,9 +124,11 @@ describe('PushBanner', () => {
     });
     within(confirm).getByText(/set in/);
     fireEvent.click(within(confirm).getByRole('button', { name: 'Replies and commits' }));
-    window.removeEventListener('goodboy:open-settings', onOpenSettings);
 
-    expect(details).toEqual([{ scope: 'workspace', section: 'review-replies' }]);
+    expect(store.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'review-replies' },
+    });
   });
 
   it('says what changed above the refreshed confirm', () => {

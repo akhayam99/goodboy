@@ -143,7 +143,7 @@ const openBrowserOnTabs = async (ctx: Ctx): Promise<void> => {
 
 const openTerminalPage = async (): Promise<void> => {
   await focusAnchor();
-  useAppStore.getState().openStudio({
+  useAppStore.getState().navigate({
     studio: { kind: 'terminal', terminalId: null, sessionId: null },
   });
   await settle();
@@ -693,7 +693,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     note: 'on a page with Context parked closes the page and shows the Context tab',
     open: async (ctx) => {
       useAppStore.getState().openContextDrawer({ sessionId: ctx.sessionId });
-      useAppStore.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+      useAppStore.getState().navigate({ studio: { kind: 'impact', scope: null } });
       await settle();
       await press('lens.context')();
     },
@@ -704,8 +704,8 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     note: "on What's new over Guide with Context parked leaves both pages and shows the Context tab",
     open: async (ctx) => {
       useAppStore.getState().openContextDrawer({ sessionId: ctx.sessionId });
-      useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
-      useAppStore.getState().openStudio({ studio: { kind: 'changelog' } });
+      useAppStore.getState().navigate({ studio: { kind: 'guide' } });
+      useAppStore.getState().navigate({ studio: { kind: 'changelog' } });
       await settle();
       await press('lens.context')();
     },
@@ -718,7 +718,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'lens.context',
     note: 'on a page with nothing parked closes the page and opens the Context tab',
     open: async () => {
-      useAppStore.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+      useAppStore.getState().navigate({ studio: { kind: 'impact', scope: null } });
       await settle();
       await press('lens.context')();
     },
@@ -1023,7 +1023,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     open: async (ctx) => {
       useAppStore.getState().navigate({ to: sessionPlace({ sessionId: ctx.sessionId }) });
       await settle();
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: { kind: 'chat', chatId: brandedId<ChatId>({ value: 'keys-menu-close-chat' }) },
       });
       await settle();
@@ -1109,7 +1109,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     id: 'session.new',
     note: 'off a session overview the new chord starts a session',
     open: async () => {
-      useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
+      useAppStore.getState().navigate({ studio: { kind: 'guide' } });
       await settle();
       await pressed('session.new', document.body);
     },
@@ -1124,7 +1124,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
       if (workspaceId === null) {
         throw new Error('The journey needs its workspace');
       }
-      state.openStudio({
+      state.navigate({
         studio: { kind: 'chat', chatId: brandedId<ChatId>({ value: 'keys-here-chat' }) },
       });
       await settle();
@@ -1179,7 +1179,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     id: 'app.close',
     note: 'closes the open page one level and never quits',
     open: async () => {
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: { kind: 'chat', chatId: brandedId<ChatId>({ value: 'keys-close-chat' }) },
       });
       await settle();
@@ -1193,7 +1193,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     id: 'nav.up',
     note: 'from Impact, Spend and a provider goes up to Spend, as the trail shows',
     open: async () => {
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: { kind: 'impact', scope: { kind: 'provider', provider: 'anthropic' } },
       });
       await settle();
@@ -1212,7 +1212,7 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     id: 'nav.up',
     note: 'at the root of a page with no trail closes the page',
     open: async () => {
-      useAppStore.getState().openStudio({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
+      useAppStore.getState().navigate({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
       await settle();
       await pressed('nav.up', document.body);
     },

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { AutoLevel } from '@goodboy/core/auto';
-import type { Session, WorkspaceId } from '@goodboy/types';
+import type { ClaudePermissionMode, Session, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import type { SessionDraftMount } from '../../../../../store/slices/sessionDraft/startSessionFromDraft';
@@ -27,6 +27,7 @@ type Params = {
   readonly settleLimit: () => void;
   readonly model: Pick<RunModelModel, 'clear' | 'pinFor'>;
   readonly level: AutoLevel | null;
+  readonly toolMode: ClaudePermissionMode;
   readonly files: Pick<PromptFieldFiles, 'attachments' | 'onRemove'>;
 };
 
@@ -45,6 +46,7 @@ export const useStartShape = ({
   settleLimit,
   model,
   level,
+  toolMode,
   files,
 }: Params): StartShapeModel => {
   const { clear: clearModel, pinFor } = model;
@@ -131,7 +133,7 @@ export const useStartShape = ({
       const staged = filesRef.current.attachments;
       const attachments = await toAttachmentInputs(staged);
       const run = async (created: Session): Promise<void> => {
-        await applyStartEdits({ sessionId: created.id, mode: draft.permissionMode });
+        await applyStartEdits({ sessionId: created.id, mode: shape === 'agent' ? null : toolMode });
         await startRoutedRun({
           sessionId: created.id,
           result,
@@ -171,6 +173,7 @@ export const useStartShape = ({
     setError,
     settleLimit,
     startFromDraft,
+    toolMode,
     workspaceId,
   ]);
 

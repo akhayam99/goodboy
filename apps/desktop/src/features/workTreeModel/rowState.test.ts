@@ -283,15 +283,15 @@ describe('resolveRunRowState', () => {
       { node: 'closed', sentence: 'Closed by you', tone: 'neutral', ask: null },
     ],
     [
-      'R16 an older run reads Older run, never Closed by you',
+      'R16 a run saved as a note reads done, never Closed by you',
       {
         runOverrides: {
           orchestrationOutcome: 'done',
-          orchestrationStop: { kind: 'retired', message: 'Older runs are read only now.' },
+          orchestrationStop: { kind: 'saved', message: 'Saved as a note' },
         },
         failedStep: { stepLabel: '2', isBlocked: false },
       },
-      { node: 'closed', sentence: 'Older run, read only', tone: 'neutral', ask: null },
+      { node: 'done', sentence: 'Saved as a note', tone: 'neutral', ask: null },
     ],
   ])('%s', (_name, input, expected) => {
     expect(read(runState(input))).toEqual(expected);

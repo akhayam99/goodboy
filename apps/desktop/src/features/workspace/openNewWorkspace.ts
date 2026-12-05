@@ -1,4 +1,5 @@
-import { dispatchWindowEvent } from '../../shared/lib/dispatchWindowEvent';
+import { useAppStore } from '../../store';
+
 export const openNewWorkspace = (): void => {
-  dispatchWindowEvent({ name: 'goodboy:add-workspace' });
+  useAppStore.getState().navigate({ studio: { kind: 'addWorkspace' } });
 };

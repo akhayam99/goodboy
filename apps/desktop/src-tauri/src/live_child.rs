@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::io::Read;
-use std::process::{Child, ChildStderr, ChildStdout, Command};
+use std::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{channel, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -151,6 +151,7 @@ pub fn anonymous_key(prefix: &str) -> String {
 
 pub struct Spawned {
     pub live: LiveChild,
+    pub stdin: Option<ChildStdin>,
     pub stdout: ChildStdout,
     pub stderr: ChildStderr,
 }
@@ -159,6 +160,7 @@ pub struct SpawnTaggedParams<'a> {
     pub command: &'a mut Command,
     pub tag: &'a crate::aux_spawn::SpawnTag,
     pub prompt: Option<String>,
+    pub is_stdin_kept: bool,
     pub session_id: Option<String>,
     pub mount_path: Option<String>,
     pub owner: LedgerOwner,
@@ -176,6 +178,7 @@ pub fn spawn_tagged_with<X, E, L>(
         command,
         tag,
         prompt,
+        is_stdin_kept,
         session_id,
         mount_path,
         owner,
@@ -186,9 +189,16 @@ where
     E: From<std::io::Error>,
     L: FnOnce(&mut Command, StdinMode) -> Result<(Child, X), E>,
 {
-    let stdin = StdinMode::for_prompt(prompt.as_deref());
+    let stdin = match is_stdin_kept {
+        true => StdinMode::Piped,
+        false => StdinMode::for_prompt(prompt.as_deref()),
+    };
     let (child, extra) = launch(command, stdin)?;
     let mut pipes = take_pipes(child)?;
+    let kept_stdin = match is_stdin_kept {
+        true => pipes.child.stdin.take(),
+        false => None,
+    };
     if let Some(prompt) = prompt {
         crate::providers::cli_args::feed_stdin(&mut pipes.child, prompt);
     }
@@ -204,6 +214,7 @@ where
     );
     let spawned = Spawned {
         live,
+        stdin: kept_stdin,
         stdout: pipes.stdout,
         stderr: pipes.stderr,
     };
@@ -230,6 +241,7 @@ pub struct RunSideJobParams<'a> {
     pub run_id: Option<&'a str>,
     pub idle: IdlePolicy,
     pub max_stdout_bytes: usize,
+    pub env: &'a [(String, String)],
 }
 
 pub fn run_side_job(
@@ -243,6 +255,7 @@ pub fn run_side_job(
         run_id,
         idle,
         max_stdout_bytes,
+        env,
     }: RunSideJobParams<'_>,
 ) -> std::io::Result<SideJobOutput> {
     let mut command = crate::path_env::command(binary);
@@ -257,14 +270,17 @@ pub fn run_side_job(
         command.current_dir(dir);
     }
     command.args(cli_args);
+    command.envs(env.iter().map(|(name, value)| (name, value)));
     let Spawned {
         live,
         stdout,
         stderr,
+        ..
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
         prompt,
+        is_stdin_kept: false,
         session_id: None,
         mount_path: None,
         owner: LedgerOwner::default(),
@@ -888,6 +904,7 @@ mod tests {
             run_id,
             idle: quick_policy(60_000),
             max_stdout_bytes: cap,
+            env: &[],
         })
         .expect("the side job runs");
         assert_eq!(output.exit_code, Some(0));
@@ -912,6 +929,7 @@ mod tests {
             run_id: None,
             idle: quick_policy(60_000),
             max_stdout_bytes: 1024,
+            env: &[],
         })
         .expect("the side job runs");
 
@@ -939,6 +957,7 @@ mod tests {
             run_id: None,
             idle: quick_policy(60_000),
             max_stdout_bytes: 1024,
+            env: &[],
         })
         .expect("the side job runs");
 
@@ -983,6 +1002,7 @@ mod tests {
             run_id: None,
             idle: quick_policy(60_000),
             max_stdout_bytes: 1024,
+            env: &[],
         })
         .expect("the side job runs");
 
@@ -1005,6 +1025,7 @@ mod tests {
             command: &mut command,
             tag: &tag,
             prompt: None,
+            is_stdin_kept: false,
             session_id: None,
             mount_path: None,
             owner: LedgerOwner::default(),

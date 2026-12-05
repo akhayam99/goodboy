@@ -55,7 +55,7 @@ export const TerminalScene = ({ state }: Props) => {
   useEffect(() => {
     mockSceneIpc((command, payload) => terminalSceneAnswer({ command, payload }));
     seedTerminalScene({ hasTerminals: state !== 'empty' });
-    useAppStore.getState().openStudio({
+    useAppStore.getState().navigate({
       studio: {
         kind: 'terminal',
         terminalId: state === 'list' || state === 'menu' ? DEV_TERMINAL : null,

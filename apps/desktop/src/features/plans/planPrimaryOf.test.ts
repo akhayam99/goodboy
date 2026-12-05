@@ -33,7 +33,7 @@ const aDraft = (id: string): ArtifactComment => ({
 
 const heldRun = aWorkflowRun({
   orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 });
 
 const plannerRun = aWorkflowRun({ rulesSnapshot: DEFAULT_WORKFLOW_RULES });
@@ -119,7 +119,7 @@ describe('planPrimaryOf', () => {
 
   it('offers nothing once the plan is approved and the hold is lifted', () => {
     const approved = aWorkflowRun({
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
     });
 
     expect(planPrimaryOf({ plan: aPlan(), run: approved, drafts: [] }).kind).toBe('none');
@@ -128,7 +128,7 @@ describe('planPrimaryOf', () => {
   it('still approves a plan that is held even if the copy of the rules says approved', () => {
     const halfWritten = aWorkflowRun({
       ...heldRun,
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
     });
 
     expect(planPrimaryOf({ plan: aPlan(), run: halfWritten, drafts: [] }).kind).toBe('approve');
@@ -226,7 +226,7 @@ describe('planPrimaryOf', () => {
       id: RUN_ID,
       executionMode: 'dynamic',
       orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
     });
     const ownerOf = (run: WorkflowRun) =>
       planOwnerOf({ plan: owned, agents: [planner], runs: [run], templates: [] });
@@ -241,7 +241,7 @@ describe('planPrimaryOf', () => {
       const justApproved = aWorkflowRun({
         id: RUN_ID,
         executionMode: 'dynamic',
-        rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+        rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
       });
 
       expect(planPrimaryOf({ plan: owned, run: ownerOf(justApproved), drafts: [] })).toEqual({

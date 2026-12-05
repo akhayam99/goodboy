@@ -5,6 +5,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  olderRunsSpies,
   storySpies,
   type StoryStore,
 } from '../../storyHarness';
@@ -46,8 +47,8 @@ vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModule
 vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),
 );
-vi.mock('@goodboy/db/retire-open-workflow-runs', async () =>
-  (await import('../../storyHarness')).retireRunsModuleMock(),
+vi.mock('@goodboy/db/older-runs-export', async () =>
+  (await import('../../storyHarness')).olderRunsExportModuleMock(),
 );
 vi.mock('../../../shared/lib/dbBoot', async () =>
   (await import('../../storyHarness')).dbBootModuleMock(),
@@ -373,33 +374,58 @@ describe('store contract', () => {
       expect(store.getState().bootPhase).toBe('ready');
     });
 
-    it('closes the open older runs after the migrations and before the workspaces are read', async () => {
+    it('saves older runs as notes after the migrations and before the workspaces are read', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1']);
+
       await useAppStore.getState().hydrate();
 
-      expect(storySpies.retireOpenWorkflowRuns).toHaveBeenCalledOnce();
-      const [retiredAt] = storySpies.retireOpenWorkflowRuns.mock.invocationCallOrder;
+      expect(olderRunsSpies.exportOlderRunsOfSession).toHaveBeenCalledWith(
+        expect.objectContaining({ sessionId: 'session-1' }),
+      );
+      const [exportedAt] = olderRunsSpies.exportOlderRunsOfSession.mock.invocationCallOrder;
       const [migratedAt] = storySpies.runDbMigrations.mock.invocationCallOrder;
       const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
-      expect(retiredAt).toBeGreaterThan(migratedAt!);
-      expect(retiredAt).toBeLessThan(readAt!);
+      expect(exportedAt).toBeGreaterThan(migratedAt!);
+      expect(exportedAt).toBeLessThan(readAt!);
     });
 
-    it('boots on and reports it when closing the older runs fails', async () => {
-      storySpies.retireOpenWorkflowRuns.mockRejectedValueOnce(new Error('database is locked'));
+    it('boots on, exports the other sessions and reports once when one session fails', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce([
+        'session-1',
+        'session-2',
+        'session-3',
+      ]);
+      olderRunsSpies.exportOlderRunsOfSession
+        .mockRejectedValueOnce(new Error('database is locked'))
+        .mockResolvedValueOnce({ status: 'exported', runs: 1 })
+        .mockResolvedValueOnce({ status: 'exported', runs: 1 });
       const reportError = vi.fn(async () => undefined);
       useAppStore.setState({ reportError });
 
       await useAppStore.getState().hydrate();
 
       expect(useAppStore.getState().bootPhase).toBe('ready');
+      expect(olderRunsSpies.exportOlderRunsOfSession).toHaveBeenCalledTimes(3);
       expect(reportError).toHaveBeenCalledOnce();
       expect(reportError).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: "Couldn't close older runs",
+          title: "Couldn't save older runs as notes",
           severity: 'warning',
           error: expect.objectContaining({ message: 'database is locked' }),
         }),
       );
+    });
+
+    it('boots on and reports when the sessions to export cannot be listed', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockRejectedValueOnce(new Error('disk full'));
+      const reportError = vi.fn(async () => undefined);
+      useAppStore.setState({ reportError });
+
+      await useAppStore.getState().hydrate();
+
+      expect(useAppStore.getState().bootPhase).toBe('ready');
+      expect(olderRunsSpies.exportOlderRunsOfSession).not.toHaveBeenCalled();
+      expect(reportError).toHaveBeenCalledOnce();
     });
 
     it('runs the database migrations once when two hydrations start concurrently', async () => {

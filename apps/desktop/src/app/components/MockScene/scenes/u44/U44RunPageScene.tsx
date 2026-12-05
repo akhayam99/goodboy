@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import type { RunRoute } from '@goodboy/types';
-import { leadPermissionsOf } from '@goodboy/core/auto';
 import { workLeadPushView } from '../../../../../features/auto/testing/workLeadPushView';
 import { withHeldAsks } from '../../../../../features/auto/testing/withHeldAsks';
 import { runRoutesKey } from '../../../../../features/session/startRun/runRoutesSetting';
@@ -28,17 +27,6 @@ const pushAskOf = ({ scene }: ExtendParams): AutoSceneData => ({
   rootTurn: { kind: 'idle', lastActivityAt: AUTO_SESSION.updatedAt },
 });
 
-const readPushAsk = async () =>
-  leadPermissionsOf({
-    leadRows: { push: 'ask' },
-    defaultRows: {},
-    sessionLevel: 'plan',
-    workspaceLevel: null,
-    isPlanApprovalOff: false,
-    isWorkFlowOn: true,
-    spendLimitUsd: 10,
-  });
-
 type Props = {
   readonly theme: 'dark' | 'light';
   readonly isAsking: boolean;
@@ -54,9 +42,8 @@ export const U44RunPageScene = ({ theme, isAsking }: Props) => {
           [AUTO_ROOT_ID]: U44_PLAN_ROUTE,
         }),
       },
-      ...(isAsking ? { readLeadPermissions: readPushAsk } : {}),
     });
-  }, [isAsking]);
+  }, []);
 
   return isAsking ? (
     <RunPageScene state="working" theme={theme} isLead extend={pushAskOf} />

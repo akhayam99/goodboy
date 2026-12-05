@@ -36,13 +36,12 @@ rows live in `auto_trees` ([architecture.md](architecture.md)).
 A stop moves the generation on, so a late answer for an older generation writes
 nothing.
 
-The permission rows are the rules for everyone. The engine reads them on every
+The level of initiative is the rule for everyone
+([auto/permissions.md](auto/permissions.md)). The engine reads its rows on every
 launch, publish, admission and finish (`readLaunchPermissions`,
 `readPublishPermissions`, `readAdmissionPermissions`, `readIsLeadClosing`), and a
 message reaches the Lead while its agents work. A `work.enabled` row left in the
-settings table is never read: `upgradeFromSwitchOff.sqlite.test.ts` pins that
-pending asks survive, and `upgradeFromSwitchOn.sqlite.test.ts` that the rows a
-Lead set for itself stay and a new Lead takes the workspace default.
+settings table is never read (`admissionRows.sqlite.test.ts`).
 
 ## Names
 
@@ -57,9 +56,9 @@ of work. One map, read it before a rename:
 | Lead asks you, permission rows      | `auto.permissions`, `auto_trees.permissions` (m243)                        |
 | Older run "Workflow · Orchestrated" | `session_workflows` with `execution_mode` (m091), kind `orchestrated`      |
 
-New runs never start the orchestrator. Since 0.49.0 boot retires every open
-older run (`retireOpenWorkflowRuns`, stop kind `retired`), so an older run reads
-and no button restarts it, a step button included
+New runs never start the orchestrator. Since 0.51.0 boot saves every older run
+as a read only note in its session's Artifacts and marks it `saved`
+(`exportOlderRunsOfSession`), so no button restarts an older run, a step button included
 ([features/workflows.md](features/workflows.md#older-runs)). The engine code
 goes in a later release. No migration moves a row between the two engines.
 

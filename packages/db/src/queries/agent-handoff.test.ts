@@ -57,6 +57,34 @@ describe('agent handoff queries', () => {
     );
   });
 
+  it('stores one copy of a system prompt shared by two handoffs and reads it back whole', async () => {
+    await db.execute(
+      "INSERT INTO agents (id, session_id, ordinal, name, status) VALUES ('agent-5', 'session', 5, 'Reviewer', 'running')",
+    );
+    const [reviewer] = await db.select<{ id: AgentId }>(
+      "SELECT id FROM agents WHERE id = 'agent-5'",
+    );
+    if (reviewer === undefined) {
+      throw new Error('reviewer missing');
+    }
+    const system = '[projects-scope]\nWrites ledger-core.\n[/projects-scope]';
+    await insertAgentHandoff({ db, handoff: { ...handoff(), sentSystem: system } });
+    await insertAgentHandoff({
+      db,
+      handoff: { ...handoff(), agentId: reviewer.id, sentSystem: system },
+    });
+
+    expect(await db.select('SELECT text FROM handoff_prompts')).toEqual([{ text: system }]);
+    expect((await getAgentHandoff({ db, agentId: AGENT }))?.sentSystem).toBe(system);
+    expect((await getAgentHandoff({ db, agentId: reviewer.id }))?.sentSystem).toBe(system);
+  });
+
+  it('keeps no prompt row for a handoff sent without a system prompt', async () => {
+    await insertAgentHandoff({ db, handoff: handoff() });
+
+    expect(await db.select('SELECT hash FROM handoff_prompts')).toEqual([]);
+  });
+
   it('returns null for an agent spawned before handoffs were stored', async () => {
     expect(await getAgentHandoff({ db, agentId: AGENT })).toBeNull();
   });

@@ -57,7 +57,7 @@ describe('the route of each run, kept in the settings table', () => {
 
   it('reads the route of a plan back from its run rules', () => {
     const rules = parseWorkflowRules({
-      value: JSON.parse(JSON.stringify({ autonomy: 'run', guidanceRoles: [], route: QUESTION })),
+      value: JSON.parse(JSON.stringify({ autonomy: 4, guidanceRoles: [], route: QUESTION })),
     });
 
     expect(rules?.route).toEqual(QUESTION);

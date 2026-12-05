@@ -10,15 +10,10 @@ vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness
 vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../../store/storyHarness')).dbLibModuleMock(),
 );
-vi.mock('../../../../shared/lib/dispatchWindowEvent', () => ({
-  dispatchWindowEvent: ({ name }: { name: string }) => {
-    events.names.push(name);
-  },
-}));
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetStoryStore, storySpies } from '../../../../store/storyHarness';
+import { importStore, resetStoryStore, storySpies } from '../../../../store/storyHarness';
 import { IphoneEntry } from '../../components/IphoneEntry';
 import { useIphoneBarIconStore } from '../../iphoneBarIconStore';
 import { useCompanionLink } from '.';
@@ -38,8 +33,6 @@ type Bridge = {
   fault: { code: string; message: string } | null;
   isReadFailing: boolean;
 };
-
-const events = vi.hoisted(() => ({ names: new Array<string>() }));
 
 const bridge: Bridge = { phones: [], priorPhones: null, fault: null, isReadFailing: false };
 
@@ -119,7 +112,6 @@ beforeEach(async () => {
   bridge.priorPhones = null;
   bridge.fault = null;
   bridge.isReadFailing = false;
-  events.names = [];
   invoke.mockImplementation(answer);
   useIphoneBarIconStore.setState({ isShown: true });
 });
@@ -139,7 +131,10 @@ describe('the iPhone row of the Now popover', () => {
     expect(button.getAttribute('aria-label')).toBe('iPhone, Not paired');
     fireEvent.click(button);
 
-    expect(events.names).toEqual(['goodboy:open-pair-device']);
+    expect((await importStore()).getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'app', section: 'iphone' },
+    });
     expect(onSelect).toHaveBeenCalledOnce();
   });
 

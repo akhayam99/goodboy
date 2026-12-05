@@ -78,7 +78,7 @@ const seedCalendar = ({ access, isConnected }: SeedParams): void => {
     }
     return undefined;
   });
-  useAppStore.getState().openStudio({ studio: { kind: 'calendar' } });
+  useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
 };
 
 type Props = {

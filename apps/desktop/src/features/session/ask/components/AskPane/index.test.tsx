@@ -149,6 +149,7 @@ const messageOf = ({ id, role, content, status }: MessageParams): ChatMessage =>
   provider: role === 'assistant' ? 'anthropic' : null,
   model: role === 'assistant' ? 'claude-sonnet-5-5' : null,
   effort: role === 'assistant' ? 'low' : null,
+  route: null,
   createdAt: brandId<IsoDateTime>({ value: '2026-11-23T09:00:00.000Z' }),
   updatedAt: brandId<IsoDateTime>({ value: '2026-11-23T09:00:06.000Z' }),
 });

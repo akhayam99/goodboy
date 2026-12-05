@@ -47,8 +47,8 @@ describe('Auto proposal blocks', () => {
       kind: 'block',
       block: { action: 'propose' },
     });
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level: 'run' })).toContain(
-      'Do not propose a next step or wait for permission',
+    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level: 4 })).toContain(
+      'Decide and delegate without proposing',
     );
     expect(buildAutoSystemPrompt({ isDelegationEnabled: false })).not.toContain(
       '"action":"propose"',

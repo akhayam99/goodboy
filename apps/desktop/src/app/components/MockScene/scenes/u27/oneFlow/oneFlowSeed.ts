@@ -211,7 +211,7 @@ const planRunOf = ({ era }: EraParams): WorkflowRun => ({
     era === 'after'
       ? {
           ...DEFAULT_WORKFLOW_RULES,
-          autonomy: 'plan',
+          autonomy: 3,
           route: {
             shape: 'plan',
             row: 2,
@@ -231,7 +231,7 @@ const planRunOf = ({ era }: EraParams): WorkflowRun => ({
             },
           ],
         }
-      : { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+      : { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
   orchestratorHints: [],
   orchestratorSummary: JSON.stringify({
     done:

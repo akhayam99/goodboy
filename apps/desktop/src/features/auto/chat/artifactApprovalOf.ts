@@ -1,6 +1,6 @@
 import { NAMES } from '../../../shared/utils/names';
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
-import type { AutoLevel } from '@goodboy/core/auto';
+import { isPlanApprovalSkippedAt, type AutoLevel } from '@goodboy/core/auto';
 import type { Tone } from '@goodboy/ui';
 import { AUTO_STATE_TONE } from './autoStateTone';
 
@@ -27,7 +27,7 @@ export const artifactApprovalOf = ({ row, level }: Params): ArtifactApprovalView
   }
   switch (row.artifact.approvalState) {
     case 'needs_approval':
-      if (level === 'run') {
+      if (level !== undefined && isPlanApprovalSkippedAt({ level })) {
         return { word: 'No approval needed', tone: AUTO_STATE_TONE.artifact, state: 'not_needed' };
       }
       return {

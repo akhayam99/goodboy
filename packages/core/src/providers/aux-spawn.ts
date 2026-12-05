@@ -1,6 +1,8 @@
 import type { EffortLevel, ProviderId } from '@goodboy/types';
 import { AuxTimedOutError } from './auxTimedOut';
 import { cliModelId } from './cliModelId';
+import { customRunOf } from './custom/customRun';
+import { providerFlags } from './providerFlags';
 
 export type AuxSpawnResult = {
   readonly stdout: string;
@@ -32,8 +34,12 @@ export const runAuxOneShot = async ({
   runId,
   invokeFn,
 }: Params): Promise<AuxSpawnResult> => {
+  const customRun = providerFlags({ id: providerId }).hasCustomEndpoint
+    ? customRunOf({ model })
+    : null;
   const result = await invokeFn<AuxSpawnResult>('summarize_session', {
     args: {
+      ...(customRun !== null && { customRun }),
       providerId,
       model: cliModelId({ provider: providerId, model }),
       ...(effort != null && { effort }),

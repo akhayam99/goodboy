@@ -57,7 +57,12 @@ describe('executedAgentRouting', () => {
       liveRouting: {},
     });
 
-    expect(result).toEqual({ provider: 'codex', model: 'gpt-5.1-codex', effort: null });
+    expect(result).toEqual({
+      provider: 'codex',
+      model: 'gpt-5.1-codex',
+      effort: null,
+      route: null,
+    });
   });
 
   it('skips a newer run without telemetry and reports the last one that ran', () => {
@@ -68,7 +73,12 @@ describe('executedAgentRouting', () => {
       liveRouting: {},
     });
 
-    expect(result).toEqual({ provider: 'anthropic', model: 'claude-sonnet-4-5', effort: null });
+    expect(result).toEqual({
+      provider: 'anthropic',
+      model: 'claude-sonnet-4-5',
+      effort: null,
+      route: null,
+    });
   });
 
   it('reports the model a running turn was spawned on before its telemetry lands', () => {
@@ -77,11 +87,21 @@ describe('executedAgentRouting', () => {
       runHistory: ['run-1' as ProviderRunId, 'run-2' as ProviderRunId],
       records: [record({ runId: 'run-1' as ProviderRunId })],
       liveRouting: {
-        ['run-2' as ProviderRunId]: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
+        ['run-2' as ProviderRunId]: {
+          provider: 'codex',
+          model: 'gpt-5.6-sol',
+          effort: 'high',
+          route: 'Sign in',
+        },
       },
     });
 
-    expect(result).toEqual({ provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' });
+    expect(result).toEqual({
+      provider: 'codex',
+      model: 'gpt-5.6-sol',
+      effort: 'high',
+      route: 'Sign in',
+    });
   });
 
   it('lets turn telemetry name the model and keeps the effort the run was started with', () => {
@@ -90,11 +110,21 @@ describe('executedAgentRouting', () => {
       runHistory: ['run-1' as ProviderRunId],
       records: [record({ runId: 'run-1' as ProviderRunId })],
       liveRouting: {
-        ['run-1' as ProviderRunId]: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
+        ['run-1' as ProviderRunId]: {
+          provider: 'codex',
+          model: 'gpt-5.6-sol',
+          effort: 'high',
+          route: 'Sign in',
+        },
       },
     });
 
-    expect(result).toEqual({ provider: 'anthropic', model: 'claude-sonnet-4-5', effort: 'high' });
+    expect(result).toEqual({
+      provider: 'anthropic',
+      model: 'claude-sonnet-4-5',
+      effort: 'high',
+      route: 'Sign in',
+    });
   });
 
   it('prefers the latest record inside a single run', () => {
@@ -112,7 +142,12 @@ describe('executedAgentRouting', () => {
       liveRouting: {},
     });
 
-    expect(result).toEqual({ provider: 'codex', model: 'gpt-5.1-codex', effort: null });
+    expect(result).toEqual({
+      provider: 'codex',
+      model: 'gpt-5.1-codex',
+      effort: null,
+      route: null,
+    });
   });
 
   it('falls back to the persisted agent run id when the history is empty', () => {
@@ -123,7 +158,12 @@ describe('executedAgentRouting', () => {
       liveRouting: {},
     });
 
-    expect(result).toEqual({ provider: 'anthropic', model: 'claude-sonnet-4-5', effort: null });
+    expect(result).toEqual({
+      provider: 'anthropic',
+      model: 'claude-sonnet-4-5',
+      effort: null,
+      route: null,
+    });
   });
 
   it('ignores telemetry that is not a turn', () => {
