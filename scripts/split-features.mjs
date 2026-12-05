@@ -66,7 +66,7 @@ const AREAS = [
   [
     'security',
     'Security, backup and updates',
-    ['Security findings', 'Export and import your setup', 'Updates'],
+    ['Security findings', 'Repository agent config', 'Export and import your setup', 'Updates'],
   ],
   ['agents', 'Agents', ['Workspace chat', 'Roles', 'Agent transcript']],
   [
@@ -77,16 +77,9 @@ const AREAS = [
   [
     'meetings',
     'Meetings',
-    [
-      'The Meetings page',
-      'The meeting page',
-      'Notes',
-      'Transcript',
-      'Copy and delete',
-      'Settings',
-    ],
+    ['The Meetings page', 'The meeting page', 'Notes', 'Transcript', 'Copy and delete', 'Settings'],
   ],
-  ['meeting-report', 'Meeting report', ['Prepare report', 'Long calls', 'When it fails', 'Actions']],
+  ['meeting-report', 'Meeting report', ['Create report', 'Long calls', 'When it fails', 'Actions']],
   [
     'transcription',
     'Transcription',

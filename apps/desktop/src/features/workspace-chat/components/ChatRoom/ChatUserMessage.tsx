@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { ChatMessage } from '@goodboy/types';
-import { UserMessageBubble } from '../../../../shared/components/UserMessageBubble';
+import { UserText } from '../../../chat/UserText';
 import { ChatImageTile } from './ChatImageTile';
 
 type Props = {
@@ -8,7 +8,7 @@ type Props = {
 };
 
 const ChatUserMessageView = ({ message }: Props) => (
-  <UserMessageBubble text={message.content}>
+  <UserText text={message.content} at={message.createdAt}>
     {message.attachments.length === 0 ? null : (
       <div className="flex flex-wrap gap-2">
         {message.attachments.map((attachment) => (
@@ -16,7 +16,7 @@ const ChatUserMessageView = ({ message }: Props) => (
         ))}
       </div>
     )}
-  </UserMessageBubble>
+  </UserText>
 );
 
 export const ChatUserMessage = memo(ChatUserMessageView);

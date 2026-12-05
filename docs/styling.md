@@ -111,6 +111,9 @@ The one standing exception for size is relative `em` sizing
 inside prose and markdown rendering. There the size is meant to scale with a
 parent whose size changes from place to place.
 
+`Markdown` owns one reading style: `text-prose` size, the block gaps and inline code
+at `0.9em` with no box. A caller passes a tone or a layout class, never a size or a gap.
+
 ## Surfaces and borders: pick the role, never a shade
 
 A surface takes the role it plays on the six-step ladder (`chrome`,
@@ -191,7 +194,7 @@ for a side drawer or 560px for a reader, plus 48px of gutters. `drawerLayoutOf`
 owns this rule and takes the measured rail width as the content inset and as
 `edgeWidth`; `DrawerContentContext` supplies the whole column width. Every tier
 shrinks toward its minimum before it covers: it pushes at `min(saved, room)`
-while the room holds the minimum (384 side, 480 reader and browser). A side
+while the room holds the minimum (384 side, 480 reader and tool). A side
 drawer pushes from 968px of column width (912 of content plus the 56px rail),
 956px beside the 44px rail, so at the smallest window (1024 by 700, a 980px
 column) a narrow panel still pushes; a reader pushes from 1160px. The 8px
@@ -208,12 +211,12 @@ of the rail through a clip (`animate-drawer-dock-in`) and clips back on close
 keep the rail still. `useSnapAfterFloat` lands the aside at its closed width
 with no width transition.
 `sizing` on `DrawerColumn` is `side` (400, drag 384 to 560), `reader`
-(720, drag 480 to 1000) and `browser` (720, drag 480 to the room the session column leaves, so
+(720, drag 480 to 1000) and `tool` (every tool: Terminal, Browser, Monitor, Scripts, Ask; 720, drag 480 to the room the session column leaves, so
 past 1000 on a wide window; it shrinks to the room on a narrower window while 480 fits, so at
 1440 it pushes like the terminal instead of lying over the page); each tier
 has its own saved width and a handle. `placement="overlay"` skips the push
 rule for a drawer that always lies over the page; the thresholds (928 for
-`side`, 1344 for `reader`, 1104 for `browser`) are pinned by `drawerGeometry.test.ts`. The pure geometry lives in
+`side`, 1344 for `reader`, 1104 for `tool`) are pinned by `drawerGeometry.test.ts`. The pure geometry lives in
 `packages/ui/src/drawerGeometry.ts` (`drawerLayoutOf`, with `drawerWidthOf`,
 `drawerModeOf` and `mainWidthOf` on top of it) and `drawerGeometry.test.ts`
 sweeps every main from 600 to 2400 and runs a width matrix: 1024, 1440 and
@@ -244,11 +247,11 @@ stays on the window edge as a panel opens or resizes.
 the whole frame from left to right: page, one detail, a grid of at most two
 columns of two tool panes, and the tool rail on the window's right edge. It
 reads the tier sizes from `DRAWER_TIERS`, the page minimum from
-`pushReserveOf` (528 for narrow panes, 624 once a reader or the browser
+`pushReserveOf` (528 for narrow panes, 624 once a reader or a tool
 pushes, so the page keeps 516 or 612) and `SHELL_GUTTER_PX` (12) between
 page, detail, columns and rows and above the bottom edge. The last column
 touches the rail. It gives way in one order: panes narrow to their minimum,
-the browser first, then the reader, then narrow panes; then two single panes
+the tools first, then the reader, then narrow panes; then two single panes
 stack in one column; then a detail lies over the page while the grid still
 pushes; only then does everything lie over the page, ending at the rail and
 starting at least 24 from the page's left edge. `dockLayout.test.ts` pins the
@@ -392,7 +395,7 @@ A page root names its kind (`page="overview"`, `page="terminal"`) and
 A loading page draws `PageSkeleton` with the same kind, so its title bar and
 body start where the page will: `STUDIO_META[kind].skeleton` names the body shape
 of each studio (`rows`, `prose`, `room`, `terminal`, `cards`) and whether it has a
-rail, and the Sessions list loads on list rows, the board on lanes. A page empty
+rail, and the Sessions list loads on list rows, the board on lanes. A lazy boundary or a page waiting on its first data draws `PlaceSkeleton` (`shared/components/PlaceSkeleton`) in the shape of what lands, after 150 ms and never over cached content. A page empty
 state sits on the page column at the top left, at the title's left edge (the
 empty chat stage stays centred). `app/components/StudioFrame/pageLayout.test.ts` fails when a
 door or session page skips the primitive, sets its own header padding, picks a

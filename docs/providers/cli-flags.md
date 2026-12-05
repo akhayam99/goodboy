@@ -23,11 +23,47 @@ turn's environment. CLI docs: [Claude Code](https://docs.anthropic.com/en/docs/c
 - The status check returns JSON (`--text` gives the readable form). Goodboy reads
   `loggedIn` plus `email`/`username`
 
-Every claude start passes `--setting-sources project,local`. So
+Every claude start passes `--setting-sources project,local` once the repository
+is trusted ([Repository agent config](#repository-agent-config)). So
 `~/.claude/CLAUDE.md` and the user `settings.json` (global MCP servers, hooks,
 permission allowlists) do not load, while the repo's `CLAUDE.md` and `.claude/`
-do. `--bare` is no replacement: it forces `ANTHROPIC_API_KEY` auth and breaks
+do. An untrusted repository gets `--setting-sources ""` and `--strict-mcp-config`
+instead. `--bare` is no replacement: it forces `ANTHROPIC_API_KEY` auth and breaks
 subscription and keychain sign-in, and the arg builders check it is never added.
+
+## Repository agent config
+
+A repository's own agent config can run code (hooks, tool servers), so it loads
+only after you trust it. `repo_trust.rs` reads these files in the working folder:
+`.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`,
+`.cursor/mcp.json`, `.cursor/hooks.json`, `.cursor/cli.json`,
+`.codex/config.toml`, and `opencode.json`, `.opencode/opencode.json` and
+`.gemini/settings.json` when they declare MCP servers.
+
+- **The key is the content.** The SHA-256 of those files, per repository (the
+  common git folder, so a worktree shares its repository). A changed file is a
+  new key and asks again; a file put back to a trusted content is trusted again.
+  No such file means nothing to trust, and everything loads as before
+- **Records live in the `settings` table** under `repo_trust.entries`, written by
+  `saveTrustEntries` and pushed to the shell with `repo_trust_apply`. The shell
+  reads the same row at launch (`repo_trust::hydrate`). Existing projects are
+  trusted once at the first launch of the version (`seedRepoTrust`) and
+  `repo_trust.notice` shows a notice until it is dismissed
+- **A fork's branch never loads it.** A branch whose `branch.<name>.remote` is a
+  URL (what a fork pull request checkout sets) is `fork`, trusted or not
+- **Held back, per CLI:** Claude gets `--setting-sources ""` and
+  `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`;
+  Cursor gets no `--trust`. Codex keeps its own project trust, and Antigravity
+  its own folder trust (no flag of it was checked here)
+- **It never changes the level.** Trust only decides whether the config loads.
+  The permission mode, the allow rules and the confinement of a role are the same
+  either way
+- **Git too.** `proc::git::Git` adds `-c core.fsmonitor=false`,
+  `-c core.sshCommand=ssh` and `-c core.hooksPath=/dev/null` to a call whose
+  folder ships config that is not trusted, so a pinned ssh key of a trusted
+  repository keeps working ([git.md](../architecture/git.md#launching-git))
+- **The user sees it** in Settings, Permissions, Repository agent config, and as
+  a note at the start of a turn whose config was held back
 
 ## Cursor CLI
 

@@ -4,7 +4,7 @@ import type { ChatMessage, ChatMessageId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { useRevealedMarkdown } from '../../../../chat/reveal/useRevealedMarkdown';
 import { StartWorkFromChatButton } from '../../../../../shared/components/StartWorkFromChatButton';
-import { UserMessageBubble } from '../../../../../shared/components/UserMessageBubble';
+import { UserText } from '../../../../chat/UserText';
 import { NAMES } from '../../../../../shared/utils/names';
 import type { AskButtonFacts } from '../../askButtons';
 import type { AskHandle } from '../../askHandles';
@@ -57,7 +57,7 @@ const AskTurnView = ({ sessionId, question, reply, facts, onOpen, onStartWork }:
     reply?.status === 'failed' ? splitErrorMessage({ message: reply.error ?? '' }) : null;
   return (
     <div data-testid="ask-turn" className="flex flex-col gap-3">
-      <UserMessageBubble isOnDrawer text={question.content} />
+      <UserText text={question.content} at={question.createdAt} />
       {reply === null ? null : (
         <div
           ref={reveal.rootRef}

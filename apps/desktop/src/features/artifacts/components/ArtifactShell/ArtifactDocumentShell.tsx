@@ -12,7 +12,6 @@ import { usePlanPartRows } from '../../../plans/components/PlanParts/usePlanPart
 import { useArtifactExport } from '../../hooks/useArtifactExport';
 import { useArtifactSavedCopy } from '../../hooks/useArtifactSavedCopy';
 import { useRecordArtifactOpened } from '../../hooks/useRecordArtifactOpened';
-import { useReportRegenerate } from '../../../reports/useReportRegenerate';
 import { ReportStudio } from '../../../reports/components/ReportStudio';
 import { WireframeViewer } from '../../../wireframes/components/WireframeViewer';
 import { WireframeDivergenceChip } from '../../../wireframes/components/WireframeDivergenceChip';
@@ -26,6 +25,7 @@ import { ArtifactDrawerToggles } from './ArtifactDrawerToggles';
 import { ArtifactExportStatus } from './ArtifactExportStatus';
 import { ArtifactShellActions } from './ArtifactShellActions';
 import { ARTIFACT_EDIT_EVENT } from '../../../actions/kinds/artifact';
+import { ARTIFACT_REGENERATE_EVENT } from '../../../reports/ARTIFACT_REGENERATE_EVENT';
 import type { ArtifactActionTarget, ArtifactPorts } from '../../../actions/types';
 import { ArtifactShellHeader } from './ArtifactShellHeader';
 import { ArtifactShellMeta } from './ArtifactShellMeta';
@@ -48,7 +48,6 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
   const exporter = useArtifactExport({ artifact });
   const savedCopy = useArtifactSavedCopy({ sessionId, artifact });
   useRecordArtifactOpened({ sessionId, artifactId: artifact.id });
-  const regenerate = useReportRegenerate({ sessionId, artifact });
   const planRun = usePlanRun({ sessionId, planId: artifact.id });
   const revising = usePlanRevising({ sessionId, planId: plan === null ? null : plan.id });
   const editor = usePlanEditor({ sessionId, plan, revision: artifact.revision });
@@ -106,7 +105,6 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
   };
 
   const isCopyMissing = savedCopy.location === null || !savedCopy.location.exists;
-  const regenerateBlocked = `${regenerate.hint.charAt(0).toUpperCase()}${regenerate.hint.slice(1)}`;
   const ports: ArtifactPorts = {
     runPlan: { run, isBusy: planRun.isSpawning },
     runAgain: { run, isBusy: planRun.isSpawning },
@@ -130,9 +128,11 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
       blockedReason: isCopyMissing ? COPY_NOT_READY : null,
     },
     regenerate: {
-      run: regenerate.regenerate,
-      blockedReason: regenerate.canRegenerate ? null : regenerateBlocked,
-      isBusy: regenerate.isRegenerating,
+      run: () => {
+        window.dispatchEvent(
+          new CustomEvent(ARTIFACT_REGENERATE_EVENT, { detail: { artifactId: artifact.id } }),
+        );
+      },
     },
   };
   const target: ArtifactActionTarget = {
@@ -222,7 +222,7 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
       <WireframeDivergenceChip artifact={subject.artifact} creatorName={creator?.name ?? null} />
     ) : null;
 
-  const alert = error ?? planRun.error ?? regenerate.error;
+  const alert = error ?? planRun.error;
 
   return (
     <PaneShell

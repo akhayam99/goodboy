@@ -77,10 +77,11 @@ describe('ReportStudio', () => {
     ]);
   });
 
-  it('carries no edit controls, the shell header owns them', () => {
+  it('carries no edit field, the shell header owns Edit, and offers Regenerate above the text', () => {
     renderStudio();
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByTestId('report-regenerate')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    screen.getByRole('button', { name: 'Regenerate' });
   });
 
   it('scrolls to the repeated heading the reader picked, not to the first of its name', () => {

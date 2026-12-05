@@ -6,14 +6,19 @@ import {
   ARTIFACT_BRIEF_LIMITS,
   formatBriefCount,
 } from '../../artifactBrief';
+import { HintChips } from '../../../../shared/components/HintChips';
 import { PromptField } from '../../../../shared/components/PromptField';
+import { hintWithChip } from '../../../../shared/utils/hintWithChip';
 import type { ArtifactAttachmentsHandle } from './useArtifactAttachments';
 import { ArtifactAttachButton } from './ArtifactAttachButton';
 import { ArtifactAttachmentChip } from './ArtifactAttachmentChip';
 
 type Props = {
-  readonly label: string;
-  readonly placeholder: string;
+  readonly brief: Readonly<{
+    label: string;
+    placeholder: string;
+    chips?: ReadonlyArray<string>;
+  }>;
   readonly value: string;
   readonly goal: string;
   readonly isGoalPending: boolean;
@@ -23,6 +28,8 @@ type Props = {
 };
 
 const LIMIT = ARTIFACT_BRIEF_LIMITS.chars;
+
+const NO_CHIPS: ReadonlyArray<string> = [];
 
 type GoalParams = {
   readonly value: string;
@@ -50,8 +57,7 @@ const goalActionTitle = ({ isPending, hasGoal }: GoalTitleParams): string => {
 };
 
 export const ArtifactBriefField = ({
-  label,
-  placeholder,
+  brief,
   value,
   goal,
   isGoalPending,
@@ -59,6 +65,7 @@ export const ArtifactBriefField = ({
   onChange,
   onSubmit,
 }: Props) => {
+  const { label, placeholder, chips = NO_CHIPS } = brief;
   const fieldId = useId();
   const [clipNote, setClipNote] = useState<string | null>(null);
   const trimmedGoal = goal.trim();
@@ -143,6 +150,12 @@ export const ArtifactBriefField = ({
           }}
         />
       </div>
+      {chips.length === 0 ? null : (
+        <HintChips
+          chips={chips}
+          onPick={(chip) => onChange(hintWithChip({ hint: value, chip }).slice(0, LIMIT))}
+        />
+      )}
       {clipNote === null ? null : (
         <span role="status" className="text-meta text-muted-foreground">
           {clipNote}

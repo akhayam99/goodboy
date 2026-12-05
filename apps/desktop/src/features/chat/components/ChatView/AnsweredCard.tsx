@@ -53,10 +53,7 @@ export const AnsweredCard = ({ question, answeredByName = null }: Props) => {
         />
       }
     >
-      <Markdown
-        text={question.text}
-        className="min-w-0 gap-2 break-words text-body font-medium leading-relaxed text-foreground"
-      />
+      <Markdown text={question.text} className="min-w-0 break-words font-medium" />
       {resolvedByAgent ? (
         <p className="text-meta text-muted-foreground">resolved by agent</p>
       ) : (
@@ -64,10 +61,7 @@ export const AnsweredCard = ({ question, answeredByName = null }: Props) => {
           <span className="text-chip text-muted-foreground">
             {answeredByAgent ? agentAnsweredLabel({ name: answeredByName }) : 'You answered:'}
           </span>
-          <Markdown
-            text={question.userAnswer ?? ''}
-            className="gap-2 break-words text-prose text-foreground"
-          />
+          <Markdown text={question.userAnswer ?? ''} className="break-words" />
         </div>
       )}
     </TranscriptDisclosure>

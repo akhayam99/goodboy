@@ -2,7 +2,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import type { TranscriptItem } from '../../utils/transcript-items';
 import { landingLiveKey } from '../../reveal/landingLiveKey';
 import { useFreshLanding } from '../../reveal/useFreshLanding';
-import { UserText } from '../TranscriptCards/UserText';
+import { UserText } from '../../UserText';
 import { HandoffAlsoReceived } from './HandoffAlsoReceived';
 import { HandoffCard } from './HandoffCard';
 import { useAgentHandoff } from './useAgentHandoff';

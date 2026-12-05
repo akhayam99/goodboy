@@ -39,7 +39,7 @@ const SIDEBARS = [NARROW_COLUMN_PX, WIDE_COLUMN_PX] as const;
 const SAVED_WIDTHS: Readonly<Record<DrawerSizing, ReadonlyArray<number>>> = {
   side: [400, RIGHT_DRAWER_MAX],
   reader: [READER_DRAWER_DEFAULT, READER_DRAWER_MAX],
-  browser: [READER_DRAWER_DEFAULT, READER_DRAWER_MAX],
+  tool: [READER_DRAWER_DEFAULT, READER_DRAWER_MAX],
 };
 
 const EVERY_KIND: ReadonlyArray<DrawerRequest> = [
@@ -166,7 +166,7 @@ const SIZING_BY_KIND: ReadonlyArray<readonly [DrawerRequest['kind'], DrawerSizin
   ['plan-part', 'side'],
   ['scriptRun', 'side'],
   ['conversation', 'side'],
-  ['scripts', 'side'],
+  ['scripts', 'tool'],
   ['new', 'reader'],
   ['transcript', 'side'],
   ['file-diff', 'reader'],
@@ -214,13 +214,13 @@ describe('the tier of every drawer', () => {
 });
 
 describe('every drawer fits inside its aside at 1280 and 1440', () => {
-  it('opens the transcript at the same sizing as Scripts', () => {
+  it('keeps the transcript in the side tier while Scripts takes the tool tier', () => {
     const scripts = EVERY_KIND.find((drawer) => drawer.kind === 'scripts');
     const transcript = EVERY_KIND.find((drawer) => drawer.kind === 'transcript');
     if (scripts === undefined || transcript === undefined) {
       throw new Error('scripts and transcript requests are listed');
     }
-    expect(sizingOf(transcript)).toBe(sizingOf(scripts));
+    expect(sizingOf(scripts)).toBe('tool');
     expect(sizingOf(transcript)).toBe('side');
   });
 

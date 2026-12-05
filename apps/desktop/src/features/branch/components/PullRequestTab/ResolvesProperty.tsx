@@ -43,6 +43,9 @@ export const ResolvesProperty = ({ sessionId, mountId, pr, view, canEdit }: Prop
   const linkedIssues = useAppStore(
     (s) => branchGithubOf({ state: s, sessionId, mountId })?.linkedIssues ?? EMPTY_ARRAY,
   );
+  const isLoaded = useAppStore(
+    (s) => branchGithubOf({ state: s, sessionId, mountId })?.fetchedAt != null,
+  );
   const externalTasks = useAppStore((s) => s.sessionExternalTasks[sessionId] ?? EMPTY_ARRAY);
   const repo = useSessionRepo({ sessionId, mountId });
   const branch = repo?.branch ?? null;
@@ -88,7 +91,9 @@ export const ResolvesProperty = ({ sessionId, mountId, pr, view, canEdit }: Prop
   return (
     <PropertyField label="Linked issues" action={action}>
       {rows.length === 0 ? (
-        <EmptyLine>Nothing linked yet</EmptyLine>
+        isLoaded ? (
+          <EmptyLine>Nothing linked yet</EmptyLine>
+        ) : null
       ) : (
         <ul className="flex min-w-0 flex-col">
           {rows.map((row) => (

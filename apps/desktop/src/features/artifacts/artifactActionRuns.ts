@@ -1,14 +1,7 @@
 import { save } from '@tauri-apps/plugin-dialog';
 import { parseWireframeSource } from '@goodboy/core/artifacts';
-import type {
-  IsoDateTime,
-  ReportArtifact,
-  SessionArtifact,
-  SessionId,
-  WireframeArtifact,
-} from '@goodboy/types';
+import type { IsoDateTime, SessionArtifact, SessionId, WireframeArtifact } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
-import { asReportType } from '../reports/reportTypes';
 import { asWireframeFidelity, type WireframeFidelity } from '../wireframes/wireframeFidelity';
 import { deriveWireframeTarget } from '../wireframes/wireframeTarget';
 import { openWireframeInBrowser } from '../wireframes/openWireframeInBrowser';
@@ -78,38 +71,6 @@ export const revealArtifactCopy = ({ artifact, workspaceSlug }: MirrorParams): P
 type StoreParams = {
   readonly getState: () => AppStore;
   readonly sessionId: SessionId;
-};
-
-export const artifactKickoff = ({
-  getState,
-  artifact,
-}: {
-  readonly getState: () => AppStore;
-  readonly artifact: SessionArtifact;
-}): string | null => {
-  const first = (getState().transcripts[artifact.agentId] ?? []).find(
-    (event) => event.kind === 'user_text',
-  );
-  return first?.kind === 'user_text' && first.text.trim() !== '' ? first.text : null;
-};
-
-export const regenerateReport = async ({
-  getState,
-  sessionId,
-  artifact,
-  kickoff,
-}: StoreParams & {
-  readonly artifact: ReportArtifact;
-  readonly kickoff: string;
-}): Promise<void> => {
-  await getState().spawnReportAgent({
-    sessionId,
-    reportType: asReportType({ value: artifact.metadata.reportType }) ?? 'session-summary',
-    workflowRunId: artifact.workflowRunId,
-    attachments: [],
-    evidence: kickoff,
-  });
-  window.dispatchEvent(openAgentRevealEvent());
 };
 
 type WireframeParams = {

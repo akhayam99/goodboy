@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { scribeKeyOf } from '../../../store/slices/scribe/scribeKeyOf';
 import type {
   Agent,
   MountId,
@@ -9,7 +10,13 @@ import type {
   SessionProjectMount,
   Workflow,
 } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions, useSessionPlans } from '../../../store';
+import {
+  EMPTY_ARRAY,
+  useAgentKindOverrides,
+  useAppStore,
+  useSessionOpenQuestions,
+  useSessionPlans,
+} from '../../../store';
 import { isResumableAfterRestart } from '../isResumableAfterRestart';
 import { mountRequestOf } from '../../../store/slices/project-mounts/mountRowModel';
 import {
@@ -47,8 +54,9 @@ import {
   type SuggestionAgent,
   type SuggestionCheckOutcome,
   type SuggestionFailedCheck,
-  type SuggestionRebaseRequest,
 } from '../deriveNextSteps';
+import { latestRebaseRequests } from '../latestRebaseRequests';
+import { rebaseRequestKey } from '../rebaseRequestKey';
 import { useReviewTally } from '../../resolve/useReviewTally';
 import { toMountEvents } from '../../../store/slices/project-mounts/materializationProposals';
 import { pendingAgentSignal } from '../pendingAgentSignal';
@@ -93,16 +101,6 @@ const NO_FAILED_CHECKS: ReadonlyArray<SuggestionFailedCheck> = [];
 
 const NO_CHECK_OUTCOMES: ReadonlyArray<SuggestionCheckOutcome> = [];
 
-type LatestRebaseRequestsParams = {
-  readonly events: ReadonlyArray<SessionEvent>;
-  readonly agents: ReadonlyArray<Agent>;
-};
-
-type RebaseRequestKeyParams = {
-  readonly mountId: string | null;
-  readonly projectId: string;
-};
-
 type RebaseTargetIdParams = {
   readonly mountId: string;
 };
@@ -110,32 +108,7 @@ type RebaseTargetIdParams = {
 const NO_TARGETS: ReadonlyArray<{ readonly worktreePath: string; readonly baseBranch?: string }> =
   [];
 
-const rebaseRequestKey = ({ mountId, projectId }: RebaseRequestKeyParams): string =>
-  mountId == null ? `project:${projectId}` : `mount:${mountId}`;
-
 const rebaseTargetId = ({ mountId }: RebaseTargetIdParams): string => `mount:${mountId}`;
-
-const latestRebaseRequests = ({
-  events,
-  agents,
-}: LatestRebaseRequestsParams): ReadonlyMap<string, SuggestionRebaseRequest> => {
-  const requests = new Map<string, SuggestionRebaseRequest>();
-  const agentsById = new Map<string, Agent>(agents.map((agent) => [agent.id, agent]));
-  for (const event of events) {
-    const projectId = event.payload?.projectId;
-    if (event.kind !== 'rebase_requested' || projectId == null) {
-      continue;
-    }
-    const agentId = event.payload?.agentId ?? null;
-    const agent = agentId == null ? null : (agentsById.get(agentId) ?? null);
-    requests.set(rebaseRequestKey({ mountId: event.payload?.mountId ?? null, projectId }), {
-      behind: event.payload?.behind ?? null,
-      baseBranch: event.payload?.branch ?? null,
-      agentStatus: agent?.status ?? null,
-    });
-  }
-  return requests;
-};
 
 export const useNextStepSignalsFrom = ({
   session,
@@ -162,12 +135,22 @@ export const useNextStepSignalsFrom = ({
     useShallow((state) => plans.map((plan) => state.planConsumptions[plan.id] ?? EMPTY_ARRAY)),
   );
   const github = useAppStore((state) => state.sessionGithub[sessionId] ?? null);
-  const scribeWork = useAppStore((state) => state.scribeWork);
   const fixableCount = useReviewTally({ sessionId }).fixable;
   const reviewMountId = useReviewMountId({ sessionId });
   const mounts = useAppStore(
     (state) =>
       state.sessionProjectMounts[sessionId] ?? (EMPTY_ARRAY as ReadonlyArray<SessionProjectMount>),
+  );
+  const scribeWork = useAppStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        mounts.flatMap((mount) => {
+          const key = scribeKeyOf({ mountId: mount.mountId, kind: 'pr' });
+          const work = state.scribeWork[key];
+          return work === undefined ? [] : [[key, work] as const];
+        }),
+      ),
+    ),
   );
   const inUseMountKey = useAppStore((state) =>
     mounts
@@ -192,7 +175,7 @@ export const useNextStepSignalsFrom = ({
     (state) =>
       state.phaseTemplates[session.workspaceId] ?? (EMPTY_ARRAY as ReadonlyArray<Workflow>),
   );
-  const agentKindOverride = useAppStore((state) => state.agentKindOverride);
+  const agentKindOverride = useAgentKindOverrides({ agents: effectiveAgents });
   const blockedAgentIds = useAppStore(
     useShallow((state) =>
       effectiveAgents

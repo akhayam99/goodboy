@@ -567,6 +567,10 @@ second home for them.
   `loading-is-a-skeleton.test.ts` counts it. The skeleton fill is the
   `skeleton` token (10% white in dark, 8% black in light), one step above
   `fill` so it shows on every surface.
+  A page, a drawer or a lazy boundary that is still loading draws `PlaceSkeleton`
+  (`shared/components/PlaceSkeleton`) in the shape of what lands: it shows after
+  150 ms and only when the code or data is not cached, and a lazy boundary never
+  falls back to nothing.
 - **Disabled is one string.** `DISABLED` from `@goodboy/ui` (the
   `disabled-foreground` label and a not-allowed cursor) styles a disabled
   control. Opacity steps are not a disabled state: `disabled-opacity.test.ts`

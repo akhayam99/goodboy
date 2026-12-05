@@ -34,15 +34,16 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
 
 ### opencode
 
-opencode turns carry `--dangerously-skip-permissions` in every mode, except a
-confined read-only role (scout, planner, investigator, reviewer, Auto, an unknown
-role). The `plan` agent denies edits but asks before a shell command, and the
-flag approves the ask, so a Read only session on opencode can still run a shell.
+opencode follows the level: only Full access (`bypassPermissions`) carries
+`--dangerously-skip-permissions`, and a confined read-only role never does. Every
+other mode runs the `plan` agent without the flag.
 
-No probe proves that `opencode run` without the flag denies the ask instead of
-waiting. So `ensure_confinement` refuses every reading role on an opencode binary,
-and Auto stays off the whole family (`AUTO_UNCONFINED_PROVIDERS`). The app's own
-planner and summarizer runs do not pass the flag.
+`opencode run` 1.19.0 answers an ask it was not allowed to approve by rejecting it
+("The user rejected permission to use this specific tool call"), checked with a
+write outside the folder. It does not wait. The `plan` agent's shell ask has not
+been checked, so `ensure_confinement` still refuses every reading role on an
+opencode binary, and Auto stays off the whole family (`AUTO_UNCONFINED_PROVIDERS`).
+The app's own planner and summarizer runs do not pass the flag.
 
 ### Cursor read-only jobs
 
@@ -59,7 +60,8 @@ planner and summarizer runs do not pass the flag.
 Since `cursor-agent` 2026.10.22 a headless run stops with "Workspace Trust
 Required" in an untrusted directory unless it gets `--force` or `--trust`. A
 read-only Cursor run (Auto turn, planner, summarizer, chat) gets `--trust`, which
-grants no write or shell right; `--force`, `-f` and `--yolo` stay forbidden there.
+grants no write or shell right, and only when the repository's agent config is
+trusted or absent ([cli-flags.md](cli-flags.md#repository-agent-config)); `--force`, `-f` and `--yolo` stay forbidden there.
 
 `workspace_trust_args` in `providers/cli_probe.rs` adds `--trust` only when
 `cursor-agent --help` lists it and the list has no `--force`, `-f`, `--yolo` or

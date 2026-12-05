@@ -97,7 +97,7 @@ export const ResolverThreadVerdictRow = ({
     >
       {reply !== null && (
         <div className="flex min-w-0 flex-col gap-2">
-          <Markdown text={reply} className="text-meta" />
+          <Markdown text={reply} />
           {onOpen !== null && (
             <button
               type="button"

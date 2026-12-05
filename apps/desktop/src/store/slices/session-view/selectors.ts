@@ -10,8 +10,8 @@ import type {
 } from '@goodboy/types';
 import { attentionWordsOf } from '../../../features/session/session-stage';
 import { useAppStore } from '../../store';
+import type { SessionGithubState } from '../../types';
 import { useProjectFilteredSessions } from '../sessionFilters/selectors';
-import { useProjectMountsForSessions } from '../project-mounts/useProjectMountsForSessions';
 import { usePinnedSessionIds } from '../session-pins/selectors';
 import { withExemptSessions } from './filterSessionList';
 import { sortAndGroupSessions, type AttentionSinceBySession } from './sortAndGroupSessions';
@@ -98,13 +98,6 @@ const useStageSources = ({
         : withExemptSessions({ sessions, matched: projectMatched, exemptIds }),
     [isFilterIgnored, sessions, projectMatched, exemptIds],
   );
-  const sessionGithub = useAppStore((s) => s.sessionGithub);
-  const sessionRequests = useAppStore((s) => s.sessionRequests);
-  const sessionPhaseRuns = useAppStore((s) => s.sessionPhaseRuns);
-  const projects = useAppStore((s) => s.projects);
-  const sessionProjectMounts = useProjectMountsForSessions({ sessions: filteredSessions });
-  const mountGithub = useAppStore((s) => s.mountGithub);
-  const mountRequests = useAppStore((s) => s.mountRequests);
   const infos = useAppStore((s) => stageInfosOf({ state: s, sessions: filteredSessions }));
   const stageMap = useMemo(() => {
     const picked: Record<SessionId, SessionStage> = {};
@@ -116,30 +109,33 @@ const useStageSources = ({
     }
     return picked;
   }, [filteredSessions, infos]);
-  return {
-    filteredSessions,
-    stages: useStableStages(stageMap),
-    infos,
-    sessionGithub,
-    mountGithub,
-    sessionRequests,
-    mountRequests,
-    sessionPhaseRuns,
-    sessionProjectMounts,
-    projects,
-  };
+  return { filteredSessions, stages: useStableStages(stageMap), infos };
 };
+
+type SessionsParams = {
+  readonly sessions: ReadonlyArray<Session>;
+};
+
+const useGithubBySession = ({
+  sessions,
+}: SessionsParams): Readonly<Record<SessionId, SessionGithubState>> =>
+  useAppStore(
+    useShallow((s) =>
+      Object.fromEntries(
+        sessions.flatMap((session) => {
+          const github = s.sessionGithub[session.id];
+          return github === undefined ? [] : [[session.id, github] as const];
+        }),
+      ),
+    ),
+  );
 
 const useLastTurnBySession = (sessions: ReadonlyArray<Session>): Readonly<Record<string, string>> =>
   useAppStore(
     useShallow((s) => {
-      const ids = new Set<string>(sessions.map((session) => session.id));
       const picked: Record<string, string> = {};
-      for (const [sessionId, runs] of Object.entries(s.sessionPhaseRuns)) {
-        if (!ids.has(sessionId)) {
-          continue;
-        }
-        for (const run of runs) {
+      for (const { id: sessionId } of sessions) {
+        for (const run of s.sessionPhaseRuns[sessionId] ?? []) {
           const finished = run.lastFinishedAt ?? null;
           const known = picked[sessionId];
           if (finished !== null && (known === undefined || finished > known)) {
@@ -189,11 +185,12 @@ export const useStageGroupedSessions = (
   { isFilterIgnored = false }: GroupedOptions = {},
 ): ReadonlyArray<GroupedSessions> => {
   const prefs = useSessionViewPrefs(workspaceId);
-  const { filteredSessions, stages, infos, sessionGithub } = useStageSources({
+  const { filteredSessions, stages, infos } = useStageSources({
     workspaceId,
     sessions,
     isFilterIgnored,
   });
+  const sessionGithub = useGithubBySession({ sessions: filteredSessions });
   const lastTurnBySession = useLastTurnBySession(filteredSessions);
   const attentionSinceBySession = useMemo(() => attentionSinceOfInfos({ infos }), [infos]);
   const previousRef = useRef<ReadonlyArray<GroupedSessions> | null>(null);

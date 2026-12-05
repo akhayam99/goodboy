@@ -55,19 +55,19 @@ describe('the drawer kind table', () => {
     expect(columns).toEqual(['browser', 'terminal']);
   });
 
-  it('lays the Monitor as a side panel and keeps a row minimum for every kind', () => {
-    expect(DRAWER_KINDS.monitoring.sizing).toBe('side');
+  it('lays the Monitor as a tool and keeps a row minimum for every kind', () => {
+    expect(DRAWER_KINDS.monitoring.sizing).toBe('tool');
     expect(DRAWER_KINDS.browser.rowMin).toBe(240);
     for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
       expect(row.rowMin, kind).toBeGreaterThanOrEqual(180);
     }
   });
 
-  it('gives the browser a tier of its own', () => {
-    const own = Object.entries(DRAWER_KINDS)
-      .filter(([, row]) => row.sizing === 'browser')
-      .map(([kind]) => kind);
-    expect(own).toEqual(['browser']);
+  it('lays every tool in the one tool tier and every reading panel in a reading tier', () => {
+    for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
+      const isTool = row.pane !== null || kind === 'ask';
+      expect(row.sizing === 'tool', kind).toBe(isTool);
+    }
   });
 });
 

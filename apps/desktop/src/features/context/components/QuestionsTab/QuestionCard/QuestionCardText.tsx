@@ -23,7 +23,7 @@ export const QuestionCardText = ({ parts, isCompact }: Props) => (
         <Markdown
           text={parts.context}
           className={cn(
-            'min-w-0 gap-2 break-words text-body text-muted-foreground select-text',
+            'min-w-0 break-words text-muted-foreground select-text',
             isCompact && 'line-clamp-3',
           )}
         />

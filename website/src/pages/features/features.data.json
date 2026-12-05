@@ -461,10 +461,10 @@
           "also": "settings"
         },
         {
-          "title": "Prepare report",
-          "text": "Prepare report sits on the Report tab and on the card of a meeting that has a transcript.",
+          "title": "Create report",
+          "text": "Create report sits on the Report tab and on the card of a meeting that has a transcript.",
           "group": "Meeting report",
-          "also": "prepare report"
+          "also": "create report"
         },
         {
           "title": "Long calls",
@@ -1653,6 +1653,12 @@
           "group": "Security, backup and updates",
           "also": "security findings",
           "shown": true
+        },
+        {
+          "title": "Repository agent config",
+          "text": "A repository's agent settings, hooks and tool servers load only after you trust them, and ask again when they change. A fork's branch never loads them.",
+          "group": "Security, backup and updates",
+          "also": "repository trust"
         },
         {
           "title": "Findings kept out of the export",

@@ -16,6 +16,7 @@ const IN_MEMORY_SYNC_COMMANDS: &[&str] = &[
     "query_bridge/mount.rs::mount_command_result",
     "query_bridge/project.rs::project_materialize_result",
     "repo_clone.rs::clone_cancel",
+    "repo_trust.rs::repo_trust_apply",
     "restart_marker.rs::restart_abort",
     "scroller_style.rs::system_scroller_style",
     "summarize.rs::summarize_cancel",

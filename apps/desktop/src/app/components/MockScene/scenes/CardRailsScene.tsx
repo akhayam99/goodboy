@@ -8,7 +8,7 @@ import { FileEditBlock } from '../../../../features/chat/components/TranscriptCa
 import { NudgeCard } from '../../../../features/chat/components/NudgeCard';
 import { TurnFooter } from '../../../../features/chat/components/TurnFooter';
 import { AgentUsageFooter } from '../../../../features/session/components/AgentDetailPane/AgentUsageFooter';
-import { UserText } from '../../../../features/chat/components/TranscriptCards/UserText';
+import { UserText } from '../../../../features/chat/UserText';
 import { PermissionDecisionCard } from '../../../../features/permissions/components/PermissionDecisionCard';
 import { PermissionRequestCard } from '../../../../features/permissions/components/PermissionRequestCard';
 import { QuestionCard } from '../../../../features/context/components/QuestionsTab/QuestionCard';

@@ -80,7 +80,7 @@ export const AskAnswer = ({ sessionId, blocks, isStreaming, fresh, onOpen }: Pro
       >
         {groupsOf(blocks).map((group, index) => {
           if (group.kind === 'markdown') {
-            return <Markdown key={`md-${index}`} text={group.text} className="gap-3 text-prose" />;
+            return <Markdown key={`md-${index}`} text={group.text} />;
           }
           if (group.kind === 'paragraph') {
             return (

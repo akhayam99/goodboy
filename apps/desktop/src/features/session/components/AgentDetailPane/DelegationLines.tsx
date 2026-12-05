@@ -1,6 +1,6 @@
 import { Button, TruncatedText, cn, type WorkNodeState } from '@goodboy/ui';
 import type { Agent, AgentStatus, SessionId } from '@goodboy/types';
-import { agentPlace, useAppStore } from '../../../../store';
+import { agentPlace, useAgentKindOverrides, useAppStore } from '../../../../store';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
 import { autoChildStatusOf } from '../../../auto/autoChildStatusOf';
 import { autoTreeOfAgent } from '../../../auto/autoTreeOfAgent';
@@ -26,7 +26,7 @@ const NODE_STATE: Record<AgentStatus, WorkNodeState> = {
 };
 
 export const DelegationLines = ({ sessionId, agents }: Props) => {
-  const overrides = useAppStore((state) => state.agentKindOverride);
+  const overrides = useAgentKindOverrides({ agents });
   const views = useAppStore((state) => state.autoTreeViews[sessionId]);
   const navigate = useAppStore((state) => state.navigate);
   if (agents.length === 0) {

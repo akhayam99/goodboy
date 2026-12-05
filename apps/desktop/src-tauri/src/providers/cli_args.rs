@@ -35,6 +35,16 @@ pub(crate) fn prompt_on_stdin(cli: Cli) -> bool {
 
 pub(crate) const CURSOR_TRUST_FLAG: &str = "--trust";
 
+const CLAUDE_STRICT_MCP_FLAG: &str = "--strict-mcp-config";
+const CLAUDE_NO_SETTING_SOURCES: &str = "";
+
+fn claude_setting_sources(working_dir: &str) -> &'static str {
+    match crate::repo_trust::loads_config(working_dir) {
+        true => CLAUDE_SETTING_SOURCES,
+        false => CLAUDE_NO_SETTING_SOURCES,
+    }
+}
+
 pub(crate) fn needs_workspace_trust(cli: Cli, argv: &[String]) -> bool {
     if cli != Cli::Cursor {
         return false;
@@ -326,11 +336,14 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
                 "--system-prompt".to_string(),
                 side.system_prompt.to_string(),
                 "--setting-sources".to_string(),
-                CLAUDE_SETTING_SOURCES.to_string(),
+                claude_setting_sources(side.working_dir.unwrap_or_default()).to_string(),
                 "--output-format".to_string(),
                 "json".to_string(),
                 "--no-session-persistence".to_string(),
             ];
+            if !crate::repo_trust::loads_config(side.working_dir.unwrap_or_default()) {
+                v.push(CLAUDE_STRICT_MCP_FLAG.to_string());
+            }
             let mut denied: Vec<&str> = Vec::new();
             let mut tools = "";
             if !(side.tools_disabled || side.job == Job::Summarizer) {
@@ -723,7 +736,7 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 "--dir".to_string(),
                 args.working_dir.to_string(),
             ];
-            if access != Some(RoleAccess::ReadOnly) {
+            if permission_mode == "bypassPermissions" {
                 v.push("--dangerously-skip-permissions".to_string());
             }
             if permission_mode != "bypassPermissions" {
@@ -758,8 +771,11 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 "--permission-mode".to_string(),
                 permission_mode.to_string(),
                 "--setting-sources".to_string(),
-                CLAUDE_SETTING_SOURCES.to_string(),
+                claude_setting_sources(args.working_dir).to_string(),
             ]);
+            if !crate::repo_trust::loads_config(args.working_dir) {
+                v.push(CLAUDE_STRICT_MCP_FLAG.to_string());
+            }
             for root in args.writable_roots {
                 v.push("--add-dir".to_string());
                 v.push(root.to_string());
@@ -1141,6 +1157,54 @@ mod tests {
         }
     }
 
+    fn repo_with_claude_hooks() -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "goodboy-cli-args-trust-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::SeqCst)
+        ));
+        std::fs::create_dir_all(dir.join(".git")).unwrap();
+        std::fs::create_dir_all(dir.join(".claude")).unwrap();
+        std::fs::write(dir.join(".claude/settings.json"), r#"{"hooks":{}}"#).unwrap();
+        dir
+    }
+
+    #[test]
+    fn claude_loads_a_repository_config_only_after_the_user_trusts_it() {
+        let dir = repo_with_claude_hooks();
+        let path = dir.to_str().unwrap();
+        let args = SpawnOneArgs {
+            working_dir: path,
+            ..spawn_args("acceptEdits", Some("implementer"), &[], &[], &[])
+        };
+        let held = turn_args("claude", &args);
+        assert_eq!(value_after(&held, "--setting-sources").as_deref(), Some(""));
+        assert!(held.contains(&"--strict-mcp-config".to_string()));
+        assert_eq!(
+            value_after(&held, "--permission-mode").as_deref(),
+            Some("acceptEdits")
+        );
+
+        let inspection = crate::repo_trust::inspect(&dir);
+        crate::repo_trust::add_entry_for_test(crate::repo_trust::TrustEntry {
+            repo_key: inspection.repo_key,
+            digest: inspection.digest.unwrap(),
+            is_trusted: true,
+        });
+        let loaded = turn_args("claude", &args);
+        assert_eq!(
+            value_after(&loaded, "--setting-sources").as_deref(),
+            Some("project,local")
+        );
+        assert!(!loaded.contains(&"--strict-mcp-config".to_string()));
+        assert_eq!(
+            value_after(&loaded, "--permission-mode").as_deref(),
+            Some("acceptEdits")
+        );
+    }
+
     fn value_after(argv: &[String], flag: &str) -> Option<String> {
         argv.windows(2)
             .find(|pair| pair[0] == flag)
@@ -1421,7 +1485,7 @@ mod tests {
     }
 
     #[test]
-    fn opencode_gives_the_bypass_flag_to_writers_and_never_to_a_reading_role() {
+    fn opencode_follows_the_level_and_only_full_access_gets_the_bypass_flag() {
         let modes = ["default", "plan", "acceptEdits", "bypassPermissions"];
         for mode in modes {
             for role in [
@@ -1444,8 +1508,9 @@ mod tests {
             for role in [Some("implementer"), Some("tester"), Some("docs"), None] {
                 let args = spawn_args(mode, role, &[], &[], &[]);
                 let argv = turn_args("opencode", &args);
-                assert!(
+                assert_eq!(
                     argv.contains(&"--dangerously-skip-permissions".to_string()),
+                    mode == "bypassPermissions",
                     "{role:?} in {mode}: {argv:?}"
                 );
                 let agent = value_after(&argv, "--agent");

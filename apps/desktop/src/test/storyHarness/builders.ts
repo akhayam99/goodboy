@@ -1,15 +1,18 @@
 import { aProject, aSession, aWorkspace, anAgent, EMPTY_OVERRIDES } from '@goodboy/types/testing';
-import type {
-  Agent,
-  AgentId,
-  OverrideSettings,
-  Project,
-  ProjectId,
-  Session,
-  SessionId,
-  TurnEvent,
-  Workspace,
-  WorkspaceId,
+import {
+  brandId,
+  type Agent,
+  type AgentId,
+  type ArtifactId,
+  type OverrideSettings,
+  type ReportArtifact,
+  type Project,
+  type ProjectId,
+  type Session,
+  type SessionId,
+  type TurnEvent,
+  type Workspace,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { STORY_NOW, storySpies } from './spies';
 
@@ -42,6 +45,35 @@ type AgentOverridesInput = Partial<Agent> & {
 };
 
 export const buildStoryAgent = (overrides: AgentOverridesInput): Agent => anAgent(overrides);
+
+type ReportInput = Partial<ReportArtifact> & {
+  readonly sessionId: SessionId;
+  readonly agentId: AgentId;
+};
+
+export const buildStoryReportArtifact = ({
+  sessionId,
+  agentId,
+  ...overrides
+}: ReportInput): ReportArtifact => ({
+  id: brandId<ArtifactId>({ value: 'artifact-report' }),
+  workflowRunId: null,
+  kind: 'report',
+  schemaVersion: 1,
+  title: 'Harborline weekly',
+  sourceFormat: 'markdown',
+  sourceText: '## Week\nThe settle job ran clean in payments-api.',
+  metadata: { reportType: 'session-summary' },
+  status: 'active',
+  revision: 1,
+  sourceTurnId: null,
+  createdAt: STORY_NOW,
+  updatedAt: STORY_NOW,
+  openedAt: null,
+  sessionId,
+  agentId,
+  ...overrides,
+});
 
 export const connectedAnthropicState = () => ({
   providers: [

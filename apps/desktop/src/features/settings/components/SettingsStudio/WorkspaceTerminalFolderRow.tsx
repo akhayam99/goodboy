@@ -19,17 +19,19 @@ type SaveParams = {
 
 export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
   const projects = useAppStore((state) => state.projects);
-  const overrides = useAppStore((state) => state.terminalFolderOverrides);
+  const override = useAppStore((state) => state.terminalFolderOverrides[workspaceId] ?? null);
   const loadTerminalWorkspaceFolder = useAppStore((state) => state.loadTerminalWorkspaceFolder);
   const setTerminalWorkspaceFolder = useAppStore((state) => state.setTerminalWorkspaceFolder);
   const reportError = useAppStore((state) => state.reportError);
   const pickFolder = usePickFolder();
   const [home, setHome] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const override = overrides[workspaceId] ?? null;
   const isOverridden = override !== null && override.trim() !== '';
   const folder = selectTerminalWorkspaceFolder({
-    state: { projects, terminalFolderOverrides: overrides },
+    state: {
+      projects,
+      terminalFolderOverrides: override === null ? {} : { [workspaceId]: override },
+    },
     workspaceId,
     home,
   });
