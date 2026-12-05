@@ -481,6 +481,7 @@ pub fn run() {
             bridge::bridge_set_interfaces,
             bridge::bridge_phones,
             bridge::bridge_set_permissions,
+            bridge::bridge_dismiss_merge_notice,
             bridge::bridge_revoke_phone,
             bridge::bridge_stop,
             bridge::bridge_cancel_code,

@@ -12,6 +12,7 @@ type MockPhone = {
   lastSeen: string | null;
   liveSince: string | null;
   permissions: { canDecide: boolean; canMerge: boolean; canStart: boolean };
+  hasMergeNotice?: boolean;
 };
 
 type BridgeMocks = {
@@ -123,6 +124,12 @@ const answer = async (command?: unknown, rawArgs?: unknown): Promise<unknown> =>
     mocks.phones = mocks.phones.filter((p) => p.id !== args?.phoneId);
     mocks.enrolledCount = mocks.phones.length;
     return mocks.rules;
+  }
+  if (cmd === 'bridge_dismiss_merge_notice') {
+    mocks.phones = mocks.phones.map((p) =>
+      p.id === args?.phoneId ? { ...p, hasMergeNotice: false } : p,
+    );
+    return null;
   }
   if (cmd === 'bridge_set_permissions') {
     mocks.phones = mocks.phones.map((p) =>
@@ -584,6 +591,33 @@ describe('IphonePage with phones paired', () => {
           .getAttribute('aria-checked'),
       ).toBe('true'),
     );
+  });
+
+  it('tells an iPhone that lost merging, and the notice goes once it is read', async () => {
+    pair([
+      {
+        ...northwind,
+        permissions: { canDecide: true, canMerge: false, canStart: false },
+        hasMergeNotice: true,
+      },
+    ]);
+    renderPage();
+    const group = await screen.findByRole('group', { name: 'Northwind iPhone' });
+    expect(within(group).getByText('Merging from this iPhone is off')).toBeTruthy();
+
+    fireEvent.click(within(group).getByRole('button', { name: 'Got it' }));
+
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith('bridge_dismiss_merge_notice', {
+        phoneId: 'key-northwind',
+      }),
+    );
+    await waitFor(() => expect(screen.queryByText('Merging from this iPhone is off')).toBeNull());
+    expect(
+      within(screen.getByRole('group', { name: 'Northwind iPhone' }))
+        .getByRole('switch', { name: 'Merge pull requests for Northwind iPhone' })
+        .getAttribute('aria-checked'),
+    ).toBe('false');
   });
 
   it('removes one iPhone only after its own confirm and keeps the other', async () => {
