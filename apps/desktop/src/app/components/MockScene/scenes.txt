@@ -616,6 +616,7 @@ header-branch-push-confirm
 header-overview-overflow
 header-run
 header-scripts
+hero-browser-pick
 hero-diff
 home-busy
 home-busy-light
