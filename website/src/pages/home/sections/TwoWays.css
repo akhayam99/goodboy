@@ -12,6 +12,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: center;
   gap: 4px 16px;
   font: var(--t-caption);
   color: var(--t3);
@@ -37,4 +38,10 @@
   .twoWaysFoot {
     font-size: 13px;
   }
+}
+
+.twoWaysLead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

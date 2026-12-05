@@ -12,8 +12,8 @@ type Turn = {
 type Step = {
   readonly role: string;
   readonly tone: string;
-  readonly brand?: ProviderId;
-  readonly model?: string;
+  readonly brand: ProviderId;
+  readonly model: string;
   readonly run: number;
 };
 
@@ -32,12 +32,12 @@ const TURNS: readonly Turn[] = [
 ];
 
 const STEPS: readonly Step[] = [
-  { role: 'Scouts', tone: 'scout', run: 0.13 },
+  { role: 'Scouts', tone: 'scout', brand: 'anthropic', model: 'Haiku 5.5 Low', run: 0.13 },
   { role: 'Plan', tone: 'planner', brand: 'anthropic', model: 'Opus 5.5 High', run: 1.41 },
-  { role: 'Implement', tone: 'implementer', brand: 'codex', model: 'GPT-5.6 Sol', run: 2.35 },
-  { role: 'Test', tone: 'tester', brand: 'anthropic', model: 'Sonnet 5', run: 2.56 },
-  { role: 'Review', tone: 'reviewer', brand: 'codex', model: 'GPT-5.6 Terra', run: 2.85 },
-  { role: 'Resolve', tone: 'resolver', brand: 'anthropic', model: 'Sonnet 5.5', run: 3.07 },
+  { role: 'Implement', tone: 'implementer', brand: 'codex', model: 'GPT-6.2 Sol Medium', run: 2.35 },
+  { role: 'Test', tone: 'tester', brand: 'cursor', model: 'Composer 2.5', run: 2.56 },
+  { role: 'Review', tone: 'reviewer', brand: 'anthropic', model: 'Sonnet 5.5 High', run: 2.85 },
+  { role: 'Resolve', tone: 'resolver', brand: 'moonshot', model: 'Kimi K3 Low', run: 3.07 },
 ];
 
 const TOTAL_ONE_AGENT = 9.8;
@@ -64,8 +64,8 @@ export const TwoWaysBars = () => {
     >
       <div className="twPair">
         <section className="twBill">
-          <h3 className="twTitle">One long conversation</h3>
-          <p className="twSub">One heavy model rereads the whole history at every step.</p>
+          <h3 className="twTitle">One long session</h3>
+          <p className="twSub">The whole history, reread on every turn.</p>
           <div className="twRows">
             {TURNS.map((turn, index) => (
               <div className="twRow" key={turn.ask}>
@@ -84,20 +84,16 @@ export const TwoWaysBars = () => {
         </section>
         <section className="twBill">
           <h3 className="twTitle">With Goodboy</h3>
-          <p className="twSub">A fresh agent per step, on the model that fits it.</p>
+          <p className="twSub">A fresh agent per step, on the right model and effort.</p>
           <div className="twRows">
             {STEPS.map((step, index) => (
               <div className="twRow" key={step.role}>
                 <span className="twAsk">
                   <span className="twRole">{step.role}</span>
-                  {step.brand === undefined ? null : (
-                    <span className="twDetail">
-                      <BrandMark brand={step.brand} size={13} />
-                    </span>
-                  )}
-                  {step.model === undefined ? null : (
-                    <small className="twDetail">{step.model}</small>
-                  )}
+                  <span className="twDetail">
+                    <BrandMark brand={step.brand} size={13} />
+                  </span>
+                  <small className="twDetail">{step.model}</small>
                 </span>
                 <span
                   className="twBar fresh"

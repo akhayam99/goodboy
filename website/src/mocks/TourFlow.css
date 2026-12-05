@@ -1,0 +1,358 @@
+.st .filmStage {
+  --row: 52px;
+  --pitch: 60px;
+  --h: 390px;
+  --top: calc((var(--h) - 4 * var(--pitch) - var(--row)) / 2);
+}
+
+.stColumn {
+  position: relative;
+  width: min(620px, 100%);
+  height: var(--h);
+}
+
+.stRow,
+.stCard {
+  --in: clamp(0, calc(var(--b0) * 2.4 - var(--i) * 0.35), 1);
+  --y0: calc(var(--top) + var(--i) * var(--pitch));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-radius: var(--r-card);
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.stRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--row);
+  padding: 0 16px;
+  opacity: calc(var(--in) * (1 - var(--b1)));
+  transform: translate(calc(var(--b1) * -40px), calc(var(--y0) + (1 - var(--in)) * 28px))
+    scale(calc(1 - var(--b1) * 0.04));
+}
+
+.stRef {
+  flex: none;
+  font: 500 12px / 1 var(--mono);
+  color: var(--t3);
+}
+
+.stTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stCard {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--row) + (var(--h) - var(--row)) * var(--b2));
+  overflow: hidden;
+  opacity: var(--in);
+  transform: translateY(calc(var(--y0) * (1 - var(--b1)) + (1 - var(--in)) * 28px));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) calc(var(--b1) * 60%), var(--line));
+}
+
+.stCardEdge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--g-success) 70%, transparent);
+  opacity: var(--b6);
+  pointer-events: none;
+}
+
+.stCardHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: var(--row);
+  padding: 0 16px;
+  border-bottom: 1px solid color-mix(in oklch, var(--line) calc(var(--b2) * 100%), transparent);
+}
+
+.stBadges {
+  display: grid;
+  flex: none;
+  justify-items: end;
+}
+
+.stBadge {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font: 500 12px / 18px var(--sans);
+  white-space: nowrap;
+}
+
+.stBadgeOpen {
+  color: var(--t3);
+  box-shadow: inset 0 0 0 1px var(--line);
+  opacity: calc(1 - var(--b2));
+}
+
+.stBadgeLead {
+  color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 12%, var(--bg));
+  opacity: calc(var(--b2) * (1 - var(--b6)));
+}
+
+.stBadgeDone {
+  color: var(--g-success);
+  background: color-mix(in oklch, var(--g-success) 12%, var(--bg));
+  opacity: var(--b6);
+}
+
+.stBody {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 16px;
+  opacity: clamp(0, calc(var(--b2) * 2 - 1), 1);
+}
+
+.stAgents,
+.stPr {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.stAgents {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: clamp(0, calc(1 - var(--b4) * 2), 1);
+  transform: translateY(calc(var(--b4) * -24px));
+}
+
+.stAgent {
+  --a: clamp(0, calc((var(--b3) - var(--i) * 0.12) * 4), 1);
+  --fill: clamp(0, calc((var(--b3) - 0.25 - var(--i) * 0.12) * 2.4), 1);
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  grid-template-areas:
+    'glyph role model note'
+    'bar bar bar bar';
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-frag);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  opacity: var(--a);
+  transform: translateY(calc((1 - var(--a)) * 16px));
+}
+
+.stAgent > :first-child {
+  grid-area: glyph;
+}
+
+.stAgentRole {
+  grid-area: role;
+  font-weight: 500;
+}
+
+.stAgentModel {
+  grid-area: model;
+  min-width: 0;
+  overflow: hidden;
+  font: 500 12px / 1 var(--mono);
+  color: var(--t3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stAgentNote {
+  grid-area: note;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px / 1 var(--sans);
+  color: var(--g-success);
+  opacity: clamp(0, calc((var(--fill) - 0.9) * 10), 1);
+}
+
+.stBar {
+  grid-area: bar;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.stBarFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+}
+
+.stPr {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 16px;
+  opacity: clamp(0, calc(var(--b4) * 2 - 1), 1);
+  transform: translateY(calc((1 - var(--b4)) * 24px));
+}
+
+.stPrHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 16px / 1.3 var(--sans);
+}
+
+.stPrHead svg {
+  color: var(--g-success);
+}
+
+.stPrNumber {
+  color: var(--t3);
+}
+
+.stPrTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stPrMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--t3);
+}
+
+.stMono {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  font: 500 12px / 18px var(--mono);
+  color: var(--t2);
+}
+
+.stDiff {
+  display: inline-flex;
+  gap: 6px;
+  font: 500 12px / 1 var(--mono);
+}
+
+.stAdd {
+  color: var(--g-success);
+}
+
+.stDel {
+  color: var(--g-danger);
+}
+
+.stChecks {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-frag);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.stCheck {
+  --c: clamp(0, calc((var(--b5) - var(--i) * 0.3) * 4), 1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  color: color-mix(in oklch, var(--t1) calc(var(--c) * 100%), var(--t3));
+}
+
+.stCheck + .stCheck {
+  border-top: 1px solid var(--line);
+}
+
+.stCheckMark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.stCheckMark > * {
+  grid-area: 1 / 1;
+}
+
+.stCheckRing {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--t4);
+  border-radius: 50%;
+  opacity: calc(1 - var(--c));
+}
+
+.stCheckMark svg {
+  color: var(--g-success);
+  opacity: var(--c);
+  transform: scale(calc(0.6 + var(--c) * 0.4));
+}
+
+.stMerge {
+  display: grid;
+  align-self: end;
+  justify-self: end;
+  border-radius: var(--r-btn);
+  font: 500 14px / 1 var(--sans);
+}
+
+.stMerge > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: inherit;
+}
+
+.stMergeIdle {
+  background: var(--t1);
+  color: var(--bg);
+  opacity: calc(clamp(0.35, var(--b5), 1) * (1 - var(--b6)));
+}
+
+.stMergeDone {
+  background: color-mix(in oklch, var(--g-success) 14%, var(--bg));
+  color: var(--g-success);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--g-success) 50%, transparent);
+  opacity: var(--b6);
+}
+
+@media (max-width: 720px) {
+  .st .filmStage {
+    --row: 48px;
+    --pitch: 56px;
+    --h: 420px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .stRef,
+  .stAgentModel,
+  .stAgentNote,
+  .stBadge,
+  .stMono,
+  .stDiff {
+    font-size: 13px;
+  }
+}

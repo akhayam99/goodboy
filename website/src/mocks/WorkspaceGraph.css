@@ -1,0 +1,463 @@
+.wg {
+  --lane-l: 0.74;
+  --lane-c: 0.13;
+  --wg-sm: 12px;
+  --wg-xs: 11px;
+  --wg-step: 240ms;
+  --wg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --wg-start: 500ms;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  color: var(--t1);
+  font: 400 13px / 1.4 var(--sans);
+  text-align: left;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .wg {
+    --wg-sm: 13px;
+    --wg-xs: 13px;
+  }
+}
+
+.wg *,
+.wg *::before,
+.wg *::after {
+  box-sizing: border-box;
+}
+
+.wg p,
+.wg ul {
+  margin: 0;
+  padding: 0;
+}
+
+.wg svg {
+  flex: none;
+  display: block;
+}
+
+.wg [style*='--h'] {
+  --lane: oklch(var(--lane-l) var(--lane-c) var(--h));
+}
+
+.wgSegment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.wgSegmentButton {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--t2);
+  font: 500 13px / 1.4 var(--sans);
+  cursor: pointer;
+  transition:
+    background 320ms var(--wg-ease),
+    color 320ms var(--wg-ease),
+    box-shadow 320ms var(--wg-ease);
+}
+
+.wgSegmentButton:hover {
+  color: var(--t1);
+}
+
+.wgSegmentButton[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--t1);
+  box-shadow: 0 0 0 1px var(--win-edge);
+}
+
+.wgFrame {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: var(--r-shot);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--win-edge);
+}
+
+.wgWorkspace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wgWorkspaceName {
+  font: var(--t-cell);
+  letter-spacing: var(--tr-cell);
+}
+
+.wgStrip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  list-style: none;
+}
+
+.wgChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--wg-sm);
+  white-space: nowrap;
+  opacity: 0.45;
+  transition:
+    opacity 700ms var(--wg-ease),
+    background 700ms var(--wg-ease),
+    box-shadow 700ms var(--wg-ease);
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+.wgChip[data-touched] {
+  opacity: 1;
+  background: color-mix(in oklch, var(--lane) 12%, var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--lane) 55%, transparent);
+}
+
+.wgRepoDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lane, var(--t4));
+}
+
+.wgChip .wgRepoDot {
+  background: var(--t4);
+  transition: background 700ms var(--wg-ease);
+  transition-delay: inherit;
+}
+
+.wgChip[data-touched] .wgRepoDot {
+  background: var(--lane);
+}
+
+.wgGoal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  animation: wgIn 700ms var(--wg-ease) both;
+}
+
+.wgGoalLabel {
+  font: var(--t-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.wgGoalText {
+  font-weight: 500;
+}
+
+.wgFit {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  transition: height 700ms var(--wg-ease);
+}
+
+.wgPlane {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 0;
+}
+
+.wgGoalRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.wgStage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) scale(var(--fit));
+  transform-origin: top center;
+}
+
+.wgEdges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.wgHull {
+  fill: color-mix(in oklch, var(--lane) 9%, var(--bg));
+  stroke: color-mix(in oklch, var(--lane) 9%, var(--bg));
+  stroke-width: 20;
+  stroke-linejoin: round;
+  animation: wgFade 1200ms ease var(--wg-start) both;
+}
+
+.wgEdge {
+  --edge: color-mix(in oklch, var(--lane, var(--t3)) 70%, transparent);
+  color: var(--edge);
+}
+
+.wgEdge path {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: wgDraw 1000ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--wg-start) + var(--d) * var(--wg-step)) forwards;
+}
+
+.wgEdge circle {
+  fill: var(--lane, var(--t3));
+  animation: wgFade 600ms ease calc(var(--wg-start) + var(--d) * var(--wg-step)) both;
+}
+
+.wgEdge .wgFlow {
+  animation-delay: 3200ms;
+}
+
+.wgNode,
+.wgLaneLabel {
+  position: absolute;
+  animation: wgPop 900ms var(--wg-ease)
+    calc(var(--wg-start) + var(--d, 0) * var(--wg-step)) both;
+}
+
+.wgNode {
+  left: calc(var(--x) - var(--w) / 2);
+  top: calc(var(--y) - 15px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: var(--w);
+}
+
+.wgPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 5px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--win-edge);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wgNode[data-lane] .wgPill {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--lane) 55%, transparent);
+}
+
+.wgGlyph {
+  flex: none;
+}
+
+.wgModel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--mono);
+  font-size: var(--wg-xs);
+  color: var(--t3);
+  white-space: nowrap;
+}
+
+.wgModel svg {
+  color: var(--t3);
+}
+
+.wgModel svg[data-brand='anthropic'] {
+  color: #d97757;
+}
+
+.wgModel svg[data-brand='codex'] {
+  color: #10a37f;
+}
+
+.wgModel svg[data-brand='cursor'] {
+  color: var(--brand-cursor);
+}
+
+.wgModel svg[data-brand='moonshot'] {
+  color: #007cff;
+}
+
+.wgLead {
+  top: calc(var(--y) - 20px);
+  place-items: center;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--accent) 14%, var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 50%, transparent);
+  color: var(--accent);
+}
+
+.wgRepo,
+.wgLaneLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.wgRepo {
+  justify-content: flex-start;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--lane) 55%, transparent);
+  font-size: var(--wg-sm);
+}
+
+.wgLaneLabel {
+  font-size: var(--wg-sm);
+}
+
+.wgRepoName {
+  font-weight: 500;
+  color: var(--lane, var(--t1));
+}
+
+.wgTree,
+.wgBranch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: var(--wg-xs);
+  color: var(--t3);
+}
+
+.wgBranch {
+  padding: 1px 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--lane) 40%, transparent);
+}
+
+.wgMore {
+  justify-content: center;
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  box-shadow: none;
+  color: var(--t3);
+}
+
+.wgTask {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--lane) 10%, var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--lane) 40%, transparent);
+  font-size: var(--wg-sm);
+  white-space: nowrap;
+}
+
+.wgTaskLead {
+  color: var(--accent);
+}
+
+.wgTaskText {
+  flex: 1;
+  color: var(--t1);
+}
+
+.wgTaskDone {
+  color: var(--lane);
+  animation: wgPop 700ms var(--wg-ease)
+    calc(var(--wg-start) + 4 * var(--wg-step) + var(--r, 0) * 8ms) both;
+}
+
+@keyframes wgIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes wgFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wgPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+@keyframes wgDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg *,
+  .wg *::before,
+  .wg *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .wgEdge .wgFlow {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .wgWorkspace {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .wgStrip {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .wgChip {
+    gap: 4px;
+    padding: 1px 7px;
+    line-height: 18px;
+  }
+
+  .wgChip .wgRepoDot {
+    width: 5px;
+    height: 5px;
+  }
+}

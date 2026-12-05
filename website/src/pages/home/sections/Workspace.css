@@ -1,0 +1,10 @@
+.workspaceBody {
+  display: grid;
+  gap: 16px;
+}
+
+.workspaceFoot {
+  display: flex;
+  justify-content: center;
+  font: var(--t-caption);
+}

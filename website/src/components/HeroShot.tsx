@@ -7,21 +7,17 @@ const ALT =
 
 export const HeroShot = () => (
   <MockStage className="heroShot" label="Goodboy, the app" isHero>
-    {HERO_SOURCE.themes.map(({ theme, src, srcSet }) => (
-      <img
-        key={theme}
-        className={`heroShotImage heroShot-${theme}`}
-        src={src}
-        srcSet={srcSet}
-        sizes={HERO_SOURCE.sizes}
-        width={HERO_SOURCE.width}
-        height={HERO_SOURCE.height}
-        alt={ALT}
-        decoding="async"
-        loading="lazy"
-        fetchPriority="high"
-        data-hero-shot=""
-      />
-    ))}
+    <img
+      className="heroShotImage"
+      src={HERO_SOURCE.src}
+      srcSet={HERO_SOURCE.srcSet}
+      sizes={HERO_SOURCE.sizes}
+      width={HERO_SOURCE.width}
+      height={HERO_SOURCE.height}
+      alt={ALT}
+      decoding="async"
+      fetchPriority="high"
+      data-hero-shot=""
+    />
   </MockStage>
 );

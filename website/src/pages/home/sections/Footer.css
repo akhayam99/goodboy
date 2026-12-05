@@ -1,16 +1,22 @@
 .footer {
-  border-top: 1px solid var(--line-soft);
+  background: var(--band);
 }
 
 .footerInner {
   display: grid;
-  gap: 48px;
-  padding: 56px 0 32px;
+  gap: 80px;
+  padding: 96px 0 40px;
 }
 
 .footerGrid {
   display: grid;
-  grid-template-columns: 1.5fr repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 48px;
+}
+
+.footerColumns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
 }
 
@@ -50,13 +56,13 @@
 }
 
 .footerTitle {
-  margin-bottom: 10px;
-  font: 600 13px/20px var(--sans);
+  margin-bottom: 12px;
+  font: 600 16px/24px var(--sans);
   color: var(--t1);
 }
 
 .footerColumn a {
-  font: 400 14px/30px var(--sans);
+  font: 400 16px/44px var(--sans);
   color: var(--t3);
   transition: color 0.16s ease-out;
 }
@@ -68,30 +74,78 @@
 
 .footerLegal {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
   font: var(--t-caption);
   color: var(--t4);
 }
 
+.footerCopy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.footerLegalLinks {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.footerLegalLinks a,
+.footerSocial a {
+  color: var(--t4);
+  transition: color 0.16s ease-out;
+}
+
+.footerLegalLinks a:hover,
+.footerSocial a:hover {
+  color: var(--t1);
+  transition: none;
+}
+
+.footerSocial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footerSocial a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (hover: none) and (pointer: coarse) {
   .footerBrand p a,
-  .footerColumn a {
+  .footerColumn a,
+  .footerLegalLinks a {
     display: flex;
     align-items: center;
     min-height: 44px;
   }
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .footerSocial a {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (max-width: 860px) {
   .footerGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .footerColumns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;
-  }
-  .footerBrand {
-    grid-column: 1 / -1;
   }
 }
 
@@ -100,4 +154,12 @@
     gap: 32px;
     padding: 40px 0 24px;
   }
+  .footerLegal {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .footerLegalLinks {
+    justify-content: flex-start;
+  }
 }
+

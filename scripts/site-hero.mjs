@@ -8,7 +8,7 @@ import { chromePathOf, DEFAULT_SHOT_URL } from './lib/figures.mjs';
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIRECTORY = resolve(ROOT_DIRECTORY, 'website/public/hero');
 
-const THEMES = ['dark', 'light'];
+const THEMES = ['dark'];
 const WIDTH = 1920;
 const HEIGHT = 1200;
 const SCALE = 4;

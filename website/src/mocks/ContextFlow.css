@@ -1,0 +1,384 @@
+.cf {
+  --cf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --cf-plan: var(--g-agent-planner);
+  --cf-impl: var(--g-agent-implementer);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  padding: 24px 40px 40px;
+  border-radius: var(--r-shot);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--win-edge);
+  color: var(--t1);
+  font: 400 14px / 1.45 var(--sans);
+  text-align: left;
+}
+
+.cfStage {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(96px, 150px) minmax(0, 1.15fr)
+    minmax(96px, 150px) minmax(0, 1fr);
+  align-items: center;
+  height: 230px;
+}
+
+.cfSegment {
+  display: inline-flex;
+  align-self: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.cfSegmentButton {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--t2);
+  font: 500 13px / 1.4 var(--sans);
+  cursor: pointer;
+  transition:
+    background 320ms var(--cf-ease),
+    color 320ms var(--cf-ease);
+}
+
+.cfSegmentButton:hover {
+  color: var(--t1);
+}
+
+.cfSegmentButton[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--t1);
+  box-shadow: 0 0 0 1px var(--win-edge);
+}
+
+.cfModel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px / 1 var(--mono);
+  color: var(--t3);
+}
+
+.cfModel svg[data-brand='anthropic'] {
+  color: #d97757;
+}
+
+.cfModel svg[data-brand='codex'] {
+  color: #10a37f;
+}
+
+.cfReason {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--g-danger) 12%, var(--bg));
+  color: var(--g-danger);
+  font: 500 12px / 18px var(--sans);
+  opacity: 0;
+  transition: opacity 500ms var(--cf-ease);
+}
+
+.cfReason[data-on] {
+  opacity: 1;
+}
+
+.cfAgent[data-failed] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--g-danger) 45%, transparent);
+}
+
+.cfAgent[data-failed] .cfAgentHead,
+.cfAgent[data-failed] .cfModel {
+  opacity: 0.55;
+}
+
+.cfLane[data-cut]::before {
+  opacity: 0.35;
+}
+
+.cf *,
+.cf *::before,
+.cf *::after {
+  box-sizing: border-box;
+}
+
+.cf p,
+.cf ul,
+.cf h3 {
+  margin: 0;
+  padding: 0;
+}
+
+.cf ul {
+  list-style: none;
+}
+
+.cf svg {
+  flex: none;
+  display: block;
+}
+
+.cfAgent,
+.cfStore {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 700ms var(--cf-ease);
+}
+
+.cfAgent {
+  --k: var(--cf-plan);
+  min-height: 176px;
+}
+
+.cfAgent[data-kind='implementer'] {
+  --k: var(--cf-impl);
+}
+
+.cfAgent[data-on] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--k) 45%, transparent);
+}
+
+.cfAgentHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cfAgentName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.cfAgentState {
+  font-size: 13px;
+  color: var(--t3);
+}
+
+.cfStoreHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px / 1.3 var(--sans);
+}
+
+.cfStoreHead svg {
+  color: var(--t3);
+}
+
+.cfParts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cfPart {
+  --k: var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-frag);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  transition:
+    box-shadow 600ms var(--cf-ease),
+    opacity 600ms var(--cf-ease);
+}
+
+.cfPart[data-written] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--cf-plan) 55%, transparent);
+  transition-delay: 1100ms;
+}
+
+.cfPart[data-sent] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--cf-impl) 55%, transparent);
+}
+
+.cfPart[data-kept] {
+  opacity: 0.4;
+}
+
+.cfPartValue {
+  font: 500 12px / 1 var(--mono);
+  color: var(--t3);
+}
+
+.cfLane {
+  position: relative;
+  align-self: stretch;
+  margin-inline: 8px;
+}
+
+.cfLane::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--line-strong) 50%, transparent 50%);
+  background-size: 6px 1px;
+}
+
+.cfPacket {
+  --k: var(--cf-plan);
+  position: absolute;
+  top: calc(50% - 11px + (var(--o) - 1) * 26px);
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--k) 60%, transparent);
+  color: var(--t2);
+  font: 500 11px / 18px var(--sans);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.cfPacket:not([data-from]) {
+  --k: var(--cf-impl);
+}
+
+.cfPacket[data-on] {
+  animation: cfSend 1300ms cubic-bezier(0.65, 0, 0.35, 1) calc(200ms + var(--o) * 260ms) both;
+}
+
+.cfInbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cfChip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--cf-impl) 50%, transparent);
+  color: var(--t2);
+  font: 500 12px / 18px var(--sans);
+  opacity: 0;
+  transition: opacity 500ms var(--cf-ease);
+}
+
+.cfIn[data-on] {
+  opacity: 1;
+  transition-delay: calc(1300ms + var(--o) * 260ms);
+}
+
+.cfTokens {
+  margin-top: auto;
+  font: 500 13px / 1 var(--mono);
+  color: var(--t2);
+  opacity: 0;
+  transition: opacity 600ms var(--cf-ease);
+}
+
+.cfTokens[data-on] {
+  opacity: 1;
+}
+
+@keyframes cfSend {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .cf {
+    padding: 20px;
+  }
+
+  .cfStage {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .cfAgent {
+    min-height: 0;
+  }
+
+  .cfLane {
+    height: 96px;
+    margin: 0;
+  }
+
+  .cfLane::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    right: auto;
+    width: 1px;
+    height: auto;
+    background-image: linear-gradient(180deg, var(--line-strong) 50%, transparent 50%);
+    background-size: 1px 6px;
+  }
+
+  .cfPacket {
+    top: 0;
+    left: calc(50% + (var(--o) - 1) * 84px);
+    transform: translate(-50%, -50%);
+  }
+
+  .cfPacket[data-on] {
+    animation-name: cfDrop;
+  }
+}
+
+@keyframes cfDrop {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf *,
+  .cf *::before,
+  .cf *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .cfPacket,
+  .cfPartValue,
+  .cfChip {
+    font-size: 13px;
+  }
+}

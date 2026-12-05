@@ -1,0 +1,96 @@
+.film {
+  --b0: 0;
+  --b1: 0;
+  --b2: 0;
+  --b3: 0;
+  --b4: 0;
+  --b5: 0;
+  --b6: 0;
+  position: relative;
+  color: var(--t1);
+  font: 400 14px / 1.45 var(--sans);
+  text-align: left;
+}
+
+.film *,
+.film *::before,
+.film *::after {
+  box-sizing: border-box;
+}
+
+.film p,
+.film ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.film svg {
+  flex: none;
+  display: block;
+}
+
+.filmStage {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: 32px;
+}
+
+.filmCaptions {
+  display: grid;
+  width: 100%;
+  text-align: center;
+}
+
+.filmCaption {
+  grid-area: 1 / 1;
+  font: 500 clamp(22px, 2.6vw, 30px) / 1.2 var(--sans);
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.filmStage[data-beat='0'] .filmCaption[data-index='0'],
+.filmStage[data-beat='1'] .filmCaption[data-index='1'],
+.filmStage[data-beat='2'] .filmCaption[data-index='2'],
+.filmStage[data-beat='3'] .filmCaption[data-index='3'],
+.filmStage[data-beat='4'] .filmCaption[data-index='4'],
+.filmStage[data-beat='5'] .filmCaption[data-index='5'],
+.filmStage[data-beat='6'] .filmCaption[data-index='6'] {
+  opacity: 1;
+  transform: none;
+}
+
+.filmScrub {
+  width: min(720px, 100%);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.filmScrubFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--t2);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+@media (max-width: 720px) {
+  .filmStage {
+    gap: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmCaption {
+    transition: none;
+  }
+}

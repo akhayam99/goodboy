@@ -7,17 +7,32 @@ export const TwoWays = () => (
     id="two-ways"
     tone="band"
     head={{
-      eyebrow: 'Providers, limits and cost',
-      heading: 'See what a task costs two ways',
-      lead: "A bug fix doesn't need one agent that remembers everything. Give each step a fresh one and pay only for what it reads.",
+      eyebrow: 'Cost',
+      heading: 'The same task for a third of the bill',
+      lead: (
+        <span className="twoWaysLead">
+          <span>
+            Stay in one long session and every turn rereads the whole history, even after you switch
+            to a lighter model.
+          </span>
+          <span>
+            Goodboy starts a fresh, harnessed agent for each step, and each role reads only what it
+            needs.
+          </span>
+        </span>
+      ),
     }}
   >
     <div className="twoWaysBody" data-reveal="">
       <TwoWaysBars />
       <p className="twoWaysFoot">
-        <span>Example run on the Harborline webhook fix.</span>
-        <a className="textLink" href="/features#providers" data-see-more="">
-          See more about cost
+        <a
+          className="textLink"
+          href="/features#providers"
+          data-see-more=""
+          aria-label="See more about cost"
+        >
+          See more
         </a>
       </p>
     </div>

@@ -17,18 +17,12 @@
 
 .sharedContextHead .lead {
   margin-top: 12px;
+  max-width: 720px;
 }
 
 .sharedContextMock {
   width: 100%;
   min-width: 0;
-}
-
-.sharedContextFacts {
-  width: 100%;
-  max-width: 960px;
-  min-width: 0;
-  margin-inline: auto;
 }
 
 .sharedContextMore {

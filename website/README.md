@@ -223,9 +223,9 @@ the Vercel project must keep files outside `website/` in the build (the
 default). Markdown renders with `marked` at build time and ships no parser to
 the browser. HTML comments come out with a character scanner
 (`website/src/prerender/stripComments.ts`), not a regex. A doc's
-`<picture>` with a `prefers-color-scheme: dark` source becomes two lazy
-images, one per site theme, so the header toggle picks the screenshot, not the
-system (`website/src/prerender/themePictures.ts`). Every doc image carries `width` and `height` from `website/src/prerender/imageSizes.json`, keyed by its path in the media repository, so the page does not shift while it loads; the images stay on their current host. After a doc adds a screenshot, run `node scripts/sync-image-sizes.mjs <path to the media checkout>` to write its size, and `check-seo` fails an `img` without both. `pnpm test` runs their tests, and
+`<picture>` with a `prefers-color-scheme: dark` source becomes its dark
+image only, lazy, since the site has one theme
+(`website/src/prerender/themePictures.ts`). Every doc image carries `width` and `height` from `website/src/prerender/imageSizes.json`, keyed by its path in the media repository, so the page does not shift while it loads; the images stay on their current host. After a doc adds a screenshot, run `node scripts/sync-image-sizes.mjs <path to the media checkout>` to write its size, and `check-seo` fails an `img` without both. `pnpm test` runs their tests, and
 `website/scripts/site-copy.test.mjs` holds the site copy to the retired names list and the
 dash rule ([docs/testing.md](../docs/testing.md)).
 
@@ -245,7 +245,7 @@ The hero is the one screenshot on the page, a real app capture of the
 `hero-diff` mock scene: the session Overview with a diff open beside it, kept
 in `website/public/hero/`. Every other product
 view is a React mock, built from the same tokens as the page, so it is sharp at
-any zoom, follows the theme and ships no raster file.
+any zoom and ships no raster file.
 
 - `website/src/mocks/` holds the kit: `MockStage` puts a mock on a
   stage, `MockWindow` is the app window chrome, and `mocks.css` holds the shared
@@ -261,17 +261,12 @@ any zoom, follows the theme and ships no raster file.
   `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
 - The hero is `HeroShot`, the one `MockStage` with `isHero`, which sets
   `data-hero-mock`. At least 380 px of it must show in the first 900 px at 1440.
-  It holds a dark and a light `img`, each marked `data-hero-shot`, and shows the
-  one that matches `data-theme`. `pnpm site:hero` writes their files to
-  `website/public/hero/` at 1, 2 and 3 times the 1208 px it is drawn at, from
-  one 4x capture. Both `img` are `loading="lazy"`, so the one the theme hides is
-  fetched only when a visitor switches theme. The visible one is not late:
-  `website/src/prerender/heroPreloadScript.ts` puts a script in the head of `/`,
-  right after the one that sets `data-theme`, which adds one
-  `<link rel="preload" as="image" fetchpriority="high">` for that theme, with the
-  `srcset` and `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the
-  `img` reuses the request. A `fetchPriority="high"` `img` that is not lazy makes
-  React preload both themes, so keep `loading="lazy"` on both. The site keeps the
+  It holds one dark `img`, marked `data-hero-shot`. `pnpm site:hero` writes its
+  files to `website/public/hero/` at 1, 2 and 3 times the 1208 px it is drawn
+  at, from one 4x capture. The head of `/` carries one
+  `<link rel="preload" as="image" fetchpriority="high">` with the `srcset` and
+  `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the `img`
+  reuses the request. The site keeps the
   top 840 of the 1200 px window, so the hero stays inside its 1100 px section budget.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
@@ -279,18 +274,15 @@ any zoom, follows the theme and ships no raster file.
 
 ## Theme
 
-The page follows the system theme until the visitor picks one with the header
-toggle, which is kept in `localStorage` under `goodboy-site:theme`. A script at
-the top of `website/head.html` sets `data-theme` before the first paint, so
-the page never flashes. Colours come from the tokens at the top of
-`website/src/styles/base.css`, with a dark set under `:root[data-theme='dark']`:
+The site has one theme, dark, whatever the system asks: there is no toggle and
+nothing is kept in the browser for it. Colours come from the tokens at the top
+of `website/src/styles/base.css`:
 one page background, a `--band` a step above it, the `--g-stage-gradient` token
 behind every stage and mock (a flat 160 degree linear gradient, dark teal to
 near black, with no sheen or glow, defined once in `website/src/styles/base.css`),
 one raised surface for controls, hairlines instead of shadows, four text
 tiers (`--t1` to `--t4`) and a teal `--accent` that marks text links and focus
-rings only. The logo is always the dark tile with the white dog, in both
-themes.
+rings only. The logo is always the dark tile with the white dog.
 
 ## Type
 
@@ -312,7 +304,7 @@ into every page by `website/src/lib/mountRoot.tsx`, so no consent script comes f
 `goodboy_consent` cookie (180 days) and two categories: necessary, read only, and
 `analytics`, the Measurement choice. The card sits at the bottom left, and
 `website/src/styles/consent.css` maps the library's variables onto the site tokens, so
-it follows both themes. Consent Mode defaults to denied in the first script of
+it matches the page. Consent Mode defaults to denied in the first script of
 `head.html`, with one `wait_for_update`. Nothing from Google loads before consent: the Tag
 Manager loader in `head.html` runs only when `reportPreference` (called by the
 library's `onConsent` and `onChange`) hands it `{ isMeasurementGranted: true }`, for a new
@@ -438,7 +430,7 @@ the tap holds casks and has no Linux formula. A phone has no download buttons.
 
 `pnpm check:page [url...]` drives headless Chrome over a running page (default
 `http://localhost:1499/`) at 1440, 1024, 768, 660 and 390 pixels wide, in
-both themes, at twice the pixel density. With no url it checks `/`,
+in the dark theme, at twice the pixel density. With no url it checks `/`,
 `/features`, the ADE guide, the worktrees guide and one page of each content kind; every route passes it. Tag
 Manager is blocked during the run.
 
@@ -486,7 +478,7 @@ Rules that run on every page:
 
 Budgets, in the `PAGE_BUDGETS` constant:
 
-- `/`: at most 5000 px tall at 1440 and 6000 px on a phone, and no section over
+- `/`: at most 6000 px tall at 1440 and 7400 px on a phone, and no section over
   1100 px.
 - `/features`: at most 8400 px tall at 1440 and 11500 px on a phone, and no
   cluster over 900 px at 1440 or 1300 px on a phone.
