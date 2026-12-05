@@ -1,5 +1,6 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
+import { heldDenialFiles } from './heldDenialFiles';
 import { heldOnceAllowsOf } from './heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from './noResolvedAsks';
 import type { GetFn } from './types';
@@ -38,15 +39,18 @@ export const retryBlockedTool = (get: GetFn) => {
     if (isWaiting) {
       return;
     }
+    const files = heldDenialFiles.of({ held });
     throwIfRefused({
       result: await get().sendTurn({
         sessionId,
         agentId,
         content: withHeldAnswers({ held, prompt: composeRetryPrompt({ toolName }) }),
         resolvedAsks: NO_RESOLVED_ASKS,
+        ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held }),
         ...(held.length > 0 && { permissionOnceAllows: heldOnceAllowsOf({ held }) }),
       }),
     });
+    heldDenialFiles.forget({ held });
   };
 };
