@@ -80,7 +80,7 @@ Resolvers without a batch work on the real branch under the writer lease, one at
 
 ### One lane per worktree, one agent at a time
 
-One lane per mount worktree path holds at most one agent (`running`, or `waiting` for an answer), the rest `queued` in creation order; two branches still run side by side. Nothing reads `resolve_session_settings`, so there is no parallel limit. A retry, Fix anyway, rewrite reply, steer or typed message for an agent whose lane is held becomes a queued attempt (`queueTurnInLane`, from `prepareTurn`), and a recheck waits for a free lane (`ThreadRecheck.isQueued`).
+One lane per mount worktree path holds at most one agent (`running`, or `waiting` for an answer), the rest `queued` in creation order; two branches still run side by side. There is no parallel limit. A retry, Fix anyway, rewrite reply, steer or typed message for an agent whose lane is held becomes a queued attempt (`queueTurnInLane`, from `prepareTurn`), and a recheck waits for a free lane (`ThreadRecheck.isQueued`).
 
 ### Each fix is built on the one before
 
