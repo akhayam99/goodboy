@@ -162,13 +162,14 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 ## Under the hood
 
 - Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. `orchestratedRun.sqlite.test.tsx` covers a Copilot step starting and Retry after its agent write failed. Stored rows need no repair.
-- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`), and no migration touches them. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
+- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`); only `m256-drop-exported-runs.ts` deletes them, and only for a session that holds the done marker. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
   - It stores a cutoff once (`workflow.older-runs-cutoff`) and exports only rows created before it.
   - One transaction per session writes a `report` artifact per run. Its id is `older-run-<run id>`, its `reportType` is `older-run`, and `olderRunMarkdownOf` writes the Markdown.
   - The same transaction sets the stop kind `saved` and the `done` outcome on the open runs, and skips their pending steps.
   - It ends by writing the done marker `workflow.older-runs-exported:<session id>` in `settings`. A failed transaction writes none of it.
   - A session whose step holds a live turn (`turn_is_live`) is deferred, and a session with no agent to own the note stays unmarked and untouched.
-  - The next release drops engine rows only for sessions that hold the done marker.
+  - `m256` deletes the `session_workflows` rows created before the cutoff in each marked session, so its agents, questions, notes and spans lose the run link and its goal files move to the session. `nudge_events` and `plan_consumptions` stay: live code still writes them (`m256-drop-exported-runs.test.ts`).
+  - A session with no marker keeps its rows, and a run created after the cutoff stays.
   - `isRunReadOnly` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).

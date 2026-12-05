@@ -61,7 +61,8 @@ New runs never start the orchestrator. Since 0.51.0 boot saves every older run
 as a read only note in its session's Artifacts and marks it `saved`
 (`exportOlderRunsOfSession`), so no button restarts an older run, a step button included
 ([features/workflows.md](features/workflows.md#older-runs)). The engine code
-is gone. No migration moves a row between the two engines.
+is gone. No migration moves a row between the two engines; m256 deletes the
+rows of a session that holds the done marker.
 
 ## Status
 

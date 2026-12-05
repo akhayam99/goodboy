@@ -13,8 +13,9 @@ The runtime lives in `store/runtime/auto/`.
 - Auto has no gate and no setting, and an old `agents.autoExperiment` row is
   never read.
 - Auto decides through the `<<auto>>` block, not through a bridge verb.
-- Older orchestrated runs stay in `session_workflows` on their own engine; no
-  migration moves a row between the two.
+- Older orchestrated runs stay in `session_workflows` on their own engine until
+  m256 deletes the rows of an exported session; no migration moves a row
+  between the two.
 
 ## The tables
 
