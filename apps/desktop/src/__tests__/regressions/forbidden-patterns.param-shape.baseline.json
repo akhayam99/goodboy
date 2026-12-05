@@ -744,7 +744,6 @@
     "apps/desktop/src/features/session/hooks/useGoalHint/index.ts": 1,
     "apps/desktop/src/features/session/hooks/useRebaseAgent/index.ts": 5,
     "apps/desktop/src/features/session/hooks/useResolveActivity/index.ts": 1,
-    "apps/desktop/src/features/session/hooks/useScrollAnchor/index.ts": 2,
     "apps/desktop/src/features/session/hooks/useSessionTitleRename/index.ts": 1,
     "apps/desktop/src/features/session/hooks/useTaskDrag/index.ts": 2,
     "apps/desktop/src/features/session/hooks/useTaskDropState/index.ts": 1,

@@ -4,7 +4,9 @@ import { anchorShift } from './anchorShift';
 import { pickAnchor } from './pickAnchor';
 
 const SCROLL_IDLE_MS = 150;
-const INPUT_EVENTS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+const GESTURE_LIVE_MS = 120;
+const INPUT_EVENTS = ['keydown', 'pointerdown'] as const;
+const GESTURE_EVENTS = ['wheel', 'touchmove'] as const;
 const ANCHOR_KEY_ATTRIBUTE = 'data-anchor-key';
 
 type MeasuredParams = {
@@ -62,6 +64,10 @@ export const useScrollAnchor = ({
     viewport.style.overflowAnchor = 'none';
     let anchor: Anchor | null = null;
     let isDragging = false;
+    let lastGestureAt = Number.NEGATIVE_INFINITY;
+    let pendingShift = 0;
+    let ownTop: number | null = null;
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
     let idleTimer: ReturnType<typeof setTimeout> | null = null;
     const observed = new Set<Element>();
 
@@ -89,10 +95,22 @@ export const useScrollAnchor = ({
         ? anchorShift({ savedOffset: savedTop, currentOffset: layoutTop(), isHeld: isHeld() })
         : 0;
 
+    const gestureLeftMs = () => GESTURE_LIVE_MS - (performance.now() - lastGestureAt);
+
+    const clearFlush = () => {
+      if (flushTimer !== null) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+    };
+
     const compensate = () => {
       if (anchor === null || !anchor.row.isConnected) {
         record();
         return;
+      }
+      if (isHeld()) {
+        pendingShift = 0;
       }
       const shift =
         anchorShift({
@@ -100,11 +118,33 @@ export const useScrollAnchor = ({
           currentOffset: anchor.row.getBoundingClientRect().top - viewportTop(),
           isHeld: isHeld(),
         }) + topShift();
-      if (shift !== 0) {
+      const leftMs = gestureLeftMs();
+      if (leftMs > 0) {
+        pendingShift += shift;
+        if (pendingShift !== 0 && flushTimer === null) {
+          flushTimer = setTimeout(flush, leftMs);
+        }
+        record();
+        return;
+      }
+      const total = shift + pendingShift;
+      pendingShift = 0;
+      if (total !== 0) {
         holdAppScrollRef.current();
-        viewport.scrollTop += shift;
+        viewport.scrollTop += total;
+        ownTop = viewport.scrollTop;
       }
       record();
+    };
+
+    const flush = () => {
+      flushTimer = null;
+      const leftMs = gestureLeftMs();
+      if (leftMs > 0) {
+        flushTimer = setTimeout(flush, leftMs);
+        return;
+      }
+      compensate();
     };
 
     const clearIdle = () => {
@@ -179,6 +219,11 @@ export const useScrollAnchor = ({
     mutate.observe(viewport, { childList: true, subtree: true });
 
     const onScroll = () => {
+      const isOwnWrite = ownTop !== null && viewport.scrollTop === ownTop;
+      ownTop = null;
+      if (!isOwnWrite) {
+        lastGestureAt = performance.now();
+      }
       if (isSuspended.current) {
         scheduleRelease();
       }
@@ -188,6 +233,12 @@ export const useScrollAnchor = ({
     const onInput = () => {
       clearIdle();
       isSuspended.current = false;
+    };
+
+    const onGesture = () => {
+      ownTop = null;
+      lastGestureAt = performance.now();
+      onInput();
     };
 
     const root = viewport.parentElement;
@@ -213,12 +264,16 @@ export const useScrollAnchor = ({
     for (const name of INPUT_EVENTS) {
       viewport.addEventListener(name, onInput, { passive: true });
     }
+    for (const name of GESTURE_EVENTS) {
+      viewport.addEventListener(name, onGesture, { passive: true });
+    }
     root?.addEventListener('pointerdown', onRootPointerDown, { capture: true });
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
     return () => {
       releaseRef.current = null;
       clearIdle();
+      clearFlush();
       if (syncFrame !== null) {
         cancelAnimationFrame(syncFrame);
       }
@@ -227,6 +282,9 @@ export const useScrollAnchor = ({
       viewport.removeEventListener('scroll', onScroll);
       for (const name of INPUT_EVENTS) {
         viewport.removeEventListener(name, onInput);
+      }
+      for (const name of GESTURE_EVENTS) {
+        viewport.removeEventListener(name, onGesture);
       }
       root?.removeEventListener('pointerdown', onRootPointerDown, { capture: true });
       window.removeEventListener('pointerup', onPointerUp);
