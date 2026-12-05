@@ -149,8 +149,8 @@ describe('Markdown document rhythm', () => {
 
   it('sets h1 and h2 at the title role and h3 at the heading role', () => {
     const { container } = render(<Markdown text={['# A', '## B', '### C'].join('\n')} />);
-    expect(container.querySelector('h1')?.className).toContain('text-title');
-    expect(container.querySelector('h2')?.className).toContain('text-title');
+    expect(container.querySelector('h1')?.className).toContain('text-heading');
+    expect(container.querySelector('h2')?.className).toContain('text-heading');
     expect(container.querySelector('h3')?.className).toContain('text-heading');
   });
 
@@ -179,11 +179,10 @@ describe('Markdown document rhythm', () => {
     expect(code?.className).toContain('wrap-anywhere');
   });
 
-  it('sets inline code at the whole 13px role, not a fraction of the text', () => {
+  it('sets inline code at the whole text-code role, not a fraction of the text', () => {
     const { container } = render(<Markdown text="run `verify-schema` now" />);
     const code = container.querySelector('code');
-    expect(code?.className).toContain('text-ui');
-    expect(code?.className).toContain('font-mono');
+    expect(code?.className).toContain('text-code');
     expect(code?.className).not.toContain('em]');
   });
 

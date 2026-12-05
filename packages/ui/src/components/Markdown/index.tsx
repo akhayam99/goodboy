@@ -29,8 +29,8 @@ type MarkdownProps = {
 const CHIP_CLASS = `mx-0.5 inline-flex items-center gap-1 rounded-sm px-2 py-0.5 align-baseline ${EYEBROW_CLASS}`;
 
 const INLINE_CODE_CLASS: Record<MarkdownVariant, string> = {
-  document: 'rounded-md bg-muted px-1 py-0 font-mono text-ui text-foreground wrap-anywhere',
-  preview: 'font-mono text-ui text-foreground wrap-anywhere',
+  document: 'rounded-md bg-muted px-1 py-0 text-code text-foreground wrap-anywhere',
+  preview: 'text-code text-foreground wrap-anywhere',
 };
 
 type InlineRenderParams = {
@@ -143,8 +143,8 @@ const renderInlineLines = ({ input, keyPrefix, variant }: InlineLinesParams): Re
   });
 
 const HEADING_CLASS: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
-  1: 'text-title text-foreground',
-  2: 'text-title text-foreground',
+  1: 'text-heading text-foreground',
+  2: 'text-heading text-foreground',
   3: 'text-heading text-foreground',
   4: 'text-eyebrow text-muted-foreground',
   5: 'text-eyebrow text-muted-foreground',
