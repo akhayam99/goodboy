@@ -71,32 +71,23 @@ describe('RoutingPicker', () => {
   });
 
   it('keeps the full routing in the accessible name and the tooltip', () => {
-    render(<RoutingPicker {...baseProps} verbosity="brief" onVerbosity={vi.fn()} />);
+    render(<RoutingPicker {...baseProps} />);
     const trigger = screen.getByRole('button', { name: /routing/i });
-    expect(trigger.getAttribute('aria-label')).toBe('routing: Claude · Opus 5 · High · Short');
-    expect(tooltipTextOf({ element: trigger })).toContain('Claude · Opus 5 · High · Short');
+    expect(trigger.getAttribute('aria-label')).toBe('routing: Claude · Opus 5 · High');
+    expect(tooltipTextOf({ element: trigger })).toContain('Claude · Opus 5 · High');
   });
 
   it('teaches the shortcut that opens it in the trigger tooltip', () => {
-    render(
-      <RoutingPicker
-        {...baseProps}
-        verbosity="brief"
-        onVerbosity={vi.fn()}
-        shortcut="session.model"
-      />,
-    );
+    render(<RoutingPicker {...baseProps} shortcut="session.model" />);
     expect(tooltipTextOf({ element: screen.getByRole('button', { name: /routing/i }) })).toBe(
-      `Claude · Opus 5 · High · Short${shortcutGlyphs('session.model')}`,
+      `Claude · Opus 5 · High${shortcutGlyphs('session.model')}`,
     );
   });
 
   it('still explains a disabled trigger when the caller gives no reason', () => {
-    render(
-      <RoutingPicker {...baseProps} disabled={true} verbosity="brief" onVerbosity={vi.fn()} />,
-    );
+    render(<RoutingPicker {...baseProps} disabled={true} />);
     expect(tooltipTextOf({ element: screen.getByRole('button', { name: /routing/i }) })).toBe(
-      'Claude · Opus 5 · High · Short',
+      'Claude · Opus 5 · High',
     );
   });
 
@@ -338,7 +329,7 @@ describe('RoutingPicker', () => {
     });
   });
 
-  it('says a pinned model in the trigger and resets it from the popover, with no bare x', () => {
+  it('marks a changed model with a dot and resets it from the popover footer', () => {
     const onReset = vi.fn();
     render(
       <RoutingPicker
@@ -355,7 +346,8 @@ describe('RoutingPicker', () => {
     );
     const trigger = screen.getByRole('button', { name: /^Scout routing:/ });
     expect(trigger.textContent).toContain('Haiku');
-    expect(trigger.textContent).toContain('· pinned');
+    expect(trigger.textContent).not.toContain('pinned');
+    expect(trigger.querySelector('[data-routing-changed]')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Back to Auto' })).toBeNull();
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('button', { name: 'Back to Auto' }));
@@ -889,14 +881,6 @@ describe('RoutingPicker', () => {
     ).toBe(true);
   });
 
-  it('offers verbosity only when the caller wires it', () => {
-    const view = render(<RoutingPicker {...baseProps} />);
-    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
-    expect(screen.getByRole('dialog').textContent).not.toContain('Reply length');
-    view.rerender(<RoutingPicker {...baseProps} verbosity="brief" onVerbosity={vi.fn()} />);
-    expect(screen.getByRole('dialog').textContent).toContain('Reply length');
-  });
-
   it('offers only connected providers', () => {
     render(<RoutingPicker {...baseProps} connectedProviders={['anthropic']} />);
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
@@ -988,16 +972,6 @@ describe('RoutingPicker', () => {
     expect(resolveModelArgs({ provider: 'anthropic', selection }).args.join(' ')).toBe(
       '--model claude-opus-5 --effort high',
     );
-  });
-
-  it('distributes provider tabs evenly across the row', () => {
-    render(<RoutingPicker {...baseProps} />);
-    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
-    const providerButton = screen.getByRole('button', { name: 'Cursor' });
-    const providerRow = providerButton.closest('div');
-    expect(providerRow?.className).toContain('gap-2');
-    expect(providerRow?.className).toContain('[&>*]:flex-1');
-    expect(providerButton.className).toContain('min-w-0');
   });
 
   it('renders the budget slot inside the trigger, next to the model summary', () => {

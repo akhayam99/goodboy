@@ -6,7 +6,6 @@ import type {
   ProviderId,
   Session,
   TurnProviderOverride,
-  VerbosityLevel,
 } from '@goodboy/types';
 import {
   PROVIDER_CAPABILITIES,
@@ -36,10 +35,6 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
   const storeSetSessionConfig = useAppStore((s) => s.setSessionConfig);
   const storeSetAgentConfig = useAppStore((s) => s.setAgentConfig);
   const storeSetAgentEffortOverride = useAppStore((s) => s.setAgentEffortOverride);
-  const storeSetAgentVerbosity = useAppStore((s) => s.setAgentVerbosity);
-  const workspaceDefaultVerbosity = useAppStore(
-    (s) => resolveSessionSettings({ state: s, session }).defaultVerbosityOverride ?? null,
-  );
   const storedAgentId = useAppStore((s) => s.selectedAgentId[session.id] ?? null);
   const selectedAgentId = agentId === undefined ? storedAgentId : agentId;
   const selectedAgentIdRef = useRef(selectedAgentId);
@@ -98,16 +93,6 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
       initialAgentId ? (state.agentEffortOverride[initialAgentId] ?? initialAgent?.effort) : null,
     );
     return agentEffort ?? asEffortLevel(session.effort) ?? 'medium';
-  });
-  const [verbosity, setVerbosityState] = useState<VerbosityLevel>(() => {
-    const initialAgentId = selectedAgentIdRef.current;
-    const initialRuns = useAppStore.getState().sessionPhaseRuns[session.id] ?? [];
-    const agentRow = initialAgentId
-      ? (initialRuns.find((r) => r.id === initialAgentId) ?? null)
-      : null;
-    return (
-      (agentRow?.verbosity as VerbosityLevel | undefined) ?? workspaceDefaultVerbosity ?? 'normal'
-    );
   });
 
   const currentProviderRef = useRef(selectedProvider);
@@ -233,16 +218,6 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
     return Array.from(ids);
   }, [providerModels, effectiveModel]);
 
-  const setVerbosity = useCallback(
-    (level: VerbosityLevel) => {
-      setVerbosityState(level);
-      if (selectedAgentId) {
-        void storeSetAgentVerbosity(session.id, selectedAgentId, level);
-      }
-    },
-    [storeSetAgentVerbosity, session.id, selectedAgentId],
-  );
-
   const setSelectedProvider = useCallback(
     (id: ProviderId | null) => {
       setIsPicked(true);
@@ -350,8 +325,6 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
     setSelectedModelState,
     effort,
     setEffortState,
-    verbosity,
-    setVerbosityState,
     effectiveProvider,
     effectiveModel,
     effectiveModelId,
@@ -368,7 +341,6 @@ export const useTurnRouting = ({ session, agentId }: Params) => {
     currentEffortRef,
     connectedProviderIds,
     modelCandidates,
-    setVerbosity,
     setSelectedProvider,
     setSelectedModel,
     onSelectRoute,

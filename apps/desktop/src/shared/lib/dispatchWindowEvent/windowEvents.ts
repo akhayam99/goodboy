@@ -48,6 +48,7 @@ export type WindowEventDetails = {
   readonly 'goodboy:edit-session-spend-limit': Payload;
   readonly 'goodboy:toggle-step-routing': Payload;
   readonly 'goodboy:open-model-picker': undefined;
+  readonly 'goodboy:open-effort-picker': undefined;
   readonly 'goodboy:open-permission-picker': undefined;
   readonly 'goodboy:workflow-step-started': Payload;
   readonly 'goodboy:script-ended': Payload;

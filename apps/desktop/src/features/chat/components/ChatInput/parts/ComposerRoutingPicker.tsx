@@ -1,7 +1,7 @@
 import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
 import { ProviderUsagePill } from '../../ProviderUsagePill';
 import { PROVIDER_LABEL } from '../../../../providers/providerLabel';
-import { modelLabel } from '../../../utils/chat-constants';
+import { EFFORT_LABEL, modelLabel } from '../../../utils/chat-constants';
 import type { useTurnRouting } from '../hooks/useTurnRouting';
 
 type FullRouting = ReturnType<typeof useTurnRouting>;
@@ -11,13 +11,12 @@ type ComposerRouting = Pick<
   | 'effectiveProvider'
   | 'effectiveModelId'
   | 'effectiveEffort'
-  | 'verbosity'
   | 'connectedProviderIds'
   | 'allowOverride'
   | 'isOverridden'
   | 'referenceProvider'
   | 'referenceModel'
-  | 'setVerbosity'
+  | 'referenceEffort'
   | 'onSelectRoute'
   | 'onResetTurnOverride'
 >;
@@ -36,11 +35,12 @@ export const ComposerRoutingPicker = ({ routing }: Props) => {
       variant="pill"
       ariaLabel="Model routing"
       openEvent="goodboy:open-model-picker"
+      effortEvent="goodboy:open-effort-picker"
       shortcut="session.model"
+      effortShortcut="session.effort"
       provider={routing.effectiveProvider}
       model={routing.effectiveModelId}
       effort={{ editable: true, value: routing.effectiveEffort }}
-      verbosity={routing.verbosity}
       connectedProviders={routing.connectedProviderIds}
       disabled={!routing.allowOverride}
       disabledTitle={overrideDisabledTitle}
@@ -48,14 +48,13 @@ export const ComposerRoutingPicker = ({ routing }: Props) => {
       defaultSummary={`${PROVIDER_LABEL[routing.referenceProvider]} · ${modelLabel(
         routing.referenceModel,
         routing.referenceProvider,
-      )}`}
+      )} · ${EFFORT_LABEL[routing.referenceEffort]}`}
       budget={
         <span className="inline-flex shrink-0 @max-lg:hidden">
           <ProviderUsagePill provider={routing.effectiveProvider} />
         </span>
       }
       onChange={routing.onSelectRoute}
-      onVerbosity={routing.setVerbosity}
       onReset={routing.onResetTurnOverride}
     />
   );

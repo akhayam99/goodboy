@@ -2272,6 +2272,14 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('dialog', 'Model routing'),
   }),
   keyRow({
+    id: 'session.effort',
+    open: async (ctx) => {
+      const composer = await openAgentChat(ctx);
+      await pressed('session.effort', composer);
+    },
+    lands: () => visible('dialog', 'Model routing'),
+  }),
+  keyRow({
     id: 'session.permissions',
     open: async (ctx) => {
       const composer = await openAgentChat(ctx);

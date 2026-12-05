@@ -194,6 +194,10 @@ export const useAppShortcuts = ({
     dispatchWindowEvent({ name: 'goodboy:open-model-picker' });
   }, []);
 
+  const openEffortPicker = useCallback(() => {
+    dispatchWindowEvent({ name: 'goodboy:open-effort-picker' });
+  }, []);
+
   const openPermissionPicker = useCallback(() => {
     dispatchWindowEvent({ name: 'goodboy:open-permission-picker' });
   }, []);
@@ -233,6 +237,7 @@ export const useAppShortcuts = ({
 
   useShortcut('session.delete', armDeleteConfirm);
   useShortcut('session.model', openModelPicker);
+  useShortcut('session.effort', openEffortPicker);
   useShortcut('session.permissions', openPermissionPicker);
   useShortcut('session.prev', () => navigateSession({ delta: -1 }));
   useShortcut('session.next', () => navigateSession({ delta: 1 }));
