@@ -193,6 +193,31 @@ describe('NextUp', () => {
     screen.getByRole('button', { name: 'Open day' });
   });
 
+  it('skips a cancelled meeting and shows the next one that still happens', async () => {
+    await connect();
+    stubStoryInvoke({
+      calendar_list_events: () =>
+        listed({
+          items: [
+            eventOf({
+              id: 'Acme planning',
+              startsIn: 10,
+              patch: {
+                status: 'cancelled',
+                callLink: 'https://meet.example/planning',
+                isCallLinkTrusted: true,
+              },
+            }),
+            REVIEW,
+          ],
+        }),
+    });
+    mount();
+
+    await screen.findByText('payments-api review');
+    expect(screen.queryByText('Acme planning')).toBeNull();
+  });
+
   it('shows the failure, keeps nothing stale, and Retry reads again', async () => {
     await connect();
     let isFailing = true;

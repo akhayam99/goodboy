@@ -5,6 +5,7 @@ import { formatIntl } from '../../shared/utils/time/formatIntl';
 import { formatWeekday } from '../../shared/utils/time/formatWeekday';
 import { calendarIdentity } from '../session/timeline/calendarIdentity';
 import { dayStartOf } from './dayStartOf';
+import { eventCardOf } from './eventCardOf';
 import { eventKindOf } from './eventKindOf';
 import { eventTitleOf } from './eventTitleOf';
 import { weekRangeOf } from './weekRangeOf';
@@ -48,6 +49,8 @@ const blockOf = ({ event, roles, dayStart, now }: BlockParams): WeekGridBlock =>
   const title = eventTitleOf({ event, kind });
   const start = Math.max(event.start, dayStart);
   const timeLabel = formatClock({ at: start });
+  const card = eventCardOf({ event, now });
+  const isEvent = kind === 'event';
   return {
     key: event.id,
     title,
@@ -56,8 +59,17 @@ const blockOf = ({ event, roles, dayStart, now }: BlockParams): WeekGridBlock =>
     timeLabel,
     color: calendarIdentity({ sourceId: event.sourceId, calendarId: event.calendarId }),
     isQuiet: kind === 'busy',
-    isPast: event.end <= now,
-    ariaLabel: `${timeLabel} ${title}`,
+    rangeLabel: `${timeLabel} to ${formatClock({ at: event.end })}`,
+    phase: card.phase,
+    ...(isEvent && {
+      reply: card.reply,
+      stateLabel: card.stateLabel,
+      hasCallLink: card.hasCallLink,
+      isJoinable: card.isJoinable,
+    }),
+    ariaLabel: [timeLabel, title, isEvent ? card.stateLabel : null]
+      .filter((part) => part !== null)
+      .join(' '),
   };
 };
 

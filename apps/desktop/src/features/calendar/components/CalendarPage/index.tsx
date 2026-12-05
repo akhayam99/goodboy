@@ -58,9 +58,14 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const { ref: widthRef, width } = useElementWidth();
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const roles = useAppStore((state) => state.calendarRoles);
-  const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
+  const liveEvents = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
+  const cancelled = useAppStore((state) => state.calendarDay?.cancelled ?? EMPTY_ARRAY);
+  const events = useMemo(() => [...liveEvents, ...cancelled], [liveEvents, cancelled]);
   const { needsYou } = useNowSessions({});
-  const rows = useMemo(() => calendarRowsOf({ events, roles, now }), [events, roles, now]);
+  const rows = useMemo(
+    () => calendarRowsOf({ events: liveEvents, roles, now }),
+    [liveEvents, roles, now],
+  );
   const contentWidth = width ?? UNMEASURED_WIDTH_PX;
   const model = useMemo(
     () => calendarViewOf({ events, roles, now, shown, span, contentWidth }),

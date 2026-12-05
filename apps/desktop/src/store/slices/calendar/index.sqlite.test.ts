@@ -257,6 +257,7 @@ describe('the calendar slice', () => {
     expect(useAppStore.getState().calendarDay).toEqual({
       range: TOMORROW,
       events: [REVIEW],
+      cancelled: [],
       hiddenCount: 0,
       failedSources: [],
     });

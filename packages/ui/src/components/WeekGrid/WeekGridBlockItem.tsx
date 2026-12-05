@@ -1,11 +1,15 @@
 import { useRef, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
+import { ICON_SIZE } from '../../iconSize';
+import { Link } from '../../icons';
+import { Button } from '../Button';
 import { SelectableRow } from '../SelectableRow';
 import { StatusDot } from '../StatusDot';
 import { blockDensityOf } from './blockDensityOf';
+import { blockLookOf } from './blockLookOf';
 import { laneBoxOf, type PlacedBlock } from './blockLayoutOf';
-import type { WeekGridBlock, WeekGridSelectParams } from './types';
+import type { WeekGridBlock, WeekGridJoinParams, WeekGridSelectParams } from './types';
 
 type Props = {
   readonly block: WeekGridBlock;
@@ -13,13 +17,16 @@ type Props = {
   readonly fromMinute: number;
   readonly isSelected: boolean;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
+  readonly onJoin: ((params: WeekGridJoinParams) => void) | null;
   readonly marks: ReactNode;
 };
 
-const MARKS_CLASSES = 'flex shrink-0 items-center @max-[60px]:hidden';
+const MARKS_CLASSES = 'flex shrink-0 items-center gap-1 @max-[60px]:hidden';
 const DOT_CLASSES = '@max-[72px]:hidden';
-const ROW_TIME_CLASSES = 'shrink-0 tabular-nums text-faint-foreground @max-[104px]:hidden';
-const STACK_TIME_CLASSES = 'truncate tabular-nums text-faint-foreground @max-[60px]:hidden';
+const ROW_TIME_CLASSES = 'shrink-0 tabular-nums text-muted-foreground @max-[104px]:hidden';
+const STACK_TIME_CLASSES = 'truncate tabular-nums text-muted-foreground @max-[60px]:hidden';
+const LABEL_CLASSES = 'flex shrink-0 items-center gap-1 @max-[104px]:hidden';
+const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
 
 const HOUR_MINUTES = 60;
 
@@ -32,6 +39,7 @@ export const WeekGridBlockItem = ({
   fromMinute,
   isSelected,
   onSelect,
+  onJoin,
   marks,
 }: Props) => {
   const itemRef = useRef<HTMLLIElement>(null);
@@ -43,27 +51,53 @@ export const WeekGridBlockItem = ({
   const density = blockDensityOf({ heightPx: height });
   const isOneLine = density === 'row';
   const isQuiet = block.isQuiet === true;
-  const look = cn(
+  const phase = block.phase ?? 'future';
+  const look = blockLookOf({ phase, reply: block.reply ?? 'accepted', color: block.color });
+  const stateLabel = block.stateLabel ?? null;
+  const isLive = phase === 'live' && block.reply !== 'cancelled' && block.reply !== 'declined';
+  const face = cn(
     BLOCK_CLASSES,
     isOneLine ? 'items-center' : 'flex-col',
-    isQuiet
-      ? 'border-border-soft bg-subtle text-faint-foreground'
-      : 'border-border-soft text-foreground',
+    isQuiet ? 'border-border-soft bg-subtle text-faint-foreground' : look.className,
     isSelected && 'border-primary',
-    block.isPast === true && 'opacity-60',
   );
+  const titleClasses = cn(
+    'min-w-0 flex-1',
+    density === 'tall' ? 'line-clamp-2' : 'truncate',
+    look.isStruck && 'line-through decoration-faint-foreground',
+  );
+  const label =
+    stateLabel === null ? null : (
+      <span data-week-block-state={phase} className={cn(LABEL_CLASSES, look.labelClassName)}>
+        {isLive ? <StatusDot tone="neutral" color="currentColor" size="sm" pulsing /> : null}
+        {stateLabel}
+      </span>
+    );
+  const trailing =
+    block.hasCallLink === true || marks !== null ? (
+      <span data-week-block-marks="" className={MARKS_CLASSES}>
+        {block.hasCallLink === true ? (
+          <span
+            role="img"
+            aria-label="Call link"
+            data-week-block-call=""
+            className="flex size-4 items-center justify-center text-muted-foreground"
+          >
+            <Link size={ICON_SIZE.row} aria-hidden />
+          </span>
+        ) : null}
+        {marks}
+      </span>
+    ) : null;
   const content = isOneLine ? (
     <>
       <span className={cn('flex shrink-0 items-center', DOT_CLASSES)}>
         <StatusDot tone="neutral" color={block.color} size="sm" />
       </span>
-      <span className="min-w-0 flex-1 truncate">{block.title}</span>
+      <span className={titleClasses}>{block.title}</span>
       <span className={ROW_TIME_CLASSES}>{block.timeLabel}</span>
-      {marks === null ? null : (
-        <span data-week-block-marks="" className={MARKS_CLASSES}>
-          {marks}
-        </span>
-      )}
+      {label}
+      {trailing}
     </>
   ) : (
     <>
@@ -71,17 +105,12 @@ export const WeekGridBlockItem = ({
         <span className={cn('flex h-4 shrink-0 items-center', DOT_CLASSES)}>
           <StatusDot tone="neutral" color={block.color} size="sm" />
         </span>
-        <span className={cn('min-w-0', density === 'tall' ? 'line-clamp-2' : 'truncate')}>
-          {block.title}
-        </span>
+        <span className={titleClasses}>{block.title}</span>
+        {label}
       </span>
       <span className="flex min-w-0 items-center justify-between gap-1">
-        <span className={STACK_TIME_CLASSES}>{block.timeLabel}</span>
-        {marks === null ? null : (
-          <span data-week-block-marks="" className={MARKS_CLASSES}>
-            {marks}
-          </span>
-        )}
+        <span className={STACK_TIME_CLASSES}>{block.rangeLabel ?? block.timeLabel}</span>
+        {trailing}
       </span>
     </>
   );
@@ -91,14 +120,25 @@ export const WeekGridBlockItem = ({
     height,
     left: box.left,
     width: box.width,
-    ...(!isQuiet && {
-      backgroundColor: `color-mix(in oklch, ${block.color} 16%, var(--color-background))`,
-    }),
+    backgroundColor: isQuiet ? undefined : (look.background ?? undefined),
   };
+  const join =
+    !isOneLine && onJoin !== null && block.isJoinable === true ? (
+      <Button
+        size="xs"
+        variant={phase === 'soon' ? 'primary' : 'secondary'}
+        aria-label={`Join ${block.title}`}
+        data-week-block-join=""
+        className={JOIN_CLASSES}
+        onClick={() => onJoin({ key: block.key })}
+      >
+        Join call
+      </Button>
+    ) : null;
   if (onSelect === null) {
     return (
       <li data-week-block={block.key} className="@container absolute rounded-md" style={style}>
-        <div aria-label={block.ariaLabel} role="img" className={cn('flex', look)}>
+        <div aria-label={block.ariaLabel} role="img" className={cn('flex', face)}>
           {content}
         </div>
       </li>
@@ -115,7 +155,7 @@ export const WeekGridBlockItem = ({
         selected={isSelected}
         ariaLabel={block.ariaLabel}
         ariaCurrent={isSelected ? 'true' : undefined}
-        className={cn(look, 'hover:border-border')}
+        className={face}
         onClick={() => {
           if (itemRef.current !== null) {
             onSelect({ key: block.key, anchor: itemRef.current });
@@ -124,6 +164,7 @@ export const WeekGridBlockItem = ({
       >
         {content}
       </SelectableRow>
+      {join}
     </li>
   );
 };

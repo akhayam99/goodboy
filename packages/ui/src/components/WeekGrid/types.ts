@@ -1,3 +1,7 @@
+export type WeekGridPhase = 'past' | 'live' | 'soon' | 'future';
+
+export type WeekGridReply = 'accepted' | 'maybe' | 'waiting' | 'declined' | 'cancelled';
+
 export type WeekGridBlock = {
   readonly key: string;
   readonly title: string;
@@ -6,7 +10,12 @@ export type WeekGridBlock = {
   readonly timeLabel: string;
   readonly color: string;
   readonly isQuiet?: boolean;
-  readonly isPast?: boolean;
+  readonly phase?: WeekGridPhase;
+  readonly reply?: WeekGridReply;
+  readonly stateLabel?: string | null;
+  readonly rangeLabel?: string;
+  readonly hasCallLink?: boolean;
+  readonly isJoinable?: boolean;
   readonly ariaLabel: string;
 };
 
@@ -42,4 +51,8 @@ export type WeekGridSelectParams = {
 
 export type WeekGridMarksParams = {
   readonly blockKey: string;
+};
+
+export type WeekGridJoinParams = {
+  readonly key: string;
 };

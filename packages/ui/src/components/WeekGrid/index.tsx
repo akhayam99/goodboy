@@ -6,6 +6,7 @@ import { columnsOf } from './columnsOf';
 import { isHourLabelCoveredOf } from './isHourLabelCoveredOf';
 import type {
   WeekGridDay,
+  WeekGridJoinParams,
   WeekGridMarksParams,
   WeekGridMoreParams,
   WeekGridSelectParams,
@@ -28,6 +29,7 @@ type Props = {
   readonly selectedKey?: string | null;
   readonly onSelect?: (params: WeekGridSelectParams) => void;
   readonly onMore?: (params: WeekGridMoreParams) => void;
+  readonly onJoin?: (params: WeekGridJoinParams) => void;
   readonly renderMarks?: (params: WeekGridMarksParams) => ReactNode;
 };
 
@@ -55,6 +57,7 @@ export const WeekGrid = ({
   selectedKey = null,
   onSelect,
   onMore,
+  onJoin,
   renderMarks,
 }: Props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -118,7 +121,8 @@ export const WeekGrid = ({
             })}
             {nowTop === null || nowLabel === null ? null : (
               <span
-                className="absolute right-1 z-10 -translate-y-1/2 rounded-sm bg-background px-1 text-chip tabular-nums text-primary"
+                data-week-now-pill=""
+                className="absolute right-1 z-10 -translate-y-1/2 rounded-sm bg-primary px-1 text-chip tabular-nums text-background"
                 style={{ top: nowTop }}
               >
                 {nowLabel}
@@ -136,6 +140,7 @@ export const WeekGrid = ({
               selectedKey={selectedKey}
               onSelect={onSelect ?? null}
               onMore={onMore ?? null}
+              onJoin={onJoin ?? null}
               renderMarks={renderMarks ?? null}
             />
           ))}
