@@ -21,7 +21,7 @@ export const BrowserTabGroupLabel = ({ label, count, isFolded, onToggle }: Props
     title={isFolded ? `Show the tabs of ${label}` : `Fold the tabs of ${label}`}
     tooltipSide="top"
     onClick={onToggle}
-    className="h-6 w-auto min-w-0 max-w-44 shrink-0 items-center gap-1 bg-subtle px-2 text-control text-foreground"
+    className="h-6 w-auto min-w-0 max-w-44 shrink-0 items-center gap-1 bg-subtle px-2 text-meta text-foreground"
   >
     <span className="min-w-0 truncate">{label}</span>
     {isFolded ? <span className="shrink-0 text-muted-foreground">{count}</span> : null}

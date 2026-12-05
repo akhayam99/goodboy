@@ -15,7 +15,9 @@ export const DescriptionAuthorRow = ({ author, openedAt, action }: Props) => (
       {author == null ? null : (
         <>
           <Person login={author.login} avatarUrl={author.avatarUrl} size="md" isNameHidden />
-          <span className="min-w-0 truncate text-row-strong text-foreground">{author.login}</span>
+          <span className="min-w-0 truncate text-ui text-strong text-foreground">
+            {author.login}
+          </span>
         </>
       )}
       {openedAt === null ? null : (

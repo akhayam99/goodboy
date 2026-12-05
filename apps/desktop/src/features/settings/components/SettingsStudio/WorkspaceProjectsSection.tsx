@@ -98,7 +98,7 @@ export const WorkspaceProjectsSection = ({
       <ProjectLinkList
         workspaceId={workspaceId}
         emptyHint="No projects yet"
-        heading={() => <h2 className="text-row text-foreground">Projects</h2>}
+        heading={() => <h2 className="text-ui text-foreground">Projects</h2>}
         isRowInitiallyOpen={({ project }) =>
           project.id === openId || noticeIds.includes(project.id)
         }

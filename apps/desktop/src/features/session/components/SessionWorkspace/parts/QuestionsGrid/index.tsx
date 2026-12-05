@@ -162,7 +162,7 @@ export const QuestionsGrid = ({
         />
       ) : null}
       {hasWaiting ? null : (
-        <p role="status" className="text-row text-muted-foreground">
+        <p role="status" className="text-ui text-muted-foreground">
           {`Nothing waits for you. ${groups.answered.length} answered.`}
         </p>
       )}

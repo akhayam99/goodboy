@@ -45,7 +45,7 @@ export const SiteDataRow = ({ record, onClear }: Props) => {
     <div data-site-record={site} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-2">
       <BrowserFavicon url={`http://${site}`} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-row text-foreground">{site}</span>
+        <span className="truncate text-ui text-foreground">{site}</span>
         <span className="truncate text-meta text-muted-foreground">
           {siteKindsText({ kinds: record.kinds })}
         </span>

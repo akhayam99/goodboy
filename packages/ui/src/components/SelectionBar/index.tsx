@@ -178,7 +178,7 @@ export const SelectionBar = ({
               shortcut={clearShortcut}
               onClick={onClear}
             />
-            <span className="whitespace-nowrap text-row tabular-nums text-foreground">
+            <span className="whitespace-nowrap text-ui tabular-nums text-foreground">
               {count} selected
             </span>
             {count < total ? (

@@ -46,7 +46,7 @@ export const CommentRunStrip = ({ sessionId, entry, hostLabel }: Props) => {
       <div className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-4 ring-1 ring-border-soft">
         <div className="flex min-w-0 items-center gap-2">
           <StateDot state={run.dot} label={run.stateWord} isLive={run.dot === 'running'} />
-          <span className="min-w-0 flex-1 truncate text-row text-foreground">{run.title}</span>
+          <span className="min-w-0 flex-1 truncate text-ui text-foreground">{run.title}</span>
           {isOpenInBar ? null : (
             <Button size="sm" variant="ghost" onClick={openRun}>
               {COMMENT_RUN_COPY.openRun}

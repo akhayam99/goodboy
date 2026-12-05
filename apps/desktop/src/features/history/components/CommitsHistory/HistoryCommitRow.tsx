@@ -212,7 +212,7 @@ const HistoryCommitRowView = ({
                 >
                   <span
                     className={cn(
-                      'min-w-0 flex-1 truncate text-row',
+                      'min-w-0 flex-1 truncate text-ui',
                       isRemoved
                         ? 'text-faint-foreground line-through decoration-danger'
                         : isFolded && view === 'now'

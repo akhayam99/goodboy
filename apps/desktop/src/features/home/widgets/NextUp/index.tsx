@@ -98,7 +98,7 @@ export const NextUp = ({ facts }: Props) => {
         />
       ) : (
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-          <TruncatedText className="text-row text-foreground">{meeting.title}</TruncatedText>
+          <TruncatedText className="text-ui text-foreground">{meeting.title}</TruncatedText>
           <span className="truncate text-meta text-muted-foreground tabular-nums">
             {meeting.when}
           </span>

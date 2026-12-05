@@ -19,7 +19,7 @@ export const LeadSteps = ({ sessionId, rootAgentId }: Props) => {
   const lines = stepLinesOf({ guide, delegations: view.delegations });
   return (
     <section aria-label="Usual steps" className="flex min-w-0 flex-col gap-2">
-      <span className="text-eyebrow text-faint-foreground">Usual steps</span>
+      <span className="text-meta text-faint-foreground">Usual steps</span>
       <ol className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
         {lines.map((line) => (
           <LeadStepItem key={line.key} line={line} />

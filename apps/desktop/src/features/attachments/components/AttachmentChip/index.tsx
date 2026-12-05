@@ -148,7 +148,7 @@ export const AttachmentChip = ({
           {page.iconSrc === null ? (
             <span
               aria-hidden
-              className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-rail text-muted-foreground"
+              className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-chip text-muted-foreground"
             >
               {page.host.charAt(0).toUpperCase()}
             </span>

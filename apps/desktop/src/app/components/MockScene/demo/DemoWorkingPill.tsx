@@ -17,6 +17,6 @@ export const DemoWorkingPill = ({ copy }: Props) => (
       aria-hidden
       className="size-2 shrink-0 rounded-full bg-info motion-safe:animate-soft-pulse"
     />
-    <span className="min-w-0 truncate text-row text-foreground">{copy}</span>
+    <span className="min-w-0 truncate text-ui text-foreground">{copy}</span>
   </div>
 );

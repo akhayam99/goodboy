@@ -113,7 +113,7 @@ describe('ListGrid', () => {
     expect(cells[0]?.className).toContain('col-start-2');
     expect(cells[3]?.className).toContain('justify-self-end');
     expect(cells[3]?.className).toContain('tabular-nums');
-    expect(cells[2]?.className).toContain('text-row');
+    expect(cells[2]?.className).toContain('text-ui');
   });
 
   it('makes the row the button and marks the selected row', () => {
@@ -326,8 +326,8 @@ describe('ListGrid', () => {
     renderGrid({ onSelect: () => undefined });
     const [first] = screen.getAllByRole('button');
     const cells = Array.from(first?.querySelectorAll('[data-list-grid-cell]') ?? []);
-    const titles = cells.filter((cell) => cell.className.includes('text-row'));
-    const others = cells.filter((cell) => !cell.className.includes('text-row'));
+    const titles = cells.filter((cell) => cell.className.includes('text-ui'));
+    const others = cells.filter((cell) => !cell.className.includes('text-ui'));
     expect(titles).toHaveLength(1);
     expect(others.length).toBeGreaterThan(0);
     expect(others.every((cell) => cell.className.includes('text-meta'))).toBe(true);

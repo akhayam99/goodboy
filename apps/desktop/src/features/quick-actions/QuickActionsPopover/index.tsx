@@ -90,7 +90,7 @@ export const QuickActionsPopover = ({ items, emptyHint, onSelect, onDismiss }: P
                 }}
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-row text-foreground">{item.label}</span>
+                  <span className="truncate text-ui text-foreground">{item.label}</span>
                   {item.sublabel !== undefined && item.sublabel !== '' ? (
                     <span className="truncate text-meta text-muted-foreground">
                       {item.sublabel}

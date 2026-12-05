@@ -105,7 +105,7 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <span className="text-row text-foreground">What should the Lead do next?</span>
+        <span className="text-ui text-foreground">What should the Lead do next?</span>
         <p className="text-meta text-muted-foreground">
           {agent.name} keeps its chat and its files. The Lead takes over from here and hands new
           work to new agents.

@@ -16,7 +16,7 @@ export const FormSection = ({ label, help, children }: Props) => {
       className="flex min-w-0 flex-col gap-2"
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h3 id={headingId} className="text-eyebrow text-muted-foreground">
+        <h3 id={headingId} className="text-meta text-muted-foreground">
           {label}
         </h3>
         {help === undefined ? null : <p className="text-meta text-faint-foreground">{help}</p>}

@@ -130,7 +130,7 @@ export const LeadPermissionsChip = ({ target }: Props) => {
       className={cn('max-w-full', dropdown.open && 'border-border bg-selected')}
     >
       <span className="shrink-0 text-faint-foreground">{LEAD_LEVEL_COPY.chip}:</span>
-      <span className="min-w-0 max-w-56 truncate text-eyebrow text-foreground">{word}</span>
+      <span className="min-w-0 max-w-56 truncate text-meta text-foreground">{word}</span>
     </Button>
   );
   return (

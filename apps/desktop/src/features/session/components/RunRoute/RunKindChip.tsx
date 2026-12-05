@@ -111,7 +111,7 @@ export const RunKindChip = ({ workspaceId, target, route, changeCount, phase }: 
       trigger={isFact ? fact : chip}
     >
       <div className="flex min-w-0 items-baseline justify-between gap-2">
-        <span className="min-w-0 truncate text-row text-foreground">{kind.name}</span>
+        <span className="min-w-0 truncate text-ui text-foreground">{kind.name}</span>
         <span className="shrink-0 text-meta text-faint-foreground">
           {RUN_ROUTE_COPY.setAtStart}
         </span>

@@ -155,7 +155,7 @@ export const DemoPhone = () => {
           </div>
           <section aria-labelledby="demo-phone-groups" className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h2 id="demo-phone-groups" className="text-lead text-foreground">
+              <h2 id="demo-phone-groups" className="text-heading text-foreground">
                 What the demo covers
               </h2>
               <p className="text-ui text-muted-foreground">
@@ -170,7 +170,7 @@ export const DemoPhone = () => {
                     <Icon size={ICON_SIZE.control} aria-hidden />
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-row text-foreground">{title}</span>
+                    <span className="text-ui text-foreground">{title}</span>
                     <span className="text-ui text-muted-foreground">{line}</span>
                   </span>
                 </li>

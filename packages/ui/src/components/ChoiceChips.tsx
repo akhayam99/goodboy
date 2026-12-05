@@ -148,7 +148,7 @@ export const ChoiceChips = <T extends string>({
                 {index + 1}
               </span>
             ) : null}
-            <span className={cn('min-w-0 break-words text-row', isVertical && 'flex-1')}>
+            <span className={cn('min-w-0 break-words text-ui', isVertical && 'flex-1')}>
               {option.label}
             </span>
             {option.isRecommended === true ? (

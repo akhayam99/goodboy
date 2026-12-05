@@ -212,7 +212,7 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
             <div
               key={entry.key}
               role="presentation"
-              className="truncate px-2 pt-2 pb-0.5 text-eyebrow text-faint-foreground"
+              className="truncate px-2 pt-2 pb-0.5 text-meta text-faint-foreground"
             >
               {entry.label}
             </div>
@@ -237,7 +237,7 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
             <div key={entry.key} role="group" aria-label={entry.label} className="flex flex-col">
               <div
                 role="presentation"
-                className="truncate px-2 pt-2 pb-0.5 text-eyebrow text-faint-foreground"
+                className="truncate px-2 pt-2 pb-0.5 text-meta text-faint-foreground"
               >
                 {entry.label}
               </div>

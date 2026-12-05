@@ -104,7 +104,7 @@ export const AgentsPanel = ({ frame, routing }: Props) => {
           />
         ) : (
           <table className="w-full text-left text-meta" aria-label="Agent turns by role">
-            <thead className="text-eyebrow text-faint-foreground">
+            <thead className="text-meta text-faint-foreground">
               <tr>
                 <th className={HEAD}>Role</th>
                 <th className={HEAD_RIGHT}>Turns</th>

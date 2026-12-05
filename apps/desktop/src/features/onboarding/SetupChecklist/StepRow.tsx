@@ -14,7 +14,7 @@ const ROW_CLASS = 'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left
 export const StepRow = ({ title, detail, actionLabel, isLead, onOpen }: Props) => {
   const text = (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate text-row text-foreground">{title}</span>
+      <span className="truncate text-ui text-foreground">{title}</span>
       <span className="truncate text-meta text-faint-foreground">{detail}</span>
     </span>
   );

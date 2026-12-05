@@ -28,7 +28,7 @@ const leadingIsAbsentOr = (tokens, allowed) =>
 
 const RULES = [
   {
-    role: 'text-eyebrow',
+    role: 'text-meta',
     needs: ['text-2xs', 'font-semibold', 'uppercase', 'tracking-eyebrow'],
     drops: [],
     when: ({ tokens }) => leadingOf(tokens).length === 0,
@@ -52,7 +52,7 @@ const RULES = [
     when: ({ tokens }) => leadingIsAbsentOr(tokens, ['leading-5']),
   },
   {
-    role: 'text-row',
+    role: 'text-ui',
     needs: ['text-sm', 'font-medium'],
     drops: [],
     when: ({ tokens }) => leadingIsAbsentOr(tokens, ['leading-5']),
@@ -67,7 +67,8 @@ const RULES = [
     role: 'text-body',
     needs: ['text-sm'],
     drops: [],
-    when: ({ tokens }) => weightsOf(tokens).length === 0 && leadingIsAbsentOr(tokens, ['leading-5']),
+    when: ({ tokens }) =>
+      weightsOf(tokens).length === 0 && leadingIsAbsentOr(tokens, ['leading-5']),
   },
   {
     role: 'text-code',
@@ -76,7 +77,7 @@ const RULES = [
     when: ({ tokens }) => leadingOf(tokens).length === 0 && weightsOf(tokens).length === 0,
   },
   {
-    role: 'text-control',
+    role: 'text-meta',
     needs: ['text-xs', 'font-medium'],
     drops: [],
     when: ({ tokens }) => leadingIsAbsentOr(tokens, ['leading-4']),
@@ -105,11 +106,10 @@ const LEADING_BY_ROLE = {
   'text-display': ['leading-8'],
   'text-title': ['leading-6'],
   'text-heading': ['leading-5'],
-  'text-row': ['leading-5'],
+  'text-ui': ['leading-5'],
   'text-prose': ['leading-relaxed'],
   'text-body': ['leading-5'],
   'text-meta': ['leading-4'],
-  'text-control': ['leading-4'],
 };
 
 const rewriteTokens = (tokens) => {

@@ -66,7 +66,7 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
         <span className={cn('flex shrink-0 items-center', tint.icon)} aria-hidden>
           <CONCEPT_ICONS.slack size={ICON_SIZE.row} />
         </span>
-        <span className="text-row text-foreground">Reply ready for #{thread.channelName}</span>
+        <span className="text-ui text-foreground">Reply ready for #{thread.channelName}</span>
         <span className="text-meta text-muted-foreground">Needs you</span>
       </div>
       {quote == null ? null : (

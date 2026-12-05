@@ -36,7 +36,7 @@ export const ModelTable = ({ entries, formatSpent = formatUsd }: Props) => {
 
   return (
     <table className={cn('w-full text-left text-meta', STRIPED_TABLE)}>
-      <thead className="text-eyebrow text-faint-foreground">
+      <thead className="text-meta text-faint-foreground">
         <tr>
           <th className="px-3 py-2">Model</th>
           <th className="px-3 py-2 text-right">In</th>

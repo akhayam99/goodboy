@@ -35,7 +35,7 @@ export const GuidePoint = ({ term, desc, flashNonce }: Props) => {
           )}
         />
       ) : null}
-      <h2 className="relative text-lead text-foreground">{term}</h2>
+      <h2 className="relative text-heading text-foreground">{term}</h2>
       <p className={cn('relative text-prose text-muted-foreground', PANE_RHYTHM.prose)}>{desc}</p>
     </div>
   );
