@@ -43,9 +43,13 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   localStorage.clear();
+  await Promise.all([
+    import('../../../../KeepAliveWorkSurface'),
+    import('../../../../../../features/session/components/SessionDraftPane'),
+  ]);
 });
 
 describe('the Home place scenes', () => {

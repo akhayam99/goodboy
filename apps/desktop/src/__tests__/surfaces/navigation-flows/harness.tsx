@@ -131,6 +131,7 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
   [/FROM history_plans /, []],
+  [/FROM session_dock_grids /, []],
   [/SELECT MAX\(ordinal\) as max_ordinal FROM session_workflows/, [{ max_ordinal: null }]],
   [/^SELECT \* FROM settings WHERE key = \?$/, []],
 ];

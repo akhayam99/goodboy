@@ -334,7 +334,7 @@ describe('the browser address row at a narrow pane width', () => {
 });
 
 describe('moving the browser pane in the desk', () => {
-  it('drags the pane by its head like any other pane and drops it above the terminal', async () => {
+  it('drags the pane by its head like any other pane and drops it on the terminal as a tab', async () => {
     stubWidths({ rowWidth: 600 });
     stubPaneRects();
     const { onMove } = renderDesk();
@@ -348,7 +348,7 @@ describe('moving the browser pane in the desk', () => {
     expect(onMove).toHaveBeenCalledWith({
       key: 'browser',
       unit: 'cell',
-      target: { at: 'above', key: 'terminal' },
+      target: { at: 'tab', key: 'terminal' },
     });
   });
 

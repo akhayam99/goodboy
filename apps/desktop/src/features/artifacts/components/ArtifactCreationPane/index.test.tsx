@@ -298,11 +298,11 @@ describe('ArtifactCreationPane', () => {
 
   it('folds Read from, Based on and the repository line into one Context disclosure', () => {
     renderPane();
-    expect(screen.queryByTestId('artifact-based-on')).toBeNull();
+    expect(screen.queryByText('Based on')).toBeNull();
     expect(screen.queryByText(/No folder in this session/)).toBeNull();
     openContext();
-    const basedOn = screen.getByTestId('artifact-based-on').closest('section');
-    expect(basedOn?.querySelectorAll('span.text-meta')).toHaveLength(1);
+    const basedOn = screen.getByText('Based on').closest('section');
+    expect(basedOn?.querySelectorAll('span.text-meta')).toHaveLength(2);
     expect(screen.getByText(/No folder in this session/)).toBeDefined();
   });
 

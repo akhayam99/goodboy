@@ -12,7 +12,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../store/storyHarness';
-import { useAppStore } from '../../../../store';
+import { sessionPlace, useAppStore } from '../../../../store';
 import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { SESSION } from './workflowSeed';
 import { ShellScene } from './ShellScene';
@@ -50,12 +50,9 @@ const renderShell = async () => {
 describe('the shell scene mounts the real session workspace', () => {
   it('moves to Artifacts, then Runs opens the run of the session', async () => {
     await renderShell();
-    const session = document.querySelector('[data-session-crumbs] [data-session-back]');
-    if (session !== null) {
-      act(() => {
-        fireEvent.click(session);
-      });
-    }
+    act(() => {
+      useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION.id }) });
+    });
     await waitFor(() => expect(screen.getAllByRole('tab').length).toBeGreaterThan(0));
     act(() => {
       fireEvent.click(pageTab('Artifacts'));

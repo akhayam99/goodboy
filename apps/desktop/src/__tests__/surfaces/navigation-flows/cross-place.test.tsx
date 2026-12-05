@@ -32,6 +32,7 @@ import { agentPlace, sessionPlace } from '../../../store';
 import { pressShortcut } from '../../helpers/pressKey';
 import {
   boot,
+  branchPageReady,
   bridge,
   click,
   clickButton,
@@ -335,6 +336,7 @@ const openPage = async (label: string): Promise<void> => {
     if (shown(BRANCH_TABS) === null) {
       await openCrumb(/Branch/);
     }
+    await branchPageReady();
     return;
   }
   const overviewCrumb = shown('[data-session-crumbs] [data-session-back]');
