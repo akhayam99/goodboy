@@ -15,17 +15,17 @@ const LANE_1440 = 972;
 const HEIGHT = 988;
 
 type Cell = {
-  readonly sizing: 'side' | 'browser';
+  readonly sizing: 'tool' | 'tool';
   readonly savedWidth: number;
   readonly rowMin?: number;
 };
 
 const CELLS: Readonly<Record<string, Cell>> = {
-  terminal: { sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT, rowMin: 200 },
-  browser: { sizing: 'browser', savedWidth: READER_DRAWER_DEFAULT, rowMin: 240 },
-  monitoring: { sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT, rowMin: 180 },
-  scripts: { sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT },
-  ask: { sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT },
+  terminal: { sizing: 'tool', savedWidth: RIGHT_DRAWER_DEFAULT, rowMin: 200 },
+  browser: { sizing: 'tool', savedWidth: READER_DRAWER_DEFAULT, rowMin: 240 },
+  monitoring: { sizing: 'tool', savedWidth: RIGHT_DRAWER_DEFAULT, rowMin: 180 },
+  scripts: { sizing: 'tool', savedWidth: RIGHT_DRAWER_DEFAULT },
+  ask: { sizing: 'tool', savedWidth: RIGHT_DRAWER_DEFAULT },
 };
 
 const COLUMNS: ReadonlyArray<ReadonlyArray<string>> = [
@@ -35,7 +35,7 @@ const COLUMNS: ReadonlyArray<ReadonlyArray<string>> = [
 ];
 
 const cellOf = ({ key }: { readonly key: string }): Cell =>
-  CELLS[key] ?? { sizing: 'side', savedWidth: RIGHT_DRAWER_DEFAULT };
+  CELLS[key] ?? { sizing: 'tool', savedWidth: RIGHT_DRAWER_DEFAULT };
 
 const solve = solveDock;
 

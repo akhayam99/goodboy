@@ -17,7 +17,7 @@ type ObserverCallback = (entries: ReadonlyArray<{ contentRect: { width: number }
 
 type DriveParams = { readonly initial: number };
 
-const BROWSER_DRAWER_STORAGE_KEY = 'goodboy:browser-drawer-width:v1';
+const TOOL_DRAWER_STORAGE_KEY = 'goodboy:browser-drawer-width:v1';
 const BROWSER_DRAWER_DEFAULT = 720;
 const SESSION_ID = nextSessionId();
 
@@ -43,8 +43,16 @@ const driveColumnWidth = ({ initial }: DriveParams) => {
     });
 };
 
-const renderBrowserPane = () => {
-  store.getState().openDrawer({ kind: 'browser', sessionId: SESSION_ID, payload: null });
+type RenderParams = { readonly kind?: 'browser' | 'scripts' };
+
+const renderBrowserPane = ({ kind = 'browser' }: RenderParams = {}) => {
+  const { openDrawer } = store.getState();
+  if (kind === 'scripts') {
+    openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
+  }
+  if (kind === 'browser') {
+    openDrawer({ kind: 'browser', sessionId: SESSION_ID, payload: null });
+  }
   return render(
     <DrawerColumn
       main={<div>session</div>}
@@ -75,13 +83,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('the tool pane width', () => {
+  it('takes a drag past 560 on a wide window for any tool, like the browser', () => {
+    driveColumnWidth({ initial: 2600 });
+    renderBrowserPane({ kind: 'scripts' });
+
+    expect(selectDrawerSizing(store.getState())).toBe('tool');
+    fireEvent.mouseDown(handle(), { button: 0, clientX: 1500 });
+    fireEvent.mouseMove(window, { clientX: 900 });
+    fireEvent.mouseUp(window);
+
+    expect(pane().getAttribute('data-drawer-mode')).toBe('push');
+    expect(pane().style.width).toBe(trackOf(1320));
+  });
+});
+
 describe('the browser pane width', () => {
-  it('opens in the browser tier, with its own saved width', () => {
+  it('opens in the tool tier, with its own saved width', () => {
     driveColumnWidth({ initial: 2600 });
     renderBrowserPane();
 
-    expect(selectDrawerSizing(store.getState())).toBe('browser');
-    expect(pane().getAttribute('data-drawer-sizing')).toBe('browser');
+    expect(selectDrawerSizing(store.getState())).toBe('tool');
+    expect(pane().getAttribute('data-drawer-sizing')).toBe('tool');
     expect(pane().style.width).toBe(trackOf(BROWSER_DRAWER_DEFAULT));
   });
 
@@ -95,7 +118,7 @@ describe('the browser pane width', () => {
 
     expect(pane().getAttribute('data-drawer-mode')).toBe('push');
     expect(pane().style.width).toBe(trackOf(1320));
-    expect(localStorage.getItem(BROWSER_DRAWER_STORAGE_KEY)).toBe('1320');
+    expect(localStorage.getItem(TOOL_DRAWER_STORAGE_KEY)).toBe('1320');
     expect(localStorage.getItem(READER_DRAWER_STORAGE_KEY)).toBeNull();
   });
 
@@ -109,11 +132,11 @@ describe('the browser pane width', () => {
 
     expect(pane().getAttribute('data-drawer-mode')).toBe('push');
     expect(pane().style.width).toBe(trackOf(876));
-    expect(localStorage.getItem(BROWSER_DRAWER_STORAGE_KEY)).toBe('876');
+    expect(localStorage.getItem(TOOL_DRAWER_STORAGE_KEY)).toBe('876');
   });
 
   it('restores a saved width after a window resize, clamped to the room it has', () => {
-    localStorage.setItem(BROWSER_DRAWER_STORAGE_KEY, '1400');
+    localStorage.setItem(TOOL_DRAWER_STORAGE_KEY, '1400');
     const resizeTo = driveColumnWidth({ initial: 2600 });
     renderBrowserPane();
     expect(pane().style.width).toBe(trackOf(1400));
@@ -122,7 +145,7 @@ describe('the browser pane width', () => {
 
     expect(pane().getAttribute('data-drawer-mode')).toBe('push');
     expect(pane().style.width).toBe(trackOf(1076));
-    expect(localStorage.getItem(BROWSER_DRAWER_STORAGE_KEY)).toBe('1400');
+    expect(localStorage.getItem(TOOL_DRAWER_STORAGE_KEY)).toBe('1400');
 
     resizeTo(2600);
 
@@ -130,7 +153,7 @@ describe('the browser pane width', () => {
   });
 
   it('narrows toward 480 and keeps pushing while 480 fits', () => {
-    localStorage.setItem(BROWSER_DRAWER_STORAGE_KEY, '1400');
+    localStorage.setItem(TOOL_DRAWER_STORAGE_KEY, '1400');
     driveColumnWidth({ initial: 1200 });
     renderBrowserPane();
 
@@ -139,7 +162,7 @@ describe('the browser pane width', () => {
   });
 
   it('lies over the page once even 480 does not fit', () => {
-    localStorage.setItem(BROWSER_DRAWER_STORAGE_KEY, '1400');
+    localStorage.setItem(TOOL_DRAWER_STORAGE_KEY, '1400');
     driveColumnWidth({ initial: 1000 });
     renderBrowserPane();
 
