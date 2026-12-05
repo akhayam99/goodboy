@@ -3,9 +3,12 @@ import {
   WeekGrid,
   type WeekGridBlock,
   type WeekGridDay,
+  type WeekGridMarksParams,
   type WeekGridPhase,
   type WeekGridReply,
 } from '@goodboy/ui';
+import { MeetingGridMarks } from '../../../../../../features/meetings/components/MeetingGridMarks';
+import { meetingMarksOf } from '../../../../../../features/meetings/meetingMarksOf';
 import { calendarIdentity } from '../../../../../../features/session/timeline/calendarIdentity';
 import { ThemedScene } from '../../u37/ThemedScene';
 
@@ -245,6 +248,18 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
 
 const NOOP = () => undefined;
 
+const MARKS = new Map([
+  ['mon-1', { hasNotes: false, hasTranscript: true, hasReport: true, isTranscribing: false }],
+  ['tue-1', { hasNotes: false, hasTranscript: true, hasReport: false, isTranscribing: false }],
+  ['wed-1', { hasNotes: false, hasTranscript: true, hasReport: true, isTranscribing: false }],
+  ['wed-2', { hasNotes: false, hasTranscript: true, hasReport: false, isTranscribing: true }],
+]);
+
+const renderMarks = ({ blockKey }: WeekGridMarksParams) => {
+  const params = MARKS.get(blockKey);
+  return params === undefined ? null : <MeetingGridMarks marks={meetingMarksOf(params)} />;
+};
+
 export const WeekGridScene = ({ theme }: Props) => (
   <ThemedScene theme={theme}>
     <main className="flex h-screen bg-background py-6 text-foreground">
@@ -265,6 +280,7 @@ export const WeekGridScene = ({ theme }: Props) => (
           onSelect={NOOP}
           onMore={NOOP}
           onJoin={NOOP}
+          renderMarks={renderMarks}
         />
       </PageColumn>
     </main>
