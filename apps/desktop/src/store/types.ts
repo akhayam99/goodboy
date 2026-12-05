@@ -72,6 +72,7 @@ import type { PresenceState } from './slices/presence/state';
 import type { SettingsState } from './slices/settings/state';
 import type { ProvidersState } from './slices/providers/state';
 import type { CredentialsState } from './slices/credentials/state';
+import type { CustomProvidersState } from './slices/customProviders/state';
 import type { IntegrationsState } from './slices/integrations/state';
 import type { BootState } from './slices/boot/state';
 import type { TranscriptsState } from './slices/transcripts/state';
@@ -205,6 +206,7 @@ type AppSliceState = ArtifactsState &
   SettingsState &
   ProvidersState &
   CredentialsState &
+  CustomProvidersState &
   IntegrationsState &
   BootState &
   TranscriptsState &

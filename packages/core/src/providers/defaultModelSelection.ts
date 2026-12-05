@@ -20,6 +20,7 @@ export const defaultModelSelection = ({ provider, tier = 'turn' }: Params): Mode
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return { key: model.key, effort: model.defaultEffort };
     case 'codex':
       return {

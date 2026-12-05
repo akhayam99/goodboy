@@ -230,6 +230,7 @@ pub struct RunSideJobParams<'a> {
     pub run_id: Option<&'a str>,
     pub idle: IdlePolicy,
     pub max_stdout_bytes: usize,
+    pub env: &'a [(String, String)],
 }
 
 pub fn run_side_job(
@@ -243,6 +244,7 @@ pub fn run_side_job(
         run_id,
         idle,
         max_stdout_bytes,
+        env,
     }: RunSideJobParams<'_>,
 ) -> std::io::Result<SideJobOutput> {
     let mut command = crate::path_env::command(binary);
@@ -257,6 +259,7 @@ pub fn run_side_job(
         command.current_dir(dir);
     }
     command.args(cli_args);
+    command.envs(env.iter().map(|(name, value)| (name, value)));
     let Spawned {
         live,
         stdout,
@@ -888,6 +891,7 @@ mod tests {
             run_id,
             idle: quick_policy(60_000),
             max_stdout_bytes: cap,
+            env: &[],
         })
         .expect("the side job runs");
         assert_eq!(output.exit_code, Some(0));
@@ -912,6 +916,7 @@ mod tests {
             run_id: None,
             idle: quick_policy(60_000),
             max_stdout_bytes: 1024,
+            env: &[],
         })
         .expect("the side job runs");
 
@@ -939,6 +944,7 @@ mod tests {
             run_id: None,
             idle: quick_policy(60_000),
             max_stdout_bytes: 1024,
+            env: &[],
         })
         .expect("the side job runs");
 
@@ -983,6 +989,7 @@ mod tests {
             run_id: None,
             idle: quick_policy(60_000),
             max_stdout_bytes: 1024,
+            env: &[],
         })
         .expect("the side job runs");
 

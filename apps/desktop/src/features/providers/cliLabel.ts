@@ -9,4 +9,5 @@ export const CLI_LABEL: Record<ProviderId, string> = {
   opencode: 'OpenCode CLI',
   openrouter: 'OpenCode CLI',
   moonshot: 'OpenCode CLI',
+  custom: 'OpenCode CLI',
 };

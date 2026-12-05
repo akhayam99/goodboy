@@ -108,6 +108,7 @@ const MODE_SUPPORT: Record<ProviderId, ModeSupportTable> = {
   opencode: OPENCODE_TABLE,
   openrouter: OPENCODE_TABLE,
   moonshot: OPENCODE_TABLE,
+  custom: OPENCODE_TABLE,
 };
 
 type ModeForProvider = {

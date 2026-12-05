@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
-import { MODEL_CATALOGS, modelAxes } from '@goodboy/core/providers';
+import { MODEL_CATALOGS, modelAxes, providerFlags } from '@goodboy/core/providers';
 import { resolveRouting } from './resolveRouting';
 
 const routingFor = ({ provider, model }: { provider: ProviderId; model: string }) =>
@@ -11,6 +11,9 @@ describe('resolveRouting parity across providers', () => {
   it('resolves every catalog model of every provider', () => {
     for (const provider of PROVIDER_IDS) {
       const catalog = MODEL_CATALOGS[provider];
+      if (providerFlags({ id: provider }).hasCustomEndpoint) {
+        continue;
+      }
       expect(catalog.length, `${provider} has an empty catalog`).toBeGreaterThan(0);
       for (const model of catalog) {
         const routing = routingFor({ provider, model: model.key });

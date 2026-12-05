@@ -7,6 +7,7 @@ import { GEMINI_CATALOG } from './gemini/catalog';
 import { OPENCODE_CATALOG } from './opencode/catalog';
 import { MOONSHOT_CATALOG } from './moonshot/catalog';
 import { OPENROUTER_CATALOG } from './openrouter/catalog';
+import { readCustomCatalog } from './custom/customCatalog';
 
 export const MODEL_CATALOGS = {
   anthropic: ANTHROPIC_CATALOG,
@@ -17,4 +18,7 @@ export const MODEL_CATALOGS = {
   opencode: OPENCODE_CATALOG,
   openrouter: OPENROUTER_CATALOG,
   moonshot: MOONSHOT_CATALOG,
+  get custom() {
+    return readCustomCatalog();
+  },
 } satisfies ModelCatalogs;

@@ -9,6 +9,7 @@ export const PROVIDER_KIND = {
   opencode: 'cli',
   openrouter: 'api',
   moonshot: 'api',
+  custom: 'api',
 } satisfies Readonly<Record<ProviderId, ProviderKind>>;
 
 export const OPENCODE_ROUTING: Readonly<Partial<Record<ProviderId, OpenCodeRouting>>> = {

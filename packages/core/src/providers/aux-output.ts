@@ -377,7 +377,8 @@ export const extractAuxOutput = ({ providerId, stdout }: Params): AuxOutput => {
     }
     case 'opencode':
     case 'openrouter':
-    case 'moonshot': {
+    case 'moonshot':
+    case 'custom': {
       const lines = readJsonLines(trimmed);
       if (!hasEventOfType(lines, OPENCODE_EVENT_TYPES)) {
         return plainText({ text: trimmed, envelopeDecoded: true });

@@ -399,6 +399,7 @@ fn build_chat_cli_args(
         effort: args.effort.as_deref(),
         api_key_env: None,
         credential_id: None,
+        custom_run: None,
         workspace_id: None,
         session_id: None,
         mount_id: None,
@@ -1305,6 +1306,7 @@ mod tests {
             "opencode",
             "openrouter",
             "moonshot",
+            "custom",
         ] {
             let error = prepare(&args_for(provider)).err().unwrap();
             assert!(matches!(error, ChatError::NotReadOnly(_)));

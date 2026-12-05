@@ -32,6 +32,10 @@
       "types": "./src/queries/turn-role-insight.ts",
       "default": "./src/queries/turn-role-insight.ts"
     },
+    "./custom-provider": {
+      "types": "./src/queries/custom-provider.ts",
+      "default": "./src/queries/custom-provider.ts"
+    },
     "./migrations": {
       "types": "./src/migrations/boot.ts",
       "default": "./src/migrations/boot.ts"

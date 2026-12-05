@@ -68,6 +68,10 @@ While the workspace has an older plan run, the **Older plan runs** band of **Wor
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
+### Your own provider
+
+Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**, then **Add a provider**, and give it a name, a base URL and a key. **Test the key** asks the service for its models first: when it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown. The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Provider order**.
+
 ### Model picker
 
 Pick a model with the reason next to it. The picker leads with **Auto** and what it resolves to now, then the provider, model family, version and effort. When a provider isn't a plain choice, it says why, such as **Backup only** or **At limit until 18:40**.

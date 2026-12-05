@@ -1353,6 +1353,12 @@
           "shown": true
         },
         {
+          "title": "Your own provider",
+          "text": "Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server.",
+          "group": "Providers, limits and cost",
+          "main": true
+        },
+        {
           "title": "Model picker",
           "text": "Pick a model with the reason next to it.",
           "group": "Providers, limits and cost",

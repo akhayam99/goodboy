@@ -11,8 +11,9 @@ import type { ProviderId } from '@goodboy/types';
 import type { CliRequirement } from '@goodboy/core/providers';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { UnavailableModel } from './unavailableModelsSetting';
+import { customProvidersInitialState, type CustomProvidersState } from '../customProviders/state';
 
-export type ProvidersState = {
+export type ProvidersState = CustomProvidersState & {
   readonly providerStatus: ProviderStatus | null;
   readonly cursorStatus: ProviderStatus | null;
   readonly codexStatus: ProviderStatus | null;
@@ -31,6 +32,7 @@ export type ProvidersState = {
 };
 
 export const providersInitialState: ProvidersState = {
+  ...customProvidersInitialState,
   providerStatus: null,
   cursorStatus: null,
   codexStatus: null,
@@ -45,6 +47,7 @@ export const providersInitialState: ProvidersState = {
     opencode: null,
     openrouter: null,
     moonshot: null,
+    custom: null,
   }),
   providerHealth: INITIAL_HEALTH_MAP,
   providerProbeSeq: 0,

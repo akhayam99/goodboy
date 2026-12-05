@@ -7,6 +7,8 @@ import type {
   ProviderId,
 } from '@goodboy/types';
 import { PROVIDER_IDS } from '@goodboy/types';
+
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
 import { PROVIDER_CAPABILITIES } from './capabilities';
 import { MODEL_CATALOGS } from './catalogs';
 import { ANTHROPIC_AGENT_MODEL_IDS } from './claude/agent-model-ids';
@@ -31,6 +33,7 @@ const ACCEPTED_IDS = {
   opencode: OPENCODE_AGENT_MODEL_IDS,
   openrouter: OPENROUTER_AGENT_MODEL_IDS,
   moonshot: MOONSHOT_AGENT_MODEL_IDS,
+  custom: [],
 } satisfies Readonly<Record<ProviderId, ReadonlyArray<string>>>;
 
 type AssertParams = {
@@ -83,6 +86,7 @@ const selectionsFor = ({ model }: CrossParams): ReadonlyArray<ModelSelection> =>
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return model.efforts.length > 0
         ? model.efforts.map((effort) => ({ key: model.key, effort }))
         : [{ key: model.key }];
@@ -95,7 +99,7 @@ const selectionsFor = ({ model }: CrossParams): ReadonlyArray<ModelSelection> =>
 
 describe('model catalogs', () => {
   it('only emits ids accepted by each provider fixture', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       for (const model of MODEL_CATALOGS[provider]) {
         for (const selection of selectionsFor({ provider, model })) {
           expect(ACCEPTED_IDS[provider]).toContain(emittedModel({ provider, selection }));
@@ -107,7 +111,7 @@ describe('model catalogs', () => {
   it('enforces structural invariants and picker reachability', () => {
     const efforts = new Set<EffortLevel>(['minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
     const cursorSlugs = new Set<string>();
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const catalog = MODEL_CATALOGS[provider];
       expect(new Set(catalog.map((model) => model.key)).size).toBe(catalog.length);
       expect(PROVIDER_CAPABILITIES[provider].models.map((model) => model.id)).toEqual(
@@ -129,7 +133,7 @@ describe('model catalogs', () => {
   });
 
   it('keeps presentation order unique and grouped models in one family per provider', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const catalog = MODEL_CATALOGS[provider];
       expect(new Set(catalog.map((model) => model.presentation.order)).size).toBe(catalog.length);
       const familyByGroup = new Map<string, ModelFamily>();
@@ -146,7 +150,7 @@ describe('model catalogs', () => {
   });
 
   it('names every catalog entry by the chips the picker shows for it', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
       for (const model of catalog) {
         const { group, version, checkpoint, family } = model.presentation;
@@ -172,7 +176,7 @@ describe('model catalogs', () => {
   });
 
   it('keeps every group member reachable by a distinct chip path', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const claimed = new Map<string, string>();
       const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
       for (const model of catalog) {
@@ -298,7 +302,7 @@ describe('model catalogs', () => {
   });
 
   it('routes every spawnable id back to the model that owns it', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       for (const model of MODEL_CATALOGS[provider]) {
         for (const selection of selectionsFor({ provider, model })) {
           const emitted = emittedModel({ provider, selection });
@@ -309,7 +313,7 @@ describe('model catalogs', () => {
   });
 
   it('keeps every provider cheap model spawnable as itself', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const cheap = getCheapModel(provider);
       const direct = resolveStoredModelSelection({ provider, id: cheap }).selection;
       const routed = resolveModelForProvider({ provider, modelId: cheap });

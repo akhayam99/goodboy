@@ -67,6 +67,7 @@ mod project_folder;
 mod project_relocation;
 mod project_scripts;
 mod provider_commands;
+mod custom_provider;
 mod provider_credentials;
 mod provider_lifecycle;
 mod provider_standing_log;
@@ -622,6 +623,7 @@ pub fn run() {
             render_crash_log::log_render_crash,
             step_end_log::log_step_end,
             provider_credentials::provider_api_key_validate,
+            custom_provider::custom_provider_probe,
             provider_lifecycle::provider_lifecycle_run,
             provider_lifecycle::provider_lifecycle_write,
             provider_lifecycle::provider_lifecycle_resize,

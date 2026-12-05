@@ -12,6 +12,7 @@ import { probeAgent } from './probeAgent';
 import { refreshProviders } from './refreshProviders';
 import { testProviderConnection } from './testProviderConnection';
 import { updateProviderCli } from './updateProviderCli';
+import { createCustomProvidersSlice } from '../customProviders';
 import type { SliceDeps } from '../../slice-types';
 
 export type { ProviderConnectPhase, ProviderConnectStep } from './types';
@@ -19,6 +20,7 @@ export type { ProviderConnectPhase, ProviderConnectStep } from './types';
 export const createProvidersSlice = ({ set, get }: SliceDeps) => {
   const writeUnavailableModels = unavailableModelsWriter({ set, get });
   return {
+    ...createCustomProvidersSlice({ set, get }),
     testProviderConnection: testProviderConnection({ set, get }),
     refreshProviders: refreshProviders({ set, get }),
     probeAgent: probeAgent({ set, get }),

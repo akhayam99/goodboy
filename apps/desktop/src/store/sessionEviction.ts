@@ -273,6 +273,8 @@ export const NON_SESSION_STATE_KEYS = [
   'cliRequirements',
   'unavailableModels',
   'providerCredentials',
+  'customProviders',
+  'isCustomProvidersLoaded',
   'providerCooldowns',
   'helperProviderFailures',
   'providerLimits',

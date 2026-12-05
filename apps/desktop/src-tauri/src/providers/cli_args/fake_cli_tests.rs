@@ -80,6 +80,7 @@ fn run_side_job_with_stdin(
                     working_dir: Some(work_dir),
                     effort: effort.map(str::to_string),
                     run_id: None,
+                    custom_run: None,
                 },
             )
             .expect("the summarizer spawns")

@@ -1,7 +1,11 @@
 import { isNullableString } from '../../shared/utils/isNullableString';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { LaunchGuardRules } from '@goodboy/core/auto';
-import { createJsonLineAssembler, type ParseContext } from '@goodboy/core/providers';
+import {
+  createJsonLineAssembler,
+  type CustomRun,
+  type ParseContext,
+} from '@goodboy/core/providers';
 import {
   PROVIDER_IDS,
   type IsoDateTime,
@@ -118,6 +122,7 @@ type SpawnArgs = {
   readonly workflowRunId?: string;
   readonly apiKeyEnv?: string;
   readonly credentialId?: string;
+  readonly customRun?: CustomRun;
   readonly cursorMaxMode?: boolean;
   readonly blocksPush?: boolean;
   readonly isAutoChild?: boolean;

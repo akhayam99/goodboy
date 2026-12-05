@@ -14,7 +14,7 @@ export const runWorkflowKind = ({ workflow }: Params): RunWorkflowKind => {
   if (workflow.origin === 'library') {
     return 'preset';
   }
-  if (workflow.origin === 'custom') {
+  if (workflow.origin != null) {
     return 'custom';
   }
   const name = workflow.name.trim().toLowerCase();

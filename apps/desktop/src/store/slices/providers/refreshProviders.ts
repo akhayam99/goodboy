@@ -57,6 +57,7 @@ const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
     opencode: storedStatus({ get, providerId: 'opencode' }),
     openrouter: storedStatus({ get, providerId: 'openrouter' }),
     moonshot: storedStatus({ get, providerId: 'moonshot' }),
+    custom: storedStatus({ get, providerId: 'custom' }),
   };
   const authResults: Partial<Record<ProviderId, AuthState | null>> = { ...previousAuthResults };
   const only: ProviderId[] = [];
@@ -86,6 +87,8 @@ const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
               authResults[apiId] = await checkProviderAuth(apiId);
               only.push(apiId);
             }
+            statuses.custom = { ...status, id: 'custom' };
+            only.push('custom');
           }
         },
       }),

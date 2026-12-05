@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { PROVIDER_IDS, type CatalogModel, type ProviderId } from '@goodboy/types';
+import {
+  PROVIDER_IDS,
+  brandId,
+  type CatalogModel,
+  type CustomProviderId,
+  type IsoDateTime,
+  type ProviderId,
+} from '@goodboy/types';
+import { setCustomProviders } from './custom/customCatalog';
+
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
 import { runAuxOneShot } from './aux-spawn';
 import { AuxTimedOutError } from './auxTimedOut';
 import { cliModelId } from './cliModelId';
@@ -23,6 +33,7 @@ const ACCEPTED_IDS = {
   opencode: OPENCODE_AGENT_MODEL_IDS,
   openrouter: OPENROUTER_AGENT_MODEL_IDS,
   moonshot: MOONSHOT_AGENT_MODEL_IDS,
+  custom: [],
 } satisfies Readonly<Record<ProviderId, ReadonlyArray<string>>>;
 
 const capture = () => {
@@ -46,6 +57,7 @@ const expectedCliId = ({ model }: ExpectedCliIdParams): string => {
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return model.cliId;
     case 'codex':
       return model.variants[0]?.cliId ?? '';
@@ -104,6 +116,38 @@ describe('runAuxOneShot', () => {
     expect(seen[0]?.['model']).toBe('auto');
   });
 
+  it('sends the endpoint with a custom side job and with no other provider', async () => {
+    setCustomProviders({
+      providers: [
+        {
+          id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
+          name: 'Harborline gateway',
+          baseUrl: 'https://llm.harborline.dev/v1',
+          createdAt: brandId<IsoDateTime>({ value: '2026-12-05T09:00:00.000Z' }),
+          models: [
+            {
+              id: 'harbor-large',
+              label: 'harbor-large',
+              isEnabled: true,
+              inputPerMtok: null,
+              outputPerMtok: null,
+            },
+          ],
+        },
+      ],
+    });
+    const { seen, invokeFn } = capture();
+    const base = { binary: 'opencode', userMessage: 'hi', systemPrompt: 'you summarize', invokeFn };
+
+    await runAuxOneShot({ ...base, providerId: 'custom', model: 'prov-harborline/harbor-large' });
+    await runAuxOneShot({ ...base, providerId: 'opencode', model: 'opencode/big-pickle' });
+    setCustomProviders({ providers: [] });
+
+    expect(seen[0]?.['customRun']).toMatchObject({ providerId: 'prov-harborline' });
+    expect(seen[0]?.['model']).toBe('custom-prov-harborline/harbor-large');
+    expect(seen[1]).not.toHaveProperty('customRun');
+  });
+
   it('omits workingDir when it is absent', async () => {
     const { seen, invokeFn } = capture();
 
@@ -127,7 +171,7 @@ describe('cliModelId', () => {
   });
 
   it('resolves every provider cheap model to an id that provider cli accepts', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const cheapModel = getCheapModel(provider);
       const mapped = cliModelId({ provider, model: cheapModel });
       expect(ACCEPTED_IDS[provider]).toContain(mapped);
@@ -145,7 +189,7 @@ describe('cliModelId', () => {
   });
 
   it('is idempotent, so a resolved id survives a second pass', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       for (const model of MODEL_CATALOGS[provider]) {
         const once = cliModelId({ provider, model: model.key });
         expect(cliModelId({ provider, model: once })).toBe(once);

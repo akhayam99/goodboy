@@ -5,6 +5,7 @@ import { CODEX_CATALOG } from './codex/catalog';
 import { CODEX_PRICES } from './codex/cost';
 import { CURSOR_CATALOG } from './cursor/catalog';
 import { CURSOR_PRICES } from './cursor/cost';
+import { MODEL_CATALOGS } from './catalogs';
 import { GEMINI_CATALOG } from './gemini/catalog';
 import { GEMINI_PRICES } from './gemini/cost';
 
@@ -82,6 +83,11 @@ export const getProviderModelPrice = ({
         table: GEMINI_PRICES,
         ids: candidateIds({ map: GEMINI_PRICE_IDS, model }),
       });
+    case 'custom':
+      return (
+        MODEL_CATALOGS.custom.find((entry) => entry.key === model || entry.cliId === model)
+          ?.price ?? null
+      );
     case 'copilot':
     case 'opencode':
     case 'openrouter':
