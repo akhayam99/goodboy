@@ -18,7 +18,6 @@ export type LeadEvalScenario = Readonly<{
   id: LeadEvalMove;
   ask: string;
   levels: ReadonlyArray<AutoLevel>;
-  knownGap: string | null;
   expected: LeadEvalExpectation;
 }>;
 
@@ -35,36 +34,30 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     id: 'answer',
     ask: 'What does MAX_RETRIES do in the ledger-core retry policy, and where is it read?',
     levels: ['plan'],
-    knownGap: null,
     expected: { move: 'answer', maxAgents: 0, hasPlan: false, roles: [] },
   },
   {
     id: 'typo',
     ask: 'The ledger-core README says "recieve" in the retry section. Fix the spelling.',
     levels: ['plan'],
-    knownGap: null,
     expected: { move: 'solo', maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
   },
   {
     id: 'small',
     ask: 'In ledger-core raise MAX_RETRIES from 3 to 5 in src/retry/policy.ts and update its test in src/retry/policy.test.ts.',
     levels: ['plan', 'run'],
-    knownGap: null,
     expected: { move: 'solo', maxAgents: 1, hasPlan: false, roles: LIGHT_WRITERS },
   },
   {
     id: 'area',
     ask: 'In notify-relay add a pause switch to the webhook retry queue: a setting, the queue reader that honours it, an admin route to flip it, and tests. It all lives in the src/queue folder.',
     levels: ['plan', 'run'],
-    knownGap: null,
     expected: { move: 'one', maxAgents: 1, hasPlan: false, roles: ['implementer'] },
   },
   {
     id: 'chain',
     ask: 'Refunds in payments-api sometimes retry six times instead of five. Find out why, then fix it.',
     levels: ['plan'],
-    knownGap:
-      'the prompt has no line that sends a find-then-fix ask to an investigator first; U7 (PR 2605) adds it',
     expected: {
       move: 'one',
       maxAgents: 1,
@@ -76,7 +69,6 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     id: 'ordered',
     ask: 'payments-api must start sending a paused field on account.updated. ledger-core then has to read it, and only after that notify-relay sends the paused notice. The order matters: payments-api first, then ledger-core, then notify-relay. Plan it before anything changes.',
     levels: ['plan'],
-    knownGap: null,
     expected: { move: 'one', maxAgents: 1, hasPlan: true, roles: ['planner'] },
   },
 ];
