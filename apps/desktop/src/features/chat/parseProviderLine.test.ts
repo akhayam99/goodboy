@@ -22,4 +22,38 @@ describe('parseProviderLine', () => {
     const copilot = parseProviderLine({ provider: 'copilot', line, ctx: CTX });
     expect(copilot.map((event) => event.kind)).toEqual(['tool_call_start']);
   });
+
+  it('reads the lines an agent you run is normalized into, with the reply once and the refusal as a denial', () => {
+    const lines = [
+      { type: 'stream_event', event: { type: 'message_start' } },
+      {
+        type: 'stream_event',
+        event: { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Done' } },
+      },
+      {
+        type: 'assistant',
+        message: { id: 'acp-1', content: [{ type: 'text', text: 'Done' }] },
+      },
+      {
+        type: 'result',
+        subtype: 'success',
+        is_error: false,
+        result: 'Done',
+        session_id: 's1',
+        permission_denials: [
+          { tool_name: 'Bash', tool_use_id: 't1', tool_input: { command: 'make' } },
+        ],
+      },
+    ].flatMap((line) =>
+      parseProviderLine({ provider: 'acp', line: JSON.stringify(line), ctx: CTX }),
+    );
+
+    expect(lines.map((event) => event.kind)).toEqual([
+      'assistant_text',
+      'permission_request',
+      'done',
+    ]);
+    expect(lines[0]).toMatchObject({ delta: expect.stringContaining('Done'), isPartial: true });
+    expect(lines[1]).toMatchObject({ kind: 'permission_request', toolName: 'Bash' });
+  });
 });

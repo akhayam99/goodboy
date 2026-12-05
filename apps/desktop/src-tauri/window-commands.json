@@ -1,5 +1,6 @@
 {
   "every-window": [
+    "acp_agent_probe",
     "app_data_usage",
     "app_platform",
     "artifact_mirror_locate",

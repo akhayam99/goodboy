@@ -15,6 +15,7 @@ describe('PROVIDER_ORDER', () => {
       'openrouter',
       'moonshot',
       'custom',
+      'acp',
     ]);
   });
 

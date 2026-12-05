@@ -14,6 +14,7 @@ describe('PROVIDERS', () => {
       'openrouter',
       'moonshot',
       'custom',
+      'acp',
     ]);
   });
 });
@@ -30,6 +31,7 @@ describe('PROVIDER_IDS (packages/types/src/provider-registry.ts)', () => {
       'openrouter',
       'moonshot',
       'custom',
+      'acp',
     ]);
   });
 });

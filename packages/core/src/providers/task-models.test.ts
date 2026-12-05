@@ -135,7 +135,9 @@ describe('resolveTaskModel', () => {
   });
 
   it('picks a mid model for every provider except Gemini', () => {
-    for (const providerId of PROVIDER_IDS.filter((id) => id !== 'gemini' && id !== 'custom')) {
+    for (const providerId of PROVIDER_IDS.filter(
+      (id) => id !== 'gemini' && id !== 'custom' && id !== 'acp',
+    )) {
       const resolved = resolveTaskModel({
         task: 'workflow_orchestrator',
         preferences: null,
@@ -151,7 +153,9 @@ describe('resolveTaskModel', () => {
   });
 
   it('uses a mid model for delegated question answers except on Gemini', () => {
-    for (const providerId of PROVIDER_IDS.filter((id) => id !== 'gemini' && id !== 'custom')) {
+    for (const providerId of PROVIDER_IDS.filter(
+      (id) => id !== 'gemini' && id !== 'custom' && id !== 'acp',
+    )) {
       const resolved = resolveTaskModel({
         task: 'question_delegate',
         preferences: null,

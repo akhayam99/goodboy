@@ -7,7 +7,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
-import { isProviderId } from '@goodboy/types/helpers';
+import { providerIdOf } from '@goodboy/types/helpers';
 
 type AskThreadRow = {
   readonly id: string;
@@ -22,16 +22,13 @@ type AskThreadRow = {
   readonly messageCount: number;
 };
 
-const toThread = (row: AskThreadRow): AskThread | null => {
-  if (!isProviderId(row.provider)) {
-    return null;
-  }
+const toThread = (row: AskThreadRow): AskThread => {
   return {
     id: row.id as ChatId,
     workspaceId: row.workspaceId as WorkspaceId,
     sessionId: row.sessionId as SessionId,
     title: row.title,
-    provider: row.provider,
+    provider: providerIdOf({ value: row.provider }),
     model: row.model,
     effort: row.effort !== null && isEffortLevel(row.effort) ? row.effort : null,
     lastActivityAt: isoFromMs({ ms: row.lastActivityAt }),
@@ -57,10 +54,7 @@ export const listAskThreads = async ({
      ORDER BY c.last_activity_at DESC, c.created_at DESC, c.rowid DESC`,
     [sessionId],
   );
-  return rows.flatMap((row) => {
-    const thread = toThread(row);
-    return thread === null ? [] : [thread];
-  });
+  return rows.map(toThread);
 };
 
 type InsertAskThreadParams = {

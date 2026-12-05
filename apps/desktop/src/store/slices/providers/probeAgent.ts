@@ -62,6 +62,7 @@ export const probeAgent =
           openrouter: storedStatus({ get, providerId: 'openrouter' }),
           moonshot: storedStatus({ get, providerId: 'moonshot' }),
           custom: storedStatus({ get, providerId: 'custom' }),
+          acp: storedStatus({ get, providerId: 'acp' }),
           [providerId]: status,
         };
         const authResults: ProviderAuthResults = {

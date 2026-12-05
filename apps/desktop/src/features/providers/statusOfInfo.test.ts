@@ -15,6 +15,7 @@ const NO_STATUSES = {
   openrouter: null,
   moonshot: null,
   custom: null,
+  acp: null,
 };
 
 const CHECK: AgentCheck = { isChecking: false, failure: null };

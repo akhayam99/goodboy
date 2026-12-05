@@ -11,7 +11,10 @@ describe('resolveRouting parity across providers', () => {
   it('resolves every catalog model of every provider', () => {
     for (const provider of PROVIDER_IDS) {
       const catalog = MODEL_CATALOGS[provider];
-      if (providerFlags({ id: provider }).hasCustomEndpoint) {
+      if (
+        providerFlags({ id: provider }).hasCustomEndpoint ||
+        providerFlags({ id: provider }).hasAcpAgent
+      ) {
         continue;
       }
       expect(catalog.length, `${provider} has an empty catalog`).toBeGreaterThan(0);

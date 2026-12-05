@@ -1359,6 +1359,12 @@
           "main": true
         },
         {
+          "title": "Agents you run",
+          "text": "Run any agent that speaks the Agent Client Protocol.",
+          "group": "Providers, limits and cost",
+          "main": true
+        },
+        {
           "title": "Model picker",
           "text": "Pick a model with the reason next to it.",
           "group": "Providers, limits and cost",

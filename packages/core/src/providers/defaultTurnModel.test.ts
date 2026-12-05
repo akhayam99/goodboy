@@ -5,7 +5,9 @@ import { defaultTurnModel } from './defaultTurnModel';
 
 describe('defaultTurnModel', () => {
   it('marks exactly one default turn model per provider', () => {
-    for (const provider of PROVIDER_IDS.filter((candidate) => candidate !== 'custom')) {
+    for (const provider of PROVIDER_IDS.filter(
+      (candidate) => candidate !== 'custom' && candidate !== 'acp',
+    )) {
       const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
       const marked = catalog.filter((model) => model.defaultTurn === true);
       expect(
@@ -16,7 +18,9 @@ describe('defaultTurnModel', () => {
   });
 
   it('never marks a legacy model as the default turn model', () => {
-    for (const provider of PROVIDER_IDS.filter((candidate) => candidate !== 'custom')) {
+    for (const provider of PROVIDER_IDS.filter(
+      (candidate) => candidate !== 'custom' && candidate !== 'acp',
+    )) {
       expect(defaultTurnModel({ provider }).legacy, provider).toBeUndefined();
     }
   });

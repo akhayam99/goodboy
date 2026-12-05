@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROVIDER_IDS, type CatalogModel, type ProviderId } from '@goodboy/types';
 
-const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp');
 import { MODEL_CATALOGS } from './catalogs';
 import { modelHasEffortAxis } from './modelHasEffortAxis';
 import { resolveModelArgs } from './resolveModelArgs';
@@ -22,6 +22,7 @@ const EXPECTED_FLAGS_BY_PROVIDER = {
   openrouter: { modelFlag: '-m', effortFlag: '--variant' },
   moonshot: { modelFlag: '-m', effortFlag: '--variant' },
   custom: { modelFlag: '-m', effortFlag: '--variant' },
+  acp: { modelFlag: '--acp-agent', effortFlag: null },
 } satisfies Readonly<Record<ProviderId, ExpectedFlags>>;
 
 describe('extractSpawnModel', () => {

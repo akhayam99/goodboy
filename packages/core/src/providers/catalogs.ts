@@ -8,6 +8,7 @@ import { OPENCODE_CATALOG } from './opencode/catalog';
 import { MOONSHOT_CATALOG } from './moonshot/catalog';
 import { OPENROUTER_CATALOG } from './openrouter/catalog';
 import { readCustomCatalog } from './custom/customCatalog';
+import { readAcpCatalog } from './acp/acpCatalog';
 
 export const MODEL_CATALOGS = {
   anthropic: ANTHROPIC_CATALOG,
@@ -20,5 +21,8 @@ export const MODEL_CATALOGS = {
   moonshot: MOONSHOT_CATALOG,
   get custom() {
     return readCustomCatalog();
+  },
+  get acp() {
+    return readAcpCatalog();
   },
 } satisfies ModelCatalogs;

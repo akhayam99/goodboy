@@ -168,7 +168,7 @@ What one agent learns, the next one reads. The goal, decisions and a running sum
 
 [More on shared context](docs/features/context.md)
 
-<a id="usage-limits-chip"></a><a id="use-reset"></a><a id="fallback-when-a-limit-is-hit"></a><a id="fallback-order-and-auto"></a><a id="provider-order-and-auto"></a><a id="your-own-provider"></a><a id="model-picker"></a><a id="impact"></a><a id="monthly-cap-and-budget-alert"></a>
+<a id="usage-limits-chip"></a><a id="use-reset"></a><a id="fallback-when-a-limit-is-hit"></a><a id="fallback-order-and-auto"></a><a id="provider-order-and-auto"></a><a id="your-own-provider"></a><a id="agents-you-run"></a><a id="model-picker"></a><a id="impact"></a><a id="monthly-cap-and-budget-alert"></a>
 
 ## Providers, limits and cost
 
@@ -177,6 +177,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 - **Usage limits chip**: See how much of your Claude and Codex plans is left before a run stops.
 - **Fallback when a limit is hit**: Keep a task moving when a provider runs out.
 - **Your own provider**: Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server.
+- **Agents you run**: Run any agent that speaks the Agent Client Protocol.
 - **Model picker**: Pick a model with the reason next to it.
 - **Impact**: See what Goodboy got done and what it cost over 7 days, 30 days or All time.
 - **Monthly cap and budget alert**: Set a monthly cap per provider and hear about it before you reach it.

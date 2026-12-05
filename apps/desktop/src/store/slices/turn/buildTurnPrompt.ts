@@ -86,6 +86,10 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     }
   }
 
+  if (providerFlags({ id: provider }).hasAcpAgent && permissionOnceAllows.length > 0) {
+    claudeFlags = { permissionMode, allowedTools: permissionOnceAllows };
+  }
+
   const sharedSlots = get().sessionSlots[sessionId] ?? [];
 
   const agentRowEarly =

@@ -275,6 +275,8 @@ export const NON_SESSION_STATE_KEYS = [
   'providerCredentials',
   'customProviders',
   'isCustomProvidersLoaded',
+  'acpAgents',
+  'isAcpAgentsLoaded',
   'providerCooldowns',
   'helperProviderFailures',
   'providerLimits',

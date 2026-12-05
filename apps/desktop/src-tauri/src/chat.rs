@@ -400,6 +400,7 @@ fn build_chat_cli_args(
         api_key_env: None,
         credential_id: None,
         custom_run: None,
+        acp_run: None,
         workspace_id: None,
         session_id: None,
         mount_id: None,
@@ -732,10 +733,12 @@ fn spawn_chat_turn(
         live,
         stdout,
         stderr,
+        ..
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
         prompt: None,
+        is_stdin_kept: false,
         session_id: None,
         mount_path: None,
         owner: crate::proc::ledger::LedgerOwner::default(),

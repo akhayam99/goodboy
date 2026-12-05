@@ -18,6 +18,7 @@ type Params = {
 export const parseProviderLine = ({ provider, line, ctx }: Params): ReadonlyArray<TurnEvent> => {
   switch (provider) {
     case 'anthropic':
+    case 'acp':
       return parseStreamJsonLine(line, ctx);
     case 'cursor':
       return parseCursorStreamLine(line, ctx);

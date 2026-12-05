@@ -29,6 +29,7 @@ export type OpenQuestionId = string & { readonly __brand: 'OpenQuestionId' };
 export type IntegrationBindingId = string & { readonly __brand: 'IntegrationBindingId' };
 export type IntegrationDraftId = string & { readonly __brand: 'IntegrationDraftId' };
 
+export type AcpAgentId = string & { readonly __brand: 'AcpAgentId' };
 export type CustomProviderId = string & { readonly __brand: 'CustomProviderId' };
 export type CredentialId = string & { readonly __brand: 'CredentialId' };
 export type IntegrationCredentialId = string & { readonly __brand: 'IntegrationCredentialId' };

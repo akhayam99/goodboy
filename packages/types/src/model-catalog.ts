@@ -106,6 +106,14 @@ export type CustomModel = BaseModel & {
   readonly price: ModelPrice | null;
 };
 
+export type AcpModel = BaseModel & {
+  readonly provider: 'acp';
+  readonly cliId: string;
+  readonly efforts: ReadonlyArray<EffortLevel>;
+  readonly defaultEffort: EffortLevel;
+  readonly acpAgentId: string;
+};
+
 export type CatalogModel =
   | AnthropicModel
   | CodexModel
@@ -115,7 +123,8 @@ export type CatalogModel =
   | OpencodeModel
   | OpenRouterModel
   | MoonshotModel
-  | CustomModel;
+  | CustomModel
+  | AcpModel;
 
 export type ModelSelection = {
   readonly key: ModelKey;

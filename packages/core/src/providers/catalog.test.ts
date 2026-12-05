@@ -8,7 +8,7 @@ import type {
 } from '@goodboy/types';
 import { PROVIDER_IDS } from '@goodboy/types';
 
-const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp');
 import { PROVIDER_CAPABILITIES } from './capabilities';
 import { MODEL_CATALOGS } from './catalogs';
 import { ANTHROPIC_AGENT_MODEL_IDS } from './claude/agent-model-ids';
@@ -34,6 +34,7 @@ const ACCEPTED_IDS = {
   openrouter: OPENROUTER_AGENT_MODEL_IDS,
   moonshot: MOONSHOT_AGENT_MODEL_IDS,
   custom: [],
+  acp: [],
 } satisfies Readonly<Record<ProviderId, ReadonlyArray<string>>>;
 
 type AssertParams = {
@@ -87,6 +88,7 @@ const selectionsFor = ({ model }: CrossParams): ReadonlyArray<ModelSelection> =>
     case 'openrouter':
     case 'moonshot':
     case 'custom':
+    case 'acp':
       return model.efforts.length > 0
         ? model.efforts.map((effort) => ({ key: model.key, effort }))
         : [{ key: model.key }];

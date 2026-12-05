@@ -43,6 +43,7 @@ const seedClaude = ({ version }: { readonly version: string }) => {
         openrouter: null,
         moonshot: null,
         custom: null,
+        acp: null,
       },
       { anthropic: { state: 'connected', identity: null } },
       new Set(),

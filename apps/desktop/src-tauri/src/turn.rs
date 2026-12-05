@@ -144,6 +144,8 @@ pub struct SpawnArgs {
     #[serde(default)]
     pub custom_run: Option<crate::custom_provider::CustomRun>,
     #[serde(default)]
+    pub acp_run: Option<crate::acp::AcpRun>,
+    #[serde(default)]
     pub cursor_max_mode: bool,
     #[serde(default)]
     pub writer_lease: Option<WriterLeaseBinding>,
@@ -230,6 +232,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub api_key_env: Option<&'a str>,
     pub credential_id: Option<&'a str>,
     pub custom_run: Option<&'a crate::custom_provider::CustomRun>,
+    pub acp_run: Option<&'a crate::acp::AcpRun>,
     pub workspace_id: Option<&'a str>,
     pub session_id: Option<&'a str>,
     pub mount_id: Option<&'a str>,
@@ -388,10 +391,14 @@ fn spawn_one<E: TurnEmitter>(
     leases: &crate::worktree_writer::WriterLeaseRegistry,
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
-    let mut command = crate::path_env::command(args.binary);
+    let program = args.acp_run.map_or(args.binary, |run| run.command.as_str());
+    let mut command = crate::path_env::command(program);
     command.current_dir(args.working_dir);
+    if let Some(run) = args.acp_run {
+        command.args(&run.args);
+    }
     crate::aux_spawn::scrub_nested_session_env(&mut command);
-    crate::repo_trust::withhold_config_env(&mut command, args.binary, Some(args.working_dir));
+    crate::repo_trust::withhold_config_env(&mut command, program, Some(args.working_dir));
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Turn);
     crate::process_group::isolate(&mut command);
 
@@ -452,6 +459,7 @@ fn spawn_one<E: TurnEmitter>(
     let (
         Spawned {
             live,
+            stdin,
             stdout,
             stderr,
         },
@@ -461,6 +469,7 @@ fn spawn_one<E: TurnEmitter>(
             command: &mut command,
             tag: &tag,
             prompt,
+            is_stdin_kept: args.acp_run.is_some(),
             session_id: args.session_id.map(str::to_string),
             mount_path: args.writer_lease.map(|binding| binding.path.clone()),
             owner: crate::proc::ledger::LedgerOwner {
@@ -517,6 +526,13 @@ fn spawn_one<E: TurnEmitter>(
     let backlog_clone = backlog.clone();
     let run_id_owned = args.run_id.to_string();
 
+    let acp_turn = args.acp_run.map(|run| crate::acp::Turn {
+        prompt: args.prompt.to_string(),
+        cwd: args.working_dir.to_string(),
+        permission_mode: args.permission_mode.to_string(),
+        allowed_tools: args.allowed_tools.to_vec(),
+        agent_name: run.name.clone(),
+    });
     let stderr_activity = live.activity.clone();
     let stderr_handle = thread::spawn(move || capture_stderr(stderr, &stderr_activity));
 
@@ -528,7 +544,16 @@ fn spawn_one<E: TurnEmitter>(
             scope: scope.as_ref(),
         };
         let ((), exited) = run_to_exit(&live, &registry_clone, &run_id_owned, None, || {
-            forward_lines(&sink, &live, stdout, "agent")
+            match (acp_turn, stdin) {
+                (Some(turn), Some(stdin)) => crate::acp::drive(crate::acp::DriveParams {
+                    sink: &sink,
+                    live: &live,
+                    stdin,
+                    stdout,
+                    turn,
+                }),
+                _ => forward_lines(&sink, &live, stdout, "agent"),
+            }
         });
         let stderr_buf = stderr_handle.join().unwrap_or_default();
         if !is_exiting() {
@@ -687,6 +712,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             api_key_env: args.api_key_env.as_deref(),
             credential_id: args.credential_id.as_deref(),
             custom_run: args.custom_run.as_ref(),
+            acp_run: args.acp_run.as_ref(),
             workspace_id: args.workspace_id.as_deref(),
             session_id: args.session_id.as_deref(),
             mount_id: args.mount_id.as_deref(),
@@ -901,6 +927,9 @@ mod fake_cli_tests;
 
 #[cfg(all(test, unix))]
 mod argv_fixture_tests;
+
+#[cfg(all(test, unix))]
+mod acp_agent_tests;
 
 #[cfg(test)]
 mod wire_shape;
@@ -1304,6 +1333,7 @@ mod tests {
             api_key_env: None,
             credential_id: None,
             custom_run: None,
+            acp_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,
@@ -1346,6 +1376,7 @@ mod tests {
             api_key_env: None,
             credential_id: None,
             custom_run: None,
+            acp_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,

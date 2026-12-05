@@ -162,11 +162,12 @@ type Agents = {
 const SIGNED_IN: AuthState = { state: 'connected', identity: 'dana@harborline.dev' };
 const SIGNED_OUT: AuthState = { state: 'disconnected', identity: null };
 
-const NO_API: Pick<ProviderStatuses, 'opencode' | 'openrouter' | 'moonshot' | 'custom'> = {
+const NO_API: Pick<ProviderStatuses, 'opencode' | 'openrouter' | 'moonshot' | 'custom' | 'acp'> = {
   opencode: missing({ id: 'opencode', binary: 'opencode' }),
   openrouter: missing({ id: 'openrouter', binary: 'opencode' }),
   moonshot: missing({ id: 'moonshot', binary: 'opencode' }),
   custom: missing({ id: 'custom', binary: 'opencode' }),
+  acp: missing({ id: 'acp', binary: 'goodboy-acp' }),
 };
 
 const BASE_AGENTS: Agents = {

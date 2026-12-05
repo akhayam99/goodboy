@@ -353,6 +353,7 @@ export const extractAuxOutput = ({ providerId, stdout }: Params): AuxOutput => {
     case 'anthropic':
       return extractAnthropicEnvelope(trimmed);
     case 'gemini':
+    case 'acp':
       return plainText({ text: trimmed, envelopeDecoded: true });
     case 'copilot': {
       const lines = readJsonLines(trimmed);

@@ -3,6 +3,7 @@ import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { LaunchGuardRules } from '@goodboy/core/auto';
 import {
   createJsonLineAssembler,
+  type AcpRun,
   type CustomRun,
   type ParseContext,
 } from '@goodboy/core/providers';
@@ -123,6 +124,7 @@ type SpawnArgs = {
   readonly apiKeyEnv?: string;
   readonly credentialId?: string;
   readonly customRun?: CustomRun;
+  readonly acpRun?: AcpRun;
   readonly cursorMaxMode?: boolean;
   readonly blocksPush?: boolean;
   readonly isAutoChild?: boolean;

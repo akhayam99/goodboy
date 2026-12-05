@@ -671,6 +671,10 @@ pub(crate) fn check_custom_auth() -> AuthState {
     AuthState::connected(None, None)
 }
 
+pub(crate) fn check_acp_auth() -> AuthState {
+    AuthState::connected(None, None)
+}
+
 fn parse_codex_auth_output(out: &ProbeOutput) -> AuthState {
     let stripped: String = strip_ansi(out.primary_text());
     let first_line = stripped
