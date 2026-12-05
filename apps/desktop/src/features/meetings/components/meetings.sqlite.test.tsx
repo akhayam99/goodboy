@@ -200,15 +200,15 @@ describe('the Meetings page', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('keeps Copy, Prepare report and Delete in the page head and nothing else beside the text', async () => {
+  it('keeps the bar with Copy and Prepare report, and Delete, in the page head and nothing else beside the text', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     const { container } = render(<MeetingsHost />);
     await screen.findByRole('tab', { name: 'Notes' });
 
-    const actions = container.querySelector<HTMLElement>('[data-meeting-actions]');
-    expect(actions).not.toBeNull();
+    expect(container.querySelector('[data-meeting-actions]')).not.toBeNull();
+    expect(container.querySelector('[data-meeting-bar="saved"]')).not.toBeNull();
     screen.getByRole('button', { name: 'Copy as Markdown' });
     screen.getByRole('button', { name: 'Prepare report' });
     screen.getByRole('button', { name: 'Delete transcript' });
@@ -328,7 +328,7 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    await screen.findByText('Press Stop on the call chip first.');
+    await screen.findByText('Press Stop in the transcript bar first.');
     expect(screen.queryByRole('button', { name: 'Delete transcript' })).toBeNull();
   });
 

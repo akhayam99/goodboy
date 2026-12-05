@@ -370,7 +370,7 @@ The only window that is not a workspace window. What it says is in
   minimized and focused, `is_main_frontmost`, with its header on screen, which
   `calendar_chip_header` reports and a page load forgets). The launcher and the
   boot screen have no header, so the chip shows there. While the header is in front the top bar
-  (`TranscribeControls`) holds the transcript state and a quiet running transcript
+  (`NowChip`) holds the transcript state and a quiet running transcript
   has no window. `calendar_chip_dismiss` closes a decision until a different one
   arrives (a lost source that cleared and came back is a different one) and does nothing while the chip is the only indicator (`can_close_chip`).
   The automatic end is a decision that cannot be closed. A quiet in-call view, a
