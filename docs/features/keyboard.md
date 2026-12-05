@@ -24,6 +24,8 @@ Open a real login shell in the workspace folder or any linked worktree.
 - Each worktree shows its terminals as tabs with a **+** to add one.
 - A session you archive keeps its shells, in an **Archived sessions** group under the live ones. **Close all** asks first.
 
+In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of the line. **⌥←** and **⌥→** move by word. **⌘⌫** clears to the start of the line. **⌥⌫** deletes the word before the cursor. Accented letters type and move one column at a time. A shell that sets its own language keeps it.
+
 The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status. **Settings › This Mac › Editor, terminal, git › Built-in terminal › Command status** turns the hook off for the terminals you open next.
 
 #### The tab strip

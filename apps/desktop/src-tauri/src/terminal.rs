@@ -196,6 +196,19 @@ impl TerminalError {
     }
 }
 
+const FALLBACK_LOCALE: &str = "en_US.UTF-8";
+
+fn locale_fallback(vars: &[(String, String)]) -> Option<&'static str> {
+    let is_set = |name: &str| {
+        vars.iter()
+            .any(|(key, value)| key == name && !value.is_empty())
+    };
+    if is_set("LC_ALL") || is_set("LC_CTYPE") || is_set("LANG") {
+        return None;
+    }
+    Some(FALLBACK_LOCALE)
+}
+
 fn login_shell() -> String {
     crate::path_env::login_shell()
 }
@@ -316,8 +329,12 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
         cwd.unwrap_or_else(|| std::env::var("HOME").unwrap_or_else(|_| "/".to_string()));
     cmd.cwd(&effective_cwd);
 
-    for (key, value) in std::env::vars() {
+    let inherited: Vec<(String, String)> = std::env::vars().collect();
+    for (key, value) in &inherited {
         cmd.env(key, value);
+    }
+    if let Some(locale) = locale_fallback(&inherited) {
+        cmd.env("LANG", locale);
     }
     cmd.env("PATH", crate::path_env::resolved_path());
     cmd.env("TERM", "xterm-256color");
@@ -913,6 +930,71 @@ mod tests {
         }
         let text = String::from_utf8_lossy(&STANDARD.decode(&snapshot.data).unwrap()).into_owned();
         assert!(text.contains("port-is-41230"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_shell_without_a_locale_gets_a_utf8_one_and_a_set_locale_is_kept() {
+        let pair = |key: &str, value: &str| (key.to_string(), value.to_string());
+        assert_eq!(
+            locale_fallback(&[pair("HOME", "/Users/acme")]),
+            Some("en_US.UTF-8")
+        );
+        assert_eq!(locale_fallback(&[pair("LANG", "")]), Some("en_US.UTF-8"));
+        assert_eq!(locale_fallback(&[pair("LANG", "it_IT.UTF-8")]), None);
+        assert_eq!(locale_fallback(&[pair("LC_ALL", "C")]), None);
+        assert_eq!(locale_fallback(&[pair("LC_CTYPE", "UTF-8")]), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_terminal_started_without_a_locale_reads_utf8() {
+        let saved: Vec<(&str, Option<String>)> = ["LANG", "LC_ALL", "LC_CTYPE"]
+            .iter()
+            .map(|name| (*name, std::env::var(name).ok()))
+            .collect();
+        for (name, _) in &saved {
+            std::env::remove_var(name);
+        }
+        let dir = crate::proc::ledger::test_support::scratch_dir("terminal-locale");
+        let cwd = dir.to_string_lossy().into_owned();
+        let app = tauri::test::mock_app();
+        let registry = TerminalRegistry::new();
+        let opened = spawn_terminal(TerminalSpawnRequest {
+            scrollback_dir: None,
+            hook_dir: None,
+            app: app.handle().clone(),
+            registry: Arc::clone(&registry.0),
+            exited: Arc::clone(&registry.1),
+            session_id: "session-12::t1".to_string(),
+            mount_id: None,
+            port: None,
+            cwd: Some(cwd),
+            cols: 80,
+            rows: 24,
+        });
+        for (name, value) in saved {
+            if let Some(value) = value {
+                std::env::set_var(name, value);
+            }
+        }
+        opened.expect("open the terminal");
+        write_session(
+            &registry,
+            "session-12::t1",
+            b"echo charmap-is-$(locale charmap)\nexit 0\n".to_vec(),
+        )
+        .unwrap();
+        let mut snapshot = snapshot_session(&registry, "session-12::t1").unwrap();
+        for _ in 0..200 {
+            if snapshot.exit_code.is_some() {
+                break;
+            }
+            thread::sleep(std::time::Duration::from_millis(50));
+            snapshot = snapshot_session(&registry, "session-12::t1").unwrap();
+        }
+        let text = String::from_utf8_lossy(&STANDARD.decode(&snapshot.data).unwrap()).into_owned();
+        assert!(text.contains("charmap-is-UTF-8"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

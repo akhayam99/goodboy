@@ -11,6 +11,7 @@ import { resolveTerminalTheme } from './terminal-theme';
 import { IconButton } from '@goodboy/ui';
 import { bufferText, registerTerminalText } from './terminalText';
 import { isTerminalAppChord } from './isTerminalAppChord';
+import { macEditSequenceOf } from './macEditSequenceOf';
 import { terminalFindKey } from './terminalFindKey';
 import { terminalFindOptions } from './terminalFindDecorations';
 import { TerminalFindBar, type TerminalFindController } from './TerminalFindBar';
@@ -104,7 +105,6 @@ export const GenericTerminalPanel = ({
     }
 
     const term = new Terminal({
-      convertEol: true,
       scrollback: 5000,
       fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
       fontSize: 12,
@@ -126,6 +126,12 @@ export const GenericTerminalPanel = ({
     searchRef.current = searchAddon;
     term.attachCustomKeyEventHandler((event) => {
       if (isTerminalAppChord({ event })) {
+        return false;
+      }
+      const editSequence = readOnly ? null : macEditSequenceOf({ event });
+      if (editSequence !== null) {
+        event.preventDefault();
+        term.input(editSequence, true);
         return false;
       }
       const key = terminalFindKey({ event, isOpen: isFindOpenRef.current });
@@ -185,6 +191,7 @@ export const GenericTerminalPanel = ({
     let hasExited = false;
     let snapshotEnd: number | null = null;
     let isReplaying = driver.snapshot !== undefined;
+    let nudgeFrame = 0;
     const pending: TerminalChunk[] = [];
 
     const writeChunk = (chunk: TerminalChunk) => {
@@ -255,6 +262,19 @@ export const GenericTerminalPanel = ({
           term.write(snapshot.bytes);
           firstOutputSynced = true;
           fitAndSync();
+          nudgeFrame = window.requestAnimationFrame(() => {
+            nudgeFrame = 0;
+            if (!mounted || term.rows < 2) {
+              return;
+            }
+            driver.resize(term.cols, term.rows - 1);
+            nudgeFrame = window.requestAnimationFrame(() => {
+              nudgeFrame = 0;
+              if (mounted) {
+                driver.resize(term.cols, term.rows);
+              }
+            });
+          });
         }
       }
       isReplaying = false;
@@ -271,6 +291,7 @@ export const GenericTerminalPanel = ({
 
     return () => {
       mounted = false;
+      window.cancelAnimationFrame(nudgeFrame);
       unregisterText();
       selectionDisposable.dispose();
       dataDisposable?.dispose();

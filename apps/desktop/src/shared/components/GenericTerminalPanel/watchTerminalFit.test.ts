@@ -58,6 +58,30 @@ afterEach(() => {
   Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
 });
 
+describe('the terminal fit under a resize burst', () => {
+  it('fits once per frame however many ticks the observer fires', () => {
+    const frames: Array<FrameRequestCallback> = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const onFit = vi.fn();
+    const stop = watchTerminalFit({ container: document.createElement('div'), onFit });
+    for (let tick = 0; tick < 10; tick += 1) {
+      observed[0]?.();
+    }
+    expect(onFit).not.toHaveBeenCalled();
+    expect(frames).toHaveLength(1);
+
+    frames[0]?.(0);
+    expect(onFit).toHaveBeenCalledTimes(1);
+
+    observed[0]?.();
+    expect(frames).toHaveLength(2);
+    stop();
+  });
+});
+
 describe('the terminal fit under app zoom', () => {
   it('refits when the zoom changes the pixel ratio and watches the new ratio after', () => {
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
