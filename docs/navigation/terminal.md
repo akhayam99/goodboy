@@ -24,12 +24,12 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   set by `openSessionTerminal`), else the active mount; without a branch, the session
   folder (`scratch_dir_prepare`, dropped when you left before it answered). The scope
   lives in memory and goes with the session.
-- **It follows where you are** (`watchTerminalFollowsPlace`, started by
-  `useWindowLayout`). With the dock open, entering a session shows its shell: the same
-  one as last time, or a new one on its first worktree (`openSessionShell`, the path
-  the rail button takes). Going back to Home or the Board shows the workspace shell,
-  or starts one. A request that answers after the window moved on is dropped, and the
-  shell of the session you left keeps running.
+- **It stays where it is.** A change of page never changes the shell you are
+  reading: the panel keeps its terminal from Home to the Board to a session
+  and back. `+` and ⌘T open a new shell in the folder of the page you are on
+  (`openTerminalHere`: the session's worktree, or the workspace folder on Home and the
+  Board) and show it, with no menu. The folder picker beside the tabs is the one place
+  that changes a shell's folder.
 - **One path into a session terminal.** `openSessionTerminal` adds a terminal at the
   worktree (or reuses a running one there, never with a `prefill`) and opens the
   `terminal` drawer (`DrawerContent` `{ kind: 'terminal'; payload: { terminalId }
@@ -47,7 +47,7 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
 - The head is the 40px `DockPanelHead`: the terminal icon and `Terminal`, the More
   menu, Open full page and Close. Under it sits one tool row (`DockToolRow` from
   `@goodboy/ui`, 36px, drawn by `ToolTabStrip`): the scope chip first, then the shell
-  tabs and New tab, then the Scripts menu and the ports at the end. Nothing else
+  tabs and New tab (`+`, in the folder of the page), then the Scripts menu and the ports at the end. Nothing else
   stacks above the shell.
 - The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder`: the
   project, then the branch in mono (the project truncates first), never the worktree

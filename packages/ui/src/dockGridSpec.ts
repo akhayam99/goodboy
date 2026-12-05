@@ -13,6 +13,7 @@ export type DockGridCell = {
   readonly rowMin?: number;
   readonly hasActivity?: boolean;
   readonly label?: string;
+  readonly hint?: string;
   readonly tabs?: DockCellTabList;
 };
 

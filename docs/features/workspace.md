@@ -129,7 +129,7 @@ Close the last tool and the page is whole again. The tools stay open as you move
 - Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
 - A tool you opened stays open in the next session. Each session remembers its own columns and sizes.
-- With the Terminal open, a session shows its own shell and the Board shows the workspace one. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
+- Moving to another page never changes the shell or the tool you are reading. A tab from another session names that session when you hover it. The plus button and ⌘T open a new shell in the folder of the page you are on. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
 - A tool that fails to load shows an error with **Retry** inside that tool.
 
 #### Terminal in the dock

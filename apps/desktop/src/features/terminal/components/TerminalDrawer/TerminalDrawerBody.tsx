@@ -13,11 +13,11 @@ import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminal
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
 import { openSessionTerminal } from '../../openSessionTerminal';
+import { openTerminalHere } from '../../openTerminalHere';
 import { openTerminalOnPage } from '../../openTerminalOnPage';
 import { elsewhereNoteOf, elsewhereShellsOf } from '../../elsewhereShellsOf';
 import { openWorkspaceTerminalAt } from '../../openWorkspaceTerminalAt';
 import { pickElsewhereShell } from '../../pickElsewhereShell';
-import { TERMINAL_PICKER_EVENTS } from '../../terminalPickerEvents';
 import type { TerminalTarget } from '../../terminalTargets';
 import { allWorktrees } from '../../terminalWorktrees';
 import { TerminalPane } from '../TerminalStudio/TerminalPane';
@@ -69,26 +69,15 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
   const elsewhere = useMemo(() => elsewhereShellsOf({ groups, sessionId }), [groups, sessionId]);
   const elsewhereNote = elsewhereNoteOf({ shells: elsewhere });
   const isGone = worktree === null || worktree.key !== worktreeKey || selected === null;
-  const hasPicker = targets.length > 1;
 
-  useShortcut(
-    'terminal.newHere',
-    () => {
-      if (hasPicker) {
-        window.dispatchEvent(new CustomEvent(TERMINAL_PICKER_EVENTS.drawer));
-        return;
-      }
-      model.newTab();
-    },
-    !isGone,
-  );
+  useShortcut('terminal.newHere', openTerminalHere, !isGone);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {
       return;
     }
     event.preventDefault();
-    model.newTab();
+    openTerminalHere();
   };
 
   const isMountRemoved = useAppStore((state) => {
@@ -202,7 +191,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
           onClose={model.closeTab}
           onRestart={model.restartTab}
           onRename={model.renameTab}
-          onNew={model.newTab}
+          onNew={openTerminalHere}
           onCloseLastIdle={onClose}
           sessionId={sessionId}
           actions={

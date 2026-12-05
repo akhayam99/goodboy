@@ -18,7 +18,11 @@ export const dockTabOptionsOf = ({ spec, tabs, shown }: Params): ReadonlyArray<D
   );
   return tabs.map((key) => {
     const cell = cells.get(key);
-    const option = { value: key, label: cell?.label ?? key };
+    const option = {
+      value: key,
+      label: cell?.label ?? key,
+      ...(cell?.hint === undefined ? {} : { hint: cell.hint }),
+    };
     return cell?.hasActivity === true && key !== shown
       ? {
           ...option,
