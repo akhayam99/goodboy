@@ -11,6 +11,8 @@ const PATH_ANCHOR = /^(apps|packages|docs|website|scripts|packaging|\.github)\//
 const PATH_PLACEHOLDER = /[<>{}$]/;
 const GLOB_MARK = /\*/;
 const LINE_SUFFIX = /:\d+(-\d+)?$/;
+const FILE_NAME = /^(?:[A-Za-z0-9_.@-]+\/)*([A-Za-z0-9_@-][A-Za-z0-9_.@-]*\.(?:tsx?|mjs|rs|md))$/;
+const FILE_PLACEHOLDER = /^(name|foo|Name|useFoo|useName|mNNN-kebab-name)\./;
 const IDENTIFIER =
   /^([a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9]*_[A-Z0-9_]+)$/;
 const EXTERNAL_TARGET = /^[a-z][a-z0-9+.-]*:/;
@@ -20,6 +22,9 @@ const ALLOWLIST_REASON_BY_REF = new Map([
   ['M3R9H4QX65', { kind: 'vocabulary', reason: 'apple signing team id' }],
   ['UpsertSessionParams', { kind: 'vocabulary', reason: 'illustrative params type' }],
   ['defaultProps', { kind: 'vocabulary', reason: 'react api named as forbidden' }],
+  ['source.md', { kind: 'vocabulary', reason: 'file a created artifact holds at run time' }],
+  ['PROTOCOL.md', { kind: 'vocabulary', reason: 'wire contract kept in the mobile repository' }],
+  ['AgentCard.tsx', { kind: 'vocabulary', reason: 'file name an example says to remove' }],
   ['mNNNName', { kind: 'vocabulary', reason: 'migration name placeholder' }],
   [
     'dangerousDisableAssetCspModification',
@@ -59,6 +64,13 @@ const listDocs = () =>
     .split('\n')
     .filter((path) => path !== '' && !EXCLUDED_DOCS.has(path));
 
+const collectKnownFileNames = () =>
+  new Set(
+    git({ args: ['ls-files'] })
+      .split('\n')
+      .map((path) => path.split('/').pop()),
+  );
+
 const collectKnownIdentifiers = () =>
   new Set(
     git({
@@ -66,7 +78,7 @@ const collectKnownIdentifiers = () =>
     }).split('\n'),
   );
 
-const collectLineMisses = ({ doc, line, lineNumber, knownIdentifiers }) => {
+const collectLineMisses = ({ doc, line, lineNumber, knownIdentifiers, knownFileNames }) => {
   const misses = [];
   const location = `${doc}:${lineNumber}`;
   for (const [, target] of line.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
@@ -88,6 +100,16 @@ const collectLineMisses = ({ doc, line, lineNumber, knownIdentifiers }) => {
     if (isAnchored && !isGlob && !isKnownPath({ path })) {
       misses.push({ location, kind: 'path', ref: path });
     }
+    const fileName = FILE_NAME.exec(path)?.[1];
+    const isFileName =
+      fileName != null &&
+      !FILE_PLACEHOLDER.test(fileName) &&
+      !isAnchored &&
+      !PATH_PLACEHOLDER.test(path) &&
+      !GLOB_MARK.test(path);
+    if (isFileName && !knownFileNames.has(fileName) && !isKnownPath({ path })) {
+      misses.push({ location, kind: 'file', ref: path });
+    }
     if (IDENTIFIER.test(token) && !knownIdentifiers.has(token)) {
       misses.push({ location, kind: 'symbol', ref: token });
     }
@@ -95,7 +117,7 @@ const collectLineMisses = ({ doc, line, lineNumber, knownIdentifiers }) => {
   return misses;
 };
 
-const collectDocMisses = ({ doc, knownIdentifiers }) => {
+const collectDocMisses = ({ doc, knownIdentifiers, knownFileNames }) => {
   const misses = [];
   let isFenced = false;
   readFileSync(resolve(ROOT_DIRECTORY, doc), 'utf8')
@@ -108,14 +130,25 @@ const collectDocMisses = ({ doc, knownIdentifiers }) => {
       if (isFenced) {
         return;
       }
-      misses.push(...collectLineMisses({ doc, line, lineNumber: index + 1, knownIdentifiers }));
+      misses.push(
+        ...collectLineMisses({
+          doc,
+          line,
+          lineNumber: index + 1,
+          knownIdentifiers,
+          knownFileNames,
+        }),
+      );
     });
   return misses;
 };
 
 const docs = listDocs();
 const knownIdentifiers = collectKnownIdentifiers();
-const allMisses = docs.flatMap((doc) => collectDocMisses({ doc, knownIdentifiers }));
+const knownFileNames = collectKnownFileNames();
+const allMisses = docs.flatMap((doc) =>
+  collectDocMisses({ doc, knownIdentifiers, knownFileNames }),
+);
 const usedAllowlistRefs = new Set(
   allMisses.filter(({ ref }) => ALLOWLIST_REASON_BY_REF.has(ref)).map(({ ref }) => ref),
 );

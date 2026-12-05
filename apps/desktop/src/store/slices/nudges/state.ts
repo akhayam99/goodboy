@@ -7,7 +7,6 @@ export type SessionNudge =
       readonly id: string;
       readonly agentId: AgentId;
       readonly planId: PlanId | null;
-      readonly planTitle: string;
     }
   | {
       readonly kind: 'handoff-suggested';

@@ -169,7 +169,7 @@ describe('mapNotificationAction', () => {
 
   it('retry-summarizer: returns action with Retry label when lastAttempt exists', () => {
     const lastAttempt = { turnInput: 'user prompt', turnOutput: 'agent reply', workingDir: null };
-    const status = { status: 'error', lastUpdate: null, error: null, lastUsage: null } as const;
+    const status = { status: 'error', lastUpdate: null, error: null } as const;
     const action: NotificationAction = { kind: 'retry-summarizer', sessionId: SESSION_ID };
     const store = buildStore({ summarizerStatus: { [SESSION_ID]: { ...status, lastAttempt } } });
     const toastAction = mapAction(action, store);
@@ -178,7 +178,7 @@ describe('mapNotificationAction', () => {
 
   it('retry-summarizer: onClick calls retrySummarizer with sessionId', () => {
     const lastAttempt = { turnInput: 'user prompt', turnOutput: 'agent reply', workingDir: null };
-    const status = { status: 'error', lastUpdate: null, error: null, lastUsage: null } as const;
+    const status = { status: 'error', lastUpdate: null, error: null } as const;
     const action: NotificationAction = { kind: 'retry-summarizer', sessionId: SESSION_ID };
     const store = buildStore({ summarizerStatus: { [SESSION_ID]: { ...status, lastAttempt } } });
     const toastAction = mapAction(action, store);

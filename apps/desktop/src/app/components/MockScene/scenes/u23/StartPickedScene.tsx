@@ -41,7 +41,6 @@ export const StartPickedScene = () => {
   useEffect(() => {
     seedSessionStart({
       pickedIssues: [START_CANDIDATE],
-      hasPickedStep: true,
     });
     useAppStore.setState((state) => ({
       issueBriefs: {

@@ -86,7 +86,7 @@ refused cancel for a run already gone counts as `exited`.
   the cancel answers, before the queue drains, so its parked queue cannot
   reopen it.
 - A stop by you or by Auto drops the agent's queued `auto-message:` items.
-- Every user Stop is kept in `stopRequests.ts` until the exit is confirmed.
+- Every user Stop is kept in `stopRequests/index.ts` until the exit is confirmed.
   `useAgentStop` (`shared/hooks/`) turns it into `stopping` at once and
   `stalled` after 5 s (**Still stopping** with **Force stop**, the same call
   again). A request for an earlier run never counts.
