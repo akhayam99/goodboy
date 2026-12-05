@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Button, FormActions, formatError } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
-import { mountOnBranchOf } from '../../../store/runtime/auto/mount/mountOnBranchOf';
-import { isReportedError } from '../../../store/slices/notifications/reportedError';
-import { projectAnswerOf } from './projectAnswerOf';
-import { knownMountOf } from './knownMountOf';
-import type { ProjectAsk } from './projectAskOf';
-import type { ProjectCandidate } from './projectCandidate';
-import { useProjectCandidates } from './hooks/useProjectCandidates';
-import { ProjectPickList } from './ProjectPickList';
-import { ObjectActionVerb } from '../../actions/ObjectActionVerb';
-import { NAMES } from '../../../shared/utils/names';
+import { useAppStore } from '../../../../store';
+import { mountOnBranchOf } from '../../../../store/runtime/auto/mount/mountOnBranchOf';
+import { isReportedError } from '../../../../store/slices/notifications/reportedError';
+import { projectAnswerOf } from '../projectAnswerOf';
+import { knownMountOf } from '../knownMountOf';
+import type { ProjectAsk } from '../projectAskOf';
+import type { ProjectCandidate } from '../projectCandidate';
+import { useProjectCandidates } from '../hooks/useProjectCandidates';
+import { ProjectPickList } from '../ProjectPickList';
+import { ObjectActionVerb } from '../../../actions/ObjectActionVerb';
+import { NAMES } from '../../../../shared/utils/names';
 
 type Props = {
   readonly sessionId: SessionId;

@@ -22,7 +22,7 @@
     "chat -> permissions": 1,
     "chat -> providers": 6,
     "chat -> scripts": 1,
-    "chat -> session": 2,
+    "chat -> session": 1,
     "chat -> suggestions": 1,
     "context -> providers": 1,
     "history -> actions": 1,

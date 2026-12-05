@@ -74,7 +74,7 @@
   "apps/desktop/src/store/slices/attachments/removeGoalAttachment.ts": 1,
   "apps/desktop/src/store/slices/backup/importActions.ts": 3,
   "apps/desktop/src/store/slices/boot/auditRetryQueue.ts": 6,
-  "apps/desktop/src/store/slices/boot/hydrate.ts": 10,
+  "apps/desktop/src/store/slices/boot/hydrate.ts": 9,
   "apps/desktop/src/store/slices/bootstrap/createNewProject.ts": 2,
   "apps/desktop/src/store/slices/bootstrap/moveToBootstrap.ts": 4,
   "apps/desktop/src/store/slices/branch-cleanup/checkMergedThen.ts": 1,

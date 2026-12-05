@@ -1,25 +1,25 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AgentId, MountId, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
-import { brandedId } from '../../history/testing/brandedId';
+import { brandedId } from '../../../history/testing/brandedId';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../store/storyHarness';
-import { AutoProjectAsk } from './AutoProjectAsk';
-import type { ProjectAsk } from './projectAskOf';
+} from '../../../../store/storyHarness';
+import { AutoProjectAsk } from '.';
+import type { ProjectAsk } from '../projectAskOf';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-explore' });
 const ROOT_AGENT_ID = brandedId<AgentId>({ value: 'agent-lead' });

@@ -1,11 +1,11 @@
 import { Button, Tooltip } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
-import { mergeHintOf } from './mergeHintOf';
-import { mergeLabelOf } from './mergeLabelOf';
-import { TrainStrip } from './TrainStrip';
-import { useMergeTrain } from '../hooks/useMergeTrain';
-import { useReadyToMerge } from '../hooks/useReadyToMerge';
+import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
+import { mergeHintOf } from '../mergeHintOf';
+import { mergeLabelOf } from '../mergeLabelOf';
+import { TrainStrip } from '../TrainStrip';
+import { useMergeTrain } from '../../hooks/useMergeTrain';
+import { useReadyToMerge } from '../../hooks/useReadyToMerge';
 
 type Props = {
   readonly sessions: ReadonlyArray<Session>;

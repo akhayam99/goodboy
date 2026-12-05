@@ -123,22 +123,22 @@ describe('pinning and hiding a port that listens on this Mac', () => {
       expect(store.getState().monitorPinned).toContainEqual({ port: 3000, description: '' }),
     );
     await waitFor(() => expect(portRows(3000)).toHaveLength(1));
-    expect(screen.getByText('1 hidden')).toBeDefined();
+    screen.getByText('1 hidden');
   });
 
   it('hides the row at once, counts it in the footer and brings it back from Undo', async () => {
     await ready();
     openListening();
-    expect(screen.getByText('1 hidden')).toBeDefined();
+    screen.getByText('1 hidden');
 
     fireEvent.click(within(openMenu({ port: 3000 })).getByRole('menuitem', { name: 'Hide' }));
     await waitFor(() => expect(portRows(3000)).toHaveLength(0));
-    expect(screen.getByText('2 hidden')).toBeDefined();
+    screen.getByText('2 hidden');
     expect(store.getState().monitorHidden).toContainEqual({ port: 3000, source: 'listening' });
 
     await act(() => store.getState().undoLastOperation({}));
     await waitFor(() => expect(portRows(3000)).toHaveLength(1));
-    expect(screen.getByText('1 hidden')).toBeDefined();
+    screen.getByText('1 hidden');
   });
 
   it('shows every hidden port again from the footer', async () => {
@@ -175,7 +175,7 @@ describe('a pinned port', () => {
     fireEvent.change(input, { target: { value: 'Mock API v2' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    await waitFor(() => expect(screen.getByText('Mock API v2')).toBeDefined());
+    await waitFor(() => screen.getByText('Mock API v2'));
     expect(store.getState().monitorPinned).toContainEqual({
       port: 9000,
       description: 'Mock API v2',
@@ -191,7 +191,7 @@ describe('a pinned port', () => {
     await waitFor(() =>
       expect(screen.queryByRole('textbox', { name: 'Description for :9000' })).toBeNull(),
     );
-    expect(screen.getByText('Mock API v2')).toBeDefined();
+    screen.getByText('Mock API v2');
   });
 
   it('keeps the editor and the draft when the write fails, and saves on the retry', async () => {
@@ -214,7 +214,7 @@ describe('a pinned port', () => {
     act(() => store.setState({ pinPort: realPinPort }));
     fireEvent.keyDown(stillOpen, { key: 'Enter' });
 
-    await waitFor(() => expect(screen.getByText('Mock API v3')).toBeDefined());
+    await waitFor(() => screen.getByText('Mock API v3'));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -227,7 +227,7 @@ describe('a pinned port', () => {
 
     await act(() => store.getState().undoLastOperation({}));
     await waitFor(() => expect(portRows(9000)).toHaveLength(1));
-    expect(screen.getByText('Mock API')).toBeDefined();
+    screen.getByText('Mock API');
   });
 });
 
@@ -281,10 +281,10 @@ describe('pinning and hiding a port a workspace script declares', () => {
     fireEvent.click(within(openMenu({ port: 5002 })).getByRole('menuitem', { name: 'Hide' }));
     await waitFor(() => expect(portRows(5002)).toHaveLength(0));
     expect(store.getState().monitorHidden).toContainEqual({ port: 5002, source: 'workspace' });
-    expect(screen.getByText('2 hidden')).toBeDefined();
+    screen.getByText('2 hidden');
 
     await act(() => store.getState().undoLastOperation({}));
     await waitFor(() => expect(portRows(5002)).toHaveLength(1));
-    expect(screen.getByText('1 hidden')).toBeDefined();
+    screen.getByText('1 hidden');
   });
 });

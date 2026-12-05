@@ -15,7 +15,7 @@ type RequestParams = {
   readonly tool: DockCardTool;
 };
 
-const requestOf = ({ tool }: RequestParams): DrawerRequest => {
+const drawerRequestOf = ({ tool }: RequestParams): DrawerRequest => {
   if (tool.kind === 'pull-request') {
     return {
       kind: 'pull-request',
@@ -61,7 +61,7 @@ export const openDockCard = async ({ tool, target }: DropParams): Promise<boolea
   const state = useAppStore.getState();
   return state.openDockTool({
     sessionId: tool.sessionId,
-    request: requestOf({ tool }),
+    request: drawerRequestOf({ tool }),
     target,
   });
 };

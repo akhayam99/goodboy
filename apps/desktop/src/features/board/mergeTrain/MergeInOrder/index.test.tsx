@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,17 +19,17 @@ import type {
   SessionProjectMount,
 } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
-import { brandedId } from '../../history/testing/brandedId';
-import type { MergeTrain } from '../../../store/slices/pr-series/mergeTrain';
-import type { StartMergeTrainParams } from '../../../store/slices/pr-series/startMergeTrain';
-import type { MountGithubState } from '../../../store/types';
+import { brandedId } from '../../../history/testing/brandedId';
+import type { MergeTrain } from '../../../../store/slices/pr-series/mergeTrain';
+import type { StartMergeTrainParams } from '../../../../store/slices/pr-series/startMergeTrain';
+import type { MountGithubState } from '../../../../store/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../store/storyHarness';
-import { MergeInOrder } from './MergeInOrder';
+} from '../../../../store/storyHarness';
+import { MergeInOrder } from '.';
 
 const PROJECT_ID = brandedId<ProjectId>({ value: 'project-notify-relay' });
 const UPDATED_AT = brandedId<IsoDateTime>({ value: '2026-11-20T09:00:00.000Z' });

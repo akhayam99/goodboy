@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
   type IsoDateTime,
@@ -7,7 +7,7 @@ import {
   type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { useAppStore } from '../../store/store';
+import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../store/storyHarness';
 import { deleteWorkflowWithUndo } from './deleteWorkflowWithUndo';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -33,8 +33,14 @@ const WORKFLOW: Workflow = {
   updatedAt: AT,
 };
 
+let store: StoryStore;
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
 beforeEach(() => {
-  useAppStore.setState({ undoStack: [], undoNotices: [] });
+  store.setState({ undoStack: [], undoNotices: [] });
 });
 
 describe('deleteWorkflowWithUndo', () => {
@@ -52,7 +58,7 @@ describe('deleteWorkflowWithUndo', () => {
     expect(deleteWorkflow).toHaveBeenCalledWith(WORKFLOW.id, WORKSPACE_ID);
     expect(restoreWorkflowSnapshot).not.toHaveBeenCalled();
 
-    const wasUndone = await useAppStore.getState().undoLastOperation();
+    const wasUndone = await store.getState().undoLastOperation();
 
     expect(wasUndone).toBe(true);
     expect(restoreWorkflowSnapshot).toHaveBeenCalledWith({
@@ -76,7 +82,7 @@ describe('deleteWorkflowWithUndo', () => {
       }),
     ).rejects.toThrow('Harborline database is locked');
 
-    const wasUndone = await useAppStore.getState().undoLastOperation();
+    const wasUndone = await store.getState().undoLastOperation();
 
     expect(wasUndone).toBe(false);
     expect(restoreWorkflowSnapshot).not.toHaveBeenCalled();

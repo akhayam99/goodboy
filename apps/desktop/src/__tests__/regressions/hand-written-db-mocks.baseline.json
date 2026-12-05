@@ -96,6 +96,5 @@
   "apps/desktop/src/store/slices/workspaces/reconnectWorkspaceById.test.ts": 1,
   "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.test.ts": 1,
   "apps/desktop/src/store/slices/worktrees/changeSessionBranch.test.ts": 1,
-  "apps/desktop/src/store/slices/worktrees/reconcileOrphanWorktrees.test.ts": 1,
-  "apps/desktop/src/store/store.story-session-teardown.test.ts": 1
+  "apps/desktop/src/store/slices/worktrees/reconcileOrphanWorktrees.test.ts": 1
 }

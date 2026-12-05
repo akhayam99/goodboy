@@ -289,14 +289,14 @@ describe('renaming a terminal tab', () => {
     fireEvent.change(input, { target: { value: 'api server' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     await settle();
-    expect(screen.getByRole('tab', { name: 'api server' })).toBeDefined();
+    screen.getByRole('tab', { name: 'api server' });
 
     fireEvent.doubleClick(screen.getByRole('tab', { name: 'api server' }));
     const again = screen.getByRole('textbox', { name: 'Rename api server' });
     fireEvent.change(again, { target: { value: 'discarded' } });
     fireEvent.keyDown(again, { key: 'Escape' });
 
-    expect(screen.getByRole('tab', { name: 'api server' })).toBeDefined();
+    screen.getByRole('tab', { name: 'api server' });
     expect(screen.queryByText('discarded')).toBeNull();
   });
 });
@@ -308,7 +308,7 @@ describe('the menu of the tab strip', () => {
     await mountSessionStudio();
 
     fireEvent.click(screen.getByRole('button', { name: 'More on payments-api' }));
-    expect(screen.getByRole('menuitem', { name: 'Copy worktree path' })).toBeDefined();
+    screen.getByRole('menuitem', { name: 'Copy worktree path' });
     fireEvent.click(screen.getByRole('menuitem', { name: 'Open session' }));
 
     expect(navigate).toHaveBeenCalledWith({

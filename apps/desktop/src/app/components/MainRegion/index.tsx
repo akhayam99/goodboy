@@ -1,16 +1,16 @@
 import { Suspense, useEffect, useState } from 'react';
 import { PaneSwap, type PaneLayer } from '@goodboy/ui';
 import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
-import { HomePage } from '../../features/home/HomePage';
-import { useAppStore } from '../../store';
-import { lazyNamed } from '../../shared/lib/lazyNamed';
-import { waitForIdle } from '../../store/slices/search-index/scheduleIdle';
-import { selectIsHomeShown } from '../../shared/navigation/selectIsHomeShown';
-import { WorkspaceBoard } from '../../features/workspace/components/StageBoard/WorkspaceBoard';
-import { SessionFrame } from './SessionRail/SessionFrame';
+import { HomePage } from '../../../features/home/HomePage';
+import { useAppStore } from '../../../store';
+import { lazyNamed } from '../../../shared/lib/lazyNamed';
+import { waitForIdle } from '../../../store/slices/search-index/scheduleIdle';
+import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
+import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
+import { SessionFrame } from '../SessionRail/SessionFrame';
 
-const loadDraftPane = () => import('../../features/session/components/SessionDraftPane');
-const loadWorkSurface = () => import('./KeepAliveWorkSurface');
+const loadDraftPane = () => import('../../../features/session/components/SessionDraftPane');
+const loadWorkSurface = () => import('../KeepAliveWorkSurface');
 
 const SessionDraftPane = lazyNamed({
   load: loadDraftPane,

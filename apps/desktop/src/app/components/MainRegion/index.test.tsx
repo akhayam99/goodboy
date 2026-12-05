@@ -1,9 +1,14 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(() => new Promise<never>(() => undefined)),
-}));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,13 +16,15 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
+  stubStoryInvoke,
   resetStoryStore,
   type StoryStore,
-} from '../../store/storyHarness';
-import { sessionPlace } from '../../store/slices/navigation/place';
-import { ToastProvider } from '../../shared/components/Toast';
-import { WORKSPACE_ID, seedBoardScene } from './MockScene/scenes/BoardScene';
-import { MainRegion } from './MainRegion';
+} from '../../../store/storyHarness';
+import { sessionPlace } from '../../../store/slices/navigation/place';
+import { ToastProvider } from '../../../shared/components/Toast';
+import { WORKSPACE_ID, seedBoardScene } from '../MockScene/scenes/BoardScene';
+import { MainRegion } from '.';
 
 let useAppStore: StoryStore;
 
@@ -27,6 +34,10 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
+  stubStoryInvoke({
+    gh_run: { stdout: 'harborline/ledger-core\n', stderr: '', exitCode: 0 },
+  });
   seedBoardScene();
 });
 
@@ -92,7 +103,7 @@ describe('MainRegion', () => {
         />
       </ToastProvider>,
     );
-    await vi.waitFor(() => expect(screen.getByTestId('pane-toggle-ask')).toBeDefined(), {
+    await vi.waitFor(() => screen.getByTestId('pane-toggle-ask'), {
       timeout: 15_000,
     });
   }, 30_000);

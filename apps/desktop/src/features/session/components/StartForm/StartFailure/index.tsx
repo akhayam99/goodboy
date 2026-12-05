@@ -1,7 +1,7 @@
 import { CircleAlert } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE } from '@goodboy/ui';
-import { useCopyText } from '../../../../shared/hooks/useCopyText';
-import { openConnection } from '../../../connections/openConnection';
+import { useCopyText } from '../../../../../shared/hooks/useCopyText';
+import { openConnection } from '../../../../connections/openConnection';
 
 type Props = {
   readonly error: string;

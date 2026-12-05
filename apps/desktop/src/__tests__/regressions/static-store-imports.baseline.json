@@ -130,6 +130,5 @@
   "apps/desktop/src/store/slices/turn/continueStoppedAgent.test.ts": 1,
   "apps/desktop/src/store/slices/turn/resumeStoppedAgents.test.ts": 1,
   "apps/desktop/src/store/slices/turn/turnHelpers.nudges.test.ts": 1,
-  "apps/desktop/src/store/slices/workflowStudio/restoreWorkflowSnapshot.test.ts": 1,
-  "apps/desktop/src/store/store.story-session-teardown.test.ts": 1
+  "apps/desktop/src/store/slices/workflowStudio/restoreWorkflowSnapshot.test.ts": 1
 }

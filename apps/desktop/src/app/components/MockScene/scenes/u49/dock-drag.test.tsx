@@ -59,10 +59,10 @@ describe('the dock drag scenes', () => {
     await waitFor(() =>
       expect(container.querySelector('[data-dock-tab-count="2"]')).not.toBeNull(),
     );
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    expect(container.querySelector('[data-drawer-main]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-dock-pane]')).toHaveLength(2);
+    await waitFor(() => {
+      expect(container.querySelector('[data-drawer-main]')).not.toBeNull();
+      expect(container.querySelectorAll('[data-dock-pane]')).toHaveLength(2);
+    });
 
     const cellOf = () => container.querySelector('[data-dock-tab-count="2"]');
     const expectOneHead = ({ shown }: { readonly shown: string }) => {
@@ -81,7 +81,7 @@ describe('the dock drag scenes', () => {
       ).toHaveLength(1);
     };
 
-    expectOneHead({ shown: 'Ports' });
+    await waitFor(() => expectOneHead({ shown: 'Ports' }));
 
     const browserTab = Array.from(cellOf()?.querySelectorAll('[role="tab"]') ?? []).find(
       (tab) => tab.textContent === 'Browser',
@@ -93,8 +93,6 @@ describe('the dock drag scenes', () => {
     await waitFor(() =>
       expect(container.querySelector('[data-dock-focus="browser"]')).not.toBeNull(),
     );
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    expectOneHead({ shown: 'Browser' });
+    await waitFor(() => expectOneHead({ shown: 'Browser' }));
   });
 });

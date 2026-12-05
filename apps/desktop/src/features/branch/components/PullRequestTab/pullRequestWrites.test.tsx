@@ -1,12 +1,16 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(() => new Promise<never>(() => undefined)),
-}));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { invoke } from '@tauri-apps/api/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SESSION } from '../../../../app/components/MockScene/scenes/resolveSeed';
 import { PrPageScene } from '../../../../app/components/MockScene/scenes/u23/PrPageScene';
@@ -19,7 +23,9 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 
@@ -38,11 +44,21 @@ type AnswerParams = {
 
 const answerWith = ({ behind, unpushed = 0 }: AnswerParams): void => {
   const handlers = prPageHandlers({ behind, unpushed });
-  vi.mocked(invoke).mockImplementation(async (command: string, args?: unknown) => {
-    if (command === 'gh_run') {
-      return { stdout: prPageGhStdout({ payload: args }), stderr: '', exitCode: 0 };
-    }
-    return handlers[command]?.(undefined) ?? new Promise<never>(() => undefined);
+  stubStoryInvoke({
+    monitor_watched_ports: [],
+    monitor_snapshot: null,
+    process_ledger_list: [],
+    worktree_remote_url: 'https://github.com/harborline/payments-api.git',
+    worktree_diff_files: [],
+    worktree_changed_files: null,
+    history_graph: null,
+    history_plan_predict: null,
+    ...handlers,
+    gh_run: (args: unknown) => ({
+      stdout: prPageGhStdout({ payload: args }),
+      stderr: '',
+      exitCode: 0,
+    }),
   });
 };
 
@@ -56,6 +72,7 @@ let stubs: Stubs;
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
   answerWith({ behind: 0 });
   stubs = {
     editPr: vi.fn<StoreState['editPr']>(async () => undefined),
