@@ -27,7 +27,7 @@ export const FilmPrFace = ({ pr }: Props) => (
       </span>
     </span>
     <p className="fmPrTitle">
-      {pr.title}
+      {pr.title}{' '}
       <span className="fmBadge">
         <span className="fmBadgeOpen">Open</span>
         <span className="fmBadgeMerged">Merged</span>
@@ -36,19 +36,21 @@ export const FilmPrFace = ({ pr }: Props) => (
     <p className="fmPrMeta">
       {pr.number} · {pr.branch} into main
     </p>
-    <span className="fmPrTabs">
-      <span data-active={pr.lane === 'web' ? '' : undefined}>Conversation</span>
-      <span>
-        Changes <em>{pr.changes}</em>
+    <span className="fmPrStrip">
+      <span className="fmPrTabs">
+        <span data-active={pr.lane === 'web' ? '' : undefined}>Conversation</span>
+        <span>
+          Changes <em>{pr.changes}</em>
+        </span>
+        <span data-active={pr.lane === 'pay' ? '' : undefined}>
+          Checks <em>4</em>
+        </span>
       </span>
-      <span data-active={pr.lane === 'pay' ? '' : undefined}>
-        Checks <em>4</em>
+      <span className="fmPrReady">
+        <CircleCheck size={15} className="fmOk" />
+        Checks passed, review approved
       </span>
     </span>
     <div className="fmPrBody">{pr.lane === 'web' ? <FilmThread /> : <FilmPrChecks />}</div>
-    <span className="fmPrReady">
-      <CircleCheck size={15} className="fmOk" />
-      Checks passed, review approved
-    </span>
   </div>
 );

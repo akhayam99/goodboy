@@ -301,3 +301,21 @@
 .filmStage[data-text-floor] .fmLeadTask {
   display: none;
 }
+
+.filmStage[data-text-floor] .fmTaskFaceTitle {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+@media (max-width: 720px) {
+  .filmStage[data-text-floor] .fmLeadBox {
+    --y0: 134;
+    --h0: 486;
+    clip-path: inset(0 0 calc((1 - var(--drawer)) * 486px) 0);
+    transform: translateY(calc((1 - var(--drawer)) * 486px));
+  }
+
+  .filmStage[data-text-floor] .fmDrawerLabel {
+    display: none;
+  }
+}
