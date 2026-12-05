@@ -106,6 +106,12 @@ const STOP_PRESENTATION: Record<WorkflowOrchestrationStopKind, StopPresentation>
     sentence: 'Closed by you',
     showsMessage: false,
   },
+  saved: {
+    phase: 'done',
+    tone: 'neutral',
+    sentence: 'Saved as a note',
+    showsMessage: false,
+  },
   'needs-approval': {
     phase: 'needs-approval',
     tone: 'warning',
@@ -241,6 +247,14 @@ export const resolveOrchestratorState = ({
       phase: 'deciding',
       tone: 'info',
       sentence: ORCHESTRATOR_DECIDING_SENTENCE,
+    };
+  }
+  if (run.orchestrationStop?.kind === 'saved') {
+    return {
+      ...base,
+      phase: STOP_PRESENTATION.saved.phase,
+      tone: STOP_PRESENTATION.saved.tone,
+      sentence: STOP_PRESENTATION.saved.sentence,
     };
   }
   if (run.orchestrationStop?.kind === 'closed') {

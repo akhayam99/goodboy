@@ -130,7 +130,7 @@ const runLaneShape = ({
   readonly rowState: RowState;
   readonly hasLiveWork: boolean;
 }): RailGroupShape => {
-  if (isFinished || rowState.reason?.kind === 'closed') {
+  if (isFinished || rowState.reason?.kind === 'closed' || rowState.reason?.kind === 'saved') {
     return 'merged';
   }
   const isHalted = rowState.phase === 'failed' || rowState.phase === 'closed';

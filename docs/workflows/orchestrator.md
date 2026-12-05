@@ -59,10 +59,12 @@ first), the run's limit in pause mode, and open questions that block the run.
 | `operator`  | **Stop**: autorun turns off and the running steps are skipped, keeping what they wrote                                                 |
 | `paused`    | **Pause**: the step in flight keeps going and nothing starts                                                                           |
 | `closed`    | **Stop run** (`closeWorkflowRun`), next to the `done` outcome, on static runs too; `isWorkflowRunComplete` reads it as ended           |
+| `saved`     | boot saved an older run as a note (`exportOlderRunsOfSession`), next to the `done` outcome                                             |
 
 So a paid decision never ends with no step and no stop.
 `isRunReadOnly` is the one test for a run nothing restarts: stop `closed` (you
-closed it, or boot closed an older run, see `exportOlderRunsOfSession`). A decision in
+closed it) or `saved` (boot saved an older run as a note, see `exportOlderRunsOfSession`).
+Only `closed` reads "Closed by you"; `saved` reads "Saved as a note". A decision in
 flight is thrown away when it returns after an operator stop or a pause.
 Nothing decides again until you continue. Continuing or retrying clears the outcome and the stop; a retry after an
 operator stop turns autorun back on.

@@ -175,7 +175,7 @@ steps. **Add step** stays on preset runs, finished ones too.
 ## A finished or blocked run
 
 Nothing docks on a complete run or on one the orchestrator stopped on a human
-call. Boot closes every older run that was open and saves it as a note
+call. Boot saves every older run as a note and marks the open ones `saved`
 (`exportOlderRunsOfSession`). Its steps keep the statuses they had.
 A closed run (`isRunReadOnly`) offers no restart: the header has no
 button, the dock has no step line or answer field (`useBlockedStepAnswer`), a

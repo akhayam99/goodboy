@@ -5,6 +5,7 @@ import type { DotState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
 import { workflowRunOpenQuestions } from '../context/openQuestionsGate';
 import { isRunPaused } from './isRunPaused';
+import { isRunSaved } from './isRunSaved';
 import { isRunReadOnly } from './isRunReadOnly';
 import type { RunPrimaryKind } from './runPrimaryOf';
 import { isRunHeldForPlan } from '../../store/slices/workflows/workflowPlanApproval';
@@ -181,6 +182,9 @@ const runStateKindOf = ({
 }: Params): RunStateKind => {
   if (run.discardedAt != null) {
     return 'archived';
+  }
+  if (isRunSaved({ run })) {
+    return 'done';
   }
   if (isRunReadOnly({ run })) {
     return 'closed';

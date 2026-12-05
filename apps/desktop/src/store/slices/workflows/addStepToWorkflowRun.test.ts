@@ -602,6 +602,40 @@ describe('addStepToWorkflowRun', () => {
     expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
   });
 
+  it.each(['static', 'dynamic'] as const)(
+    'refuses a %s run saved as a note and leaves it saved',
+    async (executionMode) => {
+      const state = baseState();
+      const current = makeSession();
+      const saved = [
+        {
+          ...current,
+          workflowRuns: current.workflowRuns.map((run) => ({
+            ...run,
+            executionMode,
+            orchestrationOutcome: 'done' as const,
+            orchestrationStop: { kind: 'saved' as const, message: 'Saved as a note' },
+          })),
+        },
+      ];
+      state['sessions'] = saved;
+      const { add } = harness(state);
+
+      const result = await add({
+        sessionId: SESSION_ID,
+        workflowRunId: RUN_ID,
+        name: 'Review',
+        role: 'reviewer',
+      });
+
+      expect(result).toEqual({ kind: 'refused', reason: 'this run is saved as a note' });
+      expect(state['sessions']).toEqual(saved);
+      expect(clearStopSpy).not.toHaveBeenCalled();
+      expect(invokeWorkflowUpsertSpy).not.toHaveBeenCalled();
+      expect(invokeAgentInsertSpy).not.toHaveBeenCalled();
+    },
+  );
+
   it('appends to a settled static run and the run reads as in progress', async () => {
     const state = baseState();
     const { add } = harness(state);

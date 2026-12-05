@@ -47,6 +47,7 @@ const REASON_ICON: Record<RowStateReason['kind'], IconGlyph | null> = {
   briefing: null,
   chatTurn: null,
   closed: CONCEPT_ICONS.runCancelled,
+  saved: null,
   skipped: SkipForward,
   notFinished: null,
   didNotStart: null,

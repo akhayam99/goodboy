@@ -11,7 +11,7 @@ To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~
 A run started before every run had a Lead is kept as a note.
 
 - The first launch of 0.51.0 saves each older run as a read only note in the Artifacts of its session. The note is a report titled "Older run" and the run's goal. It holds the goal, the summary, why the run stopped and every step with its status and what it wrote.
-- The run itself is closed and the steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status. It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the note.
+- The run reads Done with the line "Saved as a note", and its page has an **Open the note** button. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status. It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the note.
 - A session is saved all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions are not held back.
 - A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
 - New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
@@ -332,7 +332,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 - Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`), and no migration touches them. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
   - It stores a cutoff once (`workflow.older-runs-cutoff`) and exports only rows created before it.
   - One transaction per session writes a `report` artifact per run. Its id is `older-run-<run id>`, its `reportType` is `older-run`, and `olderRunMarkdownOf` writes the Markdown.
-  - The same transaction closes the open runs with the stop kind `closed` and the `done` outcome, and skips their pending steps.
+  - The same transaction sets the stop kind `saved` and the `done` outcome on the open runs, and skips their pending steps.
   - It ends by writing the done marker `workflow.older-runs-exported:<session id>` in `settings`. A failed transaction writes none of it.
   - A session whose step holds a live turn (`turn_is_live`) is deferred, and a session with no agent to own the note stays unmarked and untouched.
   - The next release drops engine rows only for sessions that hold the done marker.

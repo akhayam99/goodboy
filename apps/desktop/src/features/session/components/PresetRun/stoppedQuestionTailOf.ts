@@ -18,6 +18,7 @@ const TAIL_BY_STOP: Readonly<
   failure: { state: 'failed', phrase: NAMES.failed },
   operator: { state: 'stopped', phrase: NAMES.stopped },
   closed: { state: 'stopped', phrase: NAMES.stopped },
+  saved: { state: 'stopped', phrase: 'Saved as a note' },
   paused: { state: 'stopped', phrase: NAMES.paused },
   'needs-approval': { state: 'waiting', phrase: NAMES.needsApproval },
   'plan-approval': { state: 'waiting', phrase: NAMES.needsApproval },

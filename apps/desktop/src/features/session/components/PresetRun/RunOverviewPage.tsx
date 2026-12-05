@@ -10,6 +10,8 @@ import { OrchestratedChecklist } from '../OrchestratedRun/OrchestratedChecklist'
 import { OrchestratedGoal } from '../OrchestratedRun/OrchestratedGoal';
 import { OrchestratedResult } from '../OrchestratedRun/OrchestratedResult';
 import { RunPageHead } from '../RunPage/RunPageHead';
+import { isRunSaved } from '../../../workflows/isRunSaved';
+import { RunSavedNote } from './RunSavedNote';
 import { RunTail } from './RunTail';
 
 type Props = {
@@ -62,6 +64,9 @@ export const RunOverviewPage = ({ session, view }: Props) => {
           </div>
           {isCompleted ? <OrchestratedResult session={session} view={view} /> : null}
           <RunTail session={session} view={view} selectedAgentId={null} />
+          {isRunSaved({ run }) ? (
+            <RunSavedNote sessionId={sessionId} workflowRunId={run.id} />
+          ) : null}
         </article>
       </PaneShell>
     </HintRowStateProvider>

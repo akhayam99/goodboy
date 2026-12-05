@@ -1,8 +1,9 @@
 import type { WorkflowOrchestrationStop, WorkflowOrchestrationStopKind } from '@goodboy/types';
+import { SAVED_RUN_MESSAGE, SAVED_RUN_STOP_KIND } from './older-runs-export';
 
 const OPERATOR_STOP_OF_AUTO_RUN = 'operator:auto-run';
 
-export const READ_ONLY_STOP_KINDS_SQL = "('closed')";
+export const READ_ONLY_STOP_KINDS_SQL = `('closed', '${SAVED_RUN_STOP_KIND}')`;
 
 const STOP_KINDS = [
   'failure',
@@ -10,6 +11,7 @@ const STOP_KINDS = [
   'questions',
   'operator',
   'closed',
+  SAVED_RUN_STOP_KIND,
   'needs-approval',
   'plan-approval',
   'paused',
@@ -51,6 +53,9 @@ export const storedStopOf = ({
   message,
   kind,
 }: StoredColumnsParams): WorkflowOrchestrationStop | null => {
+  if (kind === SAVED_RUN_STOP_KIND) {
+    return { kind: SAVED_RUN_STOP_KIND, message: SAVED_RUN_MESSAGE };
+  }
   const knownKind = STOP_KIND_BY_NAME.get(kind);
   if (knownKind === undefined) {
     return { kind: 'closed', message: message ?? '' };

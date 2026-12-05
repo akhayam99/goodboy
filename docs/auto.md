@@ -58,7 +58,7 @@ of work. One map, read it before a rename:
 | Older run "Workflow · Orchestrated" | `session_workflows` with `execution_mode` (m091), kind `orchestrated`      |
 
 New runs never start the orchestrator. Since 0.51.0 boot saves every older run
-as a read only note in its session's Artifacts and closes it
+as a read only note in its session's Artifacts and marks it `saved`
 (`exportOlderRunsOfSession`), so no button restarts an older run, a step button included
 ([features/workflows.md](features/workflows.md#older-runs)). The engine code
 goes in a later release. No migration moves a row between the two engines.

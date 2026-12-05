@@ -12,6 +12,10 @@ export const OLDER_RUNS_CUTOFF_KEY = 'workflow.older-runs-cutoff';
 
 export const OLDER_RUNS_REPORT_TYPE = 'older-run';
 
+export const SAVED_RUN_STOP_KIND = 'saved';
+
+export const SAVED_RUN_MESSAGE = 'Saved as a note';
+
 const EXPORTED_KEY_PREFIX = 'workflow.older-runs-exported:';
 
 const OPEN_STEP_STATUSES = "('pending', 'running', 'stopped', 'blocked', 'failed')";
@@ -270,7 +274,7 @@ export const exportOlderRunsOfSession = async ({
       },
       {
         sql: `UPDATE session_workflows
-          SET orchestration_stop_kind = 'closed', orchestration_outcome = 'done'
+          SET orchestration_stop_kind = '${SAVED_RUN_STOP_KIND}', orchestration_outcome = 'done'
           WHERE ${RUN_NEEDS_CLOSING}`,
         params: [sessionId],
       },

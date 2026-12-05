@@ -26,6 +26,7 @@ import { selectRunStepMountId } from './runMount/selectRunStepMountId';
 import { preSpawnWorkflowAgents } from './preSpawnWorkflowAgents';
 import { selectRoutingScope } from '../agents/selectRoutingScope';
 import { clearOrchestrationOutcome } from './clearOrchestrationOutcome';
+import { isRunSaved } from '../../../features/workflows/isRunSaved';
 import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
 import { patchWorkflowRun } from './patchWorkflowRun';
 import { findWorkflowRun } from './findWorkflowRun';
@@ -120,6 +121,9 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     if (run.discardedAt != null) {
       return { kind: 'refused', reason: 'this run was discarded' };
     }
+    if (isRunSaved({ run })) {
+      return { kind: 'refused', reason: 'this run is saved as a note' };
+    }
     const workflow =
       (get().phaseTemplates[session.workspaceId] ?? []).find(
         (candidate) => candidate.id === run.workflowId,
@@ -133,7 +137,7 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     const isReopen = isRunReadOnly({ run });
     const wasClosedMeanwhile = (): boolean => {
       const current = findWorkflowRun({ get, sessionId, workflowRunId });
-      if (current == null || current.discardedAt != null) {
+      if (current == null || current.discardedAt != null || isRunSaved({ run: current })) {
         return true;
       }
       return !isReopen && isRunReadOnly({ run: current });

@@ -29,6 +29,13 @@ describe('workflow stop columns', () => {
     });
   });
 
+  it('reads a saved run with the note message, whatever error the row kept', () => {
+    expect(storedStopOf({ message: 'The planner failed', kind: 'saved' })).toEqual({
+      kind: 'saved',
+      message: 'Saved as a note',
+    });
+  });
+
   it('reads no stop for a row with no message and any other kind', () => {
     expect(storedStopOf({ message: null, kind: 'failure' })).toBeNull();
     expect(storedStopOf({ message: '', kind: 'closed' })).toBeNull();

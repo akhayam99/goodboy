@@ -174,11 +174,11 @@ describe('saving older runs as notes at boot', () => {
     await exportSession(SESSION);
 
     expect(await runOf('run-open')).toEqual({
-      orchestration_stop_kind: 'closed',
+      orchestration_stop_kind: 'saved',
       orchestration_outcome: 'done',
     });
     expect(await runOf('run-retired')).toEqual({
-      orchestration_stop_kind: 'closed',
+      orchestration_stop_kind: 'saved',
       orchestration_outcome: 'done',
     });
     expect((await runOf('run-finished')).orchestration_stop_kind).toBe('failure');

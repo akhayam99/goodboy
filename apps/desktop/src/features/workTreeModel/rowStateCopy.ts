@@ -90,6 +90,8 @@ const reasonSentence = ({ reason }: ReasonParams): string | null => {
       return 'Waits for the chat to finish';
     case 'closed':
       return 'Closed by you';
+    case 'saved':
+      return 'Saved as a note';
     case 'skipped':
       return 'Skipped';
     case 'notFinished':
@@ -148,6 +150,8 @@ const reasonShortSentence = ({ reason }: ReasonParams): string | null => {
       return 'Waits for chat';
     case 'closed':
       return 'Closed';
+    case 'saved':
+      return 'Saved as a note';
     case 'chained':
       return NAMES.queued;
     case 'awaitingFirstMessage':
