@@ -2,6 +2,7 @@ import { getDefaultBinary } from '@goodboy/core/providers';
 import {
   listMeetingSpeakers,
   readMeeting,
+  readMeetingReport,
   readMeetingTranscript,
   saveMeetingReport,
 } from '@goodboy/db/meetings';
@@ -37,8 +38,8 @@ import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import type { SliceDeps } from '../../slice-types';
 import { MEETING_DELETED_LINE } from './meetingsErrors';
 
-const reportWrites = createLatestOnly();
-const activeRuns = new Map<MeetingId, string>();
+export const reportWrites = createLatestOnly();
+export const activeReportRuns = new Map<MeetingId, string>();
 
 type Params = {
   readonly meetingId: MeetingId;
@@ -46,6 +47,7 @@ type Params = {
   readonly provider: ProviderId;
   readonly model: string;
   readonly effort: EffortLevel;
+  readonly hint?: string;
 };
 
 type RunPartParams = {
@@ -55,6 +57,7 @@ type RunPartParams = {
   readonly model: string;
   readonly effort: EffortLevel;
   readonly meetingId: MeetingId;
+  readonly hint: string;
   readonly isCurrent: () => boolean;
 };
 
@@ -65,15 +68,16 @@ const runPart = async ({
   model,
   effort,
   meetingId,
+  hint,
   isCurrent,
 }: RunPartParams): Promise<ReportPart | null> => {
   const runId = crypto.randomUUID();
-  activeRuns.set(meetingId, runId);
+  activeReportRuns.set(meetingId, runId);
   const result = await reportCommands.run({
     providerId: provider,
     model,
     binary: getDefaultBinary(provider),
-    userMessage: reportUserMessageOf({ payload: reportPayloadOf({ lines, names }) }),
+    userMessage: reportUserMessageOf({ payload: reportPayloadOf({ lines, names }), hint }),
     systemPrompt: REPORT_SYSTEM_PROMPT,
     effort,
     runId,
@@ -101,9 +105,10 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
     provider,
     model,
     effort,
+    hint = '',
   }: Params): Promise<CommitResult<MeetingReport | null>> => {
     const key = `meeting-report:${meetingId}`;
-    const previousRun = activeRuns.get(meetingId);
+    const previousRun = activeReportRuns.get(meetingId);
     if (previousRun !== undefined) {
       void reportCommands.cancel({ runId: previousRun }).catch((error: unknown) =>
         get().reportError({
@@ -123,6 +128,7 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
         if ((await readMeeting({ db, meetingId })) === null) {
           throw new Error(MEETING_DELETED_LINE);
         }
+        const seenStamp = (await readMeetingReport({ db, meetingId }))?.updatedAt ?? null;
         const [lines, speakers] = await Promise.all([
           readMeetingTranscript({ db, meetingId }),
           listMeetingSpeakers({ db, meetingId }),
@@ -147,6 +153,7 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
             model,
             effort,
             meetingId,
+            hint,
             isCurrent: claimed.isCurrent,
           });
           if (done === null) {
@@ -155,6 +162,10 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
           parts.push(done);
         }
         if (!claimed.isCurrent() || (await readMeeting({ db, meetingId })) === null) {
+          return null;
+        }
+        const savedStamp = (await readMeetingReport({ db, meetingId }))?.updatedAt ?? null;
+        if (savedStamp !== seenStamp) {
           return null;
         }
         const merged = reportMergeOf({ parts });
@@ -176,7 +187,7 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
       commit: () => undefined,
     });
     if (claimed.isCurrent()) {
-      activeRuns.delete(meetingId);
+      activeReportRuns.delete(meetingId);
       await get().loadMeetingPage({ meetingId });
     }
     return result;

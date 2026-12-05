@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { MeetingId, MeetingSpeaker, MeetingTranscriptLine } from '@goodboy/types';
+import type {
+  MeetingId,
+  MeetingReport,
+  MeetingSpeaker,
+  MeetingTranscriptLine,
+} from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { PrepareReportActions } from './PrepareReportActions';
 import { PrepareReportNote } from './PrepareReportNote';
@@ -12,6 +17,7 @@ type Props = {
 type Input = {
   readonly lines: ReadonlyArray<MeetingTranscriptLine>;
   readonly speakers: ReadonlyArray<MeetingSpeaker>;
+  readonly report: MeetingReport | null;
 };
 
 const NO_LINES: ReadonlyArray<MeetingTranscriptLine> = [];
@@ -19,7 +25,13 @@ const NO_LINES: ReadonlyArray<MeetingTranscriptLine> = [];
 export const EventPrepareReport = ({ meetingId }: Props) => {
   const readMeetingReportInput = useAppStore((state) => state.readMeetingReportInput);
   const [input, setInput] = useState<Input | null>(null);
-  const report = usePrepareReport({ meetingId, lines: input?.lines ?? NO_LINES });
+  const [version, setVersion] = useState(0);
+  const report = usePrepareReport({
+    meetingId,
+    lines: input?.lines ?? NO_LINES,
+    report: input?.report ?? null,
+    onChange: () => setVersion((was) => was + 1),
+  });
 
   useEffect(() => {
     let isCurrent = true;
@@ -37,7 +49,7 @@ export const EventPrepareReport = ({ meetingId }: Props) => {
     return () => {
       isCurrent = false;
     };
-  }, [readMeetingReportInput, meetingId]);
+  }, [readMeetingReportInput, meetingId, version]);
 
   if (input === null || input.lines.length === 0) {
     return null;

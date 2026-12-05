@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../store';
 import { buildReportOutline } from '../../reportOutline';
 import { ArtifactDocument } from '../../../artifacts/components/ArtifactDocument';
 import { dropLeadingTitleHeading } from '../../../../shared/utils/dropLeadingTitleHeading';
+import { ReportRegenerateBar } from '../ReportRegenerateBar';
 import { ReportContentsMenu } from './ReportContentsMenu';
 import { ReportOutlineNav } from './ReportOutlineNav';
 import { useOutlinePlacement } from './useOutlinePlacement';
@@ -77,7 +78,8 @@ export const ReportStudio = ({ sessionId, artifact }: Props) => {
           onSelect={scrollToHeading}
         />
       ) : null}
-      <div ref={bodyRef} className="min-w-0 flex-1">
+      <div ref={bodyRef} className="flex min-w-0 flex-1 flex-col gap-3">
+        <ReportRegenerateBar sessionId={sessionId} artifact={artifact} />
         <div className="print-sheet" data-medium="screen">
           <ArtifactDocument artifact={artifact} medium="screen" workspaceName={workspaceSlug} />
         </div>

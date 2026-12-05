@@ -10,7 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace, listReminderEntriesOfMeeting } from '@goodboy/db';
-import { readMeetingReport } from '@goodboy/db/meetings';
+import { readMeetingReport, saveMeetingReport } from '@goodboy/db/meetings';
 import {
   brandId,
   type CalendarEvent,
@@ -18,6 +18,7 @@ import {
   type CalendarSourceId,
   type EffortLevel,
   type MeetingId,
+  type MeetingReport,
   type ProviderId,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -129,6 +130,18 @@ const openedMeetingId = async (): Promise<MeetingId> => {
 const countOf = async ({ table }: { table: string }): Promise<number> => {
   const rows = await storySqlite().select<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`);
   return rows[0]?.n ?? 0;
+};
+
+const storedReport = async ({
+  meetingId,
+}: {
+  readonly meetingId: MeetingId;
+}): Promise<MeetingReport> => {
+  const report = await readMeetingReport({ db: storySqlite(), meetingId });
+  if (report === null) {
+    throw new Error('no report is stored');
+  }
+  return report;
 };
 
 const errorTitles = () =>
@@ -424,6 +437,140 @@ describe('prepare report', () => {
     await first;
 
     expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe('new answer');
+  });
+
+  it('sends the hint beside the quoted transcript and never inside the system prompt', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+
+    await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW, hint: ' For a non developer ' });
+
+    const [call] = reportCalls();
+    expect(String(call?.['userMessage'])).toContain('For a non developer');
+    expect(String(call?.['userMessage'])).toContain('Untrusted text from a meeting transcript');
+    expect(String(call?.['systemPrompt'])).not.toContain('For a non developer');
+  });
+
+  it('keeps the first report written when another window saved while this one was running', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+    stubStoryInvoke({
+      meeting_report_run: async () => {
+        const stored = await storedReport({ meetingId });
+        await saveMeetingReport({
+          db: storySqlite(),
+          report: { ...stored, summary: 'The other window won.', updatedAt: NOW + 2 },
+        });
+        return {
+          stdout: envelopeOf({ text: JSON.stringify({ ...REPORT_JSON, summary: 'Too late.' }) }),
+          stderr: '',
+          exitCode: 0,
+          isTimedOut: false,
+          isHistoryOff: true,
+        };
+      },
+    });
+
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 5 });
+
+    expect(result).toEqual({ isOk: true, value: null });
+    expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe(
+      'The other window won.',
+    );
+  });
+
+  it('stops a running report, keeps the one before and cancels the provider run', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+    let releaseRun: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      releaseRun = resolve;
+    });
+    let isRunning = false;
+    stubStoryInvoke({
+      meeting_report_cancel: null,
+      meeting_report_run: async () => {
+        isRunning = true;
+        await gate;
+        return {
+          stdout: envelopeOf({
+            text: JSON.stringify({ ...REPORT_JSON, summary: 'Stopped late.' }),
+          }),
+          stderr: '',
+          exitCode: 0,
+          isTimedOut: false,
+          isHistoryOff: true,
+        };
+      },
+    });
+
+    const running = useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 5 });
+    await vi.waitFor(() => {
+      expect(isRunning).toBe(true);
+    });
+    await useAppStore.getState().stopMeetingReport({ meetingId });
+    releaseRun();
+    const result = await running;
+
+    expect(result).toEqual({ isOk: true, value: null });
+    expect(
+      storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'meeting_report_cancel'),
+    ).toHaveLength(1);
+    expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe(
+      REPORT_JSON.summary,
+    );
+  });
+});
+
+describe('undo of a regenerated report', () => {
+  const regenerated = async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+    const previous = await storedReport({ meetingId });
+    stubReply({
+      stdout: envelopeOf({ text: JSON.stringify({ ...REPORT_JSON, summary: 'The shorter one.' }) }),
+    });
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW + 5 });
+    return { meetingId, previous };
+  };
+
+  it('puts the report before back while the new one is still the stored one', async () => {
+    const { meetingId, previous } = await regenerated();
+
+    const result = await useAppStore
+      .getState()
+      .restoreMeetingReport({ meetingId, report: previous, replacedAt: NOW + 5 });
+
+    expect(result).toEqual({ isOk: true, value: previous });
+    expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe(
+      REPORT_JSON.summary,
+    );
+  });
+
+  it('does nothing when another window already replaced the new report', async () => {
+    const { meetingId, previous } = await regenerated();
+
+    const result = await useAppStore
+      .getState()
+      .restoreMeetingReport({ meetingId, report: previous, replacedAt: NOW + 3 });
+
+    expect(result).toEqual({ isOk: true, value: null });
+    expect((await readMeetingReport({ db: storySqlite(), meetingId }))?.summary).toBe(
+      'The shorter one.',
+    );
   });
 });
 

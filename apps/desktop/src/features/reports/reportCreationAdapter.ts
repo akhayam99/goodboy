@@ -5,6 +5,7 @@ import {
   type ArtifactCreationAdapter,
 } from '../artifacts/artifactCreationAdapter';
 import { resolveReportRouting } from '../../store/slices/artifacts/spawnReportAgent';
+import { REPORT_HINT_CHIPS } from '../../shared/utils/REPORT_HINT_CHIPS';
 import { REPORT_DEFAULT_REQUEST } from './buildReportContext';
 import { asReportType, REPORT_TYPES, REPORT_TYPE_HINT, REPORT_TYPE_LABEL } from './reportTypes';
 
@@ -16,7 +17,11 @@ export const reportCreationAdapter: ArtifactCreationAdapter = {
   crumbLabel: 'Create report',
   generateLabel: 'Generate report',
   ctaTitle: 'Write a report from what this session did',
-  brief: { label: 'Brief', placeholder: 'What should this report explain?' },
+  brief: {
+    label: 'Brief',
+    placeholder: 'What should this report explain?',
+    chips: REPORT_HINT_CHIPS,
+  },
   choice: {
     label: 'Report type',
     ariaLabel: 'Report type',

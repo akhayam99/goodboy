@@ -461,10 +461,10 @@
           "also": "settings"
         },
         {
-          "title": "Prepare report",
-          "text": "Prepare report sits on the Report tab and on the card of a meeting that has a transcript.",
+          "title": "Create report",
+          "text": "Create report sits on the Report tab and on the card of a meeting that has a transcript.",
           "group": "Meeting report",
-          "also": "prepare report"
+          "also": "create report"
         },
         {
           "title": "Long calls",

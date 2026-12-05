@@ -16,7 +16,7 @@ string changes its file, this page and the lawyer read
 ## Rules for every label
 
 - A label is a verb and an object. `Start transcribing`, `Delete transcript`,
-  `Prepare report`.
+  `Create report`.
 - No "I", "me" or "my" in an option, and no "AI". Name the provider or say
   "coding agent". One exception: `Pause me` and `Resume me` are the owner's own
   words for their own voice, on the call chip only, and
@@ -148,11 +148,11 @@ and `Cancel`.
 
 ## Report
 
-| String                                                                                                       | Where                                   |
-| ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Prepare report, Preparing report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`)               | Meeting page head, Report tab           |
-| Sends 6,420 words to Claude. A copy may remain in your provider's own history. (`prepareReportDisclosureOf`) | Report tab, always visible              |
-| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                          | Under the page head, when a click fails |
+| String                                                                                                                                           | Where                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Create report, Regenerate, Creating report, Regenerating, Stop, Undo, Retry report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`) | Meeting page head, Report tab           |
+| Sends 6,420 words to Claude. A copy may remain in your provider's own history. (`prepareReportDisclosureOf`)                                     | Report tab, always visible              |
+| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                                                              | Under the page head, when a click fails |
 
 ## Session, model and Contacts
 

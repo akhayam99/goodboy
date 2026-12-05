@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, FieldError, ScrollFade } from '@goodboy/ui';
 import type { MeetingSpeaker, MeetingTranscriptLine } from '@goodboy/types';
+import { usePendingAction } from '../../../shared/hooks/usePendingAction';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { PREPARE_REPORT_COPY } from '../copy/prepareReportCopy';
 import { prepareReportDisclosureOf } from '../copy/prepareReportDisclosureOf';
@@ -17,6 +18,7 @@ type Props = {
 
 export const PrepareReportNote = ({ report, lines, speakers }: Props) => {
   const [isShowing, setIsShowing] = useState(false);
+  const { pendingKeys, run } = usePendingAction();
   return (
     <div data-prepare-report="" className="flex min-w-0 flex-col gap-2">
       <p className="text-meta text-muted-foreground">
@@ -44,6 +46,23 @@ export const PrepareReportNote = ({ report, lines, speakers }: Props) => {
         </ScrollFade>
       ) : null}
       <FieldError id="prepare-report-problem" error={report.problem} />
+      {report.problem === null || report.isBusy ? null : (
+        <Button
+          size="xs"
+          variant="secondary"
+          className="self-start"
+          disabled={pendingKeys.has('retry')}
+          onClick={() =>
+            void run({
+              key: 'retry',
+              failureTitle: "Couldn't retry the report",
+              task: report.retry,
+            })
+          }
+        >
+          {PREPARE_REPORT_COPY.retryLabel}
+        </Button>
+      )}
     </div>
   );
 };

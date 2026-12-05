@@ -16,7 +16,7 @@ Open meeting on a calendar card opens the page of that meeting. Meetings is a pa
 
 A meeting is the same one every time you open it from the same event. A meeting can hold notes before any call. Reconnecting the calendar finds it again.
 
-The page head holds the actions: **Copy as Markdown**, **Prepare report** and **Delete transcript**. Nothing else sits beside the text.
+The page head holds the actions: **Copy as Markdown**, **Create report** (**Regenerate** once a report exists) and **Delete transcript**. Nothing else sits beside the text.
 
 ### Notes
 
