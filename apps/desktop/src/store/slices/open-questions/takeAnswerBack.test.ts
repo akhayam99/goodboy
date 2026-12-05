@@ -179,4 +179,23 @@ describe('taking an answer back', () => {
     expect(sendTurn).toHaveBeenCalledTimes(1);
     expect(rows.find((row) => row.id === SECOND)?.status).toBe('open');
   });
+
+  it('holds the other answers of an agent whose question was taken back mid send', async () => {
+    await seed([answered('oq-1', SCOUT), answered('oq-2', PLANNER), answered('oq-3', PLANNER)]);
+    sendTurn.mockImplementationOnce(async ({ onStarted }) => {
+      await useAppStore.getState().takeAnswerBack({ sessionId: SESSION_ID, questionIds: [SECOND] });
+      onStarted?.();
+      return { blockedOverBudget: false };
+    });
+
+    await sendAnswersToSettledAgents({
+      get: useAppStore.getState,
+      sessionId: SESSION_ID,
+      askingAgentIds: new Set([SCOUT, PLANNER]),
+    });
+
+    expect(sendTurn).toHaveBeenCalledTimes(1);
+    expect(rows.find((row) => row.id === 'oq-3')?.isDelivered).toBe(false);
+    expect(openIds()).toEqual([SECOND]);
+  });
 });

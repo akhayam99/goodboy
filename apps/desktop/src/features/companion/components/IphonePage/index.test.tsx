@@ -603,9 +603,9 @@ describe('IphonePage with phones paired', () => {
     ]);
     renderPage();
     const group = await screen.findByRole('group', { name: 'Northwind iPhone' });
-    expect(within(group).getByText('Merging from this iPhone is off')).toBeTruthy();
+    within(group).getByText('Merging from this iPhone is off');
 
-    fireEvent.click(within(group).getByRole('button', { name: 'Got it' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'Dismiss notice' }));
 
     await waitFor(() =>
       expect(invoke).toHaveBeenCalledWith('bridge_dismiss_merge_notice', {

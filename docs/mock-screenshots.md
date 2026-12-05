@@ -697,8 +697,7 @@ scene restarts from the beginning (`hints/settledProgressOf.ts`, `settle` in
 made against an older epoch is dropped, so a stale tab cannot bring a replayed
 group back. A `tried` report is accepted only for the step that is next, in
 `useDemoHints`, as well as in the engine. Every group has its data file:
-`onboardingHints.ts`, `agentHints.ts`, `orchestrateHints.ts`, `findHints.ts` and
-`reviewHints.ts`. `data-demo-anchor` marks only controls with no stable name:
+`bringHints.ts`, `directionHints.ts`, `guideHints.ts` and `shipHints.ts`. `data-demo-anchor` marks only controls with no stable name:
 the setup buttons, Start session on a task, the Start button of the New session
 page, Auto's approve button, Start fix and the storage Remove button. Every group is walked to
 its last step in a test.

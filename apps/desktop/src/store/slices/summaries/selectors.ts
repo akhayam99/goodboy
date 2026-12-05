@@ -6,7 +6,6 @@ const IDLE_STATUS: SummarizerSessionStatus = {
   status: 'idle',
   lastUpdate: null,
   error: null,
-  lastUsage: null,
   lastAttempt: null,
 };
 

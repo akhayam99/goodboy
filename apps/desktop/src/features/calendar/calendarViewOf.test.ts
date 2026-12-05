@@ -233,3 +233,21 @@ describe('calendarViewOf', () => {
     expect(viewOf({ contentWidth: 1546 }).scrollKey).toBe(first);
   });
 });
+
+describe('an all day meeting that was cancelled', () => {
+  it('stays on its day, quiet and struck, and says it is cancelled', () => {
+    const offsite: CalendarEvent = {
+      ...eventOf({ id: 'Northwind offsite', day: 2, hour: 0, minutes: 24 * 60 }),
+      isAllDay: true,
+      status: 'cancelled',
+    };
+    const days = calendarWeekOf({ events: [offsite], roles: ROLES, now: NOW, shown: SHOWN }).days;
+    const item = days.flatMap((day) => day.allDay ?? [])[0];
+
+    expect(item).toMatchObject({
+      isQuiet: true,
+      isStruck: true,
+      ariaLabel: 'All day Northwind offsite, cancelled',
+    });
+  });
+});

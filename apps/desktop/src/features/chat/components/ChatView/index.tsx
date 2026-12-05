@@ -5,7 +5,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   type ReactNode,
 } from 'react';
 import type { AgentId, OpenQuestion, ProviderRunId, Session } from '@goodboy/types';
@@ -51,6 +50,8 @@ import { WorkflowAdvanceStack } from './parts/WorkflowAdvanceStack';
 import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
+import { useTranscriptLoad } from './useTranscriptLoad';
+import { useMarkAgentViewed } from './useMarkAgentViewed';
 import { useRetryRun } from './useRetryRun';
 import { isTurnThinking } from '../../utils/isTurnThinking';
 import { turnStateOf } from './turnStateOf';
@@ -117,45 +118,15 @@ export const ChatView = ({
   const transcriptStale = deferredTagged.agentId !== selectedAgentId;
   const deferredItems = transcriptStale ? items : deferredTagged.items;
   const loading = useSessionLoading(session.id);
-  const transcriptCached = useAppStore((s) =>
-    selectedAgentId ? s.transcripts[selectedAgentId] !== undefined : true,
-  );
-  const [loadFailure, setLoadFailure] = useState<{
-    readonly agentId: AgentId;
-    readonly error: Error;
-  } | null>(null);
-  const loadAgentTranscript = useAppStore((s) => s.loadAgentTranscript);
+  const transcriptLoad = useTranscriptLoad({
+    sessionId: session.id,
+    agentId: selectedAgentId,
+    isActive,
+    isSelecting: agentId === undefined,
+  });
   const loadSessionArtifacts = useAppStore((s) => s.loadSessionArtifacts);
-  const markAgentViewed = useAppStore((s) => s.markAgentViewed);
   const phaseRuns = useAppStore((s) => s.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
   const selectedRun = phaseRuns.find((run) => run.id === selectedAgentId);
-  const selectedAgentLastFinishedAt = selectedRun?.lastFinishedAt ?? null;
-  const selectedAgentLastViewedAt = selectedRun?.lastViewedAt ?? null;
-
-  useEffect(() => {
-    if (!isActive || !selectedAgentId || transcriptCached) {
-      return;
-    }
-    if (loadFailure?.agentId === selectedAgentId) {
-      return;
-    }
-    void loadAgentTranscript(session.id, selectedAgentId, {
-      isSelecting: agentId === undefined,
-    }).catch((error: unknown) =>
-      setLoadFailure({
-        agentId: selectedAgentId,
-        error: error instanceof Error ? error : new Error(String(error)),
-      }),
-    );
-  }, [
-    isActive,
-    selectedAgentId,
-    transcriptCached,
-    loadFailure,
-    loadAgentTranscript,
-    session.id,
-    agentId,
-  ]);
 
   useEffect(() => {
     if (!isActive) {
@@ -164,22 +135,13 @@ export const ChatView = ({
     void loadSessionArtifacts(session.id);
   }, [isActive, loadSessionArtifacts, session.id]);
 
-  useEffect(() => {
-    if (!isActive || !selectedAgentId || !selectedAgentLastFinishedAt) {
-      return;
-    }
-    if (selectedAgentLastViewedAt && selectedAgentLastViewedAt >= selectedAgentLastFinishedAt) {
-      return;
-    }
-    void markAgentViewed(session.id, selectedAgentId);
-  }, [
+  useMarkAgentViewed({
+    sessionId: session.id,
+    agentId: selectedAgentId,
     isActive,
-    selectedAgentId,
-    selectedAgentLastFinishedAt,
-    selectedAgentLastViewedAt,
-    markAgentViewed,
-    session.id,
-  ]);
+    lastFinishedAt: selectedRun?.lastFinishedAt ?? null,
+    lastViewedAt: selectedRun?.lastViewedAt ?? null,
+  });
 
   const worktreePath = useAppStore((s) => (s.sessionWorktrees[session.id] ?? [])[0] ?? null);
   const diffWorktreePath = useAppStore(
@@ -196,10 +158,9 @@ export const ChatView = ({
   const agentQuestionCount = openQuestions.filter(
     (question) => question.createdByAgentId === selectedAgentId,
   ).length;
-  const isTranscriptReady = !transcriptStale && transcriptCached && !loading.transcript;
-  const failedLoad =
-    !transcriptCached && loadFailure?.agentId === selectedAgentId ? loadFailure : null;
-  const isTranscriptPending = !transcriptCached && failedLoad === null;
+  const isTranscriptReady = !transcriptStale && transcriptLoad.isCached && !loading.transcript;
+  const failedLoad = transcriptLoad.failure;
+  const isTranscriptPending = !transcriptLoad.isCached && failedLoad === null;
   const anchorKey = useMemo(
     () => (isTranscriptReady ? anchorKeyOf({ items: deferredItems }) : undefined),
     [isTranscriptReady, deferredItems],
@@ -512,7 +473,7 @@ export const ChatView = ({
               <ErrorStrip
                 labels={['this transcript']}
                 error={failedLoad.error}
-                onRetry={() => setLoadFailure(null)}
+                onRetry={transcriptLoad.retry}
               />
             ) : deferredItems.length === 0 &&
               oqByTurnOrdinal.size === 0 &&

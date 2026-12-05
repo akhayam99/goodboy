@@ -340,7 +340,7 @@ describe('ChatView', () => {
     state.selectedAgentId = { 'sess-1': 'agent-1' };
     state.transcripts = {};
     render(<ChatView session={session} isActive />);
-    expect(screen.getByRole('status', { name: 'Loading transcript' })).toBeDefined();
+    screen.getByRole('status', { name: 'Loading transcript' });
     expect(state.loadAgentTranscript).toHaveBeenCalledWith('sess-1', 'agent-1', {
       isSelecting: true,
     });
@@ -391,7 +391,7 @@ describe('ChatView', () => {
     state.selectedAgentId = { 'sess-1': 'agent-1' };
     workflowAdvance.visible = true;
     render(<ChatView session={session} />);
-    expect(screen.getByTestId('workflow-advance-slot')).toBeDefined();
+    screen.getByTestId('workflow-advance-slot');
   });
 
   it('renders nothing above the composer when no workflow action is available', () => {

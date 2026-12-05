@@ -86,7 +86,7 @@ export const PhoneRow = ({
             tone="info"
             placement="inline"
             title="Merging from this iPhone is off"
-            body="An update made merging its own switch. Turn it on here if this iPhone should merge pull requests."
+            body="Merging now has its own switch. Turn it on to merge pull requests."
             actions={
               <Button
                 variant="ghost"
@@ -94,7 +94,7 @@ export const PhoneRow = ({
                 disabled={isBusy}
                 onClick={() => void onDismissMergeNotice({ phoneId: phone.id })}
               >
-                Got it
+                Dismiss notice
               </Button>
             }
           />

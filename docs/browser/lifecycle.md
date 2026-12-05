@@ -217,7 +217,7 @@ Windows and Linux have no such call in wry, so it is a plain reload there.
   trail and a late answer, and the site data panel (the row only with a store
   per workspace on macOS, the row confirm, cancel, a failed clear and a late
   list); `scopedReload.test.tsx` ⌘⇧R and ⇧-click;
-  `WorkspaceBrowserDataRow.test.tsx` the link to the browser.
+  `WorkspaceBrowserDataRow/index.test.tsx` the link to the browser.
 - `browser/site_data/tests/native_tests.rs` drives a real WKWebView by hand
   (`cargo test --lib site_data::tests::native_tests -- --ignored --nocapture`): it
   relaunches the test binary so WebKit gets the main thread, serves its own

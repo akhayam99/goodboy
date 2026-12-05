@@ -21,13 +21,17 @@ const ALLOWED_KEYS: ReadonlySet<string> = new Set([
 
 const ALLOWED_BEFORE = '0.50.4';
 
-const partsOf = ({ version }: VersionParams): ReadonlyArray<number> =>
+const versionPartsOf = ({ version }: VersionParams): ReadonlyArray<number> =>
   version.split('.').map(Number);
 
 export const leadEvalStaleVerdictOf = ({ key, since, current }: StaleParams): 'ok' | 'expired' => {
-  const [currentMajor = 0, currentMinor = 0, currentPatch = 0] = partsOf({ version: current });
-  const [sinceMajor = 0, sinceMinor = 0, sincePatch = 0] = partsOf({ version: since });
-  const [limitMajor = 0, limitMinor = 0, limitPatch = 0] = partsOf({ version: ALLOWED_BEFORE });
+  const [currentMajor = 0, currentMinor = 0, currentPatch = 0] = versionPartsOf({
+    version: current,
+  });
+  const [sinceMajor = 0, sinceMinor = 0, sincePatch = 0] = versionPartsOf({ version: since });
+  const [limitMajor = 0, limitMinor = 0, limitPatch = 0] = versionPartsOf({
+    version: ALLOWED_BEFORE,
+  });
   const isAllowed =
     ALLOWED_KEYS.has(key) &&
     (currentMajor < limitMajor ||

@@ -51,3 +51,16 @@ test('each recipe is at most 40 lines', () => {
     assert.ok(lines <= MAX_RECIPE_LINES, `${name} has ${lines} lines`);
   }
 });
+
+test('a file name that no tracked file carries fails and names doc and line', () => {
+  const root = makeFixture({ doc: 'text\nSee `Gone.test.tsx` for it.\n' });
+  const result = runOn({ root });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /docs\/owner\.md:2 file Gone\.test\.tsx/);
+});
+
+test('a file name carried by a tracked file passes', () => {
+  const root = makeFixture({ doc: 'See `a.ts` for it.\n' });
+  const result = runOn({ root });
+  assert.doesNotMatch(result.stderr, /Docs name what does not exist/);
+});

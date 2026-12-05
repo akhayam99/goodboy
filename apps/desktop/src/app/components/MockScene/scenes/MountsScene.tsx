@@ -991,7 +991,6 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT }: Props) => {
           status: 'idle',
           lastUpdate: NOW,
           error: null,
-          lastUsage: null,
           lastAttempt: null,
         },
       },

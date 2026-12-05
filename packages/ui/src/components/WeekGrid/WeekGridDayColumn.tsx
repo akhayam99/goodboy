@@ -1,6 +1,7 @@
 import { cn } from '../../cn';
 import { CAL_HOUR_PX } from '../../calendarGeometry';
 import { blockLayoutOf } from './blockLayoutOf';
+import { StatusDot } from '../StatusDot';
 import type { ReactNode } from 'react';
 import type {
   WeekGridDay,
@@ -62,9 +63,9 @@ export const WeekGridDayColumn = ({
           style={{ top: nowTop, boxShadow: NOW_HALO }}
         >
           {day.isToday ? (
-            <span
-              className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
-              style={{ boxShadow: NOW_HALO }}
+            <StatusDot
+              tone="primary"
+              className="absolute -left-1 top-1/2 -translate-y-1/2 ring-1 ring-background"
             />
           ) : null}
         </div>

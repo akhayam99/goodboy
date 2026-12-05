@@ -170,20 +170,20 @@ describe('Markdown document rhythm', () => {
     expect(heading?.className).toContain('text-muted-foreground');
   });
 
-  it('sets inline code at 0.9 of its text with no box and no padding', () => {
+  it('keeps inline code quiet and free of vertical padding', () => {
     const { container } = render(<Markdown text="run `packages/core/src/index.ts` now" />);
     const code = container.querySelector('code');
-    expect(code?.className).toContain('text-[0.9em]');
-    expect(code?.className).toContain('font-mono');
+    expect(code?.className).toContain('bg-muted');
+    expect(code?.className).toContain('py-0');
+    expect(code?.className).not.toContain('break-all');
     expect(code?.className).toContain('wrap-anywhere');
-    expect(code?.className).not.toMatch(/bg-muted|\bp[xy]?-|break-all/);
   });
 
-  it('owns the reading size and the block gap so a caller passes none', () => {
-    const { container } = render(<Markdown text={['# Title', '', 'one', '', 'two'].join('\n')} />);
-    const root = container.firstElementChild;
-    expect(root?.className).toContain('text-prose');
-    expect(root?.className).toContain('gap-6');
+  it('sets inline code at the whole text-code role, not a fraction of the text', () => {
+    const { container } = render(<Markdown text="run `verify-schema` now" />);
+    const code = container.querySelector('code');
+    expect(code?.className).toContain('text-code');
+    expect(code?.className).not.toContain('em]');
   });
 
   it('softens the blockquote rule and lays its lines out with a gap', () => {
@@ -454,10 +454,16 @@ describe('Markdown preview variant', () => {
     const { container } = render(<Markdown variant="preview" text={'# Title\nbody'} />);
     const root = container.firstElementChild;
     expect(root?.className).toContain('gap-1');
-    expect(root?.className).not.toContain('gap-6');
+    expect(root?.className).not.toContain('gap-4');
     const heading = container.querySelector('h1');
     expect(heading?.className).toContain('font-semibold');
     expect(heading?.className).not.toContain('text-lg');
+  });
+
+  it('drops the inline code background', () => {
+    const { container } = render(<Markdown variant="preview" text="use `foo`" />);
+    const code = container.querySelector('code');
+    expect(code?.className).not.toContain('bg-muted');
   });
 
   it('degrades a fenced block to one muted mono line', () => {

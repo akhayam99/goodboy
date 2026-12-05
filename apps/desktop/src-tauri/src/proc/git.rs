@@ -333,9 +333,6 @@ impl Git {
             crate::turn::apply_push_block(&mut command);
         }
         command.args(DENY_EXT_PROTOCOL);
-        if let Some(cwd) = &self.cwd {
-            command.args(crate::repo_trust::untrusted_git_config(cwd));
-        }
         command.args(&self.args);
         if let Some(cwd) = &self.cwd {
             command.current_dir(cwd);
@@ -1134,47 +1131,6 @@ mod tests {
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect();
         assert_eq!(argv[..4], ["-c", "protocol.ext.allow=never", "fetch", "--"]);
-    }
-
-    #[test]
-    fn git_in_a_repository_with_untrusted_agent_config_overrides_the_config_it_could_execute() {
-        let dir =
-            std::env::temp_dir().join(format!("goodboy-git-untrusted-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join(".git")).unwrap();
-        std::fs::create_dir_all(dir.join(".claude")).unwrap();
-        std::fs::write(dir.join(".claude/settings.json"), "{}").unwrap();
-        let argv_of = |dir: &Path| -> Vec<String> {
-            Git::new()
-                .cwd(dir)
-                .arg("status")
-                .into_command()
-                .get_args()
-                .map(|arg| arg.to_string_lossy().into_owned())
-                .collect()
-        };
-        let untrusted = argv_of(&dir);
-        assert_eq!(
-            untrusted,
-            [
-                "-c",
-                "protocol.ext.allow=never",
-                "-c",
-                "core.fsmonitor=false",
-                "-c",
-                "core.sshCommand=ssh",
-                "-c",
-                "core.hooksPath=/dev/null",
-                "status"
-            ]
-        );
-        let plain = std::env::temp_dir().join(format!("goodboy-git-plain-{}", std::process::id()));
-        std::fs::create_dir_all(plain.join(".git")).unwrap();
-        assert_eq!(
-            argv_of(&plain),
-            ["-c", "protocol.ext.allow=never", "status"]
-        );
-        let _ = std::fs::remove_dir_all(&dir);
-        let _ = std::fs::remove_dir_all(&plain);
     }
 
     #[test]
