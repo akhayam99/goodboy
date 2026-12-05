@@ -1,4 +1,4 @@
-import PROVIDER_SOURCES from '../components/brandIcons.source.json';
+import INTEGRATED_PROVIDERS from '../lib/integratedProviders.json';
 import { BUILD_ASSET_URLS } from '../lib/downloads';
 import { SITE } from '../lib/site';
 import type { GuideFaq } from '../pages/content/Guide';
@@ -33,7 +33,7 @@ const SCHEMA_TYPE = {
 const FEATURE_LIST = [
   'A briefing per task: goal, decisions and summary, read by every agent on it',
   'Workflows that run a goal as steps, each a fresh agent with a short brief',
-  `${PROVIDER_SOURCES.length} providers in one session: ${PROVIDER_SOURCES.map((source) => source.name).join(', ')}`,
+  `${INTEGRATED_PROVIDERS.length} providers in one session: ${INTEGRATED_PROVIDERS.map((provider) => provider.name).join(', ')}`,
   'A git worktree for each branch of a task, across several repos',
   'A board that shows which tasks are building, running, in review or need you',
   'A timeline of what ran, what it cost and what was decided',
