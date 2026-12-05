@@ -125,7 +125,6 @@ export const ChatInput = ({
     setSelectedProviderState: routing.setSelectedProviderState,
     setSelectedModelState: routing.setSelectedModelState,
     setEffortState: routing.setEffortState,
-    setVerbosityState: routing.setVerbosityState,
     setRightSizePending: rightSize.setRightSizePending,
     setRightSizeDismissed: rightSize.setRightSizeDismissed,
     setScopePending: scope.setScopePending,

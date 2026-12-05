@@ -34,10 +34,11 @@ The row above the provider chips is one component with two meanings.
   **Auto**. Saving Auto means "follow the ladder", not a model. The closed
   trigger reads `Auto` (the New chats row and the background task rows set
   `autoTrigger="resolved"` and name the model Auto runs instead) and the open row says what Auto picks right now
-  (`Now: Claude · Sonnet 5.5 · Medium`). A pinned trigger shows the model then
-  "· pinned" in gray, in the same chip style as any other trigger (no tint, no
-  bare x); going back to Auto is the reset row inside the popover, labelled by
-  the caller's `resetLabel` ("Back to Auto", "Use automatic selection"). The row
+  (`Now: Claude · Sonnet 5.5 · Medium`). A trigger off the default shows the model
+  and a small dot (`data-routing-changed`), never the word "pinned"; the popover
+  footer names the default (`Default: Claude · Sonnet 5.5 · Medium`) and its button,
+  labelled by the caller's `resetLabel` ("Use default", "Back to Auto", "Use
+  automatic selection"), goes back to it. The row
   under a Models page label and the run page and builder orchestrator pills read
   that answer from `useResolution`, so they name the same model. When a pin is
   skipped, the row's muted line says why through `explainResolution`
@@ -52,6 +53,21 @@ The row above the provider chips is one component with two meanings.
   from Models, a CLI too old for the first choice, or the next provider in the
   fallback order. It never guesses from the task content. **Last used here**
   follows when it differs from the suggestion
+
+## Keys, words and long lists
+
+The composer chip has one key per setting: **⌘⇧M** opens the picker on the Model
+row, **⌘⇧E** opens it on the Effort row (`session.effort`, event
+`goodboy:open-effort-picker`), and **⌘⇧P** opens the permission chip. The popover head
+shows the first two. A composer pick is a per message override of the agent's default,
+so the footer names that default with its effort. Reply length is not a model choice: it
+lives in the Lead's **⋯** menu and in a workflow step's own field, never in this popover.
+
+Every provider is a button with its mark and its name. An axis with more than
+`ROUTING_PICKER_CONSTANTS.modelListThreshold` options (Cursor, OpenRouter) is a
+`ModelList`: a search field over a list that stops at a fixed height and scrolls. Versions
+stay under their model, so a model with five versions is one row; the Version axis shows
+the versions of the picked model only.
 
 ## Models in the picker
 

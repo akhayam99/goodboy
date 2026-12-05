@@ -27,13 +27,12 @@ const routingOn = ({
   effectiveProvider: 'anthropic',
   effectiveModelId: modelId,
   effectiveEffort: 'medium',
-  verbosity: 'normal',
   connectedProviderIds: ['anthropic'],
   allowOverride: true,
   isOverridden,
   referenceProvider: 'anthropic',
   referenceModel: 'claude-opus-5',
-  setVerbosity: vi.fn(),
+  referenceEffort: 'medium',
   onSelectRoute: vi.fn(),
   onResetTurnOverride: vi.fn(),
 });
@@ -58,6 +57,7 @@ describe('the composer model chip', () => {
     render(<ComposerRoutingPicker routing={routingOn({ modelId: 'claude-opus-5' })} />);
 
     expect(trigger().textContent).not.toContain('pinned');
+    expect(trigger().querySelector('[data-routing-changed]')).toBeNull();
   });
 
   it('keeps the model and the pin in the accessible name whatever the toolbar hides', () => {
@@ -68,11 +68,11 @@ describe('the composer model chip', () => {
     );
 
     expect(trigger().getAttribute('aria-label')).toContain('Sonnet 5');
-    expect(trigger().getAttribute('aria-label')).toContain('pinned');
+    expect(trigger().getAttribute('aria-label')).toContain('not the default');
     expect(trigger().querySelector('svg')).not.toBeNull();
   });
 
-  it('names the picked model and offers the reset when the turn is overridden', () => {
+  it('names the picked model, marks it with a dot and offers Use default when overridden', () => {
     render(
       <ComposerRoutingPicker
         routing={routingOn({ modelId: 'claude-sonnet-5', isOverridden: true })}
@@ -80,8 +80,10 @@ describe('the composer model chip', () => {
     );
 
     expect(trigger().textContent).toContain('Sonnet 5');
-    expect(trigger().textContent).toContain('· pinned');
+    expect(trigger().textContent).not.toContain('pinned');
+    expect(trigger().querySelector('[data-routing-changed]')).not.toBeNull();
     fireEvent.click(trigger());
-    screen.getByRole('button', { name: 'reset' });
+    expect(screen.getByRole('dialog').textContent).toContain('Default: Claude · Opus 5 · Medium');
+    screen.getByRole('button', { name: 'Use default' });
   });
 });

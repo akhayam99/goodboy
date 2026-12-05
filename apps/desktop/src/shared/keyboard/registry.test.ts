@@ -154,6 +154,17 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('selection.delete')).toBe('Delete');
   });
 
+  it('gives each composer chip one key of its own, effort being the new one', () => {
+    const chipKeys = ['session.model', 'session.effort', 'session.permissions'] as const;
+    const combos = chipKeys.map((id) => SHORTCUTS[id].combo);
+
+    expect(combos).toEqual(['cmd+shift+KeyM', 'cmd+shift+KeyE', 'cmd+shift+KeyP']);
+    expect(new Set(combos).size).toBe(chipKeys.length);
+    expect(
+      entries.filter(([, entry]) => entry.combo === 'cmd+shift+KeyE').map(([id]) => id),
+    ).toEqual(['session.effort']);
+  });
+
   it('binds every combo exactly once off macOS too, with per-OS combos resolved', () => {
     const seen = new Map<string, string>();
     for (const [id, entry] of entries) {

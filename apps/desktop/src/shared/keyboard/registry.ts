@@ -4,6 +4,7 @@ import { NAMES } from '../utils/names';
 import { BROWSER_SHORTCUTS } from './browserShortcuts';
 import { codeGlyph } from './codeGlyph';
 import { PAGE_SHORTCUTS } from './pageShortcuts';
+import { COMPOSER_SHORTCUTS } from './composerShortcuts';
 import { PLACE_SHORTCUTS } from './placeShortcuts';
 import type { ShortcutScope } from './shortcutScopes';
 import { WINDOW_SHORTCUTS } from './windowShortcuts';
@@ -241,20 +242,7 @@ export const SHORTCUTS = {
     scope: 'workspace',
   },
 
-  'session.model': {
-    combo: 'cmd+shift+KeyM',
-    label: 'Model picker',
-    plane: 'session',
-    group: 'session',
-    scope: 'composer',
-  },
-  'session.permissions': {
-    combo: 'cmd+shift+KeyP',
-    label: 'Permission picker',
-    plane: 'session',
-    group: 'session',
-    scope: 'composer',
-  },
+  ...COMPOSER_SHORTCUTS,
   'composer.submit': {
     combo: 'cmd+Enter',
     label: 'Submit, or push from Review',

@@ -88,7 +88,7 @@ describe('OrchestratorRoutingRow', () => {
 
     expect(screen.queryByRole('button', { name: 'Reset routing override' })).toBeNull();
     openPicker();
-    fireEvent.click(screen.getByRole('button', { name: 'reset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use default' }));
 
     expect(setWorkflowOrchestratorRouting).toHaveBeenCalledWith(SESSION_ID, RUN_ID, null);
   });

@@ -9,22 +9,18 @@ import {
   visibleCatalog,
 } from '@goodboy/core/providers';
 import { Button, cn, Divider, FormActions, tintClasses } from '@goodboy/ui';
-import type {
-  CatalogModel,
-  EffortLevel,
-  ModelSelection,
-  ProviderId,
-  VerbosityLevel,
-} from '@goodboy/types';
+import type { CatalogModel, EffortLevel, ModelSelection, ProviderId } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
-import { VERBOSITY_LABEL, VERBOSITY_LEVELS } from '../../../features/settings/verbosity';
 import { useCliGate } from '../../../features/providers/hooks/useCliGate';
 import { useHiddenModels } from '../../../features/providers/hooks/useHiddenModels';
 import { useProviderStanding } from '../../../features/providers/hooks/useProviderStanding';
 import { ModelVisibilityLink } from './ModelVisibilityLink';
 import { ProviderInlineConnect } from '../../../features/providers/components/ProviderInlineConnect';
 import { AxesSection } from './AxesSection';
-import { PickerChip } from './PickerChip';
+import { DefaultFooter } from './DefaultFooter';
+import { PickerKeysHead } from './PickerKeysHead';
+import type { ShortcutId } from '../../keyboard/registry';
+import type { FocusRequest } from './FocusRequest';
 import { PickerSection } from './PickerSection';
 import { ProviderGrid } from './ProviderGrid';
 import { RecommendationRow, type RecommendationKind } from './RecommendationRow';
@@ -36,8 +32,6 @@ import type { PickedRoute } from './PickedRoute';
 import { resolveRouting, type Recommendation } from './resolveRouting';
 import { selectionForModel } from './selectionForModel';
 import { useCursorMaxModeModels } from './useCursorMaxModeModels';
-
-const CHIP_GROUP_CLASS_NAME = 'flex flex-wrap gap-1 bg-subtle px-3';
 
 type PickProviderParams = {
   readonly next: ProviderId | '';
@@ -75,17 +69,17 @@ type Props = {
   readonly recommendation?: Recommendation;
   readonly recommendationKind?: RecommendationKind;
   readonly lastUsed?: LastUsedRouting;
-  readonly verbosity?: VerbosityLevel;
-  readonly onVerbosity?: (verbosity: VerbosityLevel) => void;
   readonly onReset?: () => void;
   readonly resetLabel?: string;
   readonly overridden?: boolean;
   readonly defaultSummary?: string;
-  readonly summary?: string;
   readonly availability?: 'run' | 'setup';
   readonly isInline?: boolean;
   readonly isEffortHidden?: boolean;
   readonly focusRoot?: RefObject<HTMLElement | null>;
+  readonly focusRequest?: FocusRequest;
+  readonly modelKey?: ShortcutId;
+  readonly effortKey?: ShortcutId;
   readonly onConnectionInFlightChange?: (isInFlight: boolean) => void;
 };
 
@@ -100,17 +94,17 @@ export const RoutingPickerBody = ({
   recommendation,
   recommendationKind,
   lastUsed,
-  verbosity,
-  onVerbosity,
   onReset,
-  resetLabel = 'reset',
+  resetLabel = 'Use default',
   overridden,
   defaultSummary,
-  summary,
   availability = 'run',
   isInline = true,
   isEffortHidden = false,
   focusRoot,
+  focusRequest = { group: 'Model', nonce: 0 },
+  modelKey,
+  effortKey,
   onConnectionInFlightChange,
 }: Props) => {
   const separator = isInline ? null : <Divider />;
@@ -196,12 +190,15 @@ export const RoutingPickerBody = ({
     if (focusRoot == null || isViewProviderConnected === false) {
       return;
     }
-    focusRoot.current
-      ?.querySelector<HTMLButtonElement>(
-        '[role="group"][aria-label="Model"] button[aria-pressed="true"]',
-      )
-      ?.focus();
-  }, [focusRoot, isViewProviderConnected]);
+    const root = focusRoot.current;
+    const effort = root?.querySelector<HTMLButtonElement>(
+      '[role="group"][aria-label="Effort"] button[aria-pressed="true"]',
+    );
+    const model = root?.querySelector<HTMLButtonElement>(
+      '[role="group"][aria-label="Model"] button[aria-pressed="true"]',
+    );
+    (focusRequest.group === 'Effort' ? (effort ?? model) : model)?.focus();
+  }, [focusRoot, isViewProviderConnected, focusRequest]);
 
   const onPickSelection = ({ next, provider: nextProvider }: PickSelectionParams) => {
     const resolved = resolvePickerSelection({
@@ -253,28 +250,14 @@ export const RoutingPickerBody = ({
 
   return (
     <>
-      {(defaultSummary != null || (onReset != null && isOverridden)) && (
-        <div className="flex items-start gap-1 px-3 py-2 text-meta">
-          <span className={cn('flex-1', isOverridden ? 'text-warning' : 'text-muted-foreground')}>
-            {isOverridden ? 'Overriding default' : 'Using default'}
-            {defaultSummary == null
-              ? null
-              : ` · ${isOverridden ? (summary ?? defaultSummary) : defaultSummary}`}
-          </span>
-          {onReset != null && isOverridden && (
-            <button
-              type="button"
-              onClick={() => {
-                onReset();
-                onClose();
-              }}
-              className="font-medium text-warning underline-offset-2 hover:underline"
-            >
-              {resetLabel}
-            </button>
-          )}
-        </div>
-      )}
+      {!isInline && modelKey != null && effortKey != null ? (
+        <PickerKeysHead
+          keys={[
+            { label: 'Model', id: modelKey },
+            ...(axes.effort == null ? [] : [{ label: 'Effort', id: effortKey }]),
+          ]}
+        />
+      ) : null}
       {recommendedProvider != null && (
         <>
           <RecommendationRow
@@ -432,26 +415,24 @@ export const RoutingPickerBody = ({
           />
         </>
       )}
-      {isViewProviderConnected &&
-        connectProvider == null &&
-        verbosity != null &&
-        onVerbosity != null && (
-          <>
-            {separator}
-            <PickerSection label="Reply length">
-              <div className={CHIP_GROUP_CLASS_NAME}>
-                {VERBOSITY_LEVELS.map((level) => (
-                  <PickerChip
-                    key={level}
-                    label={VERBOSITY_LABEL[level]}
-                    active={verbosity === level}
-                    onSelect={() => onVerbosity(level)}
-                  />
-                ))}
-              </div>
-            </PickerSection>
-          </>
-        )}
+      {defaultSummary != null || (onReset != null && isOverridden) ? (
+        <>
+          {separator}
+          <DefaultFooter
+            isChanged={isOverridden}
+            defaultSummary={defaultSummary}
+            resetLabel={resetLabel}
+            onReset={
+              onReset == null
+                ? undefined
+                : () => {
+                    onReset();
+                    onClose();
+                  }
+            }
+          />
+        </>
+      ) : null}
       {commit != null && isViewProviderConnected && connectProvider == null && (
         <FormActions className="px-3 pb-3 pt-1">
           <Button

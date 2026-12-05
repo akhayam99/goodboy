@@ -1,8 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import type { AgentId, EffortLevel, ProviderId, Session, VerbosityLevel } from '@goodboy/types';
+import type { AgentId, EffortLevel, ProviderId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { asEffortLevel, asProvider } from '../lib';
-import { resolveSessionSettings } from '../../../../../store/slices/overrides/selectResolvedSettings';
 
 type UseAgentSwitchSyncArgs = {
   readonly session: Session;
@@ -14,7 +13,6 @@ type UseAgentSwitchSyncArgs = {
   readonly setSelectedProviderState: (v: ProviderId | null) => void;
   readonly setSelectedModelState: (v: string | null) => void;
   readonly setEffortState: (v: EffortLevel) => void;
-  readonly setVerbosityState: (v: VerbosityLevel) => void;
   readonly setRightSizePending: (v: null) => void;
   readonly setRightSizeDismissed: (v: boolean) => void;
   readonly setScopePending: (v: null) => void;
@@ -31,16 +29,12 @@ export const useAgentSwitchSync = ({
   setSelectedProviderState,
   setSelectedModelState,
   setEffortState,
-  setVerbosityState,
   setRightSizePending,
   setRightSizeDismissed,
   setScopePending,
   setScopeNudgeEventId,
 }: UseAgentSwitchSyncArgs) => {
   const storeSetAgentConfig = useAppStore((s) => s.setAgentConfig);
-  const workspaceDefaultVerbosity = useAppStore(
-    (s) => resolveSessionSettings({ state: s, session }).defaultVerbosityOverride ?? null,
-  );
   const lastAgentIdRef = useRef(selectedAgentId);
 
   useEffect(() => {
@@ -81,17 +75,12 @@ export const useAgentSwitchSync = ({
         ? (state.agentEffortOverride[selectedAgentId] ?? restoredAgent?.effort)
         : null,
     );
-    const restoredVerbosity =
-      (restoredAgent?.verbosity as VerbosityLevel | undefined) ?? workspaceDefaultVerbosity ?? null;
 
     setIsPicked(false);
     setSelectedProviderState(restoredProvider);
     setSelectedModelState(restoredModel);
     if (restoredEffort !== null) {
       setEffortState(restoredEffort);
-    }
-    if (restoredVerbosity !== null) {
-      setVerbosityState(restoredVerbosity);
     }
 
     setRightSizePending(null);
