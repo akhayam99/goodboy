@@ -64,4 +64,11 @@ describe('Rust returns reason codes, not failure sentences', () => {
     const grown = Object.entries(measured).filter(([file, count]) => count > (baseline[file] ?? 0));
     expect(Object.fromEntries(grown)).toEqual({});
   });
+
+  it('matches a quoted failure sentence and leaves a reason code alone', () => {
+    expect(FAILURE_SENTENCE.test('Err("Could not open the file".into())')).toBe(true);
+    expect(FAILURE_SENTENCE.test('Err("we cannot continue")')).toBe(true);
+    expect(FAILURE_SENTENCE.test('Err("dirty_worktree".into())')).toBe(false);
+    expect(FAILURE_SENTENCE.test('// could not happen')).toBe(false);
+  });
 });

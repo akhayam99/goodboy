@@ -126,4 +126,13 @@ describe('lucide spellings', () => {
     const unused = Object.values(BANNED_ALIASES).filter((name) => !corpus.includes(name));
     expect(unused).toEqual([]);
   });
+
+  it('reads the names an icons import brings in and spots a banned alias', () => {
+    const banned = ['import { AlertTriangle, Check }', " from '@goodboy/ui/icons';"].join('');
+    const renamed = ['import { Check as Tick }', " from '@goodboy/ui/icons';"].join('');
+
+    expect(bannedImportsOf({ source: banned })).toEqual(['AlertTriangle']);
+    expect(bannedImportsOf({ source: renamed })).toEqual([]);
+    expect(importedNamesOf({ source: renamed })).toEqual(['Check']);
+  });
 });
