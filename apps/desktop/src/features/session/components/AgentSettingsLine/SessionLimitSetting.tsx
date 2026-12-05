@@ -9,6 +9,7 @@ import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraf
 
 type Props = {
   readonly sessionId: SessionId;
+  readonly chipText?: string;
 };
 
 type WordsParams = {
@@ -38,7 +39,7 @@ const wordsOf = ({ capUsd }: WordsParams): SettingWords => {
   };
 };
 
-export const SessionLimitSetting = ({ sessionId }: Props) => {
+export const SessionLimitSetting = ({ sessionId, chipText }: Props) => {
   const dropdown = useDropdown({ expectedHeight: 240, expectedWidth: 320, width: 'w-80' });
   const budget = useAppStore((state) => state.sessionBudgets[sessionId] ?? null);
   const setSessionBudget = useAppStore((state) => state.setSessionBudget);
@@ -70,6 +71,7 @@ export const SessionLimitSetting = ({ sessionId }: Props) => {
     <SettingChip
       dropdown={dropdown}
       label={NAMES.spendCap}
+      {...(chipText !== undefined && { chipText, title: 'Spend and limit' })}
       words={wordsOf({ capUsd })}
       help={HELP}
       error={draft.error}

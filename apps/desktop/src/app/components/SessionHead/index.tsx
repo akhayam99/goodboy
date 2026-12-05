@@ -24,6 +24,23 @@ export const SessionHead = ({ session }: Props) => {
     );
   });
   const width = slots?.isReadingClaimed === true ? PAGE_MEASURE.agent : 'column';
+  if (slots?.isRowClaimed === true) {
+    return (
+      <PageColumn width={width}>
+        <header
+          data-session-head=""
+          data-head-nav="row"
+          className={cn('flex min-w-0 shrink-0 flex-col', PANE_RHYTHM.headerInset)}
+        >
+          <div
+            ref={slots.setRow}
+            data-session-head-row=""
+            className={cn('flex min-w-0 items-center gap-2', PANE_RHYTHM.headerRow)}
+          />
+        </header>
+      </PageColumn>
+    );
+  }
   return (
     <PageColumn width={width}>
       <header

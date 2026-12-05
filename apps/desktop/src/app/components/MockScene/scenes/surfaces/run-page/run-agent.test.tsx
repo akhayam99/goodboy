@@ -95,7 +95,7 @@ describe('the agent pages of a run', () => {
     expect(place.at === 'session' ? place.view.agentId : null).toBe(AUTO_ROOT_ID);
   });
 
-  it('names the run with one label in the crumbs and the run page', async () => {
+  it('names the run with one label in the crumbs and the Lead head row', async () => {
     await mount({ name: 'run-page-agent' });
     const runCrumb = crumbTexts()[2];
     cleanup();
@@ -103,7 +103,7 @@ describe('the agent pages of a run', () => {
     await mount({ name: 'run-page-trace' });
 
     expect(runCrumb).toMatch(/^Why does the ledger retry post a second credit/);
-    expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(runCrumb);
+    expect(document.querySelector('[data-session-head-row] h1')?.textContent).toBe(runCrumb);
   });
 
   it('says the state of an agent in the head, and Needs you on a chat line', async () => {

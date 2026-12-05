@@ -1,23 +1,26 @@
-import { formatUsd, useDropdown } from '@goodboy/ui';
+import { Fragment } from 'react';
+import { cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
-import type { AutoTreeId, SessionId } from '@goodboy/types';
-import { NAMES } from '../../../../shared/utils/names';
-import { undoable } from '../../../../shared/utils/undoable';
-import { useAppStore } from '../../../../store';
-import { autoLimitOpenEvent } from '../../../auto/chat/autoLimitOpenEvent';
-import { useAutoTreeCap } from '../../../auto/chat/useAutoTreeCap';
-import { openRunDefaults } from '../../../settings/openRunDefaults';
-import type { SettingWords } from '../../../../shared/components/SettingChip/settingWords';
-import { SettingChip } from '../../../../shared/components/SettingChip';
-import { LimitAmountForm } from '../../../../shared/components/SettingChip/LimitAmountForm';
-import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraft';
+import type { AutoTreeId, Session } from '@goodboy/types';
+import { NAMES } from '../../../../../shared/utils/names';
+import { undoable } from '../../../../../shared/utils/undoable';
+import { useAppStore } from '../../../../../store';
+import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
+import { useAutoTreeCap } from '../../../../auto/chat/useAutoTreeCap';
+import { useAutoTreeLimit } from '../../../../auto/useAutoTreeLimit';
+import { pausingSessionCapOf } from '../../../../budget/pausingSessionCapOf';
+import { openRunDefaults } from '../../../../settings/openRunDefaults';
+import { SettingChip } from '../../../../../shared/components/SettingChip';
+import { autoLimitWordsOf } from '../autoLimitWordsOf';
+import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
+import { LimitAmountForm } from '../../../../../shared/components/SettingChip/LimitAmountForm';
+import { useLimitAmountDraft } from '../../../../../shared/hooks/useLimitAmountDraft';
 
 type Props = {
-  readonly sessionId: SessionId;
+  readonly session: Session;
   readonly treeId: AutoTreeId;
   readonly facts: AutoBudgetFacts;
-  readonly sessionCapUsd: number | null;
-  readonly words: SettingWords;
+  readonly figures: LeadSpendFigures;
 };
 
 type ApplyParams = {
@@ -27,7 +30,18 @@ type ApplyParams = {
 const HELP =
   'What this Lead and the agents it starts may spend. The smallest limit pauses it. Applies when you press Enter or close.';
 
-export const AutoLimitSetting = ({ sessionId, treeId, facts, sessionCapUsd, words }: Props) => {
+export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
+  const sessionId = session.id;
+  const workspaceId = session.workspaceId;
+  const workspaceName = useAppStore(
+    (state) =>
+      state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? 'the workspace',
+  );
+  const sessionCapUsd = useAppStore((state) =>
+    pausingSessionCapOf({ budget: state.sessionBudgets[sessionId] }),
+  );
+  const workspaceLimitUsd = useAutoTreeLimit({ workspaceId }).view.usd;
+  const words = autoLimitWordsOf({ facts, sessionCapUsd, workspaceLimitUsd, workspaceName });
   const dropdown = useDropdown({
     expectedHeight: 240,
     expectedWidth: 320,
@@ -80,12 +94,27 @@ export const AutoLimitSetting = ({ sessionId, treeId, facts, sessionCapUsd, word
     <SettingChip
       dropdown={dropdown}
       label={NAMES.spendCap}
+      title="Spend and limit"
+      chipText={figures.chip}
       words={words}
       help={HELP}
       error={draft.error}
       onOpenSource={openRunDefaults}
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-meta tabular-nums">
+        {figures.rows.map((row) => (
+          <Fragment key={row.key}>
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd
+              className={cn(
+                'text-right',
+                row.isWarning ? tintClasses('warning').text : 'text-foreground',
+              )}
+            >
+              {row.value}
+            </dd>
+          </Fragment>
+        ))}
         <dt className="text-muted-foreground">Counted to limit</dt>
         <dd className="text-right text-foreground">{formatUsd(facts.spentUsd)}</dd>
         <dt className="text-muted-foreground">Reserved</dt>

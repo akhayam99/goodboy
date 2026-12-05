@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,13 @@ import {
   seedAutoSession,
   seedAutoTree,
 } from '@goodboy/db/test-helpers/auto-seeds';
-import { brandId, type AutoTreeId } from '@goodboy/types';
+import {
+  brandId,
+  type AutoTreeId,
+  type SessionBudgetOnExceed,
+  type WorkspaceId,
+} from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -28,10 +34,20 @@ import {
   resetStoryStore,
   storySqlite,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { AutoLimitSetting } from './AutoLimitSetting';
+} from '../../../../../store/storyHarness';
+import { LeadSpendChip } from '.';
 
 const TREE_ID = brandId<AutoTreeId>({ value: 'tree-1' });
+
+const SESSION = aSession({
+  id: AUTO_SEED_SESSION,
+  workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
+});
+
+const FIGURES = {
+  chip: '$0.85',
+  rows: [{ key: 'total' as const, label: 'This run', value: '$0.85', isWarning: false }],
+};
 
 const FACTS: AutoBudgetFacts = {
   capUsd: 5,
@@ -45,20 +61,25 @@ let useAppStore: StoryStore;
 
 type ShowParams = {
   readonly sessionCapUsd: number | null;
+  readonly onExceed?: SessionBudgetOnExceed;
 };
 
-const show = ({ sessionCapUsd }: ShowParams) => {
-  render(
-    <AutoLimitSetting
-      sessionId={AUTO_SEED_SESSION}
-      treeId={TREE_ID}
-      facts={FACTS}
-      sessionCapUsd={sessionCapUsd}
-      words={{ value: '$0.85 of $5.00', source: 'from Harborline', chain: '' }}
-    />,
-  );
-  fireEvent.click(screen.getByRole('button', { name: /^Limit: \$0\.85 of \$5\.00/ }));
-  return screen.getByRole('dialog', { name: 'Limit' });
+const show = ({ sessionCapUsd, onExceed = 'pause' }: ShowParams) => {
+  if (sessionCapUsd !== null) {
+    useAppStore.setState({
+      sessionBudgets: {
+        [AUTO_SEED_SESSION]: {
+          sessionId: AUTO_SEED_SESSION,
+          softCapUsd: sessionCapUsd,
+          onExceed,
+          warnRatio: 0.8,
+        },
+      },
+    });
+  }
+  render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
+  fireEvent.click(screen.getByRole('button', { name: /^Spend \$0\.85\. Limit: / }));
+  return screen.getByRole('dialog', { name: 'Spend and limit' });
 };
 
 type EnterParams = {
@@ -91,7 +112,15 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the Auto limit chip', () => {
+describe('the spend chip of the Lead head', () => {
+  it('says the spend on the chip and holds spend rows and the limit form in one popover', () => {
+    const popover = show({ sessionCapUsd: null });
+
+    within(popover).getByText('This run');
+    within(popover).getByText('Counted to limit');
+    within(popover).getByRole('form', { name: 'Limit for this Lead' });
+  });
+
   it('writes the new limit of this Lead on Enter and Undo puts the old one back', async () => {
     const popover = show({ sessionCapUsd: null });
 
@@ -135,5 +164,14 @@ describe('the Auto limit chip', () => {
     );
     expect(await capNow()).toBe(5);
     expect(useAppStore.getState().undoStack).toHaveLength(0);
+  });
+
+  it('lets a raise through when the session budget only warns', async () => {
+    const popover = show({ sessionCapUsd: 2, onExceed: 'warn' });
+
+    await enter({ popover, amount: '8' });
+
+    expect(within(popover).queryByRole('alert')).toBeNull();
+    await waitFor(async () => expect(await capNow()).toBe(8));
   });
 });

@@ -6,7 +6,7 @@
   "apps/desktop/src/features/bootstrap/PublishPanel/index.tsx": 251,
   "apps/desktop/src/features/branch/components/BranchPage/index.tsx": 437,
   "apps/desktop/src/features/bug-report/components/ReportComposer.tsx": 288,
-  "apps/desktop/src/features/chat/components/ChatInput/index.tsx": 278,
+  "apps/desktop/src/features/chat/components/ChatInput/index.tsx": 274,
   "apps/desktop/src/features/chat/components/ChatView/index.tsx": 588,
   "apps/desktop/src/features/chat/components/ChatView/TranscriptRows.tsx": 360,
   "apps/desktop/src/features/companion/commandExecutor.ts": 750,

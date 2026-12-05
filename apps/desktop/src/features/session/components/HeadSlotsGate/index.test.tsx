@@ -13,14 +13,17 @@ const node = (): HTMLElement => document.createElement('div');
 const SLOTS: SessionHeadSlots = {
   title: node(),
   meta: node(),
+  row: node(),
   aside: node(),
   lead: node(),
   frame: node(),
   isTitleClaimed: false,
   isHeadingClaimed: false,
   isReadingClaimed: false,
+  isRowClaimed: false,
   setTitle: () => undefined,
   setMeta: () => undefined,
+  setRow: () => undefined,
   claim: () => undefined,
 };
 

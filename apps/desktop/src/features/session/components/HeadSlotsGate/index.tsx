@@ -14,7 +14,15 @@ export const HeadSlotsGate = ({ isOpen, children }: Props) => {
     if (slots === null || isOpen) {
       return slots;
     }
-    return { ...slots, title: null, meta: null, aside: null, lead: null, claim: noClaim };
+    return {
+      ...slots,
+      title: null,
+      meta: null,
+      row: null,
+      aside: null,
+      lead: null,
+      claim: noClaim,
+    };
   }, [slots, isOpen]);
   return (
     <SessionHeadSlotsContext.Provider value={gated}>{children}</SessionHeadSlotsContext.Provider>
