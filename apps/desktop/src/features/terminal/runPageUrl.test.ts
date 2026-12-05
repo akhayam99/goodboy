@@ -51,4 +51,19 @@ describe('the page of a run', () => {
       'three',
     ]);
   });
+
+  it('strips a link escape that ends in ESC backslash, so the printed url stays clean', () => {
+    const text =
+      'Local: \u001b]8;;http://localhost:5173/\u001b\\http://localhost:5173/\u001b]8;;\u001b\\\n';
+
+    expect(printedUrlsOf({ text })).toEqual(['http://localhost:5173/']);
+  });
+
+  it('reads output full of unterminated escapes in linear time', () => {
+    const text = `${'\u001b]'.repeat(200_000)}http://localhost:3000/`;
+    const startedAt = performance.now();
+
+    expect(printedUrlsOf({ text })).toEqual(['http://localhost:3000/']);
+    expect(performance.now() - startedAt).toBeLessThan(1000);
+  });
 });
