@@ -9,6 +9,7 @@ describe('Auto prompt levels', () => {
     expect(prompt).toContain('Initiative 1 of 5.');
     expect(prompt).toContain("Each child needs the user's Confirm to start");
     expect(prompt).toContain('One next step card at a time');
+    expect(prompt).toContain('A doubt your own read cannot settle goes to the user');
     expect(prompt).not.toContain('Initiative 3 of 5');
   });
 
@@ -19,13 +20,13 @@ describe('Auto prompt levels', () => {
     expect(prompt).toContain('Each writer, each push and each new project asks the user');
   });
 
-  it('continues after plan approval and settles a doubt before asking the user at level 3', () => {
+  it('continues after plan approval and sends a doubt to a scout before the user at level 3', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level: 3 });
 
     expect(prompt).toContain('Initiative 3 of 5.');
     expect(prompt).toContain('Once the user approves a plan, writers start without asking');
     expect(prompt).toContain(
-      'Settle a blocking doubt from the code and docs before asking the user',
+      'A light scout that knows the product settles doubts before the user is asked',
     );
   });
 
@@ -42,6 +43,7 @@ describe('Auto prompt levels', () => {
 
     expect(prompt).toContain('Initiative 5 of 5.');
     expect(prompt).toContain('Never ask the user inside the goal');
+    expect(prompt).toContain('a light scout that knows the product settles doubts. You close');
     expect(prompt).toContain('You close the work when the goal is met');
   });
 

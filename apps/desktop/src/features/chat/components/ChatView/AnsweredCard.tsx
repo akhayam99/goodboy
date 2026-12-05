@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Bot, CircleCheck } from '@goodboy/ui/icons';
 import { ICON_SIZE, Markdown } from '@goodboy/ui';
 import type { OpenQuestion } from '@goodboy/types';
@@ -7,10 +7,14 @@ import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { TranscriptDisclosure } from '../TranscriptDisclosure';
 import { TranscriptRowHeader } from '../TranscriptRowHeader';
 import { useNow } from '../../../../shared/hooks/useNow';
+import { AttributionLine } from '../../../../shared/components/AttributionLine';
+import type { Attribution } from '../../utils/attributionOf';
 
 type Props = {
   readonly question: OpenQuestion;
   readonly answeredByName?: string | null;
+  readonly attribution?: Attribution | null;
+  readonly followUp?: ReactNode;
 };
 
 const RESOLVED_BY_AGENT = '[resolved by agent]';
@@ -18,11 +22,16 @@ const RESOLVED_BY_AGENT = '[resolved by agent]';
 const agentAnsweredLabel = ({ name }: { readonly name: string | null }): string =>
   name === null || name.trim() === '' ? 'Agent answered:' : `${name} answered for you:`;
 
-export const AnsweredCard = ({ question, answeredByName = null }: Props) => {
+export const AnsweredCard = ({
+  question,
+  answeredByName = null,
+  attribution = null,
+  followUp = null,
+}: Props) => {
   const now = useNow(30_000);
-  const [open, setOpen] = useState(false);
   const resolvedByAgent = question.userAnswer === RESOLVED_BY_AGENT;
   const answeredByAgent = resolvedByAgent || question.answerSource === 'agent';
+  const [open, setOpen] = useState(followUp !== null);
   const answeredAt = question.answeredAt ?? question.createdAt;
   const tone = 'neutral';
   const recordWord = answeredByAgent ? 'Answered' : 'You answered';
@@ -62,6 +71,14 @@ export const AnsweredCard = ({ question, answeredByName = null }: Props) => {
             {answeredByAgent ? agentAnsweredLabel({ name: answeredByName }) : 'You answered:'}
           </span>
           <Markdown text={question.userAnswer ?? ''} className="break-words" />
+          {attribution === null ? null : (
+            <AttributionLine
+              provider={attribution.provider}
+              label={attribution.label}
+              hover={attribution.hover}
+            />
+          )}
+          {followUp}
         </div>
       )}
     </TranscriptDisclosure>

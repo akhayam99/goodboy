@@ -90,10 +90,12 @@ export { AUTO_REFUSAL_USER_REASON, autoRefusalUserReason } from './refusalUserRe
 export {
   AUTO_LEVELS,
   DEFAULT_AUTO_LEVEL,
+  doubtsOfLevel,
   parseAutoLevel,
   stopsOfLevel,
   toolModeOfLevel,
   type AutoLevel,
+  type LevelDoubts,
   type LevelStops,
 } from './level';
 

@@ -73,11 +73,11 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('you never edit files');
   });
 
-  it('lets the Lead read and search the code itself and never start a scout for a lookup', () => {
+  it('lets the Lead read and search the code itself before any scout', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
 
     expect(prompt).toContain('You read code with the tools Read, Grep and Glob.');
-    expect(prompt).toContain('no scout');
+    expect(prompt).toContain('A question, a read or a search of the code is yours first.');
     expect(prompt).not.toContain('Never read or search the code');
     expect(prompt).not.toContain('send a scout one narrow question');
   });

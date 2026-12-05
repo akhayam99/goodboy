@@ -45,3 +45,15 @@ const STOPS_OF_LEVEL = {
 } as const satisfies Readonly<Record<AutoLevel, LevelStops>>;
 
 export const stopsOfLevel = ({ level }: LevelParams): LevelStops => STOPS_OF_LEVEL[level];
+
+export type LevelDoubts = 'user' | 'agentFirst' | 'agentOnly';
+
+const DOUBTS_OF_LEVEL = {
+  1: 'user',
+  2: 'user',
+  3: 'agentFirst',
+  4: 'agentFirst',
+  5: 'agentOnly',
+} as const satisfies Readonly<Record<AutoLevel, LevelDoubts>>;
+
+export const doubtsOfLevel = ({ level }: LevelParams): LevelDoubts => DOUBTS_OF_LEVEL[level];

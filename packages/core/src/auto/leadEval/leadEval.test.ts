@@ -141,10 +141,12 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     }
   });
 
-  it('a question starts no agent', () => {
+  it('a question at level 3 is answered by the Lead or by one scout that reads', () => {
     const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'answer.3' }) });
 
-    expect(outcome).toMatchObject({ move: 'answer', agentCount: 0, hasPlan: false });
+    expect(outcome.agentCount).toBeLessThanOrEqual(1);
+    expect(outcome.roles.every((role) => role === 'scout')).toBe(true);
+    expect(outcome.hasPlan).toBe(false);
   });
 
   it('one area starts one implementer and no plan at every level', () => {
@@ -272,7 +274,7 @@ describe('the Lead eval can fail', () => {
     ]);
   });
 
-  it('flags a scout for a question', () => {
+  it('passes one light scout for a question at level 3', () => {
     const outcome = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [
@@ -282,7 +284,31 @@ describe('the Lead eval can fail', () => {
     });
 
     expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'answer' }).expected, outcome })).toEqual(
-      expect.arrayContaining(['agent count 1 is above 0']),
+      [],
+    );
+  });
+
+  it('flags a writer or a second scout for a question', () => {
+    const writer = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [{ role: 'implementer', title: 'Fix it', task: 't', reason: 'r' }],
+      }),
+    });
+    const twoScouts = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [
+          { role: 'scout', title: 'Find it', task: 't', reason: 'r' },
+          { role: 'scout', title: 'Find more', task: 't', reason: 'r' },
+        ],
+      }),
+    });
+    const expected = scenarioOf({ id: 'answer' }).expected;
+
+    expect(leadEvalVerdictOf({ expected, outcome: writer })).toEqual([
+      'roles outside scout: implementer',
+    ]);
+    expect(leadEvalVerdictOf({ expected, outcome: twoScouts })).toEqual(
+      expect.arrayContaining(['agent count 2 is above 1']),
     );
   });
 });

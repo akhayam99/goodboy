@@ -36,6 +36,28 @@ The level also sets the agent tool mode of a session with a Lead
 edits, 2 accepts edits, 3 to 5 bypass the tool prompts. A failed read falls back
 to `FAIL_CLOSED_PERMISSION_MODE`.
 
+### Doubts
+
+A level also says where a doubt goes first (`doubtsOfLevel`): at 1 and 2 to
+you, at 3 and 4 to a reading agent that knows the product and then to you, at 5
+to that agent only. The Lead prompt says the same per level: a question is the
+Lead's own read first, then a light scout from level 3, and level 5 never asks
+the user inside the goal.
+
+An open question gets the same agent as **Let an agent decide**, by rule.
+`finalizeTurnStream` calls `delegateDoubts` after it loads the new questions.
+For each open question with no answering agent yet, it reads the asker's level
+(a workflow step reads its run, anything else the session) and, from level 3,
+spawns one scout through `spawnQuestionDelegates` with the `question_delegate`
+model. At 5 the brief forbids asking the user (`canAskUser`). A question that
+already had an answering agent is never handed over again, so a failed one
+reaches you, and a question the answering agent asked is never handed on.
+
+The answer is a record in the thread with the agent's model. **Answer
+differently** (`answerDifferently`) sends your answer to the asker as the next
+turn with the agent's answer beside it. Nothing the Lead already did is rolled
+back, and the record stays as it was.
+
 ### Storage
 
 `store/runtime/auto/level/` keeps session overrides and a workspace default in

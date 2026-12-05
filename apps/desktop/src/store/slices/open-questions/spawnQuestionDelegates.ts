@@ -27,6 +27,7 @@ export type QuestionDelegateRequest = {
   readonly provider: ProviderId | '';
   readonly model: string;
   readonly effort: EffortLevel;
+  readonly canAskUser?: boolean;
 };
 
 export type QuestionDelegateOutcome = {
@@ -127,6 +128,7 @@ export const spawnQuestionDelegates = (get: GetFn) => {
           initialPrompt: composeDelegateKickoff({
             questionText: question.text,
             hints: request.hints,
+            canAskUser: request.canAskUser ?? true,
           }),
           sourceKind: QUESTION_DELEGATE_SOURCE_KIND,
           sourceThreadId: question.id,

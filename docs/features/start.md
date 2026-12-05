@@ -130,6 +130,8 @@ A run's initiative is one level from 1 to 5: how much the Lead or a workflow doe
 
 A higher level never asks for more than a lower one.
 
+From level 3 a doubt goes first to an agent that knows the product. Its answer shows in the thread with its model, and **Answer differently** sends yours as the next turn without undoing what was done. At 3 and 4 you are asked when it cannot answer; at 5 it never asks you inside the goal.
+
 #### On a run
 
 - The level chip shows the number and the name. Hovering a level shows what it does, and leaving shows the picked one again.

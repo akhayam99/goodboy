@@ -1,6 +1,8 @@
+import { answerDifferently } from './answerDifferently';
 import { answerOpenQuestions } from './answerOpenQuestions';
 import { clearOpenQuestionScroll } from './clearOpenQuestionScroll';
 import { clearQuestionFocus } from './clearQuestionFocus';
+import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
 import { flagUndeliveredAnswers } from './flagUndeliveredAnswers';
 import { loadSessionAnsweredQuestions } from './loadSessionAnsweredQuestions';
@@ -33,6 +35,8 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     sendQuestionAsMessage: sendQuestionAsMessage(set, get),
     restoreDismissedOpenQuestion: restoreDismissedOpenQuestion(set, get),
     spawnQuestionDelegates: spawnQuestionDelegates(get),
+    delegateDoubts: delegateDoubts({ set, get }),
+    answerDifferently: answerDifferently({ set, get }),
     resolveQuestionDelegate: resolveQuestionDelegate(set, get),
     takeAnswerBack: takeAnswerBack({ set, get }),
     takeQuestionBack: takeQuestionBack(set, get),
