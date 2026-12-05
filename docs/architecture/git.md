@@ -16,7 +16,14 @@ finds one.
 
 - **Every call** turns terminal prompts off (`GIT_TERMINAL_PROMPT=0`), sets the
   editors to `true`, and removes an inherited `GIT_DIR`, `GIT_WORK_TREE` and
-  `GIT_INDEX_FILE`, so git always reads the repository the call names.
+  `GIT_INDEX_FILE`, so git always reads the repository the call names. It also
+  passes `-c protocol.ext.allow=never`, so a remote URL can never run a command
+  through the `ext::` transport.
+- **A branch name that comes from outside** is checked by
+  `ref_argument_problem` (no leading dash, no whitespace, no revision syntax)
+  and sits after `END_OF_OPTIONS` (`--end-of-options`) in `git worktree add`, so
+  git reads it as a name and never as a flag. `worktree_create` runs the check
+  on an existing branch too.
 - **`batch_auth()`** also blanks the askpass helpers and puts ssh in batch
   mode. `worktree::git` uses it; the other callers keep their own auth.
 - **`login_env()`** starts git with the login environment, for the one caller
