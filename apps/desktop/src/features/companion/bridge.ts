@@ -49,6 +49,7 @@ export type PairedPhone = {
   readonly lastSeen: string | null;
   readonly liveSince: string | null;
   readonly permissions: PhonePermissions;
+  readonly hasMergeNotice: boolean;
 };
 
 export type NetworkInterface = {
@@ -105,6 +106,13 @@ export const bridgeSetPermissions = ({
   permissions,
 }: SetPermissionsParams): Promise<void> =>
   invokeCommand<void>('bridge_set_permissions', { phoneId, permissions });
+
+type DismissMergeNoticeParams = {
+  readonly phoneId: string;
+};
+
+export const bridgeDismissMergeNotice = ({ phoneId }: DismissMergeNoticeParams): Promise<void> =>
+  invokeCommand<void>('bridge_dismiss_merge_notice', { phoneId });
 
 export const bridgeRevokePhone = ({
   phoneId,

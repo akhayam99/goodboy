@@ -14,7 +14,8 @@ const phone = (patch: Partial<PairedPhone>): PairedPhone => ({
   pairedAt: new Date(2026, 10, 20, 10, 0, 0).toISOString(),
   lastSeen: new Date(2026, 10, 27, 14, 46, 0).toISOString(),
   liveSince: null,
-  permissions: { canDecide: true, canMerge: true, canStart: false },
+  permissions: { canDecide: true, canMerge: false, canStart: false },
+  hasMergeNotice: false,
   ...patch,
 });
 

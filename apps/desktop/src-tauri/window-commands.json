@@ -49,6 +49,7 @@
     "branch_restore",
     "bridge_cancel_code",
     "bridge_command_result",
+    "bridge_dismiss_merge_notice",
     "bridge_interfaces",
     "bridge_link_hint",
     "bridge_note_phone_rule",

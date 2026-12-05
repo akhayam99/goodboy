@@ -54,7 +54,7 @@ type Params = {
 
 const clock = sceneClock({ anchor: '2026-11-27T09:30:00.000Z' });
 
-const PERMISSIONS = { canDecide: true, canMerge: true, canStart: false } as const;
+const PERMISSIONS = { canDecide: true, canMerge: false, canStart: false } as const;
 
 const mara = () => ({
   id: 'key-mara',
@@ -63,6 +63,7 @@ const mara = () => ({
   lastSeen: clock.iso({ at: '2026-11-27T09:12:00.000Z' }),
   liveSince: clock.iso({ at: '2026-11-27T09:12:00.000Z' }),
   permissions: PERMISSIONS,
+  hasMergeNotice: false,
 });
 
 const noa = () => ({
@@ -72,6 +73,7 @@ const noa = () => ({
   lastSeen: clock.iso({ at: '2026-11-27T09:16:00.000Z' }),
   liveSince: null,
   permissions: { canDecide: true, canMerge: false, canStart: false },
+  hasMergeNotice: false,
 });
 
 const phonesOf = ({ moment }: Params) => {
