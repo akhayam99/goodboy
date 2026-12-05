@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.50.3
+
+Trust a repository's agent config before it loads, regenerate a report with a hint, and read every message at one size.
+
+### New
+
+#### Trust a repository's agent config
+<!-- gb area=settings pr=2649 -->
+
+Settings, Permissions lists each repository that ships its own agent config, with **Trust this config** or **Stop trusting**. A repository's config loads only once you trust it, and Goodboy asks again when the config changes. A fork's branch never loads it.
+
+Repositories you already had stay trusted, with one notice you can dismiss. A turn whose config was held back says so in its first line.
+
+#### Regenerate a report with a hint
+<!-- gb area=artifacts pr=2655 -->
+
+Meeting and session reports share **Create report** and **Regenerate**, with a hint field and three chips: Shorter, More numbers, For a non developer. Regenerate rewrites the report in place and keeps the current one readable while it writes. **Undo** brings back the report before, and a failure keeps your report and offers **Retry report**.
+
+### Improved
+
+#### One reading size for messages and documents
+<!-- gb area=agents pr=2651 -->
+
+Replies, comments, documents and drawers read at one size and one spacing. Inline code scales with its text without a box, artifact headings keep their proportion and code blocks run full width. Chat, Ask and the session page show your messages in the same bubble.
+
+### Fixed
+
+- Pages, drawers and panels that are still loading show a skeleton in their own shape instead of a blank space. <!-- gb area=app pr=2648 -->
+- Providers, saved steps, deleted branches, linked issues and API keys wait for their data before saying they are empty. <!-- gb area=app pr=2650 -->
+- Terminal, Monitor, Scripts and Ask in the dock widen as far as the browser when you drag their edge. <!-- gb area=app pr=2653 -->
+
 ## Goodboy v0.50.2
 
 Answer a question where it shows, read each meeting's state on the calendar, and see the model behind every reply in one line.
