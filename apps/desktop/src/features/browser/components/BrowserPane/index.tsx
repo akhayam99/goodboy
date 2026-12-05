@@ -20,7 +20,8 @@ import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from './BrowserNotice';
 import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
 import { BrowserSignInNotice } from './BrowserSignInNotice';
-import { BrowserPickNote } from './BrowserPickNote';
+import { BrowserLeadLine } from './BrowserLeadLine';
+import { BrowserPickComposer } from './BrowserPickComposer';
 import { BrowserSendLine } from './BrowserSendLine';
 import { BrowserView } from './BrowserView';
 import { useToolScope } from '../../../../shared/hooks/useToolScope';
@@ -99,7 +100,8 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
           tools={tools}
           pick={pick}
         />
-        {pick.picks.length > 0 ? <BrowserPickNote pick={pick} /> : null}
+        {pick.picks.length > 0 ? <BrowserPickComposer sessionId={sessionId} pick={pick} /> : null}
+        <BrowserLeadLine sessionId={sessionId} />
         {model.error === null ? null : (
           <p role="alert" className="px-4 text-meta text-danger">
             {model.error}
