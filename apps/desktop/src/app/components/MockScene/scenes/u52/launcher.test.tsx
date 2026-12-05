@@ -191,11 +191,11 @@ describe('the u52 launcher scenes', () => {
     });
   });
 
-  it('says Stops on both screens and keeps the retired routing words off both', async () => {
+  it('shows the level on both screens and keeps the retired routing words off both', async () => {
     mount({ name: 'u52-launcher-new-dark' });
     await screen.findByRole('group', { name: 'Run settings' }, WAIT);
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    screen.getByRole('button', { name: /^Stops/ });
+    screen.getByRole('button', { name: /^Initiative level/ });
     for (const word of RETIRED_WORDS) {
       expect(document.body.textContent).not.toContain(word);
     }
@@ -204,7 +204,7 @@ describe('the u52 launcher scenes', () => {
     mount({ name: 'u52-launcher-run-dark' });
     await screen.findByRole('group', { name: 'Where it runs' }, WAIT);
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    screen.getByRole('button', { name: /^Stops/ });
+    screen.getByRole('button', { name: /^Initiative level/ });
     for (const word of RETIRED_WORDS) {
       expect(document.body.textContent).not.toContain(word);
     }

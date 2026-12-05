@@ -19,14 +19,9 @@ export const U42_WORK_LEAD_PAGE_SCENES: Readonly<Record<string, ComponentType>> 
   'work-lead-plan': () => <AutoChatScene state="plan" hasLeadPage />,
   'work-lead-working': () => <AutoChatScene state="leadWorking" hasLeadPage />,
   'work-lead-push': () => (
-    <AutoChatScene state="working" hasLeadPage viewOf={pushViewOf} leadRows={{ push: 'ask' }} />
+    <AutoChatScene state="working" hasLeadPage viewOf={pushViewOf} level={2} />
   ),
   'work-lead-dependency': () => (
-    <AutoChatScene
-      state="working"
-      hasLeadPage
-      viewOf={dependencyViewOf}
-      leadRows={{ dependencies: 'ask' }}
-    />
+    <AutoChatScene state="working" hasLeadPage viewOf={dependencyViewOf} level={3} />
   ),
 };

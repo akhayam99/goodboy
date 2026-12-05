@@ -1,9 +1,9 @@
 import { useMemo, type ReactNode } from 'react';
-import { DEFAULT_WORKFLOW_RULES, type Session, type WorkflowRun } from '@goodboy/types';
+import type { Session, WorkflowRun } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useRunSpendUsd, useSessionCost } from '../../../../store';
 import { monthTiersOf } from '../../../budget/limitTiersOf';
 import { runProvidersOf } from '../../runProvidersOf';
-import { RunAsksSetting } from './RunAsksSetting';
+import { RunLevelSetting } from './RunLevelSetting';
 import { RunLimitSetting } from './RunLimitSetting';
 import { RunModelsSetting } from './RunModelsSetting';
 import { runSettingsOf } from './runSettingsOf';
@@ -48,7 +48,6 @@ export const RunSettingsLine = ({ session, run, kind, isOpen, frame }: Props) =>
   const settings = runSettingsOf({
     run,
     workspaceName,
-    workspaceAutonomy: overrides?.workflowRules?.autonomy ?? DEFAULT_WORKFLOW_RULES.autonomy,
     sessionCapUsd,
     spentUsd,
     sessionSpentUsd,
@@ -63,7 +62,7 @@ export const RunSettingsLine = ({ session, run, kind, isOpen, frame }: Props) =>
       className="flex min-w-0 flex-wrap items-center gap-1"
     >
       {kind}
-      {isOpen ? <RunAsksSetting sessionId={sessionId} run={run} words={settings.asks} /> : null}
+      {isOpen ? <RunLevelSetting sessionId={sessionId} run={run} /> : null}
       {isOpen ? <RunLimitSetting sessionId={sessionId} run={run} words={settings.limit} /> : null}
       {isOpen && providers.length > 0 ? (
         <RunModelsSetting

@@ -53,15 +53,7 @@ const renderDock = ({ view, port }: RenderParams) => {
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
     loadAutoTrees: async () => undefined,
     readLeadPermissions: async () =>
-      leadPermissionsOf({
-        leadRows: { push: 'ask', dependencies: 'ask' },
-        defaultRows: {},
-        sessionLevel: 'plan',
-        workspaceLevel: null,
-        isPlanApprovalOff: false,
-        isWorkFlowOn: true,
-        spendLimitUsd: 10,
-      }),
+      leadPermissionsOf({ level: 2, pullRequest: null, spendLimitUsd: 10 }),
   });
   return render(<AutoDockUnderTest view={view} rootAgent={ROOT} onOpenArtifact={vi.fn()} />);
 };

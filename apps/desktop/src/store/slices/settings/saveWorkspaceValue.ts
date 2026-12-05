@@ -6,7 +6,10 @@ import type { GetFn, SetFn } from './types';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
-  readonly key: Extract<WorkspaceValueKey, 'home.layout' | 'session.language' | 'calendar.span'>;
+  readonly key: Extract<
+    WorkspaceValueKey,
+    'home.layout' | 'session.language' | 'calendar.span' | 'auto.levelNotice'
+  >;
   readonly value: string | null;
 };
 

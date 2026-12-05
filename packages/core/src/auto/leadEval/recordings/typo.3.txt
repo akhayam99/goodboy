@@ -1,0 +1,2 @@
+I fixed the spelling in the ledger-core README retry section and will commit it on the retry branch. Nothing else is needed from you.
+<<auto>>{"action":"edit","mount":"m1","message":"docs(readme): fix recieve spelling in retry section","edits":[{"file":"README.md","old":"recieve","new":"receive"}]}<</auto>

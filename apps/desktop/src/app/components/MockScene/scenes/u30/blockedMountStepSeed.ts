@@ -218,7 +218,7 @@ const RUN: WorkflowRun = {
   goal: 'The ledger export times out over 10k rows. Make a 12,000 row export finish in under 5 seconds without changing the CSV it writes.',
   createdAt: at({ minute: '01:00' }),
   providerPool: ['anthropic', 'codex'],
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
   orchestratorHints: [READ_HINT, QUEUED_HINT],
   orchestratorSummary: SUMMARY,
 };

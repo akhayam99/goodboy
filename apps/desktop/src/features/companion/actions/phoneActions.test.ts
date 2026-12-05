@@ -500,9 +500,9 @@ describe('startSession', () => {
   });
 
   it.each([
-    ['everyStep', 'step'],
-    ['afterPlan', 'plan'],
-    ['never', 'run'],
+    ['everyStep', 1],
+    ['afterPlan', 3],
+    ['never', 4],
   ])('maps the %s stops to the desktop %s level', async (stops, level) => {
     const ports = portsOf();
     const outcome = await run({ raw: startRaw({ stops }), kit: kitOf(), ports });

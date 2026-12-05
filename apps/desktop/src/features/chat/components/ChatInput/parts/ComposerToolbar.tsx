@@ -2,7 +2,7 @@ import type { ChangeEvent, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { AgentId, Session } from '@goodboy/types';
 import { autoTreeOfAgent } from '../../../../auto/autoTreeOfAgent';
-import { AutoLevelSetting } from '../../../../auto/level/AutoLevelSetting';
+import { LevelSetting } from '../../../../auto/level/LevelSetting';
 import { useAutoTreeViews } from '../../../../auto/useAutoTreeViews';
 import { PermissionModePicker } from '../../../../permissions/components/PermissionModePicker';
 import { ATTACHMENT_ACCEPT } from '../../../attachment-kinds';
@@ -54,9 +54,9 @@ export const ComposerToolbar = ({
   const views = useAutoTreeViews({ sessionId: session.id });
   const autoTree = agentId === null ? null : autoTreeOfAgent({ views, agentId });
   const asks =
-    autoTree?.kind === 'child' ? null : (
+    autoTree === null ? (
       <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
-    );
+    ) : null;
   const isInline = controlSlots === undefined;
   return (
     <div data-composer-toolbar="" className="@container min-w-0">
@@ -79,11 +79,7 @@ export const ComposerToolbar = ({
               onChange={onFileInputChange}
             />
             {autoTree?.kind === 'root' ? (
-              <AutoLevelSetting
-                sessionId={session.id}
-                workspaceId={session.workspaceId}
-                treeId={autoTree.view.tree.id}
-              />
+              <LevelSetting sessionId={session.id} workspaceId={session.workspaceId} />
             ) : null}
             {isInline ? asks : null}
             <ComposerAttachmentCount

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { toolModeOfLevel } from '@goodboy/core/auto';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
@@ -67,6 +68,7 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
     settleLimit: limit.settle,
     model: shapeModel,
     level: autoRun.pickedLevel,
+    toolMode: toolModeOfLevel({ level: autoRun.level }),
     files: autoRun.files,
   });
 

@@ -6537,7 +6537,7 @@
   },
   "apps/desktop/src/features/workflows/runAutonomy.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/workflows/runPlanOf.test.ts": {

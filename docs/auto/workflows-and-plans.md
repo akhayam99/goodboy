@@ -123,10 +123,8 @@ press. There is no undo once a writer took the plan.
 
 A writer (Implementer, Tester, Docs, Scribe, CI fixer, Rewriter) taking a plan
 needs its current revision approved while Approve the plan reads Ask
-(`isAdmissionPlanGateOn`). **Never** and the global approval switch read Skip.
-The admission snapshot reads the rows for every handoff, and the rows read the stored `agents.autoPlanApproval` through
-`isAutoPlanApprovalRequired`; only the exact value `false` turns it off, and no
-screen sets it yet.
+(`isAdmissionPlanGateOn`). Levels 4 and 5 read Skip (`isPlanApprovalSkippedAt`).
+The admission snapshot reads the rows of the level for every handoff.
 
 A writer the gate refuses never starts, and the Lead is woken at once with the
 refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells the

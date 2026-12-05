@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { AutoLevel } from '@goodboy/core/auto';
+import { toolModeOfLevel, type AutoLevel } from '@goodboy/core/auto';
 import type {
-  ClaudePermissionMode,
   MountId,
   Session,
   SessionId,
@@ -23,7 +22,7 @@ import type { RunRouteFacts, RunRouteResult } from '../../../startRun/runRouteOf
 import { usePromptFiles } from '../../../../../shared/hooks/usePromptFiles';
 import { toAttachmentInputs } from '../../../../attachments/pendingAttachment';
 import { applyStartEdits } from '../../../startRun/applyStartEdits';
-import { runAutonomyOf } from '../../../../workflows/runAutonomy';
+import { runLevelOf } from '../../../../workflows/runAutonomy';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
@@ -85,8 +84,6 @@ export type StartRunModel = Readonly<{
   setLevel: (level: AutoLevel) => void;
   autonomy: WorkflowAutonomy;
   setAutonomy: (autonomy: WorkflowAutonomy) => void;
-  edits: ClaudePermissionMode | null;
-  setEdits: (edits: ClaudePermissionMode) => void;
   guidance: string | null;
   setGuidance: (guidance: string | null) => void;
   model: RunModelModel;
@@ -226,20 +223,15 @@ export const useStartRun = ({
   const [runAs, setRunAs] = useState<RunAs>(startRunAs);
   const [pickedLevel, setPickedLevel] = useState<AutoLevel | null>(null);
   const [pickedAutonomy, setPickedAutonomy] = useState<WorkflowAutonomy | null>(null);
-  const [pickedEdits, setPickedEdits] = useState<ClaudePermissionMode | null>(null);
   const [pickedGuidance, setPickedGuidance] = useState<string | null>(null);
   const draftAutonomy = useAppStore((state) =>
     sessionId === null ? selectSessionDraft({ state, workspaceId }).autonomy : null,
-  );
-  const draftEdits = useAppStore((state) =>
-    sessionId === null ? selectSessionDraft({ state, workspaceId }).permissionMode : null,
   );
   const draftGuidance = useAppStore((state) =>
     sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : null,
   );
   const autonomyPick = sessionId === null ? draftAutonomy : pickedAutonomy;
   const guidancePick = sessionId === null ? draftGuidance : pickedGuidance;
-  const edits = sessionId === null ? draftEdits : pickedEdits;
   const setAutonomy = useCallback(
     (next: WorkflowAutonomy): void => {
       if (sessionId === null) {
@@ -247,16 +239,6 @@ export const useStartRun = ({
         return;
       }
       setPickedAutonomy(next);
-    },
-    [patchSessionDraft, sessionId, workspaceId],
-  );
-  const setEdits = useCallback(
-    (next: ClaudePermissionMode): void => {
-      if (sessionId === null) {
-        patchSessionDraft({ workspaceId, patch: { permissionMode: next } });
-        return;
-      }
-      setPickedEdits(next);
     },
     [patchSessionDraft, sessionId, workspaceId],
   );
@@ -324,7 +306,6 @@ export const useStartRun = ({
       setRunAs(seed.current.runAs);
       setPickedLevel(null);
       setPickedAutonomy(null);
-      setPickedEdits(null);
       setPickedGuidance(null);
       clearModel();
       clearFilesRef.current();
@@ -407,10 +388,6 @@ export const useStartRun = ({
       const pin: RunModelPin | null =
         role === null ? pinFor({ slot: runModelSlotOf({ result }) }) : null;
       const pinned = pinnedRoutingOf({ result, pin });
-      const editsNow =
-        sessionId === null
-          ? selectSessionDraft({ state, workspaceId }).permissionMode
-          : pickedEdits;
       const guidanceNow = guidanceToSendOf({
         picked:
           sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : pickedGuidance,
@@ -418,8 +395,12 @@ export const useStartRun = ({
       });
       const autonomyNow =
         result.route.shape === 'plan' && autonomyPick !== null ? autonomyPick : null;
+      const toolMode =
+        result.role === null
+          ? toolModeOfLevel({ level: autonomyNow ?? pickedLevel ?? appliedLevel })
+          : null;
       const run = async (created: Session): Promise<void> => {
-        await applyStartEdits({ sessionId: created.id, mode: editsNow });
+        await applyStartEdits({ sessionId: created.id, mode: toolMode });
         await startRoutedRun({
           sessionId: created.id,
           result,
@@ -436,24 +417,22 @@ export const useStartRun = ({
             workspaceId,
             start: draftStartOf({ picked, mount, ask: result.ask, run }),
           })
-        : applyStartEdits({ sessionId, mode: editsNow }).then(() =>
-            startRoutedRun({
-              sessionId,
-              result,
-              attachments,
-              level: pickedLevel,
-              autonomy: autonomyNow,
-              limit,
-              ...(guidanceNow !== null && { guidance: guidanceNow }),
-              ...pinned,
-              mountId: branchMountId,
-              ...(sources !== null && {
-                sourceThreadIds: sources.threadIds,
-                sourceMountId: sources.mountId,
-                findings: sources.quote,
-              }),
+        : startRoutedRun({
+            sessionId,
+            result,
+            attachments,
+            level: pickedLevel,
+            autonomy: autonomyNow,
+            limit,
+            ...(guidanceNow !== null && { guidance: guidanceNow }),
+            ...pinned,
+            mountId: branchMountId,
+            ...(sources !== null && {
+              sourceThreadIds: sources.threadIds,
+              sourceMountId: sources.mountId,
+              findings: sources.quote,
             }),
-          ));
+          }));
       onLaunched?.();
       if (claim.isCurrent()) {
         clearAsked({ asked });
@@ -462,7 +441,6 @@ export const useStartRun = ({
         setRunAs(seedRef.current.runAs);
         setPickedLevel(null);
         setPickedAutonomy(null);
-        setPickedEdits(null);
         setPickedGuidance(null);
         clearModel();
         settleLimit();
@@ -489,7 +467,7 @@ export const useStartRun = ({
     onLaunched,
     onStarted,
     pickedLevel,
-    pickedEdits,
+    appliedLevel,
     pickedGuidance,
     pinFor,
     prepare,
@@ -524,13 +502,11 @@ export const useStartRun = ({
     workspaceLevel,
     pickedLevel,
     setLevel: setPickedLevel,
-    autonomy: runAutonomyOf({
+    autonomy: runLevelOf({
       autoRun: sessionRow?.autoRun ?? false,
       ...(autonomyPick !== null && { autonomy: autonomyPick }),
-    }).key,
+    }),
     setAutonomy,
-    edits,
-    setEdits,
     guidance: guidancePick,
     setGuidance,
     model,

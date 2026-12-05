@@ -178,7 +178,7 @@ const RUN: WorkflowRun = {
     kind: 'plan-approval',
     message: 'The plan is ready. Approve it to start the rest of the run.',
   },
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 };
 
 const WORKFLOW: Workflow = {

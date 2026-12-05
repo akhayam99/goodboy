@@ -14,13 +14,13 @@ const seedSplitLevels = (): void => {
         ...state.workspaceOverrides,
         [SETTINGS_WORKSPACE_ID]: {
           ...overrides,
-          workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step' },
+          workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1 },
         },
       },
       workspaceValues: {
         ...state.workspaceValues,
         [SETTINGS_WORKSPACE_ID]: {
-          'auto.level': JSON.stringify({ defaultLevel: 'plan', sessions: {} }),
+          'auto.level': JSON.stringify({ defaultLevel: 3, sessions: {} }),
         },
       },
     };

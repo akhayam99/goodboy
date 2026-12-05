@@ -1,19 +1,13 @@
-import type { AutoLevel } from '@goodboy/core/auto';
-import { RUN_AUTONOMY_OPTIONS } from '../../workflows/runAutonomy';
+import { stopsOfLevel, type AutoLevel } from '@goodboy/core/auto';
+import { LEVEL_COPY } from '../../auto/level/levelCopy';
 import type { StartStopsChoice } from '../contract/projections';
 import type { StartKind, StartStops } from '../contract/vocabulary';
 
 export const AUTO_LEVEL_OF_STOPS = {
-  everyStep: 'step',
-  afterPlan: 'plan',
-  never: 'run',
+  everyStep: 1,
+  afterPlan: 3,
+  never: 4,
 } as const satisfies Record<StartStops, AutoLevel>;
-
-const STOPS_OF_AUTO_LEVEL = {
-  step: 'everyStep',
-  plan: 'afterPlan',
-  run: 'never',
-} as const satisfies Record<AutoLevel, StartStops>;
 
 type KindParams = {
   readonly startKind: StartKind;
@@ -25,12 +19,13 @@ type LevelParams = {
   readonly level: AutoLevel;
 };
 
-export const stopsOfAutoLevel = ({ level }: LevelParams): StartStops => STOPS_OF_AUTO_LEVEL[level];
+export const stopsOfAutoLevel = ({ level }: LevelParams): StartStops => stopsOfLevel({ level });
 
-export const START_STOPS_CHOICES: ReadonlyArray<StartStopsChoice> = RUN_AUTONOMY_OPTIONS.map(
-  (option): StartStopsChoice => ({
-    stops: STOPS_OF_AUTO_LEVEL[option.key],
-    label: option.label,
-    promise: option.hint,
-  }),
+const STOPS_ORDER: ReadonlyArray<StartStops> = ['everyStep', 'afterPlan', 'never'];
+
+export const START_STOPS_CHOICES: ReadonlyArray<StartStopsChoice> = STOPS_ORDER.map(
+  (stops): StartStopsChoice => {
+    const level = AUTO_LEVEL_OF_STOPS[stops];
+    return { stops, label: `${level} ${LEVEL_COPY[level].name}`, promise: LEVEL_COPY[level].help };
+  },
 );

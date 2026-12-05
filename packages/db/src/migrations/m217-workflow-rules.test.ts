@@ -29,7 +29,7 @@ describe('m217 workflow rules', () => {
     const created = await getWorkspaceOverrides(db, NORTHWIND);
 
     expect(existing?.workflowRules?.spreadByHeadroom).toBe(false);
-    expect(existing?.workflowRules?.autonomy).toBe('step');
+    expect(existing?.workflowRules?.autonomy).toBe(1);
     expect(created?.workflowRules).toBeNull();
     expect(DEFAULT_WORKFLOW_RULES.spreadByHeadroom).toBe(false);
   });
@@ -42,7 +42,7 @@ describe('m217 workflow rules', () => {
     }
     const rules = {
       ...DEFAULT_WORKFLOW_RULES,
-      autonomy: 'plan' as const,
+      autonomy: 3 as const,
       spendLimitUsd: 25,
       standingGuidance: '- Group the commits by concern at the end.',
     };

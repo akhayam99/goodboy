@@ -22,7 +22,7 @@ export const AutoDockAsk = ({ sessionId, view, rootAgent, bar, moreCount }: Prop
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgent.id] ?? null);
   const word = autoTreeWordOf({ view, rootTurn });
   const model = useAnswerAsk({ sessionId });
-  const rowText = useAskPermissionRow({ treeId: view.tree.id, rowKey: bar.rowKey });
+  const rowText = useAskPermissionRow({ treeId: view.tree.id });
   const isBusy = model.busyId === bar.askId;
   const error = model.failure?.askId === bar.askId ? model.failure.message : null;
   return (

@@ -232,7 +232,7 @@ describe('the Lead in the demo', () => {
     const permissions = await store
       .getState()
       .readLeadPermissions({ target: { treeId: brandId({ value: 'demo-story-tree' }) } });
-    expect(permissions.level).toBe('plan');
+    expect(permissions.level).toBe(3);
     expect(permissions.spendLimitUsd).toBe(10);
   });
 });

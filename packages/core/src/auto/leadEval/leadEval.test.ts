@@ -132,7 +132,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
   });
 
   it('a typo or a small change reads as solo at every level', () => {
-    for (const key of ['typo.plan', 'small.plan', 'small.run']) {
+    for (const key of ['typo.3', 'small.3', 'small.4']) {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
 
       expect(outcome.move).toBe('solo');
@@ -142,13 +142,13 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
   });
 
   it('a question starts no agent', () => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'answer.plan' }) });
+    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'answer.3' }) });
 
     expect(outcome).toMatchObject({ move: 'answer', agentCount: 0, hasPlan: false });
   });
 
   it('one area starts one implementer and no plan at every level', () => {
-    for (const key of ['area.plan', 'area.run']) {
+    for (const key of ['area.3', 'area.4']) {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
 
       expect(outcome.roles).toEqual(['implementer']);
@@ -170,7 +170,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
   });
 
   it('two repos with an order ask for a plan', () => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'ordered.plan' }) });
+    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'ordered.3' }) });
 
     expect(outcome.hasPlan).toBe(true);
   });
@@ -300,8 +300,8 @@ describe('the prompt a scenario is replayed through', () => {
   it('builds a different prompt for each level', () => {
     const scenario = scenarioOf({ id: 'small' });
 
-    expect(leadEvalPromptOf({ scenario, level: 'plan' }).system).not.toBe(
-      leadEvalPromptOf({ scenario, level: 'run' }).system,
+    expect(leadEvalPromptOf({ scenario, level: 3 }).system).not.toBe(
+      leadEvalPromptOf({ scenario, level: 4 }).system,
     );
   });
 });

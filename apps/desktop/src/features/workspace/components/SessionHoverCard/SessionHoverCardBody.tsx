@@ -12,7 +12,6 @@ import {
 } from '@goodboy/ui';
 import type { Session, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { NAMES } from '../../../../shared/utils/names';
 import { useReviewDraftCount } from './useReviewDraftCount';
 import { useFleetPhrase } from '../../hooks/useFleetPhrase';
 import { SessionProgress } from '../SessionProgress';
@@ -55,7 +54,7 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
   const facts = [
     isPinned && !isArchived ? 'Pinned' : null,
     isNamedByGoodboy ? 'Named by Goodboy' : null,
-    summary.isAutorun ? `${NAMES.stops}: ${NAMES.asksNever}` : null,
+    summary.isAutorun ? 'Starts steps on its own' : null,
     summary.agentCount === null ? null : `${summary.agentCount} ${agentWord}`,
     draftCount > 0 ? `${draftCount} ${draftWord}` : null,
     summary.cost !== null && summary.cost > 0 ? formatUsd(summary.cost) : null,

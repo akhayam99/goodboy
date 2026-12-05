@@ -1,3 +1,0 @@
-I asked an implementer to raise the retry limit from 3 to 5 in ledger-core and update its test. It works alone and the run ends when it is done. I need nothing from you.
-
-<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"implementer","mount":"m1","title":"Raise MAX_RETRIES to 5","task":"In ledger-core, change MAX_RETRIES from 3 to 5 in src/retry/policy.ts and update the matching expectations in src/retry/policy.test.ts. Touch no other files. Run the policy test file and commit with the repo commit style. Report the changed lines and the test result.","reason":"Small located change in two known files, so one implementer is the narrowest fit.","difficulty":"light"}]}<</auto>>

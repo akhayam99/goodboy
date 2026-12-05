@@ -65,7 +65,7 @@ A run puts its session at the top of **Running** on the board, and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Every run**: stops, limit, edits, reply length and every role's model read "Same as Every run" until you change them.
+**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Every run**: initiative, limit, reply length and every role's model read "Same as Every run" until you change them.
 
 The page asks, in order:
 
@@ -97,13 +97,13 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 Put a light model on a scout and a strong one on the planner. A step follows its role by default, and **Pin a model** gives it its own provider, model and effort, with the same compact provider row as the model picker. Goodboy records what actually ran.
 
-### Stops
+### Initiative
 
-Choose how often a run stops for you:
+Choose how much a run does on its own, from 1 to 5:
 
-- **Every step** stops at each step.
-- **After the plan** asks you to approve once, then runs on.
-- **Never** goes on until the run is done or reaches its limit.
+- **1** stops at each step.
+- **2** and **3** ask you to approve the plan once, then run on.
+- **4** and **5** go on until the run is done or reaches its limit. No level merges, releases or deploys.
 
 That limit is on the run, the session, or a monthly limit on every provider the run can use.
 
@@ -134,7 +134,7 @@ A step that can't finish ends as **Not finished**, and the level you picked deci
 
 An agent that can't finish a step says so. Goodboy also decides it for an agent that forgot to: a step that stops twice without saying it is done isn't finished.
 
-#### With Never or After the plan
+#### With level 2 to 5
 
 - The step ends as **Not finished** in amber, the run goes on, and the next steps are told what is missing.
 - The rows after it say "without step 2", and a part that depends on it doesn't start.
@@ -142,7 +142,7 @@ An agent that can't finish a step says so. Goodboy also decides it for an agent 
 - **Keep working** on the row sends the same agent back to the step.
 - **Skipped** stays the word for a step you skipped yourself.
 
-#### With Every step
+#### With level 1
 
 - The step stops as blocked and **Skip step** sits on its row.
 - The field on the step page, whose button reads **Continue**, is the only place to type.
@@ -153,10 +153,9 @@ Two steps in a row that don't finish stop the run at any level, and it asks. The
 
 Set what every new run starts with on the **Every run** tab of Workflows, between **Workflows** and **Saved steps**. It is the one home of these rows: Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
 
-- **Edits** sets the mode new sessions start in.
 - **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
 - **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that isn't discarded.
-- **When a run stops for you** holds **Stops**, one level for workflows and the Lead.
+- **Initiative** holds **New runs**, one level for workflows and the Lead.
 - **Spending** holds the **Limit** with **Pause** or **Warn only**.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.

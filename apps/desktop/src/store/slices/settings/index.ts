@@ -1,5 +1,4 @@
 import { changeAutoLevel } from './changeAutoLevel';
-import { changeLeadPermission } from './changeLeadPermission';
 import { changeStopsLevel } from './changeStopsLevel';
 import { loadSetting } from './loadSetting';
 import { readLeadPermissionsAction } from './readLeadPermissionsAction';
@@ -13,7 +12,6 @@ import type { SliceDeps } from '../../slice-types';
 export const createSettingsSlice = ({ set, get }: SliceDeps) => {
   return {
     changeAutoLevel: changeAutoLevel({ set, get }),
-    changeLeadPermission: changeLeadPermission(),
     changeStopsLevel: changeStopsLevel({ get }),
     readLeadPermissions: readLeadPermissionsAction(),
     loadSetting: loadSetting(set),

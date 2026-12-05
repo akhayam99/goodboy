@@ -91,7 +91,7 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('`"difficulty":"light"`');
     expect(prompt).toContain('no planner, no reviewer, no turn for you');
     expect(prompt).toContain('continue the same agent once with the reason');
-    for (const level of ['step', 'plan', 'run'] as const) {
+    for (const level of [1, 2, 3, 4, 5] as const) {
       expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level })).toContain('SIZE RULE.');
     }
   });
@@ -256,7 +256,9 @@ describe('the guidance of one run in the Auto prompt', () => {
   it('puts the guidance after the level rules and before the capability table', () => {
     const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, guidance: GUIDANCE });
 
-    expect(prompt.indexOf('Asks you:')).toBeLessThan(prompt.indexOf('GUIDANCE FOR THIS RUN'));
+    expect(prompt.indexOf('Initiative 3 of 5')).toBeLessThan(
+      prompt.indexOf('GUIDANCE FOR THIS RUN'),
+    );
     expect(prompt.indexOf('GUIDANCE FOR THIS RUN')).toBeLessThan(
       prompt.indexOf('CAPABILITY TABLE'),
     );

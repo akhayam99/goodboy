@@ -17,11 +17,7 @@ import {
   type WorkflowRules,
   type Workspace,
 } from '@goodboy/types';
-import {
-  leadPermissionsOf,
-  type AutoLevel,
-  type StoredLeadPermissionRows,
-} from '@goodboy/core/auto';
+import type { AutoLevel } from '@goodboy/core/auto';
 import { aSession, aWorkflowRun, aWorkspace, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -33,7 +29,8 @@ import {
 } from '../../../../store/storyHarness';
 import { parseAutoLevelSetting } from '../../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { buildProviderList, type ProviderStatus } from '../../../providers/providers';
-import { RUN_AUTONOMY_OPTIONS } from '../../runAutonomy';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
+import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { WorkflowRulesPanel } from './index';
 
 let useAppStore: StoryStore;
@@ -91,20 +88,24 @@ const claudeAt = ({ used }: { readonly used: number }): ProviderLimits => ({
 
 const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
 
-const stopsBand = () => within(screen.getByRole('region', { name: 'When a run stops for you' }));
+const levelBand = () => within(screen.getByRole('region', { name: LEVEL_TITLE }));
 
 const spendingBand = () => within(screen.getByRole('region', { name: 'Spending' }));
 
-const asksTab = ({ name }: { readonly name: RegExp }) =>
-  within(stopsBand().getByRole('tablist', { name: 'Stops' })).getByRole('tab', {
-    name,
-  });
+const levelChip = () =>
+  levelBand().getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) });
 
-const selectedLevels = () =>
-  within(stopsBand().getByRole('tablist', { name: 'Stops' }))
-    .getAllByRole('tab')
-    .filter((tab) => tab.getAttribute('aria-selected') === 'true')
-    .map((tab) => tab.textContent);
+const shownLevel = () => levelChip().getAttribute('aria-label');
+
+const labelOf = ({ level }: { readonly level: AutoLevel }) =>
+  `${LEVEL_TITLE} level ${level}, ${LEVEL_COPY[level].name}`;
+
+const levelMenu = () => within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
+
+const pickLevel = ({ level }: { readonly level: AutoLevel }) => {
+  fireEvent.click(levelChip());
+  fireEvent.click(levelMenu().getByText(LEVEL_COPY[level].name));
+};
 
 const leadLevel = (): AutoLevel | null =>
   parseAutoLevelSetting({
@@ -126,6 +127,12 @@ const storeLeadLevel = ({ level }: LevelParams) =>
 const leadWrites = vi.fn(async ({ level }: LevelParams) => {
   storeLeadLevel({ level });
 });
+
+const reportsTo = () => {
+  const reportError = vi.fn(async () => undefined);
+  useAppStore.setState({ reportError });
+  return reportError;
+};
 
 const failSaves = () =>
   useAppStore.setState({
@@ -185,57 +192,26 @@ const withRules = (rules: Partial<WorkflowRules>) =>
     },
   }));
 
-type DetailsParams = {
-  readonly defaultRows: StoredLeadPermissionRows;
-};
-
-const withDetails = ({ defaultRows }: DetailsParams) => {
-  withRules({ autonomy: 'plan' });
-  storeLeadLevel({ level: 'plan' });
-  let rows = defaultRows;
-  const change = vi.fn(
-    async ({ change: next }: { readonly change: { readonly key: string } }): Promise<void> => {
-      rows = Object.fromEntries(Object.entries(rows).filter(([key]) => key !== next.key));
-    },
-  );
-  useAppStore.setState({
-    readLeadPermissions: vi.fn(async () =>
-      leadPermissionsOf({
-        leadRows: {},
-        defaultRows: rows,
-        sessionLevel: null,
-        workspaceLevel: leadLevel(),
-        isPlanApprovalOff: false,
-        isWorkFlowOn: true,
-        spendLimitUsd: null,
-      }),
-    ),
-    changeLeadPermission: change,
-  });
-  return change;
-};
-
 describe('WorkflowRulesPanel', () => {
   it('starts on the defaults with one row per setting and the guidance field', () => {
     panel();
 
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'When a run stops for you' }),
-    ).toBeDefined();
-    expect(selectedLevels()).toEqual([]);
+    expect(screen.getByRole('heading', { level: 2, name: LEVEL_TITLE })).toBeDefined();
+    expect(shownLevel()).toBe(labelOf({ level: 3 }));
     expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('5');
     expect(screen.queryAllByRole('button', { name: /^(Asks you|Limit|Models):/ })).toEqual([]);
     expect(screen.getByRole('textbox', { name: 'Guidance' })).toBeDefined();
   });
 
-  it('shows the hints the builder shows, with no Save', () => {
+  it('lists the five levels with the help of the picked one, with no Save', () => {
     panel();
 
-    expect(
-      within(stopsBand().getByRole('tablist', { name: 'Stops' }))
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent),
-    ).toEqual(RUN_AUTONOMY_OPTIONS.map((option) => option.label));
+    fireEvent.click(levelChip());
+
+    for (const level of [1, 2, 3, 4, 5] as const) {
+      levelMenu().getByText(LEVEL_COPY[level].name);
+    }
+    levelMenu().getByText(LEVEL_COPY[3].help);
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
   });
 
@@ -246,19 +222,9 @@ describe('WorkflowRulesPanel', () => {
       </WorkflowRulesPanel>,
     );
 
-    expect(
-      stopsBand()
-        .getAllByText(/^(Stops|Limit|Models)$/)
-        .map((node) => node.textContent),
-    ).toEqual(['Stops']);
-    expect(
-      spendingBand()
-        .getAllByText(/^(Stops|Limit|Models)$/)
-        .map((node) => node.textContent),
-    ).toEqual(['Limit']);
     expect(screen.queryByText('Start as')).toBeNull();
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
-      'When a run stops for you',
+      LEVEL_TITLE,
       'Spending',
       'Agents',
       'Guidance',
@@ -275,79 +241,90 @@ describe('WorkflowRulesPanel', () => {
     expect(screen.queryAllByRole('switch')).toHaveLength(0);
   });
 
-  it('says when workflows and the Lead stop at different points, until you pick', () => {
-    withRules({ autonomy: 'step' });
-    storeLeadLevel({ level: 'plan' });
+  it('says when workflows and the Lead hold different levels, until you pick', () => {
+    withRules({ autonomy: 1 });
+    storeLeadLevel({ level: 3 });
     panel();
 
-    expect(selectedLevels()).toEqual([]);
     expect(
-      stopsBand().getByText(/^Workflows: Every step · Lead: After the plan\. Pick one\.$/),
+      levelBand().getByText(
+        `Workflows: 1 ${LEVEL_COPY[1].name} · Lead: 3 ${LEVEL_COPY[3].name}. Pick one.`,
+      ),
     ).toBeDefined();
     expect(savedRules()).toEqual([]);
     expect(leadWrites).not.toHaveBeenCalled();
   });
 
-  it('shows one level when both stop at the same point', () => {
-    withRules({ autonomy: 'run' });
-    storeLeadLevel({ level: 'run' });
+  it('shows one level when both hold the same one', () => {
+    withRules({ autonomy: 4 });
+    storeLeadLevel({ level: 4 });
     panel();
 
-    expect(selectedLevels()).toEqual(['Never']);
-    expect(stopsBand().getByText(/Workflows and the Lead follow it\./)).toBeDefined();
+    expect(shownLevel()).toBe(labelOf({ level: 4 }));
+    expect(levelBand().getByText(new RegExp(LEVEL_COPY[4].help))).toBeDefined();
   });
 
   it('writes workflows and the Lead together, for this workspace, from one pick', async () => {
-    withRules({ autonomy: 'step' });
-    storeLeadLevel({ level: 'plan' });
+    withRules({ autonomy: 1 });
+    storeLeadLevel({ level: 3 });
     panel();
 
-    fireEvent.click(asksTab({ name: /After the plan/ }));
+    pickLevel({ level: 2 });
 
-    await waitFor(() => expect(selectedLevels()).toEqual(['After the plan']));
-    expect(savedRules().map((rules) => rules?.autonomy)).toEqual(['plan']);
+    await waitFor(() => expect(shownLevel()).toBe(labelOf({ level: 2 })));
+    expect(savedRules().map((rules) => rules?.autonomy)).toEqual([2]);
     expect(leadWrites).toHaveBeenCalledWith({
       workspaceId: HARBORLINE.id,
       sessionId: null,
-      level: 'plan',
+      level: 2,
     });
-    expect(leadLevel()).toBe('plan');
+    expect(leadLevel()).toBe(2);
   });
 
-  it('keeps both old values and says why under the row when the first save fails', async () => {
-    withRules({ autonomy: 'step' });
-    storeLeadLevel({ level: 'step' });
+  it('keeps both old values and reports why when the first save fails', async () => {
+    const reportError = reportsTo();
+    withRules({ autonomy: 1 });
+    storeLeadLevel({ level: 1 });
     failSaves();
     panel();
 
-    fireEvent.click(asksTab({ name: /After the plan/ }));
+    pickLevel({ level: 3 });
 
-    expect((await stopsBand().findByRole('alert')).textContent).toContain('disk full');
-    expect(selectedLevels()).toEqual(['Every step']);
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: LEVEL_PICK_FAILED, error: new Error('disk full') }),
+      ),
+    );
+    expect(shownLevel()).toBe(labelOf({ level: 1 }));
     expect(leadWrites).not.toHaveBeenCalled();
-    expect(leadLevel()).toBe('step');
+    expect(leadLevel()).toBe(1);
   });
 
   it('puts the workflow level back when the Lead level fails to save', async () => {
-    withRules({ autonomy: 'step' });
-    storeLeadLevel({ level: 'step' });
+    withRules({ autonomy: 1 });
+    storeLeadLevel({ level: 1 });
     leadWrites.mockRejectedValueOnce(new Error('database is locked'));
+    const reportError = reportsTo();
     panel();
 
-    fireEvent.click(asksTab({ name: /^Never/ }));
+    pickLevel({ level: 4 });
 
-    expect((await stopsBand().findByRole('alert')).textContent).toContain('database is locked');
-    expect(savedRules().map((rules) => rules?.autonomy)).toEqual(['run', 'step']);
-    expect(useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.workflowRules?.autonomy).toBe(
-      'step',
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: LEVEL_PICK_FAILED }),
+      ),
     );
-    expect(leadLevel()).toBe('step');
-    expect(selectedLevels()).toEqual(['Every step']);
+    expect(savedRules().map((rules) => rules?.autonomy)).toEqual([4, 1]);
+    expect(useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.workflowRules?.autonomy).toBe(
+      1,
+    );
+    expect(leadLevel()).toBe(1);
+    expect(shownLevel()).toBe(labelOf({ level: 1 }));
   });
 
   it('keeps the old level shown while saving and ignores a second pick until it lands', async () => {
-    withRules({ autonomy: 'step' });
-    storeLeadLevel({ level: 'step' });
+    withRules({ autonomy: 1 });
+    storeLeadLevel({ level: 1 });
     let land: () => void = () => undefined;
     leadWrites.mockImplementationOnce(
       ({ level }) =>
@@ -360,125 +337,31 @@ describe('WorkflowRulesPanel', () => {
     );
     panel();
 
-    fireEvent.click(asksTab({ name: /After the plan/ }));
+    pickLevel({ level: 3 });
     await waitFor(() => expect(leadWrites).toHaveBeenCalledTimes(1));
-    expect(selectedLevels()).toEqual(['Every step']);
-    fireEvent.click(asksTab({ name: /^Never/ }));
+    expect(shownLevel()).toBe(labelOf({ level: 1 }));
+    pickLevel({ level: 5 });
     land();
 
-    await waitFor(() => expect(selectedLevels()).toEqual(['After the plan']));
+    await waitFor(() => expect(shownLevel()).toBe(labelOf({ level: 3 })));
     expect(leadWrites).toHaveBeenCalledTimes(1);
-    expect(savedRules().map((rules) => rules?.autonomy)).toEqual(['plan']);
-  });
-
-  it('says Custom with the count when the Lead details differ, and Reset clears them', async () => {
-    const change = withDetails({ defaultRows: { push: 'ask' } });
-    panel();
-
-    await stopsBand().findByText(/^Custom: 1 detail differs from After the plan\.$/);
-    expect(selectedLevels()).toEqual([]);
-    fireEvent.click(stopsBand().getByRole('button', { name: 'Reset Stops to default' }));
-
-    await waitFor(() =>
-      expect(change).toHaveBeenCalledWith({
-        target: { workspaceId: HARBORLINE.id },
-        change: { key: 'push', value: null },
-      }),
-    );
-  });
-
-  it('opens the Lead details in the page and writes a change to this workspace', async () => {
-    const change = withDetails({ defaultRows: {} });
-    panel();
-
-    fireEvent.click(
-      await stopsBand().findByRole('button', { name: 'Fine-tune what the Lead does alone' }),
-    );
-    const row = await stopsBand().findByRole('tablist', { name: 'Open or update a pull request' });
-    fireEvent.click(within(row).getByRole('tab', { name: 'Ask first' }));
-
-    await waitFor(() =>
-      expect(change).toHaveBeenCalledWith({
-        target: { workspaceId: HARBORLINE.id },
-        change: { key: 'pullRequest', value: 'ask' },
-      }),
-    );
-    expect(stopsBand().queryByRole('tablist', { name: 'Applies to' })).toBeNull();
-    expect(stopsBand().queryByRole('tablist', { name: 'Start from' })).toBeNull();
-  });
-
-  it('keeps the details shown and says why when reading them again fails', async () => {
-    withRules({ autonomy: 'plan' });
-    storeLeadLevel({ level: 'plan' });
-    let isReadFailing = false;
-    useAppStore.setState({
-      readLeadPermissions: vi.fn(async () => {
-        if (isReadFailing) {
-          throw new Error('database locked');
-        }
-        return leadPermissionsOf({
-          leadRows: {},
-          defaultRows: {},
-          sessionLevel: null,
-          workspaceLevel: 'plan',
-          isPlanApprovalOff: false,
-          isWorkFlowOn: true,
-          spendLimitUsd: null,
-        });
-      }),
-      changeLeadPermission: vi.fn(async (): Promise<void> => {
-        isReadFailing = true;
-      }),
-    });
-    panel();
-
-    fireEvent.click(
-      await stopsBand().findByRole('button', { name: 'Fine-tune what the Lead does alone' }),
-    );
-    const row = await stopsBand().findByRole('tablist', { name: 'Open or update a pull request' });
-    fireEvent.click(within(row).getByRole('tab', { name: 'Ask first' }));
-
-    const alert = await stopsBand().findByRole('alert');
-    expect(alert.textContent).toContain('database locked');
-    expect(
-      stopsBand().getByRole('tablist', { name: 'Open or update a pull request' }),
-    ).toBeDefined();
-  });
-
-  it('a level pick on Custom saves the level and then clears the details', async () => {
-    const change = withDetails({ defaultRows: { push: 'ask' } });
-    panel();
-
-    await stopsBand().findByText(/^Custom: 1 detail/);
-    fireEvent.click(asksTab({ name: /^Never/ }));
-
-    await waitFor(() =>
-      expect(change).toHaveBeenCalledWith({
-        target: { workspaceId: HARBORLINE.id },
-        change: { key: 'push', value: null },
-      }),
-    );
-    expect(leadWrites).toHaveBeenCalledWith({
-      workspaceId: HARBORLINE.id,
-      sessionId: null,
-      level: 'run',
-    });
+    expect(savedRules().map((rules) => rules?.autonomy)).toEqual([3]);
   });
 
   it('reaches new runs only: a run already going keeps its own copy', async () => {
     const run = aWorkflowRun({
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step', spendLimitUsd: 5 },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1, spendLimitUsd: 5 },
     });
     useAppStore.setState({
       sessions: [aSession({ workspaceId: HARBORLINE.id, workflowRuns: [run] })],
     });
     panel();
 
-    fireEvent.click(asksTab({ name: /^Never/ }));
+    pickLevel({ level: 4 });
 
-    await waitFor(() => expect(savedRules().map((rules) => rules?.autonomy)).toEqual(['run']));
+    await waitFor(() => expect(savedRules().map((rules) => rules?.autonomy)).toEqual([4]));
     expect(useAppStore.getState().sessions[0]?.workflowRuns[0]?.rulesSnapshot).toMatchObject({
-      autonomy: 'step',
+      autonomy: 1,
       spendLimitUsd: 5,
     });
   });

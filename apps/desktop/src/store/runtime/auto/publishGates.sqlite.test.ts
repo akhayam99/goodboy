@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   publishOfResult,
   pullRequestOfResult,
+  type AutoLevel,
   type LeadPermissionValue,
   type MountSnapshot,
   type PickableMount,
@@ -12,7 +13,7 @@ import { brandId, type WorkspaceId } from '@goodboy/types';
 import { readAutoTreeViews } from '../../slices/auto-view/readAutoTreeViews';
 import { createAskAnswerer } from './asks/createAskAnswerer';
 import { leadAsksOf } from './asks/leadAsksOf';
-import { writeLeadPermission, type LeadPermissionChange } from './level/writeLeadPermission';
+import { writeAutoLevel } from './level/writeAutoLevel';
 import { BITBUCKET_MOUNT, GITLAB_MOUNT, LEDGER_MOUNT, NOTIFY_MOUNT } from './testing/fakePorts';
 import { END, START } from './testing/publishWorld';
 import {
@@ -23,24 +24,39 @@ import {
   userSays,
   type RuntimeWorld,
 } from './testing/runtimeWorld';
-import { WORLD_NOW } from './testing/autoWorld';
 
 const TITLE = 'Add the ledger export';
 const BODY = 'Exports the ledger as CSV.\n\n  Keeps the indent  and the double space.';
 
-type RowParams = {
+type LevelParams = {
   readonly world: RuntimeWorld;
-  readonly change: LeadPermissionChange;
+  readonly level: AutoLevel;
 };
 
-const setRow = async ({ world, change }: RowParams) => {
-  await writeLeadPermission({
-    db: world.state.world.db,
-    target: { treeId: world.treeId },
-    change,
-    nowMs: WORLD_NOW,
-  });
+const setLevel = ({ world, level }: LevelParams) =>
+  writeAutoLevel({ db: world.state.world.db, target: { sessionId: AUTO_SEED_SESSION }, level });
+
+type PullRequestParams = {
+  readonly world: RuntimeWorld;
+  readonly value: LeadPermissionValue<'pullRequest'>;
 };
+
+const setPullRequest = ({ world, value }: PullRequestParams) =>
+  world.state.world.db.execute(
+    "UPDATE auto_trees SET permissions = json_set(permissions, '$.pullRequest', ?) WHERE id = ?",
+    [value, world.treeId],
+  );
+
+type OwnBranchParams = {
+  readonly world: RuntimeWorld;
+  readonly branch: string;
+};
+
+const markOwnBranch = ({ world, branch }: OwnBranchParams) =>
+  world.state.world.db.execute(
+    "UPDATE session_worktrees SET branch = ?, base_branch = 'main', branch_origin = 'created' WHERE id = ?",
+    [branch, LEDGER_MOUNT.id],
+  );
 
 type PathParams = {
   readonly mount: PickableMount;
@@ -59,10 +75,10 @@ const worldOf = async ({ mount = LEDGER_MOUNT, push, pullRequest }: WorldParams)
   world.state.ports.setMounts([LEDGER_MOUNT, NOTIFY_MOUNT, GITLAB_MOUNT, BITBUCKET_MOUNT]);
   world.state.ports.setSnapshots(pathOf({ mount }), [START, END]);
   if (push !== undefined) {
-    await setRow({ world, change: { key: 'push', value: push } });
+    await setLevel({ world, level: push === 'ask' ? 2 : 3 });
   }
   if (pullRequest !== undefined) {
-    await setRow({ world, change: { key: 'pullRequest', value: pullRequest } });
+    await setPullRequest({ world, value: pullRequest });
   }
   await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
   return world;
@@ -85,6 +101,13 @@ const runChild = async ({ world, child, text, index = 0 }: ChildParams) => {
     throw new Error(`the delegate was refused: ${outcome.error ?? ''}`);
   }
   await autoTurnEnds({ world });
+  for (const row of await delegationsOf(world)) {
+    if (row.state === 'awaiting_confirm') {
+      await world.runtime.confirm({ delegationId: row.id, decision: 'confirm' });
+      await world.runtime.drive(world.treeId);
+      await world.runtime.settled();
+    }
+  }
   const turn = world.state.ports.childTurns[index];
   if (turn === undefined) {
     throw new Error('a child was expected');
@@ -248,11 +271,10 @@ describe('a plain push when its row says Ask', () => {
 
   it('holds on the workspace default', async () => {
     const world = await worldOf({});
-    await writeLeadPermission({
+    await writeAutoLevel({
       db: world.state.world.db,
       target: { workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }) },
-      change: { key: 'push', value: 'ask' },
-      nowMs: WORLD_NOW,
+      level: 2,
     });
     await runChild({ world, child: pusher({}), text: done });
 
@@ -262,23 +284,51 @@ describe('a plain push when its row says Ask', () => {
 });
 
 describe('a force push', () => {
-  it.each(['ask', 'whenChecksPass'] as const)(
-    'asks at the push value %s and keeps a backup',
-    async (push) => {
-      const world = await worldOf({ push });
-      world.state.ports.setRemoteReads(pathOf({ mount: LEDGER_MOUNT }), [
-        { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
-      ]);
-      await runChild({
-        world,
-        child: pusher({ publish: { mode: 'force', changesContent: true } }),
-        text: done,
-      });
+  type ForceParams = {
+    readonly level: AutoLevel;
+    readonly isOwnBranch: boolean;
+  };
 
-      expect(world.state.ports.pushes).toEqual([]);
-      expect(await pushRecordOf(world)).toMatchObject({ mode: 'force', state: 'awaiting_confirm' });
+  const forcePushed = async ({ level, isOwnBranch }: ForceParams) => {
+    const world = await worldOf({});
+    await setLevel({ world, level });
+    if (isOwnBranch) {
+      await markOwnBranch({ world, branch: LEDGER_MOUNT.branch });
+    }
+    world.state.ports.setRemoteReads(pathOf({ mount: LEDGER_MOUNT }), [
+      { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
+    ]);
+    await runChild({
+      world,
+      child: pusher({ publish: { mode: 'force', changesContent: true } }),
+      text: done,
+    });
+    return world;
+  };
+
+  it.each([
+    [2, true],
+    [3, true],
+    [4, false],
+    [5, false],
+  ] as const)('asks at level %s (own branch %s) and keeps a backup', async (level, isOwn) => {
+    const world = await forcePushed({ level, isOwnBranch: isOwn });
+
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(await pushRecordOf(world)).toMatchObject({ mode: 'force', state: 'awaiting_confirm' });
+    expect(world.state.ports.backups.length).toBeGreaterThan(0);
+    expect((await onlyAskOf(world)).kind).toBe('push');
+  });
+
+  it.each([4, 5] as const)(
+    'force pushes the branch the run created without asking at level %s',
+    async (level) => {
+      const world = await forcePushed({ level, isOwnBranch: true });
+
+      expect(world.state.ports.pushes).toHaveLength(1);
+      expect(world.state.ports.pushes[0]).toMatchObject({ branch: LEDGER_MOUNT.branch });
       expect(world.state.ports.backups.length).toBeGreaterThan(0);
-      expect((await onlyAskOf(world)).kind).toBe('push');
+      expect(await asksOf(world)).toEqual([]);
     },
   );
 });
@@ -495,7 +545,6 @@ describe('the push a pull request needs', () => {
 
   it('opens nothing over a change no allowance covers, at the push value when checks pass', async () => {
     const world = await worldOf({ pullRequest: 'allow' });
-    await setRow({ world, change: { key: 'protectedFiles', value: 'ask' } });
     world.state.ports.setHostChanges(pathOf({ mount: LEDGER_MOUNT }), [
       'src/export.ts',
       '.github/workflows/ci.yml',
@@ -509,7 +558,6 @@ describe('the push a pull request needs', () => {
 
   it('raises no push ask over a change no allowance covers', async () => {
     const world = await worldOf({ push: 'ask', pullRequest: 'allow' });
-    await setRow({ world, change: { key: 'dependencies', value: 'ask' } });
     world.state.ports.setHostChanges(pathOf({ mount: LEDGER_MOUNT }), ['pnpm-lock.yaml']);
     await runChild({ world, child: scribe({}), text: scribeText });
 
@@ -548,7 +596,7 @@ describe('a held pull request and the rows of now', () => {
     const world = await worldOf({ push: 'ask', pullRequest: 'allow' });
     await runChild({ world, child: scribe({}), text: scribeText });
     const pushAsk = await onlyAskOf(world);
-    await setRow({ world, change: { key: 'pullRequest', value: 'ask' } });
+    await setPullRequest({ world, value: 'ask' });
 
     expect(await answererOf(world)({ askId: pushAsk.id, answer: 'allow' })).toBe('allowed');
 

@@ -1,7 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { Button } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import type { AutoTreeLimitModel } from '../../../auto/useAutoTreeLimit';
 import type { AgentKind } from '../../agent-kind';
@@ -21,7 +20,6 @@ import { StartWhereItRuns } from './StartWhereItRuns';
 import { StartWorkflowPill } from './StartWorkflowPill';
 import { StartWorkflowSteps } from './StartWorkflowSteps';
 import { useEveryRunFacts } from './useEveryRunFacts';
-import { useStartEditsMode } from './useStartEditsMode';
 import {
   startAsksOf,
   startFormNoteOf,
@@ -69,10 +67,6 @@ export const RunsStartForm = ({
   isSectioned = false,
   isQuiet = false,
 }: Props) => {
-  const workspaceName = useAppStore(
-    (state) =>
-      state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? 'the workspace',
-  );
   const reasonId = useId();
   const { runAs, route, presets, isStarting } = run;
   const isPinned = role !== null;
@@ -96,7 +90,6 @@ export const RunsStartForm = ({
   const closeness = runAs.kind === 'preset' ? (runAs.closeness ?? 'follow') : 'follow';
   const steps = liveStepsOf({ workflow });
   const suggestion = kind === null ? run.suggestion : null;
-  const edits = useStartEditsMode({ workspaceId, sessionId, picked: run.edits });
   const everyRun = useEveryRunFacts({ workspaceId });
   const reason = blockedReason ?? (hasText ? null : START_KIND_COPY.goalNeeded);
   const modelWords = startModelWordsOf({ model: run.model });
@@ -124,10 +117,7 @@ export const RunsStartForm = ({
   const settings = startSettingItemsOf({
     kind,
     workspaceId,
-    sessionId,
-    workspaceName,
     isDisabled: isStarting,
-    model: run.model,
     where: {
       node:
         sessionId === null ? null : (
@@ -147,7 +137,6 @@ export const RunsStartForm = ({
       onPick: ({ next }) => run.setLevel(next),
     },
     autonomy: { value: run.autonomy, onPick: ({ next }) => run.setAutonomy(next) },
-    edits: { value: run.edits, mode: edits.mode, onPick: ({ next }) => run.setEdits(next) },
     guidance: {
       value: run.guidance,
       reader: guidanceReader,

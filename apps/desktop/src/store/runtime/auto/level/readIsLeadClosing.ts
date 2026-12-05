@@ -9,5 +9,5 @@ type Params = {
 
 export const readIsLeadClosing = async ({ db, treeId }: Params): Promise<boolean> => {
   const permissions = await readLeadPermissions({ db, target: { treeId } });
-  return permissions.rows.closeWork.value === 'lead';
+  return permissions.rows.closeWork === 'lead';
 };

@@ -119,7 +119,7 @@
   "apps/desktop/src/app/components/MockScene/scenes/u25/c07-preservation.test.tsx": 8,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c08-preservation.test.tsx": 5,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c08-preset-run.test.tsx": 19,
-  "apps/desktop/src/app/components/MockScene/scenes/u25/c09-orchestrated.test.tsx": 29,
+  "apps/desktop/src/app/components/MockScene/scenes/u25/c09-orchestrated.test.tsx": 27,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c09-preservation.test.tsx": 15,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c10-new-session.test.tsx": 3,
   "apps/desktop/src/app/components/MockScene/scenes/u25/c11-sessions.test.tsx": 9,

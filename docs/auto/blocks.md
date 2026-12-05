@@ -278,8 +278,8 @@ retries pass.
 
 At every level Auto never ends a turn saying it cannot because of mounts, tools
 or permissions (`AUTO_NEVER_REFUSE_RULE` in `prompt.ts`). A need for a role it
-lacks goes to that role: **Never** delegates at once, **After the plan** follows
-its plan gate, **Every step** sends a propose block. A writer that cannot start
+lacks goes to that role: levels 4 and 5 delegate a writer at once, level 3
+follows the plan gate, levels 1 and 2 ask you first. A writer that cannot start
 still ends in a card or a named next step. A choice is a next step proposal,
 never a prose yes or no question.
 

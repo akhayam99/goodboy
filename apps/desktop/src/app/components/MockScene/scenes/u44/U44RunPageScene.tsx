@@ -29,15 +29,7 @@ const pushAskOf = ({ scene }: ExtendParams): AutoSceneData => ({
 });
 
 const readPushAsk = async () =>
-  leadPermissionsOf({
-    leadRows: { push: 'ask' },
-    defaultRows: {},
-    sessionLevel: 'plan',
-    workspaceLevel: null,
-    isPlanApprovalOff: false,
-    isWorkFlowOn: true,
-    spendLimitUsd: 10,
-  });
+  leadPermissionsOf({ level: 2, pullRequest: null, spendLimitUsd: 10 });
 
 type Props = {
   readonly theme: 'dark' | 'light';

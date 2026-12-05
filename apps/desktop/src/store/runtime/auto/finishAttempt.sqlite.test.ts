@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { AutoLevel } from '@goodboy/core/auto';
 import {
   getAutoArtifact,
   getAutoAttempt,
@@ -17,6 +18,7 @@ import {
   userSays,
   type RuntimeWorld,
 } from './testing/runtimeWorld';
+import { writeAutoLevel } from './level/writeAutoLevel';
 
 const startWith = async (child: Readonly<Record<string, unknown>>): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld();
@@ -386,12 +388,19 @@ describe('closing the work of one child', () => {
     committed,
     ending = 'def456',
     patch = '',
+    level = 3,
   }: {
     readonly committed: ReadonlyArray<string> | Error;
     readonly ending?: string;
     readonly patch?: string;
+    readonly level?: AutoLevel;
   }) => {
     const world = await makeRuntimeWorld();
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level,
+    });
     await userSays({ world, id: 'outbox-user-1', text: 'add the export' });
     world.state.ports.setSnapshots('/work/harborline/ledger-core', [
       { head: 'abc123', entries: [], isPartial: false },
@@ -467,13 +476,22 @@ describe('closing the work of one child', () => {
     expect(world.state.ports.autoTurns[1]?.text ?? '').not.toContain('changed files');
   });
 
-  it('keeps the dirty files and settles when the tree diff cannot be read', async () => {
-    const world = await endWithHeads({ committed: new Error('bad revision') });
+  it('keeps the dirty files and settles when the tree diff cannot be read at level 4', async () => {
+    const world = await endWithHeads({ committed: new Error('bad revision'), level: 4 });
 
     expect(world.state.ports.committedReads).toHaveLength(1);
     expect(world.state.ports.autoTurns[1]?.text ?? '').not.toContain('src/never.ts');
     expect((await delegationOf(world)).outcome).toBe('completed');
     expect(world.errors).toEqual([]);
+  });
+
+  it('fails the delegation when the tree diff cannot be read at level 3, where protected files ask', async () => {
+    const world = await endWithHeads({ committed: new Error('bad revision') });
+
+    expect(await delegationOf(world)).toMatchObject({
+      outcome: 'failed',
+      reason: 'the changed files could not be read, so its checks did not run and nothing landed',
+    });
   });
 
   it('never diffs commits for a read-only role', async () => {

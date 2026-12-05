@@ -19,6 +19,7 @@ import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { openAgentRevealEvent } from '../../../shared/utils/openAgentReveal';
 import { commentRunOf } from '../../resolve/commentRunOf';
+import { isAutoRunLevel, runLevelOf } from '../../workflows/runAutonomy';
 import { uniqueNameOf } from '../../workflows/uniqueNameOf';
 import { presetSnapshotOf } from './presetSnapshotOf';
 import { workflowNotesOf } from './workflowNotesOf';
@@ -155,10 +156,10 @@ export const startRoutedRun = async ({
   };
   await state.savePhaseTemplate(workflow);
   const rules = state.workspaceOverrides?.[workspaceId]?.workflowRules ?? DEFAULT_WORKFLOW_RULES;
-  const asks = autonomy ?? (session.autoRun ? 'run' : 'step');
+  const asks = runLevelOf({ autoRun: session.autoRun, autonomy: autonomy ?? undefined });
   await useAppStore.getState().attachWorkflowToSession(sessionId, workflowId, {
     navigate: true,
-    autoRun: asks !== 'step',
+    autoRun: isAutoRunLevel({ level: asks }),
     goal: work,
     ...(attachments.length > 0 && { attachmentInputs: attachments }),
     executionMode: 'dynamic',

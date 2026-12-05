@@ -45,7 +45,7 @@ describe('traceFactsOf', () => {
 
     expect(factsOf({ view: WAITING })).toBe('2 steps · waiting for approval');
     expect(factsOf({ view: approved })).toBe('2 steps · starting');
-    expect(factsOf({ view: { ...WAITING, level: 'run' } })).toBe('2 steps · starting');
+    expect(factsOf({ view: { ...WAITING, level: 4 } })).toBe('2 steps · starting');
   });
 
   it('keeps waiting for approval after you ask for changes or a revision fails', () => {

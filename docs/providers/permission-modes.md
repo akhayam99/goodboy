@@ -103,5 +103,7 @@ has not been checked.
   never to Full access
 - The SQL column default of `sessions` and `workspaces` is still
   `bypassPermissions` for a row inserted without the column
-- A new session takes its workspace's default, which **Settings › Workspace ›
-  Permissions** can lower. A running session keeps its mode
+- A new session takes its workspace's default. No settings row changes it: the
+  level of initiative replaced that row, and a Lead's tool mode follows its level
+  (`toolModeOfLevel`, [auto/permissions.md](../auto/permissions.md)). A running
+  session keeps its mode

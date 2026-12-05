@@ -387,7 +387,7 @@ describe('Auto proposal admission and confirmation', () => {
     await writeAutoLevel({
       db: world.state.world.db,
       target: { sessionId: AUTO_SEED_SESSION },
-      level: 'run',
+      level: 4,
     });
     await userSays({ world, id: 'outbox-harborline', text: 'Read ledger-core.' });
     await autoTurnEndsWithBlock({ world, block: proposal });
