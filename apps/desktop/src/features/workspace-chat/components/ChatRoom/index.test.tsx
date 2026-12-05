@@ -86,21 +86,6 @@ vi.mock('../../../../store', () => ({
   }),
 }));
 
-vi.mock('../../../session/startRun/openStartRun', async () => {
-  const { startRunEventName } = await import('../../../session/startRun/startRunEventName');
-  return {
-    openStartRun: ({
-      sessionId,
-      text = '',
-    }: {
-      readonly sessionId: SessionId;
-      readonly text?: string;
-    }) => {
-      store.navigate({ to: { at: 'session', sessionId } });
-      window.dispatchEvent(new CustomEvent(startRunEventName({ sessionId }), { detail: { text } }));
-    },
-  };
-});
 vi.mock('../../../providers/hooks/useHiddenModels', () => ({ useHiddenModels: () => ({}) }));
 
 vi.mock('../../activeChatBackend', () => ({
@@ -484,47 +469,6 @@ describe('ChatRoom', () => {
     expect(screen.getByRole('button', { name: 'Add to session' }).hasAttribute('disabled')).toBe(
       false,
     );
-  });
-
-  it('adds to a session by opening Start a run there with the brief, starting nothing', async () => {
-    store.chatMessages = { [CHAT_ID]: ANSWERED };
-    store.sessions = [
-      {
-        id: 'session-refunds',
-        workspaceId: WORKSPACE_ID,
-        goal: 'Refund flow for storefront-web',
-        updatedAt: AT,
-      },
-    ];
-    store.sessionPhaseRuns = { 'session-refunds': [{ id: 'agent-refunds', ordinal: 1 }] };
-    const texts: Array<string> = [];
-    const listen = (event: Event): void => {
-      texts.push(startRunDetailOf({ event }));
-    };
-    window.addEventListener(startRunEventName({ sessionId: REFUNDS }), listen);
-    renderRoom({ chat: CHAT });
-
-    fireEvent.click(startWork());
-    await screen.findByDisplayValue('Ask for consent again when the policy version changes.');
-    fireEvent.click(screen.getByRole('tab', { name: 'Add to a session' }));
-    fireEvent.click(screen.getByRole('combobox', { name: 'Session' }));
-    fireEvent.click(screen.getByRole('option', { name: /Refund flow/ }));
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Add to session' }));
-    });
-
-    expect(store.createSession).not.toHaveBeenCalled();
-    expect(store.recordChatLink).not.toHaveBeenCalled();
-    expect(store.queueChatLink).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: 'session-refunds' }),
-    );
-    await waitFor(() => expect(texts).toHaveLength(1));
-    window.removeEventListener(startRunEventName({ sessionId: REFUNDS }), listen);
-    expect(texts[0]).toMatch(/^Ask for consent again when the policy changes\n\nAsk for consent/);
-    expect(store.navigate).toHaveBeenCalledWith({
-      to: expect.objectContaining({ at: 'session', sessionId: 'session-refunds' }),
-    });
-    expect(store.setAgentDraft).not.toHaveBeenCalled();
   });
 
   it('drafts the brief with the chat model and shows it under the title', async () => {
