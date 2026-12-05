@@ -121,7 +121,7 @@ describe('SavedStepsList', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: /Ledger check/ })).toBeNull());
     expect(stepRows).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Open Ledger check' })).not.toBeNull(),
     );
