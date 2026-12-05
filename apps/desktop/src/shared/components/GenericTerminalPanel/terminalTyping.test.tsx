@@ -165,6 +165,15 @@ describe('typing in the terminal panel', () => {
     expect(writes).toEqual([]);
   });
 
+  it('leaves copy and paste to the terminal', () => {
+    const { driver, writes } = buildDriver();
+    render(<GenericTerminalPanel terminalId="payments-api::t1" driver={driver} isActive />);
+
+    expect(press({ key: 'c', init: { metaKey: true } })).toBe(true);
+    expect(press({ key: 'v', init: { metaKey: true } })).toBe(true);
+    expect(writes).toEqual([]);
+  });
+
   it('sends nothing from the editing keys in a read only panel', () => {
     const { driver, writes } = buildDriver();
     render(

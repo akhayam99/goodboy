@@ -960,7 +960,7 @@
     "apps/desktop/src/shared/components/Conversation/ThreadBlock.tsx": 1,
     "apps/desktop/src/shared/components/DescriptionSection/index.tsx": 1,
     "apps/desktop/src/shared/components/ExternalRefActions/index.tsx": 1,
-    "apps/desktop/src/shared/components/GenericTerminalPanel/index.tsx": 5,
+    "apps/desktop/src/shared/components/GenericTerminalPanel/index.tsx": 3,
     "apps/desktop/src/shared/components/GenericTerminalPanel/LazyGenericTerminalPanel.tsx": 1,
     "apps/desktop/src/shared/components/GenericTerminalPanel/TerminalFindBar.tsx": 1,
     "apps/desktop/src/shared/components/Learnings/WorkspaceLearnings.tsx": 1,

@@ -7124,10 +7124,10 @@
   },
   "apps/desktop/src/shared/components/GenericTerminalPanel/index.tsx": {
     "@typescript-eslint/naming-convention": {
-      "count": 4
+      "count": 2
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 6
+      "count": 2
     },
     "react-hooks/exhaustive-deps": {
       "count": 1

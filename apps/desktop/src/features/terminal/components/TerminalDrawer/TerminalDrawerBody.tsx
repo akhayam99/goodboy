@@ -202,15 +202,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
         scroll="self"
       >
         <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
-          <div className="flex min-h-0 flex-1 flex-col gap-2 px-2">
-            {tracks.session === null || selectedMountId === null ? null : (
-              <TerminalCommandSuggestion
-                session={tracks.session}
-                mountId={selectedMountId}
-                tab={selected}
-                isTabBusy={busyIds.has(selected.id)}
-              />
-            )}
+          <div className="flex min-h-0 flex-1 flex-col px-2">
             <TerminalPane
               key={selected.id}
               tab={selected}
@@ -218,6 +210,16 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               sessionId={sessionId}
               projectName={worktree.projectName}
               branch={worktree.branch}
+              lead={
+                tracks.session === null || selectedMountId === null ? null : (
+                  <TerminalCommandSuggestion
+                    session={tracks.session}
+                    mountId={selectedMountId}
+                    tab={selected}
+                    isTabBusy={busyIds.has(selected.id)}
+                  />
+                )
+              }
             />
           </div>
         </div>
