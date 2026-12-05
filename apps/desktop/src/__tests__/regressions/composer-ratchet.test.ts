@@ -8,13 +8,15 @@ type Kind = 'message' | 'document';
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const SKIP_SEGMENTS = new Set(['__tests__', 'node_modules', 'dist', 'mocks', 'MockScene']);
 const RAW_FIELD = /<(?:Textarea|textarea)\b/;
-const PROMPT_FIELD = /<PromptField\b[^>]*?\bkind="(message|document)"/g;
-const ANY_PROMPT_FIELD = /<PromptField\b/g;
+const ANY_PROMPT_FIELD = /<(?:PromptField|AgentComposer)\b/g;
+const TAG_OPEN = /<(PromptField|AgentComposer)\b/g;
+const KIND_ATTRIBUTE = /\bkind="(message|document)"/;
 
 const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/chat/components/ChatInput/index.tsx': ['message'],
   'features/history/JobBanner/JobBannerNote.tsx': ['document'],
-  'shared/components/MessageComposer/index.tsx': ['message'],
+  'features/workspace-chat/components/ChatComposer/index.tsx': ['message'],
+  'features/session/ask/components/AskDrawer/AskComposer.tsx': ['message'],
   'features/workflows/components/OrchestratorStrip/OrchestratorHintComposer.tsx': ['message'],
   'features/session/components/StartRun/StartRun.tsx': ['message'],
   'features/session/components/StartForm/StartGuidanceChip.tsx': ['document'],
@@ -43,6 +45,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
 
 const NOT_AGENT: Readonly<Record<string, string>> = {
   'shared/components/PromptField/index.tsx': 'the shared field itself',
+  'shared/components/AgentComposer/index.tsx': 'the shared composer itself',
   'shared/components/Conversation/ConversationComposer.tsx':
     'issue and MR comments, read by people',
   'features/review/components/WriteReview/WriteReviewForm.tsx':
@@ -97,8 +100,38 @@ const textFields = sources.filter(
   ({ text }) => RAW_FIELD.test(text) || (text.match(ANY_PROMPT_FIELD) ?? []).length > 0,
 );
 
+const openingTagEndOf = (text: string, from: number): number => {
+  let depth = 0;
+  let quote = '';
+  for (let index = from; index < text.length; index += 1) {
+    const char = text.charAt(index);
+    if (quote !== '') {
+      quote = char === quote ? '' : quote;
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') {
+      quote = char;
+      continue;
+    }
+    if (char === '{') {
+      depth += 1;
+    }
+    if (char === '}') {
+      depth -= 1;
+    }
+    if (char === '>' && depth === 0 && text.charAt(index - 1) !== '=') {
+      return index;
+    }
+  }
+  return text.length;
+};
+
 const kindsOf = (text: string): ReadonlyArray<string> =>
-  [...text.matchAll(PROMPT_FIELD)].map((match) => match[1] ?? '');
+  [...text.matchAll(TAG_OPEN)].map((match) => {
+    const attributes = text.slice(match.index, openingTagEndOf(text, match.index));
+    const kind = KIND_ATTRIBUTE.exec(attributes)?.[1] ?? '';
+    return kind === '' && match[1] === 'AgentComposer' ? 'message' : kind;
+  });
 
 describe('every composer that talks to an agent is a PromptField of its kind', () => {
   it('classifies every file that renders a text area', () => {
@@ -127,9 +160,15 @@ describe('every composer that talks to an agent is a PromptField of its kind', (
 
   it('keeps the people and settings fields off the prompt field', () => {
     const offenders = Object.keys(NOT_AGENT)
-      .filter((path) => path !== 'shared/components/PromptField/index.tsx')
+      .filter(
+        (path) =>
+          path !== 'shared/components/PromptField/index.tsx' &&
+          path !== 'shared/components/AgentComposer/index.tsx',
+      )
       .filter((path) =>
-        (sources.find((entry) => entry.path === path)?.text ?? '').includes('<PromptField'),
+        /<(?:PromptField|AgentComposer)\b/.test(
+          sources.find((entry) => entry.path === path)?.text ?? '',
+        ),
       );
     expect(offenders).toEqual([]);
   });
@@ -140,7 +179,9 @@ describe('every composer that talks to an agent is a PromptField of its kind', (
       'message',
       'document',
     ]);
-    expect(kindsOf('<PromptField value={text} />')).toEqual([]);
+    expect(kindsOf('<PromptField value={text} />')).toEqual(['']);
+    expect(kindsOf('<AgentComposer text={text} onSend={() => go()} />')).toEqual(['message']);
+    expect(kindsOf('<AgentComposer kind="document" onSend={() => go()} />')).toEqual(['document']);
     expect(RAW_FIELD.test('<Textarea value={text} />')).toBe(true);
     expect(RAW_FIELD.test('<textarea />')).toBe(true);
     expect(RAW_FIELD.test('<TextareaAutosize />')).toBe(false);
