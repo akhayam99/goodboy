@@ -64,6 +64,7 @@ export const IphonePage = ({ animationClassName, onStopFailed }: Props) => {
     revoke,
     revokeOne,
     setPermissions,
+    dismissMergeNotice,
     toggleInterface,
     decidePairing,
     resetPairing,
@@ -150,6 +151,7 @@ export const IphonePage = ({ animationClassName, onStopFailed }: Props) => {
                 isFaulted={fault !== null}
                 isBusy={isRevoking || isChanging}
                 onSetPermissions={setPermissions}
+                onDismissMergeNotice={dismissMergeNotice}
                 onRevokeOne={revokeOne}
                 onRevokeAll={revoke}
               />

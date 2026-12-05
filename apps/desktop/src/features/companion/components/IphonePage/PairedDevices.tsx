@@ -11,6 +11,10 @@ type SetPermissionsParams = {
   readonly permissions: PhonePermissions;
 };
 
+type DismissParams = {
+  readonly phoneId: string;
+};
+
 type RevokeParams = {
   readonly phoneId: string;
 };
@@ -22,6 +26,7 @@ type Props = {
   readonly isFaulted: boolean;
   readonly isBusy: boolean;
   readonly onSetPermissions: (params: SetPermissionsParams) => Promise<void>;
+  readonly onDismissMergeNotice: (params: DismissParams) => Promise<void>;
   readonly onRevokeOne: (params: RevokeParams) => Promise<void>;
   readonly onRevokeAll: () => Promise<void>;
 };
@@ -33,6 +38,7 @@ export const PairedDevices = ({
   isFaulted,
   isBusy,
   onSetPermissions,
+  onDismissMergeNotice,
   onRevokeOne,
   onRevokeAll,
 }: Props) => {
@@ -78,6 +84,7 @@ export const PairedDevices = ({
             isFaulted={isFaulted}
             isBusy={isBusy}
             onSetPermissions={onSetPermissions}
+            onDismissMergeNotice={onDismissMergeNotice}
             onRevoke={onRevokeOne}
           />
         ))}

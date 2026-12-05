@@ -6,6 +6,7 @@ import { useCompanionLinkPoll } from '../../../hooks/useCompanionLinkPoll';
 import { CommandError } from '../../../../../shared/lib/invokeCommand';
 import {
   bridgeCancelCode,
+  bridgeDismissMergeNotice,
   bridgeInterfaces,
   bridgePairingDecide,
   bridgeResetPairing,
@@ -32,6 +33,10 @@ const CANCEL_FAILED = "Couldn't close the pairing code.";
 type SetPermissionsParams = {
   readonly phoneId: string;
   readonly permissions: PhonePermissions;
+};
+
+type DismissMergeNoticeParams = {
+  readonly phoneId: string;
 };
 
 type RevokeOneParams = {
@@ -198,6 +203,22 @@ export const useIphonePairing = ({ onStopFailed }: Params) => {
     [refresh],
   );
 
+  const dismissMergeNotice = useCallback(
+    async ({ phoneId }: DismissMergeNoticeParams) => {
+      setIsChanging(true);
+      setChangeError(null);
+      try {
+        await bridgeDismissMergeNotice({ phoneId });
+      } catch {
+        setChangeError(CHANGE_FAILED);
+      } finally {
+        await refresh();
+        setIsChanging(false);
+      }
+    },
+    [refresh],
+  );
+
   const toggleInterface = useCallback(
     async ({ name, isSelected }: ToggleParams) => {
       setIsChanging(true);
@@ -338,6 +359,7 @@ export const useIphonePairing = ({ onStopFailed }: Params) => {
     revoke,
     revokeOne,
     setPermissions,
+    dismissMergeNotice,
     toggleInterface,
     decidePairing,
     resetPairing,

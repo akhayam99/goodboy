@@ -9,6 +9,7 @@ use super::permissions::Permissions;
 use super::vault::{KeyVault, KeychainVault};
 use super::BridgeError;
 
+const PERMISSIONS_REV: u8 = 1;
 const IDENTITY_FILE: &str = "companion.json";
 const DEFAULT_PHONE_NAME: &str = "iPhone";
 const DEFAULT_DEVICE_LABEL: &str = "Mac";
@@ -58,6 +59,8 @@ pub struct PairedPhone {
     pub last_seen: Option<String>,
     #[serde(default)]
     pub permissions: Permissions,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub has_merge_notice: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rules: Vec<String>,
 }
@@ -68,6 +71,8 @@ pub struct Identity {
     pub static_priv_b64: String,
     #[serde(default)]
     pub static_pub_b64: String,
+    #[serde(default)]
+    pub permissions_rev: u8,
     #[serde(default)]
     pub phones: Vec<PairedPhone>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -189,7 +194,10 @@ impl Identity {
     pub fn load_with(path: &Path, vault: &dyn KeyVault) -> Self {
         match std::fs::read(path) {
             Ok(bytes) => match serde_json::from_slice::<Identity>(&bytes) {
-                Ok(id) => id.settle(path, vault),
+                Ok(mut id) => {
+                    id.drop_merge_once();
+                    id.settle(path, vault)
+                }
                 Err(error) => {
                     log::warn!("[bridge] pairing file is not readable: {error}");
                     set_aside(path);
@@ -210,6 +218,7 @@ impl Identity {
         Self {
             static_priv_b64: String::new(),
             static_pub_b64: String::new(),
+            permissions_rev: PERMISSIONS_REV,
             phones: Vec::new(),
             interfaces: None,
             listen_port: None,
@@ -263,6 +272,19 @@ impl Identity {
                 BridgeError::IdentityUnavailable
             })?;
         Ok((private, public))
+    }
+
+    fn drop_merge_once(&mut self) {
+        if self.permissions_rev >= PERMISSIONS_REV {
+            return;
+        }
+        for phone in &mut self.phones {
+            if phone.permissions.can_merge {
+                phone.permissions.can_merge = false;
+                phone.has_merge_notice = true;
+            }
+        }
+        self.permissions_rev = PERMISSIONS_REV;
     }
 
     fn settle(mut self, path: &Path, vault: &dyn KeyVault) -> Self {
@@ -406,6 +428,7 @@ impl Identity {
                 paired_at: now.clone(),
                 last_seen: Some(now),
                 permissions: Permissions::default(),
+                has_merge_notice: false,
                 rules: Vec::new(),
             }),
         }
@@ -472,7 +495,20 @@ impl Identity {
         let Some(phone) = next.phones.iter_mut().find(|p| p.key == phone_id) else {
             return Ok(false);
         };
+        if phone.permissions.can_merge != permissions.can_merge {
+            phone.has_merge_notice = false;
+        }
         phone.permissions = permissions;
+        self.commit(next)?;
+        Ok(true)
+    }
+
+    pub fn dismiss_merge_notice(&mut self, phone_id: &str) -> Result<bool, BridgeError> {
+        let mut next = self.clone();
+        let Some(phone) = next.phones.iter_mut().find(|p| p.key == phone_id) else {
+            return Ok(false);
+        };
+        phone.has_merge_notice = false;
         self.commit(next)?;
         Ok(true)
     }
@@ -675,7 +711,7 @@ mod tests {
             .map(String::as_str)
             .collect();
         keys.sort_unstable();
-        assert_eq!(keys, ["phones", "static_pub_b64"]);
+        assert_eq!(keys, ["permissions_rev", "phones", "static_pub_b64"]);
         assert_eq!(raw["phones"][0]["key"], b64().encode(PHONE_A));
         assert_eq!(raw["phones"][0]["name"], "Harborline iPhone");
         assert_eq!(raw["phones"][0]["permissions"]["canStart"], false);
@@ -794,6 +830,64 @@ mod tests {
         id.enroll(&PHONE_A, "Harborline iPhone").unwrap();
 
         assert_eq!(id.permissions_of(&PHONE_A), Some(Permissions::default()));
+    }
+
+    fn legacy_file_with_merge_on(scratch: &Scratch, phones: &[(&[u8], &str, bool)]) {
+        let mut id = Identity::load_or_create_at(&scratch.file()).unwrap();
+        for (key, name, _) in phones {
+            id.enroll(key, name).unwrap();
+        }
+        let mut raw: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(scratch.file()).unwrap()).unwrap();
+        raw.as_object_mut().unwrap().remove("permissions_rev");
+        for (index, (_, _, is_merge_on)) in phones.iter().enumerate() {
+            raw["phones"][index]["permissions"]["canMerge"] = (*is_merge_on).into();
+        }
+        std::fs::write(scratch.file(), serde_json::to_vec(&raw).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn an_old_pairing_drops_merge_once_and_keeps_a_notice_until_dismissed() {
+        let scratch = Scratch::new("merge-drop");
+        legacy_file_with_merge_on(
+            &scratch,
+            &[
+                (&PHONE_A, "Harborline iPhone", true),
+                (&PHONE_B, "Northwind iPhone", false),
+            ],
+        );
+
+        let mut id = Identity::load_or_create_at(&scratch.file()).unwrap();
+
+        let a = id.permissions_of(&PHONE_A).unwrap();
+        assert!(a.can_decide);
+        assert!(!a.can_merge);
+        assert!(id.phones[0].has_merge_notice);
+        assert!(!id.phones[1].has_merge_notice);
+
+        let key = b64().encode(PHONE_A);
+        assert!(id.dismiss_merge_notice(&key).unwrap());
+        let reloaded = Identity::load_or_create_at(&scratch.file()).unwrap();
+        assert!(!reloaded.phones[0].has_merge_notice);
+        assert!(!reloaded.phones[0].permissions.can_merge);
+    }
+
+    #[test]
+    fn a_merge_switched_back_on_after_the_drop_survives_the_next_load() {
+        let scratch = Scratch::new("merge-back-on");
+        legacy_file_with_merge_on(&scratch, &[(&PHONE_A, "Harborline iPhone", true)]);
+        let mut id = Identity::load_or_create_at(&scratch.file()).unwrap();
+        let key = b64().encode(PHONE_A);
+        let on = Permissions {
+            can_merge: true,
+            ..Permissions::default()
+        };
+
+        id.set_permissions(&key, on).unwrap();
+
+        let reloaded = Identity::load_or_create_at(&scratch.file()).unwrap();
+        assert_eq!(reloaded.permissions_of(&PHONE_A), Some(on));
+        assert!(!reloaded.phones[0].has_merge_notice);
     }
 
     #[test]
