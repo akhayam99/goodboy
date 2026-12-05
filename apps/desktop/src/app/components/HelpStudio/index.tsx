@@ -52,8 +52,7 @@ const SPONSOR_ACCESSORY = <SponsorLink />;
 
 export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
   const releases = useAppStore((state) => state.changelogReleases);
-  const openStudio = useAppStore((state) => state.openStudio);
-  const switchStudio = useAppStore((state) => state.switchStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const [query, setQuery] = useState('');
   const [activeHit, setActiveHit] = useState(0);
   const [guideFocus, setGuideFocus] = useState<GuideFocus | null>(null);
@@ -73,18 +72,18 @@ export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
     if (next === tab) {
       return;
     }
-    openStudio({ studio: { kind: next === 'guide' ? 'guide' : 'changelog' } });
+    navigate({ studio: { kind: next === 'guide' ? 'guide' : 'changelog' } });
   };
 
   useEffect(
     () =>
       onGuideChapterRequest({
         listener: () => {
-          switchStudio({ studio: { kind: 'guide' } });
+          navigate({ studio: { kind: 'guide' }, mode: 'replace' });
           setQuery('');
         },
       }),
-    [switchStudio],
+    [navigate],
   );
 
   const changeQuery = ({ next }: ChangeQueryParams) => {

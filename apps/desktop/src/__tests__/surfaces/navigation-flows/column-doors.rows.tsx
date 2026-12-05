@@ -134,7 +134,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: New workspace',
-    covers: ['openStudio', 'studio:addWorkspace', 'openAddWorkspace', 'palette:New workspace'],
+    covers: ['navigate', 'studio:addWorkspace', 'openAddWorkspace', 'palette:New workspace'],
     door: 'palette',
     open: () => openPalette(/^New workspace/, 'New workspace'),
     lands: () => studio('New workspace'),

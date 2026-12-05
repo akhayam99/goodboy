@@ -69,7 +69,7 @@ const archiveRefund = async (): Promise<void> => {
   await useAppStore.getState().loadChats({ workspaceId: CHAT_WORKSPACE_ID });
   useAppStore
     .getState()
-    .openStudio({ studio: { kind: 'chat', chatId: chatIdOf({ key: 'consent' }) } });
+    .navigate({ studio: { kind: 'chat', chatId: chatIdOf({ key: 'consent' }) } });
   await useAppStore
     .getState()
     .archiveChats({ workspaceId: CHAT_WORKSPACE_ID, chatIds: [chatIdOf({ key: 'refund' })] });
@@ -147,7 +147,7 @@ describe('offerArchiveUndo', () => {
       selectedId: chatIdOf({ key: 'refund' }),
       showToast: vi.fn(),
     });
-    useAppStore.getState().openStudio({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
 
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
 

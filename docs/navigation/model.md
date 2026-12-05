@@ -129,11 +129,11 @@ B gets no second copy.
 - **A door replaces, a link stacks.** A door names a studio: a column door (Tasks,
   Chat, Calendar, Accounts, Workflows, Impact, Ports, Settings), the Goodboy line, the
   foot of the bell list, a ⌘K Go to row, the spend chip. A door over an open studio
-  replaces it in the same entry (`switchStudio`), so five doors leave one entry. A
+  replaces it in the same entry (`navigate({ studio, mode: 'replace' })`), so five doors leave one entry. A
   link inside a studio's content (a notification opening Settings, a card opening
-  Impact) stacks (`openStudio`), so Back returns to it; so do Help's tabs and a
-  notification row with no session. Board is a door (`openDestination`). Events from
-  the bars carry `door: true`.
+  Impact) stacks (`navigate({ studio })`), so Back returns to it; so do Help's tabs and a
+  notification row with no session. Board is a door (`openDestination`). The
+  door helpers pass `mode: 'replace'`.
 - **One exit.** Close, Esc and Back leave a studio alike: they land on the entry
   below, and Forward brings it back. With nothing below, Close rewrites the top entry
   as the page without the studio. Esc closes a popover or confirmation inside first.

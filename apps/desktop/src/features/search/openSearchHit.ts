@@ -6,7 +6,8 @@ import { selectWritableMounts } from '../../store/slices/project-mounts/selector
 import { isNoteOnBranch, isUnassignedNote } from '../resolve/notes/noteThread';
 import { openQuestion } from '../session/openQuestion';
 import { searchHitTarget, type SearchHitTarget } from './searchHitTarget';
-import { dispatchWindowEvent } from '../../shared/lib/dispatchWindowEvent';
+import { openInboxStudio } from '../inbox/openInboxStudio';
+import { openWorkflowStudio } from '../workflows/openWorkflowStudio';
 
 type WorkspaceParams = {
   readonly workspaceId: WorkspaceId | null;
@@ -38,13 +39,9 @@ const runTarget = async ({ target }: RunParams): Promise<boolean> => {
     return true;
   }
   if (target.kind === 'inbox') {
-    dispatchWindowEvent({
-      name: 'goodboy:open-inbox',
-      detail: {
-        workspaceId: target.workspaceId,
-        provider: target.provider,
-        recordKey: target.recordKey,
-      },
+    openInboxStudio({
+      workspaceId: target.workspaceId,
+      focus: { provider: target.provider, recordKey: target.recordKey },
     });
     return true;
   }
@@ -54,7 +51,7 @@ const runTarget = async ({ target }: RunParams): Promise<boolean> => {
       return false;
     }
     useAppStore.getState().setWorkflowStudioFocus({ workflowId: target.workflowId });
-    dispatchWindowEvent({ name: 'goodboy:open-workflow-studio' });
+    openWorkflowStudio();
     return true;
   }
   const store = useAppStore.getState();

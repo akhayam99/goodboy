@@ -252,7 +252,7 @@ describe('useFollowToast', () => {
 
   it('keeps the action while a studio covers the page', () => {
     mountToasts();
-    act(() => useAppStore.getState().openStudio({ studio: { kind: 'notifications' } }));
+    act(() => useAppStore.getState().navigate({ studio: { kind: 'notifications' } }));
 
     showFollow({ title: 'Run started', target: { place: sessionPlace({ sessionId }) } });
 

@@ -190,7 +190,7 @@ const studioOf = ({ sessionId, tabId }: StudioParams) => (
 );
 
 const openLedgerPage = async () => {
-  store.getState().switchStudio({
+  store.getState().navigate({
     studio: { kind: 'browser', sessionId: ROUNDING_SESSION, tabId: 'tab-ledger' },
   });
   const { rerender } = render(studioOf({ sessionId: ROUNDING_SESSION, tabId: 'tab-ledger' }));

@@ -14,13 +14,6 @@ type Params = {
 };
 
 export const storedStudioOf = ({ studio }: Params): StoredStudio | null => {
-  if (
-    studio?.kind === 'calendar' ||
-    studio?.kind === 'yourList' ||
-    studio?.kind === 'calendarMeeting'
-  ) {
-    return null;
-  }
   if (studio?.kind !== 'connections') {
     return studio;
   }

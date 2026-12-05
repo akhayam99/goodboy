@@ -8,6 +8,7 @@ import { TranscriptFeed } from '../flow-audit/TranscriptFeed';
 import { seedChatSurfaces } from '../flow-audit/seeds';
 import { sceneParam } from '../audit/sceneParams';
 import { mockRunSearch } from './searchFixtures';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const noop = () => undefined;
 
@@ -36,7 +37,7 @@ export const SearchScene = () => {
         isBackfillDone: false,
         excludedProjectIds: [],
       },
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
     });
     setIsReady(true);
   }, []);

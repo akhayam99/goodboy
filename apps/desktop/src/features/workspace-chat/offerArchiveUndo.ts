@@ -33,7 +33,7 @@ const reselect = ({ workspaceId, chatId }: ReselectParams): void => {
     state.amendStudio({ studio: { kind: 'chat', chatId } });
     return;
   }
-  state.openStudio({ studio: { kind: 'chat', chatId } });
+  state.navigate({ studio: { kind: 'chat', chatId } });
 };
 
 const isStillArchived = ({ workspaceId, chatIds }: ChatsParams): boolean => {

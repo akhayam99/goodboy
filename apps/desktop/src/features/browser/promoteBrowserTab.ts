@@ -7,5 +7,5 @@ type Params = {
 };
 
 export const promoteBrowserTab = ({ sessionId, tabId }: Params): void => {
-  useAppStore.getState().openStudio({ studio: { kind: 'browser', sessionId, tabId } });
+  useAppStore.getState().navigate({ studio: { kind: 'browser', sessionId, tabId } });
 };

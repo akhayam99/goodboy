@@ -76,7 +76,7 @@ describe('ConnectionsStudio', () => {
   });
 
   it('shows the provider page under a trail that leads back to the index', async () => {
-    useAppStore.getState().openStudio({ studio: { kind: 'connections', focus: CLAUDE_FOCUS } });
+    useAppStore.getState().navigate({ studio: { kind: 'connections', focus: CLAUDE_FOCUS } });
     render(
       <ConnectionsStudio
         currentWorkspace={WORKSPACE}
@@ -117,7 +117,7 @@ describe('ConnectionsStudio', () => {
   });
 
   it('shows the integration page under a trail that leads back to the index', async () => {
-    useAppStore.getState().openStudio({ studio: { kind: 'connections', focus: GITLAB_FOCUS } });
+    useAppStore.getState().navigate({ studio: { kind: 'connections', focus: GITLAB_FOCUS } });
     render(
       <ConnectionsStudio
         currentWorkspace={WORKSPACE}

@@ -60,7 +60,7 @@ describe('closeCurrentLevel', () => {
   });
 
   it('closes a studio that covers the page', () => {
-    store.getState().openStudio({ studio: { kind: 'monitoring' } });
+    store.getState().navigate({ studio: { kind: 'monitoring' } });
 
     closeCurrentLevel({});
 
@@ -74,7 +74,7 @@ describe('closeCurrentLevel', () => {
       sessionId: SESSION_ID,
       payload: { threadId: 'thread-harborline' },
     });
-    store.getState().openStudio({ studio: { kind: 'inbox', focus: null } });
+    store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
 
     closeCurrentLevel({});
 

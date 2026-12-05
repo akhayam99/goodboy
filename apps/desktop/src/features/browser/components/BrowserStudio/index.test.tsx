@@ -182,7 +182,7 @@ const RoutedBrowser = () => {
 };
 
 const openPage = ({ tabId, sessionId = CHECKOUT_SESSION }: StudioParams) => {
-  store.getState().switchStudio({ studio: { kind: 'browser', sessionId, tabId } });
+  store.getState().navigate({ studio: { kind: 'browser', sessionId, tabId }, mode: 'replace' });
   return render(
     <ToastProvider>
       <RoutedBrowser />

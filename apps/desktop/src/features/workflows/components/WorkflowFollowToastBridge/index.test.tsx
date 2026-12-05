@@ -138,8 +138,6 @@ describe('WorkflowFollowToastBridge', () => {
   });
 
   it('toasts when generation finishes outside the studio', () => {
-    const open = vi.fn();
-    window.addEventListener('goodboy:open-workflow-studio', open);
     useAppStore.setState({
       workflowGenerations: {
         'workspace-1': {
@@ -156,8 +154,7 @@ describe('WorkflowFollowToastBridge', () => {
     expect(screen.getByText('Your workflow is ready.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
-    expect(open).toHaveBeenCalledOnce();
-    window.removeEventListener('goodboy:open-workflow-studio', open);
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'workflow' });
   });
 
   it('stays quiet while the operator already watches the workflows lens', () => {

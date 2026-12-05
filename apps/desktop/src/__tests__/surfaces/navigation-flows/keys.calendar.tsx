@@ -12,7 +12,7 @@ type PressParams = {
 };
 
 const openCalendar = async (): Promise<void> => {
-  useAppStore.getState().openStudio({ studio: { kind: 'calendar' } });
+  useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
   await screen.findByRole('heading', { name: 'Calendar' }, WAIT);
 };
 

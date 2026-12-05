@@ -96,7 +96,6 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     reportError,
     spawnAgent,
     navigate,
-    openStudio: vi.fn(),
     runPlan,
     pushBranch,
     openRewriteHistory,
@@ -770,7 +769,7 @@ describe('useSuggestionActions', () => {
   });
 
   it('opens the provider sign-in in Connections', () => {
-    spies.openStudio.mockClear();
+    spies.navigate.mockClear();
     const actions = actionsFor({
       suggestion: {
         ...suggestionBase,
@@ -784,7 +783,7 @@ describe('useSuggestionActions', () => {
     expect(actions.primary?.label).toBe('Sign in');
     actions.primary?.run();
 
-    expect(spies.openStudio).toHaveBeenCalledWith({
+    expect(spies.navigate).toHaveBeenCalledWith({
       studio: {
         kind: 'connections',
         focus: { kind: 'provider', provider: 'anthropic', action: 'login' },

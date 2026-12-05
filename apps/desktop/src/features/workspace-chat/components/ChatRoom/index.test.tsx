@@ -70,7 +70,6 @@ const { store, summarize } = vi.hoisted(() => ({
     agentDraft: {} as Record<string, string>,
     navigate: vi.fn(),
     setFocusedWorkflowRun: vi.fn(),
-    openStudio: vi.fn(),
   },
 }));
 

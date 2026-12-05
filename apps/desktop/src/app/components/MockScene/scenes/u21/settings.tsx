@@ -33,7 +33,7 @@ const SettingsOverApp = ({ context, focus, hasLimits = false }: Props) => {
       return;
     }
     const id = window.setTimeout(
-      () => useAppStore.getState().switchStudio({ studio: focus }),
+      () => useAppStore.getState().navigate({ studio: focus, mode: 'replace' }),
       OPEN_DELAY_MS,
     );
     return () => window.clearTimeout(id);

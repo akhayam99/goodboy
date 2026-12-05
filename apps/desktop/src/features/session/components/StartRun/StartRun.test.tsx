@@ -843,20 +843,15 @@ describe('StartRun model', () => {
 
   it('links the picker to its default on Every run, not to Models', () => {
     connectProviders();
-    const opened = vi.fn<(event: Event) => void>();
-    window.addEventListener('goodboy:open-settings', opened);
     renderField({ sessionId: SESSION.id });
 
     fireEvent.click(modelChip());
     fireEvent.click(screen.getByRole('button', { name: 'Change the default in Every run' }));
 
-    expect(opened).toHaveBeenCalledTimes(1);
-    const event = opened.mock.calls[0]?.[0];
-    expect(event instanceof CustomEvent ? event.detail : null).toMatchObject({
-      scope: 'workspace',
-      section: 'general',
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'general' },
     });
-    window.removeEventListener('goodboy:open-settings', opened);
   });
 });
 

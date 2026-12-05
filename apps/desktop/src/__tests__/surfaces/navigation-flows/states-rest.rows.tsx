@@ -13,7 +13,7 @@ export const STATES_REST_ROWS: ReadonlyArray<Row> = [
     open: async () => {
       useAppStore.setState({ chatsByWorkspace: {}, loadChats: async () => undefined });
       await act(async () => {
-        useAppStore.getState().openStudio({ studio: { kind: 'chat', chatId: null } });
+        useAppStore.getState().navigate({ studio: { kind: 'chat', chatId: null } });
       });
       await screen.findByRole('searchbox', { name: 'Search chats' }, WAIT);
     },

@@ -29,7 +29,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   clearGuideChapter();
-  useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
+  useAppStore.getState().navigate({ studio: { kind: 'guide' } });
 });
 
 afterEach(() => {

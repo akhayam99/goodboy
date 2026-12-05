@@ -72,7 +72,7 @@ const MonitoringScene = ({ variant }: Props) => {
       monitorHidden: [],
       monitorLearned: {},
     });
-    useAppStore.getState().openStudio({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
 

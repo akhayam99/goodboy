@@ -3,6 +3,7 @@ import { openSettings } from '../../../../../features/settings/openSettings';
 import { dispatchWindowEvent } from '../../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../../store';
 import { installIphoneIpc } from '../surfaces/settings-tree/settingsTree/installIphoneIpc';
+import { openPairDevice } from '../../../../../features/companion/openPairDevice';
 
 type Openers = ReturnType<typeof useAppOverlays>;
 
@@ -36,12 +37,12 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openChat();
       return;
     case 'terminal':
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: { kind: 'terminal', terminalId: null, sessionId: null },
       });
       return;
     case 'browser':
-      useAppStore.getState().openStudio({
+      useAppStore.getState().navigate({
         studio: {
           kind: 'browser',
           sessionId: useAppStore.getState().currentSessionId,
@@ -53,7 +54,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openMonitoring();
       return;
     case 'spend':
-      useAppStore.getState().openStudio({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
+      useAppStore.getState().navigate({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
       return;
     case 'impact':
       openers.openImpact();
@@ -62,7 +63,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openChangelog();
       return;
     case 'guide':
-      dispatchWindowEvent({ name: 'goodboy:open-guide' });
+      useAppStore.getState().navigate({ studio: { kind: 'guide' } });
       return;
     case 'report':
       dispatchWindowEvent({ name: 'goodboy:open-report-sheet' });
@@ -72,7 +73,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       return;
     case 'pair':
       installIphoneIpc({ moment: 'paired' });
-      dispatchWindowEvent({ name: 'goodboy:open-pair-device' });
+      openPairDevice();
       return;
     case 'palette':
       openers.openPalette();

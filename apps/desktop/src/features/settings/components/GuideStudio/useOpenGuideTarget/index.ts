@@ -6,7 +6,6 @@ import { requestNewSession } from '../../../../session/requestNewSession';
 import type { GuideTarget } from '../guideTarget';
 
 export const useOpenGuideTarget = (): ((target: GuideTarget) => void) => {
-  const openStudio = useAppStore((state) => state.openStudio);
   const closeStudio = useAppStore((state) => state.closeStudio);
   const navigate = useAppStore((state) => state.navigate);
 
@@ -14,7 +13,7 @@ export const useOpenGuideTarget = (): ((target: GuideTarget) => void) => {
     (target: GuideTarget) => {
       switch (target.kind) {
         case 'studio':
-          openStudio({ studio: target.studio });
+          navigate({ studio: target.studio });
           return;
         case 'board':
           closeStudio();
@@ -35,6 +34,6 @@ export const useOpenGuideTarget = (): ((target: GuideTarget) => void) => {
         }
       }
     },
-    [closeStudio, navigate, openStudio],
+    [closeStudio, navigate],
   );
 };

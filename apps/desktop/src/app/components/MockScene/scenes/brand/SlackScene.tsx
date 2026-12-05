@@ -42,6 +42,7 @@ import {
   SLACK_THREAD_TS,
   SLACK_USERS,
 } from './slackThread';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const MINUTE = 60_000;
 const SCENE_MINUTES = 58;
@@ -446,7 +447,7 @@ export const BrandSlackScene = () => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => undefined,

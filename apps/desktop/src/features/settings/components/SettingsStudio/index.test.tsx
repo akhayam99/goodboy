@@ -120,7 +120,7 @@ const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
       rememberSettingsFocus: vi.fn(),
       setWorkflowStudioView: vi.fn(),
       setEveryRunFocusRow: vi.fn(),
-      switchStudio: vi.fn(),
+      navigate: vi.fn(),
       amendStudio: vi.fn(),
     },
     toastMock: vi.fn(),
@@ -196,7 +196,7 @@ beforeEach(() => {
   state.relaunchApp.mockClear();
   state.setWorkflowStudioView.mockClear();
   state.setEveryRunFocusRow.mockClear();
-  state.switchStudio.mockClear();
+  state.navigate.mockClear();
   state.rememberSettingsFocus.mockClear();
   state.lastSettingsFocus = null;
   toastMock.mockReset();
@@ -264,7 +264,10 @@ describe('SettingsStudio', () => {
       renderWorkspace({ focus: { scope: 'workspace', section } });
 
       expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
-      expect(state.switchStudio).toHaveBeenCalledWith({ studio: { kind: 'workflow' } });
+      expect(state.navigate).toHaveBeenCalledWith({
+        studio: { kind: 'workflow' },
+        mode: 'replace',
+      });
       expect(state.rememberSettingsFocus).not.toHaveBeenCalled();
       expect(screen.queryByText('Workspace settings content')).toBeNull();
     },
@@ -283,7 +286,7 @@ describe('SettingsStudio', () => {
 
     const pages = screen.getByRole('list', { name: 'Harborline settings' });
     expect(within(pages).queryByRole('button', { name: 'Runs' })).toBeNull();
-    expect(state.switchStudio).not.toHaveBeenCalled();
+    expect(state.navigate).not.toHaveBeenCalled();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
     fireEvent.click(within(rail).getByRole('button', { name: /^Run defaults are in Workflows/ }));
     expect(onScopeChange).toHaveBeenCalledWith({ scope: 'workspace', section: 'general' });
@@ -294,7 +297,7 @@ describe('SettingsStudio', () => {
     renderWorkspace({ focus: { scope: 'home' } });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' })).toBeDefined();
-    expect(state.switchStudio).not.toHaveBeenCalled();
+    expect(state.navigate).not.toHaveBeenCalled();
   });
 
   const renderApp = ({

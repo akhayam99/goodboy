@@ -13,7 +13,7 @@ type Props = {
 };
 
 export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) => {
-  const openStudio = useAppStore((state) => state.openStudio);
+  const navigate = useAppStore((state) => state.navigate);
   const hover = useHoverCardAnchor();
   const { target, items } = useRunningHere({
     workspaceId: session.workspaceId,
@@ -24,7 +24,7 @@ export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) =
   if (target === null || items.length === 0) {
     return null;
   }
-  const openMonitoring = (): void => openStudio({ studio: { kind: 'monitoring', target } });
+  const openMonitoring = (): void => navigate({ studio: { kind: 'monitoring', target } });
   return (
     <span data-branch-ports="" className="inline-flex min-w-0 items-center gap-2">
       <span aria-hidden>·</span>

@@ -24,6 +24,7 @@ import { useAppStore } from '../../../../store';
 import { ShellFrame, seedShellChrome } from './shellChrome';
 import { BRAND_PROJECTS, BRAND_SESSION, BRAND_WORKSPACE_NAME } from './brand/canon';
 import { seedBrandLimits } from './brand/limitsSeed';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const WORKSPACE_ID = 'mock-chat-workspace-cascadia' as WorkspaceId;
 const SESSION_ID = 'mock-chat-session-webhook-credits' as SessionId;
@@ -371,7 +372,7 @@ export const ChatShellScene = () => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => undefined,

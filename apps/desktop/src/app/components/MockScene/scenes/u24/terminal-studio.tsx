@@ -513,7 +513,7 @@ const TerminalStudioScene = ({ variant }: Props) => {
   useEffect(() => {
     mockSceneIpc(sceneAnswer);
     seed({ hasTerminals: variant !== 'empty', hasEndedWork: variant === 'restored' });
-    useAppStore.getState().openStudio({
+    useAppStore.getState().navigate({
       studio: {
         kind: 'terminal',
         terminalId:
