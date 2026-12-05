@@ -1,10 +1,13 @@
 import { createContext, type ReactNode } from 'react';
+import type { IconGlyph } from './icons';
 import type { SegmentNodeParams } from './components/SegmentedTabs';
 
 export type DockTabOption = {
   readonly value: string;
   readonly label: string;
   readonly hint?: string;
+  readonly icon?: IconGlyph;
+  readonly onClose?: () => void;
   readonly badge?: ReactNode;
   readonly node?: (params: SegmentNodeParams) => ReactNode;
 };

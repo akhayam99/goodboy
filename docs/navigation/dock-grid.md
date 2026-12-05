@@ -83,7 +83,9 @@ a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.
 
-- **Tabbed cells.** The tab strip takes the title's place (focus follows the
+- **Tabbed cells.** A tab shows an icon, its name and an x that closes that tool (`SegmentedTabs`
+  `onClose`, `DockGridSpec.onClose`); it has no split icon and no menu, and the Terminal keeps its own
+  per-shell tabs. The tab strip takes the title's place (focus follows the
   selected tab when the head remounts), and each tab segment is its own handle for
   that panel (`DockDragSource.onStartPanel`).
   - `DockGridCell.tabs` carries the keys, the active key and the member cells;
@@ -109,8 +111,10 @@ none: its tabs are the head's.
      never starts one.
   2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`) and
      nothing else: no pill, no label, no menu, the page is not dimmed. The pointer decides the
-     target (`dockZoneAt`, the highest layer wins): the edges of the dock and the panel under the
-     pointer (side, above, below, merge), the foot of the page and the cells of the bottom region.
+     target (`dockZoneAt`, the highest layer wins): the dock's right edge makes a column of its own
+     (a stack under the last cell when the window is too narrow for a column, and the outline
+     shows that stack), the upper half of a panel makes a tab in it, its lower half a stack under
+     it, the foot of the page and the cells of the bottom region.
      A target is live only when the committed layout is a real change and the solver with the real
      widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover

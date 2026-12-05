@@ -536,6 +536,7 @@ diff-threads
 diff-tree-indent
 dock-chrome-merged
 dock-chrome-monitor
+dock-merged-tabs
 dock-pair
 dock-stack
 dock-three
