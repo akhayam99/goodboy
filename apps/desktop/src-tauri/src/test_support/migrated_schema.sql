@@ -830,11 +830,10 @@ CREATE TABLE agent_handoffs (
   why TEXT,
   done_when TEXT,
   sections_json TEXT NOT NULL CHECK (json_valid(sections_json)),
-  sent_system TEXT,
   sent_message TEXT NOT NULL,
   provider TEXT NOT NULL,
   created_at INTEGER NOT NULL
-);
+, sent_system_hash TEXT REFERENCES handoff_prompts(hash) ON DELETE RESTRICT);
 
 CREATE TABLE security_findings (
   id TEXT PRIMARY KEY,
@@ -1151,12 +1150,6 @@ CREATE TABLE resolve_batches (
   thread_ids_json TEXT NOT NULL CHECK (json_valid(thread_ids_json)),
   launch_choice_json TEXT NOT NULL CHECK (json_valid(launch_choice_json)),
   created_at INTEGER NOT NULL
-);
-
-CREATE TABLE resolve_session_settings (
-  session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
-  parallel_limit INTEGER NOT NULL DEFAULT 4 CHECK (parallel_limit BETWEEN 1 AND 16),
-  updated_at INTEGER NOT NULL
 );
 
 CREATE TABLE chat_session_links (
@@ -1621,6 +1614,11 @@ CREATE TABLE "reminders" (
   CHECK (trigger_kind <> 'ci_green' OR target_kind IS 'pull_request'),
   CHECK (trigger_kind <> 'agent_done' OR target_kind IS 'session'),
   CHECK (trigger_kind <> 'call_end' OR target_kind IS 'event')
+);
+
+CREATE TABLE handoff_prompts (
+  hash TEXT PRIMARY KEY,
+  text TEXT NOT NULL
 );
 
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
