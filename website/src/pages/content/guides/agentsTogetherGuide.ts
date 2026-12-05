@@ -9,7 +9,7 @@ export const AGENTS_TOGETHER_GUIDE = {
   updated: '2026-12-04',
   title: 'Use Claude Code, Codex and other agents together',
   navLabel: GUIDE_NAV.together,
-  description: `Use ${AGENT_NAMES} in one workspace: sign in from the app, keep your plans, and pick the agent and model for each step.`,
+  description: `Use ${AGENT_NAMES} in one workspace and pick the agent for each step.`,
   summary: 'Sign in to each agent from the app, keep your plans and choose who does each step.',
   definition: `You can use ${AGENT_NAMES} in one workspace. Goodboy runs the agents already installed on your computer, you sign in to each one from the app and keep the plans you already pay for, and you choose which agent and model handles each role or step.`,
   sections: [
