@@ -109,8 +109,8 @@ surface shows the tab ([console.md](browser/console.md)).
 
 ## Pick an element
 
-Select an element adds up to four picked elements to the agent's draft
-([pick.md](browser/pick.md)).
+Select an element sends up to four picked elements and a note to the Lead of
+the tab's session ([pick.md](browser/pick.md)).
 
 ## Performance
 

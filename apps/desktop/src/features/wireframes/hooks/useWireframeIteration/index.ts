@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { SessionId, WireframeArtifact } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { useAgentFiles, type AgentFiles } from '../../../../shared/hooks/useAgentFiles';
+import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import type { WireframeChangeScope, WireframePickedNode } from '../../buildWireframeChangeRequest';
-import type { WireframeDraft } from '../../wireframeDraft';
+import type { WireframeDraft, WireframeDraftRequest } from '../../wireframeDraft';
 
 const READY_OFFER_MS = 10_000;
 
@@ -16,6 +18,7 @@ type Params = {
 export type WireframeIteration = Readonly<{
   ask: string;
   setAsk: (ask: string) => void;
+  files: AgentFiles;
   picked: ReadonlyArray<WireframePickedNode>;
   pick: (node: WireframePickedNode) => void;
   unpick: (nodeId: string) => void;
@@ -41,9 +44,11 @@ export const useWireframeIteration = ({
   const settleWireframeDraft = useAppStore((s) => s.settleWireframeDraft);
   const restoreArtifactRevision = useAppStore((s) => s.restoreArtifactRevision);
   const [ask, setAsk] = useState('');
+  const files = useAgentFiles({ attach: 'files' });
   const [picked, setPicked] = useState<ReadonlyArray<WireframePickedNode>>([]);
   const [isPicking, setIsPicking] = useState(false);
   const [scope, setScope] = useState<WireframeChangeScope>('screen');
+  const clearFiles = files.clear;
   const [restoreError, setRestoreError] = useState<string | null>(null);
 
   const pick = useCallback((node: WireframePickedNode) => {
@@ -56,12 +61,7 @@ export const useWireframeIteration = ({
   }, []);
 
   const submit = useCallback(
-    (params: {
-      readonly ask: string;
-      readonly scope: WireframeChangeScope;
-      readonly screenId: string | null;
-      readonly picked: ReadonlyArray<WireframePickedNode>;
-    }) => {
+    (params: WireframeDraftRequest) => {
       setIsPicking(false);
       void requestWireframeChange({
         sessionId,
@@ -77,14 +77,17 @@ export const useWireframeIteration = ({
     if (ask.trim().length === 0 || draft?.status === 'drafting') {
       return;
     }
-    submit({ ask, scope, screenId: screen?.id ?? null, picked });
-  }, [ask, draft, picked, scope, screen, submit]);
+    const request = { ask, scope, screenId: screen?.id ?? null, picked };
+    void toAttachmentInputs(files.attachments).then((attachments) =>
+      submit({ ...request, attachments }),
+    );
+  }, [ask, draft, files.attachments, picked, scope, screen, submit]);
 
   const askAgain = useCallback(() => {
     if (draft === null || draft.status !== 'failed') {
       return;
     }
-    submit({ ask: draft.ask, scope: draft.scope, screenId: draft.screenId, picked: draft.picked });
+    submit(draft);
   }, [draft, submit]);
 
   useEffect(() => {
@@ -93,12 +96,13 @@ export const useWireframeIteration = ({
     }
     setAsk('');
     setPicked([]);
+    clearFiles();
     const timer = window.setTimeout(
       () => settleWireframeDraft(artifact.id),
       Math.max(0, draft.settledAt + READY_OFFER_MS - Date.now()),
     );
     return () => window.clearTimeout(timer);
-  }, [artifact.id, draft, settleWireframeDraft]);
+  }, [artifact.id, clearFiles, draft, settleWireframeDraft]);
 
   const restore = useCallback(
     (revision: number) => {
@@ -113,6 +117,7 @@ export const useWireframeIteration = ({
   return {
     ask,
     setAsk,
+    files,
     picked,
     pick,
     unpick,

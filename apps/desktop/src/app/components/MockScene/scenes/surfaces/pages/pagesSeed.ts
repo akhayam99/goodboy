@@ -1,12 +1,10 @@
 import type { Session } from '@goodboy/types';
-import { useAppStore } from '../../../../../../store';
 import { ACTIVITY_QUESTION_SESSION, seedActivityQuestionScene } from '../../activityQuestionSeed';
 import { FLOW_SESSION, FLOW_SESSION_ID, NOW, SESSIONS } from '../../flow-audit/fixtures';
 import { seedWorkflowRun } from '../../flow-audit/seeds';
 import { seedShellChrome } from '../../shellChrome';
-import { seedC08 } from '../../u25/c08RunSeed';
 
-export type PagesPage = 'overview' | 'runs' | 'run';
+export type PagesPage = 'overview' | 'run';
 
 type PageParams = {
   readonly page: PagesPage;
@@ -26,19 +24,6 @@ const seedOverview = (): Session => {
   return ACTIVITY_QUESTION_SESSION;
 };
 
-const seedRuns = (): Session => {
-  const session = seedC08({ state: 'working', selection: 'list' });
-  seedShellChrome({
-    session,
-    siblings: [],
-    branches: {},
-    telemetryAt: NOW,
-    lens: 'workflows',
-  });
-  useAppStore.setState({ currentSessionId: session.id });
-  return session;
-};
-
 const seedRunPage = (): Session => {
   seedWorkflowRun();
   seedShellChrome({
@@ -53,7 +38,6 @@ const seedRunPage = (): Session => {
 
 const SEED: Readonly<Record<PagesPage, () => Session>> = {
   overview: seedOverview,
-  runs: seedRuns,
   run: seedRunPage,
 };
 

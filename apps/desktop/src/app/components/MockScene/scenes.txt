@@ -306,7 +306,6 @@ c06-agent-steps
 c06-agent-transcript
 c06-agent-working
 c06-agents-empty
-c06-agents-list
 c06-turn-detail
 c07-auto-answering
 c07-auto-blocked
@@ -318,7 +317,6 @@ c07-auto-idle
 c07-auto-images
 c07-auto-lead-tidy
 c07-auto-limit-popover
-c07-auto-list
 c07-auto-plan
 c07-auto-plan-changes
 c07-auto-plan-failed
@@ -340,7 +338,6 @@ c08-run-overview
 c08-run-ready
 c08-run-working
 c08-run-working-other
-c08-runs
 c09-orch-archived
 c09-orch-done
 c09-orch-failed
@@ -351,8 +348,6 @@ c09-orch-reading
 c09-orch-ready
 c09-orch-running
 c09-orch-step
-c09-orchestrated-empty
-c09-orchestrated-list
 c10-new-menu
 c10-new-report
 c10-new-wireframe
@@ -1102,8 +1097,6 @@ u26-central-orchestrated-dark
 u26-central-orchestrated-light
 u26-central-stuck-dark
 u26-central-stuck-light
-u26-intros-runs
-u26-intros-runs-empty
 u26-nogit-changes-added-dark
 u26-nogit-changes-added-light
 u26-nogit-changes-conflict-dark
@@ -1249,7 +1242,6 @@ u27-start-page-after-choice
 u27-start-page-after-orchestrated-form
 u27-start-page-after-preset-form
 u27-start-page-after-workflow
-u28-agent-state-runs
 u28-away-alerts-asked-dark
 u28-away-alerts-on-dark
 u28-away-alerts-on-light
@@ -1301,7 +1293,6 @@ u31-next-step
 u31-overview
 u31-question-card
 u31-questions
-u31-runs
 u31-runs-run
 u31-sidebar
 u31-text-levels
@@ -1379,7 +1370,6 @@ u36-c19-artifacts-by-branch
 u36-c19-branch-links
 u36-c19-questions-by-branch
 u36-f3-branch-runs
-u36-f5-row-rename
 u36-p1-run-stopped
 u36-p1-run-stopping
 u36-p1-window-close
@@ -1406,11 +1396,7 @@ u36-p12-run-done
 u36-p12-step-page
 u36-p12-step-working
 u36-p14-form-how-open
-u36-p14-runs-by-branch
-u36-p14-runs-by-state
-u36-p14-runs-drawer-open
 u36-p14-runs-empty
-u36-p14-runs-start-open
 u36-p15-needs-you-dark
 u36-p15-needs-you-light
 u36-p15-next-only-dark
@@ -1496,13 +1482,10 @@ u37-header-reveal-drawer
 u37-header-reveal-monitoring
 u37-header-reveal-overview
 u37-header-reveal-reading
-u37-header-reveal-runs
 u37-monitoring-branch
 u37-running-here
 u37-running-here-idle
 u37-running-here-more
-u37-runs-order
-u37-runs-order-light
 u39-destinations
 u44-branch-runs-linked
 u44-branch-tiles
@@ -1510,8 +1493,6 @@ u44-run-page
 u44-run-page-ask
 u44-run-page-ask-light
 u44-run-page-light
-u44-runs-list
-u44-runs-start-open
 u44-task-picker-all
 u44-task-picker-error
 u44-task-picker-loading
@@ -1645,7 +1626,6 @@ ux39-p12-tasks-terminal
 ux39-p4-column-folded
 ux39-p7-open
 ux39-p7-open-branchless
-ux39-p7-runs-waiting
 ux39-p7-session-menu
 ux39-p9-impact-parked
 ux39-p9-session-drawer

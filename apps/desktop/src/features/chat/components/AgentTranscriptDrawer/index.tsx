@@ -1,19 +1,18 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Button, DrawerFrame, cn, PANE_RHYTHM, appScrollIntoView } from '@goodboy/ui';
+import { DrawerFrame, cn, PANE_RHYTHM, appScrollIntoView } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore, useTranscript } from '../../../../store';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import { AGENT_KIND_META, classifyAgent } from '../../../session/agent-kind';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { PromptField } from '../../../../shared/components/PromptField';
 import { ChatView } from '../ChatView';
 import { TranscriptReplyDock } from './TranscriptReplyDock';
 import { agentTranscriptTitle, TRANSCRIPT_DRAWER_COPY } from './transcriptDrawerCopy';
 import { DrawerTabs } from './DrawerTabs';
 import { useDrawerTabs } from './useDrawerTabs';
 import { useRevealToolCall } from './useRevealToolCall';
-import { useTranscriptReply } from './useTranscriptReply';
+import { TranscriptReplyField } from './TranscriptReplyField';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -75,10 +74,6 @@ export const AgentTranscriptDrawer = ({
         sessionById(s.sessions, sessionId)?.state.kind ??
         null) === 'ended',
   );
-  const { draft, setDraft, isSending, send, files, notice } = useTranscriptReply({
-    sessionId,
-    agentId,
-  });
   const transcriptCount = useTranscript(agentId).length;
   const { tab, pickTab, hasLeadDot, hasTranscriptDot } = useDrawerTabs({
     isLeadPreferred,
@@ -111,25 +106,7 @@ export const AgentTranscriptDrawer = ({
     name === null ||
     isEnded ||
     isConversationCenter ? null : (
-      <PromptField
-        kind="message"
-        label={TRANSCRIPT_DRAWER_COPY.replyLabel({ name })}
-        value={draft}
-        onChange={(next) => setDraft({ next })}
-        onSubmit={() => void send()}
-        placeholder={TRANSCRIPT_DRAWER_COPY.replyPlaceholder({ name })}
-        disabled={isSending}
-        files={files}
-        notice={notice}
-        autoFocus={draft !== ''}
-        minRows={2}
-        maxRows={8}
-        actions={
-          <Button size="sm" onClick={() => void send()} disabled={draft.trim() === '' || isSending}>
-            {TRANSCRIPT_DRAWER_COPY.send}
-          </Button>
-        }
-      />
+      <TranscriptReplyField session={session} agentId={agentId} name={name} />
     );
 
   const composer =

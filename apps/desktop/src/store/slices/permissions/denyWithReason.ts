@@ -1,6 +1,7 @@
 import {
   brandId,
   type AgentId,
+  type AttachmentInput,
   type IsoDateTime,
   type ProviderRunId,
   type SessionId,
@@ -9,6 +10,7 @@ import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { askDenialEventOf } from './askDenialEventOf';
 import { denialNoticeOf } from './denialNoticeOf';
+import { heldDenialFiles } from './heldDenialFiles';
 import { heldOnceAllowsOf } from './heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from './noResolvedAsks';
 import { recordPermissionDecision } from './recordPermissionDecision';
@@ -23,6 +25,7 @@ type Params = {
   toolName: string;
   runId: ProviderRunId;
   reason: string;
+  attachments?: ReadonlyArray<AttachmentInput>;
 };
 
 export const denyWithReason = (get: GetFn) => {
@@ -33,6 +36,7 @@ export const denyWithReason = (get: GetFn) => {
     toolName,
     runId,
     reason,
+    attachments = [],
   }: Params): Promise<void> => {
     const now = brandId<IsoDateTime>({ value: new Date().toISOString() });
     const trimmed = reason.trim();
@@ -53,6 +57,7 @@ export const denyWithReason = (get: GetFn) => {
       decidedAt: now,
     });
     if (get().agentTurnState[agentId]?.kind === 'running') {
+      heldDenialFiles.hold({ toolUseId, attachments });
       return;
     }
     const { isWaiting, held } = askBatchAfterAnswer({
@@ -61,18 +66,22 @@ export const denyWithReason = (get: GetFn) => {
       toolUseId,
     });
     if (isWaiting) {
+      heldDenialFiles.hold({ toolUseId, attachments });
       return;
     }
     const prompt = denialNoticeOf({ toolName, reason: trimmed });
+    const files = [...heldDenialFiles.of({ held }), ...attachments];
     throwIfRefused({
       result: await get().sendTurn({
         sessionId,
         agentId,
         content: withHeldAnswers({ held, prompt }),
         resolvedAsks: NO_RESOLVED_ASKS,
+        ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held, reason: trimmed }),
         ...(held.length > 0 && { permissionOnceAllows: heldOnceAllowsOf({ held }) }),
       }),
     });
+    heldDenialFiles.forget({ held });
   };
 };

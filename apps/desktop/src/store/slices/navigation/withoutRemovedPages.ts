@@ -58,8 +58,6 @@ const NO_ROWS: Rows = {};
 
 const ALL_FILES: Rows = { [PLACE_ROWS.changesMode]: 'all' };
 
-const RUNNING_RUNS: Rows = { [PLACE_ROWS.runsFilter]: 'running' };
-
 type RowsParams = {
   readonly focus: Focus;
   readonly rows: Rows;
@@ -181,14 +179,12 @@ const withoutRemovedLens = ({ location }: Params): Location => {
     };
   }
   if (RETIRED_RUNS_LENSES.has(lens)) {
-    const rows = lens === 'agents' && view.agentId === null ? RUNNING_RUNS : NO_ROWS;
     return {
       ...location,
       place: {
         ...place,
         view: { ...view, lens: 'workflows', target: targetStillThere({ target: view.target }) },
       },
-      focus: withRows({ focus: location.focus, rows }),
     };
   }
   const isProviderList = isProviderListLens({ lens }) && view.target === null;
@@ -299,7 +295,7 @@ const foldOfPanel = ({ drawer }: DrawerParams): PanelFold | null => {
     return { place: sessionPlace({ sessionId, lens: 'files' }), rows: ALL_FILES };
   }
   if (kind === 'spawned') {
-    return { place: sessionPlace({ sessionId, lens: 'workflows' }), rows: RUNNING_RUNS };
+    return { place: sessionPlace({ sessionId, lens: 'workflows' }), rows: NO_ROWS };
   }
   if (kind === 'session-log') {
     return { place: sessionPlace({ sessionId }), rows: NO_ROWS };

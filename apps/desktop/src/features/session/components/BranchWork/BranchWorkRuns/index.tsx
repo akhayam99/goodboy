@@ -10,8 +10,8 @@ import type { BranchGroup } from '../../../branchGroupsOf';
 import { branchGroupRunsOf } from '../../../branchGroupRunsOf';
 import { openQuestion } from '../../../openQuestion';
 import type { SessionRun } from '../../../sessionRunsOf';
-import { openSessionRun } from '../../SessionWorkspace/parts/RunsGrid/openSessionRun';
-import { useRunVerbPress } from '../../SessionWorkspace/parts/RunsGrid/useRunVerbPress';
+import { openSessionRun } from '../../RunRow/openSessionRun';
+import { useRunVerbPress } from '../../RunRow/useRunVerbPress';
 import { BRANCH_WORK_COLUMNS } from '../branchWorkColumns';
 import { BranchWorkRunRow } from '../BranchWorkRunRow';
 

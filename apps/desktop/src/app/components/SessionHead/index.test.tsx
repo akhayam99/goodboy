@@ -54,7 +54,6 @@ import { SessionCrumbs } from './SessionCrumbs';
 
 const TABS: ReadonlyArray<readonly [string, LensKind | null]> = [
   ['Overview', null],
-  ['Runs', 'workflows'],
   ['Artifacts', 'plans'],
   ['Context', 'context'],
 ];
@@ -334,12 +333,12 @@ describe('the session head', () => {
     expect(captureLocation({ state: useAppStore.getState() }).place.at).toBe('session');
   });
 
-  it('folds the middle crumbs of a four deep agent chain and opens a folded place', async () => {
+  it('folds the middle crumbs of a five deep agent chain and opens a folded place', async () => {
     const template = FLOW_AGENTS[0];
     if (template === undefined) {
       throw new Error('no agent fixture');
     }
-    const ids = [1, 2, 3, 4].map((depth) =>
+    const ids = [1, 2, 3, 4, 5].map((depth) =>
       brandId<AgentId>({ value: `mock-chain-agent-${depth}` }),
     );
     const chain = ids.map((id, index) => ({
@@ -351,19 +350,23 @@ describe('the session head', () => {
       parentAgentId: ids[index - 1],
     }));
     useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: chain } });
-    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: ids[3] ?? null }) });
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: ids[4] ?? null }) });
     render(<SessionCrumbs session={FLOW_SESSION} />);
 
     const labels = crumbLabels();
     expect(labels[0]).toBe('Overview');
-    expect(labels).toEqual(['Overview', '', 'Chain agent 3', 'Chain agent 4']);
+    expect(labels).toEqual(['Overview', '', 'Chain agent 4', 'Chain agent 5']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show hidden crumbs' }));
     const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
     const rows = within(menu).getAllByRole('menuitem');
-    expect(rows.map((row) => row.textContent)).toEqual(['Runs', 'Chain agent 1', 'Chain agent 2']);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Chain agent 1',
+      'Chain agent 2',
+      'Chain agent 3',
+    ]);
 
-    fireEvent.click(rows[2] ?? menu);
+    fireEvent.click(rows[1] ?? menu);
 
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.agentId : null).toBe(ids[1]);

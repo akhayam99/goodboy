@@ -10,7 +10,7 @@ type Props = {
 export const SceneRunsSurface = ({ session }: Props) => {
   const focus = usePresetRunFocus({ sessionId: session.id });
   if (focus === null) {
-    return <WorkflowsPane session={session} />;
+    return <WorkflowsPane session={session} isShown />;
   }
   return <SessionWorkspace session={session} />;
 };

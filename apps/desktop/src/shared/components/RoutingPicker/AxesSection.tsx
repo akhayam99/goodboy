@@ -4,6 +4,8 @@ import { EFFORT_LABEL } from '../../../features/chat/utils/chat-constants';
 import { AxisRow } from './AxisRow';
 import { CliGateLine } from '../../../features/providers/components/CliGateLine';
 import { EffortChips } from './EffortChips';
+import { ModelList } from './ModelList';
+import { ROUTING_PICKER_CONSTANTS } from './constants';
 import { PickerChip } from './PickerChip';
 
 type Props = {
@@ -43,21 +45,25 @@ export const AxesSection = ({
     <section aria-label="Model options" className="flex flex-col gap-3 p-3">
       {selectionAxes.map((axis) => (
         <AxisRow key={axis.label} label={axis.label}>
-          <div
-            role="group"
-            aria-label={axis.label}
-            className="flex flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
-          >
-            {axis.options.map((option) => (
-              <PickerChip
-                key={option.id}
-                label={option.label}
-                active={option.id === axis.activeId}
-                isHiddenInPicker={hiddenKeys?.has(option.modelKey) ?? false}
-                onSelect={() => onModel(option.modelKey)}
-              />
-            ))}
-          </div>
+          {axis.options.length > ROUTING_PICKER_CONSTANTS.modelListThreshold ? (
+            <ModelList axis={axis} hiddenKeys={hiddenKeys} onSelect={onModel} />
+          ) : (
+            <div
+              role="group"
+              aria-label={axis.label}
+              className="flex flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
+            >
+              {axis.options.map((option) => (
+                <PickerChip
+                  key={option.id}
+                  label={option.label}
+                  active={option.id === axis.activeId}
+                  isHiddenInPicker={hiddenKeys?.has(option.modelKey) ?? false}
+                  onSelect={() => onModel(option.modelKey)}
+                />
+              ))}
+            </div>
+          )}
         </AxisRow>
       ))}
       {variantAxis != null && (

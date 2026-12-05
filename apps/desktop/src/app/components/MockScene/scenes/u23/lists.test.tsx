@@ -73,11 +73,11 @@ describe('the u23 list scenes', () => {
     expect(Object.keys(U23_LISTS_SCENES).sort()).toEqual([...SCENE_IDS].sort());
   });
 
-  it('shows the provider and no model in the header of a finished agent', async () => {
+  it('shows neither provider nor model in the header of a finished agent', async () => {
     renderScene('agent-finished-model');
 
     const row = await screen.findByTestId('agent-header-title-row');
-    expect(within(row).getByTestId('agent-header-provider')).toBeDefined();
+    expect(within(row).queryByTestId('agent-header-provider')).toBeNull();
     expect(within(row).queryByText('Opus 5')).toBeNull();
     expect(screen.queryByTestId('agent-header-meta')).toBeNull();
   });

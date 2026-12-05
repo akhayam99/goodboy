@@ -20,7 +20,6 @@ const spies = {
   setSelectedProviderState: vi.fn(),
   setSelectedModelState: vi.fn(),
   setEffortState: vi.fn(),
-  setVerbosityState: vi.fn(),
   setRightSizePending: vi.fn(),
   setRightSizeDismissed: vi.fn(),
   setScopePending: vi.fn(),
@@ -133,14 +132,5 @@ describe('useAgentSwitchSync', () => {
     expect(spies.setSelectedProviderState).toHaveBeenCalledWith(null);
     expect(spies.setSelectedModelState).toHaveBeenCalledWith(null);
     expect(spies.setEffortState).not.toHaveBeenCalled();
-  });
-
-  it('falls back to the workspace default verbosity', () => {
-    useAppStore.setState({
-      workspaceOverrides: { [WORKSPACE_ID]: { defaultVerbosity: 'concise' } },
-    } as never);
-    const { rerender } = mount({ provider: null, model: null, effort: 'high' as EffortLevel });
-    rerender({ selectedAgentId: AGENT_B });
-    expect(spies.setVerbosityState).toHaveBeenCalledWith('concise');
   });
 });

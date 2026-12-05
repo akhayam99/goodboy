@@ -52,7 +52,6 @@
   "apps/desktop/src/features/integrations/slack/useSlackThread": 1,
   "apps/desktop/src/features/integrations/slack/useSlackThreadActions": 1,
   "apps/desktop/src/features/live-state/useTailClock": 1,
-  "apps/desktop/src/features/monitoring/useTerminalPorts": 1,
   "apps/desktop/src/features/onboarding/useSetupResume": 1,
   "apps/desktop/src/features/palette/useHeldPaletteScope": 1,
   "apps/desktop/src/features/plans/planComments/usePlanComments": 1,

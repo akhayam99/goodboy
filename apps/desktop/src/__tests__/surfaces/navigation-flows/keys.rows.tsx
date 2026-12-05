@@ -664,33 +664,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'session.spawned',
-    lands: both(
-      lens('workflows'),
-      placeRowIs({ key: PLACE_ROWS.runsFilter, value: 'running' }),
-      () => heading('Runs'),
-      async () => {
-        await screen.findByRole('button', { name: 'Clear filter' });
-      },
-    ),
-  }),
-  keyRow({
-    id: 'lens.workflows',
-    also: ['session.spawned'],
-    note: 'after Runs › Running, opens every run and drops the Running filter',
-    open: async () => {
-      await press('session.spawned')();
-      await screen.findByRole('button', { name: 'Clear filter' });
-      await press('lens.workflows')();
-    },
-    lands: both(lens('workflows'), async () => {
-      await waitFor(() => {
-        const stack = currentStack(useAppStore.getState());
-        expect(stack.entries[stack.index]?.focus.returnRows?.[PLACE_ROWS.runsFilter]).toBe(
-          undefined,
-        );
-      });
-      expect(screen.queryByRole('button', { name: 'Clear filter' })).toBeNull();
-    }),
+    lands: both(lens('workflows'), () => heading('Runs')),
   }),
   pressRow({
     id: 'session.terminal',
@@ -2268,6 +2242,14 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     open: async (ctx) => {
       const composer = await openAgentChat(ctx);
       await pressed('session.model', composer);
+    },
+    lands: () => visible('dialog', 'Model routing'),
+  }),
+  keyRow({
+    id: 'session.effort',
+    open: async (ctx) => {
+      const composer = await openAgentChat(ctx);
+      await pressed('session.effort', composer);
     },
     lands: () => visible('dialog', 'Model routing'),
   }),

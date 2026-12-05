@@ -1,6 +1,6 @@
 # The right drawer
 
-> **Read this when** you change the drawer containers, a drawer's width or tier, when it pushes or lies over the page, its two slots, its header, focus and Esc, or a floating surface near it. **Not for** the grid of open tools ([dock-grid.md](dock-grid.md)), what one kind shows ([drawer-kinds.md](drawer-kinds.md)) or a parked drawer ([surfaces.md](surfaces.md#the-dock-follows-the-page)).
+> **Read this when** you change the drawer containers, a drawer's width or tier, when it pushes or lies over the page, its two slots, its header, focus and Esc, or a floating surface near it. **Not for** the grid of open tools ([dock-grid.md](dock-grid.md)), what one kind shows ([drawer-kinds.md](drawer-kinds.md)) or a parked drawer ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)).
 
 Every drawer is one primitive, `DrawerColumn` from `@goodboy/ui`, never a split
 inside a pane. `AppShell` puts one beside the page container, and a studio body one
@@ -227,7 +227,7 @@ Explore its open folders.
   stays in its session (`keepToolDrawer` in `navigate`), so a chip in an answer
   changes the page beside it.
 - Terminal, Browser and Monitor belong to their place
-  ([surfaces.md](surfaces.md#the-dock-follows-the-page)): kept on Back to an entry
+  ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)): kept on Back to an entry
   with no drawer (`keptTool`), parked with the grid when you leave, and the Board and
   the draft keep their own (`dockAfterPlace` in `applyLocation`).
 - A tool beside a reader stays too (`backAfterPlace`). Leaving the session empties

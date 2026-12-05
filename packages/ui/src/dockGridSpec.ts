@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { SegmentNodeParams } from './components/SegmentedTabs';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
 import type { DrawerSizing } from './drawerGeometry';
 import type { DockFold } from './useDockFoldReport';
@@ -13,6 +15,9 @@ export type DockGridCell = {
   readonly rowMin?: number;
   readonly hasActivity?: boolean;
   readonly label?: string;
+  readonly hint?: string;
+  readonly tabNode?: (params: SegmentNodeParams) => ReactNode;
+  readonly tabAdd?: ReactNode;
   readonly tabs?: DockCellTabList;
 };
 

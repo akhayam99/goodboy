@@ -54,7 +54,7 @@ entry, `selectIsAskOpen` reads it ([session-tools.md](session-tools.md#opening-t
   it in the frame's `ScrollFade` and the composer in its `dock`.
 - The question bubble (`UserText`, the one user bubble of every page, in `features/chat/UserText/`, outside `components/` so every feature can use it) and **Start work from this**
   (`StartWorkFromChatButton`) are Chat's; the composer is
-  the `MessageComposer` that `ChatComposer` wraps, without images, its model picker
+  the `AgentComposer` that `ChatComposer` wraps (`attach="none"` here), its model picker
   in the `model` slot.
 - Start work on a finished answer adds a brief drafted from the thread to this
   session and opens Start a run there (`startWorkFromAsk`). The questions stay in the

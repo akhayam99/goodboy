@@ -1,11 +1,5 @@
 import { joinFacts } from '../../utils/joinFacts';
-import type {
-  CatalogModel,
-  EffortLevel,
-  ModelSelection,
-  ProviderId,
-  VerbosityLevel,
-} from '@goodboy/types';
+import type { CatalogModel, EffortLevel, ModelSelection, ProviderId } from '@goodboy/types';
 import {
   MODEL_CATALOGS,
   clampEffortForModel,
@@ -14,7 +8,6 @@ import {
 } from '@goodboy/core/providers';
 import { EFFORT_LABEL, modelLabel } from '../../../features/chat/utils/chat-constants';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
-import { VERBOSITY_LABEL } from '../../../features/settings/verbosity';
 
 export type RoutingTriggerLabel = {
   readonly name: ReadonlyArray<string>;
@@ -28,7 +21,6 @@ type Params = {
   readonly selection: ModelSelection;
   readonly effort: EffortLevel;
   readonly showEffort: boolean;
-  readonly verbosity?: VerbosityLevel;
 };
 
 type ModeParams = {
@@ -72,14 +64,9 @@ export const routingTriggerLabel = ({
   selection,
   effort,
   showEffort,
-  verbosity,
 }: Params): RoutingTriggerLabel => ({
   name: modelNames({ model, modelId, provider }),
-  detail: [
-    ...modeNames({ model, selection }),
-    ...(showEffort ? [EFFORT_LABEL[effort]] : []),
-    ...(verbosity == null || verbosity === 'normal' ? [] : [VERBOSITY_LABEL[verbosity]]),
-  ],
+  detail: [...modeNames({ model, selection }), ...(showEffort ? [EFFORT_LABEL[effort]] : [])],
 });
 
 export const routingNameText = (label: RoutingTriggerLabel): string => label.name.join(' ');
@@ -91,7 +78,6 @@ type LabelPartsParams = {
   readonly provider: ProviderId;
   readonly model: string;
   readonly effort?: EffortLevel | null;
-  readonly verbosity?: VerbosityLevel;
 };
 
 type ShownEffortParams = {
@@ -111,7 +97,6 @@ export const routingLabelParts = ({
   provider,
   model,
   effort = null,
-  verbosity,
 }: LabelPartsParams): RoutingTriggerLabel => {
   const stored = resolveStoredModelSelection({
     provider,
@@ -137,7 +122,6 @@ export const routingLabelParts = ({
     selection: stored.selection,
     effort: shown ?? 'medium',
     showEffort: hasEffort,
-    ...(verbosity != null && { verbosity }),
   });
 };
 

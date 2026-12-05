@@ -1,5 +1,6 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { storedToAttachmentInput } from '../../attachments/pendingAttachment';
 import type { SentToLead } from '../../../store/slices/send-to-lead/state';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { SendToLeadItem } from '../../../store/slices/send-to-lead/types';
@@ -51,6 +52,7 @@ export const startNewLead = async ({ item }: Params): Promise<void> => {
       preset: null,
       role: null,
     },
+    attachments: (item.attachments ?? []).map(storedToAttachmentInput),
     sourceThreadIds: item.threadId === null ? [] : [item.threadId],
     sourceMountId: item.mountId,
   }).then(

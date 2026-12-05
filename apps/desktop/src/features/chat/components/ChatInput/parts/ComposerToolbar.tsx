@@ -1,6 +1,9 @@
 import type { ChangeEvent, RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import type { Session } from '@goodboy/types';
+import type { AgentId, Session } from '@goodboy/types';
+import { autoTreeOfAgent } from '../../../../auto/autoTreeOfAgent';
+import { AutoLevelSetting } from '../../../../auto/level/AutoLevelSetting';
+import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { PermissionModePicker } from '../../../../permissions/components/PermissionModePicker';
 import { ATTACHMENT_ACCEPT } from '../../../attachment-kinds';
 import { ATTACHMENT_LIMIT } from '../../../../attachments/pendingAttachment';
@@ -8,16 +11,17 @@ import { ComposerAttachmentCount } from '../../../../../shared/components/Compos
 import { ComposerFooter } from '../../../../../shared/components/ComposerSurface/ComposerFooter';
 import { SettingLookContext } from '../../../../../shared/components/SettingChip/settingLookContext';
 import type { ComposerControlSlots } from '../composerControlSlots';
-import type { useTurnRouting } from '../hooks/useTurnRouting';
+import type { useTurnRouting } from '../../../../../shared/hooks/useTurnRouting';
 import { ComposerPlusMenu } from './ComposerPlusMenu';
-import { ComposerRoutingPicker } from './ComposerRoutingPicker';
+import { ComposerRoutingPicker } from '../../../ComposerRoutingPicker';
 import { SendControl } from './SendControl';
 
 type Props = {
   readonly session: Session;
   readonly routing: ReturnType<typeof useTurnRouting>;
+  readonly views: ReadonlyArray<AutoTreeView>;
   readonly isBlocked: boolean;
-  readonly hasPermissionPicker: boolean;
+  readonly agentId: AgentId | null;
   readonly controlSlots?: ComposerControlSlots;
   readonly attachmentCount: number;
   readonly fileInputRef: RefObject<HTMLInputElement | null>;
@@ -34,8 +38,9 @@ type Props = {
 export const ComposerToolbar = ({
   session,
   routing,
+  views,
   isBlocked,
-  hasPermissionPicker,
+  agentId,
   controlSlots,
   attachmentCount,
   fileInputRef,
@@ -48,9 +53,11 @@ export const ComposerToolbar = ({
   onSend,
   onSendNow,
 }: Props) => {
-  const asks = hasPermissionPicker ? (
-    <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
-  ) : null;
+  const autoTree = agentId === null ? null : autoTreeOfAgent({ views, agentId });
+  const asks =
+    autoTree?.kind === 'child' ? null : (
+      <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
+    );
   const isInline = controlSlots === undefined;
   return (
     <div data-composer-toolbar="" className="@container min-w-0">
@@ -72,6 +79,13 @@ export const ComposerToolbar = ({
               className="hidden"
               onChange={onFileInputChange}
             />
+            {autoTree?.kind === 'root' ? (
+              <AutoLevelSetting
+                sessionId={session.id}
+                workspaceId={session.workspaceId}
+                treeId={autoTree.view.tree.id}
+              />
+            ) : null}
             {isInline ? asks : null}
             <ComposerAttachmentCount
               count={attachmentCount}

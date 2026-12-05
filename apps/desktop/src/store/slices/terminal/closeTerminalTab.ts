@@ -39,6 +39,9 @@ export const closeTerminalTab = (set: SetFn, get: GetFn) => {
       const names = Object.fromEntries(
         Object.entries(s.terminalNames).filter(([id]) => id !== tabId),
       );
+      const runs = Object.fromEntries(
+        Object.entries(s.terminalRuns).filter(([id]) => id !== tabId),
+      );
       const worktreeActive = Object.fromEntries(
         Object.entries(s.terminalWorktreeActive).filter(
           ([worktree, active]) => worktree !== closingWorktree || active !== tabId,
@@ -55,6 +58,7 @@ export const closeTerminalTab = (set: SetFn, get: GetFn) => {
           ? { ...worktreeActive, [closingWorktree]: siblingNext.id }
           : worktreeActive,
         terminalNames: names,
+        terminalRuns: runs,
       };
     });
     saveTerminalTabs({ get });

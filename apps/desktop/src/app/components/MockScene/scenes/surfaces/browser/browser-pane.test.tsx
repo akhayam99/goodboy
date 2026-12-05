@@ -194,13 +194,16 @@ describe('the browser pane scenes', () => {
     );
   });
 
-  it('picks the pay button and opens the note under the row', async () => {
+  it('picks the pay button and opens the message to the Lead under the row', async () => {
     mount({ id: 'browser-pick' });
 
-    const note = await screen.findByRole('group', { name: 'Note for the picked element' }, WAIT);
-    expect(note.textContent).toContain('<PayButton>  src/checkout/PayButton.tsx:42');
-    within(note).getByRole('textbox', { name: 'What should change?' });
-    within(note).getByRole('button', { name: 'Add to message' });
+    const card = await screen.findByRole(
+      'group',
+      { name: 'Send what you picked to the Lead' },
+      WAIT,
+    );
+    expect(card.textContent).toContain('<PayButton>  src/checkout/PayButton.tsx:42');
+    within(card).getByRole('textbox', { name: 'Note for the Lead' });
     expect(
       screen.getByRole('button', { name: 'Select an element' }).getAttribute('aria-pressed'),
     ).toBe('true');

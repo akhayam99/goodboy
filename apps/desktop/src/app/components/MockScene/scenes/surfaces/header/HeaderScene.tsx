@@ -24,7 +24,6 @@ export const HeaderScene = () => {
         <AgentSettingsLine
           session={session}
           kind={<AgentRunRoute session={session} agentId={CHROME_AGENT_ID} />}
-          auto={null}
           asksSlotRef={noop}
         />
       </div>

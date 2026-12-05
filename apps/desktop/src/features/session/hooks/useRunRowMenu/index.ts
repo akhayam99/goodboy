@@ -1,6 +1,6 @@
 import type { Session } from '@goodboy/types';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
-import { runRowAnchorKey } from '../../components/SessionWorkspace/parts/RunsGrid/runRowAnchorKey';
+import { runRowAnchorKey } from '../../components/RunRow/runRowAnchorKey';
 import type { SessionRun } from '../../sessionRunsOf';
 
 type Params = {

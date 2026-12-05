@@ -63,7 +63,7 @@ describe('the u35 review place scenes', () => {
     }
   });
 
-  it('u35-agent-chain-sub-sub goes back to the sub agent, then to the main agent', async () => {
+  it('u35-agent-chain-sub-sub opens the sub sub agent under the session title', async () => {
     mount({ id: 'u35-agent-chain-sub-sub' });
 
     fireEvent.click(
@@ -74,7 +74,9 @@ describe('the u35 review place scenes', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Add the stuck-delivery banner' }));
     await waitFor(() =>
-      expect(document.querySelectorAll('[data-session-crumbs] li')).toHaveLength(3),
+      expect(
+        document.querySelector('[data-session-head] [data-lead-session-title]'),
+      ).not.toBeNull(),
     );
   });
 

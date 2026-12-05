@@ -128,7 +128,6 @@
     "apps/desktop/src/features/chat/components/ChatInput/hooks/useScopeNudge.ts": 1,
     "apps/desktop/src/features/chat/components/ChatInput/hooks/useSuggestionCards.tsx": 1,
     "apps/desktop/src/features/chat/components/ChatInput/hooks/useTurnDispatch.ts": 1,
-    "apps/desktop/src/features/chat/components/ChatInput/hooks/useTurnRouting.ts": 1,
     "apps/desktop/src/features/chat/components/ChatView/useScrollPin.ts": 1,
     "apps/desktop/src/features/context/components/QuestionsTab/useOpenQuestions.ts": 1,
     "apps/desktop/src/features/integrations/bitbucket/BitbucketStudio/PrDetailPanel/useBitbucketPrDetail.ts": 1,

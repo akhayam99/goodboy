@@ -67,7 +67,6 @@ describe('breadcrumbs scenes', () => {
   });
 
   it.each<readonly [string, string]>([
-    ['run', 'Runs'],
     ['step', 'Duplicate credit fix'],
     ['artifact', 'Artifacts'],
   ])(
@@ -84,23 +83,33 @@ describe('breadcrumbs scenes', () => {
     },
   );
 
-  it.each([
-    ['agent', 3],
-    ['branch-file', 2],
-  ] as const)(
-    'draws the session, the list and the item as the crumbs of the %s page',
-    async (slug, count) => {
-      mount({ id: `u27-breadcrumbs-after-${slug}-light` });
-      const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+  it('draws the session, the list and the item as the crumbs of the branch-file page', async () => {
+    mount({ id: 'u27-breadcrumbs-after-branch-file-light' });
+    const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
 
-      expect(within(crumbs).getAllByRole('listitem')).toHaveLength(count);
-      expect(
-        [...document.querySelectorAll('[data-session-back]')].filter(
-          (back) => back.closest('[data-session-head]') === null,
-        ),
-      ).toEqual([]);
-    },
-  );
+    expect(within(crumbs).getAllByRole('listitem')).toHaveLength(2);
+    expect(
+      [...document.querySelectorAll('[data-session-back]')].filter(
+        (back) => back.closest('[data-session-head]') === null,
+      ),
+    ).toEqual([]);
+  });
+
+  it('draws the agent page as one head row of links up, with no crumbs and no back arrow', async () => {
+    mount({ id: 'u27-breadcrumbs-after-agent-light' });
+    const row = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-session-head-row]');
+      if (found === null) {
+        throw new Error('no head row');
+      }
+      return found;
+    });
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(document.querySelector('[data-session-back]')).toBeNull();
+    expect(row.querySelector('[data-lead-session-title]')).not.toBeNull();
+    expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');
+  });
 
   it('closes the branch file on a deep link on Esc, then goes to the overview', async () => {
     mount({ id: 'u27-breadcrumbs-after-branch-file-light' });

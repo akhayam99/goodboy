@@ -22,7 +22,6 @@ const resultWith = ({ summary }: { readonly summary: string | null }): Delegatio
   checksText: null,
   checksVerdict: null,
   canRerunChecks: false,
-  publish: null,
 });
 
 afterEach(cleanup);
@@ -101,72 +100,15 @@ describe('DelegationResult summary', () => {
     expect(screen.queryByRole('button', { name: 'Retry checks' })).toBeNull();
   });
 
-  it('says what happened to the push and offers the one try again that can still pass', () => {
-    const onRetryPublish = vi.fn();
-    const result: DelegationResultView = {
-      ...resultWith({ summary: null }),
-      publish: {
-        text: 'Not pushed: connection reset',
-        state: 'failed',
-        tone: 'warning',
-        canRetry: true,
-        canPutBack: false,
-      },
-    };
-    const { rerender } = render(
-      <DelegationResult result={result} onRetryPublish={onRetryPublish} />,
-    );
-
-    screen.getByText('Not pushed: connection reset');
-    fireEvent.click(screen.getByRole('button', { name: 'Retry push' }));
-    expect(onRetryPublish).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: 'Undo force push' })).toBeNull();
-
-    rerender(<DelegationResult result={result} onRetryPublish={onRetryPublish} isActingPublish />);
-    expect(screen.getByRole('button', { name: 'Retry push' }).hasAttribute('disabled')).toBe(true);
-  });
-
-  it('offers Put back after a force push and nothing after a push that cannot be undone', () => {
-    const onPutBackPublish = vi.fn();
-    const pushed: DelegationResultView = {
-      ...resultWith({ summary: null }),
-      publish: {
-        text: 'Force pushed ak/ledger-export at abc1234, the earlier version is kept as a backup',
-        state: 'pushed',
-        tone: 'success',
-        canRetry: false,
-        canPutBack: true,
-      },
-    };
-    const { rerender } = render(
-      <DelegationResult result={pushed} onPutBackPublish={onPutBackPublish} />,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Undo force push' }));
-    expect(onPutBackPublish).toHaveBeenCalledTimes(1);
-
-    rerender(
+  it('drops the summary notes when the agent already closed with a reply', () => {
+    const { container } = render(
       <DelegationResult
-        result={{
-          ...pushed,
-          publish: {
-            text: 'Pushed ak/ledger-export at abc1234',
-            state: 'pushed',
-            tone: 'success',
-            canRetry: false,
-            canPutBack: false,
-          },
-        }}
-        onPutBackPublish={onPutBackPublish}
+        result={resultWith({ summary: '- **Trailer grep:** none found\n- **Remote:** in sync' })}
+        hasClosingReply
       />,
     );
-    expect(screen.queryByRole('button', { name: 'Undo force push' })).toBeNull();
-  });
 
-  it('shows no push line when nothing was asked to publish', () => {
-    render(<DelegationResult result={resultWith({ summary: 'Done.' })} />);
-
-    expect(screen.queryByText(/pushed/i)).toBeNull();
+    expect(container.textContent).toBe('');
   });
 
   it('renders nothing for an empty summary', () => {

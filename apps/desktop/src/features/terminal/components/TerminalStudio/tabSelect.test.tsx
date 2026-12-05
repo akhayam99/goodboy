@@ -33,10 +33,7 @@ const tabOf = ({ ordinal, title }: TabParams) =>
 const FIRST = tabOf({ ordinal: 1, title: 'pnpm dev' });
 const SECOND = tabOf({ ordinal: 2, title: 'zsh' });
 
-vi.mock('../../../monitoring/useTerminalPorts', () => ({
-  useTerminalPorts: () => new Map<string, ReadonlyArray<number>>([[FIRST.id, [10350, 57033]]]),
-}));
-
+import { STRIP_FIXTURE } from '../../testing/stripFixture';
 import { TerminalTabStrip } from './TerminalTabStrip';
 
 const mountStrip = (selected: TerminalTab) => {
@@ -44,6 +41,9 @@ const mountStrip = (selected: TerminalTab) => {
   render(
     <TerminalTabStrip
       label="payments-api"
+      worktree={STRIP_FIXTURE.worktree}
+      exits={STRIP_FIXTURE.exits}
+      portsByTerminal={new Map([[FIRST.id, [10350, 57033]]])}
       tabs={[FIRST, SECOND]}
       selectedId={selected.id}
       busyIds={new Set<string>()}
@@ -91,18 +91,14 @@ describe('the terminal tabs', () => {
     expect(screen.getByRole('tab', { name: 'pnpm dev' }).style.minWidth).toBe('48px');
   });
 
-  it('keeps ports off every tab and shows those of the selected tab at the right of the strip', () => {
+  it('keeps port chips off the strip and lists the ports in the hover card of the tab', async () => {
     mountStrip(FIRST);
 
-    expect(within(tabBody(FIRST)).queryByRole('button', { name: /localhost/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open localhost:10350' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Open localhost:57033' })).toBeDefined();
-  });
-
-  it('shows no ports while a tab without listeners is selected', () => {
-    mountStrip(SECOND);
-
     expect(screen.queryByRole('button', { name: /localhost/ })).toBeNull();
+    fireEvent.pointerEnter(screen.getByRole('tab', { name: 'pnpm dev' }));
+    const card = await screen.findByTestId('terminal-tab-card', undefined, { timeout: 2000 });
+    within(card).getByRole('button', { name: 'Open localhost:10350' });
+    within(card).getByRole('button', { name: 'Open localhost:57033' });
   });
 
   it('does not select twice when the close button is pressed', () => {

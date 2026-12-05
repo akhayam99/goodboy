@@ -1,0 +1,21 @@
+import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
+import { transcribeCommands } from '../../transcribe/transcribeCommands';
+import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import { useCallChipTranscribeStore } from './callChipTranscribeStore';
+
+type Params = {
+  readonly status: ModelStatus;
+  readonly meetingKey: string;
+  readonly title: string;
+};
+
+export const startCapture = async ({ status, meetingKey, title }: Params): Promise<void> => {
+  if (status.state === 'ready') {
+    await meetingRecorderCommands.start({ meetingKey, hasConsent: false });
+    return;
+  }
+  useCallChipTranscribeStore.setState({ intent: { kind: 'model', meetingKey, title } });
+  if (status.state === 'idle' || status.state === 'failed') {
+    await transcribeCommands.retry();
+  }
+};

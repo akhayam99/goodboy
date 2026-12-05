@@ -34,7 +34,13 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 - **⋯** holds **Send last output**, **Copy worktree path** and **Open session**. In the dock it also holds **Open full page**. A folder with no session has a quiet **Copy folder path** instead.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
-- A port a terminal listens on shows as a chip at the right edge of the tab strip. A click opens localhost on it in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
+- Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
+
+#### Run a script
+
+- **Run** at the end of the dock head lists the scripts of the folder, one **Run** each. A pick opens a new tab and starts the script.
+- The first port the script opens shows in the browser beside the session, once per run. The browser names where it came from, for example **from dev in payments-api**. If a browser tab is already on that port, nothing opens.
+- With no port after 30 seconds, the tab's dot asks for you and its hover says so. A script that exits with an error shows its exit code and the last lines of output.
 
 #### Close a tab
 
@@ -88,13 +94,14 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥C**            | The session's Context tab.                                                                                                                      |
 | **⌘⌥F**            | The Changes tab of the session's branch, or the session's file versions when it has no branch. On a pull request page, that page's Changes tab. |
 | **⌘⌥X**            | The same Changes tab, on All files.                                                                                                             |
-| **⌘⌥A**            | Runs, filtered to what is running. A **Running** chip shows the filter, and **Clear filter** removes it.                                        |
-| **⌘⌥W**            | Runs with no filter, and clears one that is set.                                                                                                |
+| **⌘⌥A**            | The newest Lead of the session, with the run switcher in its title.                                                                             |
+| **⌘⌥W**            | The same: Runs opens the newest Lead.                                                                                                           |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
 | **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
+| **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip.                                          |
 | **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |
 
 #### Reload
@@ -260,7 +267,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 #### Links
 
-- A port chip, a running Service's port, a link in a conversation, a decision or an artifact and a web address in a terminal open beside the session. The tab already on that page is shown when there is one. Sign-in and connect links keep opening your own browser.
+- A terminal's port, a running Service's port, a link in a conversation, a decision or an artifact and a web address in a terminal open beside the session. The tab already on that page is shown when there is one. Sign-in and connect links keep opening your own browser.
 - **⌘-click** opens your own browser instead.
 - **Settings › This Mac › Editor, terminal, git › Open with › Links in a session** picks where a plain click goes: **In Goodboy** or **In your browser**.
 - A terminal with no session sends its links to your own browser.
@@ -276,10 +283,11 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 - **Select an element**, the button before Console in the pane and on the Browser page, or **⌘⇧C** turns the pointer into a crosshair, and the page says "Select an element".
 - The part under the pointer gets an outline with its name and size. On your dev server the name is the component.
-- Click it and a note opens under the address row: "What should change?". **⇧-click** adds more parts to the same note, up to four.
-- **Enter** puts a chip and a picture for each part on the message box, and your note in the text. **Esc** leaves. Nothing goes until you send. On the Browser page the message box is the one of the tab's session, and you stay on the page.
-- The agent gets the address, the part's text, its HTML up to 4,000 characters, a few styles and its picture. On a dev server this session runs, it also gets the file and line. A key or a token is hidden.
-- The note names the agent it adds to. With more than one agent in the session, it is a menu.
+- Click it and the message box opens under the address row, addressed to the Lead of the tab's session. **⇧-click** adds more parts, up to four.
+- Type a note, attach files and choose the model, then press **Send** or **Enter**. The Lead gets the parts and the note, and you stay on the page. **Esc** leaves and sends nothing.
+- The Lead gets the address, the part's text, its HTML up to 4,000 characters, a few styles and its picture. On a dev server this session runs, it also gets the file and line. A key or a token is hidden.
+- The **To** chip names the Lead. With more than one Lead in the session, it is a menu. With none, **Send** starts one.
+- A line under the address row says the Lead has it, and offers **Retry** when it was not saved and **Undo** until the Lead reads it.
 
 #### Browser keys
 
@@ -343,15 +351,15 @@ This part is for contributors and agents who change the feature.
 - Linux chords: a registry test fails any ⌘⌥ entry without its Ctrl+Shift+Alt chord.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.
-- Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `MessageComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.
-- Running agents: ⌘⌥A writes `runs.filter` (`openToolPane`), `useRunsFilter` reads it on the Runs page, and ⌘⌥W and Clear filter drop it (`clearRunsFilter`).
+- Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `AgentComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.
+- Running agents: ⌘⌥A and ⌘⌥W both open Runs (`openToolPane`, `lens.workflows`), which `lensPlace` turns into the newest Lead.
 - Reload where you are: `view.reload` runs `reloadWhereYouAre`, which picks one surface registered with `useReloadSurface` (`pickReloadSurface`). `app.reload` reloads the window. `scopedReload.test.tsx` pins both.
 - Service usage: `serviceUsageCardOf` builds the card with CPU and memory.
 - Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule. The page is the `browser` studio kind (`BrowserStudio`), and [browser.md](../browser.md#the-page) owns its groups, its route and the view owner rule. `promoteBrowserTab` and `demoteBrowserTab` move a tab between them ([browser.md](../browser.md#moves)).
 - Browser doors: [browser.md](../browser.md#doors) owns `openInBrowser`, the click rule, the peek and the `browser.address` scope beside `ask.open`.
 - Add to message: `sendPageToAgent` reads through `browser_page_text` and queues the file for the agent `useHandOutputToAgent` names; [browser.md](../browser.md#doors) owns the rule and `browser.sendToAgent` is the key.
 - Browser console: `useConsoleEntries` pulls `browser_console_read`, and `applyConsoleRead` keeps the latest cursor. `BrowserToolsDock` places the dock, and `browserToolsDockPref` keeps its side and size per surface. `BrowserConsole` draws the console list, and `consoleAttachmentOf` the file. `NetworkTab` draws the request table (`networkRowsOf` filters it, `networkSummaryOf` writes the line under it) and `NetworkDetail` one request; `requestAttachmentOf` writes its file and `isHiddenHeader` keeps sensitive headers out of both. `consoleCounts` owns every count, the red one on Console (`BrowserToolsCapsule`) included, and `useBrowserTools` opens and closes the dock. `errorGroupsOf` groups the errors, `sourceFileOf` maps a frame to a worktree file, `ErrorsTab` draws them and `errorsAttachmentOf` writes the file. [browser.md](../browser.md#console) owns the hook, the read and the caps. `browser.console` is the key.
-- Pick an element: `useElementPick` drives `browser_pick` (`page_runtime/pick.js`), `BrowserPickNote` draws the note and `addPickedElements` queues `elementAttachmentOf` files with the `browser_element_snapshot` picture. [browser.md](../browser.md#pick-an-element) owns the runtime, the read and the caps. `browser.pick` is the key; `pick.test.tsx` covers the flow.
+- Pick an element: `useElementPick` drives `browser_pick` (`page_runtime/pick.js`), `PickToLeadField` draws the message box. `pickedAttachmentsOf` builds the `elementAttachmentOf` files with the `browser_element_snapshot` picture. `sendToLead` or `startNewLead` delivers them and `BrowserLeadLine` shows the answer. [browser.md](../browser.md#pick-an-element) owns the runtime, the read and the caps. `browser.pick` is the key; `pick.test.tsx` covers the flow.
 - Files: the Changes page switches between **Changed** and **All files** (`useChangesMode`); the file chord opens it on All files.
 
 - Context entry: `togglePane` and `openContextDrawer` default to Goal; `withoutRemovedPages` restores former Context addresses beside Overview.

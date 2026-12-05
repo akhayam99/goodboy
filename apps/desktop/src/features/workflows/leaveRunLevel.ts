@@ -7,5 +7,5 @@ type Params = {
 };
 
 export const leaveRunLevel = ({ sessionId }: Params): void => {
-  useAppStore.getState().navigate({ to: sessionPlace({ sessionId, lens: 'workflows' }) });
+  useAppStore.getState().navigate({ to: sessionPlace({ sessionId }) });
 };

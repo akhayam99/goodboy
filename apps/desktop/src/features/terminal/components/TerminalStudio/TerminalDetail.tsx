@@ -55,8 +55,6 @@ export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
             ? null
             : displayCwd({ cwd: selected.cwd, folder: model.folder, home: model.home })
         }
-        ports={portsByTerminal.get(selected.id) ?? NO_PORTS}
-        sessionId={worktree.sessionId}
         folderAction={
           <ChangeFolderPicker
             targets={model.targets}
@@ -78,9 +76,12 @@ export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
       <div data-grid-row="2" className="shrink-0">
         <TerminalTabStrip
           label={worktree.projectName}
+          worktree={worktree}
           tabs={model.tabs}
           selectedId={selected.id}
           busyIds={model.busyIds}
+          exits={model.exits}
+          portsByTerminal={portsByTerminal}
           commandOf={model.commandOf}
           onSelect={model.selectTab}
           onClose={model.closeTab}
@@ -88,7 +89,6 @@ export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
           onRename={model.renameTab}
           onNew={model.openDefault}
           isShortcutEnabled={isActive}
-          hasPorts={false}
           sessionId={worktree.sessionId}
         />
       </div>

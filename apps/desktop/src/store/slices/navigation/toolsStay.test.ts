@@ -59,7 +59,7 @@ const TOOLS: ReadonlyArray<readonly [string, DrawerRequest]> = [
 
 describe('a tool stays open through every move', () => {
   it.each(TOOLS)(
-    'keeps the %s tool across every page and on another session, bound to where the window is',
+    'keeps the %s tool unchanged across every page and on another session',
     (_name, tool) => {
       state().openDrawer(tool);
 
@@ -71,7 +71,7 @@ describe('a tool stays open through every move', () => {
       expect(state().drawer).toEqual(tool);
 
       state().navigate({ to: sessionPlace({ sessionId: S2 }) });
-      expect(state().drawer).toEqual({ ...tool, sessionId: S2 });
+      expect(state().drawer).toEqual(tool);
       state().back();
       expect(state().drawer).toEqual(tool);
     },
@@ -117,7 +117,7 @@ describe('a tool stays open through every move', () => {
     expect(state().drawerBack).toBeNull();
   });
 
-  it('closes the reader and keeps the tool on another session', () => {
+  it('closes the reader and keeps the tool unchanged on another session', () => {
     state().openDrawer({ kind: 'scripts', sessionId: S1, payload: null });
     state().openDrawer({
       kind: 'conversation',
@@ -127,15 +127,15 @@ describe('a tool stays open through every move', () => {
 
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });
 
-    expect(state().drawer).toEqual({ kind: 'scripts', sessionId: S2, payload: null });
+    expect(state().drawer).toEqual({ kind: 'scripts', sessionId: S1, payload: null });
     expect(state().drawerBack).toBeNull();
   });
 
-  it('carries a tool opened in another session back, bound to the session entered', () => {
+  it('carries a tool opened in another session back unchanged', () => {
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });
     state().openDrawer({ kind: 'scripts', sessionId: S2, payload: null });
     state().back();
-    expect(state().drawer).toEqual({ kind: 'scripts', sessionId: S1, payload: null });
+    expect(state().drawer).toEqual({ kind: 'scripts', sessionId: S2, payload: null });
   });
 });
 
@@ -181,7 +181,7 @@ describe('a grid tool belongs to the window', () => {
     expect(toolKinds()).toEqual([tool.kind]);
     state().navigate({ to: BOARD_PLACE });
     expect(toolKinds()).toEqual([tool.kind]);
-    expect(selectDrawerPanel(state())?.sessionId).toBeNull();
+    expect(selectDrawerPanel(state())?.sessionId).toBe(tool.sessionId);
     state().back();
     state().back();
     expect(toolKinds()).toEqual([tool.kind]);
@@ -220,7 +220,7 @@ describe('a grid tool belongs to the window', () => {
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });
     expect(state().terminalTabs[S1]).toEqual([tab]);
     expect(state().drawerGrid.columns.flat()).toEqual([
-      { kind: 'terminal', sessionId: null, payload: { terminalId: TERMINAL_ID } },
+      { kind: 'terminal', sessionId: null, payload: { terminalId: sessionTerminal } },
     ]);
     state().back();
 
@@ -289,13 +289,12 @@ describe('a grid tool belongs to the window', () => {
     expect(toolKinds()).toEqual([]);
   });
 
-  it('opens Monitor of the session on the first press after the Board, closes it on the second', () => {
+  it('keeps Monitor open from the Board into a session, and one press closes it', () => {
     state().navigate({ to: BOARD_PLACE });
     state().toggleDrawer(MONITOR);
     expect(state().drawer).toEqual(MONITOR);
 
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });
-    state().toggleDrawer(MONITOR);
     expect(state().drawer).toEqual(MONITOR);
     state().toggleDrawer(MONITOR);
     expect(state().drawer).toBeNull();
@@ -312,7 +311,7 @@ describe('a grid tool belongs to the window', () => {
     expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'scripts']));
   });
 
-  it('keeps Terminal and Scripts together on the Board, with Scripts bound to no session', () => {
+  it('keeps Terminal and Scripts together on the Board, with Scripts still on its session', () => {
     state().openDrawer(TERMINAL);
     state().openDrawer({ kind: 'scripts', sessionId: S1, payload: null });
 
@@ -322,8 +321,8 @@ describe('a grid tool belongs to the window', () => {
     expect(
       state()
         .drawerGrid.columns.flat()
-        .every((panel) => panel.sessionId === null),
-    ).toBe(true);
+        .find((panel) => panel.kind === 'scripts')?.sessionId,
+    ).toBe(S1);
     state().back();
     expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'scripts']));
   });

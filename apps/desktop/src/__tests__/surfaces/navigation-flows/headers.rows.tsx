@@ -180,13 +180,7 @@ export const HEADERS_ROWS: ReadonlyArray<Row> = [
 
       state().navigate({ to: agentPlace({ sessionId: ctx.sessionId, agentId: OTHER_AGENT }) });
       await settle();
-      await waitFor(
-        () =>
-          expect(document.querySelector('[data-crumb-current]')?.textContent).toMatch(
-            /Review the retry cap/,
-          ),
-        WAIT,
-      );
+      await screen.findByRole('heading', { level: 1, name: /Review the retry cap/ }, WAIT);
     },
   },
 ];

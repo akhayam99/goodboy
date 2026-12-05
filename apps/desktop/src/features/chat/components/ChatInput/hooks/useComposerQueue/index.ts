@@ -12,7 +12,7 @@ import { focusComposerTextarea } from '../../focusComposerTextarea';
 import type { QueuedTurn } from '../../lib';
 import { useMessageQueue } from '../useMessageQueue';
 import { useQueuedRows } from '../useQueuedRows';
-import type { useTurnRouting } from '../useTurnRouting';
+import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouting';
 
 type Params = {
   readonly sessionId: SessionId;

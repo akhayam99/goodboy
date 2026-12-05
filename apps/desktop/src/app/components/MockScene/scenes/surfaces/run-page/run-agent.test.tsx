@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -18,7 +18,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import { captureLocation } from '../../../../../../store/slices/navigation/captureLocation';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { AUTO_ROOT_ID } from '../../u24/autoSceneSeed';
+import { IMPLEMENTER_ID } from '../../u24/autoSceneSeed';
 import { RUN_AGENT_SCENES } from './run-agent';
 import { RUN_TRACE_SCENES } from './run-trace';
 
@@ -64,11 +64,21 @@ const mount = async ({ name }: MountParams): Promise<HTMLElement> => {
   return container;
 };
 
-const crumbTexts = (): ReadonlyArray<string> =>
-  [...document.querySelectorAll('[data-session-crumbs] li')].map((li) => li.textContent ?? '');
+const headRow = (): HTMLElement => {
+  const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+  if (row === null) {
+    throw new Error('no head row');
+  }
+  return row;
+};
 
-const headWord = (): string =>
-  document.querySelector('[data-session-head-meta] [role="status"] span')?.textContent ?? '';
+const parentLink = (): HTMLElement => {
+  const link = headRow().querySelector<HTMLElement>('[data-head-parent]');
+  if (link === null) {
+    throw new Error('no parent link');
+  }
+  return link;
+};
 
 const shownStops = (): ReadonlyArray<Element> =>
   [...document.querySelectorAll('button')]
@@ -76,47 +86,43 @@ const shownStops = (): ReadonlyArray<Element> =>
     .filter((button) => button.textContent?.trim() === 'Stop');
 
 describe('the agent pages of a run', () => {
-  it('draws every crumb of a sub agent and opens the run from its crumb', async () => {
+  it('draws a sub agent head as links up and opens its parent agent from the nearest link', async () => {
     await mount({ name: 'run-page-subagent' });
 
-    const crumbs = crumbTexts();
-    expect(crumbs).toHaveLength(5);
-    expect(crumbs[0]).toBe('Overview');
-    expect(crumbs[1]).toBe('Runs');
-    expect(crumbs[2]).not.toBe('');
-    expect(crumbs[3]).toMatch(/^Implementer · Post one credit per retry/);
-    expect(crumbs[4]).toMatch(/^Scout/);
-    expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
+    const row = headRow();
+    expect(document.querySelector('[data-session-crumbs]')).toBeNull();
+    expect(row.querySelectorAll('[data-head-parent]')).toHaveLength(1);
+    expect(parentLink().textContent).toMatch(/^Implementer · Post one credit per retry/);
+    expect(within(row).getByRole('heading', { level: 1 }).textContent).toMatch(/^Scout/);
 
-    const run = document.querySelector('[data-session-crumbs] [data-crumb="2"]');
-    expect(run).not.toBeNull();
-    fireEvent.click(run ?? document.body);
+    fireEvent.click(parentLink());
     const { place } = captureLocation({ state: useAppStore.getState() });
-    expect(place.at === 'session' ? place.view.agentId : null).toBe(AUTO_ROOT_ID);
+    expect(place.at === 'session' ? place.view.agentId : null).toBe(IMPLEMENTER_ID);
   });
 
-  it('names the run with one label in the crumbs and the run page', async () => {
+  it('names the run with one label in the agent head and the Lead head row', async () => {
     await mount({ name: 'run-page-agent' });
-    const runCrumb = crumbTexts()[2];
+    const runLink = parentLink().textContent;
     cleanup();
 
     await mount({ name: 'run-page-trace' });
 
-    expect(runCrumb).toMatch(/^Why does the ledger retry post a second credit/);
-    expect(document.querySelector('[data-crumb-current]')?.textContent).toBe(runCrumb);
+    expect(runLink).toMatch(/^Why does the ledger retry post a second credit/);
+    expect(document.querySelector('[data-session-head-row] h1')?.textContent).toBe(runLink);
   });
 
-  it('says the state of an agent in the head, and Needs you on a chat line', async () => {
+  it('says the state of an agent in the head dot, and Needs you on a chat line', async () => {
     await mount({ name: 'run-page-agent' });
 
-    expect(headWord()).toBe('Running');
+    within(headRow()).getByRole('img', { name: 'Running' });
+    expect(headRow().querySelector('[data-glance]')).toBeNull();
     const lines = [...document.querySelectorAll('li[data-delegation]')];
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.map((line) => line.textContent).join(' ')).toContain('Needs you');
     cleanup();
 
     await mount({ name: 'run-page-subagent' });
-    expect(headWord()).toBe('Done');
+    within(headRow()).getByRole('img', { name: 'Done' });
   });
 
   it('lists a child as a tinted glyph, its task and its state, with the role only in the label', async () => {

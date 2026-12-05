@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Agent, TurnState } from '@goodboy/types';
 import { TEST_NOW, anAgent } from '@goodboy/types/testing';
-import { agentNowState, effectiveAgentStatus } from './agentNowState';
+import { effectiveAgentStatusOf } from '../../../workTreeModel/agentStateOf';
+import { agentNowState } from './agentNowState';
 
 const agent = { id: 'agent-1', status: 'running' } as unknown as Agent;
 
@@ -13,7 +14,7 @@ describe('agentNowState', () => {
     const now = agentNowState({ agent, turnState: null, transcript: [] });
 
     expect(now.label).toBe('thinking');
-    expect(effectiveAgentStatus({ agent, turnState: null })).toBe('running');
+    expect(effectiveAgentStatusOf({ agent, turn: null })).toBe('running');
   });
 
   it('reads an agent that waits for another writer as waiting for the writer', () => {
@@ -32,7 +33,7 @@ describe('agentNowState', () => {
   it('lets a live turn win over a finished agent row', () => {
     const finished = { ...agent, status: 'completed' } as Agent;
 
-    expect(effectiveAgentStatus({ agent: finished, turnState: { kind: 'running' } as never })).toBe(
+    expect(effectiveAgentStatusOf({ agent: finished, turn: { kind: 'running' } as never })).toBe(
       'running',
     );
   });

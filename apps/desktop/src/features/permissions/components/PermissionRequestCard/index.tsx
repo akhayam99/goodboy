@@ -13,10 +13,12 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { TranscriptShell } from '../../../chat/components/TranscriptShell';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import { formatRequestInput } from '../../formatRequestInput';
-import { PromptField } from '../../../../shared/components/PromptField';
+import { AgentComposer } from '../../../../shared/components/AgentComposer';
+import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
 import { PermissionDockAsk } from './PermissionDockAsk';
+import { askedCommandOf } from './askedCommandOf';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
 
 const warningTint = tintClasses('warning');
@@ -33,18 +35,6 @@ type Props = {
 
 type OverflowView = 'menu' | 'denyReason';
 
-type CommandParams = {
-  readonly input: unknown;
-};
-
-const askedCommandOf = ({ input }: CommandParams): string | null => {
-  if (typeof input !== 'object' || input === null) {
-    return null;
-  }
-  const value: unknown = Reflect.get(input, 'command');
-  return typeof value === 'string' ? value : null;
-};
-
 export const PermissionRequestCard = ({
   item,
   sessionId,
@@ -59,6 +49,11 @@ export const PermissionRequestCard = ({
   const [denyReason, setDenyReason] = useState('');
   const dropdown = useDropdown({ align: 'end', width: 'w-80', expectedWidth: 320 });
   const { open, close, toggle } = dropdown;
+  const denyFiles = useAgentFiles({
+    attach: 'files',
+    note: 'Files go with your reason',
+    isEnabled: open && overflowView === 'denyReason',
+  });
   const ask = usePermissionAsk({ item, sessionId, agentId, isDocked, onAnswered: close });
 
   const inputPreview = formatRequestInput({ input: item.input });
@@ -68,6 +63,7 @@ export const PermissionRequestCard = ({
     close();
     setOverflowView('menu');
     setDenyReason('');
+    denyFiles.clear();
   };
 
   const moreActions = (
@@ -141,11 +137,13 @@ export const PermissionRequestCard = ({
           )}
           {overflowView === 'denyReason' && (
             <div className="flex flex-col gap-2 p-3">
-              <PromptField
+              <AgentComposer
                 kind="document"
                 label="Why you deny it"
-                value={denyReason}
-                onChange={setDenyReason}
+                text={denyReason}
+                onTextChange={setDenyReason}
+                attach="files"
+                files={denyFiles}
                 placeholder="Say why, so it doesn't try again this way"
                 minRows={2}
                 maxRows={4}
@@ -160,7 +158,9 @@ export const PermissionRequestCard = ({
                   variant="ghost-danger"
                   size="sm"
                   disabled={ask.isBusy}
-                  onClick={() => ask.deny({ reason: denyReason })}
+                  onClick={() =>
+                    ask.deny({ reason: denyReason, attachments: denyFiles.attachments })
+                  }
                 >
                   Deny
                 </Button>

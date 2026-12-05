@@ -78,6 +78,9 @@ export const parentPlace = ({ state, place }: Params): Place | null => {
     const root = resolveRootAgent({ agents, agentId: view.agentId });
     const isRunHome = root?.workflowRunId != null && root.stepId != null;
     const runId = isRunHome ? (agent?.workflowRunId ?? null) : null;
+    if (runId === null && home === 'workflows') {
+      return sessionPlace({ sessionId });
+    }
     return sessionPlace({
       sessionId,
       lens: home,
@@ -88,7 +91,9 @@ export const parentPlace = ({ state, place }: Params): Place | null => {
     return sessionPlace({ sessionId });
   }
   if (view.target !== null && view.target.kind !== 'diff' && view.target.kind !== 'thread') {
-    return { ...place, view: { ...view, target: null } };
+    return view.lens === 'workflows'
+      ? sessionPlace({ sessionId })
+      : { ...place, view: { ...view, target: null } };
   }
   if (view.target?.kind === 'diff' && view.target.focus !== null) {
     return { ...place, view: { ...view, target: { ...view.target, focus: null } } };

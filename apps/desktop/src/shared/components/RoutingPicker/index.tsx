@@ -3,8 +3,9 @@ import type { ShortcutId } from '../../keyboard/registry';
 import { ChevronDown } from '@goodboy/ui/icons';
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import { AnchoredPopover, cn, ICON_SIZE, tintClasses, Tooltip, useDropdown } from '@goodboy/ui';
-import type { ProviderId, VerbosityLevel } from '@goodboy/types';
+import type { ProviderId } from '@goodboy/types';
 import { AUTO_LABEL } from './AutoTriggerLabel';
+import { useKeyFocusRequest } from './useKeyFocusRequest';
 import { RoutingTriggerContent } from './RoutingTriggerContent';
 import type { RecommendationKind } from './RecommendationRow';
 import { recommendationSummary, recommendedRoutingOf } from './recommendationSummary';
@@ -26,8 +27,6 @@ export type Props = {
   readonly recommendation?: Recommendation;
   readonly recommendationKind?: RecommendationKind;
   readonly footer?: ReactNode;
-  readonly verbosity?: VerbosityLevel;
-  readonly onVerbosity?: (verbosity: VerbosityLevel) => void;
   readonly onReset?: () => void;
   readonly resetLabel?: string;
   readonly overridden?: boolean;
@@ -37,7 +36,9 @@ export type Props = {
   readonly disabledTitle?: string;
   readonly ariaLabel?: string;
   readonly openEvent?: string;
+  readonly effortEvent?: string;
   readonly shortcut?: ShortcutId;
+  readonly effortShortcut?: ShortcutId;
   readonly availability?: 'run' | 'setup';
   readonly presentation?: 'popover' | 'inline';
   readonly isEffortHidden?: boolean;
@@ -56,8 +57,6 @@ export const RoutingPicker = ({
   recommendation,
   recommendationKind,
   footer,
-  verbosity,
-  onVerbosity,
   onReset,
   resetLabel,
   overridden,
@@ -67,7 +66,9 @@ export const RoutingPicker = ({
   disabledTitle,
   ariaLabel,
   openEvent,
+  effortEvent,
   shortcut,
+  effortShortcut,
   availability = 'run',
   presentation = 'popover',
   isEffortHidden = false,
@@ -86,6 +87,13 @@ export const RoutingPicker = ({
     isEscapeEnabled: isProviderConnectionInFlight === false,
   });
   const { open, close, toggle } = dropdown;
+  const focusRequest = useKeyFocusRequest({
+    openEvent,
+    effortEvent,
+    isDisabled: disabled,
+    isOpen: open,
+    toggle,
+  });
   const effortValue = effort.value ?? 'medium';
   const routing = resolveRouting({
     providers: ROUTING_PICKER_CONSTANTS.providers,
@@ -106,7 +114,6 @@ export const RoutingPicker = ({
     selection: routing.selection,
     effort: routing.effort,
     showEffort,
-    ...(verbosity != null && { verbosity }),
   });
   const isAuto = recommendationKind === 'auto' && recommendation?.provider != null && !isOverridden;
   const autoSummary =
@@ -125,7 +132,7 @@ export const RoutingPicker = ({
           effort: recommendation.effort,
         })
       : null;
-  const isPinned = isOverridden && !isAuto;
+  const isChanged = isOverridden && !isAuto;
   const summary =
     isAuto && autoSummary != null
       ? `${AUTO_LABEL}, now ${autoSummary}`
@@ -139,17 +146,17 @@ export const RoutingPicker = ({
       effort={effort}
       onChange={onChange}
       onClose={close}
-      summary={summary}
       availability={availability}
       isInline={isInline}
       isEffortHidden={isEffortHidden}
       onConnectionInFlightChange={setIsProviderConnectionInFlight}
+      focusRequest={focusRequest}
       {...(!isInline && { focusRoot: dropdown.popupRef })}
+      {...(shortcut != null &&
+        effortShortcut != null && { modelKey: shortcut, effortKey: effortShortcut })}
       {...(commit != null && { commit })}
       {...(recommendation != null && { recommendation })}
       {...(recommendationKind != null && { recommendationKind })}
-      {...(verbosity != null && { verbosity })}
-      {...(onVerbosity != null && { onVerbosity })}
       {...(onReset != null && { onReset })}
       {...(resetLabel != null && { resetLabel })}
       {...(overridden != null && { overridden })}
@@ -202,7 +209,7 @@ export const RoutingPicker = ({
               disabled={disabled}
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-label={`${ariaLabel != null ? `${ariaLabel}: ` : ''}${summary}${isPinned ? ', pinned' : ''}`}
+              aria-label={`${ariaLabel != null ? `${ariaLabel}: ` : ''}${summary}${isChanged ? ', not the default' : ''}`}
               className={cn(
                 variant === 'pill'
                   ? ROUTING_PILL_CLASS
@@ -217,7 +224,7 @@ export const RoutingPicker = ({
               <RoutingTriggerContent
                 resolvedAuto={resolvedAuto}
                 isAuto={isAuto}
-                isPinned={isPinned}
+                isChanged={isChanged}
                 provider={routing.provider}
                 label={triggerLabel}
                 budget={budget}

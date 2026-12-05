@@ -25,9 +25,9 @@ selected agent.
 - Right, on every surface: `ComposerRoutingPicker` (which renders
   `RoutingPicker` with a `budget` prop) and `SendControl`. The model of the
   next turn is picked in the box that sends it, nowhere else on the page.
-- On an agent or Auto page, `ComposerToolbar` portals only
-  `PermissionModePicker` into the settings line (`AgentSettingsLine`) through
-  `controlSlots`.
+- On an agent page, `ComposerToolbar` portals only `PermissionModePicker` into the
+  settings line (`AgentSettingsLine`) through `controlSlots`. On the Lead's page it
+  draws the level chip (`level`) and the permission picker in place.
 
 The toolbar is a container (`@container` on `ComposerToolbar`), so it answers
 to the composer's width. Labels never wrap. Under 512px, 448px and 384px it

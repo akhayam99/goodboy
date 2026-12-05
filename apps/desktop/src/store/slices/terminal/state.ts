@@ -8,6 +8,19 @@ export type TerminalFinish = {
   readonly durationMs: number;
 };
 
+export type TerminalRunPhase = 'waiting' | 'opened' | 'quiet' | 'failed' | 'done';
+
+export type TerminalRun = {
+  readonly scriptName: string;
+  readonly projectName: string;
+  readonly sessionId: SessionId;
+  readonly startedAt: number;
+  readonly phase: TerminalRunPhase;
+  readonly url: string | null;
+  readonly exitCode: number | null;
+  readonly tail: ReadonlyArray<string>;
+};
+
 export const SETTING_TERMINAL_NAMES = 'terminal.names';
 
 export type TerminalState = {
@@ -21,6 +34,7 @@ export type TerminalState = {
   readonly terminalFolderOverrides: Readonly<Record<WorkspaceId, string | null>>;
   readonly terminalScopes: Readonly<Record<SessionId, string>>;
   readonly terminalFinishes: Readonly<Record<SessionId, TerminalFinish>>;
+  readonly terminalRuns: Readonly<Record<string, TerminalRun>>;
 };
 
 export const terminalInitialState: TerminalState = {
@@ -34,4 +48,5 @@ export const terminalInitialState: TerminalState = {
   terminalFolderOverrides: {},
   terminalScopes: {},
   terminalFinishes: {},
+  terminalRuns: {},
 };

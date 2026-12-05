@@ -1900,7 +1900,7 @@ describe('rowStartFailures', () => {
       edges,
     });
     const checksOf = (edges) =>
-      rowStartFailures({ scene: 'c08-runs', width: 1440, measured: measuredWith(edges) }).map(
+      rowStartFailures({ scene: 'artifacts-rows', width: 1440, measured: measuredWith(edges) }).map(
         (failure) => failure.check,
       );
     assert.deepEqual(checksOf([{ label: 'Running', left: 360, head: 360 }]), []);

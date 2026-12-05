@@ -1,7 +1,6 @@
 import type { Agent, Session } from '@goodboy/types';
 import { AgentDetailPane } from '../AgentDetailPane';
 import { CommentRunSources } from './CommentRunSources';
-import { LeadHeaderWord } from './LeadHeaderWord';
 import { LeadSteps } from './LeadSteps';
 
 type Props = {
@@ -34,7 +33,6 @@ export const LeadPage = ({ session, agent, shownAgent = agent, isChatActive, onB
                 <LeadSteps sessionId={session.id} rootAgentId={agent.id} />
               </>
             }
-            headerState={<LeadHeaderWord sessionId={session.id} rootAgentId={agent.id} />}
           />
         ) : (
           <AgentDetailPane

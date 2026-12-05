@@ -22,6 +22,9 @@ import { useAutoChat } from '../../../auto/chat/useAutoChat';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 import { AgentHeadSlots } from './AgentHeadSlots';
+import { AgentHead } from '../AgentHead';
+import { LeadHead } from '../LeadHead';
+import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
@@ -42,7 +45,6 @@ type Props = {
   readonly onBack: () => void;
   readonly context?: ReactNode;
   readonly runStep?: RunStepFrame;
-  readonly headerState?: ReactNode;
 };
 
 const REWRITER_PLACEHOLDER = 'Tell History rewriter what to do next';
@@ -54,7 +56,6 @@ export const AgentDetailPane = ({
   onBack,
   context,
   runStep,
-  headerState,
 }: Props) => {
   const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const kind = classifyAgent({ agent, override: kindOverride });
@@ -101,11 +102,24 @@ export const AgentDetailPane = ({
         isRunStep={runStep !== undefined}
       />
     );
+  const isLeadPage = isAutoRoot && runStep === undefined;
   const headStop = isInHead ? autoChat.stop : null;
+  const leadTail = isLeadPage ? (
+    <LeadHeadTail
+      session={session}
+      agent={agent}
+      view={autoChat.tree?.kind === 'root' ? autoChat.tree.view : null}
+      stop={headStop}
+      onDeleted={onBack}
+    />
+  ) : null;
   const actions =
-    runStep === undefined ? (
+    runStep !== undefined ? (
+      runStep.actions
+    ) : isLeadPage ? (
+      leadTail
+    ) : (
       <>
-        {isInHead ? null : headerState}
         {headStop === null ? null : <DockStopButton stop={headStop} />}
         <AgentHeaderActions
           key={agent.id}
@@ -116,24 +130,13 @@ export const AgentDetailPane = ({
           onDeleted={onBack}
         />
       </>
-    ) : (
-      runStep.actions
     );
   const runSettings =
-    runStep === undefined ? (
-      <AgentRunSettings
-        session={session}
-        agent={agent}
-        autoView={isAutoRoot ? (autoChat.tree?.view ?? null) : null}
-        asksSlotRef={setAsksSlot}
-        isInHead={isInHead}
-        trailing={isInHead ? actions : null}
-        {...(isInHead && headerState !== undefined && { state: headerState })}
-      />
+    runStep === undefined && !isLeadPage && !isInHead ? (
+      <AgentRunSettings session={session} agent={agent} asksSlotRef={setAsksSlot} />
     ) : null;
   const lead = (
     <>
-      {isInHead ? runSettings : null}
       {context}
       {isDocked || isInWorkflowRun ? null : stoppedNotice}
       {runStep === undefined ? (
@@ -161,7 +164,7 @@ export const AgentDetailPane = ({
           mode="conversation"
           onOpenTranscript={openTranscript}
           hasAdvanceRow={runStep === undefined}
-          {...(runStep === undefined && { controlSlots: { asks: asksSlot } })}
+          {...(runSettings !== null && { controlSlots: { asks: asksSlot } })}
           {...(runStep?.stopLabel !== undefined && { stopLabel: runStep.stopLabel })}
           {...(runStep?.liveSentence !== undefined && { liveSentence: runStep.liveSentence })}
           composerStop={headStop === null ? autoChat.stop : { ...headStop, isButtonInHead: true }}
@@ -198,11 +201,18 @@ export const AgentDetailPane = ({
     </TranscriptViewingContext.Provider>
   );
 
+  const headSlots =
+    isInHead && isLeadPage ? (
+      <LeadHead session={session} agent={agent} title={title} tail={leadTail} />
+    ) : isInHead && runStep === undefined ? (
+      <AgentHead session={session} agent={agent} title={title} tail={actions} />
+    ) : isInHead ? (
+      <AgentHeadSlots title={title} actions={actions} />
+    ) : null;
+
   return (
     <>
-      {isInHead ? (
-        <AgentHeadSlots title={title} actions={actions} isRunStep={runStep !== undefined} />
-      ) : null}
+      {headSlots}
       <PaneShell
         page="agent"
         scroll="self"
