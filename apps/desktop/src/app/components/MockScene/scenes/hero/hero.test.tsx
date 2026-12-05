@@ -60,7 +60,7 @@ const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
 
 describe('the hero scene', () => {
   it('registers the diff hero and the live agents hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-agents-live']);
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-browser-pick']);
   });
 
   it('opens the Overview with three branches in two projects', async () => {
@@ -82,15 +82,12 @@ describe('the hero scene', () => {
     });
   });
 
-  it('opens the Kimi transcript with its question beside the Overview', async () => {
-    const projects = await show({ id: 'hero-agents-live' });
-    const drawer = await screen.findByRole('region', { name: 'Transcript' });
+  it('opens the Browser beside the Overview with the pick toggle', async () => {
+    const projects = await show({ id: 'hero-browser-pick' });
 
-    expect(within(projects).getByText('hl/dedupe-load-test')).toBeInstanceOf(HTMLElement);
-    expect(
-      await within(drawer).findByText(
-        'Is a duplicate with a different amount dropped or a conflict?',
-      ),
-    ).toBeInstanceOf(HTMLElement);
+    expect(within(projects).getByText('hl/fix-duplicate-credit')).toBeInstanceOf(HTMLElement);
+    expect(await screen.findByRole('button', { name: 'Select an element' })).toBeInstanceOf(
+      HTMLElement,
+    );
   });
 });
