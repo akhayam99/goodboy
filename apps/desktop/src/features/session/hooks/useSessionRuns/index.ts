@@ -20,6 +20,7 @@ import { sessionRunsOf, type SessionRun } from '../../sessionRunsOf';
 import { useRunRoutes } from '../useRunRoutes';
 import { useTouchedMountIds } from '../useTouchedMountIds';
 import { useLiveAgentTurns } from '../../../../shared/hooks/useLiveAgentTurns';
+import { useAgentKindOverrides } from '../useAgentKindOverrides';
 
 type Params = {
   readonly session: Session;
@@ -39,9 +40,17 @@ export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> =
   const sessionId = session.id;
   const attachedRuns = useAttachedWorkflowRuns({ session });
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
-  const kindOverride = useAppStore((state) => state.agentKindOverride);
+  const kindOverride = useAgentKindOverrides({ agents });
   const autoViews = useAppStore((state) => state.autoTreeViews[sessionId] ?? NO_AUTO_VIEWS);
-  const orchestrating = useAppStore((state) => state.orchestratingWorkflowRuns);
+  const orchestrating = useAppStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        attachedRuns.flatMap(({ run }) =>
+          state.orchestratingWorkflowRuns[run.id] === true ? [[run.id, true] as const] : [],
+        ),
+      ),
+    ),
+  );
   const questions = useSessionOpenQuestions(sessionId);
   const mounts = useAppStore((state) => state.sessionMounts[sessionId] ?? NO_MOUNTS);
   const projects = useAppStore((state) => state.projects);

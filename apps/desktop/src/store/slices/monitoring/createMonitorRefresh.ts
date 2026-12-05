@@ -10,6 +10,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { pruneProcessFolds } from '../monitoring-view/pruneProcessFolds';
 import { learnedPortsKey } from './settingKeys';
+import { isMonitorDataSame } from './isMonitorDataSame';
 import { mergePortSnapshot } from './mergePortSnapshot';
 import { selectPortRows } from './selectPortRows';
 import type { SliceDeps } from '../../slice-types';
@@ -83,13 +84,24 @@ export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
           if (known !== null && snapshot.takenAt < known.takenAt) {
             return;
           }
+          const merged =
+            ports === undefined ? snapshot : mergePortSnapshot({ known, narrow: snapshot, ports });
+          const held = get();
+          if (
+            held.monitorError === null &&
+            isMonitorDataSame({
+              held: { snapshot: known, ledger: held.monitorLedger },
+              next: { snapshot: merged, ledger },
+            })
+          ) {
+            set({ monitorCheckedAt: snapshot.takenAt });
+            return;
+          }
           set((state) => ({
-            monitorSnapshot:
-              ports === undefined
-                ? snapshot
-                : mergePortSnapshot({ known, narrow: snapshot, ports }),
+            monitorSnapshot: merged,
             monitorLedger: ledger,
             monitorError: null,
+            monitorCheckedAt: snapshot.takenAt,
             ...(ports === undefined && {
               monitoringViews: pruneProcessFolds({ views: state.monitoringViews, snapshot }),
             }),

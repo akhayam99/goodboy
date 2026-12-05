@@ -14,6 +14,7 @@ import type { QuickActionItem } from '../../../../../quick-actions/types';
 import { scriptEmptyHint } from '../../../../../quick-actions/scriptEmptyHint';
 import { discoveredScriptCwd } from '../../../../../scripts/scripts';
 import { useSessionScripts } from '../../../../../scripts/hooks/useSessionScripts';
+import { useAgentKindOverrides } from '../../../../../session/hooks/useAgentKindOverrides';
 import { CHAT_PREFIX_RE } from '../../lib';
 
 const NO_RUNS: Readonly<Record<string, { readonly status: string }>> = {};
@@ -40,7 +41,7 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
   const sessionAgents = useAppStore(
     useShallow((s) => s.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY),
   ) as ReadonlyArray<Agent>;
-  const sessionAgentKindOverrides = useAppStore((s) => s.agentKindOverride);
+  const sessionAgentKindOverrides = useAgentKindOverrides({ agents: sessionAgents });
   const navigate = useAppStore((s) => s.navigate);
   const attachWorkflowToSession = useAppStore((s) => s.attachWorkflowToSession);
   const spawnAgent = useAppStore((s) => s.spawnAgent);

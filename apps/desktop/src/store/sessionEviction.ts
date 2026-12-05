@@ -409,6 +409,7 @@ export const NON_SESSION_STATE_KEYS = [
   'monitorSnapshot',
   'monitorLedger',
   'monitorError',
+  'monitorCheckedAt',
   'monitorScanned',
   'monitorPinned',
   'monitorHidden',
