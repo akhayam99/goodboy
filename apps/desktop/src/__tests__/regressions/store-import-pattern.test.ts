@@ -52,4 +52,16 @@ describe('store import pattern', () => {
       `Import the store with importStore() from store/storyHarness.ts inside beforeAll(..., STORE_IMPORT_TIMEOUT_MS). A per-test import lands the cold module graph on whichever test runs first and times out under load:\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
+
+  it('matches a relative dynamic import and leaves a type query and a package alone', () => {
+    const relative = ['await import(', "'../../store');"].join('');
+    const typeQuery = ['type S = typeof import(', "'../../store');"].join('');
+    const named = ['await import(', "'zustand');"].join('');
+
+    expect(Array.from(relative.matchAll(DYNAMIC_IMPORT), (match) => match[1])).toEqual([
+      '../../store',
+    ]);
+    expect(Array.from(typeQuery.matchAll(DYNAMIC_IMPORT), (match) => match[1])).toEqual([]);
+    expect(Array.from(named.matchAll(DYNAMIC_IMPORT), (match) => match[1])).toEqual([]);
+  });
 });

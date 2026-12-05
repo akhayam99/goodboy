@@ -133,4 +133,16 @@ describe('every composer that talks to an agent is a PromptField of its kind', (
       );
     expect(offenders).toEqual([]);
   });
+
+  it('reads the kind of a PromptField and spots a raw text area', () => {
+    expect(kindsOf('<PromptField value={text} kind="document" />')).toEqual(['document']);
+    expect(kindsOf('<PromptField kind="message" /><PromptField kind="document" />')).toEqual([
+      'message',
+      'document',
+    ]);
+    expect(kindsOf('<PromptField value={text} />')).toEqual([]);
+    expect(RAW_FIELD.test('<Textarea value={text} />')).toBe(true);
+    expect(RAW_FIELD.test('<textarea />')).toBe(true);
+    expect(RAW_FIELD.test('<TextareaAutosize />')).toBe(false);
+  });
 });

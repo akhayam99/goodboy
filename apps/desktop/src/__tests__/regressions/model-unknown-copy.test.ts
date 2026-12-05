@@ -23,4 +23,9 @@ describe('a missing model reads as unknown, never as a future choice', () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  it('matches the future choice copy and leaves the unknown copy alone', () => {
+    expect(FUTURE_MODEL_COPY.test('Model not chosen yet')).toBe(true);
+    expect(FUTURE_MODEL_COPY.test('Model unknown')).toBe(false);
+  });
 });

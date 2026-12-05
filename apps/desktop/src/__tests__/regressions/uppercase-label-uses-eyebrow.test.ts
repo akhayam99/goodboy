@@ -54,4 +54,11 @@ describe('uppercase labels use the eyebrow grade', () => {
     );
     expect(offenders, offenders.join('\n')).toEqual([]);
   });
+
+  it('spots a hand rolled uppercase label and leaves a plain class alone', () => {
+    expect(problemsIn('<p className="text-xs uppercase tracking-wide">x</p>')).toHaveLength(1);
+    expect(problemsIn('<p className="tracking-[0.2em]">x</p>')).toHaveLength(1);
+    expect(problemsIn('<p className="text-xs uppercase">x</p>')).toEqual([]);
+    expect(problemsIn('<p className="text-xs tracking-wide">x</p>')).toEqual([]);
+  });
 });

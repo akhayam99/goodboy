@@ -33,4 +33,10 @@ describe('the branch row has one owner', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it('matches a retired picker and leaves the owner alone', () => {
+    expect(RETIRED.test('boardTileChipOf({ row })')).toBe(true);
+    expect(RETIRED.test('boardSettledWordOf({ row })')).toBe(true);
+    expect(RETIRED.test('branchRowOf({ row })')).toBe(false);
+  });
 });

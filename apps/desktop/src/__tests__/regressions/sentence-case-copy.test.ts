@@ -44,4 +44,11 @@ describe('product copy casing', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it('flags a lowercase opening and lets a sentence, a command and a brand word through', () => {
+    expect(startsLowercase('open the file')).toBe(true);
+    expect(startsLowercase('Open the file')).toBe(false);
+    expect(startsLowercase('pnpm install')).toBe(false);
+    expect(startsLowercase('git status')).toBe(false);
+  });
 });

@@ -104,4 +104,11 @@ describe('icon sizing', () => {
     }).map((entry) => entry.path);
     expect(missing, `Stale icon-size allowlist entries:\n${missing.join('\n')}`).toEqual([]);
   });
+
+  it('matches a literal size in the token range and leaves a token alone', () => {
+    expect(TOKENIZED_SIZE.test(['<Icon size={', '14} />'].join(''))).toBe(true);
+    expect(TOKENIZED_SIZE.test(['iconSize ', '?? 16'].join(''))).toBe(true);
+    expect(TOKENIZED_SIZE.test('<Icon size={ICON_SIZE.row} />')).toBe(false);
+    expect(TOKENIZED_SIZE.test(['<Icon size={', '24} />'].join(''))).toBe(false);
+  });
 });

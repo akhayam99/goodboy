@@ -28,4 +28,10 @@ describe('overflow glyph', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it('matches both vertical dots glyphs and leaves the ellipsis alone', () => {
+    expect(BANNED.test('<MoreVertical />')).toBe(true);
+    expect(BANNED.test('<EllipsisVertical />')).toBe(true);
+    expect(BANNED.test('<Ellipsis />')).toBe(false);
+  });
 });

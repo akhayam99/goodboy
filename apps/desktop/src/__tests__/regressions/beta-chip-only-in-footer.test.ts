@@ -43,4 +43,11 @@ describe('beta chip', () => {
       `The app carries no Beta chip, and the rail signature stays a bare tile. Remove these:\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
+
+  it('matches a Beta label and a Beta text, and leaves another word alone', () => {
+    expect(BETA_LABEL.test('<Chip label="Beta" />')).toBe(true);
+    expect(BETA_TEXT.test('<span>Beta</span>')).toBe(true);
+    expect(BETA_LABEL.test('<Chip label="Betamax" />')).toBe(false);
+    expect(BETA_TEXT.test('<span>Better</span>')).toBe(false);
+  });
 });
