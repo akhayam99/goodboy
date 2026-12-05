@@ -29,7 +29,7 @@ import { useCommitLinkInterceptor } from '../../shared/hooks/useCommitLinkInterc
 import { openUrl } from '../../shared/lib/editor';
 import { ToastProvider } from '../../shared/components/Toast';
 import type { BrowserTab, TabOwner } from '../../store/slices/browser/types';
-import { PortChip } from '../terminal/components/PortChip';
+import { PortLinkButton } from '../terminal/components/PortLinkButton';
 import type { RunnableScript } from '../scripts/buildSessionScripts';
 import { ScriptRow } from '../scripts/components/ScriptRow';
 import { useBrowserEntries } from '../palette/hooks/useBrowserEntries';
@@ -250,9 +250,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('a server chip', () => {
+describe('a port button', () => {
   it('opens its port beside the session in a new tab', async () => {
-    render(<PortChip port={5173} sessionId={SESSION_ID} />);
+    render(<PortLinkButton port={5173} sessionId={SESSION_ID} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5173' }));
 
@@ -273,7 +273,7 @@ describe('a server chip', () => {
       rowOf({ id: 'tab-docs', url: 'https://docs.harborline.dev/tax', title: 'Tax rates' }),
       rowOf({ id: 'tab-checkout', url: 'http://localhost:5173/checkout', title: 'Checkout' }),
     ];
-    render(<PortChip port={5173} sessionId={SESSION_ID} />);
+    render(<PortLinkButton port={5173} sessionId={SESSION_ID} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5173' }));
 
@@ -282,7 +282,7 @@ describe('a server chip', () => {
   });
 
   it('hands the port to your own browser on a command click', async () => {
-    render(<PortChip port={5173} sessionId={SESSION_ID} />);
+    render(<PortLinkButton port={5173} sessionId={SESSION_ID} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5173' }), {
       metaKey: true,
@@ -294,7 +294,7 @@ describe('a server chip', () => {
   });
 
   it('keeps opening your browser for a terminal with no session', async () => {
-    render(<PortChip port={4310} sessionId={null} />);
+    render(<PortLinkButton port={4310} sessionId={null} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open localhost:4310' }));
 
@@ -586,8 +586,8 @@ describe('the Links setting set to your browser', () => {
     store.setState({ settings: { 'links.open': 'browser' } });
   });
 
-  it('sends a plain click on a chip to your browser, with a session', async () => {
-    render(<PortChip port={5173} sessionId={SESSION_ID} />);
+  it('sends a plain click on a port button to your browser, with a session', async () => {
+    render(<PortLinkButton port={5173} sessionId={SESSION_ID} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5173' }));
 
