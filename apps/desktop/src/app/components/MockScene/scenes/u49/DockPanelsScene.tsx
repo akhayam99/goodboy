@@ -77,7 +77,7 @@ const seedDock = ({ shape }: SeedParams): void => {
           columns: [['terminal'], ['monitoring']],
           groups: { monitoring: ['monitoring', 'browser'] },
         },
-        active: 'browser',
+        active: 'monitoring',
       }),
     }));
     return;
