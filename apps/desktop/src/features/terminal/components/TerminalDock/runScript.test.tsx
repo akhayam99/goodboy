@@ -223,6 +223,52 @@ describe('Run replaces the Scripts menu', () => {
     expect(opened).toEqual(['http://[::1]:5173']);
   }, 20000);
 
+  it('opens nothing when its terminal closes while the browser tabs still load', async () => {
+    let release = (): void => undefined;
+    const loaded = new Promise<ReadonlyArray<object>>((resolve) => {
+      release = () => resolve([]);
+    });
+    stubStoryInvoke({
+      terminal_open: null,
+      terminal_write: null,
+      terminal_close: null,
+      terminal_list_live: liveOf,
+      monitor_snapshot: () => snapshotOf({ listeners }),
+      process_ledger_list: [],
+      monitor_watched_ports: [],
+      project_scripts_scan: [group],
+      worktree_status: () => worktreeStatusOf({}),
+      browser_tab_open: ({ args }: { readonly args: { readonly url: string } }) => {
+        opened = [...opened, args.url];
+        return null;
+      },
+      browser_tab_rows_list: () => loaded,
+      browser_workspace_tab_rows_list: [],
+      browser_tab_row_save: null,
+      browser_tab_list: [],
+    });
+    listeners = [{ port: 5173, address: '127.0.0.1', protocol: 'tcp', pid: 4100 }];
+    const entry = await runDev();
+    const id = entry?.[0] ?? '';
+    await waitFor(() => expect(store.getState().terminalRuns[id]?.phase).toBe('opened'), {
+      timeout: 8000,
+    });
+
+    const tab = (store.getState().terminalTabs[session.id] ?? []).find(
+      (candidate) => candidate.id === id,
+    );
+    if (tab === undefined) {
+      throw new Error('The run has no terminal.');
+    }
+    store.getState().closeTerminalTab({ owner: tab.owner, tabId: tab.id });
+    await act(async () => {
+      release();
+      await loaded;
+    });
+
+    expect(opened).toEqual([]);
+  }, 20000);
+
   it('opens nothing when a browser tab is already on that port', async () => {
     browserTabs = [];
     store.setState({
