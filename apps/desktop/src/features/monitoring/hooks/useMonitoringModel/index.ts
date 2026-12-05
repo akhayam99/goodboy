@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../store';
 import { EMPTY_MONITORING_VIEW } from '../../../../store/slices/monitoring-view/state';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { selectOwnedMounts } from '../../../../store/slices/monitoring/selectOwnedMounts';
+import { selectMonitorTakenAt } from '../../../../store/slices/monitoring/selectMonitorTakenAt';
 import { selectPortRows } from '../../../../store/slices/monitoring/selectPortRows';
 import { filterPortRows } from '../../filterPortRows';
 import { isOnTarget } from '../../isOnTarget';
@@ -60,6 +61,7 @@ type RowParams = {
 
 export const useMonitoringModel = (): MonitoringModel => {
   const snapshot = useAppStore((state) => state.monitorSnapshot);
+  const takenAt = useAppStore((state) => selectMonitorTakenAt({ state }));
   const ledger = useAppStore((state) => state.monitorLedger);
   const error = useAppStore((state) => state.monitorError);
   const rows = useAppStore(selectPortRows);
@@ -114,7 +116,7 @@ export const useMonitoringModel = (): MonitoringModel => {
         error,
       }),
       error,
-      takenAt: snapshot?.takenAt ?? null,
+      takenAt,
       summary: portSummary({ ports: [...onPagePinned, ...onPageGoodboy, ...onPageWorkspace] }),
       pinned: pinnedRows,
       goodboy: goodboyRows,
@@ -140,6 +142,7 @@ export const useMonitoringModel = (): MonitoringModel => {
     };
   }, [
     snapshot,
+    takenAt,
     ledger,
     error,
     rows,

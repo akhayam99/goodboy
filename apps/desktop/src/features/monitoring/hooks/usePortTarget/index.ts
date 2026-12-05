@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import type { PortRow } from '@goodboy/core/monitoring';
-import { useAppStore } from '../../../../store';
 import type { PortLayer } from '../../../actions/kinds/port';
 import type { PortActionTarget } from '../../../actions/types';
 import { portLabel } from '../../portLabel';
-import { portOwnerPresentation } from '../../portOwnerPresentation';
+import { usePortOwnerPresentation } from '../usePortOwnerPresentation';
 import { portTargetOf } from '../../portTarget';
 
 type Params = {
@@ -14,9 +13,7 @@ type Params = {
 };
 
 export const usePortTarget = ({ row, layer, isProcess = false }: Params): PortActionTarget => {
-  const projects = useAppStore((state) => state.projects);
-  const sessionMounts = useAppStore((state) => state.sessionMounts);
-  const ownerLabel = portOwnerPresentation({ row, projects, sessionMounts })?.label ?? null;
+  const ownerLabel = usePortOwnerPresentation({ row })?.label ?? null;
   const description = portLabel({ row });
   return useMemo(
     () => portTargetOf({ row, layer, description, ownerLabel, isProcess }),

@@ -10131,7 +10131,7 @@
   },
   "apps/desktop/src/store/slices/sidebar/selectors.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/desktop/src/store/slices/sidebar/setPanelSectionExpanded.ts": {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { scribeKeyOf } from '../../../store/slices/scribe/scribeKeyOf';
 import type {
   Agent,
   MountId,
@@ -42,6 +43,7 @@ import type { WorkflowAdvanceState } from '../../workflows/advanceGate';
 import { useAttachedWorkflowRuns } from '../../workflows/useAttachedWorkflowRuns';
 import { useWorkflowAdvanceStates } from '../../workflows/useWorkflowAdvanceStates';
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
+import { useAgentKindOverrides } from '../../session/hooks/useAgentKindOverrides';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import {
   type SuggestionAgent,
@@ -162,12 +164,22 @@ export const useNextStepSignalsFrom = ({
     useShallow((state) => plans.map((plan) => state.planConsumptions[plan.id] ?? EMPTY_ARRAY)),
   );
   const github = useAppStore((state) => state.sessionGithub[sessionId] ?? null);
-  const scribeWork = useAppStore((state) => state.scribeWork);
   const fixableCount = useReviewTally({ sessionId }).fixable;
   const reviewMountId = useReviewMountId({ sessionId });
   const mounts = useAppStore(
     (state) =>
       state.sessionProjectMounts[sessionId] ?? (EMPTY_ARRAY as ReadonlyArray<SessionProjectMount>),
+  );
+  const scribeWork = useAppStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        mounts.flatMap((mount) => {
+          const key = scribeKeyOf({ mountId: mount.mountId, kind: 'pr' });
+          const work = state.scribeWork[key];
+          return work === undefined ? [] : [[key, work] as const];
+        }),
+      ),
+    ),
   );
   const inUseMountKey = useAppStore((state) =>
     mounts
@@ -192,7 +204,7 @@ export const useNextStepSignalsFrom = ({
     (state) =>
       state.phaseTemplates[session.workspaceId] ?? (EMPTY_ARRAY as ReadonlyArray<Workflow>),
   );
-  const agentKindOverride = useAppStore((state) => state.agentKindOverride);
+  const agentKindOverride = useAgentKindOverrides({ agents: effectiveAgents });
   const blockedAgentIds = useAppStore(
     useShallow((state) =>
       effectiveAgents

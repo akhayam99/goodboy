@@ -9,6 +9,7 @@ import { leadTreeInkOf } from '../../leadTreeInkOf';
 import { delegationNodeOf } from '../../../auto/chat/delegationNodeOf';
 import { AGENT_KIND_META, classifyAgent } from '../../agent-kind';
 import { describeAgentStatus } from '../../agent-status';
+import { useAgentKindOverrides } from '../../hooks/useAgentKindOverrides';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -26,7 +27,7 @@ const NODE_STATE: Record<AgentStatus, WorkNodeState> = {
 };
 
 export const DelegationLines = ({ sessionId, agents }: Props) => {
-  const overrides = useAppStore((state) => state.agentKindOverride);
+  const overrides = useAgentKindOverrides({ agents });
   const views = useAppStore((state) => state.autoTreeViews[sessionId]);
   const navigate = useAppStore((state) => state.navigate);
   if (agents.length === 0) {
