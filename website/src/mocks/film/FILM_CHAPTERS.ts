@@ -80,8 +80,8 @@ export const FILM_CHAPTERS: readonly FilmChapter[] = [
   },
   {
     id: 'cleanup',
-    heading: 'Once both are merged, Goodboy removes the worktrees and frees the space',
-    lead: 'Once both are merged, Goodboy removes the worktrees and frees the disk space they used.',
+    heading: 'Once both are merged, one click removes the worktrees and frees the space',
+    lead: 'Once both are merged, Goodboy offers to remove the worktrees, and one click frees the disk space they used.',
     enter: 'c9In',
     leave: 'c9Out',
   },
