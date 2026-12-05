@@ -16,7 +16,7 @@ const RECTS: Readonly<Record<string, DOMRect>> = {
 const TERMINAL: DockGridCell = { key: 'terminal', sizing: 'side', label: 'Terminal' };
 const SCRIPTS: DockGridCell = { key: 'scripts', sizing: 'side', label: 'Scripts' };
 const ASK: DockGridCell = { key: 'ask', sizing: 'side', label: 'Ask' };
-const BROWSER: DockGridCell = { key: 'browser', sizing: 'browser', label: 'Browser' };
+const BROWSER: DockGridCell = { key: 'browser', sizing: 'tool', label: 'Browser' };
 
 type RenderParams = {
   readonly isFolded?: boolean;

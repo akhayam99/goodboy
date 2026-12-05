@@ -111,7 +111,7 @@ describe('the page panel and the tool dock on Tasks', () => {
     stubColumnWidth({ width: 2600 });
     const onClosePanel = vi.fn();
     const dockGrid: DockGridSpec = {
-      columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'browser' }]],
+      columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'tool' }]],
       focus: 'terminal',
       onFocus: () => undefined,
     };

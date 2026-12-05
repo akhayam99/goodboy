@@ -43,7 +43,7 @@ const renderGrid = ({ isRoomy = true, isWide = false }: RenderParams = {}) => {
   });
   const onMove = vi.fn();
   const spec: DockGridSpec = {
-    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'browser' }]],
+    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'tool' }]],
     focus: 'page',
     onFocus: () => undefined,
     onMove,

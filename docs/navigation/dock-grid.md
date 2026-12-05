@@ -13,7 +13,7 @@ focus (the page, the detail or one tool).
 - A column-kind tool (Terminal, Browser) opens in a new column next to the rail; a
   row-kind tool (Monitor, Scripts, Ask) stacks in one shared column, taking a new
   column when it is full. With every column full a tool opens under the column with
-  fewer panels, the one without Browser first; a ninth replaces the least recently
+  fewer panels, the first of them on a tie; a ninth replaces the least recently
   used (`gridAfterOpen`).
 - The dock in the slot is always the grid's latest tool (`settledSlot`): a tool the
   slot dropped waits in the grid and returns when the panel beside it closes, and

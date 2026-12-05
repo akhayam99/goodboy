@@ -14,7 +14,7 @@ import type { DockSolveParams } from './useDockGrid';
 const DOCK_MAX_COLUMNS = DOCK_GRID_CAP.columns;
 const OVER_PAGE_MARGIN_PX = SHELL_GUTTER_PX * 2;
 
-const SHRINK_ORDER: ReadonlyArray<DrawerSizing> = ['browser', 'reader', 'side'];
+const SHRINK_ORDER: ReadonlyArray<DrawerSizing> = ['tool', 'reader', 'side'];
 
 export type { DockColumn, DockPane } from './dockLaneTypes';
 

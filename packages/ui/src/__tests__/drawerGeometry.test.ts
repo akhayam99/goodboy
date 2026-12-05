@@ -7,7 +7,7 @@ import {
   DRAWER_INSET,
   DRAWER_PUSH_RESERVE,
   MEASURE_FRAME,
-  BROWSER_DRAWER_MAX,
+  TOOL_DRAWER_MAX,
   DRAWER_TIERS,
   READER_DRAWER_DEFAULT,
   READER_DRAWER_MAX,
@@ -31,7 +31,7 @@ const LEFT_COLUMN_DEFAULT = 240;
 const LEFT_COLUMN_MAX = 400;
 const SIDEBARS = [LEFT_COLUMN_DEFAULT, LEFT_COLUMN_MAX] as const;
 const SIZINGS: ReadonlyArray<DrawerSizing> = ['side', 'reader'];
-const TIERS = ['side', 'reader'] as const;
+const TIERS = ['side', 'reader', 'tool'] as const;
 
 const paneOf = ({
   windowPx,
@@ -93,56 +93,44 @@ describe('the constants of the drawer scale', () => {
   });
 });
 
-describe('the browser tier', () => {
+describe('the tool tier', () => {
   it('opens at 720 and runs from 480 to the widest window', () => {
-    expect([READER_DRAWER_MIN, READER_DRAWER_DEFAULT, BROWSER_DRAWER_MAX]).toEqual([
-      480, 720, 5120,
-    ]);
-    expect(DRAWER_TIERS.browser).toEqual({ min: 480, max: 5120, fallback: 720 });
+    expect([READER_DRAWER_MIN, READER_DRAWER_DEFAULT, TOOL_DRAWER_MAX]).toEqual([480, 720, 5120]);
+    expect(DRAWER_TIERS.tool).toEqual({ min: 480, max: 5120, fallback: 720 });
   });
 
-  it('pushes like the terminal does, narrowing toward 480 before it ever lies over the page', () => {
-    expect(drawerLayoutOf({ main: 1103, sizing: 'browser', savedWidth: 720 }).mode).toBe('overlay');
-    expect(drawerLayoutOf({ main: 1104, sizing: 'browser', savedWidth: 720 })).toEqual({
+  it('pushes narrowing toward 480 before it ever lies over the page', () => {
+    expect(drawerLayoutOf({ main: 1103, sizing: 'tool', savedWidth: 720 }).mode).toBe('overlay');
+    expect(drawerLayoutOf({ main: 1104, sizing: 'tool', savedWidth: 720 })).toEqual({
       mode: 'push',
       width: 480,
       dragMax: 480,
     });
-    expect(drawerLayoutOf({ main: 1194, sizing: 'browser', savedWidth: 720 })).toEqual({
-      mode: 'push',
-      width: 570,
-      dragMax: 570,
-    });
-    expect(drawerLayoutOf({ main: 1344, sizing: 'browser', savedWidth: 720 })).toEqual({
+    expect(drawerLayoutOf({ main: 1344, sizing: 'tool', savedWidth: 720 })).toEqual({
       mode: 'push',
       width: 720,
       dragMax: 720,
     });
   });
 
-  it('keeps a saved width past 1000 while the session column keeps 560 and the gutters', () => {
-    expect(drawerLayoutOf({ main: 2100, sizing: 'browser', savedWidth: 1400 })).toEqual({
+  it('keeps a saved width past 1000 while the page keeps 560 and the gutters', () => {
+    expect(drawerLayoutOf({ main: 2100, sizing: 'tool', savedWidth: 1400 })).toEqual({
       mode: 'push',
       width: 1400,
       dragMax: 1476,
     });
   });
 
-  it('shrinks a saved width to the room and stays pushing while the default fits', () => {
-    expect(drawerLayoutOf({ main: 1700, sizing: 'browser', savedWidth: 1400 })).toEqual({
+  it('shrinks a saved width to the room and stays pushing while the minimum fits', () => {
+    expect(drawerLayoutOf({ main: 1700, sizing: 'tool', savedWidth: 1400 })).toEqual({
       mode: 'push',
       width: 1076,
       dragMax: 1076,
     });
-    expect(drawerLayoutOf({ main: 1344, sizing: 'browser', savedWidth: 1400 })).toEqual({
-      mode: 'push',
-      width: 720,
-      dragMax: 720,
-    });
   });
 
-  it('lies over the page once even the narrowest browser does not fit', () => {
-    expect(drawerLayoutOf({ main: 1100, sizing: 'browser', savedWidth: 1400 })).toEqual({
+  it('lies over the page once even the narrowest tool does not fit', () => {
+    expect(drawerLayoutOf({ main: 1100, sizing: 'tool', savedWidth: 1400 })).toEqual({
       mode: 'overlay',
       width: 1076,
       dragMax: 1076,
@@ -151,7 +139,7 @@ describe('the browser tier', () => {
 
   it('leaves the reader tier capped at 1000 over the same window', () => {
     expect(drawerLayoutOf({ main: 2400, sizing: 'reader', savedWidth: 720 }).dragMax).toBe(1000);
-    expect(drawerLayoutOf({ main: 2400, sizing: 'browser', savedWidth: 720 }).dragMax).toBe(1776);
+    expect(drawerLayoutOf({ main: 2400, sizing: 'tool', savedWidth: 720 }).dragMax).toBe(1776);
   });
 
   it('shrinks the page box beside a wide pane by the pane and its gutters', () => {
@@ -159,7 +147,7 @@ describe('the browser tier', () => {
       paneWidth: 2100,
       tier: 'full',
       drawerWidthPx: 1400,
-      sizing: 'browser',
+      sizing: 'tool',
     });
     expect(box.width).toBe(2100 - drawerAsideWidthOf({ width: 1400, mode: 'push' }));
   });

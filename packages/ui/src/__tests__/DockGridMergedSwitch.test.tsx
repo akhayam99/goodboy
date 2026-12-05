@@ -10,7 +10,7 @@ import type { DockGridCell, DockGridSpec } from '../dockGridSpec';
 
 const BROWSER: DockGridCell = {
   key: 'browser',
-  sizing: 'browser',
+  sizing: 'tool',
   label: 'Browser',
   tabs: {
     keys: ['browser', 'terminal'],

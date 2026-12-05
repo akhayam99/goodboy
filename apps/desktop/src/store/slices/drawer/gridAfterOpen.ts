@@ -41,19 +41,12 @@ const GRID_CAP = DOCK_GRID_CAP.columns * DOCK_GRID_CAP.rows;
 const swapped = ({ columns, kind, entry }: SwapParams): Columns =>
   columns.map((column) => column.map((panel) => (panel.kind === kind ? entry : panel)));
 
-const holdsBrowser = ({ column }: ColumnParams): boolean =>
-  column.some((panel) => DRAWER_KINDS[panel.kind].sizing === 'browser');
-
 const roomierOf = ({ pick, candidate }: PickParams): Candidate => {
   if (pick === null || candidate.column.length < pick.column.length) {
     return candidate;
   }
   if (candidate.column.length > pick.column.length) {
     return pick;
-  }
-  const isCandidateBrowser = holdsBrowser({ column: candidate.column });
-  if (isCandidateBrowser !== holdsBrowser({ column: pick.column })) {
-    return isCandidateBrowser ? pick : candidate;
   }
   return candidate;
 };

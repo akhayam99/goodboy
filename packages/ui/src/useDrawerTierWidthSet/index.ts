@@ -1,6 +1,6 @@
 import { DRAWER_TIERS, type DrawerSizing } from '../drawerGeometry';
 import {
-  BROWSER_DRAWER_STORAGE_KEY,
+  TOOL_DRAWER_STORAGE_KEY,
   READER_DRAWER_STORAGE_KEY,
   RIGHT_DRAWER_STORAGE_KEY,
 } from '../drawerWidthKeys';
@@ -41,11 +41,11 @@ export const useDrawerTierWidthSet = ({ onPreview }: Params): DrawerTierWidthSet
     cssVar: '--goodboy-reader-drawer-width',
     onPreview,
   });
-  const browser = useTierWidth({
-    tier: 'browser',
-    storageKey: BROWSER_DRAWER_STORAGE_KEY,
-    cssVar: '--goodboy-browser-drawer-width',
+  const tool = useTierWidth({
+    tier: 'tool',
+    storageKey: TOOL_DRAWER_STORAGE_KEY,
+    cssVar: '--goodboy-tool-drawer-width',
     onPreview,
   });
-  return { side, reader, browser };
+  return { side, reader, tool };
 };

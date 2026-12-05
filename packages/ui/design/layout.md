@@ -185,9 +185,9 @@ its track from the main area and the centred column re-centres in the space
 left of it, at its full width while that space is wide enough, in one 220ms
 ease-out move (`DURATION_BASE_MS`, none under reduced motion). A full tier work surface keeps its
 left edge and only gives up its right. One rule decides the mode: with
-`room = main - 16 - 48 - 464` (560 beside a reader or the browser), every tier
+`room = main - 16 - 48 - 464` (560 beside a reader or a tool), every tier
 pushes at `min(saved, room)` while `room` holds its minimum (384 side, 480
-reader and browser), so a plan narrows to 536 at a 1280 window before it ever
+reader and tool), so a plan narrows to 536 at a 1280 window before it ever
 covers, and it lies over the page at `min(saved, main - 16)` only below that
 minimum (`drawerLayoutOf`). The saved width stays and comes back when the
 window grows. Pushing, the drawer is

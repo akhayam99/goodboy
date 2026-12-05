@@ -121,7 +121,7 @@ const DeskCell = () => {
 const renderDesk = () => {
   const onMove = vi.fn();
   const dockGrid: DockGridSpec = {
-    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'browser' }]],
+    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'tool' }]],
     focus: 'browser',
     onFocus: () => undefined,
     onMove,

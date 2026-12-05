@@ -9,7 +9,7 @@ import { DrawerColumn } from '../components/DrawerColumn';
 import { DrawerFrame } from '../components/DrawerFrame';
 import { DrawerEdgeContext } from '../drawerEdgeContext';
 import type { DockGridCell, DockGridSpec } from '../dockGridSpec';
-import { BROWSER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '../drawerWidthKeys';
+import { TOOL_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '../drawerWidthKeys';
 
 type ObserverCallback = (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void;
 
@@ -17,7 +17,7 @@ const EDGE_WIDTH = 44;
 
 const TERMINAL: DockGridCell = { key: 'terminal', sizing: 'side' };
 
-const BROWSER: DockGridCell = { key: 'browser', sizing: 'browser' };
+const BROWSER: DockGridCell = { key: 'browser', sizing: 'tool' };
 
 type ColumnParams = {
   readonly column: number;
@@ -205,7 +205,7 @@ describe('DrawerColumn dock grid widths saved on the session', () => {
   });
 
   it('starts a column with no saved width at its tier default, not at the old shared key', () => {
-    localStorage.setItem(BROWSER_DRAWER_STORAGE_KEY, '840');
+    localStorage.setItem(TOOL_DRAWER_STORAGE_KEY, '840');
     stubColumn({ column: 2600 });
     const { spec } = specOf({ columns: [[TERMINAL], [BROWSER]], focus: 'browser' });
     renderGrid({ spec });
@@ -244,7 +244,7 @@ describe('DrawerColumn dock grid widths saved on the session', () => {
       { key: 'browser', width: 728 },
       { key: 'browser', width: 720 },
     ]);
-    expect(localStorage.getItem(BROWSER_DRAWER_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(TOOL_DRAWER_STORAGE_KEY)).toBeNull();
   });
 
   it('hands the width of a single tool to the session too', () => {
