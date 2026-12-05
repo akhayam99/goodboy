@@ -73,6 +73,7 @@ pub(super) struct Run {
     pub(super) recorder: Recorder,
     pub(super) events: Receiver<(String, Value)>,
     pub(super) guard: Option<crate::providers::launch_guard::LaunchGuardArgs>,
+    pub(super) can_reach_pull_request: bool,
 }
 
 impl Run {
@@ -85,6 +86,7 @@ impl Run {
             recorder: Recorder(Arc::new(Mutex::new(sender))),
             events,
             guard: None,
+            can_reach_pull_request: false,
         }
     }
 
@@ -157,6 +159,7 @@ impl Run {
             confined_role: None,
             blocks_push,
             is_auto_child,
+            can_reach_pull_request: self.can_reach_pull_request,
             excludes_tmp: false,
             launch_guard: self.guard.as_ref(),
         };
@@ -291,6 +294,7 @@ fn expected_argv(binary: &str, run: &Run) -> Vec<String> {
         confined_role: None,
         blocks_push: true,
         is_auto_child: false,
+        can_reach_pull_request: false,
         excludes_tmp: false,
         launch_guard: None,
     };
@@ -584,9 +588,24 @@ fn an_auto_child_on_claude_and_codex_carries_no_git_host_token() {
 }
 
 #[test]
-fn a_hand_started_turn_keeps_the_host_tokens_of_its_parent() {
+fn a_hand_started_turn_that_cannot_reach_a_pull_request_carries_no_host_token() {
     let _env = ParentEnv::set(HOST_TOKEN_ENV);
     let run = Run::new("ok");
+    run.spawn_shaped("claude", PROMPT, "default", None, false, false)
+        .unwrap();
+    run.turn_events_until_end();
+
+    for name in HOST_TOKEN_ENV {
+        assert_eq!(env_of(&run, name), "__unset__", "{name}");
+    }
+    assert_eq!(env_of(&run, "GIT_CONFIG_COUNT"), "__unset__");
+}
+
+#[test]
+fn a_hand_started_turn_that_reaches_a_pull_request_keeps_the_host_tokens_of_its_parent() {
+    let _env = ParentEnv::set(HOST_TOKEN_ENV);
+    let mut run = Run::new("ok");
+    run.can_reach_pull_request = true;
     run.spawn_shaped("claude", PROMPT, "default", None, false, false)
         .unwrap();
     run.turn_events_until_end();

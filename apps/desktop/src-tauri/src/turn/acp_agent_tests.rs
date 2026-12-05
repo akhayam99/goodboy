@@ -83,6 +83,7 @@ fn run_agent(script: &str, permission_mode: &str) -> Outcome {
         confined_role: None,
         blocks_push: true,
         is_auto_child: false,
+        can_reach_pull_request: false,
         excludes_tmp: false,
         launch_guard: None,
     };

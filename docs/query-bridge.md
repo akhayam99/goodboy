@@ -8,7 +8,7 @@
 
 The query bridge lets an agent working in a Goodboy session use the tools your workspace is connected to. The agent asks Goodboy, Goodboy makes the call with your connection, and the answer comes back to the agent.
 
-Your provider keys and the bridge's own credentials stay inside Goodboy. The agent never sees them, with one exception: a turn you start by hand gets your GitHub connection's token in its environment as `GH_TOKEN` and `GITHUB_TOKEN`, so `gh` and `git push` work in it. Auto children never get it (see **Design rules**).
+Your provider keys and the bridge's own credentials stay inside Goodboy. The agent never sees them, with one exception: a turn you start by hand whose goal reaches a pull request gets your GitHub connection's token in its environment as `GH_TOKEN` and `GITHUB_TOKEN`, so `gh` and `git push` work in it. Every other turn has the host tokens removed, even the ones its parent held. Auto children never get it (see **Design rules**).
 
 Auto hands work to other agents with a block at the end of its turn, not through the bridge; [auto.md](auto.md) says how and what a person sees of it.
 
@@ -68,7 +68,7 @@ Each running copy of Goodboy has its own bridge, so an installed build and a dev
 
 ### Design rules
 
-**A secret never leaves the Goodboy process, except one.** For every verb the agent names a workspace, a provider and a verb, and Goodboy finds the credential, makes the call and returns the result. No new verb may hand an agent a usable credential, not even indirectly. The one exception is the GitHub token of a hand started turn: `apply_git_host_access` in `turn.rs` puts it in `GH_TOKEN` and `GITHUB_TOKEN` for every turn except an Auto child and a turn whose push is blocked, and a test pins all three kinds. It leaves the turn environment once the bridge publishes on all three hosts (GitHub, GitLab, Bitbucket).
+**A secret never leaves the Goodboy process, except one.** For every verb the agent names a workspace, a provider and a verb, and Goodboy finds the credential, makes the call and returns the result. No new verb may hand an agent a usable credential, not even indirectly. The one exception is the GitHub token of a hand started turn whose goal reaches a pull request: `canReachPullRequest` (`store/slices/turn/reach/canReachPullRequest.ts`) reads the goal and the message for the words, sends `canReachPullRequest` with the spawn, and `apply_git_host_access` in `turn.rs` puts the token in `GH_TOKEN` and `GITHUB_TOKEN` only then. An Auto child, a turn whose push is blocked and a turn that cannot reach a pull request have every host token removed, and a test pins all four kinds. Each use is one log line with the run, the workspace and the reason, never the value. It leaves the turn environment once the bridge publishes on all three hosts (GitHub, GitLab, Bitbucket).
 
 That is why the bridge is not an MCP server or an injected environment variable. It talks over a Unix socket that only your OS user can read. So the line of trust is your OS account, not a token the agent could copy, log or forward.
 

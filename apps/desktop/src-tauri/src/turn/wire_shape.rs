@@ -92,6 +92,7 @@ fn wire_shape_spawn_args_reads_camel_case() {
         "confinedRole": "planner",
         "blocksPush": true,
         "isAutoChild": true,
+        "canReachPullRequest": true,
         "excludesTmp": true,
         "launchGuard": {
             "deniedTools": ["Bash(pnpm add:*)"],
@@ -124,6 +125,7 @@ fn wire_shape_spawn_args_reads_camel_case() {
     assert_eq!(args.confined_role.as_deref(), Some("planner"));
     assert!(args.blocks_push);
     assert!(args.is_auto_child);
+    assert!(args.can_reach_pull_request);
     assert!(args.excludes_tmp);
     assert_eq!(args.delivery_id.as_deref(), Some("d1"));
 }

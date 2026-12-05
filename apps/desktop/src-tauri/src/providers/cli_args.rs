@@ -1164,6 +1164,7 @@ mod tests {
             confined_role,
             blocks_push: false,
             is_auto_child: false,
+            can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
         }

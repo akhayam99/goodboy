@@ -32,6 +32,7 @@ import { copilotTurnUsage } from './copilotTurnUsage';
 import type { GetFn, SetFn } from './types';
 import { confinedRoleOf, READ_ONLY_ANSWER_ROLE } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
+import { canReachPullRequest } from './reach/canReachPullRequest';
 import { publishTurnSpawn } from './childTurn/publishTurnSpawn';
 import type { TurnContext } from './turnContext';
 
@@ -124,6 +125,9 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...((isolatedCopyPath !== null || isScribeTurn) && { blocksPush: true }),
       ...(isAutoChildTurn({ input: ctx.input, confinedRole, childTurn: ctx.childTurn }) && {
         isAutoChild: true,
+      }),
+      ...(canReachPullRequest({ goal: session.goal, content: ctx.input.content }) && {
+        canReachPullRequest: true,
       }),
       ...(rewriterCopy !== null && { excludesTmp: true }),
       ...(launchGuard !== null && { launchGuard }),
