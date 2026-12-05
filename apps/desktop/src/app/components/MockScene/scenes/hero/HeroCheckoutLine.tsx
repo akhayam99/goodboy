@@ -1,6 +1,6 @@
 import { ROW } from './heroCheckoutRow';
 
-const MUTED = 'rgb(91 97 112)';
+const MUTED = 'rgb(139 146 160)';
 
 type LineParams = {
   readonly name: string;

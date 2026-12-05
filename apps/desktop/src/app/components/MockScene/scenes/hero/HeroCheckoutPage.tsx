@@ -4,9 +4,9 @@ import { HeroCheckoutLine } from './HeroCheckoutLine';
 import { HeroPickCursor } from './HeroPickCursor';
 
 const TINT = 'oklch(0.5 0.19 259)';
-const INK = 'rgb(29 34 48)';
-const MUTED = 'rgb(91 97 112)';
-const LINE = 'rgb(230 232 236)';
+const INK = 'rgb(236 238 242)';
+const MUTED = 'rgb(139 146 160)';
+const LINE = 'rgb(44 48 58)';
 const BRAND = 'rgb(232 89 12)';
 
 const PAGE: CSSProperties = {
@@ -14,7 +14,7 @@ const PAGE: CSSProperties = {
   flexDirection: 'column',
   width: '100%',
   height: '100%',
-  background: 'rgb(246 247 249)',
+  background: 'rgb(20 22 28)',
   color: INK,
   font: '13px/18px system-ui, sans-serif',
 };
@@ -25,7 +25,7 @@ const NAV: CSSProperties = {
   justifyContent: 'space-between',
   height: 44,
   padding: '0 20px',
-  background: 'rgb(255 255 255)',
+  background: 'rgb(25 28 35)',
   borderBottom: `1px solid ${LINE}`,
   flexShrink: 0,
 };
@@ -42,7 +42,7 @@ const CARD: CSSProperties = {
   flexDirection: 'column',
   gap: 10,
   padding: 16,
-  background: 'rgb(255 255 255)',
+  background: 'rgb(27 30 38)',
   border: `1px solid ${LINE}`,
   borderRadius: 10,
 };
