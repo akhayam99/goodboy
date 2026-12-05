@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { DrawerColumn } from '@goodboy/ui';
-import { requestRename } from '../../../../../shared/utils/renameRequest';
-import { runObjectKey } from '../../../../../features/actions/runObjectKey';
 import { startRunEventName } from '../../../../../features/session/startRun/startRunEventName';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { useAppStore, useSessionById } from '../../../../../store';
@@ -16,14 +14,13 @@ import { showDemoNotice } from '../../demo/director/showDemoNotice';
 import type { ColumnActions } from '../../../ShellLeft/columnDoors';
 import {
   C08_SESSION_ID,
-  C08_RUN_ID,
   C08_WORKSPACE_ID,
   seedC08,
   type C08Selection,
   type C08State,
 } from './c08RunSeed';
 
-type C08Click = 'none' | 'menu' | 'addStep' | 'startRun' | 'change' | 'rowRename';
+type C08Click = 'none' | 'menu' | 'addStep' | 'startRun' | 'change';
 
 type Props = {
   readonly state: C08State;
@@ -70,7 +67,6 @@ const SELECTOR: Readonly<Record<Exclude<C08Click, 'none' | 'startRun'>, string>>
   menu: 'button[aria-label$="run actions"]',
   addStep: '[data-run-overview] [data-run-add-step] button',
   change: '[data-start-settings-change]',
-  rowRename: `[data-row-key$="/${C08_RUN_ID}"]`,
 };
 
 export const C08RunScene = ({ state, selection, click = 'none', extra, theme }: Props) => {
@@ -98,16 +94,6 @@ export const C08RunScene = ({ state, selection, click = 'none', extra, theme }: 
         return;
       }
       const target = document.querySelector<HTMLElement>(SELECTOR[click]);
-      if (click === 'rowRename') {
-        const rowKey = target?.getAttribute('data-row-key');
-        if (rowKey != null) {
-          requestRename({
-            objectKey: runObjectKey({ runId: C08_RUN_ID }),
-            anchorKey: `run:${rowKey}`,
-          });
-        }
-        return;
-      }
       target?.click();
     }, CLICK_DELAY_MS);
     return () => window.clearTimeout(timer);

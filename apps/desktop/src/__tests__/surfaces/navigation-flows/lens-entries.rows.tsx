@@ -14,22 +14,12 @@ import {
   heading,
   lens,
   openCrumb,
+  openObjectMenu,
   openPalette,
+  runMenuItem,
   settle,
   useAppStore,
 } from './harness';
-
-const openObjectMenu = async (element: Element): Promise<void> => {
-  fireEvent.contextMenu(element);
-  await settle();
-};
-
-const runMenuItem = async (label: RegExp): Promise<void> => {
-  if (screen.queryByRole('menuitem', { name: label }) === null) {
-    await click(await screen.findByRole('menuitem', { name: 'Open' }));
-  }
-  await click(await screen.findByRole('menuitem', { name: label }));
-};
 
 const sessionRow = async (ctx: Ctx): Promise<Element> => {
   await waitFor(
@@ -68,32 +58,6 @@ export const LENS_ENTRY_ROWS: ReadonlyArray<Row> = [
       await runMenuItem(/^Overview$/);
     },
     lands: lens(null),
-  },
-  {
-    name: 'right click agent row: Open agent',
-    covers: ['navigate', 'rightclick:agent:Open agent'],
-    open: async (ctx) => {
-      await openCrumb(/^Runs/);
-      const agent = (useAppStore.getState().sessionPhaseRuns[ctx.sessionId] ?? []).find(
-        (candidate) => candidate.workflowRunId == null && candidate.deletedAt == null,
-      );
-      if (agent === undefined) {
-        throw new Error('the seeded session has no standalone agent');
-      }
-      const card = await screen.findByRole(
-        'button',
-        { name: new RegExp(`^Open ${agent.name}, `) },
-        WAIT,
-      );
-      await openObjectMenu(card);
-      await runMenuItem(/^Open agent/);
-    },
-    lands: async (ctx) => {
-      await waitFor(
-        () => expect(useAppStore.getState().selectedAgentId[ctx.sessionId] ?? null).not.toBeNull(),
-        WAIT,
-      );
-    },
   },
   ...CRUMB_ROWS.map((row): Row => ({
     name: `session level page: ${row.label}${row.note === undefined ? '' : `, ${row.note}`}`,

@@ -119,25 +119,25 @@ it.
 
 ## Runs
 
-**Runs is the one entry for work**: every run of the session, one row per request,
-from `sessionRunsOf` (`features/session/sessionRunsOf.ts`): workflow runs (preset
-and orchestrated), Auto conversations and agents started by hand, newest first, In
-progress above Finished, archived runs left out.
+**Runs opens the newest Lead.** There is no list page: the tab, the chord and a
+saved Runs address land on the newest Lead of the session, else the newest run
+that is not archived. The other runs are the switcher in the Lead's title
+([workflows/runs-list.md](../workflows/runs-list.md)), one row per request from
+`sessionRunsOf` (`features/session/sessionRunsOf.ts`): workflow runs (preset and
+orchestrated), Auto conversations and agents started by hand, newest first,
+archived runs left out.
 
-- A row (`RunsGrid`) draws its state dot, a shape glyph (Workflow or Agent), the
-  title, where it came from ("Workflow · Preset Fix a layout", "Agent · Auto
-  agent"), its state word, progress, cost and age, and never a native `title`.
-- A row opens the page it always had: a workflow run its run page, an Auto
+- A pick opens the page it always had: a workflow run its run page, an Auto
   conversation the Auto chat, an agent its overlay. An agent's home is Runs, or
   Comments for a resolver (`agentHomeLens`).
 - The old `orchestrated` lens folds into `workflows` (`foldedLensOf`, in
   `sessionPlace`, `canonicalLocation`, `applyLocation` and the workspace), and a
   saved `agents` or `auto` lens lands on Runs (`withoutRemovedPages`).
-- The page opens on the Start a run field (`StartRun`), also its empty state; the
-  header holds no other start. **Start a run** in the New menu
-  (`newForm.startRun`), the session's ⌘K verbs (`session.startRun`) and ⌘K **Start
-  from** a preset (`startRunFromPresetEntries`) all call `openStartRun`, which
-  navigates to Runs, clears the run focus and then sends the text to the field
+- The Runs place holds the Start a run field (`StartRun`) when the session has no
+  run or a start was asked; the header holds no other start. **Start a run** in the
+  New menu (`newForm.startRun`), the session's ⌘K verbs (`session.startRun`) and ⌘K
+  **Start from** a preset (`startRunFromPresetEntries`) all call `openStartRun`,
+  which navigates to Runs, writes `runs.start` and then sends the text to the field
   (`startRunEventName`).
 
 ## Questions

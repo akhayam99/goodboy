@@ -4,7 +4,7 @@ import { pullRequestStateWordOf } from '../branch/pullRequestStateWordOf';
 import { branchGroupRunsOf } from './branchGroupRunsOf';
 import { branchHeadMountIdsOf } from './branchHeadMountIdsOf';
 import { runBranchMembershipOf } from './runBranchMembershipOf';
-import { runGroupKeyOf } from './runGroupsOf';
+import { runGroupKeyOf } from './runGroupKeyOf';
 import type { SessionRun } from './sessionRunsOf';
 import type { WorkBranch } from './workBranchesOf';
 

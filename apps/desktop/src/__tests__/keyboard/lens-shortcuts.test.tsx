@@ -260,15 +260,12 @@ describe('App lens shortcuts off darwin', () => {
     expect(state.navigate).not.toHaveBeenCalled();
   });
 
-  it('opens Runs filtered to Running on ctrl shift alt A', () => {
+  it('opens Runs on ctrl shift alt A', () => {
     render(<App />);
 
     press({ code: 'KeyA', key: 'A', ctrlKey: true, shiftKey: true, altKey: true });
 
     expect(lensCalls()).toEqual([['session-1', 'workflows']]);
-    expect(state.amendFocus).toHaveBeenCalledWith({
-      patch: { returnRows: { [PLACE_ROWS.runsFilter]: 'running' } },
-    });
     expect(state.openDrawer).not.toHaveBeenCalled();
   });
 
@@ -344,16 +341,13 @@ describe('App lens shortcuts on darwin', () => {
     });
   });
 
-  it('opens Runs filtered to Running from its chord, opening no panel', () => {
+  it('opens Runs from its chord, opening no panel', () => {
     state.activeLens = { 'session-1': 'questions' };
     render(<App />);
 
     press({ code: 'KeyA', key: 'a', metaKey: true, altKey: true });
 
     expect(lensCalls()).toEqual([['session-1', 'workflows']]);
-    expect(state.amendFocus).toHaveBeenCalledWith({
-      patch: { returnRows: { [PLACE_ROWS.runsFilter]: 'running' } },
-    });
     expect(state.openDrawer).not.toHaveBeenCalled();
   });
 

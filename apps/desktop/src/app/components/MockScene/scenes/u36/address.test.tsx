@@ -70,7 +70,7 @@ describe('the u36 address scenes', () => {
       mount({ id: `u36-p6-gone-run-${theme}` });
 
       await screen.findByText('This run is no longer in this session');
-      await screen.findByRole('button', { name: 'Runs' });
+      await screen.findByRole('button', { name: 'Back to Overview' });
     },
   );
 

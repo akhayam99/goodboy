@@ -2,7 +2,7 @@ import type { MountId, Session, WorkflowRunId } from '@goodboy/types';
 import { useCanOpenBranchWork } from '../../../hooks/useCanOpenBranchWork';
 import { useSessionRuns } from '../../../hooks/useSessionRuns';
 import { openBranchWorkTab } from '../../../openBranchWorkTab';
-import { RunBranchChip } from '../../SessionWorkspace/parts/RunsGrid/RunBranchChip';
+import { RunBranchChip } from '../../RunRow/RunBranchChip';
 
 type Props = {
   readonly session: Session;

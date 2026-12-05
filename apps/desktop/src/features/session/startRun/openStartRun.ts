@@ -1,6 +1,8 @@
 import type { MountId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
-import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
+import { sessionPlace } from '../../../store/slices/navigation/place';
+import { PLACE_ROWS } from '../../../store/slices/navigation/placeRows';
+import { currentStack } from '../../../store/slices/navigation/currentStack';
 import { dispatchAfterNavigation } from '../../actions/dispatchAfterNavigation';
 import type { StartRunFile } from './startRunFileOf';
 import { startRunEventName } from './startRunEventName';
@@ -18,8 +20,11 @@ export const openStartRun = ({
   file = null,
   mountId = null,
 }: Params): void => {
-  const state = useAppStore.getState();
-  state.navigate({ to: lensPlace({ state, sessionId, lens: 'workflows' }) });
+  useAppStore.getState().navigate({ to: sessionPlace({ sessionId, lens: 'workflows' }) });
+  const landed = useAppStore.getState();
+  const stack = currentStack(landed);
+  const kept = stack.entries[stack.index]?.focus.returnRows;
+  landed.amendFocus({ patch: { returnRows: { ...kept, [PLACE_ROWS.runsStart]: 'open' } } });
   dispatchAfterNavigation({
     name: startRunEventName({ sessionId }),
     detail: {

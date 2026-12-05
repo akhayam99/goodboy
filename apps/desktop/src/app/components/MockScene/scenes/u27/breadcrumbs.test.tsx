@@ -67,7 +67,6 @@ describe('breadcrumbs scenes', () => {
   });
 
   it.each<readonly [string, string]>([
-    ['run', 'Runs'],
     ['step', 'Duplicate credit fix'],
     ['artifact', 'Artifacts'],
   ])(

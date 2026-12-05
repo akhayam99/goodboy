@@ -56,13 +56,6 @@ describe('Auto: every capability keeps a home in Auto', () => {
   it('Start Auto from the Start a run field on the Runs page, with the Limit chip', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-start'] });
 
-    await screen.findByRole('list', { name: 'Runs' }, WAIT);
-    const sessionId = useAppStore.getState().currentSessionId;
-    act(() => {
-      if (sessionId !== null) {
-        window.dispatchEvent(new CustomEvent(startRunEventName({ sessionId })));
-      }
-    });
     const start = await screen.findByRole('region', { name: 'Start a run' }, WAIT);
     expect(within(start).getByRole('textbox', { name: 'Start a run' })).toBeDefined();
     expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit $5.00');

@@ -1,46 +1,41 @@
-# The Runs list
+# Runs and the run switcher
 
-> **Read this when** you change the Runs page of a session: its rows, its
-> columns, its grouping by state or branch, how a run is started or restarted
-> from it, or the run kind chip. **Not for** the page a row opens
-> ([run-pages.md](run-pages.md)) or the Branch page itself
-> ([../navigation/branch-page.md](../navigation/branch-page.md)).
+> **Read this when** you change how the Runs tab lands, the run switcher in the
+> title, the list of runs it holds, or how a run is started from a session.
+> **Not for** the page a run opens ([run-pages.md](run-pages.md)) or the Branch
+> page itself ([../navigation/branch-page.md](../navigation/branch-page.md)).
 
-The Runs page (`WorkflowsPane`) lists every run of the session on one
-`ListGrid` (`RunsGrid`, columns in `runsGridColumns.ts`). There is one row per
-request from `sessionRunsOf`: preset runs, orchestrated runs, Auto
-conversations and the agents you started by hand, newest first. Archived runs
-are dropped here; the timeline keeps them and the run page restores them.
+There is no list page. The Runs tab, ⌘⌥A, a saved Runs address and every
+`lensPlace` call for `workflows` open the newest Lead of the session
+(`latestRunOf`, from `autoRootsOf`), else the newest run that is not archived.
+`lensPlace` resolves it when the place is built, so a press lands once and never
+shows a list in between. A place saved before this (Runs with no run open) is
+resolved the same way when it is restored (`withLatestRun` in `restoreLocation`).
+When the agents of the session were not loaded yet, or the place came from a call
+that names no run, `RunsLanding` waits on the agents and replaces the entry with
+the newest run, so Back never returns to an empty Runs page. It never acts while
+the page is hidden under an agent or a run page (`isShown`).
 
-## Rows
+A session with no run shows the **Start a run** field alone, on the same place.
+With runs, **New** in the head opens the field there (`runs.start` in
+`focus.returnRows`, written by `openStartRun` and cleared once the run starts).
+Going up from a Lead, an agent or a run lands on the Overview; the Runs crumb is
+gone, so a page is never two levels under it.
 
-Every row has the same columns: state dot, shape glyph (Workflow, Lead or
-Agent), title, origin, model and effort (agent and Auto rows only), state word,
-progress (`runStepCountOf`), cost and age. As the page narrows, cost, step and
-age leave before the title is cut, then the model and the origin (`yieldsTo`).
+## The switcher
 
-- A row is the button. The title and the chips are siblings of it
-  (`ListGridRow` `overlays`), so a row never nests a button.
-- **Rename** edits the title in place (`useInlineRename`); leaving the box on
-  the same text writes nothing.
-- The menu is the run's own (the `runRow` kind), never the session's. An
-  agent or Auto row also opens the agent's right click menu.
-- **Stop all** and **Continue all** sit in one row at the top.
+The session title and the run title sit in one row on the Lead page
+([../auto/lead-page.md](../auto/lead-page.md)). When the session has two runs or
+more (`sessionRunCountsOf`), a chevron after the run title opens **Runs**
+(`LeadRunMenu`): every run that is not archived, newest first, with its state
+dot and word (`SessionRun.dot`, `stateWord`, both from `runRowFactsOf`). A pick
+opens the run (`openSessionRun`): a Lead or agent on its page, a workflow run on
+its run page. The row of the open Lead is current. Archived runs stay out; the
+timeline keeps them and the run page restores them.
 
-### Words and verbs
-
-Words say state and verbs are verbs. The row shows the real verb its page
-offers (`SessionRun.verb`): **Continue** on anything you stopped, **Start** on
-the next step of a preset or a queued manual run, and **Connect** when the
-provider is signed out (`useAgentStoppedCopy`). One press guard per run covers
-every copy of the row (`useRunVerbPress`).
-
-The state word and dot come from `runRowFactsOf`, which reads `runStateOf`.
-That is the one function that holds the word, the page word, the tone, the
-primary kind and whether the run needs you, for every way a run stops. The run
-tail and the glance read the same table (`runStateOfPrimary`), so a halted step
-is **Needs you** on the run page and **Not finished** or **Failed** in the
-list, from one place.
+The rows come from `sessionRunsOf`: preset runs, orchestrated runs, Auto
+conversations and the agents you started by hand. Older engine runs stay there
+until their export.
 
 ## Which branches a row names
 
@@ -75,21 +70,16 @@ the run also works on an attached one.
 
 ## Grouping
 
-Under two branches the page groups **By state** (`runGroupsOf`): **Needs
-you**, **Running**, **Idle** and **Finished** (the first 30, then **Show
-all**). With two or more branches a switch offers **By branch** (the default)
-or **By state**. The choice is remembered per session across reloads
-(`storedGroupBy` under `goodboy:session-grouping:v1:<sessionId>`, dropped with
-the session). `selectGroupBy` serves Questions and Artifacts too.
+The Branch page Runs tab, Questions and Artifacts group by branch or by state. The
+choice is remembered per session across reloads (`storedGroupBy` under
+`goodboy:session-grouping:v1:<sessionId>`, dropped with the session).
+`selectGroupBy` serves all three.
 
 **By branch** (`branchGroupsOf`) draws one group per branch, one per pull
 request series (`store/slices/pr-series`), and **No branch**.
 
-- `branchGroupOrderOf` orders them: what needs you, then what runs, then open
-  branches by latest activity.
 - A group whose pull requests are all merged or closed, or whose branch is
-  gone, with no live run, folds under one **Finished** row
-  (`FinishedBranches`).
+  gone, with no live run, folds under one **Finished** row.
 - Inside a group live runs come first; finished runs fold into **N finished**.
 - A run on several branches stands in each group, keyed by group and run, with
   an **Also on** chip that reveals it in its next group.
@@ -99,8 +89,7 @@ request series (`store/slices/pr-series`), and **No branch**.
 The Branch page draws the runs of the same group as one flat list on its **Runs**
 tab (`BranchWorkRuns`, see [branch-work.md](../navigation/branch-work.md#work)),
 and the tab counts what the group header counts (`branchGroupShownCountOf`).
-Its rows are the session page's rows without the cost, model, origin, progress and
-chip columns (`BranchWorkRunRow`). Finished and archived runs fold apart
+Its rows hold the state dot, title, state word, verb and age (`BranchWorkRunRow`). Finished and archived runs fold apart
 (`branchGroupRunsOf`, the one split behind the fold labels, `counts.finished`
 and the shown count), so an archived run is still listed there and can be
 restored.
@@ -137,11 +126,10 @@ way in from a branch.
 
 ## Starting a run
 
-The page opens on the list. **New** in the head and the `session.startRun`
-verb (⌘K, the sidebar row) open the field (`StartRun`, see
-[Start a run](../features/start.md#start-a-run)) above the list through
-`startRunEventName`; **Esc** closes it. A session with no run shows the field
-alone.
+**New** in the head and the `session.startRun` verb (⌘K, the sidebar row) open the
+field (`StartRun`, see [Start a run](../features/start.md#start-a-run)) on the
+Runs place through `openStartRun`; a started run closes it and the place then
+opens that run. A session with no run shows the field alone.
 
 `startRoutedRun` (`features/session/startRun/`) goes one of two ways:
 
@@ -193,9 +181,8 @@ a compare and swap on the stored `rules_snapshot` text
 (`replaceWorkflowRunRulesIfUnchanged`). When another window saved first, it
 re-reads and re-applies the patch, so no write drops another.
 
-## Opening a row
+## Opening a run
 
-A row opens [its run page](run-pages.md); the session rail stays on the
+A pick in the switcher opens [its run page](run-pages.md); the session rail stays on the
 session and the run's agents are lines in its chat. A saved `orchestrated` lens opens
-Runs (`foldedLensOf`). Esc returns to the list (`leaveRunLevel`), and so does
-going up (`upTo`).
+Runs (`foldedLensOf`). Esc and Back go up to the Overview (`leaveRunLevel`, `upTo`).

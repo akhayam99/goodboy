@@ -180,7 +180,7 @@ describe('the Ask panel in the dock', () => {
     const before = pane();
     fireEvent.change(field(), { target: { value: 'Who changed applyCredit?' } });
 
-    const lenses: ReadonlyArray<LensKind | null> = ['workflows', 'plans', 'context', null];
+    const lenses: ReadonlyArray<LensKind | null> = ['plans', 'context', null];
     for (const lens of lenses) {
       goTo({ lens });
       await waitFor(() =>

@@ -20,7 +20,7 @@ export const LeadHead = ({ session, agent, title, tail }: Props) => (
     </span>
     <span className="flex min-w-0 shrink items-center gap-1">
       <h1 className="flex min-w-0 text-row text-foreground">{title}</h1>
-      <LeadRunSwitch sessionId={session.id} agentId={agent.id} />
+      <LeadRunSwitch session={session} agentId={agent.id} />
     </span>
     <AgentKindChip kind="auto" density="bare" />
     <span className="flex-1" />

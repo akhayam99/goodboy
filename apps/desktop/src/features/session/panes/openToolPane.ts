@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { PLACE_ROWS } from '../../../store/slices/navigation/placeRows';
+import { openLens } from '../openLens';
 import { openPlaceRows } from '../openPlaceRows';
 
 export type ToolPaneDestination = 'explore' | 'scripts' | 'spawned';
@@ -17,7 +18,7 @@ export const openToolPane = ({ sessionId, pane }: Params): void => {
       openPlaceRows({ sessionId, lens: 'files', rows: { [PLACE_ROWS.changesMode]: 'all' } });
       return;
     case 'spawned':
-      openPlaceRows({ sessionId, lens: 'workflows', rows: { [PLACE_ROWS.runsFilter]: 'running' } });
+      openLens({ sessionId, lens: 'workflows' });
       return;
     case 'scripts': {
       const state = useAppStore.getState();
