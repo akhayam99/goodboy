@@ -162,6 +162,7 @@ describe('refreshProviders', () => {
         openrouter: okStatus('openrouter'),
         moonshot: okStatus('moonshot'),
         custom: null,
+        acp: null,
       },
       authResults: { ...state.authResults, cursor: CONNECTED },
     });

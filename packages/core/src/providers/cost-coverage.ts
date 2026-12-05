@@ -38,6 +38,7 @@ export const costCoverage = ({ provider, model }: Params): CostCoverage => {
         ? 'measured'
         : 'unpriced';
     case 'copilot':
+    case 'acp':
     case 'opencode':
     case 'openrouter':
     case 'moonshot':

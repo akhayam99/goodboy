@@ -1002,5 +1002,9 @@
   {
     "version": 251,
     "sql": "\nCREATE TABLE custom_providers (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  base_url TEXT NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n);\n\nCREATE TABLE custom_provider_models (\n  id TEXT PRIMARY KEY,\n  provider_id TEXT NOT NULL REFERENCES custom_providers(id) ON DELETE CASCADE,\n  model_id TEXT NOT NULL,\n  label TEXT NOT NULL,\n  is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),\n  input_per_mtok REAL,\n  output_per_mtok REAL,\n  position INTEGER NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (provider_id, model_id)\n);\n"
+  },
+  {
+    "version": 252,
+    "sql": "\nCREATE TABLE acp_agents (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  command TEXT NOT NULL,\n  args TEXT NOT NULL DEFAULT '[]',\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n);\n"
   }
 ]

@@ -112,6 +112,19 @@ The key goes to your system keychain under `provider_credential.<id>` and nowher
 
 A provider you add is off for Auto until you turn it on in **Provider order**.
 
+## An agent you run
+
+**What you need:** a program that speaks the Agent Client Protocol over stdio, and the command that starts it.
+
+1. Open **Connections**, **Providers**. Under **Agents you run**, click **Add an agent**
+2. Give it a name, the command and its arguments. Put only the program in **Command**; quote an argument that has spaces
+3. Click **Test the agent**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
+4. Click **Add agent**
+
+The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
+
+An agent you add is off for Auto until you turn it on in **Provider order**.
+
 ## API keys per workspace
 
 Claude, Cursor, Codex, Gemini, OpenRouter and Moonshot take API keys as well as

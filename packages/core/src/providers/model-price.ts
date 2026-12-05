@@ -89,6 +89,7 @@ export const getProviderModelPrice = ({
           ?.price ?? null
       );
     case 'copilot':
+    case 'acp':
     case 'opencode':
     case 'openrouter':
     case 'moonshot':

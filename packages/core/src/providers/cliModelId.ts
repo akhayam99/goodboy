@@ -11,6 +11,7 @@ const catalogCliId = (model: CatalogModel): string => {
     case 'openrouter':
     case 'moonshot':
     case 'custom':
+    case 'acp':
       return model.cliId;
     case 'codex': {
       const variant = model.variants[0];

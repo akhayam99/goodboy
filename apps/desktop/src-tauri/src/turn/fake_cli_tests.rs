@@ -53,6 +53,12 @@ const WAIT: Duration = Duration::from_secs(30);
 #[derive(Clone)]
 pub(super) struct Recorder(Arc<Mutex<Sender<(String, Value)>>>);
 
+impl Recorder {
+    pub(super) fn new(sender: Arc<Mutex<Sender<(String, Value)>>>) -> Self {
+        Self(sender)
+    }
+}
+
 impl TurnEmitter for Recorder {
     fn emit_turn<S: Serialize + Clone>(&self, event: &str, payload: S) {
         let value = serde_json::to_value(payload).expect("serialize an event");
@@ -139,6 +145,7 @@ impl Run {
             api_key_env: None,
             credential_id: None,
             custom_run: None,
+            acp_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,
@@ -272,6 +279,7 @@ fn expected_argv(binary: &str, run: &Run) -> Vec<String> {
         api_key_env: None,
         credential_id: None,
         custom_run: None,
+        acp_run: None,
         workspace_id: None,
         session_id: None,
         mount_id: None,

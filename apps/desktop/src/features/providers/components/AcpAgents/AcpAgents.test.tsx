@@ -1,0 +1,146 @@
+// @vitest-environment happy-dom
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { listAcpAgents } from '@goodboy/db/acp-agent';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  storySqlite,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import type { AcpProbeResult } from './probeAcpAgent';
+
+let useAppStore: StoryStore;
+let answer: AcpProbeResult = { kind: 'ok', agentName: null };
+const probed: Array<unknown> = [];
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  answer = { kind: 'ok', agentName: null };
+  probed.length = 0;
+  stubStoryInvoke({
+    acp_agent_probe: (args: Record<string, unknown>) => {
+      probed.push(args);
+      return answer;
+    },
+  });
+  useAppStore.setState({ refreshProviders: vi.fn(async () => undefined) });
+  await useAppStore.getState().loadAcpAgents();
+});
+
+afterEach(cleanup);
+
+const renderSection = async () => {
+  const { AcpAgents } = await import('./index');
+  render(<AcpAgents />);
+};
+
+const fill = async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'Add an agent' }));
+  await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Northwind agent');
+  await userEvent.type(screen.getByRole('textbox', { name: 'Command' }), 'notify-relay');
+  await userEvent.type(screen.getByRole('textbox', { name: 'Arguments' }), '--stdio');
+};
+
+describe('Agents you run', () => {
+  it('says what it takes, then tests the agent and adds it with its initial as the mark', async () => {
+    await renderSection();
+    screen.getByText(
+      'Any agent that speaks the Agent Client Protocol: its command, arguments and name.',
+    );
+    screen.getByText('No agent of your own yet');
+
+    await fill();
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Add an agent' })).toBeNull());
+    expect(probed).toEqual([{ command: 'notify-relay', args: ['--stdio'] }]);
+    expect(screen.getByText('Northwind agent')).toBeTruthy();
+    expect(screen.getByText('notify-relay --stdio')).toBeTruthy();
+    expect(screen.getByText('N')).toBeTruthy();
+    expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
+  });
+
+  it('refuses an agent that never asks, saves nothing, and lets the user try again', async () => {
+    answer = { kind: 'neverAsks' };
+    await renderSection();
+    await fill();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await screen.findByText(/never asks before it changes something/);
+    expect(screen.queryByRole('button', { name: 'Add agent' })).toBeNull();
+    expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+
+    answer = { kind: 'ok', agentName: 'Northwind' };
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByRole('button', { name: 'Add agent' });
+  });
+
+  it('names a command that was not found, a program that is not an agent and a sign in', async () => {
+    await renderSection();
+    await fill();
+
+    answer = { kind: 'notFound' };
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await screen.findByText(/wasn't found on this Mac/);
+
+    answer = { kind: 'notAcp' };
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByText(/doesn't speak the Agent Client Protocol/);
+
+    answer = { kind: 'authRequired', message: 'sign in to Northwind' };
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByText(/needs you to sign in first: sign in to Northwind/);
+  });
+
+  it('keeps the form open and shows the error when the save fails, then removes the agent', async () => {
+    await renderSection();
+    await fill();
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    const original = useAppStore.getState().addAcpAgent;
+    useAppStore.setState({
+      addAcpAgent: async () => {
+        throw new Error('disk full');
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+    await screen.findByText('disk full');
+    expect(useAppStore.getState().acpAgents).toEqual([]);
+
+    useAppStore.setState({ addAcpAgent: original });
+    await userEvent.click(screen.getByRole('button', { name: 'Add agent' }));
+    await screen.findByText('notify-relay --stdio');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Northwind agent' }));
+    const confirm = await waitFor(() => {
+      const found = document.querySelector('[data-confirm-action]');
+      if (found === null) {
+        throw new Error('no confirm button yet');
+      }
+      return found;
+    });
+    await userEvent.click(confirm);
+    await waitFor(() => expect(useAppStore.getState().acpAgents).toEqual([]));
+    expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+  });
+});

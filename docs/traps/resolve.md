@@ -129,3 +129,7 @@ The hint typed before a fix is a plain text field, never re-parsed out of a prom
 ### A side job resolves a custom provider like a turn
 
 A summary, a title or a plan on a model of a provider the user added needs the same endpoint and key as a turn. `runAuxOneShot` reads `customRunOf`, the one resolver a turn uses too, and sends `customRun` to Rust. A side job started any other way runs opencode with no config, and the model is unknown to it.
+
+### A stored provider id the app does not know reads as a generic agent
+
+`providerIdOf` maps an id outside `PROVIDER_IDS` to `acp`, so a chat or an answer written by a newer build is still listed, not dropped. Use it for a column that holds a provider id; the `chats` table itself still accepts only the providers its check names.

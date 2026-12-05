@@ -10,4 +10,5 @@ export const PROVIDER_LABEL: Record<ProviderId, string> = {
   openrouter: 'OpenRouter',
   moonshot: 'Moonshot',
   custom: 'OpenAI compatible',
+  acp: 'Agent Client Protocol',
 };

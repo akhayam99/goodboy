@@ -14,6 +14,7 @@ export const modelHasEffortAxis = ({ model }: Params): boolean => {
     case 'openrouter':
     case 'moonshot':
     case 'custom':
+    case 'acp':
       return model.efforts.length > 0;
     case 'cursor':
       return model.combos.some((combo) => combo.effort != null);

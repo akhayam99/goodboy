@@ -60,11 +60,23 @@ pub struct ProbedModel {
 #[derive(Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase", tag = "kind")]
 pub enum ProbeResult {
-    Ok { host: String, models: Vec<ProbedModel> },
-    Refused { host: String, status: u16 },
-    Unreachable { host: String },
-    BadAnswer { host: String },
-    InvalidUrl { reason: String },
+    Ok {
+        host: String,
+        models: Vec<ProbedModel>,
+    },
+    Refused {
+        host: String,
+        status: u16,
+    },
+    Unreachable {
+        host: String,
+    },
+    BadAnswer {
+        host: String,
+    },
+    InvalidUrl {
+        reason: String,
+    },
 }
 
 pub fn parse_models(body: &str) -> Option<Vec<ProbedModel>> {
@@ -173,7 +185,8 @@ pub fn env_for(run: &CustomRun) -> Vec<(String, String)> {
         return Vec::new();
     };
     let mut env = vec![(CONFIG_ENV.to_string(), config)];
-    if let Ok(Some(secret)) = crate::secrets::read(&format!("provider_credential.{}", run.provider_id))
+    if let Ok(Some(secret)) =
+        crate::secrets::read(&format!("provider_credential.{}", run.provider_id))
     {
         env.push((KEY_ENV.to_string(), secret));
     }
@@ -240,11 +253,11 @@ mod tests {
         let value: serde_json::Value = serde_json::from_str(&config).expect("json");
         let provider = &value["provider"]["custom-prov-harborline"];
         assert_eq!(provider["npm"], "@ai-sdk/openai-compatible");
-        assert_eq!(provider["options"]["baseURL"], "https://llm.harborline.dev/v1");
         assert_eq!(
-            provider["options"]["apiKey"],
-            format!("{{env:{KEY_ENV}}}")
+            provider["options"]["baseURL"],
+            "https://llm.harborline.dev/v1"
         );
+        assert_eq!(provider["options"]["apiKey"], format!("{{env:{KEY_ENV}}}"));
         assert_eq!(provider["models"]["harbor-large"]["cost"]["input"], 3.0);
         assert!(provider["models"]["harbor-coder"].get("cost").is_none());
     }

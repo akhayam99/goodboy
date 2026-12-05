@@ -194,6 +194,19 @@ A provider the user adds (`custom`) shares the `opencode` binary. `custom_provid
 - `custom_provider_probe` reads `{base URL}/models` with the key, follows no redirect, takes https or http on localhost only, and answers with the host and the status, never the key
 - headless `opencode run` (1.19) with a tool call that needs an ask prints `permission requested: ...; auto-rejecting` and returns the tool error "The user rejected permission": it neither hangs nor routes to the app
 
+## An agent you run
+
+A provider id that is not built in reads as a generic agent (`acp`, `providerIdOf`). An agent you add speaks the Agent Client Protocol over stdio and runs through `src-tauri/src/acp.rs`:
+
+- the command and arguments come from `acp_agents` through `acpRunOf`, one resolver for the turn; the pseudo binary is `goodboy-acp`
+- the handshake is `initialize`, `session/new`, `session/set_mode`, `session/prompt`. Goodboy offers no file or terminal capability, so any other request from the agent gets "method not found"
+- the safest mode is chosen from the modes the agent offers: read-only first, then one that asks, then edit. An agent that offers modes but none of them asks is refused at add time (`acp_agent_probe`), and a turn stops when a tool that changes something runs with no ask before it
+- an ask (`session/request_permission`) is answered by today's permission mode: `plan` refuses every ask, `default` and `dontAsk` allow only the tools you allowed once, `acceptEdits` also allows edits, `bypassPermissions` allows all. A refusal is reported as a `permission_denials` entry, so **Allow once** works as it does for Claude
+- the output is normalized into Claude stream-json lines, so `parseProviderLine` reads it with the Claude parser
+- history is replayed as text, the system prompt is not sent, and a side job or a confined role (auto child, read-only answer) refuses the provider
+
+## Prompt on stdin
+
 ## Prompt on stdin
 
 Any local user can read a command line with `ps`, so a prompt that holds a pasted

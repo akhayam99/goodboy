@@ -1,4 +1,4 @@
-import type { IconGlyph } from '@goodboy/ui/icons';
+import { Bot, type IconGlyph } from '@goodboy/ui/icons';
 import type { ProviderId } from '@goodboy/types';
 import {
   ClaudeIcon,
@@ -26,4 +26,5 @@ export const PROVIDER_BRAND: Record<ProviderId, ProviderBrand> = {
   openrouter: { icon: OpenrouterIcon, cssVar: '--color-provider-openrouter' },
   moonshot: { icon: MoonshotIcon, cssVar: '--color-provider-moonshot' },
   custom: { icon: OpencodeIcon, cssVar: '--color-provider-opencode' },
+  acp: { icon: Bot, cssVar: '--color-provider-opencode' },
 };

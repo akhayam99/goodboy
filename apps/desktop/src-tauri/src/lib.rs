@@ -1,3 +1,4 @@
+mod acp;
 mod app_paths;
 mod app_platform;
 mod artifact_folder;
@@ -22,6 +23,7 @@ mod codex_app_server;
 mod codex_rollout;
 mod config_export;
 mod cursor_config;
+mod custom_provider;
 mod db;
 mod db_recovery;
 mod dropped_paths;
@@ -67,7 +69,6 @@ mod project_folder;
 mod project_relocation;
 mod project_scripts;
 mod provider_commands;
-mod custom_provider;
 mod provider_credentials;
 mod provider_lifecycle;
 mod provider_standing_log;
@@ -624,6 +625,7 @@ pub fn run() {
             step_end_log::log_step_end,
             provider_credentials::provider_api_key_validate,
             custom_provider::custom_provider_probe,
+            acp::probe::acp_agent_probe,
             provider_lifecycle::provider_lifecycle_run,
             provider_lifecycle::provider_lifecycle_write,
             provider_lifecycle::provider_lifecycle_resize,

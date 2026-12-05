@@ -31,6 +31,10 @@ export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBase
 export { customProviderMark } from './custom/customProviderMark';
 export { customOpencodeProviderId, customModelsOf } from './custom/customModels';
 
+export { setAcpAgents } from './acp/acpCatalog';
+export { acpRunOf, type AcpRun } from './acp/acpRun';
+export { checkAcpCommand, splitAcpArgs, type AcpCommandCheck } from './acp/acpCommand';
+
 export { CLI_CREDENTIAL } from './provider-credential';
 
 export { PROVIDER_API_KEY_ENV } from './provider-api-key-env';

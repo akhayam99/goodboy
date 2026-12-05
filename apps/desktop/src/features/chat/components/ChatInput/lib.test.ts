@@ -49,6 +49,8 @@ describe('VALID_PROVIDERS', () => {
       'opencode',
       'openrouter',
       'moonshot',
+      'custom',
+      'acp',
     ]);
   });
 });

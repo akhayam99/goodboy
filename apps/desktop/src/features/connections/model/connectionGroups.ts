@@ -44,7 +44,7 @@ export const connectionGroups = ({ providers, connectedTools }: Params): Connect
   const providerIds = ordered
     .map((provider) => provider.id)
     .filter(isProviderId)
-    .filter((id) => !providerFlags({ id }).hasCustomEndpoint);
+    .filter((id) => !providerFlags({ id }).hasCustomEndpoint && !providerFlags({ id }).hasAcpAgent);
   const readyProviders = new Set(
     ordered
       .filter((provider) => providerSetupVerb({ provider }) === null)

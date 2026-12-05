@@ -10,4 +10,5 @@ export const CLI_LABEL: Record<ProviderId, string> = {
   openrouter: 'OpenCode CLI',
   moonshot: 'OpenCode CLI',
   custom: 'OpenCode CLI',
+  acp: 'Agent Client Protocol',
 };

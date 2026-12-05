@@ -12,27 +12,30 @@ import type { CliRequirement } from '@goodboy/core/providers';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { UnavailableModel } from './unavailableModelsSetting';
 import { customProvidersInitialState, type CustomProvidersState } from '../customProviders/state';
+import { acpAgentsInitialState, type AcpAgentsState } from '../acpAgents/state';
 
-export type ProvidersState = CustomProvidersState & {
-  readonly providerStatus: ProviderStatus | null;
-  readonly cursorStatus: ProviderStatus | null;
-  readonly codexStatus: ProviderStatus | null;
-  readonly geminiStatus: ProviderStatus | null;
-  readonly authResults: ProviderAuthResults | null;
-  readonly providers: ReadonlyArray<ProviderDisplayInfo>;
-  readonly providerHealth: ProviderHealthMap;
-  readonly providerConnectionTests: Partial<Readonly<Record<ProviderId, ConnectionTestState>>>;
-  readonly providerProbeSeq: number;
-  readonly providerLifecycle: ProviderLifecycleMap;
-  readonly providerConnect: ProviderConnectMap;
-  readonly cliRequirements: ReadonlyArray<CliRequirement>;
-  readonly unavailableModels: ReadonlyArray<UnavailableModel>;
-  readonly providerCooldowns: ProviderCooldowns;
-  readonly helperProviderFailures: ProviderCooldowns;
-};
+export type ProvidersState = CustomProvidersState &
+  AcpAgentsState & {
+    readonly providerStatus: ProviderStatus | null;
+    readonly cursorStatus: ProviderStatus | null;
+    readonly codexStatus: ProviderStatus | null;
+    readonly geminiStatus: ProviderStatus | null;
+    readonly authResults: ProviderAuthResults | null;
+    readonly providers: ReadonlyArray<ProviderDisplayInfo>;
+    readonly providerHealth: ProviderHealthMap;
+    readonly providerConnectionTests: Partial<Readonly<Record<ProviderId, ConnectionTestState>>>;
+    readonly providerProbeSeq: number;
+    readonly providerLifecycle: ProviderLifecycleMap;
+    readonly providerConnect: ProviderConnectMap;
+    readonly cliRequirements: ReadonlyArray<CliRequirement>;
+    readonly unavailableModels: ReadonlyArray<UnavailableModel>;
+    readonly providerCooldowns: ProviderCooldowns;
+    readonly helperProviderFailures: ProviderCooldowns;
+  };
 
 export const providersInitialState: ProvidersState = {
   ...customProvidersInitialState,
+  ...acpAgentsInitialState,
   providerStatus: null,
   cursorStatus: null,
   codexStatus: null,
@@ -48,6 +51,7 @@ export const providersInitialState: ProvidersState = {
     openrouter: null,
     moonshot: null,
     custom: null,
+    acp: null,
   }),
   providerHealth: INITIAL_HEALTH_MAP,
   providerProbeSeq: 0,

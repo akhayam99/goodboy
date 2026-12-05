@@ -36,6 +36,10 @@
       "types": "./src/queries/custom-provider.ts",
       "default": "./src/queries/custom-provider.ts"
     },
+    "./acp-agent": {
+      "types": "./src/queries/acp-agent.ts",
+      "default": "./src/queries/acp-agent.ts"
+    },
     "./migrations": {
       "types": "./src/migrations/boot.ts",
       "default": "./src/migrations/boot.ts"

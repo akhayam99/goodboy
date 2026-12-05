@@ -48,6 +48,8 @@ beforeEach(async () => {
   useAppStore.setState({ refreshProviders: vi.fn(async () => undefined) });
 });
 
+const INSTALLABLE = PROVIDER_IDS.filter((id) => !providerFlags({ id }).hasAcpAgent);
+
 const SLOT_KEYS = ['providerStatus', 'cursorStatus', 'codexStatus', 'geminiStatus'] as const;
 
 const installAndExit = async (providerId: ProviderId): Promise<void> => {
@@ -73,7 +75,7 @@ const installAndExit = async (providerId: ProviderId): Promise<void> => {
 };
 
 describe('a lifecycle exit, per provider', () => {
-  it.each(PROVIDER_IDS)('%s fills its own status slot and no other', async (providerId) => {
+  it.each(INSTALLABLE)('%s fills its own status slot and no other', async (providerId) => {
     await installAndExit(providerId);
     const state = useAppStore.getState();
     const { statusSlot } = providerFlags({ id: providerId });
@@ -87,7 +89,7 @@ describe('a lifecycle exit, per provider', () => {
     }
   });
 
-  it.each(PROVIDER_IDS)(
+  it.each(INSTALLABLE)(
     '%s shows its version on every provider of its binary',
     async (providerId) => {
       await installAndExit(providerId);

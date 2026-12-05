@@ -11,8 +11,8 @@ describe('PROVIDER_LIFECYCLE_COMMANDS', () => {
     expect(copilot?.logout).toBeUndefined();
   });
 
-  it('offers a logout on every provider except copilot', () => {
+  it('offers a logout on every provider except copilot and agents you run', () => {
     const without = PROVIDER_IDS.filter((id) => !canLogout({ id }));
-    expect(without).toEqual(['copilot']);
+    expect(without).toEqual(['copilot', 'acp']);
   });
 });

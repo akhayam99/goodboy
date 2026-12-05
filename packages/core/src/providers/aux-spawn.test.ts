@@ -9,7 +9,7 @@ import {
 } from '@goodboy/types';
 import { setCustomProviders } from './custom/customCatalog';
 
-const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp');
 import { runAuxOneShot } from './aux-spawn';
 import { AuxTimedOutError } from './auxTimedOut';
 import { cliModelId } from './cliModelId';
@@ -34,6 +34,7 @@ const ACCEPTED_IDS = {
   openrouter: OPENROUTER_AGENT_MODEL_IDS,
   moonshot: MOONSHOT_AGENT_MODEL_IDS,
   custom: [],
+  acp: [],
 } satisfies Readonly<Record<ProviderId, ReadonlyArray<string>>>;
 
 const capture = () => {
@@ -58,6 +59,7 @@ const expectedCliId = ({ model }: ExpectedCliIdParams): string => {
     case 'openrouter':
     case 'moonshot':
     case 'custom':
+    case 'acp':
       return model.cliId;
     case 'codex':
       return model.variants[0]?.cliId ?? '';

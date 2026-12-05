@@ -102,6 +102,8 @@ export const resolveModelArgs = ({ provider, selection }: Params): ResolvedModel
         applied,
       });
     }
+    case 'acp':
+      return { args: [PROVIDER_ARG_FLAGS.acp.modelFlag, model.cliId] };
     default: {
       const exhaustive: never = model;
       throw new Error(`unknown catalog model: ${String(exhaustive)}`);

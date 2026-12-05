@@ -39,6 +39,7 @@ pages for each part are linked below.
 | OpenRouter | An OpenRouter API key | Paste the key          |
 | Moonshot   | A Moonshot API key    | Paste the key          |
 | Your own   | A base URL and a key  | Add a provider         |
+| Any agent  | Its command           | Add an agent           |
 
 Every provider has a page in **Connections** (**Go to Connections** in ⌘K) that
 shows whether it is installed, which account is signed in, and its **API keys**.

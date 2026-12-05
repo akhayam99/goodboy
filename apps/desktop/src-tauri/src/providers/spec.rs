@@ -1,7 +1,8 @@
 use super::cli_args::Cli;
 use super::{
-    check_claude_auth, check_codex_auth, check_copilot_auth, check_cursor_auth, check_gemini_auth,
-    check_custom_auth, check_moonshot_auth, check_opencode_auth, check_openrouter_auth, AuthState,
+    check_acp_auth, check_claude_auth, check_codex_auth, check_copilot_auth, check_cursor_auth,
+    check_custom_auth, check_gemini_auth, check_moonshot_auth, check_opencode_auth,
+    check_openrouter_auth, AuthState,
 };
 
 pub(crate) struct ProviderSpec {
@@ -12,7 +13,7 @@ pub(crate) struct ProviderSpec {
     pub check_auth: fn() -> AuthState,
 }
 
-pub(crate) const PROVIDER_SPECS: [ProviderSpec; 9] = [
+pub(crate) const PROVIDER_SPECS: [ProviderSpec; 10] = [
     ProviderSpec {
         id: "anthropic",
         cli: Cli::Claude,
@@ -75,6 +76,13 @@ pub(crate) const PROVIDER_SPECS: [ProviderSpec; 9] = [
         binary: "opencode",
         chat_shape: None,
         check_auth: check_custom_auth,
+    },
+    ProviderSpec {
+        id: "acp",
+        cli: Cli::Acp,
+        binary: "goodboy-acp",
+        chat_shape: None,
+        check_auth: check_acp_auth,
     },
 ];
 

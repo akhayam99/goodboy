@@ -28,6 +28,7 @@ export const computeProviderCostUsd = ({
     case 'gemini':
       return computeGeminiCostUsd({ usage, model, override: priceOverride });
     case 'copilot':
+    case 'acp':
       return 0;
     case 'opencode':
     case 'openrouter':

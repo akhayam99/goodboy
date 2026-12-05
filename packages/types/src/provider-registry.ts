@@ -9,7 +9,8 @@ export type ProviderId =
   | 'opencode'
   | 'openrouter'
   | 'moonshot'
-  | 'custom';
+  | 'custom'
+  | 'acp';
 
 export const PROVIDER_IDS = [
   'anthropic',
@@ -21,6 +22,7 @@ export const PROVIDER_IDS = [
   'openrouter',
   'moonshot',
   'custom',
+  'acp',
 ] as const satisfies readonly ProviderId[];
 
 type Expect<T extends true> = T;

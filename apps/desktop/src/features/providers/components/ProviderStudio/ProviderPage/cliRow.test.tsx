@@ -41,6 +41,7 @@ const seedClaude = ({
       openrouter: null,
       moonshot: null,
       custom: null,
+      acp: null,
     },
     { anthropic: { state: 'disconnected', identity: null } },
     new Set(),
