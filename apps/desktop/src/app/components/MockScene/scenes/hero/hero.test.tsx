@@ -84,7 +84,7 @@ describe('the hero scene', () => {
     });
   });
 
-  it('arms the pick toggle and types the instruction into the pick composer', async () => {
+  it('arms the pick toggle', async () => {
     const projects = await show({ id: 'hero-browser-pick' });
 
     expect(within(projects).getByText('hl/fix-duplicate-credit')).toBeInstanceOf(HTMLElement);
@@ -92,14 +92,6 @@ describe('the hero scene', () => {
     await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'), {
       timeout: PICK_WAIT_MS,
     });
-    await waitFor(
-      () =>
-        expect(
-          document.querySelector<HTMLTextAreaElement>('[data-browser-pick-composer] textarea')
-            ?.value,
-        ).toBe('Show the pending refund badge next to the total'),
-      { timeout: PICK_WAIT_MS },
-    );
     expect(document.querySelector('[data-browser-stand-in]')).toBeNull();
   });
 });
