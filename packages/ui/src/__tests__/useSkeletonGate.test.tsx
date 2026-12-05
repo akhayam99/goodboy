@@ -70,14 +70,16 @@ describe('useSkeletonGate', () => {
     expect(result.current).toBe('ready');
   });
 
-  it('holds a visible skeleton for 160 ms when data lands at 200 ms and fades to 400 ms', () => {
+  it('holds a visible skeleton for 160 ms when data lands at 200 ms and fades to 430 ms', () => {
     const { result, rerender } = mountGate({ gateKey: 'board', isLoaded: false });
 
     advance(200);
     rerender({ gateKey: 'board', isLoaded: true });
     expect(result.current).toBe('skeleton');
 
-    advance(80);
+    advance(109);
+    expect(result.current).toBe('skeleton');
+    advance(1);
     expect(result.current).toBe('fading');
     advance(120);
     expect(result.current).toBe('ready');
@@ -102,7 +104,7 @@ describe('useSkeletonGate', () => {
 
     advance(200);
     rerender({ gateKey: 'board', isLoaded: true });
-    advance(80);
+    advance(110);
 
     expect(result.current).toBe('ready');
   });
