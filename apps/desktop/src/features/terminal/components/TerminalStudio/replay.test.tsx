@@ -94,6 +94,9 @@ vi.mock('@tauri-apps/api/event', () => ({
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(async (command: string) => {
+    if (command === 'terminal_list_live') {
+      return [];
+    }
     if (command !== 'terminal_snapshot') {
       return undefined;
     }

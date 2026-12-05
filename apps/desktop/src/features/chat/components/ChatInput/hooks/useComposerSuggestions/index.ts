@@ -10,7 +10,7 @@ import type { SendWith } from '../useComposerSend';
 import type { useRightSizeNudge } from '../useRightSizeNudge';
 import type { useScopeNudge } from '../useScopeNudge';
 import { useSuggestionCards } from '../useSuggestionCards';
-import type { useTurnRouting } from '../useTurnRouting';
+import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouting';
 
 type Params = {
   readonly session: Session;

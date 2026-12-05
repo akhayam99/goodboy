@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { askDraftKeyOf } from '../../../../../store/slices/ask/askDraftKeyOf';
+import { askRoutingOf } from '../../../../../store/slices/ask/askRoutingOf';
 
 import {
-  MessageComposer,
+  AgentComposer,
   type RestoreTextParams,
-} from '../../../../../shared/components/MessageComposer';
+} from '../../../../../shared/components/AgentComposer';
 import { useToastLift } from '../../../../../shared/components/Toast';
 import { restoreDraftOnFailedSend } from '../../../../../shared/utils/restoreDraftOnFailedSend';
 import { ASK_FOCUS_EVENT } from '../../askFocusEvent';
@@ -40,6 +42,8 @@ export const AskComposer = ({
     (state) => state.askDrafts[askDraftKeyOf({ sessionId, threadId })] ?? '',
   );
   const setAskDraft = useAppStore((state) => state.setAskDraft);
+  const routing = useAppStore(useShallow((state) => askRoutingOf({ state, sessionId })));
+  const setAskRouting = useAppStore((state) => state.setAskRouting);
   const setText = (next: string): void => setAskDraft({ sessionId, threadId, text: next });
   const fieldRef = useRef<HTMLDivElement | null>(null);
   useToastLift({ ref: fieldRef });
@@ -61,7 +65,7 @@ export const AskComposer = ({
   };
 
   return (
-    <MessageComposer
+    <AgentComposer
       label="Ask about this session"
       placeholder={
         placeholder ??
@@ -70,18 +74,24 @@ export const AskComposer = ({
       text={text}
       onTextChange={setText}
       onRestoreText={restoreText}
-      isStreaming={isStreaming}
-      isStopping={isStopping}
-      isImagesOn={false}
+      stream={{ isStreaming, isStopping, onStop }}
+      attach="none"
       isAutoFocused={isAutoFocused}
       minRows={1}
       maxRows={6}
       fieldRef={fieldRef}
       testId="ask-composer"
       isInline={isInline}
-      model={isInline ? undefined : <AskRoutingPicker sessionId={sessionId} />}
+      model={
+        isInline ? undefined : (
+          <AskRoutingPicker
+            ariaLabel="Model for Ask"
+            routing={routing}
+            onChange={(next) => setAskRouting({ sessionId, routing: next })}
+          />
+        )
+      }
       onSend={({ text: question }) => onSend(question)}
-      onStop={onStop}
     />
   );
 };

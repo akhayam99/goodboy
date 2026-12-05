@@ -1,25 +1,14 @@
-import { useContext, useLayoutEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { HeadSlotPortal } from '../HeadSlotPortal';
-import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
+import { useReadingClaim } from './useReadingClaim';
 
 type Props = {
   readonly title: ReactNode;
   readonly actions: ReactNode;
-  readonly isRunStep: boolean;
 };
 
-export const AgentHeadSlots = ({ title, actions, isRunStep }: Props) => {
-  const claim = useContext(SessionHeadSlotsContext)?.claim ?? null;
-  useLayoutEffect(() => {
-    if (claim === null) {
-      return;
-    }
-    claim({ part: 'reading', isClaimed: true });
-    return () => claim({ part: 'reading', isClaimed: false });
-  }, [claim]);
-  if (!isRunStep) {
-    return <HeadSlotPortal slot="title">{title}</HeadSlotPortal>;
-  }
+export const AgentHeadSlots = ({ title, actions }: Props) => {
+  useReadingClaim();
   return (
     <HeadSlotPortal slot="meta" isPageHeading>
       <span className="flex min-w-0 items-center gap-3 text-meta text-muted-foreground">

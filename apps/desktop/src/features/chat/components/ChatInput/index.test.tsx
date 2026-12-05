@@ -314,7 +314,7 @@ const openResetRow = async ({ user }: ResetRowParams): Promise<HTMLElement> => {
   if (screen.queryByRole('dialog', { name: 'Model routing' }) === null) {
     await user.click(routingTrigger());
   }
-  return screen.findByRole('button', { name: 'reset' });
+  return screen.findByRole('button', { name: 'Use default' });
 };
 
 function makeSession(overrides: Partial<Session> = {}): Session {
@@ -733,7 +733,7 @@ describe('ChatInput, agent reference routing', () => {
 
     await user.click(screen.getByRole('button', { name: /^Model routing:/ }));
     const dialog = screen.getByRole('dialog', { name: 'Model routing' });
-    expect(dialog.textContent).toContain('Using default · Claude · Haiku 5.5');
+    expect(dialog.textContent).toContain('Default: Claude · Haiku 5.5');
   });
 
   it('shows the affordance after a manual pick and reset returns to the reference', async () => {
@@ -752,7 +752,9 @@ describe('ChatInput, agent reference routing', () => {
       }),
     );
 
-    await waitFor(() => expect(routingTrigger().textContent).toContain('· pinned'));
+    await waitFor(() =>
+      expect(routingTrigger().querySelector('[data-routing-changed]')).not.toBeNull(),
+    );
 
     await user.click(await openResetRow({ user }));
 
@@ -763,7 +765,7 @@ describe('ChatInput, agent reference routing', () => {
     });
     expect(setSessionConfig).not.toHaveBeenCalled();
     await waitFor(() => {
-      expect(routingTrigger().textContent).not.toContain('pinned');
+      expect(routingTrigger().querySelector('[data-routing-changed]')).toBeNull();
     });
   });
 
@@ -1004,9 +1006,9 @@ describe('ChatInput, cursor combo axes', () => {
     await togglePicker(user);
     await user.click(modeChip('Fast'));
 
-    expect(await screen.findByRole('button', { name: 'reset' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Use default' })).toBeTruthy();
     expect(screen.getByRole('dialog', { name: 'Model routing' }).textContent).toContain(
-      'Overriding default',
+      'Default: ',
     );
   });
 
@@ -1045,9 +1047,7 @@ describe('ChatInput, cursor combo axes', () => {
 
     await togglePicker(user);
     expect(modeChip('Fast').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('dialog', { name: 'Model routing' }).textContent).toContain(
-      'Using default',
-    );
+    expect(screen.queryByRole('button', { name: 'Use default' })).toBeNull();
   });
 
   it('marks the return to base from a Fast default as an override', async () => {
@@ -1057,7 +1057,7 @@ describe('ChatInput, cursor combo axes', () => {
     await togglePicker(user);
     await user.click(modeChip('Fast'));
 
-    expect(await screen.findByRole('button', { name: 'reset' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Use default' })).toBeTruthy();
     expect(modeChip('Fast').getAttribute('aria-pressed')).toBe('false');
   });
 

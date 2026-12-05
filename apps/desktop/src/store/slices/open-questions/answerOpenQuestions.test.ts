@@ -69,7 +69,9 @@ vi.mock('../../../features/workflows/workflows', () => ({
   invokeAgentUpdateStatus,
 }));
 
+import { answerFiles } from './answerFiles';
 import { answerOpenQuestions } from './answerOpenQuestions';
+import { sendAnswersToSettledAgents } from './sendAnswersToSettledAgents';
 
 const sessionId = 'sess-1' as SessionId;
 
@@ -168,6 +170,33 @@ describe('answerOpenQuestions', () => {
     expect(lastTurn().agentId).toBe('agent-1');
     expect(lastTurn().content).toContain('Q: Q1?');
     expect(lastTurn().content).toContain('A: A1');
+  });
+
+  it('sends the files staged for an answer with the turn and keeps them for a retry', async () => {
+    await seed([
+      { id: 'oq-1', text: 'Q1?', createdByAgentId: 'agent-1', status: 'open', userAnswer: null },
+    ]);
+    const questionId = toQuestion(rows[0]!).id;
+    const askerId = toQuestion(rows[0]!).createdByAgentId ?? null;
+    const inputs = [
+      { id: 'att-1', fileName: 'acme-trace.csv', mimeType: 'text/csv', dataBase64: 'aWQ=' },
+    ];
+    answerFiles.stage({ questionId, inputs });
+    deps.sendTurn.mockRejectedValueOnce(new Error('agent offline'));
+
+    await expect(
+      run(sessionId, [{ id: questionId, text: 'Q1?', answer: 'A1' }], askerId),
+    ).rejects.toThrow('agent offline');
+    expect(answerFiles.of({ questionIds: [questionId] })).toEqual(inputs);
+
+    await sendAnswersToSettledAgents({
+      get,
+      sessionId,
+      askingAgentIds: new Set([askerId]),
+    });
+
+    expect(deps.sendTurn.mock.calls.at(-1)?.[0]).toMatchObject({ attachments: inputs });
+    expect(answerFiles.of({ questionIds: [questionId] })).toEqual([]);
   });
 
   it('wakes the workflow once the answers went out', async () => {

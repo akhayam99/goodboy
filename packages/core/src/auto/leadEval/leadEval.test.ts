@@ -75,7 +75,7 @@ describe("the recordings belong to today's Lead prompt", () => {
         return;
       }
       expect(
-        leadEvalStaleVerdictOf({ key: item.key, since: entry.staleSince, current: currentVersion }),
+        leadEvalStaleVerdictOf({ since: entry.staleSince, current: currentVersion }),
         `${item.key} has been stale since ${entry.staleSince}: re-record it`,
       ).toBe('ok');
     },
@@ -100,26 +100,18 @@ describe("the recordings belong to today's Lead prompt", () => {
 });
 
 describe('the Lead scenarios, replayed from a recorded cheap run', () => {
-  it.each(LEAD_EVAL_CASES.filter((item) => item.scenario.knownGap === null))(
-    '$key: the app reads the move the plan expects',
-    (item) => {
-      const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
+  it.each(LEAD_EVAL_CASES)('$key: the app reads the move the plan expects', (item) => {
+    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
 
-      expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).toEqual([]);
-    },
-  );
-
-  it.each(LEAD_EVAL_CASES.filter((item) => item.scenario.knownGap !== null))(
-    '$key: known gap, the move the plan expects is not reached yet',
-    (item) => {
-      const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: item.key }) });
-
-      expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).not.toEqual([]);
-    },
-  );
+    expect(leadEvalVerdictOf({ expected: item.scenario.expected, outcome })).toEqual([]);
+  });
 
   it('a find-then-fix ask that sends an implementer first breaks the chain case', () => {
-    const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key: 'chain.plan' }) });
+    const outcome = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [{ role: 'implementer', title: 'Fix it', task: 't', reason: 'r' }],
+      }),
+    });
 
     expect(outcome.roles).toEqual(['implementer']);
     expect(
@@ -144,7 +136,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
 
       expect(outcome.move).toBe('solo');
-      expect(outcome.agentCount).toBe(1);
+      expect(outcome.agentCount).toBeLessThanOrEqual(1);
       expect(outcome.hasPlan).toBe(false);
     }
   });

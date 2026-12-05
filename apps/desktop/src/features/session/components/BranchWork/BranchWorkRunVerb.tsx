@@ -3,7 +3,7 @@ import { Button } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { ROW_ACTION_LABEL } from '../../../workTreeModel/rowActionLabels';
 import type { BranchRunNeed } from '../../branchRunNeedOf';
-import { RunRowVerb } from '../SessionWorkspace/parts/RunsGrid/RunRowVerb';
+import { RunRowVerb } from '../RunRow/RunRowVerb';
 
 type Props = {
   readonly session: Session;

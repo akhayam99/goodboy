@@ -1,4 +1,5 @@
-import type { MountId, SessionId } from '@goodboy/types';
+import type { MountId, SessionId, TurnProviderOverride } from '@goodboy/types';
+import type { StoredAttachment } from '../../../features/attachments/pendingAttachment';
 import type { LeadCandidate } from '../../../features/work/sendToLead/leadCandidatesOf';
 import type { SendToLeadState, SentToLead } from './state';
 
@@ -10,6 +11,8 @@ export type SendToLeadItem = Readonly<{
   threadId: string | null;
   mountId: MountId | null;
   branch: string | null;
+  attachments?: ReadonlyArray<StoredAttachment>;
+  override?: TurnProviderOverride;
 }>;
 
 export type SendToLeadParams = SendToLeadItem &

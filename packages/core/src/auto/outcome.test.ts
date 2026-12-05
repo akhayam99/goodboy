@@ -9,23 +9,6 @@ import {
 import { buildAutoSystemPrompt } from './prompt';
 import { composeDelegationKickoff } from './kickoff';
 import { READING_ORDER_RULE } from './readingOrderRule';
-import type { ResultPublish } from './publish';
-
-const publish = (state: ResultPublish['state'], message: string | null = null): ResultPublish => ({
-  mode: 'push',
-  state,
-  branch: 'ledger-core/retry',
-  sha: 'abcdef1234',
-  leaseSha: null,
-  backupRef: null,
-  message,
-  isRetryable: false,
-  isConfirmed: false,
-  startedAt: null,
-  tries: 1,
-  reviewerReportId: null,
-  isContentChanging: false,
-});
 
 describe('reading the outcome line of a message', () => {
   it('reads the last outcome block and keeps the rest of the text', () => {
@@ -105,17 +88,6 @@ describe('the outcome line shown for a result', () => {
       ],
     });
     expect(line).toEqual({ text: 'Checks failed: 2', tone: 'danger', source: 'facts' });
-  });
-
-  it('replaces the model line when the push failed', () => {
-    const line = outcomeLineOf({
-      modelLine: 'Pushed the fix to notify-relay.',
-      outcome: 'completed',
-      publish: publish('failed', 'the remote rejected it'),
-    });
-    expect(line?.source).toBe('facts');
-    expect(line?.tone).toBe('danger');
-    expect(line?.text).toContain('Not pushed');
   });
 
   it('computes a line from the outcome when the model wrote none', () => {

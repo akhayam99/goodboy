@@ -84,7 +84,7 @@ const dropFile = async () => {
 
 describe('an image dropped on the agent page', () => {
   it(
-    'lands in the session composer while the Runs page under it keeps its own composer',
+    'lands in the composer of the agent page',
     async () => {
       render(
         <ToastProvider>
@@ -92,8 +92,6 @@ describe('an image dropped on the agent page', () => {
         </ToastProvider>,
       );
       const composer = await composerOf();
-      screen.getByRole('textbox', { name: 'Start a run', hidden: true });
-
       await dropFile();
 
       expect(

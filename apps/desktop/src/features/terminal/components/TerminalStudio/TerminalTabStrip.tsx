@@ -1,12 +1,12 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { ToolTabStrip } from '../../../../shared/components/ToolTabStrip';
-import { useTerminalPorts } from '../../../monitoring/useTerminalPorts';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import { isOverlayOpen } from '../../../../shared/keyboard/isOverlayOpen';
 import { isTerminalFocused } from '../../../../shared/keyboard/isTerminalFocused';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
-import { PortChip } from '../PortChip';
+import type { TerminalExit } from '../../terminalActivityOf';
+import type { TerminalWorktree } from '../../terminalWorktrees';
 import { TerminalTabItem } from './TerminalTabItem';
 import { useTerminalTabShortcuts } from './useTerminalTabShortcuts';
 
@@ -17,9 +17,12 @@ type RenameParams = {
 
 type Props = {
   readonly label: string;
+  readonly worktree: TerminalWorktree;
   readonly tabs: ReadonlyArray<TerminalTab>;
   readonly selectedId: string | null;
   readonly busyIds: ReadonlySet<string>;
+  readonly exits: ReadonlyMap<string, TerminalExit>;
+  readonly portsByTerminal: ReadonlyMap<string, ReadonlyArray<number>>;
   readonly commandOf: (tab: TerminalTab) => string | null;
   readonly onSelect: (tab: TerminalTab) => void;
   readonly onClose: (tab: TerminalTab) => void;
@@ -30,7 +33,6 @@ type Props = {
   readonly isShortcutEnabled?: boolean;
   readonly isUnderHead?: boolean;
   readonly scope?: ReactNode;
-  readonly hasPorts?: boolean;
   readonly folderAction?: ReactNode;
   readonly actions?: ReactNode;
   readonly sessionId?: SessionId | null;
@@ -40,9 +42,12 @@ const NO_PORTS: ReadonlyArray<number> = [];
 
 export const TerminalTabStrip = ({
   label,
+  worktree,
   tabs,
   selectedId,
   busyIds,
+  exits,
+  portsByTerminal,
   commandOf,
   onSelect,
   onClose,
@@ -53,17 +58,13 @@ export const TerminalTabStrip = ({
   isShortcutEnabled = true,
   isUnderHead = false,
   scope = null,
-  hasPorts = true,
   folderAction = null,
   actions = null,
   sessionId = null,
 }: Props) => {
-  const portsByTerminal = useTerminalPorts();
   const listRef = useRef<HTMLDivElement | null>(null);
   const stripId = useId();
   const [armedId, setArmedId] = useState<string | null>(null);
-  const selectedPorts =
-    (selectedId === null || !hasPorts ? undefined : portsByTerminal.get(selectedId)) ?? NO_PORTS;
   const domIdOf = (tab: TerminalTab): string => `${stripId}-${tab.id}`;
 
   useShortcut(
@@ -134,9 +135,6 @@ export const TerminalTabStrip = ({
       trailing={
         <>
           {folderAction}
-          {selectedPorts.map((port) => (
-            <PortChip key={port} port={port} sessionId={sessionId} />
-          ))}
           {actions}
         </>
       }
@@ -152,6 +150,10 @@ export const TerminalTabStrip = ({
           <TerminalTabItem
             key={tab.id}
             tab={tab}
+            worktree={worktree}
+            exit={exits.get(tab.id)}
+            ports={portsByTerminal.get(tab.id) ?? NO_PORTS}
+            sessionId={sessionId}
             domId={domIdOf(tab)}
             isSelected={tab.id === selectedId}
             isBusy={busyIds.has(tab.id)}

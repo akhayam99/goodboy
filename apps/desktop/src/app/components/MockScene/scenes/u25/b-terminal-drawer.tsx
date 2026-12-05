@@ -44,6 +44,9 @@ const tabOf = ({
 type SeedParams = Record<never, never>;
 
 const sceneAnswer = (command: string, payload: unknown): unknown => {
+  if (command === 'terminal_list_live') {
+    return [];
+  }
   if (command !== 'terminal_snapshot') {
     return null;
   }

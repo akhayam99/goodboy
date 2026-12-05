@@ -705,7 +705,8 @@ puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 w
 plus its gutter and centred on every reading page; the Board, the diff and the
 Terminal use `width="full"` with the same 24 gutter and the title's left edge is the
 column's. `PaneTitleRow` is the only title row and its `h1` the only one at
-`text-title`; a document's own heading is content, not a page title
+`text-title`; a one-row page head (the Lead and agent pages) names its page with
+`PaneRowTitle`, an `h1` at `text-row`; a document's own heading is content, not a page title
 (`page-title-row` in `forbidden-patterns.test.ts` holds it at zero, and
 `validate-scenes --only title-band` measures the band on the Board, the session
 overview and the agent transcript).

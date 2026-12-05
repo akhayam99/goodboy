@@ -246,7 +246,6 @@
     "apps/desktop/src/shared/components/RoutingPicker/AutoTriggerLabel.tsx": 1,
     "apps/desktop/src/shared/components/RoutingPicker/PickerChip.tsx": 1,
     "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 1,
-    "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 1,
     "apps/desktop/src/shared/components/RoutingPicker/TriggerLabel.tsx": 1,
     "apps/desktop/src/shared/components/StudioDetail/RecordSections/RecordSectionBlock.tsx": 1,
     "packages/ui/src/components/Avatar.tsx": 1,

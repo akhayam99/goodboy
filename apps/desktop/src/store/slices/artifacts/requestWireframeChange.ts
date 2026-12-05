@@ -63,8 +63,15 @@ export const requestWireframeChange = (set: SetFn, get: GetFn) => {
     scope,
     screenId,
     picked,
+    attachments = [],
   }: RequestWireframeChangeParams): Promise<void> => {
-    const request: WireframeDraftRequest = { ask, scope, screenId, picked };
+    const request: WireframeDraftRequest = {
+      ask,
+      scope,
+      screenId,
+      picked,
+      ...(attachments.length > 0 && { attachments }),
+    };
     const startedAt = Date.now();
     const base = { ...request, fromRevision: artifact.revision, startedAt };
     putDraft({ set, artifactId: artifact.id, draft: { ...base, status: 'drafting' } });
@@ -79,7 +86,12 @@ export const requestWireframeChange = (set: SetFn, get: GetFn) => {
     });
     try {
       throwIfRefused({
-        result: await get().sendTurn({ sessionId, agentId: artifact.agentId, content }),
+        result: await get().sendTurn({
+          sessionId,
+          agentId: artifact.agentId,
+          content,
+          ...(attachments.length > 0 && { attachments }),
+        }),
       });
     } catch (cause) {
       putDraft({

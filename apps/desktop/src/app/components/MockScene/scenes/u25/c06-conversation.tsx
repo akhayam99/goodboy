@@ -15,6 +15,5 @@ export const U25_C06_CONVERSATION_SCENES = {
   'c06-agent-transcript': () => <C06AgentScene state="finished" isTranscriptOpen />,
   'c06-agent-menu': () => <C06AgentScene state="finished" clicks={MENU_CLICKS} />,
   'c06-turn-detail': () => <C06AgentScene state="finished" clicks={TURN_DETAIL_CLICKS} />,
-  'c06-agents-list': () => <C06AgentsScene isEmpty={false} />,
-  'c06-agents-empty': () => <C06AgentsScene isEmpty />,
+  'c06-agents-empty': () => <C06AgentsScene />,
 } satisfies Readonly<Record<string, ComponentType>>;

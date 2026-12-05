@@ -12,9 +12,8 @@
   `leadSpendByBranchOf` splits it: an agent's spend to its own branch, the Lead's
   turns to its primary branch or to the group with no branch (`mountId` null). The
   rows sum to the total.
-- The head line reads the agent count from `leadAgentCountLineOf`: "3 agents",
-  or "2 of 3 agents" while only some run. A retry is one agent, and a failure a
-  later delegation replaced is not counted.
+- The head row says no agent count. The Runs rows read it from
+  `agentCountLabelOf`.
 
 ### A branch's Runs tab
 

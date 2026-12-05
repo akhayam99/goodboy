@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
@@ -82,29 +82,32 @@ describe('the u37 running here scenes', () => {
     expect(screen.queryByText('Running here')).toBeNull();
   });
 
-  it('names the terminal port and the agent port of the branch', async () => {
+  it('shows a dot and a count, and names the terminal port and the agent port in the hover card', async () => {
     mount({ id: 'u37-running-here' });
 
     await waitFor(() => expect(ports()).not.toBeNull());
-    const text = ports()?.textContent ?? '';
-    expect(text).toContain(':4310');
-    expect(text).toContain(':5173');
-    expect(text).not.toContain(':4310:4310');
-    const chips = screen.queryAllByRole('button', { name: /^Open localhost:\d+$/ });
+    expect(ports()?.textContent).toContain('2 running');
+    expect(screen.queryAllByRole('button', { name: /^Open localhost:\d+$/ })).toHaveLength(0);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Open Ports on this branch' }));
+
+    const card = await screen.findByTestId('branch-ports-card');
+    const chips = within(card).getAllByRole('button', { name: /^Open localhost:\d+$/ });
     expect(chips.map((chip) => chip.getAttribute('aria-label'))).toEqual([
       'Open localhost:4310',
       'Open localhost:5173',
     ]);
-    screen.getByRole('button', { name: 'Ports' });
   });
 
-  it('shows two ports and folds the third into +1 more', async () => {
+  it('counts three ports and lists all of them in the hover card', async () => {
     mount({ id: 'u37-running-here-more' });
 
     await waitFor(() => expect(ports()).not.toBeNull());
-    expect(screen.queryAllByRole('button', { name: /^Open localhost:\d+$/ })).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: 'Open localhost:6006' })).toBeNull();
-    screen.getByRole('button', { name: '+1 more' });
+    expect(ports()?.textContent).toContain('3 running');
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Open Ports on this branch' }));
+
+    const card = await screen.findByTestId('branch-ports-card');
+    within(card).getByRole('button', { name: 'Open localhost:6006' });
+    expect(within(card).getAllByRole('button')).toHaveLength(3);
   });
 
   it('opens Monitoring filtered to the branch', async () => {
@@ -113,7 +116,7 @@ describe('the u37 running here scenes', () => {
     act(() => store.setState({ openStudio }));
 
     await waitFor(() => expect(ports()).not.toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Ports' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Ports on this branch' }));
 
     expect(openStudio).toHaveBeenCalledTimes(1);
     expect(openStudio.mock.calls[0]?.[0]).toMatchObject({
@@ -131,6 +134,6 @@ describe('the u37 running here scenes', () => {
     await act(async () => undefined);
 
     expect(ports()).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Ports' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open Ports on this branch' })).toBeNull();
   });
 });

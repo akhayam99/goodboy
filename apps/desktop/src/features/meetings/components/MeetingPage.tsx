@@ -11,6 +11,7 @@ import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
 import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
 import { usePrepareReport } from '../hooks/usePrepareReport';
 import { MeetingActions } from './MeetingActions';
+import { MeetingLiveBar } from './MeetingLiveBar';
 import { MeetingBody, type MeetingTab } from './MeetingBody';
 import { MeetingDeleted } from './MeetingDeleted';
 
@@ -66,11 +67,11 @@ export const MeetingPage = ({ meetingId }: Props) => {
         page="calendarMeeting"
         title={meeting?.titleSnapshot ?? NAMES.meetings}
         meta={subtitle}
+        toolbar={detail === null ? undefined : <MeetingLiveBar detail={detail} prepare={prepare} />}
         actions={
           detail === null ? undefined : (
             <MeetingActions
               detail={detail}
-              prepare={prepare}
               onDelete={() => void deleteMeetingWithUndo({ meetingId, minutes })}
             />
           )

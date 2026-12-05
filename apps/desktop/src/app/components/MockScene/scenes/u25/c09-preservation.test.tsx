@@ -151,9 +151,7 @@ const mountOf = ({ index }: MountParams): SessionProjectMount => {
 };
 
 describe('orchestrated rows stay reachable from the orchestrated document', () => {
-  it('Orchestrated runs: listed in Runs, and the New menu keeps only Report and Wireframe as forms', async () => {
-    await mount('c09-orchestrated-empty');
-    expect(screen.getByRole('tab', { name: /^Runs/ })).toBeDefined();
+  it('the New menu keeps only Report and Wireframe as forms', () => {
     expect(Object.keys(NEW_DRAWER_FORMS)).toEqual(['report', 'wireframe']);
   });
 

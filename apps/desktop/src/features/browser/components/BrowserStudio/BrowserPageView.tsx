@@ -19,7 +19,8 @@ import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from '../BrowserPane/BrowserNotice';
 import { BrowserPasskeyNotice } from '../BrowserPane/BrowserPasskeyNotice';
 import { BrowserSignInNotice } from '../BrowserPane/BrowserSignInNotice';
-import { BrowserPickNote } from '../BrowserPane/BrowserPickNote';
+import { BrowserLeadLine } from '../BrowserPane/BrowserLeadLine';
+import { BrowserPickComposer } from '../BrowserPane/BrowserPickComposer';
 import { BrowserSendLine } from '../BrowserPane/BrowserSendLine';
 import { BrowserView } from '../BrowserPane/BrowserView';
 import { BrowserPageTrail } from './BrowserPageTrail';
@@ -58,7 +59,6 @@ export const BrowserPageView = ({ sessionId, tabId, groups, folded, onFoldedChan
     liveId: model.shownLiveId,
     pageTitle: title,
     isShown: isOnScreen,
-    shouldOpenSession: false,
     onError: model.showError,
   });
 
@@ -107,7 +107,8 @@ export const BrowserPageView = ({ sessionId, tabId, groups, folded, onFoldedChan
           page={{ groups, onPick: showTab, folded, onFoldedChange }}
           onDock={() => demoteBrowserTab({ sessionId })}
         />
-        {pick.picks.length > 0 ? <BrowserPickNote pick={pick} /> : null}
+        {pick.picks.length > 0 ? <BrowserPickComposer sessionId={sessionId} pick={pick} /> : null}
+        <BrowserLeadLine sessionId={sessionId} />
         {model.error === null ? null : (
           <p role="alert" className="px-4 text-meta text-danger">
             {model.error}

@@ -118,7 +118,6 @@ describe('levels on the overview and the runs pages', () => {
     expect(PANE_RHYTHM.groups).toContain('gap-8');
     for (const path of [
       'session/components/SessionOverviewPane/CentralColumn.tsx',
-      'session/components/SessionWorkspace/parts/WorkflowsPane.tsx',
       'session/components/OrchestratedRun/index.tsx',
     ]) {
       expect(featureSource({ path }), path).toContain('PANE_RHYTHM.groups');

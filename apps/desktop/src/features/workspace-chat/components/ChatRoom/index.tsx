@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { parseHiddenModels } from '@goodboy/core/providers';
 import { useShallow } from 'zustand/react/shallow';
 import { Button, DrawerColumn, Notice, PageColumn } from '@goodboy/ui';
 import type { ChatId, ChatMessage, ChatSummary, SessionId, WorkspaceId } from '@goodboy/types';
 import { sessionPlace, useAppStore } from '../../../../store';
 import { useChatSessions } from '../../hooks/useChatSessions';
+import { useDefaultChatRouting } from '../../../../store/hooks/useDefaultChatRouting';
 import { chatSuggestions } from '../../chatSuggestions';
 import type { ChatRouting } from '../../../conversation/chatRouting';
-import { defaultChatRouting } from '../../defaultChatRouting';
-import { useChatDefaultModel } from '../../../../shared/hooks/useChatDefaultModel';
 import type { ChatComposerMessage } from '../ChatComposer';
 import { TURN_INTO_WORK_LABEL } from '../TurnIntoWorkPanel';
 import { ChatEmpty } from './ChatEmpty';
@@ -20,9 +18,7 @@ import { useChatWork } from '../../hooks/useChatWork';
 import { isUserActivated } from '../../isUserActivated';
 import { useChatMessageLoad } from '../../hooks/useChatMessageLoad';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
-import { SETTING_HIDDEN_MODELS } from '../../../settings/settings';
 import { NAMES } from '../../../../shared/utils/names';
-import { selectWorkspaceResolvedSettings } from '../../../../store/slices/overrides/selectResolvedSettings';
 import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 
 type Props = {
@@ -35,9 +31,10 @@ type Props = {
 
 const NO_MESSAGES: ReadonlyArray<ChatMessage> = [];
 
-const NO_IMAGES: ChatComposerMessage['images'] = [];
+const NO_ATTACHMENTS: ChatComposerMessage['attachments'] = [];
 
-type SendParams = Pick<ChatComposerMessage, 'text'> & Partial<Pick<ChatComposerMessage, 'images'>>;
+type SendParams = Pick<ChatComposerMessage, 'text'> &
+  Partial<Pick<ChatComposerMessage, 'attachments'>>;
 
 const NEW_CHAT_HEADING = 'New chat';
 const RESIZE_LABEL = 'Resize the work panel';
@@ -58,13 +55,6 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
         .map((project) => project.name),
     ),
   );
-  const connected = useAppStore(
-    useShallow((state) =>
-      state.providers
-        .filter((provider) => provider.connection === 'connected')
-        .map((provider) => provider.id),
-    ),
-  );
   const createChat = useAppStore((state) => state.createChat);
   const sendChatMessage = useAppStore((state) => state.sendChatMessage);
   const submitChatMessage = useAppStore((state) => state.submitChatMessage);
@@ -78,40 +68,30 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
   const [draftRouting, setDraftRouting] = useState<ChatRouting | null>(null);
   const linked = useChatSessions({ chatId });
   const drafts = useChatDrafts({ chatId });
-  const { saved: savedDefault, read: readSavedDefault } = useChatDefaultModel({ workspaceId });
 
   const { messages, failedLoad, loadMessages } = useChatMessageLoad({ chatId });
 
-  const workspaceDefaultProvider = useAppStore(
-    (state) => selectWorkspaceResolvedSettings({ state, workspaceId }).defaultProviderOverride,
-  );
-  const rawHidden = useAppStore((state) => state.settings?.[SETTING_HIDDEN_MODELS] ?? null);
-  const hidden = useMemo(() => parseHiddenModels(rawHidden), [rawHidden]);
+  const { routing: defaultRouting, resolve: resolveDefaultRouting } = useDefaultChatRouting({
+    workspaceId,
+  });
   const model = useMemo<ChatRouting>(() => {
     if (chat !== null) {
       return { provider: chat.provider, model: chat.model, effort: chat.effort };
     }
-    return (
-      draftRouting ??
-      defaultChatRouting({ connected, saved: savedDefault, workspaceDefaultProvider, hidden })
-    );
-  }, [chat, draftRouting, connected, savedDefault, workspaceDefaultProvider, hidden]);
+    return draftRouting ?? defaultRouting;
+  }, [chat, draftRouting, defaultRouting]);
 
-  const sendOrCreate = async ({ text, images = NO_IMAGES }: SendParams): Promise<boolean> => {
+  const sendOrCreate = async ({
+    text,
+    attachments = NO_ATTACHMENTS,
+  }: SendParams): Promise<boolean> => {
     if (chatId !== null) {
       if (chat !== null && chat.archivedAt !== null) {
         await restoreChats({ workspaceId, chatIds: [chatId] });
       }
-      return submitChatMessage({ chatId, content: text, attachments: images });
+      return submitChatMessage({ chatId, content: text, attachments });
     }
-    const routing =
-      draftRouting ??
-      defaultChatRouting({
-        connected,
-        saved: await readSavedDefault(),
-        workspaceDefaultProvider,
-        hidden,
-      });
+    const routing = draftRouting ?? (await resolveDefaultRouting());
     const created = await createChat({
       workspaceId,
       provider: routing.provider,
@@ -126,12 +106,12 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
       });
     }
     onCreated(created);
-    return sendChatMessage({ chatId: created, content: text, attachments: images });
+    return sendChatMessage({ chatId: created, content: text, attachments });
   };
 
-  const send = async ({ text, images = NO_IMAGES }: SendParams): Promise<boolean> => {
+  const send = async ({ text, attachments = NO_ATTACHMENTS }: SendParams): Promise<boolean> => {
     try {
-      return await sendOrCreate({ text, images });
+      return await sendOrCreate({ text, attachments });
     } catch (error) {
       void reportError({ recovery: CHECK_STATE, title: SEND_FAILED, error, workspaceId });
       return false;

@@ -1,6 +1,7 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { AppState } from '../../types';
 import type { LensKind } from '../session-view/types';
+import { latestRunOf } from '../../../features/session/latestRunOf';
 import { agentHomeFor } from './agentHomeFor';
 import { isProviderListLens } from './isProviderListLens';
 import { doorMountPath } from './doorMountPath';
@@ -241,7 +242,30 @@ const MOUNT_LENSES: ReadonlySet<LensKind | null> = new Set<LensKind | null>([
   'pr',
 ]);
 
+const latestRunPlace = ({
+  state,
+  sessionId,
+}: Pick<LensParams, 'state' | 'sessionId'>): Place | null => {
+  const latest = latestRunOf({ state, sessionId });
+  if (latest === null) {
+    return null;
+  }
+  return latest.kind === 'lead'
+    ? canonicalAgent({ state, request: { at: 'agent', sessionId, agentId: latest.agentId } }).place
+    : sessionPlace({
+        sessionId,
+        lens: 'workflows',
+        target: { kind: 'run', runId: latest.runId },
+      });
+};
+
 export const lensPlace = ({ state, sessionId, lens, mountPath }: LensParams): Place => {
+  if (lens === 'workflows') {
+    const latest = latestRunPlace({ state, sessionId });
+    if (latest !== null) {
+      return latest;
+    }
+  }
   const isMountLens = MOUNT_LENSES.has(lens);
   const mount =
     isMountLens && mountPath === undefined

@@ -8,7 +8,7 @@ import { useToast, useToastLift } from '../../../../shared/components/Toast';
 import { QuickActionsPopover } from '../../../quick-actions/QuickActionsPopover';
 import { useAttachments } from './hooks/useAttachments';
 import { useChatPrefix } from './hooks/useChatPrefix';
-import { useTurnRouting } from './hooks/useTurnRouting';
+import { useTurnRouting } from '../../../../shared/hooks/useTurnRouting';
 import { useTurnDispatch } from './hooks/useTurnDispatch';
 import { useScopeNudge } from './hooks/useScopeNudge';
 import { useRightSizeNudge } from './hooks/useRightSizeNudge';
@@ -34,7 +34,6 @@ import { PromptField } from '../../../../shared/components/PromptField';
 import { ComposerToolbar } from './parts/ComposerToolbar';
 import { ComposerRoutingHint } from './parts/ComposerRoutingHint';
 import { ComposerTray } from './parts/ComposerTray';
-import { autoTreeOfAgent } from '../../../auto/autoTreeOfAgent';
 import { useAutoTreeViews } from '../../../auto/useAutoTreeViews';
 import { useConversationAsks } from '../../../../store/hooks/useConversationAsks';
 
@@ -58,9 +57,6 @@ export const ChatInput = ({
   const { selectedAgentId, activeAgentKind, sessionWorktree, isFirstTurnForAgent, isRunning } =
     useAgentSelection({ session, agentId });
   const autoViews = useAutoTreeViews({ sessionId: session.id });
-  const isAutoChild =
-    selectedAgentId !== null &&
-    autoTreeOfAgent({ views: autoViews, agentId: selectedAgentId })?.kind === 'child';
   const { permissions } = useConversationAsks({ sessionId: session.id, agentId: selectedAgentId });
   const deniedAgentId = isRunning ? null : (permissions[0]?.agentId ?? null);
 
@@ -92,7 +88,6 @@ export const ChatInput = ({
   useToastLift({ ref: composerRef });
 
   const prefix = useChatPrefix({ session, value, setValue });
-  const { onValueChange, popoverOpen } = prefix;
 
   const routing = useTurnRouting({ session, agentId: selectedAgentId });
   const dispatch = useTurnDispatch({ sessionId: session.id, cleanupSentAttachments });
@@ -129,7 +124,6 @@ export const ChatInput = ({
     setSelectedProviderState: routing.setSelectedProviderState,
     setSelectedModelState: routing.setSelectedModelState,
     setEffortState: routing.setEffortState,
-    setVerbosityState: routing.setVerbosityState,
     setRightSizePending: rightSize.setRightSizePending,
     setRightSizeDismissed: rightSize.setRightSizeDismissed,
     setScopePending: scope.setScopePending,
@@ -207,11 +201,11 @@ export const ChatInput = ({
     dock,
     isRunning,
   });
-  const onKeyDown = composerKeyDown({ popoverOpen, onEscape });
+  const onKeyDown = composerKeyDown({ popoverOpen: prefix.popoverOpen, onEscape });
 
   const hasTray = queued.rows.length > 0 || suggestions.length > 0;
   const insertPrefix = (symbol: string) => {
-    onValueChange(symbol);
+    prefix.onValueChange(symbol);
     focusComposerTextarea(wrapperRef);
   };
 
@@ -248,7 +242,7 @@ export const ChatInput = ({
           <ComposerGates sessionId={session.id} agentId={selectedAgentId} routing={routing} />
           <ComposerAttachments attachments={attachments} onRemove={removeAttachment} />
           <div className="relative" ref={wrapperRef} data-composer-field="">
-            {popoverOpen ? (
+            {prefix.popoverOpen ? (
               <QuickActionsPopover
                 items={prefix.filteredQuickItems}
                 emptyHint={prefix.quickEmptyHint}
@@ -261,10 +255,10 @@ export const ChatInput = ({
               kind="message"
               label="Message to the agent"
               value={value}
-              onChange={onValueChange}
+              onChange={prefix.onValueChange}
               onSubmit={(mode) => (mode === 'now' && isRunning ? void onSendNow() : sendDraft())}
               canSendNow={isRunning}
-              isSubmitBlocked={popoverOpen}
+              isSubmitBlocked={prefix.popoverOpen}
               onKeyDown={onKeyDown}
               files={files}
               placeholder={placeholder}
@@ -276,8 +270,9 @@ export const ChatInput = ({
           <ComposerToolbar
             session={session}
             routing={routing}
+            views={autoViews}
             isBlocked={isBlocked}
-            hasPermissionPicker={!isAutoChild}
+            agentId={selectedAgentId}
             {...(controlSlots !== undefined && { controlSlots })}
             attachmentCount={attachments.length}
             fileInputRef={fileInputRef}

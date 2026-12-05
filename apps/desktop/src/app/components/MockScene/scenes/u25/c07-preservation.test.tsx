@@ -56,13 +56,6 @@ describe('Auto: every capability keeps a home in Auto', () => {
   it('Start Auto from the Start a run field on the Runs page, with the Limit chip', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-start'] });
 
-    await screen.findByRole('list', { name: 'Runs' }, WAIT);
-    const sessionId = useAppStore.getState().currentSessionId;
-    act(() => {
-      if (sessionId !== null) {
-        window.dispatchEvent(new CustomEvent(startRunEventName({ sessionId })));
-      }
-    });
     const start = await screen.findByRole('region', { name: 'Start a run' }, WAIT);
     expect(within(start).getByRole('textbox', { name: 'Start a run' })).toBeDefined();
     expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit $5.00');
@@ -72,10 +65,10 @@ describe('Auto: every capability keeps a home in Auto', () => {
   it('Spent, Reserved, Left: the Limit chip says the limit, its popover the rest', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Limit: \$10\.00/ }, WAIT));
-    const popover = screen.getByRole('dialog', { name: 'Limit' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Spend .*Limit: \$10\.00/ }, WAIT));
+    const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
     expect(within(popover).getByText('Counted to limit')).toBeDefined();
-    expect(within(popover).getByText('$0.27')).toBeDefined();
+    expect(within(popover).getAllByText('$0.27').length).toBeGreaterThan(0);
     expect(within(popover).getByText('Reserved')).toBeDefined();
     expect(within(popover).getByText('$4.50')).toBeDefined();
     expect(within(popover).getByText('Turns')).toBeDefined();
@@ -89,10 +82,10 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.queryByText(/Reserved up to/)).toBeNull();
   });
 
-  it('Delegation result and Returned to the Lead: the end of the child page', async () => {
+  it('Delegation result and Back to the Lead: the end of the child page', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child-done'] });
 
-    expect(await screen.findByText('Returned to the Lead', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Back to the Lead' }, WAIT)).toBeDefined();
     expect(screen.getByText('Not checked: timed out')).toBeDefined();
   });
 
@@ -149,12 +142,13 @@ describe('Auto: every capability keeps a home in Auto', () => {
     );
   });
 
-  it('Child page notice: the brief holds the task, the back row goes to Auto', async () => {
+  it('Child page notice: the brief holds the task, the head links up to the Lead run', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-child'] });
 
     expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
     expect(screen.queryByText('Open the Lead')).toBeNull();
-    expect([...document.querySelectorAll('[data-session-crumbs] li')].at(-2)?.textContent).toMatch(
+    const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+    expect(row?.querySelector('[data-head-parent]')?.textContent).toMatch(
       /^Why does the ledger retry post a second credit/,
     );
   });

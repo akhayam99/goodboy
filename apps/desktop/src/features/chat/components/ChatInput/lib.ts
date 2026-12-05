@@ -1,8 +1,7 @@
 import { PROVIDER_IDS } from '@goodboy/types';
-import type { AgentId, ProviderId, TurnProviderOverride, EffortLevel } from '@goodboy/types';
+import type { AgentId, TurnProviderOverride } from '@goodboy/types';
 import type { StoredAttachment } from '../../../attachments/pendingAttachment';
 import { PREFIXES, type QuickActionGroup } from '../../../quick-actions/grammar';
-import { EFFORT_LEVELS } from '../../utils/chat-constants';
 
 export const RUNNING_KINDS = new Set(['starting', 'running']);
 
@@ -44,12 +43,4 @@ export type QueuedTurn = {
   readonly content: string;
   readonly attachments: ReadonlyArray<StoredAttachment>;
   readonly override: TurnProviderOverride | undefined;
-};
-
-export const asEffortLevel = (v: string | undefined | null): EffortLevel | null => {
-  return v && EFFORT_LEVELS.includes(v as EffortLevel) ? (v as EffortLevel) : null;
-};
-
-export const asProvider = (v: string | undefined | null): ProviderId | null => {
-  return v && VALID_PROVIDERS.includes(v as ProviderId) ? (v as ProviderId) : null;
 };

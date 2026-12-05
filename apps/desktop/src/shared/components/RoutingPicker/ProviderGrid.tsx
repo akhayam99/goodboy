@@ -52,15 +52,16 @@ export const ProviderGrid = ({
                 disabled={isDisabled}
                 onClick={() => onSelect(id)}
                 className={cn(
-                  'relative inline-flex size-full min-w-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground',
+                  'relative inline-flex size-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-meta text-muted-foreground transition-colors hover:bg-background hover:text-foreground',
                   isActive && 'bg-background text-foreground shadow-sm',
                   isSecondary && 'text-foreground ring-1 ring-inset ring-border-soft',
                   isDisabled && 'cursor-not-allowed',
                 )}
               >
-                <span className={cn(!isConnected && 'opacity-35')}>
+                <span className={cn('shrink-0', !isConnected && 'opacity-35')}>
                   <ProviderGlyph id={id} size={ICON_SIZE.control} />
                 </span>
+                <span className="min-w-0 truncate">{PROVIDER_LABEL[id]}</span>
                 {!isConnected ? (
                   <span
                     className="absolute right-1 top-1 size-1.5 rounded-full bg-warning ring-1 ring-subtle"
@@ -73,7 +74,7 @@ export const ProviderGrid = ({
         })}
     </div>
     {onNavigateProviders != null && (
-      <Tooltip content="Add provider" anchorClassName="h-7 shrink-0">
+      <Tooltip content="Add provider" anchorClassName="h-7 shrink-0 self-start">
         <button
           type="button"
           aria-label="Add provider"

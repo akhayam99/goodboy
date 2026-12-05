@@ -3,7 +3,7 @@ import { StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
-import { useTerminalPorts } from '../../../monitoring/useTerminalPorts';
+import { useTerminalPorts } from '../../hooks/useTerminalPorts';
 import type { TerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { pickerRowCount } from '../../pickerRowCount';
 import { TERMINAL_PICKER_EVENTS } from '../../terminalPickerEvents';
@@ -17,7 +17,7 @@ type Props = {
 
 export const TerminalStudioBody = ({ model, isActive }: Props) => {
   const fold = useStudioRailFold({ surface: 'terminal' });
-  const portsByTerminal = useTerminalPorts();
+  const portsByTerminal = useTerminalPorts({ isEnabled: model.groups.length > 0 });
   const hasPicker =
     model.groups.length > 0 && pickerRowCount({ clusters: model.pickerClusters }) > 1;
   useShortcut(

@@ -11,7 +11,7 @@ import { needsYouLinesOf } from '../../central/next/needsYouLinesOf';
 import { MoveEvidenceChips } from './MoveEvidenceChips';
 import { MoveVerb } from './MoveVerb';
 import { NeedsYouTile } from './NeedsYouTile';
-import { SentToLeadRow } from './SentToLeadRow';
+import { SentToLeadRow } from '../../../work/sendToLead/SentToLeadRow';
 import { sentViewOf } from './sentViewOf';
 import { useMoveLeadSend } from './useMoveLeadSend';
 

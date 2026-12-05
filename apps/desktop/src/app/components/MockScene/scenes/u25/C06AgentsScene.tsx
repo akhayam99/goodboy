@@ -3,17 +3,13 @@ import { WorkflowsPane } from '../../../../../features/session/components/Sessio
 import { PageSheet } from '../PageSheet';
 import { C06_SESSION, seedC06Agents } from './c06ConversationSeed';
 
-type Props = {
-  readonly isEmpty: boolean;
-};
-
-export const C06AgentsScene = ({ isEmpty }: Props) => {
+export const C06AgentsScene = () => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    seedC06Agents({ isEmpty });
+    seedC06Agents();
     setIsReady(true);
-  }, [isEmpty]);
+  }, []);
 
   if (!isReady) {
     return null;
@@ -22,7 +18,7 @@ export const C06AgentsScene = ({ isEmpty }: Props) => {
   return (
     <main className="flex h-screen bg-background text-foreground">
       <PageSheet>
-        <WorkflowsPane session={C06_SESSION} />
+        <WorkflowsPane session={C06_SESSION} isShown />
       </PageSheet>
     </main>
   );

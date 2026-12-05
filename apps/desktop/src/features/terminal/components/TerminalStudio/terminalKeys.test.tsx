@@ -20,6 +20,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { selectGridTool } from '../../../../store/slices/drawer/selectGridTool';
 import { brandedId } from '../../../history/testing/brandedId';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -148,6 +149,11 @@ const mountPage = (): void => {
 };
 
 const mountDrawer = (): HTMLElement => {
+  store.getState().openDrawer({
+    kind: 'terminal',
+    sessionId: SESSION_ID,
+    payload: { terminalId: TAB_ID },
+  });
   render(
     <TerminalDrawerBody
       workspaceId={WORKSPACE_ID}
@@ -209,25 +215,22 @@ describe('the terminal keys inside the session drawer', () => {
   });
 
   it('closes the drawer on cmd+w and keeps the last idle shell alive', () => {
-    const onClose = vi.fn();
-    render(
-      <TerminalDrawerBody
-        workspaceId={WORKSPACE_ID}
-        sessionId={SESSION_ID}
-        worktreeKey={WORKTREE_KEY}
-        onClose={onClose}
-      />,
-    );
+    mountDrawer();
 
     fireEvent.keyDown(window, { code: 'KeyW', metaKey: true });
 
     expect(tabCount()).toBe(1);
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(selectGridTool({ state: store.getState(), kind: 'terminal' })).toBeNull();
   });
 
   it('still closes the selected tab on cmd+w while another tab remains', () => {
     seedTwoTabs();
     const onClose = vi.fn();
+    store.getState().openDrawer({
+      kind: 'terminal',
+      sessionId: SESSION_ID,
+      payload: { terminalId: TAB_ID },
+    });
     render(
       <TerminalDrawerBody
         workspaceId={WORKSPACE_ID}
@@ -243,7 +246,7 @@ describe('the terminal keys inside the session drawer', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('opens the picker on cmd+n and never starts a session', () => {
+  it('opens a terminal on cmd+n without a picker and never starts a session', () => {
     mountDrawer();
     const newSession = vi.fn();
     const stop = registerShortcut('session.new', newSession);
@@ -251,16 +254,16 @@ describe('the terminal keys inside the session drawer', () => {
     fireEvent.keyDown(document.body, { code: 'KeyN', metaKey: true });
     stop();
 
-    expect(screen.getByRole('combobox', { name: 'Search' })).toBeDefined();
+    expect(screen.queryByRole('combobox', { name: 'Search' })).toBeNull();
     expect(newSession).not.toHaveBeenCalled();
-    expect(tabCount()).toBe(1);
+    expect(tabCount()).toBe(2);
   });
 
   it('moves the drawer to the workspace folder from the one scope picker', () => {
     mountDrawer();
 
-    fireEvent.keyDown(document.body, { code: 'KeyN', metaKey: true });
-    fireEvent.click(screen.getByRole('option', { name: /Workspace folder/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Terminal folder' }));
+    fireEvent.click(screen.getByRole('option', { name: /Workspace folder|work/ }));
 
     const cwds = Object.values(store.getState().terminalTabs)
       .flat()

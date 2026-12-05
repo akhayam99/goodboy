@@ -5,7 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { C08RunScene } from '../u25/C08RunScene';
 import { C09OrchestratedScene } from '../u25/C09OrchestratedScene';
 import { BranchNextScene } from './BranchNextScene';
-import { seedRunsByBranch, seedRunsEmpty } from './runsListSeed';
+import { seedRunsEmpty } from './runsListSeed';
 
 type BranchParams = {
   readonly sessionId: SessionId;
@@ -57,9 +57,6 @@ export const U36_RUN_PAGES_SCENES = {
   'u36-p12-orch-done': () => <C09OrchestratedScene state="done" page="document" />,
   'u36-p14-form-how-open': () => (
     <C08RunScene state="working" selection="list" click="change" extra={seedRunsEmpty} />
-  ),
-  'u36-f5-row-rename': () => (
-    <C08RunScene state="working" selection="list" click="rowRename" extra={seedRunsByBranch} />
   ),
   'u36-f3-branch-runs': () => <BranchNextScene phase="running" extra={putAgentsOnBranch} />,
 } satisfies Readonly<Record<string, ComponentType>>;

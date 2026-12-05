@@ -11,6 +11,11 @@ vi.mock('../../shared/lib/db', () => ({
   },
 }));
 
+vi.mock('../chat/turn', async () => (await import('../../store/storyHarness')).turnModuleMock());
+vi.mock('../worktree/worktree', async () =>
+  (await import('../../store/storyHarness')).worktreeModuleMock(),
+);
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getAutoTree,
@@ -36,6 +41,7 @@ import {
 } from '@goodboy/types';
 import { aSession, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { useAppStore } from '../../store';
+import { storySpies } from '../../store/storyHarness';
 import { invokeAgentList } from '../workflows/workflows';
 import { moveToAuto } from './moveToAuto';
 
@@ -90,15 +96,23 @@ const setRunLimit = ({ usd }: RunLimitParams): void => {
 
 type MoveParams = {
   readonly instruction?: string;
+  readonly attachments?: Parameters<typeof moveToAuto>[0]['attachments'];
+  readonly routing?: Parameters<typeof moveToAuto>[0]['routing'];
 };
 
-const move = ({ instruction = 'Test it, then review it.' }: MoveParams = {}) =>
+const move = ({
+  instruction = 'Test it, then review it.',
+  attachments,
+  routing,
+}: MoveParams = {}) =>
   moveToAuto({
     db,
     isReleased: true,
     sessionId: AUTO_SEED_SESSION,
     agentId: SOURCE,
     instruction,
+    ...(attachments !== undefined && { attachments }),
+    ...(routing !== undefined && { routing }),
   });
 
 describe('moving an agent to Auto from the app', () => {
@@ -141,6 +155,66 @@ describe('moving an agent to Auto from the app', () => {
     expect(useAppStore.getState().autoTreeViews[AUTO_SEED_SESSION]?.[0]?.delegations).toHaveLength(
       1,
     );
+  });
+
+  it('starts the Lead on the model the person picked', async () => {
+    const outcome = await move({
+      routing: { provider: 'codex', model: 'gpt-5', effort: 'high' },
+    });
+
+    expect(outcome.kind).toBe('adopted');
+    if (outcome.kind !== 'adopted') {
+      return;
+    }
+    const lead = useAppStore
+      .getState()
+      .sessionPhaseRuns[AUTO_SEED_SESSION]?.find((agent) => agent.id === outcome.autoAgentId);
+    expect(lead).toMatchObject({ providerOverride: 'codex', modelOverride: 'gpt-5' });
+  });
+
+  it('hands the files to the Lead with the first message, and nothing when there are none', async () => {
+    storySpies.scratchDirPrepare.mockResolvedValueOnce('/scratch/harborline');
+    storySpies.writeAttachment.mockResolvedValueOnce(
+      '.goodboy/attachments/spec/harborline-spec.pdf',
+    );
+
+    const outcome = await move({
+      attachments: [
+        {
+          id: 'spec',
+          fileName: 'harborline-spec.pdf',
+          mimeType: 'application/pdf',
+          dataBase64: 'JVBERi0xLjQK',
+        },
+      ],
+    });
+
+    expect(outcome.kind).toBe('adopted');
+    if (outcome.kind !== 'adopted') {
+      return;
+    }
+    const [first] = await listAutoOutbox({ db, treeId: outcome.treeId });
+    expect(first?.payload).toMatchObject({
+      images: [{ fileName: 'harborline-spec.pdf', kind: 'file', dir: '/scratch/harborline' }],
+    });
+  });
+
+  it('keeps the agent where it is when the files cannot be saved', async () => {
+    storySpies.scratchDirPrepare.mockRejectedValueOnce(new Error('disk full'));
+
+    const outcome = await move({
+      attachments: [
+        {
+          id: 'spec',
+          fileName: 'harborline-spec.pdf',
+          mimeType: 'application/pdf',
+          dataBase64: 'aGk=',
+        },
+      ],
+    });
+
+    expect(outcome.kind).toBe('failed');
+    expect((await move()).kind).toBe('adopted');
   });
 
   it('sizes the cap from the run default limit of the workspace', async () => {

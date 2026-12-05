@@ -122,7 +122,7 @@ export const SIDEBAR_STATE_ROWS: ReadonlyArray<Row> = [
         expect(state.focusedWorkflowRunId['sidebar-states-held' as SessionId]).toBe(HELD_RUN_ID);
       }, WAIT);
       await lens('workflows')({ sessionId: 'sidebar-states-held' as SessionId });
-      await crumbNamed('Runs');
+      await crumbNamed('Back to Overview');
     },
   },
 ];

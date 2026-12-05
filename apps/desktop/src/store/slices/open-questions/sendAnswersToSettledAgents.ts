@@ -6,6 +6,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { isReportedError } from '../notifications/reportedError';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import type { SendTurnResult } from '../turn/types';
+import { answerFiles } from './answerFiles';
 import { answersInFlight } from './answersInFlight';
 import type { GetFn } from './types';
 
@@ -60,6 +61,8 @@ const deliverToAgent = async ({
   if (questions.length === 0) {
     return;
   }
+  const questionIds = questions.map((question) => question.id);
+  const attachments = answerFiles.of({ questionIds });
   let marking: Promise<unknown> | null = null;
   const mark = (): Promise<unknown> => {
     marking ??= markOpenQuestionAnswersDelivered({
@@ -77,6 +80,7 @@ const deliverToAgent = async ({
       content: wrapOpenQuestionAnswers(buildBatchPrompt(questions)),
       agentId: agentId ?? undefined,
       rowOrigin: 'answers',
+      ...(attachments.length > 0 && { attachments }),
       onStarted: () => {
         void mark();
       },
@@ -103,6 +107,7 @@ const deliverToAgent = async ({
   if (failure !== null) {
     throw failure;
   }
+  answerFiles.clear({ questionIds });
 };
 
 export const sendAnswersToSettledAgents = async ({

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { RunRoute } from '@goodboy/types';
 import { leadPermissionsOf } from '@goodboy/core/auto';
 import { workLeadPushView } from '../../../../../features/auto/testing/workLeadPushView';
 import { withHeldAsks } from '../../../../../features/auto/testing/withHeldAsks';
@@ -6,7 +7,16 @@ import { runRoutesKey } from '../../../../../features/session/startRun/runRoutes
 import { useAppStore } from '../../../../../store';
 import { RunPageScene } from '../surfaces/run-page/RunPageScene';
 import { AUTO_ROOT_ID, AUTO_SESSION, type AutoSceneData } from '../u24/autoSceneSeed';
-import { U44_PLAN_ROUTE } from './runsSeed';
+
+const U44_PLAN_ROUTE: RunRoute = {
+  shape: 'lead',
+  row: 6,
+  presetName: 'Fix flaky tests',
+  closeness: 'adapt',
+  role: null,
+  choice: 'Lead',
+  why: 'The Lead follows Fix flaky tests as its plan.',
+};
 
 type ExtendParams = {
   readonly scene: AutoSceneData;

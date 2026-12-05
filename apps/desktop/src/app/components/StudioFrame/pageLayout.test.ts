@@ -90,7 +90,10 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
 
 const SESSION_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'overview', files: ['features/session/components/SessionOverviewPane/index.tsx'] },
-  { page: 'runs', files: ['features/session/components/SessionWorkspace/parts/WorkflowsPane.tsx'] },
+  {
+    page: 'runs',
+    files: ['features/session/components/SessionWorkspace/parts/RunsLanding/index.tsx'],
+  },
   {
     page: 'run',
     files: [

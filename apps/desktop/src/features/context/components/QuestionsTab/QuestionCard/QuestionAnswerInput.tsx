@@ -1,10 +1,12 @@
-import { PromptField } from '../../../../../shared/components/PromptField';
-import type { OpenQuestionSelectMode } from '@goodboy/types';
+import { AgentComposer } from '../../../../../shared/components/AgentComposer';
+import type { OpenQuestionId, OpenQuestionSelectMode } from '@goodboy/types';
+import { useAnswerFiles } from '../../../hooks/useAnswerFiles';
 import { AnswerOptionRow } from '../../../../../shared/components/AnswerOptionRow';
 import type { AnswerInputMode } from '../AnswerSubmitButton/answerInputMode';
 import { CustomAnswerField } from '../CustomAnswerField';
 
 type Props = {
+  readonly questionId: OpenQuestionId;
   readonly inputMode: AnswerInputMode;
   readonly suggestions: ReadonlyArray<string>;
   readonly recommended: string;
@@ -26,6 +28,7 @@ const selectModeOf = (inputMode: AnswerInputMode): OpenQuestionSelectMode =>
   inputMode === 'many' ? 'many' : 'one';
 
 export const QuestionAnswerInput = ({
+  questionId,
   inputMode,
   suggestions,
   recommended,
@@ -42,6 +45,7 @@ export const QuestionAnswerInput = ({
   onSubmit,
   onEscape,
 }: Props) => {
+  const files = useAnswerFiles({ questionId });
   const isInert = isSettled || isHandedOff;
   const placeholder = `Tell ${askerName ?? 'the agent'} what you want instead`;
 
@@ -52,12 +56,14 @@ export const QuestionAnswerInput = ({
       );
     }
     return (
-      <PromptField
+      <AgentComposer
         kind="message"
         label="Your answer"
-        value={customAnswer}
-        disabled={isHandedOff}
-        onChange={onSetCustomAnswer}
+        text={customAnswer}
+        attach="files"
+        files={files}
+        isDisabled={isHandedOff}
+        onTextChange={onSetCustomAnswer}
         onSubmit={onSubmit}
         onKeyDown={(event) => {
           event.stopPropagation();
@@ -69,7 +75,6 @@ export const QuestionAnswerInput = ({
         placeholder={`Type your answer for ${askerName ?? 'the agent'}`}
         minRows={isCompact ? 2 : 3}
         maxRows={8}
-        className="w-full"
       />
     );
   }
@@ -101,6 +106,7 @@ export const QuestionAnswerInput = ({
       })}
       {(!isSettled || isCustomOn) && (
         <CustomAnswerField
+          files={files}
           value={customAnswer}
           open={!isHandedOff && isCustomOn}
           mode={mode}

@@ -24,6 +24,7 @@ export type ObjectOverflowTriggerProps = ActionMenuBehavior & {
   readonly label: string;
   readonly tooltip?: string;
   readonly trigger?: ReactNode;
+  readonly lead?: ReactNode;
   readonly triggerClassName?: string;
   readonly size?: MenuTriggerSize;
   readonly align?: 'left' | 'right';
@@ -43,6 +44,7 @@ export const ObjectOverflowTrigger = ({
   label,
   tooltip,
   trigger,
+  lead,
   triggerClassName,
   size = 'compact',
   align = 'right',
@@ -94,6 +96,11 @@ export const ObjectOverflowTrigger = ({
         </MenuTriggerButton>
       }
     >
+      {lead === undefined ? null : (
+        <div data-menu-lead="" className="p-2">
+          {lead}
+        </div>
+      )}
       <ObjectOverflowList
         target={target}
         label={label}

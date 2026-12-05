@@ -11,12 +11,13 @@ import { sessionTerminalCwd } from './sessionTerminalCwd';
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly isFresh?: boolean;
 };
 
-export const openSessionShell = ({ sessionId }: Params): void => {
+export const openSessionShell = ({ sessionId, isFresh = false }: Params): void => {
   const state = useAppStore.getState();
   if (isBranchlessSession({ branch: state.sessionBranches[sessionId] })) {
-    void openSessionFolderTerminal({ sessionId }).catch((error: unknown) =>
+    void openSessionFolderTerminal({ sessionId, isFresh }).catch((error: unknown) =>
       state.reportError({
         recovery: CHECK_STATE,
         title: "Couldn't open the terminal",
@@ -36,8 +37,8 @@ export const openSessionShell = ({ sessionId }: Params): void => {
     activePath: resolveActiveMountPath({ state, sessionId }),
   });
   if (cwd === null) {
-    void openSessionTerminalHere({ sessionId, isFresh: false });
+    void openSessionTerminalHere({ sessionId, isFresh });
     return;
   }
-  openSessionTerminal({ state, sessionId, cwd });
+  openSessionTerminal({ state, sessionId, cwd, isFresh });
 };

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ProviderId } from '@goodboy/types';
+import { StatusDot } from '@goodboy/ui';
 import { AUTO_LABEL, AutoTriggerLabel } from './AutoTriggerLabel';
 import { TriggerLabel } from './TriggerLabel';
 import type { RecommendedRouting } from './recommendationSummary';
@@ -8,7 +9,7 @@ import type { RoutingTriggerLabel } from './routingSummary';
 type Props = {
   readonly resolvedAuto: RecommendedRouting | null;
   readonly isAuto: boolean;
-  readonly isPinned: boolean;
+  readonly isChanged: boolean;
   readonly provider: ProviderId;
   readonly label: RoutingTriggerLabel;
   readonly budget: ReactNode;
@@ -17,7 +18,7 @@ type Props = {
 export const RoutingTriggerContent = ({
   resolvedAuto,
   isAuto,
-  isPinned,
+  isChanged,
   provider,
   label,
   budget,
@@ -34,9 +35,9 @@ export const RoutingTriggerContent = ({
     ) : (
       <TriggerLabel provider={provider} label={label} />
     )}
-    {isPinned ? (
-      <span data-routing-pinned="" className="shrink-0 text-faint-foreground @max-lg:hidden">
-        · pinned
+    {isChanged ? (
+      <span data-routing-changed="" className="inline-flex shrink-0">
+        <StatusDot tone="primary" size="sm" />
       </span>
     ) : null}
     {budget}
