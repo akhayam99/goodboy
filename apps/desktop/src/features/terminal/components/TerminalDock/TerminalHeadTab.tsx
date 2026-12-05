@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { RotateCcw } from '@goodboy/ui/icons';
-import { IconButton, StateDot, cn, segmentTabClassName, useRestHover } from '@goodboy/ui';
+import { IconButton, StateDot, cn, segmentTabClassName } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import type { DockTerminal } from '../../dockTerminalsOf';
+import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
 import type { TerminalExit } from '../../terminalActivityOf';
 import { terminalTabStateOf, terminalTabStateWords } from '../../terminalTabStateOf';
 import { CloseTerminal } from '../TerminalStudio/CloseTerminal';
@@ -47,23 +47,15 @@ export const TerminalHeadTab = ({
   onRename,
 }: Props) => {
   const { tab } = terminal;
-  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
-  const hover = useRestHover<HTMLElement>({ hasWarmWindow: true });
+  const hover = useHoverCardAnchor();
   const state = terminalTabStateOf({ tab, isBusy, exit });
   const isBusyNow = state === 'running';
   return (
     <>
       <div
-        ref={setAnchor}
+        {...hover.anchorProps}
         data-dock-tab={handleKey}
         data-terminal-tab={tab.id}
-        onPointerEnter={() => {
-          if (anchor !== null) {
-            hover.enter(anchor);
-          }
-        }}
-        onPointerLeave={hover.leave}
-        onPointerDown={hover.close}
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest('button, input') !== null) {
             return;

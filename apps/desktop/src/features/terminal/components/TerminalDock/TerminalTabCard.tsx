@@ -1,29 +1,14 @@
-import { useRef } from 'react';
-import { createPortal } from 'react-dom';
-import {
-  FLOATING_SURFACE,
-  POPOVER_WIDTH_PX,
-  StateDot,
-  cn,
-  useCloseOnOutsidePointer,
-  useEscapeLayer,
-  useFloatingPlace,
-  useHoverSurface,
-} from '@goodboy/ui';
+import { StateDot, cn } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { openWebLink } from '../../../browser/openWebLink';
-import { ownBrowserClickWord } from '../../../browser/ownBrowserClickWord';
-import type { DockTerminal } from '../../dockTerminalsOf';
-import { terminalTabCardRowsOf } from '../../terminalTabCardRowsOf';
+import { HoverCard } from '../../../../shared/components/HoverCard';
+import { terminalTabCardRowsOf, type TerminalCardSubject } from '../../terminalTabCardRowsOf';
 import { terminalTabStateWords, type TerminalTabState } from '../../terminalTabStateOf';
 import type { TerminalExit } from '../../terminalActivityOf';
-
-const GAP = 8;
-const EDGE = 8;
+import { PortLinkButton } from '../PortLinkButton';
 
 type Props = {
   readonly anchor: HTMLElement | null;
-  readonly terminal: DockTerminal;
+  readonly terminal: TerminalCardSubject;
   readonly state: TerminalTabState;
   readonly exit: TerminalExit | undefined;
   readonly command: string | null;
@@ -46,57 +31,24 @@ export const TerminalTabCard = ({
   onLeave,
   onClose,
 }: Props) => {
-  const isShown = anchor !== null && anchor.isConnected;
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  useEscapeLayer(onClose, isShown);
-  useHoverSurface({ isActive: isShown });
-  useCloseOnOutsidePointer({ isActive: isShown, anchorRef: cardRef, close: onClose });
-  const place = useFloatingPlace({
-    anchor,
-    tipRef: cardRef,
-    isActive: isShown,
-    side: 'bottom',
-    alignment: 'start',
-    gap: GAP,
-    edge: EDGE,
-    contentKey: `${terminal.tab.id}:${ports.length}`,
-  });
-
-  if (!isShown) {
-    return null;
-  }
-
   const { tab } = terminal;
   const rows = terminalTabCardRowsOf({ terminal, command, now: Date.now() });
   const sessionId = tab.owner.kind === 'session' ? tab.owner.sessionId : pageSessionId;
+  const words = terminalTabStateWords({ state, exit, tab });
 
-  return createPortal(
-    <div
-      ref={cardRef}
-      role="tooltip"
-      data-testid="terminal-tab-card"
-      data-hover-surface=""
-      onMouseEnter={onKeep}
-      onMouseLeave={onLeave}
-      style={{
-        position: 'fixed',
-        width: POPOVER_WIDTH_PX.standard,
-        top: place === null ? 0 : place.top,
-        left: place === null ? 0 : place.left,
-        visibility: place === null ? 'hidden' : 'visible',
-      }}
-      className={cn(
-        FLOATING_SURFACE,
-        'z-popover flex flex-col gap-3 p-3 text-meta',
-        place !== null && 'motion-safe:animate-popover-in',
-      )}
+  return (
+    <HoverCard
+      anchor={anchor}
+      contentKey={`${tab.id}:${ports.length}`}
+      testId="terminal-tab-card"
+      onKeep={onKeep}
+      onLeave={onLeave}
+      onClose={onClose}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <StateDot state={state} label={terminalTabStateWords({ state, exit, tab })} />
+        <StateDot state={state} label={words} />
         <span className="min-w-0 flex-1 truncate text-ui text-foreground">{tab.title}</span>
-        <span className="shrink-0 text-faint-foreground">
-          {terminalTabStateWords({ state, exit, tab })}
-        </span>
+        <span className="shrink-0 text-faint-foreground">{words}</span>
       </div>
       <dl className="grid grid-cols-[fit-content(30%)_minmax(0,1fr)] gap-x-3 gap-y-1">
         {rows.map((row) => (
@@ -115,24 +67,12 @@ export const TerminalTabCard = ({
             <dt className="truncate text-muted-foreground">Ports</dt>
             <dd className="flex min-w-0 flex-wrap items-center gap-1">
               {ports.map((port) => (
-                <button
-                  key={port}
-                  type="button"
-                  aria-label={`Open localhost:${port}`}
-                  title={`${ownBrowserClickWord()} opens your browser`}
-                  onClick={(event) =>
-                    void openWebLink({ sessionId, url: `http://localhost:${port}`, event })
-                  }
-                  className="rounded-sm bg-fill px-2 tabular-nums text-foreground hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
-                  {`:${port}`}
-                </button>
+                <PortLinkButton key={port} port={port} sessionId={sessionId} />
               ))}
             </dd>
           </div>
         )}
       </dl>
-    </div>,
-    document.body,
+    </HoverCard>
   );
 };

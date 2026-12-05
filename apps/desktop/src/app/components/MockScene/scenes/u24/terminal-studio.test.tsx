@@ -12,7 +12,7 @@ vi.mock('../../../../../shared/components/GenericTerminalPanel/LazyGenericTermin
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -111,7 +111,7 @@ describe('the terminal studio scenes', () => {
     expect(counts).toEqual(['2', undefined, undefined]);
   });
 
-  it('shows the first port as quiet text on a row that is not selected, and the ports at the right of the tab strip', async () => {
+  it('shows the first port as quiet text on a row that is not selected, and the ports in the hover card of the tab', async () => {
     renderScene('terminal-studio');
     await settle();
 
@@ -123,7 +123,14 @@ describe('the terminal studio scenes', () => {
     expect(devTab).toContain('dev server');
     expect(devTab).not.toMatch(/:\d+/);
     expect(shellTab).not.toMatch(/:\d+/);
-    expect(screen.getByRole('button', { name: 'Open localhost:5173' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /^Open localhost:\d+$/ })).toBeNull();
+    const devTabElement = tabsOf('payments-api').at(0);
+    if (devTabElement === undefined) {
+      throw new Error('missing dev tab');
+    }
+    fireEvent.pointerEnter(devTabElement);
+    const card = await screen.findByTestId('terminal-tab-card', undefined, { timeout: 2000 });
+    await waitFor(() => within(card).getByRole('button', { name: 'Open localhost:5173' }));
 
     await selectWorktree({ session: PAYMENTS_SESSION, project: 'ledger-core' });
 

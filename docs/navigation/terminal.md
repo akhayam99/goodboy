@@ -54,10 +54,13 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   and on the shown tab. The dot is `running`, `idle`, `stopped` (the shell exited) or
   `failed` (the last command exited non-zero, or the shell did not open), from
   `terminalTabStateOf`. An exited tab keeps a Restart beside the x. There is no port chip.
-- **Hover on a tab** (`TerminalTabCard`, a registered hover surface that stays while the
-  pointer is on it): the state, what runs, the folder, the branch, the session it belongs
+- **Hover on a tab** (`TerminalTabCard` on the shared `HoverCard`, a registered hover
+  surface that stays while the pointer is on it; the full Terminal page strip uses the same
+  dot and card, and its toolbar and the Branch page keep no port chip): the state, what runs, the folder, the branch, the session it belongs
   to and its uptime, and one button per port the terminal's process tree listens on
-  (`useTerminalPorts`). A port opens through `openWebLink`, in the Goodboy browser unless
+  (`useTerminalPorts`). One poll of `terminal_list_live` feeds the busy ledger and the ports
+  (`terminalLiveFeed`, read by `useTerminalLive`); it runs while a reader is mounted and
+  stops with none. A port opens through `openWebLink`, in the Goodboy browser unless
   the links setting says otherwise.
 - The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` (at most 10rem wide): the
   project, then the branch in mono (the project truncates first), never the worktree

@@ -41,8 +41,8 @@ export const useTerminalDockTabs = ({ workspaceId }: Params): TerminalDockTabs =
     scope: 'session',
     onSelect: showSelectedTerminal,
   });
-  const ports = useTerminalPorts();
   const terminals = useMemo(() => dockTerminalsOf({ groups: model.groups }), [model.groups]);
+  const ports = useTerminalPorts({ isEnabled: terminals.length > 0 });
   return {
     terminals,
     selectedId,

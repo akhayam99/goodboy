@@ -17,7 +17,7 @@ type Props = {
 
 export const TerminalStudioBody = ({ model, isActive }: Props) => {
   const fold = useStudioRailFold({ surface: 'terminal' });
-  const portsByTerminal = useTerminalPorts();
+  const portsByTerminal = useTerminalPorts({ isEnabled: model.groups.length > 0 });
   const hasPicker =
     model.groups.length > 0 && pickerRowCount({ clusters: model.pickerClusters }) > 1;
   useShortcut(

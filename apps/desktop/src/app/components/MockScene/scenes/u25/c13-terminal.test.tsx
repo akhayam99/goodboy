@@ -83,7 +83,7 @@ describe('c13 terminal scenes', () => {
     expect(within(grid()).queryByText('HBL-412')).toBeNull();
     expect(within(grid()).queryByText('+117')).toBeNull();
     expect(within(grid()).queryByText(/gb-7k2q9x/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open localhost:10350' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Open localhost:10350' })).toBeNull();
   });
 
   it('shows the port on the dev server row once another worktree is selected', async () => {
