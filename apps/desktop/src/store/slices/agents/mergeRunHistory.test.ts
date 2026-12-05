@@ -21,6 +21,7 @@ const routeOf = ({ runId }: RouteParams): AgentTurnSpanRoute => ({
   provider: 'anthropic',
   model: 'opus-5.5',
   effort: null,
+  route: null,
 });
 
 describe('mergeRunHistory', () => {

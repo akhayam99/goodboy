@@ -45,6 +45,7 @@ const messageOf = ({ id, role, content, status }: MessageParams): ChatMessage =>
   provider: null,
   model: null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
 });

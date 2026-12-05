@@ -84,6 +84,7 @@ const messageOf = ({ id, role, content }: MessageParams): ChatMessage => ({
   provider: role === 'assistant' ? 'anthropic' : null,
   model: role === 'assistant' ? 'sonnet-5' : null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
 });

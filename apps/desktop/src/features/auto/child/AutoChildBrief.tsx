@@ -28,6 +28,7 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
     provider: routing.provider,
     model: routing.model,
     effort: routing.effort,
+    route: routing.route,
     asked: { provider: card.provider, model: card.model },
     reason: card.modelReason,
   });

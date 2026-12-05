@@ -93,6 +93,7 @@ export const seedChats = async ({
         provider: null,
         model: null,
         effort: null,
+        route: null,
       };
       const answer: ChatMessage = {
         ...base,
@@ -103,6 +104,7 @@ export const seedChats = async ({
         provider: entry.provider,
         model: entry.model,
         effort,
+        route: 'Sign in',
       };
       await backend.insertMessage({ message: question });
       await backend.insertMessage({ message: answer });

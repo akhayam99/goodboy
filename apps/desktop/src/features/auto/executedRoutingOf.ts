@@ -4,6 +4,7 @@ export type ShownRouting = Readonly<{
   provider: string | null;
   model: string | null;
   effort: string | null;
+  route: string | null;
 }>;
 
 type Params = {
@@ -19,5 +20,6 @@ export const executedRoutingOf = ({ executed, fallback }: Params): ShownRouting 
     provider: executed.provider,
     model: executed.model,
     effort: executed.effort ?? fallback.effort,
+    route: executed.route,
   };
 };

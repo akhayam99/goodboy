@@ -22,7 +22,12 @@ export const seedRunRoutingFromSpans = ({ runRouting, routes }: Params): RunRout
     }
     next[route.agentId] = {
       ...runs,
-      [route.runId]: { provider: route.provider, model: route.model, effort: route.effort },
+      [route.runId]: {
+        provider: route.provider,
+        model: route.model,
+        effort: route.effort,
+        route: route.route,
+      },
     };
   }
   return next;

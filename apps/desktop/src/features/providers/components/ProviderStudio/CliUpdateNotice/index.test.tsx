@@ -119,7 +119,7 @@ describe('CliUpdateNotice', () => {
       },
       runRouting: {
         ['agent-1' as AgentId]: {
-          [RUN]: { provider: 'anthropic', model: 'claude-opus-5', effort: null },
+          [RUN]: { provider: 'anthropic', model: 'claude-opus-5', effort: null, route: null },
         },
       },
     });

@@ -41,7 +41,7 @@ describe('agentRowRouting', () => {
   it('shows what ran and keeps the plan to name a divergence', () => {
     const routing = agentRowRouting({
       ...BASE,
-      executed: { provider: 'openai', model: 'gpt-5', effort: null },
+      executed: { provider: 'openai', model: 'gpt-5', effort: null, route: null },
       step: STEP,
       kind: 'implementer',
     });
@@ -83,7 +83,7 @@ describe('agentRowRouting', () => {
   it('shows the effort the run was started with and keeps the planned one for divergence', () => {
     const routing = agentRowRouting({
       ...BASE,
-      executed: { provider: 'anthropic', model: 'claude-sonnet-4-5', effort: 'high' },
+      executed: { provider: 'anthropic', model: 'claude-sonnet-4-5', effort: 'high', route: null },
       step: STEP,
       kind: 'implementer',
     });
@@ -98,7 +98,7 @@ describe('agentRowRouting', () => {
   it('falls back to the planned effort when a run recorded none', () => {
     const routing = agentRowRouting({
       ...BASE,
-      executed: { provider: 'anthropic', model: 'claude-sonnet-4-5', effort: null },
+      executed: { provider: 'anthropic', model: 'claude-sonnet-4-5', effort: null, route: null },
       step: STEP,
       kind: 'implementer',
     });

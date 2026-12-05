@@ -771,7 +771,7 @@ CREATE TABLE agent_turn_spans (
   ended_at INTEGER NOT NULL CHECK (ended_at >= started_at),
   end_reason TEXT NOT NULL CHECK (end_reason IN ('succeeded', 'failed', 'cancelled', 'awaiting_user')),
   cost_usd REAL
-, touched_mount_ids TEXT);
+, touched_mount_ids TEXT, route TEXT);
 
 CREATE TABLE agent_queued_messages (
   id TEXT PRIMARY KEY,
@@ -1126,7 +1126,7 @@ CREATE TABLE chat_messages (
   reads TEXT NULL,
   error TEXT NULL,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL, provider TEXT NULL, model TEXT NULL, effort TEXT NULL,
+  updated_at INTEGER NOT NULL, provider TEXT NULL, model TEXT NULL, effort TEXT NULL, route TEXT,
   FOREIGN KEY (chat_id) REFERENCES chats(id) ON DELETE CASCADE
 );
 

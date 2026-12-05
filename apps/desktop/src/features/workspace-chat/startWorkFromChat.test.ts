@@ -43,6 +43,7 @@ const messageOf = ({ role, content }: MessageSeed): ChatMessage => ({
   provider: null,
   model: null,
   effort: null,
+  route: null,
   createdAt: AT,
   updatedAt: AT,
 });

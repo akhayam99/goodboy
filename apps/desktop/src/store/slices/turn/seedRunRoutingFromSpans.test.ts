@@ -18,17 +18,27 @@ describe('seedRunRoutingFromSpans', () => {
             provider: 'anthropic',
             model: 'claude-opus-5-5',
             effort: 'medium',
+            route: 'Sign in',
           },
         ],
       }),
     ).toEqual({
-      [AGENT]: { [RUN]: { provider: 'anthropic', model: 'claude-opus-5-5', effort: 'medium' } },
+      [AGENT]: {
+        [RUN]: {
+          provider: 'anthropic',
+          model: 'claude-opus-5-5',
+          effort: 'medium',
+          route: 'Sign in',
+        },
+      },
     });
   });
 
   it('keeps the routing a live turn already wrote for the same run', () => {
     const runRouting = {
-      [AGENT]: { [RUN]: { provider: 'codex' as const, model: 'gpt-6-astra', effort: 'high' } },
+      [AGENT]: {
+        [RUN]: { provider: 'codex' as const, model: 'gpt-6-astra', effort: 'high', route: null },
+      },
     };
 
     expect(
@@ -41,6 +51,7 @@ describe('seedRunRoutingFromSpans', () => {
             provider: 'anthropic',
             model: 'claude-opus-5-5',
             effort: 'low',
+            route: null,
           },
         ],
       }),
