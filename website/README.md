@@ -174,7 +174,14 @@ is too long.
   `useScrollFilm` from the scroll position alone. The page never scrolls by
   itself, and a stretch where nothing moves gets only a short rest of scroll
   (`REST_UNITS` in `website/src/mocks/film/FILM_CURVE.ts`). The anchors `#tour`,
-  `#workspace` and `#context` map to points in that story. On a touch screen
+  `#workspace` and `#context` map to points in that story. Elements carry over
+  between chapters instead of being rebuilt: the task's id and title become the
+  Lead's ticket, each project card stays the same box from the project list to
+  its worktree, lane, pull request and cleanup row
+  (`website/src/mocks/film/FilmPrs.css`). One cursor travels between the
+  buttons it clicks; each button names its press beat in `data-film-click`, and
+  `useScrollFilm` measures where it sits at that beat when the stage fits, never
+  while scrolling. On a touch screen
   that scales the canvas down, `useScrollFilm` raises text to 13 px on screen
   and sets `data-text-floor` on the stage; each card's css then makes room
   under that attribute (labels wrap, cards grow, a long PR thread scrolls to

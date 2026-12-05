@@ -13,6 +13,7 @@ export const FilmRepos = () => (
       return (
         <div key={id} className="fmRepo" data-repo={id}>
           <FilmProjectFace project={project} />
+          <span className="fmProjectStack">{project.stack}</span>
         </div>
       );
     })}

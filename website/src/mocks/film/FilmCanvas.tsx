@@ -3,6 +3,7 @@ import { FILM_GRAPH } from './FILM_GRAPH';
 import { FilmCleanup } from './FilmCleanup';
 import { FilmClose } from './FilmClose';
 import { FilmContext } from './FilmContext';
+import { FilmCursor } from './FilmCursor';
 import { FilmLead } from './FilmLead';
 import { FilmHulls } from './FilmHulls';
 import { FilmLinks } from './FilmLinks';
@@ -18,6 +19,7 @@ export const FilmCanvas = () => (
     <div className="fmCanvas">
       <FilmTools />
       <FilmTasks />
+      <FilmCleanup />
       <div className="fmZoom">
         <FilmRepos />
         <FilmPrs />
@@ -34,8 +36,8 @@ export const FilmCanvas = () => (
         <FilmContext />
         <FilmSpawn />
       </div>
-      <FilmCleanup />
       <FilmClose />
+      <FilmCursor />
     </div>
   </div>
 );

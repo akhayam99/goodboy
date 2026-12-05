@@ -1,6 +1,6 @@
 import { BrandMark } from '../../components/BrandIcons';
 import { Contrast, Star } from '../generated/icons';
-import { FilmCursor } from './FilmCursor';
+import type { FilmVars } from './FilmVars';
 
 const STEPS = [
   'Return refund_status from GET /orders/:id',
@@ -8,19 +8,26 @@ const STEPS = [
   'Cover both with tests',
 ];
 
+const PRESS: FilmVars = { '--press': 'var(--pressStart)' };
+
 export const FilmDrawerFace = () => (
   <div className="fmDrawerFace">
-    <span className="fmDrawerRef" data-brand="linear">
-      <BrandMark brand="linear" size={15} />
-      HBL-412
-      <Star size={13} className="fmStar" />
+    <span className="fmDrawerHead">
+      <span className="fmTicket" data-brand="linear">
+        <BrandMark brand="linear" size={13} />
+        HBL-412
+      </span>
+      <Star size={13} className="fmStar fmDrawerFade" />
     </span>
-    <span className="fmPrimary fmStart">
+    <span
+      className="fmPrimary fmStart fmPress fmDrawerFade"
+      data-film-click="pressStart"
+      style={PRESS}
+    >
       Start session
-      <FilmCursor className="fmCursorStart" />
     </span>
-    <p className="fmDrawerTitle">Show refund status on orders</p>
-    <dl className="fmFields">
+    <p className="fmTicketTitle">Show refund status on orders</p>
+    <dl className="fmFields fmDrawerFade">
       <dt>Status</dt>
       <dd>
         <Contrast size={13} className="fmTaskState" />
@@ -34,7 +41,7 @@ export const FilmDrawerFace = () => (
       <dt>Project</dt>
       <dd>Harborline</dd>
     </dl>
-    <div className="fmDrawerDesc">
+    <div className="fmDrawerDesc fmDrawerFade">
       <p className="fmDrawerLabel">Description</p>
       <p>Customers can’t tell when a refund is on its way</p>
       <ul className="fmSteps">
@@ -42,15 +49,6 @@ export const FilmDrawerFace = () => (
           <li key={step}>{step}</li>
         ))}
       </ul>
-    </div>
-    <div className="fmDrawerTalk">
-      <p className="fmDrawerLabel">Conversation</p>
-      <span className="fmCommentHead">
-        <span className="fmAvatar">C</span>
-        <span className="fmAuthor">Cascadia Dev</span>
-        <span className="fmAge">51m ago</span>
-      </span>
-      <p>Support asked about this twice today. The API already knows the state</p>
     </div>
   </div>
 );

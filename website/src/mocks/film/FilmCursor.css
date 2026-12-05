@@ -1,0 +1,65 @@
+.fmCursor {
+  --sx: var(--cx-pressStart, 0);
+  --sy: var(--cy-pressStart, 0);
+  --rx: var(--cx-pressReply, 0);
+  --ry: var(--cy-pressReply, 0);
+  --wx: var(--cx-pressWeb, 0);
+  --wy: var(--cy-pressWeb, 0);
+  --px: var(--cx-pressPay, 0);
+  --py: var(--cy-pressPay, 0);
+  --dx: var(--cx-pressClean, 0);
+  --dy: var(--cy-pressClean, 0);
+  --l5: calc(
+    (var(--swap) + var(--d1) + var(--d2) + var(--d3) + var(--ciGreen) + var(--swapBack)) / 6
+  );
+  --tx: calc(
+    var(--sx) + 150 * (1 - var(--curIn)) + 70 * var(--curRest) +
+      (var(--rx) + 150 - var(--sx) - 70) * var(--lift) - 150 * var(--curBack) +
+      (var(--wx) - var(--rx)) * var(--l5) + (var(--px) - var(--wx)) * var(--curPay) +
+      (var(--dx) - var(--px)) * var(--curClean) + 70 * var(--curOut)
+  );
+  --ty: calc(
+    var(--sy) + 130 * (1 - var(--curIn)) + 90 * var(--curRest) +
+      (var(--ry) + 120 - var(--sy) - 90) * var(--lift) - 120 * var(--curBack) +
+      (var(--wy) - var(--ry)) * var(--l5) + (var(--py) - var(--wy)) * var(--curPay) +
+      (var(--dy) - var(--py)) * var(--curClean) + 90 * var(--curOut) -
+      40 *
+      (
+        sin(var(--curIn) * 180deg) + sin(var(--curBack) * 180deg) + sin(var(--l5) * 180deg) +
+          sin(var(--curPay) * 180deg) + sin(var(--curClean) * 180deg)
+      )
+  );
+  --dip: calc(
+    sin(var(--pressStart) * 180deg) + sin(var(--pressReply) * 180deg) +
+      sin(var(--pressWeb) * 180deg) + sin(var(--pressPay) * 180deg) +
+      sin(var(--pressClean) * 180deg)
+  );
+  top: 0;
+  left: 0;
+  z-index: 20;
+  fill: var(--t1);
+  stroke: var(--bg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: calc(
+    min(1, var(--curIn) * 3) * (1 - var(--curRest)) + min(1, var(--curBack) * 3) *
+      (1 - var(--curOut))
+  );
+  transform: translate(calc(var(--tx) * 1px - 3px), calc(var(--ty) * 1px - 2px))
+    scale(calc(1 - 0.18 * var(--dip)));
+  transform-origin: 3px 2px;
+}
+
+.fmPress {
+  transform: scale(calc(1 - 0.05 * sin(var(--press) * 180deg)));
+}
+
+.fmPress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(0 0 0 / calc(30% * sin(var(--press) * 180deg)));
+  pointer-events: none;
+}

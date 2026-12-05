@@ -61,9 +61,16 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  --dim: calc(1 - var(--drawer) * 0.6);
   width: 620px;
   padding: 26px 32px;
-  opacity: calc(1 - var(--drawer) * 0.55);
+}
+
+.fmTasksHead,
+.fmTasksTools,
+.fmGroupName,
+.fmTaskRow:not([data-picked]) {
+  opacity: var(--dim);
 }
 
 .fmTasksHead {
@@ -158,7 +165,9 @@
 
 .fmTaskRow[data-picked] {
   background: var(--g-fill);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    inset 3px 0 0 color-mix(in oklch, #7b85e8 calc(var(--drawer) * 100%), transparent);
 }
 
 .fmTaskMark {
@@ -221,7 +230,11 @@
 
 @media (max-width: 720px) {
   .fmAppMain {
-    opacity: calc(1 - var(--drawer) * 0.85);
+    --dim: calc(1 - var(--drawer) * 0.85);
+  }
+
+  .fmTaskRow[data-picked] {
+    opacity: var(--dim);
   }
 }
 
