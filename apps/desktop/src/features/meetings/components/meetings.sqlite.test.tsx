@@ -38,6 +38,7 @@ import { CalendarGrid } from '../../calendar/components/CalendarPage/CalendarGri
 import { calendarViewOf } from '../../calendar/calendarViewOf';
 import { MeetingsBand } from '../../settings/components/SettingsStudio/MeetingsBand';
 import { EventMeetingRow } from '../EventMeetingRow';
+import { MeetingPage } from './MeetingPage';
 import { MeetingsHost } from './MeetingsHost';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });
@@ -424,6 +425,30 @@ describe('the meeting route', () => {
 
     await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('ready'));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+  });
+});
+
+describe('the meeting page while it loads', () => {
+  it('draws its own skeleton after 150 ms and never titles itself Meetings', async () => {
+    const id = await openedId({ event: SYNC });
+    useAppStore.getState().showMeeting({ meetingId: id });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    render(<MeetingPage meetingId={id} />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+
+    screen.getByRole('status', { name: 'Loading the meeting' });
+    expect(screen.queryByText('Meetings')).toBeNull();
+
+    vi.useRealTimers();
+    await act(async () => {
+      await useAppStore.getState().loadMeetingPage({ meetingId: id });
+    });
+    await waitFor(() => screen.getByText('Harborline weekly sync'));
+    expect(screen.queryByRole('status', { name: 'Loading the meeting' })).toBeNull();
   });
 });
 

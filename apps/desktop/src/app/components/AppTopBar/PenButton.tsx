@@ -5,6 +5,7 @@ import { useAppStore } from '../../../store';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
+import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 
 const CapturePopover = lazy(async () => ({
   default: (await import('../../../features/capture/components/CapturePopover')).CapturePopover,
@@ -46,7 +47,7 @@ export const PenButton = () => {
         />
       }
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={<PlaceSkeleton shape="panel" label="Loading capture" />}>
         <CapturePopover
           workspaceId={workspaceId}
           onSaved={dropdown.close}

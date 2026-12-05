@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PaneShell, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
 import type { MeetingId, MeetingTranscriptLine } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { joinFacts } from '../../../shared/utils/joinFacts';
 import { NAMES } from '../../../shared/utils/names';
@@ -34,7 +35,6 @@ export const MeetingPage = ({ meetingId }: Props) => {
   const isDeleted = page?.meetingId === meetingId && page.status === 'deleted';
   const prepare = usePrepareReport({ meetingId, lines: detail?.lines ?? NO_LINES });
   const meeting = detail?.state.meeting ?? null;
-  const title = meeting === null ? NAMES.meetings : meeting.titleSnapshot;
   const subtitle =
     meeting === null
       ? undefined
@@ -48,11 +48,19 @@ export const MeetingPage = ({ meetingId }: Props) => {
         });
   const minutes = detail?.state.transcriptMinutes ?? 0;
 
+  if (meeting === null && !isDeleted) {
+    return (
+      <StudioDetail>
+        <PlaceSkeleton shape="prose" page="calendarMeeting" label="Loading the meeting" />
+      </StudioDetail>
+    );
+  }
+
   return (
     <StudioDetail>
       <PaneShell
         page="calendarMeeting"
-        title={title}
+        title={meeting?.titleSnapshot ?? NAMES.meetings}
         meta={subtitle}
         actions={
           detail === null ? undefined : (

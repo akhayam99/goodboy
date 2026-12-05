@@ -40,7 +40,7 @@ const mountGate = (initial: HookProps) =>
   renderHook((props: HookProps) => useSkeletonGate(props), { initialProps: initial });
 
 describe('useSkeletonGate', () => {
-  it('shows nothing before 120 ms and never a skeleton when data lands at 30 ms', () => {
+  it('shows nothing before 150 ms and never a skeleton when data lands at 30 ms', () => {
     const { result, rerender } = mountGate({ gateKey: 'board', isLoaded: false });
     expect(result.current).toBe('waiting');
 
@@ -52,10 +52,10 @@ describe('useSkeletonGate', () => {
     expect(result.current).toBe('ready');
   });
 
-  it('shows the skeleton at 120 ms and holds it to 280 ms when data lands at 130 ms', () => {
+  it('shows the skeleton at 150 ms and holds it to 310 ms when data lands at 160 ms', () => {
     const { result, rerender } = mountGate({ gateKey: 'board', isLoaded: false });
 
-    advance(119);
+    advance(149);
     expect(result.current).toBe('waiting');
     advance(1);
     expect(result.current).toBe('skeleton');
@@ -136,7 +136,7 @@ describe('SkeletonSwap', () => {
     const { rerender } = render(view(false));
     expect(screen.queryByText('Loading cards')).toBeNull();
 
-    advance(120);
+    advance(150);
     screen.getByText('Loading cards');
     expect(screen.queryByText('Card list')).toBeNull();
 
