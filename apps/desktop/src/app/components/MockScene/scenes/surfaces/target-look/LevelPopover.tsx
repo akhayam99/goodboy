@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, FLOATING_SURFACE, ICON_SIZE, ROW_INTERACTIVE, cn } from '@goodboy/ui';
+import { FLOATING_SURFACE, ICON_SIZE, ROW_INTERACTIVE, cn } from '@goodboy/ui';
 import { GitPullRequestArrow } from '@goodboy/ui/icons';
 import { LevelThermometer } from './LevelThermometer';
 import { LEVELS, type LevelId, type LevelSpec } from './levels';
@@ -11,7 +11,6 @@ type Props = {
 
 export const LevelPopover = ({ selected, onPick }: Props) => {
   const [hovered, setHovered] = useState<LevelSpec | null>(null);
-  const [isDefaultForRuns, setIsDefaultForRuns] = useState(false);
   const shown = hovered ?? selected;
   const isPreview = shown.id !== selected.id;
 
@@ -21,7 +20,7 @@ export const LevelPopover = ({ selected, onPick }: Props) => {
       aria-label="Initiative level"
       className={cn(
         FLOATING_SURFACE,
-        'flex w-80 flex-col gap-2 p-2 motion-safe:animate-popover-in',
+        'flex w-96 flex-col gap-2 p-2 motion-safe:animate-popover-in',
       )}
     >
       <div className="flex items-center justify-between px-2 pt-1 text-meta text-faint-foreground">
@@ -54,8 +53,8 @@ export const LevelPopover = ({ selected, onPick }: Props) => {
         key={shown.id}
         aria-live="polite"
         className={cn(
-          'min-h-10 rounded-md px-2 py-1 text-meta motion-safe:animate-text-swap',
-          isPreview ? 'bg-muted text-foreground' : 'text-muted-foreground',
+          'min-h-10 rounded-md px-2 py-1 text-meta text-foreground motion-safe:animate-text-swap',
+          isPreview ? 'bg-muted' : '',
         )}
       >
         {shown.help}
@@ -64,15 +63,6 @@ export const LevelPopover = ({ selected, onPick }: Props) => {
         <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
         This goal reaches a pull request. Merging is yours.
       </p>
-      <div className="px-2 pb-1">
-        <Checkbox
-          checked={isDefaultForRuns}
-          onChange={setIsDefaultForRuns}
-          label={
-            <span className="text-meta text-muted-foreground">Use for new runs in Harborline</span>
-          }
-        />
-      </div>
     </section>
   );
 };

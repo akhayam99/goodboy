@@ -28,7 +28,10 @@ describe('the target look scenes', () => {
   it('draws the Lead page with one chrome row and a model on every reply', () => {
     const { container } = mount({ id: 'target-look-lead' });
 
-    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    const head = screen.getByRole('banner');
+    expect(within(head).queryByRole('button', { name: 'Back' })).toBeNull();
+    within(head).getByRole('button', { name: 'Fix the Northwind drawer links' });
+    within(head).getByRole('button', { name: /^Switch run/ });
     expect(container.querySelectorAll('[data-shot]')).toHaveLength(1);
     const replies = container.querySelectorAll('p.text-prose');
     const lines = container.querySelectorAll('span[title^="Claude"]');
@@ -50,12 +53,28 @@ describe('the target look scenes', () => {
     within(row).getByText('Haiku 5.5');
   });
 
-  it('says the model once on the agent page, on the reply line', () => {
+  it('keeps the agent head as links, says the model once and folds the task', async () => {
+    const user = userEvent.setup();
     const { container } = mount({ id: 'target-look-agent' });
 
-    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    const head = screen.getByRole('banner');
+    expect(within(head).queryByRole('button', { name: 'Back' })).toBeNull();
+    expect(within(head).queryByRole('button', { name: /^Switch run/ })).toBeNull();
+    for (const name of ['Fix the Northwind drawer links', 'Release checks', 'Implementer']) {
+      within(head).getByRole('button', { name });
+    }
     expect(container.textContent?.match(/Haiku 5\.5/g)).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /Initiative level/ })).toBeNull();
+
+    const task = screen.getByText(/The included list inside/);
+    expect(task.className).toContain('line-clamp-2');
+    const taskBlock = task.parentElement;
+    if (taskBlock === null) {
+      throw new Error('task block missing');
+    }
+    await user.click(within(taskBlock).getByRole('button', { name: 'More' }));
+    expect(task.className).not.toContain('line-clamp-2');
+    screen.getByRole('button', { name: 'Less' });
   });
 
   it('swaps the level text on hover and returns to the picked one on leave', async () => {
@@ -64,6 +83,9 @@ describe('the target look scenes', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Initiative level' });
     within(dialog).getByText(/After you approve the plan/);
+    expect(within(dialog).queryByRole('checkbox')).toBeNull();
+    within(dialog).getByText('This goal reaches a pull request. Merging is yours.');
+    expect(within(dialog).queryByText(/push/i)).toBeNull();
 
     await user.hover(within(dialog).getByRole('button', { name: /Free to act/ }));
     within(dialog).getByText(/Never asks you inside the goal/);
