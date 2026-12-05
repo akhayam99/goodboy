@@ -458,7 +458,7 @@ Four width tiers, one rule each:
 | full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)             |
 
 The agent page claims the reading column in the session head (`claim({ part: 'reading' })` from
-`AgentHeadSlots`), so the title row and crumbs share the transcript's left edge.
+`useReadingClaim`), so the head row shares the transcript's left edge.
 
 A body that owns its scroll (`scroll="self"`: the agent transcript and its
 composer) puts its own `PageColumn` around the scrolling content and the

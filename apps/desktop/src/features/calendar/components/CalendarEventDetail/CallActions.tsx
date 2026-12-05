@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Button, copyToClipboard, InlineConfirm } from '@goodboy/ui';
-import { Link } from '@goodboy/ui/icons';
+import { Button, copyToClipboard } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import type { ChipCall } from '../../chip/callChipTypes';
 import { joinMeeting } from '../../joinMeeting';
-import { linkHostOf } from '../../linkHostOf';
+import { UnknownLinkConfirm } from '../../UnknownLinkConfirm';
 
 type Props = {
   readonly link: string;
@@ -20,7 +19,6 @@ const COPY_KEY = 'copy-link';
 export const CallActions = ({ link, isTrusted, call }: Props) => {
   const [isHostShown, setIsHostShown] = useState(false);
   const { pendingKeys, run } = usePendingAction();
-  const host = linkHostOf({ link }) ?? link;
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -56,12 +54,8 @@ export const CallActions = ({ link, isTrusted, call }: Props) => {
         </Button>
       </div>
       {isHostShown ? (
-        <InlineConfirm
-          role="primary"
-          icon={<Link aria-hidden />}
-          title={`Open ${host}?`}
-          description="This link isn't from a known call app."
-          confirmLabel="Open link"
+        <UnknownLinkConfirm
+          link={link}
           onConfirm={() => {
             setIsHostShown(false);
             void joinMeeting({ link, call });

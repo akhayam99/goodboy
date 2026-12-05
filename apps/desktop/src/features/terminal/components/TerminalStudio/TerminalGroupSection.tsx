@@ -44,6 +44,14 @@ const activityOf = ({ worktree, busyIds, exits, commandOf }: ActivityParams) =>
     ),
   });
 
+type LeadParams = {
+  readonly worktree: TerminalWorktree;
+  readonly busyIds: ReadonlySet<string>;
+};
+
+const leadTabOf = ({ worktree, busyIds }: LeadParams): TerminalTab | undefined =>
+  worktree.tabs.find((tab) => busyIds.has(tab.id)) ?? worktree.tabs[0];
+
 export const TerminalGroupSection = ({
   group,
   selectedKey,
@@ -75,17 +83,26 @@ export const TerminalGroupSection = ({
       })}
     >
       {isShown
-        ? group.worktrees.map((worktree) => (
-            <TerminalWorktreeRow
-              key={worktree.key}
-              worktree={worktree}
-              isSelected={worktree.key === selectedKey}
-              isBusy={worktree.tabs.some((tab) => busyIds.has(tab.id))}
-              activity={activityOf({ worktree, busyIds, exits, commandOf })}
-              ports={worktreePorts({ tabs: worktree.tabs, portsByTerminal })}
-              onSelect={() => onSelect(worktree)}
-            />
-          ))
+        ? group.worktrees.map((worktree) => {
+            const lead = leadTabOf({ worktree, busyIds });
+            const isLeadBusy = lead !== undefined && busyIds.has(lead.id);
+            return (
+              <TerminalWorktreeRow
+                key={worktree.key}
+                worktree={worktree}
+                isSelected={worktree.key === selectedKey}
+                isBusy={isLeadBusy}
+                activity={activityOf({ worktree, busyIds, exits, commandOf })}
+                lead={lead}
+                place={group.title}
+                exit={lead === undefined ? undefined : exits.get(lead.id)}
+                command={isLeadBusy ? (commandOf?.(lead) ?? null) : null}
+                ports={worktreePorts({ tabs: worktree.tabs, portsByTerminal })}
+                sessionId={worktree.sessionId}
+                onSelect={() => onSelect(worktree)}
+              />
+            );
+          })
         : null}
     </ListGridGroup>
   );

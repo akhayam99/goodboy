@@ -70,7 +70,7 @@ const mount = ({ chatId, isStreaming = true }: MountParams) => {
         useAppStore.getState().enqueueChatMessage({
           chatId,
           content: message.text,
-          attachments: message.images,
+          attachments: message.attachments,
         });
         return true;
       }}

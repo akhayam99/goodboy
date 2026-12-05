@@ -3,6 +3,7 @@ import type { AgentId, PermissionRulePattern, ProviderRunId, SessionId } from '@
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { denialNoticeOf } from './denialNoticeOf';
+import { heldDenialFiles } from './heldDenialFiles';
 import { heldOnceAllowsOf } from './heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from './noResolvedAsks';
 import type { GetFn } from './types';
@@ -51,6 +52,7 @@ export const neverAllowTool = ({ get }: Deps) => {
       await get().drainAgentQueue({ sessionId, agentId });
       return;
     }
+    const files = heldDenialFiles.of({ held });
     throwIfRefused({
       result: await get().sendTurn({
         sessionId,
@@ -58,8 +60,10 @@ export const neverAllowTool = ({ get }: Deps) => {
         content: withHeldAnswers({ held, prompt: denialNoticeOf({ toolName, reason: '' }) }),
         permissionOnceAllows: heldOnceAllowsOf({ held }),
         resolvedAsks: NO_RESOLVED_ASKS,
+        ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held }),
       }),
     });
+    heldDenialFiles.forget({ held });
   };
 };

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { DockTabOption } from './dockTabsContext';
 import type { DockGridCell, DockGridSpec } from './dockGridSpec';
 import { dockTabOptionsOf } from './dockTabOptionsOf';
@@ -21,6 +22,7 @@ export type DockCellTabsView = {
   readonly isTabbed: boolean;
   readonly isDerived: boolean;
   readonly options: ReadonlyArray<DockTabOption>;
+  readonly add: ReactNode;
 };
 
 type CellsParams = {
@@ -48,5 +50,9 @@ export const cellTabsOf = ({ spec, pane, focus, kept }: Params): DockCellTabsVie
     isTabbed: keys.length > 1,
     isDerived,
     options: dockTabOptionsOf({ spec, tabs: keys, shown: resolved }),
+    add:
+      keys
+        .map((key) => cells.find((cell) => cell.key === key)?.tabAdd)
+        .find((node) => node != null) ?? null,
   };
 };

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { sessionFixture, WORKSPACE } from '../../../../__tests__/helpers/actionFixtures';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { BOARD_PLACE, sessionPlace } from '../../navigation/place';
-import { workspaceTerminalOwner } from '../../terminal/terminalOwner';
 import { dockAfterPlace } from '../dockAfterPlace';
 import { gridAfterOpen } from '../gridAfterOpen';
 import { dockScopeInitialState, type DockScopeState } from '../dockScopeState';
@@ -22,15 +21,6 @@ const SESSIONS = [
 
 const TERMINAL_ID = brandId<TerminalTabId>({ value: `ws:${WORKSPACE}::t1` });
 
-const TERMINAL_TAB = {
-  id: TERMINAL_ID,
-  owner: workspaceTerminalOwner({ workspaceId: WORKSPACE }),
-  title: 'pnpm dev',
-  cwd: null,
-  status: 'running',
-  createdAt: 0,
-} as const;
-
 const PANELS: ReadonlyArray<OpenDrawer> = [
   { kind: 'browser', sessionId: LEDGER, payload: null },
   { kind: 'scripts', sessionId: LEDGER, payload: null },
@@ -46,16 +36,13 @@ const LEDGER_GRID: DrawerGrid = PANELS.reduce(
 type StateParams = {
   readonly scope: DockScopeState['dockScope'];
   readonly grid: DrawerGrid;
-  readonly hasTerminal?: boolean;
 };
 
-const stateOf = ({ scope, grid, hasTerminal = true }: StateParams) => ({
+const stateOf = ({ scope, grid }: StateParams) => ({
   ...dockScopeInitialState,
   dockScope: scope,
   drawerGrid: grid,
   sessions: SESSIONS,
-  activeTerminalTab: {},
-  terminalTabs: hasTerminal ? { [`ws:${WORKSPACE}`]: [TERMINAL_TAB] } : {},
 });
 
 const kindsOf = ({ grid }: { readonly grid: DrawerGrid | undefined }): ReadonlyArray<string> =>
@@ -65,38 +52,29 @@ const enter = ({
   from,
   grid,
   to,
-  hasTerminal,
 }: {
   readonly from: DockScopeState['dockScope'];
   readonly grid: DrawerGrid;
   readonly to: SessionId | null;
-  readonly hasTerminal?: boolean;
 }) =>
   dockAfterPlace({
-    state: stateOf({ scope: from, grid, hasTerminal }),
+    state: stateOf({ scope: from, grid }),
     place: to === null ? BOARD_PLACE : sessionPlace({ sessionId: to }),
     drawer: null,
     back: null,
   });
 
 describe('the tools belong to the window, not to the place', () => {
-  it('keeps every open tool when a session opens, bound to the new session', () => {
+  it('keeps every open tool, and what each one shows, when another session opens', () => {
     const next = enter({ from: LEDGER, grid: LEDGER_GRID, to: NOTIFY }).drawerGrid;
 
-    expect([...kindsOf({ grid: next })].sort()).toEqual(['ask', 'browser', 'scripts', 'terminal']);
-    expect(
-      (next?.columns ?? [])
-        .flat()
-        .filter((panel) => panel.sessionId !== null && panel.kind !== 'terminal')
-        .every((panel) => panel.sessionId === NOTIFY),
-    ).toBe(true);
+    expect(next?.columns.flat()).toEqual(LEDGER_GRID.columns.flat());
   });
 
-  it('keeps the tools open on Home and rebinds them to no session', () => {
+  it('keeps the tools bound to their session on Home', () => {
     const next = enter({ from: LEDGER, grid: LEDGER_GRID, to: null }).drawerGrid;
 
-    expect([...kindsOf({ grid: next })].sort()).toEqual(['ask', 'browser', 'scripts', 'terminal']);
-    expect((next?.columns ?? []).flat().every((panel) => panel.sessionId === null)).toBe(true);
+    expect(next?.columns.flat()).toEqual(LEDGER_GRID.columns.flat());
   });
 
   it('opens nothing and closes nothing on the way from Home into a session and back', () => {
@@ -133,48 +111,29 @@ describe('the tools belong to the window, not to the place', () => {
     expect(kindsOf({ grid: next.drawerGrid })).toEqual([]);
   });
 
-  it('holds a terminal of another workspace for the terminal to follow, and keeps the rest', () => {
+  it('keeps a terminal of another workspace and the shell it shows', () => {
     const next = enter({ from: LEDGER, grid: LEDGER_GRID, to: PAYMENTS }).drawerGrid;
 
-    expect([...kindsOf({ grid: next })].sort()).toEqual(['ask', 'browser', 'scripts', 'terminal']);
-  });
-
-  it('closes a terminal whose tab is gone', () => {
-    const next = enter({
-      from: LEDGER,
-      grid: LEDGER_GRID,
-      to: NOTIFY,
-      hasTerminal: false,
-    }).drawerGrid;
-
-    expect(kindsOf({ grid: next })).not.toContain('terminal');
-  });
-
-  it('shows the workspace shell when the terminal pointed at a shell of the session left', () => {
-    const sessionShell = brandId<TerminalTabId>({ value: `${LEDGER}::t1` });
-    const grid = gridAfterOpen({
-      grid: EMPTY_DRAWER_GRID,
-      entry: { kind: 'terminal', sessionId: null, payload: { terminalId: sessionShell } },
-    });
-    const tab = {
-      ...TERMINAL_TAB,
-      id: sessionShell,
-      owner: { kind: 'session', sessionId: LEDGER },
-    } as const;
-    const next = dockAfterPlace({
-      state: {
-        ...stateOf({ scope: LEDGER, grid }),
-        terminalTabs: { [`ws:${WORKSPACE}`]: [TERMINAL_TAB], [LEDGER]: [tab] },
-      },
-      place: BOARD_PLACE,
-      drawer: null,
-      back: null,
-    }).drawerGrid?.columns.flat()[0];
-
-    expect(next).toEqual({
+    expect(next?.columns.flat().find((panel) => panel.kind === 'terminal')).toEqual({
       kind: 'terminal',
       sessionId: null,
       payload: { terminalId: TERMINAL_ID },
+    });
+  });
+
+  it('keeps a session shell when the page moves to Home', () => {
+    const sessionShell = brandId<TerminalTabId>({ value: `${LEDGER}::t1` });
+    const grid = gridAfterOpen({
+      grid: EMPTY_DRAWER_GRID,
+      entry: { kind: 'terminal', sessionId: LEDGER, payload: { terminalId: sessionShell } },
+    });
+
+    const next = enter({ from: LEDGER, grid, to: null }).drawerGrid?.columns.flat()[0];
+
+    expect(next).toEqual({
+      kind: 'terminal',
+      sessionId: LEDGER,
+      payload: { terminalId: sessionShell },
     });
   });
 

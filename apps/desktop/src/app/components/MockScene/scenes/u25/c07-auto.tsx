@@ -12,14 +12,13 @@ const PLAN_FAILED: C07Seed = { state: 'plan', place: 'auto', planDock: 'failed' 
 const PLAN_V2: C07Seed = { state: 'plan', place: 'auto', planDock: 'v2' };
 const ANSWERING: C07Seed = { state: 'answering', place: 'auto' };
 const SESSION: C07Seed = { state: 'working', place: 'session' };
-const LIST: C07Seed = { state: 'done', place: 'list' };
 const START: C07Seed = { state: 'working', place: 'start' };
 const PROJECT: C07Seed = { state: 'refused', place: 'auto' };
 const CHILD: C07Seed = { state: 'working', place: 'child', pane: 'implementer' };
 const CHILD_DONE: C07Seed = { state: 'done', place: 'child', pane: 'tester' };
 const CHILD_PUSH: C07Seed = { state: 'done', place: 'child', pane: 'implementer' };
 const CAPPED: C07Seed = { state: 'working', place: 'auto', isCapped: true };
-const LIMIT_CLICKS: ReadonlyArray<string> = ['Limit: $10.00'];
+const LIMIT_CLICKS: ReadonlyArray<string> = ['Spend $'];
 const BLOCKED: C07Seed = { state: 'blocked', place: 'auto' };
 const STOP_CLICKS: ReadonlyArray<string> = ['Stop run'];
 const SUBSTEP: C07Seed = { state: 'working', place: 'auto', isSubstep: true };
@@ -37,7 +36,6 @@ export const U25_C07_AUTO_SCENES = {
   'c07-auto-plan-v2': () => <C07AutoFrame seed={PLAN_V2} />,
   'c07-auto-answering': () => <C07AutoFrame seed={ANSWERING} />,
   'c07-auto-session-level': () => <C07AutoFrame seed={SESSION} />,
-  'c07-auto-list': () => <C07AutoFrame seed={LIST} />,
   'c07-auto-start': () => <C07AutoFrame seed={START} />,
   'c07-auto-project': () => <C07AutoFrame seed={PROJECT} />,
   'c07-auto-child': () => <C07AutoFrame seed={CHILD} />,

@@ -7,17 +7,14 @@ import type { DelegationResultView } from './delegationResultOf';
 import { DelegationResultChips } from './DelegationResultChips';
 import { summaryNotesOf } from './summaryNotesOf';
 import { countNoun } from '../../../shared/utils/countNoun';
-import { NAMES } from '../../../shared/utils/names';
 
 const SUMMARY_ITEM_KEY = 'delegation-summary';
 
 type Props = {
   readonly result: DelegationResultView;
+  readonly hasClosingReply?: boolean;
   readonly isRerunningChecks?: boolean;
   readonly onRerunChecks?: () => void;
-  readonly isActingPublish?: boolean;
-  readonly onRetryPublish?: () => void;
-  readonly onPutBackPublish?: () => void;
 };
 
 type CountParams = {
@@ -60,9 +57,6 @@ const chipsOf = ({
   result,
   isRerunningChecks = false,
   onRerunChecks,
-  isActingPublish = false,
-  onRetryPublish,
-  onPutBackPublish,
 }: Props): ReadonlyArray<ReactNode> => {
   const chips: ReactNode[] = [];
   if (result.changedFileCount > 0) {
@@ -124,36 +118,6 @@ const chipsOf = ({
       }),
     );
   }
-  if (result.publish !== null) {
-    chips.push(
-      <span key="publish" role="status" className="inline-flex min-w-0">
-        <Chip
-          kind="reference"
-          tone={result.publish.tone}
-          label={<span className="min-w-0 truncate">{result.publish.text}</span>}
-          className="min-w-0 max-w-full"
-        />
-      </span>,
-    );
-    if (result.publish.canRetry && onRetryPublish !== undefined) {
-      chips.push(
-        actionChip({
-          label: NAMES.retryPush,
-          isDisabled: isActingPublish,
-          onClick: onRetryPublish,
-        }),
-      );
-    }
-    if (result.publish.canPutBack && onPutBackPublish !== undefined) {
-      chips.push(
-        actionChip({
-          label: 'Undo force push',
-          isDisabled: isActingPublish,
-          onClick: onPutBackPublish,
-        }),
-      );
-    }
-  }
   result.questions.forEach((question) => {
     chips.push(
       <Chip
@@ -172,17 +136,17 @@ const chipsOf = ({
 
 export const DelegationResult = ({
   result,
+  hasClosingReply = false,
   isRerunningChecks = false,
   onRerunChecks,
-  isActingPublish = false,
-  onRetryPublish,
-  onPutBackPublish,
 }: Props) => {
-  const notes = summaryNotesOf({
-    summary: result.summary,
-    key: SUMMARY_ITEM_KEY,
-    isOpen: result.outcomeLine?.tone === 'danger',
-  });
+  const notes = hasClosingReply
+    ? null
+    : summaryNotesOf({
+        summary: result.summary,
+        key: SUMMARY_ITEM_KEY,
+        isOpen: result.outcomeLine?.tone === 'danger',
+      });
   const outcomeLine = result.outcomeLine;
   const isReasonShown = result.reasonText !== null && outcomeLine?.source !== 'facts';
   return (
@@ -199,9 +163,6 @@ export const DelegationResult = ({
           result,
           isRerunningChecks,
           onRerunChecks,
-          isActingPublish,
-          onRetryPublish,
-          onPutBackPublish,
         })}
       />
       {notes === null ? null : <ReadingNotes role={notes} />}

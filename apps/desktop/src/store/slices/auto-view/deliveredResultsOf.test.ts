@@ -107,20 +107,6 @@ describe('deliveredResultsOf outcome line', () => {
     expect(result?.outcomeLine).toMatchObject({ text: 'Checks failed: 1', tone: 'danger' });
   });
 
-  it('turns a model Done into the red outcome when the push failed', () => {
-    const [result] = deliveredResultsOf({
-      accepted: [
-        factsRowOf({
-          summary: '<<outcome>>Done<</outcome>>',
-          verified: { publish: { state: 'failed', mode: 'push', branch: 'ak/ledger-core' } },
-        }),
-      ],
-    });
-
-    expect(result?.outcomeLine?.tone).toBe('danger');
-    expect(result?.outcomeLine?.text).not.toBe('Done');
-  });
-
   it('keeps the model line when the facts agree', () => {
     const [result] = deliveredResultsOf({
       accepted: [

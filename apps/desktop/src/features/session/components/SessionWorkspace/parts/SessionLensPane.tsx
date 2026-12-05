@@ -115,7 +115,7 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
     );
   }
   if (target === 'workflows') {
-    return <WorkflowsPane session={session} />;
+    return <WorkflowsPane session={session} isShown={isShown} />;
   }
   if (target === 'branch') {
     return (

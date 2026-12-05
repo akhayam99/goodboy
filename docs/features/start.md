@@ -8,7 +8,7 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 #### Where the field is
 
-- On a session's Runs page, the **Start a run** field is the page while it has no run. With runs, **New** in the head starts one.
+- On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs opens the newest Lead and **New** in the head starts one.
 - **Start** in a session's New menu and ⌘K opens the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
 - Setup's last step draws this field too, for a first task the Lead plans, so the first start teaches the second.
@@ -265,9 +265,9 @@ The other views of a session open from its head and from the keyboard:
 
 #### Agents
 
-**Agents** lists every agent of the session as a tree, the same set as the Runs page. Each run sits with its agents under it, a Lead first, and an agent you started yourself is a launch of one row with its state word.
+**Agents** lists every agent of the session as a tree, the same set as the run switcher. Each run sits with its agents under it, a Lead first, and an agent you started yourself is a launch of one row with its state word.
 
-- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** goes to the Runs page.
+- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the newest Lead.
 - Click an agent, or press Enter on it, to read it in the page beside the tree. The tree stays open with that agent selected.
 - **j** and **k** with focus on a row open the next and the previous agent.
 - A session with nothing live says "Nothing live right now".
@@ -283,8 +283,8 @@ All the work of a session lives in one rail entry, **Runs**: the runs a Lead lea
 - **By branch** puts what needs you first, then what is running, then open branches with the newest work on top. **No branch** follows the same rules.
 - A run sits under the branch it started on, and a Lead and the agents it starts sit under the Lead's branch. A run from before branches were recorded sits under **No branch**.
 - A branch whose pull request is merged or closed, or whose worktree is gone, folds under one **Finished** row at the bottom once its runs are done. The row is closed until you press **Show**.
-- Archived runs never show on Runs. The timeline keeps them, and the run's page restores them.
-- An empty Runs page is the Start a run field alone.
+- Archived runs never show in the run switcher. The timeline keeps them, and the run's page restores them.
+- A session with no run shows the Start a run field alone.
 
 ### Start blank
 
@@ -311,7 +311,7 @@ Choose where an issue belongs with **Move to** in its chip menu: the session or 
 Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsiveness rule lives in [traps](../traps.md#session-overview-cards).
 
 - Branch Runs tab: `branchWorkTabRegistration` (`features/session`) gives the Branch page its Runs tab, `useBranchWork` reads the branch group of runs once, and `branchWorkCountsOf` turns it into the badge. `components/BranchWork/index.test.tsx` checks that the tab lists one row per run with no other section; `u37-branch-work` is its scene. `placedAgentsOf` puts an agent that recorded no branch on its Lead's tree mount; an older run with no branch stays under **No branch**. Runs and the Overview board both read it. `placedAgentsOf.test.ts` covers two mounts and older rows.
-- Agent page menu: `agentHeaderOmitOf` omits Change model because `AgentRunSettings` supplies the model control. `AgentHeaderActions` also omits redundant reply-copy and changes rows when needed. `p10-agent-page.test.tsx` caps child menus at five rows and keeps Copy name.
+- Agent page menu: `agentHeaderOmitOf` omits Change model because the composer holds the model picker. `AgentHeaderActions` also omits redundant reply-copy and changes rows when needed. `p10-agent-page.test.tsx` caps child menus at five rows and keeps Copy name.
 
 This part is for contributors and agents who change the feature.
 
@@ -347,7 +347,7 @@ This part is for contributors and agents who change the feature.
 - Quiet form: `StartForm` takes `quiet` words and draws `StartSettingsRow` with the plan row as `before` and the Where it runs line as `after`, so both sit behind its one **Change**. `startWhoWordsOf` words who works and `startModelWordsOf` names a picked model. `START_QUIET_SETTINGS` lists the settings the line keeps. `NewSessionStartForm` and `RunsStartForm` with `isQuiet` use it; the setup first task is `FirstSessionStep` over `StartRun` with `isQuiet`.
 - A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
 - Permission rows: the rows, presets and precedence are `packages/core/src/auto/permissions.ts`. A Lead's own rows live in `auto_trees.permissions` and the default in the workspace value `auto.permissions` (m243). The panel is `LeadPermissionsPanel` in `features/auto/permissions/`; `PERMISSION_GROUPS` holds its three groups. `LeadPermissionsChip` is the **Stops** menu, `leadDetailsDifferOf` the one count behind **Custom**, and `LeadDetailsDrawer` the `lead-details` drawer, which the window layout never saves (`savedLocationOf`) so an older release never meets it. `DefaultAsksSetting` holds the Fine-tune disclosure on Every run. Tests: `LeadPermissionsChip/index.test.tsx`, `LeadDetailsDrawer/index.test.tsx`, `WorkflowRulesPanel/index.test.tsx`; scenes `lead-permissions-page`, `lead-permissions-level-menu`, `lead-details-drawer`, `settings-runs-tuned`. The old `work.enabled` setting is never read: the rules it turned on are the rules for everyone, pinned by `upgradeFromSwitchOff.sqlite.test.ts`.
-- Runs order: `branchGroupOrderOf` orders the By branch groups and splits off the finished ones, which `FinishedBranches` folds. A removed worktree keeps its branch in `SessionRun.goneBranches`. `RunsGrid/index.tsx` drops archived runs. `RunsGrid/order.test.tsx` and the `u37-runs-order` scenes cover it.
+- Runs order: the switcher (`LeadRunMenu`) drops archived runs and lists the rest newest first. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` and `leadHead.sqlite.test.tsx` cover it.
 
 `StartFailure` owns the recovery line shared by `StartForm`.
 

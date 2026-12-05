@@ -292,6 +292,7 @@ export type { RevealProps } from './components/Reveal';
 export type { SplitHandleProps } from './components/SplitHandle';
 export { PaneShell } from './components/PaneShell';
 export { PaneTitleRow } from './components/PaneShell/PaneTitleRow';
+export { PaneRowTitle } from './components/PaneShell/PaneRowTitle';
 export { PageHeader } from './components/PaneShell/PageHeader';
 export type { PageHeaderProps } from './components/PaneShell/PageHeader';
 export { PageSkeleton } from './components/PaneShell/PageSkeleton';
@@ -317,7 +318,12 @@ export type { ScrollerStyle } from './components/ScrollFade/scrollerStyleContext
 export { PageTabs } from './components/PageTabs';
 export type { PageTabOption } from './components/PageTabs';
 export { SegmentedTabs } from './components/SegmentedTabs';
-export type { Props as SegmentedTabsProps, SegmentedTabOption } from './components/SegmentedTabs';
+export type {
+  Props as SegmentedTabsProps,
+  SegmentedTabOption,
+  SegmentNodeParams,
+} from './components/SegmentedTabs';
+export { segmentTabClassName } from './segmentTabClassName';
 export { SectionLabel } from './components/SectionLabel';
 export type { SectionLabelProps } from './components/SectionLabel';
 export { SectionHeader } from './components/SectionHeader';

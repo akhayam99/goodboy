@@ -13,10 +13,8 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
-vi.mock('../../../monitoring/useTerminalPorts', () => ({
-  useTerminalPorts: () => new Map<string, ReadonlyArray<number>>(),
-}));
 
+import { STRIP_FIXTURE } from '../../testing/stripFixture';
 import { TerminalTabStrip } from './TerminalTabStrip';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-1' });
@@ -54,6 +52,9 @@ const mountStrip = ({
   render(
     <TerminalTabStrip
       label="payments-api"
+      worktree={STRIP_FIXTURE.worktree}
+      exits={STRIP_FIXTURE.exits}
+      portsByTerminal={STRIP_FIXTURE.portsByTerminal}
       tabs={[FIRST, SECOND]}
       selectedId={selected.id}
       busyIds={busyIds}

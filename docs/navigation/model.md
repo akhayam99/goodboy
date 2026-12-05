@@ -125,7 +125,7 @@ B gets no second copy.
   became a lens stays a lens. A session drawer parks while a studio is open, and
   Terminal and Browser stay docked beside any page but their own, belonging to the
   session or Board they were opened in
-  ([surfaces.md](surfaces.md#the-dock-follows-the-page)).
+  ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)).
 - **A door replaces, a link stacks.** A door names a studio: a column door (Tasks,
   Chat, Calendar, Accounts, Workflows, Impact, Ports, Settings), the Goodboy line, the
   foot of the bell list, a ⌘K Go to row, the spend chip. A door over an open studio

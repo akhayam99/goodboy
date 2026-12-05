@@ -19,7 +19,6 @@ import { branchTabOf } from '../../../store/slices/session-view/branchTabOf';
 import { requestNewSession } from '../../../features/session/requestNewSession';
 import { toggleTerminalDock } from '../../../features/terminal/toggleTerminalDock';
 import { openLens } from '../../../features/session/openLens';
-import { clearRunsFilter } from '../../../features/session/clearRunsFilter';
 import { togglePane } from '../../../features/session/panes/togglePane';
 import type { ClusterPane } from '../../../features/session/panes/clusterPane';
 import { isLensReachable } from '../../../features/session/isLensReachable';
@@ -194,6 +193,10 @@ export const useAppShortcuts = ({
     dispatchWindowEvent({ name: 'goodboy:open-model-picker' });
   }, []);
 
+  const openEffortPicker = useCallback(() => {
+    dispatchWindowEvent({ name: 'goodboy:open-effort-picker' });
+  }, []);
+
   const openPermissionPicker = useCallback(() => {
     dispatchWindowEvent({ name: 'goodboy:open-permission-picker' });
   }, []);
@@ -233,6 +236,7 @@ export const useAppShortcuts = ({
 
   useShortcut('session.delete', armDeleteConfirm);
   useShortcut('session.model', openModelPicker);
+  useShortcut('session.effort', openEffortPicker);
   useShortcut('session.permissions', openPermissionPicker);
   useShortcut('session.prev', () => navigateSession({ delta: -1 }));
   useShortcut('session.next', () => navigateSession({ delta: 1 }));
@@ -250,13 +254,7 @@ export const useAppShortcuts = ({
 
   useShortcut('lens.overview', () => goToLens({ kind: null }));
   useShortcut('lens.context', () => goToLens({ kind: 'context' }));
-  useShortcut('lens.workflows', () => {
-    goToLens({ kind: 'workflows' });
-    const sessionId = useAppStore.getState().currentSessionId;
-    if (sessionId != null) {
-      clearRunsFilter({ sessionId });
-    }
-  });
+  useShortcut('lens.workflows', () => goToLens({ kind: 'workflows' }));
   useShortcut('lens.review', () => goToLens({ kind: 'review' }));
   useShortcut('lens.files', () => goToLens({ kind: 'files' }));
   useShortcut('lens.explore', () => openCurrentPlace({ pane: 'explore' }));

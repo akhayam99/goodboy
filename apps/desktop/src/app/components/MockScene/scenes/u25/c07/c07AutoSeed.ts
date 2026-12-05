@@ -4,7 +4,6 @@ import {
   type Agent,
   type AgentId,
   type AutoDelegationId,
-  type AutoTreeId,
   type MessageAttachment,
   type ProviderRunId,
   type TurnEvent,
@@ -26,7 +25,7 @@ import {
 } from '../../u24/autoSceneSeed';
 import { withPlanDockOf, type C07PlanDock } from './withPlanDockOf';
 
-type C07Place = 'auto' | 'list' | 'start' | 'session' | 'child';
+type C07Place = 'auto' | 'start' | 'session' | 'child';
 
 export type C07Seed = Readonly<{
   state: AutoSceneState;
@@ -136,40 +135,6 @@ const IMPLEMENTER_WITH_SHOTS = childEventsOf({
   images: SHOTS,
 });
 
-const EARLIER_ROOT_ID = brandId<AgentId>({ value: 'mock-auto-root-earlier' });
-
-const EARLIER_ROOT: Agent = {
-  id: EARLIER_ROOT_ID,
-  sessionId: AUTO_SESSION.id,
-  ordinal: -1,
-  name: 'Find why the notify-relay webhook retries twice',
-  status: 'completed',
-  kind: 'auto',
-  startedAt: clock.iso({ at: '2026-10-13T10:02:00.000Z' }),
-  completedAt: clock.iso({ at: '2026-10-13T10:09:00.000Z' }),
-  lastFinishedAt: clock.iso({ at: '2026-10-13T10:09:00.000Z' }),
-  lastViewedAt: clock.iso({ at: '2026-10-13T10:10:00.000Z' }),
-};
-
-type EarlierParams = {
-  readonly view: AutoTreeView;
-};
-
-const earlierViewOf = ({ view }: EarlierParams): AutoTreeView => ({
-  ...view,
-  tree: {
-    ...view.tree,
-    id: brandId<AutoTreeId>({ value: 'mock-auto-tree-earlier' }),
-    rootAgentId: EARLIER_ROOT_ID,
-    phase: 'finished',
-  },
-  delegations: [],
-  artifacts: [],
-  pendingRefusal: null,
-  pendingMessages: [],
-  droppedMessageIds: [],
-});
-
 type ViewsParams = {
   readonly place: C07Place;
   readonly view: AutoTreeView;
@@ -179,7 +144,7 @@ const viewsOf = ({ place, view }: ViewsParams): ReadonlyArray<AutoTreeView> => {
   if (place === 'start') {
     return [];
   }
-  return place === 'list' ? [view, earlierViewOf({ view })] : [view];
+  return [view];
 };
 
 type AgentsParams = {
@@ -191,7 +156,7 @@ const agentsOf = ({ place, agents }: AgentsParams): ReadonlyArray<Agent> => {
   if (place === 'start') {
     return [];
   }
-  return place === 'list' ? [...agents, EARLIER_ROOT] : agents;
+  return agents;
 };
 
 type CappedParams = {
@@ -347,10 +312,14 @@ export const seedC07 = ({
   useAppStore.setState((current) => ({
     navigate,
     openExternalTaskLens,
+    sessions:
+      place === 'start'
+        ? current.sessions.map((candidate) => ({ ...candidate, workflowRuns: [] }))
+        : current.sessions,
     sessionPhaseRuns: { [AUTO_SESSION.id]: agentsOf({ place, agents: scene.agents }) },
-    agentKindOverride: { [AUTO_ROOT_ID]: 'auto', [EARLIER_ROOT_ID]: 'auto' },
-    agentProviderOverride: { [AUTO_ROOT_ID]: 'anthropic', [EARLIER_ROOT_ID]: 'anthropic' },
-    agentModelOverride: { [AUTO_ROOT_ID]: 'opus-5.5', [EARLIER_ROOT_ID]: 'opus-5.5' },
+    agentKindOverride: { [AUTO_ROOT_ID]: 'auto' },
+    agentProviderOverride: { [AUTO_ROOT_ID]: 'anthropic' },
+    agentModelOverride: { [AUTO_ROOT_ID]: 'opus-5.5' },
     agentEffortOverride: { [AUTO_ROOT_ID]: 'medium' },
     autoTreeViews: {
       [AUTO_SESSION.id]: viewsOf({
@@ -391,7 +360,7 @@ export const seedC07 = ({
       drawer: null,
     });
   }
-  if (place === 'list' || place === 'start') {
+  if (place === 'start') {
     store.navigate({
       to: lensPlace({ state: store, sessionId: AUTO_SESSION.id, lens: 'workflows' }),
     });

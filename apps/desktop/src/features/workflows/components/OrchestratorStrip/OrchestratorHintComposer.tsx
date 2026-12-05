@@ -1,8 +1,9 @@
 import { useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { DeliveryActions } from '../../../../shared/components/DeliveryActions';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { PromptField, type PromptSubmitMode } from '../../../../shared/components/PromptField';
-import { usePromptFiles } from '../../../../shared/hooks/usePromptFiles';
+import type { PromptSubmitMode } from '../../../../shared/components/PromptField';
+import { AgentComposer } from '../../../../shared/components/AgentComposer';
+import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import type {
   OrchestratorHintDelivery,
@@ -79,7 +80,7 @@ export const OrchestratorHintComposer = ({
   };
   const [isFocused, setIsFocused] = useState(false);
   const fieldRef = useRef<HTMLDivElement>(null);
-  const files = usePromptFiles({ note: 'Files go to the next agent' });
+  const files = useAgentFiles({ attach: 'files', note: 'Files go to the next agent' });
   const canSend = text.trim() !== '' || files.attachments.length > 0;
   const isOpen = isFocused || canSend;
 
@@ -127,24 +128,24 @@ export const OrchestratorHintComposer = ({
         void send({ delivery: 'queue' });
       }}
     >
-      <PromptField
+      <AgentComposer
         kind="message"
+        attach="files"
         label="Hint for the orchestrator"
         placeholder={placeholder}
         footerStart={footerStart}
-        value={text}
-        onChange={(next) => setText({ next })}
+        text={text}
+        onTextChange={(next) => setText({ next })}
         onSubmit={(mode) => void send({ delivery: DELIVERY[mode] })}
         canSendNow
         hasPreview={isOpen}
-        notice={files.notice}
         keyLabels={isOpen ? { send: 'queue', now: 'read now' } : undefined}
         fieldRef={fieldRef}
         id="orchestrator-hint-field"
         testId="orchestrator-hint-input"
         minRows={isOpen ? 2 : 1}
         maxRows={6}
-        files={files.files}
+        files={files}
         actions={
           isOpen ? (
             <DeliveryActions

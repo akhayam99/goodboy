@@ -73,11 +73,11 @@ const partOf = ({ root, selector }: PartParams): HTMLElement => {
 };
 
 describe('the run page scenes', () => {
-  it('run-page-plan draws one head: the run name is the last crumb, its status line under it', async () => {
+  it('run-page-plan draws one head row: the session, the run name, the state and the spend', async () => {
     const container = await mount({ name: 'run-page-plan' });
     const head = partOf({ root: container, selector: '[data-session-head]' });
 
-    expect(head.getAttribute('data-head-nav')).toBe('crumbs');
+    expect(head.getAttribute('data-head-nav')).toBe('row');
     const shownHeaders = [...container.querySelectorAll('[data-page-header]')].filter(
       (header) => header.closest('[inert]') === null,
     );
@@ -86,33 +86,28 @@ describe('the run page scenes', () => {
       (title) => title.closest('[inert]') === null,
     );
     expect(titles).toHaveLength(1);
-    const current = head.querySelector('[data-crumb-current]');
-    expect(current?.textContent).toMatch(/^Why does the ledger retry post a second credit/);
-    const meta = partOf({ root: head, selector: '[data-session-head-meta]' });
-    expect(meta.querySelector('[data-glance-place="head"]')).not.toBeNull();
-    expect(within(meta).queryByRole('button', { name: 'Run settings' })).toBeNull();
-    const facts = within(meta).getByRole('group', { name: 'Run settings' });
-    expect(within(facts).getByRole('button', { name: /^Edits: / }).textContent).toBe('Ask first');
-    expect(container.querySelectorAll('[data-glance]')).toHaveLength(1);
+    expect(titles[0]?.textContent).toMatch(/^Why does the ledger retry post a second credit/);
+    const row = partOf({ root: head, selector: '[data-session-head-row]' });
+    expect(row.contains(titles[0] ?? row)).toBe(true);
+    within(row).getByRole('button', { name: /^Spend .*Limit: / });
+    expect(head.querySelector('[data-session-crumbs]')).toBeNull();
+    expect(head.querySelector('[data-session-head-meta]')).toBeNull();
+    expect(container.querySelectorAll('[data-glance]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-agent-settings]')).toHaveLength(0);
   });
 
-  it('run-head-menu says the Lead settings as words and opens the stop rule as one menu', async () => {
+  it('run-head-menu opens the stop rule as one menu from the composer, with nothing under the head row', async () => {
     const container = await mount({ name: 'run-head-menu' });
-    const meta = partOf({ root: container, selector: '[data-session-head-meta]' });
-    const facts = within(meta).getByRole('group', { name: 'Run settings' });
-    const stops = within(facts).getByRole('button', { name: 'Stops: After the plan' });
+    const stops = screen.getByRole('button', { name: 'Stops: After the plan' });
 
-    expect(stops.textContent).toBe('Stops after the plan');
-    expect(within(facts).getByRole('button', { name: /^Limit: / }).textContent).toBe(
-      'Limit $10.00',
-    );
+    expect(stops.closest('[data-composer-toolbar]')).not.toBeNull();
     if (stops.getAttribute('aria-expanded') !== 'true') {
       fireEvent.click(stops);
     }
     expect(stops.getAttribute('aria-expanded')).toBe('true');
     const menu = screen.getByRole('menu', { name: 'Stops' });
     expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(3);
-    expect(container.querySelector('[data-session-head] .bg-subtle.rounded-lg')).toBeNull();
+    expect(container.querySelector('[data-session-head-meta]')).toBeNull();
   });
 
   it('run-page-many draws the chat alone, with no Agents rail and nothing in the left slot', async () => {
@@ -122,14 +117,6 @@ describe('the run page scenes', () => {
     expect(container.querySelector('[data-run-agents-rail]')).toBeNull();
     expect(partOf({ root: container, selector: '[data-session-lead]' }).childElementCount).toBe(0);
     expect(partOf({ root: container, selector: '[data-session-aside]' }).childElementCount).toBe(0);
-  });
-
-  it('run-page-many reads its agent count on the head line, from one function', async () => {
-    const container = await mount({ name: 'run-page-many' });
-
-    const count = partOf({ root: container, selector: '[data-lead-agent-count]' });
-    expect(count.textContent).toMatch(/^(\d+ of )?\d+ agents?$/);
-    expect(container.querySelectorAll('[data-lead-agent-count]')).toHaveLength(1);
   });
 
   it('run-page-plan says the state of a one agent plan card once, on its row', async () => {
@@ -153,15 +140,14 @@ describe('the run page scenes', () => {
     screen.getByPlaceholderText('Message Lead, or describe changes to plan v1');
   });
 
-  it('run-page-lead-working puts Stop with the run controls in the head and says the state once', async () => {
+  it('run-page-lead-working puts Stop with the run controls in the head row and says the state once', async () => {
     const container = await mount({ name: 'run-page-lead-working' });
-    const meta = partOf({ root: container, selector: '[data-session-head-meta]' });
+    const row = partOf({ root: container, selector: '[data-session-head-row]' });
 
-    within(meta).getByRole('button', { name: 'Stop run' });
+    within(row).getByRole('button', { name: 'Stop run' });
     expect(screen.getAllByRole('button', { name: /^Stop (?:run|Lead)/ })).toHaveLength(1);
-    expect(meta.querySelectorAll('[data-lead-state]')).toHaveLength(1);
-    expect(meta.querySelector('[data-run-kind-line]')?.textContent).toBe('Lead');
-    expect(meta.textContent).not.toMatch(/Auto/);
+    expect(row.querySelectorAll('[data-lead-state]')).toHaveLength(1);
+    expect(row.textContent).not.toMatch(/Auto/);
     screen.getByPlaceholderText('Message Lead');
   });
 });

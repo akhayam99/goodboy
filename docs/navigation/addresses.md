@@ -46,14 +46,14 @@ Every move goes through `navigate({ to, mode })`, `back()`, `forward()`, `up()` 
 `to`.
 
 - **A move lands exactly where `to` says.** A place with no target is the list
-  (Runs, Artifacts), never the object shown before, so a caller meaning an object
-  passes it as the target. Opening a row is a move Back undoes (`openArtifactPage`,
+  (Artifacts), never the object shown before, so a caller meaning an object
+  passes it as the target. Runs is the exception: `lensPlace` turns it into the
+  newest Lead. Opening a row is a move Back undoes (`openArtifactPage`,
   `openGithubIssue`).
-- **Back to the row.** Runs and Artifacts write the opened row's id into
+- **Back to the row.** Artifacts write the opened row's id into
   `focus.returnRows` and its index into `focus.scroll` with `amendFocus` first
   (`useRowReturn`), so Back scrolls to it even when a row landed above; the index is
-  only the fallback for a place saved before ids. Runs unfolds Earlier or Finished
-  when the row sits there.
+  only the fallback for a place saved before ids.
 - A background write, such as a run starting, never moves the page.
 - **Only the slice writes the view keys** (`activeLens`, `selectedAgentId`, the
   focused target). `__tests__/navigation/oneDoor.test.ts` fails when `features/`,
@@ -149,8 +149,8 @@ Esc stays inert on a session tab (`escapeLadder` reads `parentPlace`, which has 
 | History Back (⌘[) | this window's stack of 50              | empty                                             |
 
 - A top agent (a root agent at `s/{session}/workflows/agent/{agent}`, the one page
-  `canonicalAgent` resolves for every door) goes back to Runs, crumbs `Overview ›
-Runs › {run}` like a run. When an up lands on the Overview, `upTo` writes the agent
+  `canonicalAgent` resolves for every door) goes back to the Overview, crumbs
+  `Overview › {run}`, and so does a run. When an up lands on the Overview, `upTo` writes the agent
   it left into `focus.returnRows['board.lead']` so the board shows its row.
 - Opened from a pull request's Runs tab, an agent goes back to that tab, read from
   `focus.runGroup`, which the window layout saves.
@@ -187,7 +187,8 @@ a place needs without a new stored kind.
 | Changes page                                                     | the Branch page Changes tab, on its branch                                 |
 | Context panel, any section, or the Goal, Decisions, Summary lens | the Context tab, `context.section` = that section (`history` for versions) |
 | The old Ask drawer                                               | the same page with no drawer (`DROPPED_DRAWERS`); ⌘L opens the Ask pane    |
-| An address of the old Agents drawer or Agents page               | Runs, `runs.filter` = `running`                                            |
+| An address of the old Agents drawer or Agents page               | Runs, which opens the newest Lead                                          |
+| Runs with no run open, saved before Runs opened the Lead         | the newest Lead (`withLatestRun`), else the Start a run field              |
 | Scripts panel, a script run                                      | unchanged, the Scripts drawer                                              |
 | An address of the old Explore drawer or page                     | the Changes tab, `changes.mode` = `all`                                    |
 | A file opened from the old Explore tree                          | the Changes tab on that file, `changes.mode` = `all`                       |

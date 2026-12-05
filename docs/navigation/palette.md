@@ -26,7 +26,7 @@ It opens on a chip naming the surface you see, first match wins
 2. the focused Explore row (a file or folder: Open, Show in Finder, Ask, Copy path);
 3. the agent, when its page is on screen (not a stored selection under a studio or
    an artifact conversation);
-4. the run on the Runs page;
+4. the run on its page;
 5. the pull request on the Branch page;
 6. the session;
 7. the workspace, on the board and under any app studio.

@@ -155,7 +155,7 @@ describe('BranchRunningPorts', () => {
     await act(async () => undefined);
 
     expect(container.querySelector('[data-branch-ports]')).toBeNull();
-    expect(screen.queryByText('Ports')).toBeNull();
+    expect(screen.queryByText(/running/)).toBeNull();
   });
 
   it('is hidden when a port runs on another branch', async () => {
@@ -178,39 +178,30 @@ describe('BranchRunningPorts', () => {
     expect(refreshMonitorSnapshot).not.toHaveBeenCalled();
   });
 
-  it('shows one chip per running port with its name and a Ports link', async () => {
-    seed({ snapshot: snapshotOf({ ports: [5173, 4310] }), ledger: LEDGER });
-    render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
-
-    await waitFor(() => expect(portChips()).toHaveLength(2));
-    expect(portChips().map((chip) => chip.textContent)).toEqual([':4310node', ':5173node']);
-    screen.getByRole('button', { name: 'Ports' });
-  });
-
-  it('shows two chips and folds the rest into +n', async () => {
-    seed({ snapshot: snapshotOf({ ports: [5173, 4310, 6006] }), ledger: LEDGER });
-    render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
-
-    await waitFor(() => expect(portChips()).toHaveLength(2));
-    expect(screen.queryByRole('button', { name: 'Open localhost:6006' })).toBeNull();
-    screen.getByRole('button', { name: '+1 more' });
-    expect(screen.queryByRole('button', { name: 'Ports' })).toBeNull();
-  });
-
-  it('opens the port itself on a click on its chip', async () => {
+  it('shows a status dot and a count with no port chips, and the port list on hover', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
-    seed({ snapshot: RUNNING, ledger: LEDGER });
-    const openStudio = vi.fn();
-    act(() => useAppStore.setState({ openStudio }));
-    render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
+    seed({ snapshot: snapshotOf({ ports: [5173, 4310, 6006] }), ledger: LEDGER });
+    const { container } = render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
 
-    await waitFor(() => expect(portChips()).toHaveLength(1));
+    await waitFor(() => screen.getByRole('button', { name: 'Open Ports on this branch' }));
+    expect(screen.getByRole('button', { name: 'Open Ports on this branch' }).textContent).toBe(
+      '3 running',
+    );
+    expect(portChips()).toHaveLength(0);
+    expect(screen.queryByTestId('branch-ports-card')).toBeNull();
+
+    const anchor = container.querySelector('[data-branch-ports] > span:nth-child(2)');
+    if (anchor === null) {
+      throw new Error('missing anchor');
+    }
+    fireEvent.pointerEnter(anchor);
+    await waitFor(() => screen.getByTestId('branch-ports-card'));
+    expect(portChips().map((chip) => chip.textContent)).toEqual([':4310', ':5173', ':6006']);
+
     fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5173' }), {
       metaKey: true,
     });
-
     await waitFor(() => expect(outside).toEqual(['http://localhost:5173']));
-    expect(openStudio).not.toHaveBeenCalled();
   });
 
   it('opens Monitoring filtered to the branch from the Ports link', async () => {
@@ -219,8 +210,8 @@ describe('BranchRunningPorts', () => {
     act(() => useAppStore.setState({ openStudio }));
     render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Ports' })).not.toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Ports' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Open Ports on this branch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Ports on this branch' }));
 
     expect(outside).toEqual([]);
     expect(openStudio).toHaveBeenCalledWith({

@@ -37,7 +37,7 @@ The latest open wins, and what it replaced is gone: the head shows no back
 arrow for it. A tool beside a reader stays on screen with it
 ([right-drawer.md](right-drawer.md)).
 
-### The dock follows the page
+### The dock keeps its panels
 
 - **A session drawer belongs to its session.** While a studio replaces the session,
   the drawer parks, out of sight and out of reach of every close key; Esc, Close or
@@ -45,10 +45,11 @@ arrow for it. A tool beside a reader stays on screen with it
 - A parked drawer stays mounted, hidden and inert (`DrawerColumn` `isParked`), out
   of the flow, with no exit and no width change, so a draft, a scroll or a running
   terminal survives. The session under the page widens while it is parked.
-- **Terminal and Browser belong to the session they were opened in, or to the
-  Board**: docked across every move inside it and beside every page but their own;
-  leaving parks them until you come back (`keptTool`, `dockAfterPlace`,
-  `selectDrawerPanel`). Under their own page they stay in the store but are not
+- **Every dock panel keeps what it shows.** A change of page moves no panel and
+  rebinds none (`dockAfterPlace`): a Browser, Ask, Monitor, Scripts or Terminal opened
+  in one session stays on it from Home to the Board to another session. When that
+  session is not the page, the panel's tab names it on hover (`From <session>`,
+  `dockScopeHintsOf`). Under their own page the tools stay in the store but are not
   mounted (`useShellRight`), so no shortcut answers twice.
 - At a narrow width the dock floats over the page: the page slot is its own layer
   (`data-studio-host`, `isolate`), so the dock and its scrim paint above it.

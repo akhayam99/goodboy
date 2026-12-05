@@ -22,6 +22,7 @@ type Props = {
   readonly error: string | null;
   readonly title?: string;
   readonly tooltip?: string;
+  readonly chipText?: string;
   readonly onChangeDefault?: () => void;
   readonly onOpenSource?: () => void;
   readonly children: ReactNode;
@@ -35,13 +36,15 @@ export const SettingChip = ({
   error,
   title = label,
   tooltip,
+  chipText,
   onChangeDefault,
   onOpenSource,
   children,
 }: Props) => {
-  const ariaLabel = [`${label}: ${words.value}`, words.source]
+  const settingLabel = [`${label}: ${words.value}`, words.source]
     .filter((part) => part !== '')
     .join(', ');
+  const ariaLabel = chipText === undefined ? settingLabel : `Spend ${chipText}. ${settingLabel}`;
   const chip = (
     <Button
       size="xs"
@@ -58,8 +61,16 @@ export const SettingChip = ({
         dropdown.open && 'border-border bg-selected',
       )}
     >
-      <span className="shrink-0 text-faint-foreground">{label}:</span>
-      <span className="min-w-0 max-w-56 truncate text-eyebrow text-foreground">{words.value}</span>
+      {chipText === undefined ? (
+        <>
+          <span className="shrink-0 text-faint-foreground">{label}:</span>
+          <span className="min-w-0 max-w-56 truncate text-eyebrow text-foreground">
+            {words.value}
+          </span>
+        </>
+      ) : (
+        <span className="tabular-nums text-eyebrow text-foreground">{chipText}</span>
+      )}
     </Button>
   );
   const fact = (

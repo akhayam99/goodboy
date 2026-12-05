@@ -38,9 +38,9 @@ workspace, so the last pick wins.
 
 ### The level chip
 
-`AutoLevelChip` shows on **Start a run** and in an Auto agent's settings line
-(`AutoLevelSetting`, beside the Limit chip). `AgentSettingsLine` renders it
-itself, never through the composer slot.
+`AutoLevelChip` shows on **Start a run** and in the composer toolbar of an Auto
+agent (`AutoLevelSetting`, drawn by `ChatInput` for the Lead's own page). The Lead's
+head row holds no settings.
 
 - The workspace default is the **Stops** row of Workflows › **Every
   run**, shared with workflows (`changeStopsLevel`,

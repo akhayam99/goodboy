@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -59,6 +59,8 @@ describe('the lead agent page scene', () => {
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(container.querySelector('[data-session-aside]')?.childElementCount ?? 0).toBe(0);
     const facts = screen.getByRole('region', { name: 'The task' });
+    expect(within(facts).queryByRole('list', { name: 'Given to the agent' })).toBeNull();
+    fireEvent.click(within(facts).getByRole('button', { name: '2 files given' }));
     const given = within(facts).getByRole('list', { name: 'Given to the agent' });
     expect(within(given).getAllByRole('listitem')).toHaveLength(2);
     within(given).getByText('batch-redelivery.png');

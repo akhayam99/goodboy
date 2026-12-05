@@ -62,7 +62,7 @@ describe('the dock chrome scenes', () => {
     expect(document.querySelector('[data-drawer-meta]')).toBeNull();
   });
 
-  it('folds the switcher of a merged slot into its head and keeps one tool row', async () => {
+  it('folds the switcher of a merged slot into its head, with the terminal tabs in it and no tool row', async () => {
     const Scene = DOCK_CHROME_SCENES['dock-chrome-merged'];
     render(<Scene />);
 
@@ -71,15 +71,11 @@ describe('the dock chrome scenes', () => {
       expect(tabs.closest('[data-dock-panel-head]')).not.toBeNull();
     });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Terminal' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'shell' }));
     await waitFor(() => {
-      expect(screen.getByRole('tab', { name: 'Terminal' }).getAttribute('aria-selected')).toBe(
-        'true',
-      );
+      expect(screen.getByRole('tab', { name: 'shell' }).getAttribute('aria-selected')).toBe('true');
     });
-    await waitFor(() => {
-      expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(1);
-    });
+    expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(0);
     expect(document.querySelectorAll('[data-dock-cell-tabs]')).toHaveLength(1);
   });
 });

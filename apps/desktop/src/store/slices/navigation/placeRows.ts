@@ -3,6 +3,6 @@ export const PLACE_ROWS = {
   changesMode: 'changes.mode',
   filesOpen: 'files.open',
   filesMount: 'files.mount',
-  runsFilter: 'runs.filter',
+  runsStart: 'runs.start',
   boardLead: 'board.lead',
 } as const satisfies Readonly<Record<string, string>>;

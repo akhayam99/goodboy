@@ -9,6 +9,7 @@ type ResultParams = {
   readonly files?: ReadonlyArray<string>;
   readonly preexisting?: ReadonlyArray<string>;
   readonly checks?: ReadonlyArray<Record<string, unknown>>;
+  readonly checksRun?: Record<string, unknown>;
   readonly summary?: string;
 };
 
@@ -17,6 +18,7 @@ const resultOf = ({
   files = [],
   preexisting = [],
   checks = [],
+  checksRun,
   summary = 'Raised the retry limit in ledger-core. 14 passed.',
 }: ResultParams = {}) => ({
   schemaVersion: 1,
@@ -31,6 +33,7 @@ const resultOf = ({
       ...preexisting.map((path) => ({ path, ownership: 'preexisting' })),
     ],
     checks,
+    ...(checksRun === undefined ? {} : { checksRun }),
   },
   artifacts: [],
   openQuestions: [],
@@ -257,6 +260,28 @@ describe('agentCardOf facts', () => {
     });
 
     expect(lines.checksText).toBe('App ran: lint failed');
+  });
+
+  it('says nothing about checks when no script is ticked, and Not checked without App ran when one could not run', () => {
+    expect(
+      cardOf({
+        envelope: ENVELOPE,
+        checksRun: { verdict: 'not_checked', reason: 'none_ticked', commit: 'abc123' },
+      }).checksText,
+    ).toBeNull();
+    expect(
+      cardOf({
+        envelope: ENVELOPE,
+        checksRun: { verdict: 'not_checked', reason: 'timed_out', commit: 'abc123' },
+      }).checksText,
+    ).toBe('Not checked: timed out');
+    expect(
+      cardOf({
+        envelope: ENVELOPE,
+        checks: [{ name: 'lint', status: 'pass', source: 'harness' }],
+        checksRun: { verdict: 'green', reason: null, commit: 'abc123' },
+      }).checksText,
+    ).toBe('App ran: Checks green: lint');
   });
 
   it('has nothing for a child that has not ended', () => {

@@ -98,11 +98,4 @@ describe('the ux39 P7 session pages scenes', () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items.length).toBeLessThanOrEqual(5);
   });
-
-  it('ux39-p7-runs-waiting counts the waiting run on the Runs tab', async () => {
-    await mount('ux39-p7-runs-waiting');
-
-    const runs = within(tabs()).getByRole('tab', { name: /^Runs/ });
-    expect(runs.querySelector('[data-tab-count]')).not.toBeNull();
-  });
 });

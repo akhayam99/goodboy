@@ -7,7 +7,7 @@ Changelog, the guide, Add workspace) is a page in the one main slot, drawn insid
 the content sheet over the page it replaces.
 
 - The page under it stays mounted and inert, and every session drawer parks until
-  the studio closes ([surfaces.md](surfaces.md#the-dock-follows-the-page)). The
+  the studio closes ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)). The
   places rail stays live beside it (`App.tsx` supplies `AppShell.leftRail`).
 - One studio is open at a time. Studios are not part of the breadcrumb IA.
 - There is no Close button. A door page leaves by another door, Back or Esc; an

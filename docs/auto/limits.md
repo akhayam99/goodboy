@@ -41,12 +41,12 @@ cap still wins.
 
 ## Changing the limit
 
-The settings line (`AgentSettingsLine`) holds **Limit** "$5.00 from Harborline"
-(`autoLimitWordsOf`: the source names the winner, "this Lead" once set), and the
-popover ends with the chain ("This Lead $5.00, then session $8.00, then
+The spend chip in the head (`LeadSpendChip`) opens **Spend and limit**: the spend
+figures, then the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the source
+names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The popover (`AutoLimitSetting`) applies on Enter or close, also while the tree
+- The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Raise limit** on the tail opens it
   (`autoLimitOpenEvent`).
 - Over a pausing session budget, or blank while one exists, it says the session
@@ -113,16 +113,15 @@ background summaries left out. One function owns each number.
   every run in its history and its current run. Tree rows, branch lines and the
   phone read it, so a helper of a helper counts once.
 - `agentSpendById` adds every agent under it. Timeline rows and run costs read it.
-- `leadSpendOf` gives one agent both, and `leadSpendTextsOf` words the head of its
-  page: **Lead** $x and **Run total** $y for a Lead that has helpers, one amount
-  otherwise. For a Lead the page counts only the records since the last human
+- `leadSpendOf` gives one agent both, and `leadSpendRowsOf` words them: the chip
+  says the total once, and the popover splits **Lead** and **Agents** only when
+  agents spent. For a Lead the page counts only the records since the last human
   input to it, a request or a follow up and never an automatic helper delivery
-  (`lastHumanInputMsOf`, `isForRequest`), and says **this request**;
+  (`lastHumanInputMsOf`, `isForRequest`), and says **This request**;
   the run rows and the transcript footer stay lifetime figures.
 - `leadShareOf` is the Lead's share of that run total, in whole percent. It flags
   a share above 25% on a run above 0.50 USD, read from the percent on screen.
-  `leadSpendTextsOf` words it **Lead share** n%, or **Lead used** n% **of this
-  request** (**of this run** on a lifetime figure) when flagged.
+  `leadSpendRowsOf` words it **Lead share** n%, in the warning tone when flagged.
 - The earlier runs load with the session (`loadSessionRunHistory`, merged by
   `mergeRunHistory`). A failed load keeps what is there and says so, and the next
   open tries again. An answer that arrives after a workspace switch is dropped.

@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AgentId, SessionId } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { useHandOutputToAgent } from '../../../../shared/hooks/useHandOutputToAgent';
+import type { SessionId } from '@goodboy/types';
 import { useMonitorPolling } from '../../../../shared/hooks/useMonitorPolling';
 import { usePoll } from '../../../../shared/lib/usePoll';
-import { addPickedElements } from '../../addPickedElements';
+import type { StoredAttachment } from '../../../attachments/pendingAttachment';
 import { browserHost } from '../../browserHost';
+import { pickedAttachmentsOf } from '../../pickedAttachmentsOf';
 import { isTabGone } from '../../isTabGone';
 import type { BrowserPickedElement, BrowserPickRead } from '../../types';
 
 const PICK_PULL_MS = 150;
-
-const AGENT_GONE = 'agent-gone';
 
 const NO_PICKS: ReadonlyArray<BrowserPickedElement> = [];
 
@@ -20,7 +17,6 @@ type Params = {
   readonly liveId: string | null;
   readonly pageTitle: string;
   readonly isShown: boolean;
-  readonly shouldOpenSession?: boolean;
   readonly onError: (params: ErrorParams) => void;
 };
 
@@ -47,12 +43,12 @@ type TokenParams = {
   readonly token: number;
 };
 
-type NoteParams = {
-  readonly text: string;
+export type PickDeliverParams = {
+  readonly attachments: ReadonlyArray<StoredAttachment>;
 };
 
-type AgentParams = {
-  readonly agentId: AgentId;
+type AddParams = {
+  readonly deliver: (params: PickDeliverParams) => Promise<void>;
 };
 
 type AnswerParams = {
@@ -60,25 +56,14 @@ type AnswerParams = {
   readonly answer: BrowserPickRead;
 };
 
-export type PickTarget = {
-  readonly agentId: AgentId;
-  readonly name: string;
-};
-
 export type ElementPick = {
   readonly canPick: boolean;
   readonly isPicking: boolean;
   readonly isAdding: boolean;
   readonly picks: ReadonlyArray<BrowserPickedElement>;
-  readonly note: string;
-  readonly agentId: AgentId | null;
-  readonly agentName: string | null;
-  readonly targets: ReadonlyArray<PickTarget>;
-  readonly setNote: (params: NoteParams) => void;
-  readonly chooseAgent: (params: AgentParams) => void;
   readonly toggle: () => void;
   readonly leave: () => void;
-  readonly add: () => void;
+  readonly add: (params: AddParams) => void;
 };
 
 type KeyParams = {
@@ -95,15 +80,10 @@ export const useElementPick = ({
   liveId,
   pageTitle,
   isShown,
-  shouldOpenSession = true,
   onError,
 }: Params): ElementPick => {
-  const [chosenAgent, setChosenAgent] = useState<AgentId | null>(null);
-  const target = useHandOutputToAgent({ sessionId, agentId: chosenAgent, shouldOpenSession });
-  const phaseRuns = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY);
   const [gesture, setGesture] = useState<Gesture | null>(null);
   const [picks, setPicks] = useState<ReadonlyArray<BrowserPickedElement>>(NO_PICKS);
-  const [note, setNoteText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const tokenRef = useRef(0);
   const gestureRef = useRef<Gesture | null>(null);
@@ -124,7 +104,6 @@ export const useElementPick = ({
     pickKeyRef.current = '';
     setGesture(null);
     setPicks(NO_PICKS);
-    setNoteText('');
   }, []);
 
   const stopPage = useCallback(
@@ -182,7 +161,7 @@ export const useElementPick = ({
   );
 
   const start = useCallback((): void => {
-    if (liveId === null || !target.canHandOff) {
+    if (liveId === null) {
       return;
     }
     tokenRef.current += 1;
@@ -215,7 +194,7 @@ export const useElementPick = ({
           onError({ error: failure });
         }
       });
-  }, [liveId, onError, sessionId, settlePending, stopAbandoned, target.canHandOff]);
+  }, [liveId, onError, sessionId, settlePending, stopAbandoned]);
 
   usePoll({
     run: () => {
@@ -267,53 +246,41 @@ export const useElementPick = ({
     [sessionId],
   );
 
-  const add = useCallback((): void => {
-    const asked = gestureRef.current;
-    const agentId = target.agentId;
-    if (asked === null || agentId === null || picks.length === 0 || isAdding) {
-      return;
-    }
-    const elements = picks;
-    const text = note;
-    const title = pageTitle;
-    const queue = target.queue;
-    heldRef.current = asked.token;
-    setIsAdding(true);
-    void addPickedElements({
-      sessionId,
-      tabId: asked.liveId,
-      doc: asked.doc,
-      agentId,
-      elements,
-      note: text,
-      pageTitle: title,
-      queue,
-      isTabStill: () => tokenRef.current === asked.token && liveIdRef.current === asked.liveId,
-    })
-      .then((result) => {
-        if (result === 'agent-gone') {
-          onError({ error: new Error(AGENT_GONE) });
-          return;
-        }
-        if (gestureRef.current?.token === asked.token) {
-          end();
-        }
+  const add = useCallback(
+    ({ deliver }: AddParams): void => {
+      const asked = gestureRef.current;
+      if (asked === null || picks.length === 0 || isAdding) {
+        return;
+      }
+      const elements = picks;
+      const title = pageTitle;
+      heldRef.current = asked.token;
+      setIsAdding(true);
+      void pickedAttachmentsOf({
+        sessionId,
+        tabId: asked.liveId,
+        doc: asked.doc,
+        elements,
+        pageTitle: title,
+        isTabStill: () => tokenRef.current === asked.token && liveIdRef.current === asked.liveId,
       })
-      .catch((failure: unknown) => onError({ error: failure }))
-      .finally(() => setIsAdding(false));
-  }, [end, isAdding, note, onError, pageTitle, picks, sessionId, target.agentId, target.queue]);
+        .then((attachments) => deliver({ attachments }))
+        .then(() => {
+          if (gestureRef.current?.token === asked.token) {
+            end();
+          }
+        })
+        .catch((failure: unknown) => onError({ error: failure }))
+        .finally(() => setIsAdding(false));
+    },
+    [end, isAdding, onError, pageTitle, picks, sessionId],
+  );
 
   return {
-    canPick: liveId !== null && target.canHandOff,
+    canPick: liveId !== null,
     isPicking: gesture !== null,
     isAdding,
     picks,
-    note,
-    agentId: target.agentId,
-    agentName: target.agentName,
-    targets: phaseRuns.map((run) => ({ agentId: run.id, name: run.name })),
-    setNote: ({ text }) => setNoteText(text),
-    chooseAgent: ({ agentId }) => setChosenAgent(agentId),
     toggle: () => {
       if (gestureRef.current !== null) {
         leave();

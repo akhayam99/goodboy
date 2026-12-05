@@ -82,29 +82,6 @@ describe('the c08 preset run scenes', () => {
     }
   });
 
-  it('c08-runs lists the runs on one grid, grouped, without archived runs', async () => {
-    await mount('c08-runs');
-
-    expect(hasSessionTabs()).toBe(true);
-    expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
-    const grid = screen.getByRole('list', { name: 'Runs' });
-    expect(within(grid).getByRole('heading', { name: 'Running' })).toBeDefined();
-    within(grid).getByRole('heading', { name: 'Idle' });
-    expect(within(grid).getByRole('heading', { name: 'Finished' })).toBeDefined();
-    expect(within(grid).queryByRole('heading', { name: 'Archive' })).toBeNull();
-    expect(
-      within(grid).getByRole('button', {
-        name: 'Open Fix flaky tests in the ledger export, Workflow, Running',
-      }),
-    ).toBeDefined();
-    expect(
-      within(grid).getByRole('button', {
-        name: 'Open Document the export batching, Workflow, Ready',
-      }),
-    ).toBeDefined();
-    expect(within(grid).queryByText('First try at the flaky export tests')).toBeNull();
-  });
-
   it('c08-run-working keeps the page tabs on the session and embeds the running step', async () => {
     await mount('c08-run-working');
 

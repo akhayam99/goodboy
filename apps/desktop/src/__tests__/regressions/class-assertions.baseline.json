@@ -44,7 +44,7 @@
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.test.tsx": 3,
   "apps/desktop/src/features/workspace/components/WorkspaceLinkStudio/index.test.tsx": 1,
   "apps/desktop/src/shared/components/RoutingLabel/index.test.tsx": 1,
-  "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": 8,
+  "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": 5,
   "apps/desktop/src/shared/components/StudioDetail/index.test.tsx": 1,
   "apps/desktop/src/shared/components/StudioDetail/RecordState/index.test.tsx": 1,
   "apps/desktop/src/shared/components/StudioShell/index.test.tsx": 10,

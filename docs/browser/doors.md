@@ -26,8 +26,8 @@ so the last click wins. A tab picked in ⌘K shows that exact tab
 
 The doors:
 
-- **Server chips**: a terminal tab's port chip and a running Service's live
-  port open `http://localhost:<port>`.
+- **Server ports**: a port in a terminal tab's hover card, in the Branch page's
+  running card and a running Service's live port open `http://localhost:<port>`.
 - **Links**: any anchor in rendered text (a turn, a decision, an artifact, a
   pull request body, an inbox row, a plan comment) is claimed by
   `claimSessionLink` and routed through `openTarget`. The session is the

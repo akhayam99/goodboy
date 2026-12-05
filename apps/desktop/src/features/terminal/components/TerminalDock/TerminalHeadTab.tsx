@@ -1,0 +1,123 @@
+import { RotateCcw } from '@goodboy/ui/icons';
+import { IconButton, StateDot, cn, segmentTabClassName } from '@goodboy/ui';
+import type { SessionId } from '@goodboy/types';
+import type { DockTerminal } from '../../dockTerminalsOf';
+import { useAppStore } from '../../../../store';
+import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
+import type { TerminalExit } from '../../terminalActivityOf';
+import { terminalTabStateOf, terminalTabStateWords } from '../../terminalTabStateOf';
+import { CloseTerminal } from '../TerminalStudio/CloseTerminal';
+import { TerminalRowName } from '../TerminalStudio/TerminalRowName';
+import { TerminalTabCard } from './TerminalTabCard';
+
+type Props = {
+  readonly terminal: DockTerminal;
+  readonly domId: string;
+  readonly handleKey: string | undefined;
+  readonly isSelected: boolean;
+  readonly isBusy: boolean;
+  readonly isArmed: boolean;
+  readonly exit: TerminalExit | undefined;
+  readonly command: string | null;
+  readonly ports: ReadonlyArray<number>;
+  readonly pageSessionId: SessionId | null;
+  readonly onSelect: () => void;
+  readonly onArm: () => void;
+  readonly onDisarm: () => void;
+  readonly onClose: () => void;
+  readonly onRestart: () => void;
+  readonly onRename: (title: string) => Promise<void>;
+};
+
+export const TerminalHeadTab = ({
+  terminal,
+  domId,
+  handleKey,
+  isSelected,
+  isBusy,
+  isArmed,
+  exit,
+  command,
+  ports,
+  pageSessionId,
+  onSelect,
+  onArm,
+  onDisarm,
+  onClose,
+  onRestart,
+  onRename,
+}: Props) => {
+  const { tab } = terminal;
+  const hover = useHoverCardAnchor();
+  const run = useAppStore((store) => store.terminalRuns[tab.id]);
+  const state = terminalTabStateOf({ tab, isBusy, exit, run });
+  const isBusyNow = state === 'running';
+  return (
+    <>
+      <div
+        {...hover.anchorProps}
+        data-dock-tab={handleKey}
+        data-terminal-tab={tab.id}
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest('button, input') !== null) {
+            return;
+          }
+          onSelect();
+        }}
+        className={cn(
+          'max-w-40 shrink-0 cursor-pointer gap-1 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
+          segmentTabClassName({ isActive: isSelected, step: 'xs' }),
+        )}
+      >
+        <StateDot
+          state={state}
+          label={terminalTabStateWords({ state, exit, tab })}
+          isLive
+          className="shrink-0"
+        />
+        <TerminalRowName
+          id={domId}
+          name={tab.title}
+          isSelected={isSelected}
+          isTab
+          onSelect={onSelect}
+          onRename={onRename}
+        />
+        {state === 'stopped' ? (
+          <IconButton
+            icon={RotateCcw}
+            label={`Restart ${tab.title}`}
+            size="xs"
+            onClick={onRestart}
+          />
+        ) : null}
+        <span className="flex shrink-0">
+          <CloseTerminal
+            name={tab.title}
+            isBusy={isBusyNow}
+            isArmed={isArmed}
+            command={command}
+            size="xs"
+            onClose={onClose}
+            onArm={onArm}
+            onDisarm={onDisarm}
+          />
+        </span>
+      </div>
+      {hover.target === null ? null : (
+        <TerminalTabCard
+          anchor={hover.target}
+          terminal={terminal}
+          state={state}
+          exit={exit}
+          command={command}
+          ports={ports}
+          pageSessionId={pageSessionId}
+          onKeep={hover.keep}
+          onLeave={hover.leave}
+          onClose={hover.close}
+        />
+      )}
+    </>
+  );
+};

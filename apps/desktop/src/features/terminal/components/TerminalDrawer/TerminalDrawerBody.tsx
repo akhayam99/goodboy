@@ -10,24 +10,29 @@ import { isBranchlessSession } from '../../../../shared/utils/isBranchlessSessio
 import { useAppStore } from '../../../../store';
 import { workspaceTerminalOwner } from '../../../../store/slices/terminal/terminalOwner';
 import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminalWorktree';
+import { dockTerminalsOf } from '../../dockTerminalsOf';
+import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
+import { showSelectedTerminal } from '../../showSelectedTerminal';
+import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
 import { openSessionTerminal } from '../../openSessionTerminal';
+import { openTerminalHere } from '../../openTerminalHere';
 import { openTerminalOnPage } from '../../openTerminalOnPage';
 import { elsewhereNoteOf, elsewhereShellsOf } from '../../elsewhereShellsOf';
 import { openWorkspaceTerminalAt } from '../../openWorkspaceTerminalAt';
 import { pickElsewhereShell } from '../../pickElsewhereShell';
-import { TERMINAL_PICKER_EVENTS } from '../../terminalPickerEvents';
 import type { TerminalTarget } from '../../terminalTargets';
 import { allWorktrees } from '../../terminalWorktrees';
 import { TerminalPane } from '../TerminalStudio/TerminalPane';
-import { TerminalScriptsMenu } from '../TerminalStudio/TerminalScriptsMenu';
+import { TerminalRunMenu } from '../TerminalStudio/TerminalRunMenu';
 import { TerminalStripActions } from '../TerminalStudio/TerminalStripActions';
-import { TerminalTabStrip } from '../TerminalStudio/TerminalTabStrip';
+import { TerminalDockHead } from '../TerminalDock/TerminalDockHead';
+import { TerminalCloseArmContext } from '../TerminalDock/terminalCloseArmContext';
+import { useTerminalCloseArm } from '../TerminalDock/useTerminalCloseArm';
 import { TerminalCommandSuggestion } from './TerminalCommandSuggestion';
 import { TerminalScopePicker } from './TerminalScopePicker';
 import { useWorktreeTabs } from './useWorktreeTabs';
-import { useToolScope } from '../../../../shared/hooks/useToolScope';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -36,23 +41,21 @@ type Props = {
   readonly onClose: () => void;
 };
 
-const keepSelection = (): void => undefined;
-
 export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClose }: Props) => {
-  const scope = useToolScope({ sessionId });
   const model = useTerminalStudioModel({
     workspaceId,
     selectedId: null,
     selectedWorktreeKey: worktreeKey,
     focusSessionId: sessionId,
     scope: 'session',
-    onSelect: keepSelection,
+    onSelect: showSelectedTerminal,
   });
   const isBranchless = useAppStore(
     (state) =>
       sessionId !== null && isBranchlessSession({ branch: state.sessionBranches[sessionId] }),
   );
   const reportError = useAppStore((state) => state.reportError);
+  useTerminalRunWatch();
   const tracks = useWorktreeTabs({ sessionId, isBranchless });
   const { worktree, selected, groups, busyIds, targets } = model;
   const busyPaths = useMemo(
@@ -69,26 +72,24 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
   const elsewhere = useMemo(() => elsewhereShellsOf({ groups, sessionId }), [groups, sessionId]);
   const elsewhereNote = elsewhereNoteOf({ shells: elsewhere });
   const isGone = worktree === null || worktree.key !== worktreeKey || selected === null;
-  const hasPicker = targets.length > 1;
 
-  useShortcut(
-    'terminal.newHere',
-    () => {
-      if (hasPicker) {
-        window.dispatchEvent(new CustomEvent(TERMINAL_PICKER_EVENTS.drawer));
-        return;
-      }
-      model.newTab();
-    },
-    !isGone,
-  );
+  const closeArm = useTerminalCloseArm();
+  const dockTerminals = useMemo(() => dockTerminalsOf({ groups }), [groups]);
+  useTerminalDockShortcuts({
+    terminals: dockTerminals,
+    selectedId: selected?.id ?? null,
+    busyIds,
+    onSelect: model.selectTab,
+    onArm: closeArm.arm,
+  });
+  useShortcut('terminal.newHere', openTerminalHere, !isGone);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {
       return;
     }
     event.preventDefault();
-    model.newTab();
+    openTerminalHere();
   };
 
   const isMountRemoved = useAppStore((state) => {
@@ -159,27 +160,13 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
   };
 
   return (
-    <DrawerFrame
-      isDock
-      title="Terminal"
-      icon={CONCEPT_ICONS.terminal}
-      count={scope}
-      menu={
-        <TerminalStripActions
-          worktree={worktree}
-          tab={selected}
-          handoffSessionId={sessionId}
-          canOpenSession={false}
-          onOpenPage={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
-        />
-      }
-      onClose={onClose}
-      scroll="self"
-    >
-      <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
-        <TerminalTabStrip
-          isUnderHead
-          scope={
+    <TerminalCloseArmContext.Provider value={closeArm}>
+      <DrawerFrame
+        isDock
+        title="Terminal"
+        titleContent={<TerminalDockHead />}
+        action={
+          <>
             <TerminalScopePicker
               worktree={worktree}
               targets={targets}
@@ -192,48 +179,49 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               onPickAll={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
               onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
             />
-          }
-          label={worktree.projectName}
-          tabs={model.tabs}
-          selectedId={selected.id}
-          busyIds={model.busyIds}
-          commandOf={model.commandOf}
-          onSelect={model.selectTab}
-          onClose={model.closeTab}
-          onRestart={model.restartTab}
-          onRename={model.renameTab}
-          onNew={model.newTab}
-          onCloseLastIdle={onClose}
-          sessionId={sessionId}
-          actions={
-            sessionId === null || worktree.path === null ? null : (
-              <TerminalScriptsMenu
+            {sessionId === null || worktree.path === null ? null : (
+              <TerminalRunMenu
                 sessionId={sessionId}
                 workspaceId={workspaceId}
                 worktreePath={worktree.path}
+                projectName={worktree.projectName}
               />
-            )
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-2 px-2">
-          {tracks.session === null || selectedMountId === null ? null : (
-            <TerminalCommandSuggestion
-              session={tracks.session}
-              mountId={selectedMountId}
-              tab={selected}
-              isTabBusy={busyIds.has(selected.id)}
-            />
-          )}
-          <TerminalPane
-            key={selected.id}
+            )}
+          </>
+        }
+        menu={
+          <TerminalStripActions
+            worktree={worktree}
             tab={selected}
-            isActive
-            sessionId={sessionId}
-            projectName={worktree.projectName}
-            branch={worktree.branch}
+            handoffSessionId={sessionId}
+            canOpenSession={false}
+            onOpenPage={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
           />
+        }
+        onClose={onClose}
+        scroll="self"
+      >
+        <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 px-2">
+            {tracks.session === null || selectedMountId === null ? null : (
+              <TerminalCommandSuggestion
+                session={tracks.session}
+                mountId={selectedMountId}
+                tab={selected}
+                isTabBusy={busyIds.has(selected.id)}
+              />
+            )}
+            <TerminalPane
+              key={selected.id}
+              tab={selected}
+              isActive
+              sessionId={sessionId}
+              projectName={worktree.projectName}
+              branch={worktree.branch}
+            />
+          </div>
         </div>
-      </div>
-    </DrawerFrame>
+      </DrawerFrame>
+    </TerminalCloseArmContext.Provider>
   );
 };

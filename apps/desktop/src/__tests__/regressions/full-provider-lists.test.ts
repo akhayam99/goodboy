@@ -5,7 +5,6 @@ import ts from 'typescript';
 import { isProviderName, PROVIDER_IDS, PROVIDER_NAMES } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { PROVIDER_IDS as SPEND_PROVIDER_IDS } from '../../features/budget/components/spend/lib';
-import { VALID_PROVIDERS } from '../../features/chat/components/ChatInput/lib';
 import { PROVIDER_ORDER } from '../../features/providers/components/ProviderStudio/providerOrder';
 
 const ROOT = resolve(__dirname, '../../../../..');
@@ -78,9 +77,8 @@ const incompleteLists = ({ path, text }: ScanParams): ReadonlyArray<string> => {
 };
 
 describe('full provider lists', () => {
-  it('uses the registry in the spend view, chat validation and provider order', () => {
+  it('uses the registry in the spend view and provider order', () => {
     expect(SPEND_PROVIDER_IDS).toBe(PROVIDER_IDS);
-    expect(VALID_PROVIDERS).toBe(PROVIDER_IDS);
     expect(PROVIDER_ORDER).toBe(PROVIDER_IDS);
   });
 

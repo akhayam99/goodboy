@@ -28,7 +28,8 @@ import {
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { mockSceneIpc } from '../mockSceneIpc';
 import { U25_C08_PRESET_RUN_SCENES } from './c08-preset-run';
-import { C08_IMPLEMENTER_ID, C08_RUN_ID, C08_SESSION_ID } from './c08RunSeed';
+import { runPlace } from '../../../../../features/workflows/runPlace';
+import { C08_IMPLEMENTER_ID, C08_NEXT_RUN_ID, C08_RUN_ID, C08_SESSION_ID } from './c08RunSeed';
 
 beforeAll(async () => {
   await import('../../../../../features/workflows/components/WorkflowAddStep/RunStepDraft');
@@ -207,21 +208,13 @@ const QUESTION: OpenQuestion = {
 };
 
 describe('run rows stay reachable from the preset run level', () => {
-  it('Runs list: a group carries its count, 1 included', async () => {
-    await mount('c08-runs');
-    const grid = within(screen.getByRole('list', { name: 'Runs' }));
-    const countOf = (label: string) =>
-      grid.getByRole('heading', { name: label }).nextElementSibling?.textContent;
-    expect(countOf('Running')).toBe('1');
-    expect(countOf('Idle')).toBe('1');
-    expect(countOf('Finished')).toBe('1');
-    expect(screen.queryByRole('heading', { name: 'Archive' })).toBeNull();
-    expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
-  });
-
   it('Manual run: the tail says Ready, its one header primary starts it', async () => {
-    await mount('c08-runs');
-    await press(screen.getByRole('button', { name: /^Open Document the export batching/ }));
+    await mount('c08-run-overview');
+    act(() => {
+      useAppStore
+        .getState()
+        .navigate({ to: runPlace({ sessionId: C08_SESSION_ID, runId: C08_NEXT_RUN_ID }) });
+    });
     expect(tail().getByText('Ready')).toBeDefined();
     expect(header().getByRole('button', { name: 'Start' })).toBeDefined();
     expect(tail().queryByRole('button', { name: 'Start' })).toBeNull();

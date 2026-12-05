@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { GhostActionButton, HeaderActions } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
 import { ObjectOverflowMenu } from '../../actions/components/ObjectOverflowMenu';
@@ -17,6 +17,7 @@ type Props = {
   readonly allowStop?: boolean;
   readonly hasStateButton?: boolean;
   readonly omit?: ReadonlyArray<string>;
+  readonly menuLead?: ReactNode;
   readonly onDeleted?: () => void;
 };
 
@@ -26,6 +27,7 @@ export const AgentHeaderActions = ({
   allowStop = false,
   hasStateButton = true,
   omit,
+  menuLead,
   onDeleted,
 }: Props) => {
   const [armed, setArmed] = useState<ArmedAction | null>(null);
@@ -72,7 +74,8 @@ export const AgentHeaderActions = ({
               size="control"
               omit={omit}
               only={AGENT_HEADER_MENU_IDS}
-              hideWhenEmpty
+              hideWhenEmpty={menuLead === undefined}
+              lead={menuLead}
               onArm={({ action, run: runAction }) =>
                 setArmed({
                   action,

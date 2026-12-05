@@ -69,6 +69,11 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - The session title is the h1 on a tab and plain text on a detail, whose own title
   row holds the h1.
 
+- The Lead page is the one head with a single row. When its page claims the `row`
+  slot (`HeadSlotPortal slot="row"`, `isRowClaimed`), `SessionHead` draws only that
+  row: no title row, no crumbs, no back arrow. The session title in it is one
+  click to the Overview ([auto/chat.md](../auto/chat.md#the-page)).
+
 ### The title row
 
 - The session title, the linked key in gray mono before it
@@ -219,13 +224,11 @@ address yet.
 
 ### Keys that stay on the lists
 
-- ⌘⌥W opens Runs and clears its filter (`clearRunsFilter`); below Runs (a run, a
-  step, an agent, an Auto conversation) it lands on the list, and on the list it
-  stays. ⌘↑ is the key that leaves.
-- ⌘⌥A (`session.spawned`, Running agents), also a palette row, opens Runs on what
-  is running (`runs.filter` in `focus.returnRows`). `RunsGrid` reads it through
-  `useRunsFilter`, shows a Running chip with Clear filter, and says Nothing is
-  running when the group is empty.
+- ⌘⌥W opens Runs, which is the newest Lead of the session
+  ([workflows/runs-list.md](../workflows/runs-list.md)); on a run, a step or an
+  agent it lands there too. ⌘↑ is the key that leaves.
+- ⌘⌥A (`session.spawned`, Running agents), also a palette row, opens the same
+  place.
 - ⌘⌥P does the same for Artifacts (`OBJECT_PAGE_LENSES` in `useAppShortcuts`). A
   studio or drawer over the list, and a generating artifact page
   (`focusedRunAgentId`, cleared by the key), count as below it. ⌘⌥L is free.

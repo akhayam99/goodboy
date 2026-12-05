@@ -1,6 +1,6 @@
 import type { Session } from '@goodboy/types';
 import { RoutingIndicator } from '../../RoutingIndicator';
-import type { useTurnRouting } from '../hooks/useTurnRouting';
+import type { useTurnRouting } from '../../../../../shared/hooks/useTurnRouting';
 
 type Props = {
   readonly session: Session;

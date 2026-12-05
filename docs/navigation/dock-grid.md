@@ -78,8 +78,7 @@ Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/u
 drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, a
 menu, Close in the same place, no grip icon. A head that is not a `DockPanelHead`
 fails `panel-head.test.ts`. The Browser keeps Back, Forward, Reload and the address
-as its body's first row (`BrowserAddressRow`), the Terminal its folder chip, shell tabs
-and Scripts menu as one row (`DockToolRow`, 36px), and Monitor its Pin a port action as
+as its body's first row (`BrowserAddressRow`), the Terminal one tab per shell in its head (`terminal.md`), and Monitor its Pin a port action as
 a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.
@@ -159,12 +158,9 @@ build that knows only version 1 shows the default layout.
 
 - `useSessionDockGrid` (started by `useWindowLayout`) runs `watchSessionDockGrid`,
   keyed on `currentSessionId`.
-- **Changing place** keeps the grid (`dockAfterPlace`) and binds each panel to the
-  place entered (`reboundDockGrid`): a session id inside a session, none on Home, the
-  Board and the draft. A Terminal stays when its tab is a shell of the workspace or of
-  the session entered; otherwise it shows the workspace shell, or closes when the
-  workspace has none. A panel of a session that no longer exists drops out
-  (`slotWithGrid`).
+- **Changing place** keeps the grid as it is (`dockAfterPlace`): no panel is rebound,
+  moved or replaced, and a Terminal keeps its shell. A panel of a session that no
+  longer exists drops out (`slotWithGrid`).
 - **Entering a session** reads its row (`recallDockGrid`) and lays the saved sizes,
   splits, columns and tab choice onto the tools already open (`layoutOntoGrid`). The row
   never opens a tool and never closes one, so a row saved with other tools changes

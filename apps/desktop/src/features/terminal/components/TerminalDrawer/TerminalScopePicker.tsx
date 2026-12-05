@@ -1,6 +1,5 @@
 import { Listbox, StatusDot, TEXT_ROLE, type ListboxOption } from '@goodboy/ui';
 import type { ElsewhereShell } from '../../elsewhereShellsOf';
-import { TERMINAL_PICKER_EVENTS } from '../../terminalPickerEvents';
 import type { TerminalTarget } from '../../terminalTargets';
 import type { TerminalWorktree } from '../../terminalWorktrees';
 import { scopeLabelOf } from './terminalScope';
@@ -65,7 +64,6 @@ export const TerminalScopePicker = ({
       trigger="quiet"
       size="sm"
       ariaLabel="Terminal folder"
-      openEvent={TERMINAL_PICKER_EVENTS.drawer}
       searchable
       valueLabel={
         <span className="flex min-w-0 items-center gap-1 text-ui">
@@ -88,7 +86,7 @@ export const TerminalScopePicker = ({
         </span>
       }
       align="start"
-      anchorClassName="min-w-0"
+      anchorClassName="max-w-40 min-w-0"
       popupWidth="content"
       onChange={(key) => {
         if (key === ALL_TERMINALS_KEY) {

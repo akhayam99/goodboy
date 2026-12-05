@@ -14,25 +14,25 @@ import { installSceneJourney } from './sceneJourney';
 const journey = installSceneJourney();
 
 describe('journey: session tabs, crumbs, the back button and Esc', () => {
-  it('goes from a run up to Runs and across the tabs, the crumbs and the tab strip never shown together', async () => {
+  it('goes from a run up to the Overview and across the tabs, the crumbs and the tab strip never shown together', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
 
-    expect(journey.crumbsOf()).toEqual(['Overview', 'Runs', 'Duplicate credit fix']);
+    expect(journey.crumbsOf()).toEqual(['Overview', 'Duplicate credit fix']);
     expect(journey.tabsOf()).toEqual([]);
     expect(journey.partOf({ selector: '[data-session-head]' }).getAttribute('data-head-nav')).toBe(
       'crumbs',
     );
     expect(journey.view().target?.kind).toBe('run');
 
-    await journey.clickButton({ name: 'Runs' });
+    await journey.clickButton({ name: 'Back to Overview' });
 
     expect(journey.view().target).toBeNull();
-    expect(journey.view().lens).toBe('workflows');
+    expect(journey.view().lens).toBeNull();
     expect(journey.partOf({ selector: '[data-session-head]' }).getAttribute('data-head-nav')).toBe(
       'tabs',
     );
     expect(journey.tabsOf()).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
-    expect(journey.selectedTabOf()).toBe('Runs');
+    expect(journey.selectedTabOf()).toBe('Overview');
     expect(journey.crumbsOf()).toEqual([]);
 
     await journey.clickTab({ name: /^Context/ });
@@ -44,7 +44,7 @@ describe('journey: session tabs, crumbs, the back button and Esc', () => {
     expect(journey.selectedTabOf()).toBe('Overview');
   });
 
-  it('goes up one crumb on Esc, from the run to Runs, and stays on a tab page', async () => {
+  it('goes up one crumb on Esc, from the run to the Overview, and stays on a tab page', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
     expect(journey.view().target?.kind).toBe('run');
 
@@ -52,23 +52,13 @@ describe('journey: session tabs, crumbs, the back button and Esc', () => {
     await journey.settle();
 
     expect(journey.view().target).toBeNull();
-    expect(journey.view().lens).toBe('workflows');
+    expect(journey.view().lens).toBeNull();
 
     act(() => escapeLadder({}));
     await journey.settle();
 
-    expect(journey.view().lens).toBe('workflows');
-    expect(journey.selectedTabOf()).toBe('Runs');
-  });
-
-  it('opens a crumb as a link: the Runs crumb of a run lands on the Runs tab', async () => {
-    await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
-
-    await journey.clickButton({ name: 'Runs' });
-
-    expect(journey.view().lens).toBe('workflows');
-    expect(journey.view().target).toBeNull();
-    expect(journey.selectedTabOf()).toBe('Runs');
+    expect(journey.view().lens).toBeNull();
+    expect(journey.selectedTabOf()).toBe('Overview');
   });
 
   it('has no Changes tab on a session with more than one branch', async () => {

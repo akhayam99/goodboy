@@ -35,25 +35,25 @@ const pressTool = async ({ name }: { readonly name: 'Terminal' | 'Browser' }): P
 };
 
 describe('journey: the Lead page is the chat', () => {
-  it('draws no Agents rail and keeps the crumbs from Overview', async () => {
+  it('draws no Agents rail and one head row with the session title', async () => {
     await journey.mount({ name: 'run-page-many' });
 
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
-    expect(journey.crumbsOf().slice(0, 2)).toEqual(['Overview', 'Runs']);
+    expect(journey.crumbsOf()).toEqual([]);
+    expect(journey.partOf({ selector: '[data-session-head-row] h1' }).textContent).not.toBe('');
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
 
-  it('opens the Lead page under Overview, Runs, the run, the agent and the lead, with its chat', async () => {
+  it('opens an agent page with one head row, no crumbs and no back arrow, and its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
-    const crumbs = journey.crumbsOf();
-    expect(crumbs[0]).toBe('Overview');
-    expect(crumbs).toHaveLength(5);
-    expect(screen.queryByRole('button', { name: 'Show hidden crumbs' })).toBeNull();
+    expect(journey.crumbsOf()).toEqual([]);
+    const row = journey.partOf({ selector: '[data-session-head-row]' });
+    expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
+    expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');
     expect(journey.view().agentId).not.toBeNull();
     expect(screen.getAllByRole('button', { name: 'copy message' }).length).toBeGreaterThan(0);
-    screen.getByRole('button', { name: 'Back to Overview' });
   });
 });
 

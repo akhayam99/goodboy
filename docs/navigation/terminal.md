@@ -24,12 +24,12 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   set by `openSessionTerminal`), else the active mount; without a branch, the session
   folder (`scratch_dir_prepare`, dropped when you left before it answered). The scope
   lives in memory and goes with the session.
-- **It follows where you are** (`watchTerminalFollowsPlace`, started by
-  `useWindowLayout`). With the dock open, entering a session shows its shell: the same
-  one as last time, or a new one on its first worktree (`openSessionShell`, the path
-  the rail button takes). Going back to Home or the Board shows the workspace shell,
-  or starts one. A request that answers after the window moved on is dropped, and the
-  shell of the session you left keeps running.
+- **It stays where it is.** A change of page never changes the shell you are
+  reading: the panel keeps its terminal from Home to the Board to a session
+  and back. `+` and ⌘T open a new shell in the folder of the page you are on
+  (`openTerminalHere`: the session's worktree, or the workspace folder on Home and the
+  Board) and show it, with no menu. The folder picker beside the tabs is the one place
+  that changes a shell's folder.
 - **One path into a session terminal.** `openSessionTerminal` adds a terminal at the
   worktree (or reuses a running one there, never with a `prefill`) and opens the
   `terminal` drawer (`DrawerContent` `{ kind: 'terminal'; payload: { terminalId }
@@ -44,12 +44,25 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
 
 ### The dock header
 
-- The head is the 40px `DockPanelHead`: the terminal icon and `Terminal`, the More
-  menu, Open full page and Close. Under it sits one tool row (`DockToolRow` from
-  `@goodboy/ui`, 36px, drawn by `ToolTabStrip`): the scope chip first, then the shell
-  tabs and New tab, then the Scripts menu and the ports at the end. Nothing else
-  stacks above the shell.
-- The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder`: the
+- The head is the 40px `DockPanelHead`. Its strip is one tab per terminal of the
+  workspace, from every session and the workspace folder (`dockTerminalsOf`), then `+`
+  (`TerminalNewTab`, in the folder of the page). A merged cell draws the same terminal
+  tabs in its own strip, beside Browser and Ask (`DockGridCell.tabNode`, `tabAdd`). The
+  strip is the only row: no tool row stacks under the head, and the folder chip and the
+  Run menu sit at the head's end, before More and Close.
+- **A tab** is a state dot, the name (double click renames) and an x that shows on hover
+  and on the shown tab. The dot is `running`, `idle`, `stopped` (the shell exited),
+  `failed` (the last command exited non-zero, or the shell did not open) or `needsYou`
+  (a run that opened no port in 30 seconds and still runs), from `terminalTabStateOf`. An exited tab keeps a Restart beside the x. There is no port chip.
+- **Hover on a tab** (`TerminalTabCard` on the shared `HoverCard`, a registered hover
+  surface that stays while the pointer is on it; the full Terminal page strip uses the same
+  dot and card, and its toolbar and the Branch page keep no port chip): the state, what runs, the folder, the branch, the session it belongs
+  to and its uptime, and one button per port the terminal's process tree listens on
+  (`useTerminalPorts`). One poll of `terminal_list_live` feeds the busy ledger and the ports
+  (`terminalLiveFeed`, read by `useTerminalLive`); it runs while a reader is mounted and
+  stops with none. A port opens through `openWebLink`, in the Goodboy browser unless
+  the links setting says otherwise.
+- The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` (at most 10rem wide): the
   project, then the branch in mono (the project truncates first), never the worktree
   folder hash. A small info dot on it counts the running shells of other sessions
   (`elsewhereNoteOf`, the dot's label, for example `1 shell running in other
@@ -63,9 +76,17 @@ sessions`).
 - The menu's `Elsewhere` group names the running shells of other sessions by session,
   project and branch; a pick remembers that folder for the session and opens it
   (`pickElsewhereShell`), so the shell shown is the one picked. `All terminals` opens
-  the Terminal page, so drawer and page show the same tabs, and a Scripts menu ends
-  the row (`TerminalScriptsMenu`: a pick opens a tab in the chip's folder and types
-  the command, `scriptCommandOf`).
+  the Terminal page, so drawer and page show the same tabs, and a Run menu ends
+  the row (`TerminalRunMenu`: a pick opens a tab in the chip's folder and types
+  the command, `scriptCommandOf`, and starts a run in `terminalRuns`, `startScriptRun`).
+- **A run** watches its terminal (`useTerminalRunWatch`, on the one `terminal_list_live` feed
+  and the monitor snapshot, no poll of its own). The first listener of its process tree
+  opens once in the browser beside the session (`showRunPage`), unless a browser tab is
+  already on that port; the url comes from the listener address (`runUrlOf`) and takes the
+  scheme and path the server printed for that port. The browser address row names it
+  (`from dev in payments-api`). With no port after 30 seconds the tab's dot is `needsYou`
+  and its hover card says so and nothing opens; an error exit shows the exit code and the
+  last output lines (`terminalRunNoteOf`). A run is forgotten with its tab.
 - Closing the drawer never kills a shell: the tabs stay in the Terminal list under
   the session, and the drawer closes by itself when its worktree has none left. A
   worktree that goes away under an open terminal shows "This worktree was removed".
@@ -109,9 +130,8 @@ owns the single `New terminal`.
   `Open session` arrow, the terminal count), `Workspace folder` last with no action.
   Inside, one 28px row per worktree (`terminalWorktrees.ts`, key
   `<sessionId>#m:<mountId>`, or `#p:<cwd>` with no mount): branch or folder icon,
-  project and branch, the first port (hidden on the selected row, whose ports sit at
-  the tab strip's end) and a running dot; the path and every port in the tooltip
-  (`TerminalWorktreeRow`).
+  project and branch and a state dot that opens the same hover card as a tab, with the
+  ports in it and none in the row; the path in the tooltip (`TerminalWorktreeRow`).
 - **Tabs.** A selected row shows its terminals as tabs (`TerminalTabStrip`) with a
   `+`. No terminal header: the strip's end carries `TerminalStripActions`, a `⋯` with
   `Open session` and `Copy worktree path` (or `Copy folder path`) from the

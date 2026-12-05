@@ -6,6 +6,7 @@ type RoutingPickerConstants = {
   readonly emptyModelKeys: ReadonlySet<string>;
   readonly providerChipGroupClassName: string;
   readonly providerGlyphsClassName: string;
+  readonly modelListThreshold: number;
 };
 
 export const ROUTING_PICKER_CONSTANTS = {
@@ -13,6 +14,7 @@ export const ROUTING_PICKER_CONSTANTS = {
     (id): id is ProviderId => id in PROVIDER_CAPABILITIES,
   ),
   emptyModelKeys: new Set<string>(),
-  providerChipGroupClassName: 'flex gap-2 bg-subtle px-3',
-  providerGlyphsClassName: 'flex min-w-0 flex-1 gap-2 [&>*]:h-7 [&>*]:flex-1',
+  providerChipGroupClassName: 'flex flex-col gap-1 bg-subtle px-3',
+  modelListThreshold: 8,
+  providerGlyphsClassName: 'grid min-w-0 flex-1 grid-cols-2 gap-1 [&>*]:h-7',
 } satisfies RoutingPickerConstants;

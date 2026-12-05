@@ -6,6 +6,7 @@ type Props = {
   readonly isBusy: boolean;
   readonly isArmed: boolean;
   readonly command: string | null;
+  readonly size?: 'xs' | 'sm';
   readonly onClose: () => void;
   readonly onArm: () => void;
   readonly onDisarm: () => void;
@@ -20,6 +21,7 @@ export const CloseTerminal = ({
   isBusy,
   isArmed,
   command,
+  size = 'sm',
   onClose,
   onArm,
   onDisarm,
@@ -29,7 +31,7 @@ export const CloseTerminal = ({
     <IconButton
       icon={X}
       label={label}
-      size="sm"
+      size={size}
       onClick={onClick}
       className="shrink-0 text-faint-foreground hover:text-foreground aria-expanded:text-foreground"
     />

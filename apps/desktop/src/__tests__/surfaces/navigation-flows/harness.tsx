@@ -482,6 +482,18 @@ export const click = async (element: HTMLElement): Promise<void> => {
   await settle();
 };
 
+export const openObjectMenu = async (element: Element): Promise<void> => {
+  fireEvent.contextMenu(element);
+  await settle();
+};
+
+export const runMenuItem = async (label: RegExp): Promise<void> => {
+  if (screen.queryByRole('menuitem', { name: label }) === null) {
+    await click(await screen.findByRole('menuitem', { name: 'Open' }));
+  }
+  await click(await screen.findByRole('menuitem', { name: label }));
+};
+
 const backRow = (): HTMLElement | null =>
   document.querySelector<HTMLElement>(
     '[data-level-layer]:not([data-level-layer="workspace"]):not([inert]) [data-level-back] button',

@@ -82,8 +82,7 @@ export const DockGrid = ({
     spec.columns.map((column) => column.map((cell) => cell.key).join('/')),
   );
   const keyList = keys.flat().join('/');
-  const startDrag = drag.start;
-  const liftDrag = drag.lift;
+  const { start: startDrag, lift: liftDrag } = drag;
   const sources = useMemo(
     () =>
       new Map<string, DockDragSource>(
@@ -159,6 +158,7 @@ export const DockGrid = ({
                 paneKey: pane.key,
                 options: cellTabs.options,
                 shown,
+                add: cellTabs.add,
                 onSelect: ({ key }) => {
                   if (!liveKeys.current.has(key) || !cellTabs.keys.includes(key)) {
                     return;

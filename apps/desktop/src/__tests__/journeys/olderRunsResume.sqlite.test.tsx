@@ -3,6 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
+import { runPlace } from '../../features/workflows/runPlace';
 import { WorkflowsPane } from '../../features/session/components/SessionWorkspace/parts/WorkflowsPane';
 import { insertWorkspace, saveWorkflow } from '@goodboy/db';
 import { ORCHESTRATOR_SYSTEM_PROMPT } from '@goodboy/core/orchestrator';
@@ -240,19 +241,15 @@ const olderRunHalfway = async (): Promise<WorkflowRunId> => {
   return workflowRunId;
 };
 
-const rowOfRun = (): HTMLElement => {
-  const grid = screen.getByRole('list', { name: 'Runs' });
-  const row = within(grid)
-    .getAllByRole('listitem')
-    .find((item) => (item.textContent ?? '').includes('Workflow · Orchestrated'));
-  if (row === undefined) {
-    throw new Error('the older run has no row');
-  }
-  return row;
+const openOlderRun = (workflowRunId: WorkflowRunId): HTMLElement => {
+  useAppStore.getState().navigate({
+    to: runPlace({ sessionId: sessionOf().id, runId: workflowRunId }),
+  });
+  return document.body;
 };
 
 describe('journey: an orchestrated run left open before the upgrade', () => {
-  it('keeps its row, then Continue finishes it on its own engine with no Lead', async () => {
+  it('keeps its page, then Continue finishes it on its own engine with no Lead', async () => {
     const workflowRunId = await olderRunHalfway();
     expect(runOf(workflowRunId)?.executionMode).toBe('dynamic');
     expect(runOf(workflowRunId)?.orchestrationStop?.kind).toBe('operator');
@@ -260,15 +257,15 @@ describe('journey: an orchestrated run left open before the upgrade', () => {
 
     render(
       <ToastProvider>
-        <WorkflowsPane session={sessionOf()} />
+        <WorkflowsPane session={sessionOf()} isShown />
       </ToastProvider>,
     );
     await act(async () => undefined);
 
-    const row = rowOfRun();
-    expect(row.textContent).toContain('older run');
-    expect(row.textContent).toContain('Stopped');
-    fireEvent.click(within(row).getByRole('button', { name: 'Continue' }));
+    const page = openOlderRun(workflowRunId);
+    expect(page.textContent).toContain('Orchestrated workflow');
+    expect(page.textContent).toContain('Stopped');
+    fireEvent.click(within(page).getByRole('button', { name: 'Continue' }));
 
     await vi.waitFor(() => expect(held.turns).toHaveLength(3));
     held.turns[2]?.finish();
@@ -289,12 +286,12 @@ describe('journey: an orchestrated run left open before the upgrade', () => {
     const workflowRunId = await olderRunHalfway();
     render(
       <ToastProvider>
-        <WorkflowsPane session={sessionOf()} />
+        <WorkflowsPane session={sessionOf()} isShown />
       </ToastProvider>,
     );
     await act(async () => undefined);
 
-    const button = within(rowOfRun()).getByRole('button', { name: 'Continue' });
+    const button = within(openOlderRun(workflowRunId)).getByRole('button', { name: 'Continue' });
     fireEvent.click(button);
     fireEvent.click(button);
 

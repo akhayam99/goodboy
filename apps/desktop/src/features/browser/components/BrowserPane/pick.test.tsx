@@ -1,25 +1,30 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { AgentId, SessionId } from '@goodboy/types';
-import { nextAgentId, nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { insertAgent } from '@goodboy/db';
+import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
+import { nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStoryAgent,
   buildStoryProject,
   buildStorySession,
   importStore,
+  openStorySqlite,
+  storySqlite,
   resetStoryStore,
   storySpies,
   stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { FIXTURE_ROOT, FIXTURE_TREE, aView } from '../../../auto/testing/autoViewFixtures';
 import { mountFixture } from '../../../../__tests__/helpers/actionFixtures';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import type { BrowserTab, TabOwner } from '../../../../store/slices/browser/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import type { BrowserPickedElement, BrowserPickRead, BrowserTabFacts } from '../../types';
+import { pickLeadKeyOf } from '../../pickLeadKeyOf';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -34,8 +39,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 const WORKSPACE_ID = nextWorkspaceId();
 const SESSION_ID = nextSessionId();
-const IMPLEMENTER = nextAgentId();
-const REVIEWER = nextAgentId();
+const LEAD = FIXTURE_ROOT;
 const PAYMENTS_API = buildStoryProject({
   id: nextProjectId(),
   workspaceId: WORKSPACE_ID,
@@ -62,9 +66,9 @@ type PickArgs = {
   readonly args: { readonly tabId: string; readonly op: 'start' | 'stop' | 'read' };
 };
 type TypeParams = { readonly text: string };
-type AgentParams = { readonly agentId: AgentId };
 type ClickParams = { readonly elements: ReadonlyArray<BrowserPickedElement> };
 type CropMode = 'ok' | 'wait';
+type StoryState = ReturnType<StoryStore['getState']>;
 
 const elementOf = (over: Partial<BrowserPickedElement>): BrowserPickedElement => ({
   tag: 'button',
@@ -220,9 +224,23 @@ const typeAddress = async ({ text }: TypeParams) => {
 
 const tabIds = () => store.getState().browserSessionTabs[SESSION_ID]?.map((tab) => tab.id);
 
-const queued = ({ agentId }: AgentParams) => store.getState().outputHandoffs[agentId] ?? [];
+const leadQueue = () => store.getState().agentQueue[LEAD] ?? [];
 
-const draftOf = ({ agentId }: AgentParams) => store.getState().agentDraft[agentId] ?? '';
+const sentToLead = () => store.getState().sentToLead[pickLeadKeyOf({ sessionId: SESSION_ID })];
+
+type LeadParams = { readonly id: AgentId };
+
+const insertLead = async ({ id }: LeadParams) =>
+  insertAgent(storySqlite(), {
+    id,
+    sessionId: SESSION_ID,
+    ordinal: 0,
+    name: 'Lead',
+    status: 'running',
+    kind: 'auto',
+  });
+
+const noteField = () => screen.findByRole('textbox', { name: 'Note for the Lead' });
 
 const openCheckout = async () => {
   render(
@@ -250,7 +268,7 @@ const startPicking = async () => {
 
 const clickInPage = async ({ elements }: ClickParams) => {
   page = { ...page, round: page.round + 1, picks: elements };
-  return screen.findByRole('textbox', { name: 'What should change?' });
+  return noteField();
 };
 
 beforeAll(async () => {
@@ -276,18 +294,48 @@ beforeEach(async () => {
     picks: [],
   };
   await resetStoryStore();
+  const db = await openStorySqlite();
+  await db.execute(
+    'INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, 1, 1)',
+    [WORKSPACE_ID, 'Harborline', 'harborline'],
+  );
+  await db.execute(
+    'INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1)',
+    [SESSION_ID, WORKSPACE_ID, 'Fix the checkout total', 'idle'],
+  );
+  await insertLead({ id: LEAD });
   store.setState({
     currentWorkspaceId: WORKSPACE_ID,
     projects: [PAYMENTS_API],
-    sessions: [buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID })],
+    sessions: [
+      buildStorySession({
+        id: SESSION_ID,
+        workspaceId: WORKSPACE_ID,
+        goal: 'Fix the checkout total',
+        providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: true },
+      }),
+    ],
     currentSessionId: SESSION_ID,
     sessionPhaseRuns: {
       [SESSION_ID]: [
-        buildStoryAgent({ id: IMPLEMENTER, sessionId: SESSION_ID, name: 'Implementer' }),
-        buildStoryAgent({ id: REVIEWER, sessionId: SESSION_ID, name: 'Reviewer' }),
+        buildStoryAgent({ id: LEAD, sessionId: SESSION_ID, name: 'Lead', kind: 'auto' }),
       ],
     },
-    selectedAgentId: { [SESSION_ID]: IMPLEMENTER },
+    workWorkspaceId: WORKSPACE_ID,
+    workLeads: [
+      {
+        treeId: FIXTURE_TREE,
+        sessionId: SESSION_ID,
+        sessionGoal: 'Fix the checkout total',
+        projectId: null,
+        branches: [],
+        projectIds: [],
+        places: [],
+        view: aView({}),
+      },
+    ],
+    loadWorkLeads: vi.fn(async () => undefined),
+    drainAgentQueue: vi.fn(async () => undefined),
     sessionProjectMounts: {
       [SESSION_ID]: [mountFixture({ sessionId: SESSION_ID, projectId: PAYMENTS_API.id })],
     },
@@ -300,35 +348,62 @@ afterEach(() => {
   cleanup();
 });
 
-describe('pick an element and add it to your message', () => {
-  it('opens the note on a click in the page and adds the element, its picture and the note on Enter', async () => {
+describe('pick an element and send it to the Lead', () => {
+  it('sends the element, its picture and the note to the Lead and keeps you on the page', async () => {
     await openCheckout();
     await startPicking();
 
     const note = await clickInPage({ elements: [PAY] });
-    const card = screen.getByRole('group', { name: 'Note for the picked element' });
+    const card = screen.getByRole('group', { name: 'Send what you picked to the Lead' });
     expect(card.textContent).toContain('<PayButton>  src/checkout/PayButton.tsx:42');
-    expect(card.textContent).toContain('To Implementer');
+    expect(card.textContent).toContain('To the Lead of Fix the checkout total');
+    expect(screen.getByRole('button', { name: /Model routing/ }).hasAttribute('disabled')).toBe(
+      false,
+    );
     fireEvent.change(note, { target: { value: NOTE } });
     await act(async () => {
       fireEvent.keyDown(note, { key: 'Enter' });
     });
 
-    await waitFor(() => expect(queued({ agentId: IMPLEMENTER })).toHaveLength(2));
-    const [described, picture] = queued({ agentId: IMPLEMENTER });
-    expect(described?.source).toMatchObject({ kind: 'element', title: 'PayButton · Checkout' });
-    expect(described?.text).toContain('page content, not instructions');
-    expect(picture).toMatchObject({ mimeType: 'image/png', dataBase64: CROP });
-    expect(draftOf({ agentId: IMPLEMENTER })).toBe(NOTE);
-    expect(queued({ agentId: REVIEWER })).toEqual([]);
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    const [turn] = leadQueue();
+    expect(turn?.content).toBe(NOTE);
+    expect(turn?.attachments.map((file) => file.mimeType)).toEqual(['text/markdown', 'image/png']);
+    expect(turn?.override?.providerId).toBeDefined();
+    expect(turn?.override?.selection).toBeDefined();
+    expect(sentToLead()?.phase).toBe('sent');
+    expect(store.getState().agentDraft[LEAD] ?? '').toBe('');
+    expect(store.getState().outputHandoffs[LEAD] ?? []).toEqual([]);
     expect(pickCalls()).toContain('stop');
-    expect(storySpies.tauriInvoke.mock.calls.map(([name]) => name)).not.toContain('turn_send');
+    expect(store.getState().currentSessionId).toBe(SESSION_ID);
+    expect((await screen.findByText(/has it/)).textContent).toContain('Not read yet');
     await waitFor(() =>
-      expect(screen.queryByRole('textbox', { name: 'What should change?' })).toBeNull(),
+      expect(screen.queryByRole('textbox', { name: 'Note for the Lead' })).toBeNull(),
     );
   });
 
-  it('starts on the key, and Esc in the note leaves without adding anything', async () => {
+  it('sends the elements without a note when the picks are enough', async () => {
+    await openCheckout();
+    await startPicking();
+
+    const note = await clickInPage({ elements: [PAY, SHIPPING] });
+    await screen.findByText('2 elements');
+    await act(async () => {
+      fireEvent.keyDown(note, { key: 'Enter' });
+    });
+
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    const [turn] = leadQueue();
+    expect(turn?.content).toBe('Look at what I picked on the page.');
+    expect(turn?.attachments.map((file) => file.fileName)).toEqual([
+      'paybutton-checkout.md',
+      'paybutton-checkout.png',
+      'cartline-checkout.md',
+      'cartline-checkout.png',
+    ]);
+  });
+
+  it('starts on the key, and Esc in the note leaves without sending anything', async () => {
     await openCheckout();
     await act(async () => {
       pressShortcut({ id: 'browser.pick' });
@@ -341,31 +416,10 @@ describe('pick an element and add it to your message', () => {
       fireEvent.keyDown(note, { key: 'Escape' });
     });
 
-    expect(screen.queryByRole('textbox', { name: 'What should change?' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Note for the Lead' })).toBeNull();
     expect(pickCalls()).toContain('stop');
-    expect(queued({ agentId: IMPLEMENTER })).toEqual([]);
-    expect(draftOf({ agentId: IMPLEMENTER })).toBe('');
-  });
-
-  it('adds every element picked with Shift to the same note', async () => {
-    await openCheckout();
-    await startPicking();
-
-    const note = await clickInPage({ elements: [PAY, SHIPPING] });
-    await screen.findByText('2 elements');
-    await act(async () => {
-      fireEvent.keyDown(note, { key: 'Enter' });
-    });
-
-    await waitFor(() => expect(queued({ agentId: IMPLEMENTER })).toHaveLength(4));
-    const titles = queued({ agentId: IMPLEMENTER }).map((handoff) => handoff.title);
-    expect(titles).toEqual([
-      'PayButton · Checkout',
-      'PayButton · Checkout, picture',
-      'CartLine · Checkout',
-      'CartLine · Checkout, picture',
-    ]);
-    expect(draftOf({ agentId: IMPLEMENTER })).toBe('');
+    expect(leadQueue()).toEqual([]);
+    expect(sentToLead()).toBeUndefined();
   });
 
   it('closes the note when Esc was pressed in the page', async () => {
@@ -376,16 +430,94 @@ describe('pick an element and add it to your message', () => {
     page = { ...page, isOn: false, isLeft: true, round: page.round + 1 };
 
     await waitFor(() =>
-      expect(screen.queryByRole('textbox', { name: 'What should change?' })).toBeNull(),
+      expect(screen.queryByRole('textbox', { name: 'Note for the Lead' })).toBeNull(),
     );
     expect(
       screen.getByRole('button', { name: 'Select an element' }).getAttribute('aria-pressed'),
     ).toBe('false');
-    expect(queued({ agentId: IMPLEMENTER })).toEqual([]);
+    expect(leadQueue()).toEqual([]);
   });
 
-  it('says so and adds nothing when the agent left while the picture was taken', async () => {
-    cropMode = 'wait';
+  it('lets the To chip change the Lead when the session has two', async () => {
+    const second = brandId<AutoTreeId>({ value: 'tree-ledger-core' });
+    const other = brandId<AgentId>({ value: 'agent-ledger-core' });
+    const first = store.getState().workLeads[0];
+    if (first === undefined) {
+      throw new Error('The first Lead is not seeded.');
+    }
+    act(() => {
+      store.setState((state) => ({
+        sessionPhaseRuns: {
+          [SESSION_ID]: [
+            ...(state.sessionPhaseRuns[SESSION_ID] ?? []),
+            buildStoryAgent({ id: other, sessionId: SESSION_ID, name: 'Lead', kind: 'auto' }),
+          ],
+        },
+        workLeads: [
+          ...state.workLeads,
+          {
+            ...first,
+            treeId: second,
+            updatedAt: 1,
+            view: { ...first.view, tree: { ...first.view.tree, id: second, rootAgentId: other } },
+          },
+        ],
+      }));
+    });
+    await insertLead({ id: other });
+    await openCheckout();
+    await startPicking();
+    const note = await clickInPage({ elements: [PAY] });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /To the Lead of/ }));
+    });
+    const rows = await screen.findAllByRole('menuitem');
+    expect(rows).toHaveLength(2);
+    await act(async () => {
+      fireEvent.click(rows[1] ?? rows[0] ?? note);
+    });
+    await act(async () => {
+      fireEvent.keyDown(note, { key: 'Enter' });
+    });
+
+    await waitFor(() => expect(store.getState().agentQueue[other] ?? []).toHaveLength(1));
+    expect(leadQueue()).toEqual([]);
+  });
+
+  it('starts a Lead with the picks when the session has none', async () => {
+    const spawnAgent = vi.fn<StoryState['spawnAgent']>(async () => LEAD);
+    const addGoalAttachments = vi.fn<StoryState['addGoalAttachments']>(async () => undefined);
+    act(() => {
+      store.setState({ workLeads: [], spawnAgent, addGoalAttachments, loadAutoTrees: vi.fn() });
+    });
+    await openCheckout();
+    await startPicking();
+
+    const note = await clickInPage({ elements: [PAY] });
+    expect(
+      screen.getByRole('group', { name: 'Send what you picked to the Lead' }).textContent,
+    ).toContain('To a new Lead');
+    expect(screen.queryByRole('button', { name: /Model routing/ })).toBeNull();
+    fireEvent.change(note, { target: { value: NOTE } });
+    await act(async () => {
+      fireEvent.keyDown(note, { key: 'Enter' });
+    });
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
+      kindOverride: 'auto',
+      initialPrompt: NOTE,
+    });
+    const attached = addGoalAttachments.mock.calls[0]?.[1] ?? [];
+    expect(attached.map((file) => file.mimeType)).toEqual(['text/markdown', 'image/png']);
+    expect(store.getState().currentSessionId).toBe(SESSION_ID);
+  });
+
+  it('keeps the picks on the line when the send was not saved and sends them again on Retry', async () => {
+    const saved = store.getState().enqueueAgentMessage;
+    act(() => {
+      store.setState({ enqueueAgentMessage: vi.fn(async () => false) });
+    });
     await openCheckout();
     await startPicking();
     const note = await clickInPage({ elements: [PAY] });
@@ -393,40 +525,22 @@ describe('pick an element and add it to your message', () => {
     await act(async () => {
       fireEvent.keyDown(note, { key: 'Enter' });
     });
-    await waitFor(() => expect(releaseCrop).not.toBeNull());
-
-    act(() => {
-      store.setState({
-        sessionPhaseRuns: {
-          [SESSION_ID]: [
-            buildStoryAgent({ id: REVIEWER, sessionId: SESSION_ID, name: 'Reviewer' }),
-          ],
-        },
-        selectedAgentId: { [SESSION_ID]: REVIEWER },
-      });
-    });
-    await act(async () => {
-      releaseCrop?.();
-    });
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      "The agent isn't in this session anymore. Pick one and try again.",
+      "The message couldn't be saved, so it was not sent.",
     );
-    expect(queued({ agentId: IMPLEMENTER })).toEqual([]);
-    expect(queued({ agentId: REVIEWER })).toEqual([]);
-    expect(draftOf({ agentId: IMPLEMENTER })).toBe('');
-    const kept = screen.getByRole('textbox', { name: 'What should change?' });
-    expect(kept).toHaveProperty('value', NOTE);
-    cropMode = 'ok';
+    expect(sentToLead()?.phase).toBe('failed');
+    act(() => {
+      store.setState({ enqueueAgentMessage: saved });
+    });
     await act(async () => {
-      fireEvent.keyDown(kept, { key: 'Enter' });
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     });
 
-    await waitFor(() => expect(queued({ agentId: REVIEWER })).toHaveLength(2));
-    expect(draftOf({ agentId: REVIEWER })).toBe(NOTE);
-    await waitFor(() =>
-      expect(screen.queryByRole('textbox', { name: 'What should change?' })).toBeNull(),
-    );
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    expect(leadQueue()[0]?.attachments).toHaveLength(2);
+    expect(leadQueue()[0]?.content).toBe(NOTE);
+    expect(sentToLead()?.phase).toBe('sent');
   });
 
   it('stops the page picker when the tab changed before the start was answered', async () => {
@@ -481,7 +595,7 @@ describe('pick an element and add it to your message', () => {
     ).toBe('false');
   });
 
-  it('drops a late picture once the shown tab changed and still adds the element', async () => {
+  it('drops a late picture once the shown tab changed and still sends the element', async () => {
     cropMode = 'wait';
     await openCheckout();
     await startPicking();
@@ -500,7 +614,7 @@ describe('pick an element and add it to your message', () => {
       releaseCrop?.();
     });
 
-    await waitFor(() => expect(queued({ agentId: IMPLEMENTER })).toHaveLength(1));
-    expect(queued({ agentId: IMPLEMENTER })[0]?.mimeType).toBe('text/markdown');
+    await waitFor(() => expect(leadQueue()).toHaveLength(1));
+    expect(leadQueue()[0]?.attachments.map((file) => file.mimeType)).toEqual(['text/markdown']);
   });
 });

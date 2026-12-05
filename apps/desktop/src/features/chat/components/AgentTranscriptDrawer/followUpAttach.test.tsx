@@ -23,6 +23,7 @@ vi.mock('@tauri-apps/api/webview', () => ({
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type Agent, type AgentId } from '@goodboy/types';
+import type { ProviderDisplayInfo } from '../../../providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -50,6 +51,18 @@ const PLANNER_AGENT: Agent = {
   status: 'running',
 };
 
+const CLAUDE: ProviderDisplayInfo = {
+  id: 'anthropic',
+  binary: 'claude',
+  capabilities: { models: [] },
+  connection: 'connected',
+  version: '1.0.0',
+  identity: 'harborline',
+  label: 'Claude',
+  error: null,
+  docsUrl: 'https://example.invalid/docs',
+};
+
 let useAppStore: StoryStore;
 let restore: Partial<StoreState> = {};
 
@@ -75,6 +88,7 @@ beforeEach(async () => {
     currentSessionId: SESSION_ID,
     selectedAgentId: { [SESSION_ID]: null },
     sessionPhaseRuns: { [SESSION_ID]: [PLANNER_AGENT] },
+    providers: [CLAUDE],
   });
 });
 
@@ -166,5 +180,27 @@ describe('agent follow-up attachments', () => {
     await waitFor(() => expect(sendAgentMessage).toHaveBeenCalledTimes(1), WAIT);
     await waitFor(() => expect(useAppStore.getState().agentDraft[PLANNER]).toBe(ASK));
     within(replyField()).getByRole('button', { name: 'Remove checkout-502.png' });
+  });
+});
+
+describe('agent follow-up model', () => {
+  it('offers the model of the next turn and sends the one picked', async () => {
+    const sendAgentMessage = vi.fn<StoreState['sendAgentMessage']>(async () => ({
+      isDelivered: true,
+      failure: null,
+    }));
+    stub({ sendAgentMessage, reportError: quietReport });
+    renderDrawer();
+    const picker = within(replyField()).getByRole('button', { name: /^Model routing:/ });
+
+    fireEvent.click(picker);
+    const dialog = await screen.findByRole('dialog', { name: 'Model routing' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Opus/ }));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    fireEvent.change(replyBox(), { target: { value: ASK } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    await waitFor(() => expect(sendAgentMessage).toHaveBeenCalledTimes(1), WAIT);
+    expect(sendAgentMessage.mock.calls[0]?.[0].turn.override?.model).toMatch(/opus/);
   });
 });
