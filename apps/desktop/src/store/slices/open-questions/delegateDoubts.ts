@@ -1,4 +1,5 @@
 import { doubtsOfLevel, type AutoLevel } from '@goodboy/core/auto';
+import { formatError } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
 import { delegateRoutingOf } from '../../../features/context/delegateRoutingOf';
 import { canDelegateQuestion, questionDelegates } from '../../../features/context/questionDelegate';
@@ -51,7 +52,21 @@ export const delegateDoubts = ({ get }: SliceDeps) => {
       if (!canDelegateQuestion({ asker })) {
         continue;
       }
-      const doubts = doubtsOfLevel({ level: await askerLevelOf({ get, sessionId, asker }) });
+      const level = await askerLevelOf({ get, sessionId, asker }).catch((error: unknown) => {
+        void get().emitNotification({
+          kind: 'agent-auto-spawn',
+          severity: 'warning',
+          title: "Couldn't hand this question to an agent",
+          body: `${question.text} stays open. Answer it yourself or hand it over again. ${formatError(error)}`,
+          sessionId,
+          coalesceKey: `question-delegate:${question.id}`,
+        });
+        return null;
+      });
+      if (level === null) {
+        continue;
+      }
+      const doubts = doubtsOfLevel({ level });
       if (doubts === 'user') {
         continue;
       }

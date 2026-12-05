@@ -112,6 +112,21 @@ describe('a doubt goes first to an agent that knows the product', () => {
     expect(kickoffOf()).toContain('<<ctx-question>>');
   });
 
+  it('keeps the question open and says why when its level cannot be read', async () => {
+    seed({ level: 3, agents: [lead()] });
+    storySpies.getWorkspaceValue.mockRejectedValue(new Error('disk unavailable'));
+
+    const outcomes = await useAppStore.getState().delegateDoubts({ sessionId: SESSION_ID });
+
+    expect(outcomes).toEqual([]);
+    expect(spawnAgent).not.toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().notifications.map((note) => note.title)).toContain(
+        "Couldn't hand this question to an agent",
+      ),
+    );
+  });
+
   it('never reaches you at level 5: the agent may not ask the user', async () => {
     seed({ level: 5, agents: [lead()] });
 
