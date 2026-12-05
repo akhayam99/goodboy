@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MODEL_CATALOGS, customRunOf } from '@goodboy/core/providers';
-import { listCustomProviders } from '@goodboy/db';
+import { listCustomProviders } from '@goodboy/db/custom-provider';
 import type { CustomProviderModel } from '@goodboy/types';
 import {
   importStore,

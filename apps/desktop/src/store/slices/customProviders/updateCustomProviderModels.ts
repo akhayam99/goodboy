@@ -1,4 +1,4 @@
-import { replaceCustomProviderModels } from '@goodboy/db';
+import { replaceCustomProviderModels } from '@goodboy/db/custom-provider';
 import type { CustomProviderId, CustomProviderModel } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { applyCustomProviders } from './applyCustomProviders';

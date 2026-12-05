@@ -1,8 +1,9 @@
-import type {
-  CustomProvider,
-  CustomProviderId,
-  CustomProviderModel,
-  IsoDateTime,
+import {
+  brandId,
+  type CustomProvider,
+  type CustomProviderId,
+  type CustomProviderModel,
+  type IsoDateTime,
 } from '@goodboy/types';
 import type { Database } from '../client';
 
@@ -40,10 +41,10 @@ type ToProviderParams = {
 };
 
 const toProvider = ({ row, models }: ToProviderParams): CustomProvider => ({
-  id: row.id as CustomProviderId,
+  id: brandId<CustomProviderId>({ value: row.id }),
   name: row.name,
   baseUrl: row.base_url,
-  createdAt: new Date(row.created_at).toISOString() as IsoDateTime,
+  createdAt: brandId<IsoDateTime>({ value: new Date(row.created_at).toISOString() }),
   models,
 });
 

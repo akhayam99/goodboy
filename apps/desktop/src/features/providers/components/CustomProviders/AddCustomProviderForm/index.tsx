@@ -1,3 +1,4 @@
+import { providerFlags } from '@goodboy/core/providers';
 import { Button, FormActions, Input, Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
@@ -13,7 +14,8 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
   const form = useAddCustomProvider({ onDone });
   const isOpencodeMissing = useAppStore(
     (state) =>
-      state.providers.find((provider) => provider.id === 'opencode')?.connection === 'missing',
+      state.providers.find((provider) => providerFlags({ id: provider.id }).hasCustomEndpoint)
+        ?.connection === 'missing',
   );
   const isBusy = form.phase === 'testing' || form.phase === 'saving';
   const enabledCount = form.drafts.filter((draft) => draft.isEnabled).length;

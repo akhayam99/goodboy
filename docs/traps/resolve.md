@@ -125,3 +125,7 @@ The hint typed before a fix is a plain text field, never re-parsed out of a prom
 - **Your hint** reads it back with `hintOfMessage`, anchored on `OPERATOR_NOTES_GUIDANCE`, the line just before the notes. Change that sentence in one place; the golden prompts under `__prompts__` and the echo follow. The rewriter keeps its own `note` line and has no echo.
 - `settleStartHint` clears a draft only when its revision is current, from a callback that fires when the first turn started (`onKickoffAccepted` in `spawnAgent`, `onAccepted` in `spawnPushFixer` and `startHistoryRewriter`). A resolver counts as accepted once its batch and attempt are recorded; a refused drain shows **Failed** with the hint, which **Retry** reuses.
 - `analyzeFailingChecks` rejects a second hinted call while the same check is analyzed, instead of returning the running agent and dropping the hint.
+
+### A side job resolves a custom provider like a turn
+
+A summary, a title or a plan on a model of a provider the user added needs the same endpoint and key as a turn. `runAuxOneShot` reads `customRunOf`, the one resolver a turn uses too, and sends `customRun` to Rust. A side job started any other way runs opencode with no config, and the model is unknown to it.

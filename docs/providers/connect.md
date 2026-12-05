@@ -98,6 +98,20 @@ Moonshot. Both run on top of OpenCode.
 
 To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 
+## Your own provider
+
+**What you need:** a service that answers like the OpenAI API (a gateway, a hosted model or a local server), its base URL and a key. It runs on top of OpenCode.
+
+1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
+2. Under **Your providers**, click **Add a provider**. Give it a name, the base URL and the key
+3. Click **Test the key**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
+4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend says **price unknown**, never $0
+5. Click **Add n models**
+
+The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
+
+A provider you add is off for Auto until you turn it on in **Provider order**.
+
 ## API keys per workspace
 
 Claude, Cursor, Codex, Gemini, OpenRouter and Moonshot take API keys as well as

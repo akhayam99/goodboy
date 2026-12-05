@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { PROVIDER_IDS, type CatalogModel, type ProviderId } from '@goodboy/types';
+import {
+  PROVIDER_IDS,
+  brandId,
+  type CatalogModel,
+  type CustomProviderId,
+  type IsoDateTime,
+  type ProviderId,
+} from '@goodboy/types';
+import { setCustomProviders } from './custom/customCatalog';
 
 const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom');
 import { runAuxOneShot } from './aux-spawn';
@@ -106,6 +114,38 @@ describe('runAuxOneShot', () => {
     });
 
     expect(seen[0]?.['model']).toBe('auto');
+  });
+
+  it('sends the endpoint with a custom side job and with no other provider', async () => {
+    setCustomProviders({
+      providers: [
+        {
+          id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
+          name: 'Harborline gateway',
+          baseUrl: 'https://llm.harborline.dev/v1',
+          createdAt: brandId<IsoDateTime>({ value: '2026-12-05T09:00:00.000Z' }),
+          models: [
+            {
+              id: 'harbor-large',
+              label: 'harbor-large',
+              isEnabled: true,
+              inputPerMtok: null,
+              outputPerMtok: null,
+            },
+          ],
+        },
+      ],
+    });
+    const { seen, invokeFn } = capture();
+    const base = { binary: 'opencode', userMessage: 'hi', systemPrompt: 'you summarize', invokeFn };
+
+    await runAuxOneShot({ ...base, providerId: 'custom', model: 'prov-harborline/harbor-large' });
+    await runAuxOneShot({ ...base, providerId: 'opencode', model: 'opencode/big-pickle' });
+    setCustomProviders({ providers: [] });
+
+    expect(seen[0]?.['customRun']).toMatchObject({ providerId: 'prov-harborline' });
+    expect(seen[0]?.['model']).toBe('custom-prov-harborline/harbor-large');
+    expect(seen[1]).not.toHaveProperty('customRun');
   });
 
   it('omits workingDir when it is absent', async () => {

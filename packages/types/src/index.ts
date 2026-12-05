@@ -12,7 +12,6 @@ export type {
   ChatSessionLinkId,
   ChatAttachmentId,
   CredentialId,
-  CustomProviderId,
   FileVersionId,
   IntegrationCredentialId,
   IsoDateTime,
@@ -255,7 +254,6 @@ export type {
   EffortAxis,
   EffortAxisLevel,
   GeminiModel,
-  CustomModel,
   ModelAxes,
   ModelCatalogs,
   ModelKey,
@@ -278,7 +276,7 @@ export { brandId } from './brandId';
 export { EFFORT_LEVELS, isEffortLevel, PROVIDER_IDS } from './provider-registry';
 export type { OpenCodeRouting, ProviderKind } from './provider-catalog';
 export type { ProviderCredential } from './provider-credential';
-export type { CustomProvider, CustomProviderModel } from './custom-provider';
+export type * from './custom-provider';
 export type {
   ProviderLifecycleAction,
   ProviderLifecycleCommands,

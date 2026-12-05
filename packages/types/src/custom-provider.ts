@@ -1,5 +1,8 @@
 import type { CustomProviderId, IsoDateTime } from './ids';
 
+export type { CustomProviderId } from './ids';
+export type { CustomModel } from './model-catalog';
+
 export type CustomProviderModel = {
   readonly id: string;
   readonly label: string;

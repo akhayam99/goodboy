@@ -1,4 +1,4 @@
-import { listCustomProviders } from '@goodboy/db';
+import { listCustomProviders } from '@goodboy/db/custom-provider';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { applyCustomProviders } from './applyCustomProviders';
 import type { SetFn } from './types';

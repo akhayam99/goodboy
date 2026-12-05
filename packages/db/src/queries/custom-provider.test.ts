@@ -1,4 +1,9 @@
-import type { CustomProvider, CustomProviderId, IsoDateTime } from '@goodboy/types';
+import {
+  brandId,
+  type CustomProvider,
+  type CustomProviderId,
+  type IsoDateTime,
+} from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
@@ -9,10 +14,10 @@ import {
 } from './custom-provider';
 
 const gateway: CustomProvider = {
-  id: 'prov-harborline' as CustomProviderId,
+  id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
   name: 'Harborline gateway',
   baseUrl: 'https://llm.harborline.dev/v1',
-  createdAt: '2026-12-05T09:00:00.000Z' as IsoDateTime,
+  createdAt: brandId<IsoDateTime>({ value: '2026-12-05T09:00:00.000Z' }),
   models: [
     {
       id: 'harbor-large',
@@ -51,7 +56,7 @@ describe('custom provider queries', () => {
     const db = await makeMigratedTestDatabase();
     const other: CustomProvider = {
       ...gateway,
-      id: 'prov-northwind' as CustomProviderId,
+      id: brandId<CustomProviderId>({ value: 'prov-northwind' }),
       name: 'Northwind',
     };
     await insertCustomProvider({ db, provider: gateway });

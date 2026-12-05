@@ -1,21 +1,25 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { CustomProvider, CustomProviderId, IsoDateTime } from '@goodboy/types';
+import {
+  brandId,
+  type CustomProvider,
+  type CustomProviderId,
+  type IsoDateTime,
+} from '@goodboy/types';
 import { isAutoOwnProvider } from '../../auto/providers';
 import { MODEL_CATALOGS } from '../catalogs';
 import { costCoverage } from '../cost-coverage';
 import { getProviderModelPrice } from '../model-price';
 import { resolveModelArgs } from '../resolveModelArgs';
-import { runAuxOneShot } from '../aux-spawn';
 import { checkCustomBaseUrl } from './customBaseUrl';
 import { setCustomProviders } from './customCatalog';
 import { customProviderMark } from './customProviderMark';
 import { customRunOf } from './customRun';
 
 const gateway: CustomProvider = {
-  id: 'prov-harborline' as CustomProviderId,
+  id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
   name: 'Harborline gateway',
   baseUrl: 'https://llm.harborline.dev/v1',
-  createdAt: '2026-12-05T09:00:00.000Z' as IsoDateTime,
+  createdAt: brandId<IsoDateTime>({ value: '2026-12-05T09:00:00.000Z' }),
   models: [
     {
       id: 'harbor-large',
@@ -107,23 +111,6 @@ describe('customRunOf', () => {
     expect(byKey?.baseUrl).toBe('https://llm.harborline.dev/v1');
     expect(byKey?.models.map((model) => model.id)).toEqual(['harbor-large', 'harbor-coder']);
     expect(customRunOf({ model: 'prov-northwind/anything' })).toBeNull();
-  });
-
-  it('sends the endpoint with a custom side job and with no other provider', async () => {
-    setCustomProviders({ providers: [gateway] });
-    const seen: Array<Record<string, unknown>> = [];
-    const invokeFn = async <T>(_command: string, args?: Record<string, unknown>): Promise<T> => {
-      seen.push((args?.['args'] as Record<string, unknown>) ?? {});
-      return { stdout: '', stderr: '', exitCode: 0 } as T;
-    };
-    const base = { binary: 'opencode', userMessage: 'hi', systemPrompt: 'you summarize', invokeFn };
-
-    await runAuxOneShot({ ...base, providerId: 'custom', model: 'prov-harborline/harbor-large' });
-    await runAuxOneShot({ ...base, providerId: 'opencode', model: 'opencode/big-pickle' });
-
-    expect(seen[0]?.['customRun']).toMatchObject({ providerId: 'prov-harborline' });
-    expect(seen[0]?.['model']).toBe('custom-prov-harborline/harbor-large');
-    expect(seen[1]).not.toHaveProperty('customRun');
   });
 });
 

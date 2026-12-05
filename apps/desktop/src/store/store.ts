@@ -102,7 +102,6 @@ import { workflowRoutingInitialState } from './slices/workflowRouting/state';
 import { createSlotsSlice } from './slices/slots';
 import { createOverridesSlice } from './slices/overrides';
 import { createCredentialsSlice } from './slices/credentials';
-import { createCustomProvidersSlice } from './slices/customProviders';
 import { createWorkflowsSlice } from './slices/workflows';
 import { createSettingsSlice } from './slices/settings';
 import { createBackupSlice } from './slices/backup';
@@ -196,7 +195,6 @@ import { presenceInitialState } from './slices/presence/state';
 import { settingsInitialState } from './slices/settings/state';
 import { providersInitialState } from './slices/providers/state';
 import { credentialsInitialState } from './slices/credentials/state';
-import { customProvidersInitialState } from './slices/customProviders/state';
 import { integrationsInitialState } from './slices/integrations/state';
 import { bootInitialState } from './slices/boot/state';
 import { transcriptsInitialState } from './slices/transcripts/state';
@@ -338,7 +336,6 @@ export type AppStore = AppState &
   ReturnType<typeof createSlotsSlice> &
   ReturnType<typeof createOverridesSlice> &
   ReturnType<typeof createCredentialsSlice> &
-  ReturnType<typeof createCustomProvidersSlice> &
   ReturnType<typeof createProvidersSlice> &
   ReturnType<typeof createPlansSlice> &
   ReturnType<typeof createOpenQuestionsSlice> &
@@ -406,7 +403,6 @@ const initialState: AppState = {
   ...settingsInitialState,
   ...providersInitialState,
   ...credentialsInitialState,
-  ...customProvidersInitialState,
   ...bootInitialState,
   ...transcriptsInitialState,
   ...worktreesInitialState,
@@ -555,7 +551,6 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createSlotsSlice({ set, get }),
   ...createOverridesSlice({ set, get }),
   ...createCredentialsSlice({ set, get }),
-  ...createCustomProvidersSlice({ set, get }),
   ...createWorkflowsSlice({ set, get }),
   ...createSettingsSlice({ set, get }),
   ...createBackupSlice({ set, get }),

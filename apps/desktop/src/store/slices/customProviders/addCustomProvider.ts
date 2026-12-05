@@ -1,10 +1,11 @@
 import { checkCustomBaseUrl } from '@goodboy/core/providers';
-import { insertCustomProvider } from '@goodboy/db';
-import type {
-  CustomProvider,
-  CustomProviderId,
-  CustomProviderModel,
-  IsoDateTime,
+import { insertCustomProvider } from '@goodboy/db/custom-provider';
+import {
+  brandId,
+  type CustomProvider,
+  type CustomProviderId,
+  type CustomProviderModel,
+  type IsoDateTime,
 } from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -41,10 +42,10 @@ export const addCustomProvider =
       throw new Error(NOTHING_ENABLED);
     }
     const provider: CustomProvider = {
-      id: crypto.randomUUID() as CustomProviderId,
+      id: brandId<CustomProviderId>({ value: crypto.randomUUID() }),
       name: trimmedName,
       baseUrl: checked.url,
-      createdAt: new Date().toISOString() as IsoDateTime,
+      createdAt: brandId<IsoDateTime>({ value: new Date().toISOString() }),
       models,
     };
     const secretKey = customSecretKey({ id: provider.id });

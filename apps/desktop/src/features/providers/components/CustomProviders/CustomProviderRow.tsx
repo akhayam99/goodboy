@@ -13,7 +13,7 @@ type HostParams = {
   readonly baseUrl: string;
 };
 
-const hostOf = ({ baseUrl }: HostParams): string => new URL(baseUrl).host;
+const endpointHostOf = ({ baseUrl }: HostParams): string => new URL(baseUrl).host;
 
 export const CustomProviderRow = ({ provider }: Props) => {
   const removeCustomProvider = useAppStore((state) => state.removeCustomProvider);
@@ -41,7 +41,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-row text-foreground">{provider.name}</span>
         <span className="truncate text-meta text-faint-foreground">
-          {count} models · {hostOf({ baseUrl: provider.baseUrl })}
+          {count} models · {endpointHostOf({ baseUrl: provider.baseUrl })}
         </span>
         {error === null ? null : <span className="text-meta text-danger-foreground">{error}</span>}
       </div>

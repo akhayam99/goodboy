@@ -1,4 +1,4 @@
-import { deleteCustomProvider } from '@goodboy/db';
+import { deleteCustomProvider } from '@goodboy/db/custom-provider';
 import type { CustomProviderId } from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { tauriDatabase } from '../../../shared/lib/db';

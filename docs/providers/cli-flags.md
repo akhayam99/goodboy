@@ -184,6 +184,16 @@ account.
   `openrouter/anthropic/claude-sonnet-4.5`, `moonshotai/kimi-k3`. Both contain a
   `/`, so `opencodeModelArg` adds no `OPENCODE_ROUTING` prefix
 
+### A provider you add
+
+A provider the user adds (`custom`) shares the `opencode` binary. `custom_provider.rs` builds an opencode config for the model's provider and gives it to the process in `OPENCODE_CONFIG_CONTENT`, never in a file:
+
+- the provider is `custom-<id>`, with the `@ai-sdk/openai-compatible` package, the base URL and the models the user kept. A price, when set, goes in as the model's `cost`
+- `options.apiKey` is the text `{env:GOODBOY_CUSTOM_PROVIDER_KEY}`. The key itself is read from the keychain (`provider_credential.<id>`) and set as that variable on the one process, so it is in no argv, config or log
+- turns (`turn.rs`) and side jobs (`summarize.rs`, through `runAuxOneShot`) both get it from `customRunOf`, one resolver, so no side job runs a custom model without its endpoint
+- `custom_provider_probe` reads `{base URL}/models` with the key, follows no redirect, takes https or http on localhost only, and answers with the host and the status, never the key
+- headless `opencode run` (1.19) with a tool call that needs an ask prints `permission requested: ...; auto-rejecting` and returns the tool error "The user rejected permission": it neither hangs nor routes to the app
+
 ## Prompt on stdin
 
 Any local user can read a command line with `ps`, so a prompt that holds a pasted

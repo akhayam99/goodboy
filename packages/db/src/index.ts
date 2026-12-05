@@ -390,12 +390,6 @@ export {
   insertProviderCredential,
   deleteProviderCredential,
 } from './queries/provider-credential';
-export {
-  deleteCustomProvider,
-  insertCustomProvider,
-  listCustomProviders,
-  replaceCustomProviderModels,
-} from './queries/custom-provider';
 export { getGithubPrCache, upsertGithubPrCache } from './queries/github-pr-cache';
 export {
   insertDiffComment,
