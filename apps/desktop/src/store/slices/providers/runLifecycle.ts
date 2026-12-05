@@ -115,6 +115,7 @@ const statusesAfterExit = ({ providerId, status, state }: StatusesParams): Provi
     opencode: statusOf('opencode'),
     openrouter: statusOf('openrouter'),
     moonshot: statusOf('moonshot'),
+    custom: statusOf('custom'),
   };
 };
 

@@ -998,5 +998,9 @@
   {
     "version": 250,
     "sql": "\nCREATE TABLE handoff_prompts (\n  hash TEXT PRIMARY KEY,\n  text TEXT NOT NULL\n);\n\nINSERT INTO handoff_prompts (hash, text)\nSELECT 'legacy-' || MIN(rowid), sent_system\n  FROM agent_handoffs\n WHERE sent_system IS NOT NULL\n GROUP BY sent_system;\n\nALTER TABLE agent_handoffs ADD COLUMN sent_system_hash TEXT REFERENCES handoff_prompts(hash) ON DELETE RESTRICT;\n\nUPDATE agent_handoffs\n   SET sent_system_hash = (SELECT hash FROM handoff_prompts WHERE text = agent_handoffs.sent_system)\n WHERE sent_system IS NOT NULL;\n\nALTER TABLE agent_handoffs DROP COLUMN sent_system;\n\nDROP TABLE resolve_session_settings;\n"
+  },
+  {
+    "version": 251,
+    "sql": "\nCREATE TABLE custom_providers (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  base_url TEXT NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n);\n\nCREATE TABLE custom_provider_models (\n  id TEXT PRIMARY KEY,\n  provider_id TEXT NOT NULL REFERENCES custom_providers(id) ON DELETE CASCADE,\n  model_id TEXT NOT NULL,\n  label TEXT NOT NULL,\n  is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),\n  input_per_mtok REAL,\n  output_per_mtok REAL,\n  position INTEGER NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (provider_id, model_id)\n);\n"
   }
 ]

@@ -45,6 +45,7 @@ export const providersInitialState: ProvidersState = {
     opencode: null,
     openrouter: null,
     moonshot: null,
+    custom: null,
   }),
   providerHealth: INITIAL_HEALTH_MAP,
   providerProbeSeq: 0,

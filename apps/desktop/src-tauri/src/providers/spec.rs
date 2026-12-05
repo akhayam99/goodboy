@@ -1,7 +1,7 @@
 use super::cli_args::Cli;
 use super::{
     check_claude_auth, check_codex_auth, check_copilot_auth, check_cursor_auth, check_gemini_auth,
-    check_moonshot_auth, check_opencode_auth, check_openrouter_auth, AuthState,
+    check_custom_auth, check_moonshot_auth, check_opencode_auth, check_openrouter_auth, AuthState,
 };
 
 pub(crate) struct ProviderSpec {
@@ -68,6 +68,13 @@ pub(crate) const PROVIDER_SPECS: [ProviderSpec; 8] = [
         binary: "opencode",
         chat_shape: None,
         check_auth: check_moonshot_auth,
+    },
+    ProviderSpec {
+        id: "custom",
+        cli: Cli::Opencode,
+        binary: "opencode",
+        chat_shape: None,
+        check_auth: check_custom_auth,
     },
 ];
 

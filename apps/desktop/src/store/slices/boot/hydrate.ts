@@ -319,6 +319,7 @@ export const hydrate = (set: SetFn, get: GetFn) => {
               await get()
                 .loadCredentials()
                 .catch(() => {});
+              await get().loadCustomProviders();
               finishPhase({ phase: 'detecting-cli' });
             },
           }),

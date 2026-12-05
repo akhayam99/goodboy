@@ -9,4 +9,5 @@ export const PROVIDER_LABEL: Record<ProviderId, string> = {
   opencode: 'OpenCode',
   openrouter: 'OpenRouter',
   moonshot: 'Moonshot',
+  custom: 'OpenAI compatible',
 };

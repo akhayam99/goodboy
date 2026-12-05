@@ -59,6 +59,7 @@ const connectedProviders = () => ({
       opencode: null,
       openrouter: null,
       moonshot: null,
+      custom: null,
     },
     { anthropic: signedIn, codex: signedIn },
   ),

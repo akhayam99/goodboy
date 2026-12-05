@@ -101,6 +101,20 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     login: 'opencode auth login',
     logout: 'opencode auth logout',
   },
+  custom: {
+    install: {
+      darwin: 'npm install -g opencode-ai',
+      linux: 'npm install -g opencode-ai',
+      win32: 'npm install -g opencode-ai',
+    },
+    update: {
+      darwin: 'npm install -g opencode-ai@latest',
+      linux: 'npm install -g opencode-ai@latest',
+      win32: 'npm install -g opencode-ai@latest',
+    },
+    login: 'opencode auth login',
+    logout: 'opencode auth logout',
+  },
 };
 
 type LogoutParams = {

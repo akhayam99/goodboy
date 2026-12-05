@@ -353,6 +353,7 @@
     "project_remote_probe",
     "project_scripts_scan",
     "provider_api_key_validate",
+    "custom_provider_probe",
     "provider_budget_overview",
     "provider_lifecycle_cancel",
     "provider_lifecycle_resize",

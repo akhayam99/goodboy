@@ -26,6 +26,7 @@ export { PROVIDER_CONNECT_CAPABILITIES } from './provider-connect';
 export { DEFAULT_SESSION_PROVIDER_PREFERENCE } from './provider-preference';
 
 export { setCustomProviders } from './custom/customCatalog';
+export { customRunOf, type CustomRun } from './custom/customRun';
 export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
 export { customProviderMark } from './custom/customProviderMark';
 export { customOpencodeProviderId, customModelsOf } from './custom/customModels';

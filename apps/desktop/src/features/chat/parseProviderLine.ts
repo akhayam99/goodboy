@@ -30,6 +30,7 @@ export const parseProviderLine = ({ provider, line, ctx }: Params): ReadonlyArra
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
       return parseOpenCodeJsonLine({ line, ctx });
     default: {
       const exhaustive: never = provider;

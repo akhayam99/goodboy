@@ -89,6 +89,7 @@ export const INITIAL_CONNECT_MAP: ProviderConnectMap = {
   opencode: IDLE_CONNECT,
   openrouter: IDLE_CONNECT,
   moonshot: IDLE_CONNECT,
+  custom: IDLE_CONNECT,
 };
 
 export const ACTIVE_CONNECT_PHASES: ReadonlySet<ProviderConnectPhase> =
@@ -114,6 +115,7 @@ export const INITIAL_LIFECYCLE_MAP: ProviderLifecycleMap = {
   opencode: IDLE_LIFECYCLE,
   openrouter: IDLE_LIFECYCLE,
   moonshot: IDLE_LIFECYCLE,
+  custom: IDLE_LIFECYCLE,
 };
 
 type ConnectionOutcome = 'answered' | 'timed_out' | 'empty' | 'unsupported' | 'refused';

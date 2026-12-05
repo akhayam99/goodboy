@@ -5,6 +5,8 @@ import {
   CLI_CREDENTIAL,
   PROVIDER_API_KEY_ENV,
   isApiProvider,
+  customRunOf,
+  providerFlags,
 } from '@goodboy/core/providers';
 import type { EffortLevel, ProviderId, ProviderRunId, TurnProviderOverride } from '@goodboy/types';
 import { resolveProviderForTurn } from '../../../features/providers/routing';
@@ -279,6 +281,20 @@ export const routeTurn = async ({ get, ctx }: Params) => {
     apiKeyEnv !== undefined
       ? { apiKeyEnv, credentialId: effectiveCredentialId }
       : undefined;
+
+  if (
+    providerFlags({ id: provider }).hasCustomEndpoint &&
+    customRunOf({ model: spawnModel }) === null
+  ) {
+    const runId = newRunId();
+    get().appendTurnEvent(activeAgentId, sessionId, {
+      kind: 'error',
+      runId,
+      message: 'This model belongs to a provider that was removed. Pick another model.',
+      at: now(),
+    });
+    return turnDone({ result: NOT_BLOCKED });
+  }
 
   const authState = get().authResults?.[provider] ?? null;
   if (authState?.state === 'disconnected' && !apiKeyBinding) {

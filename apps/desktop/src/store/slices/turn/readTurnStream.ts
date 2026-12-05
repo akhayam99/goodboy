@@ -1,5 +1,5 @@
 import { launchGuardRulesOf } from '@goodboy/core/auto';
-import { resolveStoredModelSelection } from '@goodboy/core/providers';
+import { customRunOf, providerFlags, resolveStoredModelSelection } from '@goodboy/core/providers';
 import { turnReducer } from '@goodboy/core/turn';
 import { updateSessionState } from '@goodboy/db';
 import type { TurnEvent } from '@goodboy/types';
@@ -84,6 +84,9 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
           workingDir,
         })
       : [];
+  const customRun = providerFlags({ id: provider }).hasCustomEndpoint
+    ? customRunOf({ model: spawnModel })
+    : null;
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
   for await (const rawEvent of runTurn(
@@ -117,6 +120,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...(rewriterCopy !== null && { excludesTmp: true }),
       ...(launchGuard !== null && { launchGuard }),
       ...(apiKeyBinding ?? {}),
+      ...(customRun !== null && { customRun }),
       ...claudeFlags,
     },
     now,

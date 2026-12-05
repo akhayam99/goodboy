@@ -23,6 +23,7 @@ describe('PROVIDER_FLAGS', () => {
       opencode: 'opencode',
       openrouter: 'opencode',
       moonshot: 'opencode',
+      custom: 'opencode',
     });
     for (const id of PROVIDER_IDS) {
       expect(getDefaultBinary(id), id).toBe(providerFlags({ id }).binary);
@@ -34,11 +35,13 @@ describe('PROVIDER_FLAGS', () => {
       'opencode',
       'openrouter',
       'moonshot',
+      'custom',
     ]);
     expect(providersOnSameBinary({ id: 'moonshot' })).toEqual([
       'opencode',
       'openrouter',
       'moonshot',
+      'custom',
     ]);
     expect(providersOnSameBinary({ id: 'anthropic' })).toEqual(['anthropic']);
     expect(providersOnSameBinary({ id: 'gemini' })).toEqual(['gemini']);
@@ -50,6 +53,10 @@ describe('PROVIDER_FLAGS', () => {
     expect(slotted).toEqual(['anthropic', 'cursor', 'codex', 'gemini']);
     const slots = slotted.map((id) => providerFlags({ id }).statusSlot);
     expect(new Set(slots).size).toBe(slots.length);
+  });
+
+  it('sends an endpoint and a catalog from the database for the custom provider only', () => {
+    expect(idsWhere((id) => providerFlags({ id }).hasCustomEndpoint)).toEqual(['custom']);
   });
 
   it('replays the transcript as text for cursor, codex and gemini only', () => {

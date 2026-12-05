@@ -1141,6 +1141,7 @@ mod tests {
             effort: None,
             api_key_env: None,
             credential_id: None,
+            custom_run: None,
             workspace_id: None,
             session_id: None,
             mount_id: None,

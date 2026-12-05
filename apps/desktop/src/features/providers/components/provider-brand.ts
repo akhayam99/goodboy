@@ -25,4 +25,5 @@ export const PROVIDER_BRAND: Record<ProviderId, ProviderBrand> = {
   opencode: { icon: OpencodeIcon, cssVar: '--color-provider-opencode' },
   openrouter: { icon: OpenrouterIcon, cssVar: '--color-provider-openrouter' },
   moonshot: { icon: MoonshotIcon, cssVar: '--color-provider-moonshot' },
+  custom: { icon: OpencodeIcon, cssVar: '--color-provider-opencode' },
 };
