@@ -22,6 +22,7 @@ const FULL: TurnFooterData = {
   provider: 'anthropic',
   model: 'claude-opus-5-5',
   effort: 'high',
+  route: 'Sign in',
   inputTokens: 4200,
   outputTokens: 3180,
   cachedInputTokens: 86400,

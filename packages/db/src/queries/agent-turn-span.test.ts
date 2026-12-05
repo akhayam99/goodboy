@@ -39,6 +39,7 @@ const SPAN: AgentTurnSpan = {
   provider: 'anthropic',
   model: 'claude-sonnet-5',
   effort: 'high',
+  route: 'Sign in',
   startedAt,
   endedAt,
   endReason: 'succeeded',
@@ -367,7 +368,14 @@ describe('agent turn span queries', () => {
     await insertAgentTurnSpan({ db: database, span: SPAN });
 
     expect(await listAgentTurnSpanRoutes({ db: database, sessionId })).toEqual([
-      { runId, agentId, provider: 'anthropic', model: 'claude-sonnet-5', effort: 'high' },
+      {
+        runId,
+        agentId,
+        provider: 'anthropic',
+        model: 'claude-sonnet-5',
+        effort: 'high',
+        route: 'Sign in',
+      },
     ]);
   });
 

@@ -145,6 +145,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
         provider,
         model: turnSpanBase.model,
         effort: turnSpanBase.effort,
+        route: turnSpanBase.route,
         startedAt: turnSpanBase.startedAt,
         workingDir,
         mountId: turnMountId,

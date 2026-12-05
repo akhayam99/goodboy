@@ -7,11 +7,11 @@ describe('attributionOf', () => {
       provider: 'anthropic',
       model: 'claude-opus-5',
       effort: 'high',
-      route: 'CLI login',
+      route: 'Sign in',
     });
     expect(shown?.provider).toBe('anthropic');
     expect(shown?.label).toBe('Opus 5');
-    expect(shown?.hover).toBe('Claude · Opus 5 · High · CLI login');
+    expect(shown?.hover).toBe('Claude · Opus 5 · High · Sign in');
   });
 
   it('leaves the route out when it is not stored, never a guess', () => {

@@ -259,7 +259,9 @@ describe('a turn moved to another model', () => {
       transcripts: { [agentId]: events },
       agentRunHistory: { [agentId]: [previousRunId] },
       runRouting: {
-        [agentId]: { [previousRunId]: { provider: 'anthropic', model: 'claude', effort: null } },
+        [agentId]: {
+          [previousRunId]: { provider: 'anthropic', model: 'claude', effort: null, route: null },
+        },
       },
       sessionPhaseRuns: {
         [sessionId]: [anAgent({ id: agentId, sessionId, providerSessionId: 'thread-1' })],
@@ -296,7 +298,7 @@ describe('a turn moved to another model', () => {
         [seed.agentId]: Object.fromEntries(
           Object.keys(useAppStore.getState().runRouting[seed.agentId] ?? {}).map((runId) => [
             runId,
-            { provider: 'codex', model: 'gpt-5.6-sol', effort: null },
+            { provider: 'codex', model: 'gpt-5.6-sol', effort: null, route: null },
           ]),
         ),
       },

@@ -64,7 +64,12 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
               given={childGivenOf({ agentId: agent.id, delegations, launchSnapshots })}
               routing={executedRoutingOf({
                 executed,
-                fallback: { provider: card.provider, model: card.model, effort: card.effort },
+                fallback: {
+                  provider: card.provider,
+                  model: card.model,
+                  effort: card.effort,
+                  route: null,
+                },
               })}
             />
           ),

@@ -121,7 +121,9 @@ const startClaudeAgent = () => {
     useAppStore.setState({
       sessionPhaseRuns: { [session.id]: [agent] },
       runRouting: {
-        [agent.id]: { [runId]: { provider: 'anthropic', model: 'claude', effort: null } },
+        [agent.id]: {
+          [runId]: { provider: 'anthropic', model: 'claude', effort: null, route: null },
+        },
       },
     });
   });

@@ -19,6 +19,7 @@ type Params = {
   readonly provider?: ProviderId;
   readonly model?: string;
   readonly effort?: EffortLevel | null;
+  readonly route?: string | null;
   readonly id?: ChatMessageId;
   readonly attachments?: ReadonlyArray<ChatMessageAttachment>;
 };
@@ -32,6 +33,7 @@ export const draftChatMessage = ({
   provider,
   model,
   effort,
+  route,
   id,
   attachments = [],
 }: Params): ChatMessage => ({
@@ -46,6 +48,7 @@ export const draftChatMessage = ({
   provider: provider ?? null,
   model: model ?? null,
   effort: effort ?? null,
+  route: route ?? null,
   createdAt: at,
   updatedAt: at,
 });

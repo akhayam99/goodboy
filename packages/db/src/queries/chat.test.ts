@@ -61,6 +61,7 @@ const message = (patch: Partial<ChatMessage>): ChatMessage => ({
   provider: null,
   model: null,
   effort: null,
+  route: null,
   attachments: [],
   createdAt: MONDAY,
   updatedAt: MONDAY,

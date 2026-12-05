@@ -22,6 +22,7 @@ export type AgentTurnSpan = Readonly<{
   provider: ProviderName;
   model: string;
   effort: string | null;
+  route: string | null;
   startedAt: IsoDateTime;
   endedAt: IsoDateTime;
   endReason: AgentTurnSpanEndReason;
@@ -47,5 +48,5 @@ export type MeasuredTurnSpan = Readonly<{
 
 export type AgentTurnSpanRoute = Pick<
   AgentTurnSpan,
-  'runId' | 'agentId' | 'provider' | 'model' | 'effort'
+  'runId' | 'agentId' | 'provider' | 'model' | 'effort' | 'route'
 >;
