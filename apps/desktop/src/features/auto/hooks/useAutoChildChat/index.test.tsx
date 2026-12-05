@@ -8,19 +8,23 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
+import { brandId, type IsoDateTime, type ProviderRunId, type TurnEvent } from '@goodboy/types';
 import { anAgent, aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  type StoryStore,
 } from '../../../../store/storyHarness';
 import { dueInsertionsOf } from '../../../chat/components/ChatView/dueInsertionsOf';
 import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { aDelegation, aView, FIXTURE_NOW } from '../../testing/autoViewFixtures';
 import { useAutoChildChat } from './index';
 
+let useAppStore: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -32,14 +36,40 @@ afterEach(() => {
 });
 
 const SETTLED_AT = FIXTURE_NOW + 60_000;
+const DELIVERED_AT = FIXTURE_NOW;
+const FOLLOW_UP_AT = FIXTURE_NOW + 20_000;
 
 const END_KEY_PREFIX = 'auto-child-end-';
 
-type ChatParams = {
-  readonly state: 'running' | 'settled';
+const RUN = brandId<ProviderRunId>({ value: 'run-1' });
+
+type AtParams = {
+  readonly ms: number;
 };
 
-const chatOf = ({ state }: ChatParams) => {
+const at = ({ ms }: AtParams) => brandId<IsoDateTime>({ value: new Date(ms).toISOString() });
+
+const deliveredRun = (): ReadonlyArray<TurnEvent> => [
+  {
+    kind: 'user_text',
+    runId: RUN,
+    text: 'work for scout',
+    deliveredBy: 'auto',
+    at: at({ ms: DELIVERED_AT }),
+  },
+  { kind: 'assistant_text', runId: RUN, delta: 'Done.', at: at({ ms: DELIVERED_AT + 1_000 }) },
+];
+
+const followUp = (): ReadonlyArray<TurnEvent> => [
+  { kind: 'user_text', runId: RUN, text: 'Keep going', at: at({ ms: FOLLOW_UP_AT }) },
+];
+
+type ChatParams = {
+  readonly state: 'running' | 'settled';
+  readonly events: ReadonlyArray<TurnEvent>;
+};
+
+const chatOf = ({ state, events }: ChatParams) => {
   const delegation = {
     ...aDelegation({
       key: 'scout',
@@ -50,6 +80,7 @@ const chatOf = ({ state }: ChatParams) => {
     settledAt: state === 'settled' ? SETTLED_AT : null,
   };
   const agent = anAgent({ id: delegation.childAgentId });
+  useAppStore.setState({ transcripts: { [agent.id]: events } });
   const tree: AutoTreeOfAgent = {
     kind: 'child',
     view: aView({ phase: 'waiting', delegations: [delegation] }),
@@ -59,36 +90,33 @@ const chatOf = ({ state }: ChatParams) => {
   return result.current.insertions ?? [];
 };
 
-type DueKeysParams = ChatParams & {
-  readonly atMs: number;
-};
-
-const dueKeysOf = ({ state, atMs }: DueKeysParams) =>
-  dueInsertionsOf({
-    insertions: chatOf({ state }),
-    placed: new Set<string>(),
-    beforeMs: atMs,
-  }).map((insertion) => insertion.key);
+const endOf = (params: ChatParams) =>
+  chatOf(params).find((insertion) => insertion.key.startsWith(END_KEY_PREFIX));
 
 describe('useAutoChildChat', () => {
-  it('draws the end of a settled attempt before a later turn, so a later Done never sits above it', () => {
-    const keys = dueKeysOf({ state: 'settled', atMs: SETTLED_AT + 5_000 });
-
-    expect(keys.some((key) => key.startsWith(END_KEY_PREFIX))).toBe(true);
+  it('keeps the end of an attempt at the tail while nothing follows the delegated run', () => {
+    expect(endOf({ state: 'running', events: deliveredRun() })?.beforeMs).toBeNull();
+    expect(endOf({ state: 'settled', events: deliveredRun() })?.beforeMs).toBeNull();
   });
 
-  it('keeps the end of a settled attempt under its own turns', () => {
-    const keys = dueKeysOf({ state: 'settled', atMs: SETTLED_AT - 5_000 });
+  it('seats the end of an attempt exactly at the message sent after it, settled or not', () => {
+    const events = [...deliveredRun(), ...followUp()];
 
-    expect(keys.some((key) => key.startsWith(END_KEY_PREFIX))).toBe(false);
+    expect(endOf({ state: 'running', events })?.beforeMs).toBe(FOLLOW_UP_AT);
+    expect(endOf({ state: 'settled', events })?.beforeMs).toBe(FOLLOW_UP_AT);
   });
 
-  it('keeps the live end of an open attempt after every turn', () => {
-    const early = dueKeysOf({ state: 'running', atMs: SETTLED_AT + 5_000 });
-    const insertions = chatOf({ state: 'running' });
-    const end = insertions.find((insertion) => insertion.key.startsWith(END_KEY_PREFIX));
+  it('draws the end before a later turn and under its own turns', () => {
+    const events = [...deliveredRun(), ...followUp()];
+    const insertions = chatOf({ state: 'settled', events });
+    const dueAt = ({ atMs }: { readonly atMs: number }) =>
+      dueInsertionsOf({ insertions, placed: new Set<string>(), beforeMs: atMs }).map(
+        (insertion) => insertion.key,
+      );
 
-    expect(early.some((key) => key.startsWith(END_KEY_PREFIX))).toBe(false);
-    expect(end?.beforeMs).toBeNull();
+    expect(dueAt({ atMs: FOLLOW_UP_AT }).some((key) => key.startsWith(END_KEY_PREFIX))).toBe(true);
+    expect(
+      dueAt({ atMs: FOLLOW_UP_AT - 5_000 }).some((key) => key.startsWith(END_KEY_PREFIX)),
+    ).toBe(false);
   });
 });
