@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
 import { useAppStore } from '../../../../store';
-import { useTerminalPorts } from '../../../monitoring/useTerminalPorts';
+import { useTerminalPorts } from '../useTerminalPorts';
 import { dockTerminalIdOf } from '../../dockTerminalIdOf';
 import { dockTerminalsOf, type DockTerminal } from '../../dockTerminalsOf';
 import type { TerminalExit } from '../../terminalActivityOf';

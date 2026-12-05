@@ -29,7 +29,7 @@ import { useCommitLinkInterceptor } from '../../shared/hooks/useCommitLinkInterc
 import { openUrl } from '../../shared/lib/editor';
 import { ToastProvider } from '../../shared/components/Toast';
 import type { BrowserTab, TabOwner } from '../../store/slices/browser/types';
-import { PortLinkButton } from '../terminal/components/PortLinkButton';
+import { PortLinkButton } from './PortLinkButton';
 import type { RunnableScript } from '../scripts/buildSessionScripts';
 import { ScriptRow } from '../scripts/components/ScriptRow';
 import { useBrowserEntries } from '../palette/hooks/useBrowserEntries';

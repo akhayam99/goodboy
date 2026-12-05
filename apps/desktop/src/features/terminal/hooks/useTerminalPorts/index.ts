@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { useAppStore } from '../../../store';
-import { useMonitorPolling } from '../../../shared/hooks/useMonitorPolling';
-import { useTerminalLive } from '../../terminal/hooks/useTerminalLive';
-import { portsOfProcessTree } from '../portsOfProcessTree';
+import { useAppStore } from '../../../../store';
+import { useMonitorPolling } from '../../../../shared/hooks/useMonitorPolling';
+import { useTerminalLive } from '../useTerminalLive';
+import { portsOfProcessTree } from '../../../monitoring/portsOfProcessTree';
 
 type Params = {
   readonly isEnabled: boolean;

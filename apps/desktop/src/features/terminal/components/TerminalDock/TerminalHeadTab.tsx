@@ -65,7 +65,7 @@ export const TerminalHeadTab = ({
           onSelect();
         }}
         className={cn(
-          'group max-w-40 shrink-0 cursor-pointer gap-1 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
+          'max-w-40 shrink-0 cursor-pointer gap-1 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
           segmentTabClassName({ isActive: isSelected, step: 'xs' }),
         )}
       >
@@ -91,12 +91,7 @@ export const TerminalHeadTab = ({
             onClick={onRestart}
           />
         ) : null}
-        <span
-          className={cn(
-            'flex shrink-0',
-            !isSelected && 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100',
-          )}
-        >
+        <span className="flex shrink-0">
           <CloseTerminal
             name={tab.title}
             isBusy={isBusyNow}
