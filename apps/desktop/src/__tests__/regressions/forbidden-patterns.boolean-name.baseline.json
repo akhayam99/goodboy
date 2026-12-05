@@ -10,8 +10,6 @@
     "apps/desktop/src/app/components/MockScene/scenes/bulkSeed.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/resolveSeed.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/TranscriptMountScene.tsx": 1,
-    "apps/desktop/src/app/components/MockScene/scenes/u23/bitbucketSeed.ts": 1,
-    "apps/desktop/src/app/components/MockScene/scenes/u23/gitlabSeed.ts": 1,
     "apps/desktop/src/app/components/MockScene/scenes/u23/prPageSeed.ts": 1,
     "apps/desktop/src/app/hooks/useAppOverlays/index.ts": 1,
     "apps/desktop/src/features/actions/components/ActionControls/ActionStatusLine.tsx": 1,

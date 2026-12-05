@@ -449,6 +449,38 @@ describe('BranchHeader actions by state', () => {
     expect(confirm?.textContent ?? '').toContain('unless your after-merge setting removes it');
   });
 
+  it('keeps Remove and offers Archive session in the menu when Remove refuses', async () => {
+    const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
+    const runAfterMergeCleanup = vi.fn<StoreState['runAfterMergeCleanup']>(async () => ({
+      kind: 'ask',
+      keptBecause: "Kept feat/export: it isn't one of the branches a session made here.",
+    }));
+    const bulkArchiveTask = vi.fn<StoreState['bulkArchiveTask']>(async () => ({
+      succeeded: [SESSION_ID],
+      failed: [],
+    }));
+    act(() => {
+      useAppStore.setState({ runAfterMergeCleanup, bulkArchiveTask });
+    });
+    withRequest(merged);
+    status = statusOf({});
+    renderHeader({ pr: merged });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove worktree' }));
+    const confirm = screen.getByText('Remove the worktree?').closest('[role]');
+    if (!(confirm instanceof HTMLElement)) {
+      throw new Error('the confirm panel is missing');
+    }
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Remove worktree' }));
+
+    await screen.findByText(/it isn't one of the branches a session made here/);
+    expect(primaries().map((button) => button.textContent)).toEqual(['Remove worktree']);
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Archive session/ }));
+
+    await waitFor(() => expect(bulkArchiveTask).toHaveBeenCalledWith([SESSION_ID]));
+  });
+
   it('draws no step while the new pull request form leads, so the push waits in the menu', () => {
     withMountPr();
     status = statusOf({});

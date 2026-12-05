@@ -575,8 +575,4 @@ const TerminalStudioScene = ({ variant }: Props) => {
 
 export const U24_TERMINAL_STUDIO_SCENES = {
   'terminal-studio': () => <TerminalStudioScene variant="list" />,
-  'terminal-studio-newmenu': () => <TerminalStudioScene variant="newmenu" />,
-  'terminal-studio-closeconfirm': () => <TerminalStudioScene variant="closeconfirm" />,
-  'terminal-studio-empty': () => <TerminalStudioScene variant="empty" />,
-  'terminal-studio-restored': () => <TerminalStudioScene variant="restored" />,
 };

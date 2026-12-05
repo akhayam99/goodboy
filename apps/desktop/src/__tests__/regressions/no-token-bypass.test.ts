@@ -118,7 +118,6 @@ const RULES = [
     pattern: /(?<![\w-])bg-backdrop(?![\w-])/,
     allow: [
       'packages/ui/src/components/AppShell.tsx',
-      'apps/desktop/src/app/components/MockScene/scenes/u25/c02LevelsScene.tsx',
       'apps/desktop/src/app/components/MockScene/scenes/u42/SidebarFrameColumn.tsx',
     ],
     why: 'the window backdrop is painted once, on the app shell (or a scene that stands in for it), behind the top bar and the sidebar column',

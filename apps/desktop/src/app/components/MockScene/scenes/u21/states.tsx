@@ -1,11 +1,7 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { PaneShell, ScrollFade } from '@goodboy/ui';
-import { SessionOverviewPane } from '../../../../../features/session/components/SessionOverviewPane';
 import { SceneRunsSurface } from '../SceneRunsSurface';
-import { ArtifactStudio } from '../../../../../features/artifacts/components/ArtifactStudio';
 import { InboxList } from '../../../../../features/inbox/components/InboxStudio/InboxList';
-import { TaskGroupRows } from '../../../../../features/inbox/components/InboxStudio/TaskGroupRows';
-import { sourceFailureOf } from '../../../../../features/inbox/sourceFailureOf';
 import { ScriptsPanel } from '../../../../../features/scripts/components/ScriptsPanel';
 import { useAppStore, type LensKind } from '../../../../../store';
 import { sceneClock } from '../../sceneClock';
@@ -15,9 +11,6 @@ import { ShellFrame, seedShellChrome } from '../shellChrome';
 const clock = sceneClock({ anchor: '2026-09-14T16:40:00.000Z' });
 
 const NOW = clock.iso({ at: '2026-09-14T16:40:00.000Z' });
-
-const OPEN_NOTIFICATIONS_EVENT = 'goodboy:open-notifications';
-const OPEN_NOTIFICATIONS_DELAY_MS = 300;
 
 const noop = () => undefined;
 
@@ -33,19 +26,6 @@ const seedEmptySession = (): void => {
   });
 };
 
-const seedArtifactsWithoutPlans = (): void => {
-  const state = useAppStore.getState();
-  useAppStore.setState({
-    sessionPlans: { [SESSION_ID]: [] },
-    sessionArtifacts: {
-      [SESSION_ID]: (state.sessionArtifacts[SESSION_ID] ?? []).filter(
-        (artifact) => artifact.kind !== 'plan',
-      ),
-    },
-    artifactFilter: { [SESSION_ID]: 'plan' },
-  });
-};
-
 const seedNoMounts = (): void => {
   seedEmptySession();
   useAppStore.setState({
@@ -53,14 +33,6 @@ const seedNoMounts = (): void => {
     sessionWorktrees: { [SESSION_ID]: [] },
     sessionWorktreeRecords: { [SESSION_ID]: [] },
   });
-};
-
-const openNotificationsSoon = (): (() => void) => {
-  const timer = window.setTimeout(
-    () => window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_EVENT)),
-    OPEN_NOTIFICATIONS_DELAY_MS,
-  );
-  return () => window.clearTimeout(timer);
 };
 
 type StateSceneProps = {
@@ -117,37 +89,10 @@ const StateScene = ({
   return <ShellFrame session={SESSION} main={children} />;
 };
 
-const INBOX_FAILURE = {
-  key: 'failure:sentry',
-  failure: sourceFailureOf({ name: 'Sentry', message: 'The token was refused (401).' }),
-  onAction: noop,
-};
-
-const NO_GROUP_HANDLERS = {
-  selectedKey: null,
-  cursorKey: null,
-  onExpand: noop,
-  onCollapse: noop,
-  onSelect: noop,
-  onActivate: noop,
-  starOf: () => undefined,
-  onToggleStar: noop,
-};
-
 export const U21_STATES_SCENES: Readonly<Record<string, ComponentType>> = {
   'runs-list-empty': () => (
     <StateScene lens="workflows">
       <SceneRunsSurface session={SESSION} />
-    </StateScene>
-  ),
-  'artifacts-empty': () => (
-    <StateScene lens="plans">
-      <ArtifactStudio sessionId={SESSION_ID} />
-    </StateScene>
-  ),
-  'artifacts-no-match': () => (
-    <StateScene lens="plans" seed={seedArtifactsWithoutPlans}>
-      <ArtifactStudio sessionId={SESSION_ID} />
     </StateScene>
   ),
   'scripts-empty': () => (
@@ -157,16 +102,6 @@ export const U21_STATES_SCENES: Readonly<Record<string, ComponentType>> = {
         sessionId={SESSION_ID}
         onClose={() => undefined}
       />
-    </StateScene>
-  ),
-  'activity-empty': () => (
-    <StateScene frame="plain">
-      <SessionOverviewPane session={SESSION} />
-    </StateScene>
-  ),
-  'notifications-empty': () => (
-    <StateScene lens="workflows" afterMount={openNotificationsSoon}>
-      <SceneRunsSurface session={SESSION} />
     </StateScene>
   ),
   'inbox-empty': () => (
@@ -183,31 +118,6 @@ export const U21_STATES_SCENES: Readonly<Record<string, ComponentType>> = {
           onClearFilters={noop}
         >
           {null}
-        </InboxList>
-      </PaneShell>
-    </StateScene>
-  ),
-  'inbox-error': () => (
-    <StateScene lens="plans">
-      <PaneShell title="Tasks">
-        <InboxList
-          totalCount={0}
-          visibleCount={0}
-          connectedCount={1}
-          failureCount={1}
-          isLoading={false}
-          hasFiltersActive={false}
-          onOpenSettings={noop}
-          onClearFilters={noop}
-        >
-          <TaskGroupRows
-            label="Sentry"
-            records={[]}
-            isExpanded={false}
-            canCollapse={false}
-            lines={[INBOX_FAILURE]}
-            {...NO_GROUP_HANDLERS}
-          />
         </InboxList>
       </PaneShell>
     </StateScene>

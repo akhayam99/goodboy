@@ -218,8 +218,6 @@ const ResolveFixScene = ({ variant }: Props) => {
 };
 
 export const U25_B_RESOLVE_FIX_SCENES = {
-  'resolve-fix-working': () => <ResolveFixScene variant="working" />,
   'resolve-fix-ready': () => <ResolveFixScene variant="ready" />,
-  'resolve-fix-question': () => <ResolveFixScene variant="question" />,
   'resolve-fix-failed': () => <ResolveFixScene variant="failed" />,
 };
