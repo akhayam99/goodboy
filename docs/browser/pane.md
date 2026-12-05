@@ -155,11 +155,13 @@ while a tab is shown and the address is not being edited. Under 560px it starts
 with a Tabs list of the other tabs (`browserMenuTabsOf`, a list and not rows
 of the budget). Then five rows: Send to agent
 ([doors.md](doors.md#send-to-agent)), Pin to the session's project or Unpin
-(⌘D, absent without a project), Clear site data (`siteDataRowOf`, an inline
-confirm, off without a web page view; a view the open menu hides still counts;
-the confirm lists the sign-in sites of the tab's trail, `model.siteTrail`, and
-names the site alone until the trail is read;
-[lifecycle.md](lifecycle.md#clearing-one-site)), This tab and Develop.
+(⌘D, absent without a project), Clear browser data (`clearDataRowOf`, an inline
+confirm that picks This site or Everything, off without a web page view; a
+view the open menu hides still counts; the site pick lists the sign-in sites of
+the tab's trail, `model.siteTrail`, and names the site alone until the trail is
+read; the confirm says open tabs close and reopen; the line under the address
+counts what went, says **Nothing left to clear** at 0 and names a dev build;
+[lifecycle.md](lifecycle.md#clearing-browser-data)), This tab and Develop.
 This tab (`browserTabRowsOf`) holds Copy address, Duplicate
 (`model.duplicate`, the shown address in a new tab), Open in your browser and
 Close tab (off for a pin). Develop (`browserDevelopRowsOf`) holds the width
@@ -179,15 +181,15 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
 [lifecycle.md](lifecycle.md#listing-the-sites-that-keep-data).
 
 - The row exists only on macOS with a store per workspace. Elsewhere it is
-  absent and the page menu keeps Clear browser data.
+  absent; Clear browser data in the page menu does not depend on it.
 - Clear on a row asks on that row ("Signs you out of every app that uses it").
   Cancel keeps the row. A clear that works removes the row and the line under
   the address names the site; the tab reloads without cache only when the site
   is its own or in its trail.
 - A clear that fails keeps the list as it was and shows the error under the
   address. A second window clearing the same workspace gets "already clearing".
-- The panel has no Clear all. Its last line points to the workspace settings,
-  which clear every site.
+- The panel has no Clear all. Its last line points to Clear browser data in the page
+  menu, which clears every site.
 - The list is read when the panel opens and again for another shown tab. An
   answer for a tab that is no longer shown is dropped.
 

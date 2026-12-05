@@ -1,24 +1,16 @@
-use std::future::Future;
 use std::path::PathBuf;
-use std::time::Duration;
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, Runtime, WebviewBuilder};
 
-use super::host;
 use super::lifecycle::{self, Gate};
-use super::reason::{
-    self, INVALID_WORKSPACE, PROFILE_BUSY, PROFILE_SHARED, PROFILE_UNAVAILABLE, TAB_GONE,
-};
+use super::reason::{self, INVALID_WORKSPACE, PROFILE_BUSY, PROFILE_UNAVAILABLE, TAB_GONE};
 use super::registry::{BrowserRegistry, ClearRefusal};
-use super::site_data;
 use crate::util::MessageError;
 
 const PROFILE_SALT: &str = "goodboy-browser-profile:";
 const PROFILES_DIR: [&str; 2] = ["browser", "profiles"];
-const WIPE_ATTEMPTS: usize = 3;
-const WIPE_RETRY_DELAY: Duration = Duration::from_millis(400);
 
 #[cfg(target_os = "macos")]
 const FIRST_MACOS_WITH_STORES: u32 = 14;
@@ -185,12 +177,6 @@ pub(crate) fn activate<R: Runtime>(
     lifecycle::close_for_switch(app, &others, gate)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct ClearOutcome {
-    pub(crate) should_restart: bool,
-}
-
 pub(crate) struct ClearLease<R: Runtime> {
     app: AppHandle<R>,
     profile: ProfileId,
@@ -201,17 +187,6 @@ impl<R: Runtime> Drop for ClearLease<R> {
     fn drop(&mut self) {
         self.app.state::<BrowserRegistry>().end_clear(&self.profile);
     }
-}
-
-pub(crate) fn begin_clear<R: Runtime>(
-    app: &AppHandle<R>,
-    workspace_id: &str,
-) -> Result<ClearLease<R>, MessageError> {
-    let profile = ProfileId::of_workspace(workspace_id)?;
-    if isolation() == Isolation::Shared {
-        return Err(reason::refused(PROFILE_SHARED));
-    }
-    lease_of(app, profile)
 }
 
 pub(crate) fn begin_site_clear<R: Runtime>(
@@ -243,86 +218,9 @@ fn lease_of<R: Runtime>(
     })
 }
 
-pub(crate) async fn retry_wipe<Wipe, Pending>(
-    attempts: usize,
-    delay: Duration,
-    mut wipe: Wipe,
-) -> Result<ClearOutcome, MessageError>
-where
-    Wipe: FnMut() -> Pending,
-    Pending: Future<Output = Result<ClearOutcome, MessageError>>,
-{
-    let attempts = attempts.max(1);
-    let mut attempt = 1;
-    loop {
-        let error = match wipe().await {
-            Ok(outcome) => return Ok(outcome),
-            Err(error) => error,
-        };
-        if attempt >= attempts {
-            return Err(error);
-        }
-        log::warn!("[browser] profile_wipe_retry attempt={attempt} reason={error}");
-        attempt += 1;
-        tokio::time::sleep(delay).await;
-    }
-}
-
-pub(crate) async fn wipe<R: Runtime>(lease: &ClearLease<R>) -> Result<ClearOutcome, MessageError> {
-    retry_wipe(WIPE_ATTEMPTS, WIPE_RETRY_DELAY, || wipe_once(lease)).await
-}
-
-#[cfg(target_os = "macos")]
-async fn wipe_once<R: Runtime>(lease: &ClearLease<R>) -> Result<ClearOutcome, MessageError> {
-    lease
-        .app
-        .remove_data_store(lease.profile.bytes())
-        .await
-        .map_err(|error| MessageError::Failed(error.to_string()))?;
-    Ok(ClearOutcome {
-        should_restart: false,
-    })
-}
-
-#[cfg(not(target_os = "macos"))]
-async fn wipe_once<R: Runtime>(lease: &ClearLease<R>) -> Result<ClearOutcome, MessageError> {
-    let dir = lease
-        .app
-        .state::<BrowserProfiles>()
-        .dir_of(&lease.profile)?;
-    match std::fs::remove_dir_all(&dir) {
-        Ok(()) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => return Err(MessageError::Failed(error.to_string())),
-    }
-    Ok(ClearOutcome {
-        should_restart: cfg!(target_os = "linux"),
-    })
-}
-
-pub(crate) async fn clear<R: Runtime>(
-    app: &AppHandle<R>,
-    workspace_id: &str,
-) -> Result<ClearOutcome, MessageError> {
-    let lease = begin_clear(app, workspace_id)?;
-    let Some(first) = lease.open.first() else {
-        return wipe(&lease).await;
-    };
-    site_data::clear_store(&host::webview_of(app, first)?).await?;
-    for id in &lease.open {
-        if let Ok(tab) = host::webview_of(app, id) {
-            let _ = host::reload_from_origin(&tab);
-        }
-    }
-    Ok(ClearOutcome {
-        should_restart: false,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
-    use std::sync::atomic::{AtomicUsize, Ordering};
 
     use tauri::{LogicalPosition, LogicalSize, Rect};
 
@@ -423,51 +321,6 @@ mod tests {
         assert_eq!(first, second);
         assert!(first.is_dir());
         std::fs::remove_dir_all(&root).expect("root removed");
-    }
-
-    fn wipe_that_fails(times: usize, calls: &AtomicUsize) -> Result<ClearOutcome, MessageError> {
-        let call = calls.fetch_add(1, Ordering::SeqCst) + 1;
-        match call > times {
-            true => Ok(ClearOutcome {
-                should_restart: false,
-            }),
-            false => Err(MessageError::Failed("busy".to_string())),
-        }
-    }
-
-    #[test]
-    fn a_wipe_that_fails_twice_succeeds_on_the_third_try() {
-        let calls = AtomicUsize::new(0);
-        let outcome = tauri::async_runtime::block_on(retry_wipe(3, Duration::ZERO, || async {
-            wipe_that_fails(2, &calls)
-        }));
-        assert_eq!(
-            outcome.expect("third try works"),
-            ClearOutcome {
-                should_restart: false
-            }
-        );
-        assert_eq!(calls.load(Ordering::SeqCst), 3);
-    }
-
-    #[test]
-    fn a_wipe_that_keeps_failing_stops_after_its_attempts_and_says_why() {
-        let calls = AtomicUsize::new(0);
-        let outcome = tauri::async_runtime::block_on(retry_wipe(3, Duration::ZERO, || async {
-            wipe_that_fails(usize::MAX, &calls)
-        }));
-        assert!(matches!(outcome, Err(MessageError::Failed(ref why)) if why == "busy"));
-        assert_eq!(calls.load(Ordering::SeqCst), 3);
-    }
-
-    #[test]
-    fn a_wipe_that_works_is_not_repeated() {
-        let calls = AtomicUsize::new(0);
-        let outcome = tauri::async_runtime::block_on(retry_wipe(3, Duration::ZERO, || async {
-            wipe_that_fails(0, &calls)
-        }));
-        assert!(outcome.is_ok());
-        assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
     #[test]

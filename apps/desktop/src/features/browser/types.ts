@@ -153,14 +153,14 @@ export type BrowserTabFavicon = {
   readonly src: string | null;
 };
 
-export type BrowserSiteCleared = {
-  readonly host: string;
-  readonly extraHosts: ReadonlyArray<string>;
-  readonly scope: 'site' | 'workspace';
-};
+export type BrowserDataScope = 'site' | 'everything';
 
-export type BrowserProfileCleared = {
-  readonly shouldRestart: boolean;
+export type BrowserDataCleared = {
+  readonly scope: BrowserDataScope;
+  readonly names: ReadonlyArray<string>;
+  readonly removed: number | null;
+  readonly reopened: number;
+  readonly isDevBuild: boolean;
 };
 
 export type BrowserIsolation = 'perWorkspace' | 'shared';
@@ -236,6 +236,10 @@ export type FindParams = TextParams & {
   readonly isBackwards: boolean;
 };
 
+type ClearDataParams = {
+  readonly scope: BrowserDataScope;
+};
+
 export type BrowserPaneModel = {
   readonly sessionId: SessionId;
   readonly tabs: ReadonlyArray<BrowserTab>;
@@ -262,7 +266,7 @@ export type BrowserPaneModel = {
   readonly siteHost: string | null;
   readonly siteTrail: ReadonlyArray<string>;
   readonly hasShownView: boolean;
-  readonly clearSiteData: () => void;
+  readonly clearData: (params: ClearDataParams) => void;
   readonly siteRecords: BrowserSiteRecords;
   readonly stop: () => void;
   readonly select: (params: TabParams) => void;

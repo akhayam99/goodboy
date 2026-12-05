@@ -17,7 +17,7 @@ import { isTabGone } from '../../isTabGone';
 import { openPage } from '../../openPage';
 import { pinProjectOf } from '../../pinProjectOf';
 import { shownTabOf } from '../../shownTabOf';
-import { siteClearedText } from '../../siteClearedText';
+import { dataClearedText } from '../../dataClearedText';
 import { siteHostOf } from '../../siteHostOf';
 import type { BrowserPaneModel, BrowserTarget } from '../../types';
 import { useFavicon } from '../useFavicon';
@@ -303,27 +303,37 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     siteHost,
     siteTrail,
     hasShownView,
-    clearSiteData: () => {
-      if (shownLiveId === undefined || !hasShownView || siteHost === null) {
+    clearData: ({ scope }) => {
+      if (shownLiveId === undefined || !hasShownView) {
+        return;
+      }
+      if (scope === 'site' && siteHost === null) {
         return;
       }
       const tabId = shownLiveId;
-      const extraHosts = siteTrail;
       setError(null);
       setNotice(null);
-      void browserHost.clearSiteData({ tabId, host: siteHost, extraHosts }).then(
-        (cleared) => {
-          refresh();
-          if (shownLiveIdRef.current === tabId) {
-            setNotice(siteClearedText({ cleared }));
-          }
-        },
-        (failure: unknown) => {
-          if (shownLiveIdRef.current === tabId) {
-            setError(browserFailureText({ error: failure }));
-          }
-        },
-      );
+      const isSite = scope === 'site';
+      void browserHost
+        .clearData({
+          tabId,
+          scope,
+          host: isSite ? (siteHost ?? '') : '',
+          extraHosts: isSite ? siteTrail : [],
+        })
+        .then(
+          (cleared) => {
+            refresh();
+            if (shownLiveIdRef.current === tabId) {
+              setNotice(dataClearedText({ cleared }));
+            }
+          },
+          (failure: unknown) => {
+            if (shownLiveIdRef.current === tabId) {
+              setError(browserFailureText({ error: failure }));
+            }
+          },
+        );
     },
     siteRecords,
     stop: () => {

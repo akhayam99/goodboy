@@ -11,16 +11,17 @@ import type {
   BrowserPickOp,
   BrowserPickRead,
   BrowserPickRect,
-  BrowserProfileCleared,
+  BrowserDataCleared,
+  BrowserDataScope,
   BrowserRecordsCleared,
-  BrowserSiteCleared,
   BrowserSiteRecord,
   BrowserTabFacts,
   BrowserTabFavicon,
 } from './types';
 
-type SiteParams = {
+type DataParams = {
   readonly tabId: string;
+  readonly scope: BrowserDataScope;
   readonly host: string;
   readonly extraHosts: ReadonlyArray<string>;
 };
@@ -28,10 +29,6 @@ type SiteParams = {
 type RecordsParams = {
   readonly tabId: string;
   readonly names: ReadonlyArray<string>;
-};
-
-type WorkspaceParams = {
-  readonly workspaceId: WorkspaceId;
 };
 
 type OpenParams = {
@@ -124,9 +121,9 @@ export const browserHost = {
   reload: ({ tabId }: TabParams) => invokeCommand<null>('browser_tab_reload', { args: { tabId } }),
   reloadFromOrigin: ({ tabId }: TabParams) =>
     invokeCommand<null>('browser_tab_reload_from_origin', { args: { tabId } }),
-  clearSiteData: ({ tabId, host, extraHosts }: SiteParams) =>
-    invokeCommand<BrowserSiteCleared>('browser_site_data_clear', {
-      args: { tabId, host, extraHosts },
+  clearData: ({ tabId, scope, host, extraHosts }: DataParams) =>
+    invokeCommand<BrowserDataCleared>('browser_data_clear', {
+      args: { tabId, scope, host, extraHosts },
     }),
   tabTrail: ({ tabId }: TabParams) =>
     invokeCommand<ReadonlyArray<string> | null>('browser_tab_trail', { args: { tabId } }),
@@ -139,8 +136,6 @@ export const browserHost = {
       args: { tabId, names },
     }),
   profileIsolation: () => invokeCommand<BrowserIsolation | null>('browser_profile_isolation'),
-  clearProfile: ({ workspaceId }: WorkspaceParams) =>
-    invokeCommand<BrowserProfileCleared>('browser_profile_clear', { args: { workspaceId } }),
   stop: ({ tabId }: TabParams) => invokeCommand<null>('browser_tab_stop', { args: { tabId } }),
   find: ({ tabId, needle, isBackwards }: FindParams) =>
     invokeCommand<BrowserFindOutcome>('browser_find', { args: { tabId, needle, isBackwards } }),

@@ -60,7 +60,7 @@ export const WorkspaceDisconnectBand = ({ workspaceId, requestClose }: Props) =>
 
   return (
     <Band inset="content" label={DANGER_ZONE} ariaLabel={DANGER_ZONE} headingLevel={2}>
-      <WorkspaceBrowserDataRow workspaceId={workspaceId} />
+      <WorkspaceBrowserDataRow />
       <SettingRow
         label="Disconnect this workspace"
         rowKey="disconnect-workspace"
