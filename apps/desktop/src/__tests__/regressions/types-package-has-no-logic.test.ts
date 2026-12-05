@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const TYPES_SRC = join(REPO_ROOT, 'packages', 'types', 'src');
@@ -93,7 +94,9 @@ describe('the types package holds types and union guards, not logic', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     const stale = Object.entries(readBaseline({ file: BASELINE_FILE }))
       .filter(([path, allowed]) => (current[path] ?? 0) < allowed)
       .map(([path, allowed]) => `  - ${path}: now ${current[path] ?? 0}, baseline ${allowed}`);

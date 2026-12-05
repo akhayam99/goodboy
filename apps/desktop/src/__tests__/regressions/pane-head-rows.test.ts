@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'pane-head-rows.baseline.json';
 const HEADS: ReadonlyArray<string> = ['PaneShell', 'PageHeader'];
@@ -85,7 +86,9 @@ describe('a page head is two rows: the title row, then the tool row', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       [

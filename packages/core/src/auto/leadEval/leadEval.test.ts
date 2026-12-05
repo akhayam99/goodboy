@@ -9,6 +9,7 @@ import {
   type LeadEvalCase,
   type LeadEvalMove,
 } from './leadEvalScenarios';
+import { leadEvalStaleVerdictOf } from './leadEvalStaleVerdictOf';
 import { leadEvalVerdictOf } from './leadEvalVerdictOf';
 import { floorRefusalsOf } from '../runMoveOf';
 
@@ -58,20 +59,25 @@ const scenarioOf = ({ id }: ScenarioParams) => {
   return found;
 };
 
+const currentVersion: string = JSON.parse(
+  readFileSync(new URL('../../../../../package.json', import.meta.url), 'utf8'),
+).version;
+
 describe("the recordings belong to today's Lead prompt", () => {
   it.each(LEAD_EVAL_CASES)(
-    '$key: the prompt hash matches the recording, or the recording says it is stale',
+    '$key: the prompt hash matches the recording, or the recording is stale within its grace',
     (item) => {
       const entry = manifest[item.key];
-      const isStale = entry?.staleSince !== undefined;
 
       expect(entry, `no manifest entry for ${item.key}`).toBeDefined();
+      if (entry?.staleSince === undefined) {
+        expect(promptHashOf({ item }), `re-record ${item.key}`).toBe(entry?.sha256);
+        return;
+      }
       expect(
-        promptHashOf({ item }) === entry?.sha256,
-        isStale
-          ? `${item.key} matches again: drop its staleSince`
-          : `re-record ${item.key}, or mark it staleSince the release`,
-      ).toBe(!isStale);
+        leadEvalStaleVerdictOf({ key: item.key, since: entry.staleSince, current: currentVersion }),
+        `${item.key} has been stale since ${entry.staleSince}: re-record it`,
+      ).toBe('ok');
     },
   );
 

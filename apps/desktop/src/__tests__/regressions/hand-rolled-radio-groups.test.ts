@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'hand-rolled-radio-groups.baseline.json';
 const RADIO = /role="radio"/g;
@@ -33,7 +34,9 @@ describe('a choice group is SegmentedTabs or ChoiceCards, not a hand-rolled radi
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Use SegmentedTabs for a short segmented choice or ChoiceCards for cards with a description. The baseline holds the card groups that stay.\n${grown.join('\n')}`,

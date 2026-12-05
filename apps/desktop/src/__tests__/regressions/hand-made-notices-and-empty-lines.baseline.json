@@ -1,18 +1,11 @@
 {
-  "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewComment.tsx": {
-    "notices": 1,
-    "emptyLines": 0
-  },
   "apps/desktop/src/features/resolve/components/ReviewFlow/ThreadGitEvidence.tsx": {
-    "notices": 1,
-    "emptyLines": 0
+    "notices": 1
   },
   "apps/desktop/src/features/review/components/WriteReview/LineComment.tsx": {
-    "notices": 1,
-    "emptyLines": 0
+    "notices": 1
   },
   "packages/ui/src/components/StatCard.tsx": {
-    "notices": 1,
-    "emptyLines": 0
+    "notices": 1
   }
 }

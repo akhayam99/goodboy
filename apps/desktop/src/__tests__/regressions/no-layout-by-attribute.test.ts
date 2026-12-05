@@ -12,6 +12,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'no-layout-by-attribute.baseline.json';
 const ELSEWHERE_BASELINE_FILE = 'no-layout-by-attribute.elsewhere.baseline.json';
@@ -67,7 +68,9 @@ describe('a layout claim is proved by geometry in a scene, never by an attribute
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Prove the layout with a scene geometry probe (scripts/validate-scenes.mjs), not a data-width or a class. docs/testing.md has the rule.\n${grown.join('\n')}`,

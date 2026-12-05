@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, resolve, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const UI_SRC = join(REPO_ROOT, 'packages', 'ui', 'src');
@@ -131,6 +132,7 @@ describe('every ui export has a consumer or goes away with its test', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = Object.keys(current).filter((name) => baseline[name] === undefined);
     if (grown.length > 0) {
       throw new Error(

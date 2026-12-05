@@ -11,6 +11,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'control-heights.baseline.json';
 const HEIGHT_TOKEN = /(?<![\w-])(?:h|size)-[5-8](?![\w.-])/g;
@@ -55,6 +56,7 @@ describe('control heights come from the size prop', () => {
       return;
     }
     const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
     const grown = grownEntries({ current, baseline }).map(
       (line) =>
         `${line} (owner ${ownerOf({ path: line.replace('  - ', '').split(':')[0] ?? '' })})`,

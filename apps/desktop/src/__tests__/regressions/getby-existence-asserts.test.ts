@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
+import { failOnSlack } from './failOnSlack';
 
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const REPO_ROOT = join(DESKTOP_SRC, '..', '..', '..');
@@ -121,6 +122,7 @@ describe('an existence check on a getBy query only ever shrinks', () => {
       return;
     }
     const baseline = readBaseline();
+    failOnSlack({ current, baseline });
     const grown = Object.entries(current).flatMap(([path, count]) => {
       const allowed = baseline[path] ?? 0;
       return count > allowed

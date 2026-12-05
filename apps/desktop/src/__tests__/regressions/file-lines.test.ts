@@ -9,6 +9,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const PRODUCT_BASELINE = 'file-lines.baseline.json';
@@ -172,7 +173,9 @@ describe('a file only ever shrinks toward the size the folder rule allows', () =
       writeBaseline({ file: PRODUCT_BASELINE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: PRODUCT_BASELINE }) });
+    const baseline = readBaseline({ file: PRODUCT_BASELINE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `A component past ${COMPONENT_CEILING} lines or another module past ${MODULE_CEILING} is split by the folder rule in docs/file-system.md (a component becomes a folder with one file per piece, a module a package folder). Blank lines and comment lines are not counted. The baseline only falls.\n${grown.join('\n')}`,
@@ -199,7 +202,9 @@ describe('a file only ever shrinks toward the size the folder rule allows', () =
       writeBaseline({ file: TEST_BASELINE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: TEST_BASELINE }) });
+    const baseline = readBaseline({ file: TEST_BASELINE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `A test file past ${TEST_CEILING} lines is split by behavior, one file per scenario group (docs/testing.md). Blank lines and comment lines are not counted. The baseline only falls.\n${grown.join('\n')}`,

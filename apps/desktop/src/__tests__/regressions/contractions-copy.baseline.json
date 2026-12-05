@@ -1,7 +1,5 @@
 {
   "features/artifacts/artifactQuestionContract.ts": 1,
-  "features/auto/delegationReasonTextOf.ts": 1,
-  "features/auto/plan/approveAutoPlan.ts": 1,
   "features/branch/checks/buildAnalyzeChecksPrompt.ts": 2,
   "features/chat/components/ArtifactCaptureNoticeCard/index.tsx": 1,
   "features/chat/spawn-from-comment.ts": 2,
@@ -11,7 +9,6 @@
   "features/history/pushErrorLine.ts": 1,
   "features/reports/buildReportContext.ts": 2,
   "features/reports/composeDiffScoutKickoff.ts": 2,
-  "features/scripts/components/ScriptsPanel/index.tsx": 1,
   "features/session/agent-kind.ts": 13,
   "features/session/ask/buildAskSystemPrompt.ts": 2,
   "features/session/hooks/useRebaseAgent/index.ts": 2,

@@ -1,6 +1,5 @@
 {
   "apps/desktop/src/__tests__/mount-recovery.operations.test.ts": 1,
-  "apps/desktop/src/__tests__/surfaces/context-drawer.test.tsx": 3,
   "apps/desktop/src/__tests__/surfaces/main-flows.test.tsx": 2,
   "apps/desktop/src/__tests__/surfaces/one-home.test.tsx": 1,
   "apps/desktop/src/__tests__/surfaces/primary-surfaces.test.tsx": 2,
@@ -38,7 +37,6 @@
   "apps/desktop/src/features/session/components/SessionArchiveBridge.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionDraftPane/index.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionDraftPane/newSession.test.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionTools/index.test.tsx": 1,
   "apps/desktop/src/features/suggestions/useSessionSuggestions/index.test.tsx": 2,
   "apps/desktop/src/features/suggestions/useSuggestionActions/index.test.ts": 1,
   "apps/desktop/src/features/terminal/openSessionTerminal.test.ts": 2,
@@ -50,8 +48,6 @@
   "apps/desktop/src/store/slices/agents/spawnAgent.test.ts": 2,
   "apps/desktop/src/store/slices/ask/sendAskQuestion.test.ts": 2,
   "apps/desktop/src/store/runtime/auto/recover.sqlite.test.ts": 2,
-  "apps/desktop/src/store/runtime/auto/startAutoTurn.test.ts": 2,
-  "apps/desktop/src/store/slices/contextDrawer/index.test.ts": 1,
   "apps/desktop/src/store/slices/monitoring/index.sqlite.test.ts": 1,
   "apps/desktop/src/store/slices/project-mounts/detachProject.test.ts": 1,
   "apps/desktop/src/store/slices/resolve/candidateIntegration.test.ts": 1,

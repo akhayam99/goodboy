@@ -10,6 +10,7 @@ import {
   writeBaseline,
   type FileCounts,
 } from './scanControls';
+import { failOnSlack } from './failOnSlack';
 
 const BASELINE_FILE = 'settings-section-titles-are-bands.baseline.json';
 const SETTINGS_PAGE_ROOTS: ReadonlyArray<string> = [
@@ -63,7 +64,9 @@ describe('a settings page names its groups with a band', () => {
       writeBaseline({ file: BASELINE_FILE, counts: current });
       return;
     }
-    const grown = grownEntries({ current, baseline: readBaseline({ file: BASELINE_FILE }) });
+    const baseline = readBaseline({ file: BASELINE_FILE });
+    failOnSlack({ current, baseline });
+    const grown = grownEntries({ current, baseline });
     expect(
       grown,
       `Put the rows in a Band with a label instead of an Eyebrow or a bare section title.\n${grown.join('\n')}`,
