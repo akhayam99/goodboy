@@ -98,4 +98,16 @@ describe('action names say what they do', () => {
       );
     expect(hits).toEqual([]);
   });
+
+  it('reads a label from a kind source and knows the banned words', () => {
+    const bare = "{ id: 'a', label: 'Keep' }";
+    const full = "{ id: 'a', label: 'Keep branch' }";
+
+    expect(Array.from(bare.matchAll(LABEL_PATTERN), (match) => match[1])).toEqual(['Keep']);
+    expect(Array.from(full.matchAll(LABEL_PATTERN), (match) => match[1])).toEqual(['Keep branch']);
+    expect(BANNED_LABELS.includes('Keep')).toBe(true);
+    expect(BANNED_LABELS.includes('Keep branch')).toBe(false);
+    expect(BANNED_PHRASES.some((phrase) => 'Bring them in'.includes(phrase))).toBe(true);
+    expect(BANNED_PHRASES.some((phrase) => 'Open the file'.includes(phrase))).toBe(false);
+  });
 });

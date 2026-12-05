@@ -75,4 +75,13 @@ describe('the Run plan label', () => {
       `The approve button says what it starts. Ask planApproveLabelOf:\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
+
+  it('matches a hand written label and leaves the producers alone', () => {
+    expect(RUN_PLAN_NAME.test('label: NAMES.runPlan')).toBe(true);
+    expect(RUN_PLAN_NAME.test("label: 'Run plan'")).toBe(true);
+    expect(RUN_PLAN_NAME.test('label: planPrimaryOf({ plan }).label')).toBe(false);
+    expect(APPROVE_LABEL.test("label: 'Approve and start'")).toBe(true);
+    expect(APPROVE_LABEL.test("label: 'Approve and continue'")).toBe(true);
+    expect(APPROVE_LABEL.test("label: 'Approve'")).toBe(false);
+  });
 });
