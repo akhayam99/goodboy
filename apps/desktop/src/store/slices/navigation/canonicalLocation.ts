@@ -216,26 +216,12 @@ const canonicalPlace = ({ state, request: asked }: PlaceParams): Place => {
   return changesOnBranch({ state, request });
 };
 
-const canonicalQuestion = ({ state, request }: PlaceParams): CanonicalPlace | null => {
-  if (request.at !== 'session' || request.view.target?.kind !== 'question') {
-    return null;
-  }
-  return {
-    place: canonicalPlace({
-      state,
-      request: { ...request, view: { ...request.view, lens: null, target: null } },
-    }),
-    drawer: null,
-  };
-};
-
 export const canonicalLocation = ({ state, request }: Params): CanonicalPlace => {
   if (request.at === 'agent') {
     return canonicalAgent({ state, request });
   }
   return (
-    formerFixRunPage({ state, request }) ??
-    canonicalQuestion({ state, request }) ?? {
+    formerFixRunPage({ state, request }) ?? {
       place: canonicalPlace({ state, request }),
       drawer: null,
     }

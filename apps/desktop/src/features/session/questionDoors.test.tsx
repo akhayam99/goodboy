@@ -9,6 +9,7 @@ import {
   type OpenQuestionId,
   type SearchHit,
   type SessionId,
+  type WorkflowRunId,
 } from '@goodboy/types';
 import { TEST_NOW, aSession } from '@goodboy/types/testing';
 import {
@@ -17,8 +18,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
-import { questionPlace, sessionPlace } from '../../store/slices/navigation/place';
-import type { Location } from '../../store/slices/navigation/types';
+import { sessionPlace } from '../../store/slices/navigation/place';
 import { QUESTION_KIND } from '../actions/kinds/question';
 import { WORKFLOW_RUN_KIND } from '../actions/kinds/workflowRun';
 import type { ActionEnv } from '../actions/types';
@@ -42,6 +42,13 @@ vi.mock('../../shared/lib/db', async () =>
 const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
 const FIRST = brandId<OpenQuestionId>({ value: 'question-first' });
 const SECOND = brandId<OpenQuestionId>({ value: 'question-second' });
+const RUN = brandId<WorkflowRunId>({ value: 'run-ledger-core' });
+
+const RUN_PLACE = sessionPlace({
+  sessionId: SESSION,
+  lens: 'workflows',
+  target: { kind: 'run', runId: RUN },
+});
 
 let useAppStore: StoryStore;
 
@@ -54,12 +61,18 @@ const env: ActionEnv = {
   viewing: null,
 };
 
-const questionOf = ({ id }: { readonly id: OpenQuestionId }): OpenQuestion =>
+type QuestionParams = {
+  readonly id: OpenQuestionId;
+  readonly workflowRunId?: WorkflowRunId;
+};
+
+const questionOf = ({ id, workflowRunId }: QuestionParams): OpenQuestion =>
   JSON.parse(
     JSON.stringify({
       id,
       sessionId: SESSION,
       createdByAgentId: null,
+      workflowRunId,
       text: 'Which queue should the retries run on?',
       suggestedAnswers: ['The retry queue', 'The main queue'],
       isBlocking: false,
@@ -74,13 +87,20 @@ const seed = () => {
     sessions: [aSession({ id: SESSION })],
     currentSessionId: SESSION,
     sessionPhaseRuns: { [SESSION]: [] },
-    sessionOpenQuestions: { [SESSION]: [questionOf({ id: FIRST }), questionOf({ id: SECOND })] },
+    sessionOpenQuestions: {
+      [SESSION]: [questionOf({ id: FIRST }), questionOf({ id: SECOND, workflowRunId: RUN })],
+    },
     setCurrentSession: async () => undefined,
   });
   useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION }) });
 };
 
 const state = () => useAppStore.getState();
+
+const topPlace = () => {
+  const stack = state().navigation[state().currentWorkspaceId ?? ''];
+  return stack?.entries[stack.index]?.place;
+};
 
 const landedOnOverview = (): void => {
   expect(state().activeLens[SESSION] ?? null).toBeNull();
@@ -191,7 +211,7 @@ afterEach(() => {
 
 describe('every door to a question', () => {
   for (const door of DOORS) {
-    it(`lands on the Overview from ${door.name}`, async () => {
+    it(`lands on the Overview from ${door.name} when the question has no run`, async () => {
       await door.open({ questionId: FIRST });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(60);
@@ -212,7 +232,33 @@ describe('every door to a question', () => {
     });
   }
 
-  it('opens no drawer, so the answer is given on the tile', async () => {
+  for (const door of DOORS.filter((candidate) => candidate.name !== BOARD_DOOR)) {
+    it(`lands on the run of the question from ${door.name}`, async () => {
+      await door.open({ questionId: SECOND });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60);
+      });
+
+      expect(topPlace()).toEqual(RUN_PLACE);
+    });
+  }
+
+  it('keeps the Answer of a run header on the run page', async () => {
+    await act(async () => {
+      state().navigate({ to: RUN_PLACE });
+    });
+    const { result } = renderHook(() => useOpenAgentQuestion({ sessionId: SESSION }));
+
+    await act(async () => {
+      result.current({ question: { id: SECOND, createdByAgentId: null } });
+    });
+
+    expect(topPlace()).toEqual(RUN_PLACE);
+    expect(state().drawer ?? null).toBeNull();
+    expect(state().questionFocusTarget).toBe(SECOND);
+  });
+
+  it('opens no drawer, so the answer is given where the question shows', async () => {
     await act(async () => {
       openQuestion({ state: state(), sessionId: SESSION, questionId: FIRST });
     });
@@ -228,21 +274,6 @@ describe('every door to a question', () => {
 
     expect(selectIsAskOpen({ state: state(), sessionId: SESSION })).toBe(true);
     expect(selectDetailDrawer({ state: state() })).toBeNull();
-  });
-
-  it('opens a saved question address on the Overview with no drawer', async () => {
-    const saved: Location = {
-      workspaceId: state().currentWorkspaceId,
-      place: questionPlace({ sessionId: SESSION, questionId: SECOND }),
-      studio: null,
-      focus: { drawer: null, scroll: {} },
-    };
-
-    await act(async () => {
-      await state().restoreLocation({ location: saved });
-    });
-
-    landedOnOverview();
   });
 
   it('saves the Overview as the address, not a question', async () => {

@@ -3,11 +3,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PAGE_MEASURE } from '@goodboy/ui';
-import { brandId, type OpenQuestionId, type Session, type SessionId } from '@goodboy/types';
-import { questionPlace } from '../../../../store/slices/navigation/place';
+import {
+  brandId,
+  type AgentId,
+  type OpenQuestionId,
+  type Session,
+  type SessionId,
+} from '@goodboy/types';
+import { agentPlace } from '../../../../store/slices/navigation/place';
 
 const transcriptRowsMock = vi.hoisted(() => vi.fn());
 const workflowAdvance = vi.hoisted(() => ({ visible: false }));
+
+const noQuestions = vi.hoisted((): Record<string, ReadonlyArray<unknown>> => ({}));
 
 const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(() => ({
   openQuestions: { current: [] as ReadonlyArray<unknown> },
@@ -24,6 +32,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     advanceClusterImplementation: vi.fn(async () => undefined),
     markAgentViewed: vi.fn(async () => undefined),
     sessionPhaseRuns: {} as Record<string, ReadonlyArray<unknown>>,
+    sessionOpenQuestions: noQuestions,
     sessionResolveAttempts: {} as Record<string, ReadonlyArray<unknown>>,
     sessionPlans: {} as Record<string, ReadonlyArray<unknown>>,
     sessionWorktrees: {} as Record<string, ReadonlyArray<string>>,
@@ -58,7 +67,9 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
 vi.mock('../../../../store', async () => ({
   ...(await import('../../../../store/slices/navigation/place')),
   EMPTY_ARRAY: [] as readonly never[],
-  useAppStore: <T,>(selector: (s: typeof state) => T) => selector(state),
+  useAppStore: Object.assign(<T,>(selector: (s: typeof state) => T) => selector(state), {
+    getState: () => state,
+  }),
   useSessionLoading: () => ({ transcript: false }),
   useSessionOpenQuestions: () => openQuestions.current,
   useSessionAnsweredQuestions: () => answeredQuestions.current,
@@ -137,6 +148,7 @@ const session: Session = {
 beforeEach(() => {
   state.sessions = [session];
   state.selectedAgentId = {};
+  state.sessionOpenQuestions = {};
   state.transcripts = { 'agent-1': [], 'agent-2': [] };
   state.sessionPhaseRuns = {};
   state.sessionWorktrees = {};
@@ -471,14 +483,15 @@ describe('ChatView', () => {
         createdAt: '2026-06-13T00:00:00.000Z',
       },
     ];
+    state.sessionOpenQuestions = { 'sess-1': openQuestions.current };
 
     render(<ChatView session={session} />);
     fireEvent.click(screen.getByRole('button', { name: '1 open question from implementer' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
-      to: questionPlace({
+      to: agentPlace({
         sessionId: brandId<SessionId>({ value: 'sess-1' }),
-        questionId: brandId<OpenQuestionId>({ value: 'q-other-agent' }),
+        agentId: brandId<AgentId>({ value: 'agent-2' }),
       }),
     });
     expect(state.requestQuestionFocus).toHaveBeenCalledWith({

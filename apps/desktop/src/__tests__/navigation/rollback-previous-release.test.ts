@@ -1,12 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import {
-  brandId,
-  type AgentId,
-  type ArtifactId,
-  type OpenQuestionId,
-  type SessionId,
-} from '@goodboy/types';
+import { brandId, type AgentId, type ArtifactId, type SessionId } from '@goodboy/types';
 import { DRAWER_KINDS } from '../../store/slices/drawer/drawerKinds';
 import { UNSAVED_DRAWER_KINDS } from '../../store/slices/drawer/unsavedDrawerKinds';
 import { savedLocationOf } from '../../store/slices/navigation/savedLocationOf';
@@ -28,7 +22,6 @@ import { PREVIOUS_BUILD_BLOBS } from './previousBuildBlobs';
 const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
 const LEAD = brandId<AgentId>({ value: 'agent-lead' });
 const ARTIFACT = brandId<ArtifactId>({ value: 'artifact-plan' });
-const QUESTION = brandId<OpenQuestionId>({ value: 'question-1' });
 const WORKTREE = '/work/ledger-core';
 
 const BRANCH_TABS: ReadonlyArray<BranchTab> = [
@@ -69,7 +62,6 @@ const TARGETS: ReadonlyArray<SessionTarget> = [
   { kind: 'diff', mountPath: WORKTREE, focus: null },
   { kind: 'diff', mountPath: WORKTREE, focus: null, page: 'history' },
   { kind: 'thread', threadId: 'thread-1' },
-  { kind: 'question', questionId: QUESTION },
   ...BRANCH_TABS.map((tab): SessionTarget => ({
     kind: 'branch',
     mountId: null,

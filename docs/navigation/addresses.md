@@ -34,8 +34,10 @@ blank page.
 `captureLocation` from the one open drawer. Closing the panel (Esc, the X, ⌘W, or a
 tool pressed over it) clears the address too, and a reload reopens the same item. An
 item is not depth: Up from it leaves the page. A question is not an item: it is
-answered on its Overview tile, so `questionPlace` opens the Overview with no drawer
-and no address of its own.
+answered where it shows, and its Overview tile is one more place to answer. Going to
+a question is a move to its own run or agent page with no drawer and no address of
+its own (`openQuestion`); a stored window that still holds a question target opens on the
+Overview (`withoutRemovedPages`).
 
 ## One door
 

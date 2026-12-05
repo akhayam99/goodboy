@@ -1218,7 +1218,7 @@ When any step of the run, at any depth, waits on an open question,
 `runOpenQuestion` picks the oldest one. The run row then takes the question
 node, says "Needs your answer in step 4.2" in the warning tone, and shows a
 visible Answer as a neutral secondary button. Answer calls `openQuestion` and
-goes to the Overview tile of that exact question, scrolled into view and focused. Every Answer on the feed
+stays on the run and opens that exact question where it shows, scrolled into view and focused. Every Answer on the feed
 (agent and run rows) is the same action.
 
 One waiting launch is marked once. The agent or run row keeps the amber

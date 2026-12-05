@@ -104,14 +104,16 @@ describe('the u28 run page scenes', () => {
   });
 
   it.each(['u28-run-needs-answer', 'u28-run-needs-answers'] as const)(
-    '%s shows the question as a read-only line with Answer and no answer box',
+    '%s opens the question as an answer field in place',
     async (name) => {
       await mount(name);
 
-      expect(tail().querySelectorAll('[data-open-question-link]').length).toBeGreaterThan(0);
+      expect(tail().querySelectorAll('[data-open-question-row]').length).toBeGreaterThan(0);
       expect(within(tail()).getAllByRole('button', { name: 'Answer' }).length).toBeGreaterThan(0);
-      expect(within(tail()).queryAllByRole('radio')).toHaveLength(0);
-      expect(within(tail()).queryAllByRole('textbox')).toHaveLength(0);
+      expect(
+        within(tail()).queryAllByRole('radio').length +
+          within(tail()).queryAllByRole('textbox').length,
+      ).toBeGreaterThan(0);
     },
   );
 
