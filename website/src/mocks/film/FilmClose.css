@@ -1,0 +1,60 @@
+.fmClose {
+  inset: 0;
+  pointer-events: none;
+}
+
+.fmCloseLine {
+  --base: 64px;
+  --size: max(
+    var(--floor, 13px),
+    calc(var(--base) * (1 - 0.6 * var(--d1) - 0.1 * var(--d2)))
+  );
+  --rise1: 210px;
+  --rise2: 36px;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: var(--size);
+  line-height: 1.15;
+  letter-spacing: calc(-0.03em + 0.03em * var(--d1));
+  text-align: center;
+  white-space: nowrap;
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--t3) calc(var(--d1) * 100%), var(--t1)) calc((1 - var(--d2)) * 100%),
+    var(--t4)
+  );
+  opacity: calc(var(--in) * (1 - var(--d2)));
+  transform: translateY(
+    calc(-50% + (1 - var(--in)) * 28px - var(--rise1) * var(--d1) - var(--rise2) * var(--d2))
+  );
+}
+
+@media (max-width: 720px) {
+  .fmCloseLine {
+    --rise1: 170px;
+    --rise2: 22px;
+    --floor: 12px;
+  }
+
+  .fmCloseLine:nth-child(1) {
+    --base: 30px;
+  }
+
+  .fmCloseLine:nth-child(2) {
+    --base: 33px;
+  }
+
+  .fmCloseLine:nth-child(3) {
+    --base: 50px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .fmCloseLine {
+    --floor: 13px;
+  }
+}

@@ -47,7 +47,7 @@
 }
 
 .providerLineItem svg[data-brand='cursor'] {
-  color: #f54e00;
+  color: var(--brand-cursor);
 }
 
 .providerLineItem svg[data-brand='opencode'] {

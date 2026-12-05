@@ -1,0 +1,303 @@
+.fmLeadBox {
+  --x0: 700;
+  --y0: 0;
+  --w0: 540;
+  --h0: 660;
+  --x1: 470;
+  --y1: 24;
+  --w1: 300;
+  --h1: 76;
+  --x2: 20;
+  --y2: 286;
+  --w2: 180;
+  --h2: 88;
+  --m1: var(--leadShrink);
+  --m2: var(--leadMove);
+  --m2y: var(--leadDrop);
+  --m3: 0;
+  --m4: 0;
+  --x3: var(--x2);
+  --y3: var(--y2);
+  --w3: var(--w2);
+  --h3: var(--h2);
+  --x4: var(--x2);
+  --y4: var(--y2);
+  --w4: var(--w2);
+  --h4: var(--h2);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #171a1d;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  opacity: calc(var(--drawer) * (1 - var(--collapse)) * (1 - var(--z)));
+  transform: translateX(calc((1 - var(--drawer)) * 48px));
+}
+
+.fmDrawerFace {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'ref start'
+    'title title'
+    'fields fields'
+    'desc desc'
+    'talk talk';
+  align-content: start;
+  align-items: center;
+  gap: 18px 12px;
+  width: 540px;
+  padding: 26px 30px;
+  opacity: clamp(0, calc(1 - var(--leadShrink) * 3), 1);
+}
+
+.fmDrawerRef {
+  grid-area: ref;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 13px / 18px var(--mono);
+  color: var(--t2);
+}
+
+.fmStar {
+  color: var(--star);
+}
+
+.fmPrimary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--g-primary-solid);
+  font: 500 14px / 20px var(--sans);
+  color: var(--g-on-primary);
+  white-space: nowrap;
+}
+
+.fmStart {
+  grid-area: start;
+  box-shadow:
+    0 0 0 2px var(--raise),
+    0 0 0 4px var(--g-primary-edge);
+}
+
+.fmCursorStart,
+.fmCursorReply,
+.fmCursorMerge {
+  position: absolute;
+  top: 58%;
+  left: 62%;
+}
+
+.fmCursorStart {
+  opacity: calc(var(--drawer) * (1 - var(--leadShrink)));
+}
+
+.fmDrawerTitle {
+  grid-area: title;
+  font: 600 24px / 30px var(--sans);
+  letter-spacing: -0.01em;
+}
+
+.fmFields {
+  grid-area: fields;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px 8px;
+  margin: 0;
+  font: 400 14px / 20px var(--sans);
+}
+
+.fmFields dt {
+  color: var(--t3);
+}
+
+.fmFields dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--t1);
+}
+
+.fmPrio {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--g-warning);
+}
+
+.fmDrawerDesc {
+  grid-area: desc;
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font: 400 15px / 22px var(--sans);
+  color: var(--t1);
+}
+
+.fmDrawerTalk {
+  grid-area: talk;
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font: 400 15px / 22px var(--sans);
+  color: var(--t2);
+}
+
+.fmDrawerLabel {
+  font: 500 13px / 18px var(--sans);
+  color: var(--t3);
+}
+
+.fmSteps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--t2);
+}
+
+.fmLeadFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 10px 10px;
+  padding: 0 14px;
+  opacity: clamp(0, calc(var(--leadBorn) * 2 - 0.84), 1);
+  transform: translateY(calc((1 - var(--leadBorn)) * 8px));
+}
+
+.fmTaskFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 0 18px;
+  opacity: clamp(0, calc(min(var(--leadShrink) * 3 - 1.2, 1 - var(--leadBorn) * 2.4)), 1);
+  transform: translateY(calc(var(--leadBorn) * -8px));
+}
+
+.fmTaskFaceTitle {
+  font: 600 15px / 20px var(--sans);
+  white-space: nowrap;
+}
+
+.fmLeadTile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--lead) 18%, transparent);
+  color: var(--lead);
+}
+
+.fmLeadText {
+  display: grid;
+  gap: 2px;
+}
+
+.fmLeadName {
+  font: 600 16px / 20px var(--sans);
+}
+
+.fmLeadTask {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 12px / 16px var(--mono);
+  color: var(--t3);
+}
+
+@media (max-width: 720px) {
+  .fmLeadBox {
+    --x0: 0;
+    --y0: 196;
+    --w0: 350;
+    --h0: 424;
+    --x1: 50;
+    --y1: 0;
+    --w1: 250;
+    --h1: 76;
+    --x2: 50;
+    --y2: 0;
+    --w2: 250;
+    --h2: 76;
+    opacity: calc(clamp(0, var(--drawer) * 25, 1) * (1 - var(--collapse)) * (1 - var(--z)));
+    clip-path: inset(0 0 calc((1 - var(--drawer)) * 424px) 0);
+    transform: translateY(calc((1 - var(--drawer)) * 424px));
+  }
+
+  .fmDrawerFace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'ref'
+      'title'
+      'fields'
+      'desc'
+      'start';
+    gap: 14px;
+    width: 350px;
+    padding: 20px 18px;
+  }
+
+  .fmDrawerTitle {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .fmFields {
+    grid-template-columns: 80px 1fr;
+    gap: 6px 8px;
+  }
+
+  .fmDrawerDesc {
+    gap: 8px;
+    padding-top: 12px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .fmSteps {
+    gap: 4px;
+  }
+
+  .fmDrawerTalk {
+    display: none;
+  }
+
+  .fmLeadFace {
+    grid-template-columns: 34px 1fr auto;
+    align-content: center;
+    gap: 10px;
+  }
+
+  .fmLeadTask {
+    grid-column: auto;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .fmLeadTask {
+    font-size: 13px;
+  }
+}
+
+.filmStage[data-text-floor] .fmLeadTask {
+  display: none;
+}
