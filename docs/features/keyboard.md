@@ -13,6 +13,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
 - **⌘T** adds a tab in place. **⌘N** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
+- Drag a dock tab to the foot of the page to run it under the page, on any page. The preview shows the final layout before you let go, **Esc** puts everything back and **⌘Z** undoes the move. With the keyboard, focus the tab, press **Enter**, walk the targets with the arrow keys and press **Enter** again.
 - In the dock the header has one scope picker (project, then branch). **+** adds a tab in the current scope.
 
 #### The Terminal page

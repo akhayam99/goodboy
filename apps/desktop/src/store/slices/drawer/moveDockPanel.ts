@@ -17,10 +17,12 @@ type MoveParams = {
 export const moveDockPanel = ({ set, get }: SliceDeps) => {
   return async ({ sessionId, kind, target, unit = 'panel' }: MoveParams): Promise<boolean> => {
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
-    const layout = layoutOf({ columns: before.columns, tabs: before.tabs });
+    const bottom = before.bottom?.keys ?? [];
+    const layout = layoutOf({ columns: before.columns, tabs: before.tabs, bottom });
     const moved = dockLayoutAfterMove({
       columns: layout.columns.map((column) => column.map((panel) => panel.kind)),
       groups: tabGroupsOf({ tabs: before.tabs }),
+      bottom,
       key: kind,
       unit,
       target,
@@ -28,16 +30,35 @@ export const moveDockPanel = ({ set, get }: SliceDeps) => {
     if (moved === null) {
       return false;
     }
-    return committedDockGrid({
+    const next = {
+      ...gridWithLayout({ grid: before, layout: moved, active: kind }),
+      focus: { at: 'tool', kind } as const,
+    };
+    const isMoved = await committedDockGrid({
       set,
       get,
       sessionId,
       before,
-      next: {
-        ...gridWithLayout({ grid: before, layout: moved, active: kind }),
-        focus: { at: 'tool', kind },
-      },
+      next,
       failureTitle: "Couldn't move the panel",
     });
+    if (!isMoved) {
+      return false;
+    }
+    get().undoable({
+      message: 'Panel moved',
+      isSilent: true,
+      isCurrent: () => (get().drawerGrid ?? EMPTY_DRAWER_GRID) === next,
+      undo: () =>
+        committedDockGrid({
+          set,
+          get,
+          sessionId,
+          before: next,
+          next: before,
+          failureTitle: "Couldn't bring the panel back",
+        }),
+    });
+    return true;
   };
 };

@@ -420,6 +420,7 @@
   --shadow-button-secondary: var(--elevation-button-secondary);
 
   --duration-quick: 120ms;
+  --duration-slide: 150ms;
   --duration-base: 200ms;
   --duration-slow: 280ms;
   --delay-step: 60ms;
@@ -1152,11 +1153,6 @@ body {
     background-color: Canvas;
     backdrop-filter: none;
     border: 1px solid CanvasText;
-    &[data-dock-zone-hovered],
-    [data-dock-zone-hovered] > & {
-      background-color: Highlight;
-      color: HighlightText;
-    }
   }
 }
 
@@ -1168,11 +1164,11 @@ body {
     0 0 0 1px var(--color-background);
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      opacity var(--duration-base) var(--ease-enter),
-      left var(--duration-base) var(--ease-enter),
-      top var(--duration-base) var(--ease-enter),
-      width var(--duration-base) var(--ease-enter),
-      height var(--duration-base) var(--ease-enter);
+      opacity var(--duration-slide) var(--ease-enter),
+      left var(--duration-slide) var(--ease-enter),
+      top var(--duration-slide) var(--ease-enter),
+      width var(--duration-slide) var(--ease-enter),
+      height var(--duration-slide) var(--ease-enter);
   }
   @media screen and (forced-colors: active) {
     background-color: transparent;

@@ -3,7 +3,7 @@
 import { createRef } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DockGrid } from '../components/DockGrid';
+import { DockGridHarness } from './DockGridHarness';
 import { DockPanelHead } from '../components/DockPanelHead';
 import type { DockGridCell, DockGridSpec } from '../dockGridSpec';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
@@ -49,7 +49,7 @@ const renderGrid = ({ isFramed = true }: RenderParams = {}) => {
     onMove,
   };
   render(
-    <DockGrid
+    <DockGridHarness
       gridRef={createRef<HTMLDivElement>()}
       spec={spec}
       cell={<DockPanelHead title="Panel" onClose={() => undefined} />}

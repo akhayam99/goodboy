@@ -192,7 +192,8 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   edge. Tools open to the rail's left. `DrawerDockBox` keeps the rail last;
   `DrawerColumn` leaves 12px between shell containers (`DRAWER_GUTTER`). The
   content slides to re-centre when a panel opens or closes, and every dock
-  follows the same push or overlay rule.
+  follows the same push or overlay rule. A tool dragged to the page's foot sits
+  in a bottom region under the page instead, up to two side by side.
 - **Tools share one grid and give way in one order.** Up to four tools sit in
   at most two columns of two beside the rail, each its own card. When room runs
   out, panes narrow first, then two stack in one column, then the detail lies

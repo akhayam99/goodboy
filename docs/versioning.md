@@ -64,6 +64,7 @@ read in the code, then delete the row.
 | State                                                                                           | Old shape                                               | New shape written since | Old shape read until (excluded) |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- | ------------------------------- |
 | Older runs: `session_workflows` rows with an unfinished step or an orchestrator with no outcome | open, so Continue and Start finish it on the old engine | 0.49.0                  | 0.51.0                          |
+| Saved dock grid: `session_dock_grids` rows with no bottom region                                | version 2                                               | 0.51.0 (version 3)      | 0.53.0                          |
 
 Older runs: boot retires each open one created before the first 0.49.0 launch
 (`retireOpenWorkflowRuns`, called from `store/slices/boot/retireOlderRuns.ts`)

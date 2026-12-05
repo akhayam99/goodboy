@@ -188,9 +188,15 @@ export type DrawerGridTab = {
 
 export type DrawerGridTabs = Readonly<Record<string, DrawerGridTab>>;
 
+export type DrawerGridBottom = {
+  readonly keys: ReadonlyArray<string>;
+  readonly height?: number;
+};
+
 export type DrawerGrid = {
   readonly columns: ReadonlyArray<ReadonlyArray<OpenDrawer>>;
   readonly tabs?: DrawerGridTabs;
+  readonly bottom?: DrawerGridBottom;
   readonly used: ReadonlyArray<DrawerContent['kind']>;
   readonly focus: DrawerFocus;
   readonly widths: DrawerGridWidths;

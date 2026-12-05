@@ -1,7 +1,8 @@
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
-import { DOCK_GRID_CAP } from '@goodboy/ui';
+import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
+import { bottomOf } from '../dockBottom/bottomOf';
 import { layoutOf } from '../dockTabs/layoutOf';
 import {
   WORKSPACE_TOOL_KINDS,
@@ -15,7 +16,8 @@ import {
   type WorkspaceToolKind,
 } from '../state';
 
-const STORED_DOCK_GRID_VERSION = 2;
+const STORED_DOCK_GRID_VERSION = 3;
+const READABLE_VERSIONS: ReadonlyArray<unknown> = [2, STORED_DOCK_GRID_VERSION];
 
 const TOOL_KINDS = WORKSPACE_TOOL_KINDS;
 
@@ -147,6 +149,42 @@ const tabsOf = ({ value, columns }: TabsParams): DrawerGridTabs => {
   return Object.fromEntries(entries);
 };
 
+type BottomParams = TabsParams & {
+  readonly tabs: DrawerGridTabs;
+};
+
+const bottomKeysOf = ({ value, columns, tabs }: BottomParams): ReadonlyArray<string> | null => {
+  if (!isRecord(value)) {
+    return [];
+  }
+  const listed: ReadonlyArray<unknown> = Array.isArray(value.keys) ? value.keys : [];
+  const grouped = new Set(Object.values(tabs).flatMap((tab) => tab.keys));
+  const kinds = columns.flat().map((panel) => panel.kind);
+  const keys = listed.filter(
+    (key, at): key is string =>
+      typeof key === 'string' &&
+      listed.indexOf(key) === at &&
+      kinds.some((kind) => kind === key) &&
+      !grouped.has(key),
+  );
+  if (keys.length !== listed.length || keys.length > DOCK_BOTTOM_CAP) {
+    return null;
+  }
+  return keys;
+};
+
+const bottomHeightOf = ({ value }: ValueParams): number | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const height = value.height;
+  return typeof height === 'number' &&
+    Number.isFinite(height) &&
+    height >= DOCK_BOTTOM_HEIGHT_PX.min
+    ? Math.round(height)
+    : undefined;
+};
+
 const isWithinCap = ({ columns }: Pick<TabsParams, 'columns'>): boolean =>
   columns.length <= DOCK_GRID_CAP.columns &&
   columns.every((column) => column.length <= DOCK_GRID_CAP.rows);
@@ -217,6 +255,7 @@ export const storedDockGridOf = ({ grid }: GridParams): string =>
     widths: grid.widths,
     ...(grid.tabs === undefined || Object.keys(grid.tabs).length === 0 ? {} : { tabs: grid.tabs }),
     ...(Object.keys(grid.splits).length === 0 ? {} : { splits: grid.splits }),
+    ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
   });
 
 export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
@@ -226,7 +265,7 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
   } catch {
     value = null;
   }
-  if (!isRecord(value) || value.version !== STORED_DOCK_GRID_VERSION) {
+  if (!isRecord(value) || !READABLE_VERSIONS.includes(value.version)) {
     return null;
   }
   const columns = columnsOf({ value: value.columns });
@@ -234,7 +273,11 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
     return null;
   }
   const tabs = tabsOf({ value: value.tabs, columns });
-  if (!isWithinCap({ columns: layoutOf({ columns, tabs }).columns })) {
+  const bottomKeys = bottomKeysOf({ value: value.bottom, columns, tabs });
+  if (
+    bottomKeys === null ||
+    !isWithinCap({ columns: layoutOf({ columns, tabs, bottom: bottomKeys }).columns })
+  ) {
     return null;
   }
   const kinds = columns.flat().map((panel) => panel.kind);
@@ -245,5 +288,6 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
     focus: storedFocusOf({ value: value.focus, kinds }),
     widths: widthsOf({ value: value.widths }),
     splits: splitsOf({ value: value.splits }),
+    ...bottomOf({ keys: bottomKeys, height: bottomHeightOf({ value: value.bottom }) }),
   };
 };

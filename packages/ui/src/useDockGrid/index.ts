@@ -48,6 +48,7 @@ type DetailSpec = {
 
 type Params = {
   readonly columns: ReadonlyArray<ReadonlyArray<DockGridCell>>;
+  readonly extraCells?: ReadonlyArray<DockGridCell>;
   readonly splits: Readonly<Record<string, number>>;
   readonly cellCount: number;
   readonly onResize: DockGridSpec['onResize'];
@@ -94,6 +95,7 @@ type CellParams = {
 
 export const useDockGrid = ({
   columns: stored,
+  extraCells = [],
   splits,
   cellCount,
   onResize,
@@ -151,12 +153,10 @@ export const useDockGrid = ({
       : dockGridFrameOf({ solved, detailFallback });
   const isGrid = cellCount > 1;
   const baseOf = new Map(
-    stored
-      .flat()
-      .flatMap((cell) => [
-        [cell.key, { ...cell, tabs: undefined }] as const,
-        ...(cell.tabs?.members ?? []).map((member) => [member.key, member] as const),
-      ]),
+    [...stored.flat(), ...extraCells].flatMap((cell) => [
+      [cell.key, { ...cell, tabs: undefined }] as const,
+      ...(cell.tabs?.members ?? []).map((member) => [member.key, member] as const),
+    ]),
   );
   const layoutCellsOf = ({
     columns: keys,
