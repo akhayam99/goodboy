@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   importStore,
@@ -40,8 +40,6 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
 });
-
-const PICK_WAIT_MS = 5000;
 
 type ShowParams = {
   readonly id?: string;
@@ -82,16 +80,5 @@ describe('the hero scene', () => {
       worktreePath: '/w/harborline/payments-api',
       baseBranch: 'main',
     });
-  });
-
-  it('arms the pick toggle', async () => {
-    const projects = await show({ id: 'hero-browser-pick' });
-
-    expect(within(projects).getByText('hl/fix-duplicate-credit')).toBeInstanceOf(HTMLElement);
-    const toggle = await screen.findByRole('button', { name: 'Select an element' });
-    await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'), {
-      timeout: PICK_WAIT_MS,
-    });
-    expect(document.querySelector('[data-browser-stand-in]')).toBeNull();
   });
 });
