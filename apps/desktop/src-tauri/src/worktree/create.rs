@@ -7,6 +7,7 @@ use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
 use super::slug::sanitize_slug;
 use super::types::{CreateArgs, CreatedWorktree, WorktreeInfo};
+use crate::proc::git::{ref_argument_problem, END_OF_OPTIONS};
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -46,13 +47,16 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty());
-    if existing_branch.is_none() {
-        if let Some(reason) = branch_name_problem(&new_branch_name) {
-            return Err(WorktreeError::InvalidBranchName {
-                branch: new_branch_name,
-                reason: reason.to_string(),
-            });
-        }
+    let checked_name = existing_branch.unwrap_or(&new_branch_name);
+    let problem = match existing_branch {
+        Some(_) => ref_argument_problem(checked_name),
+        None => branch_name_problem(checked_name),
+    };
+    if let Some(reason) = problem {
+        return Err(WorktreeError::InvalidBranchName {
+            branch: checked_name.to_string(),
+            reason: reason.to_string(),
+        });
     }
     let mut branch_name = existing_branch
         .map(|b| b.to_string())
@@ -125,6 +129,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                 &[
                     "worktree",
                     "add",
+                    END_OF_OPTIONS,
                     worktree_path.to_string_lossy().as_ref(),
                     &review_branch,
                 ],
@@ -137,6 +142,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                     "add",
                     "-b",
                     &review_branch,
+                    END_OF_OPTIONS,
                     worktree_path.to_string_lossy().as_ref(),
                     &sha,
                 ],
@@ -168,6 +174,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                 &[
                     "worktree",
                     "add",
+                    END_OF_OPTIONS,
                     worktree_path.to_string_lossy().as_ref(),
                     name,
                 ],
@@ -194,7 +201,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                 Some(fallback) if !remote_exists => {
                     git(
                         &repo_path,
-                        &["fetch", "origin", &format!("{fallback}:{name}")],
+                        &["fetch", "--", "origin", &format!("{fallback}:{name}")],
                     )
                     .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()))?;
                     git(
@@ -202,6 +209,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                         &[
                             "worktree",
                             "add",
+                            END_OF_OPTIONS,
                             worktree_path.to_string_lossy().as_ref(),
                             name,
                         ],
@@ -216,6 +224,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                             "--track",
                             "-b",
                             name,
+                            END_OF_OPTIONS,
                             worktree_path.to_string_lossy().as_ref(),
                             &format!("origin/{name}"),
                         ],
@@ -265,6 +274,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                 "--no-track",
                 "-b",
                 &branch_name,
+                END_OF_OPTIONS,
                 worktree_path.to_string_lossy().as_ref(),
                 &base_ref,
             ],
