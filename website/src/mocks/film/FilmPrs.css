@@ -881,8 +881,64 @@
   .filmStage[data-text-floor] .fmHeadFace {
     padding: 0;
   }
+}
 
-  .filmStage[data-text-floor] .fmHeadBranch {
-    letter-spacing: -0.035em;
+.fmPrStrip {
+  display: grid;
+}
+
+.filmStage[data-text-floor] .fmPrTabs,
+.filmStage[data-text-floor] .fmPrReady {
+  grid-area: 1 / 1;
+}
+
+.filmStage[data-text-floor] .fmPrReady {
+  position: static;
+  align-self: center;
+}
+
+.filmStage[data-text-floor] .fmPrTitle {
+  display: block;
+}
+
+.filmStage[data-text-floor] .fmBadge {
+  display: inline-grid;
+  vertical-align: 2px;
+}
+
+@media (max-width: 720px) {
+  .filmStage[data-text-floor] .fmPr[data-lane='web'] {
+    --w1: 160;
+    --y3: 100;
+    --h3: 204;
+    --y4: 100;
+    --h4: 204;
   }
+
+  .filmStage[data-text-floor] .fmPr[data-lane='pay'] {
+    --w1: 160;
+    --y3: 322;
+    --h3: 204;
+    --y4: 322;
+    --h4: 204;
+  }
+}
+
+.filmStage[data-text-floor] .fmPrFace {
+  height: 100%;
+}
+
+.filmStage[data-text-floor] .fmPrBody {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.filmStage[data-text-floor] .fmThread {
+  transform: translateY(min(0px, calc(var(--r3) * (100cqh - 100%))));
+}
+
+.filmStage[data-text-floor] .fmChecks {
+  transform: translateY(min(0px, calc(var(--d2) * (100cqh - 100%))));
 }

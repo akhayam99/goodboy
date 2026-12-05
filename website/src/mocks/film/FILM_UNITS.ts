@@ -84,5 +84,4 @@ export const FILM_UNITS: Readonly<Record<string, FilmSpan>> = {
   fold: [105.7, 107.02],
   close0: [106.47, 107.9],
   close1: [108.9, 111.1],
-  close2: [112.1, 114.3],
 };

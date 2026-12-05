@@ -37,7 +37,6 @@ export const FILM_FRAMES: Readonly<Record<FilmLayout, readonly FilmFrame[]>> = {
     [300, 183, 940, 477, 2],
     [300, 300, 940, 360, 0],
     [300, 300, 940, 360, 0],
-    [300, 300, 940, 360, 0],
   ],
   tall: [
     [75, 300, 275, 320, 0],
@@ -72,7 +71,6 @@ export const FILM_FRAMES: Readonly<Record<FilmLayout, readonly FilmFrame[]>> = {
     [0, 120, 350, 490, 2],
     [0, 164, 350, 456, 3],
     [0, 164, 350, 456, 3],
-    [20, 290, 330, 330, 0],
     [20, 290, 330, 330, 0],
     [20, 290, 330, 330, 0],
   ],

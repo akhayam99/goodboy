@@ -171,8 +171,14 @@ is too long.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
   Film, Install, Footer. Film is one scroll-driven story: a sticky stage whose
   every move is a beat in `website/src/mocks/film/FILM_BEATS.ts`, played by
-  `useScrollFilm` from the scroll position alone. The anchors `#tour`,
-  `#workspace` and `#context` map to points in that story. With reduced motion
+  `useScrollFilm` from the scroll position alone. The page never scrolls by
+  itself, and a stretch where nothing moves gets only a short rest of scroll
+  (`REST_UNITS` in `website/src/mocks/film/FILM_CURVE.ts`). The anchors `#tour`,
+  `#workspace` and `#context` map to points in that story. On a touch screen
+  that scales the canvas down, `useScrollFilm` raises text to 13 px on screen
+  and sets `data-text-floor` on the stage; each card's css then makes room
+  under that attribute (labels wrap, cards grow, a long PR thread scrolls to
+  its newest entry) and leaves the desktop look alone. With reduced motion
   the same chapters render as stacked still sections.
 - `/features`, one cluster per topic, from `website/features.html` and
   `website/src/pages/features/`. The clusters, their groups and their copy come
