@@ -1,5 +1,5 @@
 import type { ChatsFields } from '../contract/projections';
-import { chatModelLabel } from '../../workspace-chat/chatModelLabel';
+import { modelLabel } from '../../chat/utils/chat-constants';
 import {
   chatSendVersionOf,
   createChatActionIdOf,
@@ -29,7 +29,7 @@ export const chatsFieldsOf = ({ scope }: Params): ChatsFields => ({
     .map((chat) => ({
       id: chat.id,
       title: safeTextOf({ text: chat.title, max: 120 }),
-      label: chatModelLabel({ provider: chat.provider, model: chat.model }),
+      label: modelLabel(chat.model, chat.provider),
       preview: chat.preview === null ? null : safeTextOf({ text: chat.preview, max: 160 }),
       updatedAt: chat.lastActivityAt,
       messageCount: chat.messageCount,

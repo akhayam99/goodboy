@@ -666,7 +666,7 @@ describe('ChatRoom', () => {
     );
   });
 
-  it('names the model and effort under the answer that used them', () => {
+  it('names the model under the answer that used it', () => {
     store.chatMessages = {
       [CHAT_ID]: [
         ANSWERED[0]!,
@@ -680,7 +680,7 @@ describe('ChatRoom', () => {
     };
     renderRoom({ chat: CHAT });
 
-    screen.getByText('GPT-5.6 Sol · High');
+    screen.getByText('GPT-5.6 Sol');
   });
 
   it('shows no sessions chip while the chat has no link', () => {

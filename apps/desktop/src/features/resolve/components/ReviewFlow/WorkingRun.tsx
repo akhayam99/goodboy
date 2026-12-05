@@ -7,7 +7,7 @@ import { reduceTranscript } from '../../../chat/utils/transcript-items';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { formatDuration } from '../../../../shared/utils/time/formatDuration';
-import { fixRunModelLabel } from '../../fixRun';
+import { attributionOf } from '../../../chat/utils/attributionOf';
 import { useReadyFixFirst } from '../../hooks/useReadyFixFirst';
 import { LANE_QUEUED_SENTENCE } from '../../laneCopy';
 import { FIX_RUN_THREAD_COPY } from '../../reviewFlowCopy';
@@ -61,7 +61,14 @@ export const WorkingRun = ({ attempt }: Props) => {
         {isWaiting ? LANE_QUEUED_SENTENCE : step}
       </p>
       <p className="text-meta text-faint-foreground">
-        {FIX_RUN_THREAD_COPY.sameRun} · {fixRunModelLabel({ attempt })}
+        {FIX_RUN_THREAD_COPY.sameRun} ·{' '}
+        {
+          attributionOf({
+            provider: attempt.provider,
+            model: attempt.model,
+            effort: attempt.effort,
+          })?.line
+        }
       </p>
     </div>
   );

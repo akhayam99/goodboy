@@ -15,6 +15,7 @@ import {
   type MountId,
   type ProjectId,
   type ProviderRunId,
+  type TelemetryRecordId,
 } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../shared/components/Toast';
@@ -147,6 +148,39 @@ const OK = {
 };
 
 describe('the three line Lead agent card', () => {
+  it('names the model that ran on the card', () => {
+    show({ state: 'settled', result: resultOf({ envelope: OK, files: ['src/retry/policy.ts'] }) });
+
+    const line = document.querySelector('[data-attribution]');
+    expect(line?.textContent).toContain('Opus');
+  });
+
+  it('names both models when the run fell back to another provider', () => {
+    const RUN = brandId<ProviderRunId>({ value: 'run-fallback' });
+    useAppStore.setState({
+      agentRunHistory: { [CHILD]: [RUN] },
+      sessionTelemetry: {
+        [FIXTURE_SESSION]: [
+          {
+            id: brandId<TelemetryRecordId>({ value: 'rec-fallback' }),
+            runId: RUN,
+            sessionId: FIXTURE_SESSION,
+            kind: 'turn',
+            provider: 'codex',
+            model: 'gpt-5',
+            inputTokens: 1,
+            outputTokens: 1,
+            estimatedCostUsd: 0,
+            recordedAt: brandId<IsoDateTime>({ value: '2026-06-08T10:00:42.000Z' }),
+          },
+        ],
+      },
+    });
+    show({ state: 'settled', result: resultOf({ envelope: OK, files: ['src/retry/policy.ts'] }) });
+
+    expect(document.querySelector('[data-attribution]')?.textContent).toMatch(/Claude .+ → Codex /);
+  });
+
   it('reads ok, what it said, what changed and who ran the checks', () => {
     show({
       state: 'settled',

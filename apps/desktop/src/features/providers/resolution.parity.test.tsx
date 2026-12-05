@@ -34,7 +34,7 @@ import { OrchestratorRoutingRow } from '../workflows/components/OrchestratorStri
 import { ROLE_LABEL } from '../session/agent-kind';
 import { EveryRunModels } from '../workflows/components/EveryRun/EveryRunModels';
 import { DefaultsPanel } from './components/ProviderStudio/DefaultsPanel';
-import { modelNameOf } from './components/ProviderStudio/DefaultsPanel/modelNameOf';
+import { attributionOf } from '../chat/utils/attributionOf';
 import type { ProviderDisplayInfo } from './providers';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
@@ -128,7 +128,9 @@ const nameOf = ({ task }: { readonly task: AuxTaskId }): string => {
     sessionId: SESSION.id,
     slot: { kind: 'task', id: task },
   });
-  return modelNameOf({ provider: resolution.provider, model: resolution.model });
+  return (
+    attributionOf({ provider: resolution.provider, model: resolution.model })?.label ?? 'missing'
+  );
 };
 
 const renderModelHomes = () =>
@@ -178,7 +180,10 @@ describe.each([
         workspaceId: WORKSPACE.id,
         slot: { kind: 'role', id: role },
       });
-      const expected = modelNameOf({ provider: resolution.provider, model: resolution.model });
+      const expected = attributionOf({
+        provider: resolution.provider,
+        model: resolution.model,
+      })?.label;
       const trigger = screen.getByRole('button', {
         name: (name) => name.startsWith(ROLE_LABEL[role]),
       });
@@ -193,7 +198,10 @@ describe.each([
         workspaceId: WORKSPACE.id,
         slot: { kind: 'task', id: task.id },
       });
-      const expected = modelNameOf({ provider: resolution.provider, model: resolution.model });
+      const expected = attributionOf({
+        provider: resolution.provider,
+        model: resolution.model,
+      })?.label;
       expect(taskRow({ task: task.id }), task.id).toContain(expected);
     }
   });

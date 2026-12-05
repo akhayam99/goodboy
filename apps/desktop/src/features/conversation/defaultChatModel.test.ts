@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { getDefaultTurnModel, latestInGroup } from '@goodboy/core/providers';
-import { chatModelLabel } from '../workspace-chat/chatModelLabel';
 import { defaultChatModel } from './defaultChatModel';
 
 describe('defaultChatModel', () => {
@@ -67,11 +66,6 @@ describe('defaultChatModel', () => {
 
   it('offers no chat model for a provider a chat refuses', () => {
     expect(defaultChatModel({ connected: ['cursor'] }).provider).toBe('anthropic');
-  });
-
-  it('labels a model from its catalog', () => {
-    expect(chatModelLabel({ provider: 'anthropic', model: 'sonnet-5' })).toBe('Sonnet 5');
-    expect(chatModelLabel({ provider: 'anthropic', model: 'unknown-key' })).toBe('Unknown Key');
   });
 
   it('never starts a chat on a hidden Sonnet, it takes the next visible one', () => {

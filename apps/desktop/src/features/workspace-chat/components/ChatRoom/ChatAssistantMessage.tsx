@@ -2,10 +2,8 @@ import { memo } from 'react';
 import { CopyButton, ICON_SIZE, Markdown, Notice } from '@goodboy/ui';
 import type { ChatMessage, ChatMessageId } from '@goodboy/types';
 
-import { chatAnswerMeta } from '../../chatAnswerMeta';
-import { joinFacts } from '../../../../shared/utils/joinFacts';
-import { formatDuration } from '../../../../shared/utils/time/formatDuration';
-import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
+import { AttributionLine } from '../../../../shared/components/AttributionLine';
+import { answerAttributionOf } from '../../answerAttributionOf';
 import { useRevealedMarkdown } from '../../../chat/reveal/useRevealedMarkdown';
 import { ChatReads } from './ChatReads';
 import { ChatTyping } from './ChatTyping';
@@ -30,14 +28,7 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
   });
   const isWriting = isStreaming || reveal.isRevealing;
   const hasText = message.content.trim() !== '';
-  const meta = joinFacts({
-    facts: [
-      chatAnswerMeta({ message }),
-      formatDuration({
-        durationMs: Math.max(0, Date.parse(message.updatedAt) - Date.parse(message.createdAt)),
-      }),
-    ],
-  });
+  const attribution = answerAttributionOf({ message });
   if (message.status === 'failed') {
     return (
       <div data-chat-message="assistant" className="flex flex-col gap-2">
@@ -75,12 +66,14 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
             )}
           </div>
           <span className="flex-1" />
-          {meta === '' ? null : (
-            <span className="flex min-w-0 items-center gap-1 pl-2 text-meta text-faint-foreground">
-              {message.provider === null ? null : (
-                <ProviderGlyph id={message.provider} size={ICON_SIZE.row} />
-              )}
-              <span className="truncate">{meta}</span>
+          {attribution === null ? null : (
+            <span className="flex min-w-0 pl-2">
+              <AttributionLine
+                provider={attribution.provider}
+                label={attribution.label}
+                hover={attribution.hover}
+                time={attribution.time}
+              />
             </span>
           )}
           <CopyButton
