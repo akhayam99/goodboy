@@ -212,8 +212,8 @@
   --text-title--line-height: 28px;
   --text-title--font-weight: 600;
   --text-title--letter-spacing: -0.012em;
-  --text-heading: 14px;
-  --text-heading--line-height: 20px;
+  --text-heading: 15px;
+  --text-heading--line-height: 24px;
   --text-heading--font-weight: 600;
   --text-row: 13px;
   --text-row--line-height: 20px;
@@ -231,7 +231,6 @@
   --text-meta--line-height: 16px;
   --text-control: 12px;
   --text-control--line-height: 16px;
-  --text-control--font-weight: 500;
   --text-chip: 11px;
   --text-chip--line-height: 16px;
   --text-chip--font-weight: 500;
@@ -1226,7 +1225,6 @@ body {
 @utility text-eyebrow {
   font-size: var(--text-xs);
   line-height: 16px;
-  font-weight: 500;
 }
 
 @utility text-code-row {
@@ -1237,8 +1235,8 @@ body {
 
 @utility text-code {
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 18px;
+  font-size: 12.5px;
+  line-height: 20px;
 }
 
 .shadow-inset-primary {
