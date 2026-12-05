@@ -113,7 +113,7 @@ export const AutoChatScene = ({
       selectedAgentId: { [AUTO_SESSION.id]: selectedId },
       agentTurnState: { [AUTO_ROOT_ID]: scene.rootTurn },
       agentQueue: { [AUTO_ROOT_ID]: state === 'bothQueues' ? [TRAY_TURN] : [] },
-      transcripts: { [AUTO_ROOT_ID]: scene.events },
+      transcripts: { [selectedId]: [], [AUTO_ROOT_ID]: scene.events },
       loadAgentTranscript: async () => undefined,
       sessionPlans: { [AUTO_SESSION.id]: scene.hasPlanArtifact ? [AUTO_PLAN] : [] },
       sessionArtifacts: { [AUTO_SESSION.id]: scene.hasPlanArtifact ? [AUTO_PLAN_STORED] : [] },

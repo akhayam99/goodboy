@@ -55,6 +55,10 @@ export const useStartShape = ({
   const error = useAppStore((state) => selectSessionDraft({ state, workspaceId }).startError);
   const setError = useCallback(
     (message: string | null) => {
+      const current = selectSessionDraft({ state: useAppStore.getState(), workspaceId });
+      if (current.startError === message) {
+        return;
+      }
       patchSessionDraft({ workspaceId, patch: { startError: message } });
     },
     [patchSessionDraft, workspaceId],
@@ -67,11 +71,17 @@ export const useStartShape = ({
     (state) => selectSessionDraft({ state, workspaceId }).workflowGoal,
   );
 
+  const editedRef = useRef({ workspaceId, pickedShape, pickedGoal });
   useEffect(() => {
-    if (!isStartingRef.current) {
+    const previous = editedRef.current;
+    editedRef.current = { workspaceId, pickedShape, pickedGoal };
+    if (previous.workspaceId !== workspaceId || isStartingRef.current) {
+      return;
+    }
+    if (previous.pickedShape !== pickedShape || previous.pickedGoal !== pickedGoal) {
       setError(null);
     }
-  }, [pickedShape, pickedGoal, setError]);
+  }, [workspaceId, pickedShape, pickedGoal, setError]);
 
   useEffect(() => {
     const latest = latestRef.current;

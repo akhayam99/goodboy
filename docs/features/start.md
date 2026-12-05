@@ -117,7 +117,7 @@ The chip shows a quiet "default" while the amount is the one the kind starts fro
 
 #### If a start fails
 
-A failed start keeps the goal and settings. Its cause appears above the form actions, and starting again retries. A missing provider offers Connect a provider. Other failures offer Copy details.
+A failed start keeps the goal and settings. Its cause appears above the form actions, only in that workspace. It stays until you edit the goal or start again. A missing provider offers Connect a provider. Other failures offer Copy details.
 
 ### Permission rows
 

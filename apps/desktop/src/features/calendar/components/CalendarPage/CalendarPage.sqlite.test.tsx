@@ -386,7 +386,7 @@ describe('a card in the week grid', () => {
     showPage();
 
     const card = await screen.findByRole('button', { name: /Harborline sync Live$/ });
-    expect(within(card).getByText('Live')).toBeTruthy();
+    within(card).getByText('Live');
 
     fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
 
