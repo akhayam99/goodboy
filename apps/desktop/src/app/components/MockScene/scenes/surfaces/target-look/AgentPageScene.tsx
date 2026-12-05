@@ -6,6 +6,7 @@ import { ReplyText } from './ReplyText';
 import { TargetComposer } from './TargetComposer';
 import { TargetFrame } from './TargetFrame';
 import { TargetHead } from './TargetHead';
+import { TaskBlock } from './TaskBlock';
 import { ToolFoldLine } from './ToolFoldLine';
 
 const FRAME_WIDTH = 760;
@@ -22,22 +23,7 @@ export const AgentPageScene = () => (
       spend={null}
     />
     <div className="flex flex-col gap-3 px-6 py-4">
-      <div className="flex flex-col gap-1">
-        <span className="text-eyebrow text-faint-foreground">Task</span>
-        <p className="line-clamp-2 text-ui text-muted-foreground">
-          The included list inside the white <InlineCode>DrawerCard</InlineCode> has no list
-          styling, so the bullets hang outside the card. Make them sit inside the card, aligned with
-          its content: add <InlineCode>list-disc</InlineCode> and a left padding token, as in{' '}
-          <InlineCode>Notes.tsx:19</InlineCode>. Use only design token classes. Make one new commit
-          and report the classes and the check results.
-        </p>
-        <button
-          type="button"
-          className="w-fit text-meta text-muted-foreground hover:text-foreground"
-        >
-          More
-        </button>
-      </div>
+      <TaskBlock />
       <ToolFoldLine label="Read 3 files, edited HowItWorks.tsx, ran 7 commands" />
       <ReplyText>
         Fixed <InlineCode>HowItWorks.tsx</InlineCode>: the included list now has{' '}
