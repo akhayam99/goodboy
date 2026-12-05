@@ -14,6 +14,7 @@ import { EMPTY_DRAWER_GRID, type OpenDrawer } from '../../../store/slices/drawer
 import { focusShellPanel } from '../../../shared/shellFocus/focusShellPanel';
 import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn';
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
+import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
 import { announceShellFold } from '../../../shared/shellFocus/announceShellFold';
@@ -21,6 +22,7 @@ import { monitoringSignalOf } from '../../../features/monitoring/monitoringSigna
 import { hasTerminalActivityOf } from './hasTerminalActivityOf';
 import { dockBusyKindsOf } from './dockBusyKindsOf';
 import { dockScopeHintsOf } from './dockScopeHintsOf';
+import { dockToolIconOf } from './dockToolIconOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
@@ -106,6 +108,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     const busy = dockBusyKindsOf({ hasTerminalActivity, hasDownPin, isAskStreaming: isAskBusy });
     const cellOf = ({ panel }: CellParams): DockGridCell => {
       const hint = scopeHints[panel.kind];
+      const icon = dockToolIconOf({ key: panel.kind });
       return {
         key: panel.kind,
         sizing: DRAWER_KINDS[panel.kind].sizing,
@@ -113,6 +116,7 @@ export const useShellRight = ({}: Params): ShellRight => {
         rowMin: DRAWER_KINDS[panel.kind].rowMin,
         hasActivity: busy.includes(panel.kind),
         label: dockToolLabelOf({ key: panel.kind }),
+        ...(icon === undefined ? {} : { icon }),
         ...(hint === undefined ? {} : { hint }),
         ...(panel.kind === 'terminal'
           ? { tabNode: terminalTabNode, tabAdd: createElement(TerminalNewTab) }
@@ -151,6 +155,7 @@ export const useShellRight = ({}: Params): ShellRight => {
       }),
       splits: (drawerGrid ?? EMPTY_DRAWER_GRID).splits,
       onFocus: focusShellPanel,
+      onClose: closeShellPanel,
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
       onMove: moveShellPanel,

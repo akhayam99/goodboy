@@ -159,16 +159,25 @@ describe('dragging a panel by its head', () => {
     expect(ghost?.style.width).toBe(`${(RECTS.browser?.width ?? 0) - 10}px`);
   });
 
-  it('places the panel above another one from its top quarter', async () => {
+  it('makes a tab from the upper half of another panel and a stack from its lower half', async () => {
     const { onMove } = renderGrid();
 
     await dragTo({ x: 600, y: 50 });
     pointer({ type: 'pointerup', x: 600, y: 50, isHeld: false });
 
-    expect(onMove).toHaveBeenCalledWith({
+    expect(onMove).toHaveBeenLastCalledWith({
       key: 'terminal',
       unit: 'cell',
-      target: { at: 'above', key: 'browser' },
+      target: { at: 'tab', key: 'browser' },
+    });
+
+    await dragTo({ x: 600, y: 550 });
+    pointer({ type: 'pointerup', x: 600, y: 550, isHeld: false });
+
+    expect(onMove).toHaveBeenLastCalledWith({
+      key: 'terminal',
+      unit: 'cell',
+      target: { at: 'below', key: 'browser' },
     });
   });
 
@@ -244,11 +253,11 @@ describe('dragging a panel by its head', () => {
     renderGrid();
 
     await dragTo({ x: 600, y: 300 });
-    pointer({ type: 'pointermove', x: 600, y: 50 });
+    pointer({ type: 'pointermove', x: 600, y: 550 });
     await nextFrame();
     expect(statusOf()).toContain('Merge into');
 
-    await vi.waitFor(() => expect(statusOf()).toContain('Place above'));
+    await vi.waitFor(() => expect(statusOf()).toContain('Place below'));
   });
 
   it('walks the cards with the arrows and drops on Enter, choosing nothing before', async () => {
@@ -263,11 +272,7 @@ describe('dragging a panel by its head', () => {
     expect(onMove).not.toHaveBeenCalled();
 
     fireEvent.keyDown(grid, { key: 'ArrowRight' });
-    expect(document.querySelector('[data-dock-status]')?.textContent).toBe(
-      'Place above Browser, 1 of 4',
-    );
-    fireEvent.keyDown(grid, { key: 'ArrowRight' });
-    expect(statusOf()).toBe('Merge into Browser as a tab, 2 of 4');
+    expect(statusOf()).toBe('Merge into Browser as a tab, 1 of 3');
     fireEvent.keyDown(grid, { key: 'Enter' });
 
     expect(onMove).toHaveBeenCalledWith({

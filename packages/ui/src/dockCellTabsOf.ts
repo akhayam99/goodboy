@@ -49,7 +49,12 @@ export const cellTabsOf = ({ spec, pane, focus, kept }: Params): DockCellTabsVie
     shown: resolved,
     isTabbed: keys.length > 1,
     isDerived,
-    options: dockTabOptionsOf({ spec, tabs: keys, shown: resolved }),
+    options: dockTabOptionsOf({
+      spec,
+      tabs: keys,
+      shown: resolved,
+      ...(spec.onClose === undefined ? {} : { onClose: spec.onClose }),
+    }),
     add:
       keys
         .map((key) => cells.find((cell) => cell.key === key)?.tabAdd)

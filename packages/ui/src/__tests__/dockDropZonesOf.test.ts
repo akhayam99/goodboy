@@ -43,10 +43,8 @@ describe('the landings offered while a panel is dragged', () => {
 
     expect(idsOf(zones)).toEqual([
       'dock-left',
-      'above:terminal',
       'merge:terminal',
       'below:terminal',
-      'above:monitoring',
       'merge:monitoring',
       'below:monitoring',
       'dock-right',
@@ -74,9 +72,7 @@ describe('the landings offered while a panel is dragged', () => {
       unit: 'panel',
     });
 
-    expect(idsOf(zones)).toEqual(
-      expect.arrayContaining(['above:browser', 'below:browser', 'merge:terminal']),
-    );
+    expect(idsOf(zones)).toEqual(expect.arrayContaining(['below:browser', 'merge:terminal']));
     expect(zones.some((zone) => zone.id === 'merge:browser')).toBe(false);
   });
 
@@ -115,18 +111,12 @@ describe('the landings offered while a panel is dragged', () => {
     expect(merge?.swap?.columns).toEqual([['monitoring'], ['browser'], ['terminal']]);
   });
 
-  it('names every card with one of the five fixed words', () => {
+  it('names every card with one of the four fixed words', () => {
     const labels = new Set(
       zonesOf({ columns: THREE, dragKey: 'browser' }).map((zone) => zone.label),
     );
 
-    expect([...labels].sort()).toEqual([
-      'Merge',
-      'Place above',
-      'Place below',
-      'Place left',
-      'Place right',
-    ]);
+    expect([...labels].sort()).toEqual(['Merge', 'Place below', 'Place left', 'Place right']);
   });
 
   it('drops a card whose layout does not fit', () => {
@@ -158,14 +148,29 @@ describe('the hit areas of a panel', () => {
     expect(gaps).toEqual([]);
   });
 
-  it('hand the area of a band that changes nothing to Merge', () => {
-    const zones = zonesOf({
-      columns: [['browser', 'terminal'], ['monitoring']],
-      dragKey: 'browser',
-    });
+  it('make the upper half a tab and the lower half a stack', () => {
+    const zones = zonesOf({ columns: THREE, dragKey: 'monitoring' });
 
+    expect(dockZoneAt({ zones, x: 200, y: 20 })?.id).toBe('merge:terminal');
+    expect(dockZoneAt({ zones, x: 200, y: 290 })?.id).toBe('merge:terminal');
+    expect(dockZoneAt({ zones, x: 200, y: 310 })?.id).toBe('below:terminal');
     expect(dockZoneAt({ zones, x: 200, y: 590 })?.id).toBe('below:terminal');
-    expect(dockZoneAt({ zones, x: 200, y: 300 })?.id).toBe('merge:terminal');
+  });
+
+  it('turns the right edge into a stack under the last cell when a column would not fit', () => {
+    const zones = dockDropZonesOf({
+      dragKey: 'terminal',
+      unit: 'cell',
+      columns: [['terminal'], ['browser']],
+      groups: {},
+      panes: PANES.slice(0, 2),
+      dock: DOCK,
+      canDrop: ({ columns }) => columns.length === 1,
+    });
+    const edge = dockZoneAt({ zones, x: 1200, y: 300 });
+
+    expect(edge?.id).toBe('dock-right');
+    expect(edge?.layout.columns).toEqual([['browser', 'terminal']]);
   });
 
   it('give the dock edge a landing that wins over the panel under it', () => {
