@@ -71,13 +71,6 @@ const nowFamilyOf = ({ group }: GroupParams): Family => {
         root: { agentId: group.entry.agent.id, who: group.title },
         children: group.children.map((child) => ({ agentId: child.agentId, who: child.title })),
       };
-    case 'run':
-    case 'orchestrated':
-      return {
-        id: group.id,
-        root: null,
-        children: group.children.map((child) => ({ agentId: child.agentId, who: child.title })),
-      };
     default: {
       const exhaustive: never = group;
       return exhaustive;

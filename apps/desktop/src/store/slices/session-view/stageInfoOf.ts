@@ -8,7 +8,6 @@ import { summarizeMountWork } from '../project-mounts/mountCompletion';
 import { resolveAttentionOf } from '../resolve/resolveAttention';
 import type { AutoViewState } from '../auto-view/state';
 import { failureStandingOf } from '@goodboy/core/attention';
-import { runAwaitsPlanReview } from '../../../features/plans/runAwaitsPlanReview';
 import { attentionSinceOf } from './attentionSinceOf';
 import { attentionWaitsOf } from './attentionWaitsOf';
 import { deferredReasonsOf } from './deferredReasonsOf';
@@ -40,7 +39,6 @@ export type StageInfoState = Pick<
   | 'sessionRequests'
   | 'sessionOpenQuestions'
   | 'sessionPhaseRuns'
-  | 'orchestratingWorkflowRuns'
   | 'selectedAgentId'
   | 'currentSessionId'
   | 'githubStatus'
@@ -130,7 +128,6 @@ export const stageInfoOf = (state: StageInfoState, session: Session): SessionSta
     noteCouldntFixCount: attention.notesCouldntFix,
     hasRunningAgent: live.isRunning,
     hasBlockedAgent: live.isBlocked,
-    isDecidingWorkflow: live.isDeciding,
     isPrReview: isPrReviewSession({ agents: state.sessionPhaseRuns[sessionId] ?? [] }),
     isBranchless,
     hasRun: sessionHasRunIn(state, sessionId),
@@ -139,9 +136,6 @@ export const stageInfoOf = (state: StageInfoState, session: Session): SessionSta
       artifacts: state.sessionArtifacts?.[sessionId] ?? [],
       isBranchless,
     }),
-    hasPlanWaiting: session.workflowRuns.some(
-      (run) => run.discardedAt == null && runAwaitsPlanReview({ state, sessionId, run }),
-    ),
     ...waits,
     isFailureEnded: standing.isEnded,
     settle: () =>
@@ -150,7 +144,7 @@ export const stageInfoOf = (state: StageInfoState, session: Session): SessionSta
         session,
         agents,
         settle: settleOf(),
-        isRunLive: live.isRunning || live.isBlocked || live.isDeciding,
+        isRunLive: live.isRunning || live.isBlocked,
       }),
     deferredReasons: deferredReasonsOf({
       dismissed: state.sessionDismissedNextSteps?.[sessionId],

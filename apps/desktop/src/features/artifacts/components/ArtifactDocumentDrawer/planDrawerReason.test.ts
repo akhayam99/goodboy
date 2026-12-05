@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanPrimary } from '../../../plans/planPrimaryOf';
-import { NO_PLAN_STATE_INPUTS } from '../../../plans/planStateInputs';
-import { artifactStateOf } from '../../artifactStateOf';
 import { aPlanDraft } from '../../../../test/planDrawerFixtures';
 import { planDrawerReasonOf } from './planDrawerReason';
 
 const APPROVE: PlanPrimary = {
-  kind: 'approve',
+  kind: 'run',
   label: 'Approve',
   reason: null,
   isSecondary: false,
@@ -18,8 +16,6 @@ const REVISING: PlanPrimary = {
   reason: 'The planner is revising this plan',
   isSecondary: false,
 };
-
-const NONE: PlanPrimary = { kind: 'none', label: null, reason: null, isSecondary: false };
 
 const SPLIT = 'This plan runs as 3 parts. Ask the planner to change it.';
 
@@ -70,18 +66,5 @@ describe('planDrawerReasonOf', () => {
         editBlock: SPLIT,
       }),
     ).toBeNull();
-  });
-
-  it('prints why the run offers nothing while it chooses the next step', () => {
-    const state = artifactStateOf({
-      ...NO_PLAN_STATE_INPUTS,
-      kind: 'plan',
-      status: 'active',
-      isNew: false,
-      handoff: 'approved-waiting',
-    });
-    expect(
-      planDrawerReasonOf({ isEditing: false, primary: NONE, state, drafts: [], editBlock: null }),
-    ).toBe('The run is choosing the next step');
   });
 });

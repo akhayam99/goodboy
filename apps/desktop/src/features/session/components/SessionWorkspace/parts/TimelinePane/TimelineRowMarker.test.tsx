@@ -155,20 +155,4 @@ describe('TimelineRowMarker', () => {
 
     expect(nodeOf({ label: 'Branch' }).getAttribute('data-node-look')).toBe('quiet');
   });
-
-  it('spins a deciding run in its own identity colour', () => {
-    render(
-      <TimelineRowMarker
-        item={{
-          ...itemOf({ entry: agentEntry({ stepLabel: null }) }),
-          identity: { spin: 'spin-border-identity-4' } as unknown as TimelineRowItem['identity'],
-          rowState: { phase: 'running', reason: { kind: 'deciding' }, ask: null },
-        }}
-      />,
-    );
-
-    expect(nodeOf({ label: 'Choosing the next step' }).className).toContain(
-      'spin-border-identity-4',
-    );
-  });
 });

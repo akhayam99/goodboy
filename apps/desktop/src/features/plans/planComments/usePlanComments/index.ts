@@ -5,10 +5,8 @@ import type {
   ArtifactCommentAnchor,
   PlanWithCount,
   SessionId,
-  WorkflowRun,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import type { SendArtifactCommentsResult } from '../../../../store/slices/artifact-comments/types';
 import { planCommentGuard, type PlanCommentGuard } from '../planCommentGuard';
 import { usePlanRevising } from '../../useRevisingPlans';
@@ -22,7 +20,6 @@ import type { ComposingTarget, PlanCommentsApi } from '../planCommentsContext';
 
 const NO_COMMENTS: ReadonlyArray<ArtifactComment> = [];
 const NO_AGENTS: ReadonlyArray<Agent> = [];
-const NO_RUNS: ReadonlyArray<WorkflowRun> = [];
 
 type Params = {
   readonly sessionId: SessionId;
@@ -36,7 +33,6 @@ export type PlanCommentsModel = Readonly<{
   isSending: boolean;
   isRevising: boolean;
   isPlanRan: boolean;
-  run: WorkflowRun | null;
   sendError: string | null;
   send: () => Promise<SendArtifactCommentsResult>;
   sendToAgent: () => Promise<SendArtifactCommentsResult>;
@@ -56,8 +52,6 @@ export const usePlanComments = ({ sessionId, plan }: Params): PlanCommentsModel 
       state.sessionArtifacts[sessionId]?.find((artifact) => artifact.id === plan.id)?.revision ?? 1,
   );
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId]) ?? NO_AGENTS;
-  const runs =
-    useAppStore((state) => sessionById(state.sessions, sessionId)?.workflowRuns) ?? NO_RUNS;
   const loadArtifactComments = useAppStore((state) => state.loadArtifactComments);
   const addArtifactComment = useAppStore((state) => state.addArtifactComment);
   const editArtifactComment = useAppStore((state) => state.editArtifactComment);
@@ -81,16 +75,8 @@ export const usePlanComments = ({ sessionId, plan }: Params): PlanCommentsModel 
   );
   const revising = usePlanRevising({ sessionId, planId: plan.id });
   const guard = useMemo(
-    () => planCommentGuard({ plan, agents, runs, revising }),
-    [plan, agents, runs, revising],
-  );
-  const planner = useMemo(
-    () => agents.find((agent) => agent.id === plan.agentId) ?? null,
-    [agents, plan.agentId],
-  );
-  const run = useMemo(
-    () => runs.find((candidate) => candidate.id === planner?.workflowRunId) ?? null,
-    [runs, planner],
+    () => planCommentGuard({ plan, agents, revising }),
+    [plan, agents, revising],
   );
 
   const held = useSyncExternalStore(
@@ -231,7 +217,6 @@ export const usePlanComments = ({ sessionId, plan }: Params): PlanCommentsModel 
     isSending,
     isRevising: revising.kind === 'revising',
     isPlanRan,
-    run,
     sendError,
     send,
     sendToAgent,

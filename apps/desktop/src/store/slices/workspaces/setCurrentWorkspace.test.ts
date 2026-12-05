@@ -396,36 +396,6 @@ describe('setCurrentWorkspace facts before the board', () => {
 });
 
 describe('setCurrentWorkspace stops all live work', () => {
-  it('stops a blocked turn as stopped by you and stops a deciding workflow run', async () => {
-    vi.mocked(listLiveRunIds).mockResolvedValueOnce(new Set(['run-blocked']));
-    const waiting = aSession({ workspaceId: WORKSPACE_ID });
-    const agent = anAgent({ sessionId: waiting.id });
-    const run = aWorkflowRun();
-    const deciding = aSession({ workspaceId: WORKSPACE_ID, workflowRuns: [run] });
-    const stopWorkflowRunNow = vi.fn(async () => 'stopped' as const);
-    const cancelTurnConfirmed = vi.fn(async () => ({ outcome: 'exited' as const, exitedAt: NOW }));
-    const store = harness({
-      sessions: [waiting, deciding],
-      sessionPhaseRuns: { [waiting.id]: [agent] },
-      agentTurnState: {
-        [agent.id]: { kind: 'blocked', runId: 'run-blocked' as ProviderRunId, blockedAt: NOW },
-      },
-      orchestratingWorkflowRuns: { [run.id]: true },
-      stopWorkflowRunNow,
-      cancelTurnConfirmed,
-    });
-
-    await setCurrentWorkspace(store.set, store.get)({ id: WORKSPACE_ID });
-
-    expect(cancelTurnConfirmed).toHaveBeenCalledWith({
-      sessionId: waiting.id,
-      agentId: agent.id,
-      reason: 'leave',
-    });
-    expect(cancelTurn).not.toHaveBeenCalled();
-    expect(stopWorkflowRunNow).toHaveBeenCalledWith(deciding.id, run.id);
-  });
-
   describe('when a process survives the stop', () => {
     const OTHER_ID = brandId<WorkspaceId>({ value: 'workspace-northwind' });
     const live = aSession({ workspaceId: WORKSPACE_ID });
@@ -536,7 +506,6 @@ describe('setCurrentWorkspace stops all live work', () => {
     const cancelTurnConfirmed = vi.fn(async () => ({ outcome: 'exited' as const, exitedAt: NOW }));
     const store = harness({
       sessions: [aSession({ workspaceId: WORKSPACE_ID })],
-      stopWorkflowRunNow,
       cancelTurnConfirmed,
     });
 

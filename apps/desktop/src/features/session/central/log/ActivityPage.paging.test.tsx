@@ -22,7 +22,6 @@ import {
   BIG_SESSION_SIZE,
   seedBigSession,
 } from '../../../../app/components/MockScene/scenes/u47/bigSessionSeed';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import { ActivityPage } from './ActivityPage';
 import { LOG_PAGE_ROWS } from './logPageOf';
 
@@ -65,9 +64,7 @@ const mountLog = async (): Promise<HTMLElement> => {
   }
   render(
     <ToastProvider>
-      <AutoReleaseContext.Provider value>
-        <ActivityPage session={session} />
-      </AutoReleaseContext.Provider>
+      <ActivityPage session={session} />
     </ToastProvider>,
   );
   await act(async () => {

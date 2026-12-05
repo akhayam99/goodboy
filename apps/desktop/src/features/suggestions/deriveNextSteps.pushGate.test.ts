@@ -10,7 +10,6 @@ const PROJECT = brandId<ProjectId>({ value: 'project-payments-api' });
 
 const BASE: NextStepSignals = {
   sessionId: SESSION,
-  workflowRuns: [],
   plans: [],
   consumedPlanIds: new Set(),
   openQuestionCount: 0,

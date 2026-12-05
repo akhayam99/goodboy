@@ -20,8 +20,6 @@ const textOf = ({ entry }: { readonly entry: TimelineTopLevelEntry }): string =>
       return entry.worktree.branch;
     case 'work':
       return segmentsToText({ segments: workEventLabel({ entry }) });
-    case 'run':
-      return entry.run.title ?? entry.workflow.name;
     case 'agent':
       return entry.agent.name;
     default: {

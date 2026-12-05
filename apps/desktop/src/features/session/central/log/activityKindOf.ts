@@ -61,7 +61,6 @@ const eventKindOf = ({ kind }: EventParams): ActivityKind => {
 export const activityKindOf = ({ entry }: Params): ActivityKind => {
   switch (entry.kind) {
     case 'agent':
-    case 'run':
     case 'question':
     case 'plan':
     case 'artifact':

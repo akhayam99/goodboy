@@ -133,9 +133,6 @@ vi.mock('../features/notifications/components/AwayAlertsBridge', () => ({
 vi.mock('../features/session/components/NewSessionBridge', () => ({
   NewSessionBridge: () => null,
 }));
-vi.mock('../features/workflows/components/WorkflowFollowToastBridge', () => ({
-  WorkflowFollowToastBridge: () => null,
-}));
 vi.mock('../features/workspace/hooks/useWindowPresence', () => ({ useWindowPresence: vi.fn() }));
 vi.mock('../features/workspace/components/WorkspaceLinkStudio', () => ({
   WorkspaceLinkStudio: () => null,

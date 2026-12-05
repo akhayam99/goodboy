@@ -46,7 +46,15 @@ afterEach(cleanup);
 
 const REASONS = Object.keys(ATTENTION_REASON_META) as ReadonlyArray<SessionAttentionReason>;
 
-const NEEDS_YOU_REASONS = REASONS.filter((reason) => reason !== 'pr-queued');
+const NO_SEED_REASONS: ReadonlySet<SessionAttentionReason> = new Set([
+  'pr-queued',
+  'plan-approval',
+  'run-stopped',
+  'run-paused-at-limit',
+  'run-waits-for-go',
+]);
+
+const NEEDS_YOU_REASONS = REASONS.filter((reason) => !NO_SEED_REASONS.has(reason));
 
 type Waiting = {
   readonly session: Session;

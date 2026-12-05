@@ -9,7 +9,7 @@ import { useAppStore } from '../../../../store';
 import type { RunRouteChoice, RunRouteTarget } from '../../startRun/changeRunRoute';
 import { runKindOfRoute } from '../../startRun/runKindOfRoute';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
-import { ORCHESTRATED_COPY } from '../../../workflows/orchestratedCopy';
+import { countNoun } from '../../../../shared/utils/countNoun';
 import { RunKindChoices } from './RunKindChoices';
 import type { RunKindPhase } from './runKindPhaseOf';
 import { runKindChoicesOf } from './runKindChoicesOf';
@@ -30,13 +30,11 @@ type ChooseParams = {
 const NO_TEMPLATES: ReadonlyArray<Workflow> = [];
 
 const RUN_KIND_HEADING = {
-  unstarted: RUN_ROUTE_COPY.changeTo,
   ended: RUN_ROUTE_COPY.restartAs,
   finished: RUN_ROUTE_COPY.startNewAs,
 } as const satisfies Record<Exclude<RunKindPhase, 'live'>, string>;
 
 const RUN_KIND_CONSEQUENCE = {
-  unstarted: RUN_ROUTE_COPY.inPlace,
   live: RUN_ROUTE_COPY.liveReadOnly,
   ended: RUN_ROUTE_COPY.restart,
   finished: RUN_ROUTE_COPY.secondRun,
@@ -53,17 +51,16 @@ export const RunKindChip = ({ workspaceId, target, route, changeCount, phase }: 
   const isFact = useIsSettingFact();
   const kind = runKindOfRoute({ route });
   const choices = runKindChoicesOf({ route, presets });
-  const presetId = presets.find((preset) => preset.name === route.presetName)?.id ?? null;
   const why = route.why.trim();
   const whyLine = [
-    why === '' ? null : ORCHESTRATED_COPY.why({ reason: why }),
-    changeCount === 0 ? null : ORCHESTRATED_COPY.changes({ count: changeCount }),
+    why === '' ? null : `Why: ${why}`,
+    changeCount === 0 ? null : countNoun({ count: changeCount, one: 'change' }),
   ]
     .filter((part) => part !== null)
     .join(' · ');
   const choose = async ({ choice }: ChooseParams) => {
-    const outcome = await change.choose({ choice, shouldEndRun: phase === 'ended' });
-    if (outcome === null || outcome === 'in-place' || outcome === 'unchanged') {
+    const outcome = await change.choose({ choice });
+    if (outcome === null || outcome === 'unchanged') {
       return;
     }
     dropdown.close();
@@ -125,10 +122,6 @@ export const RunKindChip = ({ workspaceId, target, route, changeCount, phase }: 
       {phase === 'live' ? null : (
         <RunKindChoices
           choices={choices}
-          closeness={
-            route.shape === 'plan' && kind.shape === 'preset' ? (route.closeness ?? 'adapt') : null
-          }
-          presetId={presetId}
           heading={RUN_KIND_HEADING[phase]}
           isBusy={change.isBusy}
           onChoose={(params) => void choose(params)}

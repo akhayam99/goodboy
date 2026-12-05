@@ -19,7 +19,6 @@ import {
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import { BLOCKED_MOUNT_SESSION_ID } from '../../../../app/components/MockScene/scenes/u30/blockedMountStepSeed';
 import { seedStoppedQuestions } from '../../../../app/components/MockScene/scenes/surfaces/stopped-questions/stoppedQuestionsSeed';
 
@@ -78,9 +77,7 @@ const showColumn = async ({ stop, isArchived = false }: ShowParams) => {
   }
   render(
     <ToastProvider>
-      <AutoReleaseContext.Provider value>
-        <CentralColumn session={session} />
-      </AutoReleaseContext.Provider>
+      <CentralColumn session={session} />
     </ToastProvider>,
   );
   for (let round = 0; round < 3; round += 1) {

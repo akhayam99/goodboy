@@ -284,13 +284,6 @@ export const SHORTCUTS = {
     group: 'general',
     scope: 'row',
   },
-  'activity.openRun': {
-    combo: 'shift+Enter',
-    label: 'Open the run of an activity row',
-    plane: 'session',
-    group: 'session',
-    scope: 'activityRow',
-  },
   'terminal.newTab': {
     combo: 'cmd+KeyT',
     offMacCombo: 'ctrl+shift+KeyT',

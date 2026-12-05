@@ -22,7 +22,6 @@ import { TERMINAL_TAB_KIND } from './kinds/terminalTab';
 import { BROWSER_TAB_KIND } from './kinds/browserTab';
 import { NEW_FORM_KIND } from './kinds/newForm';
 import { TASK_LIST_KIND } from './kinds/taskList';
-import { RUN_ROW_KIND } from './kinds/runRow';
 import { WORKFLOW_LIST_KIND } from './kinds/workflowList';
 import { NOTIFICATIONS_KIND } from './kinds/notifications';
 import { NOTIFICATION_KIND } from './kinds/notification';
@@ -42,7 +41,6 @@ import { WORKTREE_KIND } from './kinds/worktree';
 import { SESSION_KIND } from './kinds/session';
 import { DONE_LANE_KIND } from './kinds/doneLane';
 import { SESSIONS_KIND } from './kinds/sessions';
-import { WORKFLOW_RUN_KIND } from './kinds/workflowRun';
 import { REVIEW_KIND } from './kinds/review';
 import { REVIEW_COMMENT_KIND } from './kinds/reviewComment';
 import { WRITE_REVIEW_KIND } from './kinds/writeReview';
@@ -136,10 +134,6 @@ export const bindTarget = ({ state, target }: TargetParams): BoundObject | null 
       return bind({ definition: DONE_LANE_KIND, state, target });
     case 'agent':
       return bind({ definition: AGENT_KIND, state, target });
-    case 'workflowRun':
-      return bind({ definition: WORKFLOW_RUN_KIND, state, target });
-    case 'runRow':
-      return bind({ definition: RUN_ROW_KIND, state, target });
     case 'planPart':
       return bind({ definition: PLAN_PART_KIND, state, target });
     case 'question':

@@ -39,7 +39,7 @@ describe('Auto proposal blocks', () => {
   });
 
   it('teaches a parseable proposal instead of a prose permission question', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
     const line = prompt.split('\n').find((candidate) => candidate.startsWith('- Propose:')) ?? '';
     expect(prompt).toContain('Never end a turn with a yes or no question in prose');
     expect(line).toContain('at most two alternatives');
@@ -47,11 +47,8 @@ describe('Auto proposal blocks', () => {
       kind: 'block',
       block: { action: 'propose' },
     });
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, level: 'run' })).toContain(
+    expect(buildAutoSystemPrompt({ level: 'run' })).toContain(
       'Do not propose a next step or wait for permission',
-    );
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: false })).not.toContain(
-      '"action":"propose"',
     );
   });
 });

@@ -34,7 +34,6 @@ export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
       sessionId,
       result: pickedRouteOf({ shape, ask, preset, closeness: 'adapt', role: 'scout' }),
       level: startKind === 'lead' ? level : null,
-      autonomy: startKind === 'leadPlan' ? level : null,
       limit,
       guidance: guidanceToSendOf({
         picked: null,

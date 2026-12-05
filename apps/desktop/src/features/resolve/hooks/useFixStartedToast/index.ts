@@ -4,7 +4,6 @@ import { useAppStore } from '../../../../store';
 import { fixRunTranscript } from '../../../../store/slices/navigation/place';
 import { activeReviewSourceOf } from '../../../../store/slices/review-source/activeReviewSource';
 import { useQuietFollowToast } from '../../../../shared/hooks/useFollowToast';
-import { markUserStart } from '../../../../shared/lib/userStarts';
 import {
   fixStartKeyOf,
   fixStartedMessageOf,
@@ -31,7 +30,6 @@ export const useFixStartedToast = (): ((params: Params) => void) => {
         ) ?? null;
       const source = activeReviewSourceOf({ state, sessionId });
       const transcript = fixRunTranscript({ sessionId, agentId: started.agentId });
-      markUserStart({ key: started.agentId });
       follow({
         title: fixStartedTitleOf({ isQueued: attempt?.phase === 'queued', isModelChange }),
         message: fixStartedMessageOf({

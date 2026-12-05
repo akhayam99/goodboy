@@ -6,13 +6,11 @@ vi.mock('@tauri-apps/api/core', () => ({
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { cleanup, render } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../../../actions/components/ObjectMenuProvider';
 import {
   SESSION,
-  SESSION_ID,
   seedActivityRunScene,
 } from '../../../../../../app/components/MockScene/scenes/activityRunSeed';
 import {
@@ -44,64 +42,6 @@ const renderActivity = () =>
       </ObjectMenuProvider>
     </ToastProvider>,
   );
-
-const runRows = (container: HTMLElement): ReadonlyArray<HTMLElement> =>
-  Array.from(container.querySelectorAll<HTMLElement>('[data-row-id^="run:"]'));
-
-const OPENS_RUN = 'Open run, Enter';
-
-const openControlsOf = ({ row }: { readonly row: HTMLElement }): ReadonlyArray<HTMLElement> =>
-  within(row)
-    .getAllByRole('button')
-    .filter((button) => button.getAttribute('aria-description') === OPENS_RUN);
-
-const runIdOf = ({ row }: { readonly row: HTMLElement }): string =>
-  (row.getAttribute('data-row-id') ?? '').replace(/^run:/, '');
-
-describe('a run row in Activity', () => {
-  it('is one focusable control that says it opens the run', () => {
-    const { container } = renderActivity();
-    const rows = runRows(container);
-
-    expect(rows.length).toBeGreaterThan(1);
-    for (const row of rows) {
-      const controls = openControlsOf({ row });
-
-      expect(controls).toHaveLength(1);
-      expect(controls[0]?.tabIndex).toBe(0);
-    }
-  });
-
-  it('opens the run page on Enter from the keyboard', async () => {
-    const user = userEvent.setup();
-    const { container } = renderActivity();
-    const [row] = runRows(container);
-    const [control] = row === undefined ? [] : openControlsOf({ row });
-
-    control?.focus();
-    await user.keyboard('{Enter}');
-
-    expect(useAppStore.getState().activeLens[SESSION_ID]).toBe('workflows');
-    expect(useAppStore.getState().focusedWorkflowRunId[SESSION_ID]).toBe(
-      row === undefined ? null : runIdOf({ row }),
-    );
-  });
-
-  it('opens the run page on a click as well', async () => {
-    const user = userEvent.setup();
-    const { container } = renderActivity();
-    const [row] = runRows(container);
-    const [control] = row === undefined ? [] : openControlsOf({ row });
-
-    if (control !== undefined) {
-      await user.click(control);
-    }
-
-    expect(useAppStore.getState().focusedWorkflowRunId[SESSION_ID]).toBe(
-      row === undefined ? null : runIdOf({ row }),
-    );
-  });
-});
 
 describe('the Activity feed as a quiet ledger', () => {
   const workRows = (container: HTMLElement): ReadonlyArray<HTMLElement> =>

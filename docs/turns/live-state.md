@@ -21,7 +21,7 @@ adapter.
 | `autoTreeLive`  | Auto's tree phase and its root turn |
 | `autoChildLive` | a child Auto started                |
 
-The run tails (`RunTail`, `OrchestratedTail`), `AutoChildEnd` and
+`AutoChildEnd` and
 `AutoDockLive` draw from the adapters. The agent chat keeps its own thinking
 line (`ThinkingIndicator`), so `agentTurnLive` only feeds `autoChildLive` and
 `autoTreeLive` outside the scenes. The terminal has no tail (its output is its
@@ -38,7 +38,7 @@ tail), and dependency setup has no adapter until its state exists.
   step tail names its step in `stepAgentId`, and `TailLine` reads the step's
   active time through `agentActiveClock` from the `WorkTimeContext` source,
   the function the step row reads, so the two agree. Without that source it
-  draws no clock. `RunStepFrame` (`clockStepAgentId`) and the Auto chat lines
+  draws no clock. The Auto chat lines
   (`DelegationClock`) read it the same way.
 - A tail that waits for your answer draws no clock. A running turn counts from
   `startedAt`. Clocks use `formatDuration` ("42s", "2m 37s"), show nothing in

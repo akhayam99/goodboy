@@ -1,12 +1,11 @@
 import { useMemo, useRef } from 'react';
-import type { Agent, SessionId, Workflow, WorkflowRun } from '@goodboy/types';
+import type { Agent, SessionId } from '@goodboy/types';
 import {
   EMPTY_ARRAY,
   useAppStore,
   useSessionOpenQuestions,
   useSessionPlans,
 } from '../../../../store';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { keepEqualById } from '../../../../shared/utils/keepEqualById';
 import { askingAgentIdsOf } from '../../../plans/askingAgentIdsOf';
@@ -21,10 +20,6 @@ type Params = {
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
-const NO_RUNS: ReadonlyArray<WorkflowRun> = [];
-
-const NO_TEMPLATES: ReadonlyArray<Workflow> = [];
-
 export const useArtifactRows = ({
   sessionId,
   generations,
@@ -32,11 +27,6 @@ export const useArtifactRows = ({
   const artifacts = useAppStore((s) => s.sessionArtifacts[sessionId] ?? EMPTY_ARRAY);
   const agents = useAppStore((s) => s.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
   const autoViews = useAppStore((s) => s.autoTreeViews[sessionId] ?? EMPTY_ARRAY);
-  const session = useAppStore((s) => sessionById(s.sessions, sessionId) ?? null);
-  const runs = session?.workflowRuns ?? NO_RUNS;
-  const templates = useAppStore(
-    (s) => (session === null ? undefined : s.phaseTemplates[session.workspaceId]) ?? NO_TEMPLATES,
-  );
   const plans = useSessionPlans(sessionId);
   const openQuestions = useSessionOpenQuestions(sessionId);
   const askingAgentIds = useMemo(
@@ -54,8 +44,6 @@ export const useArtifactRows = ({
         artifacts,
         generations,
         agents,
-        runs,
-        templates,
         openQuestions,
         askingAgentIds,
         revising,
@@ -70,8 +58,6 @@ export const useArtifactRows = ({
     artifacts,
     generations,
     agents,
-    runs,
-    templates,
     openQuestions,
     askingAgentIds,
     revising,

@@ -90,7 +90,6 @@ const entryOf = ({ agents }: { readonly agents: ReadonlyArray<Agent> }): Timelin
   const [entry] = buildTimelineGroups({
     sessionId: SESSION.id,
     agents,
-    workflows: [],
     plans: [],
     artifacts: [],
     externalTasks: [],

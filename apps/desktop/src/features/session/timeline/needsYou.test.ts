@@ -81,35 +81,6 @@ const event = ({
 });
 
 describe('needsYouOwners', () => {
-  it('gives a run one row, however many of its steps ask', () => {
-    const asked = question({ id: 'cap' });
-    const second = question({ id: 'timeout', createdAt: '2026-10-03T11:00:00.000Z' });
-    const stepOne = agentEntry({ id: 'one', questions: [asked] });
-    const stepTwo = agentEntry({ id: 'two', questions: [second] });
-    const runEntry = {
-      kind: 'run',
-      id: 'run:1',
-      run: { title: 'Retry policy for payments-api' },
-      workflow: { name: 'Plan and build' },
-      children: [stepOne, stepTwo],
-    };
-    const owners = needsYouOwners({
-      items: [
-        NOW,
-        row({ id: 'run:1', familyId: 'run:1', rowState: DONE_ROW_STATE, entry: runEntry }),
-        row({ id: 'agent:two', familyId: 'run:1', rowState: ASKING, entry: stepTwo }),
-        row({ id: 'agent:one', familyId: 'run:1', rowState: ASKING, entry: stepOne }),
-      ],
-      entries: [],
-      events: [],
-    });
-
-    expect(owners.map((owner) => [owner.id, owner.kind, owner.text, owner.where])).toEqual([
-      ['run:1', 'run', 'Which retry cap for cap?', 'Retry policy for payments-api'],
-    ]);
-    expect(owners[0]?.question?.id).toBe('cap');
-  });
-
   it('names a solo agent that asks and leaves quiet rows out', () => {
     const solo = agentEntry({ id: 'solo', questions: [question({ id: 'cap' })] });
     const quiet = agentEntry({ id: 'quiet' });

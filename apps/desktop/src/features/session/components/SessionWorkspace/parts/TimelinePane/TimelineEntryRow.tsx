@@ -1,10 +1,4 @@
-import type {
-  EffortLevel,
-  ProviderId,
-  RoleModelPreferences,
-  SessionId,
-  Step,
-} from '@goodboy/types';
+import type { EffortLevel, ProviderId, RoleModelPreferences, SessionId } from '@goodboy/types';
 import type { MountDiffStat } from '../../../../../../store';
 import type { RailRow } from '../../../../../workTreeModel/railGeometry';
 import type { TimelineOpenTarget } from '../../../../hooks/useTimelineOpen';
@@ -20,8 +14,6 @@ import type { HistoryBatchDetail as HistoryBatchDetailModel } from '../../../../
 import { DecisionChangesDetail } from './DecisionChangesDetail';
 import { HistoryBatchDetail } from './HistoryBatchDetail';
 import { TimelineAgentStreamRow } from './TimelineAgentStreamRow';
-import type { TimelineLaneControl, TimelineLaneTarget } from './TimelineRail';
-import { TimelineRunStreamRow } from './TimelineRunStreamRow';
 import { TimelineStreamRow } from './TimelineStreamRow';
 import { timelineBranchKey } from './timelineBranchKey';
 
@@ -43,12 +35,9 @@ export type TimelineEntryRowProps = {
   readonly rail: RailRow;
   readonly railWidth: number;
   readonly sessionId: SessionId;
-  readonly runLane: TimelineLaneTarget | null;
-  readonly lanes: TimelineLaneControl | null;
   readonly handlers: TimelineEntryRowHandlers;
   readonly diffStat: MountDiffStat | null;
   readonly worktrees: ReadonlyArray<string>;
-  readonly step: Step | null;
   readonly costUsd: number;
   readonly isExpanded: boolean;
   readonly isBranchExpanded: boolean;
@@ -65,11 +54,8 @@ export const TimelineEntryRow = ({
   railWidth,
   sessionId,
   handlers,
-  runLane,
-  lanes,
   diffStat,
   worktrees,
-  step,
   costUsd,
   isExpanded,
   isBranchExpanded,
@@ -103,33 +89,10 @@ export const TimelineEntryRow = ({
         openTarget={target}
         diffStat={diffStat}
         worktrees={worktrees}
-        runLane={runLane}
-        step={step}
         roleModels={roleModels}
         sessionProvider={sessionProvider}
         sessionEffort={sessionEffort}
         costUsd={costUsd}
-        lanes={lanes}
-        onBranchKey={branchKey}
-      />
-    );
-  }
-  if (entry.kind === 'run') {
-    return (
-      <TimelineRunStreamRow
-        item={item}
-        entry={entry}
-        rail={rail}
-        railWidth={railWidth}
-        sessionId={sessionId}
-        openTarget={target}
-        diffStat={diffStat}
-        runLane={runLane}
-        roleModels={roleModels}
-        sessionProvider={sessionProvider}
-        sessionEffort={sessionEffort}
-        costUsd={costUsd}
-        lanes={lanes}
         onBranchKey={branchKey}
       />
     );
@@ -156,8 +119,6 @@ export const TimelineEntryRow = ({
           ) : null
         }
         diffStat={diffStat}
-        runLane={runLane}
-        lanes={lanes}
         onBranchKey={branchKey}
       />
     );
@@ -186,8 +147,6 @@ export const TimelineEntryRow = ({
         ) : null
       }
       diffStat={diffStat}
-      runLane={runLane}
-      lanes={lanes}
       onBranchKey={branchKey}
     />
   );

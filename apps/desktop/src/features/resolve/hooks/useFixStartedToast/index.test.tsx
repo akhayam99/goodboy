@@ -16,7 +16,6 @@ import {
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { BOARD_PLACE } from '../../../../store/slices/navigation/place';
-import { isUserStart } from '../../../../shared/lib/userStarts';
 import { SESSION, seedResolveScene } from '../../../../app/components/MockScene/scenes/resolveSeed';
 import { useFixStartedToast } from '.';
 
@@ -98,7 +97,7 @@ describe('useFixStartedToast', () => {
     });
   });
 
-  it('raises nothing a second time for the same batch and marks the start as yours', () => {
+  it('raises nothing a second time for the same batch', () => {
     mountToasts();
 
     act(() => {
@@ -107,7 +106,5 @@ describe('useFixStartedToast', () => {
     });
 
     expect(screen.getAllByText('Fix run started')).toHaveLength(1);
-    expect(isUserStart({ key: 'batch:batch-4' })).toBe(true);
-    expect(isUserStart({ key: AGENT })).toBe(true);
   });
 });

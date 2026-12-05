@@ -21,7 +21,6 @@ import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
 import { aMountGithub } from '../../../../store/slices/github/testing/aMountGithub';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import {
   COLUMN_SESSION_ID,
   seedCentralColumn,
@@ -80,16 +79,14 @@ const showColumn = async ({ kind }: ShowParams) => {
   let commits = 0;
   render(
     <ToastProvider>
-      <AutoReleaseContext.Provider value>
-        <Profiler
-          id="overview"
-          onRender={() => {
-            commits += 1;
-          }}
-        >
-          <CentralColumn session={session} />
-        </Profiler>
-      </AutoReleaseContext.Provider>
+      <Profiler
+        id="overview"
+        onRender={() => {
+          commits += 1;
+        }}
+      >
+        <CentralColumn session={session} />
+      </Profiler>
     </ToastProvider>,
   );
   await settle();

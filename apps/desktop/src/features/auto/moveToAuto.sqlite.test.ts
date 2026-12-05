@@ -107,7 +107,6 @@ const move = ({
 }: MoveParams = {}) =>
   moveToAuto({
     db,
-    isReleased: true,
     sessionId: AUTO_SEED_SESSION,
     agentId: SOURCE,
     instruction,
@@ -122,18 +121,6 @@ describe('moving an agent to Auto from the app', () => {
     const outcome = await move();
 
     expect(outcome.kind).toBe('adopted');
-  });
-
-  it('stays off while the release gate is closed', async () => {
-    const outcome = await moveToAuto({
-      db,
-      isReleased: false,
-      sessionId: AUTO_SEED_SESSION,
-      agentId: SOURCE,
-      instruction: '',
-    });
-
-    expect(outcome.kind).toBe('off');
   });
 
   it('moves the agent, tells Auto what the user asked and what the agent said, and refreshes the lists', async () => {

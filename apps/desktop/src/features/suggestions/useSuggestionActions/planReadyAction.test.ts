@@ -17,7 +17,6 @@ const AT = brandId<IsoDateTime>({ value: '2026-10-05T10:00:00.000Z' });
 const STARTED: RunPlanResult = {
   kind: 'started',
   agentId: brandId<AgentId>({ value: 'agent-impl' }),
-  scope: 'workflow',
 };
 
 const written: HeldDraft = {

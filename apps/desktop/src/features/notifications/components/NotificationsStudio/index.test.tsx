@@ -27,8 +27,15 @@ const { state } = vi.hoisted(() => ({
     reportError: vi.fn(async () => undefined),
     clearNotifications: vi.fn(async () => undefined),
     retrySummarizer: vi.fn(),
-    retryStepSummary: vi.fn(async () => undefined),
-    summarizerStatus: {},
+    summarizerStatus: {
+      'session-1': {
+        status: 'error',
+        lastUpdate: null,
+        error: null,
+        lastUsage: null,
+        lastAttempt: { turnInput: 'ask', turnOutput: 'reply', workingDir: null },
+      },
+    },
   },
 }));
 
@@ -496,9 +503,8 @@ describe('NotificationsStudio', () => {
         buildNotification({
           action: deserialize({
             value: JSON.stringify({
-              kind: 'retry-step-summary',
+              kind: 'retry-summarizer',
               sessionId: 'session-1',
-              agentId: 'agent-1',
             }),
           }),
         }),

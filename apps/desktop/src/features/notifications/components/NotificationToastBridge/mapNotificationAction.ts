@@ -40,23 +40,8 @@ export const mapNotificationAction = ({
       },
     };
   }
-  if (action.kind === 'retry-orchestrator') {
-    const { sessionId, workflowRunId } = action;
-    return {
-      label: 'Retry',
-      onClick: () => {
-        void store.orchestrateNextStep(sessionId, workflowRunId, { bypassGate: true });
-      },
-    };
-  }
-  if (action.kind === 'retry-step-summary') {
-    const { sessionId, agentId } = action;
-    return {
-      label: 'Retry',
-      onClick: () => {
-        void store.retryStepSummary({ sessionId, agentId });
-      },
-    };
+  if (action.kind === 'retry-orchestrator' || action.kind === 'retry-step-summary') {
+    return undefined;
   }
   if (action.kind === 'open-activity') {
     const { sessionId } = action;

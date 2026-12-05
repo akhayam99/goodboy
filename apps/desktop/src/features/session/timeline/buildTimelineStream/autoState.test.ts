@@ -34,7 +34,6 @@ const rowOf = ({ facts }: RowParams) => {
     entries: buildTimelineGroups({
       sessionId: SESSION_ID,
       agents: [autoAgent],
-      workflows: [],
       plans: [],
       artifacts: [],
       externalTasks: [],
@@ -44,8 +43,6 @@ const rowOf = ({ facts }: RowParams) => {
       agentKindOverride: { [AUTO_ID]: 'auto' },
     }).entries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     ...(facts !== undefined && { autoFactsByAgentId: new Map([[AUTO_ID, facts]]) }),
   });

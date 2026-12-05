@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  brandId,
-  type AgentId,
-  type IsoDateTime,
-  type MountId,
-  type OpenQuestion,
-  type OpenQuestionId,
-  type SessionId,
-} from '@goodboy/types';
+import { brandId, type AgentId, type MountId, type SessionId } from '@goodboy/types';
 import type { RebaseSuggestionTarget, SessionSuggestion } from '../../../suggestions/types';
 import type { NeedsYouOwner } from '../../timeline/needsYou';
 import { actionCardsOf, type ActionCardModel, type AutoActionTarget } from './actionCardsOf';
@@ -98,17 +90,6 @@ const NEVER_STARTED: AutoActionTarget = {
   canRetry: true,
 };
 
-const QUESTION: OpenQuestion = {
-  id: brandId<OpenQuestionId>({ value: 'question-cap' }),
-  sessionId: SESSION_ID,
-  text: 'Cap per day or per payout?',
-  suggestedAnswers: [],
-  isBlocking: true,
-  userAnswer: null,
-  status: 'open',
-  createdAt: brandId<IsoDateTime>({ value: '2026-10-18T10:30:00.000Z' }),
-};
-
 const NONE = { owners: [], suggestions: [], autoTargets: [] } as const;
 
 type TargetParams = {
@@ -147,26 +128,14 @@ describe('actionCardsOf', () => {
     ]);
   });
 
-  it('puts a run with a question in band 0 and a run without one in band 1', () => {
-    const asking = ownerOf({ id: 'run-asking', kind: 'run', question: QUESTION });
-    const blocked = ownerOf({ id: 'run-blocked', kind: 'run' });
-
-    const cards = actionCardsOf({ ...NONE, owners: [blocked, asking] });
-
-    expect(cards.map((card) => [card.id, card.band])).toEqual([
-      ['owner:run-asking', 0],
-      ['owner:run-blocked', 1],
-    ]);
-  });
-
   it('says a question once when a run owns it and answer-questions counts it', () => {
     const cards = actionCardsOf({
       ...NONE,
-      owners: [ownerOf({ id: 'run-build', kind: 'run', questionIds: ['question-cap'] })],
+      owners: [ownerOf({ id: 'agent-build', kind: 'agent', questionIds: ['question-cap'] })],
       suggestions: [ANSWER, REBASE],
     });
 
-    expect(kindsOf(cards)).toEqual(['run', 'rebase-project']);
+    expect(kindsOf(cards)).toEqual(['agent', 'rebase-project']);
   });
 
   it('keeps answer-questions when no owner holds its question', () => {

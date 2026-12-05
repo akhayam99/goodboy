@@ -147,9 +147,8 @@ provider is disconnected, shows "Stopped by restart" with **Continue**, which
 runs the same resume (`continueStoppedAgent`). Nothing restarts on its own
 after a crash.
 
-Next steps offers one **Continue all** per session, and a workflow run offers
-**Continue** or **Continue all** on its run tail (`runTailOf`,
-`orchestratedTailOf`). Both run `resumeStoppedAgents`, which resumes each
+Next steps offers one **Continue all** per session, and the Lead's tail offers
+**Continue** or **Continue all**. Both run `resumeStoppedAgents`, which resumes each
 `isStoppedByRestart` agent (never one you stopped), resumes the children
 instead of a fan-out container with an unfinished child, skips an agent a
 second click is already resuming, and reports a failure only after trying the

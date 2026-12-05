@@ -28,7 +28,6 @@ describe('deriveNextSteps missing folder', () => {
     });
     const suggestions = deriveFrom({
       sessionId,
-      workflowRuns: [],
       plans: [],
       consumedPlanIds: new Set<PlanId>(),
       openQuestionCount: 0,

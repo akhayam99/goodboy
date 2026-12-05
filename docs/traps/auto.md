@@ -5,15 +5,11 @@
 > Auto works ([../auto.md](../auto.md)) or the role lists the compiler does
 > not check ([store.md](store.md#hand-maintained-lists-the-compiler-does-not-check)).
 
-## Auto gate and screens
+## Auto has no gate
 
-Auto has one gate, and the legacy role grid never lists it. `AUTO_GATES.isDelegationEnabled` (compile time, read through `AutoReleaseContext` by `useIsAutoOn`) decides whether Auto exists and whether a start is Auto; there is no per person setting. Never read an old `agents.autoExperiment` row: a stored `false` must not hide Auto.
+Auto is always on and there is no per person setting. Never read an old `agents.autoExperiment` row: a stored `false` must not hide Auto.
 
-`visibleAgentKinds()` stays static; do not add `auto` to a role list to complete a menu. A role start test renders under `AutoReleaseContext` false (or `SessionDraftPane isAuto={false}`).
-
-### The registry reads the gate, not React context
-
-`when` sees facts, not context, so the registry reads `isAutoOn` from the settings and the compile gate. A scene or test that needs Move to Auto through the context drives `MoveToAutoPanel` or the feature function with `isReleased`.
+`visibleAgentKinds()` stays static; do not add `auto` to a role list to complete a menu.
 
 ### Auto's glyph and color are its own
 

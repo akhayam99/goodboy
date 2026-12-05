@@ -18,7 +18,6 @@ import {
 } from '../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import {
   BIG_SESSION_ID,
   seedBigSession,
@@ -73,19 +72,17 @@ describe('the overview of a session with 171 agents', () => {
     await act(async () => {
       render(
         <ToastProvider>
-          <AutoReleaseContext.Provider value>
-            <Profiler
-              id="overview"
-              onRender={() => {
-                commits += 1;
-                if (commits === 1) {
-                  firstFrameRows = document.querySelectorAll('[data-log-row]').length;
-                }
-              }}
-            >
-              <CentralColumn session={session} />
-            </Profiler>
-          </AutoReleaseContext.Provider>
+          <Profiler
+            id="overview"
+            onRender={() => {
+              commits += 1;
+              if (commits === 1) {
+                firstFrameRows = document.querySelectorAll('[data-log-row]').length;
+              }
+            }}
+          >
+            <CentralColumn session={session} />
+          </Profiler>
         </ToastProvider>,
       );
     });

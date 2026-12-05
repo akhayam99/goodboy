@@ -23,7 +23,6 @@ import type { SettledOutcome } from './settledOutcomeOf';
 type Params = AttentionFactsParams & {
   readonly settledOutcome?: SettledOutcome | null;
   readonly hasRunningAgent?: boolean;
-  readonly isDecidingWorkflow?: boolean;
   readonly isPrReview?: boolean;
   readonly requestLabel?: string;
   readonly prFetchState?: SessionPrFetchState;
@@ -83,7 +82,6 @@ const SETTLED_TEXT: Record<SettledOutcome, string> = {
 
 const deriveStage = (params: Params): StageWithoutRequest => {
   const {
-    session,
     pr,
     openQuestionCount,
     fixNeedsYouCount = 0,
@@ -92,7 +90,6 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     noteNeedsYouCount = 0,
     noteCouldntFixCount = 0,
     hasRunningAgent = false,
-    isDecidingWorkflow = false,
     isPrReview = false,
     requestLabel,
     prFetchState = 'known',
@@ -107,7 +104,7 @@ const deriveStage = (params: Params): StageWithoutRequest => {
   const label = requestLabel ?? (pr === null ? '' : `PR #${pr.number}`);
   const facts = attentionFactsOf(params);
   const [winner] = facts;
-  const isLive = hasRunningAgent || isDecidingWorkflow;
+  const isLive = hasRunningAgent;
   const reasonText = (reason: SessionAttentionReason): string =>
     REASON_TEXT[reason]({
       label,
@@ -137,14 +134,6 @@ const deriveStage = (params: Params): StageWithoutRequest => {
       attention: null,
       isRunning: true,
       isStageDefault: true,
-    };
-  }
-  if (isDecidingWorkflow) {
-    return {
-      stage: 'running',
-      reason: 'deciding the next step',
-      attention: null,
-      isRunning: true,
     };
   }
   if (winner === 'pr-queued') {

@@ -73,17 +73,8 @@ beforeEach(async () => {
 });
 
 describe('the Move to Auto and Take over from the Lead verbs of an agent', () => {
-  it('keeps Auto on even when an old experiment row still says false', () => {
-    useAppStore.setState({ settings: { 'agents.autoExperiment': 'false' } });
-    expect(factsOf().isAutoOn).toBe(true);
-  });
-
-  it('hides Move to Auto while the experiment is off', () => {
-    expect(idsOf(factsOf({ isAutoOn: false }))).not.toContain('agent.moveToAuto');
-  });
-
-  it('shows Move to Auto on a standalone agent of a standard role when it is on', () => {
-    const facts = factsOf({ isAutoOn: true });
+  it('shows Move to Auto on a standalone agent of a standard role ', () => {
+    const facts = factsOf();
 
     expect(facts.canMoveToAuto).toBe(true);
     const found = resolveActions({ definitions: AGENT_KIND.actions, facts }).find(
@@ -95,7 +86,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
   it('blocks it with a reason while a turn is running', () => {
     const found = resolveActions({
       definitions: AGENT_KIND.actions,
-      facts: factsOf({ isAutoOn: true, isTurnLive: true }),
+      facts: factsOf({ isTurnLive: true }),
     }).find((action) => action.id === 'agent.moveToAuto');
 
     expect(found?.blockedReason).toBe('Wait for the turn to end first.');
@@ -109,17 +100,17 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
         ],
       },
     });
-    expect(factsOf({ isAutoOn: true }).canMoveToAuto).toBe(false);
+    expect(factsOf().canMoveToAuto).toBe(false);
 
     useAppStore.setState({
       sessionPhaseRuns: { [AUTO_SEED_SESSION]: [{ ...sourceAgent(), kind: 'auto' }] },
     });
-    expect(factsOf({ isAutoOn: true }).canMoveToAuto).toBe(false);
+    expect(factsOf().canMoveToAuto).toBe(false);
 
     useAppStore.setState({
       sessionPhaseRuns: { [AUTO_SEED_SESSION]: [{ ...sourceAgent(), kind: 'resolver' }] },
     });
-    expect(factsOf({ isAutoOn: true }).canMoveToAuto).toBe(false);
+    expect(factsOf().canMoveToAuto).toBe(false);
   });
 
   it('is offered on old rows only, never on an agent Start a run routed', () => {
@@ -139,7 +130,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
       },
     });
 
-    expect(factsOf({ isAutoOn: true }).canMoveToAuto).toBe(false);
+    expect(factsOf().canMoveToAuto).toBe(false);
   });
 
   it('is offered on an old Generalist that has no stored kind', () => {
@@ -147,7 +138,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
       sessionPhaseRuns: { [AUTO_SEED_SESSION]: [{ ...sourceAgent(), kind: undefined }] },
     });
 
-    expect(factsOf({ isAutoOn: true }).canMoveToAuto).toBe(true);
+    expect(factsOf().canMoveToAuto).toBe(true);
   });
 
   it('is not offered inside a tree, and offers Take over from the Lead on an adopted agent', async () => {
@@ -179,7 +170,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
     });
     await useAppStore.getState().loadAutoTrees({ sessionId: AUTO_SEED_SESSION });
 
-    const facts = factsOf({ isAutoOn: true });
+    const facts = factsOf();
 
     expect(facts).toMatchObject({ canMoveToAuto: false, isAdopted: true });
     expect(idsOf(facts)).toContain('agent.detachFromAuto');
@@ -204,7 +195,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
   });
 
   it('keeps Take over from the Lead while the experiment is off, because it is the way back', () => {
-    expect(idsOf(factsOf({ isAutoOn: false, isAdopted: true }))).toContain('agent.detachFromAuto');
+    expect(idsOf(factsOf({ isAdopted: true }))).toContain('agent.detachFromAuto');
   });
 
   it('does not offer Take over from the Lead on an agent that was never moved', () => {
@@ -242,7 +233,7 @@ describe('running the verbs', () => {
     const action = AGENT_KIND.actions.find((entry) => entry.id === 'agent.moveToAuto');
 
     await action?.run({
-      facts: factsOf({ isAutoOn: true }),
+      facts: factsOf(),
       env: envOf({ navigate, reportError: async () => undefined }),
       choice: null,
     });

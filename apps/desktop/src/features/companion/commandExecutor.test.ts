@@ -8,7 +8,6 @@ import type { BridgeCommand } from './commandExecutor';
 const h = vi.hoisted(() => ({
   sendTurn: vi.fn((..._args: unknown[]) => Promise.resolve()),
   spawnAgent: vi.fn((..._args: unknown[]) => Promise.resolve()),
-  activateWorkflowAgent: vi.fn((..._args: unknown[]) => Promise.resolve()),
   state: { value: null as unknown },
 }));
 
@@ -27,7 +26,6 @@ vi.mock('@goodboy/core/roles', async (importOriginal) => ({
     'custom',
   ],
 }));
-vi.mock('@goodboy/core/workflows', () => ({ runsForWorkflowRun: () => [] }));
 vi.mock('../workspace/window', () => ({ isMainWindow: () => true }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
@@ -41,7 +39,6 @@ function makeStore(over: Record<string, unknown> = {}) {
     sessionPhaseRuns: {},
     sendTurn: h.sendTurn,
     spawnAgent: h.spawnAgent,
-    activateWorkflowAgent: h.activateWorkflowAgent,
     ...over,
   };
 }

@@ -84,7 +84,6 @@
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeIssues.tsx": "code",
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeProvenanceRow.tsx": "path",
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeStage.tsx": "path",
-  "apps/desktop/src/features/workflows/components/NextActionStrip/NextActionDetails.tsx": "command",
   "apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx": "path",
   "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": "branch",
   "apps/desktop/src/features/worktree/BranchSwitchPanel/index.tsx": "branch",

@@ -183,7 +183,6 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
     }
     if (input.agentId !== undefined && input.origin === 'workflow') {
       const admission = await admitWorkflowTurn({
-        set,
         get,
         sessionId: input.sessionId,
         agentId: input.agentId,

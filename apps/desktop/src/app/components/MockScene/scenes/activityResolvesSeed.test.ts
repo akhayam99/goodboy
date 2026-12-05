@@ -31,7 +31,6 @@ const modelOfScene = () => {
   const model = buildTimelineGroups({
     sessionId,
     agents: state.sessionPhaseRuns[sessionId] ?? [],
-    workflows: [],
     plans: [],
     artifacts: state.sessionArtifacts[sessionId] ?? [],
     externalTasks: [],
@@ -104,8 +103,6 @@ describe('activity resolves scene', () => {
     const items = buildTimelineStream({
       entries,
       unreadAgentIds: new Set(),
-      advanceByRunId: new Map(),
-      decidingRunIds: new Set(),
       dayLabelFor: () => null,
       showQuestions: false,
       resolveFactsByAgentId: factsByAgentId,

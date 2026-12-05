@@ -19,7 +19,6 @@ type Params = {
   readonly agent: Agent;
   readonly turn: TurnState | null | undefined;
   readonly openQuestions: ReadonlyArray<OpenQuestion>;
-  readonly isReadyStep?: boolean;
   readonly isMissingArtifact?: boolean;
 };
 
@@ -127,7 +126,6 @@ export const agentStateOf = ({
   agent,
   turn,
   openQuestions,
-  isReadyStep = false,
   isMissingArtifact = false,
 }: Params): AgentState => {
   const status = effectiveAgentStatusOf({ agent, turn });
@@ -137,7 +135,6 @@ export const agentStateOf = ({
     agent: liveAgent,
     isAsking: openQuestions.length > 0,
     question: oldestOf({ questions: openQuestions }),
-    isReadyStep,
     isMissingArtifact,
   });
   const row = withPermissionOf({ row: resolved, turn });

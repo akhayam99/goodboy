@@ -10,7 +10,6 @@ import {
   layoutTimelineRail,
   railColumnX,
   railInsetOf,
-  railLaneSpans,
   type RailGroupInput,
   type RailGroupShape,
   type RailRowInput,
@@ -1141,27 +1140,5 @@ describe('layoutTimelineRail open lanes', () => {
 
     expect(layout.columnByGroupId.get('open')).toBe(1);
     expect(layout.columnByGroupId.get('done')).toBe(1);
-  });
-
-  it('names one hit span per lane and column on a row, in the ink of the run', () => {
-    const layout = layoutTimelineRail({
-      rows: [
-        nowRow(),
-        row({ id: 'child', groupId: 'branch' }),
-        row({ id: 'running', groupId: 'lane' }),
-        row({ id: 'origin' }),
-      ],
-      groups: [
-        group({ id: 'lane', originRowId: 'origin', shape: 'open', identityIndex: 4 }),
-        group({ id: 'branch', originRowId: 'running', parentGroupId: 'lane', identityIndex: 4 }),
-      ],
-    });
-    const spans = railLaneSpans({ rail: railRow(layout, 'child') });
-
-    expect(spans.map((span) => [span.laneId, span.column, span.identityIndex])).toEqual([
-      ['lane', 1, 4],
-      ['lane', 2, 4],
-    ]);
-    expect(spans.every((span) => span.fromY < span.toY)).toBe(true);
   });
 });

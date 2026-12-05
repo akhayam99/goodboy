@@ -47,18 +47,6 @@ const renderShell = async () => {
 };
 
 describe('the shell scene mounts the real session workspace', () => {
-  it('opens the step of its preset run with the page tabs on the session, Ask and no trail band', async () => {
-    await renderShell();
-    expect(document.querySelector('[data-slot="trail-bar"]')).toBeNull();
-    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' }).length).toBeGreaterThan(0);
-    expect(
-      [...document.querySelectorAll('[data-session-back]')].filter(
-        (back) => back.closest('[data-session-head]') === null,
-      ),
-    ).toEqual([]);
-    expect(useAppStore.getState().currentSessionId).toBe(SESSION.id);
-  });
-
   it('moves to Runs and Artifacts from the page tabs', async () => {
     await renderShell();
     const session = document.querySelector('[data-session-crumbs] [data-session-back]');

@@ -21,7 +21,6 @@ import type { RebaseStopRow } from '../../../../history/rebaseStopRowOf';
 import { useRebaseStopRows } from '../../../../history/useRebaseStopRows';
 import { selectWritableMounts } from '../../../../../store/slices/project-mounts/selectors';
 import { rebaseStopVerbs } from '../../../../../store/slices/history/rebaseStopVerbs';
-import { useIsAutoOn } from '../../../../auto/useIsAutoOn';
 import { pendingChoiceIds } from '../../../../suggestions/pendingChoiceIds';
 import { useSuggestionRunner } from '../../../../suggestions/useSuggestionRunner';
 import type { RebasePick, SessionSuggestion, SuggestionStop } from '../../../../suggestions/types';
@@ -128,7 +127,6 @@ const ownerVerbOf = ({ owner }: OwnerParams): string => {
       return 'Open comments';
     case 'rebase':
       return 'Open rebase';
-    case 'run':
     case 'agent':
       return 'Open';
     default: {
@@ -209,11 +207,9 @@ const verbOf = ({
 
 export const useActionCardActions = ({ session }: Params): ActionCardActions => {
   const sessionId = session.id;
-  const agents = useAppStore((s) => s.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY);
   const navigate = useAppStore((s) => s.navigate);
   const loadAutoTrees = useAppStore((s) => s.loadAutoTrees);
   const continueStoppedAgent = useAppStore((s) => s.continueStoppedAgent);
-  const isAutoOn = useIsAutoOn();
   const treeActions = useAutoTreeActions({ sessionId });
   const openTargetFor = useTimelineOpen({ sessionId });
   const openNeedsYou = useOpenNeedsYou({ sessionId, openTargetFor });
@@ -242,7 +238,6 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
 
   const runner = useSuggestionRunner({
     session,
-    agents,
     onSelectQuestions: () => navigate({ to: sessionPlace({ sessionId }) }),
     onFailure: setFailure,
   });
@@ -542,7 +537,6 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
       sessionId,
       suggestion,
       startsRole: agentKind,
-      isAutoOn,
       onNotNow: () => runner.onNotNow({ suggestion }),
     };
     return {

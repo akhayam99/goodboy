@@ -113,7 +113,6 @@ const stubReloads = () => {
   useAppStore.setState({
     loadSessionOpenQuestions,
     loadSessionAnsweredQuestions,
-    maybeAutoAdvanceWorkflow: vi.fn(async () => undefined),
   });
   return { loadSessionOpenQuestions, loadSessionAnsweredQuestions };
 };

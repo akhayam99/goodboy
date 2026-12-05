@@ -349,17 +349,6 @@ const ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'a deciding workflow with an open question',
-    params: { ...base, pr: livePr(), isDecidingWorkflow: true, openQuestionCount: 1 },
-    before: { stage: 'running', attention: null, reason: 'deciding the next step' },
-    after: {
-      stage: 'attention',
-      attention: 'open-question',
-      reason: '1 open question',
-      isRunning: true,
-    },
-  },
-  {
     name: 'running with an agent error',
     params: { ...base, session: errored, pr: livePr(), hasRunningAgent: true },
     before: { stage: 'attention', attention: 'agent-error', reason: 'An agent failed' },
@@ -554,7 +543,6 @@ const CHANGED_ROWS: ReadonlyArray<string> = [
   'running with a comment that needs you',
   'approved with failing checks',
   'a pull request with checks running',
-  'a deciding workflow with an open question',
 ];
 
 describe('deriveSessionStage matrix', () => {
@@ -587,7 +575,7 @@ describe('deriveSessionStage matrix', () => {
         row.before?.stage === 'running' && row.after.stage === 'attention' && row.after.isRunning,
     ).map((row) => row.after.attention);
 
-    expect(turned.sort()).toEqual(['fix-needs-you', 'open-question', 'open-question']);
+    expect(turned.sort()).toEqual(['fix-needs-you', 'open-question']);
   });
 
   it('says checks, never CI, in every reason', () => {

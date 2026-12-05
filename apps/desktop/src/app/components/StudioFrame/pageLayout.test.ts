@@ -92,13 +92,6 @@ const SESSION_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'overview', files: ['features/session/components/SessionOverviewPane/index.tsx'] },
   { page: 'runs', files: ['features/session/components/SessionWorkspace/parts/RunsLanding.tsx'] },
   {
-    page: 'run',
-    files: [
-      'features/session/components/PresetRun/RunOverviewPage.tsx',
-      'features/session/components/OrchestratedRun/index.tsx',
-    ],
-  },
-  {
     page: 'agent',
     files: [
       'features/session/components/AgentDetailPane/index.tsx',
@@ -142,7 +135,6 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   impact: 'column',
   overview: 'column',
   runs: 'column',
-  run: 'column',
   agent: 'reading',
   artifacts: 'column',
   report: 'column',

@@ -20,7 +20,6 @@
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineCountRow.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineMoreRow.tsx": 1,
   "apps/desktop/src/features/workflows/components/AddStepMenu/index.tsx": 1,
-  "apps/desktop/src/features/workflows/components/RunTree/RunTreeFoldRow.tsx": 1,
   "apps/desktop/src/features/workflows/components/WorkflowStudio/SavedStepsList/SavedStepRow.tsx": 1,
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowList/WorkflowListRow.tsx": 1,
   "apps/desktop/src/features/workspace-chat/components/ChatList/index.tsx": 1,

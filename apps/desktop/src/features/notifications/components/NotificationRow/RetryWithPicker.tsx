@@ -9,10 +9,7 @@ import { useAppStore } from '../../../../store';
 import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 
-type RetryAction = Extract<
-  NotificationAction,
-  { kind: 'retry-summarizer' } | { kind: 'retry-step-summary' }
->;
+type RetryAction = Extract<NotificationAction, { kind: 'retry-summarizer' }>;
 
 type RetryWithPickerProps = {
   readonly action: RetryAction;
@@ -47,22 +44,7 @@ export const RetryWithPicker = ({ action, onDone }: RetryWithPickerProps) => {
     const taskModel = model === '' ? automatic : { providerId, model };
     const override: TaskModelPreference = { ...taskModel, effort };
     const store = useAppStore.getState();
-    switch (action.kind) {
-      case 'retry-summarizer':
-        store.retrySummarizer(action.sessionId, override);
-        break;
-      case 'retry-step-summary':
-        void store.retryStepSummary({
-          sessionId: action.sessionId,
-          agentId: action.agentId,
-          taskModelOverride: override,
-        });
-        break;
-      default: {
-        const _exhaustive: never = action;
-        return _exhaustive;
-      }
-    }
+    store.retrySummarizer(action.sessionId, override);
     onDone();
   };
   return (

@@ -10,7 +10,6 @@ type Props = {
   readonly autoDock: ReactNode;
   readonly stopped: ReactNode;
   readonly isDocked: boolean;
-  readonly isRunStep: boolean;
   readonly isTreeAtRest: boolean | null;
 };
 
@@ -20,14 +19,13 @@ export const AgentDockLead = ({
   autoDock,
   stopped,
   isDocked,
-  isRunStep,
   isTreeAtRest,
 }: Props) => {
   const turnState = useAppStore((state) => state.agentTurnState[agent.id] ?? null);
   const isTurnIdle = turnState === null || turnState.kind === 'idle';
   const isAtRest =
     isTreeAtRest ?? effectiveAgentStatusOf({ agent, turn: turnState }) === 'completed';
-  const isRunOver = isDocked && !isRunStep && isAtRest && isTurnIdle;
+  const isRunOver = isDocked && isAtRest && isTurnIdle;
   return (
     <>
       {autoDock}

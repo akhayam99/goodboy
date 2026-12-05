@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_WORKFLOW_RULES,
   brandId,
   type Agent,
   type AgentId,
@@ -13,9 +12,8 @@ import {
   type SessionArtifact,
   type SessionId,
   type WorkflowRun,
-  type WorkflowRunId,
 } from '@goodboy/types';
-import { aWorkflowRun, anAgent } from '@goodboy/types/testing';
+import { anAgent } from '@goodboy/types/testing';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { aPlanRow, aView } from '../auto/testing/autoViewFixtures';
 import type { PlanRevising } from '../plans/planRevising';
@@ -101,8 +99,6 @@ const build = (params: {
     artifacts: params.artifacts ?? [],
     generations: params.generations ?? [],
     agents: params.agents ?? AGENTS,
-    runs: params.runs ?? [],
-    templates: [],
     openQuestions: params.openQuestions ?? [],
     askingAgentIds: NO_ASKING,
     revising: params.revising ?? new Map(),
@@ -122,18 +118,6 @@ describe('buildArtifactListRows', () => {
       'Wireframe 2',
       'Rounding drift in ledger-core postings',
     ]);
-  });
-
-  it('shows Approved, not Ready to run, for a plan whose approved run owns it', () => {
-    const owned = plan({ workflowRunId: 'run-orchestrated' as WorkflowRunId });
-    const approved = aWorkflowRun({
-      id: 'run-orchestrated' as WorkflowRunId,
-      executionMode: 'dynamic',
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
-    });
-    const [row] = build({ plans: [owned], runs: [approved], agents: [] });
-    expect(row?.state).toMatchObject({ key: 'approved', label: 'Approved' });
-    expect(row?.isPlanRunning).toBe(false);
   });
 
   it('files a plan Auto approved under Used as Approved, never Ready to run', () => {

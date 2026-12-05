@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { Agent, Session } from '@goodboy/types';
+import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { usePendingAction, type PendingAction } from '../../../shared/hooks/usePendingAction';
 import { useShowToast } from '../../../shared/components/Toast/useShowToast';
@@ -20,7 +20,6 @@ type FailureParams = {
 
 type Params = {
   readonly session: Session;
-  readonly agents: ReadonlyArray<Agent>;
   readonly onSelectQuestions: () => void;
   readonly onFailure?: (params: FailureParams) => void;
 };
@@ -55,12 +54,11 @@ const messageOf = ({ error }: ErrorParams): string =>
 
 export const useSuggestionRunner = ({
   session,
-  agents,
   onSelectQuestions,
   onFailure,
 }: Params): SuggestionRunner => {
   const sessionId = session.id;
-  const actionsFor = useSuggestionActions({ session, agents, onSelectQuestions });
+  const actionsFor = useSuggestionActions({ session, onSelectQuestions });
   const pending = usePendingAction({ sessionId });
   const [notNowIds, setNotNowIds] = useState<ReadonlySet<string>>(new Set());
   const showToast = useShowToast();

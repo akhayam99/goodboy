@@ -8,14 +8,7 @@ import type {
   SessionProjectMount,
   WorkspaceId,
 } from '@goodboy/types';
-import {
-  listWriteDestinationCandidates,
-  mountDisplayName,
-  resolveWriteDestination,
-  writeDestinationDetail,
-  writeDestinationLabel,
-  writeDestinationsMatch,
-} from './writeDestination';
+import { mountDisplayName, resolveWriteDestination } from './writeDestination';
 
 const PROJECT_ID = 'project-web' as ProjectId;
 const FOLDER_PROJECT_ID = 'project-notes' as ProjectId;
@@ -72,11 +65,6 @@ const project = ({
     rootPath: `/repos/${name}`,
   }) as Project;
 
-const projects: ReadonlyArray<Project> = [
-  project({ id: PROJECT_ID, name: 'web', kind: 'repo' }),
-  project({ id: FOLDER_PROJECT_ID, name: 'notes', kind: 'folder' }),
-];
-
 describe('resolveWriteDestination', () => {
   it('names a git mount once when its name is the project name', () => {
     const destination = resolveWriteDestination({
@@ -94,7 +82,6 @@ describe('resolveWriteDestination', () => {
       worktreePath: '/sessions/one/web',
       hasGit: true,
     });
-    expect(writeDestinationLabel(destination)).toBe('web / ak/feat-thing');
   });
 
   it('marks a branchless folder mount as no git', () => {
@@ -104,7 +91,6 @@ describe('resolveWriteDestination', () => {
       scratchPath: null,
     });
     expect(destination.kind === 'mount' && destination.hasGit).toBe(false);
-    expect(writeDestinationLabel(destination)).toBe('notes / working folder / no git');
   });
 
   it('falls back to the session scratch folder when there is no mount', () => {
@@ -114,73 +100,6 @@ describe('resolveWriteDestination', () => {
       scratchPath: '/goodboy/scratch/session-1',
     });
     expect(destination).toEqual({ kind: 'scratch', path: '/goodboy/scratch/session-1' });
-    expect(writeDestinationLabel(destination)).toBe('session scratch folder');
-  });
-});
-
-describe('writeDestinationsMatch', () => {
-  it('matches two scratch destinations regardless of path', () => {
-    expect(
-      writeDestinationsMatch({ kind: 'scratch', path: '/a' }, { kind: 'scratch', path: '/b' }),
-    ).toBe(true);
-  });
-
-  it('matches two mount destinations by mount id alone', () => {
-    const a = resolveWriteDestination({
-      mount: repoMount,
-      projectName: 'web',
-      scratchPath: null,
-    });
-    const b = resolveWriteDestination({
-      mount: { ...repoMount, branch: 'ak/other' },
-      projectName: 'web',
-      scratchPath: null,
-    });
-    expect(writeDestinationsMatch(a, b)).toBe(true);
-  });
-
-  it('never matches a mount against a scratch destination', () => {
-    const mount = resolveWriteDestination({
-      mount: repoMount,
-      projectName: 'web',
-      scratchPath: null,
-    });
-    const scratch = resolveWriteDestination({
-      mount: null,
-      projectName: null,
-      scratchPath: null,
-    });
-    expect(writeDestinationsMatch(mount, scratch)).toBe(false);
-  });
-
-  it('separates two mounts that share a worktree path but not an identity', () => {
-    const a = resolveWriteDestination({
-      mount: repoMount,
-      projectName: 'web',
-      scratchPath: null,
-    });
-    const sibling = resolveWriteDestination({
-      mount: { ...repoMount, mountId: 'mount-web-second' as MountId },
-      projectName: 'web',
-      scratchPath: null,
-    });
-    expect(writeDestinationsMatch(a, sibling)).toBe(false);
-  });
-});
-
-describe('listWriteDestinationCandidates', () => {
-  it('lists only attached mounts with a worktree, joined to their project name', () => {
-    const detached: SessionProjectMount = {
-      ...repoMount,
-      mountId: 'mount-detached' as MountId,
-      isAttached: false,
-    };
-    const candidates = listWriteDestinationCandidates({
-      mounts: [repoMount, folderMount, detached],
-      projects,
-    });
-    expect(candidates.map((candidate) => candidate.mountId)).toEqual([MOUNT_ID, 'mount-notes']);
-    expect(candidates[0]?.projectName).toBe('web');
   });
 });
 
@@ -215,7 +134,6 @@ describe('the first lap root destination', () => {
     });
 
     expect(destination).toEqual({ kind: 'root', ...root });
-    expect(writeDestinationLabel(destination)).toBe('cascadia / project folder / main');
   });
 
   it('never replaces a mount and never reads as scratch', () => {
@@ -233,29 +151,6 @@ describe('the first lap root destination', () => {
 
     expect(mounted.kind).toBe('mount');
     expect(scratch.kind).toBe('scratch');
-    expect(
-      writeDestinationsMatch(
-        resolveWriteDestination({ mount: null, projectName: null, scratchPath: null, root }),
-        scratch,
-      ),
-    ).toBe(false);
-  });
-
-  it('matches itself by project', () => {
-    const first = resolveWriteDestination({
-      mount: null,
-      projectName: null,
-      scratchPath: null,
-      root,
-    });
-    const second = resolveWriteDestination({
-      mount: null,
-      projectName: null,
-      scratchPath: null,
-      root: { ...root, path: '/elsewhere' },
-    });
-
-    expect(writeDestinationsMatch(first, second)).toBe(true);
   });
 });
 
@@ -276,8 +171,6 @@ describe('the in place root destination of a plain folder', () => {
     });
 
     expect(destination).toEqual({ kind: 'root', ...folderRoot });
-    expect(writeDestinationLabel(destination)).toBe('acme-notes');
-    expect(writeDestinationDetail(destination)).toBe('acme-notes (/tmp/Documents/acme-notes)');
   });
 
   it('gives way to a sessions/ folder mount a session already has', () => {
@@ -289,6 +182,5 @@ describe('the in place root destination of a plain folder', () => {
     });
 
     expect(legacy.kind).toBe('mount');
-    expect(writeDestinationLabel(legacy)).toBe('notes / working folder / no git');
   });
 });

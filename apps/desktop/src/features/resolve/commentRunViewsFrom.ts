@@ -15,8 +15,6 @@ type Params = {
 
 const NO_VIEWS: ReadonlyMap<string, CommentRunView> = new Map();
 
-const NO_RECORD: Readonly<Record<string, never>> = {};
-
 export const commentRunViewsFrom = ({
   runAgents,
   kindOverride,
@@ -29,15 +27,12 @@ export const commentRunViewsFrom = ({
     return NO_VIEWS;
   }
   const runs = sessionRunsOf({
-    attachedRuns: [],
     agents: runAgents,
     kindOverride,
     autoViews,
-    orchestrating: undefined,
     questions,
     rootTurns,
     turnByAgentId,
-    revisingStarts: NO_RECORD,
     mounts: [],
     projects: [],
   });

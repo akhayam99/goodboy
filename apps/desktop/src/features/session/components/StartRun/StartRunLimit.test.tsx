@@ -12,13 +12,12 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { getSetting, insertWorkspace, setSetting } from '@goodboy/db';
+import { insertWorkspace } from '@goodboy/db';
 import {
   DEFAULT_WORKFLOW_RULES,
   brandId,
   type AgentId,
   type IsoDateTime,
-  type ProviderId,
   type SessionId,
   type StepId,
   type Workflow,
@@ -30,13 +29,10 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
-  storySqlite,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { providerBudgetStatusFor } from '../../../budget/testing/providerBudgetFixture';
-import type { ProviderDisplayInfo } from '../../../providers/providers';
-import { runRoutesKey } from '../../startRun/runRoutesSetting';
 import { StartRun } from './StartRun';
 
 const WORKSPACE = aWorkspace({ name: 'Cascadia' });
@@ -77,7 +73,6 @@ let useAppStore: StoryStore;
 
 type StoryState = ReturnType<StoryStore['getState']>;
 type SpawnFn = StoryState['spawnAgent'];
-type AttachFn = StoryState['attachWorkflowToSession'];
 
 const field = () => screen.getByRole('textbox', { name: 'Start a run' });
 
@@ -156,9 +151,8 @@ afterEach(cleanup);
 
 const startLead = () => {
   const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-  const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
-  useAppStore.setState({ spawnAgent, attachWorkflowToSession });
-  return { spawnAgent, attachWorkflowToSession };
+  useAppStore.setState({ spawnAgent });
+  return { spawnAgent };
 };
 
 type RunDefaultParams = {
@@ -205,7 +199,6 @@ describe('StartRun limit', () => {
 
     await waitFor(() => expect(engines.spawnAgent).toHaveBeenCalledTimes(1));
     expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
-    expect(engines.attachWorkflowToSession).not.toHaveBeenCalled();
     expect(storedRunLimit()).toBe(5);
   });
 
@@ -245,7 +238,6 @@ describe('StartRun limit by kind', () => {
 
     await waitFor(() => expect(engines.spawnAgent).toHaveBeenCalledTimes(1));
     expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
-    expect(engines.attachWorkflowToSession).not.toHaveBeenCalled();
   });
 
   it('shows the Run defaults limit on every kind, and no chip on Agent', async () => {

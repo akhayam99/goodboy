@@ -92,7 +92,7 @@ export const StageBoardCard = memo(function StageBoardCard({
   });
   const phrase = useFleetPhrase({ sessionId: id });
   const livePhrase = isArchived ? null : phrase;
-  const dynamicActions = useDynamicActions(session, nav, stage);
+  const dynamicActions = useDynamicActions(session, nav);
 
   const [visibleAction = attentionAction ?? undefined] = waitingRun === null ? dynamicActions : [];
   const signalAction = signalActionOf({ signal, action: visibleAction, isArchived, waitingRun });

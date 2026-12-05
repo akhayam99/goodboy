@@ -11,7 +11,6 @@ import type {
   PullRequestActionTarget,
   ResolvedAction,
   SessionActionTarget,
-  WorkflowRunActionTarget,
 } from '../actions/types';
 import type { RankCandidate } from './rank';
 
@@ -27,12 +26,7 @@ type CommitScope = CommitActionTarget & {
 export type HeldScope = CommitScope | ExploreFileActionTarget;
 
 export type PaletteScope =
-  | WorkspaceScope
-  | SessionActionTarget
-  | AgentActionTarget
-  | WorkflowRunActionTarget
-  | PullRequestActionTarget
-  | HeldScope;
+  WorkspaceScope | SessionActionTarget | AgentActionTarget | PullRequestActionTarget | HeldScope;
 
 type PaletteGroup = 'agent' | 'session' | 'workspace' | 'workflow' | 'script' | 'action' | 'help';
 

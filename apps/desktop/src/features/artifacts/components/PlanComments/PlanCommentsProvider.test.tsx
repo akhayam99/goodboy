@@ -75,14 +75,6 @@ afterEach(() => {
 });
 
 describe('PlanCommentsProvider', () => {
-  it('shows a hint and no button in the bar when the run waits and nobody commented', () => {
-    renderProvider({ seed: { run: 'held' } });
-
-    const bar = screen.getByTestId('plan-comment-bar');
-    expect(within(bar).queryByRole('button')).toBeNull();
-    within(bar).getByText('Select text or click a block to comment');
-  });
-
   it('never draws Approve in the bar, with comments or without', () => {
     renderProvider({ seed: { run: 'held', drafts: [aPlanDraft()] } });
 

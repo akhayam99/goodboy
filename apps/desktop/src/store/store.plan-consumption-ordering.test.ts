@@ -152,7 +152,6 @@ const STEP_IMPL = 's-impl' as StepId;
 const NOW = '2026-06-10T00:00:00.000Z' as IsoDateTime;
 
 const PLAN_MARKER = '<<plan>>\nThe Plan\n\ndo the thing<</plan>>';
-const PLAN_MARKER_WITH_CLUSTERS = `${PLAN_MARKER}\n<<clusters>>\n[{"title":"cluster a","instructions":"i1"},{"title":"cluster b","instructions":"i2"}]\n<</clusters>>`;
 
 function makeWorkflow(): Workflow {
   return {
@@ -335,93 +334,6 @@ describe('autorun plan consumption ordering', () => {
     vi.clearAllMocks();
   });
 
-  it('persists the plan before the implementer reads it, recording a consumption (plan flips to consumed)', async () => {
-    seedStore(useAppStore);
-    runTurnSpy
-      .mockImplementationOnce(streamText(PLAN_MARKER))
-      .mockImplementationOnce(streamText(`<<step-done id="${IMPL_ID}">>`));
-
-    await useAppStore.getState().sendTurn({
-      sessionId: SESSION_ID,
-      agentId: PLANNER_ID,
-      content: 'plan it',
-    });
-
-    expect(upsertPlanSpy).toHaveBeenCalledTimes(1);
-    const persisted = planBacking.plans[0]!;
-    expect(persisted.bodyMd).toBe('do the thing');
-    await vi.waitFor(() =>
-      expect(addPlanConsumptionSpy).toHaveBeenCalledWith(persisted.id, IMPL_ID),
-    );
-    expect(planBacking.plans[0]!.status).toBe('consumed');
-    expect(planBacking.consumptions[persisted.id]).toHaveLength(1);
-
-    await vi.waitFor(() => expect(runTurnSpy).toHaveBeenCalledTimes(2));
-    const kickoffPrompt = runTurnSpy.mock.calls
-      .map((c) => String((c[0] as { prompt?: unknown }).prompt ?? ''))
-      .find((p) => p.includes('do the thing'));
-    expect(kickoffPrompt).toBeDefined();
-  });
-
-  it('does not auto-advance on empty planner output: retries then fails the step', async () => {
-    seedStore(useAppStore);
-    runTurnSpy.mockImplementation(() => emptyStream());
-
-    await useAppStore.getState().sendTurn({
-      sessionId: SESSION_ID,
-      agentId: PLANNER_ID,
-      content: 'plan it',
-    });
-
-    await vi.waitFor(() =>
-      expect(phaseRunUpdateStatusSpy).toHaveBeenCalledWith(
-        PLANNER_ID,
-        expect.objectContaining({ status: 'failed' }),
-      ),
-    );
-    expect(upsertPlanSpy).not.toHaveBeenCalled();
-    expect(addPlanConsumptionSpy).not.toHaveBeenCalled();
-    expect(useAppStore.getState().selectedAgentId[SESSION_ID]).toBe(PLANNER_ID);
-  });
-
-  it('fans out when the persisted plan carries 2+ clusters, after recording the consumption', async () => {
-    seedStore(useAppStore);
-    runTurnSpy.mockImplementationOnce(streamText(PLAN_MARKER_WITH_CLUSTERS));
-
-    await useAppStore.getState().sendTurn({
-      sessionId: SESSION_ID,
-      agentId: PLANNER_ID,
-      content: 'plan it',
-    });
-
-    expect(upsertPlanSpy).toHaveBeenCalledTimes(1);
-    const persisted = planBacking.plans[0]!;
-    expect(persisted.clusters).toHaveLength(2);
-    await vi.waitFor(() =>
-      expect(addPlanConsumptionSpy).toHaveBeenCalledWith(persisted.id, IMPL_ID),
-    );
-    await vi.waitFor(() => expect(fanOutClustersSpy).toHaveBeenCalledTimes(1));
-  });
-
-  it('persists the plan strictly before recording its consumption (race-fix invariant)', async () => {
-    seedStore(useAppStore);
-    runTurnSpy
-      .mockImplementationOnce(streamText(PLAN_MARKER))
-      .mockImplementationOnce(streamText(`<<step-done id="${IMPL_ID}">>`));
-
-    await useAppStore.getState().sendTurn({
-      sessionId: SESSION_ID,
-      agentId: PLANNER_ID,
-      content: 'plan it',
-    });
-
-    await vi.waitFor(() => expect(addPlanConsumptionSpy).toHaveBeenCalledTimes(1));
-    expect(upsertPlanSpy).toHaveBeenCalledTimes(1);
-    expect(upsertPlanSpy.mock.invocationCallOrder[0]!).toBeLessThan(
-      addPlanConsumptionSpy.mock.invocationCallOrder[0]!,
-    );
-  });
-
   it('does not auto-advance or capture a plan when the planner turn errors', async () => {
     seedStore(useAppStore);
     runTurnSpy.mockImplementationOnce(() => {
@@ -439,29 +351,6 @@ describe('autorun plan consumption ordering', () => {
     expect(upsertPlanSpy).not.toHaveBeenCalled();
     expect(addPlanConsumptionSpy).not.toHaveBeenCalled();
     expect(runTurnSpy).toHaveBeenCalledTimes(1);
-    expect(useAppStore.getState().selectedAgentId[SESSION_ID]).toBe(PLANNER_ID);
-  });
-
-  it('still auto-advances when plan capture fails, recording no consumption', async () => {
-    seedStore(useAppStore);
-    upsertPlanSpy.mockRejectedValueOnce(new Error('db unavailable'));
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    runTurnSpy
-      .mockImplementationOnce(streamText(PLAN_MARKER))
-      .mockImplementationOnce(streamText(`<<step-done id="${IMPL_ID}">>`));
-
-    await useAppStore.getState().sendTurn({
-      sessionId: SESSION_ID,
-      agentId: PLANNER_ID,
-      content: 'plan it',
-    });
-
-    expect(upsertPlanSpy).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('db unavailable'));
-    warn.mockRestore();
-    expect(planBacking.plans).toHaveLength(0);
-    expect(addPlanConsumptionSpy).not.toHaveBeenCalled();
-    await vi.waitFor(() => expect(runTurnSpy).toHaveBeenCalledTimes(2));
     expect(useAppStore.getState().selectedAgentId[SESSION_ID]).toBe(PLANNER_ID);
   });
 

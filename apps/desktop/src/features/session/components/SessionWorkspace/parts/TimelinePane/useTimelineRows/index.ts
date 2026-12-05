@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SessionWorktree } from '@goodboy/db';
-import type { Session, SessionId, Step, TelemetryRecord } from '@goodboy/types';
+import type { Session, SessionId, TelemetryRecord } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../../../store';
-import { runSpendUsd } from '../../../../../../../store/slices/workflows/runSpendUsd';
 import { useDayClock } from '../../../../../../../shared/hooks/useDayClock';
 import { useSessionRunHistory } from '../../../../../../../shared/hooks/useSessionRunHistory';
 import { useSessionWorkModel } from '../../../../../central/useSessionWorkModel';
@@ -26,7 +25,6 @@ import {
   historyBatchDetailOf,
   type HistoryBatchDetail,
 } from '../../../../../timeline/historyBatchDetail';
-import { timelineLaneRuns, type TimelineLaneRuns } from '../../../../../timeline/timelineLaneRuns';
 import {
   layoutTimelineRail,
   type RailLayout,
@@ -67,11 +65,8 @@ export type TimelineRows = {
   readonly laidOutItems: ReadonlyArray<TimelineStreamItem>;
   readonly rail: RailLayout;
   readonly laneGutter: number;
-  readonly laneRuns: TimelineLaneRuns;
   readonly unreadAgentIds: ReadonlySet<string>;
-  readonly stepById: ReadonlyMap<string, Step>;
   readonly spendByAgentId: ReadonlyMap<string, number>;
-  readonly spendByRunId: ReadonlyMap<string, number>;
   readonly decisionDetails: ReadonlyMap<string, DecisionChangeDetail>;
   readonly batchDetails: ReadonlyMap<string, HistoryBatchDetail>;
   readonly expandedRows: ReadonlySet<string>;
@@ -93,12 +88,8 @@ export const useTimelineRows = ({
     agents,
     worktrees,
     events,
-    workflows,
-    advanceByRunId,
-    decidingRunIds,
     unreadAgentIds,
     liveAgentIds,
-    owners,
     settledStopIds,
     turnByAgentId,
     autoFactsByAgentId,
@@ -120,31 +111,10 @@ export const useTimelineRows = ({
   const [expandedRows, setExpandedRows] = useState<ReadonlySet<string>>(NO_EXPANDED_ROWS);
   const [measuredHeights, setMeasuredHeights] = useState<ReadonlyMap<string, number>>(new Map());
 
-  const stepById = useMemo(() => {
-    const steps = new Map<string, Step>();
-    for (const { workflow } of workflows) {
-      for (const step of workflow.steps) {
-        steps.set(step.id, step);
-      }
-    }
-    return steps;
-  }, [workflows]);
-
   const spendByAgentId = useMemo(
     () => agentSpendById({ records: telemetry, agents, agentRunHistory }),
     [agentRunHistory, agents, telemetry],
   );
-
-  const spendByRunId = useMemo(() => {
-    const spend = new Map<string, number>();
-    for (const { run } of workflows) {
-      spend.set(
-        run.id,
-        runSpendUsd({ records: telemetry, agents, agentRunHistory, workflowRunId: run.id }),
-      );
-    }
-    return spend;
-  }, [agentRunHistory, agents, telemetry, workflows]);
 
   const viewEntries = useMemo(() => {
     const inView = entriesOfView({
@@ -163,8 +133,6 @@ export const useTimelineRows = ({
       buildTimelineStream({
         entries: viewEntries,
         unreadAgentIds,
-        advanceByRunId,
-        decidingRunIds,
         dayLabelFor: dayLabelFor,
         showQuestions: view !== 'activity',
         resolveFactsByAgentId,
@@ -177,10 +145,8 @@ export const useTimelineRows = ({
         shouldFoldHistoryBatches: view === 'all',
       }),
     [
-      advanceByRunId,
       autoFactsByAgentId,
       dayLabelFor,
-      decidingRunIds,
       explode.expandedIds,
       explode.fullIds,
       jobFactsByAgentId,
@@ -198,8 +164,6 @@ export const useTimelineRows = ({
         openStream: buildTimelineStream({
           entries: viewEntries,
           unreadAgentIds,
-          advanceByRunId,
-          decidingRunIds,
           dayLabelFor: dayLabelFor,
           showQuestions: view !== 'activity',
           resolveFactsByAgentId,
@@ -212,10 +176,8 @@ export const useTimelineRows = ({
         }),
       }),
     [
-      advanceByRunId,
       autoFactsByAgentId,
       dayLabelFor,
-      decidingRunIds,
       jobFactsByAgentId,
       resolveFactsByAgentId,
       turnByAgentId,
@@ -328,11 +290,6 @@ export const useTimelineRows = ({
     [fullGutter, laidOutItems, rail.rows],
   );
 
-  const laneRuns = useMemo(
-    () => timelineLaneRuns({ items: stream.items, groups: stream.groups }),
-    [stream.groups, stream.items],
-  );
-
   return {
     entries: modelEntries,
     viewEntries,
@@ -342,11 +299,8 @@ export const useTimelineRows = ({
     laidOutItems,
     rail,
     laneGutter,
-    laneRuns,
     unreadAgentIds,
-    stepById,
     spendByAgentId,
-    spendByRunId,
     decisionDetails,
     batchDetails,
     expandedRows,

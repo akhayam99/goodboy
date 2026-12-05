@@ -67,7 +67,6 @@ const signalsWith = (
   extra: Partial<NextStepSignals> = {},
 ): NextStepSignals => ({
   sessionId: SESSION,
-  workflowRuns: [],
   plans: [],
   consumedPlanIds: new Set(),
   openQuestionCount: 0,

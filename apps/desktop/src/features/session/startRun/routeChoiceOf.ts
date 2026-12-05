@@ -20,39 +20,6 @@ export const presetRouteOf = ({ preset, closeness, row, why }: PresetRouteParams
   why,
 });
 
-type OlderPlanRouteParams = {
-  readonly preset: Workflow | null;
-  readonly closeness: RunRouteCloseness;
-  readonly row: number;
-  readonly why: string;
-};
-
-export const olderPlanRouteOf = ({
-  preset,
-  closeness,
-  row,
-  why,
-}: OlderPlanRouteParams): RunRoute =>
-  preset === null
-    ? {
-        shape: 'plan',
-        row,
-        presetName: null,
-        closeness: null,
-        role: null,
-        choice: RUN_ROUTE_COPY.shapes.plan,
-        why,
-      }
-    : {
-        shape: 'plan',
-        row,
-        presetName: preset.name,
-        closeness,
-        role: null,
-        choice: `${runKindLineOf({ line: { kind: 'preset', presetName: preset.name } })} · ${RUN_ROUTE_COPY.closeness[closeness]}`,
-        why,
-      };
-
 type ShapeRouteParams = {
   readonly row: number;
   readonly why: string;

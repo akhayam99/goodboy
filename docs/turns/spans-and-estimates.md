@@ -131,11 +131,6 @@ usual` past the band, and `isMuchLonger` at twice its top.
 - `headline` joins elapsed time and time left for the agent header and the
   Brief's Now.
 
-`runTimeLeft` (`features/session/timeline/runTimeLeft.ts`) gives the workflow
-detail header the running step's time left plus the usual time of each queued
-step, or the orchestrated-run band minus what the run has done. It returns
-nothing when a step left has no estimate or the running one is past its band.
-
 `WorkTimeProvider` gives each panel one source and one 5 second clock
 (`useNow`) that ticks only while something runs. Rows read it with
 `useAgentWorkTime`; outside a provider a row shows no time column.

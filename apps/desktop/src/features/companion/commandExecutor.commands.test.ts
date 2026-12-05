@@ -11,10 +11,8 @@ import type { BridgeCommand } from './commandExecutor';
 const h = vi.hoisted(() => ({
   sendTurn: vi.fn(() => Promise.resolve()),
   spawnAgent: vi.fn(() => Promise.resolve()),
-  activateWorkflowAgent: vi.fn(() => Promise.resolve()),
   upsertSessionSlot: vi.fn(() => Promise.resolve()),
   mergePr: vi.fn(() => Promise.resolve()),
-  attachWorkflowToSession: vi.fn(() => Promise.resolve()),
   createSession: vi.fn(
     async (input: { workspaceId: string; goal: string }) =>
       ({ session: { id: 'new-session-1', goal: input.goal }, worktree: {} }) as unknown,
@@ -56,20 +54,10 @@ const core = vi.hoisted(() => {
       const caps = PROVIDER_CAPABILITIES[id]!;
       return caps.models.find((m) => m.tier === 'turn')?.id ?? caps.models[0]!.id;
     },
-    // Real implementation from packages/core/src/workflows/sequencer.ts.
-    runsForWorkflowRun: (runs: ReadonlyArray<{ workflowRunId?: string }>, id: string) =>
-      runs.filter((r) => r.workflowRunId === id),
   };
 });
 
 vi.mock('../../store/store', () => ({ useAppStore: { getState: () => h.state.value } }));
-vi.mock('@goodboy/core/workflows', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@goodboy/core/workflows')>();
-  return {
-    runsForWorkflowRun: core.runsForWorkflowRun,
-    isAgentStatusSettled: actual.isAgentStatusSettled,
-  };
-});
 vi.mock('@goodboy/core/providers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@goodboy/core/providers')>()),
   PROVIDER_CAPABILITIES: core.PROVIDER_CAPABILITIES,
@@ -172,7 +160,6 @@ import {
 import { invoke } from '@tauri-apps/api/core';
 import { clearMobileCreateRateState } from './mobileConfinement';
 import { clearActionState } from './actions/testing/clearActionState';
-import { WorkflowGateError } from '../../store/slices/workflows/workflowActivationGate';
 
 const invokeMock = vi.mocked(invoke);
 
@@ -210,11 +197,9 @@ function makeStore(over: Record<string, unknown> = {}) {
     sessionBranches: {},
     sendTurn: h.sendTurn,
     spawnAgent: h.spawnAgent,
-    activateWorkflowAgent: h.activateWorkflowAgent,
     upsertSessionSlot: h.upsertSessionSlot,
     mergePr: h.mergePr,
     createSession: h.createSession,
-    attachWorkflowToSession: h.attachWorkflowToSession,
     ...over,
   };
 }
@@ -447,106 +432,11 @@ describe('spawnAgent option mapping', () => {
   });
 });
 
-describe('advanceStep workflow advancement', () => {
-  function workflowStore(
-    over: { runs?: unknown[]; phaseRuns?: unknown[]; discardedAt?: string | null } = {},
-  ) {
-    const discardedAt = over.discardedAt ?? null;
-    return makeStore({
-      sessions: [
-        {
-          id: 's1',
-          workspaceId: 'w1',
-          workflowRuns: over.runs ?? [{ id: 'run1', workflowId: 'wf1', discardedAt }],
-        },
-      ],
-      phaseTemplates: {
-        w1: [
-          {
-            id: 'wf1',
-            steps: [
-              { id: 'step1', ordinal: 0 },
-              { id: 'step2', ordinal: 1 },
-            ],
-          },
-        ],
-      },
-      sessionPhaseRuns: { s1: over.phaseRuns ?? [] },
-    });
-  }
-
-  it('activates the next pending step whose predecessors are complete', async () => {
-    h.state.value = workflowStore({
-      phaseRuns: [
-        { id: 'ag1', workflowRunId: 'run1', stepId: 'step1', status: 'completed' },
-        { id: 'ag2', workflowRunId: 'run1', stepId: 'step2', status: 'pending' },
-      ],
-    });
-    const res = await executeBridgeCommand(cmd('advanceStep', { sessionId: 's1' }));
-    expect(res.ok).toBe(true);
-    expect(h.activateWorkflowAgent).toHaveBeenCalledWith({
-      sessionId: 's1',
-      agentId: 'ag2',
-      focus: 'none',
-    });
-  });
-
-  it('activates the first step when nothing has run yet (no predecessors)', async () => {
-    h.state.value = workflowStore({
-      phaseRuns: [{ id: 'ag1', workflowRunId: 'run1', stepId: 'step1', status: 'pending' }],
-    });
-    const res = await executeBridgeCommand(cmd('advanceStep', { sessionId: 's1' }));
-    expect(res.ok).toBe(true);
-    expect(h.activateWorkflowAgent).toHaveBeenCalledWith({
-      sessionId: 's1',
-      agentId: 'ag1',
-      focus: 'none',
-    });
-  });
-
-  it('refuses to skip ahead when an earlier step is still running', async () => {
-    h.state.value = workflowStore({
-      phaseRuns: [
-        { id: 'ag1', workflowRunId: 'run1', stepId: 'step1', status: 'running' },
-        { id: 'ag2', workflowRunId: 'run1', stepId: 'step2', status: 'pending' },
-      ],
-    });
-    const res = await executeBridgeCommand(cmd('advanceStep', { sessionId: 's1' }));
+describe('retired workflow commands', () => {
+  it.each(['advanceStep', 'spawnWorkflow'])('refuses %s from the phone', async (kind) => {
+    const res = await executeBridgeCommand(cmd(kind, { sessionId: 's1', workflowId: 'wf-a' }));
     expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/no workflow step is ready/i);
-    expect(h.activateWorkflowAgent).not.toHaveBeenCalled();
-  });
-
-  it('surfaces the engine gate refusal instead of forcing the step from the phone', async () => {
-    h.state.value = workflowStore({
-      phaseRuns: [
-        { id: 'ag1', workflowRunId: 'run1', stepId: 'step1', status: 'completed' },
-        { id: 'ag2', workflowRunId: 'run1', stepId: 'step2', status: 'pending' },
-      ],
-    });
-    h.activateWorkflowAgent.mockRejectedValueOnce(new WorkflowGateError({ reason: 'questions' }));
-
-    const res = await executeBridgeCommand(cmd('advanceStep', { sessionId: 's1' }));
-
-    expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/open questions are waiting/i);
-  });
-
-  it('errors when the session has no workflow at all', async () => {
-    const res = await executeBridgeCommand(cmd('advanceStep', { sessionId: 's1' }));
-    expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/no workflow to advance/i);
-  });
-
-  it('treats a discarded run as having no advanceable step', async () => {
-    h.state.value = workflowStore({
-      discardedAt: '2026-01-01T00:00:00Z',
-      phaseRuns: [{ id: 'ag1', workflowRunId: 'run1', stepId: 'step1', status: 'pending' }],
-    });
-    const res = await executeBridgeCommand(cmd('advanceStep', { sessionId: 's1' }));
-    expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/no workflow step is ready/i);
-    expect(h.activateWorkflowAgent).not.toHaveBeenCalled();
+    expect(res.error).toMatch(/retired/i);
   });
 });
 
@@ -1324,25 +1214,6 @@ describe('createSessionFromIssue (security-gated write)', () => {
       );
       expect(res.ok).toBe(true);
     }
-  });
-});
-
-describe('spawnWorkflow (mobile companion bridge)', () => {
-  it('attaches in the background with navigate: false so it never yanks a desktop viewer', async () => {
-    h.state.value = makeStore({
-      phaseTemplates: { w1: [{ id: 'wf-a' }] },
-    });
-
-    const res = await executeBridgeCommand(
-      cmd('spawnWorkflow', { sessionId: 's1', workflowId: 'wf-a' }),
-    );
-
-    expect(res.ok).toBe(true);
-    expect(h.attachWorkflowToSession).toHaveBeenCalledWith('s1', 'wf-a', {
-      autoRun: false,
-      triggerMode: 'manual',
-      navigate: false,
-    });
   });
 });
 

@@ -24,10 +24,7 @@ export const NotificationRowDetail = ({ notifications }: Props) => {
   if (latest == null) {
     return null;
   }
-  const retryAction =
-    latest.action?.kind === 'retry-summarizer' || latest.action?.kind === 'retry-step-summary'
-      ? latest.action
-      : null;
+  const retryAction = latest.action?.kind === 'retry-summarizer' ? latest.action : null;
   const canReport = latest.severity === 'warning' || latest.severity === 'error';
   const hasBody = latest.body != null && latest.body !== '';
   const hasActions = retryAction != null || canReport;

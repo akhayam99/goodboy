@@ -1,15 +1,8 @@
 import { AGENT_KIND_META, classifyAgent } from '../../../session/agent-kind';
-import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Agent, Session, SessionId } from '@goodboy/types';
-import {
-  EMPTY_ARRAY,
-  useAppStore,
-  useSessionOpenQuestions,
-  useSessionStageInfo,
-} from '../../../../store';
+import { EMPTY_ARRAY, useAppStore, useSessionStageInfo } from '../../../../store';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
-import { WORKFLOW_RUN_KIND, type WorkflowRunFacts } from '../../../actions/kinds/workflowRun';
 import type {
   AgentActionTarget,
   PullRequestActionTarget,
@@ -22,8 +15,6 @@ import { useSuggestionActions } from '../../../suggestions/useSuggestionActions'
 import { paletteTierOf, type PaletteTier } from '../../paletteTiers';
 import { pickLiveAgent } from '../../sources/liveAgentEntries';
 import { nextEntries, type NextItem } from '../../sources/nextEntries';
-import { pickRun, type PaletteRun } from '../../sources/runEntries';
-import { runOnScreenOf } from '../../sources/runOnScreenOf';
 import type { PaletteEntry } from '../../types';
 
 type Params = {
@@ -40,7 +31,6 @@ export type SessionPalette = {
   readonly sessionId: SessionId;
   readonly tier: PaletteTier;
   readonly next: ReadonlyArray<PaletteEntry>;
-  readonly run: PaletteRun | null;
   readonly liveAgent: PaletteLiveAgent | null;
   readonly pullRequest: PullRequestActionTarget | null;
   readonly task: TaskActionTarget | null;
@@ -62,16 +52,12 @@ export const useSessionPalette = ({ session }: Params): SessionPalette => {
     ),
   );
   const selectedAgentId = useAppStore((s) => s.selectedAgentId[sessionId] ?? null);
-  const focusedRunId = useAppStore((s) => s.focusedWorkflowRunId[sessionId] ?? null);
-  const sessionWorkflows = useAppStore((s) => s.sessionWorkflows[sessionId] ?? EMPTY_ARRAY);
-  const openQuestions = useSessionOpenQuestions(sessionId);
   const prNumber = useAppStore((s) => s.sessionGithub[sessionId]?.pr?.number ?? null);
   const focusedTask = useAppStore((s) => s.focusedExternalTask[sessionId] ?? null);
   const stageInfo = useSessionStageInfo(session);
   const suggestions = useSessionSuggestions({ session, agents });
   const actionsFor = useSuggestionActions({
     session,
-    agents,
     onSelectQuestions: () => openLens({ sessionId, lens: null }),
   });
   const pending = usePendingAction({ sessionId });
@@ -101,29 +87,6 @@ export const useSessionPalette = ({ session }: Params): SessionPalette => {
     },
   });
 
-  const runFacts = useMemo(
-    () =>
-      session.workflowRuns.flatMap((run): ReadonlyArray<WorkflowRunFacts> => {
-        const facts = WORKFLOW_RUN_KIND.facts({
-          state: useAppStore.getState(),
-          target: { kind: 'workflowRun', sessionId, runId: run.id },
-        });
-        return facts === null ? [] : [facts];
-      }),
-    [session.workflowRuns, sessionId, agents, openQuestions, turningIds, sessionWorkflows],
-  );
-  const picked = pickRun({
-    candidates: runFacts,
-    focusedRunId: runOnScreenOf({ focusedRunId, selectedAgentId, agents }),
-  });
-  const run: PaletteRun | null =
-    picked === null
-      ? null
-      : {
-          facts: picked,
-          target: { kind: 'workflowRun', sessionId, runId: picked.run.id },
-        };
-
   const liveAgent = pickLiveAgent({
     agents,
     selectedAgentId,
@@ -138,7 +101,6 @@ export const useSessionPalette = ({ session }: Params): SessionPalette => {
       suggestionKinds: suggestions.map((suggestion) => suggestion.kind),
     }),
     next,
-    run,
     liveAgent:
       liveAgent === null
         ? null

@@ -16,10 +16,6 @@ type RankParams = {
   readonly limit?: number;
 };
 
-type RunVerbParams = {
-  readonly verbs: ReadonlyArray<PaletteEntry>;
-};
-
 const SESSION_VERB_LIMIT = 8;
 
 const SHIP_KINDS: ReadonlySet<SuggestionKind> = new Set<SuggestionKind>(['push-branch', 'open-pr']);
@@ -82,15 +78,6 @@ const RECIPES: Readonly<Record<PaletteTier, ReadonlyArray<string>>> = {
   ],
 };
 
-const RUN_VERB_ORDER: ReadonlyArray<string> = [
-  'workflowRun.answer',
-  'workflowRun.start',
-  'workflowRun.continue',
-  'workflowRun.nextStep',
-  'workflowRun.restartStep',
-  'workflowRun.close',
-];
-
 export const paletteTierOf = ({ isArchived, stage, suggestionKinds }: TierParams): PaletteTier => {
   if (isArchived) {
     return 'archived';
@@ -149,11 +136,3 @@ export const rankSessionVerbs = ({
         (tier !== 'archived' || RECIPES.archived.includes(actionIdOf(entry))),
     ),
   }).slice(0, limit);
-
-export const orderRunVerbs = ({ verbs }: RunVerbParams): ReadonlyArray<PaletteEntry> =>
-  orderBy({
-    order: RUN_VERB_ORDER,
-    entries: verbs.filter(
-      (entry) => isRunnable(entry) && RUN_VERB_ORDER.includes(actionIdOf(entry)),
-    ),
-  });

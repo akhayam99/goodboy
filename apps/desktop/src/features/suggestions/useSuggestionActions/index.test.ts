@@ -1,19 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { agentPlace, branchPlace, sessionPlace } from '../../../store/slices/navigation/place';
+import { agentPlace, branchPlace } from '../../../store/slices/navigation/place';
 import { renderHook } from '@testing-library/react';
 import type {
-  Agent,
   AgentId,
   MountId,
   OpenQuestionId,
   PlanId,
   ProjectId,
-  Session,
   SessionEventId,
   SessionId,
-  StepId,
-  WorkflowId,
-  WorkflowRunId,
 } from '@goodboy/types';
 import type { RunPlanResult } from '../../../store/slices/plans/types';
 import type { BranchPushResult } from '../../../store/slices/github/branchPushResult';
@@ -23,9 +18,8 @@ import {
   type SessionSuggestion,
   type SuggestionKind,
 } from '../types';
-import { brandId, type PrSeriesId } from '@goodboy/types';
-import { aSession, anAgent } from '@goodboy/types/testing';
-import { aTrackerMove } from '../../../store/slices/tracker-moves/testing/aTrackerMove';
+import { brandId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 
 const { storeState, spies, fixable } = vi.hoisted(() => {
   const noRebaseAllRuns: Record<string, { readonly phase: string } | undefined> = {};
@@ -70,7 +64,6 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   const mergeSeriesInOrder = vi.fn(async (_params: unknown) => ({ kind: 'gone' }));
   const moveTrackerItem = vi.fn(async (_params: unknown) => ({ kind: 'gone' }));
   const undoTrackerMove = vi.fn(async (_params: unknown) => undefined);
-  const attachWorkflowToSession = vi.fn(async () => undefined);
   const resumeStoppedAgents = vi.fn(async (_params: unknown) => 2);
   const archiveSessions = vi.fn(
     async (
@@ -109,7 +102,6 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     mergeSeriesInOrder,
     moveTrackerItem,
     undoTrackerMove,
-    attachWorkflowToSession,
     resumeStoppedAgents,
     openMountTerminal,
     requestReviewLaunch,
@@ -119,7 +111,6 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     spies: {
       ...shared,
       readWorktreeStatus,
-      advanceAgent: vi.fn(async () => undefined),
       rebaseRun,
       archiveSessions,
       showToast,
@@ -182,9 +173,6 @@ vi.mock('../../session/hooks/useRebaseBranch', () => ({
   REBASE_FAILURE_TITLE: "Couldn't rebase the branch",
   useRebaseBranch: spies.useRebaseBranch,
 }));
-vi.mock('../../workflows/useAdvanceWorkflowAgent', () => ({
-  useAdvanceWorkflowAgent: () => spies.advanceAgent,
-}));
 vi.mock('../../resolve/useFixableThreadIds', () => ({
   useFixableThreadIds: () => fixable.ids,
 }));
@@ -202,8 +190,6 @@ import { everySuggestionKind } from './testing/everySuggestionKind';
 import { useSuggestionActions } from './index';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-1' });
-const RUN_ID = brandId<WorkflowRunId>({ value: 'run-1' });
-const STEP_ID = brandId<StepId>({ value: 'step-1' });
 const WEB_ID = brandId<ProjectId>({ value: 'project-web' });
 const WEB_MOUNT_ID = brandId<MountId>({ value: 'mount-web' });
 const WEB_SECOND_MOUNT_ID = brandId<MountId>({ value: 'mount-web-second' });
@@ -211,20 +197,13 @@ const AGENT_ID = brandId<AgentId>({ value: 'agent-1' });
 
 const SESSION = aSession({ id: SESSION_ID, goal: 'Ship the thing' });
 
-const PENDING_AGENT = anAgent({
-  id: AGENT_ID,
-  sessionId: SESSION_ID,
-  workflowRunId: RUN_ID,
-  stepId: STEP_ID,
-});
-
 const onSelectQuestions = vi.fn();
 
-spies.runPlan.mockResolvedValue({ kind: 'started', agentId: AGENT_ID, scope: 'workflow' });
+spies.runPlan.mockResolvedValue({ kind: 'started', agentId: AGENT_ID });
 
 const actionsFor = ({ suggestion }: { readonly suggestion: SessionSuggestion }) => {
   const { result } = renderHook(() =>
-    useSuggestionActions({ session: SESSION, agents: [PENDING_AGENT], onSelectQuestions }),
+    useSuggestionActions({ session: SESSION, onSelectQuestions }),
   );
   return result.current({ suggestion });
 };
@@ -237,8 +216,6 @@ const suggestionBase = {
   fingerprint: 'test-fingerprint',
   targetKey: null,
 };
-
-const SERIES_ID = brandId<PrSeriesId>({ value: 'series-ledger-rounding' });
 
 beforeEach(() => {
   fixable.ids = [];
@@ -262,22 +239,6 @@ beforeEach(() => {
 });
 
 describe('useSuggestionActions', () => {
-  it('advances the pending step behind a workflow suggestion', () => {
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'workflow-next-step:run-1',
-        kind: 'workflow-next-step',
-        payload: { runId: RUN_ID, stepId: STEP_ID },
-      },
-    });
-
-    expect(actions.primary?.label).toBe('Continue');
-    actions.primary?.run();
-
-    expect(spies.advanceAgent).toHaveBeenCalledWith({ agent: PENDING_AGENT });
-  });
-
   it('opens the fix panel with every fixable comment of the source and starts no agent', async () => {
     fixable.ids = ['gitlab:d-1', 'gitlab:d-2', 'thread-3'];
 
@@ -517,9 +478,9 @@ describe('useSuggestionActions', () => {
     actionsFor({
       suggestion: {
         ...suggestionBase,
-        id: 'workflow-next-step:run-1',
-        kind: 'workflow-next-step',
-        payload: { runId: RUN_ID, stepId: STEP_ID },
+        id: 'plan-ready:plan-1',
+        kind: 'plan-ready',
+        payload: { planId: brandId<PlanId>({ value: 'plan-1' }) },
       },
     });
 
@@ -570,37 +531,8 @@ describe('useSuggestionActions', () => {
     expect(unsent?.confirm?.title).toBe('Run without your comment?');
   });
 
-  it('says why when the plan cannot run, with a link to the run, instead of announcing a start', async () => {
-    spies.runPlan.mockResolvedValueOnce({
-      kind: 'refused',
-      reason: 'The next step (Review) does not run plans',
-      workflowRunId: brandId<WorkflowRunId>({ value: 'run-1' }),
-    });
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'plan-ready:plan-1',
-        kind: 'plan-ready',
-        payload: { planId: brandId<PlanId>({ value: 'plan-1' }) },
-      },
-    });
-
-    actions.primary?.run();
-
-    await vi.waitFor(() => expect(spies.showToast).toHaveBeenCalledOnce());
-    const [toast] = spies.showToast.mock.calls[0] ?? [];
-    expect(toast).toMatchObject({
-      title: 'Plan not started',
-      message: 'The next step (Review) does not run plans',
-      action: { label: 'Follow' },
-    });
-    expect(spies.showToast).not.toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Implementer started' }),
-    );
-  });
-
   it('stays quiet when a gate already told the owner why the plan did not start', async () => {
-    spies.runPlan.mockResolvedValueOnce({ kind: 'refused', reason: null, workflowRunId: null });
+    spies.runPlan.mockResolvedValueOnce({ kind: 'refused', reason: null });
     const actions = actionsFor({
       suggestion: {
         ...suggestionBase,
@@ -1011,35 +943,10 @@ describe('useSuggestionActions', () => {
       expect(actions.stop).toBeUndefined();
     });
   });
-
-  it('attaches the recommended workflow with the session goal on Set up', () => {
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'continue-with-workflow:agent-1',
-        kind: 'continue-with-workflow',
-        band: 3,
-        payload: {
-          workflowId: brandId<WorkflowId>({ value: 'workflow-1' }),
-          workflowName: 'Plan and ship',
-        },
-      },
-    });
-
-    expect(actions.primary?.label).toBe('Set up');
-    actions.primary?.run();
-
-    expect(spies.attachWorkflowToSession).toHaveBeenCalledWith(SESSION_ID, 'workflow-1', {
-      goal: 'Ship the thing',
-      navigate: true,
-    });
-  });
 });
 
 const EVERY_KIND = everySuggestionKind({
   sessionId: SESSION_ID,
-  runId: RUN_ID,
-  stepId: STEP_ID,
   agentId: AGENT_ID,
   webId: WEB_ID,
   webMountId: WEB_MOUNT_ID,

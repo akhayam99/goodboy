@@ -1,6 +1,5 @@
 export { useAppStore, type ProviderSpendEntry } from './store';
 
-export { agentHasUnread } from './slices/agents/agentHasUnread';
 export {
   useNonResolverStandaloneAgents,
   useSessionHasUnread,
@@ -36,7 +35,6 @@ export {
   useCurrentSession,
   useExecutedAgentRouting,
   useIsSessionCollectionLoaded,
-  useRunSpendUsd,
   useSessionById,
   useSessionCost,
   useSessionLoading,

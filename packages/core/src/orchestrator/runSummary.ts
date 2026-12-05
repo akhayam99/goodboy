@@ -1,9 +1,12 @@
 import type { AgentRole } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { isAgentRole } from '../roles';
-import type { RunSummary } from './types';
-
-export type StructuredRunSummary = Extract<RunSummary, { readonly kind: 'structured' }>;
+export type StructuredRunSummary = {
+  readonly kind: 'structured';
+  readonly done: ReadonlyArray<string>;
+  readonly left: ReadonlyArray<string>;
+  readonly leftRoles: Readonly<Partial<Record<string, AgentRole>>>;
+};
 
 type LeftEntry = {
   readonly text: string;
@@ -65,20 +68,6 @@ export const structuredRunSummary = (value: unknown): StructuredRunSummary | nul
     left: left.map((entry) => entry.text),
     leftRoles,
   };
-};
-
-export const serializeRunSummary = (summary: RunSummary): string => {
-  if (summary.kind === 'text') {
-    return summary.text.trim();
-  }
-  if (summary.done.length === 0 && summary.left.length === 0) {
-    return '';
-  }
-  const left = summary.left.map((text) => {
-    const role = summary.leftRoles[text];
-    return role === undefined ? text : { text, role };
-  });
-  return JSON.stringify({ done: summary.done, left });
 };
 
 export const parseRunSummaryText = (text: string): StructuredRunSummary | null => {

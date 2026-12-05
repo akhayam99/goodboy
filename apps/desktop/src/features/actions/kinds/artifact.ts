@@ -1,5 +1,4 @@
 import { wireframeDescription } from './wireframeDescription';
-import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import {
   ArchiveRestore,
   Copy,
@@ -23,7 +22,6 @@ import type {
   SessionArtifact,
   WireframeArtifact,
   SessionId,
-  WorkflowRun,
 } from '@goodboy/types';
 import { planAsArtifact } from '../../plans/planAsArtifact';
 import { planEditBlockOf } from '../../plans/planEditBlock';
@@ -52,7 +50,6 @@ import {
 import { artifactSourceExport } from '../../artifacts/hooks/useArtifactExport/artifactSourceExport';
 import { REGENERATE_BLOCKED_HINT, REGENERATE_READY_HINT } from '../../reports/useReportRegenerate';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
-import { showApproved } from './showApproved';
 import { DRAFT_RUN_WORDS } from '../../plans/planComments/DRAFT_RUN_WORDS';
 import { guardDraftRun } from '../../plans/planComments/guardDraftRun';
 import type {
@@ -66,7 +63,6 @@ import type {
 } from '../types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { ArtifactPlanFacts } from './artifactPlanFactsOf';
-import { isRunHeldForPlan } from '../../../store/slices/workflows/workflowPlanApproval';
 
 export const ARTIFACT_EDIT_EVENT = 'goodboy:artifact-edit';
 
@@ -142,13 +138,11 @@ const agentOf = ({ facts }: FactsOnly): AgentId | null =>
 const primaryOf = ({ facts }: FactsOnly): PlanPrimary =>
   planPrimaryOf({
     plan: facts.plan ?? { status: facts.planStatus ?? 'active', consumptionCount: 0 },
-    run: facts.planRun,
     drafts: facts.planDrafts,
     revising: facts.planRevising,
     isRunning: facts.isPlanRunning,
     plannerQuestionCount: facts.plannerQuestionCount,
     isHeldByAuto: facts.isPlanHeldByAuto,
-    nextStepName: facts.planNextStepName,
   });
 
 const editBlockOf = ({ facts }: FactsOnly): string | null =>
@@ -205,20 +199,15 @@ const portBusy = ({ facts, id }: FactsOnly & { readonly id: ArtifactPortId }): b
 
 type RunPlanParams = FactsOnly & {
   readonly env: ActionEnv;
-  readonly approvesRun?: WorkflowRun | null;
 };
 
-const runPlan = async ({ facts, env, approvesRun = null }: RunPlanParams): Promise<void> => {
+const runPlan = async ({ facts, env }: RunPlanParams): Promise<void> => {
   const planId = idOf({ facts });
   if (planId === null) {
     return;
   }
   const state = env.getState();
   const result = await state.runPlan(facts.sessionId, planId);
-  if (approvesRun !== null && result.kind === 'started' && result.scope === 'workflow') {
-    showApproved({ facts, env, runId: approvesRun.id, startedAgentId: result.agentId });
-    return;
-  }
   const toast = planRunToast({
     result,
     sessionId: facts.sessionId,
@@ -226,39 +215,6 @@ const runPlan = async ({ facts, env, approvesRun = null }: RunPlanParams): Promi
   });
   if (toast !== null) {
     env.showToast(toast);
-  }
-};
-
-const approvePlan = async ({
-  facts,
-  env,
-}: FactsOnly & { readonly env: ActionEnv }): Promise<void> => {
-  const run = facts.planRun;
-  if (run === null) {
-    return;
-  }
-  if (!isRunHeldForPlan({ run })) {
-    await runPlan({ facts, env, approvesRun: run });
-    return;
-  }
-  const state = env.getState();
-  const result = await state.approveWorkflowRunPlan(facts.sessionId, run.id);
-  if (result.kind === 'failed') {
-    await state.reportError({
-      recovery: CHECK_STATE,
-      title: "Couldn't approve the plan",
-      error: new Error(result.message),
-      sessionId: facts.sessionId,
-    });
-    return;
-  }
-  if (result.kind === 'approved') {
-    showApproved({
-      facts,
-      env,
-      runId: run.id,
-      startedAgentId: result.next === 'started' ? result.agentId : null,
-    });
   }
 };
 
@@ -284,10 +240,6 @@ const runPlanAction = async ({
       });
       return 'unchanged';
     }
-  }
-  if (primaryOf({ facts }).kind === 'approve') {
-    await approvePlan({ facts, env });
-    return;
   }
   await ported({ id: 'runPlan', fallback: runPlan })({ facts, env });
 };
@@ -659,11 +611,9 @@ export const ARTIFACT_KIND: ObjectKindDefinition<ArtifactActionTarget, ArtifactF
         status: null,
         isPlanRunning: false,
         planRevising: NOT_REVISING,
-        planRun: null,
         planDrafts: NO_DRAFTS,
         plannerQuestionCount: 0,
         isPlanHeldByAuto: false,
-        planNextStepName: null,
         generation,
         kickoff: null,
         ports,

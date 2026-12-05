@@ -391,27 +391,3 @@ hand.
    Open it: the Web Inspector attaches and shows the page's DOM.
 3. Another tab that was not inspected is not listed.
 4. On macOS 13.2 or earlier the row answers "Inspect needs macOS 13.3 or later."
-
-## Reaching a state that only exists in memory
-
-The orchestrator "stopping" state lives only in the store while a decision is
-in progress. `orchestratingWorkflowRuns` is never persisted, because a decision
-does not outlive the process that started it. So no database row you seed can
-reach this state.
-
-To see it in a real build without starting agents, put the run ids in
-`GOODBOY_QA_DECIDING_RUNS` when you launch the binary:
-
-```
-GOODBOY_QA_DECIDING_RUNS=<run-id>[,<run-id>] \
-  GOODBOY_DB_FILE=<path> .../Goodboy.app/Contents/MacOS/goodboy-desktop
-```
-
-At boot, those runs are marked as deciding, in memory only. Seed the operator
-stop as a normal `session_workflows` row keyed by `workflow_run_id`. A
-non-empty `orchestration_error` carries the message. Empty means no stop at all
-(see `toStop` in `packages/db/src/queries/session-workflow.ts`). And
-`orchestration_stop_kind` must be `'operator'`. The run reads **Stopping**
-while its decision remains in flight (`runStateOf` and `orchestratorState` in
-`features/workflows/`). Nothing is written back. Relaunch without the variable and it
-shows **Stopped** again. Never persist the in-flight flag.

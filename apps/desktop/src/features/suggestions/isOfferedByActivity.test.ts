@@ -1,14 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type {
-  AgentId,
-  MountId,
-  ProjectId,
-  PullRequestState,
-  SessionId,
-  StepId,
-  WorkflowRunId,
-} from '@goodboy/types';
+import type { AgentId, MountId, ProjectId, PullRequestState, SessionId } from '@goodboy/types';
 import {
   deriveNextSteps,
   type SuggestionAgent,
@@ -22,8 +14,6 @@ const sessionId: SessionId = JSON.parse(JSON.stringify('session-1'));
 const mountId: MountId = JSON.parse(JSON.stringify('mount-web'));
 const projectId: ProjectId = JSON.parse(JSON.stringify('project-web'));
 const scoutId: AgentId = JSON.parse(JSON.stringify('agent-scout'));
-const runId: WorkflowRunId = JSON.parse(JSON.stringify('run-1'));
-const stepId: StepId = JSON.parse(JSON.stringify('step-2'));
 const CHECK = 'payments-api / test';
 
 const failingPr: PullRequestState = {
@@ -98,7 +88,6 @@ const nextOf = ({
   return deriveNextSteps({
     signals: {
       sessionId,
-      workflowRuns: [],
       plans: [],
       consumedPlanIds: new Set(),
       openQuestionCount: 0,
@@ -177,23 +166,5 @@ describe('Next leaves the follow-ups of a started run to its Activity row', () =
       }),
     ).toBe(false);
     expect(isOfferedByActivity({ suggestion: fixChecks({}) })).toBe(false);
-  });
-
-  it('leaves the ready step of a run to the Start of its row', () => {
-    expect(
-      isOfferedByActivity({
-        suggestion: {
-          id: `workflow-next-step:${runId}`,
-          kind: 'workflow-next-step',
-          priority: 10,
-          band: 1,
-          title: 'Continue Build',
-          sessionId,
-          targetKey: `workflow-run:${runId}`,
-          fingerprint: `workflow-next-step:${runId}:${stepId}`,
-          payload: { runId, stepId },
-        },
-      }),
-    ).toBe(true);
   });
 });

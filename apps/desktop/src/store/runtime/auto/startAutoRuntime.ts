@@ -1,5 +1,4 @@
 import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
-import { AUTO_GATES } from '@goodboy/core/auto';
 import { listAutoTreesToRecover, type Database } from '@goodboy/db';
 import { brandId, type AutoDelegationId, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
 import { registerAutoDrivePort } from '../../../features/auto/autoDrivePort';
@@ -148,7 +147,7 @@ export type StartAutoRuntimeParams = Readonly<{
 
 export const startAutoRuntime = async ({
   db = tauriDatabase,
-  isEnabled = AUTO_GATES.isDelegationEnabled,
+  isEnabled = true,
   tickMs = AUTO_TICK_MS,
   bus = tauriAutoBridgeBus,
   isMain = isMainWindow(),

@@ -4,8 +4,6 @@ import type {
   ProjectId,
   PullRequestState,
   SessionId,
-  Workflow,
-  WorkflowId,
   Workspace,
   WorkspaceId,
   IntegrationBinding,
@@ -15,7 +13,6 @@ import { evaluatePrMergeReadiness, mergeIsClear } from '../review/prMergeReadine
 import { sessionMergeFacts, type PullRequestFacts } from '../actions/kinds/pullRequestFacts';
 import { unpushedCommitsOf } from '../branch/unpushedCommitsOf';
 import type { AppStore } from '../../store/store';
-import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { projectById } from '../../store/slices/projects/projectIndex';
 
 const MERGE_METHODS: ReadonlySet<string> = new Set<PrMergeMethod>(['squash', 'merge', 'rebase']);
@@ -230,37 +227,4 @@ export const evaluateMobileCreateSession = (args: {
     provider,
     reservation,
   };
-};
-
-export type SpawnWorkflowGate =
-  | {
-      readonly ok: true;
-      readonly sessionId: SessionId;
-      readonly workflowId: WorkflowId;
-    }
-  | { readonly ok: false; readonly reason: string };
-
-export const evaluateMobileSpawnWorkflow = (args: {
-  readonly sessionId: unknown;
-  readonly workflowId: unknown;
-  readonly sessions: ReadonlyArray<{ readonly id: SessionId; readonly workspaceId: WorkspaceId }>;
-  readonly workflowsForWorkspace: ReadonlyArray<Pick<Workflow, 'id'>>;
-}): SpawnWorkflowGate => {
-  const { sessionId, workflowId, sessions, workflowsForWorkspace } = args;
-
-  if (typeof sessionId !== 'string' || sessionId.length === 0) {
-    return { ok: false, reason: 'missing sessionId' };
-  }
-  if (typeof workflowId !== 'string' || workflowId.length === 0) {
-    return { ok: false, reason: 'missing workflowId' };
-  }
-  const session = sessionById(sessions, sessionId);
-  if (!session) {
-    return { ok: false, reason: `unknown session: ${sessionId}` };
-  }
-  const known = workflowsForWorkspace.some((w) => w.id === workflowId);
-  if (!known) {
-    return { ok: false, reason: `unknown workflow for this session: ${workflowId}` };
-  }
-  return { ok: true, sessionId: sessionId as SessionId, workflowId: workflowId as WorkflowId };
 };

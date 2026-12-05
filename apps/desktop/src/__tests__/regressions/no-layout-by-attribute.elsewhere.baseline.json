@@ -1,5 +1,4 @@
 {
-  "apps/desktop/src/app/components/MockScene/scenes/u23/frame.test.tsx": 1,
   "apps/desktop/src/app/components/StudioFrame/index.test.tsx": 3,
   "apps/desktop/src/features/artifacts/components/ArtifactDocumentDrawer/index.test.tsx": 1,
   "apps/desktop/src/features/branch/components/BranchPage/index.test.tsx": 3,

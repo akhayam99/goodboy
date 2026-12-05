@@ -28,7 +28,6 @@ import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
 import { MOUNT_CLOSE_ACTION } from './mountCloseAction';
 import { MOUNT_CLOSE_KEEP_FOLDER_ACTION } from './mountCloseKeepFolderAction';
 import { withSubmenus } from '../withSubmenus';
-import { MOUNT_STOP_PINNED_RUN_ACTION } from './mountStopPinnedRunAction';
 import { mountCleanupBlockers } from '../../../store/slices/mount-cleanup/cleanupPolicy';
 import {
   mountRequestOf,
@@ -39,7 +38,6 @@ import {
   selectTurnMountCount,
 } from '../../../store/slices/project-mounts/selectors';
 import { isScribeWriting } from '../../../store/slices/scribe/isScribeWriting';
-import { pinnedRunsOf } from '../../../store/slices/workflows/runMount/pinnedRunsOf';
 import { SCRIBE_WRITING_REASON } from '../../../store/slices/scribe/scribeWritingReason';
 import { mountReviewGithub } from '../../review/mountReviewGithub';
 import { eligibleReviewThreadCount } from '../../suggestions/eligibleThreads';
@@ -424,7 +422,6 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     run: ({ facts, env }) => env.copyText({ text: facts.worktreePath ?? facts.keptPath ?? '' }),
   },
   MOUNT_CLEAN_UP_ACTION,
-  MOUNT_STOP_PINNED_RUN_ACTION,
   MOUNT_CLOSE_ACTION,
   MOUNT_CLOSE_KEEP_FOLDER_ACTION,
   {
@@ -525,7 +522,6 @@ export const mountFactsFor = ({
   const isAttached = view.isAttached && view.worktreePath !== null;
   const path = view.worktreePath ?? view.lastWorktreePath ?? '';
   const label = view.branch === '' ? (project?.name ?? view.mountName) : view.branch;
-  const pinnedRuns = pinnedRunsOf({ state, sessionId, mountId });
   return mountFacts({
     sessionId,
     mountId,
@@ -564,8 +560,6 @@ export const mountFactsFor = ({
     autoBlockedReason: autoUnavailableReason({ state }),
     overlapCount:
       overlapGroupOf({ mounts: liveMounts.snapshot().mounts, mountId })?.sharedPaths.length ?? 0,
-    pinnedRunIds: pinnedRuns.map((pinned) => pinned.runId),
-    pinnedRunLabel: pinnedRuns[0]?.label ?? null,
     blockers: mountCleanupBlockers({
       state,
       sessionId,

@@ -63,7 +63,7 @@ describe('sessionOwnFirst', () => {
     ]);
   });
 
-  it.each(['workspace', 'agent', 'workflowRun', 'pullRequest', 'commit', null] as const)(
+  it.each(['workspace', 'agent', 'pullRequest', 'commit', null] as const)(
     'leaves a %s scope as it was',
     (scopeKind) => {
       expect(sessionOwnFirst({ scopeKind, isIdle: true, sections })).toBe(sections);

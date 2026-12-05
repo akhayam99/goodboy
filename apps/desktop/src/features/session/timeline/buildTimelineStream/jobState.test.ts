@@ -67,7 +67,6 @@ const rowsFor = ({
     entries: buildTimelineGroups({
       sessionId: SESSION_ID,
       agents,
-      workflows: [],
       plans: [],
       artifacts: [],
       externalTasks: [],
@@ -77,8 +76,6 @@ const rowsFor = ({
       agentKindOverride: kinds,
     }).entries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     jobFactsByAgentId: jobFactsByAgentId({
       sessionId: SESSION_ID,

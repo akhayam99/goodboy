@@ -1,8 +1,7 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { ShowToastParams } from '../../shared/components/Toast/toastContext';
 import { FOLLOW_LABEL, followDedupeKey } from '../../shared/lib/followToast';
-import { markUserStart } from '../../shared/lib/userStarts';
-import { agentPlace, sessionPlace } from '../../store/slices/navigation/place';
+import { agentPlace } from '../../store/slices/navigation/place';
 import type { AppStore } from '../../store/store';
 import type { RunPlanResult } from '../../store/slices/plans/types';
 
@@ -13,8 +12,6 @@ type Params = Readonly<{
 }>;
 
 type StartedParams = Readonly<{
-  kind: 'info' | 'warning';
-  message: string;
   agentId: AgentId;
   sessionId: SessionId;
   navigate: AppStore['navigate'];
@@ -23,18 +20,11 @@ type StartedParams = Readonly<{
 const STARTED_TITLE = 'Implementer started';
 const STARTED_MESSAGE = 'An agent is running this plan. You can keep working.';
 
-const startedToast = ({
-  kind,
-  message,
-  agentId,
-  sessionId,
-  navigate,
-}: StartedParams): ShowToastParams => {
-  markUserStart({ key: agentId });
+const startedToast = ({ agentId, sessionId, navigate }: StartedParams): ShowToastParams => {
   return {
-    kind,
+    kind: 'info',
     title: STARTED_TITLE,
-    message,
+    message: STARTED_MESSAGE,
     dedupeKey: followDedupeKey({ startKey: agentId }),
     action: {
       label: FOLLOW_LABEL,
@@ -46,46 +36,13 @@ const startedToast = ({
 export const planRunToast = ({ result, sessionId, navigate }: Params): ShowToastParams | null => {
   switch (result.kind) {
     case 'started':
-      return startedToast({
-        kind: 'info',
-        message: STARTED_MESSAGE,
-        agentId: result.agentId,
-        sessionId,
-        navigate,
-      });
-    case 'startedOutside':
-      return startedToast({
-        kind: 'warning',
-        message: result.note,
-        agentId: result.agentId,
-        sessionId,
-        navigate,
-      });
+      return startedToast({ agentId: result.agentId, sessionId, navigate });
     case 'refused': {
-      const { reason, workflowRunId } = result;
+      const { reason } = result;
       if (reason === null) {
         return null;
       }
-      return {
-        kind: 'warning',
-        title: 'Plan not started',
-        message: reason,
-        ...(workflowRunId === null
-          ? {}
-          : {
-              action: {
-                label: 'Follow',
-                onClick: () =>
-                  navigate({
-                    to: sessionPlace({
-                      sessionId,
-                      lens: 'workflows',
-                      target: { kind: 'run', runId: workflowRunId },
-                    }),
-                  }),
-              },
-            }),
-      };
+      return { kind: 'warning', title: 'Plan not started', message: reason };
     }
     default: {
       const exhaustive: never = result;

@@ -12,17 +12,15 @@ vi.mock('../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { DEFAULT_GROUPS, TASKS } from '@goodboy/core/settings';
 import type {
-  AuxTaskId,
   OverrideSettings,
   ProviderConnectionState,
   ProviderId,
   ProviderPolicy,
-  WorkflowRun,
 } from '@goodboy/types';
-import { aProject, aSession, aWorkflowRun, aWorkspace } from '@goodboy/types/testing';
+import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -30,7 +28,6 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { selectResolution } from '../../store/runtime/models/selectResolution';
-import { OrchestratorRoutingRow } from '../workflows/components/OrchestratorStrip/OrchestratorRoutingRow';
 import { ROLE_LABEL } from '../session/agent-kind';
 import { EveryRunModels } from '../workflows/components/EveryRun/EveryRunModels';
 import { DefaultsPanel } from './components/ProviderStudio/DefaultsPanel';
@@ -39,12 +36,9 @@ import type { ProviderDisplayInfo } from './providers';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
 
-const RUN: WorkflowRun = aWorkflowRun({ executionMode: 'dynamic' });
-
 const SESSION = aSession({
   workspaceId: WORKSPACE.id,
   providerPreference: { defaultProvider: 'codex', allowTurnOverride: false },
-  workflowRuns: [RUN],
 });
 
 const CODEX_ONLY: ProviderPolicy = [
@@ -122,17 +116,6 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const nameOf = ({ task }: { readonly task: AuxTaskId }): string => {
-  const resolution = selectResolution({
-    state: useAppStore.getState(),
-    sessionId: SESSION.id,
-    slot: { kind: 'task', id: task },
-  });
-  return (
-    attributionOf({ provider: resolution.provider, model: resolution.model })?.label ?? 'missing'
-  );
-};
-
 const renderModelHomes = () =>
   render(
     <>
@@ -157,19 +140,6 @@ describe.each([
   ['Codex only, pins on Anthropic', CODEX_ONLY],
   ['Anthropic on, pins run', ANTHROPIC_ON],
 ] as const)('one resolution: %s', (_name, policy) => {
-  it('prints the same orchestrator model on Every run and the run pill', () => {
-    seed({ policy });
-    const expected = nameOf({ task: 'workflow_orchestrator' });
-
-    render(<OrchestratorRoutingRow sessionId={SESSION.id} run={RUN} disabled={false} />);
-    const pill = screen.getByRole('button', { name: /^Orchestrator routing:/ });
-    expect(pill.getAttribute('aria-label')).toContain(expected);
-    cleanup();
-
-    renderModelHomes();
-    expect(taskRow({ task: 'workflow_orchestrator' })).toContain(expected);
-  });
-
   it('prints the resolved model on every role row and task row of Every run and Models', () => {
     seed({ policy });
     renderModelHomes();
@@ -192,7 +162,7 @@ describe.each([
         role,
       ).toContain(expected);
     }
-    for (const task of TASKS) {
+    for (const task of TASKS.filter((candidate) => candidate.id !== 'workflow_orchestrator')) {
       const resolution = selectResolution({
         state: useAppStore.getState(),
         workspaceId: WORKSPACE.id,

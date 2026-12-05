@@ -128,7 +128,6 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     streamFailure: null,
     failureReason: null,
     turnWasCancelled: false,
-    shouldAutoAdvanceWorkflow: false,
     filesTouchedThisTurn: new Set<string>(),
     editedPathsThisTurn: new Set<string>(),
   };

@@ -12,21 +12,17 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { aWorkflowRun, anAgent } from '@goodboy/types/testing';
 import {
   brandId,
   type AgentId,
   type ProviderRunId,
-  type StepId,
   type TurnState,
   type IntegrationDraft,
   type IntegrationDraftId,
-  type IsoDateTime,
   type Session,
   type SessionId,
-  type Workflow,
-  type WorkflowId,
   type WorkflowRun,
   type WorkflowRunId,
 } from '@goodboy/types';
@@ -46,7 +42,6 @@ import {
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
 import { aPlan, aStoredPlan } from '../../../test/planFixtures';
-import { useSessionStageInfo } from './selectors';
 import { stageInfoOf } from './stageInfoOf';
 
 let useAppStore: StoryStore;
@@ -79,34 +74,6 @@ const seeded = ({ session }: { readonly session: Session }): Session => {
 const infoOf = (session: Session) => stageInfoOf(useAppStore.getState(), session);
 
 describe('stageInfoOf and a plan that waits for approval', () => {
-  it('gives plan-approval to a session whose run stopped for the plan', () => {
-    const session = seeded({
-      session: { ...sessionOf({ goal: 'Retry webhooks' }), workflowRuns: [held('run-held')] },
-    });
-
-    expect(infoOf(session)).toMatchObject({
-      stage: 'attention',
-      attention: 'plan-approval',
-      isRunning: false,
-      otherReasons: [],
-    });
-  });
-
-  it('keeps a session in needs you, still running, while another agent works', () => {
-    const session = seeded({
-      session: {
-        ...sessionOf({ goal: 'Retry webhooks', state: runningState() }),
-        workflowRuns: [held('run-held')],
-      },
-    });
-
-    expect(infoOf(session)).toMatchObject({
-      stage: 'attention',
-      attention: 'plan-approval',
-      isRunning: true,
-    });
-  });
-
   it('does not count a run that was archived or one stopped for another reason', () => {
     const archived = aWorkflowRun({
       id: 'run-archived' as WorkflowRunId,
@@ -123,125 +90,11 @@ describe('stageInfoOf and a plan that waits for approval', () => {
 
     expect(infoOf(session).attention).toBeNull();
   });
-
-  it('lists the held plan next to the facts that rank below it', () => {
-    const session = seeded({
-      session: { ...sessionOf({ goal: 'Retry webhooks' }), workflowRuns: [held('run-held')] },
-    });
-    useAppStore.setState({
-      sessionOpenQuestions: {
-        [session.id]: [openQuestionFor({ sessionId: session.id as SessionId })],
-      },
-    });
-
-    expect(infoOf(session)).toMatchObject({
-      attention: 'plan-approval',
-      otherReasons: ['open-question'],
-      openQuestionCount: 1,
-    });
-  });
 });
 
-describe('useSessionStageInfo', () => {
-  it('hands back the same info while nothing that decides the stage changes', () => {
-    const session = seeded({
-      session: { ...sessionOf({ goal: 'Retry webhooks' }), workflowRuns: [held('run-held')] },
-    });
-    const github = mergedGithub();
-    useAppStore.setState({
-      sessionGithub: {
-        [session.id]: {
-          ...github,
-          pr:
-            github.pr === null
-              ? null
-              : {
-                  ...github.pr,
-                  state: 'approved',
-                  checks: 'failure',
-                  reviewDecision: 'approved',
-                },
-        },
-      },
-    });
-    const { result } = renderHook(() => useSessionStageInfo(session));
-    const first = result.current;
-
-    expect(first.otherReasons).toEqual(['ci-failed', 'pr-approved']);
-    act(() => {
-      useAppStore.setState({ settings: { ...useAppStore.getState().settings } });
-    });
-    expect(result.current).toBe(first);
-  });
-});
-
-const RELEASE_ID = brandId<WorkflowId>({ value: 'workflow-release' });
-
-const releaseWorkflow = (): Workflow => ({
-  id: RELEASE_ID,
-  workspaceId: harborline.id,
-  name: 'Release checklist',
-  description: '',
-  steps: [],
-  createdAt: at('2026-10-01T09:00:00.000Z'),
-  updatedAt: at('2026-10-01T09:00:00.000Z'),
-});
-
-const stoppedRun = (id: string, stop: WorkflowRun['orchestrationStop']): WorkflowRun =>
-  aWorkflowRun({
-    id: brandId<WorkflowRunId>({ value: id }),
-    workflowId: RELEASE_ID,
-    executionMode: 'dynamic',
-    ...(stop === undefined ? {} : { orchestrationStop: stop }),
-  });
-
-const seededWithRun = ({ run }: { readonly run: WorkflowRun }): Session => {
-  const session = seeded({
-    session: { ...sessionOf({ goal: 'Roll out the Northwind release' }), workflowRuns: [run] },
-  });
-  useAppStore.setState({ sessionWorkflows: { [session.id]: [releaseWorkflow()] } });
-  return session;
-};
+describe('useSessionStageInfo', () => {});
 
 describe('stageInfoOf and the waits the registry lifts', () => {
-  it('lifts a run that stopped on a failure, in danger, above the lanes', () => {
-    const session = seededWithRun({
-      run: stoppedRun('run-stopped', { kind: 'failure', message: 'The orchestrator failed.' }),
-    });
-
-    expect(infoOf(session)).toMatchObject({
-      stage: 'attention',
-      attention: 'run-stopped',
-      isRunning: false,
-    });
-  });
-
-  it('lifts a run that paused at its limit', () => {
-    const session = seededWithRun({
-      run: stoppedRun('run-limited', { kind: 'budget', message: 'Limit.' }),
-    });
-
-    expect(infoOf(session)).toMatchObject({ stage: 'attention', attention: 'run-paused-at-limit' });
-  });
-
-  it('lifts a run that waits for Continue once its step finished', () => {
-    const session = seededWithRun({ run: stoppedRun('run-go', undefined) });
-    useAppStore.setState({
-      sessionPhaseRuns: {
-        [session.id]: [
-          anAgent({
-            sessionId: session.id,
-            status: 'completed',
-            workflowRunId: brandId<WorkflowRunId>({ value: 'run-go' }),
-            stepId: brandId<StepId>({ value: 'step-1' }),
-          }),
-        ],
-      },
-    });
-
-    expect(infoOf(session)).toMatchObject({ stage: 'attention', attention: 'run-waits-for-go' });
-  });
-
   it('lifts a Slack reply that waits under Ask first, and drops it once sent', () => {
     const session = seeded({ session: sessionOf({ goal: 'Answer the Acme thread' }) });
     const draft = (status: IntegrationDraft['status']): IntegrationDraft => ({
@@ -474,14 +327,5 @@ describe('stageInfoOf and a plan the planner is revising', () => {
     });
 
     expect(infoOf(session).attention).not.toBe('plan-approval');
-  });
-
-  it('asks for the review again once the planner is done', () => {
-    const session = seeded({
-      session: { ...sessionOf({ goal: 'Retry webhooks' }), workflowRuns: [held('run-held')] },
-    });
-    seedPlanner({ session, turn: undefined });
-
-    expect(infoOf(session)).toMatchObject({ stage: 'attention', attention: 'plan-approval' });
   });
 });

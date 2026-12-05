@@ -5,7 +5,6 @@ import {
   AUTO_ENVELOPE_NEEDS_CHARS,
   AUTO_ENVELOPE_NOTE_CHARS,
   AUTO_ENVELOPE_NOTES_MAX,
-  AUTO_GATES,
   AUTO_LEAD_EXCHANGE_CHARS,
   AUTO_LEAD_EXCHANGES,
   AUTO_LEDGER_CHAR_BUDGET,
@@ -19,9 +18,6 @@ import {
 } from './limits';
 
 describe('Auto limits', () => {
-  it('ships delegation released, entry still behind the experiment switch', () => {
-    expect(AUTO_GATES).toEqual({ isDelegationEnabled: true });
-  });
   it('holds the guards that protect the user and no fixed count of agents, runs or turns', () => {
     expect(AUTO_TREE_LIMITS).toEqual({
       questionCyclesPerDelegation: 3,

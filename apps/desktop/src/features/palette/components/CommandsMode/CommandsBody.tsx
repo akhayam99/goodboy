@@ -41,7 +41,6 @@ import type { PaletteModeProps } from '../../paletteModeTypes';
 import { verbEntries, type VerbSelectParams } from '../../sources/verbEntries';
 import { hasOwnPreviewOf, paletteBodyLayoutOf, paletteListMaxHeightOf } from './paletteBodyLayout';
 import { liveAgentVerbs, sessionOwnFirst } from '../../sources/liveAgentEntries';
-import { runRow, runSection } from '../../sources/runEntries';
 import type { PaletteEntry, PaletteStep } from '../../types';
 import { PaletteInputRow } from '../PaletteOverlay/PaletteInputRow';
 import { ScopeChip } from '../PaletteOverlay/ScopeChip';
@@ -126,13 +125,11 @@ export const CommandsBody = ({
   const hasWorkspace = useAppStore((state) => state.currentWorkspaceId !== null);
   const isScopeLoaded = useIsScopeLoaded({ scopeSessionId });
   const activePalette = scopeSessionId === null ? null : palette;
-  const runTarget = scope?.kind === 'workflowRun' ? null : (activePalette?.run?.target ?? null);
   const liveTarget = scope?.kind === 'agent' ? null : (activePalette?.liveAgent?.target ?? null);
   const pullRequestTarget =
     scope?.kind === 'pullRequest' ? null : (activePalette?.pullRequest ?? null);
   const taskTarget = activePalette?.task ?? null;
   const taskActions = useObjectActions({ target: taskTarget, env });
-  const runActions = useObjectActions({ target: runTarget, env });
   const liveActions = useObjectActions({ target: liveTarget, env });
   const pullRequestActions = useObjectActions({ target: pullRequestTarget, env });
 
@@ -223,21 +220,6 @@ export const CommandsBody = ({
     [liveTarget, liveActions.actions, liveActions.noun, activePalette?.liveAgent, runVerb],
   );
 
-  const runVerbs = useMemo(
-    () =>
-      runTarget === null
-        ? []
-        : verbEntries({
-            target: runTarget,
-            actions: runActions.actions,
-            isScope: false,
-            noun: 'run',
-            select: ({ action }: VerbSelectParams) =>
-              runVerb({ target: runTarget, actionId: action.id }),
-          }),
-    [runTarget, runActions.actions, runVerb],
-  );
-
   const pullRequestVerbs = useMemo(
     () =>
       pullRequestTarget === null
@@ -285,50 +267,26 @@ export const CommandsBody = ({
     [scopeSessionId, activePalette],
   );
 
-  const runs = useMemo(() => {
-    if (activePalette === null) {
-      return [];
-    }
-    const open = () => {
-      const target = activePalette.run?.target ?? null;
-      if (target !== null) {
-        runVerb({ target, actionId: 'workflowRun.open' });
-      }
-    };
-    if (activePalette.run === null) {
-      return [];
-    }
-    return runSection({
-      row: scope?.kind === 'workflowRun' ? null : runRow({ facts: activePalette.run.facts, open }),
-      verbs: runVerbs,
-      openRuns: entries.find((entry) => entry.key === 'lens:workflows') ?? null,
-    });
-  }, [activePalette, scope?.kind, runVerbs, entries, runVerb]);
-
   const extra = useMemo(() => {
     const taken = new Set([...sessionList, ...parentList].map((entry) => entry.label));
     return [
       ...(activePalette?.next ?? []),
-      ...runs,
       ...pullRequestVerbs.filter((entry) => !taken.has(entry.label)),
       ...taskVerbs.filter((entry) => !taken.has(entry.label)),
     ];
-  }, [activePalette?.next, runs, pullRequestVerbs, taskVerbs, sessionList, parentList]);
+  }, [activePalette?.next, pullRequestVerbs, taskVerbs, sessionList, parentList]);
 
   const pool = useMemo(() => {
-    const runsKeys = new Set(runs.map((entry) => entry.key));
     const verbLabels = new Set([...sessionList, ...parentList].map((entry) => entry.label));
     const isSessionScope = scopeTarget?.kind === 'session' || parentTarget !== null;
     return [...entries, ...browser.tabs].filter(
       (entry) =>
-        !runsKeys.has(entry.key) &&
         !(
           (entry.kind === 'action' || entry.kind === 'create' || entry.kind === 'page') &&
           verbLabels.has(entry.label)
-        ) &&
-        !(isSessionScope && REGISTRY_LENS_KEYS.has(entry.key)),
+        ) && !(isSessionScope && REGISTRY_LENS_KEYS.has(entry.key)),
     );
-  }, [entries, browser.tabs, runs, sessionList, parentList, scopeTarget, parentTarget]);
+  }, [entries, browser.tabs, sessionList, parentList, scopeTarget, parentTarget]);
 
   const asks = useMemo(
     () =>
@@ -356,7 +314,6 @@ export const CommandsBody = ({
             isScopeSession: scope?.kind === 'session',
             allActions,
             next: activePalette?.next ?? [],
-            runs,
             needsYou: scope?.kind === 'workspace' ? needsYou : [],
             extra,
           })
@@ -382,7 +339,6 @@ export const CommandsBody = ({
       activePalette,
       scope?.kind,
       allActions,
-      runs,
       needsYou,
       extra,
       filter,
@@ -523,7 +479,7 @@ export const CommandsBody = ({
     if (altId === undefined) {
       return null;
     }
-    const verbs = level === null ? [...sessionList, ...parentList, ...runVerbs] : levelVerbs;
+    const verbs = level === null ? [...sessionList, ...parentList] : levelVerbs;
     return verbs.find((candidate) => candidate.action?.id === altId) ?? null;
   };
 

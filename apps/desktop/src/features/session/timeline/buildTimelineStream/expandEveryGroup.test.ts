@@ -49,7 +49,6 @@ const agents = Array.from({ length: 6 }, (_, chain) => {
 const entries = buildTimelineGroups({
   sessionId: SESSION_ID,
   agents,
-  workflows: [],
   plans: [],
   artifacts: [],
   externalTasks: [],
@@ -68,8 +67,6 @@ const build = ({ expandedGroupIds, shouldExpandEveryGroup }: BuildParams): Timel
   buildTimelineStream({
     entries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     foldsFinished: true,
     ...(expandedGroupIds === undefined ? {} : { expandedGroupIds }),

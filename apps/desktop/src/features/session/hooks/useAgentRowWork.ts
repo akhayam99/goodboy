@@ -1,4 +1,4 @@
-import type { Agent, EffortLevel, ProviderId, RoleModelPreferences, Step } from '@goodboy/types';
+import type { Agent, EffortLevel, ProviderId, RoleModelPreferences } from '@goodboy/types';
 import { useAppStore, useExecutedAgentRouting } from '../../../store';
 import { useRoutingScope } from '../../../shared/hooks/useRoutingScope';
 import { useAgentWorkTime } from '../../workTreeModel/hooks/useAgentWorkTime';
@@ -10,7 +10,6 @@ import { agentRowRouting, type AgentRowRouting } from '../timeline/agentRowRouti
 type Params = {
   readonly agent: Agent;
   readonly kind: AgentKind;
-  readonly step: Step | null;
   readonly roleModels: RoleModelPreferences | null;
   readonly sessionProvider: ProviderId | null;
   readonly sessionEffort: EffortLevel | null;
@@ -25,7 +24,6 @@ export type AgentRowWork = {
 export const useAgentRowWork = ({
   agent,
   kind,
-  step,
   roleModels,
   sessionProvider,
   sessionEffort,
@@ -44,7 +42,7 @@ export const useAgentRowWork = ({
   const scope = useRoutingScope({ sessionId: agent.sessionId });
   const routing = agentRowRouting({
     executed,
-    step,
+    step: null,
     kind,
     roleModels,
     providerOverride,
@@ -56,12 +54,12 @@ export const useAgentRowWork = ({
   });
   const time = useAgentWorkTime({
     agentId: agent.id,
-    role: step?.role ?? KIND_TO_ROLE[kind],
+    role: KIND_TO_ROLE[kind],
     provider: routing.provider,
     model: routing.model,
     effort: routing.effort,
-    size: step?.size ?? null,
-    unit: step === null ? 'turn' : 'step',
+    size: null,
+    unit: 'turn',
     phase,
   });
   return { routing, time };

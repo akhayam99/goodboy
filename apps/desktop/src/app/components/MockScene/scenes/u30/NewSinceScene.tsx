@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AutoReleaseContext } from '../../../../../features/auto/autoReleaseContext';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { CentralColumnPane } from '../u26/CentralColumnPane';
 import { seedNewSince } from './newSinceSeed';
@@ -19,10 +18,8 @@ export const NewSinceScene = ({ theme }: Props) => {
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <div data-shot style={{ width: 680, height: 760 }} className="[&>div]:h-full [&>div]:w-full">
-        <CentralColumnPane />
-      </div>
-    </AutoReleaseContext.Provider>
+    <div data-shot style={{ width: 680, height: 760 }} className="[&>div]:h-full [&>div]:w-full">
+      <CentralColumnPane />
+    </div>
   );
 };

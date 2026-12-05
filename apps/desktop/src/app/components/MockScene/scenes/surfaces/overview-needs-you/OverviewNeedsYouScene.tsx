@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AutoReleaseContext } from '../../../../../../features/auto/autoReleaseContext';
 import { CentralColumnPane } from '../../u26/CentralColumnPane';
 import { seedOverviewNeedsYou } from './overviewNeedsYouSeed';
 
@@ -17,14 +16,12 @@ export const OverviewNeedsYouScene = () => {
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <div
-        data-shot
-        style={{ width: FRAME_WIDTH }}
-        className={`bg-background text-foreground [&>div]:h-auto [&>div]:w-full ${HIDDEN_CARDS}`}
-      >
-        <CentralColumnPane />
-      </div>
-    </AutoReleaseContext.Provider>
+    <div
+      data-shot
+      style={{ width: FRAME_WIDTH }}
+      className={`bg-background text-foreground [&>div]:h-auto [&>div]:w-full ${HIDDEN_CARDS}`}
+    >
+      <CentralColumnPane />
+    </div>
   );
 };

@@ -25,7 +25,6 @@ import type {
   MountId,
   Project,
   SessionProjectMount,
-  TurnState,
   WorktreeStatus,
 } from '@goodboy/types';
 import {
@@ -47,27 +46,19 @@ import type { SessionSuggestion } from '../../features/suggestions/types';
 import {
   AGENT,
   FIXTURE_NOW,
-  RUN,
   SESSION,
-  STEP_BUILD,
-  STEP_PLAN,
   WORKSPACE,
   agentFixture,
   checkChangesSuggestion,
   mountFixture,
   planReadySuggestion,
   pushSuggestion,
-  questionFixture,
   rebaseSuggestion,
-  runFixture,
   seedActionState,
   sessionFixture,
-  stepAgent,
-  workflowFixture,
   type ActionSeed,
 } from '../helpers/actionFixtures';
-import { AGENT_STATES, RUNNING, STARTING, standalone } from '../helpers/agentMenuStates';
-import { RUN_STATES, withRun } from '../helpers/runMenuStates';
+import { AGENT_STATES, RUNNING, standalone } from '../helpers/agentMenuStates';
 import { SESSION_STATES } from '../helpers/sessionMenuStates';
 import { writeReviewStateOf } from '../helpers/writeReviewMenuStates';
 
@@ -129,7 +120,6 @@ const run = (target: ObjectTarget, actionId: string, choice: string | null = nul
 
 const SESSION_TARGET: ObjectTarget = { kind: 'session', sessionId: SESSION };
 const AGENT_TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
-const RUN_TARGET: ObjectTarget = { kind: 'workflowRun', sessionId: SESSION, runId: RUN };
 
 describe('Stop all running agents', () => {
   const runningSession = (): void => {
@@ -474,13 +464,6 @@ describe('agent menu in every state', () => {
       .find((action) => action.id === 'agent.model');
     expect(model?.choices?.find((choice) => choice.isCurrent)?.id).toBe('opus-5.5');
     expect(model?.choices?.length).toBeGreaterThan(1);
-  });
-});
-
-describe('workflow run menu in every state', () => {
-  it.each(RUN_STATES)('%s', (_state, value, expected) => {
-    seed(value);
-    expect(matrixOf(RUN_TARGET)).toEqual(expected);
   });
 });
 
@@ -1720,27 +1703,13 @@ describe('write review menu in every state', () => {
   });
 });
 
-type NextCardState = readonly [
-  string,
-  SessionSuggestion,
-  AgentKind | null,
-  boolean,
-  ReadonlyArray<string>,
-];
+type NextCardState = readonly [string, SessionSuggestion, AgentKind | null, ReadonlyArray<string>];
 
 const NEXT_CARD_STATES: ReadonlyArray<NextCardState> = [
   [
-    'check changes, Auto off',
+    'check changes',
     checkChangesSuggestion(),
     'reviewer',
-    false,
-    ['suggestion.startTester menu', 'suggestion.startImplementer menu'],
-  ],
-  [
-    'check changes, Auto on',
-    checkChangesSuggestion(),
-    'reviewer',
-    true,
     [
       'suggestion.startTester menu',
       'suggestion.startImplementer menu',
@@ -1748,41 +1717,37 @@ const NEXT_CARD_STATES: ReadonlyArray<NextCardState> = [
     ],
   ],
   [
-    'check changes, Auto on, the card starts no role',
+    'check changes, the card starts no role',
     checkChangesSuggestion(),
     null,
-    true,
     ['suggestion.startTester menu', 'suggestion.startImplementer menu'],
   ],
   [
-    'plan ready, Auto on: only the talk, so no menu is drawn',
+    'plan ready: only the talk, so no menu is drawn',
     planReadySuggestion(),
     'implementer',
-    true,
     ['suggestion.talkWithAuto menu'],
   ],
-  ['plan ready, Auto off', planReadySuggestion(), 'implementer', false, []],
   [
-    'rebase of three projects, Auto on: one item each and no talk',
+    'rebase of three projects: one item each and no talk',
     rebaseSuggestion({ count: 3 }),
     null,
-    true,
     [
       'suggestion.rebase.mount:ledger-core menu',
       'suggestion.rebase.mount:notify-relay menu',
       'suggestion.rebase.mount:payments-api menu',
     ],
   ],
-  ['rebase of one project', rebaseSuggestion({ count: 1 }), null, true, []],
-  ['push, Auto on', pushSuggestion(), null, true, []],
+  ['rebase of one project', rebaseSuggestion({ count: 1 }), null, []],
+  ['push', pushSuggestion(), null, []],
 ];
 
 describe('next card menu in every state, on the real store', () => {
-  it.each(NEXT_CARD_STATES)('%s', (_name, suggestion, startsRole, isAutoOn, expected) => {
+  it.each(NEXT_CARD_STATES)('%s', (_name, suggestion, startsRole, expected) => {
     seed({});
-    expect(
-      slottedOf({ kind: 'suggestion', sessionId: SESSION, suggestion, startsRole, isAutoOn }),
-    ).toEqual(expected);
+    expect(slottedOf({ kind: 'suggestion', sessionId: SESSION, suggestion, startsRole })).toEqual(
+      expected,
+    );
   });
 
   it('previews the role of each other role and none for a rebase target or the talk', () => {
@@ -1796,7 +1761,6 @@ describe('next card menu in every state, on the real store', () => {
             sessionId: SESSION,
             suggestion,
             startsRole: 'reviewer',
-            isAutoOn: true,
           },
         })?.resolve() ?? []
       ).map((action) => action.preview?.agentKind ?? null);
@@ -1828,19 +1792,6 @@ describe('Open is never offered for the object already on screen', () => {
       (bound?.resolve({ viewing: { kind: 'agent', id: AGENT } }) ?? []).map((action) => action.id),
     ).not.toContain('agent.open');
     expect((bound?.resolve() ?? []).map((action) => action.id)).toContain('agent.open');
-  });
-
-  it('drops Open run on the run page, and keeps it elsewhere', () => {
-    seed(withRun({}));
-    const bound = bindTarget({ state: useAppStore.getState(), target: RUN_TARGET });
-    expect(
-      (bound?.resolve({ viewing: { kind: 'workflowRun', id: RUN } }) ?? []).map(
-        (action) => action.id,
-      ),
-    ).not.toContain('workflowRun.open');
-    expect(
-      (bound?.resolve({ viewing: { kind: 'agent', id: AGENT } }) ?? []).map((action) => action.id),
-    ).toContain('workflowRun.open');
   });
 
   it('never runs Open on the object on screen', async () => {
@@ -1918,20 +1869,6 @@ describe('actions run against the real store', () => {
       (agent) => agent.deletedAt == null,
     );
     expect(left).toEqual([]);
-  });
-
-  it('discards a workflow run and restores it', async () => {
-    seed(withRun({}));
-    await run(RUN_TARGET, 'workflowRun.discard');
-    const discarded = useAppStore
-      .getState()
-      .sessions[0]?.workflowRuns.find((candidate) => candidate.id === RUN);
-    expect(discarded?.discardedAt).not.toBeUndefined();
-    await run(RUN_TARGET, 'workflowRun.restore');
-    const restored = useAppStore
-      .getState()
-      .sessions[0]?.workflowRuns.find((candidate) => candidate.id === RUN);
-    expect(restored?.discardedAt).toBeUndefined();
   });
 
   it('archives several sessions at once', async () => {

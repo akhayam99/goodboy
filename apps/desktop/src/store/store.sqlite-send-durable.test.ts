@@ -12,18 +12,13 @@ import {
   type IsoDateTime,
   type ProviderRunId,
   type SessionId,
-  type StepId,
   type TurnEvent,
-  type Workflow,
-  type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
 import type { AgentInsertArgs } from '../features/workflows/workflows';
 import { CommandError } from '../shared/lib/invokeCommand';
 import { summarizerQueues } from './slices/turn/turnHelpers';
 import { cancelTurnStartWindow, ensureTurnStartWindow } from './slices/turn/turnStartWindow';
-import { handDelivery } from './slices/turn/handDelivery';
-import { markTurnSettled } from './slices/turn/turnSettled';
 import {
   buildStoryWorkspace,
   connectedAnthropicState,
@@ -35,7 +30,6 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   storySpies,
   storySqlite,
-  STORY_NOW,
   stubStoryInvoke,
   type StoryStore,
 } from './storyHarness';
@@ -79,7 +73,6 @@ vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).
 const isSessionId = (value: unknown): value is SessionId => typeof value === 'string';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline-send' });
-const WORKFLOW_ID = brandId<WorkflowId>({ value: 'workflow-durable-send' });
 const AT = brandId<IsoDateTime>({ value: '2026-11-06T09:30:00.000Z' });
 const TEXT = 'Also cover the 402 path in payments-api, then run the replay again.';
 const LIMIT = 'Every provider is over its limit. Change a limit or wait for the next period.';
@@ -90,25 +83,6 @@ const harborline = buildStoryWorkspace({
   name: 'Harborline',
   slug: 'harborline-send',
 });
-
-const template: Workflow = {
-  id: WORKFLOW_ID,
-  workspaceId: WORKSPACE_ID,
-  name: 'Replay one webhook event',
-  description: '',
-  steps: [
-    {
-      id: brandId<StepId>({ value: 'step-send-0' }),
-      workflowId: WORKFLOW_ID,
-      ordinal: 0,
-      name: 'Tester',
-      role: 'tester',
-      promptPrefix: 'Replay one event three times against notify-relay',
-    },
-  ],
-  createdAt: STORY_NOW,
-  updatedAt: STORY_NOW,
-};
 
 let useAppStore: StoryStore;
 let sessionId: SessionId;
@@ -134,23 +108,12 @@ beforeEach(async () => {
   await resetStoryStore();
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: harborline });
-  await db.execute(
-    'INSERT INTO workflows (id, workspace_id, name, created_at, updated_at) VALUES (?, ?, ?, 1, 1)',
-    [WORKFLOW_ID, WORKSPACE_ID, template.name],
-  );
-  for (const step of template.steps) {
-    await db.execute(
-      'INSERT INTO steps (id, workflow_id, ordinal, name, prompt_prefix) VALUES (?, ?, ?, ?, ?)',
-      [step.id, WORKFLOW_ID, step.ordinal, step.name, step.promptPrefix],
-    );
-  }
   useAppStore.setState({
     workspaces: [harborline],
     currentWorkspaceId: WORKSPACE_ID,
     projects: [],
     sessions: [],
     archivedSessions: {},
-    phaseTemplates: { [WORKSPACE_ID]: [template] },
     ...connectedAnthropicState(),
   });
   await routeTo({ reason: 'preferred' });
@@ -176,16 +139,9 @@ beforeEach(async () => {
     goal: 'Replay one webhook event',
   });
   sessionId = session.id;
-  await useAppStore
-    .getState()
-    .attachWorkflowToSession(sessionId, WORKFLOW_ID, { autoRun: false, triggerMode: 'manual' });
-  const tester = (useAppStore.getState().sessionPhaseRuns[sessionId] ?? []).find(
-    (candidate) => candidate.name === 'Tester',
-  );
-  if (tester === undefined) {
-    throw new Error('the workflow left no Tester agent');
-  }
-  agentId = tester.id;
+  agentId = await useAppStore.getState().spawnAgent(sessionId, {
+    name: 'Tester',
+  });
   storySpies.runTurn.mockImplementation(({ runId }: RunArgs) =>
     (async function* stream(): AsyncIterable<TurnEvent> {
       yield { kind: 'assistant_text', runId, delta: 'Replayed three times.', at: AT };
@@ -227,11 +183,6 @@ const userTexts = async () =>
       params: [agentId],
     })
   )[0]?.count ?? 0;
-
-const resetDelivery = () => {
-  handDelivery.release({ deliveryId: 'queue:send-13' });
-  markTurnSettled({ agentId });
-};
 
 const stopAgent = () =>
   useAppStore.setState((state) => ({
@@ -405,40 +356,6 @@ describe('Send writes the row, then delivers', () => {
     expect(await savedQueue()).toEqual([]);
   });
 
-  it('never drops a message whose turn failed after its text was written', async () => {
-    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    storySpies.invokeAgentUpdateStatus.mockRejectedValueOnce(new Error('database is locked'));
-    await send('send-12');
-    expect(storySpies.runTurn).not.toHaveBeenCalled();
-    expect(await savedQueue()).toEqual(['send-12']);
-    forgetMemory();
-
-    await useAppStore.getState().loadAgentQueues(sessionId);
-    expect(rows().map((row) => row.status)).toEqual(['queued']);
-    expect(rows()[0]?.reason).not.toBeNull();
-    await useAppStore.getState().retryQueuedMessage({ sessionId, agentId, itemId: 'send-12' });
-
-    expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
-    expect(await savedQueue()).toEqual([]);
-    expect(logged).toHaveBeenCalledWith('resolvePhaseAgent failed', expect.any(Error));
-    logged.mockRestore();
-  });
-
-  it('sends again after a reload while the turn was still being built', async () => {
-    storySpies.invokeAgentUpdateStatus.mockImplementationOnce(() => new Promise(() => undefined));
-    void send('send-13');
-    await vi.waitFor(async () => expect(await userTexts()).toBe(1));
-    expect(useAppStore.getState().agentQueue[agentId]?.[0]?.isTextShown).toBe(true);
-    forgetMemory();
-    resetDelivery();
-
-    await useAppStore.getState().loadAgentQueues(sessionId);
-    await useAppStore.getState().drainSessionQueues({ sessionId });
-
-    expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
-    expect(await savedQueue()).toEqual([]);
-  });
-
   it('does not leave the agent starting after a cancelled start', async () => {
     ensureTurnStartWindow({ agentId });
     cancelTurnStartWindow({ agentId });
@@ -580,30 +497,6 @@ const retry = (itemId: string) =>
 const stopTheAgent = () =>
   useAppStore.getState().cancelTurnConfirmed({ sessionId, agentId, reason: 'user' });
 
-const agentRow = async () =>
-  (
-    await rowsOf<{ status: string; started_at: number | null }>({
-      sql: 'SELECT status, started_at FROM agents WHERE id = ?',
-      params: [agentId],
-    })
-  )[0];
-
-const runStatuses = async () =>
-  (
-    await rowsOf<{ status_kind: string }>({
-      sql: 'SELECT status_kind FROM provider_runs WHERE session_id = ?',
-      params: [sessionId],
-    })
-  ).map((row) => row.status_kind);
-
-const sessionKind = async () =>
-  (
-    await rowsOf<{ state_kind: string }>({
-      sql: 'SELECT state_kind FROM sessions WHERE id = ?',
-      params: [sessionId],
-    })
-  )[0]?.state_kind;
-
 const sendCounting = () => {
   const onStarted = vi.fn();
   const sending = useAppStore.getState().sendTurn({
@@ -701,30 +594,6 @@ describe('Started means the process runs', () => {
     expect(onStarted).toHaveBeenCalledTimes(1);
   });
 
-  it('spawns nothing and holds the row when Stop lands while the prompt builds', async () => {
-    const load = useAppStore.getState().loadGoalAttachments;
-    useAppStore.setState({
-      loadGoalAttachments: async (params) => {
-        await stopTheAgent();
-        return load(params);
-      },
-    });
-
-    const delivery = await send('send-23');
-
-    expect(delivery.isDelivered).toBe(false);
-    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
-    expect(rows()).toEqual([{ id: 'send-23', status: 'queued', reason: DID_NOT_START }]);
-    expect((await agentRow())?.status).toBe('stopped');
-    expect(await runStatuses()).not.toContain('streaming');
-    useAppStore.setState({ loadGoalAttachments: load });
-
-    const retried = await retry('send-23');
-
-    expect(retried.isDelivered).toBe(true);
-    expect(storySpies.turnSpawn).toHaveBeenCalledTimes(1);
-  });
-
   it('kills the process and holds the row when Stop lands during the spawn', async () => {
     storySpies.runTurn.mockImplementation(() => emptyTurnStream());
     storySpies.turnSpawn.mockImplementationOnce(async () => {
@@ -737,53 +606,5 @@ describe('Started means the process runs', () => {
     expect(delivery.isDelivered).toBe(false);
     expect(storySpies.cancelTurn).toHaveBeenCalledTimes(2);
     expect(rows()).toEqual([{ id: 'send-24', status: 'queued', reason: DID_NOT_START }]);
-  });
-
-  it('writes the agent, the run and the session back when the build fails', async () => {
-    const load = useAppStore.getState().loadGoalAttachments;
-    const startedBefore = (await agentRow())?.started_at;
-    const recordAgentHandoff = vi.fn(async () => undefined);
-    useAppStore.setState({
-      recordAgentHandoff,
-      loadGoalAttachments: async () => {
-        throw new Error('the goal attachments could not be read');
-      },
-    });
-
-    const delivery = await send('send-25');
-
-    expect(delivery.isDelivered).toBe(false);
-    expect(await agentRow()).toEqual({ status: 'pending', started_at: startedBefore });
-    expect(await runStatuses()).toEqual(['failed']);
-    expect(await sessionKind()).toBe('idle');
-    expect(useAppStore.getState().agentTurnState[agentId]?.kind).toBe('idle');
-    expect(useAppStore.getState().agentRunHistory[agentId] ?? []).toEqual([]);
-    expect(
-      (useAppStore.getState().sessionPhaseRuns[sessionId] ?? []).find(
-        (agent) => agent.id === agentId,
-      )?.status,
-    ).toBe('pending');
-    useAppStore.setState({ loadGoalAttachments: load });
-
-    const retried = await retry('send-25');
-
-    expect(retried.isDelivered).toBe(true);
-    expect(recordAgentHandoff).toHaveBeenCalledTimes(1);
-  });
-
-  it('leaves the stop in place when the build fails after a Stop', async () => {
-    const load = useAppStore.getState().loadGoalAttachments;
-    useAppStore.setState({
-      loadGoalAttachments: async () => {
-        await stopTheAgent();
-        throw new Error('the goal attachments could not be read');
-      },
-    });
-
-    await send('send-26');
-
-    expect((await agentRow())?.status).toBe('stopped');
-    expect(await runStatuses()).toEqual(['cancelled']);
-    useAppStore.setState({ loadGoalAttachments: load });
   });
 });

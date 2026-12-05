@@ -4,7 +4,7 @@ import { buildAutoSystemPrompt } from './prompt';
 
 describe('Auto prompt levels', () => {
   it('requires confirmation for every child at Every step', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level: 'step' });
+    const prompt = buildAutoSystemPrompt({ level: 'step' });
 
     expect(prompt).toContain('Asks you: Every step');
     expect(prompt).toContain("Each child needs the user's Confirm to start");
@@ -14,7 +14,7 @@ describe('Auto prompt levels', () => {
   });
 
   it('continues after plan approval without asking for each handoff', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level: 'plan' });
+    const prompt = buildAutoSystemPrompt({ level: 'plan' });
 
     expect(prompt).toContain('Asks you: After the plan');
     expect(prompt).toContain('Scouts, planners, investigators and reviewers start without asking');
@@ -26,7 +26,7 @@ describe('Auto prompt levels', () => {
 
   for (const level of ['step', 'plan'] as const) {
     it(`forces no planner for a change in one area at ${level}`, () => {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
+      const prompt = buildAutoSystemPrompt({ level });
 
       expect(prompt).not.toContain('delegate to a planner first');
       expect(prompt).toContain('One area: one implementer, no plan');
@@ -37,7 +37,7 @@ describe('Auto prompt levels', () => {
   }
 
   it('lets Never choose and delegate with no required plan or proposal', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level: 'run' });
+    const prompt = buildAutoSystemPrompt({ level: 'run' });
 
     expect(prompt).toContain('Asks you: Never');
     expect(prompt).toContain('a planner is optional');
@@ -49,17 +49,13 @@ describe('Auto prompt levels', () => {
   });
 
   it('defaults to After the plan independently of the workflow default', () => {
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true })).toBe(
-      buildAutoSystemPrompt({ isDelegationEnabled: true, level: 'plan' }),
-    );
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true })).toContain(
-      'Asks you: After the plan',
-    );
+    expect(buildAutoSystemPrompt({})).toBe(buildAutoSystemPrompt({ level: 'plan' }));
+    expect(buildAutoSystemPrompt({})).toContain('Asks you: After the plan');
   });
 
   for (const level of WORKFLOW_AUTONOMY_VALUES) {
     it(`forbids prose yes or no questions and keeps the force push floor at ${level}`, () => {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
+      const prompt = buildAutoSystemPrompt({ level });
 
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
       expect(prompt).toContain('a proposal the app renders as a card');
@@ -67,17 +63,8 @@ describe('Auto prompt levels', () => {
       expect(prompt).toContain('A reviewer always joins a force push');
     });
 
-    it(`keeps delegation unavailable and forbids prose permission questions at ${level}`, () => {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled: false, level });
-
-      expect(prompt).toContain('Never end a turn with a yes or no question in prose');
-      expect(prompt).toContain('not available yet');
-      expect(prompt).not.toContain('Asks you:');
-      expect(prompt).not.toContain('<<auto>>');
-    });
-
     it(`never stops at "I cannot" and delegates anyway with no folder at ${level}`, () => {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
+      const prompt = buildAutoSystemPrompt({ level });
 
       expect(prompt).toContain('NEVER STOP AT "I CANNOT"');
       expect(prompt).toContain('a refusal or a plan gate is a step forward');
@@ -87,7 +74,7 @@ describe('Auto prompt levels', () => {
 
   it('teaches the mount block and the named branch at every level', () => {
     for (const level of WORKFLOW_AUTONOMY_VALUES) {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
+      const prompt = buildAutoSystemPrompt({ level });
 
       expect(prompt).toContain('"action":"mount"');
       expect(prompt).toContain('never an implementer only to run git worktree add');
@@ -97,7 +84,7 @@ describe('Auto prompt levels', () => {
 
   it('uses the supplied level again on each call', () => {
     for (const level of ['step', 'run', 'plan', 'step'] as const) {
-      const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true, level });
+      const prompt = buildAutoSystemPrompt({ level });
       const label = { step: 'Every step', plan: 'After the plan', run: 'Never' }[level];
 
       expect(prompt).toContain(`Asks you: ${label}`);

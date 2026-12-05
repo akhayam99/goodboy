@@ -1,19 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { parseRunSummaryText, serializeRunSummary } from './runSummary';
+import { parseRunSummaryText } from './runSummary';
 
 describe('run summary planned roles', () => {
-  it('round trips a planned role and keeps plain entries as strings', () => {
-    const text = serializeRunSummary({
-      kind: 'structured',
-      done: ['batched the reads'],
-      left: ['prove the batching', 'write the notes'],
-      leftRoles: { 'prove the batching': 'tester' },
-    });
-
-    expect(JSON.parse(text)).toEqual({
+  it('reads a planned role and keeps plain entries as strings', () => {
+    const text = JSON.stringify({
       done: ['batched the reads'],
       left: [{ text: 'prove the batching', role: 'tester' }, 'write the notes'],
     });
+
     expect(parseRunSummaryText(text)).toEqual({
       kind: 'structured',
       done: ['batched the reads'],
@@ -34,11 +28,9 @@ describe('run summary planned roles', () => {
 
 describe('run recap: reading the text a finished run keeps', () => {
   it('reads what is done and what is left from the saved recap', () => {
-    const text = serializeRunSummary({
-      kind: 'structured',
+    const text = JSON.stringify({
       done: ['retried the failed payment in ledger-core'],
       left: ['notify-relay still needs the new template'],
-      leftRoles: {},
     });
 
     expect(parseRunSummaryText(text)).toEqual({

@@ -17,7 +17,7 @@ import { clearSceneInvoke } from '../../test/sceneInvoke';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 import { SessionWorkspace } from '../../features/session/components/SessionWorkspace';
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
-import { agentPlace, branchPlace, sessionPlace } from '../../store/slices/navigation/place';
+import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import type { PlaceRequest } from '../../store/slices/navigation/types';
 import { crumbsOf } from '../../store/slices/navigation/crumbsOf';
 import { SessionHeadContext } from '../../features/session/sessionHeadContext';
@@ -25,9 +25,7 @@ import { SessionHead } from '../../app/components/SessionHead';
 import { NAMES } from '../../shared/utils/names';
 import { LENS_KINDS } from '../../store/slices/session-view/types';
 import {
-  AGENT_BACKFILL_ID,
   CHAT_ARTIFACTS,
-  DYNAMIC_RUN_ID,
   FLOW_MOUNTS,
   FLOW_SESSION,
   FLOW_SESSION_ID,
@@ -107,14 +105,6 @@ const PLACES: ReadonlyArray<readonly [string, PlaceRequest]> = [
     (lens) => [`the ${lens} page`, sessionPlace({ sessionId: FLOW_SESSION_ID, lens })] as const,
   ),
   [
-    'a run',
-    sessionPlace({
-      sessionId: FLOW_SESSION_ID,
-      lens: 'workflows',
-      target: { kind: 'run', runId: DYNAMIC_RUN_ID },
-    }),
-  ],
-  [
     'an artifact',
     sessionPlace({
       sessionId: FLOW_SESSION_ID,
@@ -163,7 +153,6 @@ const PLACES: ReadonlyArray<readonly [string, PlaceRequest]> = [
       threadId: 'thread-1',
     }),
   ],
-  ['an agent', agentPlace({ sessionId: FLOW_SESSION_ID, agentId: AGENT_BACKFILL_ID })],
 ];
 
 let useAppStore: StoryStore;

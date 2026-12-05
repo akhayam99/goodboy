@@ -11,9 +11,6 @@ type Params = {
 
 export const useRunRowMenu = ({ run, session, rowKey }: Params) =>
   useObjectMenuTrigger({
-    target:
-      run.open.kind === 'run'
-        ? { kind: 'runRow', sessionId: session.id, runId: run.open.runId }
-        : { kind: 'agent', sessionId: session.id, agentId: run.open.agentId },
+    target: { kind: 'agent', sessionId: session.id, agentId: run.open.agentId },
     anchorKey: runRowAnchorKey({ rowKey }),
   });
