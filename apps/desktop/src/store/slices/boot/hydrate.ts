@@ -12,7 +12,7 @@ import { consumeReloadIntent } from '../../../features/workspace/windowView';
 import { restoreLaunchLayout, type LaunchLayout } from './restoreLaunchLayout';
 import { reopenSecondaryWindows } from './reopenSecondaryWindows';
 import { openWorkspaceOrFail } from './openWorkspaceOrFail';
-import { retireOlderRuns } from './retireOlderRuns';
+import { exportOlderRuns } from './exportOlderRuns';
 import { runEachOnIdle } from './runEachOnIdle';
 import {
   SETTING_CHAT_IMAGES,
@@ -283,7 +283,7 @@ export const hydrate = (set: SetFn, get: GetFn) => {
           isShellReady: false,
         });
         await runDbMigrations();
-        await retireOlderRuns({ get });
+        await exportOlderRuns({ get });
         countBootStep({ step: 'migrations' });
         recordBootBreadcrumb({
           phase: 'migrating',

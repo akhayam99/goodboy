@@ -172,15 +172,15 @@ describe('isWorkflowRunComplete', () => {
     );
   });
 
-  it('ends a retired run and offers no Close on it, even with a failed step left behind', () => {
-    const retired = run({
+  it('ends a closed run and offers no Close on it, even with a failed step left behind', () => {
+    const closedRun = run({
       orchestrationOutcome: 'done',
-      orchestrationStop: { kind: 'retired', message: 'Older runs are read only now.' },
+      orchestrationStop: { kind: 'closed', message: 'Closed by you' },
     });
-    expect(isWorkflowRunComplete({ run: retired, workflow, agents: [stepAgent('failed')] })).toBe(
+    expect(isWorkflowRunComplete({ run: closedRun, workflow, agents: [stepAgent('failed')] })).toBe(
       true,
     );
-    expect(isWorkflowRunClosable({ run: retired, workflow, agents: [stepAgent('failed')] })).toBe(
+    expect(isWorkflowRunClosable({ run: closedRun, workflow, agents: [stepAgent('failed')] })).toBe(
       false,
     );
   });

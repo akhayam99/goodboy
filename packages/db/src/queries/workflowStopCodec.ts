@@ -1,9 +1,24 @@
 import type { WorkflowOrchestrationStop, WorkflowOrchestrationStopKind } from '@goodboy/types';
-import { RETIRED_RUN_MESSAGE, RETIRED_RUN_STOP_KIND } from './retire-open-workflow-runs';
 
 const OPERATOR_STOP_OF_AUTO_RUN = 'operator:auto-run';
 
-export const READ_ONLY_STOP_KINDS_SQL = `('closed', '${RETIRED_RUN_STOP_KIND}')`;
+export const READ_ONLY_STOP_KINDS_SQL = "('closed')";
+
+const STOP_KINDS = [
+  'failure',
+  'budget',
+  'questions',
+  'operator',
+  'closed',
+  'needs-approval',
+  'plan-approval',
+  'paused',
+  'preset-change',
+] as const satisfies ReadonlyArray<WorkflowOrchestrationStopKind>;
+
+const STOP_KIND_BY_NAME: ReadonlyMap<string, WorkflowOrchestrationStopKind> = new Map(
+  STOP_KINDS.map((kind) => [kind, kind]),
+);
 
 type StoredStopParams = {
   readonly stop: WorkflowOrchestrationStop;
@@ -29,15 +44,18 @@ export const stopKindColumnOf = ({ stop }: StopKindParams): string => {
 
 type StoredColumnsParams = {
   readonly message: string | null;
-  readonly kind: WorkflowOrchestrationStopKind;
+  readonly kind: string;
 };
 
 export const storedStopOf = ({
   message,
   kind,
 }: StoredColumnsParams): WorkflowOrchestrationStop | null => {
-  if (kind === RETIRED_RUN_STOP_KIND) {
-    return { kind, message: RETIRED_RUN_MESSAGE };
+  const knownKind = STOP_KIND_BY_NAME.get(kind);
+  if (knownKind === undefined) {
+    return { kind: 'closed', message: message ?? '' };
   }
-  return message == null || message === '' ? null : withAutoRunFlag({ stop: { kind, message } });
+  return message == null || message === ''
+    ? null
+    : withAutoRunFlag({ stop: { kind: knownKind, message } });
 };

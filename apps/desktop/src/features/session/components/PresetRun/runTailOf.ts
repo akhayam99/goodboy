@@ -6,8 +6,6 @@ import type { NextAction } from '../../../workflows/resolveNextAction';
 import { openStepLabelOf, type RunPrimary } from '../../../workflows/runPrimaryOf';
 import { runStateOfPrimary } from '../../../workflows/runStateOf';
 import { isRunReadOnly } from '../../../workflows/isRunReadOnly';
-import { isRunRetired } from '../../../workflows/isRunRetired';
-import { OLDER_RUN_SENTENCE } from '../../../workflows/orchestratorCopy';
 import { stepNumberOf } from './stepNumberOf';
 import { stoppedQuestionTailOf } from './stoppedQuestionTailOf';
 
@@ -148,9 +146,6 @@ export const runTailOf = ({
 }: Params): RunTail | null => {
   if (run.discardedAt != null) {
     return null;
-  }
-  if (isRunRetired({ run })) {
-    return { state: 'stopped', phrase: OLDER_RUN_SENTENCE, stepAgentId: null, verb: null };
   }
   if (isRunReadOnly({ run })) {
     return { state: 'stopped', phrase: NAMES.stopped, stepAgentId: null, verb: null };

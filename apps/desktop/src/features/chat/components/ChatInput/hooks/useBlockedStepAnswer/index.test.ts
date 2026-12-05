@@ -88,21 +88,18 @@ afterEach(() => {
 });
 
 describe('useBlockedStepAnswer on a read only run', () => {
-  it.each(['retired', 'closed'] as const)(
-    'offers no answer and no Retry for a blocked step of a %s run',
-    (kind) => {
-      const run = aWorkflowRun({
-        id: blockedAgent.workflowRunId!,
-        orchestrationStop: { kind, message: 'Done' },
-      });
-      useAppStore.setState({ sessions: [{ ...session, workflowRuns: [run] }] });
+  it('offers no answer and no Retry for a blocked step of a closed run', () => {
+    const run = aWorkflowRun({
+      id: blockedAgent.workflowRunId!,
+      orchestrationStop: { kind: 'closed', message: 'Done' },
+    });
+    useAppStore.setState({ sessions: [{ ...session, workflowRuns: [run] }] });
 
-      const { view } = setup();
+    const { view } = setup();
 
-      expect(view.result.current.step).toBeNull();
-      expect(view.result.current.placeholder).toBe('Message');
-    },
-  );
+    expect(view.result.current.step).toBeNull();
+    expect(view.result.current.placeholder).toBe('Message');
+  });
 
   it('still offers the answer on an open run', () => {
     const run = aWorkflowRun({ id: blockedAgent.workflowRunId! });

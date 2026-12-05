@@ -12942,7 +12942,7 @@
   },
   "packages/db/src/queries/session-workflow.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
+      "count": 13
     },
     "@typescript-eslint/naming-convention": {
       "count": 3

@@ -6,6 +6,7 @@ import type {
 import type { invokeWorkflowNodeRoutingUpdate } from '../../features/workflows/workflows';
 import { createDbMock } from '../dbMock';
 import { storyDbStubs } from './dbStubs';
+import { olderRunsSpies } from './olderRunsSpies';
 import {
   type BranchHolderArgs,
   type WorktreeBaseArgs,
@@ -20,9 +21,10 @@ import {
 export const dbModuleMock = (stubs: Readonly<Record<string, unknown>> = {}) =>
   createDbMock({ ...storyDbStubs(), ...stubs });
 
-export const retireRunsModuleMock = async () => ({
-  ...(await vi.importActual<Record<string, unknown>>('@goodboy/db/retire-open-workflow-runs')),
-  retireOpenWorkflowRuns: storySpies.retireOpenWorkflowRuns,
+export const olderRunsExportModuleMock = async () => ({
+  ...(await vi.importActual<Record<string, unknown>>('@goodboy/db/older-runs-export')),
+  listSessionsWithOlderRuns: olderRunsSpies.listSessionsWithOlderRuns,
+  exportOlderRunsOfSession: olderRunsSpies.exportOlderRunsOfSession,
 });
 
 export const tauriCoreModuleMock = () => ({

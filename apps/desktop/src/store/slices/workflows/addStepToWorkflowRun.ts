@@ -27,7 +27,6 @@ import { preSpawnWorkflowAgents } from './preSpawnWorkflowAgents';
 import { selectRoutingScope } from '../agents/selectRoutingScope';
 import { clearOrchestrationOutcome } from './clearOrchestrationOutcome';
 import { isRunReadOnly } from '../../../features/workflows/isRunReadOnly';
-import { isRunRetired } from '../../../features/workflows/isRunRetired';
 import { patchWorkflowRun } from './patchWorkflowRun';
 import { findWorkflowRun } from './findWorkflowRun';
 import { skipAgentOfClosedRun } from './runState/skipAgentOfClosedRun';
@@ -121,9 +120,6 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     if (run.discardedAt != null) {
       return { kind: 'refused', reason: 'this run was discarded' };
     }
-    if (isRunRetired({ run })) {
-      return { kind: 'refused', reason: 'this run is read only' };
-    }
     const workflow =
       (get().phaseTemplates[session.workspaceId] ?? []).find(
         (candidate) => candidate.id === run.workflowId,
@@ -137,7 +133,7 @@ export const addStepToWorkflowRun = (set: SetFn, get: GetFn) => {
     const isReopen = isRunReadOnly({ run });
     const wasClosedMeanwhile = (): boolean => {
       const current = findWorkflowRun({ get, sessionId, workflowRunId });
-      if (current == null || current.discardedAt != null || isRunRetired({ run: current })) {
+      if (current == null || current.discardedAt != null) {
         return true;
       }
       return !isReopen && isRunReadOnly({ run: current });

@@ -31,14 +31,6 @@ const ROWS: Readonly<Record<RunStateKind, Expected>> = {
     isNeedsYou: false,
     wait: null,
   },
-  retired: {
-    word: 'Older run',
-    pageWord: 'Older run',
-    tone: 'idle',
-    primary: null,
-    isNeedsYou: false,
-    wait: null,
-  },
   done: {
     word: 'Done',
     pageWord: 'Done',
@@ -172,7 +164,6 @@ const ROWS: Readonly<Record<RunStateKind, Expected>> = {
 const KINDS: ReadonlyArray<RunStateKind> = [
   'archived',
   'closed',
-  'retired',
   'done',
   'paused',
   'plan-hold',

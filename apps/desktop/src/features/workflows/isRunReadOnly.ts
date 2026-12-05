@@ -6,5 +6,5 @@ type Params = {
 
 export const isRunReadOnly = ({ run }: Params): boolean => {
   const kind = run?.orchestrationStop?.kind;
-  return kind === 'closed' || kind === 'retired';
+  return kind === 'closed';
 };
