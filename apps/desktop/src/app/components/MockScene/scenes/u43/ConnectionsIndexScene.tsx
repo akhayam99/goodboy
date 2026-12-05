@@ -13,7 +13,7 @@ type Props = {
 export const ConnectionsIndexScene = ({ theme, variant }: Props) => {
   const openConnections = useCallback(() => {
     seedConnectionsIndex({ workspaceId: WORKSPACE_ID, variant });
-    useAppStore.getState().openStudio({ studio: { kind: 'connections' } });
+    useAppStore.getState().navigate({ studio: { kind: 'connections' } });
   }, [variant]);
 
   return (

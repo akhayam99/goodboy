@@ -90,7 +90,7 @@ const openedChat = (): ChatId | null => {
 
 const pressChatDoor = async (): Promise<void> => {
   await act(async () => {
-    useAppStore.getState().openStudio({
+    useAppStore.getState().navigate({
       studio: { kind: 'chat', chatId: selectChatDoor({ state: useAppStore.getState() }) },
     });
   });

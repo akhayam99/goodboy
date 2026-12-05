@@ -228,7 +228,7 @@ describe('the keys of the move in front', () => {
     seedCentralColumn({ kind: 'finished' });
     await show();
     act(() => {
-      useAppStore.getState().openStudio({ studio: { kind: 'guide' } });
+      useAppStore.setState({ appStudio: { kind: 'guide' } });
     });
 
     const event = await press({ id: 'move.notNow' });

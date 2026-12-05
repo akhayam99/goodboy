@@ -455,7 +455,7 @@ describe('the form and the row', () => {
     expect(within(kinds).getAllByRole('tab')).toHaveLength(2);
     within(kinds).getByRole('tab', { name: 'The Lead plans it' });
     screen.getByRole('button', { name: 'Done' });
-    screen.getByRole('button', { name: /^Edits:/ });
+    screen.getByRole('button', { name: /^Initiative level/ });
   });
 });
 

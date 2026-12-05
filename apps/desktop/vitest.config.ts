@@ -23,6 +23,7 @@ export default defineConfig({
       'src/test/failOnUnexpectedCalls.ts',
       'src/test/dbBootDouble.ts',
       'src/test/wideWindow.ts',
+      'src/test/resetTerminalInstances.ts',
     ],
     globalSetup: ['src/test/refuseBaselineUpdateInCi.ts', 'src/test/consoleBaselineReport.ts'],
     css: { include: [/\.css\?raw$/] },

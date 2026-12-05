@@ -23,6 +23,10 @@ export type DatabaseHygieneResult = {
   readonly mergedPullRequestEventsWritten: number;
   readonly providerRunsCancelled: number;
   readonly providerRunsDeleted: number;
+  readonly telemetryRecordsDeleted: number;
+  readonly agentTurnSpansDeleted: number;
+  readonly settledAutoRowsDeleted: number;
+  readonly handoffPromptsDeleted: number;
   readonly orphanedWorkflowAgentsDeleted: number;
   readonly orphanedWorkflowQuestions: ReadonlyArray<RemovedOpenQuestion>;
 };
@@ -36,7 +40,15 @@ export const runDatabaseHygiene = async ({
   now,
   batchRows = PRUNE_BATCH_ROWS,
 }: Params): Promise<DatabaseHygieneResult> => {
-  const { permissionAuditLog, turnEvents, providerRuns, inFlightProviderRuns } = DATABASE_RETENTION;
+  const {
+    permissionAuditLog,
+    turnEvents,
+    providerRuns,
+    inFlightProviderRuns,
+    telemetryRecords,
+    agentTurnSpans,
+    settledAutoRows,
+  } = DATABASE_RETENTION;
   const oldPermissionRows = await pruneInBatches({
     db,
     table: 'permission_audit_log',
@@ -72,6 +84,50 @@ export const runDatabaseHygiene = async ({
     batchRows,
     offsetRows: turnEvents.maxRows,
   });
+
+  const oldTelemetryRecords = await pruneInBatches({
+    db,
+    table: 'telemetry_records',
+    selectRowids: 'SELECT rowid FROM telemetry_records WHERE recorded_at < ? LIMIT ?',
+    params: [now - telemetryRecords.maxAgeDays * DAY_MS],
+    batchRows,
+  });
+  const oldAgentTurnSpans = await pruneInBatches({
+    db,
+    table: 'agent_turn_spans',
+    selectRowids: 'SELECT rowid FROM agent_turn_spans WHERE ended_at < ? LIMIT ?',
+    params: [now - agentTurnSpans.maxAgeDays * DAY_MS],
+    batchRows,
+  });
+  const settledCutoff = now - settledAutoRows.maxAgeDays * DAY_MS;
+  const settledOutboxRows = await pruneInBatches({
+    db,
+    table: 'auto_outbox',
+    selectRowids: `SELECT rowid FROM auto_outbox
+       WHERE state IN ('accepted', 'dropped')
+         AND created_at < ?
+         AND tree_id IN (SELECT id FROM auto_trees WHERE phase IN ('finished', 'stopped'))
+       LIMIT ?`,
+    params: [settledCutoff],
+    batchRows,
+  });
+  const settledReservationRows = await pruneInBatches({
+    db,
+    table: 'auto_reservations',
+    selectRowids: `SELECT rowid FROM auto_reservations
+       WHERE state IN ('reconciled', 'released')
+         AND updated_at < ?
+         AND tree_id IN (SELECT id FROM auto_trees WHERE phase IN ('finished', 'stopped'))
+       LIMIT ?`,
+    params: [settledCutoff],
+    batchRows,
+  });
+  const unusedHandoffPrompts = await db.execute(
+    `DELETE FROM handoff_prompts
+     WHERE NOT EXISTS (
+       SELECT 1 FROM agent_handoffs h WHERE h.sent_system_hash = handoff_prompts.hash
+     )`,
+  );
 
   const githubPrCacheRows = await db.execute(
     `DELETE FROM github_pr_cache
@@ -127,6 +183,10 @@ export const runDatabaseHygiene = async ({
     mergedPullRequestEventsWritten: mergedPullRequestEvents,
     providerRunsCancelled,
     providerRunsDeleted: orphanProviderRuns,
+    telemetryRecordsDeleted: oldTelemetryRecords,
+    agentTurnSpansDeleted: oldAgentTurnSpans,
+    settledAutoRowsDeleted: settledOutboxRows + settledReservationRows,
+    handoffPromptsDeleted: unusedHandoffPrompts.rowsAffected,
     orphanedWorkflowAgentsDeleted: orphanedWorkflowAgents.agentsDeleted,
     orphanedWorkflowQuestions: orphanedWorkflowAgents.removedQuestions,
   };

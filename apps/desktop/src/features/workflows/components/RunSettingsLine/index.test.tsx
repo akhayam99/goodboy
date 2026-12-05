@@ -31,7 +31,8 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { withoutKeys } from '../../../../store/slices/workflows/patchWorkflowRun';
-import { RUN_AUTONOMY_HEADER } from '../../runAutonomy';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
+import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 
 let useAppStore: StoryStore;
 let RunSettingsLine: typeof import('./index').RunSettingsLine;
@@ -47,7 +48,7 @@ const RUN: WorkflowRun = {
   triggerMode: 'immediate',
   executionMode: 'dynamic',
   spendLimitUsd: 5,
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1 },
 };
 
 type RecordParams = {
@@ -98,6 +99,11 @@ const chip = (label: string) =>
     name: new RegExp(`^${label}:`),
   });
 
+const levelChip = () =>
+  within(screen.getByRole('group', { name: 'Run settings' })).getByRole('button', {
+    name: new RegExp(`^${LEVEL_TITLE} level`),
+  });
+
 const settle = async () => {
   await act(async () => {
     await Promise.resolve();
@@ -112,7 +118,7 @@ describe('the run settings line', () => {
     const popover = screen.getByRole('dialog', { name: 'Limit' });
     expect(popover.textContent).toContain('This run $5.00');
     expect(popover.textContent).toContain('comes first');
-    expect(popover.textContent).not.toContain(RUN_AUTONOMY_HEADER);
+    expect(popover.textContent).not.toContain(LEVEL_TITLE);
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
   });
@@ -162,45 +168,41 @@ describe('the run settings line', () => {
     expect(popover.textContent).toContain('$2.00 of it this run');
   });
 
-  it('applies a new answer to when it asks on click, for the run it names', async () => {
+  it('applies a new level on click, for the run it names', async () => {
     const setWorkflowRunAutonomy = vi.fn(async () => undefined);
     useAppStore.setState({ setWorkflowRunAutonomy });
     show();
 
-    fireEvent.click(chip(RUN_AUTONOMY_HEADER));
-    const popover = screen.getByRole('dialog', { name: RUN_AUTONOMY_HEADER });
-    const [, middle] = within(popover).getAllByRole('tab');
-    if (middle === undefined) {
-      throw new Error('the asks popover has three answers');
-    }
+    fireEvent.click(levelChip());
+    const popover = screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` });
     await act(async () => {
-      fireEvent.click(middle);
+      fireEvent.click(within(popover).getByText(LEVEL_COPY[3].name));
     });
 
-    expect(setWorkflowRunAutonomy).toHaveBeenCalledWith(SESSION.id, RUN_ID, 'plan');
+    expect(setWorkflowRunAutonomy).toHaveBeenCalledWith(SESSION.id, RUN_ID, 3);
   });
 
-  it('keeps the old answer and says why when the write fails', async () => {
+  it('keeps the old level and reports why when the write fails', async () => {
+    const reportError = vi.fn(async () => undefined);
     useAppStore.setState({
+      reportError,
       setWorkflowRunAutonomy: vi.fn(async () => {
         throw new Error('database is locked');
       }),
     });
     show();
-    const before = chip(RUN_AUTONOMY_HEADER).getAttribute('aria-label');
+    const before = levelChip().getAttribute('aria-label');
 
-    fireEvent.click(chip(RUN_AUTONOMY_HEADER));
-    const popover = screen.getByRole('dialog', { name: RUN_AUTONOMY_HEADER });
-    const [, middle] = within(popover).getAllByRole('tab');
-    if (middle === undefined) {
-      throw new Error('the asks popover has three answers');
-    }
+    fireEvent.click(levelChip());
+    const popover = screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` });
     await act(async () => {
-      fireEvent.click(middle);
+      fireEvent.click(within(popover).getByText(LEVEL_COPY[3].name));
     });
 
-    expect(within(popover).getByRole('alert').textContent).toContain('database is locked');
-    expect(chip(RUN_AUTONOMY_HEADER).getAttribute('aria-label')).toBe(before);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: LEVEL_PICK_FAILED, sessionId: SESSION.id }),
+    );
+    expect(levelChip().getAttribute('aria-label')).toBe(before);
   });
 
   it('applies the limit on Enter', async () => {

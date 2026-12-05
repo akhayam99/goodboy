@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LEAD_LEVEL_COPY } from '../../../../../../features/auto/permissions/leadLevelCopy';
+import { LEVEL_TITLE } from '../../../../../../features/auto/level/levelCopy';
 import { RunPageScene } from './RunPageScene';
 
 type Props = {
@@ -12,7 +12,7 @@ export const RunHeadMenuScene = ({ theme }: Props) => {
   useEffect(() => {
     const timer = setInterval(() => {
       const fact = document.querySelector<HTMLButtonElement>(
-        `button[data-setting-chip="${LEAD_LEVEL_COPY.menu}"]`,
+        `button[aria-label^="${LEVEL_TITLE} level"]`,
       );
       if (fact === null || fact.disabled) {
         return;

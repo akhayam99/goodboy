@@ -233,7 +233,7 @@ describe('Monitoring filtered by a branch of one workspace', () => {
       process_ledger_list: [],
       monitor_watched_ports: [],
     });
-    useAppStore.getState().openStudio({
+    useAppStore.getState().navigate({
       studio: {
         kind: 'monitoring',
         target: { workspaceId: WORKSPACE_A, projectId: PROJECT_A, branch: BRANCH },
@@ -474,7 +474,7 @@ describe('Monitoring on a branch with leftovers, a search miss and shared proces
       process_ledger_list: ledger,
       monitor_watched_ports: [],
     });
-    useAppStore.getState().openStudio({
+    useAppStore.getState().navigate({
       studio: {
         kind: 'monitoring',
         target: { workspaceId: WORKSPACE_A, projectId: PROJECT_A, branch: BRANCH },

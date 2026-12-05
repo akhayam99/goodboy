@@ -10,7 +10,12 @@ import type {
   TelemetryRecord,
 } from '@goodboy/types';
 
-type ExecutedAgentRouting = { provider: string; model: string; effort: string | null };
+type ExecutedAgentRouting = {
+  provider: string;
+  model: string;
+  effort: string | null;
+  route?: string | null;
+};
 
 type Store = {
   runRouting: Record<string, Record<string, ExecutedAgentRouting>>;
@@ -90,10 +95,17 @@ describe('useTurnFooter', () => {
     expect(result.current.provider).toBe('anthropic');
   });
 
-  it('prefers the live routing effort over telemetry, which carries none', () => {
+  it('prefers the live routing effort and route over telemetry, which carries none', () => {
     store.sessionTelemetry = { [SESSION_ID]: [record()] };
     store.runRouting = {
-      [AGENT_ID]: { [RUN_ID]: { provider: 'codex', model: 'gpt-5.1-codex', effort: 'high' } },
+      [AGENT_ID]: {
+        [RUN_ID]: {
+          provider: 'codex',
+          model: 'gpt-5.1-codex',
+          effort: 'high',
+          route: 'Harborline team key',
+        },
+      },
     };
     const { result } = renderHook(() =>
       useTurnFooter({ sessionId: SESSION_ID, agentId: AGENT_ID, runId: RUN_ID, fallbackUsage }),
@@ -101,6 +113,16 @@ describe('useTurnFooter', () => {
     expect(result.current.provider).toBe('codex');
     expect(result.current.model).toBe('gpt-5.1-codex');
     expect(result.current.effort).toBe('high');
+    expect(result.current.route).toBe('Harborline team key');
+  });
+
+  it('has no route for a run saved before routes were stored', () => {
+    store.runRouting = {};
+    store.sessionTelemetry = { [SESSION_ID]: [record()] };
+    const { result } = renderHook(() =>
+      useTurnFooter({ sessionId: SESSION_ID, agentId: AGENT_ID, runId: RUN_ID, fallbackUsage }),
+    );
+    expect(result.current.route).toBeNull();
   });
 
   it('hides cost instead of showing $0.00 when the real cost is unknown', () => {

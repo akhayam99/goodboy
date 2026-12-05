@@ -12,7 +12,7 @@ export const showBrowser = ({ sessionId }: Params): void => {
   const studio = state.appStudio;
   if (studio?.kind === 'browser') {
     if (studio.sessionId !== sessionId) {
-      state.switchStudio({ studio: browserStudioPlace({ sessionId }) });
+      state.navigate({ studio: browserStudioPlace({ sessionId }), mode: 'replace' });
     }
     return;
   }

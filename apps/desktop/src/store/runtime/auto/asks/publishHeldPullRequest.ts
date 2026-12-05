@@ -14,6 +14,8 @@ import type { AgentVerbContext } from '../verbContext';
 import { bumpTreeStatement } from './bumpTreeStatement';
 import { isStatementsWritten } from './isStatementsWritten';
 import { pullRequestRecordStatement } from './pullRequestRecordStatement';
+import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
+import { runMergeOf, type RunMerge } from './runMergeOf';
 
 const NO_SESSION = 'The session of this pull request is unknown.';
 const ABORT_GENERATION = 'pull_request_generation';
@@ -28,6 +30,10 @@ type Params = {
 };
 
 type ClaimParams = Omit<Params, 'sha'>;
+
+type OpenHeldParams = Params & {
+  readonly merge: RunMerge;
+};
 
 type GenerationParams = {
   readonly delegation: AutoDelegation;
@@ -77,7 +83,13 @@ const claimOf = async ({
   return isClaimed ? claimed : null;
 };
 
-const openHeld = async ({ ctx, delegation, record, sha }: Params): Promise<ScribePublication> => {
+const openHeld = async ({
+  ctx,
+  delegation,
+  record,
+  sha,
+  merge,
+}: OpenHeldParams): Promise<ScribePublication> => {
   const sessionId = delegation.target['sessionId'];
   if (typeof sessionId !== 'string') {
     return { kind: 'failed', message: NO_SESSION };
@@ -94,6 +106,7 @@ const openHeld = async ({ ctx, delegation, record, sha }: Params): Promise<Scrib
         changelogEntry: null,
       },
       sha,
+      isDraft: merge.kind === 'off',
     })
     .catch((error: unknown): ScribePublication => ({
       kind: 'failed',
@@ -157,10 +170,29 @@ export const publishHeldPullRequest = async ({
   if (claimed === null) {
     return false;
   }
-  const published = await openHeld({ ctx, delegation, record: claimed, sha });
+  const merge = await runMergeOf({ ctx, delegation });
+  const published = await openHeld({ ctx, delegation, record: claimed, sha, merge });
+  const sessionId = delegation.target['sessionId'];
+  const note =
+    published.kind !== 'opened' || typeof sessionId !== 'string'
+      ? null
+      : await runAutoMergeNoteOf({
+          ctx,
+          merge,
+          sessionId: brandId<SessionId>({ value: sessionId }),
+          mountId: record.mountId,
+          number: published.number,
+          sha,
+        });
   const settled: ResultPullRequest =
     published.kind === 'opened'
-      ? { ...claimed, state: 'opened', number: published.number, url: published.url }
+      ? {
+          ...claimed,
+          state: 'opened',
+          number: published.number,
+          url: published.url,
+          message: note,
+        }
       : { ...claimed, state: 'failed', message: published.message };
   if (!(await isSettledSaved({ ctx, delegation, settled }))) {
     throw new Error(unsavedMessageOf({ published }));

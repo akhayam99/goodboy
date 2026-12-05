@@ -18,6 +18,7 @@ import { StudioFrame } from './StudioFrame';
 import { mockWorkspace, seedStudioChrome } from './shellChrome';
 import { useAppStore, type ProviderSpendEntry } from '../../../../store';
 import type { ProviderBudgetStatuses } from '../../../../store/slices/budget';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const WORKSPACE_ID = 'mock-impact-workspace-harborline' as WorkspaceId;
 const WORKSPACE_NAME = 'Harborline';
@@ -374,7 +375,7 @@ export const seedImpactScene = (): void => {
     dismissBudgetAlert: noop,
     refreshProviderSpendBreakdown: noop,
     refreshProviderBudgetStatus: noop,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   });
 };
 

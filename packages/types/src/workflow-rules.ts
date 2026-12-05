@@ -44,9 +44,15 @@ const presetPartsOf = ({ value }: PresetPartsParams): PresetParts => {
   };
 };
 
-export const WORKFLOW_AUTONOMY_VALUES = ['step', 'plan', 'run'] as const;
+export const WORKFLOW_AUTONOMY_VALUES = [1, 2, 3, 4, 5] as const;
 
 export type WorkflowAutonomy = (typeof WORKFLOW_AUTONOMY_VALUES)[number];
+
+export const LEGACY_WORKFLOW_AUTONOMY: ReadonlyMap<unknown, WorkflowAutonomy> = new Map([
+  ['step', 1],
+  ['plan', 3],
+  ['run', 3],
+]);
 
 export type WorkflowRulesSpendMode = WorkflowSpendLimitMode;
 
@@ -68,7 +74,7 @@ export type WorkflowRules = Readonly<{
 }>;
 
 export const DEFAULT_WORKFLOW_RULES: WorkflowRules = {
-  autonomy: 'step',
+  autonomy: 1,
   spendLimitUsd: null,
   spendLimitMode: 'pause',
   spreadByHeadroom: false,
@@ -96,6 +102,7 @@ const GUIDANCE_ROLES: ReadonlyArray<AgentRole> = [
 
 const autonomyOf = (value: unknown): WorkflowAutonomy =>
   WORKFLOW_AUTONOMY_VALUES.find((candidate) => candidate === value) ??
+  LEGACY_WORKFLOW_AUTONOMY.get(value) ??
   DEFAULT_WORKFLOW_RULES.autonomy;
 
 const spendLimitOf = (value: unknown): number | null =>

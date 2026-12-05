@@ -33,7 +33,7 @@ Connect your trackers, code hosts and Slack once. Their work lands in one list c
 
 [More on tasks and your tools](docs/features/inbox.md)
 
-<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a>
+<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a><a id="initiative"></a>
 
 ## Start a task
 
@@ -42,7 +42,7 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 - **The New session page**: Start a session from your goal: write it or pick an issue, then choose the kind of run.
 - **Start a run**: Write what you want done and press Start.
 - **Start from a task**: Start a session from an issue in Tasks, with the issue linked and its goal written in.
-- **Permission rows**: A Lead's autonomy is nine rows you can read and change.
+- **Initiative**: A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal.
 - **Review a pull request**: A pull request waiting on you in Tasks shows Review pull request in place of Start.
 
 [More on starting a task](docs/features/start.md)
@@ -120,7 +120,7 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
 - **Run a preset**: To run a preset, pick it in the Workflow pill of Start a run, or type ~ and its name.
-- **Older runs**: A run started before every run had a Lead stays as it was.
+- **Older runs**: A run started before every run had a Lead is kept as a note.
 - **Every run**: Set what every new run starts with on the Every run tab of Workflows, between Workflows and Saved steps.
 - **Workflow run**: Follow a run step by step, with its sub-agents under their agent and one button that moves it on.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
@@ -138,7 +138,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 - **Roles**: Give each agent the job it is good at.
 - **Transcript**: Follow one agent's work as one conversation you can write in.
 - **The Lead page**: A Lead run and every agent under it share one page, with one session head and no side column.
-- **Lead**: A Lead hands work to helpers, plans only work with parts and asks you only for what your permission rows say.
+- **Lead**: A Lead hands work to helpers, plans only work with parts and asks you only when your level of initiative says so.
 
 [More on agents](docs/features/agents.md)
 
@@ -168,7 +168,7 @@ What one agent learns, the next one reads. The goal, decisions and a running sum
 
 [More on shared context](docs/features/context.md)
 
-<a id="usage-limits-chip"></a><a id="use-reset"></a><a id="fallback-when-a-limit-is-hit"></a><a id="fallback-order-and-auto"></a><a id="provider-order-and-auto"></a><a id="model-picker"></a><a id="impact"></a><a id="monthly-cap-and-budget-alert"></a>
+<a id="usage-limits-chip"></a><a id="use-reset"></a><a id="fallback-when-a-limit-is-hit"></a><a id="fallback-order-and-auto"></a><a id="provider-order-and-auto"></a><a id="your-own-provider"></a><a id="agents-you-run"></a><a id="model-picker"></a><a id="impact"></a><a id="monthly-cap-and-budget-alert"></a>
 
 ## Providers, limits and cost
 
@@ -176,6 +176,8 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 - **Usage limits chip**: See how much of your Claude and Codex plans is left before a run stops.
 - **Fallback when a limit is hit**: Keep a task moving when a provider runs out.
+- **Your own provider**: Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server.
+- **Agents you run**: Run any agent that speaks the Agent Client Protocol.
 - **Model picker**: Pick a model with the reason next to it.
 - **Impact**: See what Goodboy got done and what it cost over 7 days, 30 days or All time.
 - **Monthly cap and budget alert**: Set a monthly cap per provider and hear about it before you reach it.
@@ -210,7 +212,7 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 [More on storage](docs/features/storage.md)
 
-<a id="security-findings"></a><a id="repository-agent-config"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
+<a id="security-findings"></a><a id="repository-agent-config"></a><a id="what-a-goal-may-reach"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
 
 ## Security, backup and updates
 

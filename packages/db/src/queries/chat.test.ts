@@ -61,6 +61,7 @@ const message = (patch: Partial<ChatMessage>): ChatMessage => ({
   provider: null,
   model: null,
   effort: null,
+  route: null,
   attachments: [],
   createdAt: MONDAY,
   updatedAt: MONDAY,
@@ -231,6 +232,19 @@ describe('chats', () => {
       effort: 'high',
       lastActivityAt: MONDAY,
     });
+  });
+
+  it('reads an answer stored with an unknown provider id as a generic agent', async () => {
+    const db = await seed();
+    await insertChat({ db, chat: chat({}) });
+    await insertChatMessage({ db, message: message({ role: 'assistant', provider: 'codex' }) });
+    await db.execute('UPDATE chat_messages SET provider = ? WHERE id = ?', [
+      'northwind-agent',
+      'message-1',
+    ]);
+
+    const [read] = await listChatMessages({ db, chatId: CONSENT });
+    expect(read).toMatchObject({ id: 'message-1', provider: 'acp' });
   });
 
   it('marks answers left streaming by a closed window as stopped', async () => {

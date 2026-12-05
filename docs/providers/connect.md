@@ -98,6 +98,35 @@ Moonshot. Both run on top of OpenCode.
 
 To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 
+## Your own provider
+
+**What you need:** a service that answers like the OpenAI API (a gateway, a hosted model or a local server), its base URL and a key. It runs on top of OpenCode.
+
+1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
+2. Under **Your providers**, click **Add a provider**. Give it a name, the base URL and the key
+3. Click **Test the key**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
+4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend says **price unknown**, never $0
+5. Click **Add n models**
+
+The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
+
+A provider you add is off for Auto until you turn it on in **Provider order**.
+
+## An agent you run
+
+**What you need:** a program that speaks the Agent Client Protocol over stdio, and the command that starts it.
+
+1. Open **Connections**, **Providers**. Under **Agents you run**, click **Add an agent**
+2. Give it a name, the command and its arguments. Put only the program in **Command**; quote an argument that has spaces
+3. Click **Test the agent**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
+4. Click **Add agent**
+
+To run Grok Build, click **Add Grok Build** instead: it fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Test the agent** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
+
+The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
+
+An agent you add is off for Auto until you turn it on in **Provider order**.
+
 ## API keys per workspace
 
 Claude, Cursor, Codex, Gemini, OpenRouter and Moonshot take API keys as well as

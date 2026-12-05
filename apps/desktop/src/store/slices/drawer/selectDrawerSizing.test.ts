@@ -2,14 +2,7 @@ import { brandId } from '@goodboy/types';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type {
-  AgentId,
-  ArtifactId,
-  AutoTreeId,
-  MountId,
-  SessionId,
-  WorkspaceId,
-} from '@goodboy/types';
+import type { AgentId, ArtifactId, MountId, SessionId } from '@goodboy/types';
 import {
   DRAWER_GUTTER,
   READER_DRAWER_DEFAULT,
@@ -95,14 +88,6 @@ const EVERY_KIND: ReadonlyArray<DrawerRequest> = [
     sessionId: SESSION_ID,
     payload: { source: { kind: 'worktree', worktreePath: '/work/ledger-core' }, path: null },
   },
-  {
-    kind: 'lead-details',
-    sessionId: SESSION_ID,
-    payload: {
-      workspaceId: brandId<WorkspaceId>({ value: 'ws-harborline' }),
-      treeId: brandId<AutoTreeId>({ value: 'tree-1' }),
-    },
-  },
   { kind: 'lead-notes', sessionId: SESSION_ID, payload: null },
 ];
 
@@ -170,7 +155,6 @@ const SIZING_BY_KIND: ReadonlyArray<readonly [DrawerRequest['kind'], DrawerSizin
   ['new', 'reader'],
   ['transcript', 'side'],
   ['file-diff', 'reader'],
-  ['lead-details', 'side'],
   ['lead-notes', 'side'],
 ];
 

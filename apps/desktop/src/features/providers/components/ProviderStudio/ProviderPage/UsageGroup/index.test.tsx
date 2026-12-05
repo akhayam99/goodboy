@@ -15,12 +15,15 @@ const { state, invokeSpy } = vi.hoisted(() => ({
     providerLimitsProbe: {} as Record<string, unknown>,
     refreshClaudeUsage: vi.fn(async () => undefined),
     refreshCodexLimits: vi.fn(async () => undefined),
+    navigate: vi.fn(),
   },
   invokeSpy: vi.fn(),
 }));
 
 vi.mock('../../../../../../store', () => ({
-  useAppStore: <T,>(selector: (store: typeof state) => T) => selector(state),
+  useAppStore: Object.assign(<T,>(selector: (store: typeof state) => T) => selector(state), {
+    getState: () => state,
+  }),
 }));
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: invokeSpy }));
@@ -154,18 +157,15 @@ describe('UsageGroup', () => {
         createdAt: localIso(9, 0, -20),
       },
     ];
-    const listener = vi.fn();
-    window.addEventListener('goodboy:open-impact-studio', listener);
     render(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
 
     await waitFor(() =>
       screen.getByText(/^Budget \$80\.00 a month, 76% used across all workspaces, resets /),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Open in Impact' }));
-    expect((listener.mock.calls[0]?.[0] as CustomEvent).detail).toEqual({
-      scope: { kind: 'provider', provider: 'anthropic' },
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'impact', scope: { kind: 'provider', provider: 'anthropic' } },
     });
-    window.removeEventListener('goodboy:open-impact-studio', listener);
   });
   it('keeps the numbers and does not refetch when the same rule is reloaded', async () => {
     const rule: BudgetRule = {

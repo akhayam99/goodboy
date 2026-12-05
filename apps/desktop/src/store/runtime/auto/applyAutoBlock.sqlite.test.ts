@@ -5,9 +5,10 @@ import {
   listAutoAttemptsOfTree,
   listAutoDelegations,
   listAutoOutbox,
-  setAutoTreePermissionsIfUnchanged,
   setSetting,
 } from '@goodboy/db';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { writeAutoLevel } from './level/writeAutoLevel';
 import { stopTree } from './stopTree';
 import { endedTurn } from './testing/deliveryWorld';
 import {
@@ -198,15 +199,11 @@ type CloseParams = {
 };
 
 const closeWorkIs = async ({ world, closer }: CloseParams): Promise<void> => {
-  const db = world.state.world.db;
-  const outcome = await setAutoTreePermissionsIfUnchanged({
-    db,
-    treeId: world.treeId,
-    expected: '{}',
-    permissions: JSON.stringify({ closeWork: closer }),
-    nowMs: 1,
+  await writeAutoLevel({
+    db: world.state.world.db,
+    target: { sessionId: AUTO_SEED_SESSION },
+    level: closer === 'lead' ? 5 : 3,
   });
-  expect(outcome).toEqual({ kind: 'applied' });
 };
 
 type SettledParams = {
@@ -222,8 +219,8 @@ const settledScout = async ({ world }: SettledParams): Promise<void> => {
   await childTurnEnds({ world, index: 0, text: done(child.childAgentId, 'Mapped it.') });
 };
 
-describe('the finish block and the Close the work row', () => {
-  it('closes the tree when Close the work is Lead', async () => {
+describe('the finish block and who closes the work', () => {
+  it('closes the tree at level 5, where the Lead closes the work', async () => {
     const world = await started();
     await closeWorkIs({ world, closer: 'lead' });
     await settledScout({ world });
@@ -234,7 +231,7 @@ describe('the finish block and the Close the work row', () => {
     expect(await refusalsOf(world)).toHaveLength(0);
   });
 
-  it('rests when Close the work is You, and Mark finished stays the user button', async () => {
+  it('rests at level 3, and Mark finished stays the user button', async () => {
     const world = await started();
     await closeWorkIs({ world, closer: 'you' });
     await settledScout({ world });

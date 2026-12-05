@@ -1,4 +1,5 @@
 import type { ProviderId } from '@goodboy/types';
+import { providerFlags } from '@goodboy/core/providers';
 import { isProviderId } from '@goodboy/types/helpers';
 import { TOOL_ORDER } from '../../integrations/toolOrder';
 import { orderProviders } from '../../providers/orderProviders';
@@ -40,7 +41,10 @@ const split = <Id extends string>({ ids, ready }: SplitParams<Id>): ConnectionGr
 
 export const connectionGroups = ({ providers, connectedTools }: Params): ConnectionGroups => {
   const ordered = orderProviders({ providers });
-  const providerIds = ordered.map((provider) => provider.id).filter(isProviderId);
+  const providerIds = ordered
+    .map((provider) => provider.id)
+    .filter(isProviderId)
+    .filter((id) => !providerFlags({ id }).hasCustomEndpoint && !providerFlags({ id }).hasAcpAgent);
   const readyProviders = new Set(
     ordered
       .filter((provider) => providerSetupVerb({ provider }) === null)

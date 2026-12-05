@@ -34,5 +34,11 @@ const pairOf = ({ top, back }: PairParams): Pair => {
 export const panelsOf = ({ top, back, grid }: Params): DrawerPanels => {
   const pair = pairOf({ top, back });
   const tools = gridWithDock({ grid, dock: pair.dock });
-  return { ...pair, tools: tools.columns, focus: focusOf({ grid: tools, detail: pair.detail }) };
+  const isBottom = pair.dock !== null && grid.bottom?.keys.includes(pair.dock.kind) === true;
+  return {
+    ...pair,
+    dock: isBottom ? null : pair.dock,
+    tools: tools.columns,
+    focus: focusOf({ grid: tools, detail: pair.detail }),
+  };
 };

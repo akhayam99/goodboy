@@ -15,11 +15,12 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../store/storyHarness';
-import { settingsOverlayFromEvent } from '../../../../app/hooks/useAppOverlays/eventDetail';
 import { WorkspaceLauncher } from './index';
 
+let useAppStore: Awaited<ReturnType<typeof importStore>>;
+
 beforeAll(async () => {
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -30,19 +31,13 @@ afterEach(cleanup);
 
 describe('WorkspaceLauncher settings corner', () => {
   it('opens the settings home', () => {
-    const opened: Array<unknown> = [];
-    const onOpen = (event: Event) => opened.push(settingsOverlayFromEvent(event));
-    window.addEventListener('goodboy:open-settings', onOpen);
     render(<WorkspaceLauncher isCreating={false} onCloseCreate={vi.fn()} />);
 
     fireEvent.click(screen.getByRole('button', { name: /^Open settings/ }));
 
-    window.removeEventListener('goodboy:open-settings', onOpen);
-    expect(opened).toEqual([
-      expect.objectContaining({
-        kind: 'settings',
-        focus: expect.objectContaining({ scope: 'home' }),
-      }),
-    ]);
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'home' },
+    });
   });
 });

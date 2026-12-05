@@ -5,10 +5,19 @@
 > rules, which live in [docs/dependencies.md](docs/dependencies.md).
 
 Goodboy's speech engine helper (`apps/desktop/src-tauri/helpers/transcribe`)
-carries the components below. The app ships this file inside its bundle, with
+and the fonts the app bundles carry the components below. The app ships this file inside its bundle, with
 the licence texts. The models are never bundled: the app downloads each one
 after install from Goodboy's own release tags, which carry the licence text of
 each model beside its file.
+
+## JetBrains Mono
+
+The terminal font. Two latin subsets, regular and bold, ship in
+`apps/desktop/src/assets/fonts` as `JetBrainsMono-latin-400.woff2` and
+`JetBrainsMono-latin-700.woff2`. Copyright 2020 The JetBrains Mono Project
+Authors (https://github.com/JetBrains/JetBrainsMono). SIL Open Font License,
+Version 1.1. The licence text sits beside the fonts in
+`JetBrainsMono.LICENSE.txt`.
 
 ## whisper.cpp and ggml
 

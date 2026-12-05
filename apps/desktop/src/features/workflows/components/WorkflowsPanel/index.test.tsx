@@ -65,6 +65,7 @@ vi.mock('../../../../store', () => ({
 
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { WorkflowsPanel } from './index';
+import { spokenStatuses } from '../../../../__tests__/helpers/spokenStatuses';
 
 const renderPanel = () =>
   render(
@@ -593,16 +594,16 @@ describe('WorkflowsPanel editor', () => {
     );
     renderPanel();
     openWorkflow('Plan and build');
-    expect(screen.getByRole('status').textContent).toBe('Saved');
+    expect(spokenStatuses()).toEqual(['Saved']);
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Workflow name' }), {
       target: { value: 'Plan, build, review' },
     });
 
     await waitFor(() => expect(state.savePhaseTemplate).toHaveBeenCalledOnce(), { timeout: 2_000 });
-    expect(screen.getByRole('status').textContent).toBe('Saving');
+    expect(spokenStatuses()).toEqual(['Saving']);
     finishSave(makeWorkflow({ name: 'Plan, build, review' }));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'));
+    await waitFor(() => expect(spokenStatuses()).toEqual(['Saved']));
   });
 
   it('keeps an autosave failure visible in the editor', async () => {

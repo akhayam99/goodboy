@@ -410,14 +410,8 @@ describe('store contract', () => {
 
     it('openExternalTaskLens sends a sentry issue to the inbox scoped to its session', async () => {
       const store = useAppStore;
-      store.setState({ sessions: [buildSession()] } as never);
+      store.setState({ sessions: [buildSession()], currentWorkspaceId: WS_ID } as never);
       store.getState().setActiveLens(SESSION_ID, 'workflows');
-      const detail = vi.fn();
-      const listener = (event: Event) => {
-        detail(event instanceof CustomEvent ? event.detail : null);
-      };
-      window.addEventListener('goodboy:open-inbox', listener);
-
       store
         .getState()
         .openExternalTaskLens(
@@ -425,12 +419,14 @@ describe('store contract', () => {
           buildExternalTask({ provider: 'sentry', externalId: '12345' }),
         );
 
-      window.removeEventListener('goodboy:open-inbox', listener);
-      expect(detail).toHaveBeenCalledWith({
-        workspaceId: WS_ID,
-        provider: 'sentry',
-        recordKey: 'sentry:error:12345',
-        sessionId: SESSION_ID,
+      expect(store.getState().appStudio).toEqual({
+        kind: 'inbox',
+        focus: {
+          provider: 'sentry',
+          kind: null,
+          recordKey: 'sentry:error:12345',
+          sessionId: SESSION_ID,
+        },
       });
       expect(store.getState().activeLens[SESSION_ID]).toBe('workflows');
       expect(store.getState().focusedExternalTask[SESSION_ID]).toBeNull();

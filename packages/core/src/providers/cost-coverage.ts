@@ -1,6 +1,7 @@
 import type { ProviderName } from '@goodboy/types';
 import { CLAUDE_PRICES } from './claude/cost';
 import { CODEX_PRICES } from './codex/cost';
+import { MODEL_CATALOGS } from './catalogs';
 import { GEMINI_PRICES } from './gemini/cost';
 
 export type CostCoverage = 'measured' | 'approximate' | 'unpriced';
@@ -30,7 +31,14 @@ export const costCoverage = ({ provider, model }: Params): CostCoverage => {
     }
     case 'cursor':
       return 'approximate';
+    case 'custom':
+      return MODEL_CATALOGS.custom.some(
+        (entry) => (entry.cliId === model || entry.key === model) && entry.price != null,
+      )
+        ? 'measured'
+        : 'unpriced';
     case 'copilot':
+    case 'acp':
     case 'opencode':
     case 'openrouter':
     case 'moonshot':

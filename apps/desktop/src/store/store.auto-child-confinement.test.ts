@@ -228,14 +228,15 @@ beforeAll(async () => {
 
 type ChildSessionParams = Readonly<{
   kind: 'scout' | 'implementer';
+  goal?: string;
 }>;
 
-const childSession = async ({ kind }: ChildSessionParams) => {
+const childSession = async ({ kind, goal = GOAL }: ChildSessionParams) => {
   await routerAnswers({ provider: 'anthropic', model: OTHER_MODEL });
   useAppStore.setState({ currentWorkspaceId: WS_ID, phaseTemplates: {} });
   const { session } = await useAppStore.getState().createSession({
     workspaceId: WS_ID,
-    goal: GOAL,
+    goal,
     branchPrefix: 'nw',
   });
   const rootAgentId = await useAppStore
@@ -390,6 +391,45 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
 
     expect(lastSpawn()?.confinedRole).toBeUndefined();
     expect(lastSpawn()?.isAutoChild).toBeUndefined();
+  });
+
+  it('asks for the host token only on a turn whose goal reaches a pull request', async () => {
+    const plain = await childSession({ kind: 'scout' });
+    await operatorTurn(plain);
+    expect(lastSpawn()?.canReachPullRequest).toBeUndefined();
+
+    const reaching = await childSession({
+      kind: 'scout',
+      goal: 'Add the ledger export to Harborline and open a pull request',
+    });
+    await operatorTurn(reaching);
+    expect(lastSpawn()?.canReachPullRequest).toBe(true);
+  });
+
+  it("asks for the host token when the workspace or the workflow's guidance reaches a pull request", async () => {
+    const answerValues = (values: Readonly<Record<string, string>>) =>
+      storySpies.getWorkspaceValue.mockImplementation(async (params: unknown) =>
+        typeof params === 'object' && params !== null && 'key' in params
+          ? (values[String(params.key)] ?? null)
+          : null,
+      );
+    const child = await childSession({ kind: 'scout' });
+
+    answerValues({ 'reach.merging': JSON.stringify({ merging: 'green', method: 'squash' }) });
+    await operatorTurn(child);
+    expect(lastSpawn()?.canReachPullRequest).toBe(true);
+
+    answerValues({
+      'run.guidance': JSON.stringify({
+        agents: { [child.agentId]: 'Every change ends in a pull request.' },
+      }),
+    });
+    await operatorTurn(child);
+    expect(lastSpawn()?.canReachPullRequest).toBe(true);
+
+    answerValues({});
+    await operatorTurn(child);
+    expect(lastSpawn()?.canReachPullRequest).toBeUndefined();
   });
 
   it('refuses the turn, never starts it unconfined, when the delegation cannot be read', async () => {

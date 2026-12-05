@@ -1,5 +1,6 @@
 {
   "every-window": [
+    "acp_agent_probe",
     "app_data_usage",
     "app_platform",
     "artifact_mirror_locate",
@@ -152,6 +153,7 @@
     "config_export_write",
     "config_import_apply",
     "config_import_preview",
+    "custom_provider_probe",
     "db_check_openable",
     "db_create_migration_snapshot",
     "db_exec",

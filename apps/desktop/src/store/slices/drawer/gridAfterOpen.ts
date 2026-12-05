@@ -1,5 +1,6 @@
 import { DOCK_GRID_CAP } from '@goodboy/ui';
 import { DRAWER_KINDS } from './drawerKinds';
+import { bottomColumnsOf } from './dockBottom/bottomColumnsOf';
 import { layoutOf } from './dockTabs/layoutOf';
 import type { DrawerGrid, OpenDrawer } from './state';
 import { toolsByUseOf } from './toolsByUseOf';
@@ -100,6 +101,13 @@ const attached = ({ columns, grid }: AttachParams): Columns => {
   );
 };
 
+type BottomKeptParams = {
+  readonly grid: DrawerGrid;
+};
+
+const bottomKeptOf = ({ grid }: BottomKeptParams): Pick<DrawerGrid, 'bottom'> =>
+  grid.bottom === undefined ? {} : { bottom: grid.bottom };
+
 const joined = ({ grid, entry, lead }: JoinParams): DrawerGrid => {
   const known = grid.tabs ?? {};
   const keys = [...(known[lead]?.keys ?? [lead]), entry.kind];
@@ -112,12 +120,16 @@ const joined = ({ grid, entry, lead }: JoinParams): DrawerGrid => {
     widths: grid.widths,
     splits: grid.splits,
     tabs: { ...known, [lead]: { keys, active: entry.kind } },
+    ...bottomKeptOf({ grid }),
   };
 };
 
 export const gridAfterOpen = ({ grid, entry }: Params): DrawerGrid => {
   const focus = { at: 'tool', kind: entry.kind } as const;
-  const tabs = grid.tabs === undefined ? {} : { tabs: grid.tabs };
+  const kept = {
+    ...(grid.tabs === undefined ? {} : { tabs: grid.tabs }),
+    ...bottomKeptOf({ grid }),
+  };
   const isOpen = grid.columns.some((column) => column.some((panel) => panel.kind === entry.kind));
   if (isOpen) {
     return {
@@ -126,18 +138,21 @@ export const gridAfterOpen = ({ grid, entry }: Params): DrawerGrid => {
       focus,
       widths: grid.widths,
       splits: grid.splits,
-      ...tabs,
+      ...kept,
     };
   }
-  const layout = layoutOf({ columns: grid.columns, tabs: grid.tabs });
+  const layout = layoutOf({ columns: grid.columns, tabs: grid.tabs, bottom: grid.bottom?.keys });
   if (layout.columns.flat().length < GRID_CAP) {
     return {
-      columns: attached({ columns: placed({ columns: layout.columns, entry }), grid }),
+      columns: [
+        ...attached({ columns: placed({ columns: layout.columns, entry }), grid }),
+        ...bottomColumnsOf({ grid }),
+      ],
       used: [...grid.used, entry.kind],
       focus,
       widths: grid.widths,
       splits: grid.splits,
-      ...tabs,
+      ...kept,
     };
   }
   if (grid.tabs !== undefined) {
@@ -153,5 +168,6 @@ export const gridAfterOpen = ({ grid, entry }: Params): DrawerGrid => {
     focus,
     widths: grid.widths,
     splits: grid.splits,
+    ...bottomKeptOf({ grid }),
   };
 };

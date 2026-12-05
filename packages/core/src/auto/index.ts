@@ -87,7 +87,17 @@ export {
 
 export { AUTO_REFUSAL_USER_REASON, autoRefusalUserReason } from './refusalUserReason';
 
-export { DEFAULT_AUTO_LEVEL, type AutoLevel } from './level';
+export {
+  AUTO_LEVELS,
+  DEFAULT_AUTO_LEVEL,
+  doubtsOfLevel,
+  parseAutoLevel,
+  stopsOfLevel,
+  toolModeOfLevel,
+  type AutoLevel,
+  type LevelDoubts,
+  type LevelStops,
+} from './level';
 
 export { waitingPlanOf } from './waitingPlanOf';
 export { approvalRefusalTextOf } from './approvalRefusalText';
@@ -104,20 +114,15 @@ export {
   LEAD_PERMISSION_KEYS,
   LEAD_PERMISSION_PRESETS,
   LEAD_PERMISSION_VALUES,
+  isPlanApprovalSkippedAt,
   leadPermissionsOf,
-  parseLeadPermissionRows,
-  type EffectiveLeadPermission,
-  type EffectiveLeadPermissionRows,
+  storedPullRequestOf,
   type LeadLockedRow,
   type LeadPermissionKey,
-  type LeadPermissionLayers,
   type LeadPermissions,
   type LeadPermissionsParams,
-  type LeadPermissionNote,
   type LeadPermissionRows,
-  type LeadPermissionSource,
   type LeadPermissionValue,
-  type StoredLeadPermissionRows,
 } from './permissions';
 
 export {
@@ -133,6 +138,16 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 export type { OutcomeLine } from './outcome';
 
 export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
+export {
+  DEFAULT_MERGE_REACH,
+  FAIL_CLOSED_MERGE_REACH,
+  MERGE_REACH_METHODS,
+  MERGE_REACH_VALUES,
+  isRunMergeOn,
+  parseMergeReach,
+  type MergeReach,
+  type MergeReachSetting,
+} from './mergeReach';
 
 export {
   parseRevisionFromTurn,

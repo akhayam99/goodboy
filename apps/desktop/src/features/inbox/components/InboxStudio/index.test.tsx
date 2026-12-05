@@ -34,7 +34,7 @@ const h = vi.hoisted(() => ({
   },
   refetch: vi.fn(),
   openLink: vi.fn(),
-  openStudio: vi.fn(),
+  navigate: vi.fn(),
   isEscapeEnabled: true as boolean,
   closeLabel: '' as string,
   toggleStar: vi.fn<(record: InboxRecord) => Promise<void>>(async () => undefined),
@@ -75,7 +75,7 @@ vi.mock('../../../../store', () => ({
         readonly sessionExternalTasks: Readonly<Record<string, never>>;
       }) => T,
     ) => selector({ workspaces: [], sessions: [], sessionExternalTasks: {} }),
-    { getState: () => ({ openStudio: h.openStudio }) },
+    { getState: () => ({ navigate: h.navigate }) },
   ),
 }));
 
@@ -708,13 +708,13 @@ describe('InboxStudio', () => {
   it('asks to connect a tool when nothing is connected', () => {
     h.records = [];
     h.connected = [];
-    h.openStudio.mockClear();
+    h.navigate.mockClear();
 
     renderStudio();
 
     fireEvent.click(screen.getByRole('button', { name: 'Connect a tool' }));
 
-    expect(h.openStudio).toHaveBeenCalledWith({ studio: { kind: 'connections', focus: null } });
+    expect(h.navigate).toHaveBeenCalledWith({ studio: { kind: 'connections', focus: null } });
   });
 
   it('recovers from a deep-linked source with no records through clear filters', () => {

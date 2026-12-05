@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { formatError } from '@goodboy/ui';
 import type { WorkflowAutonomy } from '@goodboy/types';
 
 type SaveParams = {
   readonly next: WorkflowAutonomy;
 };
 
+type FailureParams = {
+  readonly failure: unknown;
+};
+
 type Params = {
   readonly current: WorkflowAutonomy;
   readonly save: (params: SaveParams) => Promise<void>;
+  readonly onFailure: (params: FailureParams) => void;
 };
 
-export const useAutonomyPick = ({ current, save }: Params) => {
-  const [error, setError] = useState<string | null>(null);
+export const useAutonomyPick = ({ current, save, onFailure }: Params) => {
   const [isBusy, setIsBusy] = useState(false);
 
   const pick = async ({ next }: SaveParams) => {
@@ -20,15 +23,14 @@ export const useAutonomyPick = ({ current, save }: Params) => {
       return;
     }
     setIsBusy(true);
-    setError(null);
     try {
       await save({ next });
     } catch (failure) {
-      setError(`Couldn't change it. ${formatError(failure)}`);
+      onFailure({ failure });
     } finally {
       setIsBusy(false);
     }
   };
 
-  return { error, isBusy, pick };
+  return { isBusy, pick };
 };

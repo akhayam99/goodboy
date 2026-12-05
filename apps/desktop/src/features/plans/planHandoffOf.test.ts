@@ -6,12 +6,12 @@ import { aPlanRow, aView } from '../auto/testing/autoViewFixtures';
 import { planHandoffOf } from './planHandoffOf';
 
 const approved = aWorkflowRun({
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
 });
 
 const held = aWorkflowRun({
   orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
 });
 
 describe('planHandoffOf', () => {
@@ -28,7 +28,7 @@ describe('planHandoffOf', () => {
     expect(planHandoffOf({ plan: aPlan(), run: held })).toBe('none');
     const halfWritten = aWorkflowRun({
       ...held,
-      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'plan', planApproved: true },
+      rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, planApproved: true },
     });
     expect(planHandoffOf({ plan: aPlan(), run: halfWritten })).toBe('none');
   });

@@ -1,5 +1,4 @@
 {
-  "apps/desktop/src/app/hooks/useStudioEvents/index.ts": 1,
   "apps/desktop/src/features/artifacts/artifactActionRuns.ts": 1,
   "apps/desktop/src/features/artifacts/artifactMirror/artifactMirrorQueue.ts": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactCreationPane/useArtifactAttachments/index.ts": 1,

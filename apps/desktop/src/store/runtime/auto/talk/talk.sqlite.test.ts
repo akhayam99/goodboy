@@ -403,7 +403,7 @@ describe('a person writes to a child Auto started', () => {
     await writeAutoLevel({
       db: world.state.world.db,
       target: { sessionId: AUTO_SEED_SESSION },
-      level: 'step',
+      level: 1,
     });
 
     expect(

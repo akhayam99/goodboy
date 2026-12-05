@@ -52,7 +52,7 @@ const snapshot = (patch: Partial<AdmissionSnapshot> = {}): AdmissionSnapshot => 
   remainingUsd: 5,
   artifacts: [],
   isPlanApprovalRequired: true,
-  permissions: LEAD_PERMISSION_PRESETS.plan,
+  permissions: LEAD_PERMISSION_PRESETS[3],
   ...patch,
 });
 
@@ -396,7 +396,7 @@ describe('diagnoseAdmission', () => {
   });
 
   describe('plan as input', () => {
-    it.each(['step', 'plan', 'run'] as const)(
+    it.each([1, 2, 3, 4, 5] as const)(
       'applies the %s level to an unapproved plan without relaxing revision checks',
       (level) => {
         const current = snapshot({
@@ -404,7 +404,7 @@ describe('diagnoseAdmission', () => {
           artifacts: [planFacts()],
         });
         expect(codeOf(diagnoseAdmission({ snapshot: current, children: [implementer()] }))).toBe(
-          level === 'run' ? 'ok' : 'artifact_unapproved',
+          level >= 4 ? 'ok' : 'artifact_unapproved',
         );
         expect(codeOf(diagnoseAdmission({ snapshot: current, children: [implementer(1)] }))).toBe(
           'stale_revision',
@@ -422,7 +422,7 @@ describe('diagnoseAdmission', () => {
       'reads Approve the plan %s with writers %s as the plan gate',
       (approvePlan, startWriters, code) => {
         const current = snapshot({
-          permissions: { ...LEAD_PERMISSION_PRESETS.plan, approvePlan, startWriters },
+          permissions: { ...LEAD_PERMISSION_PRESETS[3], approvePlan, startWriters },
           artifacts: [planFacts()],
         });
         expect(codeOf(diagnoseAdmission({ snapshot: current, children: [implementer()] }))).toBe(
@@ -501,7 +501,7 @@ describe('diagnoseAdmission', () => {
             diagnoseAdmission({
               snapshot: snapshot({
                 approvedPlans: approved,
-                permissions: LEAD_PERMISSION_PRESETS.run,
+                permissions: LEAD_PERMISSION_PRESETS[4],
               }),
               children: [bare()],
             }),
@@ -638,7 +638,7 @@ describe('diagnoseAdmission', () => {
           diagnoseAdmission({
             snapshot: snapshot({
               leadPlan: leadPlan(false),
-              permissions: LEAD_PERMISSION_PRESETS.run,
+              permissions: LEAD_PERMISSION_PRESETS[4],
             }),
             children: [writer],
           }),

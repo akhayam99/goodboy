@@ -26,8 +26,7 @@ const WORKFLOW: Workflow = {
 
 const wordsOf = ({ limitMode }: { readonly limitMode: 'pause' | 'notify' }) =>
   startSettingWordsOf({
-    autonomy: 'plan',
-    editsMode: 'default',
+    level: 3,
     limitUsd: 20,
     limitMode,
     replies: 'Normal',

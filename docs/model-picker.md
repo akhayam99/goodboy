@@ -58,7 +58,7 @@ The row above the provider chips is one component with two meanings.
 
 The composer chip has one key per setting: **⌘⇧M** opens the picker on the Model
 row, **⌘⇧E** opens it on the Effort row (`session.effort`, event
-`goodboy:open-effort-picker`), and **⌘⇧P** opens the permission chip. The popover head
+`goodboy:open-effort-picker`), and **⌘⇧P** opens the permission chip, or the level chip on a Lead. The popover head
 shows the first two. A composer pick is a per message override of the agent's default,
 so the footer names that default with its effort. Reply length is not a model choice: it
 lives in the Lead's **⋯** menu and in a workflow step's own field, never in this popover.

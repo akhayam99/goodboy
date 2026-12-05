@@ -438,8 +438,8 @@ describe('StoragePage', () => {
   });
 
   it('explains what a worktree is from the right click, in the Guide Words chapter', () => {
-    const openStudio = vi.fn();
-    state.openStudio = openStudio;
+    const navigate = vi.fn();
+    state.navigate = navigate;
     render(
       <ObjectMenuProvider>
         <StoragePage />
@@ -450,7 +450,7 @@ describe('StoragePage', () => {
     fireEvent.contextMenu(row!);
     fireEvent.click(screen.getByRole('menuitem', { name: 'What is a worktree?' }));
 
-    expect(openStudio).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
+    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
     expect(peekGuideChapter()).toBe('words');
   });
 

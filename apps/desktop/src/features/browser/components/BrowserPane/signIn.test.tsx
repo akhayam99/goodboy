@@ -104,7 +104,7 @@ const renderPane = async () => {
 };
 
 const renderPage = async () => {
-  store.getState().switchStudio({
+  store.getState().navigate({
     studio: { kind: 'browser', sessionId: SESSION_ID, tabId: row.id },
   });
   render(

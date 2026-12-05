@@ -195,7 +195,7 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'frame: the Workflows page draws no band, its title alone on the column',
-    covers: ['openStudio', 'studio:workflow', 'palette:Workflows'],
+    covers: ['navigate', 'studio:workflow', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
     lands: async () => {

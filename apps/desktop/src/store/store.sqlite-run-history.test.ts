@@ -326,6 +326,7 @@ describe('every run of an agent counts, however its session was opened', () => {
         provider: 'anthropic',
         model: 'claude-sonnet-5',
         effort: null,
+        route: null,
         startedAt: at({ minutes: 2 }),
         endedAt: at({ minutes: 3 }),
         endReason: 'succeeded',

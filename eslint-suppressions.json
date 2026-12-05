@@ -30,9 +30,6 @@
   "apps/desktop/src/__tests__/footer-studio-reachability.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 10
-    },
-    "@typescript-eslint/no-floating-promises": {
-      "count": 2
     }
   },
   "apps/desktop/src/__tests__/helpers/actionFixtures.ts": {
@@ -2212,11 +2209,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 4
-    }
-  },
-  "apps/desktop/src/features/chat/components/ChatView/OpenQuestionInlineCard.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 25
     }
   },
   "apps/desktop/src/features/chat/components/ChatView/SlackDraftCard.test.tsx": {
@@ -4432,7 +4424,7 @@
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 6
     }
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/cliRow.test.tsx": {
@@ -5210,7 +5202,7 @@
   },
   "apps/desktop/src/features/session/components/SessionOverviewPane/SessionCostChip.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
+      "count": 4
     }
   },
   "apps/desktop/src/features/session/components/SessionOverviewPane/SessionCostChip.tsx": {
@@ -6519,7 +6511,7 @@
   },
   "apps/desktop/src/features/workflows/runAutonomy.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/workflows/runPlanOf.test.ts": {
@@ -6915,7 +6907,7 @@
   },
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
+      "count": 13
     }
   },
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/useWorkspaceWindowState/index.test.ts": {
@@ -7098,10 +7090,10 @@
   },
   "apps/desktop/src/shared/components/GenericTerminalPanel/index.tsx": {
     "@typescript-eslint/naming-convention": {
-      "count": 4
+      "count": 2
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 6
+      "count": 2
     },
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -12934,7 +12926,7 @@
   },
   "packages/db/src/queries/session-workflow.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
+      "count": 13
     },
     "@typescript-eslint/naming-convention": {
       "count": 3

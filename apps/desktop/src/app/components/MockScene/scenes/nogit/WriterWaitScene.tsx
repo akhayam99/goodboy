@@ -17,6 +17,7 @@ import { ChatView } from '../../../../../features/chat/components/ChatView';
 import { useAppStore } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { ShellFrame, seedShellChrome } from '../shellChrome';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const MINUTE = 60_000;
 const SCENE_MINUTES = 40;
@@ -214,7 +215,7 @@ export const WriterWaitScene = ({ theme }: Props) => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      navigate: () => undefined,
+      navigate: studioOnlyNavigate(),
       markAgentViewed: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => ({ status: 'in-place', mountIds: [] }),

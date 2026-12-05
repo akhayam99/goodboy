@@ -196,6 +196,14 @@ a place needs without a new stored kind.
 | The old Log panel                                                | the session Overview, with its last three rows and Open activity           |
 | An unknown lens                                                  | the session Overview                                                       |
 
+Every studio is a place with an address: Calendar, Your list and a Meeting are
+stored like Settings, Inbox and the rest (`storedStudioOf`), so a reload and Back
+return to them. One door opens one: `navigate({ studio })` pushes an entry, and
+`mode: 'replace'` swaps the studio already open, which is what a column door does.
+A drawer opened over a studio adds no entry, so Back never lands on a drawer. A previous release does not know these three kinds
+(`opensInPreviousRelease` says so), which makes storing them a one-way door for
+0.51.0.
+
 The previous release must open every place this build saves: it folds a stored
 Context tab to its Context panel, opens a stored Changes tab as that branch's diff
 on its pull request page, and a saved Connections page as its Settings page.

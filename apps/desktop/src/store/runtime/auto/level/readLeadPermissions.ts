@@ -1,18 +1,11 @@
 import {
+  DEFAULT_AUTO_LEVEL,
   leadPermissionsOf,
-  parseLeadPermissionRows,
+  storedPullRequestOf,
   type LeadPermissions,
 } from '@goodboy/core/auto';
-import {
-  getAutoTree,
-  getAutoTreePermissions,
-  getSetting,
-  getWorkspaceValue,
-  type Database,
-} from '@goodboy/db';
+import { getAutoTree, getAutoTreePermissions, getWorkspaceValue, type Database } from '@goodboy/db';
 import type { AutoTreeId, SessionId, WorkspaceId } from '@goodboy/types';
-import { isAutoPlanApprovalRequired } from '../../../../features/auto/isAutoPlanApprovalRequired';
-import { SETTING_AUTO_PLAN_APPROVAL } from '../../../../features/settings/settings';
 import { autoLevelSetting, type AutoLevelTarget } from './autoLevelSetting';
 
 export type LeadPermissionsTarget =
@@ -31,9 +24,7 @@ type LeadFacts = Readonly<{
   spendLimitUsd: number | null;
 }>;
 
-type LeadFactsParams = { readonly db: Database; readonly target: LeadPermissionsTarget };
-
-const leadFactsOf = async ({ db, target }: LeadFactsParams): Promise<LeadFacts> => {
+const leadFactsOf = async ({ db, target }: Params): Promise<LeadFacts> => {
   if (!('treeId' in target)) {
     return { levelTarget: target, leadRaw: null, spendLimitUsd: null };
   }
@@ -47,23 +38,17 @@ const leadFactsOf = async ({ db, target }: LeadFactsParams): Promise<LeadFacts> 
 
 export const readLeadPermissions = async ({ db, target }: Params): Promise<LeadPermissions> => {
   const { levelTarget, leadRaw, spendLimitUsd } = await leadFactsOf({ db, target });
-  const level = await autoLevelSetting({ db, target: levelTarget });
+  const setting = await autoLevelSetting({ db, target: levelTarget });
   const defaultRaw = await getWorkspaceValue({
     db,
-    workspaceId: level.workspaceId,
+    workspaceId: setting.workspaceId,
     key: 'auto.permissions',
   });
-  const approval = await getSetting(db, SETTING_AUTO_PLAN_APPROVAL);
+  const sessionLevel =
+    'sessionId' in levelTarget ? setting.value.sessions[levelTarget.sessionId] : undefined;
   return leadPermissionsOf({
-    leadRows: parseLeadPermissionRows({ raw: leadRaw }),
-    defaultRows: parseLeadPermissionRows({ raw: defaultRaw }),
-    sessionLevel:
-      'sessionId' in levelTarget ? (level.value.sessions[levelTarget.sessionId] ?? null) : null,
-    workspaceLevel: level.value.defaultLevel,
-    isPlanApprovalOff: !isAutoPlanApprovalRequired({
-      settings: { [SETTING_AUTO_PLAN_APPROVAL]: approval ?? '' },
-    }),
-    isWorkFlowOn: true,
+    level: sessionLevel ?? setting.value.defaultLevel ?? DEFAULT_AUTO_LEVEL,
+    pullRequest: storedPullRequestOf({ raw: leadRaw }) ?? storedPullRequestOf({ raw: defaultRaw }),
     spendLimitUsd,
   });
 };

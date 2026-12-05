@@ -22,6 +22,7 @@ type Store = {
   setSessionBudget: ReturnType<typeof vi.fn>;
   clearSessionBudget: ReturnType<typeof vi.fn>;
   setSessionAutoRun: ReturnType<typeof vi.fn>;
+  navigate: ReturnType<typeof vi.fn>;
   sessions: ReadonlyArray<Pick<Session, 'id' | 'autoRun'>>;
 };
 
@@ -38,12 +39,15 @@ const { store } = vi.hoisted(() => ({
     clearSessionBudget: vi.fn(async () => undefined),
     setSessionAutoRun: vi.fn(async () => undefined),
     sessions: [],
+    navigate: vi.fn(),
   } satisfies Store,
 }));
 
 vi.mock('../../../../store', () => ({
   EMPTY_ARRAY: Object.freeze([]),
-  useAppStore: <T,>(selector: (s: Store) => T) => selector(store),
+  useAppStore: Object.assign(<T,>(selector: (s: Store) => T) => selector(store), {
+    getState: () => store,
+  }),
 }));
 
 import { SessionCostChip } from './SessionCostChip';
@@ -249,19 +253,15 @@ describe('SessionCostChip', () => {
   });
 
   it('opens the impact studio at the same session scope', () => {
-    const handler = vi.fn();
-    window.addEventListener('goodboy:open-impact-studio', handler);
     render(<SessionCostChip sessionId={SID} />);
 
     fireEvent.click(spendChip());
     fireEvent.click(screen.getByRole('button', { name: 'Open in Impact' }));
 
-    const event = handler.mock.calls[0]?.[0] as CustomEvent<{
-      scope?: { kind?: string; sessionId?: SessionId };
-    }>;
-    expect(event.detail.scope).toEqual({ kind: 'session', sessionId: SID });
+    expect(store.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'impact', scope: { kind: 'session', sessionId: SID } },
+    });
     expect(screen.queryByRole('dialog', { name: 'Session spend' })).toBeNull();
-    window.removeEventListener('goodboy:open-impact-studio', handler);
   });
 
   it('moves focus into the dialog and restores it after Escape', () => {

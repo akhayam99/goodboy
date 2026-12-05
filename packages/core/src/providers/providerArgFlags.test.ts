@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROVIDER_IDS, type CatalogModel, type ProviderId } from '@goodboy/types';
+
+const BUILT_IN_PROVIDER_IDS = PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp');
 import { MODEL_CATALOGS } from './catalogs';
 import { modelHasEffortAxis } from './modelHasEffortAxis';
 import { resolveModelArgs } from './resolveModelArgs';
@@ -19,10 +21,12 @@ const EXPECTED_FLAGS_BY_PROVIDER = {
   opencode: { modelFlag: '-m', effortFlag: '--variant' },
   openrouter: { modelFlag: '-m', effortFlag: '--variant' },
   moonshot: { modelFlag: '-m', effortFlag: '--variant' },
+  custom: { modelFlag: '-m', effortFlag: '--variant' },
+  acp: { modelFlag: '--acp-agent', effortFlag: null },
 } satisfies Readonly<Record<ProviderId, ExpectedFlags>>;
 
 describe('extractSpawnModel', () => {
-  it.each(PROVIDER_IDS)(
+  it.each(BUILT_IN_PROVIDER_IDS)(
     'extracts the real cli model id resolveModelArgs placed for %s, never a flag literal',
     (provider) => {
       const model = MODEL_CATALOGS[provider][0];
@@ -54,7 +58,7 @@ describe('extractSpawnModel', () => {
 
 describe('PROVIDER_ARG_FLAGS coverage', () => {
   it('matches the flags resolveModelArgs actually emits for every provider', () => {
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of BUILT_IN_PROVIDER_IDS) {
       const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
       const model = catalog.find((candidate) => modelHasEffortAxis({ model: candidate }));
       if (model == null) {

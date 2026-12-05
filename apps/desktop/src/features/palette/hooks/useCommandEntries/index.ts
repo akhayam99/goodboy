@@ -26,7 +26,6 @@ import { classifyAgent } from '../../../session/agent-kind';
 import { useLensDestinations } from '../../../session/hooks/useLensDestinations';
 import { requestNewSession } from '../../../session/requestNewSession';
 import { openReportSheet } from '../../../bug-report/openReportSheet';
-import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { openSettings } from '../../../settings/openSettings';
 import { openSessionTerminalHere } from '../../../terminal/openSessionTerminalHere';
 import { openWorkspaceTerminal } from '../../../terminal/openWorkspaceTerminal';
@@ -77,6 +76,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { openProjectWorktrees } from '../../../storage/openProjectWorktrees';
 import { worktreesPaletteEntries } from '../../../storage/worktreesPaletteEntries';
 import { useHomeEntries } from '../useHomeEntries';
+import { openPairDevice } from '../../../companion/openPairDevice';
 
 const THEME_CHOICES = ['dark', 'light', 'system'] as const satisfies ReadonlyArray<ThemePreference>;
 
@@ -101,7 +101,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const sessionId = currentSession === null ? null : (currentSession.id as SessionId);
   const openWorkspace = useAppStore((s) => s.openWorkspace);
   const navigate = useAppStore((s) => s.navigate);
-  const openStudio = useAppStore((s) => s.openStudio);
   const projectPairs = useAppStore((s) =>
     Object.entries(s.sessionProjectMounts)
       .flatMap(([id, list]) => {
@@ -303,7 +302,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           group: 'action',
           icon: Plus,
           shortcut: 'chat.new',
-          run: () => openStudio({ studio: { kind: 'chat', chatId: null } }),
+          run: () => navigate({ studio: { kind: 'chat', chatId: null } }),
         },
         {
           key: 'action:new-terminal',
@@ -440,7 +439,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         kind: 'page',
         group: 'action',
         icon: Smartphone,
-        run: () => dispatchWindowEvent({ name: 'goodboy:open-pair-device' }),
+        run: openPairDevice,
       },
       footDestinationEntryOf({ id: 'guide' }),
       ...(hasWorkspace ? [footDestinationEntryOf({ id: 'whatsNew' })] : []),
@@ -493,7 +492,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     destinations,
     openWorkspace,
     navigate,
-    openStudio,
     reportError,
     markSessionsRead,
     dockGrid,

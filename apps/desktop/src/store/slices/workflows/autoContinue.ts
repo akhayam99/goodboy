@@ -1,6 +1,7 @@
 import type { Agent, AgentId, SessionId, WorkflowRunId } from '@goodboy/types';
 import { isoNow } from '@goodboy/types/helpers';
 import { invokeAgentList, invokeAgentUpdateStatus } from '../../../features/workflows/workflows';
+import { LEVEL_COPY } from '../../../features/auto/level/levelCopy';
 import { NAMES } from '../../../shared/utils/names';
 import { isHandsFree } from './handsFree';
 import { isAfterStuckAgent } from './stuckStep/isAfterStuckAgent';
@@ -36,13 +37,13 @@ const BLOCKED_COPY = {
     title: 'Step blocked',
     handsFree:
       'The agent stopped twice without finishing this step and without asking you anything. Tell it what to do next in the agent chat, or skip the step.',
-    manual: `${NAMES.stops} is set to ${NAMES.everyStep}, so this step waits for you. Tell the agent what to do next in the agent chat, or change ${NAMES.stops}.`,
+    manual: `${NAMES.initiative} is set to ${LEVEL_COPY[1].name}, so this step waits for you. Tell the agent what to do next in the agent chat, or raise ${NAMES.initiative}.`,
   },
   cluster: {
     title: 'Subagent blocked',
     handsFree:
       "The implementer stopped twice without finishing this subagent's part and without asking you anything. Tell it what to do next in the agent chat.",
-    manual: `${NAMES.stops} is set to ${NAMES.everyStep}, so this subagent waits for you. Tell it what to do next in the agent chat, or change ${NAMES.stops}.`,
+    manual: `${NAMES.initiative} is set to ${LEVEL_COPY[1].name}, so this subagent waits for you. Tell it what to do next in the agent chat, or raise ${NAMES.initiative}.`,
   },
 } as const satisfies Record<ContinueUnit, HaltCopy>;
 

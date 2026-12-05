@@ -376,5 +376,12 @@
     "count": 6,
     "reason": "first measure of the page head guard that ux49 P43 adds; the ledger only falls from here",
     "release": "0.40.4"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "initiative level replaces the stops, edits and asks names (#2680)",
+    "release": "0.51.0"
   }
 ]

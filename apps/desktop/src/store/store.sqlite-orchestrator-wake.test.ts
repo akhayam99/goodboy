@@ -287,6 +287,8 @@ describe('an orchestrated run and the session summarizer', () => {
     await attachRun({ triggerMode: 'immediate' });
 
     await vi.waitFor(() => expect(requests).toHaveLength(1));
+    setSummarizer('idle');
+    await vi.waitFor(() => expect(turns).toHaveLength(1));
   });
 
   it('holds the step it chose until the summarizer is done, then starts it', async () => {
@@ -408,6 +410,8 @@ describe('an orchestrated run and the session summarizer', () => {
     void useAppStore.getState().maybeAutoAdvanceWorkflow(sessionId);
 
     await vi.waitFor(() => expect(requests).toHaveLength(2));
+    setSummarizer('idle');
+    await vi.waitFor(() => expect(turns).toHaveLength(2));
   });
 });
 

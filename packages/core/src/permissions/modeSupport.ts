@@ -66,6 +66,17 @@ const COPILOT_TABLE: ModeSupportTable = {
   }),
 };
 
+const ACP_TABLE: ModeSupportTable = {
+  plan: works({ mode: 'plan' }),
+  dontAsk: works({ mode: 'dontAsk' }),
+  default: partly({
+    mode: 'default',
+    reason: 'Asks after the fact: it stops, then you allow and continue',
+  }),
+  acceptEdits: works({ mode: 'acceptEdits' }),
+  bypassPermissions: works({ mode: 'bypassPermissions' }),
+};
+
 const MODE_SUPPORT: Record<ProviderId, ModeSupportTable> = {
   anthropic: {
     plan: works({ mode: 'plan' }),
@@ -108,6 +119,8 @@ const MODE_SUPPORT: Record<ProviderId, ModeSupportTable> = {
   opencode: OPENCODE_TABLE,
   openrouter: OPENCODE_TABLE,
   moonshot: OPENCODE_TABLE,
+  custom: OPENCODE_TABLE,
+  acp: ACP_TABLE,
 };
 
 type ModeForProvider = {

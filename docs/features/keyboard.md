@@ -13,6 +13,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
 - **⌘T** adds a tab in place. **⌘N** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
+- Drag a dock tab to the foot of the page to run it under the page, on any page. The preview shows the final layout before you let go, **Esc** puts everything back and **⌘Z** undoes the move. With the keyboard, focus the tab, press **Enter**, walk the targets with the arrow keys and press **Enter** again.
 - In the dock the header has one scope picker (project, then branch). **+** adds a tab in the current scope.
 
 #### The Terminal page
@@ -25,6 +26,8 @@ Open a real login shell in the workspace folder or any linked worktree.
 - A session you archive keeps its shells, in an **Archived sessions** group under the live ones. **Close all** asks first.
 
 In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of the line. **⌥←** and **⌥→** move by word. **⌘⌫** clears to the start of the line. **⌥⌫** deletes the word before the cursor. Accented letters type and move one column at a time. A shell that sets its own language keeps it.
+
+A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Plain renderer**. It draws text without the graphics card.
 
 The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status. **Settings › This Mac › Editor, terminal, git › Built-in terminal › Command status** turns the hook off for the terminals you open next.
 
@@ -101,7 +104,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
-| **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip.                                          |
+| **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip, or the level chip on a Lead.             |
 | **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |
 
 #### Reload
@@ -346,8 +349,14 @@ This part is for contributors and agents who change the feature.
 - Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and `DockGrid` keeps the `data-dock-note` live region. `moveShellPanel` focuses the moved head with `focusPanelHead`. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.
 - Archived sessions group: `terminalGroups` and `CloseGroupButton` build the group and its **Close all**.
 - Process on a tab: `terminal_list_live` returns `foregroundCommand`, shaped by `foregroundLabelOf`. `terminalCommandOf` is the fallback.
-- Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran.
+- Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran. A resize that lands before the PTY opens fails with `not_open`, so the fit after the first output sends the size again.
 - Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, `terminalActivityOf` words the row from them and never from typed keys. The setting is `terminal.exitStatus`, read by Rust when a terminal opens; only `false` turns it off.
+- Terminal kept alive: `TerminalPane` passes `isKeptAlive`. `terminalInstanceCache` then keeps one `TerminalInstance` per terminal id. A tab switch moves its host element into the new container. `attach` fits and refreshes the atlas, and no snapshot is read.
+- The instance keeps its output and exit listeners while detached. `TerminalPane` sweeps the cache against `liveTerminalIdsOf` whenever the tabs change, so a closed tab frees its terminal. A panel without `isKeptAlive`, such as the provider login, builds and disposes as before.
+- Terminal overlay: `TerminalPane` draws the open error, the ended command strip and its `lead` in an absolute stack above the panel. The drawer passes its command suggestion as `lead`. None of them changes the row count.
+- Terminal renderer: the WebGL addon loads after the first `open`. `clearTextureAtlas` runs when a font loads, the window turns visible, the pixel ratio changes, the terminal is reattached or the theme changes (`watchTerminalAtlas`, `watchTerminalFit`).
+- The setting is `terminal.plainRenderer`, read by `useTerminalRenderer`. Only `true` turns the addon off, live. `LazyGenericTerminalPanel` waits for `loadTerminalFont` before the first panel mounts.
+- Terminal font: `JetBrainsMono-latin-400.woff2` and `-700.woff2` sit in `apps/desktop/src/assets/fonts`, declared in `styles.css`, with the licence beside them and in `THIRD_PARTY_NOTICES.md`. The cursor blinks and an inactive one is an outline.
 - Linux chords: a registry test fails any ⌘⌥ entry without its Ctrl+Shift+Alt chord.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.

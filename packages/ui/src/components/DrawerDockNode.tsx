@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DockGridSpec } from '../dockGridSpec';
 import type { useDockFrame } from '../useDockFrame';
+import type { DockMoves } from '../useDockMoves';
 import { DockGrid } from './DockGrid';
 
 type Props = {
@@ -8,9 +9,10 @@ type Props = {
   readonly frame: ReturnType<typeof useDockFrame>;
   readonly drawer: ReactNode;
   readonly isFloating: boolean;
+  readonly moves: DockMoves;
 };
 
-export const DrawerDockNode = ({ dockGrid, frame, drawer, isFloating }: Props) => {
+export const DrawerDockNode = ({ dockGrid, frame, drawer, isFloating, moves }: Props) => {
   const { grid, cells } = frame;
   if (dockGrid === null || cells.length === 0) {
     return drawer;
@@ -25,8 +27,7 @@ export const DrawerDockNode = ({ dockGrid, frame, drawer, isFloating }: Props) =
       isFramed={grid.isGrid}
       isFocusShown={frame.isFocusShown}
       isFloating={isFloating}
-      canDrop={grid.canDrop}
-      boxesOf={grid.boxesOf}
+      moves={moves}
     />
   );
 };

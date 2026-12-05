@@ -17,7 +17,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { useAppStore } from '../../../../../store';
 import { selectWorkspaceKindRouting } from '../../../../../store/slices/agents/selectWorkspaceKindRouting';
-import { DEFAULT_PERMISSION_MODE } from '../../../../../features/permissions/modeCopy';
+import { DEFAULT_AUTO_LEVEL, toolModeOfLevel } from '@goodboy/core/auto';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { OnboardingScene } from './OnboardingScene';
@@ -200,7 +200,6 @@ describe('onboarding scene', () => {
       throw new Error('no workspace');
     }
     const shown = selectWorkspaceKindRouting({ state, workspaceId, kind: 'auto' });
-    const draftMode = state.sessionDrafts[workspaceId]?.permissionMode ?? DEFAULT_PERMISSION_MODE;
 
     fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
       target: { value: FIRST_TASK },
@@ -214,7 +213,7 @@ describe('onboarding scene', () => {
     const events = agentId === undefined || agentId === null ? [] : after.transcripts[agentId];
     expect(events?.[0]).toMatchObject({ kind: 'user_text', provider: shown.provider });
     expect(after.sessions.find((session) => session.id === sessionId)?.permissionMode).toBe(
-      draftMode,
+      toolModeOfLevel({ level: DEFAULT_AUTO_LEVEL }),
     );
   }, 20000);
 

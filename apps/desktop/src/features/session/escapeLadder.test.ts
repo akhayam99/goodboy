@@ -131,7 +131,7 @@ describe('the Esc ladder', () => {
       sessionId: SESSION,
       payload: { threadId: 'thread-harborline' },
     });
-    useAppStore.getState().openStudio({ studio: { kind: 'workflow' } });
+    useAppStore.getState().navigate({ studio: { kind: 'workflow' } });
 
     escapeLadder({});
 

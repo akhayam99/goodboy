@@ -812,7 +812,7 @@ export const autoSceneOf = ({ state }: SceneParams): AutoSceneData => {
       const used = { ...PLAN_APPROVED, status: 'consumed' as const };
       return {
         ...working,
-        view: { ...working.view, level: 'run', artifacts: [used] },
+        view: { ...working.view, level: 4, artifacts: [used] },
       };
     }
     case 'finished': {

@@ -305,7 +305,7 @@ describe('journey: an orchestrated run to completion', () => {
         triggerMode: 'immediate',
         rulesSnapshot: {
           ...DEFAULT_WORKFLOW_RULES,
-          autonomy: 'run',
+          autonomy: 4,
           spreadByHeadroom: false,
           canOrchestratorPickModel: true,
           planApproved: true,

@@ -118,8 +118,8 @@ describe('useGoToBoard', () => {
   });
 
   it('lands on the board from a stack of two studios, not on the first studio', () => {
-    act(() => useAppStore.getState().openStudio({ studio: CHANGELOG }));
-    act(() => useAppStore.getState().openStudio({ studio: SETTINGS }));
+    act(() => useAppStore.getState().navigate({ studio: CHANGELOG }));
+    act(() => useAppStore.getState().navigate({ studio: SETTINGS }));
 
     goToBoard();
 
@@ -130,7 +130,7 @@ describe('useGoToBoard', () => {
 
   it('replaces the studio entry, so Back from the board returns to the session', () => {
     act(() => useAppStore.getState().navigate({ to: sessionPlace({ sessionId: session.id }) }));
-    act(() => useAppStore.getState().switchStudio({ studio: CHANGELOG }));
+    act(() => useAppStore.getState().navigate({ studio: CHANGELOG, mode: 'replace' }));
     expect(useAppStore.getState().appStudio).toEqual(CHANGELOG);
 
     goToBoard();

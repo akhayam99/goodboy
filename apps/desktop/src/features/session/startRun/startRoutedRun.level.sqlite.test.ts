@@ -79,46 +79,46 @@ describe('startRoutedRun stores the Auto level', () => {
     spawnAgent.mockImplementationOnce(async () => {
       expect(
         await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-      ).toBe('step');
+      ).toBe(1);
       return AGENT;
     });
 
-    await startRoutedRun({ sessionId: AUTO_SEED_SESSION, result, level: 'step' });
+    await startRoutedRun({ sessionId: AUTO_SEED_SESSION, result, level: 1 });
 
     expect(spawnAgent).toHaveBeenCalledTimes(1);
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe('step');
+    ).toBe(1);
   });
 
   it('writes nothing when no level was picked, so the workspace default applies', async () => {
     mockSpawn();
-    await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 'run' });
+    await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 4 });
 
     await startRoutedRun({ sessionId: AUTO_SEED_SESSION, result });
 
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe('run');
+    ).toBe(4);
   });
 
   it('does not start the lead and keeps the old level when the write fails', async () => {
     const spawnAgent = mockSpawn();
-    await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 'run' });
+    await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 4 });
 
-    await expect(startRoutedRun({ sessionId: MISSING, result, level: 'step' })).rejects.toThrow(
+    await expect(startRoutedRun({ sessionId: MISSING, result, level: 1 })).rejects.toThrow(
       'The session no longer exists.',
     );
 
     expect(spawnAgent).not.toHaveBeenCalled();
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe('run');
+    ).toBe(4);
   });
 
   it('ignores a plan default an older build saved and keeps the level as it was', async () => {
     mockSpawn();
-    await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 'run' });
+    await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 4 });
     await setSetting(storySqlite(), `runs.defaultShape.${WORKSPACE}`, 'plan');
     await setSetting(storySqlite(), `runs.defaultShape.session.${AUTO_SEED_SESSION}`, 'plan');
 
@@ -126,7 +126,7 @@ describe('startRoutedRun stores the Auto level', () => {
 
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe('run');
+    ).toBe(4);
   });
 
   it('leaves the level alone for a run with a role', async () => {
@@ -135,11 +135,11 @@ describe('startRoutedRun stores the Auto level', () => {
     await startRoutedRun({
       sessionId: AUTO_SEED_SESSION,
       result: { ...result, role: 'tester' },
-      level: 'step',
+      level: 1,
     });
 
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe('plan');
+    ).toBe(3);
   });
 });

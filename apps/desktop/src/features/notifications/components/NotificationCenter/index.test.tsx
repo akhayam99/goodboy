@@ -101,7 +101,6 @@ vi.mock('../../../../store', async () => {
 });
 
 import { NotificationCenter } from './index';
-import { NOTIFICATIONS_STUDIO_EVENT } from '../../studioEvent';
 
 const MOCK_SESSION = brandId<SessionId>({ value: 'session-1' });
 const RETRY_PUBLICATION: NotificationAction = {
@@ -297,16 +296,15 @@ describe('NotificationCenter', () => {
   });
 
   it('opens the page as a door from the popover foot', async () => {
-    const listener = vi.fn();
-    window.addEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
     render(<NotificationCenter isCurrent={false} />);
     await openCenter();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open all notifications' }));
 
-    const event: unknown = listener.mock.calls[0]?.[0];
-    expect(event instanceof CustomEvent ? event.detail : null).toEqual({ door: true });
-    window.removeEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'notifications' },
+      mode: 'replace',
+    });
   });
 
   it('renders the specified empty state and marks nothing on open', async () => {
@@ -356,18 +354,15 @@ describe('NotificationCenter', () => {
     state.notifications = [
       buildNotification({ id: 'n1', title: 'build failed', coalesceKey: 'build' }),
     ];
-    const listener = vi.fn();
-    window.addEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
     render(<NotificationCenter isCurrent={false} />);
     await openCenter();
 
     expect(screen.queryByRole('button', { name: /clear all/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open all notifications' }));
 
-    expect(listener).toHaveBeenCalledOnce();
+    expect(state.navigate).toHaveBeenCalledOnce();
     expect(state.clearNotifications).not.toHaveBeenCalled();
     expect(screen.queryByText('build failed')).toBeNull();
-    window.removeEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
   });
 
   it('coalesces three rows and uses the newest title', async () => {
@@ -649,26 +644,20 @@ describe('NotificationCenter', () => {
 
   it('opens the studio from a row with no session to open', async () => {
     state.notifications = [buildNotification({ id: 'n1', title: 'app wide', coalesceKey: 'app' })];
-    const listener = vi.fn();
-    window.addEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
     render(<NotificationCenter isCurrent={false} />);
     await openCenter();
 
     fireEvent.click(screen.getByRole('button', { name: 'app wide' }));
 
-    expect(listener).toHaveBeenCalledOnce();
-    window.removeEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
+    expect(state.navigate).toHaveBeenCalledOnce();
   });
 
   it('opens the studio from the footer with no notifications at all', async () => {
-    const listener = vi.fn();
-    window.addEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
     render(<NotificationCenter isCurrent={false} />);
     await openCenter();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open all notifications' }));
-    expect(listener).toHaveBeenCalledOnce();
-    window.removeEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
+    expect(state.navigate).toHaveBeenCalledOnce();
   });
 
   it('marks each row with its severity on one line', async () => {
@@ -1012,8 +1001,6 @@ describe('NotificationCenter', () => {
     state.notifications = [
       buildNotification({ id: 'n1', title: 'app wide notice', coalesceKey: 'app-wide' }),
     ];
-    const listener = vi.fn();
-    window.addEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
     render(<NotificationCenter isCurrent={false} />);
     await openCenter();
 
@@ -1021,9 +1008,10 @@ describe('NotificationCenter', () => {
       fireEvent.click(screen.getByRole('button', { name: 'app wide notice' }));
     });
 
-    const event: unknown = listener.mock.calls[0]?.[0];
-    expect(event instanceof CustomEvent ? event.detail : 'missing').toBeNull();
-    window.removeEventListener(NOTIFICATIONS_STUDIO_EVENT, listener);
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'notifications' },
+      mode: 'push',
+    });
   });
 
   it('navigates from a single-entry group with a target', async () => {

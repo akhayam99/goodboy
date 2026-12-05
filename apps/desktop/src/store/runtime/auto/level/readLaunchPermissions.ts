@@ -12,7 +12,7 @@ type Params = {
 
 const readRows = async ({ db, treeId }: Params): Promise<LaunchGuardRows> => {
   const { rows } = await readLeadPermissions({ db, target: { treeId } });
-  return { dependencies: rows.dependencies.value, protectedFiles: rows.protectedFiles.value };
+  return { dependencies: rows.dependencies, protectedFiles: rows.protectedFiles };
 };
 
 export const readLaunchPermissions = ({ db, treeId }: Params): Promise<LaunchGuardRows> =>

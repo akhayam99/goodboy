@@ -8,7 +8,7 @@ import { ROLE_LABEL } from '../../features/session/agent-kind';
 import { LENS_LABEL } from '../../features/session/lens-labels';
 import { SESSION_STAGE_META } from '../../features/session/session-stage';
 import { VERBOSITY_LABEL, verbosityDirective } from '../../features/settings/verbosity';
-import { RUN_AUTONOMY_HEADER } from '../../features/workflows/runAutonomy';
+import { LEVEL_TITLE } from '../../features/auto/level/levelCopy';
 import { FOLLOW_LABEL } from '../lib/followToast';
 import { fixLabel } from '../../features/resolve/reviewLaunchCopy';
 import { RETIRED_NAMES } from '../../__tests__/regressions/retiredNames';
@@ -37,7 +37,7 @@ const walk = ({ dir }: WalkParams): ReadonlyArray<string> =>
 
 describe('names', () => {
   it('feeds the lens, role, handoff, stage, Asks you and reply length labels', () => {
-    expect(RUN_AUTONOMY_HEADER).toBe(NAMES.stops);
+    expect(LEVEL_TITLE).toBe(NAMES.initiative);
     expect(ROLE_LABEL).toEqual(NAMES.role);
     expect(LENS_LABEL.workflows).toBe(NAMES.runs);
     expect(LENS_LABEL.review).toBe(NAMES.review);
@@ -254,14 +254,10 @@ describe('names', () => {
     );
   });
 
-  it('names when a run asks you Every step, After the plan or Never, and finds the old words', () => {
-    expect([NAMES.stops, NAMES.everyStep, NAMES.afterThePlan, NAMES.asksNever]).toEqual([
+  it('names how much a run does on its own Initiative, and finds the old words', () => {
+    expect(NAMES.initiative).toBe('Initiative');
+    expect(formerNamesOf(NAMES.initiative)).toEqual([
       'Stops',
-      'Every step',
-      'After the plan',
-      'Never',
-    ]);
-    expect(formerNamesOf(NAMES.stops)).toEqual([
       'Autonomy',
       'When to ask',
       'Stops for your OK',
@@ -269,10 +265,14 @@ describe('names', () => {
       'Ask before starting each step',
       'Turn on Autopilot',
       'Turn off Autopilot',
+      'Ask me',
+      'Ask before each step',
+      'Balanced',
+      'Ask after the plan',
+      'Autopilot',
+      'Autorun',
+      'Run on its own',
     ]);
-    expect(formerNamesOf(NAMES.everyStep)).toEqual(['Ask me', 'Ask before each step']);
-    expect(formerNamesOf(NAMES.afterThePlan)).toEqual(['Balanced', 'Ask after the plan']);
-    expect(formerNamesOf(NAMES.asksNever)).toEqual(['Autopilot', 'Autorun', 'Run on its own']);
   });
 
   it.each([

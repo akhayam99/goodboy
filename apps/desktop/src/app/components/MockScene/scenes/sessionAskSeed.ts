@@ -86,6 +86,7 @@ const message = ({
   provider: role === 'assistant' ? 'anthropic' : null,
   model: role === 'assistant' ? 'claude-sonnet-5-5' : null,
   effort: role === 'assistant' ? 'low' : null,
+  route: role === 'assistant' ? 'Sign in' : null,
   createdAt: isoAgo({ minutes }),
   updatedAt: new Date(
     Date.parse(isoAgo({ minutes })) + seconds * 1000,

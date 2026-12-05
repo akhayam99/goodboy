@@ -10,6 +10,8 @@ export const AUTO_UNCONFINED_PROVIDERS = [
   'opencode',
   'openrouter',
   'moonshot',
+  'custom',
+  'acp',
 ] as const satisfies ReadonlyArray<ProviderId>;
 
 export const AUTO_OWN_PROVIDERS: ReadonlyArray<ProviderId> = PROVIDER_IDS.filter(

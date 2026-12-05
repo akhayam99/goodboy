@@ -20,6 +20,7 @@ import {
 import { useAppStore } from '../../../../../store';
 import { sceneClock } from '../../sceneClock';
 import { mockWorkspace } from '../shellChrome';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 export type ScriptsLiveVariant = 'idle' | 'running' | 'portbusy' | 'suggested';
 
@@ -364,7 +365,7 @@ export const seedScriptsLive = ({ variant }: VariantParams): void => {
     cancelScript: async () => undefined,
     loadDiscoveredScripts: async () => undefined,
     refreshDiscoveredScripts: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   });
 };
 

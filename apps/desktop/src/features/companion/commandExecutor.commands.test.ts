@@ -34,9 +34,7 @@ const core = vi.hoisted(() => {
     codex: { models: [{ id: 'gpt-5-codex', label: 'Codex', tier: 'turn' }] },
     gemini: { models: [{ id: 'gemini-2-pro', label: 'Gemini Pro', tier: 'turn' }] },
     copilot: { models: [{ id: 'auto', label: 'Auto', tier: 'turn' }] },
-    opencode: {
-      models: [{ id: 'opencode/big-pickle', label: 'Big Pickle', tier: 'turn' }],
-    },
+    opencode: { models: [{ id: 'opencode/big-pickle', label: 'Big Pickle', tier: 'turn' }] },
     openrouter: {
       models: [
         {
@@ -46,9 +44,9 @@ const core = vi.hoisted(() => {
         },
       ],
     },
-    moonshot: {
-      models: [{ id: 'moonshotai/kimi-k3', label: 'Kimi K3', tier: 'turn' }],
-    },
+    moonshot: { models: [{ id: 'moonshotai/kimi-k3', label: 'Kimi K3', tier: 'turn' }] },
+    custom: { models: [] },
+    acp: { models: [] },
   } as Record<string, { models: Array<{ id: string; label: string; tier: string }> }>;
   return {
     PROVIDER_CAPABILITIES,
@@ -258,11 +256,13 @@ beforeEach(() => {
 });
 
 describe('queryProviders (read-only menu RPC)', () => {
-  it('returns the full closed provider set without needing a session', async () => {
+  it('returns every provider that has a model, in menu order, without needing a session', async () => {
     const res = await executeBridgeCommand(cmd('queryProviders', {}));
     expect(res.ok).toBe(true);
     const providers = (res.data as { providers: Array<{ id: string }> }).providers;
-    expect(providers.map((p) => p.id)).toEqual(PROVIDER_MENU_ORDER);
+    expect(providers.map((p) => p.id)).toEqual(
+      PROVIDER_MENU_ORDER.filter((id) => id !== 'custom' && id !== 'acp'),
+    );
   });
 
   it('lists copilot with auto as its default model', async () => {

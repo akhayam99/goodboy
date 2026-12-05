@@ -29,6 +29,8 @@ const statusesFor = ({ available }: Params): ProviderStatuses => ({
   opencode: runtimeStatus({ available }),
   openrouter: { ...runtimeStatus({ available }), id: 'openrouter' },
   moonshot: { ...runtimeStatus({ available }), id: 'moonshot' },
+  custom: null,
+  acp: null,
 });
 
 describe('OpenRouter provider connection', () => {
@@ -94,6 +96,8 @@ describe('undetected providers', () => {
       opencode: null,
       openrouter: null,
       moonshot: null,
+      custom: null,
+      acp: null,
     });
     const anthropic = providers.find((provider) => provider.id === 'anthropic');
     const cursor = providers.find((provider) => provider.id === 'cursor');

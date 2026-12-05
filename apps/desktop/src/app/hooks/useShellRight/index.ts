@@ -15,6 +15,7 @@ import { focusShellPanel } from '../../../shared/shellFocus/focusShellPanel';
 import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn';
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
+import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
 import { announceShellFold } from '../../../shared/shellFocus/announceShellFold';
 import { monitoringSignalOf } from '../../../features/monitoring/monitoringSignalOf';
 import { hasTerminalActivityOf } from './hasTerminalActivityOf';
@@ -120,6 +121,11 @@ export const useShellRight = ({}: Params): ShellRight => {
     };
     const allPanels = panels.tools.flat();
     return {
+      bottom: {
+        cells: panels.bottom.map((panel) => cellOf({ panel })),
+        height: (drawerGrid ?? EMPTY_DRAWER_GRID).bottom?.height ?? null,
+        onResize: resizeShellBottom,
+      },
       columns: panels.layout.map((column) =>
         column.map((panel) => {
           const chosen = (drawerGrid ?? EMPTY_DRAWER_GRID).tabs?.[panel.kind];

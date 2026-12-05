@@ -170,16 +170,14 @@ and the recap, or the last finished step's summary on a preset run
 (`runOutcomeTextOf`), then the report, wireframe and branch actions. A finished run hides Settings.
 
 An orchestrated run never offers **Add step**: the orchestrator picks the
-steps. **Add step** stays on preset runs, finished ones too, but not on a
-retired one: `addStepToWorkflowRun` refuses it (`isRunRetired`) so the run
-stays retired.
+steps. **Add step** stays on preset runs, finished ones too.
 
 ## A finished or blocked run
 
 Nothing docks on a complete run or on one the orchestrator stopped on a human
-call. Boot retires every older run that was open (`retireOpenWorkflowRuns`).
-Its steps keep the statuses they had, and the page says "Older run, read only".
-A retired or closed run (`isRunReadOnly`) offers no restart: the header has no
+call. Boot saves every older run as a note and marks the open ones `saved`
+(`exportOlderRunsOfSession`). Its steps keep the statuses they had.
+A closed run (`isRunReadOnly`) offers no restart: the header has no
 button, the dock has no step line or answer field (`useBlockedStepAnswer`), a
 step row has no **Skip and go on** or **Keep working** (`stuckActionOf`), and
 `continueWorkflowRun`, `retryWorkflowOrchestration`, `startWorkflowRun`,

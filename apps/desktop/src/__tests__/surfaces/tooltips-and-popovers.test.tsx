@@ -27,7 +27,7 @@ import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenu
 import { aDelegation, FIXTURE_SESSION } from '../../features/auto/testing/autoViewFixtures';
 import { AutoChildCard } from '../../features/auto/chat/AutoChildCard';
 import { delegationCardOf } from '../../features/auto/chat/delegationCardOf';
-import { RUN_AUTONOMY_HEADER } from '../../features/workflows/runAutonomy';
+import { LEVEL_TITLE } from '../../features/auto/level/levelCopy';
 import { layoutTimelineRail } from '../../features/workTreeModel/railGeometry';
 import type { TimelineRowItem } from '../../features/session/timeline/buildTimelineStream';
 import { RunTreeRow } from '../../features/workflows/components/RunTree/RunTreeRow';
@@ -65,7 +65,7 @@ const RUN: WorkflowRun = {
   triggerMode: 'immediate',
   executionMode: 'dynamic',
   spendLimitUsd: 5,
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 'step' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1 },
 };
 
 const SESSION: Session = aSession({ goal: 'Close the Northwind books', workflowRuns: [RUN] });
@@ -168,29 +168,33 @@ type ChipParams = {
 
 const chip = ({ label }: ChipParams) =>
   within(screen.getByRole('group', { name: 'Run settings' })).getByRole('button', {
-    name: new RegExp(`^${label}:`),
+    name: new RegExp(`^${label}`),
   });
 
 describe('a popover opens beside its trigger and stays inside the window', () => {
   const FAMILIES = [
-    { family: 'Stops', label: RUN_AUTONOMY_HEADER },
-    { family: 'run limit', label: 'Limit' },
-    { family: 'run models', label: 'Models' },
+    {
+      family: 'initiative',
+      label: `${LEVEL_TITLE} level`,
+      widthPx: POPOVER_WIDTH_PX.wide,
+    },
+    { family: 'run limit', label: 'Limit:', widthPx: POPOVER_WIDTH_PX.standard },
+    { family: 'run models', label: 'Models:', widthPx: POPOVER_WIDTH_PX.standard },
   ] as const;
 
-  for (const { family, label } of FAMILIES) {
+  for (const { family, label, widthPx } of FAMILIES) {
     it(`opens the ${family} popover upward at the bottom edge, shifted in from the right edge`, () => {
       stubLayout({ corner: 'bottom-right' });
       showRunSettings();
 
       fireEvent.click(chip({ label }));
-      const popup = screen.getByRole('dialog', { name: label });
+      const popup = screen.getByRole('dialog', { name: label.replace(/:$/, '') });
       const box = boxOf({ popup });
 
       expect(box.bottom).not.toBeNull();
       expect(box.top).toBeNull();
       expect(box.bottom).toBe(VIEWPORT.height - TRIGGER_AT['bottom-right'].top + 4);
-      expectInsideTheWindow({ popup, widthPx: POPOVER_WIDTH_PX.standard });
+      expectInsideTheWindow({ popup, widthPx });
     });
 
     it(`opens the ${family} popover downward at the top edge, shifted in from the left edge`, () => {
@@ -198,13 +202,13 @@ describe('a popover opens beside its trigger and stays inside the window', () =>
       showRunSettings();
 
       fireEvent.click(chip({ label }));
-      const popup = screen.getByRole('dialog', { name: label });
+      const popup = screen.getByRole('dialog', { name: label.replace(/:$/, '') });
       const box = boxOf({ popup });
 
       expect(box.top).toBe(TRIGGER_AT['top-left'].bottom + 4);
       expect(box.bottom).toBeNull();
       expect(box.left).toBe(MARGIN);
-      expectInsideTheWindow({ popup, widthPx: POPOVER_WIDTH_PX.standard });
+      expectInsideTheWindow({ popup, widthPx });
     });
   }
 

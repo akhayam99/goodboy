@@ -1,7 +1,7 @@
 import { Button } from '@goodboy/ui';
 import { APP_VERSION } from '../../../../shared/lib/appVersion';
 import { NAMES } from '../../../../shared/utils/names';
-import { openChangelogStudio } from '../../../changelog/changelogStudioEvent';
+import { openChangelogStudio } from '../../../changelog/openChangelogStudio';
 import { useAppStore } from '../../../../store';
 import { isInstalledRelease } from '../../../changelog/isInstalledRelease';
 import { releaseSummary } from '../../../changelog/releaseSummary';

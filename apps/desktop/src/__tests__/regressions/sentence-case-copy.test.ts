@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { LEVEL_COPY } from '../../features/auto/level/levelCopy';
 import { ARTIFACT_GENERATION_PRESENTATION } from '../../features/artifacts/artifactCollection';
 import { ARTIFACT_CTA_BLOCK_COPY } from '../../features/artifacts/artifactCtaState';
 import { RESOLVE_WORD_LABEL } from '../../features/resolve/commentProjection';
@@ -8,7 +9,6 @@ import { LENS_LABEL } from '../../features/session/lens-labels';
 import { ARCHIVED_SESSION_REASON } from '../../features/session/archivedSession';
 import { AGENT_STATUS_PRESENTATION } from '../../features/session/agent-status';
 import { ROW_NODE_LABEL } from '../../features/workTreeModel/rowStateCopy';
-import { RUN_AUTONOMY_OPTIONS } from '../../features/workflows/runAutonomy';
 import { EMPTY_COPY } from '../../features/workspace/components/StageBoard/StageColumn/emptyCopy';
 
 const BRAND_LOWERCASE = ['pnpm', 'npm', 'gh', 'git'];
@@ -27,7 +27,7 @@ const NAMED_COPY: Readonly<Record<string, ReadonlyArray<string | null>>> = {
   AGENT_STATUS_PRESENTATION: Object.values(AGENT_STATUS_PRESENTATION).map(
     (presentation) => presentation.label,
   ),
-  RUN_AUTONOMY_OPTIONS: RUN_AUTONOMY_OPTIONS.flatMap((option) => [option.label, option.hint]),
+  LEVEL_COPY: Object.values(LEVEL_COPY).flatMap((copy) => [copy.name, copy.help]),
   EMPTY_COPY: Object.values(EMPTY_COPY).map((copy) => copy.title),
 };
 

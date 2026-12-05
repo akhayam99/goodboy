@@ -42,6 +42,7 @@ import {
 } from './resolveSeed';
 import { sceneClock } from '../sceneClock';
 import { PageSheet } from './PageSheet';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const scriptsClock = sceneClock({ anchor: '2026-09-16T11:24:00.000Z' });
 const reviewClock = sceneClock({ anchor: '2026-09-04T14:20:00.000Z' });
@@ -640,7 +641,7 @@ const seedScriptsScene = (): void => {
     loadDiscoveredScripts: async () => undefined,
     refreshDiscoveredScripts: async () => undefined,
     runDiscoveredScript: async () => STUB_RUN_RESULT,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   });
 };
 

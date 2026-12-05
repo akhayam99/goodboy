@@ -4,10 +4,9 @@ import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { readAutoTreeViews } from '../../../slices/auto-view/readAutoTreeViews';
 import { createAskAnswerer } from '../asks/createAskAnswerer';
 import { leadAsksOf } from '../asks/leadAsksOf';
-import { writeLeadPermission } from '../level/writeLeadPermission';
+import { writeAutoLevel } from '../level/writeAutoLevel';
 import type { AutoCheckScript } from '../ports';
 import { LEDGER_MOUNT } from '../testing/fakePorts';
-import { WORLD_NOW } from '../testing/autoWorld';
 import {
   delegationsOf,
   END,
@@ -42,26 +41,12 @@ type WorldParams = {
 
 type RowsParams = WorldParams & Rows;
 
-const writeRows = async ({ world, dependencies, protectedFiles }: RowsParams) => {
-  const db = world.state.world.db;
-  const target = { treeId: world.treeId };
-  if (dependencies !== undefined) {
-    await writeLeadPermission({
-      db,
-      target,
-      change: { key: 'dependencies', value: dependencies },
-      nowMs: WORLD_NOW,
-    });
-  }
-  if (protectedFiles !== undefined) {
-    await writeLeadPermission({
-      db,
-      target,
-      change: { key: 'protectedFiles', value: protectedFiles },
-      nowMs: WORLD_NOW,
-    });
-  }
-};
+const writeRows = ({ world, dependencies, protectedFiles }: RowsParams) =>
+  writeAutoLevel({
+    db: world.state.world.db,
+    target: { sessionId: AUTO_SEED_SESSION },
+    level: dependencies === 'ask' || protectedFiles === 'ask' ? 3 : 4,
+  });
 
 type PushParams = Rows & {
   readonly committed: ReadonlyArray<string> | Error;

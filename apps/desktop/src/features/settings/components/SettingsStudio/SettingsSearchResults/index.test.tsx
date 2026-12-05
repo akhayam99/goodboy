@@ -60,7 +60,7 @@ type MountParams = {
 const mount = ({ query, groups = GROUPS }: MountParams) => {
   useAppStore
     .getState()
-    .openStudio({ studio: { kind: 'settings', focus: { scope: 'app', section: 'general' } } });
+    .navigate({ studio: { kind: 'settings', focus: { scope: 'app', section: 'general' } } });
   render(
     <SettingsScopesLayout
       pageKey="app:general"

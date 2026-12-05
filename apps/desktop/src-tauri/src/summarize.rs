@@ -70,6 +70,8 @@ pub struct SummarizeArgs {
     pub effort: Option<String>,
     #[serde(default)]
     pub run_id: Option<String>,
+    #[serde(default)]
+    pub custom_run: Option<crate::custom_provider::CustomRun>,
 }
 
 #[derive(Debug, Serialize)]
@@ -112,6 +114,11 @@ pub(crate) fn run_summarize(
         args.working_dir.as_deref(),
     );
     cli_args.extend(trust);
+    let env = args
+        .custom_run
+        .as_ref()
+        .map(crate::custom_provider::env_for)
+        .unwrap_or_default();
     let output = run_side_job(RunSideJobParams {
         registry,
         kind: SpawnKind::Summary,
@@ -122,6 +129,7 @@ pub(crate) fn run_summarize(
         run_id: args.run_id.as_deref(),
         idle: SIDE_JOB_IDLE,
         max_stdout_bytes: MAX_SIDE_JOB_STDOUT_BYTES,
+        env: &env,
     })?;
     Ok(SummarizeResult {
         stdout: output.stdout,
@@ -171,6 +179,7 @@ mod tests {
             working_dir: None,
             effort: None,
             run_id: None,
+            custom_run: None,
         }
     }
 

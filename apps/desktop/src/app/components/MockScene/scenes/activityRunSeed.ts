@@ -39,6 +39,7 @@ import { sceneParam } from './audit/sceneParams';
 import { BRAND_WORKSPACE_ID } from './brand/canon';
 import type { SummarizerRound } from '../../../../store/slices/summaries/state';
 import { sceneSetContextItemStatus, sessionLearningsSeed } from './learningsSeed';
+import { studioOnlyNavigate } from './studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-18T10:05:00.000Z' });
 
@@ -1513,7 +1514,7 @@ export const seedActivityRunScene = () => {
     loadSessionEvents: async () => undefined,
     loadSessionAnsweredQuestions: async () => undefined,
     loadSessionDismissedQuestions: async () => undefined,
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
     loadConsumptionsForPlan: async () => undefined,
     loadAgentTranscript: async () => undefined,
   });

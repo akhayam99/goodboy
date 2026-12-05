@@ -163,7 +163,7 @@ const mainRunOf = ({ state }: RunParams): WorkflowRun => ({
   createdAt: at('01:00'),
   spendLimitUsd: 3,
   spendLimitMode: 'pause',
-  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: state === 'approval' ? 'plan' : 'step' },
+  rulesSnapshot: { ...DEFAULT_WORKFLOW_RULES, autonomy: state === 'approval' ? 3 : 1 },
   ...runStopOf({ state }),
   ...(state === 'archived' ? { discardedAt: at('11:00') } : {}),
 });

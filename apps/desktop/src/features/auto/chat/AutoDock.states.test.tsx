@@ -129,7 +129,7 @@ describe('AutoDock', () => {
 
   it('says no approval needed when Auto asks you nothing', () => {
     renderDock({
-      view: { ...aView({ phase: 'waiting', artifacts: [aPlanRow()] }), level: 'run' },
+      view: { ...aView({ phase: 'waiting', artifacts: [aPlanRow()] }), level: 4 },
     });
 
     screen.getByText('Plan v1 · no approval needed');

@@ -64,7 +64,7 @@ const scopeOf = (): WorkspaceScope =>
             tree: { id: 'tree-1', rootAgentId: LEAD },
             delegations: [],
             hiddenChildIds: [],
-            level: 'plan',
+            level: 3,
             artifacts: [
               {
                 status: 'active',

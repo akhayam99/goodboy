@@ -48,8 +48,16 @@ import type { ProviderDisplayInfo } from '../../../providers/providers';
 import { runRoutesKey } from '../../startRun/runRoutesSetting';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { chooseListboxValue } from '../../../../__tests__/helpers/listbox';
+import type { AutoLevel } from '@goodboy/core/auto';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { StartRun } from './StartRun';
 
+type LevelNameParams = {
+  readonly level: AutoLevel;
+};
+
+const levelNameOf = ({ level }: LevelNameParams): string =>
+  `${LEVEL_TITLE} level ${level}, ${LEVEL_COPY[level].name}`;
 const WORKSPACE = aWorkspace({ name: 'Cascadia' });
 const SESSION = aSession({ workspaceId: WORKSPACE.id, goal: 'Refund retries' });
 const OTHER = aSession({
@@ -445,27 +453,26 @@ describe('StartRun run as', () => {
     expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
   });
 
-  it('shows the Lead Stops for a Lead and a preset, and none for an agent', async () => {
+  it('shows the level for a Lead and a preset, and none for an agent', async () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
     fireEvent.change(field(), { target: { value: QUESTION } });
-    await screen.findByRole('button', { name: 'Stops: After the plan' });
+    await screen.findByRole('button', { name: levelNameOf({ level: 3 }) });
 
     pickKind({ name: 'Preset' });
 
-    await screen.findByRole('button', { name: 'Stops: After the plan' });
-    expect(screen.queryByRole('button', { name: /^Stops: Every step/ })).toBeNull();
+    await screen.findByRole('button', { name: levelNameOf({ level: 3 }) });
 
     pickKind({ name: 'Agent' });
 
-    expect(screen.queryByRole('button', { name: /^Stops/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) })).toBeNull();
   });
 
   it('shows the level the session already has, and a run started untouched keeps it', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
-    const stored = JSON.stringify({ defaultLevel: 'plan', sessions: { [SESSION.id]: 'step' } });
+    const stored = JSON.stringify({ defaultLevel: 3, sessions: { [SESSION.id]: 1 } });
     await setWorkspaceValue({
       db: storySqlite(),
       workspaceId: WORKSPACE.id,
@@ -476,8 +483,8 @@ describe('StartRun run as', () => {
 
     fireEvent.change(field(), { target: { value: QUESTION } });
 
-    await waitFor(() => screen.getByText('Every step'));
-    expect(screen.queryByText('After the plan')).toBeNull();
+    await screen.findByRole('button', { name: levelNameOf({ level: 1 }) });
+    expect(screen.queryByRole('button', { name: levelNameOf({ level: 3 }) })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Start/ }));
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(
@@ -494,13 +501,13 @@ describe('StartRun run as', () => {
       db: storySqlite(),
       workspaceId: WORKSPACE.id,
       key: 'auto.level',
-      value: JSON.stringify({ defaultLevel: 'run', sessions: {} }),
+      value: JSON.stringify({ defaultLevel: 4, sessions: {} }),
     });
     renderField({ sessionId: SESSION.id });
 
     fireEvent.change(field(), { target: { value: QUESTION } });
 
-    await waitFor(() => screen.getByText('Never'));
+    await screen.findByRole('button', { name: levelNameOf({ level: 4 }) });
   });
 
   it('offers two plans and a workflow pill, lists the roles on one agent and keeps a workflow for a saved one', () => {
@@ -586,7 +593,7 @@ describe('StartRun run as', () => {
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'scout' });
   });
 
-  it('starts a preset Lead with the Stops level and the Edits picked', async () => {
+  it('starts a preset Lead on the level picked, and leaves the mode of the session alone', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
     const changeAutoLevel = vi.fn<StoryState['changeAutoLevel']>(async () => undefined);
@@ -602,22 +609,21 @@ describe('StartRun run as', () => {
     });
     renderField({ sessionId: SESSION.id });
     pickKind({ name: 'Preset' });
-    fireEvent.click(await screen.findByRole('button', { name: /^Stops: (?!Loading)/ }));
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: /^Never/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Edits:/ }));
-    fireEvent.click(screen.getByRole('tab', { name: /^Read only/ }));
+    fireEvent.click(await screen.findByRole('button', { name: levelNameOf({ level: 3 }) }));
+    const menu = within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
+    fireEvent.click(menu.getByText(LEVEL_COPY[4].name));
 
     ask({ text: 'center every member page' });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(changeAutoLevel).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: SESSION.id, level: 'run' }),
+      expect.objectContaining({ sessionId: SESSION.id, level: 4 }),
     );
-    expect(setSessionPermissionMode).toHaveBeenCalledWith(SESSION.id, 'plan');
+    expect(setSessionPermissionMode).not.toHaveBeenCalled();
     expect(attachWorkflowToSession).not.toHaveBeenCalled();
   });
 
-  it('leaves the session mode alone when no Edits were picked', async () => {
+  it('leaves the session mode alone on a run in a session', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     const setSessionPermissionMode = vi.fn<StoryState['setSessionPermissionMode']>(
       async () => undefined,
@@ -843,20 +849,15 @@ describe('StartRun model', () => {
 
   it('links the picker to its default on Every run, not to Models', () => {
     connectProviders();
-    const opened = vi.fn<(event: Event) => void>();
-    window.addEventListener('goodboy:open-settings', opened);
     renderField({ sessionId: SESSION.id });
 
     fireEvent.click(modelChip());
     fireEvent.click(screen.getByRole('button', { name: 'Change the default in Every run' }));
 
-    expect(opened).toHaveBeenCalledTimes(1);
-    const event = opened.mock.calls[0]?.[0];
-    expect(event instanceof CustomEvent ? event.detail : null).toMatchObject({
-      scope: 'workspace',
-      section: 'general',
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'general' },
     });
-    window.removeEventListener('goodboy:open-settings', opened);
   });
 });
 

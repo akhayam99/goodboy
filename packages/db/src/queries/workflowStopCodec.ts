@@ -1,18 +1,26 @@
 import type { WorkflowOrchestrationStop, WorkflowOrchestrationStopKind } from '@goodboy/types';
-import { RETIRED_RUN_MESSAGE, RETIRED_RUN_STOP_KIND } from './retire-open-workflow-runs';
+import { SAVED_RUN_MESSAGE, SAVED_RUN_STOP_KIND } from './older-runs-export';
 
 const OPERATOR_STOP_OF_AUTO_RUN = 'operator:auto-run';
 
-export const READ_ONLY_STOP_KINDS_SQL = `('closed', '${RETIRED_RUN_STOP_KIND}')`;
+export const READ_ONLY_STOP_KINDS_SQL = `('closed', '${SAVED_RUN_STOP_KIND}')`;
 
-type StoredStopParams = {
-  readonly stop: WorkflowOrchestrationStop;
-};
+const STOP_KINDS = [
+  'failure',
+  'budget',
+  'questions',
+  'operator',
+  'closed',
+  SAVED_RUN_STOP_KIND,
+  'needs-approval',
+  'plan-approval',
+  'paused',
+  'preset-change',
+] as const satisfies ReadonlyArray<WorkflowOrchestrationStopKind>;
 
-export const withAutoRunFlag = ({ stop }: StoredStopParams): WorkflowOrchestrationStop =>
-  String(stop.kind) === OPERATOR_STOP_OF_AUTO_RUN
-    ? { ...stop, kind: 'operator', wasAutoRun: true }
-    : stop;
+const STOP_KIND_BY_NAME: ReadonlyMap<string, WorkflowOrchestrationStopKind> = new Map(
+  STOP_KINDS.map((kind) => [kind, kind]),
+);
 
 type StopKindParams = {
   readonly stop: WorkflowOrchestrationStop | null;
@@ -29,15 +37,24 @@ export const stopKindColumnOf = ({ stop }: StopKindParams): string => {
 
 type StoredColumnsParams = {
   readonly message: string | null;
-  readonly kind: WorkflowOrchestrationStopKind;
+  readonly kind: string;
 };
 
 export const storedStopOf = ({
   message,
   kind,
 }: StoredColumnsParams): WorkflowOrchestrationStop | null => {
-  if (kind === RETIRED_RUN_STOP_KIND) {
-    return { kind, message: RETIRED_RUN_MESSAGE };
+  if (kind === SAVED_RUN_STOP_KIND) {
+    return { kind: SAVED_RUN_STOP_KIND, message: SAVED_RUN_MESSAGE };
   }
-  return message == null || message === '' ? null : withAutoRunFlag({ stop: { kind, message } });
+  const knownKind = kind === OPERATOR_STOP_OF_AUTO_RUN ? 'operator' : STOP_KIND_BY_NAME.get(kind);
+  if (knownKind === undefined) {
+    return { kind: 'closed', message: message ?? '' };
+  }
+  if (message == null || message === '') {
+    return null;
+  }
+  return kind === OPERATOR_STOP_OF_AUTO_RUN
+    ? { kind: 'operator', message, wasAutoRun: true }
+    : { kind: knownKind, message };
 };

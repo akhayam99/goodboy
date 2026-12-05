@@ -8,6 +8,8 @@ export type ProviderFlags = {
   readonly shouldReplayHistoryAsText: boolean;
   readonly hasAccountTest: boolean;
   readonly canFollowRules: boolean;
+  readonly hasCustomEndpoint: boolean;
+  readonly hasAcpAgent: boolean;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -17,6 +19,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: false,
     hasAccountTest: true,
     canFollowRules: true,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -24,6 +28,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: true,
     hasAccountTest: true,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   codex: {
     binary: 'codex',
@@ -31,6 +37,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: true,
     hasAccountTest: true,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   gemini: {
     binary: 'agy',
@@ -38,6 +46,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: true,
     hasAccountTest: false,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   copilot: {
     binary: 'copilot',
@@ -45,6 +55,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   opencode: {
     binary: 'opencode',
@@ -52,6 +64,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   openrouter: {
     binary: 'opencode',
@@ -59,6 +73,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
   },
   moonshot: {
     binary: 'opencode',
@@ -66,6 +82,26 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
     canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: false,
+  },
+  custom: {
+    binary: 'opencode',
+    statusSlot: null,
+    shouldReplayHistoryAsText: false,
+    hasAccountTest: false,
+    canFollowRules: false,
+    hasCustomEndpoint: true,
+    hasAcpAgent: false,
+  },
+  acp: {
+    binary: 'goodboy-acp',
+    statusSlot: null,
+    shouldReplayHistoryAsText: true,
+    hasAccountTest: false,
+    canFollowRules: false,
+    hasCustomEndpoint: false,
+    hasAcpAgent: true,
   },
 };
 

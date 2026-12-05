@@ -4,6 +4,7 @@ import { PermissionsSettings } from '../../../permissions/components/Permissions
 import { WorkspaceStorageNotice } from '../../../storage/components/WorkspaceStorageNotice';
 import { WorkspaceAfterMergeSection } from './WorkspaceAfterMergeSection';
 import { WorkspaceBranchNamingBand } from './WorkspaceBranchNamingBand';
+import { MergeReachSection } from './MergeReachSection';
 import { RepoTrustSection } from './RepoTrustSection';
 import { SecurityFindingsSection } from './SecurityFindingsSection';
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';
@@ -55,15 +56,18 @@ export const WorkspacePageBody = ({
       return <WorkspaceReviewRepliesSection workspaceId={workspaceId} />;
     case 'permissions':
       return (
-        <PermissionsSettings
-          workspaceId={workspaceId}
-          afterRules={
-            <>
-              <RepoTrustSection workspaceId={workspaceId} />
-              <SecurityFindingsSection workspaceId={workspaceId} />
-            </>
-          }
-        />
+        <>
+          <MergeReachSection workspaceId={workspaceId} />
+          <PermissionsSettings
+            workspaceId={workspaceId}
+            afterRules={
+              <>
+                <RepoTrustSection workspaceId={workspaceId} />
+                <SecurityFindingsSection workspaceId={workspaceId} />
+              </>
+            }
+          />
+        </>
       );
     default: {
       const exhaustive: never = page;

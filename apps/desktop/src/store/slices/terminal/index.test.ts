@@ -614,7 +614,7 @@ describe('store contract', () => {
       const second = store.getState().addTerminalTab({ owner: SESSION_OWNER, cwd: null });
       store
         .getState()
-        .openStudio({ studio: { kind: 'terminal', terminalId: second, sessionId: SESSION_ID } });
+        .navigate({ studio: { kind: 'terminal', terminalId: second, sessionId: SESSION_ID } });
 
       emitTerminalExit({ terminalId: second, exitCode: 0 });
 

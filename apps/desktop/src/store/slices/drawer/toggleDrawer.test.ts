@@ -53,7 +53,7 @@ describe('toggleDrawer', () => {
       sessionId: SESSION_ID,
       payload: { threadId: 'thread-harborline' },
     });
-    store.getState().openStudio({ studio: { kind: 'inbox', focus: null } });
+    store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
     expect(shownKind()).toBeNull();
 
     store.getState().toggleDrawer({
@@ -72,8 +72,8 @@ describe('toggleDrawer', () => {
       sessionId: SESSION_ID,
       payload: { threadId: 'thread-harborline' },
     });
-    store.getState().openStudio({ studio: { kind: 'guide' } });
-    store.getState().openStudio({ studio: { kind: 'changelog' } });
+    store.getState().navigate({ studio: { kind: 'guide' } });
+    store.getState().navigate({ studio: { kind: 'changelog' } });
 
     store.getState().toggleDrawer({
       kind: 'conversation',
@@ -87,7 +87,7 @@ describe('toggleDrawer', () => {
   });
 
   it('closes the page and opens the drawer when nothing was parked', () => {
-    store.getState().openStudio({ studio: { kind: 'inbox', focus: null } });
+    store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
 
     store.getState().toggleDrawer({
       kind: 'conversation',

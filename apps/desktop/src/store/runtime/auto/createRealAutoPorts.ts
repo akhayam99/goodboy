@@ -43,6 +43,7 @@ import { resolveChildRouting } from './childRouting/resolveChildRouting';
 import { runAutoCheckScript } from './runAutoCheckScript';
 import { createHistoryBackup } from '../../../features/history/historyEngine';
 import { publishScribePullRequest } from './publishScribePullRequest';
+import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
 import { baseBranchReaderOf } from './launchGuard/baseBranchReaderOf';
@@ -284,6 +285,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readRunOutcome: ({ runId, agentId }) => readRunLedgerOutcome({ db: deps.db, runId, agentId }),
     publishScribePullRequest: (params) =>
       publishScribePullRequest({ getState: deps.getState, params }),
+    turnOnAutoMerge: turnOnRunAutoMerge({ getState: deps.getState }),
     pushBranch: (params) => pushAutoBranch({ getState: deps.getState, params }),
     createBackup: (params) => createHistoryBackup(params),
     restoreBackup: (params) => restoreAutoBackup(params),

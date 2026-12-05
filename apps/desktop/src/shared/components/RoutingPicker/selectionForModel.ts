@@ -14,6 +14,8 @@ export const selectionForModel = ({ model, effort }: Params): ModelSelection => 
     case 'opencode':
     case 'openrouter':
     case 'moonshot':
+    case 'custom':
+    case 'acp':
       return { key: model.key, ...tuning };
     case 'codex':
       return { key: model.key, ...tuning, variant: model.variants[0]?.id };

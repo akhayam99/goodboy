@@ -1,13 +1,4 @@
-import type {
-  AgentId,
-  ArtifactId,
-  AutoTreeId,
-  FileDiff,
-  MountId,
-  ProjectId,
-  SessionId,
-  WorkspaceId,
-} from '@goodboy/types';
+import type { AgentId, ArtifactId, FileDiff, MountId, ProjectId, SessionId } from '@goodboy/types';
 import type { ExploreEntry } from '../../../features/explore/explore';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 
@@ -124,10 +115,6 @@ export type DrawerContent =
       readonly payload: null;
     }
   | {
-      readonly kind: 'lead-details';
-      readonly payload: { readonly workspaceId: WorkspaceId; readonly treeId: AutoTreeId };
-    }
-  | {
       readonly kind: 'identifier-peek';
       readonly payload: {
         readonly worktreePath: string;
@@ -188,9 +175,15 @@ export type DrawerGridTab = {
 
 export type DrawerGridTabs = Readonly<Record<string, DrawerGridTab>>;
 
+export type DrawerGridBottom = {
+  readonly keys: ReadonlyArray<string>;
+  readonly height?: number;
+};
+
 export type DrawerGrid = {
   readonly columns: ReadonlyArray<ReadonlyArray<OpenDrawer>>;
   readonly tabs?: DrawerGridTabs;
+  readonly bottom?: DrawerGridBottom;
   readonly used: ReadonlyArray<DrawerContent['kind']>;
   readonly focus: DrawerFocus;
   readonly widths: DrawerGridWidths;

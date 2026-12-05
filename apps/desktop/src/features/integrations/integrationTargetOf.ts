@@ -2,8 +2,8 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { IntegrationActionTarget } from '../actions/types';
 import type { IntegrationGlyphProvider } from '../../shared/components/IntegrationGlyph';
 import { integrationLabel } from '../../shared/utils/integrationLabel';
-import { dispatchWindowEvent } from '../../shared/lib/dispatchWindowEvent';
 import { disconnectDescriptionOf } from './disconnectDescriptionOf';
+import { openInboxStudio } from '../inbox/openInboxStudio';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -33,8 +33,7 @@ export const integrationTargetOf = ({
       },
     };
   }
-  const onOpenTasks = () =>
-    dispatchWindowEvent({ name: 'goodboy:open-inbox', detail: { provider, workspaceId } });
+  const onOpenTasks = () => openInboxStudio({ workspaceId, focus: { provider } });
   return {
     kind: 'integration',
     facts: {

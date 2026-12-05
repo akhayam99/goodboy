@@ -41,6 +41,8 @@ describe('PROVIDER_IDS', () => {
       'opencode',
       'openrouter',
       'moonshot',
+      'custom',
+      'acp',
     ]);
   });
 });

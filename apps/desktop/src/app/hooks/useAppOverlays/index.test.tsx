@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { Workspace, WorkspaceId } from '@goodboy/types';
+import { brandId, type Workspace, type WorkspaceId } from '@goodboy/types';
 
 vi.mock('../../../store', async () => {
   const { create } = await import('zustand');
@@ -20,8 +20,7 @@ vi.mock('../../../store', async () => {
       readonly title: string;
     }) => Promise<{ readonly kind: 'opened' }>;
     readonly workspaces: ReadonlyArray<{ readonly id: string; readonly name: string }>;
-    readonly openStudio: (params: { readonly studio: Studio }) => void;
-    readonly switchStudio: (params: { readonly studio: Studio }) => void;
+    readonly navigate: (params: { readonly studio: Studio }) => void;
     readonly amendStudio: (params: { readonly studio: Studio }) => void;
     readonly closeStudio: () => void;
   };
@@ -37,8 +36,7 @@ vi.mock('../../../store', async () => {
       set({ currentWorkspaceId: id });
       return { kind: 'opened' };
     },
-    openStudio: ({ studio }) => set({ appStudio: studio }),
-    switchStudio: ({ studio }) => set({ appStudio: studio }),
+    navigate: ({ studio }) => set({ appStudio: studio }),
     amendStudio: ({ studio }) =>
       set((state) => (state.appStudio?.kind === studio.kind ? { appStudio: studio } : state)),
     closeStudio: () => set({ appStudio: null }),
@@ -118,11 +116,21 @@ vi.mock('../../../features/notifications/components/NotificationsStudio', () => 
 }));
 
 import { useAppStore } from '../../../store';
+import { openChangelogStudio } from '../../../features/changelog/openChangelogStudio';
+import { openPairDevice } from '../../../features/companion/openPairDevice';
+import { openImpactStudio } from '../../../features/impact/openImpactStudio';
+import { openInboxStudio } from '../../../features/inbox/openInboxStudio';
+import { openGuideChapter } from '../../../features/settings/openGuideChapter';
+import { openSettings } from '../../../features/settings/openSettings';
+import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
+import { openWorkflowStudio } from '../../../features/workflows/openWorkflowStudio';
 import { useAppOverlays } from './index';
 
 type Overlays = ReturnType<typeof useAppOverlays>;
 
 const WORKSPACE_ID = 'ws-1' as WorkspaceId;
+
+const OTHER_WORKSPACE_ID = brandId<WorkspaceId>({ value: 'ws-2' });
 
 const WORKSPACE = { id: WORKSPACE_ID, name: 'Northwind' } as unknown as Workspace;
 
@@ -243,7 +251,7 @@ describe('app overlay hook, navigation', () => {
     renderHarness();
     act(() => overlays().openSettings());
 
-    fire({ name: 'goodboy:open-inbox', detail: { workspaceId: 'ws-2', provider: 'linear' } });
+    act(() => openInboxStudio({ workspaceId: OTHER_WORKSPACE_ID, focus: { provider: 'linear' } }));
 
     expect(await openStudios()).toEqual(['inbox']);
     expect(useAppStore.getState().currentWorkspaceId).toBe('ws-2');
@@ -254,7 +262,7 @@ describe('app overlay hook, navigation', () => {
     renderHarness();
     act(() => overlays().openSettings());
 
-    fire({ name: 'goodboy:open-inbox', detail: { workspaceId: 'ws-2', provider: 'linear' } });
+    act(() => openInboxStudio({ workspaceId: OTHER_WORKSPACE_ID, focus: { provider: 'linear' } }));
 
     expect(await openStudios()).toEqual([]);
     expect(useAppStore.getState().currentWorkspaceId).toBe(WORKSPACE_ID);
@@ -264,7 +272,7 @@ describe('app overlay hook, navigation', () => {
 describe('app overlay hook', () => {
   it('leaves the add workspace studio closed after it closes, with no settings page behind it', async () => {
     renderHarness();
-    fire({ name: 'goodboy:add-workspace' });
+    act(() => openNewWorkspace());
     expect(await openStudios()).toEqual(['addWorkspace']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -273,53 +281,43 @@ describe('app overlay hook', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('mounts settings from the open-settings event with the requested scope', async () => {
+  it('mounts settings with the requested scope', async () => {
     renderHarness();
 
-    fire({ name: 'goodboy:open-settings', detail: { scope: 'workspace' } });
+    act(() => openSettings({ scope: 'workspace' }));
 
     expect(await openStudios()).toEqual(['settings']);
     expect(screen.getByTestId('studio').getAttribute('data-scope')).toBe('workspace');
   });
 
   it.each([
-    ['goodboy:open-inbox', 'inbox'],
-    ['goodboy:open-workflow-studio', 'workflow'],
-    ['goodboy:open-impact-studio', 'impact'],
-    ['goodboy:open-changelog', 'changelog'],
-    ['goodboy:open-notifications-studio', 'notifications'],
-    ['goodboy:add-workspace', 'addWorkspace'],
-    ['goodboy:open-guide', 'guide'],
-  ])('mounts the studio that %s names', async (name, kind) => {
+    ['inbox', () => openInboxStudio({ focus: {} })],
+    ['workflow', openWorkflowStudio],
+    ['impact', () => openImpactStudio({})],
+    ['changelog', openChangelogStudio],
+    ['addWorkspace', openNewWorkspace],
+    ['guide', () => openGuideChapter({ id: 'start' })],
+  ])('mounts the %s studio from its opener', async (kind, open) => {
     renderHarness();
 
-    fire({ name });
+    act(() => open());
 
     expect(await openStudios()).toEqual([kind]);
   });
 
-  it('mounts the inbox focused on the provider the event names', async () => {
+  it('mounts the inbox focused on the provider it names', async () => {
     renderHarness();
 
-    fire({ name: 'goodboy:open-inbox', detail: { provider: 'linear' } });
+    act(() => openInboxStudio({ focus: { provider: 'linear' } }));
 
     expect(await openStudios()).toEqual(['inbox']);
     expect(screen.getByTestId('studio').getAttribute('data-provider')).toBe('linear');
   });
 
-  it('opens impact on spend from the impact studio event', async () => {
+  it('opens impact on spend', async () => {
     renderHarness();
 
-    fire({ name: 'goodboy:open-impact-studio', detail: { scope: { kind: 'spend' } } });
-    expect(await openStudios()).toEqual(['impact']);
-    expect(screen.getByTestId('studio').getAttribute('data-scope')).toBe('spend');
-  });
-
-  it('lands an old efficiency scope from an event on spend', async () => {
-    renderHarness();
-
-    fire({ name: 'goodboy:open-impact-studio', detail: { scope: { kind: 'efficiency' } } });
-
+    act(() => openImpactStudio({ scope: { kind: 'spend' } }));
     expect(await openStudios()).toEqual(['impact']);
     expect(screen.getByTestId('studio').getAttribute('data-scope')).toBe('spend');
   });
@@ -348,7 +346,7 @@ describe('app overlay hook', () => {
     renderHarness();
 
     act(() => overlays().openWorkflows());
-    fire({ name: 'goodboy:open-pair-device' });
+    act(() => openPairDevice());
 
     expect(await openStudios()).toEqual(['settings']);
     const page = screen.getByTestId('studio');
@@ -360,7 +358,7 @@ describe('app overlay hook', () => {
     renderHarness();
 
     act(() => overlays().openSettings());
-    fire({ name: 'goodboy:open-pair-device' });
+    act(() => openPairDevice());
     expect(await openStudios()).toEqual(['settings']);
     expect(screen.getByTestId('studio').getAttribute('data-section')).toBe('iphone');
 
@@ -392,12 +390,12 @@ describe('app overlay hook, workspace launcher', () => {
   });
 
   it.each([
-    ['goodboy:open-guide', 'guide'],
-    ['goodboy:open-changelog', 'changelog'],
-  ])('mounts the app studio that %s names over the launcher', async (name, kind) => {
+    ['guide', () => openGuideChapter({ id: 'start' })],
+    ['changelog', openChangelogStudio],
+  ])('mounts the %s studio over the launcher', async (kind, open) => {
     renderLauncher();
 
-    fire({ name });
+    act(() => open());
 
     expect(await openStudios()).toEqual([kind]);
   });
@@ -405,7 +403,7 @@ describe('app overlay hook, workspace launcher', () => {
   it('opens New workspace in place on Home, with no studio over it, and Cancel goes back', async () => {
     renderLauncher();
 
-    fire({ name: 'goodboy:add-workspace' });
+    act(() => openNewWorkspace());
 
     expect(await openStudios()).toEqual([]);
     expect(screen.getByTestId('launcher').getAttribute('data-creating')).toBe('true');
@@ -430,7 +428,7 @@ describe('app overlay hook, workspace launcher', () => {
   it('keeps workspace studios closed while no workspace is open', async () => {
     renderLauncher();
 
-    fire({ name: 'goodboy:open-workflow-studio' });
+    act(() => openWorkflowStudio());
 
     expect(await openStudios()).toEqual([]);
   });

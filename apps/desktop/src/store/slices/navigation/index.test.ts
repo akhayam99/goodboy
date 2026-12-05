@@ -30,7 +30,7 @@ import {
   fixRunTranscript,
   sessionPlace,
 } from './place';
-import { EMPTY_FOCUS, HISTORY_LIMIT, type Location } from './types';
+import { EMPTY_FOCUS, HISTORY_LIMIT, type Location, type StudioPlace } from './types';
 import { captureWindowLocation } from './captureWindowLocation';
 import { parseLocation } from '../../../features/workspace/windowLayout';
 
@@ -39,6 +39,7 @@ const WS_2 = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const S1 = brandId<SessionId>({ value: 'session-ledger-core' });
 const S2 = brandId<SessionId>({ value: 'session-notify-relay' });
 const AGENT = brandId<AgentId>({ value: 'agent-1' });
+const SETTINGS_APP: StudioPlace = { kind: 'settings', focus: { scope: 'app' } };
 const RESOLVER = brandId<AgentId>({ value: 'agent-resolver' });
 const ARTIFACT = brandId<ArtifactId>({ value: 'artifact-1' });
 
@@ -585,14 +586,14 @@ describe('navigation slice', () => {
   it('pushes an app studio over the place and walks back to it with its focus', () => {
     const store = makeStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'review' }) });
-    store.getState().openStudio({ studio: { kind: 'inbox', focus: null } });
+    store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
     store.getState().amendStudio({
       studio: {
         kind: 'inbox',
         focus: { provider: 'linear', kind: null, recordKey: 'NW-214', sessionId: null },
       },
     });
-    store.getState().openStudio({ studio: { kind: 'workflow' } });
+    store.getState().navigate({ studio: { kind: 'workflow' } });
     expect(keyOf(store)).toBe(`s/${S1}/branch/pr+workflows`);
 
     store.getState().back();
@@ -610,9 +611,9 @@ describe('navigation slice', () => {
   it('switches a door over the open studio instead of stacking it', () => {
     const store = makeStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
-    store.getState().openStudio({ studio: { kind: 'inbox', focus: null } });
-    store.getState().switchStudio({ studio: { kind: 'settings', focus: { scope: 'app' } } });
-    store.getState().switchStudio({ studio: { kind: 'workflow' } });
+    store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
+    store.getState().navigate({ studio: SETTINGS_APP, mode: 'replace' });
+    store.getState().navigate({ studio: { kind: 'workflow' }, mode: 'replace' });
 
     expect(store.getState().appStudio).toEqual({ kind: 'workflow' });
     expect(store.getState().navigation[WS]?.entries.map((entry) => locationKey(entry))).toEqual([
@@ -624,9 +625,9 @@ describe('navigation slice', () => {
 
   it('opens a door from a page the same way a content link does', () => {
     const doorStore = makeStore();
-    doorStore.getState().switchStudio({ studio: { kind: 'impact', scope: null } });
+    doorStore.getState().navigate({ studio: { kind: 'impact', scope: null }, mode: 'replace' });
     const contentStore = makeStore();
-    contentStore.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    contentStore.getState().navigate({ studio: { kind: 'impact', scope: null } });
 
     expect(doorStore.getState().navigation[WS]).toEqual(contentStore.getState().navigation[WS]);
     expect(doorStore.getState().appStudio).toEqual({ kind: 'impact', scope: null });
@@ -634,8 +635,8 @@ describe('navigation slice', () => {
 
   it('stacks a content link over the open studio so back returns to it', () => {
     const store = makeStore();
-    store.getState().openStudio({ studio: { kind: 'inbox', focus: null } });
-    store.getState().openStudio({ studio: { kind: 'settings', focus: { scope: 'app' } } });
+    store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
+    store.getState().navigate({ studio: SETTINGS_APP });
     store.getState().back();
 
     expect(store.getState().appStudio).toEqual({ kind: 'inbox', focus: null });
@@ -645,8 +646,8 @@ describe('navigation slice', () => {
     const closeOutcome = (leave: (store: ReturnType<typeof makeStore>) => void) => {
       const store = makeStore();
       store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'review' }) });
-      store.getState().switchStudio({ studio: { kind: 'inbox', focus: null } });
-      store.getState().switchStudio({ studio: { kind: 'settings', focus: { scope: 'app' } } });
+      store.getState().navigate({ studio: { kind: 'inbox', focus: null }, mode: 'replace' });
+      store.getState().navigate({ studio: SETTINGS_APP, mode: 'replace' });
       leave(store);
       const stack = store.getState().navigation[WS];
       return {
@@ -669,7 +670,7 @@ describe('navigation slice', () => {
 
   it('brings the closed studio back on forward after close', () => {
     const store = makeStore();
-    store.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    store.getState().navigate({ studio: { kind: 'impact', scope: null } });
     store.getState().closeStudio();
     expect(store.getState().appStudio).toBeNull();
 
@@ -679,7 +680,7 @@ describe('navigation slice', () => {
 
   it('rewrites the top entry as a page when nothing sits below the studio', () => {
     const store = makeStore();
-    store.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    store.getState().navigate({ studio: { kind: 'impact', scope: null } });
     const top = store.getState().navigation[WS]?.entries[1];
     expect(top).toBeDefined();
     store.setState({ navigation: { [WS]: { entries: top === undefined ? [] : [top], index: 0 } } });
@@ -693,15 +694,15 @@ describe('navigation slice', () => {
 
   it('replaces the studio voice when the same studio opens again', () => {
     const store = makeStore();
-    store.getState().openStudio({ studio: { kind: 'settings', focus: { scope: 'app' } } });
-    store.getState().openStudio({ studio: { kind: 'settings', focus: { scope: 'workspace' } } });
+    store.getState().navigate({ studio: SETTINGS_APP });
+    store.getState().navigate({ studio: { kind: 'settings', focus: { scope: 'workspace' } } });
     expect(store.getState().navigation[WS]?.entries).toHaveLength(2);
     expect(keyOf(store)).toBe('board+settings/workspace');
   });
 
   it('closes the studio on a forward move and finds it again on back', () => {
     const store = makeStore();
-    store.getState().openStudio({ studio: { kind: 'notifications' } });
+    store.getState().navigate({ studio: { kind: 'notifications' } });
     store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'workflows' }) });
     expect(store.getState().appStudio).toBeNull();
 
@@ -740,7 +741,7 @@ describe('navigation slice', () => {
   it('goes up out of an app studio before it leaves the page', () => {
     const store = makeStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1, lens: 'workflows' }) });
-    store.getState().openStudio({ studio: { kind: 'changelog' } });
+    store.getState().navigate({ studio: { kind: 'changelog' } });
     store.getState().up();
     expect(store.getState().appStudio).toBeNull();
     expect(store.getState().activeLens[S1]).toBe('workflows');

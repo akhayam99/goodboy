@@ -84,7 +84,7 @@ export const ProviderTestScene = () => {
     });
     setIsReady(true);
     const open = window.setTimeout(() => {
-      useAppStore.getState().switchStudio({
+      useAppStore.getState().navigate({
         studio: { kind: 'connections', focus: { kind: 'provider', provider: 'cursor' } },
       });
     }, 30);

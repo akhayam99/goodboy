@@ -362,12 +362,7 @@ describe('the places rail', () => {
 
   it('opens the shortcuts page and the report sheet from the Help menu', () => {
     mount({});
-    const settingsDetails: Array<unknown> = [];
-    const onSettings = vi.fn((event: Event) => {
-      settingsDetails.push(event instanceof CustomEvent ? event.detail : null);
-    });
     const onReport = vi.fn();
-    window.addEventListener('goodboy:open-settings', onSettings);
     window.addEventListener('goodboy:open-report-sheet', onReport);
 
     fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
@@ -379,12 +374,10 @@ describe('the places rail', () => {
       within(screen.getByRole('menu')).getByRole('menuitem', { name: /Report a bug/ }),
     );
 
-    window.removeEventListener('goodboy:open-settings', onSettings);
     window.removeEventListener('goodboy:open-report-sheet', onReport);
-    expect(onSettings).toHaveBeenCalledOnce();
-    expect(settingsDetails[0]).toMatchObject({
-      scope: 'app',
-      section: 'shortcuts',
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'app', section: 'shortcuts' },
     });
     expect(onReport).toHaveBeenCalledOnce();
   });

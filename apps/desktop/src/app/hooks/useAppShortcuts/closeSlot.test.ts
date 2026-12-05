@@ -74,7 +74,7 @@ describe('closeSlot', () => {
       sessionId: SESSION_ID,
       payload: { threadId: 'thread-harborline' },
     });
-    store.getState().openStudio({ studio: { kind: 'impact', scope: null } });
+    store.getState().navigate({ studio: { kind: 'impact', scope: null } });
 
     closeSlot({});
 

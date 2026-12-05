@@ -5,6 +5,9 @@ export const DATABASE_RETENTION = {
   turnEvents: { maxAgeDays: 90, maxRows: 200_000 },
   providerRuns: { maxAgeDays: 90 },
   inFlightProviderRuns: { cancelAfterDays: 1 },
+  telemetryRecords: { maxAgeDays: 35 },
+  agentTurnSpans: { maxAgeDays: 30 },
+  settledAutoRows: { maxAgeDays: 30 },
 } as const;
 
 export const PRUNE_BATCH_ROWS = 5000;

@@ -1,11 +1,11 @@
-import { READ_FAILED } from '../../../store/slices/notifications/errorRecovery';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { DEFAULT_AUTO_LEVEL, type AutoLevel } from '@goodboy/core/auto';
-import { formatError } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { parseAutoLevelSetting } from '../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { createLatestOnly } from '../../../store/runtime/state-writes/latestOnly';
+import { NOTHING_CHANGED, READ_FAILED } from '../../../store/slices/notifications/errorRecovery';
+import { LEVEL_PICK_FAILED } from '../../utils/levelPickCopy';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -19,7 +19,6 @@ type PickParams = {
 export type AutoLevelModel = Readonly<{
   level: AutoLevel;
   workspaceLevel: AutoLevel;
-  error: string | null;
   pick: (params: PickParams) => Promise<void>;
 }>;
 
@@ -31,7 +30,6 @@ export const useAutoLevel = ({ workspaceId, sessionId }: Params): AutoLevelModel
   const loadWorkspaceValue = useAppStore((state) => state.loadWorkspaceValue);
   const changeAutoLevel = useAppStore((state) => state.changeAutoLevel);
   const reportError = useAppStore((state) => state.reportError);
-  const [error, setError] = useState<string | null>(null);
   const latestRef = useRef(createLatestOnly());
   const stored = parseAutoLevelSetting({ raw });
   const workspaceLevel = stored.defaultLevel ?? DEFAULT_AUTO_LEVEL;
@@ -50,13 +48,11 @@ export const useAutoLevel = ({ workspaceId, sessionId }: Params): AutoLevelModel
 
   useEffect(() => {
     const latest = latestRef.current;
-    setError(null);
     return () => latest.cancel({ key: PICK_KEY });
   }, [workspaceId, sessionId]);
 
   const pick = useCallback(
     async ({ next }: PickParams): Promise<void> => {
-      setError(null);
       try {
         await latestRef.current.run({
           key: PICK_KEY,
@@ -64,11 +60,17 @@ export const useAutoLevel = ({ workspaceId, sessionId }: Params): AutoLevelModel
           apply: () => undefined,
         });
       } catch (failure) {
-        setError(`Couldn't change it. ${formatError(failure)}`);
+        void reportError({
+          recovery: NOTHING_CHANGED,
+          title: LEVEL_PICK_FAILED,
+          error: failure,
+          workspaceId,
+          ...(sessionId !== null && { sessionId }),
+        });
       }
     },
-    [changeAutoLevel, sessionId, workspaceId],
+    [changeAutoLevel, reportError, sessionId, workspaceId],
   );
 
-  return { level, workspaceLevel, error, pick };
+  return { level, workspaceLevel, pick };
 };

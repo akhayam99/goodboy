@@ -11,7 +11,6 @@ import type {
   WorkflowExecutionMode,
   WorkflowOrchestrationOutcome,
   WorkflowOrchestrationStop,
-  WorkflowOrchestrationStopKind,
   WorkflowRun,
   WorkflowRunId,
   WorkflowSpendLimitMode,
@@ -80,7 +79,7 @@ type StopColumns = {
 };
 
 const toStop = ({ message, kind }: StopColumns): WorkflowOrchestrationStop | null =>
-  storedStopOf({ message, kind: kind as WorkflowOrchestrationStopKind });
+  storedStopOf({ message, kind });
 
 export const toWorkflowRun = (row: SessionWorkflowRow): WorkflowRun => {
   const orchestrationStop = toStop({

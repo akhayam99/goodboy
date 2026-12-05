@@ -20,9 +20,9 @@
       "types": "./src/queries/addContextSlotListEntry.ts",
       "default": "./src/queries/addContextSlotListEntry.ts"
     },
-    "./retire-open-workflow-runs": {
-      "types": "./src/queries/retire-open-workflow-runs.ts",
-      "default": "./src/queries/retire-open-workflow-runs.ts"
+    "./older-runs-export": {
+      "types": "./src/queries/older-runs-export.ts",
+      "default": "./src/queries/older-runs-export.ts"
     },
     "./session-error-repair": {
       "types": "./src/queries/session-error-repair.ts",
@@ -31,6 +31,14 @@
     "./turn-role-insight": {
       "types": "./src/queries/turn-role-insight.ts",
       "default": "./src/queries/turn-role-insight.ts"
+    },
+    "./custom-provider": {
+      "types": "./src/queries/custom-provider.ts",
+      "default": "./src/queries/custom-provider.ts"
+    },
+    "./acp-agent": {
+      "types": "./src/queries/acp-agent.ts",
+      "default": "./src/queries/acp-agent.ts"
     },
     "./migrations": {
       "types": "./src/migrations/boot.ts",

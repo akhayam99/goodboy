@@ -61,19 +61,16 @@ stops reading the old one. `legacy-state-sunset.test.ts` fails when the
 running version reaches that release while the row is still listed: remove the
 read in the code, then delete the row.
 
-| State                                                                                           | Old shape                                               | New shape written since | Old shape read until (excluded) |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- | ------------------------------- |
-| Older runs: `session_workflows` rows with an unfinished step or an orchestrator with no outcome | open, so Continue and Start finish it on the old engine | 0.49.0                  | 0.51.0                          |
-
-Older runs: boot retires each open one created before the first 0.49.0 launch
-(`retireOpenWorkflowRuns`, called from `store/slices/boot/retireOlderRuns.ts`)
-and skips its pending steps. The row stays in the database with the stop kind
-`retired`, reads "Older run, read only" and offers no restart. Its steps keep
-the statuses they had, and the stored error and reason stay. Remove the call,
-the query, the `retired` kind and this row in 0.51.0.
+| State                                                            | Old shape | New shape written since | Old shape read until (excluded) |
+| ---------------------------------------------------------------- | --------- | ----------------------- | ------------------------------- |
+| Saved dock grid: `session_dock_grids` rows with no bottom region | version 2 | 0.51.0 (version 3)      | 0.53.0                          |
 
 Gone already, listed because their rows or keys stay behind:
 
+- The stop kind `retired` of an older run (written from 0.49.0 to 0.50.x) is not read since
+  0.51.0. The first launch of 0.51.0 saves each older run as a note in its session's
+  Artifacts and marks it `saved`. The rows stay in `session_workflows` until a later release
+  drops them for the sessions that hold the done marker `workflow.older-runs-exported:<session id>`.
 - The companion pairing file `~/.goodboy/companion.json` no longer reads the bare
   `allow_list` of phone keys since 0.45.0. A file that still holds one lists no
   paired phone, and each iPhone pairs again.

@@ -3,6 +3,7 @@ import { SETTING_REPO_CHECK_MINUTES } from '../../../../../features/settings/set
 import { seedBoardScene } from '../BoardScene';
 import { NOW, SESSION, seedWorkflowScene } from '../workflowSeed';
 import { seedShellChrome } from '../shellChrome';
+import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 export type FrameContext = 'board' | 'session' | 'rail' | 'empty';
 
@@ -19,7 +20,7 @@ export const seedFrameChromeStubs = (): void => {
     loadBrowserSessionTabs: async () => undefined,
     scriptRuns: {},
     projectScripts: {},
-    navigate: () => undefined,
+    navigate: studioOnlyNavigate(),
   }));
 };
 

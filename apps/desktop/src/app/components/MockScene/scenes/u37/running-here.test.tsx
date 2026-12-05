@@ -111,15 +111,15 @@ describe('the u37 running here scenes', () => {
   });
 
   it('opens Monitoring filtered to the branch', async () => {
-    const openStudio = vi.fn();
+    const navigate = vi.fn();
     mount({ id: 'u37-running-here' });
-    act(() => store.setState({ openStudio }));
+    act(() => store.setState({ navigate }));
 
     await waitFor(() => expect(ports()).not.toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Open Ports on this branch' }));
 
-    expect(openStudio).toHaveBeenCalledTimes(1);
-    expect(openStudio.mock.calls[0]?.[0]).toMatchObject({
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0]?.[0]).toMatchObject({
       studio: {
         kind: 'monitoring',
         target: { branch: 'hl/fix-duplicate-credit' },

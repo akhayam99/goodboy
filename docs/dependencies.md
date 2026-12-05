@@ -48,6 +48,10 @@ This is the single source of truth for adding and checking dependencies. Every d
   `apps/desktop/src/shared/components/GenericTerminalPanel`, and every caller
   renders the panel through `LazyGenericTerminalPanel`, so xterm loads in its
   own chunk when the first terminal mounts.
+- Bundled fonts live in `apps/desktop/src/assets/fonts`: Inter and JetBrains
+  Mono, both under the SIL Open Font License. A font needs a licence that
+  allows redistribution, the licence text beside the file, and an entry in
+  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - The boot bundle holds neither xterm, shiki nor the mock scenes. The regression
   test `lazy-boundaries.test.ts` fails on a static import that pulls one of them
   back in.

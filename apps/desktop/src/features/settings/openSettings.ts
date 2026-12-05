@@ -1,17 +1,19 @@
-import { dispatchWindowEvent } from '../../shared/lib/dispatchWindowEvent';
-import type { OpenSettingsDetail } from '../../shared/lib/dispatchWindowEvent/windowEvents';
+import { useAppStore } from '../../store';
+import type { SettingsFocus } from './settingsFocus';
 
-type Params = OpenSettingsDetail;
+type Params = SettingsFocus & Partial<Record<'door', true>>;
 
 export const openSettings = ({ scope, section, flow, row, door: isDoor }: Params): void => {
-  dispatchWindowEvent({
-    name: 'goodboy:open-settings',
-    detail: {
-      scope,
-      ...(section !== undefined && { section }),
-      ...(flow !== undefined && { flow }),
-      ...(row !== undefined && { row }),
-      ...(isDoor !== undefined && { door: isDoor }),
+  useAppStore.getState().navigate({
+    studio: {
+      kind: 'settings',
+      focus: {
+        scope,
+        ...(section !== undefined && { section }),
+        ...(flow !== undefined && { flow }),
+        ...(row !== undefined && { row }),
+      },
     },
+    ...(isDoor === true && { mode: 'replace' }),
   });
 };

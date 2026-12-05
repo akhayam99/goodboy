@@ -424,6 +424,7 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
   it('retries a held force push with the commit of the attempt, not the head of now', async () => {
     const world = await settle({
       publishes: [LEDGER_FORCE],
+      level: 4,
       configure: (made) =>
         made.state.ports.setCommittedFiles(LEDGER_PATH, new Error('diff unavailable')),
     });

@@ -1,59 +1,116 @@
 # Lead permissions and asks
 
-> **Read this when** you change what a Lead may do alone: the Stops levels,
-> the nine permission rows, how admission reads them, an ask and its answer by
-> id, or the action bar in the dock. **Not for** the publish step that enforces
-> the push and pull request rows ([publish.md](publish.md)) or the launch guard
-> that enforces the dependency and protected file rows
-> ([launch-guard.md](launch-guard.md)).
+> **Read this when** you change what a Lead may do alone: the five levels of
+> initiative, the rows each level presets, how admission reads them, an ask and
+> its answer by id, or the action bar in the dock. **Not for** the publish step
+> that enforces the push, force push and pull request rows
+> ([publish.md](publish.md)) or the launch guard that enforces the dependency
+> and protected file rows ([launch-guard.md](launch-guard.md)).
 
 ## The levels
 
-The Stops level has the three values of workflows and its own default,
-**After the plan**. Force pushes ask with a backup at every level.
+A Lead and a workflow run hold one level of initiative from 1 to 5
+(`AutoLevel`, `packages/core/src/auto/level.ts`). The level is initiative inside
+the goal: no level releases or deploys, and every level reaches at most a pull
+request. Whether that pull request merges is the workspace's merging choice
+([publish.md](publish.md#merging)), never the level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 
-| Level              | What it does                                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| **Every step**     | Confirms each child, and wants a planner's plan before a change                                             |
-| **After the plan** | Readers start freely; a writer needs a planner's plan and your approval, then handoffs go on asking nothing |
-| **Never**          | The plan is optional; Auto chooses and delegates without proposing a next step                              |
+| Level | Name                    | Rows it opens                                                                       |
+| ----- | ----------------------- | ----------------------------------------------------------------------------------- |
+| 1     | Asks often              | None: the plan, every agent, push, dependencies, files and projects ask             |
+| 2     | Asks before risky steps | Agents that read start freely                                                       |
+| 3     | Works on its own        | Writers start after the approved plan, push when checks pass, projects when allowed |
+| 4     | Asks only when unclear  | Approves its own plan, force pushes its own branch, dependencies, protected files   |
+| 5     | Free to act             | The Lead also closes the work                                                       |
+
+Each level adds to the one below it, so a higher level never asks for more
+(`LEAD_PERMISSION_PRESETS`). `isPlanApprovalSkippedAt` is the one test for
+"the plan needs no approval" (levels 4 and 5).
 
 Each turn reads the session's level (`autoSystemPromptOf` through
-`readAutoLevel`), and a read that fails fails the turn instead of guessing.
-`buildAutoSystemPrompt` defaults to `DEFAULT_AUTO_LEVEL`
-(`packages/core/src/auto/level.ts`), and `buildTurnSpawn` rebuilds it with that
-default for every Auto turn. The level's planning text beats the role guidance
-([roles.md](roles.md)). Admission reads the permission rows, whose presets are
-the levels.
+`readAutoLevel`), and a read that fails fails the turn instead of guessing. The
+prompt names the level as "Initiative N of 5" (`buildAutoSystemPrompt`), and the
+level's planning text beats the role guidance ([roles.md](roles.md)).
+
+The level also sets the agent tool mode of a session with a Lead
+(`toolModeOfLevel`, read at turn time by `readSessionToolMode`): 1 asks for
+edits, 2 accepts edits, 3 to 5 bypass the tool prompts. A failed read falls back
+to `FAIL_CLOSED_PERMISSION_MODE`.
+
+### Doubts
+
+A level also says where a doubt goes first (`doubtsOfLevel`): at 1 and 2 to
+you, at 3 and 4 to a reading agent that knows the product and then to you, at 5
+to that agent only. The Lead prompt says the same per level: a question is the
+Lead's own read first, then a light scout from level 3, and level 5 never asks
+the user inside the goal.
+
+An open question gets the same agent as **Let an agent decide**, by rule.
+`finalizeTurnStream` calls `delegateDoubts` after it loads the new questions.
+For each open question with no answering agent yet, it reads the asker's level
+(a workflow step reads its run, anything else the session) and, from level 3,
+spawns one scout through `spawnQuestionDelegates` with the `question_delegate`
+model. At 5 the brief forbids asking the user (`canAskUser`). A question that
+already had an answering agent is never handed over again, so a failed one
+reaches you, and a question the answering agent asked is never handed on.
+
+The answer is a record in the thread with the agent's model. **Answer
+differently** (`answerDifferently`) sends your answer to the asker as the next
+turn with the agent's answer beside it. Nothing the Lead already did is rolled
+back, and the record stays as it was.
 
 ### Storage
 
 `store/runtime/auto/level/` keeps session overrides and a workspace default in
 the workspace value `auto.level` (key registered in
 `packages/db/src/queries/entity-value.ts`). A session falls back to the
-workspace, then **After the plan**; an invalid value falls through. A write names
-its session or workspace, compares and swaps, retries one lost race and reports a
-failure without touching window state. `changeAutoLevel` queues picks per
-workspace, so the last pick wins.
+workspace, then 3; an invalid value falls through, and `parseAutoLevel` reads
+the old words step, plan and run as 1, 3 and 3. A write names its session or
+workspace, compares and swaps, retries one lost race and reports a failure
+without touching window state. `changeAutoLevel` queues picks per workspace, so
+the last pick wins.
+
+### The upgrade to levels
+
+m254 (`packages/db/src/migrations/m254-initiative-levels.ts`) moves every stored
+stop, tool mode and permission row to the highest level that grants nothing the
+old setting did not. Today's default becomes 3, Edits allowed 2, Every step, Ask
+first and Read only 1. The old Never becomes 3, because no old setting allowed a
+force push. Workflow rules and every run copy move step to 1, plan and run to 3.
+It reads the retired `agents.autoPlanApproval` setting only to compute the old
+grants.
+
+m254 writes one note per workspace in `auto.levelNotice`: the new level, the
+rows that now ask, and whether the workspace used to run on its own. The note
+shows inside the level menu (`LevelUpgradeNotice`, `useLevelNotice`) until you
+hide it; **Use level 4** sets the workspace default to 4 and hides it.
+`levelUpgrade.sqlite.test.ts` proves, over random mixes of old settings, that no
+stored setting gains a grant.
 
 ### The level chip
 
-`AutoLevelChip` shows on **Start a run** and in the composer toolbar of an Auto
-agent (`AutoLevelSetting`, drawn by `ChatInput` for the Lead's own page). The Lead's
-head row holds no settings.
+`LevelChip` (`features/auto/level/`) shows the level as a number and a name. Its
+menu lists the five levels; hovering one swaps the help text with a soft fade
+and leaving returns to the picked one. The menu's reach line follows the
+workspace's merging choice (`LEVEL_REACH`, `shared/hooks/useMergeReachLine/`) on
+the Lead and on Start.
 
-- The workspace default is the **Stops** row of Workflows › **Every
-  run**, shared with workflows (`changeStopsLevel`,
-  [workflows.md](../workflows.md)).
+- `LevelSetting` sits in the composer toolbar of the Lead; ⌘⇧P
+  (`session.permissions`) opens it. A plain agent keeps its tool mode picker on
+  the same key.
+- Start shows the chip in its settings (`startSettingItemsOf`); a picked level
+  is written by `startRoutedRun` before the Lead starts.
+- The workspace default is the **New runs** row of Workflows › **Every run**,
+  shared with workflows (`changeStopsLevel`, [workflows.md](../workflows.md)).
+  A run's own level is the chip on its settings line (`RunLevelSetting`).
 - `useAutoLevel` (`shared/hooks/`) reads `auto.level` and writes through
-  `changeAutoLevel` (`writeAutoLevel`, a reload, a note to the other windows).
-  It keeps only the latest pick; a failed write keeps the old level and shows
-  why. `startRoutedRun` writes the pick of the start field.
+  `changeAutoLevel`. It keeps only the latest pick; a failed write keeps the old
+  level and calls `reportError`.
 
 ## Permission rows
 
-A Lead's autonomy is nine rows, a spend limit and four locked rows
-(`packages/core/src/auto/permissions.ts`, values in `LEAD_PERMISSION_VALUES`).
+A level presets ten rows (`packages/core/src/auto/permissions.ts`, values in
+`LEAD_PERMISSION_VALUES`). Only the pull request row is stored.
 
 | Row                           | Values                                 |
 | ----------------------------- | -------------------------------------- |
@@ -61,82 +118,29 @@ A Lead's autonomy is nine rows, a spend limit and four locked rows
 | Start agents that read        | ask, free                              |
 | Start agents that write       | ask, after the plan, free              |
 | Push a branch                 | ask, when checks pass                  |
+| Force push                    | ask, own branch                        |
 | Open or update a pull request | ask, allow each                        |
 | Add or upgrade dependencies   | ask, allow each                        |
 | Change protected files        | ask, allow each                        |
 | Add a project                 | ask, when the session allows it, allow |
 | Close the work                | you, Lead                              |
 
-The spend limit is the tree's `cap_usd`. The locked rows are not stored: force
-push asks with a backup, merge is you, agents never push, the Lead never writes.
+Force push at own branch goes without asking only on the branch the run created
+(`readIsOwnBranch`: branch origin `created`, the same branch, not the base
+branch). Any other force push asks with a backup. The spend limit is the tree's
+`cap_usd`. The locked rows are not stored: agents never push and the Lead never writes.
+Merging is the workspace's own row, never a level row.
 
-The levels are the presets in `LEAD_PERMISSION_PRESETS`. Every step asks for the
-plan, every child and every project; After the plan asks for the plan, lets
-readers start and adds a project inside the materialization allowance; Never
-skips the plan and starts and adds freely. Push, pull request, dependencies and
-protected files sit at their open value in all three. The preset reads Custom
-once the rows match none.
-
-### The effective value
-
-`leadPermissionsOf` gives each row its value and source, first match wins:
-
-1. the Lead's own rows (`auto_trees.permissions`, m243);
-2. the workspace default (`auto.permissions`);
-3. the session's level, then the workspace level, then **After the plan**.
-
-The hidden `agents.autoPlanApproval` setting stands in for Approve the plan
-while no stored row holds it; a stored Ask is never overridden by it. Start
-agents that write at After the plan with Approve the plan at Skip cannot both
-hold: when either comes from a stored row it reads Ask with a
-`LeadPermissionNote`; when the skip comes from the setting and the writer row
-from a level, it reads free.
-
-### Reading and writing
-
-`readLeadPermissions.ts` reads a tree, session or workspace target.
-`writeLeadPermission.ts` writes one row on the workspace default or one Lead
-(`setAutoTreePermissionsIfUnchanged`), each a compare and swap. A null value is
-Reset. A lost swap re-reads and retries once, then fails "changed in another
-window"; a failed write keeps the old value. A row tightened while an agent runs applies to its next start.
-
-### The panel and the Stops menu
-
-`LeadPermissionsPanel` (`features/auto/permissions/`) shows the nine rows in
-three groups and the locked rows as one line, under the level in `LeadLevelRow`
-(the drawer) or the **Stops** row (Every run).
-
-- `leadDetailsDifferOf` counts the rows that differ from `LeadPermissions.level`,
-  the only source of "Custom, 2 details".
-- A row saves on change, with no draft. A failed write keeps the old value with
-  the error under the row; a failed reread keeps the rows with the error above.
-- The readers of a workspace (`useLeadPermissions`) follow one revision
-  (`leadPermissionsRevisionByWorkspace`, slice `lead-permissions`), bumped only
-  by a write that landed. Each keeps only its latest answer.
-- A level pick writes the level and clears the own rows; on a Lead it pins a row
-  only where the workspace default still disagrees. Reset is a pick of the
-  current level.
-
-`LeadPermissionsChip` is the **Stops** menu `AutoLevelChip` mounts on a
-session's start field and on the Lead page: the three levels, **Reset to** when
-the rows differ, and **Fine-tune this run**, which opens the `lead-details`
-drawer (`LeadDetailsDrawer`).
-
-- With no Lead yet, a level writes the session only, and the last row is
-  **Fine-tune in Settings** (`openRunDefaults`). A run never writes the
-  workspace default. A new session draft keeps the chip until the session
-  exists.
-- On Every run, **Fine-tune what the Lead does alone** opens the default rows in
-  the page (`LeadDetailsDisclosure`); a level pick there writes both level keys
-  and clears the default rows.
-- The drawer is never saved in the window layout (`UNSAVED_DRAWER_KINDS`,
-  `savedLocationOf`), so a rollback opens the run without it.
+`leadPermissionsOf` takes the level and the pull request row, which is reach,
+not level: the Lead's own row (`auto_trees.permissions`), then the workspace row
+(`auto.permissions`), then allow. `readLeadPermissions.ts` reads a tree, session
+or workspace target.
 
 ## Admission rows
 
-Admission reads four rows, never the level
-(`store/runtime/auto/admission/readAdmissionPermissions.ts`), for each handoff
-after resolving the child. With no stored rows the outcome equals the level.
+Admission reads four rows of the level
+(`store/runtime/auto/admission/readAdmissionPermissions.ts`) for each handoff
+after resolving the child.
 `readAdmissionSnapshot` reads them and `admit.ts` applies them to the child
 state, receipt and plan use.
 
@@ -147,8 +151,8 @@ state, receipt and plan use.
 | Approve the plan        | The plan gate for a writer that takes a plan (`isAdmissionPlanGateOn`, also inside the transaction through `inputArtifactStatementsOf`) |
 | Add a project           | The mount mode of `applyMountBlock`                                                                                                     |
 
-At **Never** a writer may use an unapproved plan; revision and artifact checks
-still apply ([blocks.md](blocks.md#a-plan-feeds-one-writer-per-role)).
+At levels 4 and 5 a writer may use an unapproved plan; revision and artifact
+checks still apply ([blocks.md](blocks.md#a-plan-feeds-one-writer-per-role)).
 
 While the plan gate is on and the tree holds an approved plan, a writer that
 does not cite it is refused `plan_input_missing`, and the refusal names the
@@ -229,8 +233,6 @@ transcript's view, a "Force push waiting" or "Push waiting" pill points at it
 (`ChatView/useOffscreenPushAsk`, `PushWaitingPill`). The pill looks only inside
 this Lead's own transcript, so another Lead's push never shows here.
 
-- The right end names the row, its value and its source
-  (`chat/hooks/useAskPermissionRow/index.ts`).
 - The answer goes through `answerAsk` by ask id
   (`chat/hooks/useAnswerAsk/index.ts`), so a second answer to the same ask is
   dropped. A failure or a `refused` answer (`CONFIRM_REFUSED_REASON`) keeps the
@@ -244,9 +246,14 @@ The scenes are `work-lead-push` and `work-lead-dependency`.
 
 ## Tests
 
-- `permissions.test.ts`: each level, each precedence step, the stale pair.
-- `leadPermissions.sqlite.test.ts`: writes, Use default, two windows, failure.
-- `LeadDetailsDrawer/index.chip.test.tsx`: readers of one revision.
+- `permissions.test.ts`: each level, the presets only open upward.
+- `leadPermissions.sqlite.test.ts`: the rows of each level, pull request reach.
+- `levelUpgrade.sqlite.test.ts`, `m254-initiative-levels.test.ts`: the upgrade
+  grants nothing new.
+- `LevelSetting/index.test.tsx`: ⌘⇧P, the upgrade note, a failed write.
+- `MergeReachSection/index.test.tsx`, `mergeReach.sqlite.test.ts`: the merging choice
+  saves at once, a failed save and Retry, the host auto merge per choice.
+- `publishGates.sqlite.test.ts`: force push on the run's own branch per level.
 - `admission/admissionRows.sqlite.test.ts`,
   `level/admissionLevels.sqlite.test.ts`,
   `level/confirmationLifecycle.sqlite.test.ts`: admission per row, the level
