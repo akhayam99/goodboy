@@ -69,8 +69,8 @@ Gone already, listed because their rows or keys stay behind:
 
 - The stop kind `retired` of an older run (written from 0.49.0 to 0.50.x) is not read since
   0.51.0. The first launch of 0.51.0 saves each older run as a note in its session's
-  Artifacts and marks it `saved`. The rows stay in `session_workflows` until a later release
-  drops them for the sessions that hold the done marker `workflow.older-runs-exported:<session id>`.
+  Artifacts and marks it `saved`. Since 0.52.0 (version 256) the rows of the sessions that hold the done marker
+  `workflow.older-runs-exported:<session id>` are deleted. A session with no marker keeps its rows.
 - The companion pairing file `~/.goodboy/companion.json` no longer reads the bare
   `allow_list` of phone keys since 0.45.0. A file that still holds one lists no
   paired phone, and each iPhone pairs again.
