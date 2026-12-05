@@ -49,8 +49,11 @@ describe('the dock drag scenes', () => {
     }
   });
 
-  it('draws the page and a merged cell with its two tabs, and keeps them', async () => {
+  it('heads a merged cell once: one title, one close per tab, whichever tab is shown', async () => {
     const Scene = U49_DOCK_DRAG_SCENES['dock-merged-tabs'];
+    if (Scene === undefined) {
+      throw new Error('the merged tabs scene is registered');
+    }
     const { container } = render(<Scene />);
 
     await waitFor(() =>
@@ -60,10 +63,38 @@ describe('the dock drag scenes', () => {
 
     expect(container.querySelector('[data-drawer-main]')).not.toBeNull();
     expect(container.querySelectorAll('[data-dock-pane]')).toHaveLength(2);
-    const tabs = container.querySelectorAll('[data-dock-tab-count="2"] [role="tab"]');
-    expect(Array.from(tabs).map((tab) => tab.textContent)).toEqual(['Ports', 'Browser']);
-    expect(
-      container.querySelectorAll('[aria-label^="Close "][aria-label$="Browser"]'),
-    ).toHaveLength(1);
+
+    const cellOf = () => container.querySelector('[data-dock-tab-count="2"]');
+    const expectOneHead = ({ shown }: { readonly shown: string }) => {
+      const cell = cellOf();
+      const tabs = Array.from(cell?.querySelectorAll('[role="tab"]') ?? []);
+      expect(tabs.map((tab) => tab.textContent)).toEqual(['Ports', 'Browser']);
+      expect(cell?.querySelectorAll('[data-drawer-header] h2')).toHaveLength(0);
+      expect(cell?.querySelectorAll('[data-drawer-header]')).toHaveLength(1);
+      expect(cell?.querySelectorAll('[aria-label="Close"]')).toHaveLength(0);
+      expect(cell?.querySelectorAll('[aria-label^="Close "]')).toHaveLength(2);
+      expect(cell?.querySelectorAll('[data-dock-grip], [data-dock-drag-source]')).toHaveLength(1);
+      expect(
+        Array.from(cell?.querySelectorAll('[role="tab"], [data-drawer-header] h2') ?? []).filter(
+          (node) => node.textContent === shown,
+        ),
+      ).toHaveLength(1);
+    };
+
+    expectOneHead({ shown: 'Ports' });
+
+    const browserTab = Array.from(cellOf()?.querySelectorAll('[role="tab"]') ?? []).find(
+      (tab) => tab.textContent === 'Browser',
+    );
+    if (browserTab === undefined) {
+      throw new Error('the Browser tab is drawn');
+    }
+    fireEvent.click(browserTab);
+    await waitFor(() =>
+      expect(container.querySelector('[data-dock-focus="browser"]')).not.toBeNull(),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    expectOneHead({ shown: 'Browser' });
   });
 });

@@ -1,6 +1,7 @@
 import { DockPanelHead } from './DockPanelHead';
 import { DrawerTitleGrip } from './DrawerTitleGrip';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { DockTabsContext } from '../dockTabsContext';
 import type { IconGlyph } from '../icons';
 import { X } from '../icons';
 import { cn } from '../cn';
@@ -70,9 +71,11 @@ export const DrawerFrame = ({
   dock,
   scroll = 'frame',
   isHeaderless = false,
-  isDock = false,
+  isDock: isDockProp = false,
   children,
 }: DrawerFrameProps) => {
+  const dockTabs = useContext(DockTabsContext);
+  const isDock = isDockProp || dockTabs !== null;
   const [trigger] = useState(focusableTrigger);
   const head = useIsNarrow({ below: NARROW_HEAD_PX });
   const sectionRef = useRef<HTMLElement | null>(null);
