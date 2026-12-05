@@ -1,6 +1,6 @@
 # Recipe: add a provider
 
-> **Read this when** a new agent CLI or API provider joins the app next to Claude, Cursor, Codex, Gemini, Copilot, OpenCode, OpenRouter and Moonshot.
+> **Read this when** a new agent CLI or API provider joins the app next to Claude, Cursor, Codex, Gemini, Copilot, OpenCode, OpenRouter, Moonshot and Grok Build.
 > **Not for** a new model of an existing provider ([providers.md](../providers.md) → Models and effort owns that), or a new host for pull requests ([host-adapter](host-adapter.md)).
 
 A provider is one row of two tables that a test keeps equal, plus the catalog, the commands and the screens that name it. Do the steps in this order; each one has a guard that fails when it is skipped.
@@ -14,7 +14,7 @@ A provider is one row of two tables that a test keeps equal, plus the catalog, t
 5. Add the TypeScript row: `PROVIDER_FLAGS` in `packages/core/src/providers/providerFlags.ts`. A flag exists only if code branches on it. Never write `=== '<new id>'` in a screen or a slice: add a flag, read it, and let `provider-id-comparisons.test.ts` keep the count falling.
 6. Add the models: a folder under `packages/core/src/providers/` with the catalog, then `catalogs.ts`, `capabilities.ts`, `model-price.ts` and `modeSupport.ts` (`packages/core/src/permissions/modeSupport.ts`, what each permission mode does on this CLI).
 7. Add the commands and the connect tier: `provider-commands.ts`, `provider-connect.ts`, `provider-api-key-env.ts` for an API provider, and the Rust table in `provider_commands.rs` (a parity test reads it).
-8. Add the screens' words: the label in `providerLabel.ts`, the brand mark in `components/provider-brand.ts`, the order in `ProviderStudio/providerOrder.ts`, the picker copy in `shared/components/RoutingPicker/`, and the Connect guide in `ProviderConnect/guides.ts`.
+8. Add the screens' words: the label in `providerLabel.ts`, the brand mark in `components/provider-brand.ts`, the order in `ProviderStudio/providerOrder.ts`, the picker copy in `shared/components/RoutingPicker/`, and the Connect guide in `ProviderConnect/guides.ts`. Add its line to `website/src/lib/integratedProviders.json`: the site copy and the JSON-LD read their names from it, `integratedProviders.test.ts` keeps it equal to the app, and `mark` is `shipped` only when its mark is pinned in `brandIcons.source.json`, else `initial` until an official kit exists.
 9. Add the fake CLI: a POSIX `sh` script named like the binary in `apps/desktop/src-tauri/tests/fixtures/fake-cli/`, and a recorded `streams/` file ([testing.md](../testing.md) → fake CLI).
 10. A new database column needs a migration: [migration](migration.md). A stored provider name does not: `provider_runs.provider` has had no CHECK list since m126, and `check-parity.test.ts` lists the CHECKs that remain.
 11. An agent that speaks the Agent Client Protocol needs none of this: the user adds it from its command, and it reads as `acp` ([cli-flags.md](../providers/cli-flags.md) → An agent you run). A stored provider id outside the list reads as `acp` through `providerIdOf`.

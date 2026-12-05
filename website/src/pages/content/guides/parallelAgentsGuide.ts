@@ -1,3 +1,4 @@
+import { AGENT_NAMES } from '../../../lib/agentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -141,8 +142,7 @@ export const PARALLEL_AGENTS_GUIDE = {
       },
       {
         question: 'Can I mix different coding agents?',
-        answer:
-          'Yes. Each run, role and workflow step can use its own provider and model, among Claude Code, Codex, Cursor, Gemini and Copilot.',
+        answer: `Yes. Each run, role and workflow step can use its own provider and model, among ${AGENT_NAMES}.`,
       },
     ],
   },

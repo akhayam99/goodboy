@@ -1,3 +1,4 @@
+import { AGENT_NAMES } from '../../lib/agentNames';
 import { SITE } from '../../lib/site';
 import type { GuideCta, GuideFaq } from './Guide';
 
@@ -197,7 +198,7 @@ export const ADE_GUIDE = {
       },
       {
         question: 'Which coding agents work with Goodboy?',
-        answer: 'Claude Code, Codex, Cursor, Gemini and Copilot, all in one session.',
+        answer: `${AGENT_NAMES}, all in one session.`,
       },
       {
         question: 'Is Goodboy free?',
