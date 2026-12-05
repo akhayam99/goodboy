@@ -276,13 +276,13 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 [More on meetings](docs/features/meetings.md)
 
-<a id="prepare-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a>
+<a id="create-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a>
 
 ## Meeting report
 
 Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
 
-- **Prepare report**: Prepare report sits in the head of the meeting page and on the card of a meeting that has a transcript.
+- **Create report**: Create report sits in the head of the meeting page and on the card of a meeting that has a transcript.
 - **Long calls**: A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order.
 - **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
 - **Actions**: Each action in the report can become a todo linked to the meeting, or a session.

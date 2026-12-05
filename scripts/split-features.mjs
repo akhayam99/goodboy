@@ -86,7 +86,7 @@ const AREAS = [
       'Settings',
     ],
   ],
-  ['meeting-report', 'Meeting report', ['Prepare report', 'Long calls', 'When it fails', 'Actions']],
+  ['meeting-report', 'Meeting report', ['Create report', 'Long calls', 'When it fails', 'Actions']],
   [
     'transcription',
     'Transcription',

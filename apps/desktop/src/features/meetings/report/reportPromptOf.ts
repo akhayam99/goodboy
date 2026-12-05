@@ -11,7 +11,14 @@ export const REPORT_SYSTEM_PROMPT = [
 
 type Params = {
   readonly payload: string;
+  readonly hint?: string;
 };
 
-export const reportUserMessageOf = ({ payload }: Params): string =>
-  untrustedBlock({ source: 'a meeting transcript', text: payload });
+export const reportUserMessageOf = ({ payload, hint = '' }: Params): string => {
+  const block = untrustedBlock({ source: 'a meeting transcript', text: payload });
+  const trimmed = hint.trim();
+  if (trimmed === '') {
+    return block;
+  }
+  return `The person asked for this in the report: ${trimmed}\n\n${block}`;
+};

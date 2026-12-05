@@ -84,7 +84,6 @@ export const base: Omit<
   isPlanHeldByAuto: false,
   planNextStepName: null,
   generation: null,
-  kickoff: 'a kickoff',
   ports: {},
 };
 

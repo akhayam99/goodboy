@@ -54,7 +54,7 @@ const LABELS: ReadonlyArray<string> = [
   START_TRANSCRIBING_COPY.cancelLabel,
   START_TRANSCRIBING_COPY.startLabel,
   deleteForGoodConfirmOf({ minutes: 2 }).confirmLabel,
-  PREPARE_REPORT_COPY.label,
+  PREPARE_REPORT_COPY.createLabel,
   PREPARE_REPORT_COPY.showSentLabel,
   PREPARE_REPORT_COPY.hideSentLabel,
 ];
