@@ -275,6 +275,7 @@ describe('every way the week can look empty after a relaunch', () => {
       calendarDay: {
         range: { from: 0, to: 1_000 },
         events: [REVIEW],
+        cancelled: [],
         hiddenCount: 0,
         failedSources: [],
       },
@@ -414,5 +415,22 @@ describe('a card in the week grid', () => {
     const card = await screen.findByRole('button', { name: /Harborline sync Declined$/ });
     expect(card.querySelector('.line-through')?.textContent).toBe('Harborline sync');
     expect(screen.queryByRole('button', { name: 'Join Harborline sync' })).toBeNull();
+  });
+
+  it('shows a cancelled meeting struck through, quiet, with no Join', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({
+        items: [{ ...liveCallOf(), status: 'cancelled' }],
+        failedSources: [],
+      }),
+    });
+    relaunch();
+    showPage();
+
+    const card = await screen.findByRole('button', { name: /Harborline sync Cancelled$/ });
+    expect(card.querySelector('.line-through')?.textContent).toBe('Harborline sync');
+    expect(screen.queryByRole('button', { name: 'Join Harborline sync' })).toBeNull();
+    expect(useAppStore.getState().calendarDay?.events).toEqual([]);
+    expect(useAppStore.getState().calendarDay?.cancelled).toHaveLength(1);
   });
 });

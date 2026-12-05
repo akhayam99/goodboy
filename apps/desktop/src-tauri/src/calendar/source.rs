@@ -34,9 +34,12 @@ pub(crate) trait CalendarSource {
 
 pub(crate) fn dedupe(events: Vec<CalendarEvent>) -> Vec<CalendarEvent> {
     let mut seen = HashSet::new();
-    let mut kept: Vec<CalendarEvent> = events
+    let (live, cancelled): (Vec<CalendarEvent>, Vec<CalendarEvent>) = events
         .into_iter()
-        .filter(|event| event.status != EventStatus::Cancelled)
+        .partition(|event| event.status != EventStatus::Cancelled);
+    let mut kept: Vec<CalendarEvent> = live
+        .into_iter()
+        .chain(cancelled)
         .filter(|event| seen.insert((event.uid.clone(), event.start)))
         .collect();
     kept.sort_by(|left, right| {
@@ -97,12 +100,16 @@ mod tests {
     }
 
     #[test]
-    fn a_cancelled_event_is_dropped_and_does_not_hide_a_live_copy() {
+    fn a_cancelled_event_is_kept_but_never_hides_a_live_copy() {
         let mut cancelled = event("personal", "sync@acme", 1_000);
         cancelled.status = EventStatus::Cancelled;
-        let kept = dedupe(vec![cancelled, event("work", "sync@acme", 1_000)]);
+        let kept = dedupe(vec![cancelled.clone(), event("work", "sync@acme", 1_000)]);
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].calendar_id, "work");
+        assert_eq!(kept[0].status, EventStatus::Confirmed);
+        let alone = dedupe(vec![cancelled]);
+        assert_eq!(alone.len(), 1);
+        assert_eq!(alone[0].status, EventStatus::Cancelled);
     }
 
     #[test]

@@ -43,7 +43,7 @@ export const CalendarEventDetail = ({ event, row, roles, needsYou, now, onClose 
   const kind = eventKindOf({ event, roles });
   const title = eventTitleOf({ event, kind });
   const host = event.callLink === null ? null : linkHostOf({ link: event.callLink });
-  const isEnded = event.end <= now;
+  const isEnded = event.end <= now || event.status === 'cancelled';
   const isCallSoon = row?.isCallSoon ?? false;
   const call = callsOf({ events: [event], roles, now })[0] ?? null;
   const color = calendarIdentity({ sourceId: event.sourceId, calendarId: event.calendarId });

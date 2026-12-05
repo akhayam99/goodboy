@@ -4,7 +4,7 @@ import { useAppStore } from '../../../../../../store';
 import { CHECK_STATE } from '../../../../../../store/slices/notifications/errorRecovery';
 import { startPoll } from '../../../../../../shared/lib/usePoll/startPoll';
 import { dayStartOf } from '../../../../../calendar/dayStartOf';
-import { listCalendarEvents } from '../../../../../calendar/listCalendarEvents';
+import { listLiveCalendarEvents } from '../../../../../calendar/listLiveCalendarEvents';
 
 const RELOAD_EVERY_MS = 5 * 60_000;
 
@@ -57,7 +57,7 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
       return;
     }
     try {
-      const listed = await listCalendarEvents({
+      const listed = await listLiveCalendarEvents({
         sources: refs,
         from: today,
         to: dayStartOf({ at: today, dayOffset: 1 }),
