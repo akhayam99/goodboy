@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 
@@ -9,13 +8,11 @@ type Params = {
 };
 
 export const useWorkspaceWindowState = ({ workspaceId }: Params): WorkspaceWindowState => {
-  const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
-  const presence = useAppStore((state) => state.windowPresence);
-  return useMemo(() => {
-    if (currentWorkspaceId === workspaceId) {
+  return useAppStore((state): WorkspaceWindowState => {
+    if (state.currentWorkspaceId === workspaceId) {
       return 'current';
     }
-    const shownElsewhere = Object.values(presence).some((id) => id === workspaceId);
+    const shownElsewhere = Object.values(state.windowPresence).some((id) => id === workspaceId);
     return shownElsewhere ? 'other-window' : 'closed';
-  }, [currentWorkspaceId, presence, workspaceId]);
+  });
 };

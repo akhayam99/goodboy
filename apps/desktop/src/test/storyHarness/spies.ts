@@ -36,6 +36,7 @@ import type {
   Session,
 } from '@goodboy/types';
 import { GH_STATUS_ABSENT } from './ghStatusAbsent';
+import { IDLE_FILE_VERSIONS_HANDLERS } from './idleFileVersionsHandlers';
 import { IDLE_MEETING_HANDLERS } from './idleMeetingHandlers';
 
 export const STORY_NOW: IsoDateTime = TEST_NOW;
@@ -164,6 +165,8 @@ const storyInvokeHandlers = {
   session_budget_get: null,
   patch_workspace_overrides: null,
   boot_breadcrumb: null,
+  repo_trust_inspect: { repoKey: '', state: 'none', files: [], digest: null },
+  repo_trust_apply: null,
   process_launch_stamp: 0,
   log_provider_standing: null,
   log_render_crash: null,
@@ -173,30 +176,7 @@ const storyInvokeHandlers = {
   codex_rate_limits_latest: null,
   integration_credentials_adopt: 0,
   integration_credential_forget: null,
-  file_versions_list_staged_snapshots: { runs: [], skipped: [] },
-  file_versions_purge_session: null,
-  file_versions_folder_list_staged: [],
-  file_versions_folder_sessions: [],
-  file_versions_folder_status: {
-    folderPath: '',
-    isReady: true,
-    isTurnOpen: false,
-    fileCount: 0,
-    keptBytes: 0,
-    skipped: [],
-    method: null,
-  },
-  file_versions_folder_begin: {
-    runId: '',
-    wasReady: true,
-    copied: 0,
-    method: null,
-    skipped: [],
-    recovered: [],
-  },
-  file_versions_folder_finalize: { sessionId: '', runId: '', turn: null, kept: [] },
-  file_versions_folder_discard: true,
-  file_versions_folder_list_turns: [],
+  ...IDLE_FILE_VERSIONS_HANDLERS,
   chat_attachments_prune: 0,
   qa_deciding_workflow_runs: [],
   workspace_script_list_live: [],
@@ -247,7 +227,7 @@ export const storySpies = {
     }
     return found;
   }),
-  setSetting: vi.fn(async () => undefined),
+  setSetting: vi.fn(async (_db: unknown, _key: string, _value: string) => undefined),
   getWorkspaceValue: vi.fn<(params: unknown) => Promise<string | null>>(async () => null),
   getSessionById: vi.fn<(db: unknown, id: string) => Promise<Session | null>>(async () => null),
   setWorkspaceValue: vi.fn(async (_params: unknown) => undefined),

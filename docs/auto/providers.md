@@ -12,8 +12,8 @@ Auto runs on Claude, Codex, Cursor, Gemini and Copilot (`AUTO_OWN_PROVIDERS`),
 because it only reads there. It never runs on the opencode family (opencode,
 OpenRouter, Moonshot, `AUTO_UNCONFINED_PROVIDERS`): opencode's `plan` agent
 denies edits but asks before a shell command, and whether `opencode run` without
-`--dangerously-skip-permissions` then denies the ask instead of waiting is
-unproven. Three layers hold the line:
+`--dangerously-skip-permissions` rejects that shell ask is unchecked (an ask for
+a write outside the folder is rejected). Three layers hold the line:
 
 1. The composer lists only `AUTO_OWN_PROVIDERS`; with none connected,
    `autoUnavailableReason` says "Connect Claude, Codex, Cursor or Gemini to use

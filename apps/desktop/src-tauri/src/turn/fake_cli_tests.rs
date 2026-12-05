@@ -288,7 +288,11 @@ fn expected_argv(binary: &str, run: &Run) -> Vec<String> {
     argv.extend(crate::providers::cli_probe::partial_output_args(
         &binary_path,
     ));
-    let trust = crate::providers::cli_probe::workspace_trust_args(&binary_path, &argv);
+    let trust = crate::providers::cli_probe::workspace_trust_args(
+        &binary_path,
+        &argv,
+        Some(args.working_dir),
+    );
     argv.extend(trust);
     argv
 }

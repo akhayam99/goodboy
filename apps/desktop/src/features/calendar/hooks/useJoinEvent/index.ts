@@ -10,16 +10,16 @@ type Params = {
 };
 
 export const useJoinEvent = ({ events }: Params) => {
-  const roles = useAppStore((state) => state.calendarRoles);
   return useCallback(
     ({ key }: WeekGridJoinParams) => {
       const event = events.find((candidate) => candidate.id === key);
       if (event === undefined || event.callLink === null) {
         return;
       }
+      const roles = useAppStore.getState().calendarRoles;
       const call = callsOf({ events: [event], roles, now: Date.now() })[0] ?? null;
       void joinMeeting({ link: event.callLink, call });
     },
-    [events, roles],
+    [events],
   );
 };

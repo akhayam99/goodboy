@@ -65,6 +65,7 @@
   "apps/desktop/src/features/settings/components/SettingsStudio/BranchTemplateField/BranchTemplatePreview.tsx": "branch",
   "apps/desktop/src/features/settings/components/SettingsStudio/BranchTemplateField/index.tsx": "branch",
   "apps/desktop/src/features/settings/components/SettingsStudio/ReplyPlaceholderInsert.tsx": "code",
+  "apps/desktop/src/features/settings/components/SettingsStudio/RepoTrustRow.tsx": "path",
   "apps/desktop/src/features/settings/components/SettingsStudio/SecurityFindingRow.tsx": "identifier",
   "apps/desktop/src/features/settings/components/SettingsStudio/SecurityFindingsSection.tsx": "identifier",
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceBranchNamingBand.tsx": "code",

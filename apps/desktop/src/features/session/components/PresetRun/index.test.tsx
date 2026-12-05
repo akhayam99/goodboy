@@ -46,13 +46,13 @@ const advance = (ms: number) => {
 };
 
 describe('PresetRunPage load state', () => {
-  it('draws the run skeleton from 120 ms while the workflows load, then nothing if the run is gone', () => {
+  it('draws the run skeleton from 150 ms while the workflows load, then nothing if the run is gone', () => {
     const session = aSession();
     render(<PresetRunPage session={session} focus={{ runId: RUN_ID, agentId: null }} />);
 
     expect(screen.queryByRole('status', { name: 'Loading run' })).toBeNull();
 
-    advance(130);
+    advance(160);
     screen.getByRole('status', { name: 'Loading run' });
     expect(screen.getAllByRole('status', { name: 'Loading steps' })).toHaveLength(3);
 

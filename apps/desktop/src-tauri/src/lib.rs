@@ -84,6 +84,7 @@ mod remote_probe;
 mod render_crash_log;
 mod repo;
 mod repo_clone;
+mod repo_trust;
 mod reproducible_dirs;
 mod restart_marker;
 mod scratch_dir;
@@ -195,6 +196,9 @@ pub fn run() {
             None
         }
     };
+    if let Some(database) = &database {
+        repo_trust::hydrate(&util::lock_or_recover(&database.0));
+    }
     let bridge_state = bridge::BridgeState::new();
     let turn_registry = turn::TurnRegistry::new();
     turn_live::install(turn_registry.live_turns());
@@ -631,6 +635,8 @@ pub fn run() {
             turn::turn_release,
             restart_marker::restart_prepare,
             restart_marker::restart_abort,
+            repo_trust::repo_trust_apply,
+            repo_trust::repo_trust_inspect,
             turn::turn_list_live,
             turn::turn_launch_id,
             turn::turn_quiet,

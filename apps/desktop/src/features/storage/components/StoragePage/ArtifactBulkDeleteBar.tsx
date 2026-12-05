@@ -11,6 +11,7 @@ import { storageScopeLabel } from '../../storageScopeLabel';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 
 type Props = {
+  readonly artifacts: ReadonlyArray<StorageArtifact>;
   readonly suggested: ReadonlyArray<StorageArtifact>;
   readonly suggestAfterDays: number;
   readonly selected: ReadonlySet<string>;
@@ -32,6 +33,7 @@ const bytesOf = ({ artifacts }: TallyParams): number =>
   artifacts.reduce((sum, artifact) => sum + (artifact.sizeBytes ?? 0), 0);
 
 export const ArtifactBulkDeleteBar = ({
+  artifacts,
   suggested,
   suggestAfterDays,
   selected,
@@ -44,7 +46,6 @@ export const ArtifactBulkDeleteBar = ({
   onSelectAll,
   onDone,
 }: Props) => {
-  const artifacts = useAppStore((state) => state.storageArtifacts);
   const deleteStorageArtifacts = useAppStore((state) => state.deleteStorageArtifacts);
   const reportError = useAppStore((state) => state.reportError);
   const [isBusy, setIsBusy] = useState(false);

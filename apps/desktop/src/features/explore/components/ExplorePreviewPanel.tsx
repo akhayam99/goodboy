@@ -82,7 +82,7 @@ export const ExplorePreviewPanel = ({
             fadeSize={24}
           >
             {truncatedLine}
-            <Markdown text={content.text} className="text-body text-foreground" />
+            <Markdown text={content.text} />
           </ScrollFade>
         );
       }

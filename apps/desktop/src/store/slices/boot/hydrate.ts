@@ -33,6 +33,7 @@ import { applyQaDecidingPreview } from '../workflows/applyQaDecidingPreview';
 import { adoptLegacyIntegrationSecrets } from '../integrations/adoptLegacyIntegrationSecrets';
 import type { LaunchReads } from '../workspaces/launchReads';
 import { drainAuditRetryQueue } from './auditRetryQueue';
+import { seedRepoTrustOnBoot } from './seedRepoTrustOnBoot';
 import { scheduleStorageCheck } from '../storage/scheduleStorageCheck';
 import { scheduleSearchBackfill } from '../search-index/scheduleSearchBackfill';
 import { markBoot } from '../../../shared/lib/bootMarks';
@@ -209,6 +210,7 @@ const stopGhostRuns = async (): Promise<ReadonlySet<string>> => {
 const runAfterReadyOnIdle = ({ get }: Pick<StoreParams, 'get'>): void => {
   void runEachOnIdle({
     tasks: [
+      () => void seedRepoTrustOnBoot({ get }),
       () => void get().loadEndedWork(),
       () =>
         void get()

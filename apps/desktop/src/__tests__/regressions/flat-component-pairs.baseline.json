@@ -49,7 +49,6 @@
   "apps/desktop/src/features/chat/components/TranscriptCards/DecisionNoteRow.tsx": 1,
   "apps/desktop/src/features/chat/components/TranscriptCards/StoppedProcessesLine.tsx": 1,
   "apps/desktop/src/features/chat/components/TranscriptCards/TranscriptErrorRow.tsx": 1,
-  "apps/desktop/src/features/chat/components/TranscriptCards/UserText.tsx": 1,
   "apps/desktop/src/features/chat/components/TurnFooter/TurnFooterDetail.tsx": 1,
   "apps/desktop/src/features/chat/components/WriteDestinationControl/WriterWaitBand.tsx": 1,
   "apps/desktop/src/features/chat/reveal/RevealedMarkdown.tsx": 1,

@@ -1,14 +1,13 @@
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Markdown, MetaRow, PANE_RHYTHM } from '@goodboy/ui';
 
 import type { AgentId, MessageAttachment, SessionId, UserTurnSentVia } from '@goodboy/types';
-import { AttachmentStrip } from '../../../attachments/AttachmentStrip';
-import { TranscriptShell } from '../TranscriptShell';
+import { AttachmentStrip } from '../../attachments/AttachmentStrip';
 import { CopyButton } from '@goodboy/ui';
-import { formatClock } from '../../../../shared/utils/time/formatClock';
-import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
-import { TranscriptViewingContext } from '../../transcriptViewingContext';
-import { ClampedText } from '../../../../shared/components/ClampedText';
+import { formatClock } from '../../../shared/utils/time/formatClock';
+import { useObjectMenuTrigger } from '../../actions/useObjectMenuTrigger';
+import { TranscriptViewingContext } from '../transcriptViewingContext';
+import { ClampedText } from '../../../shared/components/ClampedText';
 
 type Props = {
   text: string;
@@ -18,6 +17,7 @@ type Props = {
   workingDir?: string | null;
   sessionId?: SessionId | null;
   agentId?: AgentId | null;
+  children?: ReactNode;
 };
 
 const SENT_VIA_LABEL: Record<UserTurnSentVia, string> = {
@@ -33,6 +33,7 @@ export const UserText = ({
   workingDir = null,
   sessionId = null,
   agentId = null,
+  children,
 }: Props) => {
   const atts = attachments ?? [];
   const viewing = useContext(TranscriptViewingContext);
@@ -42,11 +43,11 @@ export const UserText = ({
     viewing,
   });
   return (
-    <TranscriptShell
+    <div
+      data-chat-message="user"
+      data-reading-region=""
       onContextMenu={menu.onContextMenu}
-      tone="neutral"
-      variant="plain"
-      className={`ml-auto flex w-fit ${PANE_RHYTHM.message.user} flex-col gap-2 rounded-lg bg-elevated px-3 py-2 ring-1 ring-border-soft`}
+      className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col gap-2 rounded-lg bg-elevated px-3 py-2 ring-1 ring-border-soft`}
     >
       {atts.length > 0 && (
         <AttachmentStrip
@@ -63,14 +64,15 @@ export const UserText = ({
         />
       )}
       {text.length > 0 && (
-        <ClampedText text={text} className="text-prose text-foreground">
+        <ClampedText text={text} className="text-foreground">
           <Markdown text={text} />
         </ClampedText>
       )}
+      {children}
       <div className="flex items-center justify-end gap-2">
         <MetaRow
           items={[
-            sentVia ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,
+            sentVia !== undefined ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,
             <span key="time" className="tabular-nums">
               {formatClock({ at })}
             </span>,
@@ -85,6 +87,6 @@ export const UserText = ({
           />
         )}
       </div>
-    </TranscriptShell>
+    </div>
   );
 };

@@ -62,6 +62,8 @@ export const WorkspaceSwitcher = ({ onClose }: Props) => {
     [workspaces, currentWorkspace],
   );
 
+  const isSearching = query.trim() !== '';
+
   const filtered = useMemo(
     () =>
       filterWorkspaces({ workspaces: sortWorkspacesByRecent(otherWorkspaces), projects, query }),
@@ -181,7 +183,7 @@ export const WorkspaceSwitcher = ({ onClose }: Props) => {
             onOpenSettings={leaveFor({ action: () => openSettings({ scope: 'workspace' }) })}
           />
         ) : null}
-        {filtered.length === 0 && query.trim() !== '' ? (
+        {isSearching && filtered.length === 0 ? (
           <EmptyState
             size="section"
             icon={CONCEPT_ICONS.workspace}

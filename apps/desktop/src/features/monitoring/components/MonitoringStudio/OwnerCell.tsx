@@ -4,7 +4,7 @@ import { Tooltip, TruncatedText, cn, FOCUS_RING, ICON_SIZE } from '@goodboy/ui';
 import type { PortRow } from '@goodboy/core/monitoring';
 import { useAppStore } from '../../../../store';
 import { usePortOwnerChain } from '../../hooks/usePortOwnerChain';
-import { portOwnerPresentation } from '../../portOwnerPresentation';
+import { usePortOwnerPresentation } from '../../hooks/usePortOwnerPresentation';
 
 type Props = {
   readonly row: PortRow;
@@ -18,10 +18,8 @@ const otherWorktrees = ({ others }: OthersParams): string =>
   `Also in ${others} other ${others === 1 ? 'worktree' : 'worktrees'}`;
 
 export const OwnerCell = ({ row }: Props) => {
-  const projects = useAppStore((state) => state.projects);
-  const sessionMounts = useAppStore((state) => state.sessionMounts);
   const navigate = useAppStore((state) => state.navigate);
-  const presentation = portOwnerPresentation({ row, projects, sessionMounts });
+  const presentation = usePortOwnerPresentation({ row });
   const chain = usePortOwnerChain({ row });
 
   return (

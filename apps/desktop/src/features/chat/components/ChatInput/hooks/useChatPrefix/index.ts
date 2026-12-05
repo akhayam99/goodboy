@@ -2,7 +2,12 @@ import { CHECK_STATE } from '../../../../../../store/slices/notifications/errorR
 import { useCallback, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Agent, Session, Workflow } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore, agentPlace } from '../../../../../../store';
+import {
+  EMPTY_ARRAY,
+  useAppStore,
+  agentPlace,
+  useAgentKindOverrides,
+} from '../../../../../../store';
 import { parseQuery } from '../../../../../quick-actions/grammar';
 import {
   buildAgentActions,
@@ -40,7 +45,7 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
   const sessionAgents = useAppStore(
     useShallow((s) => s.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY),
   ) as ReadonlyArray<Agent>;
-  const sessionAgentKindOverrides = useAppStore((s) => s.agentKindOverride);
+  const sessionAgentKindOverrides = useAgentKindOverrides({ agents: sessionAgents });
   const navigate = useAppStore((s) => s.navigate);
   const attachWorkflowToSession = useAppStore((s) => s.attachWorkflowToSession);
   const spawnAgent = useAppStore((s) => s.spawnAgent);

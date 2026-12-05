@@ -2,6 +2,7 @@ export { useAppStore, type ProviderSpendEntry } from './store';
 
 export { agentHasUnread } from './slices/agents/agentHasUnread';
 export {
+  useAgentKindOverrides,
   useNonResolverStandaloneAgents,
   useSessionHasUnread,
   useSessionLastTurnFinishedAt,

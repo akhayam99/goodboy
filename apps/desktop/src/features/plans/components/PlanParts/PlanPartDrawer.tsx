@@ -71,7 +71,7 @@ export const PlanPartDrawer = ({ sessionId, planId, index, onClose }: Props) => 
         </div>
         <section aria-label="Instructions" className="flex min-w-0 flex-col gap-2">
           <SectionHeader label="Instructions" />
-          <Markdown text={row.instructions} className="text-body" />
+          <Markdown text={row.instructions} />
         </section>
         {row.doneWhen.length === 0 ? null : (
           <section aria-label="Done when" className="flex min-w-0 flex-col gap-2">

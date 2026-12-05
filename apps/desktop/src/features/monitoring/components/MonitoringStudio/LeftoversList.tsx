@@ -13,11 +13,12 @@ type Props = {
 
 export const LeftoversList = ({ rows, now }: Props) => {
   const stopLeftovers = useAppStore((state) => state.stopLeftovers);
-  const stopping = useAppStore((state) => state.monitorStopping);
   const columns = usePortColumns({});
   const isLabelShown = isPortColumnShown({ columns, column: 'label' });
   const pids = rows.flatMap((row) => row.pids);
-  const isStopping = pids.some((pid) => stopping[pid] === 'stopping');
+  const isStopping = useAppStore((state) =>
+    pids.some((pid) => state.monitorStopping[pid] === 'stopping'),
+  );
 
   return (
     <div role="group" aria-label="Leftover processes" className="flex flex-col gap-1">

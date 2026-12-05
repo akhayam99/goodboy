@@ -16,6 +16,8 @@ import { createRunEventRouter } from './createRunEventRouter';
 import { parseProviderLine } from './parseProviderLine';
 import { clearTurnCursor, writeTurnCursor, type TurnCursor, type TurnOwner } from './turnCursor';
 import { createTurnResultWatch } from './turnResultWatch';
+import { inspectRepoTrust } from '../repoTrust/inspectRepoTrust';
+import { repoTrustNoteOf } from '../repoTrust/repoTrustNoteOf';
 
 const AUTH_REQUIRED_PREFIX = '__auth_required__:';
 
@@ -161,6 +163,8 @@ export type RunTurnHooks = {
 };
 
 export const RELOAD_GAP_MESSAGE = 'Part of this reply was lost in a reload.';
+const NOT_INSPECTED = null;
+
 const RUN_GONE_MESSAGE = 'This run ended while the window reloaded.';
 
 const turnEvents = createRunEventRouter<RawTurnEnvelope>({ eventName: EVENT_NAME });
@@ -467,7 +471,14 @@ export const runTurn = (
     now,
     hooks,
     resumeFrom: null,
-    begin: async () => {
+    begin: async ({ note }) => {
+      const inspection = await inspectRepoTrust({ path: args.workingDir }).catch(
+        () => NOT_INSPECTED,
+      );
+      const held = repoTrustNoteOf({ inspection });
+      if (held !== null) {
+        note(held);
+      }
       await invokeCommand<string>('turn_spawn', { args });
       hooks.onSpawned?.();
     },

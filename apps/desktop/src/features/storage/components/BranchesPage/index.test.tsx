@@ -11,7 +11,16 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { insertDeletedBranch, insertProject, insertWorkspace } from '@goodboy/db';
 import type { DeletedBranch, IsoDateTime, Project, Workspace } from '@goodboy/types';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
@@ -30,6 +39,7 @@ import { forgetRepoAutoDeleteCache } from '../../../../store/slices/branch-clean
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { pressKey, pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import type { ProjectBranch } from '../../../worktree/branchCleanup';
+import { useRecentlyDeletedBranches } from '../../hooks/useRecentlyDeletedBranches';
 import { BranchesPage } from './index';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -171,6 +181,15 @@ describe('BranchesPage', () => {
     });
     await waitFor(() => expect(within(group).queryByText('goodboy/fee-rounding')).toBeNull());
     expect((await deletedRows())[0]?.restored_at).not.toBeNull();
+  });
+
+  it('reports the deleted list as not loaded until the workspace read lands', async () => {
+    const { result } = renderHook(() =>
+      useRecentlyDeletedBranches({ scope: { kind: 'workspace', id: HARBORLINE.id } }),
+    );
+    expect(result.current.isLoaded).toBe(false);
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    expect(result.current.entries).toEqual([]);
   });
 
   it('releases the refs of expired deletions when the page opens', async () => {

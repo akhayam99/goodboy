@@ -1,6 +1,6 @@
 import type { DrawerSizing } from './drawerGeometry';
 
-const SIZING_RANK: Readonly<Record<DrawerSizing, number>> = { side: 0, reader: 1, browser: 2 };
+const SIZING_RANK: Readonly<Record<DrawerSizing, number>> = { side: 0, reader: 1, tool: 2 };
 
 type Params = {
   readonly sizings: ReadonlyArray<DrawerSizing>;

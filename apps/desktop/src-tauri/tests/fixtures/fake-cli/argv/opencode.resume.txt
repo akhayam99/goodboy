@@ -6,7 +6,6 @@ json
 fake-model
 --dir
 {work_dir}
---dangerously-skip-permissions
 --agent
 plan
 --session
