@@ -9,7 +9,7 @@ import { mockSceneIpc } from '../mockSceneIpc';
 import { shellPromptLines, terminalSnapshotAnswer } from '../terminalSceneOutput';
 import { gridWithLayout } from '../../../../../store/slices/drawer/dockTabs/gridWithLayout';
 
-export type DockPanelsShape = 'pair' | 'stack' | 'three';
+export type DockPanelsShape = 'pair' | 'stack' | 'three' | 'under';
 
 const PAYMENTS = '~/code/harborline/payments-api';
 const SHELL = brandedId<TerminalTabId>({ value: `${SESSION_ID}::dock` });
@@ -53,6 +53,16 @@ const seedDock = ({ shape }: SeedParams): void => {
   store.openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
   if (shape === 'three') {
     store.openDrawer({ kind: 'browser', sessionId: null, payload: null });
+    return;
+  }
+  if (shape === 'under') {
+    useAppStore.setState((state) => ({
+      drawerGrid: gridWithLayout({
+        grid: state.drawerGrid,
+        layout: { columns: [['monitoring']], groups: {}, bottom: ['terminal'] },
+        active: null,
+      }),
+    }));
     return;
   }
   if (shape === 'stack') {
