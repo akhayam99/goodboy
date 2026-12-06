@@ -14,7 +14,8 @@ vi.mock('../../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import { aSession } from '@goodboy/types/testing';
+import { brandId, type StepId, type WorkflowRunId } from '@goodboy/types';
+import { aSession, aWorkflowRun, anAgent } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -138,5 +139,73 @@ describe('RunsLanding', () => {
 
     expect(top()).toEqual(before);
     expect(container.textContent).toBe('');
+  });
+});
+
+const OLDER_RUN = brandId<WorkflowRunId>({ value: 'mock-run-ledger-older' });
+
+const seedOlderRun = () => {
+  const step = anAgent({
+    sessionId: NOW_SESSION,
+    name: 'Review the ledger-core refunds',
+    status: 'failed',
+    workflowRunId: OLDER_RUN,
+    stepId: brandId<StepId>({ value: 'mock-step-review' }),
+  });
+  useAppStore.setState({
+    sessions: [{ ...session, workflowRuns: [aWorkflowRun({ id: OLDER_RUN })] }],
+    sessionPhaseRuns: { [NOW_SESSION]: [step] },
+  });
+  return step;
+};
+
+describe('a session with no Lead and one older run', () => {
+  it('opens the run as the Overview, never as a blank page', () => {
+    seedOlderRun();
+
+    useAppStore.getState().navigate({
+      to: sessionPlace({
+        sessionId: NOW_SESSION,
+        lens: 'workflows',
+        target: { kind: 'run', runId: OLDER_RUN },
+      }),
+    });
+
+    expect(top().place).toMatchObject({ view: { lens: null, agentId: null, target: null } });
+  });
+
+  it('shows the Start a run field on the Runs lens and never replaces itself', async () => {
+    seedOlderRun();
+    useAppStore
+      .getState()
+      .navigate({ to: sessionPlace({ sessionId: NOW_SESSION, lens: 'workflows' }) });
+    const before = top();
+
+    renderPane();
+    await act(async () => undefined);
+
+    expect(box()).not.toBeNull();
+    expect(top()).toEqual(before);
+  });
+
+  it('goes Up from a step agent of the run to the Overview, and Back returns to the agent', () => {
+    const step = seedOlderRun();
+    useAppStore.getState().navigate({
+      to: sessionPlace({
+        sessionId: NOW_SESSION,
+        lens: 'workflows',
+        agentId: step.id,
+        target: { kind: 'run', runId: OLDER_RUN },
+      }),
+    });
+    expect(top().place).toMatchObject({ view: { agentId: step.id, target: null } });
+
+    useAppStore.getState().up();
+
+    expect(top().place).toEqual(sessionPlace({ sessionId: NOW_SESSION }));
+
+    useAppStore.getState().back();
+
+    expect(top().place).toMatchObject({ view: { agentId: step.id } });
   });
 });

@@ -23,13 +23,12 @@ import { escapeLadder } from './escapeLadder';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
-const RUN_ID = 'run-ledger-core-retries';
 
 const RUNS = sessionPlace({ sessionId: SESSION, lens: 'workflows' });
-const RUN = sessionPlace({
+const ISSUE = sessionPlace({
   sessionId: SESSION,
-  lens: 'workflows',
-  target: { kind: 'run', runId: RUN_ID },
+  lens: 'github_issue',
+  target: { kind: 'github-issue', issueNumber: 42 },
 });
 
 let useAppStore: StoryStore;
@@ -70,18 +69,18 @@ const focusField = ({ value }: FieldParams): HTMLTextAreaElement => {
 
 describe('the Esc ladder', () => {
   it('leaves a field that holds text and keeps the text and the page', () => {
-    useAppStore.getState().navigate({ to: RUN });
+    useAppStore.getState().navigate({ to: ISSUE });
     const field = focusField({ value: 'Check the retry header' });
 
     escapeLadder({});
 
     expect(document.activeElement).not.toBe(field);
     expect(field.value).toBe('Check the retry header');
-    expect(keyNow()).toBe(`s/${SESSION}/workflows/${RUN_ID}`);
+    expect(keyNow()).toBe(locationKey({ place: ISSUE }));
   });
 
   it('goes past an empty field to the back row', () => {
-    useAppStore.getState().navigate({ to: RUN });
+    useAppStore.getState().navigate({ to: ISSUE });
     focusField({ value: '' });
 
     escapeLadder({});
@@ -90,7 +89,7 @@ describe('the Esc ladder', () => {
   });
 
   it('treats a focused checkbox as an empty field and goes on to the back row', () => {
-    useAppStore.getState().navigate({ to: RUN });
+    useAppStore.getState().navigate({ to: ISSUE });
     const box = document.createElement('input');
     box.type = 'checkbox';
     document.body.append(box);
@@ -102,7 +101,7 @@ describe('the Esc ladder', () => {
   });
 
   it('leaves the page and the drawer alone while a menu or dialog is open', () => {
-    useAppStore.getState().navigate({ to: RUN });
+    useAppStore.getState().navigate({ to: ISSUE });
     useAppStore.getState().openDrawer({ kind: 'scripts', sessionId: SESSION, payload: null });
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
@@ -111,7 +110,7 @@ describe('the Esc ladder', () => {
     escapeLadder({});
 
     expect(useAppStore.getState().drawer).not.toBeNull();
-    expect(keyNow()).toBe(`s/${SESSION}/workflows/${RUN_ID}`);
+    expect(keyNow()).toBe(locationKey({ place: ISSUE }));
   });
 
   it('closes an open drawer before it moves the page', () => {
@@ -166,11 +165,11 @@ describe('the Esc ladder', () => {
     expect(depthNow()).toBe(depth);
   });
 
-  it('goes up to the page below as a new entry, so Back returns to the run', () => {
+  it('goes up to the page below as a new entry, so Back returns to the issue', () => {
     useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION }) });
-    useAppStore.getState().navigate({ to: RUN });
+    useAppStore.getState().navigate({ to: ISSUE });
     const depth = depthNow();
-    const runKey = keyNow();
+    const issueKey = keyNow();
 
     escapeLadder({});
 
@@ -179,6 +178,6 @@ describe('the Esc ladder', () => {
 
     useAppStore.getState().back();
     expect(depthNow()).toBe(depth + 1);
-    expect(keyNow()).toBe(runKey);
+    expect(keyNow()).toBe(issueKey);
   });
 });

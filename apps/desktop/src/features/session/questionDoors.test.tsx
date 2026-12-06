@@ -222,17 +222,17 @@ describe('every door to a question', () => {
   }
 
   for (const door of DOORS.filter((candidate) => candidate.name !== BOARD_DOOR)) {
-    it(`lands on the run of the question from ${door.name}`, async () => {
+    it(`lands on the Overview for a question of an older run from ${door.name}`, async () => {
       await door.open({ questionId: SECOND });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(60);
       });
 
-      expect(topPlace()).toEqual(RUN_PLACE);
+      expect(topPlace()).toEqual(sessionPlace({ sessionId: SESSION }));
     });
   }
 
-  it('keeps the Answer of a run header on the run page', async () => {
+  it('keeps the Answer of a question of an older run on the Overview', async () => {
     await act(async () => {
       state().navigate({ to: RUN_PLACE });
     });
@@ -242,7 +242,7 @@ describe('every door to a question', () => {
       result.current({ question: { id: SECOND, createdByAgentId: null } });
     });
 
-    expect(topPlace()).toEqual(RUN_PLACE);
+    expect(topPlace()).toEqual(sessionPlace({ sessionId: SESSION }));
     expect(state().drawer ?? null).toBeNull();
     expect(state().questionFocusTarget).toBe(SECOND);
   });

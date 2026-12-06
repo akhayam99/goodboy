@@ -8,13 +8,6 @@ type Params = {
 };
 
 export const questionOwnPlace = ({ sessionId, question }: Params): PlaceRequest => {
-  if (question?.workflowRunId != null) {
-    return sessionPlace({
-      sessionId,
-      lens: 'workflows',
-      target: { kind: 'run', runId: question.workflowRunId },
-    });
-  }
   if (question?.createdByAgentId != null) {
     return agentPlace({ sessionId, agentId: question.createdByAgentId });
   }

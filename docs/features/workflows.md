@@ -16,6 +16,7 @@ A run started before every run had a Lead is kept as a note.
 - A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
 - New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
 - The orchestrator engine is gone. The notes stay readable.
+- An older run has no page of its own. A link to it opens the Overview, a step of it opens as its agent, read only, and **Up** goes back to the Overview.
 
 ### A preset as the plan a run starts from
 
@@ -172,6 +173,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
   - `m256` deletes the `session_workflows` rows created before the cutoff in each marked session, so its agents, questions, notes and spans lose the run link and its goal files move to the session. `nudge_events` and `plan_consumptions` stay: live code still writes them (`m256-drop-exported-runs.test.ts`).
   - A session with no marker keeps its rows, and a run created after the cutoff stays.
   - `isRunReadOnly` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
+  - `canonicalLocation` turns a `run` target into the Overview, or into the step's agent place; `parentPlace` sends Up from a step to the Overview, and `RunsLanding` only ever replaces itself with the newest Lead (`RunsLanding/index.test.tsx`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
 - Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). **Models** pins steps through `pinRoleSteps` and reads them with `rolePinOf`, so a pin reaches step routing as a step pin (`stepRouting.test.tsx`). Scenes: `u52-workflow-create-*`.

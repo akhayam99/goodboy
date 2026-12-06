@@ -133,15 +133,11 @@ describe('crumbsOf', () => {
     ['a sub agent', agentAt({ agentId: CHILD }), [FIRST, 'planner', 'scout']],
     ['a sub sub agent', agentAt({ agentId: GRANDCHILD }), [FIRST, 'planner', 'scout', 'tester']],
     ['a run', RUN, [FIRST, 'Close the settlement batch']],
-    [
-      'a run step',
-      agentAt({ agentId: STEP }),
-      [FIRST, 'Close the settlement batch', 'implementer'],
-    ],
+    ['a run step', agentAt({ agentId: STEP }), [FIRST, 'implementer']],
     [
       'a sub sub step',
       agentAt({ agentId: SUB_SUB_STEP }),
-      [FIRST, 'Close the settlement batch', 'implementer', 'scout', 'reader'],
+      [FIRST, 'implementer', 'scout', 'reader'],
     ],
     [
       'an artifact gone from the list',

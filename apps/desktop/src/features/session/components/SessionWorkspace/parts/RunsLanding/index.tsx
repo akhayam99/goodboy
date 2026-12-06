@@ -4,7 +4,6 @@ import type { Session } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { agentPlace, useAppStore, useIsSessionCollectionLoaded } from '../../../../../../store';
 import { PlaceSkeleton } from '../../../../../../shared/components/PlaceSkeleton';
-import { runPlace } from '../../../../../workflows/runPlace';
 import { useIsStartRunOpen } from '../../../../hooks/useIsStartRunOpen';
 import { latestRunOf } from '../../../../latestRunOf';
 import { clearStartRun } from '../../../../startRun/clearStartRun';
@@ -27,13 +26,7 @@ export const RunsLanding = ({ session, isShown }: Props) => {
     if (!isLeaving) {
       return;
     }
-    navigate({
-      to:
-        latest.kind === 'lead'
-          ? agentPlace({ sessionId, agentId: latest.agentId })
-          : runPlace({ sessionId, runId: latest.runId }),
-      mode: 'replace',
-    });
+    navigate({ to: agentPlace({ sessionId, agentId: latest.agentId }), mode: 'replace' });
   }, [isLeaving, latest, navigate, sessionId]);
 
   if (!isShown) {

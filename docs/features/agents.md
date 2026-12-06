@@ -189,7 +189,7 @@ A Lead run and every agent under it share one page, with one session head and no
 
 - In the chat and in an agent's conversation, the agents it started are lines: a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes one crumb up.
-- The run reads the same name everywhere: its crumb, and the run page. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
+- A step of an older run has no run crumb: the Overview comes first. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
 
 #### An agent's page
 
