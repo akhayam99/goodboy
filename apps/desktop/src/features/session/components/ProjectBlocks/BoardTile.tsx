@@ -89,7 +89,7 @@ const BoardTileView = ({ rowId }: Props) => {
     navigate({
       to:
         entry === null
-          ? sessionPlace({ sessionId: session.id, lens: 'workflows' })
+          ? sessionPlace({ sessionId: session.id })
           : branchTabPlaceOf({ sessionId: session.id, mountId: entry.fact.mountId, tab: 'pr' }),
     });
   const openChanges = () => {
