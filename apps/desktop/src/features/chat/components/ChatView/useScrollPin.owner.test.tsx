@@ -249,11 +249,15 @@ describe('useScrollPin with the shared scroll anchor', () => {
 describe('useScrollPin send anchor with the shared scroll anchor', () => {
   it('moves the view once when a row above the sent message grows', () => {
     const layout: Layout = { heights: [200, 400, 60], scrollTop: 0, writes: 0 };
-    const view = render(<Harness layout={layout} answerIndex={-1} anchorKey="user-1" />);
+    const view = render(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:01:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });
-    view.rerender(<Harness layout={layout} answerIndex={-1} anchorKey="user-2" />);
+    view.rerender(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:02:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });
@@ -269,11 +273,15 @@ describe('useScrollPin send anchor with the shared scroll anchor', () => {
 
   it('keeps the view put when the reply under the sent message grows', () => {
     const layout: Layout = { heights: [200, 400, 60], scrollTop: 0, writes: 0 };
-    const view = render(<Harness layout={layout} answerIndex={-1} anchorKey="user-1" />);
+    const view = render(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:01:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });
-    view.rerender(<Harness layout={layout} answerIndex={-1} anchorKey="user-2" />);
+    view.rerender(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:02:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });

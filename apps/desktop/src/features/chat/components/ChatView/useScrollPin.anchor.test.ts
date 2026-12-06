@@ -277,7 +277,7 @@ const turnScroller = ({ box }: BoxParams) => {
   return { el, tail };
 };
 
-const INITIAL_KEYS: TurnKeys = { key: 'a', anchorKey: 'user-1' };
+const INITIAL_KEYS: TurnKeys = { key: 'a', anchorKey: '2026-03-04T09:01:00.000Z' };
 
 const openTurn = ({ box }: BoxParams) => {
   const { el, tail } = turnScroller({ box });
@@ -287,7 +287,7 @@ const openTurn = ({ box }: BoxParams) => {
   );
   hook.result.current.scrollerRef.current = el;
   hook.result.current.tailRef.current = tail;
-  hook.rerender({ key: 'b', anchorKey: 'user-1' });
+  hook.rerender({ key: 'b', anchorKey: '2026-03-04T09:01:00.000Z' });
   return { ...hook, el, tail };
 };
 
@@ -296,7 +296,7 @@ type SendParams = {
 };
 
 const sendOn = ({ rerender }: SendParams) => {
-  act(() => rerender({ key: 'c', anchorKey: 'user-2' }));
+  act(() => rerender({ key: 'c', anchorKey: '2026-03-04T09:02:00.000Z' }));
 };
 
 describe('useScrollPin send anchor', () => {
@@ -443,7 +443,7 @@ describe('useScrollPin send anchor', () => {
 
     box.turnTop = 1400;
     box.turnHeight = 60;
-    act(() => rerender({ key: 'd', anchorKey: 'user-3' }));
+    act(() => rerender({ key: 'd', anchorKey: '2026-03-04T09:03:00.000Z' }));
 
     expect(box.scrollTop).toBe(1400 - ANCHOR_TOP);
   });
@@ -452,7 +452,7 @@ describe('useScrollPin send anchor', () => {
     const box = { turnTop: 900, turnHeight: 60, scrollTop: 0, clientHeight: 500 };
     const { rerender } = openTurn({ box });
     act(() => rerender({ key: 'c', anchorKey: undefined }));
-    act(() => rerender({ key: 'd', anchorKey: 'user-1' }));
+    act(() => rerender({ key: 'd', anchorKey: '2026-03-04T09:01:00.000Z' }));
 
     expect(box.scrollTop).toBe(900 + 60 + TAIL_FLOOR - 500);
   });

@@ -34,6 +34,18 @@ type WritePinnedParams = {
   readonly isPinned: boolean;
 };
 
+type LaterAnchorParams = {
+  readonly anchorKey: string;
+  readonly seen: string | null;
+  readonly openedAtMs: number;
+};
+
+const isLaterAnchor = ({ anchorKey, seen, openedAtMs }: LaterAnchorParams): boolean => {
+  const sentAtMs = Date.parse(anchorKey);
+  const floorMs = seen === null ? openedAtMs : Date.parse(seen);
+  return Number.isFinite(sentAtMs) && Number.isFinite(floorMs) && sentAtMs > floorMs;
+};
+
 type Params = {
   readonly deps: ReadonlyArray<unknown>;
   readonly resetKey?: unknown;
@@ -101,9 +113,10 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
   const tailRef = useRef<HTMLDivElement>(null);
   const settleFrame = useRef<number | null>(null);
   const [pinned, setPinned] = useState(true);
-  const [atTop, setAtTop] = useState(true);
   const [isBehind, setIsBehind] = useState(false);
   const pinnedRef = useRef(true);
+  const isBehindRef = useRef(false);
+  const openedAtRef = useRef(Date.now());
   const isAnchoredRef = useRef(false);
   const isTurnAnchorRef = useRef(false);
   const isSpacerOnRef = useRef(false);
@@ -118,10 +131,12 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
   const observerRef = useRef<ResizeObserver | null>(null);
   const observedRef = useRef<Element | null>(null);
   const overflowRef = useRef(onRevealOverflow);
-  pinnedRef.current = pinned;
   overflowRef.current = onRevealOverflow;
 
   const writePinned = useCallback(({ isPinned }: WritePinnedParams) => {
+    if (pinnedRef.current === isPinned) {
+      return;
+    }
     pinnedRef.current = isPinned;
     setPinned(isPinned);
   }, []);
@@ -162,7 +177,12 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     }
     const distance =
       el.scrollHeight - spacerPxRef.current - clampedTopOf({ scroller: el }) - el.clientHeight;
-    setIsBehind(distance >= PIN_TOLERANCE_PX);
+    const isNowBehind = distance >= PIN_TOLERANCE_PX;
+    if (isBehindRef.current === isNowBehind) {
+      return;
+    }
+    isBehindRef.current = isNowBehind;
+    setIsBehind(isNowBehind);
   }, []);
 
   const applyFollow = useCallback(() => {
@@ -226,6 +246,7 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     ownTopRef.current = null;
     isSpacerOnRef.current = false;
     seenAnchorRef.current = undefined;
+    openedAtRef.current = Date.now();
     fitTail();
   }, [resetKey, writePinned, clearAnchor, fitTail]);
 
@@ -234,20 +255,26 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
       return;
     }
     const seen = seenAnchorRef.current;
-    seenAnchorRef.current = anchorKey;
-    if (seen === undefined || anchorKey === null || anchorKey === seen) {
+    if (seen === undefined) {
+      seenAnchorRef.current = anchorKey;
       return;
     }
+    if (
+      anchorKey === null ||
+      !isLaterAnchor({ anchorKey, seen, openedAtMs: openedAtRef.current })
+    ) {
+      return;
+    }
+    seenAnchorRef.current = anchorKey;
     isSpacerOnRef.current = true;
     isTurnAnchorRef.current = true;
     isAnchoredRef.current = true;
     isLockedRef.current = false;
-    pinnedRef.current = false;
-    setPinned(false);
+    writePinned({ isPinned: false });
     fitTail();
     applyFollow();
     measureBehind();
-  }, [anchorKey, resetKey, fitTail, applyFollow, measureBehind]);
+  }, [anchorKey, resetKey, writePinned, fitTail, applyFollow, measureBehind]);
 
   const onContentResize = useCallback(() => {
     fitTail();
@@ -403,14 +430,13 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     [releaseGesture],
   );
 
-  const onScroll = () => {
+  const onScroll = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) {
       return;
     }
     const top = clampedTopOf({ scroller: el });
     const distance = el.scrollHeight - top - el.clientHeight;
-    setAtTop(top < PIN_TOLERANCE_PX);
     measureBehind();
     const lastTop = lastTopRef.current ?? ownTopRef.current;
     lastTopRef.current = top;
@@ -454,7 +480,7 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     if (isUp && settleFrame.current === null) {
       writePinned({ isPinned: false });
     }
-  };
+  }, [armHoldTimer, clearAnchor, measureBehind, stopSettling, writePinned]);
 
   const jumpToLatest = useCallback(() => {
     const el = scrollerRef.current;
@@ -476,7 +502,6 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     tailRef,
     pinned,
     isBehind,
-    atTop,
     onScroll,
     onUserScroll,
     onPointerDown,

@@ -428,6 +428,5 @@ describe('useScrollPin', () => {
       vi.advanceTimersByTime(300);
     });
     expect(result.current.pinned).toBe(true);
-    expect(result.current.atTop).toBe(true);
   });
 });

@@ -512,12 +512,12 @@ export const ChatView = ({
                       sessionId={session.id}
                       selectedAgentId={selectedAgentId}
                       workingDir={worktreePath}
-                      onRefreshAuth={() => void refreshProviders()}
+                      onRefreshAuth={refreshProviders}
                       onOpenDiff={handleOpenDiff}
                       isThinking={isThinking && !canStop}
                       thinkingPhrase={thinkingPhrase}
                       thinkingStartedAt={thinkingStartedAt}
-                      onRetryRun={(params) => void retryRun(params)}
+                      onRetryRun={retryRun}
                       retryingRunId={retryingRunId}
                       mountSuggestionsByRun={mountSuggestionsByRun}
                       activeRunId={activeRunId}

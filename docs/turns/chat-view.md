@@ -186,12 +186,18 @@ down; it is never piled against the composer. Under a
 pinned header the padding includes `--reveal-inset`, and `anchorTopOf` reads
 it, so the message rests below the header.
 
-- `ChatView` passes `anchorKey`, the key of the last `user_text` or `handoff`
-  (`anchorKeyOf`), only once the transcript is loaded. The first key after an
-  agent opens is never anchored, so opening a session lands on the bottom.
-- A later key anchors the last `[data-turn]` (`applyFollow`, held through
+- `ChatView` passes `anchorKey`, the send time (`at`) of the last `user_text`
+  or `handoff` (`anchorKeyOf`), only once the transcript is loaded. The first
+  key after an agent opens is never anchored, so opening a session lands on the
+  bottom.
+- A later send time anchors the last `[data-turn]` (`applyFollow`, held through
   `isHolding`) until the reader's first scroll. The reader is then pinned only
-  on reaching the bottom again.
+  on reaching the bottom again. When the first key was null, the send must be
+  later than the moment the view opened.
+- The key is never an item key. Item keys carry the event index, and a read
+  of the transcript from the database (the full read after the first 50
+  events, `refreshAgentAsks`) shifts every index. An index key re-anchored on
+  every read and pulled a reader who had scrolled up back to the last turn.
 - `[data-transcript-tail]` is the one floor, 24 px (`TRANSCRIPT_FLOOR_PX`)
   under the last line. After a send it gets a spacer,
   `clientHeight - anchor line - last turn - 24`, never below zero, which
@@ -213,20 +219,19 @@ divider.
 
 ### Row heights
 
-Every row is `content-visibility: auto` (`ChatView/rowBoxOf.ts`) with a
-`contain-intrinsic-size` of `auto <px>`:
+Every row is laid out at its real height from the moment it mounts. No row
+is `content-visibility: auto`: a skipped row grew from its estimate to its real
+height when it first came near the view, so scrolling up moved the text under
+the reader, and the anchor's queued fix snapped it back 120 ms after the
+gesture. `ClampedText` decides **Show all** before paint. The day divider key
+is the day plus its opening row's key, never the index.
 
-- The last measured height for that agent, mode and row key
-  (`ChatView/rowHeightCache.ts`, written from each row's `data-anchor-key`), so
-  a revisit does not fall back to estimates.
-- Else `rowEstimatePx` (`ChatView/rowEstimatePx.ts`), which sizes each kind on
-  the 880 reading column and its clamps.
+### Renders while scrolling
 
-`useRowPreload` marks every row within a screen of the view with
-`data-row-near`, which draws it, so a row is measured and corrected for before
-it scrolls in. `ClampedText` decides **Show all** before paint. Estimates still
-matter: each error changes `scrollHeight` and slides the thumb. The day divider
-key is the day plus its opening row's key, never the index.
+A scroll re-renders no row. `useScrollPin` keeps `pinned` and `isBehind` in
+refs and sets state only when one flips, and `onScroll` is one stable callback.
+`ChatView` passes `TranscriptRows` stable callbacks, so each `TranscriptCard`
+memo holds when `ChatView` renders for a flip.
 
 ## Under the hood
 
@@ -235,6 +240,10 @@ key is the day plus its opening row's key, never the index.
   `reading-order.baseline.json`; the count only falls.
 - The scroll tests prove the decisions (`pickAnchor`, `anchorShift`, the hook
   on a fake layout) and the wiring, since jsdom has no layout.
+- `ChatView/index.scroll.test.tsx` runs `ChatView` on the real store: a reader
+  who scrolled up stays put when the transcript is read again or a reply
+  streams in, no row renders during a scroll, and a scroll to the top commits
+  nothing.
 - `pnpm validate:scenes --only reading-hold` fails when opening Settings moves
   the text under the reader by more than a pixel.
 - The `transcript-long` scene is the manual check: scroll up slowly and with a
