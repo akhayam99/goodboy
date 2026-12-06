@@ -38,10 +38,12 @@ const worldOf = async ({ reach, pullRequest = 'allow' }: WorldParams): Promise<R
       value: JSON.stringify(reach),
     });
   }
-  await world.state.world.db.execute(
-    "UPDATE auto_trees SET permissions = json_set(permissions, '$.pullRequest', ?) WHERE id = ?",
-    [pullRequest, world.treeId],
-  );
+  await setWorkspaceValue({
+    db: world.state.world.db,
+    workspaceId: WORKSPACE,
+    key: 'reach.pullRequest',
+    value: pullRequest === 'ask' ? JSON.stringify('never') : JSON.stringify(1),
+  });
   await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
   return world;
 };

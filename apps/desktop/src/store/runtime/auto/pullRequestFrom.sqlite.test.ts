@@ -159,7 +159,7 @@ describe('from which level the Lead opens a pull request by itself', () => {
     expect(asking.state.ports.publications).toEqual([]);
   });
 
-  it('keeps a stored row of another key from pinning the pull request, and honours a stored pull request row', async () => {
+  it('keeps a stored row from pinning the pull request, the pull request row included', async () => {
     const other = await worldOf({ level: 2, from: null, stored: { dependencies: 'allow' } });
     await runScribe({ world: other });
     expect(other.state.ports.publications).toEqual([]);
@@ -167,6 +167,7 @@ describe('from which level the Lead opens a pull request by itself', () => {
 
     const pinned = await worldOf({ level: 2, from: null, stored: { pullRequest: 'allow' } });
     await runScribe({ world: pinned });
-    expect(pinned.state.ports.publications).toHaveLength(1);
+    expect(pinned.state.ports.publications).toEqual([]);
+    expect(await askCountOf({ world: pinned })).toBe(1);
   });
 });
