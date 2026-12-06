@@ -19,6 +19,21 @@ describe('anchorKeyOf', () => {
       },
     ]);
 
-    expect(anchorKeyOf({ items })).toBe(items[0]?.key);
+    expect(anchorKeyOf({ items })).toBe(AT);
+  });
+
+  it('keeps the same key when the transcript is read again with an older page in front', () => {
+    const sent = brandId<IsoDateTime>({ value: '2026-10-30T12:05:00.000Z' });
+    const latest = [{ kind: 'user_text' as const, runId: RUN, text: 'Is it pushed?', at: sent }];
+    const older = [
+      { kind: 'user_text' as const, runId: RUN, text: 'Rebase payments-api', at: AT },
+      { kind: 'assistant_text' as const, runId: RUN, delta: 'Rebased.', at: AT },
+      { kind: 'done' as const, runId: RUN, at: AT },
+    ];
+
+    const first = anchorKeyOf({ items: reduceTranscript(latest) });
+    const reread = anchorKeyOf({ items: reduceTranscript([...older, ...latest]) });
+
+    expect(reread).toBe(first);
   });
 });

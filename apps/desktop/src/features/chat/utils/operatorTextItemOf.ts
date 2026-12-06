@@ -3,12 +3,12 @@ import type { TranscriptItem } from './transcript-items';
 
 type OperatorTextItemParams = {
   readonly event: Extract<TurnEvent, { kind: 'operator_text' }>;
-  readonly index: number;
+  readonly stamp: string;
 };
 
-export const operatorTextItemOf = ({ event, index }: OperatorTextItemParams): TranscriptItem => ({
+export const operatorTextItemOf = ({ event, stamp }: OperatorTextItemParams): TranscriptItem => ({
   kind: 'user_text',
-  key: `user-${index}`,
+  key: `operator-${stamp}`,
   text: event.text,
   ...(event.attachments !== undefined &&
     event.attachments.length > 0 && { attachments: event.attachments }),

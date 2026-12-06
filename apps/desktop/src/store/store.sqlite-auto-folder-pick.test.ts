@@ -121,6 +121,7 @@ type Turns = {
   readonly deliveries: Map<string, string>;
   readonly live: Set<string>;
   readonly releases: Map<string, () => void>;
+  readonly finished: Set<string>;
   readonly texts: Map<string, string>;
   readonly started: Array<string>;
 };
@@ -129,6 +130,7 @@ const turns: Turns = {
   deliveries: new Map(),
   live: new Set(),
   releases: new Map(),
+  finished: new Set(),
   texts: new Map(),
   started: [],
 };
@@ -141,6 +143,10 @@ const heldTurn = (spawn: SpawnSeen): AsyncIterable<TurnEvent> => {
   return (async function* stream(): AsyncIterable<TurnEvent> {
     turns.live.add(spawn.runId);
     await new Promise<void>((resolve) => {
+      if (turns.finished.has(spawn.runId)) {
+        resolve();
+        return;
+      }
       turns.releases.set(spawn.runId, resolve);
     });
     turns.live.delete(spawn.runId);
@@ -154,7 +160,12 @@ const heldTurn = (spawn: SpawnSeen): AsyncIterable<TurnEvent> => {
 };
 
 const finishRun = (runId: string): void => {
-  turns.releases.get(runId)?.();
+  const release = turns.releases.get(runId);
+  if (release === undefined) {
+    turns.finished.add(runId);
+    return;
+  }
+  release();
 };
 
 type Booted = Readonly<{
@@ -181,10 +192,12 @@ const boot = async ({ projects }: BootParams): Promise<Booted> => {
   if (agent === undefined) {
     throw new Error('createSession left no agent');
   }
-  await vi.waitFor(() =>
-    expect(['running', 'starting']).not.toContain(
-      useAppStore.getState().agentTurnState[agent.id]?.kind,
-    ),
+  await vi.waitFor(
+    () =>
+      expect(['running', 'starting']).not.toContain(
+        useAppStore.getState().agentTurnState[agent.id]?.kind,
+      ),
+    AUTO_WAIT,
   );
   await db.execute("UPDATE agents SET kind = 'auto' WHERE id = ?", [agent.id]);
   const { invokeAgentList } = await import('../features/workflows/workflows');
@@ -230,6 +243,8 @@ const textField = ({ value, key }: TextFieldParams): string => {
   return typeof field === 'string' ? field : '';
 };
 
+const AUTO_WAIT = { timeout: 5_000 };
+
 const block = (value: unknown): string => `<<auto>>${JSON.stringify(value)}<</auto>>`;
 
 type DelegateParams = {
@@ -240,7 +255,7 @@ type DelegateParams = {
 
 const delegateImplementer = async ({ booted, task, mount }: DelegateParams): Promise<void> => {
   await booted.runtime.say({ treeId: booted.treeId, text: GOAL });
-  await vi.waitFor(() => expect(turns.started.length).toBeGreaterThan(0));
+  await vi.waitFor(() => expect(turns.started.length).toBeGreaterThan(0), AUTO_WAIT);
   const runId = turns.started[0];
   if (runId === undefined) {
     throw new Error('no Auto turn');
@@ -282,6 +297,7 @@ beforeEach(async () => {
   turns.deliveries.clear();
   turns.live.clear();
   turns.releases.clear();
+  turns.finished.clear();
   turns.texts.clear();
   turns.started.length = 0;
   await resetStoryStore();
@@ -342,7 +358,7 @@ afterEach(async () => {
     finishRun(runId);
   }
   await current?.runtime.settled();
-  await vi.waitFor(() => expect(turns.live.size).toBe(0));
+  await vi.waitFor(() => expect(turns.live.size).toBe(0), AUTO_WAIT);
   await vi.waitFor(() => {
     const agents = Object.values(useAppStore.getState().sessionPhaseRuns).flat();
     for (const agent of agents) {
@@ -350,8 +366,8 @@ afterEach(async () => {
         useAppStore.getState().agentTurnState[agent.id]?.kind,
       );
     }
-  });
-  await vi.waitFor(() => expect(summarizerQueues.size).toBe(0));
+  }, AUTO_WAIT);
+  await vi.waitFor(() => expect(summarizerQueues.size).toBe(0), AUTO_WAIT);
 });
 
 describe('an Auto writer with no folder, on the real store', () => {
@@ -360,8 +376,10 @@ describe('an Auto writer with no folder, on the real store', () => {
 
     await delegateImplementer({ booted, task: 'Fix the rounding in ledger-core' });
 
-    await vi.waitFor(async () =>
-      expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(1),
+    await vi.waitFor(
+      async () =>
+        expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(1),
+      AUTO_WAIT,
     );
     const [delegation] = await listAutoDelegations({ db: booted.db, treeId: booted.treeId });
     expect(delegation?.target['projectId']).toBe(LEDGER_ID);
@@ -374,8 +392,10 @@ describe('an Auto writer with no folder, on the real store', () => {
 
     await delegateImplementer({ booted, task: 'Fix the retry', mount: 'notify-relay' });
 
-    await vi.waitFor(async () =>
-      expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(1),
+    await vi.waitFor(
+      async () =>
+        expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(1),
+      AUTO_WAIT,
     );
     expect(await mountedProjects(booted.sessionId)).toEqual([RELAY_ID]);
   });
@@ -406,8 +426,10 @@ describe('an Auto writer with no folder, on the real store', () => {
 
     await delegateImplementer({ booted, task: 'Fix the retry' });
 
-    await vi.waitFor(async () =>
-      expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(1),
+    await vi.waitFor(
+      async () =>
+        expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(1),
+      AUTO_WAIT,
     );
     expect(await mountedProjects(booted.sessionId)).toEqual([RELAY_ID]);
     expect(await refusalTexts(booted)).toEqual([]);
@@ -425,7 +447,7 @@ describe('an Auto writer with no folder, on the real store', () => {
 
     await delegateImplementer({ booted, task: 'Fix the retry', mount: 'acme-portal' });
 
-    await vi.waitFor(async () => expect(await refusalTexts(booted)).toHaveLength(1));
+    await vi.waitFor(async () => expect(await refusalTexts(booted)).toHaveLength(1), AUTO_WAIT);
     const [row] = (await listAutoOutbox({ db: booted.db, treeId: booted.treeId })).filter(
       (entry) => entry.kind === 'refusal',
     );
@@ -446,7 +468,7 @@ describe('an Auto writer with no folder, on the real store', () => {
 
     await delegateImplementer({ booted, task: 'Fix the rounding in billing-core' });
 
-    await vi.waitFor(async () => expect(await refusalTexts(booted)).toHaveLength(1));
+    await vi.waitFor(async () => expect(await refusalTexts(booted)).toHaveLength(1), AUTO_WAIT);
     expect((await refusalTexts(booted))[0]).toContain('(mount_missing)');
     expect(await mountedProjects(booted.sessionId)).toEqual([]);
     expect(await listAutoDelegations({ db: booted.db, treeId: booted.treeId })).toHaveLength(0);

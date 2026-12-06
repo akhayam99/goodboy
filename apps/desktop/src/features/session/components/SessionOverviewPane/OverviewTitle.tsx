@@ -2,6 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { Session, SessionExternalTask } from '@goodboy/types';
 import { InlineMarkdown, cn } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { TitleField } from '../../../../shared/components/TitleField';
 import { caretOffsetAt } from '../../../../shared/utils/caretOffsetAt';
 import { sessionRowTitle } from '../../../../shared/utils/sessionTitle';
@@ -16,15 +17,18 @@ const TITLE_LINE = 'relative inline-flex max-w-full min-w-0 items-baseline gap-2
 
 type Props = {
   readonly session: Session;
+  readonly isDetail?: boolean;
 };
 
-export const OverviewTitle = ({ session }: Props) => {
+export const OverviewTitle = ({ session, isDetail = false }: Props) => {
   const sessionId = session.id;
   const tasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
+  const upTo = useAppStore((state) => state.upTo);
   const rowTitle = sessionRowTitle({ session, tasks });
   const { keys, title } = rowTitle;
   const rename = useSessionTitleRename({ sessionId, goal: session.goal, ...rowTitle });
   const canRename = session.archivedAt == null;
+  const renameKeys = canRename ? 'F2' : undefined;
   const titleRef = useRef<HTMLButtonElement>(null);
   const shouldRefocus = useRef(false);
   const caretRef = useRef<number | null>(null);
@@ -97,7 +101,7 @@ export const OverviewTitle = ({ session }: Props) => {
     </>
   );
 
-  if (!canRename) {
+  if (!canRename && !isDetail) {
     return (
       <span data-testid="overview-title" className={TITLE_LINE}>
         {text}
@@ -110,8 +114,12 @@ export const OverviewTitle = ({ session }: Props) => {
       ref={titleRef}
       type="button"
       data-testid="overview-title"
-      aria-keyshortcuts="Enter F2"
+      aria-keyshortcuts={isDetail ? renameKeys : 'Enter F2'}
       onClick={(event) => {
+        if (isDetail) {
+          upTo({ to: sessionPlace({ sessionId }) });
+          return;
+        }
         const offset =
           event.detail === 0
             ? null
@@ -125,13 +133,17 @@ export const OverviewTitle = ({ session }: Props) => {
         rename.start();
       }}
       onKeyDown={(event) => {
-        if (event.key !== 'F2') {
+        if (event.key !== 'F2' || !canRename) {
           return;
         }
         event.preventDefault();
         rename.start();
       }}
-      className={cn(TITLE_LINE, 'group/title cursor-text text-left focus-visible:outline-none')}
+      className={cn(
+        TITLE_LINE,
+        'group/title text-left focus-visible:outline-none',
+        !isDetail && 'cursor-text',
+      )}
     >
       {text}
       <span

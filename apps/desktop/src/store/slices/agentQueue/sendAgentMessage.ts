@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { SliceDeps } from '../../slice-types';
 import { deliverQueuedTurn } from './deliverQueuedTurn';
+import { ownSends } from './ownSends';
 import { readAgentQueue, writeAgentQueue } from './queueStore';
 import type { AgentQueuedTurnInput, QueuedTurnDelivery } from './types';
 
@@ -21,8 +22,10 @@ const NOT_SAVED: QueuedTurnDelivery = {
 export const sendAgentMessage = ({ set, get }: SliceDeps) => {
   return async ({ sessionId, turn, isForced = false }: Params): Promise<QueuedTurnDelivery> => {
     const { agentId } = turn;
+    ownSends.mark({ agentId });
     const isSaved = await get().enqueueAgentMessage({ turn, isDirect: true });
     if (!isSaved) {
+      ownSends.drop({ agentId });
       writeAgentQueue({
         set,
         agentId,
@@ -32,8 +35,13 @@ export const sendAgentMessage = ({ set, get }: SliceDeps) => {
     }
     const written = readAgentQueue({ get, agentId }).find((item) => item.id === turn.id);
     if (written === undefined || written.status !== 'sending') {
+      ownSends.drop({ agentId });
       return ELSEWHERE;
     }
-    return deliverQueuedTurn({ set, get, sessionId, turn: written, isForced });
+    const delivery = await deliverQueuedTurn({ set, get, sessionId, turn: written, isForced });
+    if (!delivery.isDelivered) {
+      ownSends.drop({ agentId });
+    }
+    return delivery;
   };
 };

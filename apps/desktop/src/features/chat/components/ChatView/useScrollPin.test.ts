@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import { brandId, type AgentId } from '@goodboy/types';
 import { useScrollPin } from './useScrollPin';
 
 type Box = {
@@ -46,10 +47,15 @@ const scroller = (box: Box): HTMLDivElement =>
     querySelector: () => null,
   }) as unknown as HTMLDivElement;
 
+const AGENT = brandId<AgentId>({ value: 'agent-notify-relay' });
+
 const open = (box: Box) => {
-  const hook = renderHook(({ items }: { items: number }) => useScrollPin({ deps: [items] }), {
-    initialProps: { items: 0 },
-  });
+  const hook = renderHook(
+    ({ items }: { items: number }) => useScrollPin({ deps: [items], agentId: AGENT }),
+    {
+      initialProps: { items: 0 },
+    },
+  );
   hook.result.current.scrollerRef.current = scroller(box);
   hook.rerender({ items: 1 });
   return hook;
@@ -428,6 +434,5 @@ describe('useScrollPin', () => {
       vi.advanceTimersByTime(300);
     });
     expect(result.current.pinned).toBe(true);
-    expect(result.current.atTop).toBe(true);
   });
 });

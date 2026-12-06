@@ -16,6 +16,7 @@ import { segmentTabClassName } from '../segmentTabClassName';
 export type SegmentedTabOption<T extends string = string> = {
   readonly value: T;
   readonly label: string;
+  readonly ariaLabel?: string;
   readonly icon?: IconGlyph;
   readonly glyph?: ReactNode;
   readonly hint?: string;
@@ -216,6 +217,7 @@ export const SegmentedTabs = <T extends string>({
               role="tab"
               id={isOwnedList ? tabIdOf({ value: option.value }) : undefined}
               data-dock-tab={option.handleKey}
+              aria-label={option.ariaLabel}
               aria-selected={isActive}
               tabIndex={index === focusIndex ? 0 : -1}
               disabled={option.disabled}
