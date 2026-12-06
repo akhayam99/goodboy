@@ -143,38 +143,3 @@ describe('a workflow step turn that ends with a handoff marker and a step-done m
     await vi.waitFor(() => expect(completedAgentIds()).toContain(AGENT_ID));
   });
 });
-
-describe('a workflow step turn that stops without a step-done marker', () => {
-  const handsFreeRun = aWorkflowRun({ autoRun: true });
-  const handsFreeSession = aSession({ workflowRuns: [handsFreeRun] });
-
-  beforeEach(() => {
-    resetStorySpies();
-    row = buildStoryAgent({
-      id: AGENT_ID,
-      sessionId: handsFreeSession.id,
-      name: 'Scout',
-      workflowRunId: handsFreeRun.id,
-      stepId: brandId<StepId>({ value: 'step-scout' }),
-      status: 'running',
-    });
-    storySpies.invokeAgentList.mockImplementation(async () => [row]);
-    storySpies.invokeAgentUpdateStatus.mockImplementation(async (_id, fields) => {
-      row = { ...row, status: fields.status };
-      return row;
-    });
-    useAppStore.setState({
-      sessions: [handsFreeSession],
-      projects: [],
-      workflowContinueAttempts: {},
-      sessionPhaseRuns: { [handsFreeSession.id]: [row] },
-      selectedAgentId: { [handsFreeSession.id]: AGENT_ID },
-      transcripts: {},
-      notifications: [],
-      workspaces: [
-        buildStoryWorkspace({ id: handsFreeSession.workspaceId, name: 'harborline', slug: 'hb' }),
-      ],
-      ...connectedAnthropicState(),
-    });
-  });
-});

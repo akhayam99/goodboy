@@ -91,9 +91,6 @@ describe('stageInfoOf and a plan that waits for approval', () => {
     expect(infoOf(session).attention).toBeNull();
   });
 });
-
-describe('useSessionStageInfo', () => {});
-
 describe('stageInfoOf and the waits the registry lifts', () => {
   it('lifts a Slack reply that waits under Ask first, and drops it once sent', () => {
     const session = seeded({ session: sessionOf({ goal: 'Answer the Acme thread' }) });

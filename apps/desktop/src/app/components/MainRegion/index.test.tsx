@@ -30,6 +30,10 @@ let useAppStore: StoryStore;
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  await Promise.all([
+    import('../KeepAliveWorkSurface'),
+    import('../../../features/session/components/SessionDraftPane'),
+  ]);
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {

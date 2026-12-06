@@ -99,9 +99,6 @@ describe('an artifact row shows one action', () => {
     expect(screen.queryByTestId('artifact-row-kind')).toBeNull();
   });
 });
-
-describe('an artifact row asks beside its button', () => {});
-
 describe('an artifact row opens its parts from the initial cell', () => {
   it('puts the chevron before the title and toggles the parts from it', () => {
     const { plan } = seedPlanDrawer({ run: 'none' });

@@ -86,9 +86,6 @@ describe('TimelineRail', () => {
     expect(join?.getAttribute('class')).toContain(TERMINAL_DIM);
   });
 });
-
-describe('TimelineRail lane hit area', () => {});
-
 describe('TimelineRail row edges', () => {
   const segmentOf = (overrides: Partial<RailSegment>): RailSegment => ({
     column: 0,
