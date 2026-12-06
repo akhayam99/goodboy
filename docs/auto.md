@@ -53,7 +53,7 @@ of work. One map, read it before a rename:
 | Run, led by a Lead                  | an Auto tree: `auto_trees` (m230), `features/auto/`, `store/runtime/auto/` |
 | Lead                                | the root agent of the tree, role `auto` (`NAMES.role.auto` is Lead)        |
 | Row "Lead", "Lead · plan X"         | `SessionRun` kind `auto`, worded by `runKindLineOf`                        |
-| Lead asks you, permission rows      | `auto.permissions`, `auto_trees.permissions` (m243)                        |
+| Lead asks you, permission rows      | the level's preset; the pull request row from `reach.pullRequest` (m257)   |
 | Older run "Workflow · Orchestrated" | `session_workflows` with `execution_mode` (m091), kind `orchestrated`      |
 
 New runs never start the orchestrator. Since 0.51.0 boot saves every older run

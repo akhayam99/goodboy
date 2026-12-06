@@ -5,7 +5,6 @@ import {
   LEAD_PERMISSION_PRESETS,
   LEAD_PERMISSION_VALUES,
   leadPermissionsOf,
-  storedPullRequestOf,
   type LeadPermissionKey,
 } from './permissions';
 
@@ -67,7 +66,6 @@ describe('the five levels', () => {
 });
 
 const RUN = {
-  pullRequest: null,
   pullRequestFrom: 3,
   isPullRequestAsked: false,
 } as const;
@@ -81,24 +79,15 @@ describe('leadPermissionsOf', () => {
     expect(permissions.locked).toContain('mergeIsYou');
   });
 
-  it('keeps a stored pull request ask at every level', () => {
+  it('takes the pull request row from the threshold alone at every level', () => {
     for (const level of AUTO_LEVELS) {
       const { rows } = leadPermissionsOf({
         ...RUN,
         level,
-        pullRequest: 'ask',
+        pullRequestFrom: 'never',
         spendLimitUsd: null,
       });
       expect(rows.pullRequest).toBe('ask');
     }
-  });
-});
-
-describe('storedPullRequestOf', () => {
-  it('reads only a valid pull request row', () => {
-    expect(storedPullRequestOf({ raw: '{"pullRequest":"ask","push":"ask"}' })).toBe('ask');
-    expect(storedPullRequestOf({ raw: '{"pullRequest":"maybe"}' })).toBeNull();
-    expect(storedPullRequestOf({ raw: '{' })).toBeNull();
-    expect(storedPullRequestOf({ raw: null })).toBeNull();
   });
 });

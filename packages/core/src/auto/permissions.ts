@@ -1,4 +1,3 @@
-import { isRecord } from '@goodboy/types/helpers';
 import type { AutoLevel } from './level';
 import { pullRequestRowOf, type PullRequestFrom } from './pullRequestReach';
 
@@ -95,27 +94,8 @@ export type LeadPermissions = Readonly<{
   locked: ReadonlyArray<LeadLockedRow>;
 }>;
 
-type StoredParams = { readonly raw: string | null };
-
-export const storedPullRequestOf = ({
-  raw,
-}: StoredParams): LeadPermissionValue<'pullRequest'> | null => {
-  let parsed: unknown = null;
-  try {
-    parsed = JSON.parse(raw ?? 'null');
-  } catch {
-    parsed = null;
-  }
-  if (!isRecord(parsed)) {
-    return null;
-  }
-  const value = parsed['pullRequest'];
-  return value === 'ask' || value === 'allow' ? value : null;
-};
-
 export type LeadPermissionsParams = {
   readonly level: AutoLevel;
-  readonly pullRequest: LeadPermissionValue<'pullRequest'> | null;
   readonly pullRequestFrom: PullRequestFrom;
   readonly isPullRequestAsked: boolean;
   readonly spendLimitUsd: number | null;
@@ -123,7 +103,6 @@ export type LeadPermissionsParams = {
 
 export const leadPermissionsOf = ({
   level,
-  pullRequest,
   pullRequestFrom,
   isPullRequestAsked,
   spendLimitUsd,
@@ -132,9 +111,7 @@ export const leadPermissionsOf = ({
   return {
     rows: {
       ...preset,
-      pullRequest:
-        pullRequest ??
-        pullRequestRowOf({ level, from: pullRequestFrom, isAsked: isPullRequestAsked }),
+      pullRequest: pullRequestRowOf({ level, from: pullRequestFrom, isAsked: isPullRequestAsked }),
     },
     level,
     spendLimitUsd,

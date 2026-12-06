@@ -138,13 +138,15 @@ Merging is the workspace's own row, never a level row.
 
 The pull request row is decided by one function, `pullRequestRowOf`
 (`packages/core/src/auto/pullRequestReach.ts`), through `leadPermissionsOf`:
-the Lead's own row (`auto_trees.permissions`), then the workspace row
-(`auto.permissions`), then allow when the goal or the run guidance asks for a
+allow when the goal or the run guidance asks for a
 pull request in words (`readIsPullRequestAsked`, the same words as
 `canReachPullRequest`), then allow when the run's level is at or above the
 workspace threshold (`reach.pullRequest`, a JSON level 1 to 5 or `"never"`,
 default 3, `readPullRequestFrom`), otherwise ask. A failed read of the setting
-asks. The publish path (`scribePublicationOf`, `openOrHoldPullRequest`), the
+asks. No stored row decides it: m257 turns a stored pull request **ask**, on
+the workspace or on any of its Leads, into the threshold **Never**, so the
+Settings row shows it and can change it, and drops the old row
+(`m257-pull-request-threshold.test.ts`, `leadPermissions.sqlite.test.ts`). The publish path (`scribePublicationOf`, `openOrHoldPullRequest`), the
 asks and the level menu all read this one function; no second computation.
 `readLeadPermissions.ts` reads a tree, session or workspace target.
 

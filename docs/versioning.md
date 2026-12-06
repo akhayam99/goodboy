@@ -75,6 +75,9 @@ Gone already, listed because their rows or keys stay behind:
   again, in one transaction, after the export. Both drops land in the same minor as version 256, so the one-way
   line does not change. A session with no marker keeps its rows. The agents of a dropped run keep their step and
   lose the run, and a step with no run is read only and never counts as a conversation.
+- The pull request row stored in `auto.permissions` and `auto_trees.permissions` (written until 0.51.x)
+  is not read since 0.52.0. Version 257 turns a stored **ask** into the threshold `reach.pullRequest`
+  **Never** for its workspace and removes the row, so the Settings row is the one control.
 - The companion pairing file `~/.goodboy/companion.json` no longer reads the bare
   `allow_list` of phone keys since 0.45.0. A file that still holds one lists no
   paired phone, and each iPhone pairs again.

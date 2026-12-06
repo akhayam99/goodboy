@@ -115,7 +115,6 @@ export {
   LEAD_PERMISSION_VALUES,
   isPlanApprovalSkippedAt,
   leadPermissionsOf,
-  storedPullRequestOf,
   type LeadLockedRow,
   type LeadPermissionKey,
   type LeadPermissions,
