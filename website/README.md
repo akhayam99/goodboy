@@ -2,7 +2,7 @@
 
 > **Read this when** you are changing, building or checking the landing page
 > under `website/`. **Not for** the words on it (see
-> [docs/tone-of-voice.md](../docs/tone-of-voice.md)) or the brand assets
+> [docs/writing.md](../docs/writing.md)) or the brand assets
 > (see [docs/brand.md](../docs/brand.md)).
 
 The landing page is a Vite and React app outside the pnpm workspace, built and
@@ -524,7 +524,7 @@ cluster, every item is a `###` entry or a small features table row of one of
 them, and every main item is a main item of the `FEATURES.md` index. `--shots <dir>` also saves every heading, and `--verify-icons`
 compares the provider mark paths with their pinned simple-icons files over the
 network. The fill is free, since the marks carry brand colours. The heading rule
-itself lives in [docs/tone-of-voice.md](../docs/tone-of-voice.md).
+itself lives in [docs/writing.md](../docs/writing.md).
 
 ## One invented world
 

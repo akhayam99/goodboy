@@ -194,11 +194,12 @@ and never edited onto the release after the build.
   ONLY from what those bodies say. NOT commit messages, NOT private memory
   notes (they hold in-flight or planned work, and they WILL be wrong). If a PR
   dropped a feature, say so. Never promise follow-up work: the notes say what
-  ships, see [tone-of-voice.md](tone-of-voice.md).
+  ships, see [writing.md](writing.md).
 - Include only `desktop`/`ui`/`core` PRs in the app notes. Exclude
   `website`/`repo`/`docs` PRs.
-- BEFORE writing, read [tone-of-voice.md](tone-of-voice.md) and obey it, its
-  "Release notes" section in particular. It is the law here, not a suggestion.
+- BEFORE writing, read [writing.md](writing.md) and obey it, its
+  "Changelog and release notes" section in particular. It is the law here, not
+  a suggestion.
 
 ### Procedure
 
@@ -216,7 +217,7 @@ One pass, in this order. Do not write a line of the notes before steps 1 and 2.
    - **Dropped**: everything a user cannot see. Refactors, tests, CI, docs,
      tooling, store or file layout, performance work with no felt change,
      internal renames, and anything the previous release already said.
-3. **Write.** Follow [tone-of-voice.md](tone-of-voice.md) → Release notes. Each
+3. **Write.** Follow [writing.md](writing.md) → Changelog and release notes. Each
    title names a capability a user can name. Each sentence starts with a verb
    or with what the user sees, and says one concrete thing.
 4. **Decide pictures.** An entry gets a pair only when all of these hold:
