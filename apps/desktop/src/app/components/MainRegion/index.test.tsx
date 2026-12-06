@@ -98,7 +98,7 @@ describe('MainRegion', () => {
       vi.advanceTimersByTime(SKELETON_SHOW_AFTER_MS);
     });
 
-    expect(screen.getByRole('status', { name: 'Loading the session' })).not.toBeNull();
+    expect(screen.queryByRole('status', { name: 'Loading the session' })).not.toBeNull();
     view.unmount();
     vi.useRealTimers();
     await act(async () => undefined);
