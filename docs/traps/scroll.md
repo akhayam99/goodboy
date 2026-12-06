@@ -50,7 +50,7 @@ Transcript item keys carry the event index (`user-12`), and every read of the tr
 
 ### Only the reader's own send moves the view
 
-A later send time alone is not a reason to move a reader who scrolled up: a handoff, a queued delivery, another window or the Lead also write `user_text`. The anchor fires only when it claims the mark that `sendAgentMessage` or `sendAgentMessageNow` set in this window (`ownSends`). A new send path from the composer marks the agent too, or it lands without moving the view.
+A later send time alone is not a reason to move a reader who scrolled up: a handoff, a queued delivery, another window or the Lead also write `user_text`. The anchor fires only when it claims the mark that `sendAgentMessage` or `sendQueuedNow` set in this window (`ownSends`), and a send that fails drops it. A new send path from the composer marks the agent too, or it lands without moving the view.
 
 ### A row key is never an index
 

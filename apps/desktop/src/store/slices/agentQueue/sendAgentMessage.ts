@@ -25,6 +25,7 @@ export const sendAgentMessage = ({ set, get }: SliceDeps) => {
     ownSends.mark({ agentId });
     const isSaved = await get().enqueueAgentMessage({ turn, isDirect: true });
     if (!isSaved) {
+      ownSends.drop({ agentId });
       writeAgentQueue({
         set,
         agentId,
@@ -36,6 +37,10 @@ export const sendAgentMessage = ({ set, get }: SliceDeps) => {
     if (written === undefined || written.status !== 'sending') {
       return ELSEWHERE;
     }
-    return deliverQueuedTurn({ set, get, sessionId, turn: written, isForced });
+    const delivery = await deliverQueuedTurn({ set, get, sessionId, turn: written, isForced });
+    if (delivery.failure !== null) {
+      ownSends.drop({ agentId });
+    }
+    return delivery;
   };
 };

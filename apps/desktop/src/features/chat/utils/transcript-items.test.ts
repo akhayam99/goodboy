@@ -301,7 +301,7 @@ describe('reduceTranscript incremental resume', () => {
     expect(items).toEqual([
       { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'partial' },
       { kind: 'done', key: `done-${STAMP}`, runId: RUN },
-      { kind: 'assistant_text', key: `text-${STAMP}:2`, runId: RUN, text: 'after' },
+      { kind: 'assistant_text', key: `text-${STAMP}:1`, runId: RUN, text: 'after' },
     ]);
     expect(items).toEqual(freshPass({ events }));
   });

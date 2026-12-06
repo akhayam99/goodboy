@@ -409,6 +409,33 @@ describe('ChatView scroll', () => {
     expect(layout.scrollTop).not.toBe(READ_PX);
   });
 
+  it('moves a reader who scrolled up to a queued message they send now', async () => {
+    const latest = eventsOf({ turns: LATEST });
+    const { viewport, layout } = mount({ events: latest });
+    userScroll({ viewport, layout, top: READ_PX });
+    endGesture();
+    const text = 'Ship the Northwind fix first';
+
+    await act(async () => {
+      await useAppStore.getState().enqueueAgentMessage({
+        turn: {
+          id: 'turn-northwind',
+          agentId,
+          content: text,
+          attachments: [],
+          override: undefined,
+        },
+      });
+      await useAppStore
+        .getState()
+        .sendQueuedNow({ sessionId: session.id, agentId, itemId: 'turn-northwind' });
+    });
+    setTranscript({ events: [...latest, sentNow({ text, extra: { sentVia: 'interrupt' } })] });
+    endGesture();
+
+    expect(layout.scrollTop).not.toBe(READ_PX);
+  });
+
   it('keeps a reader who scrolled up in place when a handoff arrives', () => {
     const latest = eventsOf({ turns: LATEST });
     const { viewport, layout } = mount({ events: latest });

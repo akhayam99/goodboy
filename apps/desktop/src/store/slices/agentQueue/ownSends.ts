@@ -12,6 +12,9 @@ export const ownSends = {
   mark: ({ agentId }: AgentParams): void => {
     marks.set(agentId, Date.now());
   },
+  drop: ({ agentId }: AgentParams): void => {
+    marks.delete(agentId);
+  },
   claim: ({ agentId }: AgentParams): boolean => {
     const markedAtMs = marks.get(agentId);
     marks.delete(agentId);
