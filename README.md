@@ -27,7 +27,7 @@ Goodboy pushes nothing until you say so. The app has no servers of ours. See [Yo
 
 ### Tasks
 
-Issues, pull requests, Sentry errors and Slack threads from your tools sit in one list. Start a session from any of them, with the issue linked and its goal written in.
+Issues, pull requests, errors and threads from the tools you connect sit in one list. Start a session from any of them, and Goodboy links the issue and writes its goal in for you.
 
 [Docs →](./docs/features/inbox.md#tasks)
 
@@ -46,7 +46,7 @@ Issues, pull requests, Sentry errors and Slack threads from your tools sit in on
 
 ### The Lead
 
-A **Lead** reads the code, sizes the work and hands each part to a helper agent. A small change goes to one agent, with no plan or review. Each helper runs on the provider and model that fit its job, and its page lists the candidates it weighed. The Lead asks you only what your permission rows say.
+A **Lead** reads the code, sizes the work and hands each part to a helper agent. A small change goes to one agent, with no plan or review. Each helper runs on the provider and model that fit its job, and its page lists the candidates it weighed. The Lead only stops to ask you where your permission rows tell it to.
 
 [Docs →](./docs/features/agents.md#lead)
 
@@ -65,7 +65,7 @@ A **Lead** reads the code, sizes the work and hands each part to a helper agent.
 
 ### Questions
 
-When an agent needs a decision, it asks once, with the options and the one it recommends. What waits on you sits on top of the board, and **Let an agent decide** hands the choice back.
+When an agent needs a decision, it asks once, with the options and the one it recommends. Questions that wait on you sit on top of the board, and **Let an agent decide** hands the choice back.
 
 [Docs →](./docs/features/board.md#needs-you)
 
@@ -84,7 +84,7 @@ When an agent needs a decision, it asks once, with the options and the one it re
 
 ### Plans
 
-When the Lead asks you after the plan or at every step, a planner reads the code and writes the plan first. Comment on a line, and the next version says what it did with it.
+When the Lead asks you after the plan or at every step, a planner reads the code and writes the plan first. Comment on a line, and the next version tells you what it did with your comment.
 
 [Docs →](./docs/features/artifacts.md#comment-on-a-plan)
 
@@ -103,7 +103,7 @@ When the Lead asks you after the plan or at every step, a planner reads the code
 
 ### Providers and limits
 
-Goodboy runs the agents you already pay for: Claude, Codex, Cursor and six more. When one hits its usage limit, the work moves to the next and keeps what it knew.
+Goodboy runs the coding agents you already pay for. When one hits its usage limit, the work moves to the next one without losing what it knew.
 
 [Docs →](./docs/features/providers.md#fallback-when-a-limit-is-hit)
 
@@ -141,7 +141,7 @@ One session can work across several repositories, each on its own branch and pul
 
 ### Pull requests
 
-Every pull request has a page with its state, checks, reviewers and comments, so you see at a glance why it isn't ready to merge. **Fix checks** sends an agent after a red check, and **Fix** turns the review comments you pick into commits in its own copy of the branch.
+Every pull request has a page with its state, checks, reviewers and comments, so you can see at a glance why it isn't ready to merge. **Fix checks** sends an agent after a red check, and **Fix** turns the review comments you pick into commits in its own copy of the branch.
 
 Nothing leaves your machine until you push, on GitHub, GitLab or Bitbucket.
 
@@ -169,7 +169,7 @@ Nothing leaves your machine until you push, on GitHub, GitLab or Bitbucket.
 
 ### Browser
 
-Open your dev server, a port or a link beside the session. Press **⌘⇧C** and click the part of the page you want changed. The agent gets its HTML, styles and a picture, and on your dev server the file and line.
+Open your dev server, a port or a link beside the session. Press **⌘⇧C** and click the part of the page you want changed. The agent gets its HTML, its styles and a picture, and on your dev server also the file and line.
 
 [Docs →](./docs/features/keyboard.md#point-at-part-of-a-page)
 
@@ -207,7 +207,7 @@ Open your dev server, a port or a link beside the session. Press **⌘⇧C** and
 
 ### Storage
 
-The worktrees of finished sessions add up. Goodboy lists each folder with its size and removes the safe ones only when you say so, and **Undo** puts them back.
+The worktrees of finished sessions add up. Goodboy lists each folder with its size and removes the safe ones only when you say so. **Undo** puts them back.
 
 [Docs →](./docs/features/storage.md#worktree-folders)
 
@@ -243,9 +243,9 @@ The [feature guide](./FEATURES.md) covers every area, and [goodboy-ai.dev](https
 ## Privacy
 
 - Tasks, decisions, settings and usage records stay on your computer, in `~/.goodboy`
-- Prompts go to the provider you chose
-- Tool keys go in your system credential store
-- No account, and no Goodboy server
+- Your prompts go to the provider you chose
+- Tool keys stay in your system credential store
+- You don't need an account, and there's no Goodboy server
 
 [What leaves your machine](./SECURITY.md#your-data) lists every request Goodboy makes.
 
@@ -264,7 +264,7 @@ Or pick a package from the [latest release](https://github.com/akhayam99/goodboy
 - **macOS**: the `.dmg`, then drop Goodboy in Applications
 - **Linux**: `AppImage`, `.deb` or `.rpm`
 
-Goodboy runs the agents you already pay for: Claude, Codex, Cursor and six more. You sign in to each from the app, or paste its key, and keys stay in your system credential store.
+Sign in to each coding agent from the app, or paste its key. Keys stay in your system credential store.
 
 <br>
 
@@ -316,9 +316,8 @@ Working on Goodboy? Start at the [contributor map](./docs/README.md), then read 
 
 ## Support Goodboy
 
-Using Goodboy on your own work helps most.
+The best help is to run Goodboy on your real work and tell us what you find.
 
-- Run it on your real work
 - Press **⌘I** in the app when something feels off, or you have an idea
 - Open an [issue](https://github.com/akhayam99/goodboy/issues)
 - Send a pull request
