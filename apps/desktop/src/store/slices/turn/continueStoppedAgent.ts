@@ -1,4 +1,6 @@
 import type { AgentId, SessionId } from '@goodboy/types';
+import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
+import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorCopy';
 import { autoRetryRouteOf } from './autoRetryRouteOf';
 import { resumeAfterRestart } from './resumeAfterRestart';
 import { withStepBoundary } from './kickoff';
@@ -15,6 +17,10 @@ type Params = Readonly<{
 export const continueStoppedAgent = (get: GetFn) => {
   return async ({ sessionId, agentId }: Params): Promise<void> => {
     const runs = get().sessionPhaseRuns[sessionId] ?? [];
+    const agent = runs.find((candidate) => candidate.id === agentId);
+    if (isRunReadOnlyIn({ sessions: get().sessions, sessionId, agent })) {
+      throw new Error(READ_ONLY_RUN_MESSAGE);
+    }
     const autoRoute = autoRetryRouteOf({
       views: get().autoTreeViews[sessionId] ?? [],
       runs,
@@ -32,7 +38,6 @@ export const continueStoppedAgent = (get: GetFn) => {
       });
       return;
     }
-    const agent = runs.find((candidate) => candidate.id === agentId);
     if (agent?.stoppedBy === 'app') {
       const result = await resumeAfterRestart({ get, sessionId, agentId, reason: 'restart' });
       if (result !== 'unresumable') {

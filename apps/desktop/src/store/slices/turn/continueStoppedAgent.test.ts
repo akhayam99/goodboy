@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Agent } from '@goodboy/types';
-import { anAgent } from '@goodboy/types/testing';
+import { brandId, type Agent, type StepId, type WorkflowRunId } from '@goodboy/types';
+import { aSession, aWorkflowRun, anAgent } from '@goodboy/types/testing';
+import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorCopy';
 import { useAppStore, type AppStore } from '../../store';
 import {
   FIXTURE_ROOT,
@@ -32,19 +33,21 @@ const PLAIN_AGENT = anAgent({ status: 'stopped', stoppedBy: 'you' });
 type BuildParams = {
   readonly agents: ReadonlyArray<Agent>;
   readonly views: ReadonlyArray<AutoTreeView>;
+  readonly sessions?: AppStore['sessions'];
 };
 
-const buildGet = ({ agents, views }: BuildParams) => {
+const buildGet = ({ agents, views, sessions = [] }: BuildParams) => {
   const sendTurn = vi.fn<AppStore['sendTurn']>(async () => ({ blockedOverBudget: false }));
   const continueSpy = vi.fn<AppStore['continueStoppedAgent']>(async () => undefined);
   const store = {
+    sessions,
     sessionPhaseRuns: { [FIXTURE_SESSION]: agents },
     autoTreeViews: { [FIXTURE_SESSION]: views },
     sendTurn,
     continueStoppedAgent: continueSpy,
   } satisfies Pick<
     AppStore,
-    'sessionPhaseRuns' | 'autoTreeViews' | 'sendTurn' | 'continueStoppedAgent'
+    'sessions' | 'sessionPhaseRuns' | 'autoTreeViews' | 'sendTurn' | 'continueStoppedAgent'
   >;
   const get = () => ({ ...useAppStore.getState(), ...store });
   return { get, sendTurn, continueSpy };
@@ -107,5 +110,49 @@ describe('resumeStoppedAgents after a restart', () => {
 
     expect(count).toBe(0);
     expect(continueSpy).not.toHaveBeenCalled();
+  });
+});
+
+const OLDER_RUN = brandId<WorkflowRunId>({ value: 'run-ledger-older' });
+const OLDER_STEP = brandId<StepId>({ value: 'step-review' });
+
+describe('continueStoppedAgent on a step of an older run', () => {
+  it('refuses a step whose run was dropped and sends no turn', async () => {
+    const step = anAgent({ status: 'stopped', stoppedBy: 'you', stepId: OLDER_STEP });
+    const { get, sendTurn } = buildGet({ agents: [step], views: [] });
+
+    await expect(
+      continueStoppedAgent(get)({ sessionId: FIXTURE_SESSION, agentId: step.id }),
+    ).rejects.toThrow(READ_ONLY_RUN_MESSAGE);
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+
+  it('refuses a step of a run saved as a note and sends no turn', async () => {
+    const step = anAgent({
+      status: 'stopped',
+      stoppedBy: 'you',
+      stepId: OLDER_STEP,
+      workflowRunId: OLDER_RUN,
+    });
+    const { get, sendTurn } = buildGet({
+      agents: [step],
+      views: [],
+      sessions: [
+        aSession({
+          id: FIXTURE_SESSION,
+          workflowRuns: [
+            aWorkflowRun({
+              id: OLDER_RUN,
+              orchestrationStop: { kind: 'saved', message: 'Saved as a note' },
+            }),
+          ],
+        }),
+      ],
+    });
+
+    await expect(
+      continueStoppedAgent(get)({ sessionId: FIXTURE_SESSION, agentId: step.id }),
+    ).rejects.toThrow(READ_ONLY_RUN_MESSAGE);
+    expect(sendTurn).not.toHaveBeenCalled();
   });
 });
