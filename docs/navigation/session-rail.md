@@ -66,8 +66,8 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   and a kept page intro sits under the tabs in the muted role (the Runs lede).
 - Pages sit under the head (`UnderTrailContext`), so their header adds no top
   inset and an empty one draws nothing.
-- The session title is the h1 on a tab and plain text on a detail, whose own title
-  row holds the h1.
+- The session title is the h1 on a tab. On a detail, whose own title row holds
+  the h1, the session title is one click to the Overview (F2 still renames).
 
 - The Lead page is the one head with a single row. When its page claims the `row`
   slot (`HeadSlotPortal slot="row"`, `isRowClaimed`), `SessionHead` draws only that

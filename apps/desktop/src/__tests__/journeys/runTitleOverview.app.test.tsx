@@ -26,7 +26,9 @@ import { captureLocation } from '../../store/slices/navigation/captureLocation';
 import {
   WAIT,
   boot,
+  click,
   installNavigationHooks,
+  openBranchFiles,
   installStoryBridge,
   pressBoardKey,
   settle,
@@ -161,6 +163,24 @@ describe('journey: from a run back to the Overview', () => {
 
     expect(placeNow()).toEqual(run);
     expect(document.querySelector(`[data-lead-page="${String(runAgentId)}"]`)).not.toBeNull();
+  });
+
+  it('opens the Overview from the session title of a branch page, never a rename, and Back returns to the branch', async () => {
+    const { sessionId } = await boot({ seed: 'pr' });
+    await openBranchFiles();
+    const branch = placeNow();
+    expect(branch.at === 'session' ? branch.view.target?.kind : null).toBe('branch');
+
+    await click(await screen.findByTestId('overview-title'));
+
+    expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
+    expect(selectedTab()).toBe('Overview');
+
+    act(() => useAppStore.getState().back());
+    await settle();
+
+    expect(placeNow()).toEqual(branch);
   });
 
   it('opens the Overview from a Needs you card in Running even when an agent waits', async () => {
