@@ -11,7 +11,7 @@ export const anchorKeyOf = ({ items }: Params): string | null => {
       continue;
     }
     if (item.kind === 'user_text' || item.kind === 'handoff') {
-      return item.key;
+      return item.at;
     }
   }
   return null;

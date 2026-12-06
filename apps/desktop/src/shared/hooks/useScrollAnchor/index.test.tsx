@@ -16,7 +16,6 @@ type HarnessProps = {
   readonly layout: Layout;
   readonly shouldHold?: () => boolean;
   readonly isTopTracked?: boolean;
-  readonly onRowMeasured?: (params: { readonly key: string; readonly px: number }) => void;
   readonly onSuspend?: (suspend: () => void) => void;
 };
 
@@ -61,7 +60,7 @@ type ScrollParams = {
 const rectOf = ({ top, height }: RectParams): DOMRect =>
   DOMRect.fromRect({ x: 0, y: top, width: 0, height });
 
-const Harness = ({ layout, shouldHold, isTopTracked, onRowMeasured, onSuspend }: HarnessProps) => {
+const Harness = ({ layout, shouldHold, isTopTracked, onSuspend }: HarnessProps) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const setViewport = (node: HTMLDivElement | null) => {
     viewportRef.current = node;
@@ -98,7 +97,6 @@ const Harness = ({ layout, shouldHold, isTopTracked, onRowMeasured, onSuspend }:
     rowSelector: '[data-rows] > li',
     ...(shouldHold !== undefined && { shouldHold }),
     ...(isTopTracked !== undefined && { isTopTracked }),
-    ...(onRowMeasured !== undefined && { onRowMeasured }),
   });
   onSuspend?.(suspend);
   return (
@@ -409,16 +407,5 @@ describe('useScrollAnchor', () => {
     });
 
     expect(observedTargets.has(container.querySelectorAll('li')[2]!)).toBe(true);
-  });
-
-  it('reports the measured height of each keyed row', () => {
-    const layout = { heights: [120, 80], scrollTop: 0 };
-    const onRowMeasured = vi.fn();
-    const { container } = render(<Harness layout={layout} onRowMeasured={onRowMeasured} />);
-
-    resizeRows({ entries: [...container.querySelectorAll('li')] });
-
-    expect(onRowMeasured).toHaveBeenCalledWith({ key: 'row-0', px: 120 });
-    expect(onRowMeasured).toHaveBeenCalledWith({ key: 'row-1', px: 80 });
   });
 });

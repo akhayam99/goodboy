@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AutoReleaseContext } from '../../../../../../features/auto/autoReleaseContext';
 import { AgentDetailPane } from '../../../../../../features/session/components/AgentDetailPane';
 import { useAppStore } from '../../../../../../store';
+import { ownSends } from '../../../../../../store/slices/agentQueue/ownSends';
 import { seedActivityRunScene } from '../../activityRunSeed';
 import { AUTO_PLAN, AUTO_PLAN_STORED, AUTO_ROOT_ID, AUTO_SESSION } from '../../u24/autoSceneSeed';
 import { chatReadingSceneOf } from './chatReadingSeed';
@@ -51,6 +52,7 @@ export const ChatReadingScene = ({ isSent = false }: Props) => {
     }
     const timer = setTimeout(() => {
       const data = chatReadingSceneOf();
+      ownSends.mark({ agentId: AUTO_ROOT_ID });
       useAppStore.setState({
         agentTurnState: { [AUTO_ROOT_ID]: SENT_TURN },
         transcripts: { [AUTO_ROOT_ID]: [...data.events, ...SENT_EVENTS] },

@@ -13,6 +13,7 @@ import { reduceTranscriptTrace, resetReduceTranscriptTrace } from './transcript-
 
 const RUN = 'run-1' as ProviderRunId;
 const AT = '2026-01-01T00:00:00.000Z' as IsoDateTime;
+const STAMP = `${RUN}:${AT}`;
 
 type UserTextParams = {
   readonly text: string;
@@ -264,13 +265,13 @@ describe('reduceTranscript incremental resume', () => {
     ];
 
     expect(reduceTranscript(events.slice(0, 1))).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'foo' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'foo' },
     ]);
     expect(reduceTranscript(events.slice(0, 2))).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'foobar' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'foobar' },
     ]);
     expect(reduceTranscript(events)).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'foobarbaz' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'foobarbaz' },
     ]);
   });
 
@@ -298,9 +299,9 @@ describe('reduceTranscript incremental resume', () => {
     reduceTranscript(events.slice(0, 2));
     const items = reduceTranscript(events);
     expect(items).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'partial' },
-      { kind: 'done', key: 'done-2', runId: RUN },
-      { kind: 'assistant_text', key: 'text-3', runId: RUN, text: 'after' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'partial' },
+      { kind: 'done', key: `done-${STAMP}`, runId: RUN },
+      { kind: 'assistant_text', key: `text-${STAMP}:2`, runId: RUN, text: 'after' },
     ]);
     expect(items).toEqual(freshPass({ events }));
   });
@@ -458,7 +459,7 @@ describe('reduceTranscript artifact envelopes', () => {
     expect(reduceTranscript(events)).toEqual([
       {
         kind: 'artifact_block',
-        key: 'text-0-artifact-0',
+        key: `text-${STAMP}-artifact-0`,
         artifactKind: 'report',
         title: 'Release readout',
         complete: true,
@@ -479,10 +480,10 @@ describe('reduceTranscript artifact envelopes', () => {
 
     const items = reduceTranscript(events);
     expect(items).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'here is the readout.\n' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'here is the readout.\n' },
       {
         kind: 'artifact_block',
-        key: 'text-0-artifact-0',
+        key: `text-${STAMP}-artifact-0`,
         artifactKind: 'report',
         title: 'Release readout',
         complete: true,
@@ -490,11 +491,11 @@ describe('reduceTranscript artifact envelopes', () => {
       },
       {
         kind: 'assistant_text',
-        key: 'text-0-prose-1',
+        key: `text-${STAMP}-prose-1`,
         runId: RUN,
         text: '\ntell me what to change.',
       },
-      { kind: 'done', key: 'done-1', runId: RUN },
+      { kind: 'done', key: `done-${STAMP}`, runId: RUN },
     ]);
     expect(
       items.some((item) => item.kind === 'assistant_text' && item.text.includes('<<artifact')),
@@ -509,10 +510,10 @@ describe('reduceTranscript artifact envelopes', () => {
     ].join('\n');
 
     expect(reduceTranscript([assistantText({ delta: text })])).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'writing it now.' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'writing it now.' },
       {
         kind: 'artifact_block',
-        key: 'text-0-artifact-0',
+        key: `text-${STAMP}-artifact-0`,
         artifactKind: 'wireframe',
         title: null,
         complete: false,
@@ -533,16 +534,16 @@ describe('reduceTranscript artifact envelopes', () => {
     expect(reduceTranscript([assistantText({ delta: text })])).toEqual([
       {
         kind: 'artifact_block',
-        key: 'text-0-artifact-0',
+        key: `text-${STAMP}-artifact-0`,
         artifactKind: 'report',
         title: 'First',
         complete: true,
         runId: RUN,
       },
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'and the plan:' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'and the plan:' },
       {
         kind: 'artifact_block',
-        key: 'text-0-artifact-1',
+        key: `text-${STAMP}-artifact-1`,
         artifactKind: 'plan',
         title: 'Second',
         complete: true,
@@ -575,16 +576,16 @@ describe('reduceTranscript artifact envelopes', () => {
     }
 
     expect(reduceTranscript(events)).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text: 'here it comes.' },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text: 'here it comes.' },
       {
         kind: 'artifact_block',
-        key: 'text-0-artifact-0',
+        key: `text-${STAMP}-artifact-0`,
         artifactKind: 'report',
         title: 'Release readout',
         complete: true,
         runId: RUN,
       },
-      { kind: 'assistant_text', key: 'text-0-prose-1', runId: RUN, text: 'done.' },
+      { kind: 'assistant_text', key: `text-${STAMP}-prose-1`, runId: RUN, text: 'done.' },
     ]);
   });
 
@@ -609,7 +610,7 @@ describe('reduceTranscript artifact envelopes', () => {
     const text = ['look at this:', '```', '<<artifact v=1 kind=report>>', '```'].join('\n');
 
     expect(reduceTranscript([assistantText({ delta: text })])).toEqual([
-      { kind: 'assistant_text', key: 'text-0', runId: RUN, text },
+      { kind: 'assistant_text', key: `text-${STAMP}`, runId: RUN, text },
     ]);
   });
 });
@@ -687,7 +688,7 @@ describe('reduceTranscript cli refusals', () => {
     const items = reduceTranscript([
       { kind: 'error', runId: RUN, message: encodeCliTooOldMessage(payload), at: AT },
     ]);
-    expect(items).toEqual([{ kind: 'cli_too_old', key: 'cli-0', runId: RUN, payload }]);
+    expect(items).toEqual([{ kind: 'cli_too_old', key: `cli-${STAMP}`, runId: RUN, payload }]);
   });
 });
 

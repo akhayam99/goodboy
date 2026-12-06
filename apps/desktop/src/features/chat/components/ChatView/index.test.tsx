@@ -133,6 +133,7 @@ vi.mock('../../../../features/worktree/worktree', () => ({
   worktreeDiff: vi.fn(async () => ''),
 }));
 
+import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { ChatView } from './index';
 import { TRANSCRIPT_FLOOR_PX } from './useScrollPin';
 
@@ -316,6 +317,7 @@ describe('ChatView', () => {
       { kind: 'user_text', key: 'u0', text: 'hi', at: '2026-06-13T00:00:00.000Z' },
       { kind: 'user_text', key: 'u1', text: 'and again', at: '2026-06-13T00:00:05.000Z' },
     ];
+    ownSends.mark({ agentId: brandId<AgentId>({ value: 'agent-1' }) });
     rerender(<ChatView session={session} />);
 
     expect(tail()?.style.height).toBe(
