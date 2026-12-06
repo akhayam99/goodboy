@@ -952,7 +952,7 @@ describe('deriveNextSteps eleven new kinds', () => {
       cleanupProposals: [cleanupProposal()],
     });
     const suggestion = suggestions.find((candidate) => candidate.kind === 'close-worktree');
-    expect(suggestion?.title).toBe('Remove the web worktree');
+    expect(suggestion?.title).toBe('Review the web worktree');
     expect(suggestion?.detail).toBe('#612 merged · 412 MB');
   });
 
@@ -981,7 +981,7 @@ describe('deriveNextSteps eleven new kinds', () => {
     });
     const rows = suggestions.filter((candidate) => candidate.kind === 'close-worktree');
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.title).toBe('Remove 2 merged worktrees');
+    expect(rows[0]?.title).toBe('Review 2 merged worktrees');
     expect(rows[0]?.detail).toBe('web #612, payments-api #418 · 1.0 GB');
     expect(rows[0]?.kind === 'close-worktree' ? rows[0].payload.worktrees.length : 0).toBe(2);
   });

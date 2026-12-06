@@ -4,6 +4,17 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 Open the page at **Settings › This Mac › Storage and search**, or from **Clean up in Storage** on a project's worktrees.
 
+### Cleanup
+
+Clean every leftover from one list. **Cleanup**, the first section of **Storage**, lists worktrees past a merged pull request or an archived session. It also lists scratch folders, database snapshots, dev copies and browser stores that nothing uses. Each row says what it is, why it is offered and its size. Transcription models show under **Kept** and stay.
+
+- Every row starts ticked. Untick what you want to keep, then **Clean 5 items · 1.2 GB**. Nothing goes until you click.
+- Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
+- A row that fails stays in the list with the reason and **Retry**. When a move stops half way, the row names what moved and what stayed.
+- Never offered: a worktree with unpushed commits, changes, an open terminal or a running process.
+- Never offered either: a live session, and the newest copy before a migration, your only way back from one.
+- The scratch folder of an archived session shows in the list. The **Next** row for a merged worktree opens this list.
+
 ### Worktrees of a project
 
 Manage the worktrees of a project from its block on the session overview. **3 worktrees · 1.1 GB** on the block opens a sheet with one row per worktree, from every session.
@@ -75,3 +86,7 @@ This part is for contributors and agents who change the feature.
 - Open terminals: `terminalsInFolder` is the test the removal uses.
 - Undo of a removal: `worktree_folder_restore`.
 - Branch verdict: `is_safe_to_delete` on each scanned branch.
+- The Trash is the system Trash on macOS and `<data>/trash` elsewhere.
+- Cleanup list: `store/slices/cleanup/` (`loadCleanup`, `runCleanup`, `undoCleanup`), shown by `CleanupSection`. `cleanupItemsOf` decides which worktrees are offered. Files and folders go through `cleanup_scan`, `cleanup_trash` and `cleanup_restore` in `storage/cleanup.rs`, which scans again at trash time and refuses what it no longer offers.
+- Worktree trash: `worktree_cleanup_trash` copies the checkout and its git admin folder to the Trash, then `removeStorageFolder` runs `git worktree remove`. `worktree_cleanup_restore` moves both back and runs `git worktree repair`; `worktree_cleanup_discard` drops a copy when the removal failed.
+- Next row: `closeWorktreeAction` calls `openStorageCleanup`.

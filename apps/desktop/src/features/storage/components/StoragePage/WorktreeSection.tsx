@@ -62,10 +62,10 @@ export const WorktreeSection = ({ scope }: Props) => {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (focus === null) {
+    if (focus === null || focus.section === 'cleanup') {
       return;
     }
-    setFilter(focus.filter);
+    setFilter(focus.filter ?? 'review');
     appScrollIntoView({
       element: sectionRef.current,
       behavior: 'smooth',

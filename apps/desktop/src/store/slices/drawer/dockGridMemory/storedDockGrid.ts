@@ -3,6 +3,7 @@ import { isRecord } from '@goodboy/types/helpers';
 import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { bottomOf } from '../dockBottom/bottomOf';
+import { gridWithout } from '../gridWithout';
 import { layoutOf } from '../dockTabs/layoutOf';
 import {
   WORKSPACE_TOOL_KINDS,
@@ -253,17 +254,26 @@ const splitsOf = ({ value }: ValueParams): DrawerGridSplits => {
   );
 };
 
-export const storedDockGridOf = ({ grid }: GridParams): string =>
-  JSON.stringify({
+const UNSTORED_KINDS: ReadonlyArray<WorkspaceToolKind> = ['pull-request'];
+
+const storedFocusFor = ({ focus }: Pick<DrawerGrid, 'focus'>): DrawerFocus =>
+  focus.at === 'tool' && UNSTORED_KINDS.some((kind) => kind === focus.kind)
+    ? { at: 'page' }
+    : focus;
+
+export const storedDockGridOf = ({ grid: live }: GridParams): string => {
+  const grid = gridWithout({ grid: live, kinds: UNSTORED_KINDS });
+  return JSON.stringify({
     version: STORED_DOCK_GRID_VERSION,
     columns: grid.columns,
     used: grid.used,
-    focus: grid.focus,
+    focus: storedFocusFor({ focus: grid.focus }),
     widths: grid.widths,
     ...(grid.tabs === undefined || Object.keys(grid.tabs).length === 0 ? {} : { tabs: grid.tabs }),
     ...(Object.keys(grid.splits).length === 0 ? {} : { splits: grid.splits }),
     ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
   });
+};
 
 export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
   let value: unknown = null;

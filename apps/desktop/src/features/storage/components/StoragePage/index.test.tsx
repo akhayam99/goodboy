@@ -66,6 +66,8 @@ vi.mock('../../../../shared/components/Toast', () => ({
   useToast: () => ({ showToast: vi.fn() }),
 }));
 
+vi.mock('../CleanupSection', () => ({ CleanupSection: () => null }));
+
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(async () => null) }));
 
 import { StoragePage } from './index';

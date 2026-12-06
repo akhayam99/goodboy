@@ -195,6 +195,9 @@ with the default layout, and a build that knows only version 2 shows the default
   ([versioning.md](../versioning.md#retired-state)). A double click writes the tier
   default, and a column with no saved width starts there. A detail keeps its width
   per kind, so a drag on Ask never moves a Terminal.
+- **No pull request panel is saved.** The row and the saved place leave a `pull-request`
+  panel out (`storedDockGridOf`, `UNSAVED_DRAWER_KINDS`), so 0.51.0 still reads both; the
+  reader already knows the kind, so a later minor release can start writing it.
 - **No face is saved.** The row has no `face` and no `detail`: a
   row an older build wrote with them reads as a plain layout, and the next save leaves
   them out. An older build reads a row without them as the Overview.

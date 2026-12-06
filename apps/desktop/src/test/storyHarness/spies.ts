@@ -115,6 +115,10 @@ type AuxArgs = {
   };
 };
 
+type CleanupTrashArgs = {
+  readonly request: { readonly ids: ReadonlyArray<string> };
+};
+
 type ListRegisteredArgs = {
   readonly repoPath: string;
   readonly worktreePaths: ReadonlyArray<string>;
@@ -194,6 +198,8 @@ const storyInvokeHandlers = {
       isLocked: false,
       lockReason: null,
     })),
+  cleanup_trash: ({ request }: CleanupTrashArgs) =>
+    request.ids.map((id) => ({ status: 'refused', id, reason: 'not-offered' })),
   other_tools_scan: { status: 'ready', tools: [] },
   other_tools_cancel: null,
   summarize_session: storySummarizeSession('The step finished.'),

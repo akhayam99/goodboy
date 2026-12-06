@@ -103,6 +103,7 @@ import type { RebaseAllState } from './slices/rebaseAll/state';
 import type { ArtifactDraftsState } from './slices/artifactDrafts/state';
 import type { WorkflowStudioState } from './slices/workflowStudio/types';
 import type { AttachmentsState } from './slices/attachments/state';
+import type { CleanupState } from './slices/cleanup/state';
 import type { StorageState } from './slices/storage/state';
 import type { ScriptsSliceState } from './slices/scripts/state';
 import type { TurnSliceState } from './slices/turn/state';
@@ -241,6 +242,7 @@ type AppSliceState = ArtifactsState &
   WorkflowStudioState &
   AttachmentsState &
   StorageState &
+  CleanupState &
   ScriptsSliceState &
   GithubState &
   MountRequestSliceState &

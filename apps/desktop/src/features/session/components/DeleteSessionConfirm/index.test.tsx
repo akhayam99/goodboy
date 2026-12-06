@@ -34,7 +34,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ workflows_for_session: () => [] });
+  stubStoryInvoke({ workflows_for_session: () => [], cleanup_trash: [] });
   useAppStore.setState({
     sessions: [session],
     currentSessionId: session.id,

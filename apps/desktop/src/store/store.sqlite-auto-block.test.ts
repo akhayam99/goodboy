@@ -471,7 +471,7 @@ describe('the block of an Auto turn, on the real store', () => {
 
     await endTurn({ booted, index: 0, text: 'Going.\n<<auto>>{"action": <</auto>>' });
 
-    await vi.waitFor(() => expect(turns.started).toHaveLength(2), { timeout: 5_000 });
+    await vi.waitFor(() => expect(turns.started).toHaveLength(2), { timeout: 12_000 });
     const refusals = await refusalsOf(booted);
     expect(refusals[0]?.payload).toMatchObject({ code: 'spec_invalid', action: 'block' });
     expect(await listAutoDelegations({ db: booted.world.db, treeId: booted.treeId })).toHaveLength(

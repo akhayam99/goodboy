@@ -231,79 +231,15 @@ describe('cleanup proposals after a merge', () => {
     };
 
     await slice.proposeMountCleanup(input);
-    await slice.resolveMountCleanup({
+    await slice.settleMountCleanup({
       sessionId: SESSION_ID,
-      requestId: `cleanup:merge_cleanup:${MOUNT_ID}:ak/one`,
-      decision: 'keep',
+      mountId: MOUNT_ID,
+      outcome: 'kept',
     });
     const second = await slice.proposeMountCleanup(input);
 
     expect(second).toBeNull();
     expect(h.operations.size).toBe(1);
-  });
-});
-
-describe('resolving a cleanup proposal', () => {
-  it('keeps the directory and settles the proposal without unmounting', async () => {
-    seedMount();
-    const { slice, state } = makeSlice();
-    await slice.proposeMountCleanup({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      reason: 'merge_cleanup',
-    });
-
-    await slice.resolveMountCleanup({
-      sessionId: SESSION_ID,
-      requestId: `cleanup:merge_cleanup:${MOUNT_ID}:ak/one`,
-      decision: 'keep',
-    });
-
-    expect(state['unmountMount']).not.toHaveBeenCalled();
-    expect(
-      (state['mountCleanupProposals'] as Record<string, ReadonlyArray<unknown>>)[SESSION_ID],
-    ).toEqual([]);
-    expect(h.rows.get(MOUNT_ID)?.['worktreePath']).toBe(WORKTREE_PATH);
-  });
-
-  it('unmounts through the shared lifecycle action when the mount still matches', async () => {
-    seedMount();
-    const { slice, state } = makeSlice();
-    await slice.proposeMountCleanup({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      reason: 'merge_cleanup',
-    });
-
-    await slice.resolveMountCleanup({
-      sessionId: SESSION_ID,
-      requestId: `cleanup:merge_cleanup:${MOUNT_ID}:ak/one`,
-      decision: 'remove',
-    });
-
-    expect(state['unmountMount']).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: SESSION_ID, mountId: MOUNT_ID }),
-    );
-  });
-
-  it('refuses to clean a mount that moved to another branch after the merge', async () => {
-    seedMount();
-    const { slice, state } = makeSlice();
-    await slice.proposeMountCleanup({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      reason: 'merge_cleanup',
-    });
-    seedMount({ branch: 'ak/next' });
-
-    await slice.resolveMountCleanup({
-      sessionId: SESSION_ID,
-      requestId: `cleanup:merge_cleanup:${MOUNT_ID}:ak/one`,
-      decision: 'remove',
-    });
-
-    expect(state['unmountMount']).not.toHaveBeenCalled();
-    expect(h.rows.get(MOUNT_ID)?.['worktreePath']).toBe(WORKTREE_PATH);
   });
 });
 

@@ -1,0 +1,675 @@
+.filmStage {
+  --tall: 0;
+  --cw: 1240px;
+  --ch: 660px;
+  --lead: var(--g-agent-implementer);
+  --web: oklch(0.78 0.12 240);
+  --pay: oklch(0.8 0.12 345);
+}
+
+.fmBox {
+  position: relative;
+  width: 100%;
+  height: calc(var(--ch) * var(--fit, 1));
+}
+
+.fmCanvas {
+  --z: calc(var(--zoom) * (1 - var(--zoomOut)));
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--cw);
+  height: var(--ch);
+  color: var(--t1);
+  font: 400 14px / 20px var(--sans);
+  text-align: left;
+  clip-path: inset(-320px -100vw 0 -100vw);
+  transform: translateX(-50%) scale(var(--fit, 1));
+  transform-origin: top center;
+}
+
+.fmCanvas *,
+.fmCanvas *::before,
+.fmCanvas *::after {
+  box-sizing: border-box;
+}
+
+.fmCanvas p {
+  margin: 0;
+}
+
+.fmCanvas svg {
+  flex: none;
+  display: block;
+}
+
+.fmCanvas > *,
+.fmZoom > * {
+  position: absolute;
+}
+
+.fmAt {
+  --x: calc(var(--xw) + (var(--xt) - var(--xw)) * var(--tall));
+  --y: calc(var(--yw) + (var(--yt) - var(--yw)) * var(--tall));
+  top: 0;
+  left: 0;
+}
+
+.fmShape {
+  left: calc(
+    (
+        var(--x0) + (var(--x1) - var(--x0)) * var(--m1) + (var(--x2) - var(--x1)) * var(--m2) +
+          (var(--x3) - var(--x2)) * var(--m3) + (var(--x4) - var(--x3)) * var(--m4x, var(--m4)) +
+          (var(--x5, var(--x4)) - var(--x4)) * var(--m5, 0)
+      ) * 1px
+  );
+  top: calc(
+    (
+        var(--y0) + (var(--y1) - var(--y0)) * var(--m1) + (var(--y2) - var(--y1)) * var(--m2y, var(--m2)) +
+          (var(--y3) - var(--y2)) * var(--m3y, var(--m3)) + (var(--y4) - var(--y3)) * var(--m4) +
+          (var(--y5, var(--y4)) - var(--y4)) * var(--m5y, var(--m5, 0))
+      ) * 1px
+  );
+  width: calc(
+    (
+        var(--w0) + (var(--w1) - var(--w0)) * var(--m1) + (var(--w2) - var(--w1)) * var(--m2) +
+          (var(--w3) - var(--w2)) * var(--m3) + (var(--w4) - var(--w3)) * var(--m4) +
+          (var(--w5, var(--w4)) - var(--w4)) * var(--m5, 0)
+      ) * 1px
+  );
+  height: calc(
+    (
+        var(--h0) + (var(--h1) - var(--h0)) * var(--m1) + (var(--h2) - var(--h1)) * var(--m2) +
+          (var(--h3) - var(--h2)) * var(--m3y, var(--m3)) + (var(--h4) - var(--h3)) * var(--m4) +
+          (var(--h5, var(--h4)) - var(--h4)) * var(--m5y, var(--m5, 0))
+      ) * 1px
+  );
+}
+
+.fmLayer {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fmLayer[data-layout='tall'] {
+  display: none;
+}
+
+.fmZoom {
+  --zs: 0.6;
+  --zx: -522px;
+  --zy: 130px;
+  inset: 0;
+  transform: translate(calc(var(--zx) * var(--z)), calc(var(--zy) * var(--z)))
+    scale(calc(1 + var(--zs) * var(--z)));
+  transform-origin: 0 0;
+}
+
+.fmBlur {
+  inset: 0;
+  pointer-events: none;
+  filter: blur(calc(var(--z) * 5px));
+}
+
+.fmBlur > svg {
+  position: absolute;
+}
+
+.fmHull {
+  opacity: calc(0.1 * (1 - var(--morph)));
+  transform: scale(calc(1 - 0.92 * var(--collapse)));
+  transform-box: view-box;
+  stroke-linejoin: round;
+}
+
+.fmHull[data-lane='web'] {
+  fill: var(--web);
+  stroke: var(--web);
+}
+
+.fmHull[data-lane='pay'] {
+  fill: var(--pay);
+  stroke: var(--pay);
+}
+
+.fmHull path {
+  transform: scale(var(--grow));
+  transform-box: view-box;
+}
+
+.fmLinks path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.fmEdge {
+  --ink: color-mix(in oklch, var(--t1) 34%, transparent);
+  opacity: calc((1 - var(--collapse)) * (1 - 0.5 * var(--z)) * clamp(0, var(--draw) * 2.5, 1));
+}
+
+.fmEdge[data-lane='web'] {
+  --ink: color-mix(in oklch, var(--web) 70%, transparent);
+}
+
+.fmEdge[data-lane='pay'] {
+  --ink: color-mix(in oklch, var(--pay) 70%, transparent);
+}
+
+.fmEdge path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dashoffset: calc(1 - var(--draw));
+}
+
+.fmEdge circle {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.fmEdgeTo {
+  opacity: clamp(0, calc(var(--draw) * 2.5 - 1.5), 1);
+}
+
+.fmNode {
+  --sx: calc(var(--sxw) + (var(--sxt) - var(--sxw)) * var(--tall));
+  --sy: calc(var(--syw) + (var(--syt) - var(--syw)) * var(--tall));
+  opacity: calc(var(--in) * (1 - var(--collapse)) * (1 - 0.4 * var(--z)));
+  filter: blur(calc(var(--z) * 5px));
+  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) scale(calc(0.92 + 0.08 * var(--in)));
+  transform-origin: 0 50%;
+}
+
+.fmNode[data-stops] {
+  --gx: 18;
+  --gy: 22;
+  opacity: calc(var(--in) * (1 - var(--collapse)) * (1 - 0.55 * var(--knock)));
+  filter: none;
+  transform: translate(
+    calc((var(--x) + var(--gx) * var(--knock)) * 1px),
+    calc((var(--y) - var(--gy) * var(--knock)) * 1px)
+  );
+  transform-origin: center;
+}
+
+.fmSpawn {
+  --p: calc(0.4 * var(--rise) + 0.6 * var(--hit));
+  opacity: calc(clamp(0, var(--rise) * 3, 1) * (1 - var(--collapse)));
+  filter: none;
+  transform: translate(
+      calc((var(--x) + (var(--sx) - var(--x)) * var(--p)) * 1px),
+      calc((var(--y) + (var(--sy) - var(--y)) * var(--p)) * 1px)
+    );
+  transform-origin: center;
+}
+
+.fmCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 1px;
+  width: 168px;
+  height: 52px;
+  padding: 0 10px 0 8px;
+  border-radius: 26px;
+  background: #171a1d;
+  box-shadow: inset 0 0 0 1px
+    color-mix(
+      in oklch,
+      var(--kind) calc(var(--run) * (1 - var(--done)) * 60%),
+      var(--line-strong)
+    );
+}
+
+.fmNode[data-kind='scout'] {
+  --kind: var(--g-agent-scout);
+}
+
+.fmNode[data-kind='planner'] {
+  --kind: var(--g-agent-planner);
+}
+
+.fmNode[data-kind='implementer'] {
+  --kind: var(--g-agent-implementer);
+}
+
+.fmNode[data-kind='tester'] {
+  --kind: var(--g-agent-tester);
+}
+
+.fmNode[data-kind='reviewer'] {
+  --kind: var(--g-agent-reviewer);
+}
+
+.fmNode[data-id='rv'] .fmCard {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--g-success-edge) calc(var(--done) * 100%), var(--line-strong));
+}
+
+.fmNode[data-stops] .fmCard {
+  box-shadow: inset 0 0 0 1px
+    color-mix(
+      in oklch,
+      color-mix(in oklch, var(--g-danger) calc(var(--knock) * 100%), var(--g-danger-edge))
+        calc(var(--fail) * 100%),
+      color-mix(in oklch, var(--kind) calc(var(--run) * 60%), var(--line-strong))
+    );
+}
+
+.fmSpawn .fmCard {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--g-success-edge) calc((1 - var(--zoomOut)) * 100%), var(--line-strong));
+}
+
+.fmCardTop {
+  display: contents;
+}
+
+.fmCard .fmGlyph {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--kind) 22%, transparent);
+  color: var(--kind);
+}
+
+.fmCard .fmGlyph svg {
+  width: 15px;
+  height: 15px;
+}
+
+.fmRole {
+  align-self: end;
+  font: 600 13.5px / 17px var(--sans);
+  color: var(--t1);
+  white-space: nowrap;
+}
+
+.fmState {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.fmState > * {
+  grid-area: 1 / 1;
+}
+
+.fmQueued {
+  color: var(--t4);
+  opacity: calc(1 - var(--run));
+}
+
+.fmCard .fmRing {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke-width: 1.6;
+  opacity: calc(var(--run) * (1 - var(--done)));
+}
+
+.fmRingTrack {
+  stroke: var(--line-strong);
+}
+
+.fmRingRun {
+  stroke: var(--kind);
+  stroke-linecap: round;
+  stroke-dasharray: 0.3 0.7;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.fmDone {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--g-success-solid);
+  color: var(--g-on-success);
+  opacity: var(--done);
+}
+
+.fmStop {
+  color: var(--g-danger);
+  opacity: 0;
+}
+
+.fmNode[data-stops] .fmStop {
+  opacity: var(--fail);
+}
+
+.fmNode[data-stops] .fmRing {
+  opacity: calc(var(--run) * (1 - var(--fail)));
+}
+
+.fmNode[data-stops] .fmDone {
+  opacity: 0;
+}
+
+.fmCard .fmTag {
+  grid-column: 2;
+  align-self: start;
+  gap: 4px;
+  font-size: 10.5px;
+  line-height: 14px;
+}
+
+.fmNote {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 1px 9px;
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px currentColor;
+  font: 500 11px / 16px var(--sans);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.fmNode[data-stops] .fmNote {
+  color: var(--g-danger);
+  opacity: calc(var(--fail) * (1 - var(--knock)));
+}
+
+.fmNode[data-id='rv'] .fmNote {
+  color: var(--g-success);
+  opacity: var(--done);
+}
+
+.fmSpawn .fmNote {
+  color: var(--g-success);
+  opacity: calc(1 - var(--zoomOut));
+}
+
+.fmStore {
+  --sw: 686px;
+  --sh: 250px;
+  top: var(--sh);
+  left: var(--sw);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 56px;
+  opacity: calc(var(--storeIn) * (1 - var(--zoomOut)));
+}
+
+.fmDb {
+  width: 50px;
+  height: 56px;
+  overflow: visible;
+}
+
+.fmDbBody,
+.fmDbBand,
+.fmDbTop {
+  fill: none;
+  stroke: var(--t2);
+  stroke-width: 1.4;
+}
+
+.fmDbBody,
+.fmDbTop {
+  fill: #171a1d;
+}
+
+.fmDbBand {
+  stroke: var(--line-strong);
+}
+
+.fmStoreName {
+  font: 500 8px / 10px var(--sans);
+  color: var(--t2);
+  white-space: nowrap;
+}
+
+.fmCanvas [data-brand='github'],
+.fsList [data-brand='github'] {
+  color: #f0f6fc;
+}
+
+.fmCanvas [data-brand='linear'],
+.fsList [data-brand='linear'] {
+  color: #7b85e8;
+}
+
+.fmCanvas [data-brand='jira'],
+.fsList [data-brand='jira'] {
+  color: #2684ff;
+}
+
+.fmCanvas [data-brand='sentry'],
+.fsList [data-brand='sentry'] {
+  color: #8d7ee8;
+}
+
+.fmCanvas [data-brand='slack'],
+.fsList [data-brand='slack'] {
+  color: #e01e5a;
+}
+
+.fmCanvas [data-brand='anthropic'],
+.fsList [data-brand='anthropic'] {
+  color: #d97757;
+}
+
+.fmCanvas [data-brand='codex'],
+.fsList [data-brand='codex'] {
+  color: #10a37f;
+}
+
+.fmCanvas [data-brand='cursor'],
+.fsList [data-brand='cursor'] {
+  color: #f4f4f5;
+}
+
+.fmCanvas [data-brand='moonshot'],
+.fsList [data-brand='moonshot'] {
+  color: #3d8bff;
+}
+
+.fmCanvas [data-brand='gitlab'] {
+  color: var(--g-provider-gitlab);
+}
+
+.fmCanvas [data-brand='bitbucket'] {
+  color: var(--g-provider-bitbucket);
+}
+
+.fmCanvas [data-brand='gemini'] {
+  color: var(--g-provider-gemini);
+}
+
+.fmCanvas [data-brand='copilot'] {
+  color: var(--g-provider-copilot);
+}
+
+.fmCanvas [data-brand='opencode'] {
+  color: var(--g-provider-opencode);
+}
+
+.fmCanvas [data-brand='openrouter'] {
+  color: var(--g-provider-openrouter);
+}
+
+.fmLogoTile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 28%;
+  background: #000;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.fmTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px / 14px var(--sans);
+  white-space: nowrap;
+}
+
+.fmTagModel {
+  color: var(--t2);
+}
+
+.fmEffort {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.fmEffortStep {
+  width: 6px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.fmEffortStep[data-on='on'] {
+  background: var(--t3);
+}
+
+@media (max-width: 720px) {
+  .fmNode[data-stops] {
+    --gx: 18;
+    --gy: 20;
+  }
+
+  .filmStage {
+    --tall: 1;
+    --cw: 350px;
+    --ch: 620px;
+  }
+
+  .fmZoom {
+    --zs: 0.4;
+    --zx: 92px;
+    --zy: -197px;
+  }
+
+  .fmCard {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 4px;
+    row-gap: 1px;
+    width: 102px;
+    height: 58px;
+    padding: 0 8px;
+    border-radius: 14px;
+  }
+
+  .fmCard .fmGlyph {
+    display: none;
+  }
+
+  .fmState {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .fmRole {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    line-height: 16px;
+  }
+
+  .fmCard .fmTag {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    font-size: 10.5px;
+    line-height: 13px;
+    row-gap: 3px;
+  }
+
+  .fmNote {
+    font-size: 10.5px;
+    line-height: 14px;
+    transform: translate(-50%, 3px);
+  }
+
+  .fmStore {
+    --sw: 31px;
+    --sh: 442px;
+  }
+
+  .fmDb {
+    width: 36px;
+    height: 40px;
+  }
+
+  .fmLayer[data-layout='wide'] {
+    display: none;
+  }
+
+  .fmLayer[data-layout='tall'] {
+    display: block;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .fmRole,
+  .fmTag,
+  .fmCard .fmTag {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .fmCard .fmEffort {
+    display: none;
+  }
+
+  .fmNote {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .fmStoreName {
+    font-size: 13px;
+    line-height: 16px;
+  }
+}
+
+@media (max-width: 720px) and (hover: none) and (pointer: coarse) {
+  .fmCard .fmTag .bicon {
+    display: none;
+  }
+
+  .fmStore {
+    --sh: 446px;
+    gap: 0;
+  }
+
+  .fmStoreName {
+    line-height: 13px;
+  }
+}
+
+.filmStage[data-text-floor] .fmCard {
+  width: max-content;
+  min-width: 102px;
+  padding: 0 6px;
+}

@@ -60,6 +60,6 @@ export const PullRequestDockSummary = ({
       onRetry={onRetryFiles}
       onOpen={onOpenFile}
     />
-    <PullRequestDockConversation comments={comments} />
+    <PullRequestDockConversation comments={comments} isHostRead={host === 'github'} />
   </div>
 );

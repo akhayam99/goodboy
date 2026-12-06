@@ -7911,7 +7911,7 @@
   },
   "apps/desktop/src/store/slices/mount-cleanup/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 21
+      "count": 20
     }
   },
   "apps/desktop/src/store/slices/mount-cleanup/proposeMountCleanup.ts": {
@@ -9623,11 +9623,6 @@
     }
   },
   "apps/desktop/src/store/slices/storage/measureStorageSizes.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/storage/removeStorageFolders.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }

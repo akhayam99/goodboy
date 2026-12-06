@@ -154,7 +154,6 @@
   "apps/desktop/src/store/slices/storage/checkStorageNudge.ts": 1,
   "apps/desktop/src/store/slices/storage/loadStorage.ts": 4,
   "apps/desktop/src/store/slices/storage/measureStorageSizes.ts": 3,
-  "apps/desktop/src/store/slices/storage/removeStorageFolders.ts": 2,
   "apps/desktop/src/store/slices/storage/scheduleStorageCheck.ts": 1,
   "apps/desktop/src/store/slices/storage/syncOrphanLedger.ts": 2,
   "apps/desktop/src/store/slices/terminal/closeSessionTerminals.ts": 2,

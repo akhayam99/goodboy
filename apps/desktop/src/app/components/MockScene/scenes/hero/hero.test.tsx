@@ -41,8 +41,12 @@ afterEach(() => {
   cleanup();
 });
 
-const show = async () => {
-  const Scene = HERO_SCENES['hero-diff'];
+type ShowParams = {
+  readonly id?: string;
+};
+
+const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
+  const Scene = HERO_SCENES[id];
   if (Scene === undefined) {
     throw new Error('Unknown hero scene');
   }
@@ -55,8 +59,8 @@ const show = async () => {
 };
 
 describe('the hero scene', () => {
-  it('registers only the diff hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff']);
+  it('registers the diff hero and the live agents hero', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-browser-pick']);
   });
 
   it('opens the Overview with three branches in two projects', async () => {

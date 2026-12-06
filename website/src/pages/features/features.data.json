@@ -1572,6 +1572,12 @@
       ],
       "items": [
         {
+          "title": "Cleanup",
+          "text": "Clean every leftover from one list.",
+          "group": "Storage",
+          "main": true
+        },
+        {
           "title": "Worktrees of a project",
           "text": "Manage the worktrees of a project from its block on the session overview.",
           "group": "Storage",
@@ -1581,7 +1587,7 @@
           "title": "Worktree folders",
           "text": "Free disk space from the checkout folders of archived, deleted or gone sessions.",
           "group": "Storage",
-          "main": true
+          "also": "worktree folders"
         },
         {
           "title": "Branches",

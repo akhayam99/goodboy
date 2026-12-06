@@ -334,21 +334,21 @@ describe('the browser address row at a narrow pane width', () => {
 });
 
 describe('moving the browser pane in the desk', () => {
-  it('drags the pane by its head like any other pane and drops it on the terminal as a tab', async () => {
+  it('drags the pane by its head like any other pane and stacks it under the terminal', async () => {
     stubWidths({ rowWidth: 600 });
     stubPaneRects();
     const { onMove } = renderDesk();
 
     expect(document.querySelector('[data-dock-pane="browser"] [data-dock-grip]')).toBeNull();
     fireEvent.pointerDown(browserHeadOf(), { clientX: 700, clientY: 20, button: 0 });
-    pointer({ type: 'pointermove', x: 200, y: 50 });
+    pointer({ type: 'pointermove', x: 200, y: 600 });
     await nextFrame();
-    pointer({ type: 'pointerup', x: 200, y: 50 });
+    pointer({ type: 'pointerup', x: 200, y: 600 });
 
     expect(onMove).toHaveBeenCalledWith({
       key: 'browser',
       unit: 'cell',
-      target: { at: 'tab', key: 'terminal' },
+      target: { at: 'below', key: 'terminal' },
     });
   });
 

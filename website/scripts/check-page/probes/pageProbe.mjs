@@ -121,6 +121,16 @@ export const PAGE_PROBE = `(async () => {
     scrollWidth: root.scrollWidth,
     clientWidth: root.clientWidth,
     height: root.scrollHeight,
+    scrollFilmExtra: [...document.querySelectorAll('[data-scroll-film]')]
+      .filter((node) => {
+        const stage = node.querySelector('[data-scroll-film-stage]');
+        return stage !== null && getComputedStyle(stage).display !== 'none';
+      })
+      .map((node) => Math.max(0, Math.round(node.getBoundingClientRect().height - innerHeight)))
+      .reduce((sum, extra) => sum + extra, 0),
+    scrollFilmStages: [...document.querySelectorAll('[data-scroll-film-stage]')]
+      .map((node) => Math.round(node.getBoundingClientRect().height))
+      .filter((height) => height > innerHeight),
     hasEmDash: text.includes('\\u2014'),
     middot: (text.match(middot) ?? [null])[0],
     shadowed,
