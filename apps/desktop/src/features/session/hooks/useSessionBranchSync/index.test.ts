@@ -83,7 +83,6 @@ beforeEach(async () => {
     worktree_status: statusOf({ ahead: 2, behind: 0 }),
     history_origin_ahead: originOf(),
     worktree_branch_holder: null,
-    worktree_status_batch: [],
   });
   store.setState({
     workspaces: [harborline],
