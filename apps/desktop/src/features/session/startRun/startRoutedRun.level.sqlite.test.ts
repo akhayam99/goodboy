@@ -24,7 +24,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { readAutoLevel } from '../../../store/runtime/auto/level/readAutoLevel';
-import { sessionOwnLevelOf } from '../../../store/runtime/auto/level/sessionOwnLevelOf';
+import { autoLevelSetting } from '../../../store/runtime/auto/level/autoLevelSetting';
 import { writeAutoLevel } from '../../../store/runtime/auto/level/writeAutoLevel';
 import { runRouteOf, type RunRouteFacts } from './runRouteOf';
 import { startRoutedRun } from './startRoutedRun';
@@ -171,7 +171,11 @@ describe('startRoutedRun stores the Auto level', () => {
       startRoutedRun({ sessionId: AUTO_SEED_SESSION, result, level: 1 }),
     ).rejects.toThrow('The provider is not signed in.');
 
-    expect(await sessionOwnLevelOf({ db: storySqlite(), sessionId: AUTO_SEED_SESSION })).toBeNull();
+    const { value } = await autoLevelSetting({
+      db: storySqlite(),
+      target: { sessionId: AUTO_SEED_SESSION },
+    });
+    expect(value.sessions[AUTO_SEED_SESSION]).toBeUndefined();
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
     ).toBe(4);

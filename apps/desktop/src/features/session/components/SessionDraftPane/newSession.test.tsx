@@ -192,6 +192,7 @@ const providerOf = ({ id }: ConnectParams): ProviderDisplayInfo => ({
 });
 
 const noSetting: AppStore['loadSetting'] = async () => null;
+const noWorkspaceValue: AppStore['loadWorkspaceValue'] = async () => null;
 
 const startThenRun: AppStore['startSessionFromDraft'] = async ({ start }) => {
   if (start.kind === 'workflow-run') {
@@ -506,6 +507,7 @@ describe('New session page', () => {
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
+      loadWorkspaceValue: noWorkspaceValue,
       changeAutoLevel,
     });
     await openPage();
@@ -886,6 +888,7 @@ describe('New session settings row', () => {
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
+      loadWorkspaceValue: noWorkspaceValue,
       changeAutoLevel: vi.fn<AppStore['changeAutoLevel']>(async () => undefined),
     });
     await openPage();
@@ -914,6 +917,7 @@ describe('New session settings row', () => {
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
+      loadWorkspaceValue: noWorkspaceValue,
       changeAutoLevel,
     });
     await openPage();

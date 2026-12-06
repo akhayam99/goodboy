@@ -19,7 +19,7 @@ import type { AgentKindRouting } from '../agent-kind';
 import type { RunRouteResult } from './runRouteOf';
 import { runRoutesKey, writeRunRoute } from './runRoutesSetting';
 import { soleTurnMountIdOf } from './soleTurnMountIdOf';
-import { sessionOwnLevelOf } from '../../../store/runtime/auto/level/sessionOwnLevelOf';
+import { parseAutoLevelSetting } from '../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { restoreStartLevel } from './restoreStartLevel';
 
 const COMMENT_RUN = 'comment_run' satisfies AgentSourceKind;
@@ -78,8 +78,11 @@ export const startRoutedRun = async ({
     await state.addGoalAttachments({ type: 'session', id: sessionId }, attachments);
   }
   const startLevel = role !== null ? null : level;
-  const levelBefore =
-    startLevel === null ? null : await sessionOwnLevelOf({ db: tauriDatabase, sessionId });
+  const rawBefore =
+    startLevel === null
+      ? null
+      : await state.loadWorkspaceValue({ workspaceId: session.workspaceId, key: 'auto.level' });
+  const levelBefore = parseAutoLevelSetting({ raw: rawBefore }).sessions[sessionId] ?? null;
   if (startLevel !== null) {
     await state.changeAutoLevel({
       workspaceId: session.workspaceId,
