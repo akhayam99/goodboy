@@ -36,7 +36,7 @@ export const sendQueuedNow = (set: SetFn, get: GetFn) => {
       turn: target,
       sentVia: 'interrupt',
     });
-    if (delivery.failure !== null) {
+    if (!delivery.isDelivered) {
       ownSends.drop({ agentId });
     }
   };

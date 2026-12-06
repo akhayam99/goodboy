@@ -98,6 +98,7 @@ type Turns = {
   readonly deliveries: Map<string, string>;
   readonly live: Set<string>;
   readonly releases: Map<string, () => void>;
+  readonly finished: Set<string>;
   readonly texts: Map<string, string>;
   readonly started: Array<Started>;
 };
@@ -106,6 +107,7 @@ const turns: Turns = {
   deliveries: new Map(),
   live: new Set(),
   releases: new Map(),
+  finished: new Set(),
   texts: new Map(),
   started: [],
 };
@@ -123,6 +125,10 @@ const heldStream = (runId: ProviderRunId): AsyncIterable<TurnEvent> =>
   (async function* stream(): AsyncIterable<TurnEvent> {
     turns.live.add(runId);
     await new Promise<void>((resolve) => {
+      if (turns.finished.has(runId)) {
+        resolve();
+        return;
+      }
       turns.releases.set(runId, resolve);
     });
     turns.live.delete(runId);
@@ -144,7 +150,12 @@ const heldTurn = (spawn: SpawnSeen): AsyncIterable<TurnEvent> => {
 };
 
 const finishRun = (runId: string): void => {
-  turns.releases.get(runId)?.();
+  const release = turns.releases.get(runId);
+  if (release === undefined) {
+    turns.finished.add(runId);
+    return;
+  }
+  release();
 };
 
 type StoryRun = Readonly<{
@@ -203,6 +214,7 @@ beforeEach(async () => {
   turns.deliveries.clear();
   turns.live.clear();
   turns.releases.clear();
+  turns.finished.clear();
   turns.texts.clear();
   turns.started.length = 0;
   await resetStoryStore();

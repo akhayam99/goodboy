@@ -436,6 +436,38 @@ describe('ChatView scroll', () => {
     expect(layout.scrollTop).not.toBe(READ_PX);
   });
 
+  it('keeps a reader who scrolled up in place when their send did not start and a handoff arrives', async () => {
+    const latest = eventsOf({ turns: LATEST });
+    const { viewport, layout } = mount({ events: latest });
+    userScroll({ viewport, layout, top: READ_PX });
+    endGesture();
+    const sendTurn = useAppStore.getState().sendTurn;
+    useAppStore.setState({ sendTurn: async () => ({ blockedOverBudget: false }) });
+
+    await act(async () => {
+      await useAppStore.getState().sendAgentMessage({
+        sessionId: session.id,
+        turn: {
+          id: 'turn-harborline',
+          agentId,
+          content: 'Pause the Harborline deploy',
+          attachments: [],
+          override: undefined,
+        },
+      });
+    });
+    useAppStore.setState({ sendTurn });
+    setTranscript({
+      events: [
+        ...latest,
+        sentNow({ text: 'Harborline review is yours now', extra: { handoffId: nextAgentId() } }),
+      ],
+    });
+    endGesture();
+
+    expect(layout.scrollTop).toBe(READ_PX);
+  });
+
   it('keeps a reader who scrolled up in place when a handoff arrives', () => {
     const latest = eventsOf({ turns: LATEST });
     const { viewport, layout } = mount({ events: latest });

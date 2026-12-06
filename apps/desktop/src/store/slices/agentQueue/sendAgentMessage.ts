@@ -35,10 +35,11 @@ export const sendAgentMessage = ({ set, get }: SliceDeps) => {
     }
     const written = readAgentQueue({ get, agentId }).find((item) => item.id === turn.id);
     if (written === undefined || written.status !== 'sending') {
+      ownSends.drop({ agentId });
       return ELSEWHERE;
     }
     const delivery = await deliverQueuedTurn({ set, get, sessionId, turn: written, isForced });
-    if (delivery.failure !== null) {
+    if (!delivery.isDelivered) {
       ownSends.drop({ agentId });
     }
     return delivery;
