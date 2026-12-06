@@ -71,7 +71,11 @@ export const SessionWorkspace = ({ session }: Props) => {
     key: target,
     content: (
       <HeadSlotsGate isOpen={showLens && target === surface}>
-        <SessionLensPane session={session} target={target} isShown={showLens} />
+        <SessionLensPane
+          session={session}
+          target={target}
+          isShown={showLens && target === surface}
+        />
       </HeadSlotsGate>
     ),
   }));
