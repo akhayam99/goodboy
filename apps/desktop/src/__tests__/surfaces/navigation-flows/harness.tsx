@@ -627,18 +627,6 @@ export const visible = async (role: string, name: RegExp | string): Promise<void
   expect(await screen.findByRole(role, { name }, WAIT)).toBeDefined();
 };
 
-export const crumbNamed = async (name: string): Promise<void> => {
-  await waitFor(
-    () =>
-      expect(
-        within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-          name,
-        }),
-      ).toBeDefined(),
-    WAIT,
-  );
-};
-
 const SESSION_TAB_NAMES: ReadonlySet<string> = new Set(['Runs', 'Artifacts', 'Context']);
 
 export const heading = (name: RegExp | string): Promise<void> =>

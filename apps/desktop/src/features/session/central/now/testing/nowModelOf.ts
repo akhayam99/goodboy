@@ -14,7 +14,6 @@ import { buildTimelineGroups } from '../../../timeline/buildTimelineGroups';
 import type { SessionWorkModel } from '../../useSessionWorkModel';
 
 export const NOW_SESSION = FIXTURE_SESSION;
-export const NOW_CLOCK = FIXTURE_NOW;
 export const NOW_MOUNT_API = brandId<MountId>({ value: 'mount-payments-api' });
 export const NOW_MOUNT_LEDGER = brandId<MountId>({ value: 'mount-ledger-core' });
 

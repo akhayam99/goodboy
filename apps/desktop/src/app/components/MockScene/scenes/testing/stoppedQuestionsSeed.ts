@@ -18,11 +18,6 @@ const clock = sceneClock({ anchor: '2026-10-31T15:12:00.000Z' });
 export const STOPPED_FIRST_QUESTION_ID = 'mock-u33-sq-window';
 export const STOPPED_SECOND_QUESTION_ID = 'mock-u33-sq-size';
 
-export const BUDGET_STOP: WorkflowOrchestrationStop = {
-  kind: 'budget',
-  message: 'Paused at the $5 limit for this session.',
-};
-
 type QuestionParams = {
   readonly id: string;
   readonly text: string;
