@@ -286,7 +286,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
 
 - **Create report**: Create report sits in the head of the meeting page and on the card of a meeting that has a transcript.
-- **Long calls**: A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order.
+- **Long calls**: Goodboy cuts a call longer than one request holds by time, gets an answer for each part and joins the answers in order.
 - **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
 - **Actions**: Each action in the report can become a todo linked to the meeting, or a session.
 

@@ -4,18 +4,18 @@ Plans, reports and wireframes live next to the task, not inside a chat. You can 
 
 ### Artifacts
 
-Keep everything a session made in one list. The tabs **All**, **Plans**, **Reports** and **Wireframes** filter it.
+Keep everything a session made in one list. Use the tabs **All**, **Plans**, **Reports** and **Wireframes** to filter it.
 
 #### Groups
 
-Rows group under plain labels, the ones that need you first:
+Rows sit under plain labels, and the groups that need you come first:
 
-- **Needs you**: for a plan, only while its own planner waits for your answer
-- **Running**
-- **Ready**: plans
-- **To read**: reports and wireframes
-- **Used**: a plan that ran, or a version a newer one replaced
-- **Recently deleted**: behind **Show**
+- **Needs you** holds a plan only while its own planner waits for your answer.
+- **Running** comes next.
+- **Ready** holds plans.
+- **To read** holds reports and wireframes.
+- **Used** holds a plan that ran, or a version a newer one replaced.
+- **Recently deleted** sits behind **Show**.
 
 #### Rows
 
@@ -27,9 +27,9 @@ A row action that fails leaves the row as it was and writes one line to the log 
 
 #### By branch
 
-With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs and Questions. A branch comes from the mounts the artifact was made for, else its agent, else its run.
+With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs and Questions. Goodboy takes the branch from the mounts the artifact was made for, or from its agent, or from its run.
 
-Each branch or series is a group, the ones that need you first, and **No branch** holds what isn't tied to one. An artifact on two branches is drawn in both with **Also on**.
+Each branch or series is its own group, and the groups that need you come first. **No branch** holds what isn't tied to one. An artifact on two branches shows in both, marked **Also on**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-list-dark.webp">
@@ -42,7 +42,7 @@ Each branch or series is a group, the ones that need you first, and **No branch*
 
 Check a plan before it runs. A plan can give each part done-when checks and the files it expects to touch, and **Run plan** turns each part into a sub-agent.
 
-Parts that touch the same file never run at the same time. The plan page groups parts into **Runs first** and **Then, in parallel**, names a shared file and shows each part as a block of its files.
+Parts that touch the same file never run at the same time. The plan page groups the parts into **Runs first** and **Then, in parallel**, names a shared file and shows each part as a block of its files.
 
 On a plan that came from a workflow, the action reads **Approve** and continues that workflow.
 
@@ -50,7 +50,7 @@ One line under **Parts** says how they run. It reads `3 parts, one after the oth
 
 ### Plan beside the planner
 
-Read the plan without leaving the planner. It shows as one row in the planner's chat, and pressing it opens the plan in a drawer on the right, with **Open full page** and **Edit**. Reports and wireframes open the same way from Activity or from their chip in a transcript.
+Read the plan without leaving the planner. It shows as one row in the planner's chat, and pressing the row opens the plan in a drawer on the right, with **Open full page** and **Edit**. Reports and wireframes open the same way from Activity or from their chip in a transcript.
 
 ### Comment on a plan
 
@@ -60,7 +60,7 @@ While comments wait, **Send to planner** is the one filled button. **Run plan** 
 
 #### Drafts
 
-Text you typed and didn't add is kept as a draft. It is saved when you leave the box, press Esc, press a button, close the page or reload. Drafts load when the session opens, so a restart keeps them.
+Goodboy keeps text you typed and didn't add as a draft. It saves the draft when you leave the box, press Esc, press a button, close the page or reload. Drafts load when the session opens, so a restart keeps them.
 
 The send and run buttons wait for that save. If it made a new comment, they ask again instead of starting. A comment that failed to save keeps its text and place and comes back as an open box, and those buttons stay off until you save it or press Cancel.
 
@@ -74,7 +74,9 @@ An agent that is still writing takes the comments in its queue, as a chat messag
 
 Read a report as one document. The **Outline** on the left jumps to each section, and **Edit** changes the text in place.
 
-**Regenerate** sits above the report and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next regenerate or until you leave the page. If it fails, the error and **Retry report** show and the report you had is untouched. In a second window the first regenerate wins and the late one is dropped. The same chips sit under the brief when you create a report.
+**Regenerate** sits above the report and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next regenerate or until you leave the page.
+
+If it fails, the error and **Retry report** show and the report you had is untouched. In a second window the first regenerate wins and the late one is dropped. The same chips sit under the brief when you create a report.
 
 While an agent still writes an artifact, its page says so in one sentence. **Follow** opens that agent, and each scout under **Agents on this run** opens its own.
 
@@ -87,7 +89,7 @@ While an agent still writes an artifact, its page says so in one sentence. **Fol
 
 ### Files on disk
 
-Open any artifact as a folder, in your browser or your file manager. The folder is rewritten on each revision and follows renames.
+Open any artifact as a folder, in your browser or your file manager. Goodboy rewrites the folder on each revision, and it follows renames.
 
 - A plan or a report opens in a tab beside the session when Links says In Goodboy, and in your browser on a ⌘-click.
 - A wireframe always opens in your browser.
@@ -98,11 +100,11 @@ Describe the screen, add attachments, and choose how faithful it is and which de
 
 The form has these fields:
 
-- **Brief**: describe the screen
-- **Attachments**: files that go with the brief
-- **Fidelity**: **Plain wireframe** or **Repository styled wireframe**
-- **Target**: **Phone**, **Desktop** or **Phone and desktop**
-- **Included context**: lists exactly what goes into the pack
+- **Brief** is where you describe the screen.
+- **Attachments** are files that go with the brief.
+- **Fidelity** is **Plain wireframe** or **Repository styled wireframe**.
+- **Target** is **Phone**, **Desktop** or **Phone and desktop**.
+- **Included context** lists exactly what goes into the pack.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-create-dark.webp">
@@ -139,7 +141,7 @@ See what changed between two wireframe versions side by side. Pick the versions 
 
 ### Ask for a change
 
-Point at what you want changed: pick elements on the wireframe, choose this screen or all screens, and ask.
+Point at what you want changed by picking elements on the wireframe, then choose this screen or all screens and ask.
 
 ### Import wireframe JSON
 
