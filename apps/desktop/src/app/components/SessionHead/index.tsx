@@ -53,7 +53,7 @@ export const SessionHead = ({ session }: Props) => {
         )}
       >
         <PaneTitleRow
-          title={<OverviewTitle session={session} />}
+          title={<OverviewTitle session={session} isDetail={isDetail} />}
           isHeading={!isDetail || slots?.isHeadingClaimed === true}
           actions={<SessionHeadActions session={session} isDetail={isDetail} />}
         />

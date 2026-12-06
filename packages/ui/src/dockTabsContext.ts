@@ -5,6 +5,8 @@ import type { SegmentNodeParams } from './components/SegmentedTabs';
 export type DockTabOption = {
   readonly value: string;
   readonly label: string;
+  readonly ariaLabel?: string;
+  readonly tooltip?: string;
   readonly hint?: string;
   readonly icon?: IconGlyph;
   readonly onClose?: () => void;

@@ -399,7 +399,7 @@ describe('NeedsYouCards', () => {
     expect(screen.queryByText(/in other projects$/)).toBeNull();
   });
 
-  it('opens a failed card at the agent that failed', async () => {
+  it('opens a failed card on the Overview of its session, never at the agent', async () => {
     const failing = sessionOf({ goal: 'Retry webhook delivery with backoff', isFailed: true });
     const failed = anAgent({ sessionId: failing.id, status: 'failed' });
     seed({ sessions: [failing] });
@@ -411,7 +411,7 @@ describe('NeedsYouCards', () => {
     await waitFor(() =>
       expect(currentPlace()).toMatchObject({
         sessionId: failing.id,
-        view: { agentId: failed.id },
+        view: { lens: null, agentId: null, target: null },
       }),
     );
   });
@@ -436,7 +436,7 @@ describe('NeedsYouCards', () => {
         target: expect.objectContaining({
           workspaceId: workspace.id,
           sessionId: asking.id,
-          reason: 'open-question',
+          reason: null,
         }),
       }),
     );

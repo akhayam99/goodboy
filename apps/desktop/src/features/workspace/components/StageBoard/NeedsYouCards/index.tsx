@@ -55,7 +55,7 @@ export const NeedsYouCards = ({ workspaceId, sessions, cards }: Props) => {
       target: {
         workspaceId,
         sessionId: card.sessionId,
-        reason: card.move.reason,
+        reason: null,
         agentId: null,
       },
     }).catch((error: unknown) =>

@@ -77,7 +77,9 @@ export const useDockFrame = ({
   resizeLabel,
 }: Params): DockFrame => {
   const cells = dockGrid?.columns.flat() ?? [];
-  const isOpen = hasDrawer || cells.length > 0;
+  const isLone = cells.length === 0;
+  const isLoneDrawer = hasDrawer && isLone && (dockGrid?.bottom?.cells.length ?? 0) === 0;
+  const isOpen = isLoneDrawer || cells.length > 0;
   const dockRoute = useRef(previewDock);
   dockRoute.current = previewDock;
   const routeDock = useCallback((next: number) => dockRoute.current(next), []);
@@ -87,9 +89,8 @@ export const useDockFrame = ({
     sizing: detailSizing,
     onPreview: previewDetail,
   });
-  const isLone = cells.length === 0;
   const loneCell: DockGridCell = { key: LONE_DOCK_KEY, sizing, savedWidth: tiers[sizing].width };
-  const columns = isLone ? (hasDrawer ? [[loneCell]] : []) : (dockGrid?.columns ?? []);
+  const columns = isLone ? (isLoneDrawer ? [[loneCell]] : []) : (dockGrid?.columns ?? []);
   const isDetailShown = isDetailOpen && !isDetailParked;
   const grid = useDockGrid({
     columns,

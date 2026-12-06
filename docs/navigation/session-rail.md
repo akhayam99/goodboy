@@ -66,8 +66,8 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   and a kept page intro sits under the tabs in the muted role (the Runs lede).
 - Pages sit under the head (`UnderTrailContext`), so their header adds no top
   inset and an empty one draws nothing.
-- The session title is the h1 on a tab and plain text on a detail, whose own title
-  row holds the h1.
+- The session title is the h1 on a tab. On a detail, whose own title row holds
+  the h1, the session title is one click to the Overview (F2 still renames).
 
 - The Lead page is the one head with a single row. When its page claims the `row`
   slot (`HeadSlotPortal slot="row"`, `isRowClaimed`), `SessionHead` draws only that
@@ -156,8 +156,8 @@ row and draws crumbs in place of the tabs (`SessionCrumbs`).
   the session title. One crumb per object: a branch with a file or a thread open
   is one crumb.
 - Each crumb but the last is a quiet `xs` button that calls `upTo`: a real
-  navigation, so a reload or a deep link still goes there, and a Back when the
-  entry below is that place. The last crumb is the page (`aria-current="page"`).
+  navigation, so a reload or a deep link still goes there. It lands on that place
+  as it was left, and Back returns to the page you left. The last crumb is the page (`aria-current="page"`).
 - Six crumbs or more fold (`crumbFoldOf`): the first and the last two stay, the
   rest become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is
   capped at 192px.

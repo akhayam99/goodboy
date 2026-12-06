@@ -44,7 +44,8 @@ session title, the run title with a run switcher, the Lead mark, the state word,
 **Stop** while it runs, one spend chip and a `⋯` menu. There is no back arrow, no
 crumbs, no title row above it and no settings or glance line under it.
 
-- The session title is one click to the Overview (`upTo`), with no menu. A long
+- The session title is one click to the Overview (`upTo`), with no menu, and Back
+  from the Overview returns to the run. A long
   title cuts the session title first, then the run title; both show whole on
   hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the

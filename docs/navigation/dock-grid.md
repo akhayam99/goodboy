@@ -136,7 +136,9 @@ none: its tabs are the head's.
   (`dockFootZonesOf`). The region opens in 150 ms and the cells slide to make room. The region height
   is saved on the grid (`bottom.height`, kept per window, a drag of its handle writes it through
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
-  least 240px). A tool dragged from the foot to an empty dock lands beside the page. There is no
+  least 240px). A tool in the region renders even when no column is open: the shell mounts the dock
+  host for bottom cells (`useShellRight`), and a dock with only bottom cells opens no side panel
+  (`useDockFrame`). A tool dragged from the foot to an empty dock lands beside the page. There is no
   command, menu or label for it: the drag is the only way, with the keyboard path below.
 - **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDockCardDrag`,
   `DockIntakeHost` in `DrawerColumn`). The key is not in the layout yet, so every zone and the foot
@@ -145,9 +147,11 @@ none: its tabs are the head's.
   synthetic zone over its pane and a drop flashes it (`data-dock-flash`) with no second copy. Drop
   runs `openDockTool`: one committed grid write with the opened slot, and one silent undo. The
   pull request tool (`pull-request`) is one panel per kind like the others, keyed by
-  its `mountId`; its tab reads `#number` from `pullRequestLabelsOf`, and **Files** swaps the body for
+  its `mountId`; its tab reads `#number` from `pullRequestTabOf`, with the full title as the tab's
+  accessible name and tooltip, and **Files** swaps the body for
   `FileDiffDrawer` with a `back` control. Run cards are not sources. `dockIncomingMove.test.ts`,
-  `dockIntakeDrag.test.tsx`, `openDockTool.test.ts` and the `dock-card-pull-request` scene cover it.
+  `dockIntakeDrag.test.tsx`, `openDockTool.test.ts`, the `dock-card-pull-request` scene and
+  `dock-card-drop.test.tsx` cover it.
 - **Lifting with the keyboard.** Tab reaches a head (`Move {title}`, a focusable group). Enter or
   Space lifts the cell, or the shown tab of a folded cell; Shift Enter on a tab segment lifts
   that tool alone (`DockDragSource.onLift`, `useDockDrag.lift`). The preview shows as in a pointer

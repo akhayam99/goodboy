@@ -171,7 +171,7 @@ describe('reduceTranscript, step_transition', () => {
     expect(reduceTranscript([event])).toEqual([
       {
         kind: 'step_transition',
-        key: 'phase-0',
+        key: `phase-${RUN}:${AT}`,
         fromStep: event.fromStep,
         toStep: event.toStep,
         carryForwardContext: event.carryForwardContext,
@@ -297,7 +297,7 @@ describe('reduceTranscript, orchestrator_decision', () => {
     expect(reduceTranscript([event])).toEqual([
       {
         kind: 'orchestrator_decision',
-        key: 'orchestrator-0',
+        key: `orchestrator-${RUN}:${AT}`,
         action: 'next',
         reason: event.reason,
         stepName: event.stepName,
@@ -415,7 +415,7 @@ describe('reduceTranscript, first message', () => {
     ].join('\n\n');
     const items = reduceTranscript([userTextEvent(kickoff)]);
     expect(items).toEqual([
-      { kind: 'handoff', key: 'handoff-0', handoffId: null, text: kickoff, at: AT },
+      { kind: 'handoff', key: `handoff-${RUN}:${AT}`, handoffId: null, text: kickoff, at: AT },
     ]);
   });
 

@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { useLayoutEffect } from 'react';
 import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
+import { brandId, type AgentId } from '@goodboy/types';
+import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { USER_SCROLL_EVENTS, useScrollPin } from './useScrollPin';
 
 type Layout = {
@@ -77,9 +79,12 @@ type TailParams = {
 const tailOf = ({ node }: TailParams): number =>
   node === null || node.style.height === '' ? 0 : Number.parseFloat(node.style.height);
 
+const AGENT = brandId<AgentId>({ value: 'agent-payments-api' });
+
 const Harness = ({ layout, answerIndex, anchorKey }: HarnessProps) => {
   const { scrollerRef, tailRef, onScroll, onUserScroll, isHolding } = useScrollPin({
     deps: [layout],
+    agentId: AGENT,
     ...(anchorKey !== undefined && { anchorKey }),
   });
   useScrollAnchor({ viewportRef: scrollerRef, rowSelector: ROW_SELECTOR, shouldHold: isHolding });
@@ -249,11 +254,16 @@ describe('useScrollPin with the shared scroll anchor', () => {
 describe('useScrollPin send anchor with the shared scroll anchor', () => {
   it('moves the view once when a row above the sent message grows', () => {
     const layout: Layout = { heights: [200, 400, 60], scrollTop: 0, writes: 0 };
-    const view = render(<Harness layout={layout} answerIndex={-1} anchorKey="user-1" />);
+    const view = render(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:01:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });
-    view.rerender(<Harness layout={layout} answerIndex={-1} anchorKey="user-2" />);
+    ownSends.mark({ agentId: AGENT });
+    view.rerender(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:02:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });
@@ -269,11 +279,16 @@ describe('useScrollPin send anchor with the shared scroll anchor', () => {
 
   it('keeps the view put when the reply under the sent message grows', () => {
     const layout: Layout = { heights: [200, 400, 60], scrollTop: 0, writes: 0 };
-    const view = render(<Harness layout={layout} answerIndex={-1} anchorKey="user-1" />);
+    const view = render(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:01:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });
-    view.rerender(<Harness layout={layout} answerIndex={-1} anchorKey="user-2" />);
+    ownSends.mark({ agentId: AGENT });
+    view.rerender(
+      <Harness layout={layout} answerIndex={-1} anchorKey="2026-03-04T09:02:00.000Z" />,
+    );
     act(() => {
       vi.runOnlyPendingTimers();
     });

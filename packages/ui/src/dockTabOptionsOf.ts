@@ -33,6 +33,8 @@ export const dockTabOptionsOf = ({
       value: key,
       label,
       ...(cell?.hint === undefined ? {} : { hint: cell.hint }),
+      ...(cell?.ariaLabel === undefined ? {} : { ariaLabel: cell.ariaLabel }),
+      ...(cell?.tooltip === undefined ? {} : { tooltip: cell.tooltip }),
       ...(badge === undefined ? {} : { badge }),
     };
     if (cell?.tabNode !== undefined) {

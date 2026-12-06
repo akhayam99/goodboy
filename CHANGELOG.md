@@ -12,6 +12,18 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.51.2
+
+The chat stays where you scroll, a session title takes you back to the Overview, and a tool under the page shows its panel.
+
+### Fixed
+
+- The chat stays where you scrolled while you read, and moves only for a message you send. <!-- gb area=agents pr=2707 -->
+- On a run page the session title opens the Overview, and Back returns to the run. A card on the Board opens its session on the Overview. <!-- gb area=sessions pr=2708 -->
+- On a branch, pull request or artifact page the session title opens the Overview instead of a rename. <!-- gb area=sessions pr=2709 -->
+- A tool dropped under the page in an empty dock shows its panel, and a pull request tab shows its number. <!-- gb area=app pr=2706 -->
+
+
 ## Goodboy v0.51.1
 
 Clean every leftover from one list in Storage, drag a branch tile into the dock, and drag tabs out of a merged dock cell.

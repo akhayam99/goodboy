@@ -74,7 +74,7 @@ const opensTheQuestion = (name: string): boolean =>
 
 export const NEEDS_YOU_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'Board: one click on a yellow card in Running opens its session at the question',
+    name: 'Board: one click on a yellow card in Running opens its session on the Overview',
     covers: ['navigate', 'needs-you:card-opens'],
     open: async (ctx) => {
       seedQuestion(ctx);
@@ -87,6 +87,8 @@ export const NEEDS_YOU_ROWS: ReadonlyArray<Row> = [
       expect(within(strip).queryByRole('textbox')).toBeNull();
       await click(await within(strip).findByRole('button', { name: opensTheQuestion }, WAIT));
       await waitFor(() => expect(useAppStore.getState().currentSessionId).toBe(sessionId), WAIT);
+      expect(useAppStore.getState().activeLens[sessionId] ?? null).toBeNull();
+      expect(useAppStore.getState().selectedAgentId[sessionId] ?? null).toBeNull();
       expect(answers).not.toHaveBeenCalled();
     },
   },
