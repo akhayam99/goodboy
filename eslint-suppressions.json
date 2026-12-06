@@ -1106,11 +1106,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/app/components/MockScene/scenes/u24/p-lists.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/components/MockScene/scenes/u24/p-models.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -1673,11 +1668,6 @@
   "apps/desktop/src/features/branch/switchBranchMount.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/features/budget/components/SessionSpendPopover/SpendLimitEditor.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "apps/desktop/src/features/budget/components/SpendLimitFields.tsx": {
@@ -2704,11 +2694,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/history/components/CommitsHistory/useHistoryRunFlow/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
   "apps/desktop/src/features/history/groupAppliedEdits.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
@@ -3437,11 +3422,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 6
-    }
-  },
-  "apps/desktop/src/features/integrations/linear/LinkedPrChip/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "apps/desktop/src/features/integrations/linear/client.test.ts": {
@@ -5140,11 +5120,6 @@
   "apps/desktop/src/features/session/hooks/useSessionArchive/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
-    }
-  },
-  "apps/desktop/src/features/session/hooks/useSessionBranchSync/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
     }
   },
   "apps/desktop/src/features/session/hooks/useSessionBranchSync/index.ts": {
@@ -10477,11 +10452,6 @@
   "apps/desktop/src/store/store.story-materialize-on-demand.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 38
-    }
-  },
-  "apps/desktop/src/store/store.story-session-teardown.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
     }
   },
   "apps/desktop/src/store/store.story-worktree-cardinality.test.ts": {
