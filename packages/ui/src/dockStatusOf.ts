@@ -51,15 +51,16 @@ const placeLineOf = ({
     return `Swap with ${name}`;
   }
   if (zone.scope === 'dock') {
+    if (zone.placement === 'below') {
+      return 'Place below the last panel';
+    }
     return `${zone.label} of the dock`;
   }
   const name = zone.paneKey === null ? '' : dockNameOf({ names, key: zone.paneKey });
   if (zone.placement === 'merge') {
     return isSwap ? `Swap with ${name}` : `Merge into ${name} as a tab`;
   }
-  return zone.placement === 'above' || zone.placement === 'below'
-    ? `${zone.label} ${name}`
-    : `${zone.label} of ${name}`;
+  return zone.placement === 'below' ? `${zone.label} ${name}` : `${zone.label} of ${name}`;
 };
 
 export const dockStatusOf = ({ zone, names, isSwap, folds, position }: Params): string => {

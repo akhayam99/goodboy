@@ -358,7 +358,7 @@ describe('unmount-folder and close-worktree', () => {
       },
       kind: 'close-worktree',
     });
-    expect(move?.title).toBe('Remove the ledger-core worktree');
+    expect(move?.title).toBe('Review the ledger-core worktree');
     expect(move?.reason).toBe('#418 merged 3d ago');
     expect(move?.completesWhen).toEqual({ kind: 'worktree-removed', mountId: LEDGER_MOUNT });
   });

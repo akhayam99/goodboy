@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
 import { parseStoredDockGrid, storedDockGridOf } from './storedDockGrid';
@@ -80,6 +80,29 @@ describe('the dock grid as the session stores it', () => {
     };
 
     expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })?.columns).toEqual(grid.columns);
+  });
+
+  it('leaves the pull request panel out of the saved row, so the previous release reads it', () => {
+    const grid: DrawerGrid = {
+      ...GRID,
+      columns: [
+        ...GRID.columns,
+        [
+          {
+            kind: 'pull-request',
+            sessionId: SESSION,
+            payload: { mountId: brandId<MountId>({ value: 'mount-ledger-core' }) },
+          },
+        ],
+      ],
+      used: [...GRID.used, 'pull-request'],
+      focus: { at: 'tool', kind: 'pull-request' },
+    };
+
+    const stored = storedDockGridOf({ grid });
+
+    expect(stored).not.toContain('pull-request');
+    expect(parseStoredDockGrid({ raw: stored })).toEqual({ ...GRID, focus: { at: 'page' } });
   });
 
   it('writes no face and no detail, and still reads a row an older build saved with them', () => {

@@ -1,0 +1,11 @@
+[
+  { "id": "anthropic", "name": "Claude", "agent": "Claude Code", "mark": "shipped" },
+  { "id": "codex", "name": "Codex", "agent": "Codex", "mark": "shipped" },
+  { "id": "cursor", "name": "Cursor", "agent": "Cursor", "mark": "shipped" },
+  { "id": "gemini", "name": "Gemini", "agent": "Gemini", "mark": "shipped" },
+  { "id": "copilot", "name": "Copilot", "agent": "Copilot", "mark": "shipped" },
+  { "id": "opencode", "name": "OpenCode", "agent": "OpenCode", "mark": "shipped" },
+  { "id": "openrouter", "name": "OpenRouter", "agent": "OpenRouter", "mark": "shipped" },
+  { "id": "moonshot", "name": "Moonshot", "agent": "Moonshot", "mark": "shipped" },
+  { "id": "grok-build", "name": "Grok Build", "agent": "Grok Build", "mark": "initial" }
+]

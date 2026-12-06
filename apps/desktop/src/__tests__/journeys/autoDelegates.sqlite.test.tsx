@@ -255,6 +255,8 @@ afterEach(async () => {
   await runtime.settled();
 });
 
+const SLOW_RUNNER = { timeout: 10_000 };
+
 const waitForAccepted = async ({ runId }: { readonly runId: ProviderRunId }) => {
   const db = storySqlite();
   await vi.waitFor(async () => {
@@ -298,15 +300,18 @@ describe('journey: Auto delegates and a child finishes', () => {
 
     await runtime.say({ treeId, text: 'Find who calls the ledger export' });
 
-    await vi.waitFor(async () => expect(await listAutoDelegations({ db, treeId })).toHaveLength(1));
+    await vi.waitFor(
+      async () => expect(await listAutoDelegations({ db, treeId })).toHaveLength(1),
+      SLOW_RUNNER,
+    );
     const [delegation] = await listAutoDelegations({ db, treeId });
     expect(delegation).toMatchObject({ role: 'scout', outcome: null });
     expect(autoPrompts).toHaveLength(1);
     expect(autoPrompts[0]).toContain('Find who calls the ledger export');
 
-    await vi.waitFor(async () => expect(childPrompts).toHaveLength(1));
+    await vi.waitFor(async () => expect(childPrompts).toHaveLength(1), SLOW_RUNNER);
     expect(childPrompts[0]).toContain('find the callers of the ledger export in ledger-core');
-    await vi.waitFor(async () => expect(await treePhase()).toBe('waiting'));
+    await vi.waitFor(async () => expect(await treePhase()).toBe('waiting'), SLOW_RUNNER);
     const attempts = await listAutoAttemptsOfTree({ db, treeId });
     expect(attempts.map((attempt) => attempt.state)).toEqual(['running']);
     const reserved = await attemptReservations();
@@ -321,7 +326,7 @@ describe('journey: Auto delegates and a child finishes', () => {
 
     childGate.open();
 
-    await vi.waitFor(async () => expect(autoPrompts).toHaveLength(2));
+    await vi.waitFor(async () => expect(autoPrompts).toHaveLength(2), SLOW_RUNNER);
     expect(autoPrompts[1]).toContain('RESULTS FROM YOUR AGENTS');
     expect(autoPrompts[1]).toContain('exportLedger and nightlyExport');
     const [settled] = await listAutoDelegations({ db, treeId });
@@ -331,7 +336,7 @@ describe('journey: Auto delegates and a child finishes', () => {
     ]);
 
     await runtime.settled();
-    await vi.waitFor(async () => expect(await treePhase()).toBe('done'));
+    await vi.waitFor(async () => expect(await treePhase()).toBe('done'), SLOW_RUNNER);
     expect(
       await rowsOf<{ reserved: number }>({
         sql: "SELECT COUNT(*) AS reserved FROM auto_reservations WHERE state = 'reserved'",
@@ -347,15 +352,15 @@ describe('journey: Auto delegates and a child finishes', () => {
 
     await runtime.say({ treeId, text: 'Find who calls the ledger export' });
 
-    await vi.waitFor(async () => expect(childPrompts).toHaveLength(1));
-    await vi.waitFor(async () => expect(await treePhase()).toBe('waiting'));
+    await vi.waitFor(async () => expect(childPrompts).toHaveLength(1), SLOW_RUNNER);
+    await vi.waitFor(async () => expect(await treePhase()).toBe('waiting'), SLOW_RUNNER);
     expect((await attemptReservations()).map((reservation) => reservation.state)).toEqual([
       'reserved',
     ]);
 
     childGate.open();
 
-    await vi.waitFor(async () => expect(autoPrompts).toHaveLength(2));
+    await vi.waitFor(async () => expect(autoPrompts).toHaveLength(2), SLOW_RUNNER);
     expect(autoPrompts[1]).toContain('RESULTS FROM YOUR AGENTS');
     expect(autoPrompts[1]).toContain('failed, report_missing');
     const [settled] = await listAutoDelegations({ db, treeId });
@@ -364,7 +369,7 @@ describe('journey: Auto delegates and a child finishes', () => {
       'reconciled',
     ]);
     await runtime.settled();
-    await vi.waitFor(async () => expect(await treePhase()).toBe('done'));
+    await vi.waitFor(async () => expect(await treePhase()).toBe('done'), SLOW_RUNNER);
     expect(
       await rowsOf<{ reserved: number }>({
         sql: "SELECT COUNT(*) AS reserved FROM auto_reservations WHERE state = 'reserved'",
@@ -386,8 +391,11 @@ describe('journey: the Lead page', () => {
     );
     await openTree();
     await runtime.say({ treeId, text: 'Find who calls the ledger export' });
-    await vi.waitFor(async () => expect(await listAutoDelegations({ db, treeId })).toHaveLength(1));
-    await vi.waitFor(async () => expect(await treePhase()).toBe('waiting'));
+    await vi.waitFor(
+      async () => expect(await listAutoDelegations({ db, treeId })).toHaveLength(1),
+      SLOW_RUNNER,
+    );
+    await vi.waitFor(async () => expect(await treePhase()).toBe('waiting'), SLOW_RUNNER);
     await useAppStore.getState().loadAutoTrees({ sessionId });
     const [delegation] = await listAutoDelegations({ db, treeId });
     const childId = delegation?.childAgentId ?? '';

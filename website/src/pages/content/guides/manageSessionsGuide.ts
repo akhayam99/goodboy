@@ -94,7 +94,7 @@ export const MANAGE_SESSIONS_GUIDE = {
       {
         question: 'Can I see Claude Code and Codex sessions together?',
         answer:
-          'Yes. In Goodboy they sit on the same board, and Cursor, Gemini and Copilot sessions do too.',
+          'Yes. In Goodboy they sit on the same board, and sessions of every other connected agent do too.',
       },
     ],
   },

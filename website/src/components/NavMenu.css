@@ -44,15 +44,6 @@
   color: var(--t1);
 }
 
-.navSheetRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
-  font-size: 14px;
-  color: var(--t3);
-}
-
 .navSheet .iconButton {
   width: 44px;
   height: 44px;

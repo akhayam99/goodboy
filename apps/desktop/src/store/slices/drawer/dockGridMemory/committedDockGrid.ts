@@ -9,13 +9,14 @@ import {
   dockGridOwner,
   dockGridWrites,
 } from '../dockGridWrites';
-import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
+import { EMPTY_DRAWER_GRID, type DrawerGrid, type DrawerSliceState } from '../state';
 import { storedDockGridOf } from './storedDockGrid';
 
 type Params = SliceDeps & {
   readonly sessionId: SessionId | null;
   readonly before: DrawerGrid;
   readonly next: DrawerGrid;
+  readonly slot?: Pick<DrawerSliceState, 'drawer' | 'drawerBack'>;
   readonly failureTitle: string;
 };
 
@@ -25,6 +26,7 @@ export const committedDockGrid = async ({
   sessionId,
   before,
   next,
+  slot,
   failureTitle,
 }: Params): Promise<boolean> => {
   if (sessionId !== dockGridOwner.read()) {
@@ -63,7 +65,7 @@ export const committedDockGrid = async ({
       if (!isWritten || !isSourceCurrent()) {
         return;
       }
-      set({ drawerGrid: next });
+      set({ drawerGrid: next, ...slot });
       isApplied = true;
     },
   });

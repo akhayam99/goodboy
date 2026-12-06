@@ -2,7 +2,6 @@ import './Nav.css';
 import { BrandMark } from '../../../components/BrandIcons';
 import { Logo } from '../../../components/Logo';
 import { NavMenu, type NavMenuLink } from '../../../components/NavMenu';
-import { ThemeToggle } from '../../../components/ThemeToggle';
 import { useScrolled } from '../../../hooks/useScrolled';
 import { SITE } from '../../../lib/site';
 import { trackAttributes } from '../../../lib/trackAttributes';
@@ -70,7 +69,6 @@ export const Nav = ({ current }: Props) => {
             <a className="iconButton navGithub" href={SITE.repo} aria-label="Goodboy on GitHub">
               <BrandMark brand="github" size={18} />
             </a>
-            <ThemeToggle />
           </div>
           <NavMenu links={sheetLinks} />
         </div>

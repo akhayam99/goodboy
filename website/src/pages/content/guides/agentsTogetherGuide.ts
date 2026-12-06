@@ -1,3 +1,4 @@
+import { AGENT_NAMES } from '../../../lib/agentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -8,17 +9,15 @@ export const AGENTS_TOGETHER_GUIDE = {
   updated: '2026-12-04',
   title: 'Use Claude Code, Codex and other agents together',
   navLabel: GUIDE_NAV.together,
-  description:
-    'Use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace: sign in from the app, keep your plans, and pick the agent and model for each step.',
+  description: `Use ${AGENT_NAMES} in one workspace and pick the agent for each step.`,
   summary: 'Sign in to each agent from the app, keep your plans and choose who does each step.',
-  definition:
-    'You can use Claude Code, Codex, Cursor, Gemini and Copilot in one workspace. Goodboy runs the agents already installed on your computer, you sign in to each one from the app and keep the plans you already pay for, and you choose which agent and model handles each role or step.',
+  definition: `You can use ${AGENT_NAMES} in one workspace. Goodboy runs the agents already installed on your computer, you sign in to each one from the app and keep the plans you already pay for, and you choose which agent and model handles each role or step.`,
   sections: [
     {
       id: 'sign-in',
       heading: 'Connect the agents you have',
       paragraphs: [
-        "Setup opens on your agents. Each of the five has a row that says where its command line tool stands: Ready with its version and account, Not signed in with Sign in, Not installed with the exact command to install it, Can't start with the output of the tool and Check again, or Update needed.",
+        "Setup opens on your agents. Each command line agent has a row that says where its command line tool stands: Ready with its version and account, Not signed in with Sign in, Not installed with the exact command to install it, Can't start with the output of the tool and Check again, or Update needed.",
         'One ready agent is enough to start. Rows check again when you come back to the window, and a provider billed by API key sits behind Use an API key instead. Keys stay in your system password store.',
         'Each provider has its own page in Accounts, with its usage first, then its models, your account and what works with it.',
       ],

@@ -40,9 +40,3 @@ export type ProposeMountCleanupInput = {
   readonly request?: MountCleanupProposal['request'];
   readonly keptBecause?: string;
 };
-
-export type ResolveMountCleanupInput = {
-  readonly sessionId: SessionId;
-  readonly requestId: string;
-  readonly decision: 'remove' | 'keep';
-};

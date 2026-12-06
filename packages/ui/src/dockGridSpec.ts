@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { IconGlyph } from './icons';
 import type { SegmentNodeParams } from './components/SegmentedTabs';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
 import type { DrawerSizing } from './drawerGeometry';
@@ -15,6 +16,7 @@ export type DockGridCell = {
   readonly rowMin?: number;
   readonly hasActivity?: boolean;
   readonly label?: string;
+  readonly icon?: IconGlyph;
   readonly hint?: string;
   readonly tabNode?: (params: SegmentNodeParams) => ReactNode;
   readonly tabAdd?: ReactNode;
@@ -60,11 +62,13 @@ export type DockBottomSpec = {
 export type DockGridSpec = {
   readonly columns: ReadonlyArray<ReadonlyArray<DockGridCell>>;
   readonly bottom?: DockBottomSpec;
+  readonly incoming?: ReadonlyArray<DockGridCell>;
   readonly focus: string;
   readonly splits?: Readonly<Record<string, number>>;
   readonly foldOrder?: ReadonlyArray<string>;
   readonly scope?: string;
   readonly onFocus: (params: KeyParams) => void;
+  readonly onClose?: (params: KeyParams) => void;
   readonly onResize?: (params: DockGridResize) => void;
   readonly onSplit?: (params: DockGridSplit) => void;
   readonly onMove?: (params: DockGridMove) => void | Promise<boolean>;

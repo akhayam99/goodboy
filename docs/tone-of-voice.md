@@ -131,11 +131,12 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   Copy in other folders is not scanned yet. A text the agent reads (the Rust
   `query_bridge` folder included) and the one sentence below are the exceptions.
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
-  out." opens the README, the website hero lead, the Agents step and the Guide
-  chapter What is Goodboy, and `one-sentence.test.ts` keeps them equal. The
-  claims beside it, that Goodboy pushes nothing until you say so and that the
-  app has no servers of ours, keep the same words in the README, the hero and
-  the Agents step, and the README and the hero link Your data. ADE is spelled out once, where the site defines it, and
+  out." opens the README, the Agents step and the Guide chapter What is
+  Goodboy, and `one-sentence.test.ts` keeps them equal. The website hero has
+  its own line, "Your subscription, our harness", and is not bound to it. The
+  claim that Goodboy pushes nothing until you say so keeps the same words in
+  the README and the Agents step; the README says the app has no servers of
+  ours and links Your data. ADE is spelled out once, where the site defines it, and
   never stands in for that sentence.
 - **The product name keeps its capital.** Goodboy, never goodboy, in running
   text; only a code span, a path or an event name stays lowercase.
@@ -218,6 +219,37 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   source-available" belongs right above the Install button, where the cursor already is.
 - **Keep the sharp word.** "You micromanage which model gets which task" lands
   harder than "you babysit". Between two true words, take the one with edge.
+
+### Site copy
+
+The home page is the reference. Copy for a new section reads like the one next
+to it.
+
+- **The hero is two short lines.** "Your subscription" and "Our harness", one
+  per line, no comma and no full stop. The eyebrow above says what it is and
+  where it runs. The lead under it is one sentence on what the developer does
+  with it.
+- **An h2 is the outcome, not the feature.** "The same task for a third of the
+  bill", "Connect your repos once", "Stop re-explaining yourself". Seven words
+  or fewer.
+- **A lead has two sentences, and each one gets its own line.** The first is
+  the developer's situation ("You probably work across more than one
+  project."). The second is what Goodboy does about it. Break the line where a
+  sentence ends, never in the middle of one. Put a small gap between the two
+  lines when they are two thoughts, none when the second carries on the first.
+- **One beat per caption.** A caption under a mock is ten words or fewer, in
+  the present tense, and says the one thing that just moved on screen ("The
+  old one stays, marked Replaced.").
+- **One link per section, and no repeats.** A section ends on one centred
+  "See more". The hero has no second call to action when the header already
+  has it.
+- **Leave out what the picture already says.** No count of repos next to a
+  goal, no label on a chip that only needs its colour.
+- **Mock data is believable.** Each role picks its own model and effort from
+  the models the app ships, and two agents with the same role do not have to
+  share one. Never write a model the catalog does not have.
+- **Proper words, not cute ones.** "Read" in the past tense, "it's" only for
+  "it is", no "babysitting", no "seamless".
 
 ### Release notes
 

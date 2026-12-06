@@ -12,6 +12,31 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.51.1
+
+Clean every leftover from one list in Storage, drag a branch tile into the dock, and drag tabs out of a merged dock cell.
+
+### New
+
+#### Clean up leftovers from Storage
+<!-- gb area=storage pr=2689 -->
+
+**Cleanup**, the first section of **Storage**, lists worktrees past a merged pull request or an archived session, plus scratch folders, database snapshots, dev copies and browser stores that nothing uses. Each row says why it is offered and its size. Untick what you keep, then **Clean**: everything goes to the Trash and **Undo** puts it back.
+
+A worktree with unpushed work, a live session or a running process is never offered.
+
+#### Drag a branch into the dock
+<!-- gb area=app pr=2686 -->
+
+Drag a branch tile from the Overview to the right and it opens in the dock where you let go. A pull request opens as a page with its title, checks, files and conversation, and a branch without one opens a terminal in its folder. **Esc** cancels and `⌘Z` undoes.
+
+### Improved
+
+#### Drag a tab out of a merged dock cell
+<!-- gb area=app pr=2681 -->
+
+Drag a tab to the right edge of the dock for a column, onto a panel for a tab or a stack, or to the foot of the page. The outline shows the layout before you drop. Each tab shows its icon, its name and an x that closes that tool.
+
 ## Goodboy v0.51.0
 
 One initiative level sets how far the Lead goes on its own, you can add your own providers and agents, and tools can sit under the page.

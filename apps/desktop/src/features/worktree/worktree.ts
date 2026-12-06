@@ -447,7 +447,7 @@ export const worktreeSetupProposal = async ({
 };
 
 export type WorktreeRestoreRefusal =
-  'outside-worktree-folder' | 'path-taken' | 'branch-missing' | 'branch-in-use';
+  'outside-worktree-folder' | 'path-taken' | 'branch-missing' | 'branch-in-use' | 'trash-missing';
 
 export type WorktreeRestoreResult =
   | { readonly kind: 'restored'; readonly path: string }

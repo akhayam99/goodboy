@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useAppStore } from '../../../../store';
 import { resolveStorageScope } from '../../resolveStorageScope';
 import { BranchesPage } from '../BranchesPage';
+import { CleanupSection } from '../CleanupSection';
 import { ArtifactSection } from './ArtifactSection';
 import { OtherToolsSection } from './OtherToolsSection';
 import { StorageHistory } from './StorageHistory';
@@ -23,6 +24,7 @@ export const StoragePage = () => {
 
   return (
     <div className="flex flex-col gap-8">
+      <CleanupSection />
       <WorktreeSection scope={scope} />
       {scope.kind === 'removed' ? null : <BranchesPage scope={scope} />}
       <ArtifactSection scope={scope} />

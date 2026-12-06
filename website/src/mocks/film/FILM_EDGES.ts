@@ -1,0 +1,16 @@
+export const FILM_EDGES: readonly (readonly [string, string, string])[] = [
+  ['lead', 'sw', 'g0'],
+  ['lead', 'sp', 'g0'],
+  ['sw', 'pl', 'g1'],
+  ['sp', 'pl', 'g1'],
+  ['pl', 'iw', 'g2'],
+  ['sw', 'iw', 'g2'],
+  ['pl', 'iu', 'g2'],
+  ['pl', 'ib', 'g2'],
+  ['sp', 'ib', 'g2'],
+  ['iw', 'tw', 'g3'],
+  ['iu', 'tw', 'g3'],
+  ['ib', 'tp', 'g3'],
+  ['tw', 'rv', 'g3'],
+  ['tp', 'rv', 'g3'],
+];

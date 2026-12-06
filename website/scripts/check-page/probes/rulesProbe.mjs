@@ -35,7 +35,7 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
   };
   const shown = (selector) => [...document.querySelectorAll(selector)].filter(isShown);
   const overlaps = (a, b, tolerance) => !(a.right <= b.left + tolerance || a.left >= b.right - tolerance || a.bottom <= b.top + tolerance || a.top >= b.bottom - tolerance);
-  const sections = shown('main > section');
+  const sections = shown('main > section').filter((node) => !node.hasAttribute('data-scroll-film'));
   const toned = shown('main section[data-tone]');
   const heroMock = document.querySelector('[data-hero-mock]');
   const heroBox = heroMock === null ? null : heroMock.getBoundingClientRect();

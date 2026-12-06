@@ -534,8 +534,10 @@ diff-peek-more
 diff-peek-open
 diff-threads
 diff-tree-indent
+dock-card-pull-request
 dock-chrome-merged
 dock-chrome-monitor
+dock-merged-tabs
 dock-pair
 dock-stack
 dock-three
@@ -616,6 +618,7 @@ header-branch-push-confirm
 header-overview-overflow
 header-run
 header-scripts
+hero-browser-pick
 hero-diff
 home-busy
 home-busy-light

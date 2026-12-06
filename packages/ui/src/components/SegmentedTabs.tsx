@@ -1,13 +1,14 @@
 import { OptionalTooltip } from './OptionalTooltip';
 import { Fragment, useId, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import type { IconGlyph } from '../icons';
+import { X, type IconGlyph } from '../icons';
 import { cn } from '../cn';
 import { DISABLED } from '../disabledStyle';
 import { FOCUS_RING } from '../focusRing';
 import { ICON_SIZE } from '../iconSize';
 import { tintClasses, type Tone } from '../tint';
 import { ChoiceCards } from './ChoiceCards';
+import { IconButton } from './IconButton';
 import { MutedCount } from './MutedCount';
 import { moveTabFocus } from './tabListKeys';
 import { segmentTabClassName } from '../segmentTabClassName';
@@ -24,6 +25,7 @@ export type SegmentedTabOption<T extends string = string> = {
   readonly accent?: string;
   readonly tone?: Tone;
   readonly handleKey?: string;
+  readonly onClose?: () => void;
   readonly node?: (params: SegmentNodeParams) => ReactNode;
 };
 
@@ -134,6 +136,8 @@ export const SegmentedTabs = <T extends string>({
     ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }
     : undefined;
   const hasNodes = options.some((option) => option.node !== undefined);
+  const hasCloses = options.some((option) => option.onClose !== undefined);
+  const isOwnedList = hasNodes || hasCloses;
   const tabIdOf = ({ value }: TabIdParams): string => `${baseId}-${value}`;
   const ownedIds = options
     .filter((option) => option.node === undefined)
@@ -142,8 +146,8 @@ export const SegmentedTabs = <T extends string>({
   return (
     <div
       ref={tablistRef}
-      role={hasNodes ? undefined : 'tablist'}
-      aria-label={hasNodes ? undefined : ariaLabel}
+      role={isOwnedList ? undefined : 'tablist'}
+      aria-label={isOwnedList ? undefined : ariaLabel}
       data-size={step}
       data-slot={isUnderline ? 'page-tabs' : undefined}
       className={cn(
@@ -158,7 +162,7 @@ export const SegmentedTabs = <T extends string>({
       )}
       style={gridStyle}
     >
-      {hasNodes && ownedIds.length > 0 ? (
+      {isOwnedList && ownedIds.length > 0 ? (
         <div
           role="tablist"
           aria-label={ariaLabel}
@@ -200,7 +204,8 @@ export const SegmentedTabs = <T extends string>({
           );
         }
 
-        return (
+        const close = option.onClose;
+        const tab = (
           <OptionalTooltip
             key={option.value}
             content={option.tooltip ?? option.hint}
@@ -209,7 +214,7 @@ export const SegmentedTabs = <T extends string>({
             <button
               type="button"
               role="tab"
-              id={hasNodes ? tabIdOf({ value: option.value }) : undefined}
+              id={isOwnedList ? tabIdOf({ value: option.value }) : undefined}
               data-dock-tab={option.handleKey}
               aria-selected={isActive}
               tabIndex={index === focusIndex ? 0 : -1}
@@ -224,6 +229,7 @@ export const SegmentedTabs = <T extends string>({
                 FOCUS_RING,
                 option.disabled === true &&
                   cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),
+                close !== undefined && 'pr-6',
               )}
             >
               {mark}
@@ -235,6 +241,22 @@ export const SegmentedTabs = <T extends string>({
               {tabBadgeOf({ badge: option.badge })}
             </button>
           </OptionalTooltip>
+        );
+        if (close === undefined) {
+          return tab;
+        }
+        return (
+          <div key={option.value} className="relative flex min-w-0 items-center">
+            {tab}
+            <IconButton
+              icon={X}
+              label={`Close ${option.label}`}
+              size="xs"
+              iconSize={ICON_SIZE.mark}
+              onClick={close}
+              className="absolute right-0.5 top-1/2 size-4 -translate-y-1/2"
+            />
+          </div>
         );
       })}
     </div>
