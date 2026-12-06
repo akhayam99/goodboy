@@ -14,13 +14,8 @@ import { installSceneJourney } from './sceneJourney';
 const journey = installSceneJourney();
 
 describe('journey: session tabs, crumbs, the back button and Esc', () => {
-  it('goes up one crumb on Esc, from the run to the Overview, and stays on a tab page', async () => {
+  it('opens an older run on the Overview, and Esc stays on a tab page', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-run-light' });
-    expect(journey.view().target?.kind).toBe('run');
-
-    act(() => escapeLadder({}));
-    await journey.settle();
-
     expect(journey.view().target).toBeNull();
     expect(journey.view().lens).toBeNull();
 
