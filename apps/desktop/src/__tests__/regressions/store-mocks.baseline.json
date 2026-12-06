@@ -155,7 +155,6 @@
   "apps/desktop/src/store/slices/session-view/selectors.test.ts": 1,
   "apps/desktop/src/store/slices/sessionDraft/index.test.ts": 1,
   "apps/desktop/src/store/slices/sessions/createSession.autorun.test.ts": 1,
-  "apps/desktop/src/store/slices/sessions/createSession.routing.test.ts": 1,
   "apps/desktop/src/store/slices/sessions/selectors.test.ts": 1,
   "apps/desktop/src/store/slices/turn/cancelCurrentTurn.test.ts": 1,
   "apps/desktop/src/store/slices/turn/reattachLiveTurn.test.ts": 5,

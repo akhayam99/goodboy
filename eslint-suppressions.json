@@ -9346,11 +9346,6 @@
       "count": 14
     }
   },
-  "apps/desktop/src/store/slices/sessions/createSession.routing.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
   "apps/desktop/src/store/slices/sessions/createSession.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2

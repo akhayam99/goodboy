@@ -176,9 +176,6 @@ beforeEach(async () => {
     permission_audit_insert: ({ input }: { input: unknown }) => input,
   });
 });
-
-describe('stop and continue a run', () => {});
-
 describe('the ledger', () => {
   it('does not hand a stored outcome to a phone that may no longer decide', async () => {
     seed({ budget: 10 });
@@ -668,9 +665,6 @@ describe('ids and text that survive a reload', () => {
     expect(late.timeText).toBe(early.timeText);
   });
 });
-
-describe('a run that waits for Continue', () => {});
-
 describe('the ask preloader', () => {
   it('reads a blocked agent without marking it viewed', () => {
     seed();

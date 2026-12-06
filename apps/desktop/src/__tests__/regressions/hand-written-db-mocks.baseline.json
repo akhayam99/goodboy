@@ -75,7 +75,6 @@
   "apps/desktop/src/store/slices/session-events/index.test.ts": 1,
   "apps/desktop/src/store/slices/session-sync/index.test.ts": 1,
   "apps/desktop/src/store/slices/sessions/createSession.autorun.test.ts": 1,
-  "apps/desktop/src/store/slices/sessions/createSession.routing.test.ts": 1,
   "apps/desktop/src/store/slices/sessions/deleteTask.teardown.test.ts": 1,
   "apps/desktop/src/store/slices/sessions/reconcileSessionRuns.test.ts": 1,
   "apps/desktop/src/store/slices/sessions/setSessionAutoRun.test.ts": 1,
