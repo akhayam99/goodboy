@@ -76,7 +76,8 @@ export type StorageStats = {
 export type StorageFilter = 'review' | 'in-use' | 'kept';
 
 export type StorageFocus = {
-  readonly filter: StorageFilter;
+  readonly filter?: StorageFilter;
+  readonly section?: 'cleanup';
 };
 
 export type StorageScope =

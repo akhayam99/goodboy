@@ -117,6 +117,8 @@ The run count of a tile holds every run that worked on its worktree, also a run 
 
 #### The tile menu
 
+Drag a branch tile to the right and it opens in the dock where the pointer lands. A pull request opens as a page with its title, checks, files and conversation. A branch with no pull request opens a terminal in its folder. **Files** opens the diff inside the page, with a way back. The same drop rules as a tool's head apply: **Esc** cancels and ⌘Z undoes. A tool that is already open flashes and gets no second copy. A click still opens the tile as before.
+
 Every tile has the same **⋯** menu as the branch on the **Projects** card: open, terminal, editor, copy the name, push, close the branch and the rest. A right click on the tile opens the full menu at the pointer.
 
 **Close branch** is red and asks first, inside the menu. A clean branch offers **Remove the folder** and **Keep the folder**. A branch with uncommitted changes or commits not pushed says so and offers only **Keep the folder**. The branch and any pull request stay. When the folder can't be removed, the branch stays attached and a message says why.
@@ -253,7 +255,7 @@ This part is for contributors and agents who change the feature.
 - Tested in `ProjectBlocks/overlapCard.test.tsx`, `OverlapCard/index.test.tsx`, `overlapCautionOf.test.ts`, `overlapGroupOf.test.ts` and the u50 overlap scene.
 - Tile facts: `BoardTileFacts` leads with the request number (`requestShortOf`, PR or MR) and reads the lines from `useMountDiffStats`, the Changes tab owner. Runs come from `branchWorkCountsOf`, the Runs tab badge. The branch page header carries **Start a run on this branch**, **Open a terminal here** and **Open the browser here** (`BranchTools`), so a tile needs no doors.
 - Tile button: `cardsByRowId` gives each tile the cards of its branch; `cardRowIdOf` puts a question card with no branch on the tile that holds its ask. `branchRowOf` picks one from the rung. For an ask it is the answer card, or **Answer** on the first open question that Needs you does not show (it opens the question's own run). Otherwise it is the card of the rung's state. A closed tile takes no button. A merged tile takes **Remove worktree** (`BoardRemoveButton` for its one mount). `BoardTileAction` draws it through `BoardRowAction`, with its confirm and its failure.
-- Tile cleanup: a card that fits no tile sits in Next. `BoardMergeInOrder` is the series merge verb. `useRemoveWorktrees` removes the merged worktrees one by one through `resolveMountCleanup`. It keeps a failed one with its reason and offers a retry for what is left.
+- Tile cleanup: a card that fits no tile sits in Next. `BoardMergeInOrder` is the series merge verb. `useRemoveWorktrees` deletes the merged local branches one by one through `deleteMergedBranches`. It keeps a failed one with its reason and offers a retry for what is left. The worktree itself leaves through the Cleanup list in Storage.
 - Archive: lives only in the session menu (`sessionMenuOf`), with its guards. The head draws no Archive button.
 - Loading skeleton: `SessionOverviewSkeleton` draws its cards from `overviewCardsOf` and the same surface (`OVERVIEW_CARD_SURFACE`). `SessionWorkspace` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms. The notices slot animates its height with `HeightMotion` and `PANE_GROUPS_GAP_REM`.
 - `liveGroupsOf` orders the live groups that feed the board and Now.

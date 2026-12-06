@@ -83,7 +83,9 @@ a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.
 
-- **Tabbed cells.** The tab strip takes the title's place (focus follows the
+- **Tabbed cells.** A tab shows an icon, its name and an x that closes that tool (`SegmentedTabs`
+  `onClose`, `DockGridSpec.onClose`); it has no split icon and no menu, and the Terminal keeps its own
+  per-shell tabs. The tab strip takes the title's place (focus follows the
   selected tab when the head remounts), and each tab segment is its own handle for
   that panel (`DockDragSource.onStartPanel`).
   - `DockGridCell.tabs` carries the keys, the active key and the member cells;
@@ -109,8 +111,10 @@ none: its tabs are the head's.
      never starts one.
   2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`) and
      nothing else: no pill, no label, no menu, the page is not dimmed. The pointer decides the
-     target (`dockZoneAt`, the highest layer wins): the edges of the dock and the panel under the
-     pointer (side, above, below, merge), the foot of the page and the cells of the bottom region.
+     target (`dockZoneAt`, the highest layer wins): the dock's right edge makes a column of its own
+     (a stack under the last cell when the window is too narrow for a column, and the outline
+     shows that stack), the upper half of a panel makes a tab in it, its lower half a stack under
+     it, the foot of the page and the cells of the bottom region.
      A target is live only when the committed layout is a real change and the solver with the real
      widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
@@ -134,6 +138,16 @@ none: its tabs are the head's.
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
   least 240px). A tool dragged from the foot to an empty dock lands beside the page. There is no
   command, menu or label for it: the drag is the only way, with the keyboard path below.
+- **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDockCardDrag`,
+  `DockIntakeHost` in `DrawerColumn`). The key is not in the layout yet, so every zone and the foot
+  zones run with `isIncoming` and `dockIncomingMove` builds the layout: no swap, a tab joins the cell
+  without removing anything, the foot takes one new cell. A tool that is already open becomes one
+  synthetic zone over its pane and a drop flashes it (`data-dock-flash`) with no second copy. Drop
+  runs `openDockTool`: one committed grid write with the opened slot, and one silent undo. The
+  pull request tool (`pull-request`) is one panel per kind like the others, keyed by
+  its `mountId`; its tab reads `#number` from `pullRequestLabelsOf`, and **Files** swaps the body for
+  `FileDiffDrawer` with a `back` control. Run cards are not sources. `dockIncomingMove.test.ts`,
+  `dockIntakeDrag.test.tsx`, `openDockTool.test.ts` and the `dock-card-pull-request` scene cover it.
 - **Lifting with the keyboard.** Tab reaches a head (`Move {title}`, a focusable group). Enter or
   Space lifts the cell, or the shown tab of a folded cell; Shift Enter on a tab segment lifts
   that tool alone (`DockDragSource.onLift`, `useDockDrag.lift`). The preview shows as in a pointer
@@ -181,6 +195,9 @@ with the default layout, and a build that knows only version 2 shows the default
   ([versioning.md](../versioning.md#retired-state)). A double click writes the tier
   default, and a column with no saved width starts there. A detail keeps its width
   per kind, so a drag on Ask never moves a Terminal.
+- **No pull request panel is saved.** The row and the saved place leave a `pull-request`
+  panel out (`storedDockGridOf`, `UNSAVED_DRAWER_KINDS`), so 0.51.0 still reads both; the
+  reader already knows the kind, so a later minor release can start writing it.
 - **No face is saved.** The row has no `face` and no `detail`: a
   row an older build wrote with them reads as a plain layout, and the next save leaves
   them out. An older build reads a row without them as the Overview.

@@ -64,6 +64,8 @@ export const DockPanelHead = ({
   const claim = tabs?.claim;
   const takeFocus = tabs?.takeFocus;
   const paneKey = tabs?.paneKey;
+  const isClosedByTab =
+    tabs?.options.find((option) => option.value === tabs.shown)?.onClose !== undefined;
 
   useLayoutEffect(() => {
     if (claim === undefined || takeFocus === undefined || paneKey === undefined) {
@@ -183,7 +185,9 @@ export const DockPanelHead = ({
         {actions}
         {menu}
         <DrawerHeadKeys page={page} />
-        <IconButton icon={X} label="Close" variant="ghost" onClick={onClose} />
+        {isClosedByTab ? null : (
+          <IconButton icon={X} label="Close" variant="ghost" onClick={onClose} />
+        )}
       </div>
     </div>
   );

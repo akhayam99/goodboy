@@ -24,7 +24,7 @@ impl ScratchDirError {
     }
 }
 
-fn validate_session_id(session_id: &str) -> Result<(), ScratchDirError> {
+pub(crate) fn validate_session_id(session_id: &str) -> Result<(), ScratchDirError> {
     let bytes = session_id.as_bytes();
     if bytes.len() != 36 {
         return Err(ScratchDirError::InvalidSessionId);

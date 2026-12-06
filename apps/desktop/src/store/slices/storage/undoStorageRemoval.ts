@@ -1,22 +1,11 @@
 import { READ_FAILED } from '../notifications/errorRecovery';
-import { updateSessionMountLifecycle } from '@goodboy/db';
 import { formatError } from '@goodboy/ui';
-import { tauriDatabase } from '../../../shared/lib/db';
-import { nowIso } from '../project-mounts/nowIso';
-import {
-  restoreWorktreeFolder,
-  type WorktreeRestoreRefusal,
-} from '../../../features/worktree/worktree';
+import { restoreWorktreeFolder } from '../../../features/worktree/worktree';
 import type { SliceDeps } from '../../slice-types';
 import { announceWorktreesChanged } from './announceWorktreesChanged';
+import { reattachRestoredMount } from './reattachRestoredMount';
+import { RESTORE_REFUSAL_COPY } from './restoreRefusalCopy';
 import type { StorageRestoreTarget } from './types';
-
-const REFUSAL_COPY = {
-  'outside-worktree-folder': 'the path is outside the Goodboy worktree folder',
-  'path-taken': 'a folder already exists there',
-  'branch-missing': 'its branch no longer exists',
-  'branch-in-use': 'its branch is checked out in another folder',
-} as const satisfies Record<WorktreeRestoreRefusal, string>;
 
 type RestoreParams = {
   readonly target: StorageRestoreTarget;
@@ -29,23 +18,9 @@ const restoreOne = async ({ target }: RestoreParams): Promise<string | null> => 
     branch: target.branch,
   });
   if (result.kind === 'refused') {
-    return REFUSAL_COPY[result.reason];
+    return RESTORE_REFUSAL_COPY[result.reason];
   }
-  const { sessionId, mountId, revision } = target;
-  if (target.origin === 'ledger' || sessionId === null || mountId === null || revision === null) {
-    return null;
-  }
-  const isWritten = await updateSessionMountLifecycle({
-    db: tauriDatabase,
-    sessionId,
-    mountId,
-    worktreePath: target.path,
-    isAttached: true,
-    diskState: 'present',
-    expectedRevision: revision,
-    updatedAt: nowIso({}),
-  });
-  return isWritten ? null : 'the folder is back, but its session changed in the meantime';
+  return reattachRestoredMount({ target });
 };
 
 export const undoStorageRemoval = ({ set, get }: SliceDeps) => {

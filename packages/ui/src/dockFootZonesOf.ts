@@ -99,7 +99,7 @@ const dockNewOf = ({ foot }: BandParams): DockZoneCandidate => {
 };
 
 export const dockFootZonesOf = ({ shared, foot, hasDock }: Params): ReadonlyArray<DockDropZone> => {
-  const { dragKey, bottom = [] } = shared;
+  const { dragKey, bottom = [], isIncoming = false } = shared;
   const isFromBottom = bottom.includes(dragKey);
   const others = foot.cells.filter((cell) => cell.key !== dragKey);
   const candidates: ReadonlyArray<DockZoneCandidate> = (() => {
@@ -150,7 +150,8 @@ export const dockFootZonesOf = ({ shared, foot, hasDock }: Params): ReadonlyArra
       };
     });
   })();
-  const withDock = hasDock || !isFromBottom ? candidates : [...candidates, dockNewOf({ foot })];
+  const withDock =
+    hasDock || (!isFromBottom && !isIncoming) ? candidates : [...candidates, dockNewOf({ foot })];
   return withDock
     .map((candidate) => dockZoneOf({ shared, candidate }))
     .filter((zone): zone is DockDropZone => zone !== null);

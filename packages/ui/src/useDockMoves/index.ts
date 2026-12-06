@@ -1,4 +1,5 @@
 import { useMemo, type RefObject } from 'react';
+import type { DockIntakeSource } from '../dockIntake';
 import type { DockDragSource } from '../dockDragContext';
 import type { CanDropParams } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
@@ -18,6 +19,7 @@ export type DockMoves = {
   readonly drag: ReturnType<typeof useDockDrag>;
   readonly canMove: boolean;
   readonly sources: ReadonlyMap<string, DockDragSource>;
+  readonly intake: DockIntakeSource;
 };
 
 const NO_COLUMNS: ReadonlyArray<ReadonlyArray<string>> = [];
@@ -82,5 +84,7 @@ export const useDockMoves = ({
       ),
     [canMove, keyList, startDrag, liftDrag],
   );
-  return { drag, canMove, sources };
+  const { startIntake } = drag;
+  const intake = useMemo(() => ({ start: startIntake }), [startIntake]);
+  return { drag, canMove, sources, intake };
 };

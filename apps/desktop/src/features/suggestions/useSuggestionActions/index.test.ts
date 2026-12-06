@@ -54,13 +54,6 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   const requestScribe = vi.fn(async (_params: unknown) => 'scribe-key');
   const openScribePullRequest = vi.fn(async (_params: unknown) => undefined);
   const stopScribe = vi.fn(async (_params: unknown) => undefined);
-  const resolveMountCleanup = vi.fn(async () => undefined);
-  const removeMountWorktree = vi.fn(
-    async (_params: unknown): Promise<{ kind: string; reason: string | null }> => ({
-      kind: 'removed',
-      reason: null,
-    }),
-  );
   const sendAgentMessage = vi.fn(
     async (_params: unknown): Promise<{ isDelivered: boolean; failure: string | null }> => ({
       isDelivered: true,
@@ -103,8 +96,6 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     requestScribe,
     openScribePullRequest,
     stopScribe,
-    resolveMountCleanup,
-    removeMountWorktree,
     sendAgentMessage,
     mergeSeriesInOrder,
     moveTrackerItem,
@@ -193,6 +184,7 @@ vi.mock('../../worktree/worktree', async (importOriginal) => ({
   worktreeStatus: spies.readWorktreeStatus,
 }));
 vi.mock('../../session/contextWindowFor', () => ({ contextWindowFor: () => null }));
+vi.mock('../../storage/openStorageCleanup', () => ({ openStorageCleanup: vi.fn() }));
 vi.mock('../../session/sessionArchive', () => ({ archiveSessions: spies.archiveSessions }));
 
 import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';

@@ -14,6 +14,7 @@ import { EMPTY_DRAWER_GRID, type OpenDrawer } from '../../../store/slices/drawer
 import { focusShellPanel } from '../../../shared/shellFocus/focusShellPanel';
 import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn';
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
+import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
 import { announceShellFold } from '../../../shared/shellFocus/announceShellFold';
@@ -21,7 +22,10 @@ import { monitoringSignalOf } from '../../../features/monitoring/monitoringSigna
 import { hasTerminalActivityOf } from './hasTerminalActivityOf';
 import { dockBusyKindsOf } from './dockBusyKindsOf';
 import { dockScopeHintsOf } from './dockScopeHintsOf';
+import { dockToolIconOf } from './dockToolIconOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
+import { incomingCellsOf } from './incomingCellsOf';
+import { pullRequestLabelsOf } from './pullRequestLabelsOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
@@ -33,6 +37,7 @@ import { TerminalNewTab } from '../../../features/terminal/components/TerminalDo
 import { terminalTabNode } from '../../../features/terminal/components/TerminalDock/terminalTabNode';
 import { ShellToolRail } from '../../components/ShellToolRail';
 import { STUDIO_META } from '../../components/StudioFrame/studioMeta';
+import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 
 type Params = Record<never, never>;
 
@@ -89,6 +94,14 @@ export const useShellRight = ({}: Params): ShellRight => {
       }),
     ),
   );
+  const pullRequestLabels = useAppStore(
+    useShallow((state) =>
+      pullRequestLabelsOf({
+        state,
+        panels: (state.drawerGrid ?? EMPTY_DRAWER_GRID).columns.flat(),
+      }),
+    ),
+  );
   const hasTerminalActivity = useAppStore((state) => hasTerminalActivityOf({ state }));
   const hasDownPin = useAppStore(
     (state) =>
@@ -106,13 +119,19 @@ export const useShellRight = ({}: Params): ShellRight => {
     const busy = dockBusyKindsOf({ hasTerminalActivity, hasDownPin, isAskStreaming: isAskBusy });
     const cellOf = ({ panel }: CellParams): DockGridCell => {
       const hint = scopeHints[panel.kind];
+      const icon =
+        panel.kind === 'pull-request' ? CONCEPT_ICONS.pr : dockToolIconOf({ key: panel.kind });
       return {
         key: panel.kind,
         sizing: DRAWER_KINDS[panel.kind].sizing,
         savedWidth: drawerGrid.widths[panel.kind],
         rowMin: DRAWER_KINDS[panel.kind].rowMin,
         hasActivity: busy.includes(panel.kind),
-        label: dockToolLabelOf({ key: panel.kind }),
+        label:
+          panel.kind === 'pull-request'
+            ? (pullRequestLabels[panel.payload.mountId] ?? 'Pull request')
+            : dockToolLabelOf({ key: panel.kind }),
+        ...(icon === undefined ? {} : { icon }),
         ...(hint === undefined ? {} : { hint }),
         ...(panel.kind === 'terminal'
           ? { tabNode: terminalTabNode, tabAdd: createElement(TerminalNewTab) }
@@ -142,6 +161,10 @@ export const useShellRight = ({}: Params): ShellRight => {
           };
         }),
       ),
+      incoming: incomingCellsOf({
+        open: [...allPanels, ...panels.bottom].map((panel) => panel.kind),
+        widths: (drawerGrid ?? EMPTY_DRAWER_GRID).widths,
+      }),
       focus: panelFocusKeyOf({ panels }),
       scope: currentSessionId ?? '',
       foldOrder: dockFoldOrderOf({
@@ -151,6 +174,7 @@ export const useShellRight = ({}: Params): ShellRight => {
       }),
       splits: (drawerGrid ?? EMPTY_DRAWER_GRID).splits,
       onFocus: focusShellPanel,
+      onClose: closeShellPanel,
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
       onMove: moveShellPanel,
@@ -167,6 +191,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     hasDownPin,
     isAskBusy,
     scopeHints,
+    pullRequestLabels,
   ]);
   return {
     dockGrid,

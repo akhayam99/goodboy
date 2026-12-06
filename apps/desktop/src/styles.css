@@ -1177,6 +1177,14 @@ body {
   }
 }
 
+[data-dock-pane] {
+  transition: box-shadow var(--duration-base) var(--ease-enter);
+}
+
+[data-dock-flash] {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--color-primary) 70%, transparent);
+}
+
 @utility sticky-surface-head {
   background-color: var(--color-background);
 }

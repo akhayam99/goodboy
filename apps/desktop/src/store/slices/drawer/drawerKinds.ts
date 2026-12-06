@@ -44,6 +44,7 @@ export const DRAWER_KINDS = {
   browser: { ...TOOL, place: 'column', rowMin: 240, pane: 'browser' },
   monitoring: { ...TOOL, pane: 'monitoring' },
   ask: { ...TOOL, rowMin: 260, pane: null },
+  'pull-request': { ...TOOL, rowMin: 260, pane: null },
   'explore-file': WIDE_READER,
   scriptRun: { ...READER, surface: 'tool', openerPane: 'scripts' },
   new: { ...WIDE_READER, surface: 'form' },

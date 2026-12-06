@@ -1,4 +1,5 @@
 import type { DockDropZone, DockRect } from './dockDropZonesOf';
+import type { DockIntake } from './dockIntake';
 import type { DockGroups } from './dockLayoutAfterMove';
 import type { DockMoveUnit } from './dockMoveTarget';
 
@@ -14,6 +15,7 @@ export type DockPress = {
   readonly dock: DockRect | null;
   readonly title: string;
   readonly isKeyboard: boolean;
+  readonly intake: DockIntake | null;
 };
 
 type GridParams = {
@@ -54,6 +56,7 @@ type PressParams = GridParams & {
   readonly x: number;
   readonly y: number;
   readonly isKeyboard: boolean;
+  readonly intake?: DockIntake;
 };
 
 export const dockPressOf = ({
@@ -65,6 +68,7 @@ export const dockPressOf = ({
   x,
   y,
   isKeyboard,
+  intake,
 }: PressParams): DockPress => {
   const lead = Object.keys(groups).find((candidate) => groups[candidate]?.includes(key) === true);
   const group = lead === undefined ? [] : (groups[lead] ?? []);
@@ -79,7 +83,13 @@ export const dockPressOf = ({
     zones: [],
     names,
     dock: null,
-    title: unit === 'cell' && group.length > 1 ? `${group.length} panels` : (names[key] ?? key),
+    title:
+      intake !== undefined
+        ? intake.title
+        : unit === 'cell' && group.length > 1
+          ? `${group.length} panels`
+          : (names[key] ?? key),
     isKeyboard,
+    intake: intake ?? null,
   };
 };

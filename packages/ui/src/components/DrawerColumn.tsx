@@ -1,4 +1,5 @@
 import { DrawerContentContext } from '../drawerContentContext';
+import { DockIntakeHost } from './DockIntakeHost';
 import { useDrawerColumnWidth } from '../useDrawerColumnWidth';
 import { useRef } from 'react';
 import { solveDock } from '../dockLayout';
@@ -78,6 +79,7 @@ export const DrawerColumn = ({
     canDrop: dock.grid.canDrop,
     boxesOf: dock.grid.boxesOf,
   });
+  const hostedMain = <DockIntakeHost source={moves.intake}>{main}</DockIntakeHost>;
   const mode: DrawerMode = isOpen || isDetailOpen ? layout.mode : 'closed';
   const isOverlay = mode === 'overlay';
   const isDetailOver = layout.isDetailOver && !isOverlay;
@@ -156,7 +158,7 @@ export const DrawerColumn = ({
             isSheet && SHEET_CLASSES[sheetState],
           )}
         >
-          <DrawerEdgeContext.Provider value={edge.host}>{main}</DrawerEdgeContext.Provider>
+          <DrawerEdgeContext.Provider value={edge.host}>{hostedMain}</DrawerEdgeContext.Provider>
         </div>
         {isFloating ? (
           <DrawerSpacer railWidth={railWidth} className="col-start-2 row-span-2 row-start-1" />
