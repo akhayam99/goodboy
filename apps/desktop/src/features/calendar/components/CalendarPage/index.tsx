@@ -23,7 +23,6 @@ import { useCalendarKeys } from '../../hooks/useCalendarKeys';
 import { useCalendarLoad } from '../../hooks/useCalendarLoad';
 import { useCalendarSpan } from '../../hooks/useCalendarSpan';
 import { stepShownDay } from '../../stepShownDay';
-import { CalendarSources } from '../../connect/CalendarSources';
 import { CalendarEventDetail } from '../CalendarEventDetail';
 import { CalendarBody } from './CalendarBody';
 import { CalendarCard } from './CalendarCard';
@@ -53,7 +52,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const { span, setSpan } = useCalendarSpan({ workspaceId });
   const { isReady, reload } = useCalendarLoad({ now, shown });
   const [opened, setOpened] = useState<Opened | null>(null);
-  const [isManaging, setIsManaging] = useState(false);
+  const [isSourcesRequested, setIsSourcesRequested] = useState(false);
   const boundsRef = useRef<HTMLDivElement>(null);
   const { ref: widthRef, width } = useElementWidth();
   const sourceCount = useAppStore((state) => state.calendarSources.length);
@@ -71,9 +70,8 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     () => calendarViewOf({ events, roles, now, shown, span, contentWidth }),
     [events, roles, now, shown, span, contentWidth],
   );
-  const openManaging = useCallback(() => setIsManaging(true), []);
-  const closeManaging = useCallback(() => setIsManaging(false), []);
-  const toggleManaging = useCallback(() => setIsManaging((wasManaging) => !wasManaging), []);
+  const requestSources = useCallback(() => setIsSourcesRequested(true), []);
+  const clearSourcesRequest = useCallback(() => setIsSourcesRequested(false), []);
   const closeCard = useCallback(() => setOpened(null), []);
   const dueReminders = useDueReminders({});
   const openYourList = useCallback(() => openDestination({ id: 'yourList' }), []);
@@ -139,7 +137,10 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           onOpenMeetings={openMeetingsPage}
           sources={
             isReady && sourceCount > 0 ? (
-              <CalendarSourcesButton isOpen={isManaging} onToggle={toggleManaging} />
+              <CalendarSourcesButton
+                isOpenRequested={isSourcesRequested}
+                onOpenHandled={clearSourcesRequest}
+              />
             ) : null
           }
         />
@@ -152,13 +153,12 @@ export const CalendarPage = ({ workspaceId }: Props) => {
       >
         <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-3">
           <div ref={widthRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-            {isManaging && sourceCount > 0 ? <CalendarSources onClose={closeManaging} /> : null}
             <CalendarBody
               span={span}
               isReady={isReady}
               onRetry={reload}
-              onConnected={openManaging}
-              onChooseCalendars={openManaging}
+              onConnected={requestSources}
+              onChooseCalendars={requestSources}
               events={events}
               shown={shown}
               model={model}

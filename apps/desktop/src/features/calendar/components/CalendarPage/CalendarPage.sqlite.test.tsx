@@ -306,7 +306,7 @@ describe('every way the week can look empty after a relaunch', () => {
     screen.getByText('1 meeting sits in a calendar set to Hide.');
     fireEvent.click(screen.getByRole('button', { name: 'Choose calendars' }));
 
-    const panel = await screen.findByRole('region', { name: 'Calendars' });
+    const panel = await screen.findByRole('dialog', { name: 'Calendars' });
     const harborline = await within(panel).findByRole('tablist', { name: 'Harborline shows' });
     expect(
       within(harborline).getByRole('tab', { name: 'Hide' }).getAttribute('aria-selected'),
