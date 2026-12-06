@@ -3,13 +3,13 @@ import type { TranscriptItem } from './transcript-items';
 
 type HandoffItemParams = {
   readonly event: Extract<TurnEvent, { kind: 'user_text' }>;
-  readonly index: number;
+  readonly stamp: string;
   readonly handoffId: AgentId | null;
 };
 
-export const handoffItemOf = ({ event, index, handoffId }: HandoffItemParams): TranscriptItem => ({
+export const handoffItemOf = ({ event, stamp, handoffId }: HandoffItemParams): TranscriptItem => ({
   kind: 'handoff',
-  key: `handoff-${index}`,
+  key: `handoff-${stamp}`,
   handoffId,
   text: event.text,
   ...(event.attachments != null && event.attachments.length > 0

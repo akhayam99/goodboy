@@ -54,7 +54,7 @@ describe('the long transcript scene', () => {
     expect(MOCK_SCENES['transcript-long']).toBe(U25_CHAT_LONG_SCENES['transcript-long']);
   });
 
-  it('mounts about 150 rows, each with an intrinsic size estimate', async () => {
+  it('mounts about 150 rows, each laid out at its real height so none resizes as it scrolls in', async () => {
     const Scene = U25_CHAT_LONG_SCENES['transcript-long'];
     const { container } = render(
       <ToastProvider>
@@ -67,12 +67,8 @@ describe('the long transcript scene', () => {
         container.querySelectorAll('[data-find-root] > li > ul > li').length,
       ).toBeGreaterThanOrEqual(100);
     });
-    const rows = [
-      ...container.querySelectorAll<HTMLElement>('[data-find-root] > li > ul > li'),
-    ].filter((row) => row.getAttribute('style') !== null);
-    expect(rows.length).toBeGreaterThanOrEqual(100);
-    expect(rows.every((row) => row.style.containIntrinsicSize.startsWith('auto '))).toBe(true);
-    expect(new Set(rows.map((row) => row.style.containIntrinsicSize)).size).toBeGreaterThan(3);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-find-root] > li > ul > li')];
+    expect(rows.every((row) => row.style.containIntrinsicSize === '')).toBe(true);
   });
 
   it('anchors the reading position in script, never in css', async () => {
@@ -92,11 +88,6 @@ describe('the long transcript scene', () => {
       .querySelector('[data-find-root]')
       ?.closest<HTMLElement>('.overflow-y-auto');
     expect(viewport?.style.overflowAnchor).toBe('none');
-    const rows = [
-      ...container.querySelectorAll<HTMLElement>('[data-find-root] > li > ul > li'),
-    ].filter((row) => row.style.containIntrinsicSize.startsWith('auto '));
-    expect(rows.length).toBeGreaterThanOrEqual(100);
-    expect(rows.every((row) => (row.getAttribute('data-anchor-key') ?? '') !== '')).toBe(true);
   });
 
   it('opens at the bottom on a 24px floor under the last line, with no jump to offer', async () => {

@@ -44,6 +44,26 @@ Wrapped lines and threads still miss the estimate, so `DiffView` also runs `useS
 
 `pinned` changes only through `writePinned`, on reader movement, never content size: up unpins, the bottom repins. Landing at the bottom because content shrank (a collapsing tool card clamps `scrollTop`) keeps the pin. A gesture's end unpins on a move up not yet reported, then follows if still pinned, and growth during a hold is followed when it ends. A new input path feeds `onUserScroll` or `onPointerDown`.
 
+### A scroll decision never keys on an item key
+
+Transcript item keys carry the event index (`user-12`), and every read of the transcript from the database (the full read after the first 50 events, `refreshAgentAsks`) can shift them. The send anchor keyed on the last user item's key, so an idle read pulled a reader who had scrolled up back to the last turn, then jittered while the anchor re-applied. Key anything that moves the view on the message's own time (`anchorKeyOf` returns `at`) and act only on a later one.
+
+### Only the reader's own send moves the view
+
+A later send time alone is not a reason to move a reader who scrolled up: a handoff, a queued delivery, another window or the Lead also write `user_text`. The anchor fires only when it claims the mark that `sendAgentMessage` or `sendAgentMessageNow` set in this window (`ownSends`). A new send path from the composer marks the agent too, or it lands without moving the view.
+
+### A row key is never an index
+
+An index key (`text-12`) changes when the full read adds older events in front, so React remounts every row: new DOM, lost measurements, a height pass under the reader. Build a key from the event itself (`eventStampOf`: run, time, kind and a repeat count) and give a list wrapper the key of its first child (`turnKeyOf`).
+
+### No lazy rows in the chat
+
+A `content-visibility: auto` row grows from its estimate to its real height when it first renders. Above the reader that moves the text mid gesture, and `useScrollAnchor` may only fix it once the gesture idles, so the reader sees a jump and a snap back. Chat rows have no `content-visibility`; the diff and the session log keep it with their own estimates.
+
+### A scroll handler sets no state that did not change
+
+`onScroll` in `useScrollPin` sets state only when `pinned` or `isBehind` flips. Any `ChatView` render rebuilds `TranscriptRows`, so a new inline callback prop there re-renders every `TranscriptCard`; pass stable callbacks.
+
 ## The text reveal
 
 ### Live mark for the text reveal

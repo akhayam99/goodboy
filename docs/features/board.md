@@ -9,7 +9,7 @@ Home is the first page of a workspace: what needs you, what runs and how much is
 Home is where a workspace opens. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **Sessions to finish**, **Needs you** and **Tasks**, and **Next up** once a calendar is connected.
 
 - **Sessions to finish** counts what isn't done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
-- **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place; the row leaves once the answer went through. Any other row opens the place that needs you, as its Board card does.
+- **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place; the row leaves once the answer went through. Any other row opens the place that needs you.
 - **Running now** lists the sessions that run, with how long each has run. It starts hidden: the **Now** pill in the top bar says the same.
 - **Usage** starts hidden. It shows each window of your connected providers with its meter, its percent and when it resets. Without a connected provider it says so and offers **Connect**.
 - **Spend** starts hidden. It shows today with its change from yesterday, the week, a chart of the seven days and the sessions that cost the most. Without spend it says it fills as agents run.
@@ -41,12 +41,7 @@ A reminder that is due sits there too, after the sessions, with how long it wait
 
 The lane count holds every card. The number on **Board** in the places rail counts the sessions that need you.
 
-A card resolves nothing on the Board. Click it and its session opens at the exact point that needs you:
-
-- a question, on its answer
-- a plan, on its review
-- a stopped or paused run, on its run
-- a run held on its first check, on its card, with **Switch** in focus
+A card resolves nothing on the Board. Click it and its session opens on its Overview, whatever waits and whichever agent runs. The question, the plan or the run that waits is one click away there.
 
 A session of another workspace opens through that workspace.
 
@@ -183,7 +178,7 @@ This part is for contributors and agents who change the feature.
 - One number: `useWorkspaceAttention` reads `attentionCountOf`, so the rail badge, the Now chip, the Home hero and rows and the board strip give one count (`needs-you-one-count.test.tsx`). The Overview Needs you drops a failure card (`agent-error`, `run-stopped`, `auto-needs-you`) when the board holds none of those reasons (`cardsOnBoardOf`). The away banner list is the reasons whose `ATTENTION_REASON_META` entry has `isBlocking` (`blockingReasonsOf.test.ts`).
 - One event: `settleAttention({ sessionId })` runs on agent end, merge and archive. It writes `state_kind` back from `error` when `failureStandingOf` says every failure ended, then runs the bell sweep, so the card and the bell clear together. A failed write keeps the old state and shows the error (`settleAttention.sqlite.test.ts`).
 - Two numbers, named apart: the rail and the dock say "N sessions need you", the bell says "N notices".
-- Needs you in Running: `NeedsYouCards` reads `useNeedsYou` and draws one `NeedsYouCard`, an `InteractiveRow` with the `warning` `ToneBar`, per card. `BoardLanes` hands them to the `running` `StageColumn` as its `lead`, above its own cards, and adds their count to the lane head. A click calls `openAttentionTarget` with the card's reason, so the landing is `attentionPlace` and another workspace goes through `attentionTargetChannel`. Tested in `NeedsYouCards/index.test.tsx`, `lanes.test.tsx`, `needs-you.rows.tsx` and the u52 board scenes. `ReminderNeedsYouCards` follows with the due reminders from `dueCapturesOf`, and `StageBoard` adds their count to the lead count; the rail keeps `attentionCountOf`, sessions only.
+- Needs you in Running: `NeedsYouCards` reads `useNeedsYou` and draws one `NeedsYouCard`, an `InteractiveRow` with the `warning` `ToneBar`, per card. `BoardLanes` hands them to the `running` `StageColumn` as its `lead`, above its own cards, and adds their count to the lane head. A click calls `openAttentionTarget` with no reason, so the landing is the session's Overview and another workspace goes through `attentionTargetChannel` (`runTitleOverview.app.test.tsx`). Tested in `NeedsYouCards/index.test.tsx`, `lanes.test.tsx`, `needs-you.rows.tsx` and the u52 board scenes. `ReminderNeedsYouCards` follows with the due reminders from `dueCapturesOf`, and `StageBoard` adds their count to the lead count; the rail keeps `attentionCountOf`, sessions only.
 - Card grammar: `cardContextOf` gives the gray line (`projectLineOf` and the first branch), and `cardFactsOf` the state and age of the meta line. `CardFactsLine` draws them in a wrapping row whose separator hides at a line start, beside the signal. `StageColumn` passes `density="row"` to the `done` and `archived` lanes. Tested in `cardContextOf.test.ts`, `cardFactsOf.test.ts` and `StageBoardCard/index.test.tsx`.
 - Archived fold: `StageColumn` keeps the fold in local state, folded on mount and never while the list loads or is empty. Selection still reads the whole list, so Select all picks a folded session too (`lanes.test.tsx`, the `board-lanes` flow row).
 - Held run: `waitingRunOf` words a held Lead "Stopped on a check" with the verb "Switch to <workflow>" (`holdWaitWords`). `attentionPlace` opens the held Lead first when two wait, and `AutoDockHold` puts focus on its first button when nothing else holds focus (`AutoDock.hold.test.tsx`, `waitingRunOf.test.ts`).
