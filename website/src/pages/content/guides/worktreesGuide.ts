@@ -166,5 +166,5 @@ export const WORKTREES_GUIDE = {
     heading: 'Let Goodboy run the worktrees',
     lead: 'Install it, add a repository and start a session. Each branch the agents work on gets its own worktree.',
   },
-  related: [SITE.guides.parallel, SITE.guides.multiRepo, SITE.guides.review],
+  related: [SITE.guides.parallel, SITE.guides.claudeSessions, SITE.guides.multiRepo],
 } as const satisfies Guide;

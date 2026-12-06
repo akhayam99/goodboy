@@ -22,7 +22,10 @@ export const PARALLEL_AGENTS_GUIDE = {
         'Several terminals are the usual start, and they break down in three places. The agents share one checkout, you lose track of which one is stuck, and nothing tells you when one is waiting.',
         'Parallel coding agents need a separate folder for each agent, one place that shows where each task stands, and a way to be called when an agent cannot go on.',
       ],
-      links: [{ label: 'Git worktrees for coding agents', href: SITE.guides.worktrees }],
+      links: [
+        { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
+        { label: 'Run multiple Claude Code sessions at once', href: SITE.guides.claudeSessions },
+      ],
     },
     {
       id: 'how-many',
@@ -150,5 +153,10 @@ export const PARALLEL_AGENTS_GUIDE = {
     heading: 'Run your next two tasks side by side',
     lead: 'Install Goodboy, sign in to an agent you already use and start a session for each task.',
   },
-  related: [SITE.guides.sessions, SITE.guides.worktrees, SITE.guides.handoff, SITE.guides.together],
+  related: [
+    SITE.guides.claudeSessions,
+    SITE.guides.sessions,
+    SITE.guides.worktrees,
+    SITE.guides.together,
+  ],
 } as const satisfies Guide;
