@@ -293,6 +293,32 @@ describe('store contract', () => {
       expect(exportedAt).toBeLessThan(readAt!);
     });
 
+    it('drops the saved older runs after every session is exported, on each launch', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1', 'session-2']);
+
+      await useAppStore.getState().hydrate();
+
+      expect(olderRunsSpies.dropExportedOlderRuns).toHaveBeenCalledOnce();
+      const [droppedAt] = olderRunsSpies.dropExportedOlderRuns.mock.invocationCallOrder;
+      const lastExportedAt = Math.max(
+        ...olderRunsSpies.exportOlderRunsOfSession.mock.invocationCallOrder,
+      );
+      const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
+      expect(droppedAt).toBeGreaterThan(lastExportedAt);
+      expect(droppedAt).toBeLessThan(readAt!);
+    });
+
+    it('boots on and reports when the saved older runs cannot be dropped', async () => {
+      olderRunsSpies.dropExportedOlderRuns.mockRejectedValueOnce(new Error('database is locked'));
+      const reportError = vi.fn(async () => undefined);
+      useAppStore.setState({ reportError });
+
+      await useAppStore.getState().hydrate();
+
+      expect(useAppStore.getState().bootPhase).toBe('ready');
+      expect(reportError).toHaveBeenCalledOnce();
+    });
+
     it('boots on, exports the other sessions and reports once when one session fails', async () => {
       olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce([
         'session-1',

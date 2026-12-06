@@ -27,7 +27,7 @@ export const AgentStoppedNotice = ({ session, agent, isAutoChild, isDocked }: Pr
   const isReadOnly = isRunReadOnlyIn({
     sessions: [session],
     sessionId: session.id,
-    workflowRunId: agent.workflowRunId,
+    agent,
   });
   const action =
     copy.canContinue && !isReadOnly ? (

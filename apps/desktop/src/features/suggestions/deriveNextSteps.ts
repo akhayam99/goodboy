@@ -6,6 +6,7 @@ import type {
   PrCheckConclusion,
   ProjectId,
   PullRequestState,
+  StepId,
   WorkflowRunId,
 } from '@goodboy/types';
 import { pendingMountEvents } from '../../store/slices/project-mounts/materializationProposals';
@@ -49,6 +50,7 @@ export type SuggestionAgent = {
   readonly roleKind: AgentKind;
   readonly status: string;
   readonly workflowRunId: WorkflowRunId | null;
+  readonly stepId?: StepId | null;
   readonly sourceKind?: AgentSourceKind;
   readonly ordinal: number;
   readonly pendingSignal: PendingAgentSignal | null;
@@ -288,7 +290,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     });
   }
   const lastStandaloneAgent = [...agents]
-    .filter((agent) => agent.workflowRunId === null)
+    .filter((agent) => agent.workflowRunId === null && agent.stepId == null)
     .sort((first, second) => second.ordinal - first.ordinal)[0];
   const isLastAgentSettled =
     lastStandaloneAgent !== undefined &&

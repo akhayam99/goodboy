@@ -61,7 +61,8 @@ as a read only note in its session's Artifacts and marks it `saved`
 (`exportOlderRunsOfSession`), so no button restarts an older run, a step button included
 ([features/workflows.md](features/workflows.md#older-runs)). The engine code
 is gone. No migration moves a row between the two engines; m256 deletes the
-rows of a session that holds the done marker.
+rows of a session that holds the done marker, and every launch drops them again
+after the export (`dropExportedOlderRuns`), so a copy from 0.50 loses them too.
 
 ## Status
 

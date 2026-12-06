@@ -11,7 +11,7 @@ To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~
 A run started before every run had a Lead is kept as a note.
 
 - The first launch of 0.51.0 saves each older run as a read only note in the Artifacts of its session. The note is a report titled "Older run" and the run's goal. It holds the goal, the summary, why the run stopped and every step with its status and what it wrote.
-- The run reads Done with the line "Saved as a note", and its page has an **Open the note** button. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status. It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the note.
+- Since 0.52.0 the run is gone once its note is saved, on every launch, whichever version the copy came from. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status and stays readable as an agent. It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the note.
 - A session is saved all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions are not held back.
 - A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
 - New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
@@ -164,7 +164,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
 ## Under the hood
 
 - Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. Stored rows need no repair.
-- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`); only `m256-drop-exported-runs.ts` deletes them, and only for a session that holds the done marker. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
+- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`); only `m256-drop-exported-runs.ts` and `dropExportedOlderRuns` delete them, and only for a session that holds the done marker. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
   - It stores a cutoff once (`workflow.older-runs-cutoff`) and exports only rows created before it.
   - One transaction per session writes a `report` artifact per run. Its id is `older-run-<run id>`, its `reportType` is `older-run`, and `olderRunMarkdownOf` writes the Markdown.
   - The same transaction sets the stop kind `saved` and the `done` outcome on the open runs, and skips their pending steps.
@@ -172,7 +172,9 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
   - A session whose step holds a live turn (`turn_is_live`) is deferred, and a session with no agent to own the note stays unmarked and untouched.
   - `m256` deletes the `session_workflows` rows created before the cutoff in each marked session, so its agents, questions, notes and spans lose the run link and its goal files move to the session. `nudge_events` and `plan_consumptions` stay: live code still writes them (`m256-drop-exported-runs.test.ts`).
   - A session with no marker keeps its rows, and a run created after the cutoff stays.
-  - `isRunReadOnly` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
+  - A copy from 0.50 or older has no cutoff when `m256` runs, so `exportOlderRuns` ends each launch with `dropExportedOlderRuns`: the same unlinks and delete in one transaction, which changes nothing the second time (`m256-drop-exported-runs.test.ts`).
+  - The agents of a dropped run keep their `step_id`. `isOrphanStep` names a step with no run: `isRunReadOnlyIn` treats it as read only, so `continueStoppedAgent` refuses it, and Next and the inactivity reader never take it for a conversation (`continueStoppedAgent.test.ts`, `deriveNextSteps.test.ts`, `inactivityInputsOf.test.ts`).
+  - `isRunReadOnlyIn` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
   - `canonicalLocation` turns a `run` target into the Overview, or into the step's agent place; `parentPlace` sends Up from a step to the Overview, and `RunsLanding` only ever replaces itself with the newest Lead (`RunsLanding/index.test.tsx`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).

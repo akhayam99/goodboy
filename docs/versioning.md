@@ -70,7 +70,11 @@ Gone already, listed because their rows or keys stay behind:
 - The stop kind `retired` of an older run (written from 0.49.0 to 0.50.x) is not read since
   0.51.0. The first launch of 0.51.0 saves each older run as a note in its session's
   Artifacts and marks it `saved`. Since 0.52.0 (version 256) the rows of the sessions that hold the done marker
-  `workflow.older-runs-exported:<session id>` are deleted. A session with no marker keeps its rows.
+  `workflow.older-runs-exported:<session id>` are deleted. A copy that comes from 0.50 or older gets its
+  markers only at the first launch, after the migrations, so every launch drops the rows of the marked sessions
+  again, in one transaction, after the export. Both drops land in the same minor as version 256, so the one-way
+  line does not change. A session with no marker keeps its rows. The agents of a dropped run keep their step and
+  lose the run, and a step with no run is read only and never counts as a conversation.
 - The companion pairing file `~/.goodboy/companion.json` no longer reads the bare
   `allow_list` of phone keys since 0.45.0. A file that still holds one lists no
   paired phone, and each iPhone pairs again.

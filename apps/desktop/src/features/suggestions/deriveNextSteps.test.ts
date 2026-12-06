@@ -9,6 +9,7 @@ import {
   type PullRequestState,
   type SessionEventId,
   type SessionId,
+  type StepId,
   type WorkflowRunId,
 } from '@goodboy/types';
 import {
@@ -617,6 +618,20 @@ describe('deriveNextSteps eleven new kinds', () => {
     const suggestions = deriveFrom({
       ...BASE_PARAMS,
       agents: [agent({ status: 'failed', workflowRunId: 'run-1' as WorkflowRunId })],
+    });
+    expect(suggestions.some((candidate) => candidate.kind === 'retry-agent')).toBe(false);
+  });
+
+  it('offers no Retry for a failed step of an older run whose run was dropped', () => {
+    const suggestions = deriveFrom({
+      ...BASE_PARAMS,
+      agents: [
+        agent({
+          status: 'failed',
+          workflowRunId: null,
+          stepId: brandId<StepId>({ value: 'step-review' }),
+        }),
+      ],
     });
     expect(suggestions.some((candidate) => candidate.kind === 'retry-agent')).toBe(false);
   });

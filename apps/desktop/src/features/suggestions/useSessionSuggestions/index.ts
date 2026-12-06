@@ -363,6 +363,7 @@ export const useNextStepSignalsFrom = ({
           roleKind: kind,
           status: agent.status,
           workflowRunId: agent.workflowRunId ?? null,
+          stepId: agent.stepId ?? null,
           ...(agent.sourceKind !== undefined && { sourceKind: agent.sourceKind }),
           ordinal: agent.ordinal,
           ...(agent.mountId !== undefined && { mountId: agent.mountId }),
