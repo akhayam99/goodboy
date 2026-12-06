@@ -134,7 +134,7 @@ export const ADE_GUIDE = {
         id: 'choose-parallel',
         question: 'Can it run several agents at once, and show where each stands?',
         answer:
-          'Look for one place that lists every task, its stage and what waits on you. Several terminals do not count.',
+          "Look for one place that lists every task, its stage and what waits on you. Several terminals don't count.",
       },
       {
         id: 'choose-isolation',

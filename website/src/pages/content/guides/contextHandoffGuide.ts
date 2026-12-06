@@ -12,15 +12,15 @@ export const CONTEXT_HANDOFF_GUIDE = {
     'Context engineering for coding agents: what to hand the next agent (goal, decisions, running summary), who reads what, and how Goodboy keeps it small.',
   summary: 'What to hand the next agent, who reads it and how the brief stays small.',
   definition:
-    'A context handoff passes the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent does not start from zero. Goodboy keeps those three with the session, so a new agent starts informed instead of from a blank chat.',
+    "A context handoff passes the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent doesn't start from zero. Goodboy keeps those three with the session, so a new agent starts informed instead of from a blank chat.",
   sections: [
     {
       id: 'what-to-hand-over',
       heading: 'What to hand over',
       paragraphs: [
-        'A whole chat is the wrong thing to pass on. It is long, it holds dead ends, and the next agent may run on a model that does not keep the conversation. Pass a brief.',
-        'The brief has three parts. The goal says what the session is for. The decisions say what is settled. The running summary says where the work stands and what comes next.',
-        'Each workflow step in Goodboy starts from a short brief and not from the whole previous chat.',
+        "A whole chat is the wrong thing to pass on. It's long, it holds dead ends, and the next agent may run on a model that doesn't keep the conversation. Pass a brief.",
+        "The brief has three parts. The goal says what the session is for. The decisions say what's settled. The running summary says where the work stands and what comes next.",
+        'Each workflow step in Goodboy starts from a short brief, not from the whole previous chat.',
       ],
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
@@ -32,8 +32,8 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'good-handoff',
       heading: 'What a good handoff contains',
       paragraphs: [
-        'A handoff summary answers four questions for the agent that reads it: what the goal is, what is already decided, what is done and what is still failing or open, and what comes next.',
-        'Name the files and the commands that matter, and say what the last agent tried and dropped, so the next one does not repeat it. Leave out the chat itself.',
+        "A handoff summary answers four questions for the agent that reads it. What is the goal, and what's already decided? What's done, and what's still failing or open? And what comes next?",
+        "Name the files and the commands that matter, and say what the last agent tried and dropped, so the next one doesn't repeat it. Leave out the chat itself.",
         'In Goodboy the goal, the decisions and the running summary cover those answers. Open questions wait under Needs you, and the Next list of the summary holds the steps in order.',
       ],
       links: [{ label: 'Running summary', href: `${SITE.doc('context')}#running-summary` }],
@@ -41,13 +41,13 @@ export const CONTEXT_HANDOFF_GUIDE = {
     {
       id: 'handoff-compaction-memory',
       heading: 'Handoff vs compaction vs a memory file',
-      paragraphs: ['The three solve different problems, and people mix them up.'],
+      paragraphs: ['The three solve different problems, and people often mix them up.'],
       items: [
         {
           id: 'handoff',
           title: 'Handoff',
           paragraphs: [
-            'It moves the state of one task to the next agent or session. It is short, it is about this task and it can cross from one agent to another.',
+            "It moves the state of one task to the next agent or session. It's short, it's about this task and it can cross from one agent to another.",
           ],
           links: [],
         },
@@ -55,7 +55,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
           id: 'compaction',
           title: 'Compaction',
           paragraphs: [
-            'It shortens a long chat so the same agent can go on. It stays in that chat and keeps no more than the summary, and detail that the summary dropped is gone for good.',
+            'It shortens a long chat so the same agent can go on. It stays in that chat and keeps no more than the summary. Detail that the summary dropped is gone for good.',
           ],
           links: [],
         },
@@ -81,8 +81,8 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'claude-code-to-codex',
       heading: 'Hand off from Claude Code to Codex',
       paragraphs: [
-        'The goal, the decisions and the running summary belong to the session and not to an agent, so a different agent reads them. Plan with Claude Code, then give the implement step to Codex, and Codex starts from the same brief.',
-        'Open the step and use Pin a model to give it its own provider, model and effort. Goodboy records what actually ran. Codex does not keep the conversation, so its history arrives as a short brief of at most 8,000 estimated tokens, with your original request included.',
+        'The goal, the decisions and the running summary belong to the session and not to an agent, so a different agent reads them. Plan with Claude Code, then give the implement step to Codex. Codex starts from the same brief.',
+        "Open the step and use Pin a model to give it its own provider, model and effort. Goodboy records what actually ran. Codex doesn't keep the conversation, so its history arrives as a short brief of at most 8,000 estimated tokens. Your original request is included.",
         'The same works the other way, and between any two of the agents Goodboy runs. When an agent suggests a next role, the new agent starts with the reason and what the previous agent wrote.',
       ],
       links: [
@@ -94,7 +94,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'handoff-template',
       heading: 'A handoff template you can paste',
       paragraphs: [
-        'This works in any tool, with or without Goodboy. Fill it in before you close the chat, then paste it as the first message of the next agent.',
+        'This works in any tool, with or without Goodboy. Fill it in before you close the chat, then paste it as the first message to the next agent.',
       ],
       steps: [
         {
@@ -111,8 +111,8 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'decisions',
       heading: 'Record a decision once',
       paragraphs: [
-        'A decision is a choice you settled, such as which queue the retries run on. Record it once and the agents after it read it, so nobody reopens it.',
-        'Each decision gets a number. Replacing or withdrawing one needs a reason, and the reason stays next to it. Changed decisions show as Added, Reworded or Withdrawn, and Undo stays while the Context tab is open.',
+        'A decision is a choice you settled, such as which queue the retries run on. Record it once and the agents after it read it, so nobody has to reopen it.',
+        'Each decision gets a number. To replace or withdraw one you give a reason, and the reason stays next to it. Changed decisions show as Added, Reworded or Withdrawn, and Undo stays while the Context tab is open.',
       ],
       links: [
         { label: 'Decisions', href: `${SITE.doc('context')}#decisions` },
@@ -126,8 +126,8 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'running-summary',
       heading: 'Keep a running summary',
       paragraphs: [
-        'The summary opens on the State: a count of blockers or of steps left, and its first sentence. Next lists the steps in order, and Learned lists the facts the work found out, written for the next agent.',
-        'The Context tab shows the goal, the decisions and the summary in one place, and Copy context takes them with you.',
+        'The summary opens on the State, which shows a count of blockers or of steps left, and its first sentence. Next lists the steps in order. Learned lists the facts the work found out, written for the next agent.',
+        'The Context tab shows the goal, the decisions and the summary in one place, and Copy context lets you take them with you.',
       ],
       links: [
         { label: 'Running summary', href: `${SITE.doc('context')}#running-summary` },
@@ -138,8 +138,8 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'who-reads-what',
       heading: 'Choose who reads what',
       paragraphs: [
-        'Planners, implementers, reviewers, debuggers and resolvers read the decisions. Scouts and docs agents do not. Agents the Lead starts read only their brief. You always see everything.',
-        'Change visibility in a card menu lists the roles that receive that part, and What Goodboy sends shows what each agent gets before it starts.',
+        "Planners, implementers, reviewers, debuggers and resolvers read the decisions. Scouts and docs agents don't. Agents the Lead starts read only their brief. You always see everything.",
+        'Change visibility in a card menu lists the roles that receive that part. What Goodboy sends shows what each agent gets before it starts.',
       ],
       links: [{ label: 'Who receives what', href: `${SITE.doc('context')}#who-receives-what` }],
     },
@@ -147,8 +147,8 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'size-limit',
       heading: 'Keep the brief small',
       paragraphs: [
-        'Each part of the brief has its own size, and when the decisions run over, the newest are kept. What Goodboy sends shows each part in tokens and each row against the limit of the brief.',
-        'When a step runs on a model that does not keep the conversation, such as Cursor, Codex or Gemini, its history arrives as at most 8,000 estimated tokens, with the original request always included. If the summary fails, Goodboy tries the other models you allow, and only then keeps the start and the end of the chat and marks the brief as degraded, with Retry.',
+        'Each part of the brief has its own size, and when the decisions run over, Goodboy keeps the newest. What Goodboy sends shows each part in tokens and each row against the limit of the brief.',
+        "When a step runs on a model that doesn't keep the conversation, such as Cursor, Codex or Gemini, its history arrives as at most 8,000 estimated tokens. The original request is always included. If the summary fails, Goodboy tries the other models you allow. Only then does it keep the start and the end of the chat and mark the brief as degraded, with Retry.",
       ],
       links: [
         { label: 'Context budgets', href: `${SITE.doc('context')}#context-budgets` },
@@ -175,17 +175,17 @@ export const CONTEXT_HANDOFF_GUIDE = {
       {
         question: 'What is a context handoff?',
         answer:
-          'It passes the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent does not start from zero.',
+          "It passes the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent doesn't start from zero.",
       },
       {
         question: 'How do I hand off work from one coding agent to another?',
         answer:
-          'Write down the goal, what is decided, what is done and what comes next, and give it to the next agent as its first message. In Goodboy the session keeps them, so you pin the next agent to the step and it reads the same brief.',
+          "Write down the goal, what's decided, what's done and what comes next, and give it to the next agent as its first message. In Goodboy the session keeps them, so you pin the next agent to the step and it reads the same brief.",
       },
       {
         question: 'Why not paste the whole transcript?',
         answer:
-          'A transcript is long and holds dead ends. The next agent may run on a model that does not keep the conversation, and a long paste can crowd out the task. A short brief carries the state and leaves the noise.',
+          "A transcript is long and holds dead ends. The next agent may run on a model that doesn't keep the conversation, and a long paste can crowd out the task. A short brief carries the state and leaves the noise.",
       },
       {
         question: 'Does a handoff replace AGENTS.md or CLAUDE.md?',
@@ -200,12 +200,12 @@ export const CONTEXT_HANDOFF_GUIDE = {
       {
         question: 'What is context engineering for coding agents?',
         answer:
-          'It is choosing what each agent reads: the goal, the decisions and a short summary, in a size that fits. Goodboy shows what each agent gets before it starts.',
+          'It means choosing what each agent reads: the goal, the decisions and a short summary, in a size that fits. Goodboy shows what each agent gets before it starts.',
       },
       {
         question: 'Do all agents read every decision?',
         answer:
-          'No. Planners, implementers, reviewers, debuggers and resolvers do. Scouts, docs agents and agents the Lead starts do not.',
+          "No. Planners, implementers, reviewers, debuggers and resolvers do. Scouts, docs agents and agents the Lead starts don't.",
       },
       {
         question: 'Can I edit a decision?',

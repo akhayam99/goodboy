@@ -97,7 +97,7 @@ export const GLOSSARY_GUIDE = {
           id: 'context-handoff',
           title: 'Context handoff',
           paragraphs: [
-            'Passing the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent does not start from zero.',
+            "Passing the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent doesn't start from zero.",
           ],
           links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
         },
@@ -113,7 +113,7 @@ export const GLOSSARY_GUIDE = {
           id: 'decision',
           title: 'Decision',
           paragraphs: [
-            'A choice you settled, recorded once with a number so the agents after it read it. Replacing or withdrawing one needs a reason.',
+            'A choice you settled, recorded once with a number so the agents after it read it. To replace or withdraw one, you give a reason.',
           ],
           links: [{ label: 'Decisions', href: `${SITE.doc('context')}#decisions` }],
         },
@@ -140,7 +140,7 @@ export const GLOSSARY_GUIDE = {
           id: 'merge-train',
           title: 'Merge train',
           paragraphs: [
-            'Merge in order. It merges approved pull requests with green checks one at a time, across sessions and repositories, and only when you start it.',
+            'It merges approved pull requests with green checks one at a time, in order, across sessions and repositories, and only when you start it.',
           ],
           links: [
             { label: 'Merge train', href: `${SITE.doc('board')}#merge-train` },
@@ -281,7 +281,7 @@ export const GLOSSARY_GUIDE = {
           id: 'worktree',
           title: 'Worktree',
           paragraphs: [
-            'A second working folder for the same repository, checked out on its own branch. It is what lets agents edit in parallel without touching each other or your checkout.',
+            'A second working folder for the same repository, checked out on its own branch. It lets agents edit in parallel without touching each other or your checkout.',
           ],
           links: [
             { label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` },

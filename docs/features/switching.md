@@ -4,7 +4,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 
 ### Sessions
 
-**Sessions** in the top bar opens the list of the workspace's sessions from any screen, and **⌘B** opens and closes it.
+**Sessions** in the top bar lists the workspace's sessions from any screen, and **⌘B** opens and closes it.
 
 The list starts with a search field, then groups the sessions as **Pinned** first, then **Needs you**, **Running**, **In review** and **Building**.
 
