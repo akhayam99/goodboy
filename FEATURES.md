@@ -53,7 +53,7 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 
 Open a session to see what it is for, what needs you and what happened so far.
 
-- **Session overview**: Read a session as one page: the goal, what needs you, what runs and where each branch stands.
+- **Session overview**: Read a session as one page, with its goal, what needs you, what runs and where each branch stands.
 - **Cards**: See where each branch of each project stands, and what finished, under Projects.
 - **Activity**: Follow what happened in a session in one list.
 - **Next**: Know the moves that unblock the task, such as answering a question, fixing a failing check or opening a pull request.
@@ -80,9 +80,9 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 
 Move between the tasks of a workspace without losing your place, and see from any screen which one needs you.
 
-- **Sessions**: Sessions in the top bar opens the list of the workspace's sessions, from any screen.
+- **Sessions**: Sessions in the top bar opens the list of the workspace's sessions from any screen, and ⌘B opens and closes it.
 - **Pin a session to keep it at the top**: Keep the sessions you return to at the top of the list.
-- **Now pill**: Know what runs from any screen.
+- **Now pill**: See what's running from any screen.
 - **Notifications**: Catch up in one place.
 
 [More on switching between tasks](docs/features/switching.md)
@@ -94,7 +94,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 The Branch page holds one branch: its pull request, review comments, changed files, commits and checks. Use it to read your own diff, let an agent turn review comments into commits and send everything back with one push. It works the same on GitHub, GitLab and Bitbucket.
 
 - **Resolve**: Turn review comments into commits without writing the fixes yourself.
-- **Review sources**: Read pull request comments and your own notes in one list in the Review section.
+- **Review sources**: The Review section lists pull request comments and your own notes together.
 - **Run from a comment**: A comment that asks for a rework starts a run instead of a quick fix.
 - **Push fixes and replies**: Finish a review with Push N commits in the Branch header.
 - **Read the code**: Read the branch against its base in Changes, unified or split.
@@ -135,10 +135,10 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 
 - **Workspace chat**: Ask about the workspace without starting a session.
 - **Ask in a session**: Ask what is happening in a session without leaving it.
-- **Roles**: Give each agent the job it is good at.
+- **Roles**: Give each agent the job it's good at.
 - **Transcript**: Follow one agent's work as one conversation you can write in.
 - **The Lead page**: A Lead run and every agent under it share one page, with one session head and no side column.
-- **Lead**: A Lead hands work to helpers, plans only work with parts and asks you only when your level of initiative says so.
+- **Lead**: A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your level of initiative says so.
 
 [More on agents](docs/features/agents.md)
 
@@ -160,11 +160,11 @@ Plans, reports and wireframes live next to the task, not inside a chat. You can 
 
 What one agent learns, the next one reads. The goal, decisions and a running summary travel with the session, so a new agent starts informed instead of from a blank chat.
 
-- **Decisions**: Record a decision once and have the agents after it read it.
-- **Running summary**: Hand the next agent where things stand.
-- **Context tab**: Open goal, decisions, summary and explanations in the Context tab, with Projects and Linked beside them, and copy them with Copy context.
-- **Who receives what**: See which agents read each part of the context.
-- **Explanations**: Read back what agents explained about the topics you follow.
+- **Decisions**: Record a decision once, and every agent after it reads it.
+- **Running summary**: After a reply, the Context tab opens on the State, so you see where things stand.
+- **Context tab**: The Context tab holds the goal, decisions, summary and explanations, with Projects and Linked beside them, and Copy context copies them.
+- **Who receives what**: Change visibility in the card menu shows which roles receive each part of the context.
+- **Explanations**: The Explanations card shows what agents explained about the topics you follow.
 
 [More on shared context](docs/features/context.md)
 
@@ -208,7 +208,7 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 - **Worktrees of a project**: Manage the worktrees of a project from its block on the session overview.
 - **Worktree folders**: Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Branches**: Delete old branches with confidence.
-- **N GB can be freed**: Hear about reclaimable space once, when idle safe folders pass 10 GB or the disk runs low.
+- **N GB can be freed**: Goodboy tells you about reclaimable space once, when idle safe folders pass 10 GB or the disk runs low.
 - **Other tools**: See how much space the other coding tools keep, without risking their history.
 
 [More on storage](docs/features/storage.md)
@@ -232,9 +232,9 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
 
-- **Places rail**: Move between your places from the rail on the left, in one even column, with set up at the foot.
+- **Places rail**: Move between your places from the rail on the left, in one even column, with setup at the foot.
 - **Go anywhere**: Reach any screen without the mouse.
-- **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you are looking at.
+- **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you're looking at.
 - **Search**: Find a message, a plan, a decision, an issue or a branch with ⌘F.
 
 [More on search and navigation](docs/features/search.md)
@@ -313,7 +313,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 Jot a todo, a note or a reminder from the top bar, and find it again on one page.
 
 - **The pen**: The pen sits right of the search in the top bar.
-- **Your list**: Your list opens from the Calendar head, beside the day and week choice, with the number of reminders that are due.
+- **Your list**: Your list opens from the Calendar head, beside the day and week choice, and shows how many reminders are due.
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
 [More on capture](docs/features/capture.md)

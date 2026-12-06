@@ -236,7 +236,7 @@
       "items": [
         {
           "title": "Session overview",
-          "text": "Read a session as one page: the goal, what needs you, what runs and where each branch stands.",
+          "text": "Read a session as one page, with its goal, what needs you, what runs and where each branch stands.",
           "group": "Overview and activity",
           "main": true
         },
@@ -279,7 +279,7 @@
         },
         {
           "title": "Sessions",
-          "text": "Sessions in the top bar opens the list of the workspace's sessions, from any screen.",
+          "text": "Sessions in the top bar opens the list of the workspace's sessions from any screen, and ⌘B opens and closes it.",
           "group": "Switch between tasks",
           "main": true
         },
@@ -553,7 +553,7 @@
       "items": [
         {
           "title": "Decisions",
-          "text": "Record a decision once and have the agents after it read it.",
+          "text": "Record a decision once, and every agent after it reads it.",
           "group": "Shared context",
           "main": true
         },
@@ -566,7 +566,7 @@
         },
         {
           "title": "Running summary",
-          "text": "Hand the next agent where things stand.",
+          "text": "After a reply, the Context tab opens on the State, so you see where things stand.",
           "group": "Shared context",
           "main": true
         },
@@ -1424,7 +1424,7 @@
         },
         {
           "title": "Roles",
-          "text": "Give each agent the job it is good at.",
+          "text": "Give each agent the job it's good at.",
           "group": "Agents",
           "main": true
         },
