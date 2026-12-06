@@ -182,6 +182,9 @@ read too.
 | A branch or pull request                                  | `Overview › {branch name}`                           |
 | A GitHub issue, a linked task, a branchless Changes place | `Overview › {page}`                                  |
 
+- A crumb whose agent or artifact is not loaded yet, as after a deep link, draws a
+  loading placeholder (`isLoading` on the crumb, `LOADING_TITLE`), never a word such
+  as Agent or Artifact. The history menu names that place by its session.
 - A run is named by its title, else its workflow's name, else `Run`. An Auto run
   and every agent under it use `autoRunTitleOf` (`features/session`: the first line
   of the ask, else of the run's first message, else `Lead`, never `Auto`), also

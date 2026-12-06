@@ -371,4 +371,19 @@ describe('the session head', () => {
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.agentId : null).toBe(ids[1]);
   });
+
+  it('draws a loading placeholder for a deep linked agent whose name is not loaded yet', () => {
+    useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: [] } });
+    go({
+      to: sessionPlace({
+        sessionId: FLOW_SESSION_ID,
+        agentId: brandId<AgentId>({ value: 'mock-agent-not-loaded' }),
+      }),
+    });
+    render(<SessionCrumbs session={FLOW_SESSION} />);
+
+    const current = document.querySelector('[data-crumb-current]');
+    expect(current?.querySelector('[data-crumb-loading]')).not.toBeNull();
+    expect(current?.textContent).toBe('Loading');
+  });
 });

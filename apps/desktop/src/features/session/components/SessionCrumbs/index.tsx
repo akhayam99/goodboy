@@ -5,6 +5,7 @@ import { Button, ICON_SIZE, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
+import { CrumbLoading } from './CrumbLoading';
 import { crumbFoldOf } from './crumbFoldOf';
 import { SessionCrumbFold } from './SessionCrumbFold';
 import { sessionCrumbsOf } from './sessionCrumbsOf';
@@ -41,17 +42,25 @@ const itemClassOf = ({ index, isCurrent, isRow, isRoot }: ItemClassParams): stri
 };
 
 type CurrentParams = {
-  readonly label: string;
+  readonly label: string | null;
 };
+
+type LabelParams = {
+  readonly label: string | null;
+};
+
+const labelOf = ({ label }: LabelParams): ReactNode => (label === null ? <CrumbLoading /> : label);
 
 export const SessionCrumbs = ({ session, root, current }: Props) => {
   const sessionId = session.id;
   const slots = useContext(SessionHeadSlotsContext);
   const trail = useAppStore(
-    useShallow((state) => sessionCrumbsOf({ state, sessionId }).map((crumb) => crumb.label)),
+    useShallow((state) =>
+      sessionCrumbsOf({ state, sessionId }).map((crumb) => (crumb.isLoading ? null : crumb.label)),
+    ),
   );
   const isRow = current !== undefined;
-  const labels =
+  const labels: ReadonlyArray<string | null> =
     isRow && trail.length < ROW_TRAIL_LENGTH
       ? Array.from({ length: ROW_TRAIL_LENGTH }, () => '')
       : trail;
@@ -71,7 +80,7 @@ export const SessionCrumbs = ({ session, root, current }: Props) => {
     }
     return (
       <>
-        {slots?.isTitleClaimed === true ? null : label}
+        {slots?.isTitleClaimed === true ? null : labelOf({ label })}
         <span
           ref={slots?.setTitle}
           data-crumb-title-slot=""
@@ -88,7 +97,7 @@ export const SessionCrumbs = ({ session, root, current }: Props) => {
     >
       <ol className={cn('flex min-w-0 items-center gap-1', !isRow && 'flex-1')}>
         {fold.shown.map((index) => {
-          const label = labels[index] ?? '';
+          const label = labels[index] ?? null;
           const isCurrent = index === labels.length - 1;
           const isRoot = index === 0 && root !== undefined;
           const crumb = (
@@ -126,7 +135,7 @@ export const SessionCrumbs = ({ session, root, current }: Props) => {
                   onClick={() => open({ index })}
                 >
                   {index === 0 ? <ArrowLeft size={ICON_SIZE.row} aria-hidden /> : null}
-                  <span className="min-w-0 truncate">{label}</span>
+                  <span className="min-w-0 truncate">{labelOf({ label })}</span>
                 </Button>
               )}
             </li>

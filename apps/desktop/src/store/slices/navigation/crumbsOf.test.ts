@@ -139,15 +139,6 @@ describe('crumbsOf', () => {
       agentAt({ agentId: SUB_SUB_STEP }),
       [FIRST, 'implementer', 'scout', 'reader'],
     ],
-    [
-      'an artifact gone from the list',
-      sessionPlace({
-        sessionId: S1,
-        lens: 'plans',
-        target: { kind: 'artifact', artifactId: ARTIFACT },
-      }),
-      [FIRST, 'Artifacts', 'Artifact'],
-    ],
     ['a Branch section', branchPlace({ sessionId: S1, tab: 'commits' }), [FIRST, 'Branch']],
     [
       'a branch file',
@@ -165,6 +156,25 @@ describe('crumbsOf', () => {
     ],
   ])('names the way from the session to %s', (_name, place, labels) => {
     expect(labelsOf({ place })).toEqual(labels);
+  });
+
+  it.each<readonly [string, Place]>([
+    [
+      'an artifact not loaded yet',
+      sessionPlace({
+        sessionId: S1,
+        lens: 'plans',
+        target: { kind: 'artifact', artifactId: ARTIFACT },
+      }),
+    ],
+    [
+      'an agent not loaded yet',
+      sessionPlace({ sessionId: S1, agentId: brandId<AgentId>({ value: 'agent-not-loaded' }) }),
+    ],
+  ])('marks the last crumb of %s as loading, never a generic noun', (_name, place) => {
+    const last = crumbsOf({ state: appState, place }).at(-1);
+
+    expect(last).toMatchObject({ label: '', isLoading: true });
   });
 
   it('names an artifact and a branch by their own names', () => {

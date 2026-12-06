@@ -12,6 +12,7 @@ import type { Place } from './types';
 export type PlaceTitle = {
   readonly title: string;
   readonly isName: boolean;
+  readonly isLoading: boolean;
 };
 
 type Params = {
@@ -31,9 +32,11 @@ type TitleParams = {
   readonly title: string;
 };
 
-const word = ({ title }: TitleParams): PlaceTitle => ({ title, isName: false });
+const word = ({ title }: TitleParams): PlaceTitle => ({ title, isName: false, isLoading: false });
 
-const name = ({ title }: TitleParams): PlaceTitle => ({ title, isName: true });
+const name = ({ title }: TitleParams): PlaceTitle => ({ title, isName: true, isLoading: false });
+
+export const LOADING_TITLE: PlaceTitle = { title: '', isName: false, isLoading: true };
 
 export const placeTitleOf = ({ state, place }: Params): PlaceTitle => {
   if (place.at === 'home') {
@@ -51,7 +54,7 @@ export const placeTitleOf = ({ state, place }: Params): PlaceTitle => {
       (candidate) => candidate.id === view.agentId,
     );
     if (agent === undefined) {
-      return word({ title: 'Agent' });
+      return LOADING_TITLE;
     }
     const runTitle = autoRunTitleOf({ state, sessionId, agentId: agent.id });
     if (runTitle !== null) {
